@@ -519,3 +519,33 @@ export { Stat } from "./components/Stat/index.js";
 export type { StatProps, StatVariants, StatTrend, StatSentiment } from "./components/Stat/index.js";
 export { Item, ItemGroup } from "./components/Item/index.js";
 export type { ItemProps, ItemGroupProps, ItemVariants, ItemGroupVariants } from "./components/Item/index.js";
+export { CodeBlock } from "./components/CodeBlock/index.js";
+export type { CodeBlockProps, CodeBlockVariants, CodeHighlighter, CodeLineSpec } from "./components/CodeBlock/index.js";
+export {
+  Drawer,
+  DrawerTrigger,
+  DrawerContent,
+  DrawerTitle,
+  DrawerDescription,
+  DrawerClose,
+  DrawerFooter,
+} from "./components/Drawer/index.js";
+export type {
+  DrawerProps,
+  DrawerTriggerProps,
+  DrawerContentProps,
+  DrawerTitleProps,
+  DrawerDescriptionProps,
+  DrawerCloseProps,
+  DrawerFooterProps,
+} from "./components/Drawer/index.js";
+export {
+  NavigationMenu,
+  NavigationMenuItem,
+  NavigationMenuLink,
+} from "./components/NavigationMenu/index.js";
+export type {
+  NavigationMenuProps,
+  NavigationMenuItemProps,
+  NavigationMenuLinkProps,
+} from "./components/NavigationMenu/index.js";

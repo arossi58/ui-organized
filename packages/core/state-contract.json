@@ -293,6 +293,30 @@
       ],
       "runtime": []
     },
+    "CodeBlock": {
+      "attributes": {
+        "data-diff": [
+          "add",
+          "remove"
+        ],
+        "data-highlighted": []
+      },
+      "classes": [
+        "code-block",
+        "code-block--line-numbers",
+        "code-block--wrap",
+        "code-block__code",
+        "code-block__copy",
+        "code-block__header",
+        "code-block__language",
+        "code-block__line",
+        "code-block__pre",
+        "code-block__title"
+      ],
+      "runtime": [
+        "--code-block-digits"
+      ]
+    },
     "Collapsible": {
       "attributes": {
         "data-disabled": [],
@@ -548,6 +572,28 @@
         "divider--vertical"
       ],
       "runtime": []
+    },
+    "Drawer": {
+      "attributes": {
+        "data-dragging": [],
+        "data-state": [
+          "closed",
+          "open"
+        ],
+        "hidden": []
+      },
+      "classes": [
+        "drawer__backdrop",
+        "drawer__footer",
+        "drawer__grabber",
+        "drawer__grabber-indicator",
+        "drawer__popup",
+        "drawer__positioner"
+      ],
+      "runtime": [
+        "--drawer-swipe-progress",
+        "--drawer-swipe-strength"
+      ]
     },
     "Editable": {
       "attributes": {
@@ -933,6 +979,29 @@
         "sidebar__nav",
         "sidebar__toggle",
         "sidebar__toggle-label"
+      ],
+      "runtime": []
+    },
+    "NavigationMenu": {
+      "attributes": {
+        "data-current": [],
+        "data-state": [
+          "open"
+        ]
+      },
+      "classes": [
+        "navigation-menu",
+        "navigation-menu__chevron",
+        "navigation-menu__content",
+        "navigation-menu__content--columns-2",
+        "navigation-menu__content--columns-3",
+        "navigation-menu__item",
+        "navigation-menu__link",
+        "navigation-menu__link-body",
+        "navigation-menu__link-description",
+        "navigation-menu__link-icon",
+        "navigation-menu__list",
+        "navigation-menu__trigger"
       ],
       "runtime": []
     },

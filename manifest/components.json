@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-11-26T04:49:23.327Z",
+  "generatedAt": "2026-11-26T22:09:52.929Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -2837,6 +2837,109 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "CodeBlock",
+      "codeName": "CodeBlock",
+      "codePath": "packages/react/src/components/CodeBlock/CodeBlock.types.ts",
+      "framework": "react",
+      "importStatement": "import { CodeBlock } from '@ui-organized/react';",
+      "props": [
+        {
+          "name": "code",
+          "type": "string",
+          "required": true,
+          "description": "The code, exactly as it is copied."
+        },
+        {
+          "name": "copiedLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Copied",
+          "description": "The copy button's label just after copying."
+        },
+        {
+          "name": "copyable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Show a copy button in the header."
+        },
+        {
+          "name": "copyLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Copy",
+          "description": "The copy button's label."
+        },
+        {
+          "name": "diff",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Colour lines that start with `+` or `-` as added or removed."
+        },
+        {
+          "name": "highlight",
+          "type": "CodeHighlighter",
+          "required": false,
+          "description": "Turns the code into highlighted HTML; without it the code is plain text."
+        },
+        {
+          "name": "highlightLines",
+          "type": "CodeLineSpec",
+          "required": false,
+          "description": "Lines to mark: 1-based numbers, or a string such as \"1,3-5\"."
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "required": false,
+          "description": "The language: passed to `highlight`, and shown in the header."
+        },
+        {
+          "name": "lineNumbers",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Number the lines."
+        },
+        {
+          "name": "maxHeight",
+          "type": "number | string",
+          "required": false,
+          "description": "Scroll the code past this height: a number of pixels, or any CSS length."
+        },
+        {
+          "name": "title",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "What the code is for, such as a file name."
+        },
+        {
+          "name": "variant",
+          "type": "\"default\" | \"terminal\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "`terminal` is dark on any page, for shell commands."
+        },
+        {
+          "name": "wrap",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Wrap long lines instead of scrolling sideways."
+        }
+      ],
+      "usageSnippet": "<CodeBlock code={/* string */} />",
+      "propSignatureHash": "sha256:41f8e66f42dc6965",
+      "lastSyncedAt": "2026-11-26T13:45:39.535Z",
+      "status": "draft",
+      "referencedTypes": {
+        "CodeHighlighter": "(code: string, language?: string) => string",
+        "CodeLineSpec": "readonly number[] | string"
+      }
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "Collapsible",
       "codeName": "Collapsible",
       "codePath": "packages/react/src/components/Collapsible/Collapsible.types.ts",
@@ -4208,6 +4311,171 @@
       "usageSnippet": "<Divider />",
       "propSignatureHash": "sha256:61b596398a2dcd45",
       "lastSyncedAt": "2026-11-25T20:10:02.442Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Drawer",
+      "codeName": "Drawer",
+      "codePath": "packages/react/src/components/Drawer/Drawer.types.ts",
+      "framework": "react",
+      "importStatement": "import { Drawer } from '@ui-organized/react';",
+      "props": [
+        {
+          "name": "children",
+          "type": "React.ReactNode",
+          "required": false
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "description": "Initial open state for uncontrolled usage."
+        },
+        {
+          "name": "modal",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Trap focus and block outside interaction while open."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Callback fired when the open state changes, including a swipe that closes it."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Controlled open state."
+        }
+      ],
+      "usageSnippet": "<Drawer>…</Drawer>",
+      "propSignatureHash": "sha256:8e605567ead9a6fd",
+      "lastSyncedAt": "2026-11-26T15:10:27.777Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "DrawerClose",
+      "codeName": "DrawerClose",
+      "codePath": "packages/react/src/components/Drawer/Drawer.types.ts",
+      "framework": "react",
+      "importStatement": "import { DrawerClose } from '@ui-organized/react';",
+      "props": [
+        {
+          "name": "render",
+          "type": "React.ReactElement",
+          "required": false,
+          "description": "Project the close control onto a custom element."
+        }
+      ],
+      "usageSnippet": "<DrawerClose />",
+      "propSignatureHash": "sha256:36a696a8661c284e",
+      "lastSyncedAt": "2026-11-26T15:10:27.777Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "DrawerContent",
+      "codeName": "DrawerContent",
+      "codePath": "packages/react/src/components/Drawer/Drawer.types.ts",
+      "framework": "react",
+      "importStatement": "import { DrawerContent } from '@ui-organized/react';",
+      "props": [
+        {
+          "name": "container",
+          "type": "React.RefObject<HTMLElement | null>",
+          "required": false,
+          "defaultValue": "document",
+          "description": "Portal container."
+        },
+        {
+          "name": "draggable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether a press on the content can drag the panel, once it moves clearly downward."
+        },
+        {
+          "name": "showClose",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "A close (×) button in the top-right corner."
+        },
+        {
+          "name": "showGrabber",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "The handle along the top edge, which always drags."
+        }
+      ],
+      "usageSnippet": "<DrawerContent />",
+      "propSignatureHash": "sha256:35db4ed976096d5a",
+      "lastSyncedAt": "2026-11-26T15:10:27.777Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "DrawerDescription",
+      "codeName": "DrawerDescription",
+      "codePath": "packages/react/src/components/Drawer/Drawer.types.ts",
+      "framework": "react",
+      "importStatement": "import { DrawerDescription } from '@ui-organized/react';",
+      "props": [],
+      "usageSnippet": "<DrawerDescription />",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-11-26T15:10:27.777Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "DrawerFooter",
+      "codeName": "DrawerFooter",
+      "codePath": "packages/react/src/components/Drawer/Drawer.types.ts",
+      "framework": "react",
+      "importStatement": "import { DrawerFooter } from '@ui-organized/react';",
+      "props": [],
+      "usageSnippet": "<DrawerFooter />",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-11-26T15:10:27.777Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "DrawerTitle",
+      "codeName": "DrawerTitle",
+      "codePath": "packages/react/src/components/Drawer/Drawer.types.ts",
+      "framework": "react",
+      "importStatement": "import { DrawerTitle } from '@ui-organized/react';",
+      "props": [],
+      "usageSnippet": "<DrawerTitle />",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-11-26T15:10:27.777Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "DrawerTrigger",
+      "codeName": "DrawerTrigger",
+      "codePath": "packages/react/src/components/Drawer/Drawer.types.ts",
+      "framework": "react",
+      "importStatement": "import { DrawerTrigger } from '@ui-organized/react';",
+      "props": [
+        {
+          "name": "render",
+          "type": "React.ReactElement",
+          "required": false,
+          "description": "Project the trigger onto a custom element."
+        }
+      ],
+      "usageSnippet": "<DrawerTrigger />",
+      "propSignatureHash": "sha256:36a696a8661c284e",
+      "lastSyncedAt": "2026-11-26T15:10:27.777Z",
       "status": "draft"
     },
     {
@@ -6279,6 +6547,172 @@
       "usageSnippet": "<Sidebar>…</Sidebar>",
       "propSignatureHash": "sha256:0341f1edb917c622",
       "lastSyncedAt": "2026-07-03T01:18:35.349Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "NavigationMenu",
+      "codeName": "NavigationMenu",
+      "codePath": "packages/react/src/components/NavigationMenu/NavigationMenu.types.ts",
+      "framework": "react",
+      "importStatement": "import { NavigationMenu } from '@ui-organized/react';",
+      "props": [
+        {
+          "name": "children",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "`NavigationMenuItem`s."
+        },
+        {
+          "name": "closeDelay",
+          "type": "number",
+          "required": false,
+          "defaultValue": "300",
+          "description": "How long a panel stays open after the pointer leaves it, in ms."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "defaultValue": "none",
+          "description": "The item open on first render."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the open item's `value`, or `\"\"` when the menu closes."
+        },
+        {
+          "name": "openDelay",
+          "type": "number",
+          "required": false,
+          "defaultValue": "200",
+          "description": "How long a pointer rests on a trigger before its panel opens, in ms."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The open item's `value`, or `\"\"` when every panel is closed."
+        }
+      ],
+      "usageSnippet": "<NavigationMenu>…</NavigationMenu>",
+      "propSignatureHash": "sha256:2e1ecc0870443d1e",
+      "lastSyncedAt": "2026-11-26T22:09:52.929Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "NavigationMenuItem",
+      "codeName": "NavigationMenuItem",
+      "codePath": "packages/react/src/components/NavigationMenu/NavigationMenu.types.ts",
+      "framework": "react",
+      "importStatement": "import { NavigationMenuItem } from '@ui-organized/react';",
+      "props": [
+        {
+          "name": "children",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "A trigger's panel: `NavigationMenuLink`s, usually."
+        },
+        {
+          "name": "columns",
+          "type": "1 | 2 | 3",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The panel's columns of links."
+        },
+        {
+          "name": "current",
+          "type": "boolean",
+          "required": false,
+          "description": "With `href`: this item is the current page."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "The trigger can't be used."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "description": "Makes the item a link in the bar rather than a trigger."
+        },
+        {
+          "name": "label",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "The text in the bar."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "Names the item."
+        }
+      ],
+      "usageSnippet": "<NavigationMenuItem value={/* string */}>…</NavigationMenuItem>",
+      "propSignatureHash": "sha256:a18df52fc4910fed",
+      "lastSyncedAt": "2026-11-26T22:09:52.929Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "NavigationMenuLink",
+      "codeName": "NavigationMenuLink",
+      "codePath": "packages/react/src/components/NavigationMenu/NavigationMenu.types.ts",
+      "framework": "react",
+      "importStatement": "import { NavigationMenuLink } from '@ui-organized/react';",
+      "props": [
+        {
+          "name": "children",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "The link's title."
+        },
+        {
+          "name": "closeOnClick",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Close the menu when the link is followed."
+        },
+        {
+          "name": "current",
+          "type": "boolean",
+          "required": false,
+          "description": "This link is the current page."
+        },
+        {
+          "name": "description",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "In a panel: a line under the title."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "icon",
+          "type": "IconName | IconComponent",
+          "required": false,
+          "description": "In a panel: an icon before the title."
+        },
+        {
+          "name": "render",
+          "type": "React.ReactElement",
+          "required": false,
+          "description": "A router link to render instead of a plain `<a>`, such as `<Link to=\"/docs\" />`."
+        }
+      ],
+      "usageSnippet": "<NavigationMenuLink>…</NavigationMenuLink>",
+      "propSignatureHash": "sha256:7d17b199ac237268",
+      "lastSyncedAt": "2026-11-26T22:09:52.929Z",
       "status": "draft"
     },
     {

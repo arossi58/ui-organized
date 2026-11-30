@@ -529,3 +529,23 @@ export {
   type ItemSize,
   type ItemVariant,
 } from "./lib/item/item.js";
+export {
+  UioCodeBlock,
+  type CodeBlockVariant,
+  type CodeHighlighter,
+  type CodeLineSpec,
+} from "./lib/code-block/code-block.js";
+export {
+  UioDrawer,
+  UioDrawerTrigger,
+  UioDrawerTitle,
+  UioDrawerDescription,
+  UioDrawerFooter,
+  UioDrawerClose,
+} from "./lib/drawer/drawer.js";
+export {
+  UioNavigationMenu,
+  UioNavigationMenuItem,
+  UioNavigationMenuLink,
+  type NavigationMenuColumns,
+} from "./lib/navigation-menu/navigation-menu.js";

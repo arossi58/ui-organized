@@ -1,5 +1,7 @@
 {
-  "components": {},
+  "components": {
+    "Drawer": "DrawerContent"
+  },
   "figmaOnly": [
     "Toast"
   ],
@@ -33,6 +35,9 @@
       "content"
     ],
     "Item": [
+      "state"
+    ],
+    "NavigationMenuLink": [
       "state"
     ]
   }
