@@ -1,0 +1,109 @@
+import type { Snippet } from "svelte";
+import type { HTMLAttributes } from "svelte/elements";
+import type {
+  ChartBarLayout,
+  ChartColor,
+  ChartCurve,
+  ChartDatum,
+  ChartIndexFormat,
+  ChartOrientation,
+  ChartSeries,
+  ChartSparklineVariant,
+  ChartValueFormat,
+  ChartView,
+} from "@ui-organized/charts-core";
+
+/**
+ * What every framed chart takes. The same names as React's
+ * (`@ui-organized/react-charts`); the parity gate holds the markup to it.
+ * `hiddenSeries` and `view` are bindable.
+ */
+export interface ChartFrameProps extends Omit<HTMLAttributes<HTMLElement>, "title" | "children"> {
+  /** What the chart shows ("Revenue by month"). Required: it names the figure and its table. */
+  label: string;
+  /** A sentence under the label: the period, the unit, the takeaway. */
+  description?: string | Snippet;
+  /** Show the caption. Off, it is still read, just not seen. Default true. */
+  captionVisible?: boolean;
+  /** Plot height in px. Default 240. */
+  height?: number;
+  /** `"auto"` (the default) shows a legend for two or more series and none for one. */
+  legend?: boolean | "auto";
+  /** The legend's accessible name. Default "Series". */
+  legendLabel?: string;
+  /** `"chart"` draws the plot; `"table"` shows the same data as a table. Bindable. */
+  view?: ChartView;
+  defaultView?: ChartView;
+  onViewChange?: (view: ChartView) => void;
+  /** Offer the table toggle. Default true. */
+  tableToggle?: boolean;
+  /** The toggle's text. Default "Table". */
+  tableToggleLabel?: string;
+  /** Dims a drawn chart while it reloads; a first load shows a skeleton. */
+  loading?: boolean;
+  /** Shown in the plot's place when `data` is empty. Default: a small "No data" empty state. */
+  empty?: Snippet;
+  valueFormat?: ChartValueFormat;
+  locale?: string;
+  /** Hover readouts. Default true. */
+  tooltip?: boolean;
+  class?: string;
+}
+
+/** Line, area and bar. */
+export interface XYChartProps extends ChartFrameProps {
+  data: readonly ChartDatum[];
+  index: string;
+  indexLabel?: string;
+  series: readonly ChartSeries[];
+  /** Keys of series not drawn. Bindable; the legend toggles them. */
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+  onHiddenSeriesChange?: (hidden: string[]) => void;
+  indexFormat?: ChartIndexFormat;
+  yDomain?: [number | undefined, number | undefined];
+  grid?: boolean;
+}
+
+export interface LineChartProps extends XYChartProps {
+  curve?: ChartCurve;
+}
+
+export interface AreaChartProps extends XYChartProps {
+  curve?: ChartCurve;
+}
+
+export interface BarChartProps extends XYChartProps {
+  layout?: ChartBarLayout;
+  orientation?: ChartOrientation;
+}
+
+export interface DonutChartProps extends ChartFrameProps {
+  data: readonly ChartDatum[];
+  index: string;
+  value: string;
+  indexLabel?: string;
+  valueLabel?: string;
+  centerLabel?: string;
+  centerValue?: string;
+  otherLabel?: string;
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+  onHiddenSeriesChange?: (hidden: string[]) => void;
+}
+
+export interface SparklineProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "color"> {
+  label: string;
+  data: readonly ChartDatum[];
+  value: string;
+  index?: string;
+  variant?: ChartSparklineVariant;
+  color?: ChartColor;
+  height?: number;
+  trendLabel?: string;
+  valueFormat?: ChartValueFormat;
+  locale?: string;
+  class?: string;
+}
+
+export type { ChartColor, ChartDatum, ChartIndexFormat, ChartSeries, ChartValueFormat, ChartView };

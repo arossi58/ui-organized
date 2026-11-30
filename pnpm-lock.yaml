@@ -513,6 +513,31 @@ importers:
         specifier: ^0.15.0
         version: 0.15.1
 
+  examples/svelte-charts-smoke:
+    dependencies:
+      '@ui-organized/svelte':
+        specifier: workspace:*
+        version: link:../../packages/svelte
+      '@ui-organized/svelte-charts':
+        specifier: workspace:*
+        version: link:../../packages/svelte-charts
+      '@ui-organized/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
+      svelte:
+        specifier: ^5.56.0
+        version: 5.57.0(@typescript-eslint/types@8.58.0)
+    devDependencies:
+      '@sveltejs/vite-plugin-svelte':
+        specifier: ^4.0.4
+        version: 4.0.4(svelte@5.57.0(@typescript-eslint/types@8.58.0))(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))
+      typescript:
+        specifier: ^5.4.0
+        version: 5.9.3
+      vite:
+        specifier: ^5.4.0
+        version: 5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0)
+
   examples/svelte-css-smoke:
     dependencies:
       '@ui-organized/svelte':
@@ -587,6 +612,31 @@ importers:
       '@vitejs/plugin-react':
         specifier: ^4.3.0
         version: 4.7.0(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))
+      vite:
+        specifier: ^5.4.0
+        version: 5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0)
+
+  examples/vue-charts-smoke:
+    dependencies:
+      '@ui-organized/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
+      '@ui-organized/vue':
+        specifier: workspace:*
+        version: link:../../packages/vue
+      '@ui-organized/vue-charts':
+        specifier: workspace:*
+        version: link:../../packages/vue-charts
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.42(typescript@5.9.3)
+    devDependencies:
+      '@vitejs/plugin-vue':
+        specifier: ^5.2.0
+        version: 5.2.4(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))(vue@3.5.42(typescript@5.9.3))
+      typescript:
+        specifier: ^5.4.0
+        version: 5.9.3
       vite:
         specifier: ^5.4.0
         version: 5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0)
@@ -1188,6 +1238,49 @@ importers:
         specifier: ^2.0.0
         version: 2.1.9(@types/node@20.19.39)(jsdom@29.1.1)(less@4.9.1)(sass@1.104.0)
 
+  packages/svelte-charts:
+    dependencies:
+      '@ui-organized/charts-core':
+        specifier: workspace:*
+        version: link:../charts-core
+      clsx:
+        specifier: ^2.1.0
+        version: 2.1.1
+    devDependencies:
+      '@sveltejs/package':
+        specifier: ^2.5.8
+        version: 2.5.8(svelte@5.57.0(@typescript-eslint/types@8.58.0))(typescript@5.9.3)
+      '@sveltejs/vite-plugin-svelte':
+        specifier: ^4.0.4
+        version: 4.0.4(svelte@5.57.0(@typescript-eslint/types@8.58.0))(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))
+      '@types/node':
+        specifier: ^20.0.0
+        version: 20.19.39
+      '@ui-organized/svelte':
+        specifier: workspace:*
+        version: link:../svelte
+      '@ui-organized/tsconfig':
+        specifier: workspace:*
+        version: link:../../tooling/tsconfig
+      jsdom:
+        specifier: ^29.1.1
+        version: 29.1.1
+      svelte:
+        specifier: ^5.56.0
+        version: 5.57.0(@typescript-eslint/types@8.58.0)
+      svelte-check:
+        specifier: ^4.0.0
+        version: 4.7.6(picomatch@4.0.4)(svelte@5.57.0(@typescript-eslint/types@8.58.0))(typescript@5.9.3)
+      typescript:
+        specifier: ^5.4.0
+        version: 5.9.3
+      vite:
+        specifier: ^5.0.0
+        version: 5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0)
+      vitest:
+        specifier: ^2.0.0
+        version: 2.1.9(@types/node@20.19.39)(jsdom@29.1.1)(less@4.9.1)(sass@1.104.0)
+
   packages/svelte-table:
     dependencies:
       '@tanstack/svelte-table':
@@ -1397,6 +1490,46 @@ importers:
         specifier: ^2.2.0
         version: 2.2.12(typescript@5.9.3)
 
+  packages/vue-charts:
+    dependencies:
+      '@ui-organized/charts-core':
+        specifier: workspace:*
+        version: link:../charts-core
+      clsx:
+        specifier: ^2.1.0
+        version: 2.1.1
+    devDependencies:
+      '@types/node':
+        specifier: ^20.0.0
+        version: 20.19.39
+      '@ui-organized/tsconfig':
+        specifier: workspace:*
+        version: link:../../tooling/tsconfig
+      '@ui-organized/vue':
+        specifier: workspace:*
+        version: link:../vue
+      '@vitejs/plugin-vue':
+        specifier: ^5.2.0
+        version: 5.2.4(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))(vue@3.5.42(typescript@5.9.3))
+      jsdom:
+        specifier: ^29.1.1
+        version: 29.1.1
+      typescript:
+        specifier: ^5.4.0
+        version: 5.9.3
+      vite:
+        specifier: ^5.0.0
+        version: 5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0)
+      vitest:
+        specifier: ^2.0.0
+        version: 2.1.9(@types/node@20.19.39)(jsdom@29.1.1)(less@4.9.1)(sass@1.104.0)
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.42(typescript@5.9.3)
+      vue-tsc:
+        specifier: ^2.2.0
+        version: 2.2.12(typescript@5.9.3)
+
   packages/vue-table:
     dependencies:
       '@tanstack/vue-table':
@@ -1583,12 +1716,18 @@ importers:
       '@ui-organized/react':
         specifier: workspace:*
         version: link:../../packages/react
+      '@ui-organized/react-charts':
+        specifier: workspace:*
+        version: link:../../packages/react-charts
       '@ui-organized/react-table':
         specifier: workspace:*
         version: link:../../packages/react-table
       '@ui-organized/svelte':
         specifier: workspace:*
         version: link:../../packages/svelte
+      '@ui-organized/svelte-charts':
+        specifier: workspace:*
+        version: link:../../packages/svelte-charts
       '@ui-organized/svelte-table':
         specifier: workspace:*
         version: link:../../packages/svelte-table
@@ -1601,6 +1740,9 @@ importers:
       '@ui-organized/vue':
         specifier: workspace:*
         version: link:../../packages/vue
+      '@ui-organized/vue-charts':
+        specifier: workspace:*
+        version: link:../../packages/vue-charts
       '@ui-organized/vue-table':
         specifier: workspace:*
         version: link:../../packages/vue-table

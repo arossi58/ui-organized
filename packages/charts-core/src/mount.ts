@@ -156,13 +156,8 @@ export function mountChart(element: HTMLElement, spec: ChartSpec): MountedChart 
   const start = () => {
     if (!destroyed && !current) current = create(element, latest);
   };
-  // Unovis sizes its margins from the axis labels it has measured, and caches
-  // that measurement. Measured while the page's webfont is still loading, the
-  // labels are measured in the fallback face and come out narrower than they
-  // draw, so the first characters of the widest labels are cut off. When fonts
-  // are still loading, the first draw waits for them.
-  const fonts = element.ownerDocument.fonts as FontFaceSet | undefined;
-  if (fonts?.status === "loading") void fonts.ready.then(start);
+  const faces = fontsToLoad(element);
+  if (faces) void faces.then(start);
   else start();
   return {
     update(next) {
@@ -181,6 +176,34 @@ export function mountChart(element: HTMLElement, spec: ChartSpec): MountedChart 
       current = null;
     },
   };
+}
+
+/**
+ * The webfont faces a chart's text is drawn in, loaded before the first draw.
+ *
+ * Unovis sizes the axes' margins from label widths it measures, and caches the
+ * measurements. A webfont loads lazily, when text first asks for it, so at mount
+ * `document.fonts` can report everything loaded while the chart's own face has
+ * never been requested: the labels are measured in the fallback face, the real
+ * one arrives a moment later and draws wider, and the margin stays as measured.
+ * That shifted a stacked bar chart's plot by 6px from one run to the next.
+ * Asking for the faces first makes the measurement the real face's every time.
+ *
+ * Returns null when there is nothing to wait for: no font API (jsdom, old
+ * browsers) or every face already loaded, so a chart on a warm page draws in
+ * the same tick it mounts.
+ */
+function fontsToLoad(element: HTMLElement): Promise<unknown> | null {
+  const fonts = element.ownerDocument.fonts as FontFaceSet | undefined;
+  const view = element.ownerDocument.defaultView;
+  if (!fonts?.load || !view) return null;
+  const family = view.getComputedStyle(element).fontFamily;
+  if (!family) return null;
+  // The weights chart text uses: tick and legend labels, the readout's values,
+  // the donut's centre figure. The size only selects the face; any will do.
+  const wanted = ["400", "500", "600"].map((weight) => `${weight} 12px ${family}`);
+  if (fonts.status !== "loading" && wanted.every((font) => fonts.check(font))) return null;
+  return Promise.all(wanted.map((font) => fonts.load(font).catch(() => []))).then(() => fonts.ready);
 }
 
 interface Instance {

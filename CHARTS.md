@@ -3,13 +3,15 @@
 Line, area, bar and donut charts and a sparkline, drawn by
 [Unovis](https://unovis.dev) 1.8.1, in two packages so far:
 
-| Package                      | What it holds                                                                                                                                                                     |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@ui-organized/charts-core`  | The one Unovis mount every adapter shares, the series and colour model, formatters, the table-view and legend models, the hover readout, and the entire stylesheet. No framework. |
-| `@ui-organized/react-charts` | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `Sparkline`.                                                                                                                  |
+| Package                       | What it holds                                                                                                                                                                     |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@ui-organized/charts-core`   | The one Unovis mount every adapter shares, the series and colour model, formatters, the table-view and legend models, the hover readout, and the entire stylesheet. No framework. |
+| `@ui-organized/react-charts`  | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `Sparkline`.                                                                                                                  |
+| `@ui-organized/svelte-charts` | The same five, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                    |
+| `@ui-organized/vue-charts`    | The same five, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                   |
 
-The Svelte, Vue and Angular adapters follow, built on the same core. All of them
-are in the 6.x lockstep (RELEASING.md).
+The Angular adapter follows, built on the same core. All of them are in the 6.x
+lockstep (RELEASING.md).
 
 ```ts
 import "@ui-organized/tokens/variables.css";
@@ -79,8 +81,11 @@ Other findings that shaped the code:
   themes are `[data-theme]` blocks with a dark `:root`, so `vis.css` sets every
   `--vis-*` variable and its `--vis-dark-*` twin from semantic tokens on the
   chart's root; a theme change repaints with no re-render.
-- **Fonts**: Unovis measures axis labels as it lays out, so a first mount while
-  the page's fonts are still loading waits for them.
+- **Fonts**: Unovis measures axis labels as it lays out and caches the widths,
+  and a webfont loads only when text first asks for it, so a chart could be
+  measured in the fallback face (its plot shifted 6px between runs). Before the
+  first draw, `mountChart` loads the faces chart text uses; on a warm page that
+  costs nothing.
 - **jsdom** draws a chart once `@ui-organized/charts-core/testing`'s
   `installChartTestDom()` has stubbed the measuring APIs and reported reduced
   motion (d3's transform interpolation needs an SVG API jsdom lacks).

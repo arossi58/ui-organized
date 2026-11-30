@@ -3,8 +3,8 @@
  * Release gate for the charts: does a chart survive a **production** build, with
  * its stylesheet, and without Unovis' map, graph and 3D code coming along?
  *
- * Usage: `node scripts/smoke-charts.mjs <framework>`; `react` today, and one
- * entry per adapter in FRAMEWORKS as the ports land.
+ * Usage: `node scripts/smoke-charts.mjs <framework>`: one entry per adapter in
+ * FRAMEWORKS. Angular follows its port.
  *
  * ── What only a build can break ─────────────────────────────────────────────
  *
@@ -45,6 +45,18 @@ const FRAMEWORKS = {
     pkg: "packages/react-charts",
     adapterDist: "dist/index.mjs",
     budgetKb: 144,
+  },
+  svelte: {
+    example: "svelte-charts-smoke",
+    pkg: "packages/svelte-charts",
+    adapterDist: "dist/index.js",
+    budgetKb: 114,
+  },
+  vue: {
+    example: "vue-charts-smoke",
+    pkg: "packages/vue-charts",
+    adapterDist: "dist/index.js",
+    budgetKb: 121,
   },
 };
 

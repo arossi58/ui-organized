@@ -11,6 +11,8 @@ import "@ui-organized/react/styles";
 // notice, since it captures `data-` and `aria-` attributes and not `style`,
 // and the virtualizer's spacer heights live in inline styles.
 import "@ui-organized/react-table/styles";
+// The charts, the same way: their own stylesheet, after the library's.
+import "@ui-organized/react-charts/styles";
 import { caseFromUrl, mountPoint, signalReady } from "./harness.js";
 import { specFor } from "./specs.js";
 

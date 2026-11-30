@@ -1,0 +1,52 @@
+import type { BrowserScenario } from "./scenario.js";
+import { MONTHS, SERIES } from "../../src/fixtures/chartFixture.js";
+
+/**
+ * Line chart scenarios.
+ *
+ * The plot is drawn by charts-core's one Unovis mount in every library, so a
+ * drawn chart is compared whole, SVG included: the first frame is drawn
+ * without animation, so nothing is caught mid-way. After an interaction Unovis
+ * animates the change, and the harness does not emulate reduced motion, so
+ * those scenarios compare the frame (legend, toggle, table) and leave the
+ * plot out.
+ */
+
+const XY = {
+  label: "Revenue by month",
+  data: MONTHS,
+  index: "month",
+  series: SERIES,
+  locale: "en-US",
+};
+const DRAWN = { do: "wait", target: '.chart__plot path[class*="-linePath"]' } as const;
+
+const scenarios: BrowserScenario[] = [
+  { component: "LineChart", name: "drawn", props: XY, steps: [DRAWN], regions: ["#mount"] },
+  {
+    component: "LineChart",
+    name: "a legend click hides a series",
+    props: XY,
+    steps: [
+      DRAWN,
+      { do: "click", target: '.chart__legend-item[data-series="costs"]' },
+      { do: "wait", target: '.chart__legend-item[data-series="costs"][aria-pressed="false"]' },
+    ],
+    regions: ["#mount"],
+    exclude: ".chart__plot",
+  },
+  {
+    component: "LineChart",
+    name: "the toggle shows the table",
+    props: XY,
+    steps: [
+      DRAWN,
+      { do: "click", target: ".chart__view-toggle" },
+      { do: "wait", target: 'figure.chart[data-view="table"]' },
+    ],
+    regions: ["#mount"],
+    exclude: ".chart__plot",
+  },
+];
+
+export default scenarios;

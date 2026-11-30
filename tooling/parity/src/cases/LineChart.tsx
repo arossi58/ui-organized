@@ -1,0 +1,37 @@
+import type { ComponentType } from "react";
+import { LineChart as RLineChart } from "@ui-organized/react-charts";
+import { LineChart as SLineChart } from "@ui-organized/svelte-charts";
+import { LineChart as VLineChart } from "@ui-organized/vue-charts";
+import { SERIES, XY } from "../fixtures/chartFixture.js";
+import type { ParitySpec } from "./spec.js";
+
+const spec: ParitySpec = {
+  component: "LineChart",
+  // Every chart's plot is drawn after mount, so a server render is the frame
+  // alone: caption, legend, view toggle, the empty plot box and the table.
+  // That is the whole of what the three libraries render themselves; the plot
+  // is charts-core's, and the browser scenarios compare it.
+  // Wrapped in JSX: the harness calls `react` as a function, and these use hooks.
+  react: (p) => <RLineChart {...(p as any)} />,
+  svelte: SLineChart as unknown as ComponentType<any>,
+  vue: VLineChart as unknown as ComponentType<any>,
+  cases: [
+    { name: "default", props: { ...XY } },
+    { name: "one series, no legend", props: { ...XY, series: [SERIES[0]] } },
+    { name: "a hidden series", props: { ...XY, defaultHiddenSeries: ["costs"] } },
+    {
+      name: "the last visible series is locked",
+      props: { ...XY, defaultHiddenSeries: ["costs", "refunds"] },
+    },
+    { name: "table view", props: { ...XY, defaultView: "table" } },
+    { name: "description", props: { ...XY, description: "2026, thousands of US dollars" } },
+    { name: "caption hidden", props: { ...XY, captionVisible: false } },
+    { name: "no legend, no toggle", props: { ...XY, legend: false, tableToggle: false } },
+    { name: "index label", props: { ...XY, indexLabel: "Month" } },
+    { name: "reloading", props: { ...XY, loading: true } },
+    { name: "first load", props: { ...XY, data: [], loading: true } },
+    { name: "empty", props: { ...XY, data: [] } },
+  ],
+};
+
+export default spec;

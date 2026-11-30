@@ -37,8 +37,8 @@ const require = createRequire(import.meta.url);
 
 const PACKAGES = {
   react: ["@ui-organized/react", "@ui-organized/react-table", "@ui-organized/react-charts"],
-  svelte: ["@ui-organized/svelte", "@ui-organized/svelte-table"],
-  vue: ["@ui-organized/vue", "@ui-organized/vue-table"],
+  svelte: ["@ui-organized/svelte", "@ui-organized/svelte-table", "@ui-organized/svelte-charts"],
+  vue: ["@ui-organized/vue", "@ui-organized/vue-table", "@ui-organized/vue-charts"],
   angular: ["@ui-organized/angular", "@ui-organized/angular-table"],
 } as const;
 type Library = keyof typeof PACKAGES;

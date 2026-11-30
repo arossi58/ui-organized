@@ -456,7 +456,7 @@ jobs:
           retention-days: 7
 
   # The release smoke, against bugs that only exist in the published/production
-  # artifact, which unit tests cannot reach. `pnpm smoke` runs fourteen suites
+  # artifact, which unit tests cannot reach. `pnpm smoke` runs sixteen suites
   # of five kinds; the CLI and icon ones have each already caught a shipped
   # regression. `pnpm release` runs them too, so a manual publish is gated the
   # same way.
@@ -486,7 +486,8 @@ jobs:
   #    Get Started's snippets verbatim, so they also check what the page
   #    promises past the table.
   #
-  #  · Charts — builds examples/charts-smoke for production, checks the
+  #  · Charts, one per library — builds examples/<framework>charts-smoke for
+  #    production, checks the
   #    stylesheet themes Unovis from the tokens, that none of Unovis' map, 3D or
   #    graph-layout code (nor its 485 KB orphan worker) reached the bundle, and
   #    that the charts drew in jsdom.

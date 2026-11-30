@@ -55,7 +55,7 @@ regenerates `graph.json`, `GRAPH_REPORT.md` and `graph.html` from it.
 - `packages/` — `core` (framework-neutral CSS + style recipes; source of truth), the four
   libraries `react` `svelte` `vue` `angular`, plus `tokens` `schema` `resolver` `export`
   `token-io` `utils` `cli` `react-vite`, the data table pair `table-core` + `react-table`, and the
-  charts pair `charts-core` + `react-charts` (Unovis; see CHARTS.md).
+  charts: `charts-core` + `react-charts` `svelte-charts` `vue-charts` (Unovis; see CHARTS.md).
 - `apps/` — `storybook` (component workbench; hosts every quality gate), `marketing`
   (Vite + React Router docs site, **not** Next.js), `builder`, `token-manager`, `figma-plugin`.
 - `tooling/` — `code-connect` (Figma↔code manifest + MCP server), `parity` (cross-framework
@@ -80,7 +80,7 @@ pnpm quality --skip-build            # reuse existing Storybook build; much fast
 pnpm --filter @ui-organized/parity test:browser   # parity's browser half: CI only (4 shards), 35–40 min whole
 pnpm check:tarballs                  # pack every publishable package, assert its exports resolve inside
 pnpm check:published                 # every publishable package@version is on npm (release.yml runs it after a publish)
-pnpm smoke                           # release smoke, 14 suites: cli + mcp (packed tarballs), each library's icons, Svelte's and Vue's per-component CSS, the four tables + Get Started's Angular CLI app, and the React charts (production builds)
+pnpm smoke                           # release smoke, 16 suites: cli + mcp (packed tarballs), each library's icons, Svelte's and Vue's per-component CSS, the four tables + Get Started's Angular CLI app, and the React, Svelte and Vue charts (production builds)
 ```
 
 Lint, unit, a11y and interaction block — including the `:frameworks` pair, which

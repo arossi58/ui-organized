@@ -1,0 +1,107 @@
+// The Svelte charts in jsdom. React's react-charts tests are the twin; the
+// parity gate compares the two libraries' markup directly.
+import { flushSync, mount, unmount } from "svelte";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { installChartTestDom } from "@ui-organized/charts-core/testing";
+import { BarChart, DonutChart, LineChart, Sparkline } from "./index.js";
+
+beforeAll(() => installChartTestDom(window));
+
+const DATA = [
+  { month: "Jan", revenue: 1200, refunds: 80 },
+  { month: "Feb", revenue: 1480, refunds: 95 },
+  { month: "Mar", revenue: 1310, refunds: 60 },
+];
+const SERIES = [
+  { key: "revenue", label: "Revenue" },
+  { key: "refunds", label: "Refunds" },
+];
+
+let target: HTMLElement;
+let app: Record<string, unknown> | undefined;
+afterEach(() => {
+  if (app) unmount(app);
+  app = undefined;
+  target?.remove();
+});
+
+async function render(component: never, props: Record<string, unknown>) {
+  target = document.createElement("div");
+  document.body.appendChild(target);
+  app = mount(component, { target, props });
+  flushSync();
+  await new Promise((r) => setTimeout(r, 50));
+  return target;
+}
+
+const lineColours = (el: Element) =>
+  [...el.querySelectorAll('path[class*="-linePath"]')].map((p) => p.getAttribute("stroke"));
+
+// No server-render case here: this suite compiles components for the browser,
+// and svelte/server cannot render a client build. The parity gate's SSR suite
+// renders the Svelte charts on the server and compares them with React's.
+
+describe("legend", () => {
+  it("hides a series on click and keeps the other's colour", async () => {
+    const onHiddenSeriesChange = vi.fn();
+    const el = await render(LineChart as never, {
+      label: "Revenue",
+      data: DATA,
+      index: "month",
+      series: SERIES,
+      onHiddenSeriesChange,
+    });
+    expect(lineColours(el)).toEqual(["var(--color-chart-1)", "var(--color-chart-2)"]);
+    el.querySelector<HTMLButtonElement>('.chart__legend-item[data-series="revenue"]')!.click();
+    flushSync();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(onHiddenSeriesChange).toHaveBeenCalledWith(["revenue"]);
+    expect(lineColours(el)).toEqual(["var(--color-chart-2)"]);
+  });
+});
+
+describe("view", () => {
+  it("toggles between the plot and the table", async () => {
+    const onViewChange = vi.fn();
+    const el = await render(BarChart as never, {
+      label: "Revenue",
+      data: DATA,
+      index: "month",
+      series: SERIES,
+      onViewChange,
+    });
+    el.querySelector<HTMLButtonElement>(".chart__view-toggle")!.click();
+    flushSync();
+    expect(el.querySelector("figure")!.getAttribute("data-view")).toBe("table");
+    expect(onViewChange).toHaveBeenCalledWith("table");
+  });
+});
+
+describe("DonutChart and Sparkline", () => {
+  it("draws a slice per row", async () => {
+    const el = await render(DonutChart as never, {
+      label: "Visits",
+      data: [
+        { channel: "Direct", visits: 30 },
+        { channel: "Search", visits: 70 },
+      ],
+      index: "channel",
+      value: "visits",
+      locale: "en-US",
+    });
+    expect(el.querySelectorAll('path[class*="-segment"]')).toHaveLength(2);
+  });
+
+  it("names the sparkline with its trend", async () => {
+    const el = await render(Sparkline as never, {
+      label: "Revenue",
+      data: DATA,
+      value: "revenue",
+      locale: "en-US",
+    });
+    expect(el.querySelector(".sparkline")!.getAttribute("aria-label")).toBe(
+      "Revenue, rising from 1,200 to 1,310 over 3 points",
+    );
+    expect(lineColours(el)).toEqual(["var(--color-chart-1)"]);
+  });
+});

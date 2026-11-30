@@ -1,0 +1,130 @@
+<!-- The frame every chart shares, the same tree React's ChartFrame renders (charts-core's frame.ts documents it). The parity gate holds the two to it. -->
+<script setup lang="ts">
+import { toRef } from "vue";
+import { EmptyState, Skeleton } from "@ui-organized/vue";
+import {
+  CHART_CLASS,
+  CHART_TEXT,
+  chartKeyClass,
+  chartRootClass,
+  type ChartLegendItem,
+  type ChartSpec,
+  type ChartTableModel,
+  type ChartView,
+} from "@ui-organized/charts-core";
+import { usePlot } from "./usePlot.js";
+
+const props = withDefaults(
+  defineProps<{
+    kind: "line" | "area" | "bar" | "donut";
+    spec: ChartSpec;
+    label: string;
+    description?: string;
+    captionVisible?: boolean;
+    height: number;
+    legendLabel?: string;
+    view: ChartView;
+    tableToggle?: boolean;
+    tableToggleLabel?: string;
+    loading?: boolean;
+    legendItems: ChartLegendItem[] | null;
+    table: ChartTableModel;
+    isEmpty: boolean;
+  }>(),
+  {
+    description: undefined,
+    captionVisible: true,
+    legendLabel: CHART_TEXT.legendLabel,
+    tableToggle: true,
+    tableToggleLabel: CHART_TEXT.tableToggleLabel,
+    loading: false,
+  },
+);
+const emit = defineEmits<{ viewChange: [view: ChartView]; legendToggle: [key: string] }>();
+defineSlots<{ description?: () => unknown; empty?: () => unknown }>();
+
+// Bound to the plot box below by name; charts-core draws into it after mount.
+const plotEl = usePlot(toRef(props, "spec"));
+</script>
+
+<template>
+  <figure
+    :class="chartRootClass(props.kind)"
+    :data-view="props.view"
+    :aria-busy="props.loading ? 'true' : undefined"
+    :style="{ '--chart-height': `${props.height}px` }"
+  >
+    <figcaption
+      :class="
+        props.captionVisible ? CHART_CLASS.caption : `${CHART_CLASS.caption} ${CHART_CLASS.srOnly}`
+      "
+    >
+      <span :class="CHART_CLASS.label">{{ props.label }}</span>
+      <span v-if="$slots.description || props.description" :class="CHART_CLASS.description">
+        <slot name="description">{{ props.description }}</slot>
+      </span>
+    </figcaption>
+    <div v-if="props.legendItems || props.tableToggle" :class="CHART_CLASS.controls">
+      <ul v-if="props.legendItems" :class="CHART_CLASS.legend" :aria-label="props.legendLabel">
+        <li v-for="item in props.legendItems" :key="item.key">
+          <button
+            type="button"
+            :class="CHART_CLASS.legendItem"
+            :aria-pressed="!item.hidden"
+            :aria-disabled="item.locked ? 'true' : undefined"
+            :data-series="item.key"
+            @click="!item.locked && emit('legendToggle', item.key)"
+          >
+            <span
+              :class="chartKeyClass(item.shape)"
+              aria-hidden="true"
+              :style="{ '--chart-key-color': item.colorVar }"
+            />
+            <span :class="CHART_CLASS.legendLabel">{{ item.label }}</span>
+          </button>
+        </li>
+      </ul>
+      <button
+        v-if="props.tableToggle"
+        type="button"
+        :class="CHART_CLASS.viewToggle"
+        :aria-pressed="props.view === 'table'"
+        @click="emit('viewChange', props.view === 'table' ? 'chart' : 'table')"
+      >
+        {{ props.tableToggleLabel }}
+      </button>
+    </div>
+    <div v-if="props.loading && props.isEmpty" :class="CHART_CLASS.status">
+      <Skeleton variant="rounded" width="100%" height="100%" />
+    </div>
+    <div v-else-if="props.isEmpty" :class="CHART_CLASS.status">
+      <slot name="empty"><EmptyState size="sm" title="No data" /></slot>
+    </div>
+    <div ref="plotEl" :class="CHART_CLASS.plot" aria-hidden="true" />
+    <div :class="CHART_CLASS.tableWrap">
+      <table :class="CHART_CLASS.table">
+        <caption :class="CHART_CLASS.srOnly">
+          {{
+            props.label
+          }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ props.table.indexLabel }}</th>
+            <th v-for="column in props.table.columns" :key="column.key" scope="col">
+              {{ column.label }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in props.table.rows" :key="row.key">
+            <th scope="row">{{ row.header }}</th>
+            <td v-for="(cell, i) in row.cells" :key="props.table.columns[i]?.key ?? i">
+              {{ cell }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </figure>
+</template>

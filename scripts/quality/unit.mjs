@@ -70,6 +70,8 @@ const PACKAGES = [
   // mounts Unovis, and one adapter per framework.
   "@ui-organized/charts-core",
   "@ui-organized/react-charts",
+  "@ui-organized/svelte-charts",
+  "@ui-organized/vue-charts",
   "@ui-organized/marketing",
   // The SSR half of the cross-framework parity gate. The browser half needs a
   // browser, so it is a matrix entry of its own in ci.yml.
