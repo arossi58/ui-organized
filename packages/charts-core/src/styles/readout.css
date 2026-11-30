@@ -1,0 +1,61 @@
+/*
+ * The hover readout inside Unovis' tooltip. Values lead and are strong; names
+ * follow, quieter. Rows are keyed with the mark's shape, a line for lines and
+ * a square for bars and slices.
+ */
+.chart-readout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-01);
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+  color: var(--color-content-primary);
+}
+
+.chart-readout__title {
+  color: var(--color-content-secondary);
+}
+
+.chart-readout__rows {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: var(--spacing-space-005) var(--spacing-space-02);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chart-readout__row {
+  display: contents;
+}
+
+.chart-readout__key {
+  /* Set inline per row by readoutElement; the default covers a row without one. */
+  --chart-key-color: var(--color-chart-other);
+
+  background-color: var(--chart-key-color);
+}
+
+.chart-readout__key--line {
+  width: 12px;
+  height: 2px;
+  border-radius: 1px;
+}
+
+.chart-readout__key--rect {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.chart-readout__value {
+  font-weight: var(--type-weight-body-strong);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.chart-readout__label {
+  color: var(--color-content-secondary);
+}

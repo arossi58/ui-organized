@@ -76,6 +76,9 @@ const stylelint = run("pnpm", [
   // same rule, because a hard-coded color there breaks a theme just as
   // thoroughly.
   "packages/table-core/src/**/*.css",
+  // And the charts', which theme Unovis from tokens: a hard-coded colour
+  // there would survive every theme switch.
+  "packages/charts-core/src/**/*.css",
   "-f",
   "json",
   "-o",
@@ -163,6 +166,7 @@ if (!base) {
 // nothing had regenerated — a check that could not fail.
 run("pnpm", ["--filter", "@ui-organized/core", "gen:contract"]);
 run("pnpm", ["--filter", "@ui-organized/table-core", "gen:contract"]);
+run("pnpm", ["--filter", "@ui-organized/charts-core", "gen:contract"]);
 const contractDiff = run("git", [
   "diff",
   "--exit-code",
@@ -170,6 +174,7 @@ const contractDiff = run("git", [
   "packages/core/token-contract.json",
   "packages/react/token-contract.json",
   "packages/table-core/token-contract.json",
+  "packages/charts-core/token-contract.json",
 ]);
 if (contractDiff.status !== 0) console.log(contractDiff.stdout ?? "");
 /**

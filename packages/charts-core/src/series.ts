@@ -1,0 +1,140 @@
+import type { ChartColor, ChartDatum, ChartSeries } from "./types.js";
+
+/** How many categorical slots the palette has. A ninth series folds into "other". */
+export const CHART_SLOTS = 8;
+
+/** A series with its colour settled and its visibility known. */
+export interface ResolvedSeries extends ChartSeries {
+  color: ChartColor;
+  /** `var(--color-chart-N)`, ready for a mark's fill or stroke. */
+  colorVar: string;
+  hidden: boolean;
+}
+
+/** The CSS colour for a slot. Marks resolve it, so a theme change repaints with no re-render. */
+export function chartColorVar(color: ChartColor): string {
+  return `var(--color-chart-${color})`;
+}
+
+let warnedAboutSlots = false;
+
+/**
+ * Give every series its colour, by its place in the list.
+ *
+ * The colour follows the series, never its rank among the visible ones: hiding
+ * the second series leaves the third its own colour, so a reader who has
+ * learnt "orange is refunds" is never lied to by a filter. An explicit `color`
+ * wins, for a series that must keep its colour across charts with different
+ * sets.
+ *
+ * Past the eighth, series take the "other" grey rather than a generated ninth
+ * hue, which could not pass the palette's checks. A chart with that many series
+ * is usually better as small multiples, so development builds say so once.
+ */
+export function resolveSeries(
+  series: readonly ChartSeries[],
+  hidden: readonly string[] = [],
+): ResolvedSeries[] {
+  if (series.length > CHART_SLOTS && !warnedAboutSlots && isDevelopment()) {
+    warnedAboutSlots = true;
+    console.warn(
+      `@ui-organized/charts: ${series.length} series, but the palette has ${CHART_SLOTS} colours. ` +
+        `Series past the eighth are drawn in the "other" grey; consider small multiples instead.`,
+    );
+  }
+  return series.map((s, i) => {
+    const color: ChartColor = s.color ?? (i < CHART_SLOTS ? ((i + 1) as ChartColor) : "other");
+    return { ...s, color, colorVar: chartColorVar(color), hidden: hidden.includes(s.key) };
+  });
+}
+
+export function visibleSeries(resolved: readonly ResolvedSeries[]): ResolvedSeries[] {
+  return resolved.filter((s) => !s.hidden);
+}
+
+/**
+ * The hidden list after a legend click on `key`.
+ *
+ * It never hides the last visible series: an empty plot looks broken rather
+ * than filtered, and there would be nothing left to click back from.
+ */
+export function toggleHidden(
+  series: readonly ChartSeries[],
+  hidden: readonly string[],
+  key: string,
+): string[] {
+  if (hidden.includes(key)) return hidden.filter((k) => k !== key);
+  const visible = series.filter((s) => !hidden.includes(s.key));
+  if (visible.length <= 1) return [...hidden];
+  return [...hidden, key];
+}
+
+/** The label a folded slice or row takes, unless the adapter passes its own. */
+export const OTHER_LABEL = "Other";
+
+/**
+ * A donut's categories, folded to the palette.
+ *
+ * Each row is one category. Up to eight keep their own slot, in data order. Past
+ * that, the smallest are summed into one "Other" slice in the "other" grey, so
+ * the donut never cycles a colour or invents a hue. The order a reader sees is
+ * the data's own: sort the data first if size order is what you want.
+ */
+export interface DonutCategory {
+  key: string;
+  label: string;
+  value: number;
+  color: ChartColor;
+  colorVar: string;
+  hidden: boolean;
+}
+
+export function donutCategories(
+  data: readonly ChartDatum[],
+  index: string,
+  value: string,
+  hidden: readonly string[] = [],
+  otherLabel = OTHER_LABEL,
+): DonutCategory[] {
+  const rows = data.map((row) => ({
+    key: String(row[index]),
+    label: String(row[index]),
+    value: toNumber(row[value]) ?? 0,
+  }));
+  const keep = rows.length > CHART_SLOTS ? CHART_SLOTS - 1 : CHART_SLOTS;
+  let kept = rows;
+  let folded = 0;
+  if (rows.length > CHART_SLOTS) {
+    const bySize = [...rows].sort((a, b) => b.value - a.value);
+    const keepKeys = new Set(bySize.slice(0, keep).map((r) => r.key));
+    kept = rows.filter((r) => keepKeys.has(r.key));
+    folded = rows.filter((r) => !keepKeys.has(r.key)).reduce((sum, r) => sum + r.value, 0);
+  }
+  const out: DonutCategory[] = kept.map((r, i) => {
+    const color = (i + 1) as ChartColor;
+    return { ...r, color, colorVar: chartColorVar(color), hidden: hidden.includes(r.key) };
+  });
+  if (rows.length > CHART_SLOTS) {
+    out.push({
+      key: "__other",
+      label: otherLabel,
+      value: folded,
+      color: "other",
+      colorVar: chartColorVar("other"),
+      hidden: hidden.includes("__other"),
+    });
+  }
+  return out;
+}
+
+/** A row field as a finite number, or null for a gap. */
+export function toNumber(value: unknown): number | null {
+  if (value === null || value === undefined || value === "") return null;
+  const n = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+function isDevelopment(): boolean {
+  const g = globalThis as { process?: { env?: Record<string, string | undefined> } };
+  return g.process?.env?.NODE_ENV !== "production";
+}

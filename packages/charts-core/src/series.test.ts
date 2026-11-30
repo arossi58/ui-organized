@@ -1,0 +1,82 @@
+import { describe, expect, it } from "vitest";
+import {
+  chartColorVar,
+  donutCategories,
+  resolveSeries,
+  toggleHidden,
+  visibleSeries,
+} from "./series.js";
+
+const SERIES = [
+  { key: "a", label: "A" },
+  { key: "b", label: "B" },
+  { key: "c", label: "C" },
+];
+
+describe("resolveSeries", () => {
+  it("gives each series the slot of its position", () => {
+    expect(resolveSeries(SERIES).map((s) => s.colorVar)).toEqual([
+      "var(--color-chart-1)",
+      "var(--color-chart-2)",
+      "var(--color-chart-3)",
+    ]);
+  });
+
+  it("keeps every colour when one is hidden: colour follows the series, never its rank", () => {
+    const shown = visibleSeries(resolveSeries(SERIES, ["b"]));
+    expect(shown.map((s) => [s.key, s.colorVar])).toEqual([
+      ["a", "var(--color-chart-1)"],
+      ["c", "var(--color-chart-3)"],
+    ]);
+  });
+
+  it("lets an explicit slot win", () => {
+    expect(resolveSeries([{ key: "a", label: "A", color: 5 }])[0]!.colorVar).toBe(chartColorVar(5));
+  });
+
+  it("draws series past the eighth in the other grey, never a ninth hue", () => {
+    const many = Array.from({ length: 10 }, (_, i) => ({ key: `s${i}`, label: `S${i}` }));
+    const colours = resolveSeries(many).map((s) => s.color);
+    expect(colours).toEqual([1, 2, 3, 4, 5, 6, 7, 8, "other", "other"]);
+  });
+});
+
+describe("toggleHidden", () => {
+  it("hides and shows", () => {
+    expect(toggleHidden(SERIES, [], "a")).toEqual(["a"]);
+    expect(toggleHidden(SERIES, ["a"], "a")).toEqual([]);
+  });
+
+  it("never hides the last visible series", () => {
+    expect(toggleHidden(SERIES, ["a", "b"], "c")).toEqual(["a", "b"]);
+  });
+});
+
+describe("donutCategories", () => {
+  const rows = (n: number) => Array.from({ length: n }, (_, i) => ({ name: `c${i}`, v: n - i }));
+
+  it("gives each category its slot in data order", () => {
+    expect(donutCategories(rows(3), "name", "v").map((c) => c.color)).toEqual([1, 2, 3]);
+  });
+
+  it("folds the smallest into Other past eight, summing them", () => {
+    const cats = donutCategories(rows(10), "name", "v");
+    expect(cats).toHaveLength(8);
+    expect(cats.at(-1)).toMatchObject({
+      key: "__other",
+      label: "Other",
+      color: "other",
+      value: 3 + 2 + 1,
+    });
+    expect(cats.slice(0, 7).map((c) => c.color)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
+
+  it("keeps slots when a category is hidden", () => {
+    const cats = donutCategories(rows(3), "name", "v", ["c0"]);
+    expect(cats.map((c) => [c.key, c.color, c.hidden])).toEqual([
+      ["c0", 1, true],
+      ["c1", 2, false],
+      ["c2", 3, false],
+    ]);
+  });
+});

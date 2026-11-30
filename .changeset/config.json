@@ -14,6 +14,8 @@
       "@ui-organized/vue-table",
       "@ui-organized/svelte-table",
       "@ui-organized/angular-table",
+      "@ui-organized/charts-core",
+      "@ui-organized/react-charts",
       "@ui-organized/mcp"
     ]
   ],

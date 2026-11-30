@@ -1,0 +1,212 @@
+// @vitest-environment jsdom
+import * as React from "react";
+import { act } from "react";
+import { createRoot, hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { installChartTestDom } from "@ui-organized/charts-core/testing";
+import { BarChart, DonutChart, LineChart, Sparkline } from "./index.js";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+beforeAll(() => installChartTestDom(window));
+
+const DATA = [
+  { month: "Jan", revenue: 1200, refunds: 80 },
+  { month: "Feb", revenue: 1480, refunds: 95 },
+  { month: "Mar", revenue: 1310, refunds: 60 },
+];
+const SERIES = [
+  { key: "revenue", label: "Revenue" },
+  { key: "refunds", label: "Refunds" },
+];
+
+let host: HTMLElement;
+afterEach(() => host?.remove());
+
+async function render(ui: React.ReactElement) {
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  const root = createRoot(host);
+  await act(async () => root.render(ui));
+  await act(() => new Promise((r) => setTimeout(r, 50)));
+  return { root, host };
+}
+
+const lineColours = (el: Element) =>
+  [...el.querySelectorAll('path[class*="-linePath"]')].map((p) => p.getAttribute("stroke"));
+
+describe("server render", () => {
+  it("renders the frame and the table, and leaves the plot empty for the client", () => {
+    const html = renderToString(
+      <LineChart label="Revenue by month" data={DATA} index="month" series={SERIES} />,
+    );
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const figure = doc.querySelector("figure.chart.chart--line")!;
+    expect(figure.getAttribute("data-view")).toBe("chart");
+    expect(figure.querySelector("figcaption .chart__label")!.textContent).toBe("Revenue by month");
+    expect(figure.querySelector(".chart__plot")!.childElementCount).toBe(0);
+    expect(figure.querySelector(".chart__plot")!.getAttribute("aria-hidden")).toBe("true");
+    expect([...figure.querySelectorAll(".chart__legend-item")].map((b) => b.textContent)).toEqual([
+      "Revenue",
+      "Refunds",
+    ]);
+    const rows = [...figure.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows[0]).toEqual(["Jan", "1,200", "80"]);
+  });
+
+  it("hydrates without a mismatch, then draws", async () => {
+    const ui = (
+      <LineChart label="Revenue" data={DATA} index="month" series={SERIES} locale="en-US" />
+    );
+    host = document.createElement("div");
+    host.innerHTML = renderToString(ui);
+    document.body.appendChild(host);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    await act(async () => {
+      hydrateRoot(host, ui);
+    });
+    await act(() => new Promise((r) => setTimeout(r, 50)));
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+    expect(lineColours(host)).toEqual(["var(--color-chart-1)", "var(--color-chart-2)"]);
+  });
+});
+
+describe("legend", () => {
+  it("hides a series on click, keeps the other's colour, and drops it from the table", async () => {
+    const onChange = vi.fn();
+    await render(
+      <LineChart
+        label="Revenue"
+        data={DATA}
+        index="month"
+        series={SERIES}
+        onHiddenSeriesChange={onChange}
+      />,
+    );
+    const revenue = host.querySelector<HTMLButtonElement>(
+      '.chart__legend-item[data-series="revenue"]',
+    )!;
+    await act(async () => revenue.click());
+    await act(() => new Promise((r) => setTimeout(r, 50)));
+    expect(onChange).toHaveBeenCalledWith(["revenue"]);
+    expect(revenue.getAttribute("aria-pressed")).toBe("false");
+    expect(lineColours(host)).toEqual(["var(--color-chart-2)"]);
+    expect(
+      [...host.querySelectorAll(".chart__table thead th")].map((th) => th.textContent),
+    ).toEqual(["month", "Refunds"]);
+  });
+
+  it("will not hide the last visible series", async () => {
+    await render(
+      <LineChart
+        label="Revenue"
+        data={DATA}
+        index="month"
+        series={SERIES}
+        defaultHiddenSeries={["refunds"]}
+      />,
+    );
+    const revenue = host.querySelector<HTMLButtonElement>(
+      '.chart__legend-item[data-series="revenue"]',
+    )!;
+    expect(revenue.getAttribute("aria-disabled")).toBe("true");
+    await act(async () => revenue.click());
+    expect(revenue.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("is absent for a single series", async () => {
+    await render(
+      <BarChart label="Revenue" data={DATA} index="month" series={SERIES.slice(0, 1)} />,
+    );
+    expect(host.querySelector(".chart__legend")).toBeNull();
+  });
+});
+
+describe("view", () => {
+  it("toggles between the plot and the table", async () => {
+    const onViewChange = vi.fn();
+    await render(
+      <BarChart
+        label="Revenue"
+        data={DATA}
+        index="month"
+        series={SERIES}
+        onViewChange={onViewChange}
+      />,
+    );
+    const figure = host.querySelector("figure")!;
+    const toggle = host.querySelector<HTMLButtonElement>(".chart__view-toggle")!;
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    await act(async () => toggle.click());
+    expect(figure.getAttribute("data-view")).toBe("table");
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    expect(onViewChange).toHaveBeenCalledWith("table");
+  });
+});
+
+describe("states", () => {
+  it("keeps the drawn chart while it reloads, and marks the figure busy", async () => {
+    await render(<LineChart label="Revenue" data={DATA} index="month" series={SERIES} loading />);
+    expect(host.querySelector("figure")!.getAttribute("aria-busy")).toBe("true");
+    expect(host.querySelector(".chart__status")).toBeNull();
+    expect(lineColours(host)).toHaveLength(2);
+  });
+
+  it("shows a skeleton on a first load, with no data yet", async () => {
+    await render(<LineChart label="Revenue" data={[]} index="month" series={SERIES} loading />);
+    expect(host.querySelector(".chart__status [class*='skeleton']")).not.toBeNull();
+  });
+
+  it("shows the empty state for no data", async () => {
+    await render(
+      <LineChart
+        label="Revenue"
+        data={[]}
+        index="month"
+        series={SERIES}
+        empty={<p>Nothing yet</p>}
+      />,
+    );
+    expect(host.querySelector(".chart__status")!.textContent).toBe("Nothing yet");
+  });
+});
+
+describe("DonutChart", () => {
+  it("draws a slice per row, legends and tables them with their share", async () => {
+    const data = [
+      { channel: "Direct", visits: 30 },
+      { channel: "Search", visits: 70 },
+    ];
+    await render(
+      <DonutChart label="Visits" data={data} index="channel" value="visits" locale="en-US" />,
+    );
+    expect(host.querySelectorAll('path[class*="-segment"]').length).toBe(2);
+    expect(
+      [...host.querySelectorAll(".chart__key")].every((k) =>
+        k.classList.contains("chart__key--rect"),
+      ),
+    ).toBe(true);
+    const rows = [...host.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["Direct", "30", "30%"],
+      ["Search", "70", "70%"],
+    ]);
+  });
+});
+
+describe("Sparkline", () => {
+  it("names itself with its trend and draws one line", async () => {
+    await render(<Sparkline label="Revenue" data={DATA} value="revenue" locale="en-US" />);
+    const root = host.querySelector(".sparkline")!;
+    expect(root.getAttribute("role")).toBe("img");
+    expect(root.getAttribute("aria-label")).toBe(
+      "Revenue, rising from 1,200 to 1,310 over 3 points",
+    );
+    expect(lineColours(host)).toEqual(["var(--color-chart-1)"]);
+  });
+});

@@ -1,0 +1,75 @@
+import type * as React from "react";
+import type {
+  ChartColor,
+  ChartDatum,
+  ChartIndexFormat,
+  ChartSeries,
+  ChartValueFormat,
+  ChartView,
+} from "@ui-organized/charts-core";
+
+/**
+ * What every framed chart takes: its name, its frame, and how values read.
+ * The same names in Svelte, Vue and Angular.
+ */
+export interface ChartFrameProps extends Omit<
+  React.HTMLAttributes<HTMLElement>,
+  "title" | "children" | "defaultValue"
+> {
+  /**
+   * What the chart shows, as a short name ("Revenue by month"). Required: it is
+   * the figure's caption and the table's, and the plot itself is never read.
+   */
+  label: string;
+  /** A sentence under the label: the period, the unit, the takeaway. */
+  description?: React.ReactNode;
+  /** Show the caption. Off, it is still read, just not seen. Default true. */
+  captionVisible?: boolean;
+  /** Plot height in px. Default 240. */
+  height?: number;
+  /** `"auto"` (the default) shows a legend for two or more series and none for one. */
+  legend?: boolean | "auto";
+  /** The legend's accessible name. Default "Series". */
+  legendLabel?: string;
+  /** `"chart"` draws the plot; `"table"` shows the same data as a table in its place. */
+  view?: ChartView;
+  defaultView?: ChartView;
+  onViewChange?: (view: ChartView) => void;
+  /** Offer the table toggle. The table is in the page either way, for screen readers. Default true. */
+  tableToggle?: boolean;
+  /** The toggle's text. Default "Table". */
+  tableToggleLabel?: string;
+  /** Shows a skeleton in the plot's place and marks the figure busy. */
+  loading?: boolean;
+  /** Shown in the plot's place when `data` is empty. Default: a small "No data" empty state. */
+  empty?: React.ReactNode;
+  /** How values are written: Intl number options, or a function. */
+  valueFormat?: ChartValueFormat;
+  /** Locale for every number and date. Default: the browser's. */
+  locale?: string;
+  /** Hover readouts. They only ever repeat what the table holds. Default true. */
+  tooltip?: boolean;
+}
+
+/** Charts plotted against an index: line, area and bar. */
+export interface XYChartProps extends ChartFrameProps {
+  data: readonly ChartDatum[];
+  /** The field each row is placed by: a category, a number or a `Date`. */
+  index: string;
+  /** The index column's header in the table view. Default: `index`. */
+  indexLabel?: string;
+  /** The series to plot, in colour and legend order. */
+  series: readonly ChartSeries[];
+  /** Keys of series not drawn. The legend toggles them. */
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+  onHiddenSeriesChange?: (hidden: string[]) => void;
+  /** How index values are written on the axis, in the table and in the readout. */
+  indexFormat?: ChartIndexFormat;
+  /** Fix either end of the value axis; leave an end `undefined` for the data to set it. */
+  yDomain?: [number | undefined, number | undefined];
+  /** Gridlines across the value axis. Default true. */
+  grid?: boolean;
+}
+
+export type { ChartColor, ChartDatum, ChartIndexFormat, ChartSeries, ChartValueFormat, ChartView };

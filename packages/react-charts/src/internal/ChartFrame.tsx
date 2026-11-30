@@ -1,0 +1,154 @@
+import * as React from "react";
+import { EmptyState, Skeleton } from "@ui-organized/react";
+import {
+  CHART_CLASS,
+  CHART_TEXT,
+  chartKeyClass,
+  chartRootClass,
+  type ChartLegendItem,
+  type ChartTableModel,
+  type ChartView,
+} from "@ui-organized/charts-core";
+import type { ChartFrameProps } from "../types.js";
+
+interface FrameProps extends Omit<
+  ChartFrameProps,
+  "defaultView" | "onViewChange" | "valueFormat" | "locale" | "tooltip"
+> {
+  kind: "line" | "area" | "bar" | "donut";
+  view: ChartView;
+  onViewChange: (view: ChartView) => void;
+  /** Legend entries, or null for no legend. */
+  legendItems: ChartLegendItem[] | null;
+  onLegendToggle: (key: string) => void;
+  table: ChartTableModel;
+  isEmpty: boolean;
+  plotRef: React.Ref<HTMLDivElement>;
+}
+
+/**
+ * The markup every chart shares, in the order charts-core's `frame.ts`
+ * documents. Svelte, Vue and Angular render the same tree; the parity gate
+ * holds them to it.
+ */
+export function ChartFrame({
+  kind,
+  label,
+  description,
+  captionVisible = true,
+  height,
+  legendLabel = CHART_TEXT.legendLabel,
+  view,
+  onViewChange,
+  tableToggle = true,
+  tableToggleLabel = CHART_TEXT.tableToggleLabel,
+  loading,
+  empty,
+  legendItems,
+  onLegendToggle,
+  table,
+  isEmpty,
+  plotRef,
+  className,
+  style,
+  legend: _legend,
+  ...rest
+}: FrameProps) {
+  // A reload keeps the chart already drawn, dimmed by the stylesheet; only a
+  // first load, with no data yet, shows a skeleton in the plot's place.
+  const status =
+    loading && isEmpty ? (
+      <div className={CHART_CLASS.status}>
+        <Skeleton variant="rounded" width="100%" height="100%" />
+      </div>
+    ) : isEmpty ? (
+      <div className={CHART_CLASS.status}>{empty ?? <EmptyState size="sm" title="No data" />}</div>
+    ) : null;
+
+  return (
+    <figure
+      {...rest}
+      className={[chartRootClass(kind), className].filter(Boolean).join(" ")}
+      data-view={view}
+      aria-busy={loading || undefined}
+      style={
+        height ? ({ ...style, "--chart-height": `${height}px` } as React.CSSProperties) : style
+      }
+    >
+      <figcaption
+        className={
+          captionVisible ? CHART_CLASS.caption : `${CHART_CLASS.caption} ${CHART_CLASS.srOnly}`
+        }
+      >
+        <span className={CHART_CLASS.label}>{label}</span>
+        {description ? <span className={CHART_CLASS.description}>{description}</span> : null}
+      </figcaption>
+      {legendItems || tableToggle ? (
+        <div className={CHART_CLASS.controls}>
+          {legendItems ? (
+            <ul className={CHART_CLASS.legend} aria-label={legendLabel}>
+              {legendItems.map((item) => (
+                <li key={item.key}>
+                  <button
+                    type="button"
+                    className={CHART_CLASS.legendItem}
+                    aria-pressed={!item.hidden}
+                    aria-disabled={item.locked || undefined}
+                    data-series={item.key}
+                    onClick={() => {
+                      if (!item.locked) onLegendToggle(item.key);
+                    }}
+                  >
+                    <span
+                      className={chartKeyClass(item.shape)}
+                      aria-hidden="true"
+                      style={{ "--chart-key-color": item.colorVar } as React.CSSProperties}
+                    />
+                    <span className={CHART_CLASS.legendLabel}>{item.label}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {tableToggle ? (
+            <button
+              type="button"
+              className={CHART_CLASS.viewToggle}
+              aria-pressed={view === "table"}
+              onClick={() => onViewChange(view === "table" ? "chart" : "table")}
+            >
+              {tableToggleLabel}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      {status}
+      <div className={CHART_CLASS.plot} aria-hidden="true" ref={plotRef} />
+      <div className={CHART_CLASS.tableWrap}>
+        <table className={CHART_CLASS.table}>
+          <caption className={CHART_CLASS.srOnly}>{label}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{table.indexLabel}</th>
+              {table.columns.map((column) => (
+                <th scope="col" key={column.key}>
+                  {column.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {table.rows.map((row) => (
+              <tr key={row.key}>
+                <th scope="row">{row.header}</th>
+                {row.cells.map((cell, i) => (
+                  <td key={table.columns[i]?.key ?? i}>{cell}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </figure>
+  );
+}

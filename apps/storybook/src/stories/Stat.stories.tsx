@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card, CardBody, Meter, Stat } from "@ui-organized/react";
+import { Sparkline } from "@ui-organized/react-charts";
+import { DAILY } from "../chartData";
 
 const meta: Meta<typeof Stat> = {
   title: "Components/Data Display/Stat",
@@ -139,6 +141,24 @@ export const Sizes: Story = {
           />
         </div>
       ))}
+    </div>
+  ),
+};
+
+/** A Sparkline in the chart slot: the trend behind the number, named for screen readers. */
+export const WithSparkline: Story = {
+  render: () => (
+    <div style={{ maxWidth: 280 }}>
+      <Stat
+        label="Visits"
+        value="1,734"
+        delta="+8.2%"
+        trend="up"
+        description="vs last week"
+        chart={
+          <Sparkline label="Visits, last 30 days" data={DAILY} value="visits" locale="en-US" />
+        }
+      />
     </div>
   ),
 };

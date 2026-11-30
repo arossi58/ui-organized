@@ -66,6 +66,10 @@ const PACKAGES = [
   "@ui-organized/vue-table",
   "@ui-organized/svelte-table",
   "@ui-organized/angular-table",
+  // The charts follow the same shape (CHARTS.md): one framework-free core that
+  // mounts Unovis, and one adapter per framework.
+  "@ui-organized/charts-core",
+  "@ui-organized/react-charts",
   "@ui-organized/marketing",
   // The SSR half of the cross-framework parity gate. The browser half needs a
   // browser, so it is a matrix entry of its own in ci.yml.
