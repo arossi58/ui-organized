@@ -13,6 +13,7 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync, existsSync, globSync } from "node:fs";
 import { resolve, dirname } from "node:path";
+import { builtinModules } from "node:module";
 import { fileURLToPath } from "node:url";
 import { slugForFilePath } from "./slug.mjs";
 
@@ -209,9 +210,9 @@ const typecheck = run("pnpm", ["run", "typecheck:packages"]);
 if (typecheck.status !== 0) console.log(typecheck.stdout ?? "");
 record("typecheck", typecheck.status === 0, "packages/*, tooling/* and examples/* must typecheck");
 
-// ── 6. Undeclared workspace imports ──────────────────────────────────────────
+// ── 6. Undeclared imports ────────────────────────────────────────────────────
 /**
- * Every `@ui-organized/*` a package imports must be in its own manifest.
+ * Every package a package imports must be in its own manifest.
  *
  * This has now broken the build four times, always the same way and never
  * locally. pnpm hoists a copy into the workspace root, so an undeclared import
@@ -229,7 +230,28 @@ record("typecheck", typecheck.status === 0, "packages/*, tooling/* and examples/
  *
  * Type-only imports count. `import type` is erased from the JavaScript but not
  * from the declarations, which is exactly the case that shipped.
+ *
+ * Every package, not only `@ui-organized/*` ones. The fifth break was core's
+ * Stat importing `clsx`, which core does not declare. It resolved here from a
+ * stray `~/node_modules` outside the workspace (see the stray-global-modules
+ * note), so nothing local failed, while CI's clean install failed core's build
+ * in setup and took every job down with it for four days.
  */
+const BUILTINS = new Set(builtinModules);
+/**
+ * The package a bare specifier belongs to (`@ark-ui/svelte/navigation-menu` →
+ * `@ark-ui/svelte`), or null for a Node built-in, a `#` import map entry, or
+ * text that only looks like an import inside a string, which an npm name never
+ * spells (the CLI writes `@ui-organized\/react` in a pattern).
+ */
+function packageOf(specifier) {
+  if (specifier.startsWith("node:") || specifier.startsWith("#")) return null;
+  const parts = specifier.split("/");
+  const name = specifier.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
+  if (BUILTINS.has(name)) return null;
+  return /^(@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/.test(name) ? name : null;
+}
+
 const undeclared = [];
 for (const manifestPath of globSync("packages/*/package.json", { cwd: root })) {
   const dir = resolve(root, dirname(manifestPath));
@@ -252,12 +274,14 @@ for (const manifestPath of globSync("packages/*/package.json", { cwd: root })) {
     // `@ui-organized/cli`'s prose a dozen times, and the CLI resolves the
     // *user's* copy at runtime rather than importing its own.
     for (const m of text.matchAll(
-      /(?:^|\n)\s*(?:import|export)\s[^;]*?from\s*["'](@ui-organized\/[a-z0-9-]+)/g,
+      /(?:^|\n)\s*(?:import|export)\s[^;]*?from\s*["']([^"'./][^"']*)["']/g,
     )) {
-      used.add(m[1]);
+      const name = packageOf(m[1]);
+      if (name) used.add(name);
     }
-    for (const m of text.matchAll(/(?:^|\n)\s*import\s*["'](@ui-organized\/[a-z0-9-]+)/g)) {
-      used.add(m[1]);
+    for (const m of text.matchAll(/(?:^|\n)\s*import\s*["']([^"'./][^"']*)["']/g)) {
+      const name = packageOf(m[1]);
+      if (name) used.add(name);
     }
   }
   for (const name of used) {

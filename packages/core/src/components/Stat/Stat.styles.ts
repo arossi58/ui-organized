@@ -1,5 +1,7 @@
-import { clsx } from "clsx";
-import { cva, type VariantProps } from "class-variance-authority";
+// `cx` is clsx, re-exported by class-variance-authority. Core declares cva and
+// not clsx, so importing clsx directly built only where a stray copy outside
+// the workspace resolved it, and failed every clean install in CI.
+import { cva, cx, type VariantProps } from "class-variance-authority";
 import { cardStyles } from "../Card/Card.styles.js";
 import type { SystemGlyph } from "../../icons/systemGlyphs.js";
 
@@ -36,7 +38,7 @@ const CARD_PADDING: Record<StatSize, "sm" | "md" | "lg"> = { sm: "sm", md: "md",
 
 /** The Stat's classes: a Card's surface under the card variant, plus its own. */
 export function statClass(variant: "card" | "plain" = "card", size: StatSize = "md"): string {
-  return clsx(
+  return cx(
     variant === "card" && cardStyles({ padding: CARD_PADDING[size] }),
     statStyles({ variant, size }),
   );
