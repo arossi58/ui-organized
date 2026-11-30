@@ -182,30 +182,39 @@ export function DocsNav({ onNavigate }: DocsNavProps) {
   // here — flexing against that column is the same job in both.
   return (
     <>
-      {/* Jumps to any page; the filter below narrows the rail instead. In the
-          compact sheet it closes the sheet first, so the search is not opened
-          over a panel that is about to go. */}
-      <Button
-        intent="secondary"
-        size="sm"
-        className={styles.searchButton}
-        onClick={() => {
-          onNavigate?.();
-          openSearch();
-        }}
-      >
-        Jump to a page
-        <Kbd keys={["mod", "k"]} size="sm" />
-      </Button>
-      <SearchInput
-        label="Search components"
-        placeholder="Search…"
-        size="sm"
-        clearable
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        onClear={() => setQuery("")}
-      />
+      <div className={styles.searchRow}>
+        <SearchInput
+          label="Search components"
+          placeholder="Search…"
+          size="sm"
+          clearable
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onClear={() => setQuery("")}
+        />
+        {/* Jumps to any page; the filter it sits in narrows the rail instead.
+            Only the shortcut shows, laid over the field's end, so the button is
+            named for what it does. It is still a button, not a bare hint: on a
+            touch screen there is no ⌘K, and this is the only way in. While the
+            filter has text the field's clear button takes that spot, so the
+            hint steps aside. In the compact sheet it closes the sheet first, so
+            the search is not opened over a panel that is about to go. */}
+        {!query && (
+          <Button
+            intent="ghost"
+            size="sm"
+            aria-label="Jump to a page"
+            title="Jump to a page"
+            className={styles.searchButton}
+            onClick={() => {
+              onNavigate?.();
+              openSearch();
+            }}
+          >
+            <Kbd keys={["mod", "k"]} size="sm" />
+          </Button>
+        )}
+      </div>
 
       {/* The kit's `ScrollArea` rather than a bare `overflow-y: auto` — the
           native bar draws a bordered track that ignores the theme, and this is
