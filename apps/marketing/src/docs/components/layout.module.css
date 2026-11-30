@@ -48,11 +48,27 @@
    land on its Root: it owns the overflow, and these only give it the box to
    scroll inside. Padding goes on the content beneath, leaving the Root a plain
    box the viewport can fill and the overlay bar can run the height of. */
-/* Full width, label at the start and the ⌘K hint at the end. */
-.searchButton {
+/* The rail filter with the ⌘K jump-to-page button laid over its end. */
+.searchRow {
   flex: none;
-  justify-content: space-between;
-  width: 100%;
+  position: relative;
+}
+
+/* Pinned to the bottom-right so it covers the input, not the field's label
+   above it. A small button is the small input's height, and its own inline
+   padding puts the keys at the same inset as the field's end adornments. It
+   only shows while the filter is empty, so the placeholder is the only text it
+   could meet and the input needs no padding to clear it. */
+.searchButton {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+
+/* No fill in any state: over the input, a hover tint would read as a second
+   control boxed inside the field. Out-specifies ghost's hover/active fills. */
+.searchRow .searchButton {
+  background-color: transparent;
 }
 
 .sidebarScroll {

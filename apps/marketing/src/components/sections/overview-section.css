@@ -201,18 +201,109 @@
   color: var(--site-ink);
 }
 
-/* ── Card animation (WebM) ────────────────────────────────────────────────
-   Each card's art is a short WebM that builds its UI mockup and holds on the
-   finished frame. It fills the stage (contain-fit, matching the clip's aspect)
-   with a matching last-frame poster covering the gap before the first play. */
-.ov-video-scene {
+/* ── Card animation (inline SVG) ──────────────────────────────────────────
+   Each card's art is an animated SVG exported from Figma
+   (public/card-animations/), inlined by OverviewArtScene so it can read the
+   page's tokens. It fills the stage; the viewBox's default
+   preserveAspectRatio contain-fits it like the clip it replaced. */
+.ov-art {
+  width: 100%;
+  height: 100%;
+  /* Syntax colors for the Code card's source view: the export's hues in light,
+     a lighter step of each family in dark (all at least 5.8:1 on the panel). */
+  --ov-art-code-tag: var(--crimson-1500);
+  --ov-art-code-attr: var(--aqua-1300);
+  --ov-art-code-string: var(--mars-1300);
+}
+
+[data-theme="dark"] .ov-art {
+  --ov-art-code-tag: var(--crimson-900);
+  --ov-art-code-attr: var(--aqua-1000);
+  --ov-art-code-string: var(--mars-1000);
+}
+
+.ov-art svg {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  /* Nest inside the card's rounded top corners — a slightly tighter inner radius
-     than the card (24px) less the stage's space-03 inset reads as concentric. */
-  border-radius: var(--border-radius-medium, 12px);
+}
+
+/* The export bakes in the design system's light-mode values as literal colors.
+   Each is pointed back at the token it came from, so the art follows light/dark
+   and the brand picker like the rest of the site, and a re-export from the same
+   Figma file themes itself. A rule beats an SVG presentation attribute, but not
+   a CSS animation, so the colors the export animates (the Plugins card's hue
+   swatches, the Design card's selection ring) stay as drawn: they are the
+   art's subject, not its chrome. cardArt.test.ts fails on a color that is
+   neither mapped here nor listed there as authored. */
+
+/* The artboard: transparent, so the art sits on the card's own surface. */
+.ov-art [fill="white" i]:not(mask *) {
+  fill: transparent;
+}
+
+/* Panels: the form card, the Design card's property panels. */
+.ov-art [fill="#fcfcfc" i] {
+  fill: var(--color-surface-primary);
+}
+
+/* Ink: text, icons, the cursor, and the near-black fills Figma lays over a
+   surface at low opacity (input wells, the switch track, the range rail). Their
+   own fill-opacity is kept, so in dark they become the same light overlays
+   the design system's controls use. */
+.ov-art [fill="black" i],
+.ov-art [fill="#020202" i],
+.ov-art [fill="#030303" i] {
+  fill: var(--color-content-primary);
+}
+
+.ov-art [stroke="#030303" i] {
+  stroke: var(--color-content-primary);
+}
+
+.ov-art [fill="#353535" i] {
+  fill: var(--color-content-secondary);
+}
+
+.ov-art [fill="#545454" i] {
+  fill: var(--color-content-tertiary);
+}
+
+.ov-art [stroke="#969696" i] {
+  stroke: var(--color-border-data-entry);
+}
+
+.ov-art [stroke="#d1d1d1" i] {
+  stroke: var(--color-border-primary);
+}
+
+/* The cursor's outline: the opposite of its ink, so it reads in either theme. */
+.ov-art [stroke="#d9d9d9" i] {
+  stroke: var(--color-border-secondary);
+}
+
+/* Brand: the primary button and the range's filled track. */
+.ov-art [fill="#bc4900" i] {
+  fill: var(--color-interactive-primary-default);
+}
+
+/* What sits on a brand fill, and control thumbs: the design system paints both
+   with interactive-contents, which turns near-black on a light brand. */
+.ov-art [fill="#bc4900" i] ~ [fill="#fcfcfc" i],
+.ov-art [id*="thumb"][fill="#fcfcfc" i] {
+  fill: var(--color-interactive-contents);
+}
+
+.ov-art [fill="#a90027" i] {
+  fill: var(--ov-art-code-tag);
+}
+
+.ov-art [fill="#0077c6" i] {
+  fill: var(--ov-art-code-attr);
+}
+
+.ov-art [fill="#cd5613" i] {
+  fill: var(--ov-art-code-string);
 }
 
 /* ── Detail panel ─────────────────────────────────────────────────────────
