@@ -1,4 +1,5 @@
 import { type Page } from "@playwright/test";
+import type { ParityWindow } from "./harness.js";
 import { ANGULAR_COMPONENTS, SCENARIOS, type BrowserScenario } from "./scenarios/index.js";
 
 /**
@@ -136,6 +137,26 @@ export async function mountScenario(
     } catch (cause) {
       throw new Error(`${framework}: step ${JSON.stringify(step)} did not complete`, { cause });
     }
+  }
+
+  // The last step's render, before anything reads the page. See registerSettle
+  // in harness.ts for why only Angular has one to wait for.
+  try {
+    await page.evaluate(async (ms) => {
+      const settle = (window as ParityWindow).__paritySettle;
+      if (!settle) return;
+      let timer: number | undefined;
+      const late = new Promise((_, reject) => {
+        timer = window.setTimeout(() => reject(new Error(`not stable after ${ms}ms`)), ms);
+      });
+      try {
+        await Promise.race([settle(), late]);
+      } finally {
+        window.clearTimeout(timer);
+      }
+    }, 5_000);
+  } catch (cause) {
+    throw new Error(`${framework}: the page never settled after the last step`, { cause });
   }
 }
 

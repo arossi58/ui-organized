@@ -26,6 +26,25 @@ const ITEMS = [
   { value: "pricing", label: "Pricing", href: "/pricing" },
 ];
 
+/**
+ * Props for every scenario a click drives: the hover delay pushed past the end
+ * of the scenario.
+ *
+ * Playwright's click moves the mouse onto the trigger first, and that
+ * `pointerenter` starts zag's hover timer, `openDelay` long, which a click
+ * never cancels (the Angular port copies this). When the timer fires it opens
+ * the item outright. After one click that is harmless, since the item is
+ * already open. But "closed by a second click" can finish inside the 200ms
+ * default, and then the timer reopens the panel the second click closed. On
+ * CI that is what happened: the panel went to `closed`, came back `open`, and
+ * `awaitHidden` timed out.
+ *
+ * So the click scenarios test clicks alone, and hover is "opened on hover"'s
+ * job. A real user's double click inside the delay does reopen the panel, in
+ * all four libraries alike.
+ */
+const CLICKS_ONLY = { openDelay: 60_000 };
+
 const TRIGGER = part("navigation-menu", "trigger");
 const CONTENT = part("navigation-menu", "content");
 const LINK = part("navigation-menu", "link");
@@ -43,7 +62,7 @@ const scenarios: BrowserScenario[] = [
   {
     component: "NavigationMenu",
     name: "opened by a click",
-    props: { items: ITEMS },
+    props: { ...CLICKS_ONLY, items: ITEMS },
     steps: [
       { do: "click", target: TRIGGER },
       { do: "wait", target: OPEN },
@@ -53,7 +72,7 @@ const scenarios: BrowserScenario[] = [
   {
     component: "NavigationMenu",
     name: "closed by a second click",
-    props: { items: ITEMS },
+    props: { ...CLICKS_ONLY, items: ITEMS },
     steps: [
       { do: "click", target: TRIGGER },
       { do: "wait", target: OPEN },
@@ -79,7 +98,7 @@ const scenarios: BrowserScenario[] = [
     // fail is the `awaitFocus`, which waits on the second link in every library.
     component: "NavigationMenu",
     name: "arrow keys into the panel",
-    props: { items: ITEMS },
+    props: { ...CLICKS_ONLY, items: ITEMS },
     steps: [
       { do: "click", target: TRIGGER },
       { do: "wait", target: OPEN },
@@ -97,7 +116,7 @@ const scenarios: BrowserScenario[] = [
     // has to leave exactly what zag leaves.
     component: "NavigationMenu",
     name: "Escape from the panel",
-    props: { items: ITEMS },
+    props: { ...CLICKS_ONLY, items: ITEMS },
     steps: [
       { do: "click", target: TRIGGER },
       { do: "wait", target: OPEN },

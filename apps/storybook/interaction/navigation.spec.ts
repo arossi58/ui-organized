@@ -215,6 +215,13 @@ test.describe("NavigationMenu", () => {
     await product.click();
     await expect(product).toHaveAttribute("aria-expanded", "true");
     await expect(page.locator(content("product"))).toBeVisible();
+    // The click moved the pointer onto the trigger, which starts zag's hover
+    // timer (the 200ms `openDelay`), and no click cancels it. A second click
+    // inside that window is closed and then reopened by the timer, so let it
+    // fire first, while the panel is already open and it changes nothing. The
+    // parity harness hit this on CI; see CLICKS_ONLY in its NavigationMenu
+    // scenarios.
+    await page.waitForTimeout(500);
     await product.click();
     await expect(product).toHaveAttribute("aria-expanded", "false");
     await expect(page.locator(content("product"))).toBeHidden();
