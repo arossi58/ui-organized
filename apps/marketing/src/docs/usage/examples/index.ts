@@ -30,6 +30,11 @@ import { descriptionListExamples } from "./description-list";
 import { statExamples } from "./stat";
 import { itemExamples } from "./item";
 import { codeBlockExamples } from "./code-block";
+import { lineChartExamples } from "./line-chart";
+import { areaChartExamples } from "./area-chart";
+import { barChartExamples } from "./bar-chart";
+import { donutChartExamples } from "./donut-chart";
+import { sparklineExamples } from "./sparkline";
 import { drawerExamples } from "./drawer";
 import { navigationMenuExamples } from "./navigation-menu";
 import { appShellExamples } from "./app-shell";
@@ -119,6 +124,11 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   stat: statExamples,
   item: itemExamples,
   "code-block": codeBlockExamples,
+  "line-chart": lineChartExamples,
+  "area-chart": areaChartExamples,
+  "bar-chart": barChartExamples,
+  "donut-chart": donutChartExamples,
+  sparkline: sparklineExamples,
   drawer: drawerExamples,
   "navigation-menu": navigationMenuExamples,
   "app-shell": appShellExamples,

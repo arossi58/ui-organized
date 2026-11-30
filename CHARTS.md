@@ -1,8 +1,99 @@
 # Charts
 
-The chart packages (`@ui-organized/charts-core` plus one adapter per library) are
-being built in stages. This file grows with them; for now it records the part
-that already ships: the chart colour tokens.
+Line, area, bar and donut charts and a sparkline, drawn by
+[Unovis](https://unovis.dev) 1.8.1, in two packages so far:
+
+| Package                      | What it holds                                                                                                                                                                     |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@ui-organized/charts-core`  | The one Unovis mount every adapter shares, the series and colour model, formatters, the table-view and legend models, the hover readout, and the entire stylesheet. No framework. |
+| `@ui-organized/react-charts` | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `Sparkline`.                                                                                                                  |
+
+The Svelte, Vue and Angular adapters follow, built on the same core. All of them
+are in the 6.x lockstep (RELEASING.md).
+
+```ts
+import "@ui-organized/tokens/variables.css";
+import "@ui-organized/react/styles";
+import "@ui-organized/react-charts/styles"; // after the component styles
+```
+
+## How a chart is built
+
+Each adapter renders the chart's **frame** as its own markup: a `<figure>` with a
+`<figcaption>` (the label and description), a legend of toggle buttons, the table
+toggle, an empty plot box, and a real `<table>` of the same data. The plot box is
+`aria-hidden` and has its final height before anything is drawn, so a server
+render and the first client render match and the page does not move.
+
+After mount, the adapter hands the plot box to charts-core's
+`mountChart(element, spec)`, which returns `{ update(spec), destroy() }`. From
+there charts-core owns everything Unovis draws, so the plot is the same DOM in
+every library by construction. `frame.ts` documents the frame's class contract.
+
+- **Colour follows the series, never its rank.** `resolveSeries` gives each
+  series the slot of its position (or an explicit `color`); hiding one never
+  repaints the others. Past eight series, the rest take `--color-chart-other`;
+  a donut folds its smallest slices into one "Other" slice instead.
+- **The table is always in the document.** Visually hidden in chart view, it is
+  what a screen reader reads; the toggle shows it in the plot's place. Every
+  value a hover readout shows is in it, so the hover layer never gates a number.
+- **The readout is built with `textContent`**, never HTML: series names come from
+  data.
+- **The first frame draws without animation**; only updates move, and with
+  reduced motion they don't. A reload (`loading` with data) keeps the drawn
+  chart, dimmed; only a first load shows a skeleton.
+
+## Why not the official Unovis wrappers
+
+A spike measured each option (2026-11-30, Vite 5 production builds of a
+line-only app, gzip, framework runtime included):
+
+| Build                                  | Loaded JS     | What else ships                                                                |
+| -------------------------------------- | ------------- | ------------------------------------------------------------------------------ |
+| `@unovis/react` root import            | 92 KB         | a 485 KB `maplibre-gl-worker` asset nothing loads                              |
+| `@unovis/react` deep imports           | 93 KB         | nothing                                                                        |
+| `@unovis/vue` deep imports             | 73 KB         | nothing                                                                        |
+| `@unovis/svelte` deep imports          | 61 KB         | nothing (but the wrapper is Svelte 4 syntax)                                   |
+| `@unovis/angular` (`ng build`)         | 85 KB initial | about 1.16 MB gzip of lazy chunks: elk, maplibre, a three.js renderer, leaflet |
+| `@unovis/ts` deep imports (`ng build`) | 74 KB         | nothing                                                                        |
+
+Every wrapper's root imports the leaflet map component, whose
+`new URL("./maplibre-gl-worker.js", import.meta.url)` makes a bundler emit the
+worker before tree-shaking runs; the Angular wrapper is a single bundle that
+references every component, so every dynamic import becomes a chunk. So the
+charts drive `@unovis/ts` directly, through one mount in charts-core, and reach
+it through **deep entry points only** (`@unovis/ts/components/line`).
+
+That rule is enforced three times: eslint bans Unovis barrels and wrappers in
+the chart packages, charts-core's `purity.test.ts` bans them in source, and the
+charts smoke gate fails if leaflet, maplibre, WebGLRenderer or elk code, or a
+worker asset, reaches a consumer's production bundle.
+
+Other findings that shaped the code:
+
+- **Unovis' types don't resolve under `nodenext`**: its declaration files import
+  their siblings without extensions, so its classes reach TypeScript without
+  inherited members. `mount.ts` describes the methods it calls in two small
+  local interfaces; nothing Unovis-typed is exported.
+- **Dark mode**: Unovis switches palettes only on `html`/`body` markers. Our
+  themes are `[data-theme]` blocks with a dark `:root`, so `vis.css` sets every
+  `--vis-*` variable and its `--vis-dark-*` twin from semantic tokens on the
+  chart's root; a theme change repaints with no re-render.
+- **Fonts**: Unovis measures axis labels as it lays out, so a first mount while
+  the page's fonts are still loading waits for them.
+- **jsdom** draws a chart once `@ui-organized/charts-core/testing`'s
+  `installChartTestDom()` has stubbed the measuring APIs and reported reduced
+  motion (d3's transform interpolation needs an SVG API jsdom lacks).
+
+### Known deviations from the mark specs
+
+- **Horizontal bar labels**: Unovis' margin pass under-measures long category
+  labels on the y axis by around 15%. charts-core adds 16px of margin and lets
+  the plot's SVG overflow, so labels up to the 160px wrap width stay whole.
+- **No zero line** is drawn for negative values beyond the gridline at zero.
+- **Overlapping area washes** mix to a grey under the lower line, which is why
+  the guide keeps AreaChart to one or two series.
+- **Stacked areas** are not in this release.
 
 ## The palette
 

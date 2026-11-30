@@ -76,6 +76,8 @@ export interface LibraryScanConfig {
 export const ROOTS: { pkg: string; index: string }[] = [
   { pkg: "@ui-organized/react", index: "packages/react/src/index.ts" },
   { pkg: "@ui-organized/react-table", index: "packages/react-table/src/index.ts" },
+  // The charts, for the same reason: their own package, scanned in the same pass.
+  { pkg: "@ui-organized/react-charts", index: "packages/react-charts/src/index.ts" },
 ];
 
 /**

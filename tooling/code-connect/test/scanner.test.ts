@@ -267,10 +267,13 @@ describe("scanLibrary — Svelte and Vue, from their own source", () => {
   const byName = (list: typeof svelte, name: string) => list.find((s) => s.codeName === name);
 
   it("covers the same component set as React, bar React-only plumbing", () => {
+    // The charts land in React first (CHARTS.md has the PR stack). The Svelte
+    // and Vue ports are the next PR, which empties this list.
+    const NOT_YET_PORTED = ["AreaChart", "BarChart", "DonutChart", "LineChart", "Sparkline"];
     const react = new Set(scanned.map((s) => s.codeName));
     for (const list of [svelte, vue]) {
       const missing = [...react].filter((n) => !list.some((s) => s.codeName === n));
-      expect(missing).toEqual(["TableProvider"]);
+      expect(missing.sort()).toEqual(["TableProvider", ...NOT_YET_PORTED].sort());
     }
   });
 

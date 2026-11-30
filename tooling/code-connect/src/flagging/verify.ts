@@ -36,7 +36,7 @@ import { ANNOTATION_MARKER } from "./annotation.js";
 const require = createRequire(import.meta.url);
 
 const PACKAGES = {
-  react: ["@ui-organized/react", "@ui-organized/react-table"],
+  react: ["@ui-organized/react", "@ui-organized/react-table", "@ui-organized/react-charts"],
   svelte: ["@ui-organized/svelte", "@ui-organized/svelte-table"],
   vue: ["@ui-organized/vue", "@ui-organized/vue-table"],
   angular: ["@ui-organized/angular", "@ui-organized/angular-table"],

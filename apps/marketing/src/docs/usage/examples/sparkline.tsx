@@ -1,0 +1,55 @@
+import { Stat } from "@ui-organized/react";
+import { Sparkline } from "@ui-organized/react-charts";
+import { WEEKS } from "./chartSamples";
+import type { UsageExampleSet } from "./types";
+
+export const sparklineExamples: UsageExampleSet = {
+  "with-stat": {
+    layout: "padded",
+    Do: () => (
+      <div style={{ maxWidth: 240 }}>
+        <Stat
+          label="Visits"
+          value="1,640"
+          delta="+6.4%"
+          trend="up"
+          description="vs last week"
+          chart={
+            <Sparkline label="Visits, last 12 weeks" data={WEEKS} value="visits" locale="en-US" />
+          }
+        />
+      </div>
+    ),
+    // A trend with nothing to read it against.
+    Dont: () => (
+      <div style={{ maxWidth: 240 }}>
+        <Sparkline label="Visits, last 12 weeks" data={WEEKS} value="visits" locale="en-US" />
+      </div>
+    ),
+  },
+
+  label: {
+    layout: "padded",
+    Do: () => (
+      <div style={{ maxWidth: 240 }}>
+        <Stat
+          label="Visits"
+          value="1,640"
+          chart={
+            <Sparkline label="Visits, last 12 weeks" data={WEEKS} value="visits" locale="en-US" />
+          }
+        />
+      </div>
+    ),
+    // "Visits" alone: over a day, a week or a year?
+    Dont: () => (
+      <div style={{ maxWidth: 240 }}>
+        <Stat
+          label="Visits"
+          value="1,640"
+          chart={<Sparkline label="Visits" data={WEEKS} value="visits" locale="en-US" />}
+        />
+      </div>
+    ),
+  },
+};

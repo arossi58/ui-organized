@@ -1,0 +1,94 @@
+import { BarChart } from "@ui-organized/react-charts";
+import { PLANS, QUARTERS } from "./chartSamples";
+import type { UsageExampleSet } from "./types";
+
+const REGIONS = [
+  { region: "North America", seats: 4_200 },
+  { region: "Asia Pacific", seats: 2_900 },
+  { region: "Latin America", seats: 1_300 },
+];
+
+export const barChartExamples: UsageExampleSet = {
+  layout: {
+    layout: "padded",
+    Do: () => (
+      <BarChart
+        label="Revenue and costs"
+        data={QUARTERS}
+        index="quarter"
+        series={[
+          { key: "revenue", label: "Revenue" },
+          { key: "costs", label: "Costs" },
+        ]}
+        height={160}
+        locale="en-US"
+      />
+    ),
+    // Costs float on top of revenue, so they cannot be compared to it.
+    Dont: () => (
+      <BarChart
+        label="Revenue and costs"
+        data={QUARTERS}
+        index="quarter"
+        series={[
+          { key: "revenue", label: "Revenue" },
+          { key: "costs", label: "Costs" },
+        ]}
+        layout="stacked"
+        height={160}
+        locale="en-US"
+      />
+    ),
+  },
+
+  orientation: {
+    layout: "padded",
+    Do: () => (
+      <BarChart
+        label="Seats by region"
+        data={REGIONS}
+        index="region"
+        series={[{ key: "seats", label: "Seats" }]}
+        orientation="horizontal"
+        height={160}
+        locale="en-US"
+      />
+    ),
+    // Long names squeezed under narrow columns.
+    Dont: () => (
+      <BarChart
+        label="Seats by region"
+        data={REGIONS}
+        index="region"
+        series={[{ key: "seats", label: "Seats" }]}
+        height={160}
+        locale="en-US"
+      />
+    ),
+  },
+
+  order: {
+    layout: "padded",
+    Do: () => (
+      <BarChart
+        label="Seats by plan"
+        data={PLANS}
+        index="plan"
+        series={[{ key: "seats", label: "Seats" }]}
+        height={160}
+        locale="en-US"
+      />
+    ),
+    // No order, so the reader has to scan for the largest.
+    Dont: () => (
+      <BarChart
+        label="Seats by plan"
+        data={[PLANS[1]!, PLANS[2]!, PLANS[0]!]}
+        index="plan"
+        series={[{ key: "seats", label: "Seats" }]}
+        height={160}
+        locale="en-US"
+      />
+    ),
+  },
+};

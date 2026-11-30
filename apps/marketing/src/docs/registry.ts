@@ -169,6 +169,7 @@ export const CATEGORY_ORDER = [
   "Disclosure",
   "Feedback",
   "Data Display",
+  "Charts",
   "Layout",
 ] as const;
 

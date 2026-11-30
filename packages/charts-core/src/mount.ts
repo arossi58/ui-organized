@@ -24,7 +24,6 @@ import { Donut } from "@unovis/ts/components/donut";
 import { Axis } from "@unovis/ts/components/axis";
 import { Crosshair } from "@unovis/ts/components/crosshair";
 import { Tooltip } from "@unovis/ts/components/tooltip";
-import { clearTextMeasurementCache } from "@unovis/ts/utils/text-measure";
 import type { CurveType } from "@unovis/ts/types/curve";
 import type { Orientation } from "@unovis/ts/types/position";
 
@@ -446,21 +445,6 @@ function createXY(element: HTMLElement, first: XYChartSpec): Instance {
       build.data,
     ),
   );
-  // Webfonts load lazily, when text first uses them, and the axis labels are
-  // often that text. Unovis measures label widths in whatever face is loaded
-  // and caches them twice: per string in a global text-width cache, and per
-  // axis as the margin it derived. Measured in the fallback face, the real face
-  // then draws wider, cutting off the start of the longest labels ("orth
-  // America"). So a font arriving clears the width cache, gives each axis a
-  // fresh config object (which is what invalidates its margin), and redraws.
-  const fonts = element.ownerDocument.fonts as FontFaceSet | undefined;
-  const remeasure = () => {
-    clearTextMeasurementCache();
-    xAxis.setConfig({ ...build.xAxis } as never);
-    yAxis.setConfig({ ...build.yAxis } as never);
-    container.render(0);
-  };
-  fonts?.addEventListener?.("loadingdone", remeasure);
   return {
     structure: build.structure,
     update(spec) {
@@ -481,7 +465,6 @@ function createXY(element: HTMLElement, first: XYChartSpec): Instance {
       container.setData(build.data as never);
     },
     destroy() {
-      fonts?.removeEventListener?.("loadingdone", remeasure);
       container.destroy();
     },
   };

@@ -56,7 +56,8 @@
     "dev": "tsup --watch",
     "test": "vitest run",
     "lint": "eslint src/",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:smoke": "node ../../scripts/smoke-charts.mjs react"
   },
   "peerDependencies": {
     "@ui-organized/react": ">=6.0.0",
