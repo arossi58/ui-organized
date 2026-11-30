@@ -12,7 +12,7 @@ import "@ui-organized/angular/overlay.css";
 // notice, since it captures `data-` and `aria-` attributes and not `style`,
 // and the virtualizer's spacer heights live in inline styles.
 import "@ui-organized/angular-table/styles";
-import { caseFromUrl, mountPoint, signalReady } from "./harness.js";
+import { caseFromUrl, mountPoint, registerSettle, signalReady } from "./harness.js";
 import { PARITY_PROPS } from "./fixtures/angular/parity-props.js";
 import { angularFixtureFor } from "./fixtures/angular/index.js";
 
@@ -39,12 +39,15 @@ mount.setAttribute("data-angular-root", "");
 bootstrapApplication(angularFixtureFor(component), {
   providers: [provideZonelessChangeDetection(), { provide: PARITY_PROPS, useValue: props }],
 })
-  .then(() => {
+  .then((app) => {
     // Both are marks left by the framework on the element it took over, not
     // anything a component rendered. Vue's `data-v-app` gets the same treatment
     // in entry-vue.ts.
     mount.removeAttribute("data-angular-root");
     mount.removeAttribute("ng-version");
+    // Zoneless, a scheduled render is a pending task, so this resolves only
+    // once the last step's render has happened. See registerSettle.
+    registerSettle(() => app.whenStable());
     signalReady();
   })
   .catch((error) => {

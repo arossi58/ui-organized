@@ -36,6 +36,28 @@ export function signalReady(): void {
   });
 }
 
+/**
+ * A framework's own "finished rendering", for the one that needs to say so.
+ *
+ * React, Svelte and Vue render an event's result before the browser's next
+ * task: React's discrete events take the sync lane, and Svelte and Vue flush
+ * on a microtask. Zoneless Angular schedules its render on a timer-or-frame
+ * race, so a Playwright step can land between a keystroke and the render it
+ * causes. A wait that an earlier state also satisfies then passes early, and
+ * the capture records that state. CommandMenu's "typing filters" did exactly
+ * this on CI: four keys typed, and Angular still showing what "o" matched.
+ *
+ * `mountScenario` awaits this after the last step. Only Angular registers one,
+ * because only Angular can be caught mid-render.
+ */
+export function registerSettle(settle: () => Promise<unknown>): void {
+  (window as ParityWindow).__paritySettle = settle;
+}
+
+export interface ParityWindow extends Window {
+  __paritySettle?: () => Promise<unknown>;
+}
+
 export function mountPoint(): HTMLElement {
   const el = document.getElementById("mount");
   if (!el) throw new Error("parity harness: #mount is missing");
