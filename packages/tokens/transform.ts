@@ -241,6 +241,7 @@ function transformSemanticTokens(tokens: FigmaTree): void {
   // Write each semantic group to its own file
   const fileMap: Record<string, string> = {
     "color-border":      "semantic/color-border.json",
+    "color-chart":       "semantic/color-chart.json",
     "color-interactive": "semantic/color-interactive.json",
     "color-content":     "semantic/color-content.json",
     "color-status":      "semantic/color-status.json",

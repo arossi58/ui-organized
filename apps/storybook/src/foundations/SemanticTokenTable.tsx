@@ -45,6 +45,12 @@ const CATEGORIES: Array<{ key: string; label: string; blurb: string }> = [
     blurb:
       "Feedback colors — each with a base tone, a tinted background, and an on-background content tone.",
   },
+  {
+    key: "chart",
+    label: "Chart",
+    blurb:
+      "Data colors — eight series hues in a fixed order, a gray for folded series, and the grid and axis lines.",
+  },
 ];
 
 /** Role of each semantic group (longest matching prefix of the token name). */
@@ -83,6 +89,11 @@ const GROUP_ROLES: Record<string, string> = {
   "status-caution": "Caution status.",
   "status-warning": "Warning status.",
   "status-error": "Error / danger status.",
+
+  chart: "Series color, assigned in this order and never cycled.",
+  "chart-other": "Series folded into \"Other\", past the eighth.",
+  "chart-grid": "Gridlines behind the data.",
+  "chart-axis": "Axis and baseline rules.",
 };
 
 /** Refinement appended for a recognised state / variant suffix. */

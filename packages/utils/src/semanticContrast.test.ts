@@ -49,6 +49,12 @@ const PAIRS: Array<[string, string[], number]> = [
     4.5,
   ],
   ["--color-interactive-focus", BEDS, 3],
+  // Charts. Slot 1 is every single-series chart's colour, so it holds the 3:1
+  // a graphic needs on its own; slots 2-8 lean on the legend and the table view
+  // for relief (chartPalette.test.ts). "Other" follows the neutral, so it is
+  // checked across every neutral here.
+  ["--color-chart-1", BEDS, 3],
+  ["--color-chart-other", BEDS, 3],
 ];
 // `--color-border-primary` is deliberately absent: it draws decorative dividers
 // (cards, tabs, menus) at ~1.3–1.5:1, and WCAG 1.4.11 only requires 3:1 for a

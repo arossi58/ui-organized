@@ -30,6 +30,7 @@ const MODES = {
 
 const FILES = [
   "color-border.json",
+  "color-chart.json",
   "color-content.json",
   "color-interactive.json",
   "color-status.json",

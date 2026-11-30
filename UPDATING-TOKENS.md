@@ -51,7 +51,7 @@ All under `packages/tokens/src/`:
 | --------------------- | --------------------------------------------------- | -------------------------------------------------- |
 | Primitive palette     | `primitive/core-color.json`                         | Generated ramps (aqua…waterloo), 24 steps each     |
 | Brand alias           | `primitive/brand.json`                              | `brand.*` → `{mars.*}` (the chosen brand family)   |
-| Semantic color — dark | `semantic/color-{border,interactive,content,status,surface}.json` | Dark is the **base** (`:root`), because `DEFAULT_THEME="dark"`. (`content` = the merged text+icon foreground group) |
+| Semantic color — dark | `semantic/color-{border,chart,interactive,content,status,surface}.json` | Dark is the **base** (`:root`), because `DEFAULT_THEME="dark"`. (`content` = the merged text+icon foreground group) |
 | Semantic color — light| `themes/light/color-*.json`                         | Light is an **override** block (`[data-theme=light]`) |
 | Typography            | `typography/{font-families,font-size,line-height,font-weight}.json` | |
 | Spacing               | `semantic/spacing.json`                             | |
@@ -76,6 +76,13 @@ References use `{family.step}`, e.g. `{grey.1400}`, `{brand.1400}`,
 `{crimson.1500}`.
 
 ---
+
+> **Chart colors are chosen, not picked.** `color-chart.json` holds the eight
+> series hues in a fixed order. They were snapped onto the nearest core families
+> and checked for colour-blind separation between neighbours, so moving one a
+> step or swapping two can make series indistinguishable without any screenshot
+> showing it. `packages/utils/src/chartPalette.test.ts` re-runs those checks;
+> CHARTS.md explains how to re-choose a slot.
 
 ## Where each semantic color lives (Path B — the builder)
 

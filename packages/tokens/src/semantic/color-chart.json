@@ -1,0 +1,48 @@
+{
+  "color-chart": {
+    "1": {
+      "$type": "color",
+      "$value": "{aqua.1300}"
+    },
+    "2": {
+      "$type": "color",
+      "$value": "{meteor.1200}"
+    },
+    "3": {
+      "$type": "color",
+      "$value": "{scooter.1300}"
+    },
+    "4": {
+      "$type": "color",
+      "$value": "{dough.1300}"
+    },
+    "5": {
+      "$type": "color",
+      "$value": "{passion.1000}"
+    },
+    "6": {
+      "$type": "color",
+      "$value": "{malachite.1500}"
+    },
+    "7": {
+      "$type": "color",
+      "$value": "{lapis.800}"
+    },
+    "8": {
+      "$type": "color",
+      "$value": "{cinnabar.1300}"
+    },
+    "other": {
+      "$type": "color",
+      "$value": "{grey.1500}"
+    },
+    "grid": {
+      "$type": "color",
+      "$value": "{grey.2000}"
+    },
+    "axis": {
+      "$type": "color",
+      "$value": "{grey.1900}"
+    }
+  }
+}
