@@ -16,6 +16,15 @@
  * Run after publishing a release, and commit the result:
  *   pnpm generate:release-dates
  *
+ * `--unreleased` also dates every publishable package whose current version
+ * has no tag yet, as today. `pnpm version-packages` runs it, so the Version
+ * Packages PR already carries the date of the release it is about to become.
+ * That matters because production is deployed from the site CI built *before*
+ * the publish (deploy-production.yml promotes staging's artifact), so a date
+ * that only arrived with the tags would reach uiorganized.com one release late.
+ * Once a tag exists it wins, being the record of when the publish happened; the
+ * plain run above only changes anything when the publish fell on another day.
+ *
  * Every `@ui-organized/*` tag is emitted, not just the two packages the docs
  * page reads today — the extra entries cost a few hundred bytes and mean adding
  * a package to the page later needs no change here.
@@ -85,7 +94,27 @@ function compareVersions(a, b) {
   return aPre < bPre ? -1 : 1;
 }
 
-const data = sortDeep(readTags());
+/**
+ * `--unreleased`: today's date for each publishable package at a version git
+ * has no tag for. Publishable is the rule `changeset publish` applies (and
+ * check-published.mjs): every workspace package without `"private": true`, read
+ * from pnpm because `packs/` publishes too. Tag dates already present win.
+ */
+function addUnreleased(byPackage) {
+  const today = new Date().toISOString().slice(0, 10);
+  const out = execFileSync("pnpm", ["list", "--recursive", "--depth", "-1", "--json"], {
+    cwd: ROOT,
+    encoding: "utf8",
+  });
+  for (const { name, version, private: isPrivate } of JSON.parse(out)) {
+    if (!name || !version || isPrivate || !TAG.test(`${name}@${version}`)) continue;
+    (byPackage[name] ??= {})[version] ??= today;
+  }
+}
+
+const byPackage = readTags();
+if (process.argv.includes("--unreleased")) addUnreleased(byPackage);
+const data = sortDeep(byPackage);
 const json = `${JSON.stringify(data, null, 2)}\n`;
 
 let existing = null;

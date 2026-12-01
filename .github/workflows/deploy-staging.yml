@@ -1,11 +1,18 @@
 name: Deploy staging
 
 # Manual deploy to the `staging` environment (staging.uiorganized.com).
+# Every green CI run on main already deploys staging (ci-report.yml), so this is
+# for putting some other ref there by hand, such as a branch to check before it
+# merges. The next main run replaces it.
+#
 # Triggered by hand (Actions tab → "Run workflow", or `gh workflow run
-# deploy-staging.yml`). Unlike production/preview — which consume the artifact a
-# prior CI run already built — an arbitrary manual dispatch has no upstream run to
+# deploy-staging.yml`). Unlike the automatic deploys, which consume the artifact a
+# prior CI run already built, an arbitrary manual dispatch has no upstream run to
 # source from, so it builds the site itself. Maintainer-only (it holds the
 # Cloudflare credentials), so building trusted checked-out code here is fine.
+#
+# The concurrency group is shared with ci-report.yml's staging job, so the two
+# queue rather than race.
 on:
   workflow_dispatch:
     inputs:
@@ -30,6 +37,29 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
 
+      # Staging is password-protected (workers/staging-gate.js), so there is no
+      # point building a site that could only be deployed unlocked. Checked
+      # first, before the long build.
+      - name: Check the staging password is set
+        env:
+          STAGING_PASSWORD: ${{ secrets.STAGING_PASSWORD }}
+        run: |
+          if [ -z "$STAGING_PASSWORD" ]; then
+            echo "::error::Staging is password-protected and the STAGING_PASSWORD repository secret is not set. Add it under Settings → Secrets and variables → Actions, then re-run."
+            exit 1
+          fi
+
+      # The ref being deployed may predate the password gate, and its
+      # wrangler.jsonc would then deploy staging unlocked. The hosting config
+      # and the gate always come from this workflow's own commit (the branch it
+      # was dispatched from, normally main), whatever ref the site is built from.
+      - name: Use this workflow's wrangler config and staging gate
+        env:
+          TRUSTED: ${{ github.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$TRUSTED"
+          git checkout FETCH_HEAD -- wrangler.jsonc workers
+
       - name: Set up workspace
         uses: ./.github/actions/setup
 
@@ -47,8 +77,15 @@ jobs:
 
       # wrangler is a root devDependency; the setup action already ran
       # `pnpm install`, so invoke it directly. It reads the credentials from env.
+      # `--secrets-file` uploads the gate's password with the deploy, as
+      # .github/actions/deploy-site does; the file stays in RUNNER_TEMP, outside
+      # the _site/ that gets uploaded.
       - name: Deploy to staging
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm exec wrangler deploy --env staging
+          STAGING_PASSWORD: ${{ secrets.STAGING_PASSWORD }}
+        run: |
+          file="$RUNNER_TEMP/staging-secrets.json"
+          node -e 'process.stdout.write(JSON.stringify({ STAGING_PASSWORD: process.env.STAGING_PASSWORD }))' > "$file"
+          pnpm exec wrangler deploy --env staging --secrets-file "$file"

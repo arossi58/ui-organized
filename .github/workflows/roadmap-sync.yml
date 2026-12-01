@@ -66,8 +66,9 @@ jobs:
       # A push made with the default GITHUB_TOKEN does NOT trigger other
       # workflows (GitHub's recursion guard), so CI won't fire on the commit
       # above. Dispatch it explicitly — workflow_dispatch is exempt from that
-      # guard. ci-report.yml then deploys the fresh roadmap.json to production
-      # (its guard accepts workflow_dispatch runs on main).
+      # guard. ci-report.yml then deploys the fresh roadmap.json to staging
+      # (its guard accepts workflow_dispatch runs on main). Production picks it
+      # up with the next release, like every other change on main.
       #
       # `full=false` because a roadmap edit cannot break a component: CI tests
       # only what changed since main was last green, which for roadmap.json is

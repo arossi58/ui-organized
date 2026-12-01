@@ -113,9 +113,10 @@ marked ready.
   A merge verifies only if main was green just before it and the PR's latest run
   passed after main last moved. A merge made while that run was still going
   (#36) falls back to narrowing.
-- **The production docs' test status comes from main's last full run**, cached by
+- **The deployed docs' test status comes from main's last full run**, cached by
   commit (`test-status-full-<sha>`), not from narrowed runs, which would blank
-  every component they skipped. It lags main by at most a day.
+  every component they skipped. Staging's lags main by at most a day;
+  production's is whatever staging had when the last release promoted it.
 - `roadmap-sync.yml` dispatches CI with `full=false`; a manual dispatch is full.
 
 - `QUALITY_COMPONENTS` — comma-separated slugs. Read in **one place per harness**:
@@ -155,6 +156,14 @@ are deliberately out of its allowlist in `store.ts`.
 
 ## Gotchas that waste tokens if forgotten
 
+- **A green run on main deploys staging, not production.** uiorganized.com
+  changes only when `release.yml` publishes to npm, which promotes the `site`
+  artifact CI built for that commit (`deploy-production.yml`). A fix that is
+  "merged but not live" is usually waiting for a release, not broken. The
+  manual Promote to production workflow skips the release, and takes every
+  unreleased change on main with it. Staging sits behind HTTP Basic Auth
+  (`workers/staging-gate.js`, password = the `STAGING_PASSWORD` repo secret),
+  so a request without credentials gets a 401, not the site.
 - **CI runs steps as root inside the Playwright container, but `$HOME`
   (`/github/home`) belongs to `pwuser`.** That uid mismatch has broken two
   unrelated things, and the errors named neither: git refused the checkout

@@ -1,7 +1,8 @@
 {
   // Cloudflare Workers static-asset hosting for the UI Organized site.
-  // This is an ASSETS-ONLY Worker: it has no `main` script, so it must NOT
+  // Production is an ASSETS-ONLY Worker: it has no `main` script, so it must NOT
   // declare an `assets.binding` (a binding is only useful alongside `main`).
+  // Staging is the exception (env.staging below): a password gate runs first.
   //
   // The asset directory `./_site` is assembled by scripts/assemble-site.mjs
   // (invoked from the .github/actions/build-site composite action) — it is
@@ -9,9 +10,13 @@
   // needs it to exist locally; run the assemble script first.
   //
   // Deploys are driven by CI, never by hand:
-  //   - PR previews      → ci-report.yml runs `wrangler versions upload`
-  //   - production (main) → ci-report.yml runs `wrangler deploy`
-  //   - staging (manual)  → deploy-staging.yml runs `wrangler deploy --env staging`
+  //   - PR previews          → ci-report.yml runs `wrangler versions upload`
+  //   - staging (main)       → ci-report.yml runs `wrangler deploy --env staging`
+  //                            after every green CI run on main
+  //   - production (release) → deploy-production.yml runs `wrangler deploy` on the
+  //                            artifact staging got, called by release.yml once an
+  //                            npm publish succeeds (or dispatched by hand)
+  //   - staging (manual)     → deploy-staging.yml, any ref, until the next main run
   //
   // Custom domains (uiorganized.com / staging.uiorganized.com) are attached to
   // the Workers out-of-band (Cloudflare dashboard → the Worker → Custom Domains,
@@ -43,13 +48,25 @@
   // Per-PR preview URLs (used by `wrangler versions upload` in ci-report.yml).
   "preview_urls": true,
   "env": {
-    // Staging is deployed manually via deploy-staging.yml (workflow_dispatch).
+    // Staging is deployed by every green CI run on main (ci-report.yml), or by
+    // hand for any ref (deploy-staging.yml).
     // `assets` is NOT inherited by named environments, so it is redeclared here.
+    //
+    // Staging is password-protected. workers/staging-gate.js asks for HTTP Basic
+    // Auth against the STAGING_PASSWORD secret, which every staging deploy
+    // uploads from the GitHub secret of the same name. `main` and the binding
+    // exist only here, so production stays assets-only.
     "staging": {
       "name": "uiorganized-staging",
+      "main": "workers/staging-gate.js",
       "assets": {
         "directory": "./_site",
-        "not_found_handling": "single-page-application"
+        "binding": "ASSETS",
+        "not_found_handling": "single-page-application",
+        // Load-bearing. Without it a request for a file that exists (every
+        // script, stylesheet and /storybook/ page) is served straight from
+        // assets and never reaches the gate; only SPA routes would be locked.
+        "run_worker_first": true
       },
       "preview_urls": true
     }

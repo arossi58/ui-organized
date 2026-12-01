@@ -1,0 +1,105 @@
+name: Promote to production
+
+# Puts a commit on main onto uiorganized.com by deploying the `site` artifact
+# its CI run built, the same one ci-report.yml already gave staging. It never
+# rebuilds, so production is byte-for-byte what was checked on staging.
+#
+# Two ways in:
+#   - release.yml calls it after a publish to npm succeeds. This is the normal
+#     path: the docs and the packages they describe go out together.
+#   - By hand (Actions tab → "Promote to production" → Run workflow, or
+#     `gh workflow run deploy-production.yml -f sha=<sha>`), to redeploy after a
+#     failed promote or to ship a docs-only fix without a release. Promoting a
+#     commit that has unreleased changesets brings back the drift this split
+#     exists to prevent, so the run says so when that happens.
+on:
+  workflow_call:
+    inputs:
+      sha:
+        description: Commit on main whose site to deploy.
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Commit on main whose site to deploy (sha, or empty for main's head)
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read # the trusted wrangler.jsonc, and .changeset/ at the commit
+  actions: read # find the CI run and download its artifact
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    steps:
+      # Failed rather than skipped: after a publish, a silently skipped deploy
+      # is the one outcome that would leave the docs behind npm unnoticed.
+      - name: Only from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Production deploys only from main, and this run is on ${GITHUB_REF}."
+          exit 1
+
+      # The default ref is the commit that called (release) or main (dispatch),
+      # so the wrangler.jsonc and deploy-site action come from main.
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve the commit
+        id: commit
+        uses: actions/github-script@v7
+        env:
+          REF: ${{ inputs.sha }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const ref = process.env.REF || 'main';
+            const { data: commit } = await github.rest.repos.getCommit({ owner, repo, ref });
+            core.setOutput('sha', commit.sha);
+            core.info(`Promoting ${commit.sha}: ${commit.commit.message.split('\n')[0]}`);
+
+            // The publish path runs with none, so any here means this commit
+            // carries changes npm does not have yet.
+            const { data: entries } = await github.rest.repos.getContent({
+              owner, repo, path: '.changeset', ref: commit.sha,
+            });
+            const pending = entries
+              .filter((e) => e.type === 'file' && e.name.endsWith('.md') && e.name !== 'README.md')
+              .map((e) => e.name);
+            if (pending.length) {
+              core.warning(
+                `${pending.length} unreleased changeset(s) at this commit are going to production ` +
+                `ahead of npm: ${pending.join(', ')}`,
+              );
+            }
+
+      - name: Find the site CI built for it
+        id: site
+        uses: ./.github/actions/find-site-run
+        with:
+          sha: ${{ steps.commit.outputs.sha }}
+
+      - name: Deploy production
+        uses: ./.github/actions/deploy-site
+        with:
+          run-id: ${{ steps.site.outputs.run-id }}
+          command: deploy
+          api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Summary
+        env:
+          SHA: ${{ steps.commit.outputs.sha }}
+          RUN_ID: ${{ steps.site.outputs.run-id }}
+        run: |
+          {
+            echo "### Production updated"
+            echo ""
+            echo "uiorganized.com now serves \`${SHA}\`, the site built by CI run [${RUN_ID}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID})."
+          } >> "$GITHUB_STEP_SUMMARY"

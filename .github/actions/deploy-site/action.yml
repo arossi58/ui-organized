@@ -1,0 +1,124 @@
+name: Deploy site
+description: >
+  Hands the `site` artifact a CI run uploaded to wrangler. Shared by the PR
+  preview and staging deploys in ci-report.yml and by deploy-production.yml, so
+  every environment is staged and deployed the same way. The artifact is
+  downloaded as inert static output: nothing in it is installed, built or run.
+
+  Assumes the trusted wrangler.jsonc is checked out at the workspace root. The
+  callers check out the default branch (or, for production, a commit on main),
+  never a PR's head, which is what keeps fork code away from the Cloudflare token.
+
+inputs:
+  run-id:
+    description: The CI (ci.yml) run whose `site` artifact to deploy.
+    required: true
+  command:
+    description: >
+      The wrangler command. `deploy` is production, `deploy --env staging` is
+      staging, and `versions upload` is a PR preview that shifts no traffic.
+    required: true
+  api-token:
+    description: Cloudflare API token with Workers deploy permission.
+    required: true
+  account-id:
+    description: Cloudflare account id.
+    required: true
+  staging-password:
+    description: >
+      The STAGING_PASSWORD repository secret. Required whenever `command`
+      targets `--env staging`, which is password-protected
+      (workers/staging-gate.js); ignored otherwise.
+    required: false
+    default: ""
+  github-token:
+    description: Token for the cross-workflow artifact download (needs actions:read).
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  command-output:
+    description: wrangler's stdout. `versions upload` prints the preview URL here.
+    value: ${{ steps.wrangler.outputs.command-output }}
+
+runs:
+  using: composite
+  steps:
+    # wrangler (below) requires Node >= 22.
+    - name: Setup Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22
+
+    # Cross-workflow download of the artifact CI uploaded. It lands inside
+    # `deploy/`, the isolated directory wrangler runs from (below).
+    - name: Download site artifact
+      uses: actions/download-artifact@v4
+      with:
+        name: site
+        path: deploy/_site
+        run-id: ${{ inputs.run-id }}
+        github-token: ${{ inputs.github-token }}
+
+    # wrangler-action installs wrangler with `npm install` inside its working
+    # directory. Pointed at the repo root that fails outright: the root
+    # package.json declares `workspace:*` dependencies that only pnpm
+    # understands, and npm aborts with EUNSUPPORTEDPROTOCOL before it ever
+    # reaches the registry. So wrangler runs from a directory holding nothing
+    # but the config, the staging gate and the assets. Safe because there is
+    # nothing to install: production and previews are assets-only, and
+    # staging's one script (workers/staging-gate.js) imports nothing. It comes
+    # from this trusted checkout, never from the artifact.
+    #
+    # The package.json below is the part that actually does the work, and
+    # leaving it out is why the first attempt at this failed exactly as before.
+    # An empty directory does not make npm install *there*: with no manifest in
+    # the working directory npm walks UP the tree looking for one, finds the
+    # workspace root two levels above, and resolves against the very file we
+    # were trying to get away from. A private stub stops the search at
+    # `deploy/`, which is the whole trick — there is nothing else it needs to
+    # contain, and wrangler never reads it.
+    - name: Stage the deploy directory
+      shell: bash
+      run: |
+        cp wrangler.jsonc deploy/
+        cp -R workers deploy/
+        cat > deploy/package.json <<'JSON'
+        {
+          "name": "uiorganized-deploy",
+          "private": true,
+          "description": "Stops npm resolving against the pnpm workspace root. Not published, not a workspace member."
+        }
+        JSON
+
+    # Staging is password-protected, and the gate reads its password from a
+    # Worker secret. `--secrets-file` uploads it with the deploy, in one step,
+    # so no version ever runs without it. Without the repository secret this
+    # fails rather than deploying a staging that answers every request with
+    # 503. The file goes in RUNNER_TEMP, never under deploy/: anything in
+    # deploy/_site is uploaded as a site file.
+    - name: Staging password
+      id: secrets
+      if: contains(inputs.command, '--env staging')
+      shell: bash
+      env:
+        STAGING_PASSWORD: ${{ inputs.staging-password }}
+      run: |
+        if [ -z "$STAGING_PASSWORD" ]; then
+          echo "::error::Staging is password-protected and the STAGING_PASSWORD repository secret is not set. Add it under Settings → Secrets and variables → Actions, then re-run."
+          exit 1
+        fi
+        file="$RUNNER_TEMP/staging-secrets.json"
+        node -e 'process.stdout.write(JSON.stringify({ STAGING_PASSWORD: process.env.STAGING_PASSWORD }))' > "$file"
+        echo "args=--secrets-file $file" >> "$GITHUB_OUTPUT"
+
+    - name: Run wrangler
+      id: wrangler
+      uses: cloudflare/wrangler-action@v4
+      with:
+        apiToken: ${{ inputs.api-token }}
+        accountId: ${{ inputs.account-id }}
+        wranglerVersion: "4.112.0"
+        packageManager: npm
+        workingDirectory: deploy
+        command: ${{ inputs.command }} ${{ steps.secrets.outputs.args }}
