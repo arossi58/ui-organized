@@ -97,7 +97,24 @@ async function run(page: Page, framework: Framework, scenario: BrowserScenario):
         ? `${scoped.getAttribute("data-scope")}/${scoped.getAttribute("data-part")}`
         : el.tagName.toLowerCase();
     };
-    const children = [...document.body.children].filter((el) => el.tagName !== "SCRIPT");
+    /**
+     * Unovis's pattern library, which `@unovis/ts/styles/patterns` appends to
+     * the body the moment it is imported: a zero-size `<svg>` of 24
+     * `vis-pattern-*` masks and markers. Every page imports it, because every
+     * page registers the chart fixtures, so it is never a difference — but it is
+     * a portal-level child with no `data-scope`, so it sorts as `svg`, ahead of
+     * any surface keyed after that. Its ids then number first, which only shows
+     * where one library portals a surface that React renders in the mount:
+     * Angular's toast region, in a CDK overlay, came out `#26` against React's
+     * `#2`. It is a third party's, not a component's, so it is left out rather
+     * than sorted.
+     */
+    const unovisDefs = (el: Element) =>
+      el.tagName.toLowerCase() === "svg" &&
+      !!el.querySelector(':scope > defs > [id^="vis-pattern-"]');
+    const children = [...document.body.children].filter(
+      (el) => el.tagName !== "SCRIPT" && !unovisDefs(el),
+    );
     const mount = children.filter((el) => el.id === "mount");
     const portalled = children.filter((el) => el.id !== "mount");
     portalled.sort((a, b) => key(a).localeCompare(key(b)));
