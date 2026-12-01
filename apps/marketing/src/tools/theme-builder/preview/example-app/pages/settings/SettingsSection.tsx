@@ -75,14 +75,3 @@ export function SettingsSection({
     </Card>
   );
 }
-
-/**
- * Reads a theme colour as the browser resolved it, for art that has to be an
- * image (a photo to crop, a file to upload) rather than CSS. Read at the moment
- * the art is made, so it always matches the live theme.
- */
-export function readToken(el: Element | null, name: string): string {
-  if (!el) return "currentColor";
-  const value = getComputedStyle(el).getPropertyValue(name).trim();
-  return value || "currentColor";
-}

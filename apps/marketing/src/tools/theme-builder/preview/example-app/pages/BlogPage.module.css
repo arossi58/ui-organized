@@ -332,244 +332,14 @@
   padding-inline: var(--gutter);
 }
 
-.coverImage,
-.cover {
+.coverImage {
   display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 16 / 7;
-  border-radius: var(--border-radius-08);
-}
-
-.coverImage {
   object-fit: cover;
-}
-
-.cover {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--color-chart-brand) 12%, var(--color-surface-secondary)),
-    var(--color-surface-secondary)
-  );
-}
-
-.cover > span {
-  position: absolute;
-}
-
-.coverWindow {
-  right: 9%;
-  top: 10%;
-  width: 30%;
-  height: 46%;
-  border-radius: var(--border-radius-03);
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--color-status-info) 32%, var(--color-surface-primary)),
-    color-mix(in oklab, var(--color-status-caution) 30%, var(--color-surface-primary))
-  );
-  box-shadow: inset 0 0 0 0.5rem color-mix(in oklab, var(--color-content-primary) 10%, var(--color-surface-primary));
-}
-
-/* The window's glazing bars. */
-.coverWindow::before,
-.coverWindow::after {
-  content: "";
-  position: absolute;
-  background: color-mix(in oklab, var(--color-content-primary) 10%, var(--color-surface-primary));
-}
-
-.coverWindow::before {
-  left: calc(50% - 0.25rem);
-  top: 0;
-  bottom: 0;
-  width: 0.5rem;
-}
-
-.coverWindow::after {
-  top: calc(50% - 0.25rem);
-  left: 0;
-  right: 0;
-  height: 0.5rem;
-}
-
-.coverSun {
-  right: 15%;
-  top: 34%;
-  width: 6%;
-  aspect-ratio: 1;
-  border-radius: var(--border-radius-full);
-  background: var(--color-status-caution);
-  box-shadow: 0 0 2rem 0.5rem color-mix(in oklab, var(--color-status-caution) 45%, transparent);
-}
-
-.coverCounter {
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 34%;
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--color-chart-3) 45%, var(--color-surface-primary)),
-    color-mix(in oklab, var(--color-chart-3) 30%, var(--color-surface-secondary))
-  );
-  border-top: 0.35rem solid color-mix(in oklab, var(--color-chart-3) 60%, var(--color-content-dark));
-}
-
-.coverGlow {
-  left: 15%;
-  width: 30%;
-  top: 22%;
-  height: 46%;
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--color-status-caution) 50%, transparent),
-    transparent 92%
-  );
-  clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
-}
-
-.coverLamp {
-  left: 14%;
-  width: 32%;
-  top: 18%;
-  height: 4.5%;
-  border-radius: var(--border-radius-full);
-  background: linear-gradient(
-    180deg,
-    var(--color-surface-primary),
-    color-mix(in oklab, var(--color-content-primary) 16%, var(--color-surface-primary))
-  );
-  box-shadow: 0 0.5rem 1.5rem color-mix(in oklab, var(--color-status-caution) 50%, transparent);
-}
-
-.coverArm {
-  left: calc(46% - 1.6%);
-  width: 1.4%;
-  top: 19%;
-  bottom: 34%;
-  border-radius: var(--border-radius-full);
-  background: color-mix(in oklab, var(--color-content-primary) 18%, var(--color-surface-primary));
-}
-
-.coverBase {
-  left: 13%;
-  width: 35%;
-  bottom: 30%;
-  height: 10%;
-  border-radius: var(--border-radius-06);
-  background: linear-gradient(
-    180deg,
-    var(--color-surface-primary),
-    color-mix(in oklab, var(--color-content-primary) 12%, var(--color-surface-primary))
-  );
-  box-shadow: 0 0.75rem 1.5rem color-mix(in oklab, var(--color-content-primary) 16%, transparent);
-}
-
-.coverPlants {
-  position: absolute;
-  left: 13%;
-  width: 35%;
-  bottom: 39%;
-  height: 36%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-evenly;
-  container-type: size;
-}
-
-.coverPlants .plant {
-  font-size: 9cqh;
-}
-
-/* ── Plant (em-based, so it scales with its font size) ────────────────────── */
-
-.plant {
-  position: relative;
-  flex-shrink: 0;
-  width: 9em;
-  height: 11em;
-  font-size: 1rem;
-}
-
-.plant[data-bare] {
-  margin-bottom: -3em;
-}
-
-.stem {
-  position: absolute;
-  left: 50%;
-  bottom: 2.6em;
-  width: 0.22em;
-  height: 7.2em;
-  margin-left: -0.11em;
-  border-radius: var(--border-radius-full);
-  background: color-mix(in oklab, var(--color-status-success) 65%, var(--color-content-dark));
-  transform-origin: bottom center;
-}
-
-.plant:not([data-thriving]) .stem {
-  height: 7.8em;
-  rotate: 5deg;
-  background: color-mix(in oklab, var(--color-status-success) 45%, var(--color-status-caution));
-}
-
-.plant:not([data-thriving]) .stem[data-lean="left"] {
-  height: 6.4em;
-  rotate: -9deg;
-}
-
-.leaf {
-  position: absolute;
-  left: calc(50% + var(--x));
-  bottom: calc(2.6em + var(--y));
-  width: calc(2.3em * var(--s));
-  height: calc(1.35em * var(--s));
-  translate: -50% 50%;
-  rotate: var(--r);
-  border-radius: 0 100%;
-  background: radial-gradient(
-    ellipse at 35% 35%,
-    color-mix(in oklab, var(--color-status-success) 70%, var(--color-content-light)),
-    var(--color-status-success) 55%,
-    color-mix(in oklab, var(--color-status-success) 70%, var(--color-content-dark))
-  );
-}
-
-.plant:not([data-thriving]) .leaf {
-  background: radial-gradient(
-    ellipse at 35% 35%,
-    color-mix(in oklab, var(--color-status-caution) 55%, var(--color-content-light)),
-    color-mix(in oklab, var(--color-status-success) 45%, var(--color-status-caution)) 70%
-  );
-}
-
-.pot {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  translate: -50% 0;
-  width: 5.5em;
-  height: 3em;
-  border-radius: 0 0 var(--border-radius-06) var(--border-radius-06);
-  background: linear-gradient(
-    90deg,
-    color-mix(in oklab, var(--color-chart-3) 75%, var(--color-content-dark)),
-    var(--color-chart-3) 40%,
-    color-mix(in oklab, var(--color-chart-3) 70%, var(--color-content-light))
-  );
-}
-
-.pot::before {
-  content: "";
-  position: absolute;
-  left: -0.35em;
-  right: -0.35em;
-  top: -0.5em;
-  height: 0.75em;
-  border-radius: var(--border-radius-03);
-  background: color-mix(in oklab, var(--color-chart-3) 80%, var(--color-content-dark));
+  border-radius: var(--border-radius-08);
+  background: var(--color-surface-secondary);
 }
 
 /* ── Article body ─────────────────────────────────────────────────────────── */
@@ -689,46 +459,22 @@
   overflow: hidden;
 }
 
-.comparePane[data-tone="winter"] {
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--color-status-info) 16%, var(--color-surface-secondary)),
-    var(--color-surface-secondary)
-  );
-}
-
-.comparePane[data-tone="pod"] {
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--color-status-caution) 26%, var(--color-surface-secondary)),
-    var(--color-surface-secondary)
-  );
-}
-
-.compareLamp {
+.comparePhoto {
   position: absolute;
-  top: var(--spacing-space-04);
-  left: 18%;
-  right: 18%;
-  height: 0.6rem;
-  border-radius: var(--border-radius-full);
-  background: color-mix(in oklab, var(--color-content-primary) 20%, var(--color-surface-primary));
-  box-shadow: 0 0.75rem 2.5rem 0.5rem color-mix(in oklab, var(--color-status-caution) 55%, transparent);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .compareLabel {
+  position: relative;
   padding: var(--spacing-space-005) var(--spacing-space-02);
   border-radius: var(--border-radius-full);
   background: var(--color-surface-primary);
   font-size: var(--type-size-caption);
   line-height: var(--type-leading-caption);
   color: var(--color-content-secondary);
-}
-
-@container page (max-width: 560px) {
-  .comparePane .plant {
-    font-size: 0.8rem;
-  }
 }
 
 .caption {
@@ -1051,31 +797,14 @@
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: linear-gradient(
-    160deg,
-    color-mix(in oklab, var(--art-a) 65%, var(--color-surface-primary)),
-    color-mix(in oklab, var(--art-b) 55%, var(--color-surface-primary))
-  );
+  background: var(--color-surface-secondary);
 }
 
-.cardSun {
-  position: absolute;
-  top: 18%;
-  right: 16%;
-  width: 18%;
-  aspect-ratio: 1;
-  border-radius: var(--border-radius-full);
-  background: color-mix(in oklab, var(--art-a) 30%, var(--color-content-light));
-}
-
-.cardHill {
-  position: absolute;
-  left: -15%;
-  right: -15%;
-  bottom: -45%;
-  height: 80%;
-  border-radius: 50% 50% 0 0;
-  background: color-mix(in oklab, var(--art-b) 70%, var(--color-content-dark));
+.cardPhoto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .cardText {

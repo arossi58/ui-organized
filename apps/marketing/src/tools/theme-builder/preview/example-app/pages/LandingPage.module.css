@@ -156,7 +156,7 @@
   color: var(--color-interactive-primary-default);
 }
 
-/* The product, drawn: a lamp on an arm over six pods of leaves. */
+/* The hero photo, with two app readouts floating over it. */
 /* The scene rounds with --border-radius-08; the cards over it, and anything
    pinned into a rounded corner below, inset by at least 0.3 of the radius so
    they stay inside the curve at any radius setting. */
@@ -170,109 +170,12 @@
 .scene {
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   border-radius: var(--border-radius-08);
-  background:
-    radial-gradient(60% 45% at 50% 30%, color-mix(in oklab, var(--warm) 22%, transparent), transparent 75%),
-    linear-gradient(180deg, var(--tint), color-mix(in oklab, var(--color-interactive-primary-default) 20%, var(--color-surface-secondary)));
-}
-
-.scene > span {
-  position: absolute;
-}
-
-.sceneHalo {
-  left: 18%;
-  right: 18%;
-  top: 6%;
-  height: 40%;
-  border-radius: var(--border-radius-full);
-  background: radial-gradient(closest-side, color-mix(in oklab, var(--color-surface-primary) 50%, transparent), transparent);
-}
-
-.sceneCounter {
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 22%;
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--color-content-secondary) 30%, var(--color-surface-secondary)) 0 6%,
-    color-mix(in oklab, var(--color-content-secondary) 14%, var(--color-surface-secondary)) 6%
-  );
-}
-
-.podBody {
-  left: 20%;
-  right: 20%;
-  bottom: 18%;
-  height: 19%;
-  border-radius: var(--border-radius-05) var(--border-radius-05) var(--border-radius-08) var(--border-radius-08);
-  background: linear-gradient(180deg, var(--pot), var(--pot-shade));
-  box-shadow:
-    inset 0 3px 0 color-mix(in oklab, var(--color-surface-primary) 70%, transparent),
-    0 18px 30px -12px color-mix(in oklab, var(--color-content-dark) 35%, transparent);
-}
-
-.podWindow {
-  position: absolute;
-  left: 10%;
-  bottom: 22%;
-  width: 22%;
-  height: 16%;
-  border-radius: var(--border-radius-full);
-  background: linear-gradient(
-    90deg,
-    color-mix(in oklab, var(--color-chart-brand) 60%, var(--pot)) 0 72%,
-    color-mix(in oklab, var(--color-content-dark) 10%, var(--pot)) 72%
-  );
-}
-
-.podArm {
-  right: 24%;
-  width: 2.4%;
-  bottom: 34%;
-  height: 54%;
-  border-radius: var(--border-radius-full);
-  background: var(--metal);
-}
-
-.podLamp {
-  top: 10%;
-  left: 16%;
-  right: 22%;
-  height: 4.6%;
-  border-radius: var(--border-radius-full);
-  background: linear-gradient(180deg, var(--metal), color-mix(in oklab, var(--metal) 65%, var(--color-content-dark)));
-  box-shadow: 0 3px 0 color-mix(in oklab, var(--warm) 70%, transparent);
-}
-
-.podGlow {
-  top: 14%;
-  left: 18%;
-  right: 24%;
-  bottom: 36%;
-  background: linear-gradient(180deg, color-mix(in oklab, var(--warm) 40%, transparent), transparent 90%);
-  clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%);
-}
-
-/* Six plants of different heights, each a few ellipses sized to the box. */
-.podLeaves {
-  left: 22%;
-  right: 26%;
-  bottom: 35%;
-  height: 34%;
-  background:
-    radial-gradient(closest-side, var(--leaf) 94%, transparent) 2% 100% / 20% 34% no-repeat,
-    radial-gradient(closest-side, var(--leaf-light) 94%, transparent) 8% 62% / 22% 30% no-repeat,
-    radial-gradient(closest-side, var(--leaf-deep) 94%, transparent) 26% 100% / 22% 44% no-repeat,
-    radial-gradient(closest-side, var(--leaf-light) 94%, transparent) 30% 30% / 24% 34% no-repeat,
-    radial-gradient(closest-side, var(--leaf) 94%, transparent) 50% 90% / 24% 50% no-repeat,
-    radial-gradient(closest-side, var(--leaf-light) 94%, transparent) 54% 8% / 20% 30% no-repeat,
-    radial-gradient(closest-side, var(--leaf-deep) 94%, transparent) 74% 100% / 22% 40% no-repeat,
-    radial-gradient(closest-side, var(--leaf) 94%, transparent) 78% 42% / 22% 34% no-repeat,
-    radial-gradient(closest-side, var(--leaf-light) 94%, transparent) 98% 96% / 20% 34% no-repeat,
-    radial-gradient(closest-side, var(--leaf) 94%, transparent) 100% 58% / 18% 26% no-repeat;
+  background: var(--color-surface-secondary);
 }
 
 .floatCard {
@@ -432,41 +335,10 @@
   margin: 0 auto;
 }
 
-/* The poster, painted: a light bar over four pods at four stages of growth. */
+/* The poster is a still (VideoEmbed's poster), rounded with the section. */
 .filmEmbed {
+  overflow: hidden;
   border-radius: var(--border-radius-08);
-  background:
-    linear-gradient(var(--metal), var(--metal)) 50% 13% / 72% 2.6% no-repeat,
-    linear-gradient(180deg, color-mix(in oklab, var(--warm) 32%, transparent), transparent 80%) 50% 16% / 70% 58% no-repeat,
-    linear-gradient(
-        180deg,
-        color-mix(in oklab, var(--color-content-secondary) 30%, var(--color-surface-secondary)) 0 6%,
-        color-mix(in oklab, var(--color-content-secondary) 14%, var(--color-surface-secondary)) 6%
-      )
-      50% 100% / 100% 24% no-repeat,
-    linear-gradient(180deg, var(--tint), color-mix(in oklab, var(--color-interactive-primary-default) 18%, var(--color-surface-secondary)));
-}
-
-.filmEmbed::before {
-  content: "";
-  position: absolute;
-  left: 18%;
-  right: 18%;
-  bottom: 24%;
-  height: 46%;
-  background:
-    radial-gradient(closest-side, var(--pot) 94%, transparent) 4% 100% / 12% 14% no-repeat,
-    radial-gradient(closest-side, var(--leaf-light) 94%, transparent) 5% 84% / 4% 6% no-repeat,
-    radial-gradient(closest-side, var(--pot) 94%, transparent) 36% 100% / 12% 14% no-repeat,
-    radial-gradient(closest-side, var(--leaf) 94%, transparent) 33% 80% / 7% 14% no-repeat,
-    radial-gradient(closest-side, var(--leaf-light) 94%, transparent) 38.5% 74% / 7% 16% no-repeat,
-    radial-gradient(closest-side, var(--pot) 94%, transparent) 64% 100% / 12% 14% no-repeat,
-    radial-gradient(closest-side, var(--leaf-deep) 94%, transparent) 60% 72% / 10% 26% no-repeat,
-    radial-gradient(closest-side, var(--leaf-light) 94%, transparent) 67% 56% / 10% 28% no-repeat,
-    radial-gradient(closest-side, var(--pot) 94%, transparent) 96% 100% / 12% 14% no-repeat,
-    radial-gradient(closest-side, var(--leaf) 94%, transparent) 90% 70% / 13% 38% no-repeat,
-    radial-gradient(closest-side, var(--leaf-light) 94%, transparent) 99% 34% / 13% 40% no-repeat,
-    radial-gradient(closest-side, var(--leaf-deep) 94%, transparent) 94% 10% / 11% 32% no-repeat;
 }
 
 .filmCaption {
@@ -589,58 +461,14 @@
   background: linear-gradient(180deg, var(--tint), color-mix(in oklab, var(--color-interactive-primary-default) 16%, var(--color-surface-secondary)));
 }
 
-/* Grow: four pods, four ages. */
-.tourGrow {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: end;
-  gap: var(--spacing-space-04);
-  padding: max(var(--spacing-space-08), var(--corner-clear)) max(var(--spacing-space-06), var(--corner-clear))
-    max(var(--spacing-space-06), var(--corner-clear));
-}
-
-.stage {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-space-02);
-}
-
-.sprout {
-  width: 70%;
-  aspect-ratio: 1 / 1.4;
-  background:
-    radial-gradient(closest-side, var(--leaf) 94%, transparent) 20% 100% / 50% 40% no-repeat,
-    radial-gradient(closest-side, var(--leaf-light) 94%, transparent) 80% 80% / 50% 44% no-repeat,
-    radial-gradient(closest-side, var(--leaf-deep) 94%, transparent) 50% 30% / 56% 48% no-repeat;
-  transform-origin: 50% 100%;
-}
-
-.stage[data-stage="0"] .sprout {
-  scale: 0.2;
-}
-
-.stage[data-stage="1"] .sprout {
-  scale: 0.45;
-}
-
-.stage[data-stage="2"] .sprout {
-  scale: 0.72;
-}
-
-.stagePod {
-  width: 86%;
-  aspect-ratio: 2 / 1;
-  border-radius: var(--border-radius-03) var(--border-radius-03) var(--border-radius-06) var(--border-radius-06);
-  background: linear-gradient(180deg, color-mix(in oklab, var(--color-chart-brand) 60%, var(--pot)) 0 20%, var(--pot) 20%, var(--pot-shade));
-}
-
-.stageDay {
-  color: var(--color-content-secondary);
-  font-size: var(--type-size-body-small);
-  line-height: var(--type-leading-body-small);
-  font-weight: var(--type-weight-body-strong);
+/* Each panel is a photo with a piece of the app laid over it. */
+.tourPhoto {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* Monitor: the app on a phone. */
@@ -652,6 +480,7 @@
 
 .phone {
   position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-space-03);
@@ -724,41 +553,15 @@
   background: var(--color-interactive-primary-default);
 }
 
-/* Harvest: a bowl of cut leaves. */
+/* Harvest: the cut leaves, and the app saying so. */
 .tourHarvest {
   display: grid;
   place-items: center;
 }
 
-.bowl,
-.bowlLeaves {
-  position: absolute;
-  left: 22%;
-  right: 22%;
-}
-
-.bowl {
-  bottom: 16%;
-  height: 28%;
-  border-radius: 6% 6% 50% 50% / 10% 10% 90% 90%;
-  background: linear-gradient(160deg, var(--pot), var(--pot-shade));
-  box-shadow: 0 18px 30px -14px color-mix(in oklab, var(--color-content-dark) 35%, transparent);
-}
-
-.bowlLeaves {
-  bottom: 38%;
-  height: 30%;
-  background:
-    radial-gradient(closest-side, var(--leaf) 94%, transparent) 4% 100% / 24% 50% no-repeat,
-    radial-gradient(closest-side, var(--leaf-light) 94%, transparent) 22% 30% / 26% 56% no-repeat,
-    radial-gradient(closest-side, var(--leaf-deep) 94%, transparent) 44% 90% / 26% 60% no-repeat,
-    radial-gradient(closest-side, var(--leaf-light) 94%, transparent) 62% 10% / 24% 54% no-repeat,
-    radial-gradient(closest-side, var(--leaf) 94%, transparent) 80% 80% / 26% 56% no-repeat,
-    radial-gradient(closest-side, var(--leaf-light) 94%, transparent) 98% 100% / 22% 44% no-repeat;
-}
-
 .readyBadge {
   position: absolute;
+  z-index: 1;
   top: max(12%, var(--corner-clear));
   right: max(8%, var(--corner-clear));
   display: inline-flex;

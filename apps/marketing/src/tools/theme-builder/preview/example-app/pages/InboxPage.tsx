@@ -62,6 +62,7 @@ import {
 import { useBuilderStore } from "../../../state/themeState";
 import { useAppIcon } from "../icons";
 import { ME, TEAM, customerById, type Customer } from "../data";
+import { personPhoto } from "../photos";
 import {
   CHANNELS,
   NOW,
@@ -417,7 +418,7 @@ export function InboxPage() {
                   key={t.id}
                   size="sm"
                   className={cx(styles.ticket, isSelected && styles.ticketSelected, t.unread && styles.ticketUnread)}
-                  media={<Avatar name={customer.name} size="sm" />}
+                  media={<Avatar name={customer.name} src={personPhoto(customer.name)} size="sm" />}
                   title={
                     <>
                       <span className={styles.ticketCustomer}>{customer.name}</span>
@@ -775,7 +776,7 @@ function Thread({
               <HoverCardTrigger className={styles.customerTrigger}>{customer.name}</HoverCardTrigger>
               <HoverCardContent align="start" className={styles.customerCard}>
                 <div className={styles.customerCardHead}>
-                  <Avatar name={customer.name} size="md" />
+                  <Avatar name={customer.name} src={personPhoto(customer.name)} size="md" />
                   <div className={styles.customerCardName}>
                     <span className="text-strong-body-medium">{customer.name}</span>
                     <span className={styles.customerCardEmail}>{customer.email}</span>
@@ -871,7 +872,7 @@ function Thread({
           {sending && (
             <li className={styles.entry}>
               <div className={cx(styles.message, styles.messageSending, sending.internal && styles.messageInternal)}>
-                <Avatar name={ME.name} size="sm" />
+                <Avatar name={ME.name} src={personPhoto(ME.name)} size="sm" />
                 <div className={styles.messageMain}>
                   <div className={styles.messageHead}>
                     <span className={styles.author}>{ME.name}</span>
@@ -1057,7 +1058,7 @@ function MessageEntry({
             message.internal && styles.messageInternal,
           )}
         >
-          <Avatar name={author.name} size="sm" />
+          <Avatar name={author.name} src={personPhoto(author.name)} size="sm" />
           <div className={styles.messageMain}>
             <div className={styles.messageHead}>
               <span className={styles.author}>{author.name}</span>

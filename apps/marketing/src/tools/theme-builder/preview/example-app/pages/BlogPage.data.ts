@@ -222,8 +222,6 @@ export interface JournalPost {
   authorId: string;
   date: string;
   minutes: number;
-  /** Two chart tokens for the cover art, so every theme repaints it. */
-  art: [number, number];
 }
 
 export const MORE_POSTS: JournalPost[] = [
@@ -235,7 +233,6 @@ export const MORE_POSTS: JournalPost[] = [
     authorId: "mateo",
     date: "24 Nov 2026",
     minutes: 4,
-    art: [1, 6],
   },
   {
     id: "sensor",
@@ -245,7 +242,6 @@ export const MORE_POSTS: JournalPost[] = [
     authorId: "hana",
     date: "17 Nov 2026",
     minutes: 7,
-    art: [4, 9],
   },
   {
     id: "salads",
@@ -255,7 +251,6 @@ export const MORE_POSTS: JournalPost[] = [
     authorId: "sam",
     date: "10 Nov 2026",
     minutes: 5,
-    art: [2, 7],
   },
   {
     id: "pod-max",
@@ -265,7 +260,6 @@ export const MORE_POSTS: JournalPost[] = [
     authorId: "riley",
     date: "3 Nov 2026",
     minutes: 6,
-    art: [3, 8],
   },
   {
     id: "mint",
@@ -275,7 +269,6 @@ export const MORE_POSTS: JournalPost[] = [
     authorId: "mateo",
     date: "27 Oct 2026",
     minutes: 5,
-    art: [5, 2],
   },
   {
     id: "pesto",
@@ -285,7 +278,6 @@ export const MORE_POSTS: JournalPost[] = [
     authorId: "priya",
     date: "20 Oct 2026",
     minutes: 6,
-    art: [6, 11],
   },
   {
     id: "spectrum",
@@ -295,7 +287,6 @@ export const MORE_POSTS: JournalPost[] = [
     authorId: "hana",
     date: "13 Oct 2026",
     minutes: 8,
-    art: [9, 4],
   },
   {
     id: "holiday",
@@ -305,7 +296,6 @@ export const MORE_POSTS: JournalPost[] = [
     authorId: "jordan",
     date: "6 Oct 2026",
     minutes: 4,
-    art: [7, 12],
   },
   {
     id: "chives",
@@ -315,7 +305,6 @@ export const MORE_POSTS: JournalPost[] = [
     authorId: "mateo",
     date: "29 Sep 2026",
     minutes: 3,
-    art: [10, 1],
   },
 ];
 

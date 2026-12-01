@@ -24,7 +24,8 @@ import {
 } from "@ui-organized/react";
 import { useAppIcon } from "../../icons";
 import { COMPANY, ME, TEAM } from "../../data";
-import { SettingsPage, SettingsSection, readToken } from "./SettingsSection";
+import { SettingsPage, SettingsSection } from "./SettingsSection";
+import { ME_PHOTO_LARGE, personPhoto } from "../../photos";
 import shared from "./settings.module.css";
 import styles from "./ProfileSettings.module.css";
 
@@ -98,43 +99,40 @@ const INITIAL_REGION: Region = { timeZone: "America/Los_Angeles", language: "en-
 // ─── Photo ────────────────────────────────────────────────────────────────────
 
 /**
- * A placeholder portrait: a silhouette against a gradient, with a plant on the
- * sill behind. Drawn from the live theme's chart colours so it re-themes with
- * everything else. `rotation` is baked in for the saved photo; the background
- * runs past the edges so a turned photo has no bare corners.
+ * The photo as saved: drawn at its new angle into a square, scaled up just
+ * enough that a turned photo has no bare corners. Encoded in the page, so
+ * nothing is uploaded anywhere.
  */
-function portrait(el: Element | null, rotation = 0): string {
-  const from = readToken(el, "--color-chart-3");
-  const to = readToken(el, "--color-chart-6");
-  const leaf = readToken(el, "--color-chart-brand");
-  const figure = readToken(el, "--color-content-light");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs>
-<g transform="rotate(${rotation} 240 240)">
-<rect x="-160" y="-160" width="800" height="800" fill="url(#bg)"/>
-<rect x="300" y="60" width="150" height="190" rx="12" fill="${figure}" opacity="0.18"/>
-<ellipse cx="392" cy="322" rx="20" ry="56" fill="${leaf}" transform="rotate(-20 392 322)"/>
-<ellipse cx="426" cy="330" rx="16" ry="46" fill="${leaf}" opacity="0.85" transform="rotate(24 426 330)"/>
-<rect x="372" y="360" width="72" height="58" rx="10" fill="${figure}" opacity="0.55"/>
-<path d="M96 480C108 382 168 334 240 334C312 334 372 382 384 480Z" fill="${figure}" opacity="0.9"/>
-<circle cx="240" cy="218" r="84" fill="${figure}" opacity="0.95"/>
-</g></svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+async function rotatedPhoto(src: string, rotation: number, size = 320): Promise<string> {
+  const image = new Image();
+  image.src = src;
+  await image.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const context = canvas.getContext("2d");
+  if (!context) return src;
+  const angle = (rotation * Math.PI) / 180;
+  // The square the turned photo has to cover, then the photo scaled to cover
+  // it without stretching, centred.
+  const reach = size * (Math.abs(Math.cos(angle)) + Math.abs(Math.sin(angle)));
+  const scale = reach / Math.min(image.naturalWidth, image.naturalHeight);
+  const w = image.naturalWidth * scale;
+  const h = image.naturalHeight * scale;
+  context.translate(size / 2, size / 2);
+  context.rotate(angle);
+  context.drawImage(image, -w / 2, -h / 2, w, h);
+  return canvas.toDataURL("image/webp", 0.86);
 }
 
 function PhotoDialog({ onSave }: { onSave: (src: string) => void }) {
   const icon = useAppIcon();
   const anchorRef = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
-  const [src, setSrc] = useState("");
   const [rotation, setRotation] = useState(0);
+  const src = ME_PHOTO_LARGE;
 
   const handleOpenChange = (next: boolean) => {
-    if (next) {
-      // Drawn as the dialog opens, from the theme as it is now.
-      setSrc(portrait(anchorRef.current));
-      setRotation(0);
-    }
+    if (next) setRotation(0);
     setOpen(next);
   };
 
@@ -154,7 +152,7 @@ function PhotoDialog({ onSave }: { onSave: (src: string) => void }) {
             style={{ "--photo-rotation": `${rotation}deg` } as CSSProperties}
           >
             <div className={styles.cropCell}>
-              {src && (
+              {open && (
                 <ImageCropper
                   src={src}
                   alt="Your new profile photo"
@@ -189,7 +187,7 @@ function PhotoDialog({ onSave }: { onSave: (src: string) => void }) {
             <DialogClose render={<Button intent="secondary" />}>Cancel</DialogClose>
             <Button
               onClick={() => {
-                onSave(portrait(anchorRef.current, rotation));
+                void rotatedPhoto(src, rotation).then(onSave);
                 setOpen(false);
               }}
             >
@@ -284,7 +282,7 @@ export function ProfileSettings() {
         }
       >
         <div className={styles.photoRow}>
-          <Avatar name={profile.name || ME.name} src={photo ?? undefined} size="xl" />
+          <Avatar name={profile.name || ME.name} src={photo ?? personPhoto(ME.id)} size="xl" />
           <div className={shared.tightStack}>
             <h3 className={shared.groupHeading}>Profile photo</h3>
             <p className={shared.muted}>

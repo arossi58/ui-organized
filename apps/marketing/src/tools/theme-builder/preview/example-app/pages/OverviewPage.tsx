@@ -35,6 +35,7 @@ import { AreaChart, BarChart, DonutChart, LineChart, Sparkline, type ChartValueF
 import { useBuilderStore } from "../../../state/themeState";
 import { useAppIcon } from "../icons";
 import { ME, ORDERS, TEAM, customerById, shortDate, usd, usdCents, type OrderStatus } from "../data";
+import { personPhoto } from "../photos";
 import {
   CHANNELS,
   DAILY_UP_TO,
@@ -303,7 +304,7 @@ function RecentOrdersCard() {
             <Item
               key={order.id}
               size="sm"
-              media={<Avatar name={customer.name} size="sm" />}
+              media={<Avatar name={customer.name} src={personPhoto(customer.name)} size="sm" />}
               title={customer.name}
               description={`${order.id} · ${shortDate(order.date)}`}
               actions={
@@ -367,7 +368,7 @@ function TeamCard() {
           </Button>
         }
       />
-      <AvatarGroup items={here.map((m) => ({ name: m.name }))} max={5} size="md" label="Teammates signed in" />
+      <AvatarGroup items={here.map((m) => ({ name: m.name, src: personPhoto(m.name) }))} max={5} size="md" label="Teammates signed in" />
       <p className={styles.note}>
         {listNames(online)} are online. {elsewhere.join(", ")}.
       </p>
