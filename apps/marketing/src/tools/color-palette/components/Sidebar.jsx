@@ -135,21 +135,31 @@ const CollectionsBar = ({
                         className="cp-hover-actions"
                         style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}
                       >
-                        <Button
-                          intent="ghost"
-                          size="md"
-                          icon="pencil"
-                          aria-label="Rename collection"
-                          title="Rename collection"
-                          onClick={(e) => { e.stopPropagation(); setEditingId(c.id); }}
-                        />
+                        {/* A theme's collection takes its name from the theme, and
+                            deleting it only hides it (see CollectionsRail). */}
+                        {!c.themeId && (
+                          <Button
+                            intent="ghost"
+                            size="md"
+                            icon="pencil"
+                            aria-label="Rename collection"
+                            title="Rename collection"
+                            onClick={(e) => { e.stopPropagation(); setEditingId(c.id); }}
+                          />
+                        )}
                         <Button
                           intent="destructive-ghost"
                           size="md"
-                          icon="trash-2"
+                          icon={c.themeId ? 'eye-off' : 'trash-2'}
                           disabled={!canDelete}
-                          aria-label="Delete collection"
-                          title={canDelete ? 'Delete collection' : 'Cannot delete the only collection'}
+                          aria-label={c.themeId ? 'Hide theme collection' : 'Delete collection'}
+                          title={
+                            !canDelete
+                              ? 'Cannot delete the only collection'
+                              : c.themeId
+                                ? 'Hide from collections (delete the theme in the Theme Builder)'
+                                : 'Delete collection'
+                          }
                           onClick={(e) => { e.stopPropagation(); if (canDelete) deleteCollection(c.id); }}
                         />
                       </span>

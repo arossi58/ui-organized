@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { Button } from '@ui-organized/react';
+import { Button, Tag } from '@ui-organized/react';
 import SwatchStrip from './SwatchStrip';
 
 // A single collection entry in the rail: name (with hover rename/delete) over a
-// thin swatch band. Double duty as the in-editor collection switcher.
-const RailItem = ({ name, colors, active, canDelete, onClick, onRename, onDelete }) => {
+// thin swatch band. Double duty as the in-editor collection switcher. A theme's
+// collection is tagged, can't be renamed (its name follows the theme), and its
+// delete only hides it: the theme itself is managed in the Theme Builder.
+const RailItem = ({ name, colors, active, canDelete, isTheme, onClick, onRename, onDelete }) => {
   const [editing, setEditing] = useState(false);
 
   return (
@@ -32,23 +34,35 @@ const RailItem = ({ name, colors, active, canDelete, onClick, onRename, onDelete
           <span className="cp-rail-item__name">{name}</span>
         )}
 
+        {!editing && isTheme && (
+          <Tag size="sm" variant="neutral" className="cp-rail-item__tag">Theme</Tag>
+        )}
+
         {!editing && (
           <span className="cp-hover-actions cp-rail-item__actions">
-            <Button
-              intent="ghost"
-              size="sm"
-              icon="pencil"
-              aria-label="Rename collection"
-              title="Rename collection"
-              onClick={(e) => { e.stopPropagation(); setEditing(true); }}
-            />
+            {!isTheme && (
+              <Button
+                intent="ghost"
+                size="sm"
+                icon="pencil"
+                aria-label="Rename collection"
+                title="Rename collection"
+                onClick={(e) => { e.stopPropagation(); setEditing(true); }}
+              />
+            )}
             <Button
               intent="destructive-ghost"
               size="sm"
-              icon="trash-2"
+              icon={isTheme ? 'eye-off' : 'trash-2'}
               disabled={!canDelete}
-              aria-label="Delete collection"
-              title={canDelete ? 'Delete collection' : 'Cannot delete the only collection'}
+              aria-label={isTheme ? 'Hide theme collection' : 'Delete collection'}
+              title={
+                !canDelete
+                  ? 'Cannot delete the only collection'
+                  : isTheme
+                    ? 'Hide from collections (delete the theme in the Theme Builder)'
+                    : 'Delete collection'
+              }
               onClick={(e) => { e.stopPropagation(); if (canDelete) onDelete(); }}
             />
           </span>
@@ -105,6 +119,7 @@ const CollectionsRail = ({
             colors={swatchesFor(c)}
             active={c.id === activeCollectionId}
             canDelete={canDelete}
+            isTheme={!!c.themeId}
             onClick={() => onSwitch(c.id)}
             onRename={(name) => onRename(c.id, name)}
             onDelete={() => onDelete(c.id)}

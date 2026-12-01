@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -96,11 +97,19 @@ export function SavedThemes() {
         </ul>
       )}
 
+      {saved.length > 0 && (
+        <p className={styles.hint}>
+          Saved themes also appear as collections in the{" "}
+          <Link to="/tools/color-palette">Color Palette</Link> tool.
+        </p>
+      )}
+
       <AlertDialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
         <AlertDialogContent>
           <AlertDialogTitle>Delete “{deleting?.name}”?</AlertDialogTitle>
           <AlertDialogDescription>
-            It is saved only in this browser, so it can’t be recovered once deleted.
+            It is saved only in this browser, so it can’t be recovered once deleted. Its Color
+            Palette collection goes too, unless you’ve edited it there.
           </AlertDialogDescription>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>

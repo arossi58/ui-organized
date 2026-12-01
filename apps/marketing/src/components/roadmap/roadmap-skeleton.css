@@ -6,14 +6,16 @@
 }
 
 /* Token-colored shimmer. Motion-gated: under reduced motion the cards are a
-   calm static placeholder rather than a pulsing one. */
-.skeleton {
+   calm static placeholder rather than a pulsing one. Scoped to the card, not a
+   bare .skeleton: this file ships with the home page, and a global .skeleton
+   rule lands on the design system's own Skeleton on every docs page too. */
+.roadmap-skeleton-card {
   position: relative;
   overflow: hidden;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .skeleton::after {
+  .roadmap-skeleton-card::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -24,11 +26,11 @@
       color-mix(in srgb, var(--site-ink) 6%, transparent),
       transparent
     );
-    animation: skeleton-sweep 1.4s ease-in-out infinite;
+    animation: roadmap-skeleton-sweep 1.4s ease-in-out infinite;
   }
 }
 
-@keyframes skeleton-sweep {
+@keyframes roadmap-skeleton-sweep {
   100% {
     transform: translateX(100%);
   }

@@ -19,7 +19,7 @@ export function RoadmapSkeleton() {
           </div>
           <div className="roadmap-column__list">
             {Array.from({ length: SKELETON_COUNTS[c] ?? 3 }).map((_, i) => (
-              <div className="roadmap-skeleton-card skeleton" key={i} />
+              <div className="roadmap-skeleton-card" key={i} />
             ))}
           </div>
         </div>

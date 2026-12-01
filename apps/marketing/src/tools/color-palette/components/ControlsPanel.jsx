@@ -180,6 +180,7 @@ const ControlsPanel = ({
   updateBaseColor,
   updateBaseColorName,
   resetColorStops,
+  canResetStops: canResetStopsProp,
   onUndoColor,
   canUndoColor,
   onColorEditStart,
@@ -218,8 +219,11 @@ const ControlsPanel = ({
   // it — the overlay's stacking context would otherwise occlude them.
   const [settingsEl, setSettingsEl] = useState(null);
 
+  // The generator decides when a caller knows better (a theme color resets to
+  // its theme, not to the UI Organized color sharing its id).
   const canResetStops =
-    selectedColor && !selectedColor.customStops && !!DEFAULT_PALETTE.find((c) => c.id === selectedColor.id);
+    canResetStopsProp ??
+    (selectedColor && !selectedColor.customStops && !!DEFAULT_PALETTE.find((c) => c.id === selectedColor.id));
 
   // --- Color channel sliders (format-driven) -----------------------------
   const renderColorSliders = () => {
