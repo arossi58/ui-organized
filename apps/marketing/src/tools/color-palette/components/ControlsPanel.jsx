@@ -411,7 +411,7 @@ const ControlsPanel = ({
               <Button
                 intent="secondary"
                 size="lg"
-                icon="refresh"
+                icon="refresh-cw"
                 title="Reset to generated name"
                 aria-label="Reset to generated name"
                 onClick={() => {
@@ -527,7 +527,7 @@ const ControlsPanel = ({
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
             <h2 style={SECTION_HEADING}>Settings</h2>
-            <IconButton icon="close" onClick={() => setShowSettings(false)} title="Close settings" />
+            <IconButton icon="x" onClick={() => setShowSettings(false)} title="Close settings" />
           </div>
 
           <Select
@@ -587,7 +587,7 @@ const ControlsPanel = ({
           </div>
 
           {canResetStops && (
-            <Button intent="secondary" icon="refresh" onClick={() => resetColorStops(selectedColorId)}>
+            <Button intent="secondary" icon="refresh-cw" onClick={() => resetColorStops(selectedColorId)}>
               Reset color stops
             </Button>
           )}

@@ -1,0 +1,98 @@
+import type {
+  ChartBarLayout,
+  ChartColor,
+  ChartCurve,
+  ChartDatum,
+  ChartIndexFormat,
+  ChartOrientation,
+  ChartSeries,
+  ChartSparklineVariant,
+  ChartValueFormat,
+  ChartView,
+  SparklineColor,
+} from "@ui-organized/charts-core";
+
+/**
+ * What every framed chart takes. The same names as React's; `hiddenSeries` and
+ * `view` are `v-model`s here (`v-model:hidden-series`, `v-model:view`), and
+ * `description` and `empty` can also be slots.
+ */
+export interface ChartFrameProps {
+  /** What the chart shows ("Revenue by month"). Required: it names the figure and its table. */
+  label: string;
+  description?: string;
+  /** Show the caption. Off, it is still read, just not seen. Default true. */
+  captionVisible?: boolean;
+  /** Plot height in px. Default 240. */
+  height?: number;
+  legend?: boolean | "auto";
+  legendLabel?: string;
+  view?: ChartView;
+  defaultView?: ChartView;
+  tableToggle?: boolean;
+  tableToggleLabel?: string;
+  loading?: boolean;
+  valueFormat?: ChartValueFormat;
+  locale?: string;
+  tooltip?: boolean;
+}
+
+export interface XYChartProps extends ChartFrameProps {
+  data: readonly ChartDatum[];
+  index: string;
+  indexLabel?: string;
+  series: readonly ChartSeries[];
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+  indexFormat?: ChartIndexFormat;
+  yDomain?: [number | undefined, number | undefined];
+  grid?: boolean;
+}
+
+export interface LineChartProps extends XYChartProps {
+  curve?: ChartCurve;
+}
+export interface AreaChartProps extends XYChartProps {
+  curve?: ChartCurve;
+}
+export interface BarChartProps extends XYChartProps {
+  layout?: ChartBarLayout;
+  orientation?: ChartOrientation;
+}
+
+export interface DonutChartProps extends ChartFrameProps {
+  data: readonly ChartDatum[];
+  index: string;
+  value: string;
+  indexLabel?: string;
+  valueLabel?: string;
+  centerLabel?: string;
+  centerValue?: string;
+  otherLabel?: string;
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+}
+
+export interface SparklineProps {
+  label: string;
+  data: readonly ChartDatum[];
+  value: string;
+  index?: string;
+  variant?: ChartSparklineVariant;
+  /** A palette slot, or `"brand"` for the theme's brand colour. Default 1. */
+  color?: SparklineColor;
+  height?: number;
+  trendLabel?: string;
+  valueFormat?: ChartValueFormat;
+  locale?: string;
+}
+
+export type {
+  ChartColor,
+  ChartDatum,
+  ChartIndexFormat,
+  ChartSeries,
+  ChartValueFormat,
+  ChartView,
+  SparklineColor,
+};

@@ -87,7 +87,7 @@ export default function IconBrowser({ onAddToWorkspace, onClose, existingIds }) 
           {selected.size > 0 && (
             <span className="is-browser-selected-count">{selected.size} selected</span>
           )}
-          <Button intent="ghost" size="sm" icon="close" onClick={onClose} aria-label="Close" />
+          <Button intent="ghost" size="sm" icon="x" onClick={onClose} aria-label="Close" />
         </div>
 
         {/* Library tabs */}

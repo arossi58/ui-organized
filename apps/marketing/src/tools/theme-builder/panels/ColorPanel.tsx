@@ -8,6 +8,7 @@ import {
   getNeutralRamp,
   MAX_NEUTRAL_TINT,
   MIN_NEUTRAL_TINT,
+  semanticColorMap,
   type ColorRamp,
 } from "@ui-organized/utils";
 import { contrastLevel, getAccessibleShades, primaryLabelFor } from "../utils/accessibleShades";
@@ -100,12 +101,17 @@ function FamilySelect({
   );
 }
 
-// The ramp steps the surface tokens actually resolve to, in the order base,
-// secondary, primary (lightest last in both modes).
-const SURFACE_STEPS = {
-  light: ["400", "300", "100"],
-  dark: ["2400", "2300", "2200"],
-} as const;
+// The surface tokens in page → card → muted-fill order. Their ramp steps are read
+// off the semantic map rather than copied here, so the preview can't drift from
+// what the theme actually resolves.
+const SURFACE_TOKENS = ["base", "primary", "secondary"] as const;
+
+/** A surface's color on `ramp`: its neutral step, or the map's raw value. */
+function surfaceSwatch(ramp: ColorRamp, mode: "light" | "dark", token: string) {
+  const ref = semanticColorMap[mode][`--color-surface-${token}`] ?? "";
+  const step = ref.startsWith("grey.") ? ref.slice("grey.".length) : null;
+  return { step: step ?? ref, hex: (step ? ramp[step]?.hex : ref) || "#000000" };
+}
 
 // ─── Primary shade selector (only accessible shades) ──────────────────────────
 
@@ -186,7 +192,7 @@ function PrimaryShadeSelector({
 /**
  * Shows the neutral ramp at the steps the surface tokens actually use, for both
  * modes. A single mid-ramp swatch says little about what a page will look like;
- * these are the page background, the card, and the raised surface.
+ * these are the page background, the card, and the muted fill.
  */
 function SurfacePreview({ ramp }: { ramp: ColorRamp }) {
   return (
@@ -195,17 +201,17 @@ function SurfacePreview({ ramp }: { ramp: ColorRamp }) {
         <div key={mode} className={styles.surfaceRow}>
           <span className={styles.surfaceRowLabel}>{titleCase(mode)}</span>
           <div className={styles.surfaceSwatches}>
-            {SURFACE_STEPS[mode].map((step) => {
-              const hex = ramp[step]?.hex ?? "#000000";
+            {SURFACE_TOKENS.map((token) => {
+              const { step, hex } = surfaceSwatch(ramp, mode, token);
               return (
                 <div
-                  key={step}
+                  key={token}
                   className={styles.surfaceSwatch}
                   style={{
                     backgroundColor: hex,
                     color: mode === "light" ? "rgba(0,0,0,0.75)" : "rgba(255,255,255,0.75)",
                   }}
-                  title={`${step} · ${hex}`}
+                  title={`surface-${token} · ${step} · ${hex}`}
                 >
                   {hex}
                 </div>
@@ -364,7 +370,9 @@ export function ColorPanel() {
               value={neutralTint}
               min={MIN_NEUTRAL_TINT}
               max={MAX_NEUTRAL_TINT}
-              step={0.001}
+              // One step per percent of the maximum, so the label moves in whole
+              // percents and both ends (10% and 100%) sit on the step grid.
+              step={MAX_NEUTRAL_TINT / 100}
               formatValue={(v) => `${Math.round((v / MAX_NEUTRAL_TINT) * 100)}%`}
               onValueChange={setNeutralTint}
             />

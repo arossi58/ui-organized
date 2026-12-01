@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { useBuilderStore } from "../state/themeState";
 import { computeAllPreviewVars } from "../utils/semanticMapping";
 
@@ -25,7 +26,24 @@ export function usePreviewProperties(): PreviewStyle {
     spacingScale,
     borderRadius,
     previewMode,
-  } = useBuilderStore();
+  } = useBuilderStore(
+    // Only the fields the variables come from: a page switch in the example app
+    // (or any other UI state) must not re-render the preview around it.
+    useShallow((s) => ({
+      brandRamp: s.brandRamp,
+      neutralRamp: s.neutralRamp,
+      brandShade: s.brandShade,
+      headingFamily: s.headingFamily,
+      bodyFamily: s.bodyFamily,
+      headingWeights: s.headingWeights,
+      bodyWeights: s.bodyWeights,
+      typeScaleSteps: s.typeScaleSteps,
+      leadingSteps: s.leadingSteps,
+      spacingScale: s.spacingScale,
+      borderRadius: s.borderRadius,
+      previewMode: s.previewMode,
+    })),
+  );
 
   return useMemo(
     () =>

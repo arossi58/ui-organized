@@ -45,6 +45,11 @@ import { descriptionListUsage } from "./guides/description-list.js";
 import { statUsage } from "./guides/stat.js";
 import { itemUsage } from "./guides/item.js";
 import { codeBlockUsage } from "./guides/code-block.js";
+import { lineChartUsage } from "./guides/line-chart.js";
+import { areaChartUsage } from "./guides/area-chart.js";
+import { barChartUsage } from "./guides/bar-chart.js";
+import { donutChartUsage } from "./guides/donut-chart.js";
+import { sparklineUsage } from "./guides/sparkline.js";
 import { drawerUsage } from "./guides/drawer.js";
 import { navigationMenuUsage } from "./guides/navigation-menu.js";
 import { appShellUsage } from "./guides/app-shell.js";
@@ -141,6 +146,11 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   stat: statUsage,
   item: itemUsage,
   "code-block": codeBlockUsage,
+  "line-chart": lineChartUsage,
+  "area-chart": areaChartUsage,
+  "bar-chart": barChartUsage,
+  "donut-chart": donutChartUsage,
+  sparkline: sparklineUsage,
   drawer: drawerUsage,
   "navigation-menu": navigationMenuUsage,
   "app-shell": appShellUsage,

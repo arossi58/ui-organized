@@ -1,0 +1,123 @@
+// The Vue charts in jsdom. React's react-charts tests are the twin; the parity
+// gate compares the two libraries' markup directly.
+import { createApp, createSSRApp, h, nextTick, type App } from "vue";
+import { renderToString } from "vue/server-renderer";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { installChartTestDom } from "@ui-organized/charts-core/testing";
+import { BarChart, DonutChart, LineChart, Sparkline } from "./index.js";
+
+beforeAll(() => installChartTestDom(window));
+
+const DATA = [
+  { month: "Jan", revenue: 1200, refunds: 80 },
+  { month: "Feb", revenue: 1480, refunds: 95 },
+  { month: "Mar", revenue: 1310, refunds: 60 },
+];
+const SERIES = [
+  { key: "revenue", label: "Revenue" },
+  { key: "refunds", label: "Refunds" },
+];
+
+let host: HTMLElement;
+let app: App | undefined;
+afterEach(() => {
+  app?.unmount();
+  app = undefined;
+  host?.remove();
+});
+
+async function render(component: unknown, props: Record<string, unknown>) {
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  app = createApp({ render: () => h(component as never, props) });
+  app.mount(host);
+  await nextTick();
+  await new Promise((r) => setTimeout(r, 50));
+  return host;
+}
+const lineColours = (el: Element) =>
+  [...el.querySelectorAll('path[class*="-linePath"]')].map((p) => p.getAttribute("stroke"));
+
+describe("server render", () => {
+  it("renders the frame and the table, and leaves the plot empty for the client", async () => {
+    const html = await renderToString(
+      createSSRApp({
+        render: () =>
+          h(LineChart, { label: "Revenue by month", data: DATA, index: "month", series: SERIES }),
+      }),
+    );
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const figure = doc.querySelector("figure.chart.chart--line")!;
+    expect(figure.getAttribute("data-view")).toBe("chart");
+    expect(figure.querySelector(".chart__plot")!.childElementCount).toBe(0);
+    expect(figure.querySelector("figcaption")!.classList.contains("chart__sr")).toBe(false);
+    expect(
+      [...figure.querySelectorAll(".chart__legend-item")].map((b) => b.textContent?.trim()),
+    ).toEqual(["Revenue", "Refunds"]);
+    expect(figure.querySelectorAll(".chart__table tbody tr")).toHaveLength(3);
+  });
+});
+
+describe("legend", () => {
+  it("hides a series on click, keeps the other's colour, and emits for v-model", async () => {
+    const onUpdate = vi.fn();
+    const el = await render(LineChart, {
+      label: "Revenue",
+      data: DATA,
+      index: "month",
+      series: SERIES,
+      "onUpdate:hiddenSeries": onUpdate,
+    });
+    expect(lineColours(el)).toEqual(["var(--color-chart-1)", "var(--color-chart-2)"]);
+    el.querySelector<HTMLButtonElement>('.chart__legend-item[data-series="revenue"]')!.click();
+    await nextTick();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(onUpdate).toHaveBeenCalledWith(["revenue"]);
+    expect(lineColours(el)).toEqual(["var(--color-chart-2)"]);
+  });
+});
+
+describe("view", () => {
+  it("toggles between the plot and the table", async () => {
+    const onUpdate = vi.fn();
+    const el = await render(BarChart, {
+      label: "Revenue",
+      data: DATA,
+      index: "month",
+      series: SERIES,
+      "onUpdate:view": onUpdate,
+    });
+    el.querySelector<HTMLButtonElement>(".chart__view-toggle")!.click();
+    await nextTick();
+    expect(el.querySelector("figure")!.getAttribute("data-view")).toBe("table");
+    expect(onUpdate).toHaveBeenCalledWith("table");
+  });
+});
+
+describe("DonutChart and Sparkline", () => {
+  it("draws a slice per row", async () => {
+    const el = await render(DonutChart, {
+      label: "Visits",
+      data: [
+        { channel: "Direct", visits: 30 },
+        { channel: "Search", visits: 70 },
+      ],
+      index: "channel",
+      value: "visits",
+    });
+    expect(el.querySelectorAll('path[class*="-segment"]')).toHaveLength(2);
+  });
+
+  it("names the sparkline with its trend", async () => {
+    const el = await render(Sparkline, {
+      label: "Revenue",
+      data: DATA,
+      value: "revenue",
+      locale: "en-US",
+    });
+    expect(el.querySelector(".sparkline")!.getAttribute("aria-label")).toBe(
+      "Revenue, rising from 1,200 to 1,310 over 3 points",
+    );
+    expect(lineColours(el)).toEqual(["var(--color-chart-1)"]);
+  });
+});

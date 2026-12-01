@@ -138,7 +138,7 @@ const CollectionsBar = ({
                         <Button
                           intent="ghost"
                           size="md"
-                          icon="edit"
+                          icon="pencil"
                           aria-label="Rename collection"
                           title="Rename collection"
                           onClick={(e) => { e.stopPropagation(); setEditingId(c.id); }}
@@ -146,7 +146,7 @@ const CollectionsBar = ({
                         <Button
                           intent="destructive-ghost"
                           size="md"
-                          icon="trash"
+                          icon="trash-2"
                           disabled={!canDelete}
                           aria-label="Delete collection"
                           title={canDelete ? 'Delete collection' : 'Cannot delete the only collection'}
@@ -330,7 +330,7 @@ const ColorCard = ({ colorObj, selected, canDelete, onSelect, onDelete, formatCo
         <Button
           intent="destructive-ghost"
           size="sm"
-          icon="trash"
+          icon="trash-2"
           aria-label="Delete color"
           title="Delete color"
           onClick={(e) => { e.stopPropagation(); onDelete(); }}
@@ -446,7 +446,7 @@ const Sidebar = ({
               Collections
             </button>
           ) : <span />}
-          <HeaderIconButton icon="close" title="Close" onClick={() => setSidebarOpen(false)} />
+          <HeaderIconButton icon="x" title="Close" onClick={() => setSidebarOpen(false)} />
         </div>
         {body}
       </div>

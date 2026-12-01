@@ -1,0 +1,248 @@
+#!/usr/bin/env node
+/**
+ * Release gate for the charts: does a chart survive a **production** build, with
+ * its stylesheet, and without Unovis' map, graph and 3D code coming along?
+ *
+ * Usage: `node scripts/smoke-charts.mjs <framework>`: one entry per adapter in
+ * FRAMEWORKS.
+ *
+ * ── What only a build can break ─────────────────────────────────────────────
+ *
+ * 1. **The stylesheet.** `@ui-organized/<fw>-charts/styles` resolves through
+ *    the adapter's `exports` map to charts-core's dist. That indirection can
+ *    resolve to an empty file without an error, and an unstyled chart draws its
+ *    marks in Unovis' own palette, ignoring every theme.
+ *
+ * 2. **The bundle's weight.** `@unovis/ts` ships its leaflet and maplibre map
+ *    components, a three.js renderer and the elk graph layout beside the charts.
+ *    Reached through a barrel or a framework wrapper, they arrive in every
+ *    consumer's build: as dead code, as a 485 KB `maplibre-gl-worker` asset
+ *    emitted from `new URL(…, import.meta.url)`, or, with the Angular wrapper,
+ *    as megabytes of lazy chunks (CHARTS.md). charts-core reaches Unovis through
+ *    deep entry points only, and this is the check that the build agrees.
+ *
+ * So: build `examples/<fw>-charts-smoke` with its dependency closure, read the
+ * emitted CSS and JS, then execute the bundle in jsdom with charts-core's test
+ * polyfills and count what it drew.
+ */
+import { execFileSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { gzipSync } from "node:zlib";
+
+const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
+
+/**
+ * `budgetKb` is the gzip size of all emitted JS, framework runtime included,
+ * measured when the gate was written plus about 15%. It is not a target: it is
+ * the tripwire that says a heavy dependency came back.
+ */
+const FRAMEWORKS = {
+  react: {
+    example: "charts-smoke",
+    pkg: "packages/react-charts",
+    adapterDist: "dist/index.mjs",
+    budgetKb: 144,
+  },
+  svelte: {
+    example: "svelte-charts-smoke",
+    pkg: "packages/svelte-charts",
+    adapterDist: "dist/index.js",
+    budgetKb: 114,
+  },
+  vue: {
+    example: "vue-charts-smoke",
+    pkg: "packages/vue-charts",
+    adapterDist: "dist/index.js",
+    budgetKb: 121,
+  },
+  angular: {
+    example: "angular-charts-smoke",
+    pkg: "packages/angular-charts",
+    adapterDist: "dist/fesm2022/ui-organized-angular-charts.mjs",
+    // `ng build` (the application builder) writes the browser bundle under
+    // dist/<project>/browser and keeps its JS and CSS beside index.html.
+    dist: "dist/angular-charts-smoke/browser",
+    assets: ".",
+    budgetKb: 155,
+  },
+};
+
+const framework = process.argv[2];
+const config = FRAMEWORKS[framework];
+if (!config) {
+  process.stderr.write(
+    `\n✗ Usage: node scripts/smoke-charts.mjs <${Object.keys(FRAMEWORKS).join("|")}>\n\n`,
+  );
+  process.exit(1);
+}
+const exampleDir = join(repoRoot, "examples", config.example);
+const distDir = join(exampleDir, config.dist ?? "dist");
+const assetsDir = join(distDir, config.assets ?? "assets");
+
+let failures = 0;
+const check = (name, ok, detail = "") => {
+  process.stdout.write(`  ${ok ? "✓" : "✗"} ${name}${detail ? ` — ${detail}` : ""}\n`);
+  if (!ok) failures++;
+};
+
+process.stdout.write(`\nBuilding examples/${config.example} and everything it depends on…\n`);
+try {
+  execFileSync("pnpm", ["--filter", `@ui-organized/example-${config.example}...`, "build"], {
+    cwd: repoRoot,
+    stdio: ["ignore", "pipe", "pipe"],
+    encoding: "utf8",
+  });
+} catch (error) {
+  process.stderr.write(
+    `\n✗ Could not build the example app or its dependencies.\n\n${error.stderr || error.stdout || error.message}\n`,
+  );
+  process.exit(1);
+}
+
+check("the adapter built", existsSync(join(repoRoot, config.pkg, config.adapterDist)));
+check("the example app builds", existsSync(join(distDir, "index.html")));
+
+// ── The stylesheet ───────────────────────────────────────────────────────────
+const files = existsSync(assetsDir) ? readdirSync(assetsDir) : [];
+const css = files
+  .filter((f) => f.endsWith(".css"))
+  .map((f) => readFileSync(join(assetsDir, f), "utf8"))
+  .join("\n");
+check(
+  "the charts' own rules are in the stylesheet",
+  css.includes(".chart__legend") && css.includes(".chart__table"),
+);
+check(
+  "and Unovis is themed from the tokens",
+  /--vis-color0:\s*var\(--color-chart-1\)/.test(css) && css.includes("var(--color-chart-grid)"),
+  "vis.css maps every --vis-* variable to a semantic token",
+);
+
+// ── The bundle ───────────────────────────────────────────────────────────────
+const jsFiles = files.filter((f) => f.endsWith(".js"));
+const js = jsFiles.map((f) => readFileSync(join(assetsDir, f), "utf8"));
+// Strings only those dependencies contain. Each was confirmed present in a build
+// that imports the Unovis root barrel, so a miss here means "absent", not "renamed".
+const MARKERS = ["leaflet", "maplibre", "WebGLRenderer", "elk.bundled"];
+const leaked = MARKERS.filter((m) => js.some((source) => source.includes(m)));
+check(
+  "no map, 3D or graph-layout code in the bundle",
+  leaked.length === 0,
+  leaked.length ? `found: ${leaked.join(", ")}` : "",
+);
+const workers = files.filter((f) => /worker/i.test(f));
+check("no orphan worker asset is emitted", workers.length === 0, workers.join(", "));
+// Nothing here loads lazily, so a second JS file is a chunk the build split off
+// a dynamic import: how `@unovis/angular` ships its map and graph code.
+check("and no lazy chunks", jsFiles.length === 1, jsFiles.join(", "));
+const gzipKb = Math.round(js.reduce((sum, source) => sum + gzipSync(source).length, 0) / 1024);
+if (config.budgetKb) {
+  check(
+    `the bundle stays inside its budget`,
+    gzipKb <= config.budgetKb,
+    `${gzipKb} KB gzip of ${config.budgetKb} KB`,
+  );
+} else {
+  process.stdout.write(`  · bundle: ${gzipKb} KB gzip (no budget set)\n`);
+}
+
+// ── The markup ───────────────────────────────────────────────────────────────
+const html = readFileSync(join(distDir, "index.html"), "utf8");
+const entry = /<script[^>]+src="([^"]+\.js)"/.exec(html)?.[1];
+if (!entry) {
+  process.stderr.write("\n✗ No module script found in the built index.html.\n\n");
+  process.exit(1);
+}
+// Resolved from the calling package, as smoke-table does: jsdom and charts-core
+// are the adapter's dependencies, not the repo root's.
+const require = createRequire(join(process.cwd(), "package.json"));
+const { JSDOM } = await import(pathToFileURL(require.resolve("jsdom")).href);
+const { installChartTestDom } = await import(
+  pathToFileURL(require.resolve("@ui-organized/charts-core/testing")).href
+);
+
+const dom = new JSDOM(html.replace(/<script[^>]*><\/script>/g, ""), {
+  url: "http://localhost/",
+  pretendToBeVisual: true,
+});
+const defineGlobal = (key, value) =>
+  Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
+defineGlobal("window", dom.window);
+defineGlobal("document", dom.window.document);
+for (const key of Object.getOwnPropertyNames(dom.window)) {
+  if (key in globalThis) continue;
+  const value = dom.window[key];
+  if (typeof value === "function" || (value && typeof value === "object")) defineGlobal(key, value);
+}
+defineGlobal("navigator", dom.window.navigator);
+defineGlobal("requestAnimationFrame", (cb) => setTimeout(() => cb(Date.now()), 0));
+defineGlobal("cancelAnimationFrame", clearTimeout);
+installChartTestDom(dom.window);
+defineGlobal("ResizeObserver", dom.window.ResizeObserver);
+defineGlobal("matchMedia", dom.window.matchMedia);
+
+const noise = [];
+const realWarn = console.warn;
+const realError = console.error;
+console.warn = (...args) => noise.push(args.join(" "));
+console.error = (...args) => noise.push(args.join(" "));
+try {
+  await import(pathToFileURL(join(distDir, entry.replace(/^\//, ""))).href);
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  const doc = dom.window.document;
+  const figures = [...doc.querySelectorAll("figure.chart")];
+  check(
+    "every chart renders as a named figure",
+    figures.length === 3 &&
+      figures.every((f) => f.querySelector("figcaption .chart__label")?.textContent?.trim()),
+    `${figures.length} of 3`,
+  );
+  check(
+    "the line chart's legend lists its series",
+    figures[0]?.querySelectorAll(".chart__legend-item").length === 3,
+  );
+  check(
+    "and its table holds the same data",
+    figures[0]?.querySelectorAll(".chart__table tbody tr").length === 6 &&
+      figures[0]?.querySelectorAll(".chart__table thead th").length === 4,
+  );
+  const lines = figures[0]?.querySelectorAll('.chart__plot path[class*="-linePath"]').length ?? 0;
+  check("Unovis drew one line per series", lines === 3, `${lines} of 3`);
+  const bars = figures[1]?.querySelectorAll('.chart__plot path[class*="-bar"]').length ?? 0;
+  check("and a stacked bar per series per month", bars === 12, `${bars} of 12`);
+  check(
+    "and a donut slice per channel",
+    (figures[2]?.querySelectorAll('.chart__plot path[class*="-segment"]').length ?? 0) === 3,
+  );
+  const spark = doc.querySelector(".sparkline");
+  check(
+    "the sparkline in the Stat is named with its trend",
+    /^Revenue, last 6 months, rising from 120 to 190 over 6 points$/.test(
+      spark?.getAttribute("aria-label") ?? "",
+    ),
+    spark?.getAttribute("aria-label") ?? "no sparkline",
+  );
+} catch (error) {
+  console.warn = realWarn;
+  console.error = realError;
+  process.stderr.write(`\n✗ The built bundle threw when executed.\n\n${error.stack}\n`);
+  process.exit(1);
+} finally {
+  console.warn = realWarn;
+  console.error = realError;
+}
+if (noise.length) {
+  process.stdout.write(`\n  Console output while rendering:\n`);
+  for (const line of noise) process.stdout.write(`    ${line.split("\n")[0]}\n`);
+}
+check("the console stayed quiet", noise.length === 0);
+
+process.stdout.write(
+  failures === 0
+    ? `\n✓ ${framework} charts smoke passed\n\n`
+    : `\n✗ ${framework} charts smoke failed — ${failures} check(s)\n\n`,
+);
+process.exit(failures === 0 ? 0 : 1);

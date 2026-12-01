@@ -51,6 +51,9 @@
 .app-header {
   box-sizing: border-box;
   display: flex;
+  /* A flex item of the shell's column: without this, a tall page in a
+     fixed-height shell (`scroll="main"`) squeezed the header to its text. */
+  flex-shrink: 0;
   align-items: center;
   gap: var(--spacing-space-04);
   height: var(--app-header-height, 64px);

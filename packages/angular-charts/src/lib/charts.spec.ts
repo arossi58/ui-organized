@@ -1,0 +1,137 @@
+/**
+ * The Angular charts in jsdom, from the built package.
+ *
+ * The spec imports `dist/`, not `src/`: the components declare their inputs
+ * with `input()` and `model()`, which only the Angular compiler recognises, and
+ * this suite runs on JIT with no compiler plugin (see vitest.config.ts). The
+ * library's own specs patch a decorator onto every signal input instead; for
+ * five components sharing an inherited base that is a second copy of every
+ * input list to keep in step. ng-packagr's partial declarations are linked by
+ * the JIT compiler at runtime, so the built package is exactly what ships and
+ * needs no patching. CI's setup step builds every package before any test.
+ */
+import { Component, provideZonelessChangeDetection, signal } from "@angular/core";
+import { TestBed } from "@angular/core/testing";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { installChartTestDom } from "@ui-organized/charts-core/testing";
+import {
+  UioBarChart,
+  UioDonutChart,
+  UioLineChart,
+  UioSparkline,
+} from "../../dist/fesm2022/ui-organized-angular-charts.mjs";
+
+beforeAll(() => installChartTestDom(window));
+// Vitest has no TestBed integration of its own, so each test starts a fresh module.
+afterEach(() => TestBed.resetTestingModule());
+
+const DATA = [
+  { month: "Jan", revenue: 1200, refunds: 80 },
+  { month: "Feb", revenue: 1480, refunds: 95 },
+  { month: "Mar", revenue: 1310, refunds: 60 },
+];
+const SERIES = [
+  { key: "revenue", label: "Revenue" },
+  { key: "refunds", label: "Refunds" },
+];
+const CHANNELS = [
+  { channel: "Direct", visits: 30 },
+  { channel: "Search", visits: 70 },
+];
+
+@Component({
+  standalone: true,
+  imports: [UioLineChart, UioBarChart, UioDonutChart, UioSparkline],
+  template: `
+    <figure
+      uioLineChart
+      id="line"
+      label="Revenue"
+      [data]="data"
+      index="month"
+      [series]="series"
+      [(hiddenSeries)]="hidden"
+      locale="en-US"
+    ></figure>
+    <figure
+      uioBarChart
+      id="bar"
+      label="Revenue"
+      [data]="data"
+      index="month"
+      [series]="series"
+      [(view)]="view"
+    ></figure>
+    <figure
+      uioDonutChart
+      id="donut"
+      label="Visits"
+      [data]="channels"
+      index="channel"
+      value="visits"
+      locale="en-US"
+    ></figure>
+    <div uioSparkline label="Revenue" [data]="data" value="revenue" locale="en-US"></div>
+  `,
+})
+class Host {
+  data = DATA;
+  series = SERIES;
+  channels = CHANNELS;
+  hidden = signal<readonly string[] | undefined>(undefined);
+  view = signal<"chart" | "table" | undefined>(undefined);
+}
+
+async function render() {
+  TestBed.configureTestingModule({
+    imports: [Host],
+    providers: [provideZonelessChangeDetection()],
+  });
+  const fixture = TestBed.createComponent(Host);
+  fixture.detectChanges();
+  await fixture.whenStable();
+  await new Promise((r) => setTimeout(r, 50));
+  return fixture;
+}
+const lineColours = (el: Element) =>
+  [...el.querySelectorAll('path[class*="-linePath"]')].map((p) => p.getAttribute("stroke"));
+
+describe("angular charts", () => {
+  it("render the frame and draw every chart after the first render", async () => {
+    const fixture = await render();
+    const root = fixture.nativeElement as HTMLElement;
+    const line = root.querySelector("#line")!;
+    expect(line.classList.contains("chart")).toBe(true);
+    expect(line.getAttribute("data-view")).toBe("chart");
+    expect(line.querySelector("figcaption .chart__label")!.textContent).toBe("Revenue");
+    expect(
+      [...line.querySelectorAll(".chart__legend-item")].map((b) => b.textContent?.trim()),
+    ).toEqual(["Revenue", "Refunds"]);
+    expect(lineColours(line)).toEqual(["var(--color-chart-1)", "var(--color-chart-2)"]);
+    expect(root.querySelectorAll('#donut path[class*="-segment"]')).toHaveLength(2);
+    expect(root.querySelector(".sparkline")!.getAttribute("aria-label")).toBe(
+      "Revenue, rising from 1,200 to 1,310 over 3 points",
+    );
+  });
+
+  it("hide a series through [(hiddenSeries)] and keep the other's colour", async () => {
+    const fixture = await render();
+    const line = (fixture.nativeElement as HTMLElement).querySelector("#line")!;
+    line.querySelector<HTMLButtonElement>('.chart__legend-item[data-series="revenue"]')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(fixture.componentInstance.hidden()).toEqual(["revenue"]);
+    expect(lineColours(line)).toEqual(["var(--color-chart-2)"]);
+  });
+
+  it("toggle the table through [(view)]", async () => {
+    const fixture = await render();
+    const bar = (fixture.nativeElement as HTMLElement).querySelector("#bar")!;
+    bar.querySelector<HTMLButtonElement>(".chart__view-toggle")!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.view()).toBe("table");
+    expect(bar.getAttribute("data-view")).toBe("table");
+  });
+});

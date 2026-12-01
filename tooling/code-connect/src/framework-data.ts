@@ -54,27 +54,34 @@ export function loadFrameworkSurfaces(repo: string): Record<OtherFramework, Fram
   return {
     svelte: surfaceFromSources("svelte", {
       barrels: source(repo, "packages/svelte/src/lib/index.ts"),
-      table: {
-        packageName: "@ui-organized/svelte-table",
-        barrels: source(repo, "packages/svelte-table/src/lib/index.ts"),
-      },
+      addOns: [
+        { packageName: "@ui-organized/svelte-table", barrels: source(repo, "packages/svelte-table/src/lib/index.ts") },
+        { packageName: "@ui-organized/svelte-charts", barrels: source(repo, "packages/svelte-charts/src/lib/index.ts") },
+      ],
     }),
     vue: surfaceFromSources("vue", {
       barrels: source(repo, "packages/vue/src/index.ts"),
-      table: {
-        packageName: "@ui-organized/vue-table",
-        barrels: source(repo, "packages/vue-table/src/index.ts"),
-      },
+      addOns: [
+        { packageName: "@ui-organized/vue-table", barrels: source(repo, "packages/vue-table/src/index.ts") },
+        { packageName: "@ui-organized/vue-charts", barrels: source(repo, "packages/vue-charts/src/index.ts") },
+      ],
     }),
     angular: surfaceFromSources("angular", {
       barrels: source(repo, "packages/angular/src/public-api.ts"),
-      table: {
-        packageName: "@ui-organized/angular-table",
-        barrels: source(repo, "packages/angular-table/src/public-api.ts"),
-      },
+      addOns: [
+        {
+          packageName: "@ui-organized/angular-table",
+          barrels: source(repo, "packages/angular-table/src/public-api.ts"),
+        },
+        {
+          packageName: "@ui-organized/angular-charts",
+          barrels: source(repo, "packages/angular-charts/src/public-api.ts"),
+        },
+      ],
       angularSources: [
         ...angularSourcesIn(repo, "packages/angular/src/lib", [2]),
         ...angularSourcesIn(repo, "packages/angular-table/src/lib", [1, 2]),
+        ...angularSourcesIn(repo, "packages/angular-charts/src/lib", [1]),
       ],
     }),
   };

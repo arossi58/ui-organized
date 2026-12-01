@@ -27,15 +27,19 @@
   },
   "dependencies": {
     "@ui-organized/angular": "workspace:*",
+    "@ui-organized/angular-charts": "workspace:*",
     "@ui-organized/angular-table": "workspace:*",
     "@ui-organized/core": "workspace:*",
     "@ui-organized/react": "workspace:*",
+    "@ui-organized/react-charts": "workspace:*",
     "@ui-organized/react-table": "workspace:*",
     "@ui-organized/table-core": "workspace:*",
     "@ui-organized/svelte": "workspace:*",
+    "@ui-organized/svelte-charts": "workspace:*",
     "@ui-organized/svelte-table": "workspace:*",
     "@ui-organized/tokens": "workspace:*",
     "@ui-organized/vue": "workspace:*",
+    "@ui-organized/vue-charts": "workspace:*",
     "@ui-organized/vue-table": "workspace:*"
   },
   "devDependencies": {

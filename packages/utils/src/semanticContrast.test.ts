@@ -1,23 +1,32 @@
 /**
  * Contrast regression for the semantic color map.
  *
- * Every (brand × neutral × mode) combination is resolved through the public
- * path (`getCoreFamily` → `resolveSemanticColors`) and each role pair is held
- * to its WCAG floor. No browser needed: the map plus the ramps decide it.
+ * Every (brand × neutral × tint strength × mode) combination is resolved
+ * through the public path (`getNeutralRamp` → `resolveSemanticColors`) and each
+ * role pair is held to its WCAG floor. No browser needed: the map plus the
+ * ramps decide it.
  *
- * Text roles and links are measured against the HARDER of the two surfaces —
- * cards and section beds sit on `surface-secondary`, which in dark mode is a
- * step lighter than the page, and that is where most captions actually live.
+ * Text roles and links are measured against the HARDEST of the three surfaces.
+ * That is `surface-secondary` in both modes: the muted fill under code blocks,
+ * table headers and Kbd, one step toward the text colour from the cards — the
+ * darkest surface in light mode and the lightest in dark mode.
  */
 
 import { describe, it, expect } from "vitest";
-import { contrastRatio } from "./contrast.js";
+import { contrastRatio, relativeLuminance } from "./contrast.js";
 import { getCoreFamily } from "./families.js";
+import {
+  DEFAULT_NEUTRAL_TINT,
+  MAX_NEUTRAL_TINT,
+  MIN_NEUTRAL_TINT,
+  getNeutralRamp,
+} from "./neutralGeneration.js";
 import { BRAND_FAMILY_NAMES, NEUTRAL_FAMILY_NAMES } from "./coreColors.js";
 import { resolveSemanticColors } from "./semanticResolve.js";
 
 const MODES = ["light", "dark"] as const;
-const BEDS = ["--color-surface-primary", "--color-surface-secondary"];
+const BEDS = ["--color-surface-base", "--color-surface-primary", "--color-surface-secondary"];
+const STRENGTHS = [MIN_NEUTRAL_TINT, DEFAULT_NEUTRAL_TINT, MAX_NEUTRAL_TINT];
 
 /** [foreground, backgrounds, minimum ratio] */
 const PAIRS: Array<[string, string[], number]> = [
@@ -49,6 +58,12 @@ const PAIRS: Array<[string, string[], number]> = [
     4.5,
   ],
   ["--color-interactive-focus", BEDS, 3],
+  // Charts. Slot 1 is every single-series chart's colour, so it holds the 3:1
+  // a graphic needs on its own; slots 2-8 lean on the legend and the table view
+  // for relief (chartPalette.test.ts). "Other" follows the neutral, so it is
+  // checked across every neutral here.
+  ["--color-chart-1", BEDS, 3],
+  ["--color-chart-other", BEDS, 3],
 ];
 // `--color-border-primary` is deliberately absent: it draws decorative dividers
 // (cards, tabs, menus) at ~1.3–1.5:1, and WCAG 1.4.11 only requires 3:1 for a
@@ -61,21 +76,84 @@ describe("semantic contrast across every brand × neutral × mode", () => {
     for (const mode of MODES) {
       for (const brand of BRAND_FAMILY_NAMES) {
         for (const neutral of NEUTRAL_FAMILY_NAMES) {
-          const vars = resolveSemanticColors(mode, {
-            brandRamp: getCoreFamily(brand),
-            neutralRamp: getCoreFamily(neutral),
-          });
-          checked++;
-          for (const [fg, bgs, min] of PAIRS) {
-            const ratio = Math.min(...bgs.map((bg) => contrastRatio(vars[fg]!, vars[bg]!)));
-            if (ratio < min) {
-              failures.push(`${mode} ${brand}/${neutral} ${fg} ${ratio.toFixed(2)}:1 < ${min}`);
+          for (const strength of STRENGTHS) {
+            const vars = resolveSemanticColors(mode, {
+              brandRamp: getCoreFamily(brand),
+              neutralRamp: getNeutralRamp(neutral, strength),
+            });
+            checked++;
+            for (const [fg, bgs, min] of PAIRS) {
+              const ratio = Math.min(...bgs.map((bg) => contrastRatio(vars[fg]!, vars[bg]!)));
+              if (ratio < min) {
+                failures.push(
+                  `${mode} ${brand}/${neutral}@${strength} ${fg} ${ratio.toFixed(2)}:1 < ${min}`,
+                );
+              }
             }
           }
         }
       }
     }
-    expect(checked).toBe(BRAND_FAMILY_NAMES.length * NEUTRAL_FAMILY_NAMES.length * 2);
+    expect(checked).toBe(
+      BRAND_FAMILY_NAMES.length * NEUTRAL_FAMILY_NAMES.length * STRENGTHS.length * 2,
+    );
     expect(failures, `${failures.length} failing pairs:\n${failures.join("\n")}`).toEqual([]);
+  });
+});
+
+/**
+ * The surface ladder, held to shadcn/ui's contrast (its neutral theme, v4).
+ *
+ * Dark: page → card is 1.10:1 (L 0.145 → 0.205) and card → muted is 1.19:1
+ * (→ 0.269); ours is base 2300 → primary 2200 → secondary 2100. Light: shadcn's
+ * inset layout, a faint page (sidebar L 0.985) under white cards with a muted
+ * fill a step darker; ours is base 200 → primary 100, secondary 300.
+ *
+ * Every neutral ramp holds grey's per-step lightness, so the ladder must come
+ * out the same for every neutral and every tint strength.
+ */
+describe("surface ladder", () => {
+  const LADDER = {
+    dark: { basePrimary: [1.08, 1.13], primarySecondary: [1.15, 1.21] },
+    light: { basePrimary: [1.03, 1.08], primarySecondary: [1.09, 1.15] },
+  } as const;
+
+  it("keeps base, primary and secondary in shadcn's contrast bands for every neutral", () => {
+    const failures: string[] = [];
+    for (const mode of MODES) {
+      for (const neutral of NEUTRAL_FAMILY_NAMES) {
+        for (const strength of STRENGTHS) {
+          const vars = resolveSemanticColors(mode, {
+            brandRamp: getCoreFamily("mars"),
+            neutralRamp: getNeutralRamp(neutral, strength),
+          });
+          const base = vars["--color-surface-base"]!;
+          const primary = vars["--color-surface-primary"]!;
+          const secondary = vars["--color-surface-secondary"]!;
+          const tag = `${mode} ${neutral}@${strength}`;
+
+          // Order: dark lifts toward the text colour (base < primary < secondary);
+          // light puts the white card on top (secondary < base < primary).
+          const [lb, lp, ls] = [base, primary, secondary].map(relativeLuminance) as [
+            number,
+            number,
+            number,
+          ];
+          const ordered = mode === "dark" ? lb < lp && lp < ls : ls < lb && lb < lp;
+          if (!ordered) failures.push(`${tag} out of order`);
+
+          const bands = LADDER[mode];
+          const bp = contrastRatio(base, primary);
+          const ps = contrastRatio(primary, secondary);
+          if (bp < bands.basePrimary[0] || bp > bands.basePrimary[1]) {
+            failures.push(`${tag} base→primary ${bp.toFixed(3)}:1`);
+          }
+          if (ps < bands.primarySecondary[0] || ps > bands.primarySecondary[1]) {
+            failures.push(`${tag} primary→secondary ${ps.toFixed(3)}:1`);
+          }
+        }
+      }
+    }
+    expect(failures, failures.join("\n")).toEqual([]);
   });
 });

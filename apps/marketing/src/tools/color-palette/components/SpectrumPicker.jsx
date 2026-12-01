@@ -298,7 +298,7 @@ export default function SpectrumPicker({ color, format, onChange, onEditStart, o
         <Button
           intent="secondary"
           size="lg"
-          icon="undo"
+          icon="undo-2"
           title="Undo last color change"
           aria-label="Undo last color change"
           disabled={!canUndo}

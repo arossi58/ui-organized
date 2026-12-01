@@ -5,7 +5,6 @@ import {
   rampHue,
   NEUTRAL_TINT_STRENGTHS,
   DEFAULT_NEUTRAL_TINT,
-  MAX_LIGHTNESS_GIVE,
 } from "./neutralGeneration.js";
 import { contrastRatio, relativeLuminance } from "./contrast.js";
 import { maxChromaFor, parseToOklch, type ColorRamp } from "./colorGeneration.js";
@@ -15,19 +14,30 @@ const GREY = getAuthoredFamily("grey");
 
 const contrast = contrastRatio;
 
+/**
+ * How far a step's OKLCH lightness may sit from the base ramp's purely through
+ * 8-bit hex rounding. The generator itself never moves lightness; the darkest
+ * steps are where one hex code spans the most L.
+ */
+const HEX_ROUNDING_L = 0.005;
+
+/** Peak chroma the envelope asks for at step 100 (light surface-primary). */
+const STEP_100_ENVELOPE = 0.476;
+
 /** The real neutral-backed token pairs from semanticColorMap, as [fg, bg] steps. */
 const TOKEN_PAIRS: [label: string, fg: string, bg: string][] = [
   ["light content-primary on surface-primary", "2400", "100"],
-  ["light content-primary on surface-base", "2400", "400"],
+  ["light content-primary on surface-base", "2400", "200"],
   ["light content-secondary on surface-primary", "2000", "100"],
   ["light content-tertiary on surface-secondary", "1800", "300"],
   ["light content-placeholder on surface-primary", "1700", "100"],
   ["light border-primary on surface-primary", "800", "100"],
-  ["light border-data-entry on surface-base", "1400", "400"],
+  ["light border-data-entry on surface-base", "1400", "200"],
   ["dark content-primary on surface-primary", "100", "2200"],
-  ["dark content-primary on surface-base", "100", "2400"],
+  ["dark content-primary on surface-base", "100", "2300"],
   ["dark content-secondary on surface-primary", "1100", "2200"],
-  ["dark content-tertiary on surface-secondary", "1300", "2300"],
+  ["dark content-tertiary on surface-secondary", "1300", "2100"],
+  ["dark content-placeholder on surface-secondary", "1400", "2100"],
   ["dark border-primary on surface-primary", "2000", "2200"],
 ];
 
@@ -43,44 +53,22 @@ describe("generateNeutralRamp", () => {
     }
   });
 
-  it("never gives up more lightness than the budget allows", () => {
-    for (const hue of SAMPLE_HUES) {
-      for (const strength of Object.values(NEUTRAL_TINT_STRENGTHS)) {
+  it("holds every step's lightness at the base ramp's, for every hue and strength", () => {
+    // Chroma is clamped to the gamut instead of trading lightness for it, so a
+    // tinted surface is exactly as light as grey's and every contrast ratio built
+    // on it matches. Checked every 15 degrees of hue at every strength.
+    for (const strength of Object.values(NEUTRAL_TINT_STRENGTHS)) {
+      for (let hue = 0; hue < 360; hue += 15) {
         const ramp = generateNeutralRamp(hue, { strength });
         for (const step of CORE_STEPS) {
           const before = parseToOklch(GREY[step]!.hex).l;
           const after = parseToOklch(ramp[step]!.hex).l;
-          expect(Math.abs(after - before), `${step} @ hue ${hue}`).toBeLessThanOrEqual(
-            MAX_LIGHTNESS_GIVE + 0.005,
-          );
+          expect(
+            Math.abs(after - before),
+            `${step} @ hue ${hue} strength ${strength}`,
+          ).toBeLessThanOrEqual(HEX_ROUNDING_L);
         }
       }
-    }
-  });
-
-  it("preserves lightness exactly wherever sRGB has room for the chroma", () => {
-    // The give only exists to buy chroma the gamut would otherwise refuse. Where
-    // the requested chroma already fits, lightness must not move at all.
-    for (const hue of SAMPLE_HUES) {
-      const strength = DEFAULT_NEUTRAL_TINT;
-      const ramp = generateNeutralRamp(hue, { strength });
-      for (const step of CORE_STEPS) {
-        const before = parseToOklch(GREY[step]!.hex).l;
-        const requested = parseToOklch(ramp[step]!.oklch).c;
-        if (maxChromaFor(before, hue) < requested) continue; // gamut-limited
-        const after = parseToOklch(ramp[step]!.hex).l;
-        expect(Math.abs(after - before), `${step} @ hue ${hue}`).toBeLessThanOrEqual(0.005);
-      }
-    }
-  });
-
-  it("spends the give only at the crowded light end", () => {
-    // Mid and dark steps have gamut room to spare, so they never move.
-    const ramp = generateNeutralRamp(265);
-    for (const step of CORE_STEPS.filter((s) => Number(s) >= 500)) {
-      const before = parseToOklch(GREY[step]!.hex).l;
-      const after = parseToOklch(ramp[step]!.hex).l;
-      expect(Math.abs(after - before), step).toBeLessThanOrEqual(0.005);
     }
   });
 
@@ -109,30 +97,46 @@ describe("generateNeutralRamp", () => {
   });
 
   it("keeps the contrast shift bounded", () => {
-    // Worst measured shift is content-placeholder on surface-primary,
-    // 5.77:1 -> 5.35:1 (~7%).
+    // Lightness no longer moves, so only chroma shifts a ratio. Worst measured
+    // is light content-placeholder on surface-primary, 5.77:1 -> 5.92:1 (~3%).
     for (let hue = 0; hue < 360; hue += 5) {
       const ramp = generateNeutralRamp(hue, { strength: NEUTRAL_TINT_STRENGTHS.strong });
       for (const [label, fg, bg] of TOKEN_PAIRS) {
         const before = contrast(GREY[fg]!.hex, GREY[bg]!.hex);
         const after = contrast(ramp[fg]!.hex, ramp[bg]!.hex);
-        expect(Math.abs(after - before) / before, `${label} @ hue ${hue}`).toBeLessThan(0.1);
+        expect(Math.abs(after - before) / before, `${label} @ hue ${hue}`).toBeLessThan(0.05);
       }
     }
   });
 
   it("makes the light-mode surfaces visibly tinted, not white", () => {
     // The regression this guards: with the authored light-end taper, light
-    // surface-primary (grey.100) asked for chroma 0.005 against a gamut ceiling
-    // of 0.004 and rendered flat white while dark mode tinted correctly.
+    // surface-primary (grey.100) asked for chroma 0.005 and rendered flat white
+    // while dark mode tinted correctly. surface-base (200) and surface-secondary
+    // (300) have gamut room for a clear tint at every hue.
     for (const hue of SAMPLE_HUES) {
       const ramp = generateNeutralRamp(hue);
-      for (const step of ["100", "300", "400"]) {
+      for (const step of ["200", "300"]) {
         expect(
           parseToOklch(ramp[step]!.hex).c,
           `light surface step ${step} @ hue ${hue}`,
         ).toBeGreaterThan(0.01);
       }
+    }
+  });
+
+  it("gives light surface-primary all the tint sRGB holds at its lightness", () => {
+    // At L 0.991 sRGB tops out between ~0.004 and ~0.011 chroma depending on hue,
+    // below what the envelope asks for. The step must take all of it — neither
+    // flat white nor darkened to make room.
+    for (const hue of SAMPLE_HUES) {
+      const ramp = generateNeutralRamp(hue);
+      const l = parseToOklch(GREY["100"]!.hex).l;
+      const expected = Math.min(DEFAULT_NEUTRAL_TINT * STEP_100_ENVELOPE, maxChromaFor(l, hue));
+      expect(parseToOklch(ramp["100"]!.hex).c, `step 100 @ hue ${hue}`).toBeGreaterThan(
+        expected - 0.002,
+      );
+      expect(parseToOklch(ramp["100"]!.hex).c).toBeGreaterThan(0.003);
     }
   });
 
@@ -149,13 +153,17 @@ describe("generateNeutralRamp", () => {
 
   it("actually tints the surface steps", () => {
     const ramp = generateNeutralRamp(265);
-    // Light surface-base (400) and surface-secondary (300) carry visible chroma.
-    expect(parseToOklch(ramp["400"]!.hex).c).toBeGreaterThan(0.015);
+    // Light surface-base (200) and surface-secondary (300) carry visible chroma.
+    expect(parseToOklch(ramp["200"]!.hex).c).toBeGreaterThan(0.01);
     expect(parseToOklch(ramp["300"]!.hex).c).toBeGreaterThan(0.01);
-    // Dark surfaces too.
-    expect(parseToOklch(ramp["2200"]!.hex).c).toBeGreaterThan(0.015);
-    // Every step moved off pure grey.
-    expect(ramp["400"]!.hex).not.toBe(GREY["400"]!.hex);
+    // Dark surfaces too: base 2300, primary 2200, secondary 2100.
+    for (const step of ["2100", "2200", "2300"]) {
+      expect(parseToOklch(ramp[step]!.hex).c, step).toBeGreaterThan(0.015);
+    }
+    // Every surface moved off pure grey.
+    for (const step of ["100", "200", "300", "2100", "2200", "2300"]) {
+      expect(ramp[step]!.hex, step).not.toBe(GREY[step]!.hex);
+    }
   });
 
   it("returns the base ramp unchanged for an achromatic input", () => {
@@ -236,15 +244,13 @@ describe("getNeutralRamp", () => {
     expect(getNeutralRamp("nonesuch")).toBe(coreColors.grey);
   });
 
-  it("gives every preset grey's lightness curve, within the give budget", () => {
+  it("gives every preset grey's lightness curve, up to hex rounding", () => {
     for (const name of NEUTRAL_FAMILY_NAMES) {
       const ramp = getNeutralRamp(name);
       for (const step of CORE_STEPS) {
         const before = parseToOklch(GREY[step]!.hex).l;
         const after = parseToOklch(ramp[step]!.hex).l;
-        expect(Math.abs(after - before), `${name}.${step}`).toBeLessThanOrEqual(
-          MAX_LIGHTNESS_GIVE + 0.005,
-        );
+        expect(Math.abs(after - before), `${name}.${step}`).toBeLessThanOrEqual(HEX_ROUNDING_L);
       }
     }
   });

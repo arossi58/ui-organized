@@ -1,0 +1,81 @@
+# @ui-organized/angular-charts
+
+Angular charts for the ui-organized design system: line, area, bar and donut
+charts and a sparkline, drawn by [Unovis](https://unovis.dev) through
+[`@ui-organized/charts-core`](../charts-core). The same inputs and markup as
+[`@ui-organized/react-charts`](../react-charts).
+
+## Install
+
+```bash
+pnpm add @ui-organized/angular-charts
+```
+
+`@ui-organized/angular` is a **peer**, as with the data table. Add the charts'
+stylesheet to `angular.json`'s `styles`, after the component styles:
+
+```json
+"styles": [
+  "@ui-organized/tokens/variables.css",
+  "@ui-organized/angular/styles.css",
+  "@ui-organized/angular-charts/styles.css",
+  "src/styles.css"
+],
+"allowedCommonJsDependencies": ["striptags"]
+```
+
+Unovis sanitises SVG strings with `striptags`, which is CommonJS. Without the
+second line, `ng build` warns about it on every build.
+
+## Use
+
+Each chart is a standalone component on the element it renders: a `<figure>` for
+the four framed charts, a `<div>` for the sparkline.
+
+```ts
+import { Component, signal } from "@angular/core";
+import { UioLineChart } from "@ui-organized/angular-charts";
+
+@Component({
+  selector: "app-revenue",
+  imports: [UioLineChart],
+  template: `
+    <figure
+      uioLineChart
+      label="Revenue by month"
+      [data]="data"
+      index="month"
+      [series]="series"
+      [(hiddenSeries)]="hidden"
+    ></figure>
+  `,
+})
+export class Revenue {
+  protected readonly hidden = signal<string[]>([]);
+  protected readonly data = [
+    { month: "Jan", revenue: 12_400, refunds: 800 },
+    { month: "Feb", revenue: 14_800, refunds: 950 },
+  ];
+  protected readonly series = [
+    { key: "revenue", label: "Revenue" },
+    { key: "refunds", label: "Refunds" },
+  ];
+}
+```
+
+| Selector                | Component       |
+| ----------------------- | --------------- |
+| `figure[uioLineChart]`  | `UioLineChart`  |
+| `figure[uioAreaChart]`  | `UioAreaChart`  |
+| `figure[uioBarChart]`   | `UioBarChart`   |
+| `figure[uioDonutChart]` | `UioDonutChart` |
+| `div[uioSparkline]`     | `UioSparkline`  |
+
+`hiddenSeries` and `view` are models, so `[(hiddenSeries)]` and `[(view)]` bind
+both ways. Left unbound, each starts from `defaultHiddenSeries` or
+`defaultView`. To replace the empty state, put your own content inside the
+chart with `uioChartEmpty` (import `UioChartEmpty`).
+
+The charts work zoneless. Nothing is drawn on the server: the plot box keeps its
+height there and the chart draws after the first browser render. CHARTS.md in
+the repository explains how the charts are built.

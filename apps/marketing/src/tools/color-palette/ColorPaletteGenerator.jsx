@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { DEFAULT_PALETTE } from './constants/defaultPalette';
+import { DEFAULT_PALETTE, refreshDesignSystemColors } from './constants/defaultPalette';
 import { loadPresetDefinition, PRESET_REGISTRY } from './constants/presets';
 import { usePaletteGeneration } from './hooks/usePaletteGeneration';
 import { rgbToOklch, hexToRgb, oklchToRgbGamutMapped, rgbToHex, rgbToHsl } from './utils/colorConversions';
@@ -237,12 +237,22 @@ const ColorPaletteGenerator = ({ collectionsView = false }) => {
             // New format: a list of collections, each with a stored palette.
             const cols = s.collections
               .filter(c => c && typeof c === 'object' && c.palette)
-              .map(c => ({
-                id: c.id,
-                name: typeof c.name === 'string' ? c.name : 'Collection',
-                palette: c.palette,
-                presetId: typeof c.presetId === 'string' ? c.presetId : undefined,
-              }));
+              .map(c => {
+                const presetId = typeof c.presetId === 'string' ? c.presetId : undefined;
+                // Design-system colors are stored as hex snapshots; bring any
+                // untouched ones up to today's ramps. Preset collections hold
+                // published third-party scales and are never refreshed.
+                const palette =
+                  !presetId && Array.isArray(c.palette.baseColors)
+                    ? { ...c.palette, baseColors: refreshDesignSystemColors(c.palette.baseColors) }
+                    : c.palette;
+                return {
+                  id: c.id,
+                  name: typeof c.name === 'string' ? c.name : 'Collection',
+                  palette,
+                  presetId,
+                };
+              });
             if (cols.length > 0) {
               const activeId = cols.find(c => c.id === s.activeCollectionId) ? s.activeCollectionId : cols[0].id;
               const active = cols.find(c => c.id === activeId) || cols[0];
@@ -255,7 +265,7 @@ const ColorPaletteGenerator = ({ collectionsView = false }) => {
           } else if (Array.isArray(s.baseColors) && s.baseColors.length > 0) {
             // Legacy format: wrap the old flat palette into a single collection.
             const palette = {
-              baseColors: s.baseColors,
+              baseColors: refreshDesignSystemColors(s.baseColors),
               selectedColorId: typeof s.selectedColorId === 'number' ? s.selectedColorId : s.baseColors[0].id,
               numStops: typeof s.numStops === 'number' ? s.numStops : 16,
               mainStopIndex: typeof s.mainStopIndex === 'number' ? s.mainStopIndex : 8,

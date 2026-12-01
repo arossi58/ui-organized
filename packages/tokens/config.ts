@@ -42,12 +42,13 @@ StyleDictionary.registerTransform({
 //
 // Each theme is just a folder of DTCG semantic color files that re-point the same
 // token names at different primitive ramp steps. To ship another theme, add
-// `src/themes/<name>/` with the five `color-*.json` files, a
+// `src/themes/<name>/` with the six `color-*.json` files, a
 // `buildThemeBlock("<name>", …)` call below, and the name in `THEMES`
 // (`src/theme.ts`). See UPDATING-TOKENS.md.
 
 const SEMANTIC_COLOR_FILES = [
   "color-border.json",
+  "color-chart.json",
   "color-interactive.json",
   "color-content.json",
   "color-status.json",

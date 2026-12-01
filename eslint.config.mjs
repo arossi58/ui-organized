@@ -151,4 +151,72 @@ export default [
       ],
     },
   },
+  {
+    // The charts' framework boundary, the same rule as table-core's above.
+    //
+    // charts-core owns the one Unovis mount all four adapters share. If it
+    // reached a framework, or one adapter drove Unovis its own way, the four
+    // libraries would draw four different charts and the parity gate would be
+    // comparing forks.
+    files: ["packages/charts-core/src/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            ...["react", "react-dom", "vue", "svelte", "@angular/core"].map((name) => ({
+              name,
+              message:
+                "charts-core is framework-free: it is the half every chart adapter reuses. Put framework code in packages/<framework>-charts.",
+            })),
+            ...["@ui-organized/react", "@ui-organized/vue", "@ui-organized/svelte", "@ui-organized/angular"].map(
+              (name) => ({
+                name,
+                message: "charts-core must not depend on a component library; composing with EmptyState and Skeleton is the adapter's job.",
+              }),
+            ),
+            ...["@unovis/react", "@unovis/vue", "@unovis/svelte", "@unovis/angular"].map((name) => ({
+              name,
+              message:
+                "The charts drive @unovis/ts directly, through charts-core's mountChart. The framework wrappers drag map components into consumer builds (CHARTS.md).",
+            })),
+            // Unovis' barrels import its map and graph components, whose
+            // `new URL("./maplibre-gl-worker.js", import.meta.url)` makes
+            // every consumer's bundler emit a 485 KB worker nobody loads
+            // (CHARTS.md). Deep entry points only.
+            ...["@unovis/ts", "@unovis/ts/components", "@unovis/ts/containers", "@unovis/ts/types"].map(
+              (name) => ({
+                name,
+                message:
+                  "Import Unovis through a deep entry point (@unovis/ts/components/line), never a barrel: the barrels pull the map components and a 485 KB worker into every consumer's build.",
+              }),
+            ),
+          ],
+          patterns: [
+            {
+              group: ["react/*", "react-dom/*", "@ui-organized/react/*", "@ui-organized/vue/*", "@unovis/react/*", "@unovis/vue/*", "@unovis/svelte/*", "@unovis/angular/*"],
+              message: "charts-core is framework-free, and reaches Unovis through @unovis/ts deep entry points only.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The adapters never touch Unovis at all: charts-core mounts it for them.
+    files: ["packages/react-charts/src/**", "packages/svelte-charts/src/**", "packages/vue-charts/src/**", "packages/angular-charts/src/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@unovis/*"],
+              message: "A chart adapter draws through charts-core's mountChart, never Unovis directly, so all four libraries draw the same chart.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 ];

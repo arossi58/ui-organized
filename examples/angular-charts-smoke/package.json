@@ -1,0 +1,29 @@
+{
+  "name": "@ui-organized/example-angular-charts-smoke",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The smallest Angular app that uses the documented charts setup, built with `ng build`: the path where Unovis' map, graph and 3D code would land as lazy chunks if anything reached its barrels. Built and rendered by the charts smoke gate.",
+  "scripts": {
+    "build": "ng build",
+    "start": "ng serve"
+  },
+  "dependencies": {
+    "@angular/cdk": "^21.2.14",
+    "@angular/common": "^21.2.20",
+    "@angular/compiler": "^21.2.20",
+    "@angular/core": "^21.2.20",
+    "@angular/platform-browser": "^21.2.20",
+    "@ui-organized/angular": "workspace:*",
+    "@ui-organized/angular-charts": "workspace:*",
+    "@ui-organized/tokens": "workspace:*",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^21.2.0",
+    "@angular/cli": "^21.2.0",
+    "@angular/compiler-cli": "^21.2.20",
+    "typescript": "~5.9.2"
+  }
+}

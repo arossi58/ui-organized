@@ -16,6 +16,11 @@
   --code-font: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --code-background: var(--color-surface-secondary);
   --code-border: var(--color-border-secondary);
+  /* The header rule sits INSIDE the block's own fill, so it can't be a solid
+     border token: in dark mode border-secondary is the same step as
+     surface-secondary and would vanish. A translucent wash is visible on any
+     fill, and in light mode lands within a hex step of border-secondary. */
+  --code-divider: var(--color-surface-overlay-primary);
   --code-foreground: var(--color-content-primary);
   --code-comment: var(--color-content-tertiary);
   --code-keyword: var(--color-status-warning-content);
@@ -73,7 +78,7 @@
   gap: var(--spacing-space-03);
   min-width: 0;
   padding: var(--spacing-space-02) var(--spacing-space-02) var(--spacing-space-02) var(--spacing-space-04);
-  border-block-end: 1px solid var(--code-border);
+  border-block-end: 1px solid var(--code-divider);
 }
 
 .code-block__title {

@@ -1,0 +1,107 @@
+/* Shared layout for the five Settings pages: a page header over a readable
+   column of cards, each card a section with a header, a body and an optional
+   footer of actions. */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-06);
+  box-sizing: border-box;
+  max-width: calc(720px + 2 * var(--spacing-space-08));
+  padding: var(--spacing-space-08);
+  padding-bottom: var(--spacing-space-12);
+}
+
+@container page (max-width: 640px) {
+  .root {
+    padding: var(--spacing-space-06);
+    padding-bottom: var(--spacing-space-10);
+  }
+}
+
+/* ── Section card ──────────────────────────────────────────────────────── */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-05);
+  min-width: 0;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-space-02);
+}
+
+/* A status line at the start of a footer pushes the actions to the end. */
+.footerNote {
+  flex: 1 1 16rem;
+  margin: 0;
+  color: var(--color-content-secondary);
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+}
+
+.danger.danger {
+  border-color: color-mix(in srgb, var(--color-status-error) 45%, var(--color-border-primary));
+}
+
+/* ── Form helpers ──────────────────────────────────────────────────────── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-space-04);
+}
+
+@container page (max-width: 640px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+  min-width: 0;
+}
+
+.tightStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+  min-width: 0;
+}
+
+/* A group inside a card: a small heading, a line of context, then fields. */
+.groupHeading {
+  margin: 0;
+  font-family: var(--type-font-heading);
+  font-size: var(--type-size-body-medium);
+  line-height: var(--type-leading-body-medium);
+  font-weight: var(--type-weight-heading-strong);
+  color: var(--color-content-primary);
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-content-secondary);
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+}
+
+.strong {
+  font-weight: var(--type-weight-body-strong);
+  color: var(--color-content-primary);
+}
+
+/* Page-level actions under the last card, for a page that is one form. */
+.pageActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-space-02);
+}

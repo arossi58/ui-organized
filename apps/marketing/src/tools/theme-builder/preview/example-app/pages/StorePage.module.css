@@ -1,0 +1,1553 @@
+/* shop.mossway.co, the public storefront. Edge to edge, with its own header,
+   and reflowed on the page container rather than the viewport. */
+
+.store {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--color-surface-base);
+  color: var(--color-content-primary);
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-body-medium);
+  line-height: var(--type-leading-body-medium);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Announcement ──────────────────────────────────────────────────────── */
+
+.announce {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-space-01) var(--spacing-space-03);
+  padding: var(--spacing-space-02) var(--spacing-space-06);
+  background: var(--color-interactive-primary-default);
+  color: var(--color-interactive-contents);
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+  text-align: center;
+}
+
+.announceText {
+  margin: 0;
+}
+
+.announceText strong {
+  font-weight: var(--type-weight-body-strong);
+}
+
+/* The timer is drawn for a page surface; on the brand bar it takes the bar's ink. */
+.announceTimer :global(.timer__value),
+.announceTimer :global(.timer__separator) {
+  color: inherit;
+  font-size: var(--type-size-body-medium);
+  line-height: var(--type-leading-body-medium);
+  font-weight: var(--type-weight-body-strong);
+}
+
+.announceTimer :global(.timer__separator) {
+  opacity: 0.7;
+}
+
+/* ── Header ────────────────────────────────────────────────────────────── */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--color-surface-primary);
+  border-bottom: 1px solid var(--color-border-secondary);
+}
+
+.headerInner {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-06);
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--spacing-space-03) var(--spacing-space-08);
+}
+
+.wordmark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--spacing-space-02);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-interactive);
+  background: none;
+  color: var(--color-content-primary);
+  cursor: pointer;
+}
+
+.wordmark:focus-visible,
+.nameButton:focus-visible,
+.crumb:focus-visible,
+.storeNavLink:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
+}
+
+.wordmarkMark {
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  border-radius: var(--border-radius-full);
+  background: var(--color-interactive-primary-default);
+  color: var(--color-interactive-contents);
+}
+
+.wordmarkText {
+  font-family: var(--type-font-heading);
+  font-size: var(--type-size-heading-small);
+  line-height: var(--type-leading-heading-small);
+  font-weight: var(--type-weight-heading-heavy);
+  letter-spacing: -0.01em;
+}
+
+.storeNav {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--spacing-space-01);
+}
+
+.storeNavLink {
+  padding: var(--spacing-space-01) var(--spacing-space-02);
+  border: 0;
+  border-radius: var(--radius-interactive);
+  background: none;
+  color: var(--color-content-secondary);
+  font: inherit;
+  font-weight: var(--type-weight-body-emphasis);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.storeNavLink:hover {
+  color: var(--color-content-primary);
+  background: var(--color-interactive-ghost-hover);
+}
+
+.storeNavLink[aria-current="page"] {
+  color: var(--color-content-primary);
+  box-shadow: inset 0 -2px 0 var(--color-interactive-primary-default);
+  border-radius: 0;
+}
+
+.search {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 420px;
+  margin-inline-start: auto;
+}
+
+.cartButton {
+  flex: none;
+}
+
+.cartCount {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding-inline: var(--spacing-space-01);
+  border-radius: var(--border-radius-full);
+  background: var(--color-interactive-primary-default);
+  color: var(--color-interactive-contents);
+  font-size: var(--type-size-caption);
+  line-height: 1;
+  font-weight: var(--type-weight-body-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Intro ─────────────────────────────────────────────────────────────── */
+
+.main {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: 1280px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: var(--spacing-space-06) var(--spacing-space-08) var(--spacing-space-12);
+}
+
+.crumb {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-interactive);
+  background: none;
+  color: var(--color-content-tertiary);
+  font: inherit;
+  font-weight: var(--type-weight-body-default);
+  cursor: pointer;
+}
+
+.crumb:hover {
+  color: var(--color-content-primary);
+  text-decoration: underline;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+  margin-bottom: var(--spacing-space-08);
+}
+
+.title {
+  margin: var(--spacing-space-03) 0 0;
+  font-family: var(--type-font-heading);
+  font-size: var(--type-size-display-medium);
+  line-height: var(--type-leading-display-medium);
+  font-weight: var(--type-weight-heading-strong);
+  letter-spacing: -0.015em;
+}
+
+.blurb {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--color-content-secondary);
+  font-size: var(--type-size-body-large);
+  line-height: var(--type-leading-body-large);
+}
+
+/* ── Layout ────────────────────────────────────────────────────────────── */
+
+.layout {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  gap: var(--spacing-space-08);
+  align-items: start;
+}
+
+/* ── Filter rail ───────────────────────────────────────────────────────── */
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-06);
+}
+
+.railHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--control-height-sm);
+  padding-bottom: var(--spacing-space-03);
+  border-bottom: 1px solid var(--color-border-secondary);
+}
+
+.railTitle {
+  margin: 0;
+  font-family: var(--type-font-heading);
+  font-size: var(--type-size-body-large);
+  line-height: var(--type-leading-body-large);
+  font-weight: var(--type-weight-heading-strong);
+}
+
+.filterGroup {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: var(--spacing-space-03);
+  padding: 0;
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+  font-weight: var(--type-weight-body-strong);
+  color: var(--color-content-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.checkList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+}
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-space-02);
+}
+
+.checkCount {
+  color: var(--color-content-tertiary);
+  font-size: var(--type-size-body-small);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Results ───────────────────────────────────────────────────────────── */
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-05);
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing-space-03) var(--spacing-space-06);
+}
+
+.resultCount {
+  margin: 0;
+  padding-bottom: var(--spacing-space-02);
+  color: var(--color-content-secondary);
+}
+
+.sort {
+  width: 220px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing-space-05);
+}
+
+.empty {
+  padding-block: var(--spacing-space-12);
+  border: 1px dashed var(--color-border-primary);
+  border-radius: var(--border-radius-06);
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-space-03);
+  padding-top: var(--spacing-space-05);
+  border-top: 1px solid var(--color-border-secondary);
+}
+
+.pageNote {
+  margin: 0;
+  color: var(--color-content-secondary);
+  font-size: var(--type-size-body-small);
+}
+
+/* ── Product card ──────────────────────────────────────────────────────── */
+
+/* The card rounds its corners with --border-radius-06 (Card.css). Anything
+   pinned into a corner, or padded up against one, insets by at least 0.3 of
+   that radius: a box whose corner sits 0.293r in from both edges touches the
+   curve, so it stays inside it at radius 0 and at the builder's maximum alike. */
+.card {
+  --card-radius: var(--border-radius-06);
+  --corner-clear: calc(var(--card-radius) * 0.3);
+  height: 100%;
+  transition: box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.card:hover {
+  border-color: var(--color-content-tertiary);
+}
+
+.media {
+  position: relative;
+}
+
+.badge {
+  position: absolute;
+  top: max(var(--spacing-space-03), var(--corner-clear));
+  left: max(var(--spacing-space-03), var(--corner-clear));
+}
+
+.save {
+  position: absolute;
+  top: max(var(--spacing-space-02), var(--corner-clear));
+  right: max(var(--spacing-space-02), var(--corner-clear));
+}
+
+.save[data-saved] {
+  color: var(--color-status-error);
+}
+
+.save[data-saved] :global(svg) {
+  fill: currentColor;
+}
+
+/* Shown on hover or focus. The product name opens the same view, so nothing
+   is reachable only from here. */
+.quickButton {
+  position: absolute;
+  left: 50%;
+  bottom: var(--spacing-space-03);
+  translate: -50% var(--spacing-space-02);
+  opacity: 0;
+  transition: opacity 160ms ease, translate 160ms ease;
+}
+
+.card:hover .quickButton,
+.quickButton:focus-visible {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+.cardBody {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--spacing-space-01);
+  padding: var(--spacing-space-04) var(--spacing-space-04) 0;
+}
+
+.cardCategory {
+  margin: 0;
+  color: var(--color-content-tertiary);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-leading-caption);
+  font-weight: var(--type-weight-body-emphasis);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.cardName {
+  margin: 0;
+  font-family: var(--type-font-heading);
+  font-size: var(--type-size-body-large);
+  line-height: var(--type-leading-body-large);
+  font-weight: var(--type-weight-heading-strong);
+}
+
+.nameButton {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-interactive);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.nameButton:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cardFooter {
+  display: flex;
+  padding: max(var(--spacing-space-04), var(--corner-clear));
+}
+
+.cardFooter > * {
+  flex: 1 1 auto;
+}
+
+/* ── Rating, price, stock ──────────────────────────────────────────────── */
+
+.ratingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-01) var(--spacing-space-02);
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+}
+
+/* The label is the readout for assistive tech; the stars and the number say it to the eye. */
+.rating :global(.field__label) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ratingValue {
+  font-weight: var(--type-weight-body-strong);
+}
+
+.reviews {
+  color: var(--color-content-tertiary);
+}
+
+.price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing-space-02);
+  margin: var(--spacing-space-01) 0 0;
+}
+
+.priceNow {
+  font-size: var(--type-size-body-large);
+  line-height: var(--type-leading-body-large);
+  font-weight: var(--type-weight-body-strong);
+}
+
+.priceLarge .priceNow {
+  font-family: var(--type-font-heading);
+  font-size: var(--type-size-heading-medium);
+  line-height: var(--type-leading-heading-medium);
+  font-weight: var(--type-weight-heading-strong);
+}
+
+.compareAt {
+  color: var(--color-content-tertiary);
+}
+
+.saving {
+  color: var(--color-status-error-content);
+  font-size: var(--type-size-body-small);
+  font-weight: var(--type-weight-body-emphasis);
+}
+
+.stock {
+  margin: 0;
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+  font-weight: var(--type-weight-body-emphasis);
+}
+
+.stockLow {
+  color: var(--color-status-caution-content);
+}
+
+.stockOut {
+  color: var(--color-status-error-content);
+}
+
+/* ── Product art ───────────────────────────────────────────────────────────
+   Drawn, not photographed, so it re-themes. Every product is the same six
+   parts; its shape decides which show and where. --art is one chart colour
+   per product. */
+
+.art {
+  --leaf: color-mix(in oklab, var(--color-status-success) 72%, var(--art));
+  --leaf-light: color-mix(in oklab, var(--leaf) 70%, var(--color-surface-primary));
+  --pot: color-mix(in oklab, var(--color-surface-primary) 80%, var(--art));
+  --pot-shade: color-mix(in oklab, var(--pot) 82%, var(--color-content-dark));
+  --metal: color-mix(in oklab, var(--color-content-secondary) 75%, var(--art));
+  --warm: var(--color-status-caution);
+  --w: 46%;
+  --zoom: 1;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 50% 100%, color-mix(in oklab, var(--art) 28%, transparent), transparent 70%),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--art) 8%, var(--color-surface-secondary)),
+      color-mix(in oklab, var(--art) 20%, var(--color-surface-secondary))
+    );
+}
+
+.object {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  width: calc(var(--w) * var(--zoom));
+  aspect-ratio: 1;
+  translate: -50% 0;
+  isolation: isolate;
+}
+
+/* The shadow it stands on. */
+.object::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 4%;
+  right: 4%;
+  bottom: -6%;
+  height: 12%;
+  border-radius: var(--border-radius-full);
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--color-content-dark) 22%, transparent), transparent);
+}
+
+.object > span {
+  position: absolute;
+  display: none;
+}
+
+/* Leaves are a cluster of discs, painted in one box. */
+.leaves {
+  background:
+    radial-gradient(circle at 18% 72%, var(--leaf) 0 17%, transparent 18%),
+    radial-gradient(circle at 36% 38%, var(--leaf-light) 0 19%, transparent 20%),
+    radial-gradient(circle at 54% 66%, var(--leaf) 0 21%, transparent 22%),
+    radial-gradient(circle at 70% 32%, var(--leaf-light) 0 16%, transparent 17%),
+    radial-gradient(circle at 86% 70%, var(--leaf) 0 14%, transparent 15%);
+}
+
+/* Garden: a pot, an arm and a light over the leaves. */
+.art[data-shape^="garden"] .base {
+  display: block;
+  left: 14%;
+  right: 14%;
+  bottom: 0;
+  height: 30%;
+  border-radius: var(--border-radius-04) var(--border-radius-04) var(--border-radius-06) var(--border-radius-06);
+  background: linear-gradient(180deg, var(--pot), var(--pot-shade));
+  box-shadow: inset 0 2px 0 color-mix(in oklab, var(--color-surface-primary) 60%, transparent);
+}
+
+.art[data-shape^="garden"] .detail {
+  display: block;
+  left: 24%;
+  width: 18%;
+  bottom: 9%;
+  height: 7%;
+  border-radius: var(--border-radius-full);
+  background: color-mix(in oklab, var(--art) 55%, var(--pot));
+}
+
+.art[data-shape^="garden"] .arm {
+  display: block;
+  right: 18%;
+  width: 4%;
+  bottom: 22%;
+  height: 68%;
+  border-radius: var(--border-radius-full);
+  background: var(--metal);
+}
+
+.art[data-shape^="garden"] .lamp {
+  display: block;
+  top: 4%;
+  left: 8%;
+  right: 14%;
+  height: 7%;
+  border-radius: var(--border-radius-full);
+  background: linear-gradient(180deg, var(--metal), color-mix(in oklab, var(--metal) 70%, var(--color-content-dark)));
+}
+
+.art[data-shape^="garden"] .glow {
+  display: block;
+  top: 10%;
+  left: 10%;
+  right: 16%;
+  height: 64%;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--warm) 45%, transparent), transparent 85%);
+  clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%);
+}
+
+.art[data-shape^="garden"] .leaves {
+  display: block;
+  left: 16%;
+  right: 20%;
+  bottom: 26%;
+  height: 38%;
+}
+
+/* Pod Max: wider, taller, twice the leaves. */
+.art[data-shape="garden-max"] {
+  --w: 52%;
+}
+
+.art[data-shape="garden-max"] .base {
+  left: 4%;
+  right: 4%;
+  height: 26%;
+}
+
+.art[data-shape="garden-max"] .arm {
+  right: 8%;
+  height: 80%;
+}
+
+.art[data-shape="garden-max"] .lamp {
+  top: -4%;
+  left: 0;
+  right: 6%;
+}
+
+.art[data-shape="garden-max"] .glow {
+  top: 2%;
+  left: 2%;
+  right: 8%;
+  height: 74%;
+}
+
+.art[data-shape="garden-max"] .leaves {
+  left: 6%;
+  right: 12%;
+  bottom: 22%;
+  height: 48%;
+  background:
+    radial-gradient(circle at 10% 74%, var(--leaf) 0 12%, transparent 13%),
+    radial-gradient(circle at 24% 40%, var(--leaf-light) 0 14%, transparent 15%),
+    radial-gradient(circle at 38% 70%, var(--leaf) 0 15%, transparent 16%),
+    radial-gradient(circle at 52% 30%, var(--leaf-light) 0 13%, transparent 14%),
+    radial-gradient(circle at 64% 66%, var(--leaf) 0 15%, transparent 16%),
+    radial-gradient(circle at 78% 38%, var(--leaf-light) 0 13%, transparent 14%),
+    radial-gradient(circle at 90% 72%, var(--leaf) 0 11%, transparent 12%);
+}
+
+/* Light bar: a bar on two legs over a shelf, and the light it throws. */
+.art[data-shape="light"] {
+  --w: 64%;
+}
+
+.art[data-shape="light"] .lamp {
+  display: block;
+  top: 16%;
+  left: 0;
+  right: 0;
+  height: 8%;
+  border-radius: var(--border-radius-full);
+  background: linear-gradient(180deg, var(--metal), color-mix(in oklab, var(--metal) 70%, var(--color-content-dark)));
+}
+
+.art[data-shape="light"] .glow {
+  display: block;
+  top: 23%;
+  left: 2%;
+  right: 2%;
+  height: 76%;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--warm) 55%, transparent), transparent 90%);
+  clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%);
+}
+
+.art[data-shape="light"] .arm,
+.art[data-shape="light"] .detail {
+  display: block;
+  top: 20%;
+  bottom: 0;
+  width: 3%;
+  border-radius: var(--border-radius-full);
+  background: var(--metal);
+}
+
+.art[data-shape="light"] .arm {
+  left: 6%;
+}
+
+.art[data-shape="light"] .detail {
+  right: 6%;
+}
+
+.art[data-shape="light"] .base {
+  display: block;
+  left: -14%;
+  right: -14%;
+  bottom: -3%;
+  height: 4%;
+  border-radius: var(--border-radius-full);
+  background: color-mix(in oklab, var(--art) 40%, var(--color-content-secondary));
+}
+
+.art[data-shape="light"] .leaves {
+  display: block;
+  left: 28%;
+  right: 28%;
+  bottom: 1%;
+  height: 36%;
+}
+
+/* Sensor: a stake in a mound of soil, with a status light. */
+.art[data-shape="sensor"] {
+  --w: 40%;
+}
+
+.art[data-shape="sensor"] .base {
+  display: block;
+  left: -6%;
+  right: -6%;
+  bottom: 0;
+  height: 24%;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: color-mix(in oklab, var(--art) 35%, var(--color-content-secondary));
+}
+
+.art[data-shape="sensor"] .arm {
+  display: block;
+  left: 46%;
+  width: 8%;
+  bottom: 12%;
+  height: 52%;
+  border-radius: 0 0 var(--border-radius-full) var(--border-radius-full);
+  background: var(--pot-shade);
+}
+
+.art[data-shape="sensor"] .lamp {
+  display: block;
+  left: 28%;
+  right: 28%;
+  top: 14%;
+  height: 26%;
+  border-radius: var(--border-radius-04);
+  background: linear-gradient(180deg, var(--pot), var(--pot-shade));
+  box-shadow: inset 0 0 0 1px var(--color-border-primary);
+}
+
+.art[data-shape="sensor"] .detail {
+  display: block;
+  left: 45%;
+  width: 10%;
+  top: 23%;
+  aspect-ratio: 1;
+  border-radius: var(--border-radius-full);
+  background: var(--color-status-success);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-status-success) 30%, transparent);
+}
+
+.art[data-shape="sensor"] .leaves {
+  display: block;
+  right: -20%;
+  width: 44%;
+  bottom: 16%;
+  height: 40%;
+}
+
+/* Seed pods: three pods in a row, each sprouting. */
+.art[data-shape="pods"] {
+  --w: 58%;
+}
+
+.art[data-shape="pods"] .arm,
+.art[data-shape="pods"] .base,
+.art[data-shape="pods"] .lamp {
+  display: block;
+  bottom: 0;
+  width: 27%;
+  height: 34%;
+  border-radius: var(--border-radius-03) var(--border-radius-03) var(--border-radius-05) var(--border-radius-05);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--art) 70%, var(--pot)) 0 22%,
+    var(--pot) 22%,
+    var(--pot-shade)
+  );
+}
+
+.art[data-shape="pods"] .arm {
+  left: 0;
+}
+
+.art[data-shape="pods"] .base {
+  left: 36.5%;
+}
+
+.art[data-shape="pods"] .lamp {
+  right: 0;
+}
+
+.art[data-shape="pods"] .leaves {
+  display: block;
+  left: -2%;
+  right: -2%;
+  bottom: 30%;
+  height: 46%;
+  background:
+    radial-gradient(circle at 8% 70%, var(--leaf) 0 9%, transparent 10%),
+    radial-gradient(circle at 17% 40%, var(--leaf-light) 0 11%, transparent 12%),
+    radial-gradient(circle at 44% 66%, var(--leaf) 0 10%, transparent 11%),
+    radial-gradient(circle at 54% 30%, var(--leaf-light) 0 12%, transparent 13%),
+    radial-gradient(circle at 82% 64%, var(--leaf) 0 10%, transparent 11%),
+    radial-gradient(circle at 91% 38%, var(--leaf-light) 0 10%, transparent 11%);
+}
+
+/* Nutrient refill: a bottle with a cap and a label. */
+.art[data-shape="bottle"] {
+  --w: 36%;
+}
+
+.art[data-shape="bottle"] .base {
+  display: block;
+  left: 16%;
+  right: 16%;
+  bottom: 0;
+  height: 68%;
+  border-radius: var(--border-radius-06) var(--border-radius-06) var(--border-radius-04) var(--border-radius-04);
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--art) 70%, var(--color-surface-primary)),
+    color-mix(in oklab, var(--art) 85%, var(--color-content-dark))
+  );
+}
+
+.art[data-shape="bottle"] .lamp {
+  display: block;
+  left: 33%;
+  right: 33%;
+  bottom: 66%;
+  height: 14%;
+  border-radius: var(--border-radius-02);
+  background: var(--metal);
+}
+
+.art[data-shape="bottle"] .detail {
+  display: block;
+  left: 16%;
+  right: 16%;
+  bottom: 16%;
+  height: 28%;
+  background: color-mix(in oklab, var(--color-surface-primary) 92%, transparent);
+}
+
+.art[data-shape="bottle"] .leaves {
+  display: block;
+  z-index: 1;
+  left: 36%;
+  right: 36%;
+  bottom: 21%;
+  height: 18%;
+  background:
+    radial-gradient(circle at 30% 60%, var(--leaf) 0 30%, transparent 32%),
+    radial-gradient(circle at 70% 40%, var(--leaf-light) 0 30%, transparent 32%);
+}
+
+/* Ceramic planter: a glazed bowl with a rim. */
+.art[data-shape="planter"] {
+  --w: 54%;
+}
+
+.art[data-shape="planter"] .base {
+  display: block;
+  left: 10%;
+  right: 10%;
+  bottom: 0;
+  height: 40%;
+  border-radius: 8% 8% 46% 46% / 10% 10% 80% 80%;
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--art) 55%, var(--color-surface-primary)),
+    color-mix(in oklab, var(--art) 80%, var(--color-content-dark))
+  );
+}
+
+.art[data-shape="planter"] .detail {
+  display: block;
+  left: 6%;
+  right: 6%;
+  bottom: 37%;
+  height: 7%;
+  border-radius: var(--border-radius-full);
+  background: color-mix(in oklab, var(--art) 70%, var(--color-content-dark));
+}
+
+.art[data-shape="planter"] .leaves {
+  display: block;
+  left: 14%;
+  right: 14%;
+  bottom: 40%;
+  height: 52%;
+}
+
+/* Wall mount: a plate, an arm and a small garden on it. */
+.art[data-shape="bracket"] {
+  --w: 52%;
+}
+
+.art[data-shape="bracket"] .arm {
+  display: block;
+  left: 6%;
+  width: 9%;
+  top: 2%;
+  bottom: 8%;
+  border-radius: var(--border-radius-02);
+  background: var(--metal);
+}
+
+.art[data-shape="bracket"] .lamp {
+  display: block;
+  left: 6%;
+  right: 12%;
+  top: 52%;
+  height: 5%;
+  border-radius: var(--border-radius-full);
+  background: var(--metal);
+}
+
+.art[data-shape="bracket"] .base {
+  display: block;
+  left: 34%;
+  right: 12%;
+  top: 57%;
+  height: 24%;
+  border-radius: var(--border-radius-03) var(--border-radius-03) var(--border-radius-05) var(--border-radius-05);
+  background: linear-gradient(180deg, var(--pot), var(--pot-shade));
+}
+
+.art[data-shape="bracket"] .leaves {
+  display: block;
+  left: 32%;
+  right: 12%;
+  top: 22%;
+  height: 38%;
+}
+
+.art[data-shape="bracket"] .detail {
+  display: block;
+  left: 8.5%;
+  width: 4%;
+  top: 10%;
+  aspect-ratio: 1;
+  border-radius: var(--border-radius-full);
+  background: var(--pot);
+}
+
+/* ── Gallery views ─────────────────────────────────────────────────────── */
+
+.art[data-view="top"] .object {
+  scale: 1.9;
+  transform-origin: 50% 15%;
+}
+
+.art[data-view="base"] .object {
+  scale: 1.8;
+  transform-origin: 50% 100%;
+}
+
+/* A tiled wall and a worktop, with the product standing on it. */
+.art[data-view="kitchen"] {
+  --zoom: 0.62;
+  background:
+    linear-gradient(
+      180deg,
+      transparent 0 70%,
+      color-mix(in oklab, var(--art) 30%, var(--color-content-secondary)) 70% 73%,
+      color-mix(in oklab, var(--art) 14%, var(--color-surface-secondary)) 73%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(12.5% - 1px),
+      var(--color-border-secondary) calc(12.5% - 1px) 12.5%
+    ),
+    repeating-linear-gradient(180deg, transparent 0 calc(10% - 1px), var(--color-border-secondary) calc(10% - 1px) 10%),
+    color-mix(in oklab, var(--art) 6%, var(--color-surface-primary));
+}
+
+.art[data-view="kitchen"] .object {
+  bottom: 27%;
+}
+
+.slideArt {
+  border-radius: var(--border-radius-05);
+}
+
+.thumb {
+  --zoom: 1.35;
+  width: 56px;
+  flex: none;
+  aspect-ratio: 1;
+  border-radius: var(--border-radius-04);
+}
+
+/* ── Quick view ────────────────────────────────────────────────────────── */
+
+/* The popup sizes itself to the window; inside the preview it has to fit the
+   frame, which its positioner fills. Two classes, to outrank the popup's own. */
+.quickView:global(.dialog__popup) {
+  max-width: min(760px, calc(100% - var(--spacing-space-08)));
+  max-height: calc(100% - var(--spacing-space-08));
+}
+
+.quickLayout {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--spacing-space-06);
+  align-items: start;
+}
+
+@container (max-width: 600px) {
+  /* Stacked, the gallery would sit under the close button; it starts below it. */
+  .quickLayout {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: var(--spacing-space-06);
+  }
+}
+
+.gallery {
+  min-width: 0;
+}
+
+.quickInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+  min-width: 0;
+}
+
+.quickHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+  padding-inline-end: var(--spacing-space-08);
+}
+
+.quickMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-02);
+}
+
+.quickTitle {
+  margin: 0;
+  font-family: var(--type-font-heading);
+  font-size: var(--type-size-heading-large);
+  line-height: var(--type-leading-heading-large);
+  font-weight: var(--type-weight-heading-strong);
+}
+
+.quickBlurb {
+  margin: 0;
+  color: var(--color-content-secondary);
+}
+
+.quickBuy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--spacing-space-03);
+}
+
+.quickQty {
+  width: 132px;
+}
+
+.quickAdd {
+  flex: 1 1 180px;
+}
+
+.deliveryNote {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-02);
+  margin: 0;
+  color: var(--color-content-secondary);
+  font-size: var(--type-size-body-small);
+}
+
+.panelText {
+  margin: 0;
+  color: var(--color-content-secondary);
+}
+
+/* ── Cart ──────────────────────────────────────────────────────────────── */
+
+.cartDrawer {
+  width: 100%;
+  max-width: 600px;
+  margin-inline: auto;
+}
+
+.cartHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-01);
+  padding-inline-end: var(--spacing-space-08);
+}
+
+.cartLines {
+  margin-inline: calc(-1 * var(--spacing-space-03));
+}
+
+.lineActions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-03);
+}
+
+.lineQty {
+  width: 112px;
+}
+
+.lineQty :global(.field__label) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lineTotal {
+  min-width: 4.5ch;
+  text-align: end;
+  font-weight: var(--type-weight-body-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.totals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+  margin: 0;
+}
+
+.totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-space-04);
+}
+
+.totals dt {
+  color: var(--color-content-secondary);
+}
+
+.totals dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.totalSaving dd {
+  color: var(--color-status-success-content);
+  font-weight: var(--type-weight-body-emphasis);
+}
+
+.grandTotal {
+  padding-top: var(--spacing-space-02);
+  font-size: var(--type-size-body-large);
+  line-height: var(--type-leading-body-large);
+}
+
+.grandTotal dt,
+.grandTotal dd {
+  color: var(--color-content-primary);
+  font-weight: var(--type-weight-body-strong);
+}
+
+.taxNote {
+  margin: 0;
+  color: var(--color-content-tertiary);
+  font-size: var(--type-size-body-small);
+}
+
+/* ── Promises and footer ───────────────────────────────────────────────── */
+
+.promises {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--spacing-space-05);
+  margin: var(--spacing-space-12) 0 0;
+  padding: max(var(--spacing-space-06), calc(var(--border-radius-06) * 0.3));
+  list-style: none;
+  border-radius: var(--border-radius-06);
+  background: var(--color-surface-secondary);
+}
+
+.promises li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-space-03);
+  color: var(--color-content-secondary);
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+}
+
+.promises li > :first-child {
+  flex: none;
+  color: var(--color-interactive-primary-default);
+}
+
+.promises strong {
+  display: block;
+  color: var(--color-content-primary);
+  font-size: var(--type-size-body-medium);
+  line-height: var(--type-leading-body-medium);
+  font-weight: var(--type-weight-body-strong);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-space-03);
+  padding: var(--spacing-space-06) var(--spacing-space-08) var(--spacing-space-16);
+  border-top: 1px solid var(--color-border-secondary);
+  color: var(--color-content-tertiary);
+  font-size: var(--type-size-body-small);
+}
+
+.footer p {
+  margin: 0;
+}
+
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-04);
+}
+
+/* ── Support chat ──────────────────────────────────────────────────────────
+   The dock is a zero-height sticky strip at the end of the page, so its button
+   rides the bottom of the scrolling area wherever the shopper is. */
+
+.chatDock {
+  position: sticky;
+  bottom: var(--spacing-space-05);
+  z-index: 15;
+  display: flex;
+  justify-content: flex-end;
+  height: 0;
+  padding-inline: var(--spacing-space-05);
+  pointer-events: none;
+}
+
+.chatButton {
+  translate: 0 -100%;
+  border-radius: var(--border-radius-full);
+  box-shadow: 0 6px 16px color-mix(in oklab, var(--color-content-dark) 24%, transparent);
+  pointer-events: auto;
+}
+
+.chatBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-03);
+  padding: 0;
+  overflow: hidden;
+}
+
+.chatAgent {
+  padding: var(--spacing-space-03);
+  border-bottom: 1px solid var(--color-border-secondary);
+}
+
+.chatLog {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--spacing-space-03);
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 var(--spacing-space-03);
+}
+
+.bubbleRow {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-005);
+  max-width: 85%;
+}
+
+.bubbleMine {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.bubble {
+  margin: 0;
+  padding: max(var(--spacing-space-02), calc(var(--border-radius-05) * 0.3))
+    max(var(--spacing-space-03), calc(var(--border-radius-05) * 0.3));
+  border-radius: var(--border-radius-05) var(--border-radius-05) var(--border-radius-05) var(--border-radius-01);
+  background: var(--color-surface-secondary);
+  color: var(--color-content-primary);
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+}
+
+.bubbleMine .bubble {
+  border-radius: var(--border-radius-05) var(--border-radius-05) var(--border-radius-01) var(--border-radius-05);
+  background: var(--color-interactive-primary-default);
+  color: var(--color-interactive-contents);
+}
+
+.bubbleTime {
+  color: var(--color-content-tertiary);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-leading-caption);
+}
+
+.typing {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-space-02);
+  margin: 0;
+  color: var(--color-content-tertiary);
+  font-size: var(--type-size-caption);
+}
+
+.dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--border-radius-full);
+  background: currentColor;
+  animation: typing 1s ease-in-out infinite;
+}
+
+.dots span:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.dots span:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+@keyframes typing {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dots span {
+    animation: none;
+  }
+
+  .quickButton,
+  .card {
+    transition: none;
+  }
+}
+
+.quickReplies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-02);
+  padding: 0 var(--spacing-space-03);
+}
+
+.quickReplies:empty {
+  display: none;
+}
+
+.composer {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-02);
+  padding: var(--spacing-space-03);
+  border-top: 1px solid var(--color-border-secondary);
+}
+
+.composerInput {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ── Reflow ────────────────────────────────────────────────────────────── */
+
+@container page (max-width: 1180px) {
+  .storeNav {
+    display: none;
+  }
+}
+
+@container page (max-width: 1020px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .promises {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container page (max-width: 840px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-space-06);
+  }
+
+  /* The rail becomes a band of filters above the grid. */
+  .rail {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--spacing-space-05) var(--spacing-space-06);
+    padding: max(var(--spacing-space-05), calc(var(--border-radius-06) * 0.3));
+    border-radius: var(--border-radius-06);
+    background: var(--color-surface-primary);
+    border: 1px solid var(--color-border-secondary);
+  }
+
+  .railHead {
+    grid-column: 1 / -1;
+  }
+
+  .filterGroup:first-of-type {
+    grid-row: span 2;
+  }
+
+  /* With the rail out of the way the grid has the full width again. */
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container page (max-width: 760px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container page (max-width: 680px) {
+  .headerInner {
+    gap: var(--spacing-space-04);
+    padding-inline: var(--spacing-space-05);
+  }
+
+  .wordmarkText {
+    display: none;
+  }
+
+  .search {
+    max-width: none;
+  }
+
+  .main {
+    padding-inline: var(--spacing-space-05);
+  }
+
+  .footer {
+    padding-inline: var(--spacing-space-05);
+  }
+
+  .title {
+    font-size: var(--type-size-heading-large);
+    line-height: var(--type-leading-heading-large);
+  }
+
+  .cardBody {
+    padding: var(--spacing-space-03) var(--spacing-space-03) 0;
+  }
+
+  .cardFooter {
+    padding: max(var(--spacing-space-03), var(--corner-clear));
+  }
+}

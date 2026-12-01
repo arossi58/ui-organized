@@ -8,7 +8,8 @@
  * it never references a token — and it is exactly what breaks a theme, since no
  * theme can restyle a value that was hard-coded.
  *
- * Scope is `packages/core/src/**` and `packages/table-core/src/**` (see
+ * Scope is `packages/core/src/**`, `packages/table-core/src/**` and
+ * `packages/charts-core/src/**` (see
  * scripts/quality/lint.mjs) — the published component styles, where the
  * theming contract has to hold. App CSS is not held to this: the marketing site
  * and builder legitimately have one-off chrome that is not part of the design

@@ -151,7 +151,10 @@ export function aiContextInputFor(
     typeValues: typeValuesFromArgTypes(component),
     meta: {
       packageVersion: VERSIONS[framework],
-      setupImports: setupImportsFor(framework, { table: component.slug === "data-table" }),
+      setupImports: setupImportsFor(framework, {
+        table: component.slug === "data-table",
+        charts: entry.codePath.startsWith("packages/react-charts/"),
+      }),
       siteUrl: `${SITE_ORIGIN}/docs/${component.slug}${query}`,
       docUrl: `${SITE_ORIGIN}${aiSpecPath(framework, entry.codeName)}`,
       indexUrl: `${SITE_ORIGIN}${aiIndexPath(framework)}`,

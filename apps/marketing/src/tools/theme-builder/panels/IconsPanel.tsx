@@ -1,4 +1,5 @@
 import { useBuilderStore, type IconLibrary, type IconStyle } from "../state/themeState";
+import { StyleGuideLink } from "./StyleGuideLink";
 import styles from "./IconsPanel.module.css";
 
 // ─── Library metadata ─────────────────────────────────────────────────────────
@@ -225,6 +226,7 @@ export function IconsPanel() {
         </section>
       )}
 
+      <StyleGuideLink section="icons">See the icons at every size in the style guide</StyleGuideLink>
     </div>
   );
 }

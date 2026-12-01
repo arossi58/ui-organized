@@ -75,6 +75,9 @@ function scopesFor(
       case "icon":
         // Icons render with either a fill (solid) or a stroke (line icons).
         return ["ALL_FILLS", "STROKE_COLOR"];
+      case "chart":
+        // Series fills and lines, and the grid and axis strokes.
+        return ["SHAPE_FILL", "STROKE_COLOR"];
       case "interactive":
       case "status":
         // Buttons (fills), links (text) and focus rings (strokes) all draw here.

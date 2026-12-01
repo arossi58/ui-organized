@@ -1,0 +1,109 @@
+import { describe, expect, it } from "vitest";
+import {
+  axisValueFormatter,
+  formatIndex,
+  formatValue,
+  inferIndexType,
+  maxAbsValue,
+  niceValueDomain,
+} from "./format.js";
+
+describe("inferIndexType", () => {
+  it("reads numbers, dates and categories from the data, not from how strings look", () => {
+    expect(inferIndexType([{ x: 1 }, { x: 2 }], "x")).toBe("number");
+    expect(inferIndexType([{ x: new Date(0) }], "x")).toBe("date");
+    expect(inferIndexType([{ x: "Jan" }, { x: "Feb" }], "x")).toBe("category");
+    expect(inferIndexType([{ x: "2024-01-01" }], "x")).toBe("category");
+    expect(inferIndexType([], "x")).toBe("category");
+  });
+});
+
+describe("axisValueFormatter", () => {
+  it("writes ticks in full under 10,000 and compact from there, one style per axis", () => {
+    expect(axisValueFormatter(8000, undefined, "en-US")(8000)).toBe("8,000");
+    const compact = axisValueFormatter(24_000, undefined, "en-US");
+    expect([compact(0), compact(10_000), compact(20_000)]).toEqual(["0", "10K", "20K"]);
+  });
+
+  it("uses a function format as given", () => {
+    expect(axisValueFormatter(1e6, (v) => `£${v}`)(5)).toBe("£5");
+  });
+});
+
+describe("formatValue and formatIndex", () => {
+  it("writes a gap as an en dash", () => {
+    expect(formatValue(null)).toBe("–");
+    expect(formatValue(Number.NaN)).toBe("–");
+  });
+
+  it("applies Intl options and locales", () => {
+    expect(formatValue(0.25, { style: "percent" }, "en-US")).toBe("25%");
+    expect(
+      formatIndex(
+        new Date(Date.UTC(2026, 0, 5)),
+        "date",
+        { month: "short", timeZone: "UTC" },
+        "en-US",
+      ),
+    ).toBe("Jan");
+    expect(formatIndex("Q1", "category")).toBe("Q1");
+  });
+});
+
+describe("maxAbsValue", () => {
+  const data = [
+    { a: 4, b: -6 },
+    { a: 9, b: 3 },
+  ];
+  it("takes the largest magnitude of any series", () => {
+    expect(maxAbsValue(data, ["a", "b"])).toBe(9);
+  });
+  it("sums a stack's sides separately", () => {
+    expect(maxAbsValue(data, ["a", "b"], true)).toBe(12);
+  });
+});
+
+describe("niceValueDomain", () => {
+  const rows = (values: number[]) => values.map((v) => ({ v }));
+
+  it("widens a bar chart's extent to whole ticks, from zero", () => {
+    expect(niceValueDomain(rows([31_200, 48_300]), ["v"], { zero: true })).toEqual([0, 50_000]);
+  });
+
+  it("measures stacked bars by each row's sums, below zero as well as above", () => {
+    const data = [
+      { a: 30_000, b: 18_300 },
+      { a: -900, b: -300 },
+    ];
+    expect(niceValueDomain(data, ["a", "b"], { stacked: true, zero: true })).toEqual([
+      -10_000, 50_000,
+    ]);
+  });
+
+  it("rounds both ends out past negatives", () => {
+    expect(niceValueDomain(rows([-1_200, 3_400]), ["v"], { zero: true })).toEqual([-2_000, 4_000]);
+  });
+
+  it("leaves zero out of a line's domain unless the step reaches it", () => {
+    expect(niceValueDomain(rows([700, 33_500]), ["v"])).toEqual([0, 35_000]);
+    expect(niceValueDomain(rows([96, 104]), ["v"])).toEqual([96, 104]);
+  });
+
+  it("keeps an end the caller fixed exactly", () => {
+    expect(niceValueDomain(rows([12, 48]), ["v"], { zero: true }, [undefined, 120])).toEqual([
+      0, 120,
+    ]);
+    expect(niceValueDomain(rows([12, 48]), ["v"], {}, [5, undefined])).toEqual([5, 50]);
+  });
+
+  it("leaves no float noise on a step below one", () => {
+    expect(niceValueDomain(rows([0.12, 0.3]), ["v"], { zero: true })).toEqual([0, 0.3]);
+  });
+
+  it("skips missing values, and leaves the domain to Unovis when nothing spans it", () => {
+    expect(niceValueDomain([{ v: 4 }, { v: null }, { v: 9 }], ["v"])).toEqual([4, 9]);
+    // One value left once the gaps are skipped: a zero-width extent.
+    expect(niceValueDomain([{ v: null }, { v: 42 }, { v: "" }], ["v"])).toBeNull();
+    expect(niceValueDomain([], ["v"])).toBeNull();
+  });
+});

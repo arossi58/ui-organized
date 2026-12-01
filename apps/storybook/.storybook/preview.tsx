@@ -24,6 +24,8 @@ import "@ui-organized/react/styles";
 // The table ships its own stylesheet — it lives outside the component library
 // so that consumers of Button do not pay for a table engine at install time.
 import "@ui-organized/react-table/styles";
+// The charts ship their own stylesheet too, for the same reason.
+import "@ui-organized/react-charts/styles";
 import "../src/preview.css";
 import {
   BRAND_TOKEN_KEYS,
@@ -183,6 +185,7 @@ const preview: Preview = {
             "Disclosure",
             "Feedback",
             "Data Display",
+            "Charts",
             "Layout",
           ],
           "*",

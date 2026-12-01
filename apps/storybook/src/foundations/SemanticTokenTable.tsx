@@ -45,14 +45,23 @@ const CATEGORIES: Array<{ key: string; label: string; blurb: string }> = [
     blurb:
       "Feedback colors — each with a base tone, a tinted background, and an on-background content tone.",
   },
+  {
+    key: "chart",
+    label: "Chart",
+    blurb:
+      "Data colors — fourteen series colors in a fixed order, a gray for folded series, and the grid and axis lines.",
+  },
 ];
 
 /** Role of each semantic group (longest matching prefix of the token name). */
 const GROUP_ROLES: Record<string, string> = {
   "surface-base": "App canvas — the furthest-back page background.",
-  "surface-primary": "Primary panel / card surface.",
-  "surface-secondary": "Secondary, inset surface.",
-  "surface-overlay": "Raised overlay surfaces — menus, popovers, tooltips.",
+  "surface-primary":
+    "Cards, panels, app chrome and every floating layer (menus, popovers, dialogs, tooltips).",
+  "surface-secondary":
+    "Muted fill — code blocks, table headers, Kbd. One step toward the text colour from primary, in both modes.",
+  "surface-overlay":
+    "Translucent washes and dividers laid over a surface — segmented-control wells, divider and slider tracks.",
   "surface-curtain": "Scrim behind modals and drawers.",
 
   "content-primary": "Primary body, heading, and icon foreground.",
@@ -83,6 +92,12 @@ const GROUP_ROLES: Record<string, string> = {
   "status-caution": "Caution status.",
   "status-warning": "Warning status.",
   "status-error": "Error / danger status.",
+
+  chart: "Series color, assigned in this order and never cycled.",
+  "chart-other": "Series folded into \"Other\", past the fourteenth.",
+  "chart-brand": "A sparkline set to the brand color; follows the brand you pick.",
+  "chart-grid": "Gridlines behind the data.",
+  "chart-axis": "Axis and baseline rules.",
 };
 
 /** Refinement appended for a recognised state / variant suffix. */

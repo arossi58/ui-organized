@@ -256,21 +256,23 @@ export function surfaceFromSources(
   framework: Exclude<DocFramework, "react">,
   sources: {
     barrels: string[];
-    table?: { packageName: string; barrels: string[] };
+    /**
+     * Packages beside the library that export components of their own: the
+     * data table (`@ui-organized/<framework>-table`) and the charts
+     * (`@ui-organized/<framework>-charts`). Each symbol they export is imported
+     * from its package rather than the library.
+     */
+    addOns?: { packageName: string; barrels: string[] }[];
     /** Angular only: every directive source, for selectors, inputs and outputs. */
     angularSources?: string[];
   },
 ): FrameworkSurface {
-  const tableExports = (sources.table?.barrels ?? []).flatMap(parseBarrelExports);
+  const addOnExports = (sources.addOns ?? []).flatMap((addOn) =>
+    addOn.barrels.flatMap(parseBarrelExports).map((symbol) => [symbol, addOn.packageName] as const),
+  );
   const surface: FrameworkSurface = {
-    exports: [...sources.barrels.flatMap(parseBarrelExports), ...tableExports],
-    ...(sources.table && tableExports.length
-      ? {
-          packages: Object.fromEntries(
-            tableExports.map((symbol) => [symbol, sources.table!.packageName]),
-          ),
-        }
-      : {}),
+    exports: [...sources.barrels.flatMap(parseBarrelExports), ...addOnExports.map(([symbol]) => symbol)],
+    ...(addOnExports.length ? { packages: Object.fromEntries(addOnExports) } : {}),
   };
   if (framework === "angular") {
     const all = sources.angularSources ?? [];
@@ -299,7 +301,8 @@ export interface FrameworkTarget {
   inputs?: readonly string[];
   /**
    * Package the symbol is imported from, when it isn't the library's own — the
-   * data table lives in `@ui-organized/<framework>-table`. Absent means
+   * data table lives in `@ui-organized/<framework>-table` and the charts in
+   * `@ui-organized/<framework>-charts`. Absent means
    * {@link FRAMEWORK_INFO}'s `packageName`.
    */
   packageName?: string;
@@ -658,7 +661,8 @@ export function frameworkSample(
 /**
  * The once-per-app imports an AI spec lists, in the order Get started documents
  * and the release smoke apps (`examples/*-table-smoke`) build with. `table`
- * adds the data table's stylesheet, which is separate in every library.
+ * adds the data table's stylesheet, which is separate in every library, and
+ * `charts` the charts', for the same reason.
  *
  * Only React's packages ship type declarations for the bare `/styles` subpath.
  * TypeScript 6 checks side-effect imports, so `svelte-check` and `vue-tsc`
@@ -667,11 +671,14 @@ export function frameworkSample(
  */
 export function setupImportsFor(
   framework: DocFramework,
-  options: { table?: boolean } = {},
+  options: { table?: boolean; charts?: boolean } = {},
 ): string[] {
   const pkg = FRAMEWORK_INFO[framework].packageName;
   const styles = framework === "react" ? "styles" : "styles.css";
-  const table = options.table ? [`${pkg}-table/${styles}`] : [];
+  const table = [
+    ...(options.table ? [`${pkg}-table/${styles}`] : []),
+    ...(options.charts ? [`${pkg}-charts/${styles}`] : []),
+  ];
   // Registers the icon set. Omit it and every icon renders nothing — no
   // library imports an icon package itself.
   const icons = `${pkg}/icons/lucide`;

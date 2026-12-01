@@ -1,0 +1,231 @@
+# Charts
+
+Line, area, bar and donut charts and a sparkline, drawn by
+[Unovis](https://unovis.dev) 1.8.1, in one core and one adapter per library:
+
+| Package                        | What it holds                                                                                                                                                                     |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@ui-organized/charts-core`    | The one Unovis mount every adapter shares, the series and colour model, formatters, the table-view and legend models, the hover readout, and the entire stylesheet. No framework. |
+| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `Sparkline`.                                                                                                                  |
+| `@ui-organized/svelte-charts`  | The same five, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                    |
+| `@ui-organized/vue-charts`     | The same five, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                   |
+| `@ui-organized/angular-charts` | The same five, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                             |
+
+All of them are in the 6.x lockstep (RELEASING.md).
+
+```ts
+import "@ui-organized/tokens/variables.css";
+import "@ui-organized/react/styles";
+import "@ui-organized/react-charts/styles"; // after the component styles
+```
+
+## How a chart is built
+
+Each adapter renders the chart's **frame** as its own markup: a `<figure>` with a
+`<figcaption>` (the label and description), a legend of toggle buttons, the table
+toggle, an empty plot box, and a real `<table>` of the same data. The plot box is
+`aria-hidden` and has its final height before anything is drawn, so a server
+render and the first client render match and the page does not move.
+
+After mount, the adapter hands the plot box to charts-core's
+`mountChart(element, spec)`, which returns `{ update(spec), destroy() }`. From
+there charts-core owns everything Unovis draws, so the plot is the same DOM in
+every library by construction. `frame.ts` documents the frame's class contract.
+
+- **Colour follows the series, never its rank.** `resolveSeries` gives each
+  series the slot of its position (or an explicit `color`); hiding one never
+  repaints the others. Past fourteen series, the rest take `--color-chart-other`;
+  a donut keeps eight slices and folds the rest into one "Other" slice.
+- **The table is always in the document.** Visually hidden in chart view, it is
+  what a screen reader reads; the toggle shows it in the plot's place. Every
+  value a hover readout shows is in it, so the hover layer never gates a number.
+- **The readout is built with `textContent`**, never HTML: series names come from
+  data.
+- **The value axis ends on a tick.** Unovis sets the domain to the data's
+  extent, so the tallest mark rose past the top gridline and the top of the
+  scale went unlabelled. `niceValueDomain` widens it to whole steps of the axis'
+  own ticks, with zero in it for bars and areas. A `yDomain` end you fix is kept
+  as given.
+- **The first frame draws without animation**; only updates move, and with
+  reduced motion they don't. A reload (`loading` with data) keeps the drawn
+  chart, dimmed; only a first load shows a skeleton.
+
+## Content Security Policy
+
+Unovis styles its marks at runtime: the first chart adds one `<style>` element
+to `<head>`. Under a `style-src` policy without `'unsafe-inline'`, give it your
+nonce through `globalThis.UNOVIS_NONCE`. Unovis reads it once, when its styles
+module first loads, so set it before anything imports a chart:
+
+```html
+<script nonce="…">
+  globalThis.UNOVIS_NONCE = "…";
+</script>
+```
+
+## Theming
+
+A chart follows its theme's spacing, radius and type. Its colours stay the
+palette's, whatever the theme.
+
+| Follows the theme                                                                       | Tokens                                                 |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| The frame's gaps, the legend's and toggle's padding, and the plot's padding and margins | `--spacing-space-005` to `--spacing-space-04`          |
+| Legend item and toggle corners; the readout's corners                                   | `--border-radius-02`; `--radius-interactive`           |
+| A bar's rounded data end; a donut slice's corners                                       | `--border-radius-02`; `--border-radius-01`             |
+| Every label's family, size and weight, the axes' included                               | `--type-font-body`, `--type-size-*`, `--type-weight-*` |
+| How wide a category label grows before it wraps                                         | 16 times `--type-size-caption`                         |
+
+What does not follow it, on purpose:
+
+- **Series colours.** They are fixed families, chosen as a set (below). Grid,
+  axis and Other are greys, so they follow the theme's neutral; nothing follows
+  the brand except a sparkline set to `color="brand"`.
+- **The mark specs:** bars at most 24px thick, 2px lines, a 24px donut ring and
+  a 10% area wash. They are how much ink the data gets, not spacing.
+
+The frame, legend, readout and table are CSS on tokens, so a theme restyles them
+with no help. The plot needs some: Unovis takes radii and paddings as numbers in
+its config and measures label text when it draws. So charts-core reads those
+tokens at the chart's own element (`theme.ts`, which means a theme scoped to one
+part of the page reaches it), and watches for changes: an ancestor's style,
+class or `data-theme`, a stylesheet added to or edited in `<head>`, and window
+resizes, for tokens set in media queries. When what the plot reads actually
+differs, it redraws from scratch. It clears Unovis' text measurements first, and
+loads a new font family before drawing, as at mount. A change that only
+recolours, such as light to dark, needs no redraw: every mark is painted with
+`var(--color-…)`.
+
+### Brand sparklines
+
+`color="brand"` draws a sparkline in `--color-chart-brand`, the brand step a
+primary button uses, so it follows the Theme Builder's brand. Only a sparkline
+takes the brand. A sparkline is one series on its own, so the brand never sits
+beside a palette colour it might resemble: the default brand is ΔE 7.5 from slot 7's red
+(4.1 for colour-blind readers), well under the 12 any two palette colours keep.
+
+## Why not the official Unovis wrappers
+
+A spike measured each option (2026-11-30, Vite 5 production builds of a
+line-only app, gzip, framework runtime included):
+
+| Build                                  | Loaded JS     | What else ships                                                                |
+| -------------------------------------- | ------------- | ------------------------------------------------------------------------------ |
+| `@unovis/react` root import            | 92 KB         | a 485 KB `maplibre-gl-worker` asset nothing loads                              |
+| `@unovis/react` deep imports           | 93 KB         | nothing                                                                        |
+| `@unovis/vue` deep imports             | 73 KB         | nothing                                                                        |
+| `@unovis/svelte` deep imports          | 61 KB         | nothing (but the wrapper is Svelte 4 syntax)                                   |
+| `@unovis/angular` (`ng build`)         | 85 KB initial | about 1.16 MB gzip of lazy chunks: elk, maplibre, a three.js renderer, leaflet |
+| `@unovis/ts` deep imports (`ng build`) | 74 KB         | nothing                                                                        |
+
+Every wrapper's root imports the leaflet map component, whose
+`new URL("./maplibre-gl-worker.js", import.meta.url)` makes a bundler emit the
+worker before tree-shaking runs; the Angular wrapper is a single bundle that
+references every component, so every dynamic import becomes a chunk. So the
+charts drive `@unovis/ts` directly, through one mount in charts-core, and reach
+it through **deep entry points only** (`@unovis/ts/components/line`).
+
+That rule is enforced three times: eslint bans Unovis barrels and wrappers in
+the chart packages, charts-core's `purity.test.ts` bans them in source, and the
+charts smoke gate fails if leaflet, maplibre, WebGLRenderer or elk code, or a
+worker asset, reaches a consumer's production bundle.
+
+Other findings that shaped the code:
+
+- **Unovis' types don't resolve under `nodenext`**: its declaration files import
+  their siblings without extensions, so its classes reach TypeScript without
+  inherited members. `mount.ts` describes the methods it calls in two small
+  local interfaces; nothing Unovis-typed is exported.
+- **Dark mode**: Unovis switches palettes only on `html`/`body` markers. Our
+  themes are `[data-theme]` blocks with a dark `:root`, so `vis.css` sets every
+  `--vis-*` variable and its `--vis-dark-*` twin from semantic tokens on the
+  chart's root; a theme change repaints with no re-render.
+- **Fonts**: Unovis measures axis labels as it lays out and caches the widths,
+  and a webfont loads only when text first asks for it, so a chart could be
+  measured in the fallback face (its plot shifted 6px between runs). Before the
+  first draw, `mountChart` loads the faces chart text uses; on a warm page that
+  costs nothing.
+- **jsdom** draws a chart once `@ui-organized/charts-core/testing`'s
+  `installChartTestDom()` has stubbed the measuring APIs and reported reduced
+  motion (d3's transform interpolation needs an SVG API jsdom lacks).
+
+### Known deviations from the mark specs
+
+- **Horizontal bar labels**: Unovis' margin pass under-measures long category
+  labels on the y axis by around 15%. charts-core adds 16px of margin and lets
+  the plot's SVG overflow, so labels up to the 160px wrap width stay whole.
+- **No zero line** is drawn for negative values beyond the gridline at zero.
+- **Overlapping area washes** mix to a grey under the lower line, which is why
+  the guide keeps AreaChart to one or two series.
+- **Stacked areas** are not in this release.
+
+## The palette
+
+Charts draw from eighteen semantic tokens, in both themes:
+
+| Token                                  | What it colours                                                                             |
+| -------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `--color-chart-1` … `--color-chart-14` | Series, assigned in this order, never cycled                                                |
+| `--color-chart-other`                  | Every series past the fourteenth, and a donut's slices past the eighth, folded into "Other" |
+| `--color-chart-brand`                  | A sparkline with `color="brand"`: the brand step a primary button uses                      |
+| `--color-chart-grid`                   | Gridlines behind the data                                                                   |
+| `--color-chart-axis`                   | Axis and baseline rules                                                                     |
+
+`--color-chart-grid`, `--color-chart-axis` and `--color-chart-other` are `grey.*`
+steps, so they follow the neutral chosen in the Theme Builder. The fourteen
+series colours are fixed core families and do not follow the brand.
+
+A donut keeps eight slices (`DONUT_SLOTS`) and folds the rest into Other, though
+the palette has fourteen: a ring of many thin slices is hard to compare, and
+eight is what the donut checks below cover.
+
+### Why the slots are what they are
+
+The series colours were not picked by eye. A search over the core families chose
+them in two steps: first the set of fourteen whose closest pair is furthest
+apart, then the order that keeps every pair a chart can put side by side apart
+for colour-blind readers. Each slot keeps one family in both modes, stepped for
+its surface at a similar place in that mode's lightness band, so a series looks
+like itself after a theme switch.
+
+| Slot | Family    | Light | Dark | Reads as               |
+| ---- | --------- | ----- | ---- | ---------------------- |
+| 1    | aqua      | 1200  | 1300 | blue                   |
+| 2    | meteor    | 1300  | 1400 | orange                 |
+| 3    | passion   | 1100  | 1000 | pink                   |
+| 4    | scooter   | 1100  | 1300 | cyan                   |
+| 5    | emerald   | 1700  | 1700 | deep green             |
+| 6    | lime      | 1400  | 1500 | olive yellow           |
+| 7    | cinnabar  | 1400  | 1400 | red                    |
+| 8    | malachite | 1400  | 1500 | green                  |
+| 9    | violet    | 1100  | 1100 | magenta                |
+| 10   | eggplant  | 1400  | 1400 | purple                 |
+| 11   | lapis     | 1100  | 1100 | indigo                 |
+| 12   | waterloo  | 1500  | 1400 | slate (a neutral)      |
+| 13   | dove      | 1000  | 1000 | mauve grey (a neutral) |
+| 14   | purple    | 900   | 900  | lavender               |
+
+The checks, all in OKLab ΔE ×100. Colour-blind vision is simulated as
+protanopia and deuteranopia (Machado, Oliveira and Fernandes, 2009) at full
+severity.
+
+- **Lightness band:** OKLCH L between 0.43 and 0.78 in light mode, and between 0.48 and 0.70 in dark. **Chroma** of at least 0.10, so a hue never reads as grey; the two neutrals are greys on purpose and skip it.
+- **Every pair a chart can put side by side stays apart:** ΔE of at least 8 under colour-blind simulation, and 15 or more with full colour vision. Those pairs are neighbours (a stacked bar, a grouped bar, a legend), slot 1 against slots 3 to 8 (a donut's last slice touches its first), and the first three pairwise (lines that cross). So **the order is part of the palette**. The worst of them is 8.5 in both modes under colour-blind simulation, and 16.2 with full colour vision.
+- **Other stays apart from the slots it can sit beside:** slot 1 and slot 7 (a folded donut ends on Other and wraps), and slot 14 (a stack past the palette).
+- **No two slots alike anywhere:** at least 12 with full colour vision, for charts where any series can meet any other. The closest pair is 13.9 in light mode and 13.3 in dark.
+- **Neutrals only in the last third,** so a chart of three or four series never gets a grey that reads as disabled.
+- **Slot 1 clears 3:1** on the chart surface, since it colours every single-series chart.
+- **Reserved hues stay out:** no status family (lima, cerulean, caribbean, candlelight, cerise, crimson) and not `mars`, the default brand. A series must never look like a success or an error.
+
+Some slots sit below 3:1 on the surface: 4, 6 and 8 in light mode, and 7, 10, 11
+and 12 in dark. That is allowed because no chart relies on colour alone: every
+chart has a legend for two or more series and a table view.
+
+Fourteen is where the set stops getting better. A sixteen-colour search could
+keep neighbours apart, but its closest pair fell toward the floor and two golds
+came out alike. Past fourteen series, use small multiples.
+
+`packages/utils/src/chartPalette.test.ts` re-runs these checks against the
+semantic map. To change a slot, keep its family, try the neighbouring steps, and
+re-run that test. Swapping families or reordering slots needs the whole set
+re-validated, not just the slot you touched.

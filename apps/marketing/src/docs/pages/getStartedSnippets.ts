@@ -53,6 +53,8 @@ export interface FrameworkSetup {
   app: string;
   appLanguage: string;
   table: { install: string; styles: string; stylesLanguage?: string };
+  /** The charts' install and stylesheet, as `examples/*charts-smoke` set them up. */
+  charts: { install: string; styles: string; stylesLanguage?: string; note?: string };
 }
 
 const TOKENS_WHY =
@@ -143,6 +145,10 @@ export default function App() {
       install: `npm install @ui-organized/react-table`,
       styles: `import '@ui-organized/react-table/styles'   // after the component styles`,
     },
+    charts: {
+      install: `npm install @ui-organized/react-charts`,
+      styles: `import '@ui-organized/react-charts/styles'   // after the component styles`,
+    },
   },
 
   svelte: {
@@ -215,6 +221,10 @@ registerIcons({ ChevronDown, RefreshCw, Trash })`,
     table: {
       install: `npm install @ui-organized/svelte-table`,
       styles: `import '@ui-organized/svelte-table/styles.css'   // after the component styles`,
+    },
+    charts: {
+      install: `npm install @ui-organized/svelte-charts`,
+      styles: `import '@ui-organized/svelte-charts/styles.css'   // after the component styles`,
     },
   },
 
@@ -297,6 +307,10 @@ import { Button, Card, Input } from '@ui-organized/vue'
     table: {
       install: `npm install @ui-organized/vue-table`,
       styles: `import '@ui-organized/vue-table/styles.css'   // after the component styles`,
+    },
+    charts: {
+      install: `npm install @ui-organized/vue-charts`,
+      styles: `import '@ui-organized/vue-charts/styles.css'   // after the component styles`,
     },
   },
 
@@ -396,6 +410,12 @@ export class App {}`,
       install: `npm install @ui-organized/angular-table`,
       stylesLanguage: "json",
       styles: `"@ui-organized/angular-table/styles.css",   // in angular.json "styles", after overlay.css`,
+    },
+    charts: {
+      install: `npm install @ui-organized/angular-charts`,
+      stylesLanguage: "json",
+      styles: `"@ui-organized/angular-charts/styles.css",   // in angular.json "styles", after the component styles`,
+      note: `Unovis, which draws the charts, sanitises SVG with striptags, a CommonJS package. Add "striptags" to allowedCommonJsDependencies in angular.json, or ng build warns about it on every build.`,
     },
   },
 };

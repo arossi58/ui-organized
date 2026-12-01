@@ -1,0 +1,14 @@
+{
+  "extends": "@ui-organized/tsconfig/base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    // DOM is in `lib`, and that does not contradict the purity rule: core owns
+    // the one Unovis mount every adapter shares, which is DOM code. What it
+    // must never reach is a framework.
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "rootDir": "src"
+  },
+  // `scripts/` is outside the program, as in table-core: the token-contract
+  // generator reaches into core's source by relative path.
+  "include": ["src"]
+}

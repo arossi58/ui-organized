@@ -1,0 +1,144 @@
+<!-- The frame every chart shares, the same tree React's ChartFrame renders (charts-core's frame.ts documents it). The parity gate holds the two to it. -->
+<script lang="ts">
+  import { clsx } from "clsx";
+  import type { Snippet } from "svelte";
+  import { EmptyState, Skeleton } from "@ui-organized/svelte";
+  import {
+    CHART_CLASS,
+    CHART_TEXT,
+    chartKeyClass,
+    chartRootClass,
+    type ChartLegendItem,
+    type ChartSpec,
+    type ChartTableModel,
+    type ChartView,
+  } from "@ui-organized/charts-core";
+  import { plot } from "./plot.js";
+
+  interface Props {
+    kind: "line" | "area" | "bar" | "donut";
+    spec: ChartSpec;
+    label: string;
+    description?: string | Snippet;
+    captionVisible?: boolean;
+    height: number;
+    legendLabel?: string;
+    view: ChartView;
+    onViewChange: (view: ChartView) => void;
+    tableToggle?: boolean;
+    tableToggleLabel?: string;
+    loading?: boolean;
+    empty?: Snippet;
+    legendItems: ChartLegendItem[] | null;
+    onLegendToggle: (key: string) => void;
+    table: ChartTableModel;
+    isEmpty: boolean;
+    class?: string;
+    [key: string]: unknown;
+  }
+
+  let {
+    kind,
+    spec,
+    label,
+    description,
+    captionVisible = true,
+    height,
+    legendLabel = CHART_TEXT.legendLabel,
+    view,
+    onViewChange,
+    tableToggle = true,
+    tableToggleLabel = CHART_TEXT.tableToggleLabel,
+    loading = false,
+    empty,
+    legendItems,
+    onLegendToggle,
+    table,
+    isEmpty,
+    class: className,
+    ...rest
+  }: Props = $props();
+</script>
+
+<figure
+  {...rest}
+  class={clsx(chartRootClass(kind), className)}
+  data-view={view}
+  aria-busy={loading ? "true" : undefined}
+  style="--chart-height: {height}px"
+>
+  <figcaption class={captionVisible ? CHART_CLASS.caption : `${CHART_CLASS.caption} ${CHART_CLASS.srOnly}`}>
+    <span class={CHART_CLASS.label}>{label}</span>
+    {#if description}
+      <span class={CHART_CLASS.description}>
+        {#if typeof description === "string"}{description}{:else}{@render description()}{/if}
+      </span>
+    {/if}
+  </figcaption>
+  {#if legendItems || tableToggle}
+    <div class={CHART_CLASS.controls}>
+      {#if legendItems}
+        <ul class={CHART_CLASS.legend} aria-label={legendLabel}>
+          {#each legendItems as item (item.key)}
+            <li>
+              <button
+                type="button"
+                class={CHART_CLASS.legendItem}
+                aria-pressed={!item.hidden}
+                aria-disabled={item.locked ? "true" : undefined}
+                data-series={item.key}
+                onclick={() => {
+                  if (!item.locked) onLegendToggle(item.key);
+                }}
+              >
+                <span class={chartKeyClass(item.shape)} aria-hidden="true" style="--chart-key-color: {item.colorVar}"></span>
+                <span class={CHART_CLASS.legendLabel}>{item.label}</span>
+              </button>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+      {#if tableToggle}
+        <button
+          type="button"
+          class={CHART_CLASS.viewToggle}
+          aria-pressed={view === "table"}
+          onclick={() => onViewChange(view === "table" ? "chart" : "table")}
+        >{tableToggleLabel}</button>
+      {/if}
+    </div>
+  {/if}
+  {#if loading && isEmpty}
+    <div class={CHART_CLASS.status}>
+      <Skeleton variant="rounded" width="100%" height="100%" />
+    </div>
+  {:else if isEmpty}
+    <div class={CHART_CLASS.status}>
+      {#if empty}{@render empty()}{:else}<EmptyState size="sm" title="No data" />{/if}
+    </div>
+  {/if}
+  <div class={CHART_CLASS.plot} aria-hidden="true" use:plot={spec}></div>
+  <div class={CHART_CLASS.tableWrap}>
+    <table class={CHART_CLASS.table}>
+      <caption class={CHART_CLASS.srOnly}>{label}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{table.indexLabel}</th>
+          {#each table.columns as column (column.key)}
+            <th scope="col">{column.label}</th>
+          {/each}
+        </tr>
+      </thead>
+      <tbody>
+        {#each table.rows as row (row.key)}
+          <tr>
+            <th scope="row">{row.header}</th>
+            {#each row.cells as cell, i (table.columns[i]?.key ?? i)}
+              <td>{cell}</td>
+            {/each}
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  </div>
+</figure>

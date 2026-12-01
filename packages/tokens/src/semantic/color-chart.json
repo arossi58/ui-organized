@@ -1,0 +1,76 @@
+{
+  "color-chart": {
+    "1": {
+      "$type": "color",
+      "$value": "{aqua.1300}"
+    },
+    "2": {
+      "$type": "color",
+      "$value": "{meteor.1400}"
+    },
+    "3": {
+      "$type": "color",
+      "$value": "{passion.1000}"
+    },
+    "4": {
+      "$type": "color",
+      "$value": "{scooter.1300}"
+    },
+    "5": {
+      "$type": "color",
+      "$value": "{emerald.1700}"
+    },
+    "6": {
+      "$type": "color",
+      "$value": "{lime.1500}"
+    },
+    "7": {
+      "$type": "color",
+      "$value": "{cinnabar.1400}"
+    },
+    "8": {
+      "$type": "color",
+      "$value": "{malachite.1500}"
+    },
+    "9": {
+      "$type": "color",
+      "$value": "{violet.1100}"
+    },
+    "10": {
+      "$type": "color",
+      "$value": "{eggplant.1400}"
+    },
+    "11": {
+      "$type": "color",
+      "$value": "{lapis.1100}"
+    },
+    "12": {
+      "$type": "color",
+      "$value": "{waterloo.1400}"
+    },
+    "13": {
+      "$type": "color",
+      "$value": "{dove.1000}"
+    },
+    "14": {
+      "$type": "color",
+      "$value": "{purple.900}"
+    },
+    "other": {
+      "$type": "color",
+      "$value": "{grey.1500}"
+    },
+    "grid": {
+      "$type": "color",
+      "$value": "{grey.2000}"
+    },
+    "axis": {
+      "$type": "color",
+      "$value": "{grey.1900}"
+    },
+    "brand": {
+      "$type": "color",
+      "$value": "{brand.1400}"
+    }
+  }
+}

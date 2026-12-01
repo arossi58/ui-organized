@@ -294,6 +294,7 @@
 .showcase-code .code-block {
   --code-background: var(--color-surface-primary);
   --code-border: var(--color-border-primary);
+  --code-divider: var(--color-border-primary);
   flex: 1 1 0;
   min-width: 0;
 }

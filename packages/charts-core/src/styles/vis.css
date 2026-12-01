@@ -1,0 +1,132 @@
+/*
+ * Unovis, themed from the design tokens.
+ *
+ * Unovis reads its colours from `--vis-*` custom properties, and switches to a
+ * second set (`--vis-dark-*`) only when `html` or `body` carries one of its own
+ * dark-theme markers. This system's themes are `[data-theme]` blocks, and its
+ * default `:root` is dark with no marker at all, so that switch never fires
+ * correctly. Instead every variable, and its dark twin, is set here from a
+ * semantic token on the chart's own root. The tokens already change with
+ * `[data-theme]`, and a declaration on the chart beats anything set on `html`,
+ * so a theme change repaints the chart with no re-render.
+ *
+ * Where Unovis has no variable (a line's joins and caps) the rule targets its
+ * class by the label suffix its styles carry (`…-linePath`). Those suffixes are
+ * stable for a Unovis version; the visual gate catches a change.
+ */
+.chart,
+.sparkline {
+  --vis-font-family: var(--type-font-body);
+  --vis-axis-font-family: var(--type-font-body);
+  --vis-color-main: var(--color-chart-1);
+  --vis-color-grey: var(--color-chart-other);
+  --vis-color0: var(--color-chart-1);
+  --vis-dark-color0: var(--color-chart-1);
+  --vis-color1: var(--color-chart-2);
+  --vis-dark-color1: var(--color-chart-2);
+  --vis-color2: var(--color-chart-3);
+  --vis-dark-color2: var(--color-chart-3);
+  --vis-color3: var(--color-chart-4);
+  --vis-dark-color3: var(--color-chart-4);
+  --vis-color4: var(--color-chart-5);
+  --vis-dark-color4: var(--color-chart-5);
+  --vis-color5: var(--color-chart-6);
+  --vis-dark-color5: var(--color-chart-6);
+  --vis-color6: var(--color-chart-7);
+  --vis-dark-color6: var(--color-chart-7);
+  --vis-color7: var(--color-chart-8);
+  --vis-dark-color7: var(--color-chart-8);
+  --vis-color8: var(--color-chart-9);
+  --vis-dark-color8: var(--color-chart-9);
+  --vis-color9: var(--color-chart-10);
+  --vis-dark-color9: var(--color-chart-10);
+  --vis-color10: var(--color-chart-11);
+  --vis-dark-color10: var(--color-chart-11);
+  --vis-color11: var(--color-chart-12);
+  --vis-dark-color11: var(--color-chart-12);
+  --vis-color12: var(--color-chart-13);
+  --vis-dark-color12: var(--color-chart-13);
+  --vis-color13: var(--color-chart-14);
+  --vis-dark-color13: var(--color-chart-14);
+
+  /* Axes: recessive. A solid hairline grid, never dashed; the baseline a step
+     stronger; tick labels in a text colour, never a series colour. */
+  --vis-axis-grid-color: var(--color-chart-grid);
+  --vis-dark-axis-grid-color: var(--color-chart-grid);
+  --vis-axis-grid-line-width: 1px;
+  --vis-axis-grid-line-dasharray: none;
+  --vis-axis-domain-color: var(--color-chart-axis);
+  --vis-dark-axis-domain-color: var(--color-chart-axis);
+  --vis-axis-domain-line-width: 1px;
+  --vis-axis-tick-color: var(--color-chart-axis);
+  --vis-dark-axis-tick-color: var(--color-chart-axis);
+  --vis-axis-tick-label-color: var(--color-content-secondary);
+  --vis-dark-axis-tick-label-color: var(--color-content-secondary);
+  --vis-axis-tick-label-font-size: var(--type-size-caption);
+  --vis-axis-tick-label-weight: var(--type-weight-body-emphasis);
+  --vis-axis-label-color: var(--color-content-secondary);
+  --vis-dark-axis-label-color: var(--color-content-secondary);
+  --vis-axis-label-font-size: var(--type-size-caption);
+  --vis-axis-label-weight: var(--type-weight-body-emphasis);
+
+  /* The readout's box, matching the library's Tooltip. */
+  --vis-tooltip-background-color: var(--color-surface-primary);
+  --vis-dark-tooltip-background-color: var(--color-surface-primary);
+  --vis-tooltip-border-color: var(--color-border-primary);
+  --vis-dark-tooltip-border-color: var(--color-border-primary);
+  --vis-tooltip-text-color: var(--color-content-primary);
+  --vis-dark-tooltip-text-color: var(--color-content-primary);
+  --vis-tooltip-padding: var(--spacing-space-02) var(--spacing-space-03);
+  --vis-tooltip-border-radius: var(--radius-interactive);
+  --vis-tooltip-box-shadow: 0 6px 10px 0 rgba(0, 0, 0, 0.25);
+
+  /* The crosshair: a hairline in the axis colour, and markers ringed in the
+     surface colour so they stay legible where lines cross. */
+  --vis-crosshair-line-stroke-color: var(--color-chart-axis);
+  --vis-crosshair-line-stroke-width: 1px;
+  --vis-crosshair-circle-stroke-color: var(--chart-surface);
+  --vis-crosshair-circle-stroke-width: 2px;
+  --vis-crosshair-circle-stroke-opacity: 1;
+
+  /* Touching bars and stacked segments are separated by 2px of surface, drawn
+     as a stroke in the surface colour: a gap, not a border. */
+  --vis-grouped-bar-stroke-color: var(--chart-surface);
+  --vis-dark-grouped-bar-stroke-color: var(--chart-surface);
+  --vis-grouped-bar-stroke-width: 2px;
+  --vis-grouped-bar-hover-stroke-color: var(--chart-surface);
+  --vis-stacked-bar-stroke-color: var(--chart-surface);
+  --vis-dark-stacked-bar-stroke-color: var(--chart-surface);
+  --vis-stacked-bar-stroke-width: 2px;
+  --vis-stacked-bar-hover-stroke-color: var(--chart-surface);
+
+  /* An area is a wash under its line, which draws the edge. */
+  --vis-area-stroke-width: 0;
+
+  /* The donut's hole: the value it names leads, its label follows. */
+  --vis-donut-background-color: transparent;
+  --vis-dark-donut-background-color: transparent;
+  --vis-donut-central-label-font-family: var(--type-font-body);
+  --vis-donut-central-label-font-size: var(--type-size-heading-small);
+  --vis-donut-central-label-font-weight: var(--type-weight-heading-strong);
+  --vis-donut-central-label-text-color: var(--color-content-primary);
+  --vis-dark-donut-central-label-text-color: var(--color-content-primary);
+  --vis-donut-central-sub-label-font-family: var(--type-font-body);
+  --vis-donut-central-sub-label-font-size: var(--type-size-body-small);
+  --vis-donut-central-sub-label-font-weight: var(--type-weight-body-default);
+  --vis-donut-central-sub-label-text-color: var(--color-content-secondary);
+  --vis-dark-donut-central-sub-label-text-color: var(--color-content-secondary);
+  --vis-donut-segment-stroke-width: 0;
+}
+
+/* Axis labels that Unovis under-measures overflow the plot's box instead of
+   being cut off at its edge (mount.ts, the margin). */
+.chart__plot > svg {
+  overflow: visible;
+}
+
+/* Lines: round joins and caps, 2px (CHART_MARKS.lineWidth sets the width). */
+.chart [class*="-linePath"],
+.sparkline [class*="-linePath"] {
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}

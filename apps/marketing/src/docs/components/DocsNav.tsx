@@ -20,6 +20,7 @@ import {
 } from "@ui-organized/react";
 import {
   Boxes,
+  LineChart as ChartLine,
   ChevronsUpDown,
   Compass,
   Layers,
@@ -82,6 +83,7 @@ const CATEGORY_ICONS: Record<string, typeof Layers> = {
   Disclosure: ChevronsUpDown,
   Feedback: MessageSquareWarning,
   "Data Display": Table2,
+  Charts: ChartLine,
   Layout: LayoutGrid,
 };
 

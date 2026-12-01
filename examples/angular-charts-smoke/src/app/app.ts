@@ -1,0 +1,78 @@
+import { Component, signal } from "@angular/core";
+import { UioStat, UioStatChart } from "@ui-organized/angular";
+import {
+  UioBarChart,
+  UioDonutChart,
+  UioLineChart,
+  UioSparkline,
+} from "@ui-organized/angular-charts";
+
+@Component({
+  selector: "app-root",
+  standalone: true,
+  imports: [UioLineChart, UioBarChart, UioDonutChart, UioSparkline, UioStat, UioStatChart],
+  template: `
+    <main>
+      <figure
+        uioLineChart
+        label="Revenue by month"
+        [data]="months"
+        index="month"
+        [series]="series"
+        locale="en-US"
+        [(hiddenSeries)]="hidden"
+        [(view)]="view"
+      ></figure>
+      <figure
+        uioBarChart
+        label="Revenue and costs"
+        [data]="months"
+        index="month"
+        [series]="series.slice(0, 2)"
+        layout="stacked"
+        locale="en-US"
+      ></figure>
+      <figure
+        uioDonutChart
+        label="Visits by channel"
+        [data]="channels"
+        index="channel"
+        value="visits"
+        locale="en-US"
+      ></figure>
+      <div uioStat label="Revenue" value="$190K">
+        <div uioStatChart>
+          <div
+            uioSparkline
+            label="Revenue, last 6 months"
+            [data]="months"
+            value="revenue"
+            locale="en-US"
+          ></div>
+        </div>
+      </div>
+    </main>
+  `,
+})
+export class App {
+  protected readonly hidden = signal<string[]>([]);
+  protected readonly view = signal<"chart" | "table">("chart");
+  protected readonly months = [
+    { month: "Jan", revenue: 120, costs: 80, refunds: 9 },
+    { month: "Feb", revenue: 140, costs: 85, refunds: 12 },
+    { month: "Mar", revenue: 135, costs: 90, refunds: 8 },
+    { month: "Apr", revenue: 160, costs: 95, refunds: 11 },
+    { month: "May", revenue: 175, costs: 99, refunds: 10 },
+    { month: "Jun", revenue: 190, costs: 104, refunds: 14 },
+  ];
+  protected readonly series = [
+    { key: "revenue", label: "Revenue" },
+    { key: "costs", label: "Costs" },
+    { key: "refunds", label: "Refunds" },
+  ];
+  protected readonly channels = [
+    { channel: "Search", visits: 52 },
+    { channel: "Direct", visits: 27 },
+    { channel: "Referral", visits: 21 },
+  ];
+}

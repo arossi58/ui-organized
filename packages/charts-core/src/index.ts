@@ -1,0 +1,68 @@
+// The stylesheet, in cascade order. esbuild strips these imports from the JS
+// bundle and concatenates them into `dist/index.css`, which is what makes
+// `@ui-organized/charts-core/styles` a single import, as in table-core.
+import "./styles/chart.css";
+import "./styles/legend.css";
+import "./styles/table.css";
+import "./styles/readout.css";
+import "./styles/sparkline.css";
+import "./styles/vis.css";
+
+export type {
+  ChartBarLayout,
+  ChartColor,
+  ChartCurve,
+  ChartDatum,
+  ChartIndexFormat,
+  ChartIndexType,
+  ChartKind,
+  ChartOrientation,
+  ChartSeries,
+  ChartSparklineVariant,
+  ChartValueFormat,
+  ChartView,
+  SparklineColor,
+} from "./types.js";
+
+export {
+  CHART_SLOTS,
+  DONUT_SLOTS,
+  OTHER_LABEL,
+  chartColorVar,
+  donutCategories,
+  resolveSeries,
+  toggleHidden,
+  toNumber,
+  visibleSeries,
+  type DonutCategory,
+  type ResolvedSeries,
+} from "./series.js";
+export {
+  axisValueFormatter,
+  formatIndex,
+  formatValue,
+  inferIndexType,
+  maxAbsValue,
+  niceValueDomain,
+} from "./format.js";
+export { chartTable, donutTable, type ChartTableModel, type ChartTableOptions } from "./table.js";
+export { legendItems, showLegend, type ChartLegendItem } from "./legend.js";
+export { describeTrend } from "./a11y.js";
+export { readoutElement, type ReadoutRow } from "./readout.js";
+export { CHART_HEIGHT, CHART_MARKS, SPARKLINE_HEIGHT } from "./marks.js";
+export { prefersReducedMotion } from "./motion.js";
+export {
+  CHART_CLASS,
+  CHART_TEXT,
+  chartKeyClass,
+  chartRootClass,
+  type ChartFrameView,
+} from "./frame.js";
+export {
+  mountChart,
+  type ChartSpec,
+  type DonutChartSpec,
+  type MountedChart,
+  type SparklineSpec,
+  type XYChartSpec,
+} from "./mount.js";

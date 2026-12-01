@@ -71,7 +71,11 @@
 .page-header__actions,
 .section-header__actions {
   display: flex;
-  flex: none;
+  /* Not `none`: on a line of their own the actions must shrink to it, or
+     their `flex-wrap` never engages and a long row runs past the edge. The
+     header row still moves them to their own line before they shrink. */
+  flex: 0 1 auto;
+  min-width: 0;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-space-02);

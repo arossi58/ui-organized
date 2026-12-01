@@ -76,6 +76,8 @@ export interface LibraryScanConfig {
 export const ROOTS: { pkg: string; index: string }[] = [
   { pkg: "@ui-organized/react", index: "packages/react/src/index.ts" },
   { pkg: "@ui-organized/react-table", index: "packages/react-table/src/index.ts" },
+  // The charts, for the same reason: their own package, scanned in the same pass.
+  { pkg: "@ui-organized/react-charts", index: "packages/react-charts/src/index.ts" },
 ];
 
 /**
@@ -1109,6 +1111,7 @@ export const LIBRARIES: Record<LibraryScanConfig["framework"], LibraryScanConfig
     roots: [
       { pkg: "@ui-organized/svelte", index: "packages/svelte/src/lib/index.ts" },
       { pkg: "@ui-organized/svelte-table", index: "packages/svelte-table/src/lib/index.ts" },
+      { pkg: "@ui-organized/svelte-charts", index: "packages/svelte-charts/src/lib/index.ts" },
     ],
     skip: new Set(["key"]),
     usageSeed: svelteSeed,
@@ -1118,6 +1121,7 @@ export const LIBRARIES: Record<LibraryScanConfig["framework"], LibraryScanConfig
     roots: [
       { pkg: "@ui-organized/vue", index: "packages/vue/src/index.ts" },
       { pkg: "@ui-organized/vue-table", index: "packages/vue-table/src/index.ts" },
+      { pkg: "@ui-organized/vue-charts", index: "packages/vue-charts/src/index.ts" },
     ],
     skip: new Set(["key"]),
     usageSeed: vueSeed,

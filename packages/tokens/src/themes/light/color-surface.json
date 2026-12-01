@@ -2,7 +2,7 @@
   "color-surface": {
     "base": {
       "$type": "color",
-      "$value": "{grey.400}"
+      "$value": "{grey.200}"
     },
     "primary": {
       "$type": "color",

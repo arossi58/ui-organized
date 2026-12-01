@@ -118,6 +118,18 @@ function applyIdMap(value: string, ids: Map<string, string>): string {
   return out;
 }
 
+/**
+ * Unovis' XY container gives its `<svg>` an emotion class whose CSS embeds the
+ * page's own URL (`--highlight-filter-id: url(<location>#saturate)`), so the
+ * class name is a hash of the URL. Every library's harness page has a different
+ * URL, which made identical charts compare as different by one class. Unovis'
+ * other classes carry a label (`unovis-qklchb-linePath`) and hash only their own
+ * CSS, so they are equal across libraries and stay compared exactly; only a
+ * bare, label-less `unovis-<hash>` is reduced to its shape.
+ */
+const UNOVIS_URL_CLASS = /^unovis-[a-z0-9]+$/;
+const normalizeClass = (name: string) => (UNOVIS_URL_CLASS.test(name) ? "unovis-(hash)" : name);
+
 /** Attributes that carry meaning for styling or assistive tech. */
 function isContractAttribute(name: string): boolean {
   return (
@@ -222,7 +234,7 @@ export function contractOf(
 
     out.push({
       tag: el.tagName.toLowerCase(),
-      classes: [...el.classList].sort(),
+      classes: [...el.classList].map(normalizeClass).sort(),
       attributes,
       text: blankText.some((sel) => el.matches(sel)) ? "" : ownText,
     });

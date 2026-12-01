@@ -1,0 +1,100 @@
+/**
+ * The example app uses every component the design system ships.
+ *
+ * The theme builder's preview is the example app and nothing else, so a
+ * component the app never renders is a component nobody can see themed. This
+ * holds the app to the manifest: a new component fails here until some page
+ * uses it, the way a real product would.
+ *
+ * "Every component" means every family, a directory under `src/components/`
+ * (Menu, not each of MenuItem, MenuSeparator and the rest). The table package's
+ * parts are the exception: `DataTable` composes them, so it stands for them all.
+ */
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const APP_DIR = fileURLToPath(new URL(".", import.meta.url));
+const MANIFEST = fileURLToPath(new URL("../../../../../../../manifest/components.json", import.meta.url));
+
+/** Families the app does not import itself, and why. */
+const EXEMPT: Record<string, string> = {
+  "react/context": "IconProvider wraps the app in PreviewContainer, which drives it from the Icons section.",
+};
+
+const PACKAGES = ["react", "react-charts"] as const;
+
+interface ManifestEntry {
+  codeName: string;
+  codePath: string;
+}
+
+function families(): Map<string, string[]> {
+  const { components } = JSON.parse(readFileSync(MANIFEST, "utf8")) as { components: ManifestEntry[] };
+  const out = new Map<string, string[]>();
+  for (const c of components) {
+    const m = /^packages\/([^/]+)\/src\/(?:components\/)?([^/]+)/.exec(c.codePath);
+    if (!m || !(PACKAGES as readonly string[]).includes(m[1]!)) continue;
+    const key = `${m[1]}/${m[2]}`;
+    out.set(key, [...(out.get(key) ?? []), c.codeName]);
+  }
+  return out;
+}
+
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return sourceFiles(path);
+    return /\.tsx?$/.test(name) && !name.endsWith(".test.ts") ? [path] : [];
+  });
+}
+
+/** Value imports (not `type` ones) from each design-system package, across the app. */
+function importedNames(): Record<string, Set<string>> {
+  const out: Record<string, Set<string>> = {
+    "@ui-organized/react": new Set(),
+    "@ui-organized/react-charts": new Set(),
+    "@ui-organized/react-table": new Set(),
+  };
+  const re = /import\s*\{([^}]*)\}\s*from\s*["'](@ui-organized\/react(?:-charts|-table)?)["']/g;
+  for (const file of sourceFiles(APP_DIR)) {
+    for (const [, list, pkg] of readFileSync(file, "utf8").matchAll(re)) {
+      for (const raw of list!.split(",")) {
+        const spec = raw.trim();
+        if (!spec || spec.startsWith("type ")) continue;
+        out[pkg!]!.add(spec.split(/\s+as\s+/)[0]!.trim());
+      }
+    }
+  }
+  return out;
+}
+
+describe("example app coverage", () => {
+  const fams = families();
+  const imported = importedNames();
+
+  it("reads the manifest", () => {
+    // 90 React families and 5 charts when this was written; a big drop means the
+    // grouping, not the library, changed.
+    expect(fams.size).toBeGreaterThan(80);
+  });
+
+  it("uses at least one export of every component family", () => {
+    const missing: string[] = [];
+    for (const [family, names] of fams) {
+      if (EXEMPT[family]) continue;
+      const pkg = `@ui-organized/${family.split("/")[0]}`;
+      if (!names.some((n) => imported[pkg]!.has(n))) missing.push(`${family} (${names.join(", ")})`);
+    }
+    expect(missing, `No page of the example app uses:\n  ${missing.join("\n  ")}`).toEqual([]);
+  });
+
+  it("uses DataTable, which stands for the table package's parts", () => {
+    expect(imported["@ui-organized/react-table"]!.has("DataTable")).toBe(true);
+  });
+
+  it("exempts only families that exist", () => {
+    for (const family of Object.keys(EXEMPT)) expect(fams.has(family), family).toBe(true);
+  });
+});

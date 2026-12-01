@@ -43,6 +43,11 @@ const packages = [
   "vue-table",
   "svelte-table",
   "angular-table",
+  "charts-core",
+  "react-charts",
+  "svelte-charts",
+  "vue-charts",
+  "angular-charts",
 ];
 const args = ["--filter", ...packages.flatMap((name) => [`@ui-organized/${name}`, "--filter"])];
 args.pop();

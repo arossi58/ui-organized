@@ -8,6 +8,8 @@ import "@ui-organized/svelte/styles.css";
 // notice, since it captures `data-` and `aria-` attributes and not `style`,
 // and the virtualizer's spacer heights live in inline styles.
 import "@ui-organized/svelte-table/styles";
+// The charts, the same way: their own stylesheet, after the library's.
+import "@ui-organized/svelte-charts/styles";
 import { caseFromUrl, mountPoint, signalReady } from "./harness.js";
 import { specFor } from "./specs.js";
 

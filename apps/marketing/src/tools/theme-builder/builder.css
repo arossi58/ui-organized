@@ -42,12 +42,6 @@
   --builder-accent-subtle:   color-mix(in oklab, var(--color-interactive-primary-default) 12%, transparent);
 }
 
-/* DS Tabs shown inside the live preview (kitchen sink) render their panels as a
-   sample; the tool doesn't use their panels for layout, so they're hidden. */
-.theme-builder-tool .tabs__panels {
-  display: none;
-}
-
 /* Scrollbar styling (scoped to the tool) */
 .theme-builder-tool ::-webkit-scrollbar {
   width: 6px;

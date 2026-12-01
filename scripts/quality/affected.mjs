@@ -160,6 +160,20 @@ const COMPONENT = [
 const TABLE = /^packages\/(table-core|react-table|svelte-table|vue-table|angular-table)\//;
 
 /**
+ * The charts are five packages too (CHARTS.md), behind five components, and
+ * charts-core draws every one of them: a change anywhere in the family can
+ * reach any chart. Stat is in the set because its stories put a Sparkline in
+ * its chart slot. The stories' shared sample data lives beside storyIcons.ts,
+ * outside `stories/`, so it is named here rather than read as "the Storybook
+ * harness", which would run everything.
+ */
+const CHARTS = [
+  /^packages\/(charts-core|react-charts|svelte-charts|vue-charts|angular-charts)\//,
+  /^apps\/storybook\/src\/chartData\.ts$/,
+];
+const CHART_SLUGS = ["line-chart", "area-chart", "bar-chart", "donut-chart", "sparkline", "stat"];
+
+/**
  * A core stylesheet directory that backs more than one component. Its own name
  * is no component's slug, so the COMPONENT rule would attribute it to nothing
  * that has stories — the silent empty set the header warns about. Each entry
@@ -188,6 +202,11 @@ function classify(files) {
   for (const file of files) {
     if (TABLE.test(file)) {
       components.add("data-table");
+      continue;
+    }
+
+    if (CHARTS.some((re) => re.test(file))) {
+      for (const slug of CHART_SLUGS) components.add(slug);
       continue;
     }
 

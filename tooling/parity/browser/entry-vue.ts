@@ -8,6 +8,8 @@ import "@ui-organized/vue/styles.css";
 // notice, since it captures `data-` and `aria-` attributes and not `style`,
 // and the virtualizer's spacer heights live in inline styles.
 import "@ui-organized/vue-table/styles";
+// The charts, the same way: their own stylesheet, after the library's.
+import "@ui-organized/vue-charts/styles";
 import { caseFromUrl, mountPoint, signalReady } from "./harness.js";
 import { specFor } from "./specs.js";
 

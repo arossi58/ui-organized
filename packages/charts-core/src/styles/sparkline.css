@@ -1,0 +1,19 @@
+/*
+ * A sparkline: a trend with no axes, legend or table, for a Stat's chart slot.
+ * Its root carries `role="img"` and a sentence describing the trend
+ * (`describeTrend`), because the drawing itself is aria-hidden.
+ */
+.sparkline {
+  --chart-surface: var(--color-surface-primary);
+  /* A brand sparkline's colour (color="brand"). */
+  --chart-brand-color: var(--color-chart-brand);
+  --chart-height: 32px;
+
+  display: block;
+  min-width: 0;
+}
+
+.sparkline__plot {
+  min-width: 0;
+  height: var(--chart-height);
+}

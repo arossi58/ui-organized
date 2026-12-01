@@ -72,6 +72,26 @@ const angularTableBarrel = import.meta.glob<string>(
   { query: "?raw", import: "default", eager: true },
 );
 
+// The charts, a package beside each library like the table.
+const svelteChartsBarrel = import.meta.glob<string>(
+  "../../../../../packages/svelte-charts/src/lib/index.ts",
+  { query: "?raw", import: "default", eager: true },
+);
+const vueChartsBarrel = import.meta.glob<string>("../../../../../packages/vue-charts/src/index.ts", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+const angularChartsBarrel = import.meta.glob<string>(
+  "../../../../../packages/angular-charts/src/public-api.ts",
+  { query: "?raw", import: "default", eager: true },
+);
+// Its components live one level down, in `lib/*.ts`, like the table's wrapper.
+const angularChartsSources = import.meta.glob<string>(
+  ["../../../../../packages/angular-charts/src/lib/*.ts", "!**/*.spec.ts"],
+  { query: "?raw", import: "default", eager: true },
+);
+
 // The directive sources, not just the barrel. Angular's components are attribute
 // directives on the caller's own element, so a sample needs to know that
 // `UioButton` is written `<button uioButton>` and `UioTag` is a `<span>` — and
@@ -99,7 +119,11 @@ const angularTableSources = import.meta.glob<string>(
   { query: "?raw", import: "default", eager: true },
 );
 
-const allAngularSources = [...Object.values(angularSources), ...Object.values(angularTableSources)];
+const allAngularSources = [
+  ...Object.values(angularSources),
+  ...Object.values(angularTableSources),
+  ...Object.values(angularChartsSources),
+];
 
 export const frameworkSurfaces: Record<DocFramework, FrameworkSurface> = {
   // React's surface is the manifest — the scanned record of what the package
@@ -120,18 +144,24 @@ export const frameworkSurfaces: Record<DocFramework, FrameworkSurface> = {
   // use, so a sample here and a spec there can't disagree.
   svelte: surfaceFromSources("svelte", {
     barrels: Object.values(svelteBarrel),
-    table: { packageName: "@ui-organized/svelte-table", barrels: Object.values(svelteTableBarrel) },
+    addOns: [
+      { packageName: "@ui-organized/svelte-table", barrels: Object.values(svelteTableBarrel) },
+      { packageName: "@ui-organized/svelte-charts", barrels: Object.values(svelteChartsBarrel) },
+    ],
   }),
   vue: surfaceFromSources("vue", {
     barrels: Object.values(vueBarrel),
-    table: { packageName: "@ui-organized/vue-table", barrels: Object.values(vueTableBarrel) },
+    addOns: [
+      { packageName: "@ui-organized/vue-table", barrels: Object.values(vueTableBarrel) },
+      { packageName: "@ui-organized/vue-charts", barrels: Object.values(vueChartsBarrel) },
+    ],
   }),
   angular: surfaceFromSources("angular", {
     barrels: Object.values(angularBarrel),
-    table: {
-      packageName: "@ui-organized/angular-table",
-      barrels: Object.values(angularTableBarrel),
-    },
+    addOns: [
+      { packageName: "@ui-organized/angular-table", barrels: Object.values(angularTableBarrel) },
+      { packageName: "@ui-organized/angular-charts", barrels: Object.values(angularChartsBarrel) },
+    ],
     angularSources: allAngularSources,
   }),
 };

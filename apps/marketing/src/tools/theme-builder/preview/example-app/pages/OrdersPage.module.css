@@ -1,0 +1,108 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-06);
+  min-width: 0;
+  padding: var(--spacing-space-08);
+  padding-bottom: var(--spacing-space-12);
+}
+
+/* ── Table cells ───────────────────────────────────────────────────────── */
+
+/* Block flex, not inline: an inline box sizes to its text and would spill
+   out of the fixed-width cell instead of letting the name truncate. */
+.customer {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-02);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The first product truncates; the count of the rest never does. */
+.items {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-space-01);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.more {
+  flex-shrink: 0;
+  color: var(--color-content-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.money {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ── Order sheet ───────────────────────────────────────────────────────── */
+
+.sheet {
+  gap: var(--spacing-space-06);
+}
+
+.sheetHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-01);
+  /* Clear of the close button in the corner. */
+  padding-inline-end: var(--spacing-space-08);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-02);
+  margin-top: var(--spacing-space-02);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-03);
+}
+
+/* A product shot, drawn in the product's chart colour so it follows the theme. */
+.art {
+  display: block;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--border-radius-04);
+  background:
+    radial-gradient(circle at 50% 38%, color-mix(in oklab, var(--art) 30%, var(--color-surface-primary)) 0 22%, transparent 23%),
+    linear-gradient(160deg, color-mix(in oklab, var(--art) 55%, var(--color-surface-primary)), var(--art));
+}
+
+.totals {
+  margin-top: var(--spacing-space-01);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.muted {
+  color: var(--color-content-secondary);
+  overflow-wrap: anywhere;
+}
+
+@container page (max-width: 760px) {
+  .root {
+    padding: var(--spacing-space-06);
+    padding-bottom: var(--spacing-space-10);
+  }
+}

@@ -1,0 +1,188 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-06);
+  padding: var(--spacing-space-08);
+  padding-bottom: var(--spacing-space-12);
+}
+
+/* ── Header ────────────────────────────────────────────────────────────── */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-space-02);
+}
+
+.range {
+  width: 17.5rem;
+  max-width: 100%;
+}
+
+.exportMenu {
+  min-width: 15rem;
+}
+
+/* ── Key figures ───────────────────────────────────────────────────────── */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--spacing-space-04);
+}
+
+.statLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-space-01);
+}
+
+.definition {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--border-radius-full);
+  background: none;
+  color: var(--color-content-tertiary);
+  cursor: help;
+}
+
+.definition:hover {
+  color: var(--color-content-primary);
+  background: var(--color-interactive-ghost-hover);
+}
+
+.definition:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 1px;
+}
+
+/* ── Cards ─────────────────────────────────────────────────────────────── */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--spacing-space-04);
+  align-items: start;
+}
+
+.sessions {
+  grid-column: span 4;
+}
+
+.channels {
+  grid-column: span 2;
+  align-self: stretch;
+}
+
+.conversion,
+.revenue {
+  grid-column: span 3;
+}
+
+.goals,
+.recent,
+.side {
+  grid-column: span 2;
+}
+
+.goals,
+.recent {
+  align-self: stretch;
+}
+
+.side {
+  display: grid;
+  gap: var(--spacing-space-04);
+}
+
+.goalList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+}
+
+.goal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-01);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-leading-caption);
+  color: var(--color-content-secondary);
+}
+
+.orderEnd {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-space-03);
+}
+
+.orderTotal {
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+  font-weight: var(--type-weight-body-emphasis);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Reflow ────────────────────────────────────────────────────────────── */
+
+@container page (max-width: 1120px) {
+  .sessions,
+  .revenue,
+  .side {
+    grid-column: span 6;
+  }
+
+  .channels,
+  .conversion,
+  .goals,
+  .recent {
+    grid-column: span 3;
+  }
+
+  .side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container page (max-width: 900px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container page (max-width: 760px) {
+  .root {
+    padding: var(--spacing-space-06);
+    padding-bottom: var(--spacing-space-10);
+  }
+
+  .channels,
+  .conversion,
+  .goals,
+  .recent {
+    grid-column: span 6;
+  }
+
+  .side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .actions {
+    justify-content: flex-start;
+  }
+
+  /* The two short controls share a line and the wide range takes the next. */
+  .range {
+    order: 1;
+  }
+}
