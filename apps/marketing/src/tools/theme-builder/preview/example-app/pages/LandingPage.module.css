@@ -886,14 +886,15 @@
   .footerInner {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  /* The Product panel folds to one column so it never runs off the page. */
-  .nav :global(.navigation-menu__content) {
-    --navigation-menu-columns: 1;
-  }
 }
 
 @container page (max-width: 760px) {
+  /* The Product panel's two columns need about 420px from where it opens, so
+     it folds to one only on a page too narrow to hold them. */
+  .nav :global(.navigation-menu__content) {
+    --navigation-menu-columns: 1;
+  }
+
   .tourPanel {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--spacing-space-08);

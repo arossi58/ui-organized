@@ -144,6 +144,15 @@
   display: flex;
   align-items: flex-start;
   gap: var(--spacing-space-03);
+  /* A host other than an anchor (a router's button, through `render`) brings
+     the browser's button styles: a grey fill, an outset border, centred text in
+     the system font. Reset, so every host draws the same row. */
+  margin: 0;
+  border: 0;
+  background-color: transparent;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
   padding: var(--spacing-space-02) var(--spacing-space-03);
   border-radius: var(--radius-interactive);
   color: var(--color-content-primary);
