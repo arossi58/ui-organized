@@ -6,17 +6,15 @@
 }
 
 /* ── Themed content area ─────────────────────────────────────────────────── */
-
+/* Carries the theme as inline custom properties. The example app inside fills
+   it edge to edge and does its own scrolling, so this never scrolls. */
 .content {
   flex: 1;
-  overflow-y: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background-color: var(--color-surface-base);
   color: var(--color-content-primary);
   font-family: var(--type-font-body);
-  padding: 32px;
-}
-
-/* Examples render edge-to-edge app/page shells — they manage their own spacing. */
-.contentFlush {
-  padding: 0;
 }

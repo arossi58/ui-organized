@@ -1,7 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { generateExport } from '../utils/exportFormatters';
-import { Button } from '@ui-organized/react';
-import { X } from './Icons';
+import {
+  Button,
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetDescription,
+  SheetFooter,
+} from '@ui-organized/react';
 
 const CODE_FORMATS = [
   { value: 'css', title: 'CSS Variables', desc: 'Use directly in web projects with :root variables' },
@@ -59,6 +65,12 @@ const ExportModal = ({
   const allSelected = selectedColorIds.length === baseColors.length;
   const filteredColors = baseColors.filter(c => selectedColorIds.includes(c.id));
 
+  // The sheet stays mounted while closed (Ark toggles `hidden`), so only build
+  // the preview while it is open: the generator re-renders on every color drag.
+  const preview = showExportModal
+    ? generateExport(exportFormat, filteredColors, palettes, numStops, namingSystem, customIncrement)
+    : '';
+
   // --- Code & Tokens ---
   const handleExport = () => {
     const exportData = generateExport(exportFormat, filteredColors, palettes, numStops, namingSystem, customIncrement);
@@ -72,59 +84,16 @@ const ExportModal = ({
     setShowExportModal(false);
   };
 
-  if (!showExportModal) return null;
-
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 16,
-        overflow: 'auto',
-        zIndex: 'var(--z-index-dialog)',
-        background: 'var(--color-surface-curtain)',
-      }}
-    >
-      <div
-        style={{
-          background: 'var(--color-surface-primary)',
-          borderRadius: 12,
-          boxShadow: '0 25px 50px -12px rgba(0,0,0,0.45)',
-          maxWidth: '42rem',
-          width: '100%',
-          marginTop: 'auto',
-          marginBottom: 'auto',
-          display: 'flex',
-          flexDirection: 'column',
-          maxHeight: 'calc(100vh - 2rem)',
-        }}
-      >
-        <div style={{ padding: 24, flexShrink: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <h2 style={{ margin: 0, fontSize: 24, fontWeight: 700, color: 'var(--color-content-primary)' }}>Export palette</h2>
-            <button
-              onClick={() => setShowExportModal(false)}
-              style={{
-                padding: 8,
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                color: 'var(--color-content-primary)',
-                borderRadius: 8,
-              }}
-            >
-              <X style={{ width: 20, height: 20 }} />
-            </button>
-          </div>
-          <p style={{ margin: 0, marginTop: 8, fontSize: 14, color: 'var(--color-content-tertiary)' }}>
-            Export your generated palette as code or design tokens
-          </p>
+    <Sheet open={showExportModal} onOpenChange={setShowExportModal}>
+      <SheetContent side="right" size="lg">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-space-02)', flexShrink: 0 }}>
+          <SheetTitle>Export palette</SheetTitle>
+          <SheetDescription>Export your generated palette as code or design tokens</SheetDescription>
         </div>
 
-        <div style={{ padding: 24, flex: 1, overflowY: 'auto' }}>
+        {/* Only the body scrolls, so the actions stay pinned to the bottom edge. */}
+        <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto' }}>
           {/* Color selection */}
           <div style={{ marginBottom: 24 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
@@ -200,16 +169,16 @@ const ExportModal = ({
           </div>
 
           <div style={{ background: 'var(--color-surface-secondary)', borderRadius: 8, padding: 16 }}>
-            <pre style={{ margin: 0, fontSize: 12, color: 'var(--color-content-primary)', fontFamily: 'monospace', overflowX: 'auto', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{generateExport(exportFormat, filteredColors, palettes, numStops, namingSystem, customIncrement)}</pre>
+            <pre style={{ margin: 0, fontSize: 12, color: 'var(--color-content-primary)', fontFamily: 'monospace', overflowX: 'auto', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{preview}</pre>
           </div>
         </div>
 
-        <div style={{ padding: 24, display: 'flex', gap: 12, flexShrink: 0 }}>
-          <Button intent="primary" icon="copy" onClick={handleExport} disabled={filteredColors.length === 0} style={{ flex: 1 }}>Copy to Clipboard</Button>
-          <Button intent="secondary" icon="download" onClick={handleDownload} disabled={filteredColors.length === 0} style={{ flex: 1 }}>Download File</Button>
-        </div>
-      </div>
-    </div>
+        <SheetFooter>
+          <Button intent="primary" icon="copy" onClick={handleExport} disabled={filteredColors.length === 0}>Copy to Clipboard</Button>
+          <Button intent="secondary" icon="download" onClick={handleDownload} disabled={filteredColors.length === 0}>Download File</Button>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 };
 

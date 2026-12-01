@@ -1,0 +1,94 @@
+/* Three plan cards side by side, stacked once the column is too narrow for
+   their descriptions. The selector outweighs the group's own columns rule. */
+@container page (max-width: 720px) {
+  .plans:global(.selection-card-group--columns-3) :global(.selection-card-group__items) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Seats ─────────────────────────────────────────────────────────────── */
+.seats {
+  display: grid;
+  grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--spacing-space-06);
+}
+
+@container page (max-width: 560px) {
+  .seats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-space-05);
+  }
+}
+
+.seatField {
+  min-width: 0;
+}
+
+/* ── Invoices ──────────────────────────────────────────────────────────── */
+.invoices {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.invoice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto minmax(0, max-content);
+  align-items: center;
+  gap: var(--spacing-space-04);
+  padding-block: var(--spacing-space-03);
+  border-bottom: 1px solid var(--color-border-secondary);
+}
+
+.invoice:first-child {
+  padding-top: 0;
+}
+
+.invoice:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+@container page (max-width: 640px) {
+  .invoice {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--spacing-space-02) var(--spacing-space-04);
+  }
+
+  .download {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .status {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+  }
+}
+
+.invoiceText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-005);
+  min-width: 0;
+  font-size: var(--type-size-body-medium);
+  line-height: var(--type-leading-body-medium);
+}
+
+.amount {
+  font-size: var(--type-size-body-medium);
+  line-height: var(--type-leading-body-medium);
+  font-weight: var(--type-weight-body-emphasis);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-content-primary);
+  text-align: right;
+}
+
+.download {
+  min-width: 0;
+}

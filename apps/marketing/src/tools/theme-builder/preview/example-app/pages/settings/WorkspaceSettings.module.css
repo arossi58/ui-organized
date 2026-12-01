@@ -1,0 +1,157 @@
+/* ── Brand colour ──────────────────────────────────────────────────────── */
+.brandRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--spacing-space-05);
+}
+
+@container page (max-width: 640px) {
+  .brandRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.picker {
+  min-width: 0;
+}
+
+/* A shipping email in miniature, its button in the colour being picked. The
+   colour arrives as `--brand-preview`: it is the reader's choice, not the
+   theme's. */
+.emailPreview {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-02);
+  margin: 0;
+  padding: var(--spacing-space-04);
+  border: 1px solid var(--color-border-secondary);
+  border-radius: var(--border-radius-04);
+  background: var(--color-surface-secondary);
+}
+
+.emailFrom {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-space-01);
+  color: var(--color-content-tertiary);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-leading-caption);
+}
+
+.emailTitle {
+  font-family: var(--type-font-heading);
+  font-size: var(--type-size-body-large);
+  line-height: var(--type-leading-body-large);
+  font-weight: var(--type-weight-heading-strong);
+  color: var(--color-content-primary);
+}
+
+.emailButton {
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-height-sm);
+  padding-inline: var(--spacing-space-04);
+  border-radius: var(--radius-interactive);
+  background: var(--brand-preview);
+  color: var(--brand-preview-text);
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+  font-weight: var(--type-weight-body-strong);
+}
+
+/* ── Logo ──────────────────────────────────────────────────────────────── */
+.logoRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-space-05);
+}
+
+@container page (max-width: 560px) {
+  .logoRow {
+    flex-direction: column;
+  }
+}
+
+.logoTile {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-space-02);
+  width: 128px;
+  aspect-ratio: 1;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: var(--border-radius-05);
+  background: var(--color-surface-secondary);
+  overflow: hidden;
+  /* Lines the tile up with the dropzone under the upload's label. */
+  margin-top: calc(var(--type-leading-body-small) + var(--spacing-space-01));
+}
+
+.logoMark {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--border-radius-04);
+  background: var(--color-interactive-primary-default);
+  color: var(--color-interactive-contents);
+}
+
+.logoWord {
+  font-family: var(--type-font-heading);
+  font-size: var(--type-size-body-medium);
+  line-height: var(--type-leading-body-medium);
+  font-weight: var(--type-weight-heading-strong);
+  color: var(--color-content-primary);
+}
+
+.logoImage {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: var(--spacing-space-03);
+  box-sizing: border-box;
+}
+
+.logoUpload {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ── Invite ────────────────────────────────────────────────────────────── */
+.inviteRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--spacing-space-03);
+}
+
+.inviteEmail {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.inviteAccess {
+  flex: 0 1 10rem;
+  min-width: 8rem;
+}
+
+/* Sits on the fields' baseline: below the label, level with the controls. */
+.inviteButton {
+  margin-top: calc(var(--type-leading-body-small) + var(--spacing-space-01));
+}
+
+@container page (max-width: 560px) {
+  .inviteAccess {
+    flex: 1 1 8rem;
+  }
+
+  .inviteButton {
+    margin-top: 0;
+    width: 100%;
+  }
+}

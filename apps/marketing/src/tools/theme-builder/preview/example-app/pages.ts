@@ -1,0 +1,47 @@
+import type { ExampleId } from "../../state/themeState";
+import type { AppIcon } from "./icons";
+
+export type PageGroup = "workspace" | "sites" | "brand" | "settings";
+
+export interface ExamplePage {
+  id: ExampleId;
+  label: string;
+  icon: AppIcon;
+  group: PageGroup;
+  /** Words the command menu should also find the page by. */
+  keywords?: string[];
+  /**
+   * The page fills the main area's height and scrolls inside itself, the way a
+   * helpdesk or mail client does, instead of growing and scrolling the page.
+   */
+  fill?: boolean;
+}
+
+/** Every page of the example app, in sidebar order. */
+export const PAGES: ExamplePage[] = [
+  { id: "overview", label: "Overview", icon: "overview", group: "workspace", keywords: ["dashboard", "analytics"] },
+  { id: "orders", label: "Orders", icon: "orders", group: "workspace", keywords: ["table", "fulfilment"] },
+  { id: "inbox", label: "Inbox", icon: "inbox", group: "workspace", keywords: ["support", "tickets"], fill: true },
+  { id: "schedule", label: "Schedule", icon: "schedule", group: "workspace", keywords: ["calendar", "events"] },
+  { id: "store", label: "Store", icon: "store", group: "sites", keywords: ["shop", "products", "ecommerce"] },
+  { id: "landing", label: "Landing page", icon: "landing", group: "sites", keywords: ["marketing", "website"] },
+  { id: "blog", label: "Blog", icon: "blog", group: "sites", keywords: ["journal", "posts"] },
+  { id: "docs", label: "Docs", icon: "docs", group: "sites", keywords: ["developers", "api", "help"] },
+  { id: "style-guide", label: "Style guide", icon: "styleGuide", group: "brand", keywords: ["brand", "tokens", "type"] },
+  { id: "settings-profile", label: "Profile", icon: "user", group: "settings" },
+  { id: "settings-workspace", label: "Workspace", icon: "workspace", group: "settings" },
+  { id: "settings-security", label: "Security", icon: "security", group: "settings", keywords: ["password", "2fa"] },
+  { id: "settings-billing", label: "Billing", icon: "billing", group: "settings", keywords: ["plan", "invoices"] },
+  { id: "settings-notifications", label: "Notifications", icon: "notifications", group: "settings" },
+];
+
+export const GROUP_LABELS: Record<PageGroup, string> = {
+  workspace: "Workspace",
+  sites: "Sites",
+  brand: "Brand",
+  settings: "Settings",
+};
+
+export function pageById(id: ExampleId): ExamplePage {
+  return PAGES.find((p) => p.id === id) ?? PAGES[0]!;
+}

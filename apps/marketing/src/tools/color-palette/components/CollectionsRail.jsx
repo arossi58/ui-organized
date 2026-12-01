@@ -37,7 +37,7 @@ const RailItem = ({ name, colors, active, canDelete, onClick, onRename, onDelete
             <Button
               intent="ghost"
               size="sm"
-              icon="edit"
+              icon="pencil"
               aria-label="Rename collection"
               title="Rename collection"
               onClick={(e) => { e.stopPropagation(); setEditing(true); }}
@@ -45,7 +45,7 @@ const RailItem = ({ name, colors, active, canDelete, onClick, onRename, onDelete
             <Button
               intent="destructive-ghost"
               size="sm"
-              icon="trash"
+              icon="trash-2"
               disabled={!canDelete}
               aria-label="Delete collection"
               title={canDelete ? 'Delete collection' : 'Cannot delete the only collection'}

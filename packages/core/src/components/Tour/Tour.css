@@ -33,6 +33,21 @@
   box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
 }
 
+/* A step with no target (zag's `dialog` type) is centred over the window.
+   zag positions only `tooltip` steps and leaves the rest to the stylesheet, so
+   without this the card fell into normal flow wherever it was portalled: the
+   end of the page, or the top of a preview frame. The card is the fixed box,
+   not the positioner, so its popover-tier z-index still applies (a fixed
+   positioner would trap it in a stacking context under the backdrop). */
+.tour__positioner[data-type="dialog"] > .tour__content {
+  position: fixed;
+  inset: 0;
+  height: fit-content;
+  max-height: calc(100% - 2 * var(--spacing-space-06));
+  margin: auto;
+  overflow: auto;
+}
+
 /* Ark keeps this mounted and toggles the `hidden` attribute; the `display`
    above would override [hidden]'s `display: none` and leave a *closed* overlay
    painted on the page. Same shape as `.avatar__fallback[hidden]`, and the same

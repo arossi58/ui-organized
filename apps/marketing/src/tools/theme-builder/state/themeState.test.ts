@@ -9,7 +9,6 @@ import {
   getCoreFamily,
   parseToOklch,
   DEFAULT_NEUTRAL_TINT,
-  MAX_LIGHTNESS_GIVE,
   MIN_NEUTRAL_TINT,
 } from "@ui-organized/utils";
 import { useBuilderStore } from "./themeState";
@@ -131,21 +130,24 @@ describe("neutral surface tint", () => {
       const delta = Math.abs(
         parseToOklch(s().neutralRamp[step]!.hex).l - parseToOklch(grey[step]!.hex).l,
       );
-      // Exact except at the light steps, where sRGB is too narrow to hold the
-      // chroma and the generator spends a bounded amount of lightness for it.
-      expect(delta, step).toBeLessThanOrEqual(MAX_LIGHTNESS_GIVE + 0.005);
+      // Exact up to hex rounding: where sRGB is too narrow for the chroma, the
+      // generator clamps chroma rather than moving lightness.
+      expect(delta, step).toBeLessThanOrEqual(0.005);
     }
     // …but it is no longer grey.
-    expect(s().neutralRamp["400"]!.hex).not.toBe(grey["400"]!.hex);
+    expect(s().neutralRamp["200"]!.hex).not.toBe(grey["200"]!.hex);
   });
 
   it("tints the light-mode surface steps visibly", () => {
     resetNeutral();
     s().setNeutralFamily("flint");
-    // surface-base (400), surface-secondary (300) and surface-primary (100).
-    for (const step of ["400", "300", "100"]) {
+    // surface-base (200) and surface-secondary (300) hold a clear tint.
+    for (const step of ["200", "300"]) {
       expect(parseToOklch(s().neutralRamp[step]!.hex).c, step).toBeGreaterThan(0.01);
     }
+    // surface-primary (100) sits where sRGB holds only a trace of chroma at
+    // flint's hue; it takes that trace rather than rendering flat white.
+    expect(parseToOklch(s().neutralRamp["100"]!.hex).c).toBeGreaterThan(0.003);
   });
 
   it("tints from a custom hex", () => {

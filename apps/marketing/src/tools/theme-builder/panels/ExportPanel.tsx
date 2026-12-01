@@ -5,6 +5,7 @@ import { useBuilderStore, type ExportDefaultMode } from "../state/themeState";
 import { useExport } from "../hooks/useExport";
 import { BUNDLE_FILES } from "../utils/bundle";
 import { SavedThemes } from "./SavedThemes";
+import { ThemeCssDialog } from "./ThemeCssDialog";
 import styles from "./ExportPanel.module.css";
 
 const DEFAULT_MODES: Array<{ value: ExportDefaultMode; label: string }> = [
@@ -82,6 +83,10 @@ export function ExportPanel() {
       >
         {status === "busy" ? "Packaging…" : "Download theme bundle (.zip)"}
       </button>
+
+      {/* The preview always shows the example app, so the stylesheet itself is
+          read here, on demand. */}
+      <ThemeCssDialog />
 
       {status === "success" && (
         <div className={styles.successMsg}>

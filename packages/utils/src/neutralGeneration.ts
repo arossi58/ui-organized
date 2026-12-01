@@ -2,30 +2,28 @@
  * Tinted-neutral ramp generation.
  *
  * The neutral ramp drives every surface, border, and content token, and the
- * semantic map references it by *fixed step index* (`grey.400`, `grey.2300`, …).
+ * semantic map references it by *fixed step index* (`grey.200`, `grey.2300`, …).
  * That makes lightness the one property a neutral ramp may not move: change the
  * L at a step and every contrast ratio built on it moves with it.
  *
  * So a tinted neutral here is produced by taking an existing neutral ramp and
- * varying hue and chroma while holding lightness as near fixed as sRGB allows:
+ * varying hue and chroma while holding lightness fixed:
  *
  *   1. Read the per-step OKLCH lightness back off the base ramp and keep it.
  *   2. Take hue from the tint color.
  *   3. Scale chroma by a per-step envelope, times a single "strength" (the peak
  *      chroma).
- *   4. Fit the result into sRGB, letting a step give up to
- *      {@link MAX_LIGHTNESS_GIVE} of lightness where the gamut is too narrow to
- *      hold the chroma otherwise (this only bites at the very light steps).
+ *   4. Clamp chroma to what sRGB holds at that lightness and hue. Lightness is
+ *      never traded for chroma, so where the gamut is narrow (the very light
+ *      steps) the step simply carries as much tint as fits.
  *   5. Convert back to sRGB hex.
  *
- * Lightness is therefore preserved exactly wherever the gamut permits, and moves
- * by at most 0.02 where it does not. Across every hue and strength the largest
- * shift on a real token pair is 5.77:1 → 5.35:1, and no pair crosses a WCAG
- * threshold — so a tinted neutral stays a re-coloring rather than a
- * re-lightening. This is what the authored families do NOT do —
- * `grey` sits at L 0.673 at step 1400 while `juniper` sits at L 0.454, so
- * swapping between them darkens the UI. Re-deriving the presets through
- * {@link getNeutralRamp} normalizes that away.
+ * Lightness is therefore the base ramp's at every step, up to hex rounding, for
+ * every hue and strength — a tinted neutral is a re-coloring, never a
+ * re-lightening, and every surface and contrast ratio matches grey's. This is
+ * what the authored families do NOT do — `grey` sits at L 0.673 at step 1400
+ * while `juniper` sits at L 0.454, so swapping between them darkens the UI.
+ * Re-deriving the presets through {@link getNeutralRamp} normalizes that away.
  *
  * The envelope and the strength range below were measured from the ten authored
  * tinted families in `coreColors.ts`.
@@ -51,12 +49,15 @@ import { coreColors, getAuthoredFamily } from "./coreColors.js";
  *
  * The four lightest steps are NOT the authored values. The authored families
  * taper hard at the light end (100 → 0.159) because there steps 100–400 are
- * decorative near-whites. The semantic map, though, uses those exact steps as
- * light-mode surfaces — `surface-primary` is `grey.100` — mirroring how dark
- * mode uses 2200–2400. Left authored, light mode asked for a chroma of 0.005 at
- * step 100 and rendered as flat white while dark mode tinted correctly. So the
- * light end mirrors the (gentler) dark-end profile, making the envelope
- * symmetric about the plateau, as the token usage already is.
+ * decorative near-whites. The semantic map, though, uses the light end as
+ * light-mode surfaces (`surface-primary` `grey.100`, `surface-base` `grey.200`,
+ * `surface-secondary` `grey.300`), mirroring how dark mode uses 2100–2300. Left
+ * authored, light mode asked for a chroma of 0.005 at step 100 and rendered as
+ * flat white while dark mode tinted correctly. So the light end mirrors the
+ * (gentler) dark-end profile, making the envelope symmetric about the plateau,
+ * as the token usage already is. At step 100 sRGB still caps the tint well
+ * below the envelope for most hues; the clamp in {@link fitToGamut} takes all
+ * of what fits.
  */
 const NEUTRAL_CHROMA_ENVELOPE: Record<string, number> = {
   "100": 0.476, // mirrors 2400
@@ -104,14 +105,16 @@ export const DEFAULT_NEUTRAL_TINT: number = NEUTRAL_TINT_STRENGTHS.medium;
 export const MAX_NEUTRAL_TINT: number = NEUTRAL_TINT_STRENGTHS.strong;
 
 /**
- * Weakest tint a tinted neutral may use — 20% of {@link MAX_NEUTRAL_TINT}.
+ * Weakest tint a tinted neutral may use — 10% of {@link MAX_NEUTRAL_TINT}.
  *
- * Below this the hue is present in the numbers but not really visible on screen,
- * which reads as a broken control rather than a subtle one. "No tint at all" is
- * expressed by choosing the achromatic `grey` family, not by winding the
- * strength down to nothing.
+ * At this strength the dark surfaces carry chroma ~0.0025–0.004, a faint cast
+ * just under shadcn/ui's quietest tinted bases (zinc, stone). Below it the hue is
+ * present in the numbers but not really visible on screen, which reads as a
+ * broken control rather than a subtle one. "No tint at all" is expressed by
+ * choosing the achromatic `grey` family, not by winding the strength down to
+ * nothing.
  */
-export const MIN_NEUTRAL_TINT: number = 0.2 * NEUTRAL_TINT_STRENGTHS.strong;
+export const MIN_NEUTRAL_TINT: number = 0.1 * NEUTRAL_TINT_STRENGTHS.strong;
 
 /**
  * Below this chroma a color carries no usable hue, so tinting toward it is a
@@ -122,16 +125,12 @@ const ACHROMATIC_EPSILON = 0.002;
 /**
  * How much OKLCH lightness a step may give up to fit its requested chroma.
  *
- * sRGB is very narrow at the extremes: at L 0.991 most hues top out around
- * chroma 0.005, so the lightest surface cannot hold a visible tint at its
- * authored lightness no matter what the envelope asks for. Rather than clamp to
- * a flat white, a step may move a bounded distance toward mid-scale to make
- * room. 0.02 is the point where the tint reads clearly and further give stops
- * buying visible chroma; the cost is bounded — the worst-affected real token
- * pair, content-placeholder on surface-primary, goes 5.77:1 to 5.35:1, and no
- * pair crosses a WCAG threshold at any hue or strength.
+ * @deprecated Always 0. Steps used to trade up to 0.02 of lightness for chroma
+ * at the light end, which made tinted light surfaces darker than grey's and
+ * moved every contrast ratio built on them. Lightness is now held exactly and
+ * chroma is clamped to the gamut instead. Kept only for API compatibility.
  */
-export const MAX_LIGHTNESS_GIVE = 0.02;
+export const MAX_LIGHTNESS_GIVE: number = 0;
 
 // ─── Gamut fitting ────────────────────────────────────────────────────────────
 
@@ -141,36 +140,15 @@ interface FittedStep {
 }
 
 /**
- * Fit `c` at `l` into sRGB, preferring chroma over lightness within a bounded
- * budget.
+ * Fit `c` at `l` into sRGB by reducing chroma, never lightness.
  *
- * Returns the target unchanged when it already fits. Otherwise the step moves
- * toward mid-scale — darker at the light end, lighter at the dark end — by the
- * smallest amount that admits the chroma, up to {@link MAX_LIGHTNESS_GIVE}. If
- * the chroma still will not fit, it is reduced to what does, so the emitted
- * `oklch()` string always describes the hex beside it.
+ * Returns the target unchanged when it already fits; otherwise the largest
+ * chroma sRGB holds at that lightness and hue, so the emitted `oklch()` string
+ * always describes the hex beside it.
  */
 function fitToGamut(l: number, c: number, h: number): FittedStep {
   if (oklchInGamut(l, c, h)) return { l, c };
-
-  // Move away from whichever end is crowding the color.
-  const direction = l > 0.5 ? -1 : 1;
-  const limit = l + direction * MAX_LIGHTNESS_GIVE;
-
-  if (maxChromaFor(limit, h) < c) {
-    // Even the full budget cannot hold it — spend the budget, clamp the rest.
-    return { l: limit, c: maxChromaFor(limit, h) };
-  }
-
-  // Smallest give that admits the chroma.
-  let lo = 0;
-  let hi = MAX_LIGHTNESS_GIVE;
-  for (let i = 0; i < 24; i += 1) {
-    const mid = (lo + hi) / 2;
-    if (maxChromaFor(l + direction * mid, h) >= c) hi = mid;
-    else lo = mid;
-  }
-  return { l: l + direction * hi, c };
+  return { l, c: Math.min(c, maxChromaFor(l, h)) };
 }
 
 // ─── Options ──────────────────────────────────────────────────────────────────

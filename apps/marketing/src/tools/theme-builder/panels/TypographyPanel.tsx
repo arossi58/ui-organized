@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useBuilderStore, DEFAULT_HEADING_PREVIEW, DEFAULT_BODY_PREVIEW } from "../state/themeState";
+import { useBuilderStore } from "../state/themeState";
 import {
   useGoogleFonts,
   getAvailableWeights,
@@ -7,7 +7,8 @@ import {
   weightCoverageWarning,
   type GoogleFont,
 } from "../hooks/useGoogleFonts";
-import { Select, Combobox, Input, NumberField, Range, Switch, type SelectOption, type ComboboxOption } from "@ui-organized/react";
+import { Select, Combobox, NumberField, Range, type SelectOption, type ComboboxOption } from "@ui-organized/react";
+import { StyleGuideLink } from "./StyleGuideLink";
 import styles from "./TypographyPanel.module.css";
 
 // ─── Scale ratio options ──────────────────────────────────────────────────────
@@ -44,9 +45,6 @@ function FontPicker({
   loading,
   portalContainer,
   onSelect,
-  previewText,
-  previewPlaceholder,
-  onPreviewTextChange,
 }: {
   label: string;
   value: string;
@@ -55,9 +53,6 @@ function FontPicker({
   loading: boolean;
   portalContainer: HTMLElement | null;
   onSelect: (family: string, weights: Record<string, number>, available?: number[]) => void;
-  previewText: string;
-  previewPlaceholder: string;
-  onPreviewTextChange: (text: string) => void;
 }) {
   const fontOptions: ComboboxOption[] = fonts.map((f) => ({ value: f.family, label: f.family }));
 
@@ -128,13 +123,6 @@ function FontPicker({
           </div>
         ))}
       </div>
-      <Input
-        label="Preview text"
-        size="sm"
-        value={previewText}
-        placeholder={previewPlaceholder}
-        onChange={(e) => onPreviewTextChange(e.target.value)}
-      />
     </div>
   );
 }
@@ -146,11 +134,9 @@ export function TypographyPanel() {
     headingFamily, headingWeights, headingFontAvailable, bodyFontAvailable,
     bodyFamily, bodyWeights,
     typeScaleBase, typeScaleRatio, typeScaleMode,
-    headingLineHeight, bodyLineHeight, lineHeightMode, lineHeightGuides,
-    headingPreviewText, bodyPreviewText,
+    headingLineHeight, bodyLineHeight, lineHeightMode,
     setHeadingFont, setBodyFont, setTypeScale,
-    setHeadingLineHeight, setBodyLineHeight, setLineHeightGuides,
-    setHeadingPreviewText, setBodyPreviewText,
+    setHeadingLineHeight, setBodyLineHeight,
     resetTypeScale, resetLineHeight,
   } = useBuilderStore();
 
@@ -212,9 +198,6 @@ export function TypographyPanel() {
             loading={loading}
             portalContainer={portalEl}
             onSelect={setHeadingFont}
-            previewText={headingPreviewText}
-            previewPlaceholder={DEFAULT_HEADING_PREVIEW}
-            onPreviewTextChange={setHeadingPreviewText}
           />
           <FontPicker
             label="Body font"
@@ -224,9 +207,6 @@ export function TypographyPanel() {
             loading={loading}
             portalContainer={portalEl}
             onSelect={setBodyFont}
-            previewText={bodyPreviewText}
-            previewPlaceholder={DEFAULT_BODY_PREVIEW}
-            onPreviewTextChange={setBodyPreviewText}
           />
         </div>
       </section>
@@ -324,13 +304,7 @@ export function TypographyPanel() {
           onValueChange={setBodyLineHeight}
         />
 
-        <div className={styles.guideRow}>
-          <Switch
-            label="Preview line height"
-            checked={lineHeightGuides}
-            onCheckedChange={setLineHeightGuides}
-          />
-        </div>
+        <StyleGuideLink section="type">See every step in the style guide</StyleGuideLink>
       </section>
     </div>
   );

@@ -1,0 +1,59 @@
+.photoRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-05);
+}
+
+@container page (max-width: 560px) {
+  .photoRow {
+    align-items: flex-start;
+  }
+}
+
+.photoActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-02);
+  margin-top: var(--spacing-space-01);
+}
+
+/* The span only gives the dialog's art a place in the themed tree to read
+   colours from; it must not add a box of its own. */
+.dialogAnchor {
+  display: contents;
+}
+
+.username {
+  max-width: 22rem;
+}
+
+/* ── Photo dialog ──────────────────────────────────────────────────────── */
+/* The dialog is portalled outside the page container, so it wraps on its own
+   width rather than a container query. */
+.editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-05);
+  margin-block: var(--spacing-space-04);
+}
+
+.cropCell {
+  flex: 1 1 15rem;
+  min-width: 0;
+}
+
+.dialCell {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-space-02);
+  margin-inline: auto;
+}
+
+/* The cropper owns the image's transform (its pan and zoom), so the turn goes
+   on the separate `rotate` property, which composes with it. */
+.cropper :global(.image-cropper__image) {
+  rotate: var(--photo-rotation, 0deg);
+}

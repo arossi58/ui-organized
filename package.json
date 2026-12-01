@@ -17,6 +17,7 @@
     "generate:release-dates": "node scripts/sync-release-dates.mjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "local-registry": "node scripts/local-registry.mjs",
     "quality": "node scripts/quality/run.mjs",
     "quality:a11y": "pnpm --filter @ui-organized/storybook test:a11y",
     "quality:a11y:frameworks": "pnpm --filter @ui-organized/parity test:a11y",

@@ -5,6 +5,7 @@
  * the names Lucide gives them. The components' own glyphs need no entry here.
  */
 import {
+  ArrowLeft,
   ArrowRight,
   Bell,
   Bookmark,
@@ -17,6 +18,7 @@ import {
   Compass,
   Copy,
   Download,
+  ExternalLink,
   File,
   FilePlus,
   Filter,
@@ -38,12 +40,14 @@ import {
   Tag,
   Trash2,
   Undo2,
+  Upload,
   Users,
   X,
 } from "lucide-react";
 import { registerIcons } from "@ui-organized/react/icons/lucide";
 
 registerIcons({
+  ArrowLeft,
   ArrowRight,
   Bell,
   Bookmark,
@@ -56,6 +60,7 @@ registerIcons({
   Compass,
   Copy,
   Download,
+  ExternalLink,
   File,
   FilePlus,
   Filter,
@@ -77,6 +82,7 @@ registerIcons({
   Tag,
   Trash2,
   Undo2,
+  Upload,
   Users,
   X,
 });

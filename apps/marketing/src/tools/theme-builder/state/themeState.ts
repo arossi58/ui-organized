@@ -45,9 +45,6 @@ const DEFAULT_NEUTRAL_HEX = "#808080";
 const NEUTRAL_HEX_STEP = "1000";
 const DEFAULT_HEADING_FAMILY = typeFontTokens.heading;
 const DEFAULT_BODY_FAMILY = typeFontTokens.body;
-/** Sample strings the typography specs preview shows when the user hasn't typed their own. */
-export const DEFAULT_HEADING_PREVIEW = "Almost before we knew it, we had left the ground";
-export const DEFAULT_BODY_PREVIEW = "The quick brown fox jumps over the lazy dog";
 /** Base/ratio the size slider jumps to when the user first customizes the scale. */
 const DEFAULT_TYPE_BASE = 16;
 const DEFAULT_TYPE_RATIO = 1.25;
@@ -130,10 +127,31 @@ export interface IconsConfig {
   baseStroke: number;
 }
 
-export type ActivePanel = "color" | "typography" | "sizing" | "icons" | "examples" | "export";
+/** The builder sidebar's sections, switched by its segmented control. */
+export type ActivePanel = "color" | "typography" | "sizing" | "icons" | "export";
 
-/** Real-world layout shown in the Examples tab. */
-export type ExampleId = "dashboard" | "form" | "ecommerce" | "marketing";
+/**
+ * A page of the example app the preview always shows. Settings is one entry in
+ * the app's sidebar with a sub-page per id.
+ */
+export type ExampleId =
+  | "overview"
+  | "orders"
+  | "inbox"
+  | "schedule"
+  | "store"
+  | "landing"
+  | "blog"
+  | "docs"
+  | "style-guide"
+  | "settings-profile"
+  | "settings-workspace"
+  | "settings-security"
+  | "settings-billing"
+  | "settings-notifications";
+
+/** A section of the example app's Style guide page that the sidebar can jump to. */
+export type StyleGuideSection = "color" | "type" | "spacing" | "radius" | "icons";
 
 /** What the exported stylesheet renders as before any `data-theme` is set. */
 export type ExportDefaultMode = "light" | "dark" | "system";
@@ -189,10 +207,6 @@ export interface BuilderState {
   lineHeightMode: "system" | "custom";
   /** Resolved per-step line-heights (px) — the single source the preview/export read. */
   leadingSteps: Record<string, number>;
-  /** Custom sample text for the heading rows of the typography specs preview. */
-  headingPreviewText: string;
-  /** Custom sample text for the body/caption rows of the typography specs preview. */
-  bodyPreviewText: string;
 
   // Border radius
   radiusBase: number;
@@ -219,10 +233,13 @@ export interface BuilderState {
   activePanel: ActivePanel;
   themeName: string;
   previewMode: "light" | "dark";
-  /** Typography preview: draw top/bottom guides on each line's line-height box. */
-  lineHeightGuides: boolean;
-  /** Which real-world layout the Examples tab shows. */
+  /** The example app's current page. */
   activeExample: ExampleId;
+  /**
+   * A request from the sidebar to show one Style guide section. The nonce makes
+   * a second click on the same link scroll again after the reader has moved on.
+   */
+  styleGuideFocus: { section: StyleGuideSection; nonce: number } | null;
 
   // Actions
   setBrandFamily: (name: string) => void;
@@ -237,8 +254,6 @@ export interface BuilderState {
   setTypeScale: (base: number, ratio: number) => void;
   setHeadingLineHeight: (scale: number) => void;
   setBodyLineHeight: (scale: number) => void;
-  setHeadingPreviewText: (text: string) => void;
-  setBodyPreviewText: (text: string) => void;
   /** Restore the canonical design-system sizes (mode → "system"). */
   resetTypeScale: () => void;
   /** Restore the canonical design-system line-heights (mode → "system"). */
@@ -250,8 +265,9 @@ export interface BuilderState {
   setThemeName: (name: string) => void;
   setExportDefaultMode: (mode: ExportDefaultMode) => void;
   setPreviewMode: (mode: "light" | "dark") => void;
-  setLineHeightGuides: (on: boolean) => void;
   setActiveExample: (id: ExampleId) => void;
+  /** Open the Style guide page and scroll to one of its sections. */
+  showStyleGuide: (section: StyleGuideSection) => void;
   /**
    * Reconstruct the full editor state from an exported theme.json (round-trip
    * import). Returns the file's color, spacing, radius, component and dimension
@@ -330,8 +346,6 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
   bodyLineHeight: DEFAULT_LINE_HEIGHT,
   lineHeightMode: "system",
   leadingSteps: { ...typeLeadingTokens },
-  headingPreviewText: DEFAULT_HEADING_PREVIEW,
-  bodyPreviewText: DEFAULT_BODY_PREVIEW,
 
   // Border radius
   radiusBase: DEFAULT_RADIUS_BASE,
@@ -345,7 +359,10 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
   icons: {
     library: "lucide",
     style: "outline",
-    strokeAdjustment: false,
+    // On, as the site's own previews and the Get Started snippets have it:
+    // small icons get a heavier line and large ones a lighter one, so every
+    // size reads at the same weight.
+    strokeAdjustment: true,
     baseSize: 24,
     baseStroke: 2,
   },
@@ -359,8 +376,8 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
   activePanel: "color",
   themeName: "My Theme",
   previewMode: "light" as "light" | "dark", // matches the site's default theme (light)
-  lineHeightGuides: true,
-  activeExample: "dashboard" as ExampleId,
+  activeExample: "overview" as ExampleId,
+  styleGuideFocus: null,
 
   // Actions
   setBrandFamily: (name: string) =>
@@ -476,8 +493,6 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       leadingSteps: resolveLeadings(state.typeScaleSteps, "custom", state.headingLineHeight, scale),
     })),
 
-  setHeadingPreviewText: (text) => set(() => ({ headingPreviewText: text })),
-  setBodyPreviewText: (text) => set(() => ({ bodyPreviewText: text })),
 
   resetTypeScale: () =>
     set((state) => {
@@ -530,9 +545,13 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
   setExportDefaultMode: (mode) => set(() => ({ exportDefaultMode: mode })),
   setPreviewMode: (mode) => set(() => ({ previewMode: mode })),
 
-  setLineHeightGuides: (on) => set(() => ({ lineHeightGuides: on })),
 
   setActiveExample: (id) => set(() => ({ activeExample: id })),
+  showStyleGuide: (section) =>
+    set((state) => ({
+      activeExample: "style-guide",
+      styleGuideFocus: { section, nonce: (state.styleGuideFocus?.nonce ?? 0) + 1 },
+    })),
 
   loadFromThemeJson: (theme) => {
     set((state) => buildStateFromTheme(theme, state));

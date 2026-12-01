@@ -2,7 +2,7 @@
   "color-surface": {
     "base": {
       "$type": "color",
-      "$value": "{grey.2400}"
+      "$value": "{grey.2300}"
     },
     "primary": {
       "$type": "color",
@@ -10,7 +10,7 @@
     },
     "secondary": {
       "$type": "color",
-      "$value": "{grey.2300}"
+      "$value": "{grey.2100}"
     },
     "overlay-primary": {
       "$type": "color",

@@ -218,7 +218,7 @@ export default function IconScalerApp() {
           </Button>
           <input id="is-header-upload" type="file" accept=".svg,image/svg+xml" multiple style={{ display: "none" }}
             onChange={(e) => { handleUploadFiles(e.target.files); e.target.value = ""; }} />
-          <Button intent="primary" size="sm" icon="grid" onClick={() => setShowBrowser(true)}>Browse icons</Button>
+          <Button intent="primary" size="sm" icon="grid-2x2" onClick={() => setShowBrowser(true)}>Browse icons</Button>
         </div>
 
         <div className="is-layout">
@@ -308,7 +308,7 @@ export default function IconScalerApp() {
                   <>
                     <div className="is-manual-header">
                       <div className="is-field-label">Stroke per size</div>
-                      <Button intent="ghost" size="sm" icon="refresh" onClick={seedManualFromAuto}>Reset to auto</Button>
+                      <Button intent="ghost" size="sm" icon="refresh-cw" onClick={seedManualFromAuto}>Reset to auto</Button>
                     </div>
                     <div className="is-manual-list">
                       {activeSizes.map((size) => {
@@ -365,7 +365,7 @@ export default function IconScalerApp() {
                     />
                   </div>
                   {iconColor && (
-                    <Button intent="ghost" size="sm" icon="close" onClick={() => setIconColor("")} aria-label="Clear color" />
+                    <Button intent="ghost" size="sm" icon="x" onClick={() => setIconColor("")} aria-label="Clear color" />
                   )}
                 </div>
                 <div className="is-color-hint">#hex · rgb() · oklch() · var(--token)</div>
@@ -430,11 +430,11 @@ export default function IconScalerApp() {
             {workspace.length === 0 && !loadingWorkspace ? (
               <div className="is-empty-state">
                 <div className="is-empty-diamond">
-                  <Icon name="grid" size={32} />
+                  <Icon name="grid-2x2" size={32} />
                 </div>
                 <span>Browse the icon library or upload your own SVGs</span>
                 <div className="is-empty-actions">
-                  <Button intent="primary" size="md" icon="grid" onClick={() => setShowBrowser(true)}>Browse icons</Button>
+                  <Button intent="primary" size="md" icon="grid-2x2" onClick={() => setShowBrowser(true)}>Browse icons</Button>
                   <Button intent="secondary" size="md" icon="upload" onClick={() => document.getElementById("is-empty-upload").click()}>
                     Upload SVG
                   </Button>

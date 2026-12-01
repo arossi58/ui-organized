@@ -28,7 +28,7 @@ export default function WorkspaceRow({ item, activeSizes, getStrokeForSize, onRe
       <Button
         intent="ghost"
         size="sm"
-        icon="trash"
+        icon="trash-2"
         onClick={onRemove}
         aria-label={`Remove ${name}`}
         className="is-workspace-row-remove"

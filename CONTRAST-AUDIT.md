@@ -425,10 +425,11 @@ runs in well under a second:
 | `interactive-focus` on both surfaces | 3:1 |
 | `border-primary` on `surface-primary` | 3:1 |
 
-Text roles are measured against the **harder of the two surfaces**, not just the page —
-cards and section beds use `surface-secondary`, which in dark mode is a step lighter than
-the page, and that is where most captions actually live. Measuring only against the page
-is how the original tuning missed this.
+Text roles are measured against the **hardest surface**, not just the page. Since the
+2026-11-30 surface retune that is `surface-secondary` in both modes: the muted fill under
+code blocks, table headers and Kbd sits one step toward the text colour from the cards,
+the darkest surface in light mode and the lightest in dark mode. Measuring only against
+the page is how the original tuning missed this. `surface-base` is checked too.
 
 Expect it to fail loudly on first run, and use its output to drive Tasks 1–3.
 

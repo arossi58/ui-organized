@@ -116,9 +116,3 @@
   flex: 1;
   min-width: 200px;
 }
-
-.guideRow {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}

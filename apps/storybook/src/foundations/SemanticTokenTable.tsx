@@ -56,9 +56,12 @@ const CATEGORIES: Array<{ key: string; label: string; blurb: string }> = [
 /** Role of each semantic group (longest matching prefix of the token name). */
 const GROUP_ROLES: Record<string, string> = {
   "surface-base": "App canvas — the furthest-back page background.",
-  "surface-primary": "Primary panel / card surface.",
-  "surface-secondary": "Secondary, inset surface.",
-  "surface-overlay": "Raised overlay surfaces — menus, popovers, tooltips.",
+  "surface-primary":
+    "Cards, panels, app chrome and every floating layer (menus, popovers, dialogs, tooltips).",
+  "surface-secondary":
+    "Muted fill — code blocks, table headers, Kbd. One step toward the text colour from primary, in both modes.",
+  "surface-overlay":
+    "Translucent washes and dividers laid over a surface — segmented-control wells, divider and slider tracks.",
   "surface-curtain": "Scrim behind modals and drawers.",
 
   "content-primary": "Primary body, heading, and icon foreground.",

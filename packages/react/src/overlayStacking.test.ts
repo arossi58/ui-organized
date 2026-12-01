@@ -48,8 +48,8 @@ const POPPER_LAYERS: Record<string, string> = {
   "date-popover-positioner": "date-popover",
   "color-picker__positioner": "color-picker__popup",
   "date-picker__positioner": "date-picker__popup",
-  // Tour is popper-backed only while the current step is a `tooltip`; for
-  // `dialog`/`floating` steps the positioner is a plain fixed box. Registering
+  // Tour is popper-backed only while the current step is a `tooltip`; for a
+  // `dialog` step the card itself is the fixed, centred box (Tour.css). Registering
   // it is correct either way and strictly safer — declaring on the content works
   // when zag reads it, and when it doesn't the positioner's `z-index: auto`
   // creates no stacking context, so the content competes at the root.

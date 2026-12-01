@@ -1,0 +1,785 @@
+/* The Schedule: a rail of dates and calendars beside a week, day or month
+   grid. The grid is CSS: hour lines are a repeating gradient, and each event
+   is placed from custom properties the page sets in hours. */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-06);
+  box-sizing: border-box;
+  padding: var(--spacing-space-08);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Header ────────────────────────────────────────────────────────────── */
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-03);
+}
+
+.jump {
+  width: 11.5rem;
+}
+
+/* The field sits among the header's actions, where a visible label above it
+   would push it out of line. Its name stays for assistive technology. */
+.jump :global(.field__label) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ── Layout ────────────────────────────────────────────────────────────── */
+
+.layout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--spacing-space-06);
+}
+
+.rail {
+  position: sticky;
+  top: var(--spacing-space-04);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-05);
+  min-width: 0;
+}
+
+.mini {
+  margin-inline: calc(-1 * var(--spacing-space-03));
+}
+
+/* Each calendar wears its chart colour as a dot: filled while it shows,
+   an outline once it is switched off. */
+.calendars :global(.listbox__item) {
+  justify-content: flex-start;
+}
+
+.calendars :global(.listbox__item)::before {
+  content: "";
+  flex: none;
+  width: var(--spacing-space-03);
+  height: var(--spacing-space-03);
+  border-radius: var(--border-radius-full);
+  background: var(--dot);
+  box-shadow: inset 0 0 0 2px var(--dot);
+}
+
+.calendars :global(.listbox__item:not([data-state="checked"]))::before {
+  background: transparent;
+}
+
+.calendars :global(.listbox__item-text) {
+  flex: 1 1 auto;
+}
+
+.calendars :global(.listbox__item[data-value="launches"]) {
+  --dot: var(--color-chart-1);
+}
+
+.calendars :global(.listbox__item[data-value="support"]) {
+  --dot: var(--color-chart-2);
+}
+
+.calendars :global(.listbox__item[data-value="workshops"]) {
+  --dot: var(--color-chart-3);
+}
+
+.calendars :global(.listbox__item[data-value="personal"]) {
+  --dot: var(--color-chart-4);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02) var(--spacing-space-03);
+}
+
+.stepper {
+  display: flex;
+  gap: var(--spacing-space-01);
+}
+
+.range {
+  margin: 0;
+  font-family: var(--type-font-heading);
+  font-size: var(--type-size-heading-small);
+  line-height: var(--type-leading-heading-small);
+  font-weight: var(--type-weight-heading-strong);
+  color: var(--color-content-primary);
+}
+
+.zone {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-space-01);
+  margin-inline-start: auto;
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+  color: var(--color-content-tertiary);
+}
+
+.hidden {
+  margin: 0;
+  padding: var(--spacing-space-03) var(--spacing-space-04);
+  border-radius: var(--border-radius-04);
+  background: var(--color-status-info-bg);
+  color: var(--color-status-info-content);
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+}
+
+/* ── Day and week grid ─────────────────────────────────────────────────── */
+
+.gridScroll {
+  overflow-x: auto;
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--border-radius-06);
+  background: var(--color-surface-primary);
+}
+
+/* Seven columns of at least 5.5rem: the week fits without scrolling from a
+   page of about 860px, and scrolls inside its frame only below that. */
+.grid {
+  --hour: var(--spacing-space-12);
+  --gutter: var(--spacing-space-12);
+  min-width: calc(var(--gutter) + 7 * 5.5rem);
+}
+
+.gridSingle .grid {
+  min-width: 0;
+}
+
+.heads,
+.allDayRow,
+.body {
+  display: grid;
+  grid-template-columns: var(--gutter) repeat(var(--days), minmax(0, 1fr));
+}
+
+.heads {
+  border-bottom: 1px solid var(--color-border-secondary);
+}
+
+.head {
+  display: flex;
+  justify-content: center;
+  padding: var(--spacing-space-02) var(--spacing-space-01);
+  border-inline-start: 1px solid var(--color-border-secondary);
+}
+
+.headButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-space-005);
+  margin: 0;
+  padding: var(--spacing-space-01) var(--spacing-space-03);
+  border: 0;
+  border-radius: var(--border-radius-04);
+  background: none;
+  font: inherit;
+  color: var(--color-content-secondary);
+  cursor: pointer;
+}
+
+.headButton:hover {
+  background: var(--color-interactive-ui-hover);
+}
+
+.headButton:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 0;
+}
+
+.headDay {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-leading-caption);
+  font-weight: var(--type-weight-body-emphasis);
+}
+
+.headDate {
+  display: grid;
+  place-items: center;
+  min-width: var(--spacing-space-09);
+  height: var(--spacing-space-09);
+  border-radius: var(--border-radius-full);
+  font-family: var(--type-font-heading);
+  font-size: var(--type-size-heading-small);
+  line-height: var(--type-leading-heading-small);
+  font-weight: var(--type-weight-heading-strong);
+  color: var(--color-content-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.headToday .headDay {
+  color: var(--color-content-primary);
+}
+
+.headToday .headDate {
+  background: var(--color-interactive-primary-default);
+  color: var(--color-interactive-contents);
+}
+
+.allDayRow {
+  min-height: var(--spacing-space-10);
+  border-bottom: 1px solid var(--color-border-secondary);
+}
+
+.gutterLabel {
+  padding: var(--spacing-space-02);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-leading-caption);
+  color: var(--color-content-tertiary);
+  text-align: end;
+}
+
+.allDayLane {
+  grid-column: 2 / -1;
+  display: grid;
+  grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+  grid-auto-flow: row dense;
+  align-content: start;
+  gap: var(--spacing-space-005);
+  padding: var(--spacing-space-01);
+  border-inline-start: 1px solid var(--color-border-secondary);
+}
+
+/* Every event is a button that opens its details. Its colour is its
+   calendar's chart token, set as --event. */
+.span,
+.block,
+.pill {
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  font-family: var(--type-font-body);
+  color: var(--color-content-primary);
+  text-align: start;
+  cursor: pointer;
+}
+
+.span,
+.block {
+  border-radius: var(--border-radius-03);
+  background: color-mix(in srgb, var(--event) 22%, var(--color-surface-primary));
+  box-shadow: inset 3px 0 0 var(--event);
+}
+
+.span:hover,
+.block:hover {
+  background: color-mix(in srgb, var(--event) 34%, var(--color-surface-primary));
+}
+
+.span:focus-visible,
+.block:focus-visible,
+.pill:focus-visible {
+  z-index: 20;
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 1px;
+}
+
+.span[data-state="open"],
+.block[data-state="open"] {
+  z-index: 10;
+  background: color-mix(in srgb, var(--event) 40%, var(--color-surface-primary));
+}
+
+.span {
+  min-width: 0;
+  padding: var(--spacing-space-005) var(--spacing-space-02);
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+  font-weight: var(--type-weight-body-emphasis);
+}
+
+.spanTitle {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.body {
+  position: relative;
+}
+
+.hours {
+  position: relative;
+  height: calc(var(--hour) * var(--rows));
+}
+
+.hour {
+  position: absolute;
+  top: calc(var(--at) * var(--hour) + var(--spacing-space-005));
+  inset-inline-end: var(--spacing-space-02);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-leading-caption);
+  color: var(--color-content-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.column {
+  position: relative;
+  height: calc(var(--hour) * var(--rows));
+  border-inline-start: 1px solid var(--color-border-secondary);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--color-border-secondary) 0,
+    var(--color-border-secondary) 1px,
+    transparent 1px,
+    transparent var(--hour)
+  );
+}
+
+.columnToday {
+  background-color: color-mix(in srgb, var(--color-interactive-primary-default) 4%, transparent);
+}
+
+/* A later lane starts further right and sits on top, reaching the column's
+   right edge; a ring of surface keeps stacked blocks apart. Each block is a
+   size container, so its text can respond to the width it actually got. */
+.block {
+  container-type: inline-size;
+  position: absolute;
+  top: calc(var(--top) * var(--hour) + 1px);
+  left: calc(var(--lane) * 60% / var(--lanes) + 2px);
+  right: 2px;
+  z-index: calc(var(--lane) + 1);
+  display: flex;
+  flex-direction: column;
+  height: calc(var(--len) * var(--hour) - 2px);
+  padding: var(--spacing-space-01) var(--spacing-space-02) var(--spacing-space-01) var(--spacing-space-03);
+  overflow: hidden;
+  box-shadow:
+    inset 3px 0 0 var(--event),
+    0 0 0 1px var(--color-surface-primary);
+}
+
+.blockTitle {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--clamp);
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+  font-weight: var(--type-weight-body-emphasis);
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.blockTime {
+  overflow: hidden;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-leading-caption);
+  color: var(--color-content-secondary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Too short for two lines: the title comes first on one line, with the start
+   time after it while there is room. */
+.blockShort {
+  flex-direction: row;
+  align-items: baseline;
+  gap: var(--spacing-space-01);
+  padding-block: 0;
+}
+
+.blockShort .blockTitle {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.blockShort .blockTime {
+  flex: none;
+}
+
+@container (max-width: 7.5rem) {
+  .blockShort .blockTime {
+    display: none;
+  }
+}
+
+/* A sliver says only its colour; the name is in its label and its title. */
+@container (max-width: 2.5rem) {
+  .blockTitle,
+  .blockTime {
+    display: none;
+  }
+}
+
+.now {
+  position: absolute;
+  top: calc(var(--top) * var(--hour));
+  inset-inline: 0;
+  z-index: 1;
+  height: 2px;
+  background: var(--color-status-error);
+  pointer-events: none;
+}
+
+.now::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--spacing-space-02);
+  height: var(--spacing-space-02);
+  border-radius: var(--border-radius-full);
+  background: var(--color-status-error);
+  transform: translate(-50%, -50%);
+}
+
+/* ── Month grid ────────────────────────────────────────────────────────── */
+
+.month {
+  min-width: 40rem;
+}
+
+.monthHead {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-bottom: 1px solid var(--color-border-secondary);
+}
+
+.monthHead span {
+  padding: var(--spacing-space-02) var(--spacing-space-03);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-leading-caption);
+  font-weight: var(--type-weight-body-emphasis);
+  color: var(--color-content-tertiary);
+}
+
+.monthCells {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-005);
+  min-width: 0;
+  min-height: calc(var(--spacing-space-16) + var(--spacing-space-12));
+  padding: var(--spacing-space-01);
+  border-top: 1px solid var(--color-border-secondary);
+  border-inline-start: 1px solid var(--color-border-secondary);
+}
+
+.cell:nth-child(7n + 1) {
+  border-inline-start: 0;
+}
+
+.cell:nth-child(-n + 7) {
+  border-top: 0;
+}
+
+.cellOutside {
+  background: var(--color-surface-base);
+}
+
+.cellDate {
+  align-self: flex-start;
+  display: grid;
+  place-items: center;
+  min-width: var(--spacing-space-07);
+  height: var(--spacing-space-07);
+  margin: 0;
+  padding: 0 var(--spacing-space-01);
+  border: 0;
+  border-radius: var(--border-radius-full);
+  background: none;
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+  font-weight: var(--type-weight-body-emphasis);
+  color: var(--color-content-primary);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.cellDate:hover {
+  background: var(--color-interactive-ui-hover);
+}
+
+.cellDate:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 0;
+}
+
+.cellOutside .cellDate {
+  color: var(--color-content-tertiary);
+}
+
+.cellToday .cellDate {
+  background: var(--color-interactive-primary-default);
+  color: var(--color-interactive-contents);
+}
+
+.cellSelected:not(.cellToday) .cellDate {
+  box-shadow: inset 0 0 0 2px var(--color-interactive-primary-default);
+}
+
+.cellEvents {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-005);
+  min-width: 0;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-01);
+  width: 100%;
+  min-width: 0;
+  padding: 0 var(--spacing-space-01);
+  border-radius: var(--border-radius-02);
+  background: transparent;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-leading-caption);
+}
+
+.pill::before {
+  content: "";
+  flex: none;
+  width: var(--spacing-space-015);
+  height: var(--spacing-space-015);
+  border-radius: var(--border-radius-full);
+  background: var(--event);
+}
+
+.pill:hover,
+.pill[data-state="open"] {
+  background: var(--color-interactive-ui-hover);
+}
+
+.pillAllDay {
+  background: color-mix(in srgb, var(--event) 22%, var(--color-surface-primary));
+  font-weight: var(--type-weight-body-emphasis);
+}
+
+.pillAllDay::before {
+  display: none;
+}
+
+.pillAllDay:hover,
+.pillAllDay[data-state="open"] {
+  background: color-mix(in srgb, var(--event) 34%, var(--color-surface-primary));
+}
+
+.pillTime {
+  flex: none;
+  color: var(--color-content-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.pillTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.more {
+  align-self: flex-start;
+  margin: 0;
+  padding: 0 var(--spacing-space-01);
+  border: 0;
+  border-radius: var(--border-radius-02);
+  background: none;
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-leading-caption);
+  font-weight: var(--type-weight-body-emphasis);
+  color: var(--color-content-secondary);
+  cursor: pointer;
+}
+
+.more:hover {
+  color: var(--color-content-primary);
+  text-decoration: underline;
+}
+
+.more:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 0;
+}
+
+/* ── Event details ─────────────────────────────────────────────────────── */
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-03);
+  width: 20rem;
+  max-width: calc(100vw - var(--spacing-space-08));
+  border-top: var(--spacing-space-01) solid var(--event);
+}
+
+.detailsTitle {
+  margin: 0;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+  color: var(--color-content-secondary);
+}
+
+.facts li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-space-02);
+}
+
+.facts li > :first-child {
+  flex: none;
+  margin-top: var(--spacing-space-005);
+  color: var(--color-content-tertiary);
+}
+
+.factDot {
+  display: grid;
+  place-items: center;
+  width: var(--spacing-space-04);
+  height: var(--spacing-space-04);
+}
+
+.factDot::after {
+  content: "";
+  width: var(--spacing-space-03);
+  height: var(--spacing-space-03);
+  border-radius: var(--border-radius-full);
+  background: var(--event);
+}
+
+.notes {
+  margin: 0;
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+  color: var(--color-content-primary);
+}
+
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02);
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+  color: var(--color-content-secondary);
+}
+
+.detailsActions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--spacing-space-02);
+  border-top: 1px solid var(--color-border-secondary);
+}
+
+/* ── New event form ────────────────────────────────────────────────────── */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+  margin-top: var(--spacing-space-04);
+}
+
+.formRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  align-items: start;
+  gap: var(--spacing-space-04);
+}
+
+.formFooter {
+  margin-top: var(--spacing-space-02);
+}
+
+/* ── Narrower pages ────────────────────────────────────────────────────── */
+
+/* Below about 1180px the rail would cost the week its Sunday: the mini month
+   goes (the date field in the header does its job) and the calendars become
+   a row above the grid. */
+@container page (max-width: 1180px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-space-04);
+  }
+
+  .rail {
+    position: static;
+  }
+
+  .mini {
+    display: none;
+  }
+
+  .calendars {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-space-02) var(--spacing-space-04);
+  }
+
+  .calendars :global(.listbox__content) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--spacing-space-01);
+  }
+}
+
+@container page (max-width: 640px) {
+  .root {
+    gap: var(--spacing-space-05);
+    padding: var(--spacing-space-05);
+  }
+
+  .zone {
+    margin-inline-start: 0;
+    flex-basis: 100%;
+  }
+}

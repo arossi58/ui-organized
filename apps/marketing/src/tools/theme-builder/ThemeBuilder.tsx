@@ -1,27 +1,24 @@
 import { useState } from "react";
 import { Moon, Sun } from "lucide-react";
-import { SegmentedControl, Tabs } from "@ui-organized/react";
+import { SegmentedControl } from "@ui-organized/react";
 import { useBuilderStore, type ActivePanel } from "./state/themeState";
 import { ColorPanel } from "./panels/ColorPanel";
 import { TypographyPanel } from "./panels/TypographyPanel";
 import { SizingPanel } from "./panels/SizingPanel";
 import { IconsPanel } from "./panels/IconsPanel";
-import { ExamplesPanel } from "./panels/ExamplesPanel";
 import { ExportPanel } from "./panels/ExportPanel";
 import { PreviewContainer } from "./preview/PreviewContainer";
 import { VisionFilterDefs, VisionFilterMenu } from "../../docs/a11y/VisionFilters";
 import "./builder.css";
 import styles from "./ThemeBuilder.module.css";
 
-const TABS: { id: ActivePanel; label: string }[] = [
-  { id: "color",      label: "Color" },
-  { id: "typography", label: "Typography" },
-  { id: "sizing",     label: "Sizing" },
-  { id: "icons",      label: "Icons" },
-  // { id: "examples", label: "Examples" }, // hidden for now — re-enable to show the Examples tab
-  { id: "export",     label: "Export" },
+const SECTIONS: { value: ActivePanel; label: string }[] = [
+  { value: "color",      label: "Color" },
+  { value: "typography", label: "Type" },
+  { value: "sizing",     label: "Sizing" },
+  { value: "icons",      label: "Icons" },
+  { value: "export",     label: "Export" },
 ];
-
 
 function PanelContent({ active }: { active: ActivePanel }) {
   switch (active) {
@@ -29,14 +26,14 @@ function PanelContent({ active }: { active: ActivePanel }) {
     case "typography": return <TypographyPanel />;
     case "sizing":     return <SizingPanel />;
     case "icons":      return <IconsPanel />;
-    case "examples":   return <ExamplesPanel />;
     case "export":     return <ExportPanel />;
   }
 }
 
 /** Light/Dark control that drives the live preview's render mode. */
 function PreviewModeSwitch() {
-  const { previewMode, setPreviewMode } = useBuilderStore();
+  const previewMode = useBuilderStore((s) => s.previewMode);
+  const setPreviewMode = useBuilderStore((s) => s.setPreviewMode);
 
   return (
     <SegmentedControl
@@ -55,47 +52,44 @@ function PreviewModeSwitch() {
 }
 
 export default function ThemeBuilder() {
-  const { activePanel, setActivePanel } = useBuilderStore();
+  const activePanel = useBuilderStore((s) => s.activePanel);
+  const setActivePanel = useBuilderStore((s) => s.setActivePanel);
   const [vision, setVision] = useState<string | null>(null);
-
-  // Controls (left) + contextual live preview (right). Only the active tab's
-  // panel carries it, so the preview mounts once rather than once per tab.
-  const body = (
-    <div className={styles.body}>
-      <aside className={styles.controls}>
-        <div className={styles.panelContent}>
-          <PanelContent active={activePanel} />
-        </div>
-      </aside>
-
-      <main className={styles.preview}>
-        <PreviewContainer vision={vision} />
-      </main>
-    </div>
-  );
 
   return (
     <div className={`${styles.layout} theme-builder-tool`}>
-      {/* The tab list runs along the top edge, its underline sitting on the
-          bar's bottom rule; the preview mode switch floats in the same row. */}
-      <Tabs
-        className={styles.tabs}
-        size="small"
-        tabs={TABS.map((t) => ({
-          value: t.id,
-          label: t.label,
-          content: t.id === activePanel ? body : null,
-        }))}
-        value={activePanel}
-        onValueChange={(v) => setActivePanel(v as ActivePanel)}
-      />
+      {/* One sidebar of controls; the segmented control picks which group shows.
+          The preview beside it never changes with the section: it is always the
+          example app, so every edit lands on the same realistic screens. */}
+      <aside className={styles.controls} aria-label="Theme controls">
+        <div className={styles.controlsHeader}>
+          <SegmentedControl
+            className={styles.sectionSwitch}
+            size="sm"
+            aria-label="Theme section"
+            items={SECTIONS}
+            value={activePanel}
+            onValueChange={(v) => setActivePanel(v as ActivePanel)}
+          />
+        </div>
 
-      <div className={styles.modeSwitchSlot}>
-        {/* The export preview is code, not themed UI, so there is nothing to
-            simulate there. */}
-        {activePanel !== "export" && <VisionFilterMenu value={vision} onChange={setVision} />}
-        <PreviewModeSwitch />
-      </div>
+        <div className={styles.panelContent}>
+          <PanelContent active={activePanel} />
+        </div>
+
+        {/* How the preview is drawn, not what the theme is, so it sits apart
+            from the sections and stays put while they change. */}
+        <div className={styles.controlsFooter}>
+          <VisionFilterMenu value={vision} onChange={setVision} />
+          <PreviewModeSwitch />
+        </div>
+      </aside>
+
+      {/* A section, not <main>: the tools page already has one, and so does the
+          example app's AppShell inside this. */}
+      <section className={styles.preview} aria-label="Theme preview">
+        <PreviewContainer vision={vision} />
+      </section>
       <VisionFilterDefs />
     </div>
   );
