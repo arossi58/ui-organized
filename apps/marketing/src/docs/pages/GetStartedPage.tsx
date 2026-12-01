@@ -94,6 +94,16 @@ export function GetStartedPage() {
             code={setup.table.styles}
             language={setup.table.stylesLanguage ?? "ts"}
           />
+          <CodeBlock title="Install the charts (optional)" code={setup.charts.install} language="sh" />
+          <p>
+            The charts need their stylesheet too:
+          </p>
+          <CodeBlock
+            title={isAngular ? "Add the charts stylesheet" : "Import the charts stylesheet"}
+            code={setup.charts.styles}
+            language={setup.charts.stylesLanguage ?? "ts"}
+          />
+          {setup.charts.note && <p>{setup.charts.note}</p>}
           <p>
             Icons come from one of {setup.iconPackages.length === 2 ? "two" : "three"} libraries.
             Install whichever set you picked in the <Link to="/tools">Theme Builder</Link>:

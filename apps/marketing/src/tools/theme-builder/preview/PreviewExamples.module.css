@@ -81,6 +81,12 @@
   gap: 14px;
 }
 
+/* appMain is a fixed-height flex column that scrolls, so its children may
+   shrink; a Card clips its overflow, which lets it shrink past the chart's axis. */
+.chartCard {
+  flex-shrink: 0;
+}
+
 .dashGrid {
   display: grid;
   grid-template-columns: 1.6fr 1fr;

@@ -742,7 +742,7 @@
         "name": "yDomain",
         "type": "[number | undefined, number | undefined]",
         "required": false,
-        "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it."
+        "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
       }
     ],
     "packages/react/src/components/Attachment/Attachment.types.ts::Attachment": [
@@ -1154,7 +1154,7 @@
         "name": "yDomain",
         "type": "[number | undefined, number | undefined]",
         "required": false,
-        "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it."
+        "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
       }
     ],
     "packages/react/src/components/Breadcrumb/Breadcrumb.types.ts::Breadcrumb": [
@@ -4436,7 +4436,7 @@
         "name": "yDomain",
         "type": "[number | undefined, number | undefined]",
         "required": false,
-        "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it."
+        "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
       }
     ],
     "packages/react/src/components/Listbox/Listbox.types.ts::Listbox": [

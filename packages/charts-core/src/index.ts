@@ -41,6 +41,7 @@ export {
   formatValue,
   inferIndexType,
   maxAbsValue,
+  niceValueDomain,
 } from "./format.js";
 export { chartTable, donutTable, type ChartTableModel, type ChartTableOptions } from "./table.js";
 export { legendItems, showLegend, type ChartLegendItem } from "./legend.js";

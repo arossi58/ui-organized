@@ -135,3 +135,45 @@ describe("the Angular CLI path is examples/angular-cli-smoke", () => {
     ]);
   });
 });
+
+/**
+ * The charts step, against `examples/*charts-smoke`: each imports (or, for
+ * Angular, lists) the documented stylesheet straight after the component
+ * library's, which is where the step says it goes, and depends on the package
+ * the step installs. `pnpm smoke` builds all four.
+ */
+describe("the charts step is the chart smokes' setup", () => {
+  const sheetOf = (snippet: string) => /['"]([^'"]+)['"]/.exec(snippet)![1];
+  const importsOf = (source: string) =>
+    [...source.matchAll(/^import\s+['"]([^'"]+)['"];?$/gm)].map((m) => m[1]);
+
+  it.each([
+    ["react", "examples/charts-smoke", "src/main.jsx", "@ui-organized/react/styles"],
+    ["svelte", "examples/svelte-charts-smoke", "src/main.ts", "@ui-organized/svelte/styles.css"],
+    ["vue", "examples/vue-charts-smoke", "src/main.ts", "@ui-organized/vue/styles.css"],
+  ] as const)(
+    "%s imports the charts' stylesheet after the component styles",
+    (framework, dir, entry, componentSheet) => {
+      const imports = importsOf(read(`${dir}/${entry}`));
+      const at = imports.indexOf(componentSheet);
+      expect(at).toBeGreaterThan(-1);
+      expect(imports[at + 1]).toBe(sheetOf(SETUP[framework].charts.styles));
+      const pkg = SETUP[framework].charts.install.replace("npm install ", "");
+      expect(Object.keys(JSON.parse(read(`${dir}/package.json`)).dependencies)).toContain(pkg);
+    },
+  );
+
+  it("angular.json lists the charts' stylesheet after the component styles, and allows striptags", () => {
+    const workspace = JSON.parse(read("examples/angular-charts-smoke/angular.json"));
+    const options = Object.values<{
+      architect: {
+        build: { options: { styles: string[]; allowedCommonJsDependencies?: string[] } };
+      };
+    }>(workspace.projects)[0].architect.build.options;
+    const at = options.styles.indexOf("@ui-organized/angular/styles.css");
+    expect(at).toBeGreaterThan(-1);
+    expect(options.styles[at + 1]).toBe(sheetOf(SETUP.angular.charts.styles));
+    expect(SETUP.angular.charts.note).toContain("allowedCommonJsDependencies");
+    expect(options.allowedCommonJsDependencies).toEqual(["striptags"]);
+  });
+});

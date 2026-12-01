@@ -2,7 +2,7 @@ import { useBuilderStore, type ExampleId } from "../state/themeState";
 import styles from "./ExamplesPanel.module.css";
 
 const EXAMPLES: { id: ExampleId; name: string; description: string }[] = [
-  { id: "dashboard", name: "Dashboard",      description: "Sidebar nav, stat cards, and a recent-activity table." },
+  { id: "dashboard", name: "Dashboard",      description: "Sidebar nav, stat cards with sparklines, a bar chart and recent orders." },
   { id: "form",      name: "Form & settings", description: "A profile form with inputs, selects, and switches." },
   { id: "ecommerce", name: "E-commerce",     description: "Product grid with a filters rail and cart." },
   { id: "marketing", name: "Marketing site", description: "Landing page with hero, features, and pricing." },

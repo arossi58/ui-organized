@@ -66,7 +66,7 @@ export interface XYChartProps extends ChartFrameProps {
   onHiddenSeriesChange?: (hidden: string[]) => void;
   /** How index values are written on the axis, in the table and in the readout. */
   indexFormat?: ChartIndexFormat;
-  /** Fix either end of the value axis; leave an end `undefined` for the data to set it. */
+  /** Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick. */
   yDomain?: [number | undefined, number | undefined];
   /** Gridlines across the value axis. Default true. */
   grid?: boolean;

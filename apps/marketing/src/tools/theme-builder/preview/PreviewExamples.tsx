@@ -13,7 +13,6 @@ import {
   Checkbox,
   Tag,
   Avatar,
-  Meter,
   Progress,
   Range,
   Divider,
@@ -25,6 +24,7 @@ import {
   Item,
   ItemGroup,
 } from "@ui-organized/react";
+import { BarChart, Sparkline } from "@ui-organized/react-charts";
 import { useBuilderStore } from "../state/themeState";
 import { usePreviewPortalContainer } from "./previewPortal";
 import styles from "./PreviewExamples.module.css";
@@ -55,10 +55,36 @@ function Wordmark({ label = "Acme" }: { label?: string }) {
 
 // ─── Dashboard ────────────────────────────────────────────────────────────────
 
+// Eight weeks of each metric, ending on the value the card shows. Every
+// sparkline keeps chart colour 1: each is a single series, and the delta tag
+// already carries good or bad news.
+const weeks = (values: number[]) => values.map((value, week) => ({ week, value }));
+
+const USD = { style: "currency", currency: "USD", maximumFractionDigits: 0 } as const;
+
 const STATS = [
-  { label: "Revenue", value: "$48,260", delta: "+12.4%", trend: "up" as const, meter: 72 },
-  { label: "New customers", value: "1,204", delta: "+4.1%", trend: "up" as const, meter: 54 },
-  { label: "Orders", value: "862", delta: "-2.3%", trend: "down" as const, meter: 38 },
+  {
+    label: "Revenue",
+    value: "$48,260",
+    delta: "+12.4%",
+    trend: "up" as const,
+    history: weeks([36_100, 38_400, 37_200, 40_800, 42_000, 41_300, 42_900, 48_260]),
+    format: USD,
+  },
+  {
+    label: "New customers",
+    value: "1,204",
+    delta: "+4.1%",
+    trend: "up" as const,
+    history: weeks([980, 1_010, 1_065, 1_040, 1_102, 1_130, 1_157, 1_204]),
+  },
+  {
+    label: "Orders",
+    value: "862",
+    delta: "-2.3%",
+    trend: "down" as const,
+    history: weeks([940, 925, 948, 910, 896, 905, 882, 862]),
+  },
   // Up is bad news for a refund rate, so the sentiment is set by hand.
   {
     label: "Refund rate",
@@ -66,8 +92,23 @@ const STATS = [
     delta: "+0.2%",
     trend: "up" as const,
     sentiment: "negative" as const,
-    meter: 18,
+    history: weeks([1.4, 1.5, 1.5, 1.6, 1.5, 1.7, 1.6, 1.8]),
+    format: (v: number) => `${v}%`,
   },
+];
+
+const MONTHLY = [
+  { month: "Jan", revenue: 31_200, costs: 22_400 },
+  { month: "Feb", revenue: 34_800, costs: 23_100 },
+  { month: "Mar", revenue: 33_100, costs: 24_600 },
+  { month: "Apr", revenue: 38_400, costs: 25_200 },
+  { month: "May", revenue: 41_900, costs: 26_800 },
+  { month: "Jun", revenue: 48_300, costs: 27_500 },
+];
+
+const MONTHLY_SERIES = [
+  { key: "revenue", label: "Revenue" },
+  { key: "costs", label: "Costs" },
 ];
 
 const ORDERS = [
@@ -157,16 +198,30 @@ function DashboardExample() {
               trend={s.trend}
               sentiment={s.sentiment}
               chart={
-                <Meter
-                  value={s.meter}
-                  variant={s.trend === "down" ? "warning" : "default"}
-                  size="sm"
-                  aria-label={`${s.label}, against target`}
+                <Sparkline
+                  label={`${s.label}, last 8 weeks`}
+                  data={s.history}
+                  value="value"
+                  valueFormat={s.format}
+                  locale="en-US"
                 />
               }
             />
           ))}
         </div>
+
+        <Card padding="md" className={styles.chartCard}>
+          <BarChart
+            label="Revenue and costs"
+            description="By month, this half-year"
+            data={MONTHLY}
+            index="month"
+            series={MONTHLY_SERIES}
+            valueFormat={USD}
+            locale="en-US"
+            height={200}
+          />
+        </Card>
 
         <div className={styles.dashGrid}>
           <Card padding="none" className={styles.ordersCard}>

@@ -165,7 +165,7 @@
           "name": "yDomain",
           "type": "[number | undefined, number | undefined]",
           "required": false,
-          "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it."
+          "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
         }
       ],
       "usageSnippet": "<AreaChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
@@ -342,7 +342,7 @@
           "name": "yDomain",
           "type": "[number | undefined, number | undefined]",
           "required": false,
-          "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it."
+          "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
         }
       ],
       "usageSnippet": "<BarChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
@@ -684,7 +684,7 @@
           "name": "yDomain",
           "type": "[number | undefined, number | undefined]",
           "required": false,
-          "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it."
+          "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
         }
       ],
       "usageSnippet": "<LineChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",

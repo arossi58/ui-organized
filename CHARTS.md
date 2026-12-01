@@ -41,6 +41,11 @@ every library by construction. `frame.ts` documents the frame's class contract.
   value a hover readout shows is in it, so the hover layer never gates a number.
 - **The readout is built with `textContent`**, never HTML: series names come from
   data.
+- **The value axis ends on a tick.** Unovis sets the domain to the data's
+  extent, so the tallest mark rose past the top gridline and the top of the
+  scale went unlabelled. `niceValueDomain` widens it to whole steps of the axis'
+  own ticks, with zero in it for bars and areas. A `yDomain` end you fix is kept
+  as given.
 - **The first frame draws without animation**; only updates move, and with
   reduced motion they don't. A reload (`loading` with data) keeps the drawn
   chart, dimmed; only a first load shows a skeleton.

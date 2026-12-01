@@ -98,3 +98,79 @@ export function maxAbsValue(
   }
   return max;
 }
+
+/** The value axis' tick count, which `niceValueDomain` rounds to. */
+export const VALUE_TICKS = 5;
+
+/**
+ * The value axis' domain: the visible series' extent (each row's sums when
+ * stacked), with zero in it when the marks grow from zero, widened to whole
+ * ticks. Unovis sets the domain to the raw extent, so the tallest mark rose past
+ * the top gridline and the top of the scale went unlabelled. The ends are
+ * multiples of the step d3 picks for `VALUE_TICKS` ticks, so both are ticks the
+ * axis draws. An end in `fixed` is kept exactly; null when there is nothing to
+ * plot, which leaves the domain to Unovis.
+ */
+export function niceValueDomain(
+  data: readonly ChartDatum[],
+  keys: readonly string[],
+  { stacked = false, zero = false }: { stacked?: boolean; zero?: boolean } = {},
+  fixed: readonly [number | undefined, number | undefined] = [undefined, undefined],
+): [number, number] | null {
+  let min = Infinity;
+  let max = -Infinity;
+  for (const row of data) {
+    if (stacked) {
+      let pos = 0;
+      let neg = 0;
+      for (const key of keys) {
+        const v = Number(row[key]);
+        if (!Number.isFinite(v)) continue;
+        if (v >= 0) pos += v;
+        else neg += v;
+      }
+      min = Math.min(min, neg);
+      max = Math.max(max, pos);
+    } else {
+      for (const key of keys) {
+        const raw = row[key];
+        const v = raw === null || raw === undefined || raw === "" ? NaN : Number(raw);
+        if (!Number.isFinite(v)) continue;
+        min = Math.min(min, v);
+        max = Math.max(max, v);
+      }
+    }
+  }
+  if (!Number.isFinite(min)) return null;
+  if (zero) {
+    min = Math.min(min, 0);
+    max = Math.max(max, 0);
+  }
+  let start = fixed[0] ?? min;
+  let stop = fixed[1] ?? max;
+  if (!(stop > start)) return null;
+  // d3's `scale.nice()`: a coarser step can move the ends, so repeat until the
+  // step settles.
+  let previous = 0;
+  for (let i = 0; i < 10; i++) {
+    const step = tickStep(start, stop, VALUE_TICKS);
+    if (step === previous) break;
+    if (fixed[0] === undefined) start = round(Math.floor(start / step) * step);
+    if (fixed[1] === undefined) stop = round(Math.ceil(stop / step) * step);
+    previous = step;
+  }
+  return [start, stop];
+}
+
+/** d3's tick increment: 1, 2 or 5 times a power of ten, nearest `count` steps. */
+function tickStep(start: number, stop: number, count: number): number {
+  const raw = (stop - start) / count;
+  const power = Math.floor(Math.log10(raw));
+  const error = raw / 10 ** power;
+  const factor =
+    error >= Math.sqrt(50) ? 10 : error >= Math.sqrt(10) ? 5 : error >= Math.sqrt(2) ? 2 : 1;
+  return factor * 10 ** power;
+}
+
+/** Drops the float noise a step below 1 leaves (0.30000000000000004). */
+const round = (value: number) => Number(value.toPrecision(12));

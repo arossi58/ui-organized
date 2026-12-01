@@ -5,6 +5,7 @@ import {
   formatValue,
   inferIndexType,
   maxAbsValue,
+  niceValueDomain,
 } from "./format.js";
 
 describe("inferIndexType", () => {
@@ -59,5 +60,50 @@ describe("maxAbsValue", () => {
   });
   it("sums a stack's sides separately", () => {
     expect(maxAbsValue(data, ["a", "b"], true)).toBe(12);
+  });
+});
+
+describe("niceValueDomain", () => {
+  const rows = (values: number[]) => values.map((v) => ({ v }));
+
+  it("widens a bar chart's extent to whole ticks, from zero", () => {
+    expect(niceValueDomain(rows([31_200, 48_300]), ["v"], { zero: true })).toEqual([0, 50_000]);
+  });
+
+  it("measures stacked bars by each row's sums, below zero as well as above", () => {
+    const data = [
+      { a: 30_000, b: 18_300 },
+      { a: -900, b: -300 },
+    ];
+    expect(niceValueDomain(data, ["a", "b"], { stacked: true, zero: true })).toEqual([
+      -10_000, 50_000,
+    ]);
+  });
+
+  it("rounds both ends out past negatives", () => {
+    expect(niceValueDomain(rows([-1_200, 3_400]), ["v"], { zero: true })).toEqual([-2_000, 4_000]);
+  });
+
+  it("leaves zero out of a line's domain unless the step reaches it", () => {
+    expect(niceValueDomain(rows([700, 33_500]), ["v"])).toEqual([0, 35_000]);
+    expect(niceValueDomain(rows([96, 104]), ["v"])).toEqual([96, 104]);
+  });
+
+  it("keeps an end the caller fixed exactly", () => {
+    expect(niceValueDomain(rows([12, 48]), ["v"], { zero: true }, [undefined, 120])).toEqual([
+      0, 120,
+    ]);
+    expect(niceValueDomain(rows([12, 48]), ["v"], {}, [5, undefined])).toEqual([5, 50]);
+  });
+
+  it("leaves no float noise on a step below one", () => {
+    expect(niceValueDomain(rows([0.12, 0.3]), ["v"], { zero: true })).toEqual([0, 0.3]);
+  });
+
+  it("skips missing values, and leaves the domain to Unovis when nothing spans it", () => {
+    expect(niceValueDomain([{ v: 4 }, { v: null }, { v: 9 }], ["v"])).toEqual([4, 9]);
+    // One value left once the gaps are skipped: a zero-width extent.
+    expect(niceValueDomain([{ v: null }, { v: 42 }, { v: "" }], ["v"])).toBeNull();
+    expect(niceValueDomain([], ["v"])).toBeNull();
   });
 });

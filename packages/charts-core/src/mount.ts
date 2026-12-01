@@ -33,6 +33,8 @@ import {
   formatValue,
   inferIndexType,
   maxAbsValue,
+  niceValueDomain,
+  VALUE_TICKS,
 } from "./format.js";
 import { CHART_MARKS } from "./marks.js";
 import { prefersReducedMotion } from "./motion.js";
@@ -78,7 +80,7 @@ export interface XYChartSpec extends ChartSpecBase {
   curve?: ChartCurve;
   layout?: ChartBarLayout;
   orientation?: ChartOrientation;
-  /** Fix either end of the value axis; `undefined` leaves that end to the data. */
+  /** Fix either end of the value axis; `undefined` leaves that end to the data, rounded out to a tick. */
   yDomain?: [number | undefined, number | undefined];
   /** Gridlines across the value axis. On by default. */
   grid?: boolean;
@@ -314,7 +316,7 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
   };
   const valueAxis = {
     tickFormat: valueTick,
-    numTicks: 5,
+    numTicks: VALUE_TICKS,
     gridLine: spec.grid ?? true,
     tickLine: false,
     domainLine: false,
@@ -404,7 +406,14 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
     };
   }
 
-  const yDomain = spec.yDomain;
+  // Bars and area washes grow from zero, so zero is in their domain; a line's
+  // need not be. A horizontal bar chart's value axis is x.
+  const valueDomain = niceValueDomain(
+    data,
+    series.map((s) => s.key),
+    { stacked, zero: spec.kind !== "line" },
+    spec.yDomain,
+  );
   return {
     structure: structureOf(spec),
     data,
@@ -427,7 +436,7 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
       margin: { top: 0, right: 0, bottom: 0, left: horizontal ? 16 : 4 },
       // Horizontal bars read top to bottom in data order, like a list.
       ...(horizontal ? { yDirection: "south" } : {}),
-      ...(yDomain ? { yDomain } : {}),
+      ...(valueDomain ? { [horizontal ? "xDomain" : "yDomain"]: valueDomain } : {}),
     },
     marks,
     xAxis: horizontal ? valueAxis : indexAxis,
