@@ -30,6 +30,11 @@ export const sparklineUsage: UsageGuide = {
       dont: "Label it with the measure alone, so the trend has no timescale.",
       example: "label",
     },
+    {
+      do: "Give the brand colour to the one sparkline that stands for the headline number.",
+      dont: "Give every sparkline in a row the brand colour, so none of them stands out.",
+      example: "brand",
+    },
   ],
   accessibility: [
     "It is announced as an image, named by its label and a sentence such as rising from 1,200 to 1,480 over 30 points.",

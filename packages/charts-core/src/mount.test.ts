@@ -157,6 +157,49 @@ describe("mountChart", () => {
     chart.destroy();
   });
 
+  it("redraws the plot when the theme's spacing, radius or type changes, and only then", async () => {
+    const theme = document.body.appendChild(document.createElement("div"));
+    const el = theme.appendChild(document.createElement("div"));
+    const chart = mountChart(el, {
+      kind: "bar",
+      data: DATA,
+      index: "month",
+      series: SERIES,
+      height: 200,
+    });
+    await settle();
+    const first = el.querySelector("svg");
+    expect(first).not.toBeNull();
+
+    theme.setAttribute("style", "color: red"); // not a token the plot reads
+    await settle();
+    expect(el.querySelector("svg")).toBe(first);
+
+    // jsdom does not inherit custom properties, so the token is set on the plot
+    // box itself; the watch hears about it through the ancestor's style.
+    el.style.setProperty("--border-radius-02", "0px");
+    theme.setAttribute("style", "--border-radius-02: 0px");
+    await settle();
+    const second = el.querySelector("svg");
+    expect(second).not.toBe(first);
+    expect(el.querySelectorAll("svg")).toHaveLength(1);
+    chart.destroy();
+  });
+
+  it("draws a brand sparkline through the brand custom property", async () => {
+    const el = box();
+    const chart = mountChart(el, {
+      kind: "sparkline",
+      data: DATA,
+      value: "revenue",
+      height: 32,
+      color: "brand",
+    });
+    await settle();
+    expect(lineColours(el)).toEqual(["var(--chart-brand-color)"]);
+    chart.destroy();
+  });
+
   it("draws a sparkline as one line in its slot, with no axes", async () => {
     const el = box();
     const chart = mountChart(el, {

@@ -77,11 +77,11 @@ References use `{family.step}`, e.g. `{grey.1400}`, `{brand.1400}`,
 
 ---
 
-> **Chart colors are chosen, not picked.** `color-chart.json` holds the eight
-> series hues in a fixed order. They were snapped onto the nearest core families
-> and checked for colour-blind separation between neighbours, so moving one a
-> step or swapping two can make series indistinguishable without any screenshot
-> showing it. `packages/utils/src/chartPalette.test.ts` re-runs those checks;
+> **Chart colors are chosen, not picked.** `color-chart.json` holds the fourteen
+> series colours in a fixed order. A search over the core families chose them
+> and their order for colour-blind separation between every pair a chart puts
+> side by side, so moving one a step or swapping two can make series
+> indistinguishable without any screenshot showing it. `packages/utils/src/chartPalette.test.ts` re-runs those checks;
 > CHARTS.md explains how to re-choose a slot.
 
 ## Where each semantic color lives (Path B — the builder)

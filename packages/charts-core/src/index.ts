@@ -21,10 +21,12 @@ export type {
   ChartSparklineVariant,
   ChartValueFormat,
   ChartView,
+  SparklineColor,
 } from "./types.js";
 
 export {
   CHART_SLOTS,
+  DONUT_SLOTS,
   OTHER_LABEL,
   chartColorVar,
   donutCategories,

@@ -52,4 +52,53 @@ export const sparklineExamples: UsageExampleSet = {
       </div>
     ),
   },
+
+  brand: {
+    layout: "padded",
+    Do: () => (
+      <div style={{ display: "flex", gap: 16, maxWidth: 520 }}>
+        <Stat
+          label="Revenue"
+          value="$48,260"
+          chart={
+            <Sparkline
+              label="Revenue, last 12 weeks"
+              data={WEEKS}
+              value="visits"
+              color="brand"
+              locale="en-US"
+            />
+          }
+        />
+        <Stat
+          label="Visits"
+          value="1,640"
+          chart={
+            <Sparkline label="Visits, last 12 weeks" data={WEEKS} value="visits" locale="en-US" />
+          }
+        />
+      </div>
+    ),
+    // Every line in the brand colour: nothing is the headline any more.
+    Dont: () => (
+      <div style={{ display: "flex", gap: 16, maxWidth: 520 }}>
+        {["Revenue", "Visits", "Orders"].map((label) => (
+          <Stat
+            key={label}
+            label={label}
+            value="1,640"
+            chart={
+              <Sparkline
+                label={`${label}, last 12 weeks`}
+                data={WEEKS}
+                value="visits"
+                color="brand"
+                locale="en-US"
+              />
+            }
+          />
+        ))}
+      </div>
+    ),
+  },
 };

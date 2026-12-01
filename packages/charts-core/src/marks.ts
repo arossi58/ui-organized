@@ -8,23 +8,22 @@
  * never by a drawn border, which would add ink that is not data.
  *
  * The px values feed Unovis config; the CSS twins (gap strokes, round joins,
- * the grid) live in `styles/vis.css`.
+ * the grid) live in `styles/vis.css`. These are how much ink the data gets, so
+ * they are fixed. What a theme can change (bar and slice corners, plot padding,
+ * label type) is read from its tokens instead: `theme.ts`.
  */
 export const CHART_MARKS = {
   /** A bar or column is never thicker than this, whatever the band. */
   barMaxWidth: 24,
-  /** Rounding on a bar's data end. The baseline end stays square. */
-  barRadius: 4,
   lineWidth: 2,
   /** The area under a line, as a fraction of the series colour. */
   areaOpacity: 0.1,
   /** Donut ring thickness, and the gap between slices in radians. */
   donutArcWidth: 24,
   donutPadAngle: 0.02,
-  donutCornerRadius: 2,
   /** Grouped bars: the gap between groups, as a band fraction. Bars within a group touch, separated by the surface stroke. */
   groupPadding: 0.2,
-  /** The widest a category label on a horizontal bar chart grows before it wraps. */
+  /** The widest a category label on a horizontal bar chart grows before it wraps, at a 10px caption; it scales with the theme's. */
   categoryLabelWidth: 160,
   /** Animation, when motion is allowed. */
   duration: 400,

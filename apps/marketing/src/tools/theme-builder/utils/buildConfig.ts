@@ -26,7 +26,7 @@ import { fontLinkTags, resolveThemeFonts } from "./buildFonts";
 import { bundleFileName } from "./bundle";
 import {
   resolveSemanticRefs,
-  getCoreFamily,
+  getAuthoredFamily,
   type SemanticRef,
   type ColorRamp,
 } from "@ui-organized/utils";
@@ -226,13 +226,16 @@ export function buildThemeTokens(state: BuilderState): Record<string, unknown> {
   const dark = resolveSemanticRefs("dark", colorOpts);
 
   // Full ramp per primitive group: brand/neutral track the chosen ramps; every
-  // other (functional) group resolves to its fixed core family.
+  // other (functional) group resolves to its fixed core family, as authored.
+  // Authored, not getCoreFamily's lightness-matched neutrals: a tinted neutral
+  // referenced by name (the chart palette's slate and mauve slots) means that
+  // exact colour, which is what resolveSemanticColors and variables.css emit.
   const rampFor = (group: string): ColorRamp | undefined =>
     group === "brand"
       ? state.brandRamp
       : group === "neutral"
         ? state.neutralRamp
-        : getCoreFamily(group);
+        : getAuthoredFamily(group);
 
   return {
     $description: `${state.themeName || "My Theme"}, exported from the UI Organized Theme Builder`,

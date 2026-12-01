@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  CHART_SLOTS,
+  DONUT_SLOTS,
   chartColorVar,
   donutCategories,
   resolveSeries,
@@ -34,10 +36,14 @@ describe("resolveSeries", () => {
     expect(resolveSeries([{ key: "a", label: "A", color: 5 }])[0]!.colorVar).toBe(chartColorVar(5));
   });
 
-  it("draws series past the eighth in the other grey, never a ninth hue", () => {
-    const many = Array.from({ length: 10 }, (_, i) => ({ key: `s${i}`, label: `S${i}` }));
+  it("draws series past the fourteenth in the other grey, never a generated hue", () => {
+    const many = Array.from({ length: CHART_SLOTS + 2 }, (_, i) => ({
+      key: `s${i}`,
+      label: `S${i}`,
+    }));
     const colours = resolveSeries(many).map((s) => s.color);
-    expect(colours).toEqual([1, 2, 3, 4, 5, 6, 7, 8, "other", "other"]);
+    expect(CHART_SLOTS).toBe(14);
+    expect(colours).toEqual([...Array.from({ length: 14 }, (_, i) => i + 1), "other", "other"]);
   });
 });
 
@@ -59,7 +65,8 @@ describe("donutCategories", () => {
     expect(donutCategories(rows(3), "name", "v").map((c) => c.color)).toEqual([1, 2, 3]);
   });
 
-  it("folds the smallest into Other past eight, summing them", () => {
+  it("folds the smallest into Other past eight, though the palette has more", () => {
+    expect(DONUT_SLOTS).toBe(8);
     const cats = donutCategories(rows(10), "name", "v");
     expect(cats).toHaveLength(8);
     expect(cats.at(-1)).toMatchObject({

@@ -5,6 +5,8 @@
  */
 .sparkline {
   --chart-surface: var(--color-surface-primary);
+  /* A brand sparkline's colour (color="brand"). */
+  --chart-brand-color: var(--color-chart-brand);
   --chart-height: 32px;
 
   display: block;

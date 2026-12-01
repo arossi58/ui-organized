@@ -176,3 +176,55 @@ storyTest(
     await expect(spark.locator(LINES)).toHaveCount(1);
   },
 );
+
+/**
+ * A theme reaches the plot, not just the frame: bar rounding follows the radius
+ * token, the plot's padding the spacing tokens, and the axis labels the type
+ * tokens. Set here the way a theme sets them, on an ancestor's style, so the
+ * chart has to notice the change and redraw.
+ */
+storyTest(
+  "components-charts-bar-chart--grouped",
+  "follows the theme's radius, spacing and type",
+  async (page) => {
+    await expect(page.locator(BARS).first()).toBeVisible();
+    const firstBar = () => page.locator(BARS).first().getAttribute("d");
+    const firstBarLeft = () =>
+      page
+        .locator(BARS)
+        .first()
+        .evaluate((el) => el.getBoundingClientRect().left);
+    const tickSize = () =>
+      page
+        .locator('.chart__plot [class*="-tick"] text')
+        .first()
+        .evaluate((el) => getComputedStyle(el).fontSize);
+    const setToken = (name: string, value: string) =>
+      page.evaluate(([n, v]) => document.documentElement.style.setProperty(n!, v!), [name, value]);
+
+    expect(await firstBar()).toMatch(/a4,4/);
+    await setToken("--border-radius-02", "0px");
+    await expect.poll(firstBar).not.toMatch(/a4,4/);
+
+    const before = await firstBarLeft();
+    await setToken("--spacing-space-04", "40px");
+    await expect.poll(firstBarLeft).toBeGreaterThan(before + 20);
+
+    expect(await tickSize()).toBe("10px");
+    await setToken("--type-size-caption", "14px");
+    await expect.poll(tickSize).toBe("14px");
+  },
+);
+
+storyTest("components-charts-sparkline--brand", "draws in the brand colour", async (page) => {
+  await expect(page.locator(LINES).first()).toBeVisible();
+  const [line, brand] = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.color = "var(--color-chart-brand)";
+    document.body.appendChild(probe);
+    const path = document.querySelector('path[class*="-linePath"]')!;
+    return [getComputedStyle(path).stroke, getComputedStyle(probe).color];
+  });
+  expect(brand).not.toBe("");
+  expect(line).toBe(brand);
+});

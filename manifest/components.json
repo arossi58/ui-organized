@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-11-30T21:50:01.660Z",
+  "generatedAt": "2026-12-01T01:52:29.680Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -702,9 +702,9 @@
       "props": [
         {
           "name": "color",
-          "type": "ChartColor",
+          "type": "SparklineColor",
           "required": false,
-          "description": "The colour slot."
+          "description": "A palette slot, or `\"brand\"` for the theme's brand colour."
         },
         {
           "name": "data",
@@ -759,8 +759,8 @@
         }
       ],
       "usageSnippet": "<Sparkline data={/* readonly ChartDatum[] */} label={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:4177c5d346f1cf23",
-      "lastSyncedAt": "2026-11-30T21:50:01.660Z",
+      "propSignatureHash": "sha256:991a9be70a4e55df",
+      "lastSyncedAt": "2026-12-01T01:52:29.680Z",
       "status": "draft"
     },
     {

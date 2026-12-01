@@ -34,8 +34,8 @@ every library by construction. `frame.ts` documents the frame's class contract.
 
 - **Colour follows the series, never its rank.** `resolveSeries` gives each
   series the slot of its position (or an explicit `color`); hiding one never
-  repaints the others. Past eight series, the rest take `--color-chart-other`;
-  a donut folds its smallest slices into one "Other" slice instead.
+  repaints the others. Past fourteen series, the rest take `--color-chart-other`;
+  a donut keeps eight slices and folds the rest into one "Other" slice.
 - **The table is always in the document.** Visually hidden in chart view, it is
   what a screen reader reads; the toggle shows it in the plot's place. Every
   value a hover readout shows is in it, so the hover layer never gates a number.
@@ -62,6 +62,47 @@ module first loads, so set it before anything imports a chart:
   globalThis.UNOVIS_NONCE = "…";
 </script>
 ```
+
+## Theming
+
+A chart follows its theme's spacing, radius and type. Its colours stay the
+palette's, whatever the theme.
+
+| Follows the theme                                                                       | Tokens                                                 |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| The frame's gaps, the legend's and toggle's padding, and the plot's padding and margins | `--spacing-space-005` to `--spacing-space-04`          |
+| Legend item and toggle corners; the readout's corners                                   | `--border-radius-02`; `--radius-interactive`           |
+| A bar's rounded data end; a donut slice's corners                                       | `--border-radius-02`; `--border-radius-01`             |
+| Every label's family, size and weight, the axes' included                               | `--type-font-body`, `--type-size-*`, `--type-weight-*` |
+| How wide a category label grows before it wraps                                         | 16 times `--type-size-caption`                         |
+
+What does not follow it, on purpose:
+
+- **Series colours.** They are fixed families, chosen as a set (below). Grid,
+  axis and Other are greys, so they follow the theme's neutral; nothing follows
+  the brand except a sparkline set to `color="brand"`.
+- **The mark specs:** bars at most 24px thick, 2px lines, a 24px donut ring and
+  a 10% area wash. They are how much ink the data gets, not spacing.
+
+The frame, legend, readout and table are CSS on tokens, so a theme restyles them
+with no help. The plot needs some: Unovis takes radii and paddings as numbers in
+its config and measures label text when it draws. So charts-core reads those
+tokens at the chart's own element (`theme.ts`, which means a theme scoped to one
+part of the page reaches it), and watches for changes: an ancestor's style,
+class or `data-theme`, a stylesheet added to or edited in `<head>`, and window
+resizes, for tokens set in media queries. When what the plot reads actually
+differs, it redraws from scratch. It clears Unovis' text measurements first, and
+loads a new font family before drawing, as at mount. A change that only
+recolours, such as light to dark, needs no redraw: every mark is painted with
+`var(--color-…)`.
+
+### Brand sparklines
+
+`color="brand"` draws a sparkline in `--color-chart-brand`, the brand step a
+primary button uses, so it follows the Theme Builder's brand. Only a sparkline
+takes the brand. A sparkline is one series on its own, so the brand never sits
+beside a palette colour it might resemble: the default brand is ΔE 7.5 from slot 7's red
+(4.1 for colour-blind readers), well under the 12 any two palette colours keep.
 
 ## Why not the official Unovis wrappers
 
@@ -120,50 +161,69 @@ Other findings that shaped the code:
 
 ## The palette
 
-Charts draw from eleven semantic tokens, in both themes:
+Charts draw from eighteen semantic tokens, in both themes:
 
-| Token                                 | What it colours                                   |
-| ------------------------------------- | ------------------------------------------------- |
-| `--color-chart-1` … `--color-chart-8` | Series, assigned in this order, never cycled      |
-| `--color-chart-other`                 | Every series past the eighth, folded into "Other" |
-| `--color-chart-grid`                  | Gridlines behind the data                         |
-| `--color-chart-axis`                  | Axis and baseline rules                           |
+| Token                                  | What it colours                                                                             |
+| -------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `--color-chart-1` … `--color-chart-14` | Series, assigned in this order, never cycled                                                |
+| `--color-chart-other`                  | Every series past the fourteenth, and a donut's slices past the eighth, folded into "Other" |
+| `--color-chart-brand`                  | A sparkline with `color="brand"`: the brand step a primary button uses                      |
+| `--color-chart-grid`                   | Gridlines behind the data                                                                   |
+| `--color-chart-axis`                   | Axis and baseline rules                                                                     |
 
 `--color-chart-grid`, `--color-chart-axis` and `--color-chart-other` are `grey.*`
-steps, so they follow the neutral chosen in the Theme Builder. The eight series
-hues are fixed core families and do not follow the brand.
+steps, so they follow the neutral chosen in the Theme Builder. The fourteen
+series colours are fixed core families and do not follow the brand.
+
+A donut keeps eight slices (`DONUT_SLOTS`) and folds the rest into Other, though
+the palette has fourteen: a ring of many thin slices is hard to compare, and
+eight is what the donut checks below cover.
 
 ### Why the slots are what they are
 
-The series colours were not picked by eye. Each slot was snapped to the core
-family step nearest a validated reference palette, then nudged until every check
-below passed in both modes. Each slot keeps one family in both modes, stepped
-for its surface:
+The series colours were not picked by eye. A search over the core families chose
+them in two steps: first the set of fourteen whose closest pair is furthest
+apart, then the order that keeps every pair a chart can put side by side apart
+for colour-blind readers. Each slot keeps one family in both modes, stepped for
+its surface at a similar place in that mode's lightness band, so a series looks
+like itself after a theme switch.
 
-| Slot | Family    | Light | Dark |
-| ---- | --------- | ----- | ---- |
-| 1    | aqua      | 1200  | 1300 |
-| 2    | meteor    | 1000  | 1200 |
-| 3    | scooter   | 1200  | 1300 |
-| 4    | dough     | 1100  | 1300 |
-| 5    | passion   | 800   | 1000 |
-| 6    | malachite | 1600  | 1500 |
-| 7    | lapis     | 1000  | 800  |
-| 8    | cinnabar  | 1100  | 1300 |
+| Slot | Family    | Light | Dark | Reads as               |
+| ---- | --------- | ----- | ---- | ---------------------- |
+| 1    | aqua      | 1200  | 1300 | blue                   |
+| 2    | meteor    | 1300  | 1400 | orange                 |
+| 3    | passion   | 1100  | 1000 | pink                   |
+| 4    | scooter   | 1100  | 1300 | cyan                   |
+| 5    | emerald   | 1700  | 1700 | deep green             |
+| 6    | lime      | 1400  | 1500 | olive yellow           |
+| 7    | cinnabar  | 1400  | 1400 | red                    |
+| 8    | malachite | 1400  | 1500 | green                  |
+| 9    | violet    | 1100  | 1100 | magenta                |
+| 10   | eggplant  | 1400  | 1400 | purple                 |
+| 11   | lapis     | 1100  | 1100 | indigo                 |
+| 12   | waterloo  | 1500  | 1400 | slate (a neutral)      |
+| 13   | dove      | 1000  | 1000 | mauve grey (a neutral) |
+| 14   | purple    | 900   | 900  | lavender               |
 
 The checks, all in OKLab ΔE ×100. Colour-blind vision is simulated as
 protanopia and deuteranopia (Machado, Oliveira and Fernandes, 2009) at full
 severity.
 
-- **Lightness band:** OKLCH L between 0.43 and 0.78 in light mode, and between 0.48 and 0.70 in dark. **Chroma** of at least 0.10, so a hue never reads as grey.
-- **Neighbours stay apart:** ΔE of at least 8 under colour-blind simulation, and 15 or more with full colour vision. Neighbouring slots are what a stacked bar, a grouped bar or two adjacent lines put side by side, so **the order is part of the palette**. The worst neighbours today are 11.2 (light) and 9.0 (dark).
-- **The first three pass pairwise,** for charts where any two series can touch.
+- **Lightness band:** OKLCH L between 0.43 and 0.78 in light mode, and between 0.48 and 0.70 in dark. **Chroma** of at least 0.10, so a hue never reads as grey; the two neutrals are greys on purpose and skip it.
+- **Every pair a chart can put side by side stays apart:** ΔE of at least 8 under colour-blind simulation, and 15 or more with full colour vision. Those pairs are neighbours (a stacked bar, a grouped bar, a legend), slot 1 against slots 3 to 8 (a donut's last slice touches its first), and the first three pairwise (lines that cross). So **the order is part of the palette**. The worst of them is 8.5 in both modes under colour-blind simulation, and 16.2 with full colour vision.
+- **Other stays apart from the slots it can sit beside:** slot 1 and slot 7 (a folded donut ends on Other and wraps), and slot 14 (a stack past the palette).
+- **No two slots alike anywhere:** at least 12 with full colour vision, for charts where any series can meet any other. The closest pair is 13.9 in light mode and 13.3 in dark.
+- **Neutrals only in the last third,** so a chart of three or four series never gets a grey that reads as disabled.
 - **Slot 1 clears 3:1** on the chart surface, since it colours every single-series chart.
 - **Reserved hues stay out:** no status family (lima, cerulean, caribbean, candlelight, cerise, crimson) and not `mars`, the default brand. A series must never look like a success or an error.
 
-In light mode slots 2–5 sit below 3:1 on the surface. That is allowed because
-no chart relies on colour alone: every chart has a legend for two or more
-series and a table view.
+Some slots sit below 3:1 on the surface: 4, 6 and 8 in light mode, and 7, 10, 11
+and 12 in dark. That is allowed because no chart relies on colour alone: every
+chart has a legend for two or more series and a table view.
+
+Fourteen is where the set stops getting better. A sixteen-colour search could
+keep neighbours apart, but its closest pair fell toward the floor and two golds
+came out alike. Past fourteen series, use small multiples.
 
 `packages/utils/src/chartPalette.test.ts` re-runs these checks against the
 semantic map. To change a slot, keep its family, try the neighbouring steps, and

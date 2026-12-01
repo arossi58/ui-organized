@@ -11,6 +11,7 @@ import type {
   ChartSparklineVariant,
   ChartValueFormat,
   ChartView,
+  SparklineColor,
 } from "@ui-organized/charts-core";
 
 /**
@@ -98,7 +99,8 @@ export interface SparklineProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
   value: string;
   index?: string;
   variant?: ChartSparklineVariant;
-  color?: ChartColor;
+  /** A palette slot, or `"brand"` for the theme's brand colour. Default 1. */
+  color?: SparklineColor;
   height?: number;
   trendLabel?: string;
   valueFormat?: ChartValueFormat;
@@ -106,4 +108,12 @@ export interface SparklineProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
   class?: string;
 }
 
-export type { ChartColor, ChartDatum, ChartIndexFormat, ChartSeries, ChartValueFormat, ChartView };
+export type {
+  ChartColor,
+  ChartDatum,
+  ChartIndexFormat,
+  ChartSeries,
+  ChartValueFormat,
+  ChartView,
+  SparklineColor,
+};

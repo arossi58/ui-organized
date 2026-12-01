@@ -15,5 +15,6 @@ export type {
   ChartSeries,
   ChartValueFormat,
   ChartView,
+  SparklineColor,
   XYChartProps,
 } from "./types.js";

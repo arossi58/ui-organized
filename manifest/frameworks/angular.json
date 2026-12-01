@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-11-30T23:55:24.752Z",
+  "generatedAt": "2026-12-01T01:52:29.680Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -182,8 +182,9 @@
       "props": [
         {
           "name": "color",
-          "type": "1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | \"other\"",
-          "required": false
+          "type": "1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | \"other\" | \"brand\"",
+          "required": false,
+          "description": "A palette slot, or `\"brand\"` for the theme's brand colour."
         },
         {
           "name": "data",
@@ -234,8 +235,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioSparkline] -->",
-      "propSignatureHash": "sha256:5fae3fa64b29896d",
-      "lastSyncedAt": "2026-11-30T23:55:24.752Z",
+      "propSignatureHash": "sha256:abbcb2959827571c",
+      "lastSyncedAt": "2026-12-01T01:52:29.680Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -392,7 +393,7 @@
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
-        "ChartSeries": "{ key: string; label: string; color?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | \"other\"; format?: NumberFormatOptions | (value: number) => string }"
+        "ChartSeries": "{ key: string; label: string; color?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | \"other\"; format?: NumberFormatOptions | (value: number) => string }"
       }
     },
     {
@@ -551,7 +552,7 @@
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
-        "ChartSeries": "{ key: string; label: string; color?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | \"other\"; format?: NumberFormatOptions | (value: number) => string }"
+        "ChartSeries": "{ key: string; label: string; color?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | \"other\"; format?: NumberFormatOptions | (value: number) => string }"
       }
     },
     {
@@ -705,7 +706,7 @@
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
-        "ChartSeries": "{ key: string; label: string; color?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | \"other\"; format?: NumberFormatOptions | (value: number) => string }"
+        "ChartSeries": "{ key: string; label: string; color?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | \"other\"; format?: NumberFormatOptions | (value: number) => string }"
       }
     },
     {

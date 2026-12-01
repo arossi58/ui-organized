@@ -17,6 +17,7 @@ export type {
   ChartView,
   DonutChartProps,
   LineChartProps,
+  SparklineColor,
   SparklineProps,
   XYChartProps,
 } from "./types.js";

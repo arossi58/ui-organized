@@ -17,7 +17,10 @@ const meta: Meta<typeof Sparkline> = {
   },
   argTypes: {
     variant: { control: "inline-radio", options: ["line", "area"] },
-    color: { control: "select", options: [1, 2, 3, 4, 5, 6, 7, 8, "other"] },
+    color: {
+      control: "select",
+      options: [...Array.from({ length: 14 }, (_, i) => i + 1), "other", "brand"],
+    },
   },
 };
 
@@ -46,6 +49,22 @@ export const Area: Story = {
   render: () => (
     <div style={{ maxWidth: 240 }}>
       <Sparkline label="Visits" data={DAILY} value="visits" variant="area" locale="en-US" />
+    </div>
+  ),
+};
+
+/** `color="brand"`: the theme's brand colour, for a sparkline that stands for the product's own number. */
+export const Brand: Story = {
+  render: () => (
+    <div style={{ maxWidth: 240 }}>
+      <Sparkline
+        label="Visits"
+        data={DAILY}
+        value="visits"
+        variant="area"
+        color="brand"
+        locale="en-US"
+      />
     </div>
   ),
 };

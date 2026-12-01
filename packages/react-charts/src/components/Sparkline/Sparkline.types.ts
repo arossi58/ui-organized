@@ -1,9 +1,9 @@
 import type * as React from "react";
 import type {
-  ChartColor,
   ChartDatum,
   ChartSparklineVariant,
   ChartValueFormat,
+  SparklineColor,
 } from "@ui-organized/charts-core";
 
 export interface SparklineProps extends Omit<
@@ -19,8 +19,8 @@ export interface SparklineProps extends Omit<
   index?: string;
   /** `line` (the default), or `area` for a wash under the line. */
   variant?: ChartSparklineVariant;
-  /** The colour slot. Default 1. */
-  color?: ChartColor;
+  /** A palette slot, or `"brand"` for the theme's brand colour. Default 1. */
+  color?: SparklineColor;
   /** Height in px. Default 32. */
   height?: number;
   /** Replaces the described trend ("rising from 1,200 to 1,480 over 12 points") in the accessible name. */

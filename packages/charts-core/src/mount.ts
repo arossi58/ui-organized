@@ -24,6 +24,7 @@ import { Donut } from "@unovis/ts/components/donut";
 import { Axis } from "@unovis/ts/components/axis";
 import { Crosshair } from "@unovis/ts/components/crosshair";
 import { Tooltip } from "@unovis/ts/components/tooltip";
+import { clearTextMeasurementCache } from "@unovis/ts/utils/text-measure";
 import type { CurveType } from "@unovis/ts/types/curve";
 import type { Orientation } from "@unovis/ts/types/position";
 
@@ -38,6 +39,7 @@ import {
 } from "./format.js";
 import { CHART_MARKS } from "./marks.js";
 import { prefersReducedMotion } from "./motion.js";
+import { readChartTheme, watchChartTheme } from "./theme.js";
 import { readoutElement, type ReadoutRow } from "./readout.js";
 import {
   chartColorVar,
@@ -59,6 +61,7 @@ import type {
   ChartSeries,
   ChartSparklineVariant,
   ChartValueFormat,
+  SparklineColor,
 } from "./types.js";
 
 interface ChartSpecBase {
@@ -105,7 +108,7 @@ export interface SparklineSpec extends ChartSpecBase {
   /** Optional: a numeric or date field to space points by. Without it they are evenly spaced. */
   index?: string;
   variant?: ChartSparklineVariant;
-  color?: ChartColor;
+  color?: SparklineColor;
 }
 
 export type ChartSpec = XYChartSpec | DonutChartSpec | SparklineSpec;
@@ -161,6 +164,22 @@ export function mountChart(element: HTMLElement, spec: ChartSpec): MountedChart 
   const faces = fontsToLoad(element);
   if (faces) void faces.then(start);
   else start();
+  // A theme that changes spacing, radius or type redraws the plot from scratch:
+  // its radii and paddings are numbers in Unovis' config, and its label widths
+  // were measured in the old type. Unovis' measurement cache is keyed by the
+  // classes inside the plot, not by the theme around it, so it is cleared
+  // first. A new font family is loaded before the redraw, as at mount.
+  const stopWatching = watchChartTheme(element, () => {
+    const redraw = () => {
+      if (destroyed || !current) return;
+      clearTextMeasurementCache();
+      current.destroy();
+      current = create(element, latest);
+    };
+    const pending = fontsToLoad(element);
+    if (pending) void pending.then(redraw);
+    else redraw();
+  });
   return {
     update(next) {
       latest = next;
@@ -174,6 +193,7 @@ export function mountChart(element: HTMLElement, spec: ChartSpec): MountedChart 
     },
     destroy() {
       destroyed = true;
+      stopWatching();
       current?.destroy();
       current = null;
     },
@@ -276,6 +296,7 @@ interface XYBuild {
 
 function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
   const doc = element.ownerDocument;
+  const theme = readChartTheme(element);
   const data = [...spec.data];
   const series = visibleSeries(resolveSeries(spec.series, spec.hidden));
   const type = inferIndexType(data, spec.index);
@@ -307,7 +328,10 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
     // width while it sizes the margin, then draws them at full width, so on a
     // horizontal bar chart a long category ("North America") is measured short
     // and drawn cut off. Labels wider than this wrap instead.
-    ...(horizontal ? { tickTextWidth: CHART_MARKS.categoryLabelWidth } : {}),
+    // In ems of the axis labels, so a larger type scale wraps at the same word.
+    ...(horizontal
+      ? { tickTextWidth: Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.captionSize) }
+      : {}),
     ...(type === "category" ? { tickValues: data.map((_, i) => i) } : { numTicks: 6 }),
     gridLine: false,
     tickLine: false,
@@ -355,7 +379,7 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
       y: ys,
       color,
       barMaxWidth: CHART_MARKS.barMaxWidth,
-      roundedCorners: CHART_MARKS.barRadius,
+      roundedCorners: theme.barRadius,
       orientation: (horizontal ? "horizontal" : "vertical") as `${Orientation}`,
     };
     if (stacked) marks.push({ make: (c) => part(new StackedBar(c)), config: bar });
@@ -424,8 +448,8 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
       // index labels, centred on points at the very ends, and the top value
       // label, centred on the top gridline. Without it they are cut in half.
       padding: horizontal
-        ? { top: 4, right: 16, bottom: 4, left: 0 }
-        : { top: 8, right: 16, bottom: 0, left: 16 },
+        ? { top: theme.space1, right: theme.space4, bottom: theme.space1, left: 0 }
+        : { top: theme.space2, right: theme.space4, bottom: 0, left: theme.space4 },
       // Beside the labels Unovis measured, which it sets flush against the
       // plot's edge; this margin adds to its own. Horizontal bars get more:
       // Unovis' margin pass under-measures long category labels there by
@@ -433,7 +457,7 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
       // for reasons not worth patching Unovis over. With this, and the plot
       // letting labels overflow rather than clipping them (vis.css), a label
       // up to the 160px wrap width stays whole. CHARTS.md lists it.
-      margin: { top: 0, right: 0, bottom: 0, left: horizontal ? 16 : 4 },
+      margin: { top: 0, right: 0, bottom: 0, left: horizontal ? theme.space4 : theme.space1 },
       // Horizontal bars read top to bottom in data order, like a list.
       ...(horizontal ? { yDirection: "south" } : {}),
       ...(valueDomain ? { [horizontal ? "xDomain" : "yDomain"]: valueDomain } : {}),
@@ -526,7 +550,7 @@ function buildDonut(element: HTMLElement, spec: DonutChartSpec) {
     id: (c: DonutCategory) => c.key,
     arcWidth: CHART_MARKS.donutArcWidth,
     padAngle: CHART_MARKS.donutPadAngle,
-    cornerRadius: CHART_MARKS.donutCornerRadius,
+    cornerRadius: readChartTheme(element).donutRadius,
     showEmptySegments: false,
     centralLabel: spec.centerValue,
     centralSubLabel: spec.centerLabel,
@@ -593,7 +617,10 @@ function buildSparkline(spec: SparklineSpec) {
       ? indexAccessor(type, spec.index, data)
       : indexAccessor("category", "", data);
   const y = (d: ChartDatum) => toNumber(d[spec.value]) ?? undefined;
-  const colorVar = chartColorVar(spec.color ?? 1);
+  // The brand colour goes through a custom property sparkline.css declares, so
+  // the token contract names it.
+  const colorVar =
+    spec.color === "brand" ? "var(--chart-brand-color)" : chartColorVar(spec.color ?? 1);
   const marks: Array<{ make: (c: never) => UnovisPart; config: Record<string, unknown> }> = [];
   if ((spec.variant ?? "line") === "area") {
     marks.push({

@@ -8,12 +8,12 @@
 export type ChartDatum = Record<string, unknown>;
 
 /**
- * A categorical colour slot, `--color-chart-1` to `--color-chart-8`, or the
- * grey that series past the eighth fold into. A slot, never a CSS colour: the
+ * A categorical colour slot, `--color-chart-1` to `--color-chart-14`, or the
+ * grey that series past the fourteenth fold into. A slot, never a CSS colour: the
  * palette is validated as a whole (CHARTS.md), and a raw colour would skip
  * every check that keeps series apart.
  */
-export type ChartColor = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | "other";
+export type ChartColor = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | "other";
 
 /**
  * How a value is written. Intl options go to `Intl.NumberFormat` with the
@@ -59,3 +59,11 @@ export type ChartCurve = "linear" | "monotone" | "step";
 export type ChartBarLayout = "grouped" | "stacked";
 export type ChartOrientation = "vertical" | "horizontal";
 export type ChartSparklineVariant = "line" | "area";
+
+/**
+ * A sparkline's colour: a palette slot, or `"brand"` for the theme's brand
+ * (`--color-chart-brand`, the brand step a primary button uses). Only a
+ * sparkline takes the brand: it is one series on its own, so it can never sit
+ * beside a palette colour the brand might resemble.
+ */
+export type SparklineColor = ChartColor | "brand";

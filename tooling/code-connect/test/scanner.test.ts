@@ -364,7 +364,7 @@ describe("scanAngular — signal inputs, through the type checker", async () => 
 
   it("prints a union of numbers in order, whatever order the checker met them in", () => {
     expect(byName("UioSparkline")!.props.find((p) => p.name === "color")!.type).toBe(
-      '1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | "other"',
+      '1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | "other" | "brand"',
     );
   });
 

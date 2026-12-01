@@ -28,7 +28,7 @@ export const lineChartUsage: UsageGuide = {
       instead: ["bar-chart"],
     },
     {
-      text: "For more than eight series, which run out of distinct colours; split them across several charts.",
+      text: "For more than fourteen series, which run out of distinct colours; split them across several charts.",
     },
   ],
   guidance: [

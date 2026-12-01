@@ -1,7 +1,15 @@
 import type { ChartColor, ChartDatum, ChartSeries } from "./types.js";
 
-/** How many categorical slots the palette has. A ninth series folds into "other". */
-export const CHART_SLOTS = 8;
+/** How many categorical slots the palette has. A fifteenth series folds into "other". */
+export const CHART_SLOTS = 14;
+
+/**
+ * How many slices a donut keeps before the smallest fold into Other. Fewer than
+ * the palette: a ring of many thin slices is hard to compare, and the palette's
+ * donut checks (slot 1 against each slot a donut's last slice can be) cover
+ * these eight.
+ */
+export const DONUT_SLOTS = 8;
 
 /** A series with its colour settled and its visibility known. */
 export interface ResolvedSeries extends ChartSeries {
@@ -27,7 +35,7 @@ let warnedAboutSlots = false;
  * wins, for a series that must keep its colour across charts with different
  * sets.
  *
- * Past the eighth, series take the "other" grey rather than a generated ninth
+ * Past the fourteenth, series take the "other" grey rather than a generated
  * hue, which could not pass the palette's checks. A chart with that many series
  * is usually better as small multiples, so development builds say so once.
  */
@@ -39,7 +47,7 @@ export function resolveSeries(
     warnedAboutSlots = true;
     console.warn(
       `@ui-organized/charts: ${series.length} series, but the palette has ${CHART_SLOTS} colours. ` +
-        `Series past the eighth are drawn in the "other" grey; consider small multiples instead.`,
+        `Series past the ${CHART_SLOTS}th are drawn in the "other" grey; consider small multiples instead.`,
     );
   }
   return series.map((s, i) => {
@@ -75,9 +83,9 @@ export const OTHER_LABEL = "Other";
 /**
  * A donut's categories, folded to the palette.
  *
- * Each row is one category. Up to eight keep their own slot, in data order. Past
- * that, the smallest are summed into one "Other" slice in the "other" grey, so
- * the donut never cycles a colour or invents a hue. The order a reader sees is
+ * Each row is one category. Up to `DONUT_SLOTS` (eight) keep their own slot, in
+ * data order. Past that, the smallest are summed into one "Other" slice in the
+ * "other" grey, so the donut never cycles a colour or invents a hue. The order a reader sees is
  * the data's own: sort the data first if size order is what you want.
  */
 export interface DonutCategory {
@@ -101,10 +109,10 @@ export function donutCategories(
     label: String(row[index]),
     value: toNumber(row[value]) ?? 0,
   }));
-  const keep = rows.length > CHART_SLOTS ? CHART_SLOTS - 1 : CHART_SLOTS;
+  const keep = rows.length > DONUT_SLOTS ? DONUT_SLOTS - 1 : DONUT_SLOTS;
   let kept = rows;
   let folded = 0;
-  if (rows.length > CHART_SLOTS) {
+  if (rows.length > DONUT_SLOTS) {
     const bySize = [...rows].sort((a, b) => b.value - a.value);
     const keepKeys = new Set(bySize.slice(0, keep).map((r) => r.key));
     kept = rows.filter((r) => keepKeys.has(r.key));
@@ -114,7 +122,7 @@ export function donutCategories(
     const color = (i + 1) as ChartColor;
     return { ...r, color, colorVar: chartColorVar(color), hidden: hidden.includes(r.key) };
   });
-  if (rows.length > CHART_SLOTS) {
+  if (rows.length > DONUT_SLOTS) {
     out.push({
       key: "__other",
       label: otherLabel,

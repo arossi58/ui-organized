@@ -6,6 +6,7 @@ import type {
   ChartSeries,
   ChartValueFormat,
   ChartView,
+  SparklineColor,
 } from "@ui-organized/charts-core";
 
 /**
@@ -72,4 +73,12 @@ export interface XYChartProps extends ChartFrameProps {
   grid?: boolean;
 }
 
-export type { ChartColor, ChartDatum, ChartIndexFormat, ChartSeries, ChartValueFormat, ChartView };
+export type {
+  ChartColor,
+  ChartDatum,
+  ChartIndexFormat,
+  ChartSeries,
+  ChartValueFormat,
+  ChartView,
+  SparklineColor,
+};

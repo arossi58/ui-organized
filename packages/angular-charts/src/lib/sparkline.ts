@@ -2,10 +2,10 @@ import { Component, ElementRef, computed, input, numberAttribute, viewChild } fr
 import {
   SPARKLINE_HEIGHT,
   describeTrend,
-  type ChartColor,
   type ChartDatum,
   type ChartSparklineVariant,
   type ChartValueFormat,
+  type SparklineColor,
   type SparklineSpec,
 } from "@ui-organized/charts-core";
 import { mountPlot } from "./chart-base.js";
@@ -33,7 +33,8 @@ export class UioSparkline {
   readonly value = input.required<string>();
   readonly index = input<string | undefined>(undefined);
   readonly variant = input<ChartSparklineVariant | undefined>(undefined);
-  readonly color = input<ChartColor | undefined>(undefined);
+  /** A palette slot, or `"brand"` for the theme's brand colour. Default 1. */
+  readonly color = input<SparklineColor | undefined>(undefined);
   readonly height = input(SPARKLINE_HEIGHT, { transform: numberAttribute });
   readonly trendLabel = input<string | undefined>(undefined);
   readonly valueFormat = input<ChartValueFormat | undefined>(undefined);

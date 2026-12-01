@@ -1,14 +1,14 @@
 /**
  * The categorical chart palette, held to the checks it was chosen by.
  *
- * `--color-chart-1..8` are not hand-picked. They were snapped onto the core
- * families nearest a validated reference palette, then nudged until every
- * check below passed in both modes (CHARTS.md, "The palette"). The order is
- * part of the palette: neighbouring slots are what a stacked bar, a grouped
- * bar or two adjacent lines put side by side, so the separation is measured
- * between neighbours. Reordering the slots, or moving one a step, can quietly
- * break a colour-blind reader's ability to tell two series apart, which no
- * screenshot shows.
+ * `--color-chart-1..14` are not hand-picked. A search over the core families
+ * chose the set that keeps its closest pair furthest apart, then the order
+ * that keeps every pair a chart can put side by side apart for colour-blind
+ * readers, in both modes (CHARTS.md, "The palette"). The order is part of the
+ * palette: neighbouring slots are what a stacked bar, a grouped bar or two
+ * adjacent lines put side by side, and a donut's last slice touches its first.
+ * Reordering the slots, or moving one a step, can quietly break a colour-blind
+ * reader's ability to tell two series apart, which no screenshot shows.
  *
  * The maths: OKLab distance ×100 ("ΔE"), under protanopia and deuteranopia as
  * simulated by Machado, Oliveira and Fernandes (2009) at full severity, applied
@@ -21,19 +21,29 @@ import { semanticColorMap } from "./semanticColorMap.js";
 import { contrastRatio } from "./contrast.js";
 
 const MODES = ["light", "dark"] as const;
-const SLOTS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `--color-chart-${n}`);
+const SLOTS = Array.from({ length: 14 }, (_, i) => `--color-chart-${i + 1}`);
 
 /** The hue each slot carries, in order. Changing this needs the whole palette re-validated. */
 const FAMILIES = [
   "aqua",
   "meteor",
-  "scooter",
-  "dough",
   "passion",
-  "malachite",
-  "lapis",
+  "scooter",
+  "emerald",
+  "lime",
   "cinnabar",
+  "malachite",
+  "violet",
+  "eggplant",
+  "lapis",
+  "waterloo",
+  "dove",
+  "purple",
 ];
+/** Tinted neutrals. They may fill late slots; they read as greys by design, so the chroma floor skips them. */
+const NEUTRAL_FAMILIES = ["waterloo", "dove"];
+/** charts-core's DONUT_SLOTS: a donut keeps this many slices, the last of them Other once it folds. */
+const DONUT_SLOTS = 8;
 /** Families that carry status meaning, which a series must never impersonate. */
 const STATUS_FAMILIES = ["lima", "cerulean", "caribbean", "candlelight", "cerise", "crimson"];
 
@@ -41,6 +51,8 @@ const BAND = { light: [0.43, 0.78], dark: [0.48, 0.7] } as const; // OKLCH L
 const CHROMA_FLOOR = 0.1;
 const CVD_TARGET = 8; // ΔE, worst of protan and deutan, adjacent slots
 const NORMAL_FLOOR = 15; // ΔE, unsimulated, adjacent slots
+const CLOSEST_FLOOR = 12; // ΔE, unsimulated, any two slots in the palette
+const DRIFT_MAX = 0.3; // a slot's place in its mode's lightness band, light against dark
 
 const MACHADO = {
   protan: [
@@ -95,7 +107,24 @@ function palette(mode: (typeof MODES)[number]) {
     brandRamp: getCoreFamily("mars"),
     neutralRamp: getCoreFamily("grey"),
   });
-  return { slots: SLOTS.map((name) => vars[name]!), surface: vars["--color-surface-primary"]! };
+  return {
+    slots: SLOTS.map((name) => vars[name]!),
+    surface: vars["--color-surface-primary"]!,
+    other: vars["--color-chart-other"]!,
+  };
+}
+
+const cvd = (a: string, b: string) => Math.min(deltaE(a, b, "protan"), deltaE(a, b, "deutan"));
+
+/** Pairs a chart can put side by side, as 0-based slot indexes. */
+function touchingPairs(count: number): [number, number][] {
+  const pairs = new Map<string, [number, number]>();
+  const add = (i: number, j: number) => pairs.set(`${i},${j}`, [i, j]);
+  for (let i = 0; i < count - 1; i++) add(i, i + 1); // neighbours in a stack, a group or a legend
+  for (let k = 2; k < DONUT_SLOTS; k++) add(0, k); // a donut of k + 1 slices: its last touches its first
+  add(0, 2); // the first three, pairwise: lines that cross
+  add(1, 2);
+  return [...pairs.values()];
 }
 
 describe("chart palette", () => {
@@ -104,6 +133,26 @@ describe("chart palette", () => {
       const families = SLOTS.map((name) => semanticColorMap[mode][name]!.split(".")[0]);
       expect(families, mode).toEqual(FAMILIES);
     }
+  });
+
+  it("keeps neutrals to the last third, where a three-series chart never looks", () => {
+    FAMILIES.forEach((family, i) => {
+      if (NEUTRAL_FAMILIES.includes(family)) {
+        expect(i, family).toBeGreaterThanOrEqual(Math.ceil((FAMILIES.length * 2) / 3));
+      }
+    });
+  });
+
+  it("draws each slot at a similar place in both modes' lightness bands", () => {
+    const light = palette("light").slots;
+    const dark = palette("dark").slots;
+    const place = (hex: string, mode: (typeof MODES)[number]) =>
+      (lch(hex).L - BAND[mode][0]) / (BAND[mode][1] - BAND[mode][0]);
+    light.forEach((hex, i) => {
+      expect(Math.abs(place(hex, "light") - place(dark[i]!, "dark")), SLOTS[i]).toBeLessThanOrEqual(
+        DRIFT_MAX,
+      );
+    });
   });
 
   it("never borrows a status hue or the default brand", () => {
@@ -115,41 +164,49 @@ describe("chart palette", () => {
 
   for (const mode of MODES) {
     describe(mode, () => {
-      const { slots, surface } = palette(mode);
+      const { slots, surface, other } = palette(mode);
 
       it("sits inside the mode's lightness band, with enough chroma to read as a hue", () => {
-        for (const hex of slots) {
+        slots.forEach((hex, i) => {
           const { L, C } = lch(hex);
           expect(L, `${hex} lightness`).toBeGreaterThanOrEqual(BAND[mode][0]);
           expect(L, `${hex} lightness`).toBeLessThanOrEqual(BAND[mode][1]);
-          expect(C, `${hex} chroma`).toBeGreaterThanOrEqual(CHROMA_FLOOR);
+          if (!NEUTRAL_FAMILIES.includes(FAMILIES[i]!)) {
+            expect(C, `${hex} chroma`).toBeGreaterThanOrEqual(CHROMA_FLOOR);
+          }
+        });
+      });
+
+      it("keeps every pair a chart can put side by side apart, for colour-blind and full-colour readers", () => {
+        for (const [i, j] of touchingPairs(slots.length)) {
+          const [a, b] = [slots[i]!, slots[j]!];
+          const pair = `slots ${i + 1}↔${j + 1} (${a}, ${b})`;
+          expect(cvd(a, b), `${pair} under CVD`).toBeGreaterThanOrEqual(CVD_TARGET);
+          expect(deltaE(a, b), pair).toBeGreaterThanOrEqual(NORMAL_FLOOR);
         }
       });
 
-      it("keeps neighbours apart for colour-blind and full-colour readers", () => {
-        for (let i = 0; i < slots.length - 1; i++) {
-          const [a, b] = [slots[i]!, slots[i + 1]!];
-          const cvd = Math.min(deltaE(a, b, "protan"), deltaE(a, b, "deutan"));
-          expect(cvd, `slots ${i + 1}↔${i + 2} (${a}, ${b}) under CVD`).toBeGreaterThanOrEqual(
+      it("keeps Other apart from the slots it can sit beside", () => {
+        // A folded donut ends on Other after slot 7 and wraps to slot 1; a stack
+        // past the palette puts it after the last slot.
+        for (const i of [0, DONUT_SLOTS - 2, slots.length - 1]) {
+          expect(cvd(slots[i]!, other), `slot ${i + 1} against Other`).toBeGreaterThanOrEqual(
             CVD_TARGET,
           );
-          expect(deltaE(a, b), `slots ${i + 1}↔${i + 2} (${a}, ${b})`).toBeGreaterThanOrEqual(
+          expect(deltaE(slots[i]!, other), `slot ${i + 1} against Other`).toBeGreaterThanOrEqual(
             NORMAL_FLOOR,
           );
         }
       });
 
-      it("keeps the first three apart pairwise, for charts where any two can touch", () => {
-        for (const [i, j] of [
-          [0, 1],
-          [0, 2],
-          [1, 2],
-        ] as const) {
-          const [a, b] = [slots[i]!, slots[j]!];
-          expect(Math.min(deltaE(a, b, "protan"), deltaE(a, b, "deutan"))).toBeGreaterThanOrEqual(
-            CVD_TARGET,
-          );
-          expect(deltaE(a, b)).toBeGreaterThanOrEqual(NORMAL_FLOOR);
+      it("has no two slots alike anywhere, for full-colour readers", () => {
+        for (let i = 0; i < slots.length; i++) {
+          for (let j = i + 1; j < slots.length; j++) {
+            expect(
+              deltaE(slots[i]!, slots[j]!),
+              `slots ${i + 1} and ${j + 1}`,
+            ).toBeGreaterThanOrEqual(CLOSEST_FLOOR);
+          }
         }
       });
 
