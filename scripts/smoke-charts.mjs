@@ -4,7 +4,7 @@
  * its stylesheet, and without Unovis' map, graph and 3D code coming along?
  *
  * Usage: `node scripts/smoke-charts.mjs <framework>`: one entry per adapter in
- * FRAMEWORKS. Angular follows its port.
+ * FRAMEWORKS.
  *
  * ── What only a build can break ─────────────────────────────────────────────
  *
@@ -21,7 +21,7 @@
  *    as megabytes of lazy chunks (CHARTS.md). charts-core reaches Unovis through
  *    deep entry points only, and this is the check that the build agrees.
  *
- * So: build `examples/<fw>charts-smoke` with its dependency closure, read the
+ * So: build `examples/<fw>-charts-smoke` with its dependency closure, read the
  * emitted CSS and JS, then execute the bundle in jsdom with charts-core's test
  * polyfills and count what it drew.
  */
@@ -58,6 +58,16 @@ const FRAMEWORKS = {
     adapterDist: "dist/index.js",
     budgetKb: 121,
   },
+  angular: {
+    example: "angular-charts-smoke",
+    pkg: "packages/angular-charts",
+    adapterDist: "dist/fesm2022/ui-organized-angular-charts.mjs",
+    // `ng build` (the application builder) writes the browser bundle under
+    // dist/<project>/browser and keeps its JS and CSS beside index.html.
+    dist: "dist/angular-charts-smoke/browser",
+    assets: ".",
+    budgetKb: 155,
+  },
 };
 
 const framework = process.argv[2];
@@ -69,8 +79,8 @@ if (!config) {
   process.exit(1);
 }
 const exampleDir = join(repoRoot, "examples", config.example);
-const distDir = join(exampleDir, "dist");
-const assetsDir = join(distDir, "assets");
+const distDir = join(exampleDir, config.dist ?? "dist");
+const assetsDir = join(distDir, config.assets ?? "assets");
 
 let failures = 0;
 const check = (name, ok, detail = "") => {
@@ -125,6 +135,9 @@ check(
 );
 const workers = files.filter((f) => /worker/i.test(f));
 check("no orphan worker asset is emitted", workers.length === 0, workers.join(", "));
+// Nothing here loads lazily, so a second JS file is a chunk the build split off
+// a dynamic import: how `@unovis/angular` ships its map and graph code.
+check("and no lazy chunks", jsFiles.length === 1, jsFiles.join(", "));
 const gzipKb = Math.round(js.reduce((sum, source) => sum + gzipSync(source).length, 0) / 1024);
 if (config.budgetKb) {
   check(

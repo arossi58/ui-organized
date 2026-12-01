@@ -73,10 +73,15 @@ export function loadFrameworkSurfaces(repo: string): Record<OtherFramework, Fram
           packageName: "@ui-organized/angular-table",
           barrels: source(repo, "packages/angular-table/src/public-api.ts"),
         },
+        {
+          packageName: "@ui-organized/angular-charts",
+          barrels: source(repo, "packages/angular-charts/src/public-api.ts"),
+        },
       ],
       angularSources: [
         ...angularSourcesIn(repo, "packages/angular/src/lib", [2]),
         ...angularSourcesIn(repo, "packages/angular-table/src/lib", [1, 2]),
+        ...angularSourcesIn(repo, "packages/angular-charts/src/lib", [1]),
       ],
     }),
   };

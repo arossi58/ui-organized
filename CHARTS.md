@@ -1,17 +1,17 @@
 # Charts
 
 Line, area, bar and donut charts and a sparkline, drawn by
-[Unovis](https://unovis.dev) 1.8.1, in two packages so far:
+[Unovis](https://unovis.dev) 1.8.1, in one core and one adapter per library:
 
-| Package                       | What it holds                                                                                                                                                                     |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@ui-organized/charts-core`   | The one Unovis mount every adapter shares, the series and colour model, formatters, the table-view and legend models, the hover readout, and the entire stylesheet. No framework. |
-| `@ui-organized/react-charts`  | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `Sparkline`.                                                                                                                  |
-| `@ui-organized/svelte-charts` | The same five, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                    |
-| `@ui-organized/vue-charts`    | The same five, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                   |
+| Package                        | What it holds                                                                                                                                                                     |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@ui-organized/charts-core`    | The one Unovis mount every adapter shares, the series and colour model, formatters, the table-view and legend models, the hover readout, and the entire stylesheet. No framework. |
+| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `Sparkline`.                                                                                                                  |
+| `@ui-organized/svelte-charts`  | The same five, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                    |
+| `@ui-organized/vue-charts`     | The same five, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                   |
+| `@ui-organized/angular-charts` | The same five, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                             |
 
-The Angular adapter follows, built on the same core. All of them are in the 6.x
-lockstep (RELEASING.md).
+All of them are in the 6.x lockstep (RELEASING.md).
 
 ```ts
 import "@ui-organized/tokens/variables.css";
@@ -44,6 +44,19 @@ every library by construction. `frame.ts` documents the frame's class contract.
 - **The first frame draws without animation**; only updates move, and with
   reduced motion they don't. A reload (`loading` with data) keeps the drawn
   chart, dimmed; only a first load shows a skeleton.
+
+## Content Security Policy
+
+Unovis styles its marks at runtime: the first chart adds one `<style>` element
+to `<head>`. Under a `style-src` policy without `'unsafe-inline'`, give it your
+nonce through `globalThis.UNOVIS_NONCE`. Unovis reads it once, when its styles
+module first loads, so set it before anything imports a chart:
+
+```html
+<script nonce="…">
+  globalThis.UNOVIS_NONCE = "…";
+</script>
+```
 
 ## Why not the official Unovis wrappers
 

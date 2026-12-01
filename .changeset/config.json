@@ -18,6 +18,7 @@
       "@ui-organized/react-charts",
       "@ui-organized/svelte-charts",
       "@ui-organized/vue-charts",
+      "@ui-organized/angular-charts",
       "@ui-organized/mcp"
     ]
   ],

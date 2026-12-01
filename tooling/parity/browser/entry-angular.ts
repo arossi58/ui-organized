@@ -12,6 +12,8 @@ import "@ui-organized/angular/overlay.css";
 // notice, since it captures `data-` and `aria-` attributes and not `style`,
 // and the virtualizer's spacer heights live in inline styles.
 import "@ui-organized/angular-table/styles";
+// The charts, the same way.
+import "@ui-organized/angular-charts/styles";
 import { caseFromUrl, mountPoint, registerSettle, signalReady } from "./harness.js";
 import { PARITY_PROPS } from "./fixtures/angular/parity-props.js";
 import { angularFixtureFor } from "./fixtures/angular/index.js";

@@ -51,6 +51,13 @@ import { KbdFixture } from "./kbd.fixture.js";
 import { PageHeaderFixture, SectionHeaderFixture, SectionFooterFixture } from "./page-header.fixture.js";
 import { DescriptionListFixture } from "./description-list.fixture.js";
 import { StatFixture } from "./stat.fixture.js";
+import {
+  AreaChartFixture,
+  BarChartFixture,
+  DonutChartFixture,
+  LineChartFixture,
+  SparklineFixture,
+} from "./charts.fixture.js";
 import { ItemFixture, ItemGroupFixture } from "./item.fixture.js";
 import { CodeBlockFixture } from "./code-block.fixture.js";
 import { DrawerFixture } from "./drawer.fixture.js";
@@ -160,6 +167,11 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   SectionFooter: SectionFooterFixture,
   DescriptionList: DescriptionListFixture,
   Stat: StatFixture,
+  LineChart: LineChartFixture,
+  AreaChart: AreaChartFixture,
+  BarChart: BarChartFixture,
+  DonutChart: DonutChartFixture,
+  Sparkline: SparklineFixture,
   Item: ItemFixture,
   ItemGroup: ItemGroupFixture,
   CodeBlock: CodeBlockFixture,

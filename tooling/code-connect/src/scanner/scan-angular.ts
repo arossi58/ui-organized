@@ -37,6 +37,11 @@ export const ANGULAR_ROOTS: { pkg: string; index: string; tsconfig: string }[] =
     index: "packages/angular-table/src/public-api.ts",
     tsconfig: "packages/angular-table/tsconfig.json",
   },
+  {
+    pkg: "@ui-organized/angular-charts",
+    index: "packages/angular-charts/src/public-api.ts",
+    tsconfig: "packages/angular-charts/tsconfig.json",
+  },
 ];
 
 function programFor(repoRoot: string, root: (typeof ANGULAR_ROOTS)[number]): ts.Program | null {
@@ -117,7 +122,12 @@ function formatType(type: ts.Type, checker: ts.TypeChecker): string {
   const kept = members.filter((t) => !(t.flags & ts.TypeFlags.Undefined));
   const literal = (t: ts.Type) => t.isStringLiteral() || t.isNumberLiteral() || !!(t.flags & ts.TypeFlags.BooleanLiteral);
   if (kept.length && kept.every(literal)) {
-    const texts = kept.map((t) => checker.typeToString(t));
+    // The checker orders a union by when each literal type was first created, so
+    // `1 | 2 | 3` prints as `2 | 1 | 3` once something it checked earlier used a
+    // `2`. Numbers go back in order, in the slots numbers held.
+    const numbers = kept.filter((t) => t.isNumberLiteral()).sort((a, b) => (a as ts.NumberLiteralType).value - (b as ts.NumberLiteralType).value);
+    let next = 0;
+    const texts = kept.map((t) => checker.typeToString(t.isNumberLiteral() ? numbers[next++]! : t));
     // `true | false` is how the checker spells `boolean`.
     if (texts.length === 2 && texts.includes("true") && texts.includes("false")) return "boolean";
     return texts.join(" | ");
@@ -345,24 +355,57 @@ function referencedTypesOf(
   return Object.keys(out).length ? out : undefined;
 }
 
+/**
+ * The class and every base class of ours it extends, base first. `UioDateInput`
+ * declares no inputs of its own: `label`, `min` and the rest live on the
+ * abstract `UioDateFieldBase` it extends, in another file, as the charts' live
+ * on `UioChartBase`. Reading only the class body scanned them with no props.
+ * `parseAngularMembers` in frameworks.ts follows the same chain for the docs.
+ */
+function classChain(decl: ts.ClassDeclaration, checker: ts.TypeChecker, repoRoot: string, seen = new Set<ts.Node>()): ts.ClassDeclaration[] {
+  if (seen.has(decl)) return [];
+  seen.add(decl);
+  const bases = (decl.heritageClauses ?? [])
+    .filter((clause) => clause.token === ts.SyntaxKind.ExtendsKeyword)
+    .flatMap((clause) => [...clause.types])
+    .flatMap((type) => {
+      let symbol = checker.getSymbolAtLocation(type.expression);
+      if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
+      const base = symbol?.declarations?.find(ts.isClassDeclaration);
+      return base && isOurs(base, repoRoot) ? classChain(base, checker, repoRoot, seen) : [];
+    });
+  return [...bases, decl];
+}
+
+/** The public properties of a class and its bases of ours. A derived member wins, protected or not. */
+function publicMembers(decl: ts.ClassDeclaration, checker: ts.TypeChecker, repoRoot: string): ts.PropertyDeclaration[] {
+  const byName = new Map<string, ts.PropertyDeclaration>();
+  for (const cls of classChain(decl, checker, repoRoot)) {
+    for (const member of cls.members) {
+      if (ts.isPropertyDeclaration(member) && ts.isIdentifier(member.name)) byName.set(member.name.text, member);
+    }
+  }
+  return [...byName.values()].filter(
+    (member) => !member.modifiers?.some((m) => m.kind === ts.SyntaxKind.PrivateKeyword || m.kind === ts.SyntaxKind.ProtectedKeyword),
+  );
+}
+
 /** The type argument of every public signal input or model, for `referencedTypesOf`. */
-function inputTypeNodes(node: ts.ClassDeclaration): ts.TypeNode[] {
-  return node.members.flatMap((member) => {
-    if (!ts.isPropertyDeclaration(member) || !ts.isIdentifier(member.name)) return [];
-    if (member.modifiers?.some((m) => m.kind === ts.SyntaxKind.PrivateKeyword || m.kind === ts.SyntaxKind.ProtectedKeyword)) return [];
+function inputTypeNodes(members: readonly ts.PropertyDeclaration[]): ts.TypeNode[] {
+  return members.flatMap((member) => {
     const typeArg = signalCall(member.initializer)?.call.typeArguments?.[0];
     return typeArg ? [typeArg] : [];
   });
 }
 
-function propsOf(node: ts.ClassDeclaration, checker: ts.TypeChecker, sf: ts.SourceFile): PropDefinition[] {
+function propsOf(members: readonly ts.PropertyDeclaration[], checker: ts.TypeChecker): PropDefinition[] {
   const props: PropDefinition[] = [];
-  for (const member of node.members) {
-    if (!ts.isPropertyDeclaration(member) || !ts.isIdentifier(member.name)) continue;
-    if (member.modifiers?.some((m) => m.kind === ts.SyntaxKind.PrivateKeyword || m.kind === ts.SyntaxKind.ProtectedKeyword)) continue;
+  for (const member of members) {
+    if (!ts.isIdentifier(member.name)) continue;
     const signal = signalCall(member.initializer);
     if (!signal) continue;
     const { kind, required, call } = signal;
+    const sf = member.getSourceFile();
 
     const typeArg = call.typeArguments?.[0];
     const type = typeArg
@@ -408,8 +451,9 @@ export function scanAngular(repoRoot: string): ScannedComponent[] {
       if (!decorator) continue;
 
       const sf = decl.getSourceFile();
-      const props = propsOf(decl, checker, sf);
-      const referencedTypes = referencedTypesOf(inputTypeNodes(decl), props, checker, repoRoot);
+      const members = publicMembers(decl, checker, repoRoot);
+      const props = propsOf(members, checker);
+      const referencedTypes = referencedTypesOf(inputTypeNodes(members), props, checker, repoRoot);
       const codeName = exported.name;
       const selector = selectorOf(decorator);
       scanned.push({

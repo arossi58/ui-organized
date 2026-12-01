@@ -14,7 +14,7 @@ Storybook, a theme builder, and a marketing site.
 | [`@ui-organized/vue`](packages/vue) | Vue 3 component library built on Ark UI |
 | [`@ui-organized/angular`](packages/angular) | Angular component library built on the Angular CDK |
 | `@ui-organized/{react,svelte,vue,angular}-table` | The data table for each library |
-| `@ui-organized/{react,svelte,vue}-charts` | Line, area, bar and donut charts and a sparkline for each library, drawn by Unovis; Angular's follows |
+| `@ui-organized/{react,svelte,vue,angular}-charts` | Line, area, bar and donut charts and a sparkline for each library, drawn by Unovis |
 | `@ui-organized/charts-core` | The framework-neutral half of the charts: the shared Unovis mount and the stylesheet |
 | [`@ui-organized/core`](packages/core) | The framework-neutral stylesheets and variant recipes all four share |
 | [`@ui-organized/tokens`](packages/tokens) | Design tokens (typed exports + generated CSS variables) |

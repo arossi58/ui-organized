@@ -161,14 +161,20 @@ describe.skipIf(!unshipped)("a component a framework does not ship", () => {
     if (gap.reason !== "missing-component") throw new Error("unreachable");
     expect(gap.covered).toBeLessThan(gap.total);
   });
+});
 
-  it("reports no gap where the framework does ship it", () => {
+// Outside the block above: it needs no missing component, so it keeps running
+// once every framework ships everything.
+describe("a component a framework does ship", () => {
+  it("reports no gap", () => {
     const accordion = getDocsComponent("accordion")!;
     const accordionStory = inspectStory(accordion)!;
     expect(gapFor(accordion, accordionStory, "svelte")).toBeUndefined();
     expect(gapFor(accordion, accordionStory, "react")).toBeUndefined();
     const button = getDocsComponent("button")!;
     expect(gapFor(button, inspectStory(button)!, "angular")).toBeUndefined();
+    const chart = getDocsComponent("line-chart")!;
+    expect(gapFor(chart, inspectStory(chart)!, "angular")).toBeUndefined();
   });
 });
 

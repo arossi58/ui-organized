@@ -1,0 +1,75 @@
+{
+  "name": "@ui-organized/angular-charts",
+  "version": "6.2.0",
+  "description": "Angular charts for the ui-organized design system: line, area, bar, donut and sparkline, drawn by Unovis through @ui-organized/charts-core.",
+  "keywords": [
+    "design-system",
+    "angular",
+    "charts",
+    "data-visualization",
+    "unovis"
+  ],
+  "license": "Apache-2.0",
+  "author": "arossi58 <arossi5861@gmail.com>",
+  "homepage": "https://github.com/arossi58/ui-organized/tree/main/packages/angular-charts#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arossi58/ui-organized.git",
+    "directory": "packages/angular-charts"
+  },
+  "bugs": {
+    "url": "https://github.com/arossi58/ui-organized/issues"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/types/ui-organized-angular-charts.d.ts",
+      "default": "./dist/fesm2022/ui-organized-angular-charts.mjs"
+    },
+    "./styles": {
+      "default": "./styles.css"
+    },
+    "./styles.css": {
+      "default": "./styles.css"
+    }
+  },
+  "files": [
+    "dist",
+    "styles.css",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "ng-packagr -p ng-package.json && node scripts/copy-styles.mjs",
+    "test": "vitest run",
+    "test:smoke": "node ../../scripts/smoke-charts.mjs angular",
+    "lint": "eslint src/",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "@angular/common": ">=21.0.0",
+    "@angular/core": ">=21.0.0",
+    "@ui-organized/angular": ">=6.0.0"
+  },
+  "dependencies": {
+    "@ui-organized/charts-core": "workspace:*",
+    "clsx": "^2.1.0",
+    "tslib": "^2.6.0"
+  },
+  "devDependencies": {
+    "@angular/cdk": "^21.2.14",
+    "@angular/common": "^21.2.20",
+    "@angular/compiler": "^21.2.20",
+    "@angular/core": "^21.2.20",
+    "@angular/platform-browser": "^21.2.20",
+    "@types/node": "^20.0.0",
+    "@ui-organized/angular": "workspace:*",
+    "@ui-organized/tsconfig": "workspace:*",
+    "jsdom": "^29.1.1",
+    "ng-packagr": "^21.0.0",
+    "typescript": "^5.4.0",
+    "vitest": "^2.0.0"
+  }
+}

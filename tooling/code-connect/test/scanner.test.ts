@@ -347,6 +347,27 @@ describe("scanAngular — signal inputs, through the type checker", async () => 
     expect(angular.flatMap((c) => c.props).filter((p) => p.type === "unknown" || p.type === "any")).toEqual([]);
   });
 
+  it("reads the inputs a class inherits from a base of ours", () => {
+    // UioDateInput declares none of its own: they live on UioDateFieldBase, in
+    // another file, and the scan used to report it with no props at all.
+    expect(byName("UioDateInput")!.props.map((p) => p.name)).toEqual(
+      expect.arrayContaining(["label", "min", "max", "value"]),
+    );
+    // Two levels down: UioLineChart extends UioXYChart extends UioChartBase.
+    const line = byName("UioLineChart")!;
+    expect(line.props.map((p) => p.name)).toEqual(
+      expect.arrayContaining(["curve", "data", "series", "label", "hiddenSeries"]),
+    );
+    expect(line.props.find((p) => p.name === "label")!.required).toBe(true);
+    expect(line.importStatement).toBe("import { UioLineChart } from '@ui-organized/angular-charts';");
+  });
+
+  it("prints a union of numbers in order, whatever order the checker met them in", () => {
+    expect(byName("UioSparkline")!.props.find((p) => p.name === "color")!.type).toBe(
+      '1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | "other"',
+    );
+  });
+
   it("writes out the types its inputs name, through the checker", () => {
     expect(byName("UioSelect")!.referencedTypes).toEqual({
       SelectOption: "{ value: string; label: string; disabled?: boolean }",

@@ -1,0 +1,198 @@
+import {
+  DestroyRef,
+  Directive,
+  ElementRef,
+  afterNextRender,
+  booleanAttribute,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  numberAttribute,
+  untracked,
+  viewChild,
+  type Signal,
+} from "@angular/core";
+import {
+  CHART_CLASS,
+  CHART_HEIGHT,
+  CHART_TEXT,
+  chartKeyClass,
+  chartRootClass,
+  mountChart,
+  type ChartLegendItem,
+  type ChartSpec,
+  type ChartTableModel,
+  type ChartValueFormat,
+  type ChartView,
+  type MountedChart,
+} from "@ui-organized/charts-core";
+
+/** Marks the content shown in the plot's place when `data` is empty. */
+@Directive({ selector: "[uioChartEmpty]", standalone: true })
+export class UioChartEmpty {}
+
+/**
+ * The frame every chart shares: the same tree React's ChartFrame renders
+ * (charts-core's frame.ts documents it), inside the caller's own `<figure>`.
+ * The parity gate holds the two to it.
+ */
+export const CHART_FRAME_TEMPLATE = `
+  <figcaption [class]="captionClass()">
+    <span class="chart__label">{{ label() }}</span>
+    @if (description(); as text) {
+      <span class="chart__description">{{ text }}</span>
+    }
+  </figcaption>
+  @if (legendItems() || tableToggle()) {
+    <div class="chart__controls">
+      @if (legendItems(); as items) {
+        <ul class="chart__legend" [attr.aria-label]="legendLabel()">
+          @for (item of items; track item.key) {
+            <li>
+              <button
+                type="button"
+                class="chart__legend-item"
+                [attr.aria-pressed]="!item.hidden"
+                [attr.aria-disabled]="item.locked ? 'true' : null"
+                [attr.data-series]="item.key"
+                (click)="onLegend(item)"
+              >
+                <span [class]="keyClass(item.shape)" aria-hidden="true" [style.--chart-key-color]="item.colorVar"></span>
+                <span class="chart__legend-label">{{ item.label }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      @if (tableToggle()) {
+        <button
+          type="button"
+          class="chart__view-toggle"
+          [attr.aria-pressed]="shownView() === 'table'"
+          (click)="toggleView()"
+        >{{ tableToggleLabel() }}</button>
+      }
+    </div>
+  }
+  @if (loading() && isEmpty()) {
+    <div class="chart__status">
+      <span uioSkeleton variant="rounded" width="100%" height="100%"></span>
+    </div>
+  } @else if (isEmpty()) {
+    <div class="chart__status">
+      <ng-content select="[uioChartEmpty]"><div uioEmptyState size="sm" [title]="'No data'"></div></ng-content>
+    </div>
+  }
+  <div #plot class="chart__plot" aria-hidden="true"></div>
+  <div class="chart__table-wrap">
+    <table class="chart__table">
+      <caption class="chart__sr">{{ label() }}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{{ table().indexLabel }}</th>
+          @for (column of table().columns; track column.key) {
+            <th scope="col">{{ column.label }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of table().rows; track row.key) {
+          <tr>
+            <th scope="row">{{ row.header }}</th>
+            @for (cell of row.cells; track $index) {
+              <td>{{ cell }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+`;
+
+/** The host bindings every framed chart puts on its `<figure>`. */
+export const CHART_FRAME_HOST = {
+  "[class]": "rootClass()",
+  "[attr.data-view]": "shownView()",
+  "[attr.aria-busy]": "loading() ? 'true' : null",
+  "[style.--chart-height]": "height() + 'px'",
+};
+
+/**
+ * What every framed chart takes, with the same names as React's. `view` and
+ * `hiddenSeries` are models: `[(view)]` and `[(hiddenSeries)]`. Left unbound,
+ * each starts from its `default…` input.
+ */
+@Directive()
+export abstract class UioChartBase {
+  /** What the chart shows ("Revenue by month"). It names the figure and its table. */
+  readonly label = input.required<string>();
+  readonly description = input<string | undefined>(undefined);
+  readonly captionVisible = input(true, { transform: booleanAttribute });
+  readonly height = input(CHART_HEIGHT, { transform: numberAttribute });
+  readonly legend = input<boolean | "auto">("auto");
+  readonly legendLabel = input<string>(CHART_TEXT.legendLabel);
+  readonly view = model<ChartView | undefined>(undefined);
+  readonly defaultView = input<ChartView>("chart");
+  readonly tableToggle = input(true, { transform: booleanAttribute });
+  readonly tableToggleLabel = input<string>(CHART_TEXT.tableToggleLabel);
+  readonly loading = input(false, { transform: booleanAttribute });
+  readonly valueFormat = input<ChartValueFormat | undefined>(undefined);
+  readonly locale = input<string | undefined>(undefined);
+  readonly tooltip = input<boolean | undefined>(undefined);
+  readonly hiddenSeries = model<readonly string[] | undefined>(undefined);
+  readonly defaultHiddenSeries = input<readonly string[]>([]);
+
+  protected abstract readonly kind: "line" | "area" | "bar" | "donut";
+  protected abstract readonly spec: Signal<ChartSpec>;
+  protected abstract readonly legendItems: Signal<ChartLegendItem[] | null>;
+  protected abstract readonly table: Signal<ChartTableModel>;
+  protected abstract readonly isEmpty: Signal<boolean>;
+  /** The hidden list after a click on `key`, or null to leave it. */
+  protected abstract nextHidden(key: string): string[] | null;
+
+  protected readonly hidden = computed(() => this.hiddenSeries() ?? this.defaultHiddenSeries());
+  protected readonly shownView = computed(() => this.view() ?? this.defaultView());
+  protected readonly rootClass = computed(() => chartRootClass(this.kind));
+  protected readonly captionClass = computed(() =>
+    this.captionVisible() ? CHART_CLASS.caption : `${CHART_CLASS.caption} ${CHART_CLASS.srOnly}`,
+  );
+  protected readonly keyClass = chartKeyClass;
+
+  private readonly plot = viewChild.required<ElementRef<HTMLElement>>("plot");
+
+  constructor() {
+    mountPlot(this.plot, () => this.spec());
+  }
+
+  protected onLegend(item: ChartLegendItem): void {
+    if (item.locked) return;
+    const next = this.nextHidden(item.key);
+    if (next) this.hiddenSeries.set(next);
+  }
+
+  protected toggleView(): void {
+    this.view.set(this.shownView() === "table" ? "chart" : "table");
+  }
+}
+
+/**
+ * Hand the plot box to charts-core after the first render, and every new spec
+ * after that. `afterNextRender` never runs on the server, so a server render
+ * leaves the box empty at its height, as the other three libraries do.
+ */
+export function mountPlot(plot: Signal<ElementRef<HTMLElement>>, spec: () => ChartSpec): void {
+  let chart: MountedChart | null = null;
+  afterNextRender(() => {
+    chart = mountChart(plot().nativeElement, untracked(spec));
+  });
+  effect(() => {
+    const next = spec();
+    untracked(() => chart?.update(next));
+  });
+  inject(DestroyRef).onDestroy(() => {
+    chart?.destroy();
+    chart = null;
+  });
+}
