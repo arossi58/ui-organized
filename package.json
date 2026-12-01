@@ -34,7 +34,7 @@
     "audit:contrast": "node scripts/audit-contrast.mjs",
     "typecheck": "turbo typecheck",
     "typecheck:packages": "turbo typecheck --filter=./packages/* --filter=./tooling/* --filter=./examples/*",
-    "version-packages": "changeset version"
+    "version-packages": "changeset version && node scripts/sync-release-dates.mjs --unreleased"
   },
   "devDependencies": {
     "@changesets/cli": "^2.27.0",

@@ -8,10 +8,14 @@ name: CI Report
 # runs untrusted code with a writable token — which this repo deliberately avoids.
 #
 #   - PR (incl. forks)     → deploy a preview version + sticky PR comment
-#   - push/dispatch/nightly on main → deploy production (consumes the same tested
+#   - push/dispatch/nightly on main → deploy STAGING (consumes the same tested
 #     artifact), if that commit is still main's newest
 #
-# Staging is deployed separately and manually (deploy-staging.yml).
+# Production is not deployed from here. It changes only when release.yml
+# publishes to npm, which promotes the same `site` artifact this workflow gave
+# staging (deploy-production.yml), so the docs never describe packages npm does
+# not have yet. deploy-staging.yml can still put an arbitrary ref on staging by
+# hand, until the next main run replaces it.
 on:
   workflow_run:
     workflows: ["CI"] # must match ci.yml's `name:` exactly
@@ -28,7 +32,7 @@ jobs:
   # Asked rather than assumed. A draft PR's CI run skips every job, so it built
   # no site, and a deploy that went looking for one would fail here instead.
   # And since the nightly run and a push to main can overlap, whichever finished
-  # last would otherwise win production: a slow run of an older commit could put
+  # last would otherwise win staging: a slow run of an older commit could put
   # it back over a newer one. Only main's newest commit deploys; when main has
   # moved on, the newer commit's own run deploys when it finishes.
   check:
@@ -67,67 +71,22 @@ jobs:
       group: preview-${{ github.event.workflow_run.head_branch }}
       cancel-in-progress: true
     steps:
-      # No `ref:` → the trusted default-branch wrangler.jsonc, never the fork's.
+      # No `ref:` → the trusted default-branch wrangler.jsonc and deploy-site
+      # action, never the fork's.
       - name: Checkout base config
         uses: actions/checkout@v4
 
-      # wrangler (below) requires Node >= 22.
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      # Cross-workflow download of the artifact CI uploaded. This is inert static
-      # output; we never run install/build/lifecycle scripts from it. It lands
-      # inside `deploy/`, the isolated directory wrangler runs from (below).
-      - name: Download site artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: site
-          path: deploy/_site
-          run-id: ${{ github.event.workflow_run.id }}
-          github-token: ${{ github.token }}
-
-      # wrangler-action installs wrangler with `npm install` inside its working
-      # directory. Pointed at the repo root that fails outright: the root
-      # package.json declares `workspace:*` dependencies that only pnpm
-      # understands, and npm aborts with EUNSUPPORTEDPROTOCOL before it ever
-      # reaches the registry. So wrangler runs from a directory holding nothing
-      # but the config and the assets. Safe because this is an assets-only
-      # Worker: wrangler.jsonc declares no `main`, so there is nothing to bundle
-      # and no dependency of ours to resolve.
-      #
-      # The package.json below is the part that actually does the work, and
-      # leaving it out is why the first attempt at this failed exactly as before.
-      # An empty directory does not make npm install *there*: with no manifest in
-      # the working directory npm walks UP the tree looking for one, finds the
-      # workspace root two levels above, and resolves against the very file we
-      # were trying to get away from. A private stub stops the search at
-      # `deploy/`, which is the whole trick — there is nothing else it needs to
-      # contain, and wrangler never reads it.
-      - name: Stage the deploy directory
-        run: |
-          cp wrangler.jsonc deploy/
-          cat > deploy/package.json <<'JSON'
-          {
-            "name": "uiorganized-deploy",
-            "private": true,
-            "description": "Stops npm resolving against the pnpm workspace root. Not published, not a workspace member."
-          }
-          JSON
-
       # `versions upload` creates a preview version WITHOUT shifting production
-      # traffic.
+      # traffic. The download and the isolated deploy directory are explained
+      # in .github/actions/deploy-site.
       - name: Upload preview version
         id: deploy
-        uses: cloudflare/wrangler-action@v4
+        uses: ./.github/actions/deploy-site
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          wranglerVersion: "4.112.0"
-          packageManager: npm
-          workingDirectory: deploy
+          run-id: ${{ github.event.workflow_run.id }}
           command: versions upload
+          api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       # wrangler-action's `deployment-url` output is not populated for
       # `versions upload`, so parse the preview URL out of the command output.
@@ -239,14 +198,21 @@ jobs:
               await github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body });
             }
 
-  # ── Production ─────────────────────────────────────────────────────────────
+  # ── Staging ────────────────────────────────────────────────────────────────
+  # Every green run on main lands here: pushes, dispatches (roadmap-sync.yml's
+  # among them) and the nightly run, which redeploys so staging's docs pick up
+  # its fresh test status. Production is release.yml's job, not this one's.
+  #
   # The event-type clause is load-bearing: a fork PR opened from a branch literally
   # named `main` has head_branch == 'main', but its event is `pull_request`.
-  # Requiring push/workflow_dispatch keeps production maintainer-only.
+  # Requiring push/workflow_dispatch/schedule keeps staging maintainer-only.
   #
-  # `schedule` is the nightly full run, which deploys so the docs pick up its
-  # fresh test status.
-  production:
+  # Same concurrency group as deploy-staging.yml, so a manual staging deploy and
+  # this one queue instead of racing.
+  #
+  # Staging is password-protected (workers/staging-gate.js). The deploy uploads
+  # the STAGING_PASSWORD secret with it, and fails if the secret is not set.
+  staging:
     needs: check
     if: >
       needs.check.outputs.site == 'true' &&
@@ -257,60 +223,17 @@ jobs:
        github.event.workflow_run.event == 'schedule')
     runs-on: ubuntu-latest
     concurrency:
-      group: production-deploy
+      group: staging-deploy
       cancel-in-progress: false
     steps:
       - name: Checkout base config
         uses: actions/checkout@v4
 
-      # wrangler (below) requires Node >= 22.
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - name: Deploy staging
+        uses: ./.github/actions/deploy-site
         with:
-          node-version: 22
-
-      - name: Download site artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: site
-          path: deploy/_site
           run-id: ${{ github.event.workflow_run.id }}
-          github-token: ${{ github.token }}
-
-      # wrangler-action installs wrangler with `npm install` inside its working
-      # directory. Pointed at the repo root that fails outright: the root
-      # package.json declares `workspace:*` dependencies that only pnpm
-      # understands, and npm aborts with EUNSUPPORTEDPROTOCOL before it ever
-      # reaches the registry. So wrangler runs from a directory holding nothing
-      # but the config and the assets. Safe because this is an assets-only
-      # Worker: wrangler.jsonc declares no `main`, so there is nothing to bundle
-      # and no dependency of ours to resolve.
-      #
-      # The package.json below is the part that actually does the work, and
-      # leaving it out is why the first attempt at this failed exactly as before.
-      # An empty directory does not make npm install *there*: with no manifest in
-      # the working directory npm walks UP the tree looking for one, finds the
-      # workspace root two levels above, and resolves against the very file we
-      # were trying to get away from. A private stub stops the search at
-      # `deploy/`, which is the whole trick — there is nothing else it needs to
-      # contain, and wrangler never reads it.
-      - name: Stage the deploy directory
-        run: |
-          cp wrangler.jsonc deploy/
-          cat > deploy/package.json <<'JSON'
-          {
-            "name": "uiorganized-deploy",
-            "private": true,
-            "description": "Stops npm resolving against the pnpm workspace root. Not published, not a workspace member."
-          }
-          JSON
-
-      - name: Deploy production
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          wranglerVersion: "4.112.0"
-          packageManager: npm
-          workingDirectory: deploy
-          command: deploy
+          command: deploy --env staging
+          api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          staging-password: ${{ secrets.STAGING_PASSWORD }}

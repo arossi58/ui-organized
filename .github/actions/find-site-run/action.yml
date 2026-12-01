@@ -1,0 +1,85 @@
+name: Find the site CI built
+description: >
+  Finds the newest green CI run on main for one commit that still holds its
+  `site` artifact. Release and Promote to production deploy that artifact, the
+  one staging was given, instead of building the site a second time. What
+  reaches uiorganized.com is then exactly what was checked on staging.
+
+  Only runs on main count: push, dispatch and the nightly run. A pull_request
+  run is never picked. Its output came from code nobody has merged, and it was
+  built without the repository variables (analytics, contact form, Turnstile).
+
+inputs:
+  sha:
+    description: Full commit sha on main.
+    required: true
+  required:
+    description: >
+      "true" fails the step when no such run exists. "false" sets an empty
+      run-id and leaves the decision to the caller.
+    required: false
+    default: "true"
+  github-token:
+    description: Token that can read Actions runs and artifacts (actions:read).
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  run-id:
+    description: The CI run id whose `site` artifact to deploy. Empty when none was found.
+    value: ${{ steps.find.outputs.run-id }}
+
+runs:
+  using: composite
+  steps:
+    - name: Find the CI run
+      id: find
+      uses: actions/github-script@v7
+      env:
+        SHA: ${{ inputs.sha }}
+        REQUIRED: ${{ inputs.required }}
+      with:
+        github-token: ${{ inputs.github-token }}
+        script: |
+          const { owner, repo } = context.repo;
+          const sha = process.env.SHA;
+          const runs = (
+            await github.paginate(github.rest.actions.listWorkflowRuns, {
+              owner, repo, workflow_id: 'ci.yml', head_sha: sha, per_page: 100,
+            })
+          )
+            .filter((run) => run.head_branch === 'main' && run.event !== 'pull_request')
+            .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+          // Newest first, so a nightly run of the same commit (fresher test
+          // status) wins over the push that first built it.
+          for (const run of runs.filter((r) => r.conclusion === 'success')) {
+            const { data } = await github.rest.actions.listWorkflowRunArtifacts({
+              owner, repo, run_id: run.id, name: 'site',
+            });
+            if (data.artifacts.some((artifact) => !artifact.expired)) {
+              core.info(`Using the site from CI run ${run.id} (${run.event}): ${run.html_url}`);
+              core.setOutput('run-id', String(run.id));
+              return;
+            }
+          }
+
+          // Say why, because "no run" covers three different situations.
+          const pending = runs.find((r) => r.status !== 'completed');
+          const failed = runs.find((r) => r.conclusion && r.conclusion !== 'success');
+          const reason = pending
+            ? `CI for this commit is still running (${pending.html_url}). Staging updates when it passes.`
+            : runs.some((r) => r.conclusion === 'success')
+              ? 'Its CI run passed, but the site artifact has expired. If this is still main\'s head, dispatch CI on main (full unticked) to rebuild it.'
+              : failed
+                ? `CI for this commit ended "${failed.conclusion}" (${failed.html_url}).` +
+                  (failed.conclusion === 'cancelled'
+                    ? ' A newer push to main cancels the older run, so this commit never got a site; use the newer one.'
+                    : '')
+                : 'CI has not run on main for this commit. Is it main\'s head, or was it ever?';
+          const message =
+            `No green CI run on main has a site for ${sha}. ${reason} ` +
+            'Nothing has been deployed or published. Run this workflow again once that is fixed.';
+          core.setOutput('run-id', '');
+          if (process.env.REQUIRED === 'true') core.setFailed(message);
+          else core.notice(message);

@@ -8,18 +8,21 @@ name: CI
 # The trusted counterpart (ci-report.yml) runs on `workflow_run` after this
 # completes, holds the Cloudflare credentials, and does the deploying/commenting.
 #
-# The `push: [main]` trigger is required for production: a successful main run
-# uploads the artifact that ci-report.yml deploys to production. `roadmap-sync.yml`
-# also dispatches this workflow to redeploy the site with fresh roadmap.json.
+# The `push: [main]` trigger is required for staging and production: a
+# successful main run uploads the `site` artifact that ci-report.yml deploys to
+# staging, and that release.yml later promotes, unchanged, to production when it
+# publishes (deploy-production.yml). `roadmap-sync.yml` also dispatches this
+# workflow to put a fresh roadmap.json on staging.
 #
 # ── How much each run tests ──────────────────────────────────────────────────
 #   pull_request   the components the PR's diff can reach (affected.mjs).
 #                  A draft runs nothing until it is marked ready for review.
 #   push to main   nothing, when the merged PR's own run already tested this
 #                  exact tree; otherwise the diff since main was last green
-#                  (last-green.mjs). Either way the site is rebuilt and deployed.
+#                  (last-green.mjs). Either way the site is rebuilt and deployed
+#                  to staging.
 #   schedule       everything, nightly, unless main has not changed since its
-#                  last full run. This is what keeps the production docs' test
+#                  last full run. This is what keeps the deployed docs' test
 #                  status complete; see "Use main's last full status" below.
 #   dispatch       everything, unless `full` is unticked (roadmap-sync does).
 #
@@ -569,7 +572,7 @@ jobs:
           retention-days: 7
 
       # A full run on main that passed every blocking gate is what later main
-      # runs build the production docs from (below). Keyed by commit, which is
+      # runs build the deployed docs from (below). Keyed by commit, which is
       # also how the nightly run knows main has not moved since. Not a baseline
       # re-render: its visual gate updated snapshots instead of measuring them.
       - name: Keep this run as main's full status
@@ -586,7 +589,7 @@ jobs:
           key: test-status-full-${{ github.sha }}
 
       # A narrowed or skipped run measured only part of the library, and the
-      # production docs show every component's results. Publishing this run's
+      # deployed docs show every component's results. Publishing this run's
       # file would blank the rest; instead the site gets the status of main's
       # last full run, real results at a named commit, which the page states.
       # That is at most a day old, because of the nightly run. With nothing
@@ -611,8 +614,9 @@ jobs:
           echo "::warning::committed manifest/test-status.json. Dispatch CI (full) to refresh it."
 
       # Storybook is already built, so it is not rebuilt here. Skipped when a
-      # blocking job failed: neither the preview nor production deploys a red
-      # run, so the site would be built for nobody.
+      # blocking job failed: neither the preview nor staging deploys a red
+      # run, and a release won't promote one, so the site would be built for
+      # nobody.
       - name: Build and assemble site
         if: ${{ !contains(needs.*.result, 'failure') }}
         uses: ./.github/actions/build-site
@@ -624,6 +628,10 @@ jobs:
 
       # Consumed by ci-report.yml via cross-workflow download. include-hidden-files
       # is required or the assembled _site/.assetsignore (a dotfile) is dropped.
+      #
+      # A main run's artifact is also what release.yml promotes to production,
+      # possibly weeks later, so it is kept for 30 days. Past that a release
+      # stops before publishing and asks for CI to be dispatched again.
       - name: Upload site artifact
         if: ${{ !contains(needs.*.result, 'failure') }}
         uses: actions/upload-artifact@v4
@@ -632,7 +640,7 @@ jobs:
           path: _site
           include-hidden-files: true
           if-no-files-found: error
-          retention-days: 7
+          retention-days: ${{ github.event_name == 'pull_request' && 7 || 30 }}
 
   ci-ok:
     name: CI passed

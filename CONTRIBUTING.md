@@ -107,9 +107,26 @@ the dangerous fork-PR trigger that would do so).
 
 ## Deployments
 
-Merges to `main` deploy to production (`uiorganized.com`); staging
-(`staging.uiorganized.com`) is deployed manually. See
-[`docs/deployment.md`](docs/deployment.md) for the full environment map and trust model.
+| Environment    | URL                                   | Updated by                          |
+| -------------- | ------------------------------------- | ----------------------------------- |
+| **Production** | `uiorganized.com`                     | A Release run that publishes to npm |
+| **Staging**    | `staging.uiorganized.com`             | Every green CI run on `main`        |
+| **Preview**    | a `*.workers.dev` URL in a PR comment | Every PR, after CI passes           |
+
+Production changes only when packages are published, so the docs never describe a
+component or prop that npm doesn't have yet. Whatever has merged since the last release
+is on staging. Production is never rebuilt: a release promotes the `site` artifact CI
+built for that commit, the same one staging was given
+([`deploy-production.yml`](.github/workflows/deploy-production.yml)).
+[`deploy-staging.yml`](.github/workflows/deploy-staging.yml) puts any branch on staging
+by hand, until the next green run on `main` replaces it.
+
+Staging is password-protected, because it shows work that hasn't been released. The
+browser asks for a username and password: any username works, and the password is the
+`STAGING_PASSWORD` repository secret, so ask a maintainer for it. The gate is
+[`workers/staging-gate.js`](workers/staging-gate.js). Every staging deploy uploads the
+secret to it, and refuses to deploy when the secret isn't set. To change the password,
+update the secret, then run **Deploy staging** (or wait for the next green run on `main`).
 
 ## Releases
 
@@ -120,19 +137,34 @@ your change affects a published package, add a changeset:
 pnpm changeset
 ```
 
-After a release is published, refresh the release dates the docs site reads.
-Publishing pushes one git tag per package, and those tags are the only record of
-_when_ a release happened — Changesets writes no dates into `CHANGELOG.md`. CI
-checks out shallow, so the dates are committed rather than read at build time:
+To release, from the Actions tab:
+
+1. Run **Release**. With changesets pending, it opens or updates the "Version Packages"
+   PR, which bumps versions, writes changelogs and dates each new version.
+2. Merge that PR and wait for its CI run to update staging. Check the release there.
+3. Run **Release** again. It stops before publishing unless a green CI run on `main` has
+   built a site for this commit. Then it publishes to npm, confirms the registry has every
+   version, and promotes that site to production.
+
+If the promote fails after the publish succeeded, re-run the failed `deploy-site` job,
+or run **Promote to production** with the release commit's sha. Promote to production
+also ships a docs-only fix without a release, but anything merged to `main` since the
+last release goes with it. The run warns when that includes pending changesets.
+
+[The changelog page](https://uiorganized.com/docs/foundations/changelog) dates each
+release from `manifest/release-dates.json`. Publishing pushes one git tag per package,
+and those tags are the real record of _when_ a release happened, since Changesets writes
+no dates into `CHANGELOG.md`. The tags don't exist until the publish, which comes after
+production's site was built, so `pnpm version-packages` writes today's date for each
+version it bumps. After publishing, swap those for the tag dates:
 
 ```bash
 git pull --tags
 pnpm generate:release-dates   # → manifest/release-dates.json
 ```
 
-Skipping it isn't fatal: the new release simply appears on
-[the changelog page](https://uiorganized.com/docs/foundations/changelog) without a
-date until someone runs it.
+That only changes anything when the publish fell on a different day from the Version
+Packages PR, and the correction reaches production with the next release.
 
 ## Roadmap
 

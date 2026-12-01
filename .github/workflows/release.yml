@@ -2,13 +2,19 @@ name: Release
 
 # Manual release via Changesets — runs ONLY when you trigger it by hand
 # (GitHub repo → Actions tab → "Release" → "Run workflow"). Pushing code to
-# main never publishes; code deploys and npm releases are fully decoupled.
+# main never publishes. It deploys staging (ci-report.yml), and production
+# waits for this workflow.
 #
 # When you run it:
 #   - if there are unreleased changesets in .changeset/, it opens/updates a
 #     "Version Packages" PR (bumps versions + changelogs) and does NOT publish;
 #   - if there are none (versions already bumped), it publishes the changed
-#     packages to npm and pushes their git tags.
+#     packages to npm, pushes their git tags, and then promotes this commit's
+#     site to production (deploy-production.yml). That is what keeps
+#     uiorganized.com and npm on the same release.
+#
+# So a release is: Run → merge the Version Packages PR → wait for CI to update
+# staging → Run again.
 #
 # Requires repo secret NPM_TOKEN — an npm automation token for a member of the
 # @ui-organized org. Settings → Secrets and variables → Actions → New secret.
@@ -23,15 +29,41 @@ permissions:
   contents: write # push the Version Packages branch and git tags
   pull-requests: write # open/update the Version Packages PR
   id-token: write # allow npm provenance if enabled
+  actions: read # find the CI run that built this commit's site
 
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      published: ${{ steps.changesets.outputs.published }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      # changesets/action publishes exactly when .changeset/ holds no entries
+      # besides README.md, so the same count tells this run which path it is on.
+      - name: Is this run publishing?
+        id: mode
+        run: |
+          pending=$(find .changeset -maxdepth 1 -name '*.md' ! -name README.md | wc -l | tr -d ' ')
+          echo "pending=$pending" >> "$GITHUB_OUTPUT"
+          if [ "$pending" -eq 0 ]; then
+            echo "No pending changesets: this run publishes, then promotes the site."
+          else
+            echo "$pending pending changeset(s): this run opens or updates the Version Packages PR."
+          fi
+
+      # The site goes to production straight after the publish, so it has to
+      # exist first. Without a green CI run on main for this commit, stop here,
+      # before anything reaches npm, rather than publish packages whose docs
+      # can't follow. This also means a red main can no longer be published.
+      - name: Find the site CI built for this commit
+        if: steps.mode.outputs.pending == '0'
+        uses: ./.github/actions/find-site-run
+        with:
+          sha: ${{ github.sha }}
 
       # pnpm version comes from the "packageManager" field in package.json.
       - name: Install pnpm
@@ -73,3 +105,15 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: node scripts/check-published.mjs
+
+  # Production follows the publish, from the artifact staging was given. It
+  # runs only once check-published (above) has confirmed npm has everything. If
+  # it fails, npm is already done: re-run this job, or dispatch "Promote to
+  # production" with this commit's sha.
+  deploy-site:
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    uses: ./.github/workflows/deploy-production.yml
+    with:
+      sha: ${{ github.sha }}
+    secrets: inherit

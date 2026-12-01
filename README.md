@@ -54,13 +54,15 @@ Versioning and publishing are managed with [Changesets](https://github.com/chang
 
 ```sh
 pnpm changeset            # describe a change → creates a .changeset/*.md entry
-pnpm version-packages     # apply changesets: bump versions + changelogs
+pnpm version-packages     # apply changesets: bump versions, changelogs + release dates
 pnpm release              # build all, then publish changed packages to npm
 ```
 
 Publishing requires being a member of the `@ui-organized` npm org and being
-authenticated (`npm login`). In CI, set the `NPM_TOKEN` secret — the release
-workflow opens a "Version Packages" PR and publishes on merge.
+authenticated (`npm login`). In CI, set the `NPM_TOKEN` secret. The manual Release
+workflow opens a "Version Packages" PR; run it again once that has merged and it
+publishes to npm and deploys the docs site to production in the same run. See
+[Releases](CONTRIBUTING.md#releases).
 
 ## License
 
