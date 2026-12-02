@@ -1,6 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { DEFAULT_PALETTE, refreshDesignSystemColors } from './constants/defaultPalette';
 import { loadPresetDefinition, PRESET_REGISTRY } from './constants/presets';
+import { useSavedThemes } from '../theme-builder/utils/savedThemes';
+import {
+  mainStop,
+  paletteFromTheme,
+  resetStopsFromTheme,
+  reviveCollection,
+  syncThemeCollections,
+} from './utils/themeCollections';
 import { usePaletteGeneration } from './hooks/usePaletteGeneration';
 import { rgbToOklch, hexToRgb, oklchToRgbGamutMapped, rgbToHex, rgbToHsl } from './utils/colorConversions';
 import { getColorNameFromHSL, getStopNames, formatColorValue as _formatColorValue } from './utils/naming';
@@ -74,6 +82,12 @@ const ColorPaletteGenerator = ({ collectionsView = false }) => {
   const [activeCollectionId, setActiveCollectionId] = useState(1);
   const [collectionNextId, setCollectionNextId] = useState(2);
 
+  // Themes saved in the Theme Builder each get a linked collection (see
+  // utils/themeCollections). Hiding one records which save was hidden here, so a
+  // newer save of that theme brings it back.
+  const savedThemes = useSavedThemes();
+  const [dismissedThemes, setDismissedThemes] = useState({});
+
   const palettes = usePaletteGeneration(
     baseColors,
     numStops,
@@ -139,12 +153,14 @@ const ColorPaletteGenerator = ({ collectionsView = false }) => {
     setActiveCollectionId(id);
   };
 
-  const createCollection = (name, palette, presetId) => {
+  // `link` ties the collection to its source: `{ presetId }` for a design-system
+  // preset, `{ themeId, themeSavedAt }` for a saved theme.
+  const createCollection = (name, palette, link) => {
     const snap = snapshotPalette();
     const id = collectionNextId;
     const newPalette = palette || makeNewPalette();
     const trimmedName = typeof name === 'string' ? name.trim() : '';
-    const newCollection = { id, name: trimmedName || `Collection ${id}`, palette: newPalette, presetId };
+    const newCollection = { id, name: trimmedName || `Collection ${id}`, palette: newPalette, ...link };
     setCollections(prev =>
       prev.map(c => (c.id === activeCollectionId ? { ...c, palette: snap } : c)).concat(newCollection)
     );
@@ -159,6 +175,12 @@ const ColorPaletteGenerator = ({ collectionsView = false }) => {
 
   const deleteCollection = (id) => {
     if (collections.length <= 1) return;
+    const target = collections.find(c => c.id === id);
+    // A theme's collection is only hidden: the theme itself lives on in the
+    // Theme Builder, and saving it again brings the collection back.
+    if (target?.themeId) {
+      setDismissedThemes(prev => ({ ...prev, [target.themeId]: target.themeSavedAt }));
+    }
     const remaining = collections.filter(c => c.id !== id);
     setCollections(remaining);
     if (id === activeCollectionId) {
@@ -215,12 +237,14 @@ const ColorPaletteGenerator = ({ collectionsView = false }) => {
     }
     const def = await loadPresetDefinition(presetId);
     if (!def || !Array.isArray(def.colors) || def.colors.length === 0) return;
-    createCollection(def.label, buildPaletteFromPreset(def), presetId);
+    createCollection(def.label, buildPaletteFromPreset(def), { presetId });
   };
 
   // Persistence: load saved state on mount, then save on every change.
-  // State is stored in localStorage.
-  const hydratedRef = useRef(false);
+  // State is stored in localStorage. `hydrated` is state, not a ref, so effects
+  // that depend on it (saving, theme sync) run only once hydration's own state
+  // updates have been committed, never against the initial collections.
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try {
@@ -232,27 +256,15 @@ const ColorPaletteGenerator = ({ collectionsView = false }) => {
           if (typeof s.displayFormat === 'string') setDisplayFormat(s.displayFormat);
           if (typeof s.contrastMethod === 'string') setContrastMethod(s.contrastMethod);
           if (typeof s.exportFormat === 'string') setExportFormat(s.exportFormat);
+          if (s.dismissedThemes && typeof s.dismissedThemes === 'object' && !Array.isArray(s.dismissedThemes)) {
+            setDismissedThemes(s.dismissedThemes);
+          }
 
           if (Array.isArray(s.collections) && s.collections.length > 0) {
             // New format: a list of collections, each with a stored palette.
-            const cols = s.collections
-              .filter(c => c && typeof c === 'object' && c.palette)
-              .map(c => {
-                const presetId = typeof c.presetId === 'string' ? c.presetId : undefined;
-                // Design-system colors are stored as hex snapshots; bring any
-                // untouched ones up to today's ramps. Preset collections hold
-                // published third-party scales and are never refreshed.
-                const palette =
-                  !presetId && Array.isArray(c.palette.baseColors)
-                    ? { ...c.palette, baseColors: refreshDesignSystemColors(c.palette.baseColors) }
-                    : c.palette;
-                return {
-                  id: c.id,
-                  name: typeof c.name === 'string' ? c.name : 'Collection',
-                  palette,
-                  presetId,
-                };
-              });
+            // Untouched design-system colors are brought up to today's ramps;
+            // preset and theme collections are not (see reviveCollection).
+            const cols = s.collections.map(reviveCollection).filter(Boolean);
             if (cols.length > 0) {
               const activeId = cols.find(c => c.id === s.activeCollectionId) ? s.activeCollectionId : cols[0].id;
               const active = cols.find(c => c.id === activeId) || cols[0];
@@ -289,11 +301,35 @@ const ColorPaletteGenerator = ({ collectionsView = false }) => {
       // Ignore malformed stored state; start fresh.
     }
     // Enable saving once hydration has run (even if there was no stored state).
-    hydratedRef.current = true;
+    setHydrated(true);
   }, []);
 
+  // Keep theme collections in step with the Theme Builder's saved themes: on
+  // load, and whenever a theme is saved or deleted (in this tab or another).
   useEffect(() => {
-    if (!hydratedRef.current) return;
+    if (!hydrated) return;
+    const snap = snapshotPalette();
+    const current = collections.map(c => (c.id === activeCollectionId ? { ...c, palette: snap } : c));
+    const result = syncThemeCollections(current, savedThemes, { dismissedThemes, nextId: collectionNextId });
+    if (!result.changed) return;
+    setCollections(result.collections);
+    setCollectionNextId(result.nextId);
+    setDismissedThemes(result.dismissedThemes);
+    const active = result.collections.find(c => c.id === activeCollectionId);
+    if (!active) {
+      // The active collection's theme was deleted (and it had no edits).
+      applyPalette(result.collections[0].palette);
+      setActiveCollectionId(result.collections[0].id);
+    } else if (active.palette !== snap) {
+      // Its theme was saved again: show the refreshed colors.
+      applyPalette(active.palette);
+    }
+    // Runs on theme changes only; the collections it reads are current then.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [savedThemes, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
     // Serialize all collections, with the active one's palette taken from the
     // live working state.
     const palette = snapshotPalette();
@@ -302,6 +338,7 @@ const ColorPaletteGenerator = ({ collectionsView = false }) => {
       version: 2,
       collections: collectionsToSave,
       activeCollectionId,
+      dismissedThemes,
       displayFormat,
       contrastMethod,
       exportFormat,
@@ -318,7 +355,7 @@ const ColorPaletteGenerator = ({ collectionsView = false }) => {
     baseColors, selectedColorId, numStops, mainStopIndex, colorMode, easingType,
     namingSystem, customIncrement, lightest, darkest, displayFormat, contrastMethod,
     exportFormat, preservePerceptualBrightness, nextId,
-    collections, activeCollectionId,
+    collections, activeCollectionId, dismissedThemes, hydrated,
   ]);
 
   const addBaseColor = () => {
@@ -458,7 +495,24 @@ const ColorPaletteGenerator = ({ collectionsView = false }) => {
     setNextId(startId);
   };
 
+  // The saved theme behind the active collection, when it is linked to one.
+  const activeTheme = activeCollection?.themeId
+    ? savedThemes.find(t => t.id === activeCollection.themeId)
+    : undefined;
+
   const resetColorStops = (id) => {
+    const current = baseColors.find(c => c.id === id);
+    if (current?.themeGroup) {
+      // A theme color resets to the theme's ramp, never to a UI Organized one
+      // that happens to share its id.
+      const stops = resetStopsFromTheme(current, activeTheme);
+      if (stops) {
+        setBaseColors(baseColors.map(c =>
+          c.id === id ? { ...c, color: mainStop(stops), customStops: stops } : c
+        ));
+      }
+      return;
+    }
     const original = DEFAULT_PALETTE.find(c => c.id === id);
     if (original) {
       setBaseColors(baseColors.map(c =>
@@ -474,12 +528,34 @@ const ColorPaletteGenerator = ({ collectionsView = false }) => {
   };
 
   const selectedColor = baseColors.find(c => c.id === selectedColorId);
+  // Reset appears once a color's stops have been edited away, and only when
+  // there is something to reset to.
+  const canResetStops = !!selectedColor && !selectedColor.customStops && (
+    selectedColor.themeGroup
+      ? !!resetStopsFromTheme(selectedColor, activeTheme)
+      : !!DEFAULT_PALETTE.find(c => c.id === selectedColor.id)
+  );
 
   // ── Collections-view navigation (marketing layout only) ──────────────────
   // Presets that don't yet have a collection — shown as openable rows in the
   // overview alongside the existing collections.
   const loadedPresetIds = new Set(collections.map(c => c.presetId).filter(Boolean));
   const availablePresets = PRESET_REGISTRY.filter(p => !loadedPresetIds.has(p.id));
+  // Saved themes whose collection was hidden, offered back the same way.
+  const hiddenThemes = savedThemes.filter(t => t.id in dismissedThemes);
+
+  // Reopen a hidden theme: a fresh collection from its latest save.
+  const openTheme = (themeId) => {
+    const theme = savedThemes.find(t => t.id === themeId);
+    const palette = theme && paletteFromTheme(theme);
+    if (!palette) return;
+    setDismissedThemes(prev => {
+      const { [themeId]: _hidden, ...rest } = prev;
+      return rest;
+    });
+    createCollection(theme.name, palette, { themeId: theme.id, themeSavedAt: theme.savedAt });
+    setView('editor');
+  };
 
   const openCollection = (id) => { switchCollection(id); setView('editor'); };
   const openPreset = async (id) => { await loadPreset(id); setView('editor'); };
@@ -499,8 +575,10 @@ const ColorPaletteGenerator = ({ collectionsView = false }) => {
           activeCollectionId={activeCollectionId}
           liveBaseColors={baseColors}
           availablePresets={availablePresets}
+          hiddenThemes={hiddenThemes}
           onOpenCollection={openCollection}
           onOpenPreset={openPreset}
+          onOpenTheme={openTheme}
           onNewCollection={newCollection}
         />
       </div>
@@ -549,6 +627,7 @@ const ColorPaletteGenerator = ({ collectionsView = false }) => {
           updateBaseColor={updateBaseColor}
           updateBaseColorName={updateBaseColorName}
           resetColorStops={resetColorStops}
+          canResetStops={canResetStops}
           onUndoColor={() => undoColorChange(selectedColorId)}
           canUndoColor={canUndoColor(selectedColorId)}
           onColorEditStart={() => { colorEditRef.current = { id: null, t: 0 }; }}

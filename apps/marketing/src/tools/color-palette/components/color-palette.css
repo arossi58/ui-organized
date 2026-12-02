@@ -166,6 +166,9 @@
   flex: 1;
   min-width: 0;
 }
+.cp-rail-item__tag {
+  flex-shrink: 0;
+}
 .cp-rail-item__actions {
   display: flex;
   align-items: center;

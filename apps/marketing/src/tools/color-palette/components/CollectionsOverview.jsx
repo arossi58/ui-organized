@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Button, Icon } from "@ui-organized/react";
 import { loadPresetDefinition } from "../constants/presets";
+import { paletteFromTheme } from "../utils/themeCollections";
 import { LINKS } from "../../../lib/links";
 import SwatchStrip from "./SwatchStrip";
 
@@ -58,16 +59,20 @@ const PresetRow = ({ preset, onOpen }) => {
 
 /**
  * Landing view for the Color Palette tool's collections. Shows the user's
- * collections (starting with UI Organized) plus the built-in design-system
- * presets as full-width swatch bands. Clicking a row opens it in the editor.
+ * collections (starting with UI Organized, then one per theme saved in the Theme
+ * Builder) plus the built-in design-system presets as full-width swatch bands.
+ * Clicking a row opens it in the editor. Theme collections the user hid are
+ * offered back at the end, like presets that haven't been opened.
  */
 const CollectionsOverview = ({
   collections,
   activeCollectionId,
   liveBaseColors,
   availablePresets,
+  hiddenThemes = [],
   onOpenCollection,
   onOpenPreset,
+  onOpenTheme,
   onNewCollection,
 }) => {
   const swatchesFor = (c) => {
@@ -83,7 +88,7 @@ const CollectionsOverview = ({
             <h1 className="cp-overview__title">Collections</h1>
             <p className="cp-overview__subtitle">
               Pick a collection to open it in the editor. Start from UI Organized, a design-system
-              preset, or one of your own.
+              preset, one of your own, or a theme you saved in the Theme Builder.
             </p>
           </div>
           <div className="cp-overview__header-actions">
@@ -113,9 +118,22 @@ const CollectionsOverview = ({
               <Row
                 key={`col-${c.id}`}
                 title={c.name}
-                subtitle={`${colors.length} colors`}
+                subtitle={c.themeId ? `${colors.length} colors · Theme` : `${colors.length} colors`}
                 colors={colors}
                 onClick={() => onOpenCollection(c.id)}
+              />
+            );
+          })}
+
+          {hiddenThemes.map((t) => {
+            const colors = (paletteFromTheme(t)?.baseColors ?? []).map((x) => x.color);
+            return (
+              <Row
+                key={`theme-${t.id}`}
+                title={t.name}
+                subtitle={`${colors.length} colors · Hidden theme`}
+                colors={colors}
+                onClick={() => onOpenTheme(t.id)}
               />
             );
           })}

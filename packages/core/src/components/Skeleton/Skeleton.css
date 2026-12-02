@@ -1,10 +1,19 @@
 /* ─── Skeleton ────────────────────────────────────────────────────────────── */
 
+/* Both colours are the theme's ink at low alpha rather than fixed ramp steps,
+   so the placeholder is a faint tint of whatever surface it sits on and flips
+   with the mode: a pale grey on light surfaces, a lifted grey on dark ones.
+   The highlight is extra ink laid over the fill, so the sweep reads on every
+   surface in both modes. A surface-coloured highlight would punch a dark hole
+   through the fill on a dark secondary surface. */
 .skeleton {
+  --skeleton-fill: color-mix(in srgb, var(--color-content-primary) 9%, transparent);
+  --skeleton-highlight: color-mix(in srgb, var(--color-content-primary) 7%, transparent);
+
   display: block;
   position: relative;
   overflow: hidden;
-  background-color: var(--color-interactive-inactive-01);
+  background-color: var(--skeleton-fill);
   border-radius: var(--border-radius-02);
 }
 
@@ -35,6 +44,9 @@
 
 /* ─── Shimmer ─────────────────────────────────────────────────────────────── */
 
+/* A soft gradient band sweeps across, then rests off-element for the last
+   quarter of the cycle so the placeholder settles between passes instead of
+   pulsing continuously. Transform-only, so it stays on the compositor. */
 .skeleton--animated::after {
   content: "";
   position: absolute;
@@ -42,14 +54,18 @@
   transform: translateX(-100%);
   background: linear-gradient(
     90deg,
-    transparent,
-    var(--color-interactive-ui-hover),
-    transparent
+    transparent 0%,
+    var(--skeleton-highlight) 50%,
+    transparent 100%
   );
-  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+  animation: skeleton-shimmer 2s ease-in-out infinite;
 }
 
 @keyframes skeleton-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  75%,
   100% {
     transform: translateX(100%);
   }
