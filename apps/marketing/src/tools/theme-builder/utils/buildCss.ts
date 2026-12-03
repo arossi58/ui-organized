@@ -8,6 +8,7 @@
  */
 
 import { resolveSemanticColors } from "@ui-organized/utils";
+import { inverseToneBlocks } from "@ui-organized/tokens";
 import {
   computeTypographyVars,
   computeSpacingVars,
@@ -45,6 +46,8 @@ function block(selector: string, vars: CSSVarMap): string {
  *                           component aliases, layout constants)
  *   [data-theme="light"]  → light semantic colors
  *   [data-theme="dark"]   → dark semantic colors
+ *   [data-tone="inverse"] → the other mode's colors, for an inverse section
+ *                           (`inverseToneBlocks`, after the mode blocks)
  *
  * All three selectors have identical specificity, so the mode blocks win on
  * source order — which is also why this file must be imported *after* any
@@ -120,5 +123,6 @@ export function buildThemeCss(state: BuilderState): string {
   }
 
   blocks.push(block('[data-theme="light"]', light), block('[data-theme="dark"]', dark));
+  blocks.push(...inverseToneBlocks(byMode, rootMode, { system: defaultMode === "system" }));
   return blocks.join("\n\n") + "\n";
 }

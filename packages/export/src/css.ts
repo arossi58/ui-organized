@@ -9,7 +9,7 @@ import {
   type TokenResolution,
 } from "@ui-organized/resolver";
 import { applyOverrides } from "@ui-organized/token-io";
-import { globalConstantVars } from "@ui-organized/tokens";
+import { globalConstantVars, inverseToneBlock } from "@ui-organized/tokens";
 
 /**
  * Resolves a project document into CSS custom properties.
@@ -89,6 +89,15 @@ export function exportCss(doc: ProjectDocument, options: ExportCssOptions = {}):
   for (const mode of modes) {
     const decls = perMode.get(mode)!;
     if (decls.length > 0) css += `\n[data-theme="${mode}"] {\n${decls.join("\n")}\n}\n`;
+  }
+  // Inverse tone: with both a light and a dark mode, an element with
+  // data-tone="inverse" takes the other mode's values. :root holds only the
+  // values every mode shares, so a page with no data-theme has no mode to invert.
+  const light = perMode.get("light");
+  const dark = perMode.get("dark");
+  if (light?.length && dark?.length) {
+    css += `\n${inverseToneBlock("light", light)}\n`;
+    css += `\n${inverseToneBlock("dark", dark)}\n`;
   }
   return css;
 }

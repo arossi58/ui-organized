@@ -6,6 +6,7 @@ import {
   checkFontsPresent,
   checkFontWeights,
   checkIconAdapter,
+  checkInverseTone,
   checkTokenCoverage,
   targetFramework,
   type Finding,
@@ -243,6 +244,7 @@ async function applyTheme(options: Options): Promise<number> {
   const findings: Finding[] = [
     ...target.findings,
     ...checkTokenCoverage(bundle, project, framework),
+    ...checkInverseTone(bundle),
     ...checkFontsPresent(bundle, fonts),
     ...(await checkFontWeights(fonts, { offline: options.offline })),
     ...checkCascade(project, plan.themeCssPath, bundle.source),

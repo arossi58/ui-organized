@@ -30,6 +30,32 @@ describe("buildCss — output structure", () => {
   });
 });
 
+describe("buildCss — inverse tone", () => {
+  const dark = ':where(:root[data-theme="light"]) [data-tone="inverse"] {';
+  const light =
+    ':where(:root[data-theme="dark"], :root:not([data-theme])) [data-tone="inverse"] {';
+
+  it("emits one inverse block per mode, after the mode blocks", () => {
+    expect(css).toContain(dark);
+    expect(css).toContain(light);
+    expect(css.indexOf(dark)).toBeGreaterThan(css.indexOf('[data-theme="light"] {'));
+    expect(css.indexOf(dark)).toBeGreaterThan(css.indexOf('[data-theme="dark"] {'));
+  });
+
+  it("gives each inverse block its mode's colours and color-scheme", () => {
+    const body = (start: string) => css.slice(css.indexOf(start)).split("}")[0]!;
+    const decls = (start: string) =>
+      body(start)
+        .split("\n")
+        .map((l) => l.trim())
+        .filter((l) => l.startsWith("--"));
+    expect(body(dark)).toContain("color-scheme: dark;");
+    expect(body(light)).toContain("color-scheme: light;");
+    expect(decls(dark)).toEqual(decls('[data-theme="dark"] {'));
+    expect(decls(light)).toEqual(decls('[data-theme="light"] {'));
+  });
+});
+
 describe("buildCss — primitive custom properties", () => {
   it("emits --brand-900 (primary brand color)", () => {
     expect(propertyNames).toContain("--brand-900");

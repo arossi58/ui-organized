@@ -144,6 +144,22 @@ const OVERRIDE = `/* src/styles/theme.css: a hand-written theme */
   --color-interactive-primary-default: #22c58b;
 }`;
 
+const INVERSE = `<section data-tone="inverse">
+  <!-- Dark on a light page, light on a dark page. -->
+</section>`;
+
+const INVERSE_OVERRIDE = `/* Your light colours: light pages, and inverse sections on dark ones. */
+[data-theme='light'],
+:where(:root[data-theme='dark'], :root:not([data-theme])) [data-tone='inverse'] {
+  --color-interactive-primary-default: #008c63;
+}
+
+/* Your dark colours: dark pages, and inverse sections on light ones. */
+[data-theme='dark'],
+:where(:root[data-theme='light']) [data-tone='inverse'] {
+  --color-interactive-primary-default: #22c58b;
+}`;
+
 const VITE_PLUGIN = `// vite.config.ts
 import { themePlugin } from '@ui-organized/react-vite'
 
@@ -248,6 +264,13 @@ export function ThemingPage() {
                     contract below. <strong>Blocks the apply</strong> and names each one. The
                     contract ships with <code>@ui-organized/core</code>, which all four libraries
                     install, so the check runs the same for each.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Inverse sections</td>
+                  <td>
+                    A two-mode theme exported before themes carried inverse rules, so an inverse
+                    section would show the default palette. Re-export to fix it.
                   </td>
                 </tr>
                 <tr>
@@ -517,6 +540,41 @@ export function ThemingPage() {
             must observe the attribute:
           </p>
           <CodeBlock code={OBSERVER} language="ts" />
+        </DocsSection>
+
+        <DocsSection
+          title="Inverse sections"
+          subtitle="One section in the page's other mode, such as a dark band on a light page."
+        >
+          <CodeBlock code={INVERSE} language="html" />
+          <p>
+            <code>data-tone="inverse"</code> gives an element the opposite of the page's mode,
+            and everything inside it follows. Unlike a <code>data-theme</code> island, it
+            follows the page: switch the page to dark and the section turns light. It needs no
+            JavaScript, because every theme stylesheet carries the rules: the shipped tokens,
+            the Theme Builder's <code>theme.css</code>, the Vite plugin and{" "}
+            <code>@ui-organized/export</code>.
+          </p>
+          <ul>
+            <li>
+              The page is <code>&lt;html&gt;</code>. Tone reads its <code>data-theme</code>,
+              not the nearest themed wrapper, and an inverse section inside another is still
+              the page's opposite, not the page's own mode.
+            </li>
+            <li>
+              An element that sets <code>data-theme</code> itself keeps that mode inside an
+              inverse section, as the terminal code block does.
+            </li>
+            <li>
+              A theme exported before these rules existed leaves inverse sections on the
+              default palette. Re-export it; the CLI warns when it finds one.
+            </li>
+          </ul>
+          <p>
+            Overriding colours by hand? Give each mode's values the matching inverse selector
+            too, or inverse sections show the default palette for the tokens you changed:
+          </p>
+          <CodeBlock code={INVERSE_OVERRIDE} language="css" />
         </DocsSection>
 
         <DocsSection title="Design ↔ code">

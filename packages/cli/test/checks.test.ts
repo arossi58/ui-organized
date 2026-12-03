@@ -14,6 +14,7 @@ import {
   checkCascade,
   checkFontsPresent,
   checkIconAdapter,
+  checkInverseTone,
   checkTokenCoverage,
   targetFramework,
 } from "../src/checks.js";
@@ -196,6 +197,35 @@ describe("token coverage", () => {
     corePackage(join(dir, "node_modules", "@ui-organized", "core"), ["--color-surface-primary", "--dimension-06"]);
     const bundle = loadBundle(bundleDir({ "theme.css": THEME }));
     expect(checkTokenCoverage(bundle, inspectProject(dir), "react")[0]!.detail).toContain("--dimension-06");
+  });
+});
+
+describe("inverse sections", () => {
+  const TWO_MODES = `${THEME}
+[data-theme="light"] { --color-surface-primary: #fff; }
+[data-theme="dark"] { --color-surface-primary: #111; }`;
+
+  it("warns about a two-mode theme exported before inverse rules", () => {
+    const bundle = loadBundle(bundleDir({ "theme.css": TWO_MODES }));
+    const [finding] = checkInverseTone(bundle);
+    expect(finding!.severity).toBe("warning");
+    expect(finding!.detail).toContain('[data-tone="inverse"]');
+    expect(finding!.detail).toMatch(/re-export/i);
+  });
+
+  it("says nothing once the theme has them", () => {
+    const css = `${TWO_MODES}
+:where(:root[data-theme="light"]) [data-tone="inverse"] { color-scheme: dark; }`;
+    expect(checkInverseTone(loadBundle(bundleDir({ "theme.css": css })))).toEqual([]);
+  });
+
+  it("doesn't ask a single-mode theme for another mode", () => {
+    expect(checkInverseTone(loadBundle(bundleDir({ "theme.css": THEME })))).toEqual([]);
+  });
+
+  it("never blocks the apply", () => {
+    const bundle = loadBundle(bundleDir({ "theme.css": TWO_MODES }));
+    expect(checkInverseTone(bundle).some((f) => f.severity === "error")).toBe(false);
   });
 });
 

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { typeSizeTokens, typeLeadingTokens } from "@ui-organized/tokens";
-import { DEFAULT_NEUTRAL_TINT } from "@ui-organized/utils";
+import { typeSizeTokens, typeLeadingTokens, inverseToneSelector } from "@ui-organized/tokens";
+import { DEFAULT_NEUTRAL_TINT, resolveSemanticColors } from "@ui-organized/utils";
 import { themeJsonToCss } from "@ui-organized/react-vite";
 import { useBuilderStore } from "../state/themeState";
 import { buildThemeTokens, buildThemeJson, buildIconsModule, buildReadme } from "./buildConfig";
@@ -279,6 +279,84 @@ describe("buildThemeCss", () => {
     expect(css).toContain("@media (prefers-color-scheme: dark)");
     expect(css).toContain(":root:not([data-theme])");
     expect(css.indexOf("@media")).toBeLessThan(css.indexOf('[data-theme="light"] {'));
+  });
+});
+
+describe("buildThemeCss — inverse tone", () => {
+  /** `--name → value` of the first block whose selector is exactly `selector`. */
+  const blockVars = (css: string, selector: string) => {
+    const start = css.indexOf(`${selector} {`);
+    expect(start, selector).toBeGreaterThanOrEqual(0);
+    const body = css.slice(start + selector.length + 2, css.indexOf("}", start));
+    return Object.fromEntries(
+      [...body.matchAll(/(--[\w-]+|color-scheme)\s*:\s*([^;]+);/g)].map((m) => [
+        m[1],
+        m[2]!.trim(),
+      ]),
+    );
+  };
+  const withoutScheme = (vars: Record<string, string>) => {
+    const { "color-scheme": _scheme, ...rest } = vars;
+    return rest;
+  };
+  const resolved = (mode: "light" | "dark") =>
+    resolveSemanticColors(mode, {
+      brandRamp: state().brandRamp,
+      neutralRamp: state().neutralRamp,
+      brandShade: state().brandShade,
+    });
+
+  for (const [defaultMode, unthemedOn] of [
+    ["light", "dark"],
+    ["dark", "light"],
+    ["system", "dark"],
+  ] as const) {
+    it(`gives inverse sections the other mode's colours (default ${defaultMode})`, () => {
+      state().setExportDefaultMode(defaultMode);
+      const css = buildThemeCss(state());
+      for (const mode of ["light", "dark"] as const) {
+        const selector = inverseToneSelector(mode, { unthemedRoot: mode === unthemedOn });
+        const inverse = blockVars(css, selector);
+        expect(inverse["color-scheme"], `${defaultMode}/${mode}`).toBe(mode);
+        expect(withoutScheme(inverse), `${defaultMode}/${mode}`).toEqual(
+          withoutScheme(blockVars(css, `[data-theme="${mode}"]`)),
+        );
+        expect(css.indexOf(`${selector} {`)).toBeGreaterThan(css.indexOf('[data-theme="dark"] {'));
+      }
+    });
+  }
+
+  it("matches resolveSemanticColors, the preview's source of truth", () => {
+    state().setExportDefaultMode("light");
+    const css = buildThemeCss(state());
+    expect(
+      withoutScheme(blockVars(css, inverseToneSelector("dark", { unthemedRoot: true }))),
+    ).toEqual(resolved("dark"));
+  });
+
+  it("gives a system page's inverse sections the light colours under a dark OS, last", () => {
+    state().setExportDefaultMode("system");
+    const css = buildThemeCss(state());
+    const media = css.lastIndexOf("@media (prefers-color-scheme: dark)");
+    const tail = css.slice(media);
+    expect(tail).toContain(':where(:root:not([data-theme])) [data-tone="inverse"] {');
+    expect(tail).toContain("color-scheme: light;");
+    expect(tail).toContain(
+      `--color-surface-primary: ${resolved("light")["--color-surface-primary"]};`,
+    );
+    // Last in the file (nothing opens after its own two blocks), so it beats the
+    // dark block's `:root:not([data-theme])` arm on order.
+    expect(tail.match(/\{/g)).toHaveLength(2);
+    expect(media).toBeGreaterThan(css.indexOf(inverseToneSelector("dark", { unthemedRoot: true })));
+  });
+
+  it("adds no media block outside system mode", () => {
+    for (const mode of ["light", "dark"] as const) {
+      state().setExportDefaultMode(mode);
+      expect(buildThemeCss(state()), mode).not.toContain(
+        ":where(:root:not([data-theme])) [data-tone",
+      );
+    }
   });
 });
 
