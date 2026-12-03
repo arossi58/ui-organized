@@ -393,3 +393,108 @@ storyTest(
     expect(new Set(rows.map((r) => r.link)).size).toBe(1);
   },
 );
+
+/** Each tier's box in a Pricing list, relative to the list. */
+const tierBoxes = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"] .block-pricing__tiers`).evaluate((ul) => {
+    const list = ul.getBoundingClientRect();
+    return [...ul.children].map((li) => {
+      const r = li.getBoundingClientRect();
+      return {
+        left: Math.round(r.left - list.left),
+        top: Math.round(r.top - list.top),
+        width: Math.round(r.width),
+      };
+    });
+  });
+
+const rowsOf = (boxes: { top: number }[]) => new Set(boxes.map((b) => b.top)).size;
+
+storyTest(
+  "components-blocks-pricing--default",
+  "keeps three plans in one column until all three fit side by side",
+  async (page) => {
+    await resize(page, 1280);
+    expect(rowsOf(await tierBoxes(page, "pricing-default"))).toBe(1);
+    // 736px of content: three across.
+    await resize(page, 800);
+    expect(rowsOf(await tierBoxes(page, "pricing-default"))).toBe(1);
+    // 560px: Grid would show two and leave one alone; one column, 32rem wide and centred.
+    await resize(page, 600);
+    const mid = await tierBoxes(page, "pricing-default");
+    expect(rowsOf(mid)).toBe(3);
+    expect(mid.map((b) => b.width)).toEqual([512, 512, 512]);
+    expect(mid.map((b) => b.left)).toEqual([24, 24, 24]);
+    // 350px: the full column.
+    await resize(page, 390);
+    const narrow = await tierBoxes(page, "pricing-default");
+    expect(narrow.map((b) => [b.left, b.width])).toEqual([
+      [0, 350],
+      [0, 350],
+      [0, 350],
+    ]);
+  },
+);
+
+storyTest(
+  "components-blocks-pricing--four-plans",
+  "puts four plans in a row, two by two, then one",
+  async (page) => {
+    for (const [width, rows] of [
+      [1280, 1],
+      [800, 2],
+      [390, 4],
+    ] as const) {
+      await resize(page, width);
+      expect(rowsOf(await tierBoxes(page, "pricing-four")), `${width}px`).toBe(rows);
+    }
+  },
+);
+
+storyTest(
+  "components-blocks-pricing--default",
+  "gives a row of plans one height, with their buttons level at the foot",
+  async (page) => {
+    await resize(page, 1280);
+    const cards = await page
+      .locator('[data-testid="pricing-default"] .block-pricing__card')
+      .evaluateAll((els) =>
+        els.map((card) => ({
+          height: Math.round(card.getBoundingClientRect().height),
+          button: Math.round(
+            card.querySelector(".block-pricing__action > *")!.getBoundingClientRect().bottom,
+          ),
+          stretched:
+            Math.round(
+              card.querySelector(".block-pricing__action > *")!.getBoundingClientRect().width,
+            ) ===
+            Math.round(card.querySelector(".block-pricing__action")!.getBoundingClientRect().width),
+        })),
+      );
+    expect(new Set(cards.map((c) => c.height)).size).toBe(1);
+    expect(new Set(cards.map((c) => c.button)).size).toBe(1);
+    expect(cards.every((c) => c.stretched)).toBe(true);
+  },
+);
+
+storyTest(
+  "components-blocks-pricing--default",
+  "switches every price with the period, by pointer and by keyboard",
+  async (page) => {
+    const block = page.locator('[data-testid="pricing-default"]');
+    const amounts = () => block.locator(".block-pricing__amount").allTextContents();
+    const badge = block.locator(".block-pricing__period .tag");
+    expect(await amounts()).toEqual(["$0", "$24", "$80"]);
+    await expect(badge).toHaveCount(0);
+
+    await block.getByRole("radiogroup", { name: "Billing period" }).getByText("Yearly").click();
+    await expect.poll(amounts).toEqual(["$0", "$19", "$64"]);
+    await expect(badge).toHaveText("Save 20%");
+    await expect(block.locator(".block-pricing__note").nth(1)).toHaveText("$228 billed yearly");
+
+    await block.locator(".block-pricing__period input[value='year']").focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect.poll(amounts).toEqual(["$0", "$24", "$80"]);
+    await expect(badge).toHaveCount(0);
+  },
+);

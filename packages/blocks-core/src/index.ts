@@ -7,6 +7,7 @@ import "./styles/grid.css";
 import "./styles/split.css";
 import "./styles/hero.css";
 import "./styles/feature-grid.css";
+import "./styles/pricing.css";
 import "./styles/heading.css";
 
 export {
@@ -33,14 +34,19 @@ export {
   blockFeatureGridStyles,
   blockGridStyles,
   blockHeroStyles,
+  blockPricingStyles,
   blockSectionStyles,
   blockSplitStyles,
   blockToneAttributes,
   featureSpanClass,
+  pricingColumns,
   type BlockContainerVariants,
   type BlockFeatureGridVariants,
   type BlockGridVariants,
   type BlockHeroVariants,
+  type BlockPricingVariants,
   type BlockSectionVariants,
   type BlockSplitVariants,
 } from "./styles.js";
+
+export { resolveTierPrice, type BlockPriceShape } from "./pricing.js";

@@ -143,6 +143,33 @@ export function featureSpanClass(
 }
 
 /**
+ * A Pricing block's root, on top of the section classes: whether the heading
+ * and the period switch centre or start at the edge.
+ */
+export const blockPricingStyles = cva("block-pricing", {
+  variants: {
+    align: {
+      start: "block-pricing--align-start",
+      center: "block-pricing--align-center",
+    },
+  },
+  defaultVariants: { align: "center" },
+});
+
+export type BlockPricingVariants = VariantProps<typeof blockPricingStyles>;
+
+/**
+ * The Grid columns for `count` tiers: one per tier, up to four.
+ *
+ * The stylesheet keeps two and three tiers in one column, at most 32rem wide,
+ * until all of them fit side by side, so a narrow section never leaves a tier
+ * alone under a row of two.
+ */
+export function pricingColumns(count: number): BlockGridColumns {
+  return Math.min(Math.max(Math.trunc(count), 1), 4) as BlockGridColumns;
+}
+
+/**
  * The attribute an inverse section carries. Only `inverse` sets one: the
  * attribute is the tokens' contract (`INVERSE_TONE` in `@ui-organized/tokens`),
  * and `default` and `subtle` are plain surfaces, styled by class.

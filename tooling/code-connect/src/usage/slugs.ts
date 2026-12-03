@@ -75,6 +75,7 @@ export const COMPONENT_SLUGS = [
   "password-input",
   "pin-input",
   "popover",
+  "pricing",
   "progress",
   "qr-code",
   "radio-card-group",

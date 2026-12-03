@@ -4,11 +4,22 @@ import { act, createRef } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Container, FeatureGrid, Grid, Hero, Section, SplitSection } from "./index.js";
-import type { FeatureItem } from "./index.js";
+import { Container, FeatureGrid, Grid, Hero, Pricing, Section, SplitSection } from "./index.js";
+import type { FeatureItem, PricingPeriod, PricingTier } from "./index.js";
 import { blockLink, blockLinkKey } from "./internal/link.js";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+// Pricing's period switch is a zag segment group, which finds its inputs by
+// escaped id and measures its indicator; jsdom has neither CSS nor
+// ResizeObserver.
+(globalThis as { CSS?: { escape(value: string): string } }).CSS ??= {
+  escape: (value) => value.replace(/[^\w-]/g, (c) => `\\${c}`),
+};
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as unknown as typeof ResizeObserver;
 
 let host: HTMLElement;
 afterEach(() => host?.remove());
@@ -527,6 +538,185 @@ describe("FeatureGrid", () => {
 
   it("hydrates its server markup without a mismatch", async () => {
     const ui = <FeatureGrid variant="cards" title="Features" items={items} />;
+    host = document.createElement("div");
+    host.innerHTML = renderToString(ui);
+    document.body.appendChild(host);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    await act(async () => {
+      hydrateRoot(host, ui);
+    });
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+});
+
+describe("Pricing", () => {
+  const periods: PricingPeriod[] = [
+    { id: "month", label: "Monthly" },
+    { id: "year", label: "Yearly", badge: "Save 20%" },
+  ];
+  const tiers: PricingTier[] = [
+    {
+      id: "starter",
+      name: "Starter",
+      description: "For one shop.",
+      price: { amount: "$0", unit: "/ month" },
+      features: ["One shop", "Daily exports"],
+      action: { label: "Start free", href: "/signup" },
+    },
+    {
+      id: "growth",
+      name: "Growth",
+      badge: "Most popular",
+      highlighted: true,
+      price: {
+        month: { amount: "$12", unit: "/ month" },
+        year: { amount: "$120", unit: "/ year", note: "Billed yearly" },
+      },
+      features: ["Five shops", "Hourly exports", "Alerts"],
+      action: { label: "Choose Growth", href: "/signup?plan=growth" },
+    },
+    {
+      id: "scale",
+      name: "Scale",
+      price: { month: { amount: "$40" } },
+      action: { label: "Talk to us", href: "/contact", intent: "tertiary" },
+    },
+  ];
+
+  const amounts = (el: HTMLElement) =>
+    [...el.querySelectorAll(".block-pricing__tier")].map(
+      (li) => li.querySelector(".block-pricing__amount")?.textContent ?? null,
+    );
+  const radio = (el: HTMLElement, value: string) =>
+    el.querySelector<HTMLInputElement>(`.block-pricing__period input[value="${value}"]`)!;
+
+  it("lists its tiers as cards under a heading that names the section", async () => {
+    const el = await render(
+      <Pricing eyebrow="Pricing" title="Plans for every shop" tiers={tiers} />,
+    );
+    const section = el.querySelector("section")!;
+    expect(section.className).toBe(
+      "block-section block-section--default block-section--padding-md block-pricing block-pricing--align-center",
+    );
+    const title = section.querySelector(".section-header--lg h2")!;
+    expect(section.getAttribute("aria-labelledby")).toBe(title.querySelector("span")!.id);
+    // One period or none: no switch.
+    expect(section.querySelector(".block-pricing__period")).toBeNull();
+
+    const list = section.querySelector("ul.block-pricing__tiers")!;
+    expect(list.className).toBe(
+      "block-grid block-grid--cols-3 block-grid--gap-md block-pricing__tiers",
+    );
+    const cards = [...list.querySelectorAll(":scope > li > .card.block-pricing__card")];
+    expect(cards).toHaveLength(3);
+    expect([...cards[1]!.children].map((c) => c.className)).toEqual([
+      "block-pricing__header",
+      "block-pricing__price",
+      "block-pricing__features",
+      "block-pricing__action",
+    ]);
+    expect([...list.querySelectorAll("h3")].map((h) => h.textContent)).toEqual([
+      "Starter",
+      "Growth",
+      "Scale",
+    ]);
+    expect(cards[1]!.querySelector(".block-pricing__name-row .tag")!.textContent).toBe(
+      "Most popular",
+    );
+    // A record price with no period shows its first entry.
+    expect(amounts(el)).toEqual(["$0", "$12", "$40"]);
+    expect(cards[0]!.querySelector(".block-pricing__unit")!.textContent).toBe("/ month");
+    expect(cards[2]!.querySelector(".block-pricing__features")).toBeNull();
+    expect(
+      cards[1]!.querySelectorAll(".block-pricing__feature .block-pricing__check"),
+    ).toHaveLength(3);
+
+    // The highlighted tier is raised, and its button primary; the rest are secondary.
+    expect(list.children[1]!.className).toBe(
+      "block-pricing__tier block-pricing__tier--highlighted",
+    );
+    expect(cards[1]!.classList.contains("card--elevated")).toBe(true);
+    expect(cards[0]!.classList.contains("card--default")).toBe(true);
+    const buttons = cards.map(
+      (c) => c.querySelector<HTMLAnchorElement>(".block-pricing__action a")!,
+    );
+    expect(buttons.map((b) => b.getAttribute("href"))).toEqual([
+      "/signup",
+      "/signup?plan=growth",
+      "/contact",
+    ]);
+    expect(buttons[0]!.className).toContain("secondary");
+    expect(buttons[1]!.className).toContain("primary");
+    expect(buttons[2]!.className).toContain("tertiary");
+  });
+
+  it("switches every tier's price with the period, and shows the period's badge", async () => {
+    const onPeriodChange = vi.fn();
+    const el = await render(
+      <Pricing title="Plans" tiers={tiers} periods={periods} onPeriodChange={onPeriodChange} />,
+    );
+    const group = el.querySelector(".block-pricing__period [role='radiogroup']")!;
+    expect(group.getAttribute("aria-label")).toBe("Billing period");
+    expect(amounts(el)).toEqual(["$0", "$12", "$40"]);
+    expect(el.querySelector(".block-pricing__period .tag")).toBeNull();
+
+    await act(async () => radio(el, "year").click());
+    expect(onPeriodChange).toHaveBeenCalledWith("year");
+    // Scale has no yearly price, so it shows none rather than the monthly one.
+    expect(amounts(el)).toEqual(["$0", "$120", null]);
+    expect(el.querySelector(".block-pricing__note")!.textContent).toBe("Billed yearly");
+    expect(el.querySelector(".block-pricing__period .tag")!.textContent).toBe("Save 20%");
+  });
+
+  it("follows a controlled period", async () => {
+    const onPeriodChange = vi.fn();
+    const el = await render(
+      <Pricing
+        title="Plans"
+        tiers={tiers}
+        periods={periods}
+        period="year"
+        onPeriodChange={onPeriodChange}
+        periodLabel="Billing"
+      />,
+    );
+    expect(amounts(el)[1]).toBe("$120");
+    expect(el.querySelector("[role='radiogroup']")!.getAttribute("aria-label")).toBe("Billing");
+    await act(async () => radio(el, "month").click());
+    expect(onPeriodChange).toHaveBeenCalledWith("month");
+    expect(amounts(el)[1]).toBe("$120");
+  });
+
+  it("reports the chosen tier and period after the action's own click", async () => {
+    const calls: string[] = [];
+    const el = await render(
+      <Pricing
+        title="Plans"
+        tiers={[{ ...tiers[1]!, action: { label: "Choose", onClick: () => calls.push("action") } }]}
+        periods={periods}
+        defaultPeriod="year"
+        onTierSelect={(id, period) => calls.push(`${id}:${period}`)}
+        renderLink={() => <button type="button" onClick={() => calls.push("element")} />}
+      />,
+    );
+    expect(el.querySelector("ul.block-pricing__tiers")!.className).toContain("block-grid--cols-1");
+    await act(async () =>
+      el.querySelector<HTMLButtonElement>(".block-pricing__action button")!.click(),
+    );
+    expect(calls).toEqual(["action", "growth:year", "element"]);
+  });
+
+  it("drops the heading without a title, and keeps the tiers' level in step", async () => {
+    const bare = await render(<Pricing aria-label="Plans" tiers={tiers} align="start" />);
+    expect(bare.querySelector(".section-header")).toBeNull();
+    expect(bare.querySelector("section")!.hasAttribute("aria-labelledby")).toBe(false);
+    expect(bare.querySelector("section")!.className).toContain("block-pricing--align-start");
+    expect(bare.querySelectorAll("ul h2")).toHaveLength(3);
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    const ui = <Pricing title="Plans" tiers={tiers} periods={periods} />;
     host = document.createElement("div");
     host.innerHTML = renderToString(ui);
     document.body.appendChild(host);

@@ -34,15 +34,17 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 
 /**
  * `budgetKb` is the gzip size of all emitted JS, framework runtime included,
- * measured when the gate was written plus about 15%: the tripwire that says the
- * whole component library came along with the two components the app uses.
+ * measured plus about 15%: the tripwire that says the whole component library
+ * came along with the few components the app uses. React's was re-measured at
+ * 72 KB when Pricing brought the first zag machine (its period switch) and an
+ * icon set, so its budget went from 65 to 83.
  */
 const FRAMEWORKS = {
   react: {
     example: "blocks-smoke",
     pkg: "packages/react-blocks",
     adapterDist: "dist/index.mjs",
-    budgetKb: 65,
+    budgetKb: 83,
   },
 };
 
@@ -96,6 +98,7 @@ check(
     ".block-split__layout",
     ".block-hero__title",
     ".block-feature__card",
+    ".block-pricing__card",
   ].every((rule) => css.includes(rule)),
 );
 check(
@@ -148,6 +151,14 @@ const dom = new JSDOM(html.replace(/<script[^>]*><\/script>/g, ""), {
   url: "http://localhost/",
   pretendToBeVisual: true,
 });
+// Pricing's period switch is a zag segment group, which finds its inputs by
+// escaped id and measures its indicator. Browsers have both; jsdom neither.
+dom.window.CSS ??= { escape: (value) => value.replace(/[^\w-]/g, (c) => `\\${c}`) };
+dom.window.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
 const defineGlobal = (key, value) =>
   Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
 defineGlobal("window", dom.window);
@@ -171,7 +182,7 @@ try {
   await new Promise((resolve) => setTimeout(resolve, 100));
   const doc = dom.window.document;
   const sections = [...doc.querySelectorAll("section.block-section")];
-  check("every Section renders as a section", sections.length === 5, `${sections.length} of 5`);
+  check("every Section renders as a section", sections.length === 6, `${sections.length} of 6`);
   check(
     "each around a centred inner column",
     sections.every((s) => s.firstElementChild?.matches(".block-container.block-section__inner")),
@@ -189,7 +200,7 @@ try {
   );
   check(
     "the library's components render inside",
-    doc.querySelectorAll(".section-header").length === 4 && !!doc.querySelector("button.btn"),
+    doc.querySelectorAll(".section-header").length === 5 && !!doc.querySelector("button.btn"),
   );
   const hero = doc.querySelector("section.block-hero.block-hero--center");
   const h1 = doc.querySelectorAll("h1");
@@ -228,6 +239,30 @@ try {
     "and is named by its title",
     doc.getElementById(split?.getAttribute("aria-labelledby") ?? "")?.textContent ===
       "See every order",
+  );
+  const pricing = doc.querySelector("section.block-pricing.block-pricing--align-center");
+  const tiers = [...(pricing?.querySelectorAll("ul.block-pricing__tiers > li") ?? [])];
+  check(
+    "a Pricing block lists its plans as cards, the highlighted one raised",
+    tiers.length === 2 &&
+      tiers.every((li) => li.querySelector(":scope > .card.block-pricing__card h3")) &&
+      tiers[1].matches(".block-pricing__tier--highlighted") &&
+      !!tiers[1].querySelector(".card--elevated"),
+  );
+  check(
+    "with a period switch, and each plan's price for the first period",
+    pricing?.querySelector("[role='radiogroup']")?.getAttribute("aria-label") ===
+      "Billing period" &&
+      tiers.map((li) => li.querySelector(".block-pricing__amount")?.textContent).join() ===
+        "$0,$10",
+  );
+  check(
+    "and each button a real link",
+    tiers
+      .map((li) =>
+        li.querySelector(".block-pricing__action a[data-block-link]")?.getAttribute("href"),
+      )
+      .join() === "/signup,/signup?plan=pro",
   );
 } catch (error) {
   console.warn = realWarn;

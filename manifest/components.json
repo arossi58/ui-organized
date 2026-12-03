@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-03T19:06:34.678Z",
+  "generatedAt": "2026-12-03T19:30:36.882Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -256,6 +256,144 @@
       "propSignatureHash": "sha256:6ec08d911c1d6dbb",
       "lastSyncedAt": "2026-12-03T18:54:16.911Z",
       "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Pricing",
+      "codeName": "Pricing",
+      "codePath": "packages/react-blocks/src/components/Pricing/Pricing.types.ts",
+      "framework": "react",
+      "importStatement": "import { Pricing } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading and the switch centre or start at the edge."
+        },
+        {
+          "name": "defaultPeriod",
+          "type": "string",
+          "required": false,
+          "defaultValue": "the",
+          "description": "The period chosen at first, uncontrolled."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Content under the tiers, such as a note on taxes or a link to compare plans."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level."
+        },
+        {
+          "name": "onPeriodChange",
+          "type": "(period: string) => void",
+          "required": false,
+          "description": "Called with the period's id when the visitor switches."
+        },
+        {
+          "name": "onTierSelect",
+          "type": "(tierId: string, period: string | undefined) => void",
+          "required": false,
+          "description": "Called when a tier's button is pressed, with the tier's id and the period chosen then, after the action's own `onClick`."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "period",
+          "type": "string",
+          "required": false,
+          "description": "The chosen period's id, controlled."
+        },
+        {
+          "name": "periodLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Billing",
+          "description": "The period switch's accessible name."
+        },
+        {
+          "name": "periods",
+          "type": "PricingPeriod[]",
+          "required": false,
+          "description": "The billing periods."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "renderLink",
+          "type": "RenderLink",
+          "required": false,
+          "description": "A fallback for tier actions without a `render`, such as a router `<Link>`."
+        },
+        {
+          "name": "tiers",
+          "type": "PricingTier[]",
+          "required": true,
+          "description": "The plans, in reading order: one column each, up to four."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Pricing tiers={/* PricingTier[] */} />",
+      "propSignatureHash": "sha256:0097c7fc74f0b281",
+      "lastSyncedAt": "2026-12-03T19:30:36.882Z",
+      "status": "draft",
+      "referencedTypes": {
+        "PricingPeriod": "{ id: string; label: ReactNode; badge?: ReactNode }",
+        "PricingTier": "{ id: string; name: ReactNode; description?: ReactNode; price: PricingPrice | Record<string, PricingPrice>; features?: ReactNode[]; action: PricingAction; highlighted?: boolean; badge?: ReactNode }",
+        "PricingPrice": "{ amount: ReactNode; unit?: ReactNode; note?: ReactNode }",
+        "PricingAction": "BlockLink & { intent?: ButtonProps[\"intent\"]; }",
+        "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }",
+        "ButtonProps": "React.ComponentPropsWithRef<\"button\"> & { intent?: \"primary\" | \"secondary\" | \"tertiary\" | \"ghost\" | \"destructive\" | \"destructive-ghost\" | \"link\" | \"link-neutral\"; size?: \"sm\" | \"md\" | \"lg\"; icon?: IconName | IconComponent; iconPosition?: \"left\" | \"right\"; loading?: boolean; href?: string; target?: React.HTMLAttributeAnchorTarget; rel?: string; download?: boolean | string; render?: React.ReactElement }"
+      }
     },
     {
       "figmaComponentKey": "",

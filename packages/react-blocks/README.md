@@ -14,6 +14,9 @@ components through [`@ui-organized/blocks-core`](../blocks-core):
   section, a lead, the main actions and media, centred or beside the text.
 - **`FeatureGrid`**: a heading over a grid of features, as plain text with
   icons, as cards, or as a bento of cards that span columns and rows.
+- **`Pricing`**: a card per plan, with its price, what it includes and a
+  button, and a switch between billing periods when there is more than one.
+  Amounts arrive formatted: the block only picks which one each plan shows.
 
 They all lay out against their container, not the window, so a section in a
 narrow frame takes its narrow layout.

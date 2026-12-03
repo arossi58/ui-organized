@@ -12,6 +12,14 @@ export {
   type FeatureGridProps,
   type FeatureItem,
 } from "./components/FeatureGrid/index.js";
+export {
+  Pricing,
+  type PricingAction,
+  type PricingPeriod,
+  type PricingPrice,
+  type PricingProps,
+  type PricingTier,
+} from "./components/Pricing/index.js";
 export { BLOCK_BREAKPOINTS, BLOCK_WIDTHS } from "@ui-organized/blocks-core";
 export type {
   BlockAlign,

@@ -270,7 +270,7 @@ describe("scanLibrary — Svelte and Vue, from their own source", () => {
     const react = new Set(scanned.map((s) => s.codeName));
     // The marketing blocks ship for React first (BLOCKS.md); each block PR adds
     // its components here, and the ports (board card B1) empty the list.
-    const REACT_ONLY = ["Section", "Container", "Grid", "SplitSection", "Hero", "FeatureGrid"];
+    const REACT_ONLY = ["Section", "Container", "Grid", "SplitSection", "Hero", "FeatureGrid", "Pricing"];
     for (const list of [svelte, vue]) {
       const missing = [...react].filter((n) => !list.some((s) => s.codeName === n));
       expect(missing.sort()).toEqual(["TableProvider", ...REACT_ONLY].sort());

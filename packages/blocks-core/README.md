@@ -10,10 +10,14 @@ What it holds:
   with `block-`, and every layout rule is a named container query, so a block
   takes its narrow layout in a narrow frame whatever the window's width.
 - **The class recipes**: `blockSectionStyles`, `blockContainerStyles`,
-  `blockGridStyles`, `blockSplitStyles`, `blockHeroStyles` and
-  `blockFeatureGridStyles`, with `featureSpanClass()` for bento spans, plus
+  `blockGridStyles`, `blockSplitStyles`, `blockHeroStyles`,
+  `blockFeatureGridStyles` and `blockPricingStyles`, with `featureSpanClass()`
+  for bento spans and `pricingColumns()` for a row of plans, plus
   `blockToneAttributes(tone)`, which sets `data-tone="inverse"` for the
   tokens' inverse rules.
+- **`resolveTierPrice(price, period)`**, which picks the price a pricing tier
+  shows for a billing period. Amounts arrive formatted; it does no currency
+  maths.
 - **`BLOCK_BREAKPOINTS` and `BLOCK_WIDTHS`**, the values the stylesheet uses,
   and the shared types (`BlockTone`, `BlockWidth`, `BlockPadding` and the rest).
 

@@ -5,6 +5,7 @@ import {
   FeatureGrid,
   Grid,
   Hero,
+  Pricing,
   Section,
   SplitSection,
 } from "@ui-organized/react-blocks";
@@ -14,6 +15,8 @@ import {
 import "@ui-organized/tokens/variables.css";
 import "@ui-organized/react/styles";
 import "@ui-organized/react-blocks/styles";
+// An icon set, as every app registers one: Pricing draws its checks with it.
+import "@ui-organized/react/icons/lucide";
 
 const FEATURES = ["Tokens", "Components", "Themes"];
 
@@ -56,6 +59,30 @@ createRoot(document.getElementById("root")).render(
       title="See every order"
       actions={<Button>Start</Button>}
       media={<img src="/screen.png" alt="The orders screen" width={1200} height={900} />}
+    />
+    <Pricing
+      title="Plans"
+      periods={[
+        { id: "month", label: "Monthly" },
+        { id: "year", label: "Yearly", badge: "Save 20%" },
+      ]}
+      tiers={[
+        {
+          id: "free",
+          name: "Free",
+          price: { amount: "$0" },
+          features: ["One project"],
+          action: { label: "Start free", href: "/signup" },
+        },
+        {
+          id: "pro",
+          name: "Pro",
+          highlighted: true,
+          price: { month: { amount: "$10" }, year: { amount: "$8" } },
+          features: ["Ten projects", "Exports"],
+          action: { label: "Choose Pro", href: "/signup?plan=pro" },
+        },
+      ]}
     />
     <Container width="sm" render={<footer />}>
       Footer

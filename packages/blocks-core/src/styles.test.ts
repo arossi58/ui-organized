@@ -5,10 +5,12 @@ import {
   blockFeatureGridStyles,
   blockGridStyles,
   blockHeroStyles,
+  blockPricingStyles,
   blockSectionStyles,
   blockSplitStyles,
   blockToneAttributes,
   featureSpanClass,
+  pricingColumns,
 } from "./styles.js";
 
 describe("block class contract", () => {
@@ -68,6 +70,15 @@ describe("block class contract", () => {
     expect(featureSpanClass({ columns: 2, rows: 2 }, 4)).toBe(
       "block-feature--span-2 block-feature--rows-2",
     );
+  });
+
+  it("defaults pricing to a centred heading", () => {
+    expect(blockPricingStyles()).toBe("block-pricing block-pricing--align-center");
+    expect(blockPricingStyles({ align: "start" })).toBe("block-pricing block-pricing--align-start");
+  });
+
+  it("gives pricing a column per tier, from one to four", () => {
+    expect([0, 1, 2, 3, 4, 5, 2.5].map(pricingColumns)).toEqual([1, 1, 2, 3, 4, 4, 2]);
   });
 
   it("names the inner column", () => {

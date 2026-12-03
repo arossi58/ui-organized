@@ -3,6 +3,8 @@
   "tokens": [
     "--color-content-primary",
     "--color-content-secondary",
+    "--color-interactive-primary-default",
+    "--color-interactive-tertiary-default",
     "--color-surface-primary",
     "--color-surface-secondary",
     "--spacing-space-02",

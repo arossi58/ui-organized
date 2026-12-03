@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T19:06:34.678Z",
+  "generatedAt": "2026-12-03T19:30:36.882Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -138,6 +138,7 @@
     "packages/react/src/components/Popover/Popover.types.ts::PopoverDescription": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Popover/Popover.types.ts::PopoverTitle": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Popover/Popover.types.ts::PopoverTrigger": "sha256:36a696a8661c284e",
+    "packages/react-blocks/src/components/Pricing/Pricing.types.ts::Pricing": "sha256:0097c7fc74f0b281",
     "packages/react/src/components/Progress/Progress.types.ts::Progress": "sha256:107504ef664f40a5",
     "packages/react/src/components/QRCode/QRCode.types.ts::QRCode": "sha256:651243f891e80bbe",
     "packages/react/src/components/RadioCardGroup/RadioCardGroup.types.ts::RadioCardGroup": "sha256:bb87d95212f5c458",
@@ -5710,6 +5711,124 @@
         "type": "React.ReactElement",
         "required": false,
         "description": "Project the trigger onto a custom element instead of rendering a button."
+      }
+    ],
+    "packages/react-blocks/src/components/Pricing/Pricing.types.ts::Pricing": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons or links beside or under the heading."
+      },
+      {
+        "name": "align",
+        "type": "BlockAlign",
+        "required": false,
+        "description": "Whether the heading and the switch centre or start at the edge."
+      },
+      {
+        "name": "defaultPeriod",
+        "type": "string",
+        "required": false,
+        "defaultValue": "the",
+        "description": "The period chosen at first, uncontrolled."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "eyebrow",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content under the tiers, such as a note on taxes or a link to compare plans."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "The title's heading level."
+      },
+      {
+        "name": "onPeriodChange",
+        "type": "(period: string) => void",
+        "required": false,
+        "description": "Called with the period's id when the visitor switches."
+      },
+      {
+        "name": "onTierSelect",
+        "type": "(tierId: string, period: string | undefined) => void",
+        "required": false,
+        "description": "Called when a tier's button is pressed, with the tier's id and the period chosen then, after the action's own `onClick`."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "period",
+        "type": "string",
+        "required": false,
+        "description": "The chosen period's id, controlled."
+      },
+      {
+        "name": "periodLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Billing",
+        "description": "The period switch's accessible name."
+      },
+      {
+        "name": "periods",
+        "type": "PricingPeriod[]",
+        "required": false,
+        "description": "The billing periods."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "renderLink",
+        "type": "RenderLink",
+        "required": false,
+        "description": "A fallback for tier actions without a `render`, such as a router `<Link>`."
+      },
+      {
+        "name": "tiers",
+        "type": "PricingTier[]",
+        "required": true,
+        "description": "The plans, in reading order: one column each, up to four."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The section's title."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
       }
     ],
     "packages/react/src/components/Progress/Progress.types.ts::Progress": [
