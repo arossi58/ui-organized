@@ -28,6 +28,7 @@ import {
 import { useBuilderStore, type ExampleId } from "../../../state/themeState";
 import { useAppIcon, type AppIcon } from "../icons";
 import { COMPANY, CUSTOMERS, productById, usd } from "../data";
+import { LANDING_PHOTOS, personPhoto, type Photo } from "../photos";
 import styles from "./LandingPage.module.css";
 
 /**
@@ -347,17 +348,14 @@ function HeroArt() {
   const icon = useAppIcon();
   return (
     <div className={styles.heroArt} aria-hidden="true">
-      <div className={styles.scene}>
-        <span className={styles.sceneHalo} />
-        <span className={styles.sceneCounter} />
-        <span className={styles.podGlow} />
-        <span className={styles.podArm} />
-        <span className={styles.podLamp} />
-        <span className={styles.podLeaves} />
-        <span className={styles.podBody}>
-          <span className={styles.podWindow} />
-        </span>
-      </div>
+      <img
+        className={styles.scene}
+        src={LANDING_PHOTOS.hero.src}
+        alt=""
+        width={LANDING_PHOTOS.hero.width}
+        height={LANDING_PHOTOS.hero.height}
+        decoding="async"
+      />
       <div className={cx(styles.floatCard, styles.floatTank)}>
         <span className={styles.floatIcon}>
           <Icon name={icon("droplet")} size={16} />
@@ -380,11 +378,27 @@ function HeroArt() {
   );
 }
 
+/** A tour panel's photo, behind whatever app UI the panel lays over it. */
+function TourPhoto({ photo }: { photo: Photo }) {
+  return (
+    <img
+      className={styles.tourPhoto}
+      src={photo.src}
+      alt=""
+      width={photo.width}
+      height={photo.height}
+      loading="lazy"
+      decoding="async"
+    />
+  );
+}
+
 function TourVisual({ step }: { step: "grow" | "monitor" | "harvest" }) {
   const icon = useAppIcon();
   if (step === "monitor") {
     return (
       <div className={cx(styles.tourVisual, styles.tourMonitor)} aria-hidden="true">
+        <TourPhoto photo={LANDING_PHOTOS.monitor} />
         <div className={styles.phone}>
           <span className={styles.phoneNotch} />
           <p className={styles.phoneTitle}>Kitchen Pod Max</p>
@@ -410,8 +424,7 @@ function TourVisual({ step }: { step: "grow" | "monitor" | "harvest" }) {
   if (step === "harvest") {
     return (
       <div className={cx(styles.tourVisual, styles.tourHarvest)} aria-hidden="true">
-        <span className={styles.bowl} />
-        <span className={styles.bowlLeaves} />
+        <TourPhoto photo={LANDING_PHOTOS.harvest} />
         <span className={styles.readyBadge}>
           <Icon name={icon("check")} size={16} />
           Basil is ready
@@ -420,14 +433,12 @@ function TourVisual({ step }: { step: "grow" | "monitor" | "harvest" }) {
     );
   }
   return (
-    <div className={cx(styles.tourVisual, styles.tourGrow)} aria-hidden="true">
-      {["Day 1", "Day 7", "Day 14", "Day 28"].map((day, i) => (
-        <div key={day} className={styles.stage} data-stage={i}>
-          <span className={styles.sprout} />
-          <span className={styles.stagePod} />
-          <span className={styles.stageDay}>{day}</span>
-        </div>
-      ))}
+    <div className={styles.tourVisual} aria-hidden="true">
+      <TourPhoto photo={LANDING_PHOTOS.grow} />
+      <span className={styles.readyBadge}>
+        <Icon name={icon("leaf")} size={16} />
+        Day 6: first true leaves
+      </span>
     </div>
   );
 }
@@ -568,7 +579,12 @@ export function LandingPage() {
                 <p>{t.quote}</p>
               </blockquote>
               <figcaption>
-                <AvatarLabel name={customer.name} description={`${customer.city}, ${customer.country}. ${t.owns}`} size="md" />
+                <AvatarLabel
+                  name={customer.name}
+                  src={personPhoto(customer.id)}
+                  description={`${customer.city}, ${customer.country}. ${t.owns}`}
+                  size="md"
+                />
               </figcaption>
             </figure>
           );
@@ -643,9 +659,15 @@ export function LandingPage() {
             title="See it grow in 60 seconds"
             description="Four weeks of Genovese basil, from seed to first harvest, filmed on one Pod Max in a Leeds kitchen."
           />
-          {/* The poster is painted in CSS so it re-themes; its caption steps aside once the film plays. */}
+          {/* Click-to-load: the poster is a still, and its caption steps aside once the film plays. */}
           <div className={styles.film} onClickCapture={() => setPlayed(true)}>
-            <VideoEmbed className={styles.filmEmbed} src={FILM} type="video" title="Pod Max, seed to harvest in 60 seconds" />
+            <VideoEmbed
+              className={styles.filmEmbed}
+              src={FILM}
+              type="video"
+              poster={LANDING_PHOTOS.filmPoster.src}
+              title="Pod Max, seed to harvest in 60 seconds"
+            />
             {!played && (
               <div className={styles.filmCaption} aria-hidden="true">
                 <span>Seed to harvest</span>

@@ -83,7 +83,11 @@
 .data-table__viewport {
   position: relative;
   overflow: auto;
-  overscroll-behavior: contain;
+  /* Sideways only, so swiping along a wide table never turns into the
+     browser's back gesture. Contained vertically too, the viewport ate every
+     wheel over the table: scrolling sideways makes it a scroll container, it
+     has nothing to scroll down, and containment kept the page from taking it. */
+  overscroll-behavior-x: contain;
   max-height: var(--data-table-max-height, none);
   background-color: var(--color-surface-primary);
   scrollbar-width: thin;

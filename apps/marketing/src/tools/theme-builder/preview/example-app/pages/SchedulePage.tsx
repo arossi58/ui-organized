@@ -28,6 +28,7 @@ import {
 } from "@ui-organized/react";
 import { useAppIcon } from "../icons";
 import { ME, TEAM } from "../data";
+import { personPhoto } from "../photos";
 import {
   CALENDARS,
   EVENTS,
@@ -381,7 +382,7 @@ function EventPopover({
         {people.length > 0 && (
           <div className={styles.people}>
             <AvatarGroup
-              items={people.map((p) => ({ name: p.name }))}
+              items={people.map((p) => ({ name: p.name, src: personPhoto(p.name) }))}
               max={5}
               size="sm"
               label={`${people.length === 1 ? "Attendee" : "Attendees"} of ${event.title}`}

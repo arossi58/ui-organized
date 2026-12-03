@@ -47,6 +47,7 @@ import { useBuilderStore, type ExampleId } from "../../state/themeState";
 import { ExampleFrameContext } from "./frame";
 import { useAppIcon } from "./icons";
 import { COMPANY, ME } from "./data";
+import { personPhoto } from "./photos";
 import { GROUP_LABELS, PAGES, pageById, type PageGroup } from "./pages";
 import styles from "./ExampleApp.module.css";
 
@@ -127,9 +128,9 @@ function AppSidebar({ collapsed, onCollapsedChange }: { collapsed: boolean; onCo
       onCollapsedChange={onCollapsedChange}
       footer={
         collapsed ? (
-          <Avatar name={ME.name} size="sm" status={ME.status} statusLabel="Online" />
+          <Avatar name={ME.name} src={personPhoto(ME.name)} size="sm" status={ME.status} statusLabel="Online" />
         ) : (
-          <AvatarLabel name={ME.name} description={ME.email} size="sm" status={ME.status} statusLabel="Online" />
+          <AvatarLabel name={ME.name} src={personPhoto(ME.name)} description={ME.email} size="sm" status={ME.status} statusLabel="Online" />
         )
       }
     >
@@ -238,7 +239,7 @@ function AppTopBar({ onSearch, onTour }: { onSearch: () => void; onTour: () => v
               className={styles.avatarTrigger}
               aria-label={`Account: ${ME.name}`}
             >
-              <Avatar name={ME.name} size="sm" />
+              <Avatar name={ME.name} src={personPhoto(ME.name)} size="sm" />
             </MenuTrigger>
             <MenuContent align="end">
               <MenuGroup>

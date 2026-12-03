@@ -78,22 +78,20 @@ export interface Product {
   reviews: number;
   stock: number;
   badge?: "New" | "Sale" | "Bestseller";
-  /** A hue for the placeholder art: photography has no place in a theme preview. */
-  hue: number;
   blurb: string;
 }
 
 export const PRODUCTS: Product[] = [
-  { id: "pod-2", name: "Mossway Pod 2", category: "Gardens", price: 189, rating: 4.8, reviews: 1284, stock: 142, badge: "Bestseller", hue: 142, blurb: "A three-pod smart garden with a light that follows the sun." },
-  { id: "pod-max", name: "Pod Max", category: "Gardens", price: 329, rating: 4.7, reviews: 412, stock: 38, badge: "New", hue: 160, blurb: "Six pods and a taller arm, for a kitchen that cooks every night." },
-  { id: "light-bar", name: "Grow Light Bar", category: "Lighting", price: 79, compareAt: 99, rating: 4.6, reviews: 356, stock: 210, badge: "Sale", hue: 48, blurb: "Full-spectrum light for any shelf, dimmable from the app." },
-  { id: "soil-sensor", name: "Soil Sensor", category: "Sensors", price: 39, rating: 4.4, reviews: 198, stock: 0, hue: 28, blurb: "Moisture, light and temperature, read every ten minutes." },
-  { id: "herb-pack", name: "Herb Seed Pods", category: "Seed pods", price: 24, rating: 4.9, reviews: 2210, stock: 860, badge: "Bestseller", hue: 110, blurb: "Basil, mint, chives and six more, pre-seeded and ready." },
-  { id: "salad-pack", name: "Salad Greens Pods", category: "Seed pods", price: 24, rating: 4.7, reviews: 940, stock: 512, hue: 96, blurb: "Butterhead, rocket and mizuna for a bowl a week." },
-  { id: "chili-pack", name: "Chili Pepper Pods", category: "Seed pods", price: 28, compareAt: 32, rating: 4.5, reviews: 301, stock: 77, badge: "Sale", hue: 8, blurb: "Four varieties, from mild Padrón to fierce Scotch bonnet." },
-  { id: "nutrients", name: "Nutrient Refill", category: "Accessories", price: 16, rating: 4.8, reviews: 1630, stock: 1200, hue: 196, blurb: "A three-month supply, measured for every Mossway garden." },
-  { id: "planter", name: "Ceramic Planter", category: "Accessories", price: 58, rating: 4.6, reviews: 144, stock: 64, badge: "New", hue: 24, blurb: "Self-watering, glazed by hand, with a reservoir for a week away." },
-  { id: "wall-kit", name: "Wall Mount Kit", category: "Accessories", price: 34, rating: 4.3, reviews: 88, stock: 151, hue: 220, blurb: "Hangs any Pod on a wall, cable hidden in the bracket." },
+  { id: "pod-2", name: "Mossway Pod 2", category: "Gardens", price: 189, rating: 4.8, reviews: 1284, stock: 142, badge: "Bestseller", blurb: "A three-pod smart garden with a light that follows the sun." },
+  { id: "pod-max", name: "Pod Max", category: "Gardens", price: 329, rating: 4.7, reviews: 412, stock: 38, badge: "New", blurb: "Six pods and a taller arm, for a kitchen that cooks every night." },
+  { id: "light-bar", name: "Grow Light Bar", category: "Lighting", price: 79, compareAt: 99, rating: 4.6, reviews: 356, stock: 210, badge: "Sale", blurb: "Full-spectrum light for any shelf, dimmable from the app." },
+  { id: "soil-sensor", name: "Soil Sensor", category: "Sensors", price: 39, rating: 4.4, reviews: 198, stock: 0, blurb: "Moisture, light and temperature, read every ten minutes." },
+  { id: "herb-pack", name: "Herb Seed Pods", category: "Seed pods", price: 24, rating: 4.9, reviews: 2210, stock: 860, badge: "Bestseller", blurb: "Basil, mint, chives and six more, pre-seeded and ready." },
+  { id: "salad-pack", name: "Salad Greens Pods", category: "Seed pods", price: 24, rating: 4.7, reviews: 940, stock: 512, blurb: "Butterhead, rocket and mizuna for a bowl a week." },
+  { id: "chili-pack", name: "Chili Pepper Pods", category: "Seed pods", price: 28, compareAt: 32, rating: 4.5, reviews: 301, stock: 77, badge: "Sale", blurb: "Four varieties, from mild Padrón to fierce Scotch bonnet." },
+  { id: "nutrients", name: "Nutrient Refill", category: "Accessories", price: 16, rating: 4.8, reviews: 1630, stock: 1200, blurb: "A three-month supply, measured for every Mossway garden." },
+  { id: "planter", name: "Ceramic Planter", category: "Accessories", price: 58, rating: 4.6, reviews: 144, stock: 64, badge: "New", blurb: "Self-watering, glazed by hand, with a reservoir for a week away." },
+  { id: "wall-kit", name: "Wall Mount Kit", category: "Accessories", price: 34, rating: 4.3, reviews: 88, stock: 151, blurb: "Hangs any Pod on a wall, cable hidden in the bracket." },
 ];
 
 export function productById(id: string): Product {

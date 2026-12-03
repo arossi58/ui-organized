@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useState } from "react";
 import {
   Alert,
   AlertDialog,
@@ -29,7 +29,6 @@ import { DataTable, type BulkAction, type RowAction, type TableColumn } from "@u
 import { useAppIcon } from "../icons";
 import {
   ORDERS,
-  PRODUCTS,
   customerById,
   productById,
   shortDate,
@@ -41,6 +40,7 @@ import {
   type Product,
   type SalesChannel,
 } from "../data";
+import { PRODUCT_PHOTOS, personPhoto } from "../photos";
 import styles from "./OrdersPage.module.css";
 
 /**
@@ -173,7 +173,8 @@ const COLUMNS: TableColumn<OrderRow>[] = [
     meta: { width: 156, filter: true },
     cell: ({ row }) => (
       <span className={styles.customer}>
-        <Avatar name={row.original.customer} size="xs" />
+        {/* The name is right beside it, so the photo says nothing more. */}
+        <Avatar name={row.original.customer} src={personPhoto(row.original.customer)} alt="" size="xs" />
         <span className={styles.truncate} title={row.original.customer}>
           {row.original.customer}
         </span>
@@ -240,14 +241,17 @@ const CHANNEL_PHRASE: Record<SalesChannel, string> = {
   Wholesale: "as a wholesale order",
 };
 
-/** Placeholder product art in a chart colour, so it follows the theme. */
-function ProductArt({ product }: { product: Product }) {
-  const slot = (PRODUCTS.indexOf(product) % 14) + 1;
+/** The line item's product photo. Decorative: its name is the row's title. */
+function ProductThumb({ product }: { product: Product }) {
   return (
-    <span
+    <img
       className={styles.art}
-      style={{ "--art": `var(--color-chart-${slot})` } as CSSProperties}
-      aria-hidden="true"
+      src={PRODUCT_PHOTOS[product.id]?.src}
+      alt=""
+      width={40}
+      height={40}
+      loading="lazy"
+      decoding="async"
     />
   );
 }
@@ -347,7 +351,7 @@ function OrderSheet({ row, open, onOpenChange, onRefund, onShip, onReceipt }: Or
                   <Item
                     key={product.id}
                     size="sm"
-                    media={<ProductArt product={product} />}
+                    media={<ProductThumb product={product} />}
                     title={product.name}
                     description={`${quantity} × ${usdCents.format(product.price)}`}
                     actions={<span className={styles.money}>{usdCents.format(product.price * quantity)}</span>}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Tour as ArkTour, useTour, Portal } from "@ark-ui/react";
 import { clsx } from "clsx";
 import { Button } from "../Button/index.js";
@@ -49,7 +49,12 @@ export function Tour({
       steps.map((step) => ({
         ...step,
         type: step.type ?? (step.target ? "tooltip" : ("dialog" as const)),
-        actions: step.actions ?? DEFAULT_ACTIONS,
+        // zag types "skip" as an action but its trigger only handles next, prev
+        // and dismiss; anything else must be a function, so a "skip" button did
+        // nothing. Its function form is the one zag runs.
+        actions: (step.actions ?? DEFAULT_ACTIONS).map((a) =>
+          a.action === "skip" ? { ...a, action: (api: { skip: () => void }) => api.skip() } : a,
+        ),
       })),
     [steps],
   );
@@ -77,8 +82,16 @@ export function Tour({
      programmatic close, so `stepId: null` cannot force one. The tour closes
      through its own dismiss and close affordances and reports it as
      `onStepChange(null)` — keep that wired to your state and the two stay in
-     sync. See §7 of FIGMA-PARITY.md. */
+     sync. See §7 of FIGMA-PARITY.md.
+
+     It acts only when the prop changes, never on the machine's own changes.
+     `tour` is a new object on every machine update, and closing updates the
+     machine before the parent's `null` arrives: re-running then saw the old id
+     on a closed tour and started it again, so no tour could ever be closed. */
+  const appliedStepId = useRef<string | null>(null);
   useEffect(() => {
+    if (stepId === appliedStepId.current) return;
+    appliedStepId.current = stepId;
     if (stepId == null) return;
     if (!tour.isValidStep(stepId)) return;
     if (tour.open) {
