@@ -7,7 +7,7 @@
   deliberate all leave "there are more columns over there" as something the user
   has to guess at.
 
-  Absent rather than disabled when everything fits: a pair of permanently dead
+  Hidden rather than disabled when everything fits: a pair of permanently dead
   buttons in every toolbar is worse noise than no buttons at all. At the ends of
   the scroll they *are* disabled — the same call `Pagination` makes for its own
   prev/next, so the two read the same way.
@@ -30,9 +30,12 @@ const scroll = computed(() => table.scroll.state.value);
 <template>
   <!--
     Grouped, and tighter than the toolbar's own gap: two halves of one control
-    rather than two more buttons in the row.
+    rather than two more buttons in the row. Always rendered and `hidden` when
+    nothing is off the edge, so it can animate out as well as in (toolbar.css) —
+    hidden, it is as absent to a screen reader and the tab order as an unmounted
+    one.
   -->
-  <div v-if="scroll.overflowing" :class="clsx('data-table__scroll-buttons', $props.class)">
+  <div :class="clsx('data-table__scroll-buttons', $props.class)" :hidden="!scroll.overflowing">
     <Button
       intent="secondary"
       :size="table.size.value"

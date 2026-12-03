@@ -30,6 +30,7 @@ export const SYSTEM_GLYPHS = [
   "trash",
   "plus",
   "minus",
+  "grip",
   "refresh",
   "undo",
   "rotate-ccw",

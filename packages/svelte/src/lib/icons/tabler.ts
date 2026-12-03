@@ -33,6 +33,7 @@ import {
   IconChevronUp,
   IconCircleCheck,
   IconColorPicker,
+  IconGripVertical,
   IconCopy,
   IconDownload,
   IconEye,
@@ -129,6 +130,7 @@ const outline = {
   "home":           IconHome,
   "calendar":       IconCalendar,
   "pipette":        IconColorPicker,
+  "grip":           IconGripVertical,
   "rotate-ccw":     IconRotate,
 } satisfies Record<SystemGlyph, unknown>;
 

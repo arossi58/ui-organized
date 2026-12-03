@@ -38,6 +38,7 @@ import {
   Pause,
   Pencil,
   Pipette,
+  GripVertical,
   Play,
   Plus,
   RefreshCw,
@@ -98,5 +99,6 @@ export const lucideIconSet: Record<SystemGlyph, ComponentType<any>> = {
   home: Home,
   calendar: Calendar,
   pipette: Pipette,
+  grip: GripVertical,
   "rotate-ccw": RotateCcw,
 };

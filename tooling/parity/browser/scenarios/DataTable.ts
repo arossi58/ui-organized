@@ -89,6 +89,19 @@ const CELL = ".data-table [data-cell]";
 /** The one cell in the grid that is a tab stop — the roving cursor. */
 const CURSOR = `${CELL}[tabindex="0"]`;
 
+/** The column settings drawer, and what opens it. */
+const SETTINGS = ".data-table__settings";
+const SETTINGS_ITEM = `${SETTINGS} .data-table__settings-item`;
+const SETTINGS_GRIP = ".data-table__settings-grip";
+const SETTINGS_PROPS = { hideableColumns: true, reorderable: true, resizable: true };
+const openSettings: Step[] = [
+  // By name: the Filter popover's and card mode's Sort sheet's triggers carry
+  // `aria-haspopup="dialog"` and `aria-controls` too.
+  { do: "click", target: '.data-table__toolbar button[aria-label="Columns"]' },
+  { do: "wait", target: `${SETTINGS}:not([hidden])` },
+  { do: "awaitFocus", target: `${SETTINGS_ITEM}[data-column-id="name"]` },
+];
+
 /** The whole table. Nothing here portals, so one region covers it. */
 const REGIONS = ["#mount"];
 
@@ -122,14 +135,16 @@ const scenarios: BrowserScenario[] = [
   table("default", {}),
   table("virtualized", { virtual: true, maxHeight: 320 }),
   // Columns wider than any viewport, so the scroll controls appear because there
-  // is genuinely somewhere to scroll to. Their *absence* from the `default` case
-  // above is the other half of the assertion: a control that renders permanently
-  // disabled is worse than one that renders when it is needed.
+  // is genuinely somewhere to scroll to. Their being `hidden` in the `default`
+  // case above is the other half of the assertion: a control that renders
+  // permanently disabled is worse than one that shows when it is needed. They
+  // are rendered either way, so they can animate in and out (toolbar.css); the
+  // wait is on `:not([hidden])` because `wait` only asks for attached.
   {
     component: "DataTable",
     name: "horizontally overflowing",
     props: { columnSet: "wide", maxHeight: 320 },
-    steps: [{ do: "wait", target: ".data-table__scroll-buttons" }],
+    steps: [{ do: "wait", target: ".data-table__scroll-buttons:not([hidden])" }],
     regions: REGIONS,
     allowTextIn: [HIDDEN_SELECT_TEXT],
   },
@@ -349,6 +364,115 @@ const scenarios: BrowserScenario[] = [
     regions: REGIONS,
     allowTextIn: [HIDDEN_SELECT_TEXT],
   },
+
+  // ── The column settings drawer ────────────────────────────────────────────
+  //
+  // A table-owned panel, not a design-system overlay: nothing portals, so it is
+  // compared inside `#mount` with the rest of the table. Every library hides it
+  // with `hidden` and lets settings.css animate it, so there is no presence
+  // lifecycle to disagree about — what can disagree is the list, which rows get
+  // a grip and width controls, and where focus goes.
+  {
+    component: "DataTable",
+    name: "the column settings drawer opened",
+    props: SETTINGS_PROPS,
+    steps: openSettings,
+    regions: REGIONS,
+    allowTextIn: [HIDDEN_SELECT_TEXT],
+  },
+  {
+    component: "DataTable",
+    /**
+     * Up and Down on a grip, the drag's keyboard twin. The wait is on the row
+     * order *and* on focus having followed the row: moving a focused element
+     * re-renders it, and each library puts focus back on its own schedule.
+     */
+    name: "a column moved down from its grip",
+    props: SETTINGS_PROPS,
+    steps: [
+      ...openSettings,
+      { do: "focus", target: `${SETTINGS_ITEM}[data-column-id="email"] ${SETTINGS_GRIP}` },
+      { do: "press", key: "ArrowDown" },
+      { do: "wait", target: `${SETTINGS_ITEM}[data-column-id="email"]:nth-child(3)` },
+      { do: "awaitFocus", target: `${SETTINGS_ITEM}[data-column-id="email"] ${SETTINGS_GRIP}` },
+    ],
+    regions: REGIONS,
+    allowTextIn: [HIDDEN_SELECT_TEXT],
+  },
+  {
+    component: "DataTable",
+    // The pointer drag, which is table-core's in all four — this checks each
+    // adapter hands it the grip, the list and a drop that commits.
+    name: "a column dragged down by its grip",
+    props: SETTINGS_PROPS,
+    steps: [
+      ...openSettings,
+      { do: "drag", target: `${SETTINGS_ITEM}[data-column-id="email"] ${SETTINGS_GRIP}`, dy: 120 },
+      { do: "wait", target: `${SETTINGS_ITEM}[data-column-id="email"]:not(:nth-child(2))` },
+    ],
+    regions: REGIONS,
+    allowTextIn: [HIDDEN_SELECT_TEXT],
+  },
+  {
+    component: "DataTable",
+    name: "a column widened from the drawer",
+    props: SETTINGS_PROPS,
+    steps: [
+      ...openSettings,
+      { do: "click", target: `${SETTINGS} button[aria-label="Make Email wider"]` },
+      { do: "wait", target: `${SETTINGS} [role="status"]:has-text("Email, 244 pixels wide")` },
+    ],
+    regions: REGIONS,
+    allowTextIn: [HIDDEN_SELECT_TEXT],
+  },
+  {
+    component: "DataTable",
+    /**
+     * A width typed into the field and committed with Enter. Key by key, not a
+     * fill: the field commits on Enter or change only, and each library keeps
+     * the half-typed text its own way (a draft in React, the DOM elsewhere).
+     */
+    name: "a column width typed into the drawer",
+    props: SETTINGS_PROPS,
+    steps: [
+      ...openSettings,
+      { do: "focus", target: `${SETTINGS} input[aria-label="Email width in pixels"]` },
+      { do: "press", key: "End" },
+      { do: "press", key: "Backspace" },
+      { do: "press", key: "Backspace" },
+      { do: "press", key: "Backspace" },
+      { do: "press", key: "3" },
+      { do: "press", key: "0" },
+      { do: "press", key: "0" },
+      { do: "press", key: "Enter" },
+      { do: "wait", target: `${SETTINGS} [role="status"]:has-text("Email, 300 pixels wide")` },
+    ],
+    regions: REGIONS,
+    allowTextIn: [HIDDEN_SELECT_TEXT],
+  },
+  {
+    component: "DataTable",
+    /** A move and a width, then Reset: the list, the grid and the drawer all back. */
+    name: "the drawer reset after a move and a width",
+    props: SETTINGS_PROPS,
+    steps: [
+      ...openSettings,
+      { do: "focus", target: `${SETTINGS_ITEM}[data-column-id="email"] ${SETTINGS_GRIP}` },
+      { do: "press", key: "ArrowDown" },
+      { do: "wait", target: `${SETTINGS_ITEM}[data-column-id="email"]:nth-child(3)` },
+      { do: "click", target: `${SETTINGS} button[aria-label="Make Email wider"]` },
+      { do: "wait", target: `${SETTINGS} [role="status"]:has-text("Email, 244 pixels wide")` },
+      { do: "click", target: `${SETTINGS} .data-table__settings-footer button:has-text("Reset")` },
+      { do: "wait", target: `${SETTINGS} [role="status"]:has-text("Columns reset to their defaults")` },
+      { do: "wait", target: `${SETTINGS_ITEM}[data-column-id="email"]:nth-child(2)` },
+    ],
+    regions: REGIONS,
+    allowTextIn: [HIDDEN_SELECT_TEXT],
+  },
+  // No card-mode scenario yet: Angular's card-mode toolbar renders three empty
+  // wrapper <div>s around its popover triggers that the other three do not, with
+  // or without the drawer — a divergence older than it. The drawer's card-mode
+  // rule (visibility only) is pinned by each package's unit tests meanwhile.
 
   // ── Row detail ────────────────────────────────────────────────────────────
   //

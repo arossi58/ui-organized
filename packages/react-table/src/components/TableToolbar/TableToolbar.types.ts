@@ -15,7 +15,12 @@ export interface TableSearchProps {
 }
 
 export interface TableViewOptionsProps {
+  /**
+   * The settings button's accessible name and the drawer's title. Defaults to
+   * "Columns".
+   */
   label?: string;
+  /** Applied to the drawer. */
   className?: string;
 }
 

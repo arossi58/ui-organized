@@ -7,7 +7,7 @@
   deliberate all leave "there are more columns over there" as something the user
   has to guess at.
 
-  Absent rather than disabled when everything fits: a pair of permanently dead
+  Hidden rather than disabled when everything fits: a pair of permanently dead
   buttons in every toolbar is worse noise than no buttons at all. At the ends of
   the scroll they *are* disabled — the same call `Pagination` makes for its own
   prev/next, so the two read the same way.
@@ -30,25 +30,26 @@
 
 <!--
   Grouped, and tighter than the toolbar's own gap: two halves of one control
-  rather than two more buttons in the row.
+  rather than two more buttons in the row. Always rendered and `hidden` when
+  nothing is off the edge, so it can animate out as well as in (toolbar.css) —
+  hidden, it is as absent to a screen reader and the tab order as an unmounted
+  one.
 -->
-{#if scroll.overflowing}
-  <div class={clsx("data-table__scroll-buttons", className)}>
-    <Button
-      intent="secondary"
-      size={table.size}
-      icon={glyph("chevron-left")}
-      aria-label={leftLabel}
-      disabled={!scroll.canScrollLeft}
-      onclick={() => table.scroll.by(-1)}
-    />
-    <Button
-      intent="secondary"
-      size={table.size}
-      icon={glyph("chevron-right")}
-      aria-label={rightLabel}
-      disabled={!scroll.canScrollRight}
-      onclick={() => table.scroll.by(1)}
-    />
-  </div>
-{/if}
+<div class={clsx("data-table__scroll-buttons", className)} hidden={!scroll.overflowing}>
+  <Button
+    intent="secondary"
+    size={table.size}
+    icon={glyph("chevron-left")}
+    aria-label={leftLabel}
+    disabled={!scroll.canScrollLeft}
+    onclick={() => table.scroll.by(-1)}
+  />
+  <Button
+    intent="secondary"
+    size={table.size}
+    icon={glyph("chevron-right")}
+    aria-label={rightLabel}
+    disabled={!scroll.canScrollRight}
+    onclick={() => table.scroll.by(1)}
+  />
+</div>
