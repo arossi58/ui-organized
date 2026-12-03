@@ -89,6 +89,7 @@ export const COMPONENT_SLUGS = [
   "skeleton",
   "sparkline",
   "spinner",
+  "split-section",
   "splitter",
   "stat",
   "steps",

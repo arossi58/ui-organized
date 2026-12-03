@@ -7,8 +7,11 @@ components through [`@ui-organized/blocks-core`](../blocks-core):
   a centred column.
 - **`Container`**: the centred column on its own.
 - **`Grid`**: one to four equal columns that step down as the space narrows.
+- **`SplitSection`**: a heading and its content beside a picture, video or
+  component, side by side on a wide page and stacked, text first, on a narrow
+  one.
 
-All three lay out against their container, not the window, so a section in a
+They all lay out against their container, not the window, so a section in a
 narrow frame takes its narrow layout.
 
 ## Install

@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-03T18:14:34.810Z",
+  "generatedAt": "2026-12-03T18:41:12.275Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -102,6 +102,98 @@
       "usageSnippet": "<Section>…</Section>",
       "propSignatureHash": "sha256:888ad1c9fb86ba5f",
       "lastSyncedAt": "2026-12-03T18:14:34.810Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "SplitSection",
+      "codeName": "SplitSection",
+      "codePath": "packages/react-blocks/src/components/SplitSection/SplitSection.types.ts",
+      "framework": "react",
+      "importStatement": "import { SplitSection } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons or links in a row under the description, such as \"Get started\"."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "How the text and the media line up side by side: on their centres (`center`) or their top edges (`start`)."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Content under the heading and actions, such as a checklist, an Accordion or a form."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level."
+        },
+        {
+          "name": "media",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The image, video, illustration or component beside the text."
+        },
+        {
+          "name": "mediaPosition",
+          "type": "BlockMediaPosition",
+          "required": false,
+          "description": "Where the media sits: after the text (`end`) or before it (`start`) once the section is 45rem wide, or above it at every width (`top`)."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The section's title, an `<h2>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<SplitSection media={/* ReactNode */} title={/* ReactNode */}>…</SplitSection>",
+      "propSignatureHash": "sha256:aa0412de2184bb35",
+      "lastSyncedAt": "2026-12-03T18:41:12.275Z",
       "status": "draft"
     },
     {

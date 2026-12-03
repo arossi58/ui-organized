@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { Button, SectionHeader } from "@ui-organized/react";
-import { Container, Grid, Section } from "@ui-organized/react-blocks";
+import { Container, Grid, Section, SplitSection } from "@ui-organized/react-blocks";
 // The documented import order: tokens, the component library's styles, then
 // the blocks'. The third resolves through @ui-organized/react-blocks' `exports`
 // map to a file that physically lives in @ui-organized/blocks-core's dist.
@@ -30,6 +30,12 @@ createRoot(document.getElementById("root")).render(
         actions={<Button>Get started</Button>}
       />
     </Section>
+    <SplitSection
+      mediaPosition="start"
+      title="See every order"
+      actions={<Button>Start</Button>}
+      media={<img src="/screen.png" alt="The orders screen" width={1200} height={900} />}
+    />
     <Container width="sm" render={<footer />}>
       Footer
     </Container>

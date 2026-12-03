@@ -49,7 +49,8 @@ describe("layout", () => {
     for (const [file, source] of css) {
       const rules = source.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}@]+)\{[^{}]*\}/g);
       for (const [, selectors] of rules) {
-        for (const selector of selectors!.split(",").map((s) => s.trim())) {
+        // Split the list on its own commas, not those inside `:where(…)`.
+        for (const selector of selectors!.split(/,(?![^(]*\))/).map((s) => s.trim())) {
           expect(selector, file).toMatch(/^\.block-/);
         }
       }

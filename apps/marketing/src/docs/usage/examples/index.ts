@@ -27,6 +27,7 @@ import { kbdExamples } from "./kbd";
 import { commandMenuExamples } from "./command-menu";
 import { pageHeaderExamples } from "./page-header";
 import { sectionExamples } from "./section";
+import { splitSectionExamples } from "./split-section";
 import { descriptionListExamples } from "./description-list";
 import { statExamples } from "./stat";
 import { itemExamples } from "./item";
@@ -122,6 +123,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "command-menu": commandMenuExamples,
   "page-header": pageHeaderExamples,
   section: sectionExamples,
+  "split-section": splitSectionExamples,
   "description-list": descriptionListExamples,
   stat: statExamples,
   item: itemExamples,

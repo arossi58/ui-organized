@@ -4,6 +4,7 @@
 import "./styles/section.css";
 import "./styles/container.css";
 import "./styles/grid.css";
+import "./styles/split.css";
 import "./styles/heading.css";
 
 export {
@@ -13,6 +14,7 @@ export {
   type BlockBreakpoint,
   type BlockGridColumns,
   type BlockGridGap,
+  type BlockMediaPosition,
   type BlockPadding,
   type BlockTone,
   type BlockWidth,
@@ -26,8 +28,10 @@ export {
   blockContainerStyles,
   blockGridStyles,
   blockSectionStyles,
+  blockSplitStyles,
   blockToneAttributes,
   type BlockContainerVariants,
   type BlockGridVariants,
   type BlockSectionVariants,
+  type BlockSplitVariants,
 } from "./styles.js";

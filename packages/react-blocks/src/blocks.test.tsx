@@ -4,7 +4,7 @@ import { act, createRef } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Container, Grid, Section } from "./index.js";
+import { Container, Grid, Section, SplitSection } from "./index.js";
 import { blockLink, blockLinkKey } from "./internal/link.js";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -133,6 +133,114 @@ describe("Grid", () => {
     const list = el.querySelector("ul")!;
     expect(list.className).toBe("block-grid block-grid--cols-4 block-grid--gap-lg");
     expect(list.querySelectorAll("li")).toHaveLength(2);
+  });
+});
+
+describe("SplitSection", () => {
+  const media = <img src="/hero.png" alt="A dashboard" />;
+
+  it("puts the text first and the media after it", async () => {
+    const el = await render(
+      <SplitSection
+        eyebrow="Analytics"
+        title="See every order"
+        description="Live."
+        actions={<button type="button">Start</button>}
+        media={media}
+      >
+        <ul>
+          <li>Exports</li>
+        </ul>
+      </SplitSection>,
+    );
+    const section = el.querySelector("section")!;
+    expect(section.className).toBe(
+      "block-section block-section--default block-section--padding-md block-split block-split--media-end block-split--align-center",
+    );
+    const layout = section.querySelector(".block-section__inner > .block-split__layout")!;
+    expect([...layout.children].map((c) => c.className)).toEqual([
+      "block-split__body",
+      "block-split__media",
+    ]);
+    const body = layout.querySelector(".block-split__body")!;
+    expect(body.querySelector(".section-header--lg .section-header__eyebrow")!.textContent).toBe(
+      "Analytics",
+    );
+    // The actions sit in their own row under the header, not inside it.
+    expect([...body.children].map((c) => c.className.split(" ")[0])).toEqual([
+      "section-header",
+      "block-split__actions",
+      "block-split__content",
+    ]);
+    expect(body.querySelector(".section-header__actions")).toBeNull();
+    expect(body.querySelector(".block-split__actions button")!.textContent).toBe("Start");
+    expect(body.querySelector(".block-split__content li")!.textContent).toBe("Exports");
+    expect(layout.querySelector(".block-split__media img")!.getAttribute("alt")).toBe(
+      "A dashboard",
+    );
+  });
+
+  it("is named by its title", async () => {
+    const el = await render(
+      <SplitSection title="See every order" media={media} headingLevel={3} />,
+    );
+    const section = el.querySelector("section")!;
+    const title = el.querySelector("h3")!;
+    expect(title.textContent).toBe("See every order");
+    expect(document.getElementById(section.getAttribute("aria-labelledby")!)!.closest("h3")).toBe(
+      title,
+    );
+  });
+
+  it("keeps a name the caller gives it", async () => {
+    const el = await render(
+      <SplitSection aria-label="Orders" title="See every order" media={media} />,
+    );
+    const section = el.querySelector("section")!;
+    expect(section.getAttribute("aria-label")).toBe("Orders");
+    expect(section.hasAttribute("aria-labelledby")).toBe(false);
+  });
+
+  it("moves the media by class for start, and first in the document for top", async () => {
+    const start = await render(
+      <SplitSection title="A" media={media} mediaPosition="start" align="start" />,
+    );
+    const layoutStart = start.querySelector(".block-split__layout")!;
+    expect(layoutStart.firstElementChild!.className).toBe("block-split__body");
+    expect(start.querySelector("section")!.classList.contains("block-split--media-start")).toBe(
+      true,
+    );
+    expect(start.querySelector("section")!.classList.contains("block-split--align-start")).toBe(
+      true,
+    );
+    host.remove();
+
+    const top = await render(<SplitSection title="A" media={media} mediaPosition="top" />);
+    expect(top.querySelector(".block-split__layout")!.firstElementChild!.className).toBe(
+      "block-split__media",
+    );
+  });
+
+  it("leaves out the content wrapper without children, and passes tone and ref through", async () => {
+    const ref = createRef<HTMLElement>();
+    const el = await render(<SplitSection ref={ref} tone="inverse" title="A" media={media} />);
+    const section = el.querySelector("section")!;
+    expect(ref.current).toBe(section);
+    expect(section.getAttribute("data-tone")).toBe("inverse");
+    expect(section.querySelector(".block-split__content")).toBeNull();
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    const ui = <SplitSection title="See every order" media={media} mediaPosition="top" />;
+    host = document.createElement("div");
+    host.innerHTML = renderToString(ui);
+    document.body.appendChild(host);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    await act(async () => {
+      hydrateRoot(host, ui);
+    });
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
   });
 });
 

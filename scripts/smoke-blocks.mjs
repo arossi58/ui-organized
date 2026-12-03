@@ -89,7 +89,9 @@ const css = files
   .join("\n");
 check(
   "the blocks' own rules are in the stylesheet",
-  css.includes(".block-section") && css.includes(".block-container") && css.includes(".block-grid"),
+  [".block-section", ".block-container", ".block-grid", ".block-split__layout"].every((rule) =>
+    css.includes(rule),
+  ),
 );
 check(
   "and they lay out against their containers",
@@ -164,7 +166,7 @@ try {
   await new Promise((resolve) => setTimeout(resolve, 100));
   const doc = dom.window.document;
   const sections = [...doc.querySelectorAll("section.block-section")];
-  check("every Section renders as a section", sections.length === 2, `${sections.length} of 2`);
+  check("every Section renders as a section", sections.length === 3, `${sections.length} of 3`);
   check(
     "each around a centred inner column",
     sections.every((s) => s.firstElementChild?.matches(".block-container.block-section__inner")),
@@ -181,7 +183,19 @@ try {
   );
   check(
     "the library's components render inside",
-    doc.querySelectorAll(".section-header").length === 2 && !!doc.querySelector("button.btn"),
+    doc.querySelectorAll(".section-header").length === 3 && !!doc.querySelector("button.btn"),
+  );
+  const split = doc.querySelector("section.block-split.block-split--media-start");
+  const layout = split?.querySelector(".block-split__layout");
+  check(
+    "a SplitSection keeps its text first in the document, its media after",
+    [...(layout?.children ?? [])].map((c) => c.className).join() ===
+      "block-split__body,block-split__media",
+  );
+  check(
+    "and is named by its title",
+    doc.getElementById(split?.getAttribute("aria-labelledby") ?? "")?.textContent ===
+      "See every order",
   );
 } catch (error) {
   console.warn = realWarn;

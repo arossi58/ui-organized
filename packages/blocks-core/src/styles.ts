@@ -63,6 +63,27 @@ export const blockGridStyles = cva("block-grid", {
 export type BlockGridVariants = VariantProps<typeof blockGridStyles>;
 
 /**
+ * A SplitSection's root, on top of the section classes: where the media sits,
+ * and how the two columns line up when they sit side by side.
+ */
+export const blockSplitStyles = cva("block-split", {
+  variants: {
+    mediaPosition: {
+      start: "block-split--media-start",
+      end: "block-split--media-end",
+      top: "block-split--media-top",
+    },
+    align: {
+      start: "block-split--align-start",
+      center: "block-split--align-center",
+    },
+  },
+  defaultVariants: { mediaPosition: "end", align: "center" },
+});
+
+export type BlockSplitVariants = VariantProps<typeof blockSplitStyles>;
+
+/**
  * The attribute an inverse section carries. Only `inverse` sets one: the
  * attribute is the tokens' contract (`INVERSE_TONE` in `@ui-organized/tokens`),
  * and `default` and `subtle` are plain surfaces, styled by class.

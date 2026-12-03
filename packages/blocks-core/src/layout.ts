@@ -49,3 +49,10 @@ export type BlockGridColumns = 1 | 2 | 3 | 4;
 
 /** The space between Grid cells. */
 export type BlockGridGap = "md" | "lg";
+
+/**
+ * Where a split block's media sits: after the text (`end`) or before it
+ * (`start`) once there is room for two columns, or above it at every width
+ * (`top`).
+ */
+export type BlockMediaPosition = "start" | "end" | "top";

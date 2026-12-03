@@ -194,3 +194,79 @@ storyTest(
     expect(await box()).toEqual({ block: "48px", inline: "20px" });
   },
 );
+
+/** A SplitSection's layout right now: its columns, where the media sits, and its title's size. */
+const splitLayout = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"]`).evaluate((el) => {
+    const layout = el.querySelector(".block-split__layout")!;
+    const body = el.querySelector(".block-split__body")!.getBoundingClientRect();
+    const media = el.querySelector(".block-split__media")!.getBoundingClientRect();
+    const where =
+      media.bottom <= body.top + 1
+        ? "above"
+        : media.top >= body.bottom - 1
+          ? "below"
+          : media.left >= body.right - 1
+            ? "after"
+            : media.right <= body.left + 1
+              ? "before"
+              : "overlapping";
+    return {
+      columns: getComputedStyle(layout).gridTemplateColumns.split(" ").filter(Boolean).length,
+      media: where,
+      first: layout.firstElementChild!.className,
+      title: getComputedStyle(el.querySelector(".section-header__title")!).fontSize,
+    };
+  });
+
+storyTest(
+  "components-blocks-splitsection--default",
+  "sits beside its text from 45rem, under it below",
+  async (page) => {
+    // 1280: two 548px columns, so the lg title has room for its display size.
+    await resize(page, 1280);
+    expect(await splitLayout(page, "split-end")).toEqual({
+      columns: 2,
+      media: "after",
+      first: "block-split__body",
+      title: "40px",
+    });
+    // 800: still two columns, but each is 344px, and the title steps down
+    // with its column, not with the section.
+    await resize(page, 800);
+    expect(await splitLayout(page, "split-end")).toMatchObject({ columns: 2, title: "32px" });
+    // 600: one column, the text first.
+    await resize(page, 600);
+    expect(await splitLayout(page, "split-end")).toMatchObject({ columns: 1, media: "below" });
+  },
+);
+
+storyTest(
+  "components-blocks-splitsection--media-start",
+  "draws the media first on a wide section, keeping the text first in the document",
+  async (page) => {
+    await resize(page, 1280);
+    expect(await splitLayout(page, "split-start")).toMatchObject({
+      columns: 2,
+      media: "before",
+      first: "block-split__body",
+    });
+    await resize(page, 600);
+    expect(await splitLayout(page, "split-start")).toMatchObject({ columns: 1, media: "below" });
+  },
+);
+
+storyTest(
+  "components-blocks-splitsection--media-top",
+  "keeps the media above the text at every width",
+  async (page) => {
+    for (const width of [1280, 390]) {
+      await resize(page, width);
+      expect(await splitLayout(page, "split-top"), `${width}px`).toMatchObject({
+        columns: 1,
+        media: "above",
+        first: "block-split__media",
+      });
+    }
+  },
+);

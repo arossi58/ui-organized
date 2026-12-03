@@ -1,13 +1,13 @@
 # Blocks
 
 Marketing sections built from the component library: a section band, a centred
-column and a grid today, then a hero, split section, feature grid, pricing,
+column, a grid and a split section so far, then a hero, feature grid, pricing,
 footer and header nav. One core and, for now, one adapter:
 
-| Package                      | What it holds                                                                                                                                                              |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@ui-organized/blocks-core`  | The whole stylesheet, the class recipes (`blockSectionStyles`, `blockContainerStyles`, `blockGridStyles`), the breakpoints and widths, and the shared types. No framework. |
-| `@ui-organized/react-blocks` | `Section`, `Container`, `Grid`.                                                                                                                                            |
+| Package                      | What it holds                                                                                                                                                                                  |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@ui-organized/blocks-core`  | The whole stylesheet, the class recipes (`blockSectionStyles`, `blockContainerStyles`, `blockGridStyles`, `blockSplitStyles`), the breakpoints and widths, and the shared types. No framework. |
+| `@ui-organized/react-blocks` | `Section`, `Container`, `Grid`, `SplitSection`.                                                                                                                                                |
 
 Both are in the 6.x lockstep: the `fixed` group in `.changeset/config.json`.
 The Svelte, Vue and Angular ports are board card B1. Until then, each block's

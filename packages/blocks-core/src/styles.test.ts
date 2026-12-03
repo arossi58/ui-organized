@@ -4,6 +4,7 @@ import {
   blockContainerStyles,
   blockGridStyles,
   blockSectionStyles,
+  blockSplitStyles,
   blockToneAttributes,
 } from "./styles.js";
 
@@ -32,6 +33,13 @@ describe("block class contract", () => {
     expect(blockGridStyles()).toBe("block-grid block-grid--cols-3 block-grid--gap-md");
     expect(blockGridStyles({ columns: 2, gap: "lg" })).toBe(
       "block-grid block-grid--cols-2 block-grid--gap-lg",
+    );
+  });
+
+  it("defaults a split to the media at the end, centred", () => {
+    expect(blockSplitStyles()).toBe("block-split block-split--media-end block-split--align-center");
+    expect(blockSplitStyles({ mediaPosition: "top", align: "start" })).toBe(
+      "block-split block-split--media-top block-split--align-start",
     );
   });
 

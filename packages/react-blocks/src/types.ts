@@ -5,6 +5,7 @@ export type {
   BlockAlign,
   BlockGridColumns,
   BlockGridGap,
+  BlockMediaPosition,
   BlockPadding,
   BlockTone,
   BlockWidth,

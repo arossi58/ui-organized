@@ -1,0 +1,84 @@
+/*
+ * SplitSection: a heading and its content beside a piece of media.
+ *
+ *   section.block-section.block-split.block-split--media-{pos}.block-split--align-{align}
+ *     div.block-section__inner
+ *       div.block-split__layout
+ *         div.block-split__media      (here when media-top)
+ *         div.block-split__body
+ *           SectionHeader (lg)
+ *           div.block-split__actions  (if any)
+ *           div.block-split__content  (the block's children, if any)
+ *         div.block-split__media      (here otherwise)
+ *
+ * One column, text first, until the inner column is 45rem wide; then two equal
+ * columns. `start` moves the media into the first column with `order`, so the
+ * reading order stays the heading's. `top` stays one column at every width,
+ * with the media first in the document too.
+ *
+ * Each column is a `block-content` container of its own, so a Grid or the lg
+ * heading inside it lays out against the column, not the whole section.
+ */
+
+.block-split__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-space-08);
+  align-items: center;
+}
+
+.block-split--align-start .block-split__layout {
+  align-items: start;
+}
+
+.block-split__body,
+.block-split__media {
+  container: block-content / inline-size;
+  min-inline-size: 0;
+}
+
+.block-split__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+}
+
+/* The actions sit under the text, in a row that wraps, rather than beside the
+   title where SectionHeader puts them: a half-width column has no room. */
+.block-split__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-03);
+}
+
+/* Media fills its column at its own aspect ratio. Crops and rounding are the
+   caller's: an <img> with `aspect-ratio` and `object-fit`, or a Card. */
+.block-split__media :where(img, picture, video, iframe, svg) {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+@container block-content (min-width: 45rem) {
+  .block-split--media-start .block-split__layout,
+  .block-split--media-end .block-split__layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  .block-split--media-start .block-split__media {
+    order: -1;
+  }
+
+  .block-split--media-top .block-split__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+}
+
+@container block-content (min-width: 60rem) {
+  .block-split--media-start .block-split__layout,
+  .block-split--media-end .block-split__layout {
+    gap: var(--spacing-space-16);
+  }
+}
