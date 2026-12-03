@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Icon, QRCode } from "@ui-organized/react";
+import { QRCode } from "@ui-organized/react";
+import { UIOrganizedLogo } from "../brand";
 
 const meta: Meta<typeof QRCode> = {
   title: "Components/Data Display/QRCode",
@@ -48,7 +49,7 @@ export const WithOverlay: Story = {
       value="https://uiorganized.com"
       variant="framed"
       errorCorrection="H"
-      overlay={<Icon name="star" size={24} />}
+      overlay={<UIOrganizedLogo size={32} />}
     />
   ),
   parameters: {
@@ -59,7 +60,7 @@ export const WithOverlay: Story = {
   value="https://uiorganized.com"
   variant="framed"
   errorCorrection="H"
-  overlay={<Icon name="star" size={24} />}
+  overlay={<Logo />}
 />`,
       },
     },

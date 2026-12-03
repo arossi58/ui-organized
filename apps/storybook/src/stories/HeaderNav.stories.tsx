@@ -1,20 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button, Icon } from "@ui-organized/react";
+import { Button } from "@ui-organized/react";
 import { HeaderNav, Section, type HeaderNavItem } from "@ui-organized/react-blocks";
+import { UIOrganizedBrand } from "../brand";
 
 const brand = (
-  <a
-    href="#home"
-    style={{
-      display: "flex",
-      alignItems: "center",
-      gap: "var(--spacing-space-02)",
-      color: "inherit",
-      textDecoration: "none",
-    }}
-  >
-    <Icon name="star" size={24} />
-    <span className="text-strong-heading-small">Northstar</span>
+  <a href="#home" style={{ display: "flex", color: "inherit", textDecoration: "none" }}>
+    <UIOrganizedBrand />
   </a>
 );
 

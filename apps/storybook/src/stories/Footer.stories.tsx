@@ -1,13 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Button, Icon, Input } from "@ui-organized/react";
 import { Footer, type FooterColumn } from "@ui-organized/react-blocks";
+import { UIOrganizedBrand } from "../brand";
 
-const brand = (
-  <>
-    <Icon name="star" size={24} />
-    <span className="text-strong-heading-small">Northstar</span>
-  </>
-);
+const brand = <UIOrganizedBrand />;
 
 const COLUMNS: FooterColumn[] = [
   {
@@ -104,7 +100,7 @@ export const Inspect: Story = {
     tagline: "Plans, budgets and reports for small teams.",
     columns: COLUMNS,
     links: COLUMNS[0]!.links,
-    legal: "© 2026 Northstar. All rights reserved.",
+    legal: "© 2026 UI Organized. All rights reserved.",
     legalLinks: LEGAL_LINKS,
     social,
   },
@@ -120,7 +116,7 @@ export const Default: Story = {
       tagline="Plans, budgets and reports for small teams."
       newsletter={newsletter}
       columns={COLUMNS}
-      legal="© 2026 Northstar. All rights reserved."
+      legal="© 2026 UI Organized. All rights reserved."
       legalLinks={LEGAL_LINKS}
       social={social}
     />
@@ -140,7 +136,7 @@ export const Simple: Story = {
         { label: "Documentation", href: "#docs" },
         { label: "Contact", href: "#contact" },
       ]}
-      legal="© 2026 Northstar"
+      legal="© 2026 UI Organized"
       legalLinks={LEGAL_LINKS}
     />
   ),
@@ -156,7 +152,7 @@ export const Inverse: Story = {
       tagline="Plans, budgets and reports for small teams."
       newsletter={newsletter}
       columns={COLUMNS}
-      legal="© 2026 Northstar. All rights reserved."
+      legal="© 2026 UI Organized. All rights reserved."
       legalLinks={LEGAL_LINKS}
       social={social}
     />

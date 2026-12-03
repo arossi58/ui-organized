@@ -764,7 +764,7 @@ storyTest(
     // See WEBKIT_TAB_ORDER: Safari's default tab order skips links.
     test.skip(page.context().browser()?.browserType().name() === "webkit", WEBKIT_TAB_ORDER);
     await resize(page, 1280);
-    await page.getByRole("link", { name: "Northstar" }).focus();
+    await page.getByRole("link", { name: "UI Organized" }).focus();
     const order: string[] = [];
     for (let i = 0; i < 6; i++) {
       await page.keyboard.press("Tab");

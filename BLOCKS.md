@@ -73,13 +73,16 @@ One PR per block, stacked. Each must:
    and `smoke-blocks.mjs` stub both.
 3. **Story:** `apps/storybook/src/stories/<Block>.stories.tsx`, titled
    `Components/Blocks/<Block>`, `layout: "fullscreen"`, with an `Inspect` story
-   tagged `dev`. Then update the visual baselines.
+   tagged `dev`. Then update the visual baselines. A block that shows a brand
+   shows UI Organized's own, never an invented one: `UIOrganizedBrand` or
+   `UIOrganizedLogo` from `apps/storybook/src/brand.tsx`, which the docs' usage
+   examples import too, and `_Brand/Logomark` in Figma.
 4. **Usage guide and examples:** `tooling/code-connect/src/usage/guides/<slug>.ts`
    (plus `slugs.ts` and `usage/index.ts`) and
    `apps/marketing/src/docs/usage/examples/<slug>.tsx` (plus its `index.ts`). At
-   least two do/don't pairs that fit the 340px card, with no brand or industry
-   words and no em dashes. A block that folds narrower than the card, such as
-   HeaderNav, shows its open sheet with `containOverlays`.
+   least two do/don't pairs that fit the 340px card, with no industry words and
+   no em dashes. A block that folds narrower than the card, such as HeaderNav,
+   shows its open sheet with `containOverlays`.
 5. **Interaction:** cases in `apps/storybook/interaction/blocks.spec.ts` for what
    a screenshot can't show: layout at the breakpoints, inverse, focus.
 6. **Smoke:** use the block in `examples/blocks-smoke/src/main.jsx` and assert it

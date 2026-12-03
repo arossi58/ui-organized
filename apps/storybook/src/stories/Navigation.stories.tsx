@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Icon, NavItem, NavSubItem, Sidebar } from "@ui-organized/react";
+import { NavItem, NavSubItem, Sidebar } from "@ui-organized/react";
+import { UIOrganizedBrand, UIOrganizedLogo } from "../brand";
 
 /** Sidebar-like surface so the transparent nav items read against a panel. */
 function NavSurface({
@@ -309,23 +310,8 @@ function SidebarStage({ children }: { children: React.ReactNode }) {
   return <div style={{ height: "100vh", display: "flex" }}>{children}</div>;
 }
 
-const Wordmark = (
-  <span
-    style={{
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "var(--spacing-space-02)",
-      color: "var(--color-content-primary)",
-      fontFamily: "var(--type-font-heading)",
-      fontWeight: 600,
-      fontSize: "20px",
-      whiteSpace: "nowrap",
-    }}
-  >
-    <Icon name="grid-2x2" size={24} />
-    UI Organized
-  </span>
-);
+const Wordmark = <UIOrganizedBrand size={28} />;
+const Mark = <UIOrganizedLogo size={28} />;
 
 const SidebarItems = (
   <>
@@ -354,8 +340,8 @@ export const FullSidebar: Story = {
       source: {
         code: `
 <Sidebar
-  logo={<span className="brand"><Icon name="grid-2x2" size={24} /> UI Organized</span>}
-  logoCollapsed={<Icon name="grid-2x2" size={24} />}
+  logo={<span className="brand"><Logo /> UI Organized</span>}
+  logoCollapsed={<Logo />}
   footer={<NavItem label="Help & Support" icon="info" />}
 >
   <NavItem label="Home" icon="house" />
@@ -380,7 +366,7 @@ export const FullSidebar: Story = {
     <SidebarStage>
       <Sidebar
         logo={Wordmark}
-        logoCollapsed={<Icon name="grid-2x2" size={24} />}
+        logoCollapsed={Mark}
         footer={<NavItem label="Help & Support" icon="info" />}
       >
         {SidebarItems}
@@ -403,8 +389,8 @@ export const CollapsibleSidebar: Story = {
         code: `
 <Sidebar
   collapsible
-  logo={<span className="brand"><Icon name="grid-2x2" size={24} /> UI Organized</span>}
-  logoCollapsed={<Icon name="grid-2x2" size={24} />}
+  logo={<span className="brand"><Logo /> UI Organized</span>}
+  logoCollapsed={<Logo />}
   footer={<NavItem label="Help & Support" icon="info" />}
 >
   <NavItem label="Home" icon="house" />
@@ -430,7 +416,7 @@ export const CollapsibleSidebar: Story = {
       <Sidebar
         collapsible
         logo={Wordmark}
-        logoCollapsed={<Icon name="grid-2x2" size={24} />}
+        logoCollapsed={Mark}
         footer={<NavItem label="Help & Support" icon="info" />}
       >
         {SidebarItems}
@@ -450,8 +436,8 @@ export const SidebarStartCollapsed: Story = {
 <Sidebar
   collapsible
   defaultCollapsed
-  logo={<span className="brand"><Icon name="grid-2x2" size={24} /> UI Organized</span>}
-  logoCollapsed={<Icon name="grid-2x2" size={24} />}
+  logo={<span className="brand"><Logo /> UI Organized</span>}
+  logoCollapsed={<Logo />}
   footer={<NavItem label="Help & Support" icon="info" />}
 >
   <NavItem label="Home" icon="house" />
@@ -478,7 +464,7 @@ export const SidebarStartCollapsed: Story = {
         collapsible
         defaultCollapsed
         logo={Wordmark}
-        logoCollapsed={<Icon name="grid-2x2" size={24} />}
+        logoCollapsed={Mark}
         footer={<NavItem label="Help & Support" icon="info" />}
       >
         {SidebarItems}
