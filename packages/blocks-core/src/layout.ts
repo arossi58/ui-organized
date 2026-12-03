@@ -78,3 +78,9 @@ export interface BlockFeatureSpan {
  * (`columns`), or one row of links (`simple`).
  */
 export type BlockFooterVariant = "simple" | "columns";
+
+/**
+ * Where a HeaderNav folds its links behind a menu button: below the md (45rem)
+ * or lg (60rem) breakpoint of the bar's width.
+ */
+export type BlockHeaderNavCollapse = "md" | "lg";

@@ -5,6 +5,7 @@ import {
   blockFeatureGridStyles,
   blockFooterStyles,
   blockGridStyles,
+  blockHeaderNavStyles,
   blockHeroStyles,
   blockPricingStyles,
   blockSectionStyles,
@@ -85,6 +86,13 @@ describe("block class contract", () => {
   it("defaults a footer to columns", () => {
     expect(blockFooterStyles()).toBe("block-footer block-footer--columns");
     expect(blockFooterStyles({ variant: "simple" })).toBe("block-footer block-footer--simple");
+  });
+
+  it("defaults a header nav to collapsing below md, not sticky", () => {
+    expect(blockHeaderNavStyles()).toBe("block-header-nav block-header-nav--collapse-md");
+    expect(blockHeaderNavStyles({ collapseBelow: "lg", sticky: true })).toBe(
+      "block-header-nav block-header-nav--collapse-lg block-header-nav--sticky",
+    );
   });
 
   it("names the inner column", () => {

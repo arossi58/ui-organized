@@ -1,13 +1,13 @@
 # Blocks
 
 Marketing sections built from the component library: a section band, a centred
-column, a grid, a split section, a hero, a feature grid, pricing and a footer so
-far, then header nav. One core and, for now, one adapter:
+column, a grid, a split section, a hero, a feature grid, pricing, a footer and a
+header nav. One core and, for now, one adapter:
 
-| Package                      | What it holds                                                                                                                                                                                                                                                                                                                                    |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `@ui-organized/blocks-core`  | The whole stylesheet, the class recipes (`blockSectionStyles`, `blockContainerStyles`, `blockGridStyles`, `blockSplitStyles`, `blockHeroStyles`, `blockFeatureGridStyles`, `featureSpanClass`, `blockPricingStyles`, `pricingColumns`, `blockFooterStyles`), `resolveTierPrice`, the breakpoints and widths, and the shared types. No framework. |
-| `@ui-organized/react-blocks` | `Section`, `Container`, `Grid`, `SplitSection`, `Hero`, `FeatureGrid`, `Pricing`, `Footer`.                                                                                                                                                                                                                                                      |
+| Package                      | What it holds                                                                                                                                                                                                                                                                                                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@ui-organized/blocks-core`  | The whole stylesheet, the class recipes (`blockSectionStyles`, `blockContainerStyles`, `blockGridStyles`, `blockSplitStyles`, `blockHeroStyles`, `blockFeatureGridStyles`, `featureSpanClass`, `blockPricingStyles`, `pricingColumns`, `blockFooterStyles`, `blockHeaderNavStyles`), `resolveTierPrice`, the breakpoints and widths, and the shared types. No framework. |
+| `@ui-organized/react-blocks` | `Section`, `Container`, `Grid`, `SplitSection`, `Hero`, `FeatureGrid`, `Pricing`, `Footer`, `HeaderNav`.                                                                                                                                                                                                                                                                 |
 
 Both are in the 6.x lockstep: the `fixed` group in `.changeset/config.json`.
 The Svelte, Vue and Angular ports are board card B1. Until then, each block's
@@ -32,6 +32,10 @@ import "@ui-organized/react-blocks/styles"; // after the component styles
   and the 340px usage cards the narrow layout.
 - **A section can't query itself**, so padding lives on its inner column
   (`.block-section__inner`), which is a `block-content` container too.
+- **A size container is a stacking context**, so every section paints as a
+  layer of its own, in document order. Anything that hangs out of a block, such
+  as HeaderNav's panels, needs the block's root positioned with a z-index
+  (`--block-header-nav-z-index`), or the next section paints over it.
 - **Widths** are sm 40rem, md 60rem, lg 72.5rem and full (none), mirrored in
   `BLOCK_WIDTHS`.
 - **Tokens come from core's contract only.** `contract.test.ts` fails on a token
@@ -74,11 +78,14 @@ One PR per block, stacked. Each must:
    (plus `slugs.ts` and `usage/index.ts`) and
    `apps/marketing/src/docs/usage/examples/<slug>.tsx` (plus its `index.ts`). At
    least two do/don't pairs that fit the 340px card, with no brand or industry
-   words and no em dashes.
+   words and no em dashes. A block that folds narrower than the card, such as
+   HeaderNav, shows its open sheet with `containOverlays`.
 5. **Interaction:** cases in `apps/storybook/interaction/blocks.spec.ts` for what
    a screenshot can't show: layout at the breakpoints, inverse, focus.
 6. **Smoke:** use the block in `examples/blocks-smoke/src/main.jsx` and assert it
-   in `scripts/smoke-blocks.mjs`.
+   in `scripts/smoke-blocks.mjs`. A block that brings a new zag machine grows the
+   bundle: re-measure it, set `budgetKb` about 15% above, and say why in the
+   comment over it.
 7. **Lists:** add the slug to `BLOCK_SLUGS` in `scripts/quality/affected.mjs`, the
    components to `REACT_ONLY`, and one to the page count in
    `tooling/code-connect/test/framework-specs.test.ts`. Run

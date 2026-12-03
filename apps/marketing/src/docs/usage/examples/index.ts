@@ -32,6 +32,7 @@ import { heroExamples } from "./hero";
 import { featureGridExamples } from "./feature-grid";
 import { pricingExamples } from "./pricing";
 import { footerExamples } from "./footer";
+import { headerNavExamples } from "./header-nav";
 import { descriptionListExamples } from "./description-list";
 import { statExamples } from "./stat";
 import { itemExamples } from "./item";
@@ -132,6 +133,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "feature-grid": featureGridExamples,
   pricing: pricingExamples,
   footer: footerExamples,
+  "header-nav": headerNavExamples,
   "description-list": descriptionListExamples,
   stat: statExamples,
   item: itemExamples,

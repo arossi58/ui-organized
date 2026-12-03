@@ -55,6 +55,7 @@ export const COMPONENT_SLUGS = [
   "file-upload",
   "floating-panel",
   "footer",
+  "header-nav",
   "hero",
   "hover-card",
   "icon",

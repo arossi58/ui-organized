@@ -37,14 +37,16 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
  * measured plus about 15%: the tripwire that says the whole component library
  * came along with the few components the app uses. React's was re-measured at
  * 72 KB when Pricing brought the first zag machine (its period switch) and an
- * icon set, so its budget went from 65 to 83.
+ * icon set, so its budget went from 65 to 83; and at 97 KB when HeaderNav
+ * brought three more (the NavigationMenu, the Sheet's dialog with its focus
+ * trap, and the sheet's Accordion), so it went to 112.
  */
 const FRAMEWORKS = {
   react: {
     example: "blocks-smoke",
     pkg: "packages/react-blocks",
     adapterDist: "dist/index.mjs",
-    budgetKb: 83,
+    budgetKb: 112,
   },
 };
 
@@ -100,6 +102,7 @@ check(
     ".block-feature__card",
     ".block-pricing__card",
     ".block-footer__columns",
+    ".block-header-nav__toggle",
   ].every((rule) => css.includes(rule)),
 );
 check(
@@ -264,6 +267,24 @@ try {
         li.querySelector(".block-pricing__action a[data-block-link]")?.getAttribute("href"),
       )
       .join() === "/signup,/signup?plan=pro",
+  );
+  const header = doc.querySelector(
+    "header.block-section.block-header-nav.block-header-nav--collapse-md",
+  );
+  const headerNav = header?.querySelector("nav");
+  check(
+    "a HeaderNav is the page's header, before main, its links in a nav named Main",
+    header?.parentElement?.id === "root" &&
+      header.nextElementSibling?.tagName === "MAIN" &&
+      headerNav?.getAttribute("aria-label") === "Main" &&
+      headerNav.querySelector("button.navigation-menu__trigger")?.textContent === "Product" &&
+      headerNav.querySelector("a[data-block-link][aria-current='page']")?.getAttribute("href") ===
+        "/pricing",
+  );
+  check(
+    "with a named menu button for the sheet, which starts shut",
+    header?.querySelector(".block-header-nav__toggle button")?.getAttribute("aria-label") ===
+      "Open navigation" && !doc.querySelector("[role='dialog'][data-state='open']"),
   );
   const footer = doc.querySelector("footer.block-section.block-footer.block-footer--columns");
   const footerNav = footer?.querySelector("nav");

@@ -5,6 +5,7 @@ import {
   FeatureGrid,
   Footer,
   Grid,
+  HeaderNav,
   Hero,
   Pricing,
   Section,
@@ -23,6 +24,14 @@ const FEATURES = ["Tokens", "Components", "Themes"];
 
 createRoot(document.getElementById("root")).render(
   <>
+    <HeaderNav
+      brand={<a href="/">Blocks</a>}
+      items={[
+        { label: "Product", links: [{ label: "Reports", href: "/reports" }] },
+        { label: "Pricing", href: "/pricing", current: true },
+      ]}
+      actions={<Button href="/signup">Sign up</Button>}
+    />
     <main>
       <Hero
         title="Ship the page"

@@ -19,6 +19,10 @@ components through [`@ui-organized/blocks-core`](../blocks-core):
   Amounts arrive formatted: the block only picks which one each plan shows.
 - **`Footer`**: the foot of a page, with the brand, columns of links under
   headings (or one row of them), a slot for a newsletter form, and a legal row.
+- **`HeaderNav`**: the bar across the top of a page, with the brand, the site's
+  links and the actions. Where it has room the links are a navigation menu of
+  links and panels; where it hasn't, they fold with the actions behind a menu
+  button into a sheet.
 
 They all lay out against their container, not the window, so a section in a
 narrow frame takes its narrow layout.

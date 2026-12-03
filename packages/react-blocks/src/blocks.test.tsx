@@ -9,12 +9,19 @@ import {
   FeatureGrid,
   Footer,
   Grid,
+  HeaderNav,
   Hero,
   Pricing,
   Section,
   SplitSection,
 } from "./index.js";
-import type { FeatureItem, FooterColumn, PricingPeriod, PricingTier } from "./index.js";
+import type {
+  FeatureItem,
+  FooterColumn,
+  HeaderNavItem,
+  PricingPeriod,
+  PricingTier,
+} from "./index.js";
 import { blockLink, blockLinkKey } from "./internal/link.js";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -31,12 +38,20 @@ globalThis.ResizeObserver ??= class {
 } as unknown as typeof ResizeObserver;
 
 let host: HTMLElement;
-afterEach(() => host?.remove());
+// Unmounted, not just removed: a portal (HeaderNav's sheet) lives outside the
+// host and would otherwise outlast its test.
+let unmount: (() => void) | undefined;
+afterEach(async () => {
+  if (unmount) await act(async () => unmount!());
+  unmount = undefined;
+  host?.remove();
+});
 
 async function render(ui: React.ReactElement): Promise<HTMLElement> {
   host = document.createElement("div");
   document.body.appendChild(host);
   const root = createRoot(host);
+  unmount = () => root.unmount();
   await act(async () => root.render(ui));
   return host;
 }
@@ -868,6 +883,216 @@ describe("Footer", () => {
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     await act(async () => {
       hydrateRoot(host, ui);
+    });
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+});
+
+describe("HeaderNav", () => {
+  const items: HeaderNavItem[] = [
+    {
+      label: "Product",
+      columns: 2,
+      links: [
+        { label: "Reports", href: "/reports", description: "Charts of every metric." },
+        { label: "Exports", href: "/exports" },
+      ],
+    },
+    { label: "Pricing", href: "/pricing", current: true },
+    { label: "Blog", href: "/blog" },
+  ];
+  const dialog = () => document.querySelector<HTMLElement>("[role='dialog']");
+  // The sheet's machine state. Its `hidden` waits on an exit animation.
+  const sheetOpen = () => dialog()?.getAttribute("data-state") === "open";
+
+  it("renders a header with the brand, a nav named Main, the actions and a menu button", async () => {
+    const ref = createRef<HTMLElement>();
+    const el = await render(
+      <HeaderNav
+        ref={ref}
+        brand={<a href="/">Acme</a>}
+        items={items}
+        actions={<button type="button">Sign in</button>}
+      />,
+    );
+    const header = el.querySelector("header")!;
+    expect(ref.current).toBe(header);
+    expect(header.className).toBe(
+      "block-section block-section--default block-section--padding-none block-header-nav block-header-nav--collapse-md",
+    );
+    const bar = header.querySelector(".block-header-nav__bar")!;
+    expect([...bar.children].map((c) => c.className.split(" ")[0])).toEqual([
+      "block-header-nav__brand",
+      "block-header-nav__menu",
+      "block-header-nav__actions",
+      "block-header-nav__toggle",
+    ]);
+    const nav = bar.querySelector("nav")!;
+    expect(nav.getAttribute("aria-label")).toBe("Main");
+    // A group is a trigger; a link goes straight to its page.
+    expect(nav.querySelector("button.navigation-menu__trigger")!.textContent).toBe("Product");
+    const pricing = nav.querySelector<HTMLAnchorElement>("a[href='/pricing']")!;
+    expect(pricing.getAttribute("aria-current")).toBe("page");
+    expect(pricing.hasAttribute("data-block-link")).toBe(true);
+    expect(nav.querySelector("a[href='/blog']")).not.toBeNull();
+    // The group's links are in its panel, with their descriptions.
+    const panelLink = nav.querySelector<HTMLAnchorElement>(
+      "a.navigation-menu__link[href='/reports']",
+    )!;
+    expect(panelLink.textContent).toBe("ReportsCharts of every metric.");
+    expect(panelLink.closest(".navigation-menu__content")!.className).toContain(
+      "navigation-menu__content--columns-2",
+    );
+    // The actions fold with the links.
+    expect(bar.querySelector(".block-header-nav__actions")!.className).toContain(
+      "block-header-nav__actions--fold",
+    );
+    // The menu button is named; the sheet is shut.
+    expect(bar.querySelector(".block-header-nav__toggle button")!.getAttribute("aria-label")).toBe(
+      "Open navigation",
+    );
+    expect(sheetOpen()).toBe(false);
+  });
+
+  it("opens a sheet titled Menu with the links in the bar's order, groups as accordion sections", async () => {
+    const changes: boolean[] = [];
+    const el = await render(
+      <HeaderNav
+        brand="Acme"
+        items={items}
+        actions={<a href="/start">Start</a>}
+        onOpenChange={(open) => changes.push(open)}
+      />,
+    );
+    await act(async () =>
+      el.querySelector<HTMLButtonElement>(".block-header-nav__toggle button")!.click(),
+    );
+    expect(changes).toEqual([true]);
+    expect(sheetOpen()).toBe(true);
+    const sheet = dialog()!;
+    expect(sheet.className).toContain("block-header-nav__sheet");
+    expect(sheet.querySelector(".dialog__title")!.textContent).toBe("Menu");
+    const nav = sheet.querySelector("nav")!;
+    expect(nav.getAttribute("aria-label")).toBe("Main");
+    // The group first, as an accordion section, then the two links as rows.
+    expect([...nav.children].map((c) => c.className.split(" ")[0])).toEqual([
+      "accordion",
+      "block-header-nav__sheet-links",
+    ]);
+    expect(nav.querySelector(".accordion")!.textContent).toContain("Product");
+    const rows = [
+      ...nav.querySelectorAll<HTMLAnchorElement>(
+        ":scope > .block-header-nav__sheet-links > li > a",
+      ),
+    ];
+    expect(rows.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+      ["Pricing", "/pricing"],
+      ["Blog", "/blog"],
+    ]);
+    expect(rows[0]!.className).toContain("btn--ghost");
+    expect(rows[0]!.getAttribute("aria-current")).toBe("page");
+    // The actions follow the links into the sheet, at its foot.
+    const foot = sheet.querySelector(".block-header-nav__sheet-actions")!;
+    expect(foot.className).toContain("sheet__footer");
+    expect(foot.previousElementSibling).toBe(nav);
+    expect(foot.querySelector("a")!.getAttribute("href")).toBe("/start");
+  });
+
+  it("closes the sheet when a link in it is followed, after the link's own handler", async () => {
+    const calls: string[] = [];
+    const el = await render(
+      <HeaderNav
+        items={[{ label: "Docs", href: "#docs", onClick: () => calls.push("link") }]}
+        onOpenChange={(open) => calls.push(open ? "open" : "close")}
+        defaultOpen
+      />,
+    );
+    expect(el).toBeTruthy();
+    await act(async () =>
+      dialog()!.querySelector<HTMLAnchorElement>(".block-header-nav__sheet-links a")!.click(),
+    );
+    expect(calls).toEqual(["link", "close"]);
+    expect(sheetOpen()).toBe(false);
+  });
+
+  it("closes the sheet on an action that is a link, and not on an accordion trigger", async () => {
+    await render(<HeaderNav items={items} actions={<a href="#start">Start</a>} defaultOpen />);
+    await act(async () => dialog()!.querySelector<HTMLButtonElement>(".accordion button")!.click());
+    expect(sheetOpen()).toBe(true);
+    await act(async () =>
+      dialog()!.querySelector<HTMLAnchorElement>(".block-header-nav__sheet-actions a")!.click(),
+    );
+    expect(sheetOpen()).toBe(false);
+  });
+
+  it("follows a controlled open state", async () => {
+    const changes: boolean[] = [];
+    function Controlled() {
+      const [open, setOpen] = React.useState(false);
+      return (
+        <>
+          <button type="button" id="outside" onClick={() => setOpen(true)} />
+          <HeaderNav
+            items={items}
+            open={open}
+            onOpenChange={(next) => {
+              changes.push(next);
+              setOpen(next);
+            }}
+          />
+        </>
+      );
+    }
+    const el = await render(<Controlled />);
+    expect(sheetOpen()).toBe(false);
+    await act(async () => el.querySelector<HTMLButtonElement>("#outside")!.click());
+    expect(sheetOpen()).toBe(true);
+    // A change from outside isn't reported back.
+    expect(changes).toEqual([]);
+  });
+
+  it("renders bar links through renderLink, chaining both click handlers", async () => {
+    const calls: string[] = [];
+    const el = await render(
+      <HeaderNav
+        items={[{ label: "Store", onClick: () => calls.push("link") }]}
+        renderLink={() => <button type="button" onClick={() => calls.push("element")} />}
+      />,
+    );
+    const link = el.querySelector<HTMLButtonElement>(
+      ".block-header-nav__menu button[data-block-link]",
+    )!;
+    expect(link.textContent).toBe("Store");
+    await act(async () => link.click());
+    expect(calls.sort()).toEqual(["element", "link"]);
+  });
+
+  it("sticks, collapses below lg, takes a tone, and has no menu without items", async () => {
+    const el = await render(
+      <HeaderNav sticky collapseBelow="lg" tone="inverse" brand="Acme" actions="Sign in" />,
+    );
+    const header = el.querySelector("header")!;
+    expect(header.className).toContain("block-header-nav--collapse-lg");
+    expect(header.className).toContain("block-header-nav--sticky");
+    expect(header.getAttribute("data-tone")).toBe("inverse");
+    expect(header.querySelector("nav")).toBeNull();
+    expect(header.querySelector(".block-header-nav__toggle")).toBeNull();
+    // With nothing to fold into, the actions stay at every width.
+    expect(header.querySelector(".block-header-nav__actions")!.className).toBe(
+      "block-header-nav__actions",
+    );
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    const ui = <HeaderNav brand="Acme" items={items} actions="Sign in" />;
+    host = document.createElement("div");
+    host.innerHTML = renderToString(ui);
+    document.body.appendChild(host);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    await act(async () => {
+      const root = hydrateRoot(host, ui);
+      unmount = () => root.unmount();
     });
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();

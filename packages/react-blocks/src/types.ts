@@ -6,6 +6,7 @@ export type {
   BlockFeatureSpan,
   BlockFeatureVariant,
   BlockFooterVariant,
+  BlockHeaderNavCollapse,
   BlockGridColumns,
   BlockGridGap,
   BlockMediaPosition,

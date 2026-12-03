@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T19:53:23.856Z",
+  "generatedAt": "2026-12-03T20:30:31.317Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -96,6 +96,7 @@
     "packages/react/src/components/FloatingPanel/FloatingPanel.types.ts::FloatingPanelTrigger": "sha256:1ed85a7a7ad25c81",
     "packages/react-blocks/src/components/Footer/Footer.types.ts::Footer": "sha256:5dc2e599787b541d",
     "packages/react-blocks/src/components/Grid/Grid.types.ts::Grid": "sha256:a3f9fdb1fb65921c",
+    "packages/react-blocks/src/components/HeaderNav/HeaderNav.types.ts::HeaderNav": "sha256:ef65995d512c4ae0",
     "packages/react-blocks/src/components/Hero/Hero.types.ts::Hero": "sha256:6ec08d911c1d6dbb",
     "packages/react/src/components/HoverCard/HoverCard.types.ts::HoverCard": "sha256:79017ced95806657",
     "packages/react/src/components/HoverCard/HoverCard.types.ts::HoverCardContent": "sha256:86cfcb7831e4bad1",
@@ -4064,6 +4065,103 @@
         "type": "ReactElement",
         "required": false,
         "description": "The element to render instead of `<div>`, such as `<ul />`."
+      }
+    ],
+    "packages/react-blocks/src/components/HeaderNav/HeaderNav.types.ts::HeaderNav": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons at the end, such as Sign in."
+      },
+      {
+        "name": "brand",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The site's mark at the start, usually a link home."
+      },
+      {
+        "name": "collapseBelow",
+        "type": "BlockHeaderNavCollapse",
+        "required": false,
+        "description": "Fold the links behind a menu button below this breakpoint of the bar's width."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Whether the sheet is open at first, uncontrolled."
+      },
+      {
+        "name": "items",
+        "type": "HeaderNavItem[]",
+        "required": false,
+        "description": "The links and groups, in the bar where it has room and in a sheet where it hasn't."
+      },
+      {
+        "name": "menuLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Open",
+        "description": "The menu button's accessible name."
+      },
+      {
+        "name": "navLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Main",
+        "description": "The nav's accessible name, in the bar and in the sheet."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": false,
+        "description": "Called when the sheet opens or closes, including when a link in it is followed."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "Whether the sheet is open, controlled."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<header>`."
+      },
+      {
+        "name": "renderLink",
+        "type": "RenderLink",
+        "required": false,
+        "description": "A fallback for links without a `render`, such as a router `<Link>`."
+      },
+      {
+        "name": "sheetTitle",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Menu",
+        "description": "The sheet's title."
+      },
+      {
+        "name": "sticky",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Stick to the top of the page as it scrolls."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
       }
     ],
     "packages/react-blocks/src/components/Hero/Hero.types.ts::Hero": [

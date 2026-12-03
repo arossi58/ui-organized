@@ -6,6 +6,7 @@
     "--color-content-secondary",
     "--color-interactive-primary-default",
     "--color-interactive-tertiary-default",
+    "--color-interactive-ui-selected",
     "--color-surface-primary",
     "--color-surface-secondary",
     "--spacing-space-02",
@@ -22,6 +23,7 @@
     "--type-size-display-large",
     "--type-size-display-medium",
     "--type-size-display-xlarge",
-    "--type-size-heading-large"
+    "--type-size-heading-large",
+    "--type-weight-body-strong"
   ]
 }

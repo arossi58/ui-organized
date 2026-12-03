@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-03T19:53:23.856Z",
+  "generatedAt": "2026-12-03T20:30:31.317Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -285,6 +285,120 @@
       "propSignatureHash": "sha256:a3f9fdb1fb65921c",
       "lastSyncedAt": "2026-12-03T18:14:34.810Z",
       "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "HeaderNav",
+      "codeName": "HeaderNav",
+      "codePath": "packages/react-blocks/src/components/HeaderNav/HeaderNav.types.ts",
+      "framework": "react",
+      "importStatement": "import { HeaderNav } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons at the end, such as Sign in."
+        },
+        {
+          "name": "brand",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The site's mark at the start, usually a link home."
+        },
+        {
+          "name": "collapseBelow",
+          "type": "BlockHeaderNavCollapse",
+          "required": false,
+          "description": "Fold the links behind a menu button below this breakpoint of the bar's width."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Whether the sheet is open at first, uncontrolled."
+        },
+        {
+          "name": "items",
+          "type": "HeaderNavItem[]",
+          "required": false,
+          "description": "The links and groups, in the bar where it has room and in a sheet where it hasn't."
+        },
+        {
+          "name": "menuLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Open",
+          "description": "The menu button's accessible name."
+        },
+        {
+          "name": "navLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Main",
+          "description": "The nav's accessible name, in the bar and in the sheet."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Called when the sheet opens or closes, including when a link in it is followed."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the sheet is open, controlled."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<header>`."
+        },
+        {
+          "name": "renderLink",
+          "type": "RenderLink",
+          "required": false,
+          "description": "A fallback for links without a `render`, such as a router `<Link>`."
+        },
+        {
+          "name": "sheetTitle",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Menu",
+          "description": "The sheet's title."
+        },
+        {
+          "name": "sticky",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Stick to the top of the page as it scrolls."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<HeaderNav />",
+      "propSignatureHash": "sha256:ef65995d512c4ae0",
+      "lastSyncedAt": "2026-12-03T20:30:31.317Z",
+      "status": "draft",
+      "referencedTypes": {
+        "HeaderNavItem": "HeaderNavLink | HeaderNavGroup",
+        "HeaderNavLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement>; description?: ReactNode; icon?: IconName | IconComponent }",
+        "HeaderNavGroup": "{ id?: string; label: ReactNode; links: HeaderNavLink[]; columns?: 1 | 2 | 3 }"
+      }
     },
     {
       "figmaComponentKey": "",

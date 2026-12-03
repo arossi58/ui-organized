@@ -21,12 +21,20 @@ export {
   type PricingTier,
 } from "./components/Pricing/index.js";
 export { Footer, type FooterColumn, type FooterProps } from "./components/Footer/index.js";
+export {
+  HeaderNav,
+  type HeaderNavGroup,
+  type HeaderNavItem,
+  type HeaderNavLink,
+  type HeaderNavProps,
+} from "./components/HeaderNav/index.js";
 export { BLOCK_BREAKPOINTS, BLOCK_WIDTHS } from "@ui-organized/blocks-core";
 export type {
   BlockAlign,
   BlockFeatureSpan,
   BlockFeatureVariant,
   BlockFooterVariant,
+  BlockHeaderNavCollapse,
   BlockGridColumns,
   BlockGridGap,
   BlockHeadingProps,

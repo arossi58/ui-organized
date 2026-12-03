@@ -632,3 +632,167 @@ storyTest(
     expect(narrow.nav!.top).toBeGreaterThan(narrow.brand!.top);
   },
 );
+
+/** The bar's menu, its actions and its menu button: which of them are shown. */
+const barShown = (page: Page, testid: string) =>
+  page.getByTestId(testid).evaluate((header) => {
+    const shown = (selector: string) => {
+      const el = header.querySelector(selector);
+      return el != null && el.getClientRects().length > 0;
+    };
+    return {
+      menu: shown(".block-header-nav__menu"),
+      actions: shown(".block-header-nav__actions"),
+      toggle: shown(".block-header-nav__toggle"),
+    };
+  });
+
+storyTest(
+  "components-blocks-headernav--default",
+  "is the page's banner, with one nav named Main at every width",
+  async (page) => {
+    await resize(page, 1280);
+    await expect(page.getByRole("banner")).toHaveCount(1);
+    expect(await barShown(page, "header-nav-default")).toEqual({
+      menu: true,
+      actions: true,
+      toggle: false,
+    });
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await expect(nav).toHaveCount(1);
+    await expect(nav.getByRole("button")).toHaveText(["Product", "Resources"]);
+    await expect(nav.getByRole("link", { name: "Pricing" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+
+    // Folded, the bar's nav leaves the tree, and the sheet's joins it once open.
+    await resize(page, 390);
+    expect(await barShown(page, "header-nav-default")).toEqual({
+      menu: false,
+      actions: false,
+      toggle: true,
+    });
+    await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Open navigation" }).click();
+    const sheet = page.getByRole("dialog", { name: "Menu" });
+    await expect(sheet).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(1);
+    await expect(sheet.getByRole("navigation", { name: "Main" })).toHaveCount(1);
+  },
+);
+
+storyTest(
+  "components-blocks-headernav--default",
+  "opens a panel over the section after it",
+  async (page) => {
+    await resize(page, 1280);
+    await page.getByRole("button", { name: "Product" }).click();
+    const panel = page.locator(".navigation-menu__content[data-state='open']");
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole("link")).toHaveCount(4);
+    // Every block section is its own stacking context; without the header's
+    // z-index the next section would paint over the panel's lower half.
+    const hit = await panel.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const section = document.querySelector("section");
+      const top = document.elementFromPoint(r.left + r.width / 2, r.bottom - 8);
+      return {
+        overSection: r.bottom > section!.getBoundingClientRect().top,
+        inPanel: el.contains(top),
+      };
+    });
+    expect(hit).toEqual({ overSection: true, inPanel: true });
+  },
+);
+
+storyTest(
+  "components-blocks-headernav--default",
+  "opens the sheet when narrow, with groups as sections, and closes it when a link is followed",
+  async (page) => {
+    await resize(page, 390);
+    const toggle = page.getByRole("button", { name: "Open navigation" });
+    await toggle.click();
+    const sheet = page.getByRole("dialog", { name: "Menu" });
+    await expect(sheet).toBeVisible();
+    // The actions came with the links.
+    await expect(sheet.getByRole("link", { name: "Get started" })).toBeVisible();
+    // A group opens in place, and its trigger leaves the sheet open.
+    await sheet.getByRole("button", { name: "Product" }).click();
+    const reports = sheet.getByRole("link", { name: "Reports" });
+    await expect(reports).toBeVisible();
+    await expect(sheet).toBeVisible();
+    await reports.click();
+    await expect(sheet).toBeHidden();
+    expect(await page.evaluate(() => location.hash)).toBe("#reports");
+  },
+);
+
+storyTest(
+  "components-blocks-headernav--default",
+  "closes the sheet on Escape and returns focus to the menu button",
+  async (page) => {
+    await resize(page, 390);
+    const toggle = page.getByRole("button", { name: "Open navigation" });
+    await toggle.click();
+    const sheet = page.getByRole("dialog", { name: "Menu" });
+    await expect(sheet).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(toggle).toBeFocused();
+  },
+);
+
+storyTest(
+  "components-blocks-headernav--default",
+  "closes an open sheet when the bar grows past the breakpoint",
+  async (page) => {
+    await resize(page, 390);
+    await page.getByRole("button", { name: "Open navigation" }).click();
+    const sheet = page.getByRole("dialog", { name: "Menu" });
+    await expect(sheet).toBeVisible();
+    await resize(page, 1280);
+    await expect(sheet).toBeHidden();
+    await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(1);
+  },
+);
+
+storyTest(
+  "components-blocks-headernav--default",
+  "tabs from the brand through the bar's links to the actions",
+  async (page) => {
+    // See WEBKIT_TAB_ORDER: Safari's default tab order skips links.
+    test.skip(page.context().browser()?.browserType().name() === "webkit", WEBKIT_TAB_ORDER);
+    await resize(page, 1280);
+    await page.getByRole("link", { name: "Northstar" }).focus();
+    const order: string[] = [];
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press("Tab");
+      order.push(await page.evaluate(() => document.activeElement?.textContent?.trim() ?? ""));
+    }
+    expect(order).toEqual(["Product", "Resources", "Pricing", "About", "Sign in", "Get started"]);
+  },
+);
+
+storyTest(
+  "components-blocks-headernav--sticky",
+  "stays at the top of the page as it scrolls, and folds below lg",
+  async (page) => {
+    // 900 wide gives a 52rem column: past md, short of lg.
+    await resize(page, 900);
+    expect(await barShown(page, "header-nav-sticky")).toEqual({
+      menu: false,
+      actions: false,
+      toggle: true,
+    });
+    await page.evaluate(() => window.scrollTo(0, 400));
+    const header = page.getByTestId("header-nav-sticky");
+    await expect.poll(() => header.evaluate((el) => el.getBoundingClientRect().top)).toBe(0);
+    await resize(page, 1280);
+    expect(await barShown(page, "header-nav-sticky")).toEqual({
+      menu: true,
+      actions: true,
+      toggle: false,
+    });
+  },
+);

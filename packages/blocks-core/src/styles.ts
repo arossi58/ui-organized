@@ -186,6 +186,27 @@ export const blockFooterStyles = cva("block-footer", {
 export type BlockFooterVariants = VariantProps<typeof blockFooterStyles>;
 
 /**
+ * A HeaderNav's root, on top of the section classes: the breakpoint below
+ * which its links fold behind a menu button, and whether it sticks to the top
+ * of the page as it scrolls.
+ */
+export const blockHeaderNavStyles = cva("block-header-nav", {
+  variants: {
+    collapseBelow: {
+      md: "block-header-nav--collapse-md",
+      lg: "block-header-nav--collapse-lg",
+    },
+    sticky: {
+      true: "block-header-nav--sticky",
+      false: "",
+    },
+  },
+  defaultVariants: { collapseBelow: "md", sticky: false },
+});
+
+export type BlockHeaderNavVariants = VariantProps<typeof blockHeaderNavStyles>;
+
+/**
  * The attribute an inverse section carries. Only `inverse` sets one: the
  * attribute is the tokens' contract (`INVERSE_TONE` in `@ui-organized/tokens`),
  * and `default` and `subtle` are plain surfaces, styled by class.
