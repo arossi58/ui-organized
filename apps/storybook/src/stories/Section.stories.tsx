@@ -1,0 +1,215 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Button, Card, CardBody, Input, SectionHeader, Tag } from "@ui-organized/react";
+import { Container, Grid, Section } from "@ui-organized/react-blocks";
+
+const FEATURES = [
+  {
+    title: "One source of truth",
+    body: "Every value comes from a token, so one change reaches every page.",
+  },
+  {
+    title: "Four frameworks",
+    body: "The same markup and classes in React, Svelte, Vue and Angular.",
+  },
+  { title: "Themes without forks", body: "Swap the brand and the neutral; the components follow." },
+  {
+    title: "Accessible by default",
+    body: "Keyboard, focus and contrast are part of each component.",
+  },
+];
+
+function FeatureCards({ count = 3 }: { count?: number }) {
+  return FEATURES.slice(0, count).map((f) => (
+    <Card key={f.title}>
+      <CardBody>
+        <h3 className="text-strong-body-large" style={{ margin: 0 }}>
+          {f.title}
+        </h3>
+        <p className="text-default-body-medium" style={{ margin: "8px 0 0" }}>
+          {f.body}
+        </p>
+      </CardBody>
+    </Card>
+  ));
+}
+
+const meta: Meta<typeof Section> = {
+  title: "Components/Blocks/Section",
+  component: Section,
+  tags: ["!dev"],
+  parameters: {
+    layout: "fullscreen",
+    docs: {
+      description: {
+        component:
+          "A full-width band with a surface and a centred column: the layout every marketing block is built on. Container is the column on its own and Grid lays out equal columns inside either. All three respond to their container's width, not the window's, so a section in a narrow frame takes its narrow layout.",
+      },
+    },
+  },
+  argTypes: {
+    tone: { control: "inline-radio", options: ["default", "subtle", "inverse"] },
+    padding: { control: "inline-radio", options: ["none", "sm", "md", "lg"] },
+    width: { control: "inline-radio", options: ["sm", "md", "lg", "full"] },
+  },
+};
+
+export default meta;
+type Story = StoryObj<typeof Section>;
+
+export const Inspect: Story = {
+  tags: ["dev"],
+  args: { tone: "default", padding: "md", width: "lg" },
+  render: (args) => (
+    <Section {...args} aria-labelledby="inspect-title">
+      <SectionHeader
+        size="lg"
+        eyebrow="Features"
+        title={<span id="inspect-title">Everything in one place</span>}
+        description="A section holds a heading and whatever comes under it."
+      />
+      <Grid columns={3} style={{ marginTop: 32 }}>
+        <FeatureCards />
+      </Grid>
+    </Section>
+  ),
+};
+
+/** A heading and a grid of cards: the shape most sections take. */
+export const Default: Story = {
+  render: () => (
+    <Section aria-labelledby="default-title">
+      <SectionHeader
+        size="lg"
+        eyebrow="Features"
+        title={<span id="default-title">Everything in one place</span>}
+        description="A section holds a heading and whatever comes under it."
+      />
+      <Grid columns={3} style={{ marginTop: 32 }}>
+        <FeatureCards />
+      </Grid>
+    </Section>
+  ),
+};
+
+/**
+ * `default` and `subtle` are the page's own surfaces. `inverse` is the page's
+ * other mode: dark on a light page, light on a dark one, for the section and
+ * everything in it.
+ */
+export const Tones: Story = {
+  render: () => (
+    <>
+      {(["default", "subtle", "inverse"] as const).map((tone) => (
+        <Section key={tone} tone={tone} padding="sm" aria-label={`${tone} tone`}>
+          <SectionHeader
+            title={`tone="${tone}"`}
+            description="The surface, the text and every component inside follow the tone."
+            actions={<Button>Get started</Button>}
+          />
+        </Section>
+      ))}
+    </>
+  ),
+};
+
+/**
+ * An inverse band between two default ones. Its controls, tags and links take
+ * the other mode with no prop of their own.
+ */
+export const Inverse: Story = {
+  render: () => (
+    <>
+      <Section padding="sm" aria-label="Before">
+        <p className="text-default-body-medium" style={{ margin: 0 }}>
+          A section in the page's mode.
+        </p>
+      </Section>
+      <Section tone="inverse" aria-labelledby="inverse-title" data-testid="inverse-section">
+        <SectionHeader
+          size="lg"
+          eyebrow="Newsletter"
+          title={<span id="inverse-title">Hear about new releases</span>}
+          description="One email when a version ships. Nothing else."
+        />
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 12,
+            marginTop: 24,
+            alignItems: "center",
+          }}
+        >
+          <Input
+            aria-label="Email address"
+            placeholder="you@example.com"
+            style={{ maxWidth: 280 }}
+          />
+          <Button data-testid="inverse-button">Subscribe</Button>
+          <Tag>Monthly</Tag>
+        </div>
+      </Section>
+      <Section padding="sm" aria-label="After">
+        <p className="text-default-body-medium" style={{ margin: 0 }}>
+          And back to the page's mode.
+        </p>
+      </Section>
+    </>
+  ),
+};
+
+/** The widest the content gets: 40, 60 or 72.5rem, or the full width. */
+export const Widths: Story = {
+  render: () => (
+    <>
+      {(["sm", "md", "lg", "full"] as const).map((width) => (
+        <Section key={width} width={width} padding="sm" tone="subtle" aria-label={`${width} width`}>
+          <div
+            style={{
+              padding: 16,
+              border: "1px dashed var(--color-border-primary)",
+              borderRadius: 8,
+            }}
+          >
+            <code>width="{width}"</code>
+          </div>
+        </Section>
+      ))}
+    </>
+  ),
+};
+
+/**
+ * One to four columns at the widest. A 3-column grid is two from 30rem and
+ * three from 45rem of its container; a 4-column one is two from 30rem and four
+ * from 60rem.
+ */
+export const GridColumns: Story = {
+  render: () => (
+    <Section aria-label="Grid columns">
+      {([1, 2, 3, 4] as const).map((columns) => (
+        <div key={columns} style={{ marginBottom: 32 }}>
+          <p className="text-strong-body-small" style={{ margin: "0 0 12px" }}>
+            columns={columns}
+          </p>
+          <Grid columns={columns} data-testid={`grid-${columns}`}>
+            <FeatureCards count={4} />
+          </Grid>
+        </div>
+      ))}
+    </Section>
+  ),
+};
+
+/** A Container on its own, outside a section: a centred column with a gutter. */
+export const ContainerOnly: Story = {
+  name: "Container",
+  render: () => (
+    <Container width="md" style={{ paddingBlock: 32 }}>
+      <SectionHeader
+        title="A narrower column"
+        description="Container is the column a Section draws, without the band around it."
+      />
+    </Container>
+  ),
+};

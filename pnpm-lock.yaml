@@ -130,6 +130,9 @@ importers:
       '@ui-organized/react':
         specifier: workspace:*
         version: link:../../packages/react
+      '@ui-organized/react-blocks':
+        specifier: workspace:*
+        version: link:../../packages/react-blocks
       '@ui-organized/react-charts':
         specifier: workspace:*
         version: link:../../packages/react-charts
@@ -224,6 +227,9 @@ importers:
       '@ui-organized/react':
         specifier: workspace:*
         version: link:../../packages/react
+      '@ui-organized/react-blocks':
+        specifier: workspace:*
+        version: link:../../packages/react-blocks
       '@ui-organized/react-charts':
         specifier: workspace:*
         version: link:../../packages/react-charts
@@ -426,6 +432,31 @@ importers:
       typescript:
         specifier: ^5.4.0
         version: 5.9.3
+      vite:
+        specifier: ^5.4.0
+        version: 5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0)
+
+  examples/blocks-smoke:
+    dependencies:
+      '@ui-organized/react':
+        specifier: workspace:*
+        version: link:../../packages/react
+      '@ui-organized/react-blocks':
+        specifier: workspace:*
+        version: link:../../packages/react-blocks
+      '@ui-organized/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
+      react:
+        specifier: ^18.3.1
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.3.1
+        version: 18.3.1(react@18.3.1)
+    devDependencies:
+      '@vitejs/plugin-react':
+        specifier: ^4.3.0
+        version: 4.7.0(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))
       vite:
         specifier: ^5.4.0
         version: 5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0)
@@ -920,6 +951,34 @@ importers:
         specifier: ^2.0.0
         version: 2.1.9(@types/node@20.19.39)(jsdom@29.1.1)(less@4.9.1)(sass@1.104.0)
 
+  packages/blocks-core:
+    dependencies:
+      '@ui-organized/tokens':
+        specifier: workspace:*
+        version: link:../tokens
+      class-variance-authority:
+        specifier: ^0.7.0
+        version: 0.7.1
+    devDependencies:
+      '@types/node':
+        specifier: ^20.0.0
+        version: 20.19.39
+      '@ui-organized/tsconfig':
+        specifier: workspace:*
+        version: link:../../tooling/tsconfig
+      tsup:
+        specifier: ^8.0.0
+        version: 8.5.1(postcss@8.5.28)(tsx@4.21.0)(typescript@5.9.3)(yaml@2.8.3)
+      tsx:
+        specifier: ^4.0.0
+        version: 4.21.0
+      typescript:
+        specifier: ^5.4.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.0.0
+        version: 2.1.9(@types/node@20.19.39)(jsdom@29.1.1)(less@4.9.1)(sass@1.104.0)
+
   packages/charts-core:
     dependencies:
       '@ui-organized/tokens':
@@ -1116,6 +1175,46 @@ importers:
       tsx:
         specifier: ^4.0.0
         version: 4.21.0
+      typescript:
+        specifier: ^5.4.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.0.0
+        version: 2.1.9(@types/node@20.19.39)(jsdom@29.1.1)(less@4.9.1)(sass@1.104.0)
+
+  packages/react-blocks:
+    dependencies:
+      '@ui-organized/blocks-core':
+        specifier: workspace:*
+        version: link:../blocks-core
+    devDependencies:
+      '@types/node':
+        specifier: ^20.0.0
+        version: 20.19.39
+      '@types/react':
+        specifier: ^18.0.0
+        version: 18.3.28
+      '@types/react-dom':
+        specifier: ^18.0.0
+        version: 18.3.7(@types/react@18.3.28)
+      '@ui-organized/react':
+        specifier: workspace:*
+        version: link:../react
+      '@ui-organized/tsconfig':
+        specifier: workspace:*
+        version: link:../../tooling/tsconfig
+      jsdom:
+        specifier: ^29.1.1
+        version: 29.1.1
+      react:
+        specifier: ^18.0.0
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.0.0
+        version: 18.3.1(react@18.3.1)
+      tsup:
+        specifier: ^8.0.0
+        version: 8.5.1(postcss@8.5.28)(tsx@4.21.0)(typescript@5.9.3)(yaml@2.8.3)
       typescript:
         specifier: ^5.4.0
         version: 5.9.3
@@ -12799,7 +12898,7 @@ snapshots:
   '@types/babel__core@7.20.5':
     dependencies:
       '@babel/parser': 7.29.8
-      '@babel/types': 7.29.0
+      '@babel/types': 7.29.8
       '@types/babel__generator': 7.27.0
       '@types/babel__template': 7.4.4
       '@types/babel__traverse': 7.28.0

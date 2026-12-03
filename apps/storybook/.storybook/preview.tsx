@@ -27,6 +27,8 @@ import "@ui-organized/react/styles";
 import "@ui-organized/react-table/styles";
 // The charts ship their own stylesheet too, for the same reason.
 import "@ui-organized/react-charts/styles";
+// And the marketing blocks theirs.
+import "@ui-organized/react-blocks/styles";
 import "../src/preview.css";
 import {
   BRAND_TOKEN_KEYS,
@@ -189,6 +191,7 @@ const preview: Preview = {
             "Data Display",
             "Charts",
             "Layout",
+            "Blocks",
           ],
           "*",
         ],

@@ -203,6 +203,39 @@ export default [
     },
   },
   {
+    // The blocks' framework boundary, the same rule as table-core's and
+    // charts-core's. blocks-core is the class contract and the stylesheet; the
+    // ports to Svelte, Vue and Angular reuse it as it stands, which they can
+    // only do while it reaches no framework and no component library.
+    files: ["packages/blocks-core/src/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            ...["react", "react-dom", "vue", "svelte", "@angular/core"].map((name) => ({
+              name,
+              message:
+                "blocks-core is framework-free: it is the half every blocks adapter reuses. Put framework code in packages/<framework>-blocks.",
+            })),
+            ...["@ui-organized/react", "@ui-organized/vue", "@ui-organized/svelte", "@ui-organized/angular"].map(
+              (name) => ({
+                name,
+                message: "blocks-core must not depend on a component library; composing blocks from SectionHeader, Button and Card is the adapter's job.",
+              }),
+            ),
+          ],
+          patterns: [
+            {
+              group: ["react/*", "react-dom/*", "@ui-organized/react/*", "@ui-organized/vue/*"],
+              message: "blocks-core is framework-free: it is the half every blocks adapter reuses.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // The adapters never touch Unovis at all: charts-core mounts it for them.
     files: ["packages/react-charts/src/**", "packages/svelte-charts/src/**", "packages/vue-charts/src/**", "packages/angular-charts/src/**"],
     rules: {

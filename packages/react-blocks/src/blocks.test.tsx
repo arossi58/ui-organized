@@ -1,0 +1,203 @@
+// @vitest-environment jsdom
+import * as React from "react";
+import { act, createRef } from "react";
+import { createRoot, hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { Container, Grid, Section } from "./index.js";
+import { blockLink, blockLinkKey } from "./internal/link.js";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+let host: HTMLElement;
+afterEach(() => host?.remove());
+
+async function render(ui: React.ReactElement): Promise<HTMLElement> {
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  const root = createRoot(host);
+  await act(async () => root.render(ui));
+  return host;
+}
+
+describe("Section", () => {
+  it("renders a section around a centred inner column", async () => {
+    const el = await render(<Section aria-label="Features">Body</Section>);
+    const section = el.querySelector("section")!;
+    expect(section.className).toBe(
+      "block-section block-section--default block-section--padding-md",
+    );
+    expect(section.getAttribute("aria-label")).toBe("Features");
+    expect(section.hasAttribute("data-tone")).toBe(false);
+    const inner = section.firstElementChild!;
+    expect(inner.className).toBe("block-container block-container--lg block-section__inner");
+    expect(inner.textContent).toBe("Body");
+  });
+
+  it("marks an inverse section with the tokens' attribute", async () => {
+    const el = await render(<Section tone="inverse">Body</Section>);
+    const section = el.querySelector("section")!;
+    expect(section.getAttribute("data-tone")).toBe("inverse");
+    expect(section.classList.contains("block-section--inverse")).toBe(true);
+  });
+
+  it("styles subtle by class alone", async () => {
+    const el = await render(<Section tone="subtle" padding="lg" width="sm" />);
+    const section = el.querySelector("section")!;
+    expect(section.hasAttribute("data-tone")).toBe(false);
+    expect(section.classList.contains("block-section--subtle")).toBe(true);
+    expect(section.classList.contains("block-section--padding-lg")).toBe(true);
+    expect(section.firstElementChild!.classList.contains("block-container--sm")).toBe(true);
+  });
+
+  it("renders the render element as the host, keeping both classes", async () => {
+    const ref = createRef<HTMLElement>();
+    const el = await render(
+      <Section ref={ref} tone="inverse" className="mine" render={<footer className="theirs" />}>
+        Legal
+      </Section>,
+    );
+    const footer = el.querySelector("footer")!;
+    expect(el.querySelector("section")).toBeNull();
+    expect(footer.className).toBe(
+      "block-section block-section--inverse block-section--padding-md mine theirs",
+    );
+    expect(footer.getAttribute("data-tone")).toBe("inverse");
+    expect(footer.querySelector(".block-section__inner")!.textContent).toBe("Legal");
+    expect(ref.current).toBe(footer);
+  });
+
+  it("forwards its ref to the section", async () => {
+    const ref = createRef<HTMLElement>();
+    const el = await render(<Section ref={ref} />);
+    expect(ref.current).toBe(el.querySelector("section"));
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    const ui = (
+      <Section tone="inverse" id="cta">
+        <Grid columns={2}>
+          <div>A</div>
+          <div>B</div>
+        </Grid>
+      </Section>
+    );
+    host = document.createElement("div");
+    host.innerHTML = renderToString(ui);
+    document.body.appendChild(host);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    await act(async () => {
+      hydrateRoot(host, ui);
+    });
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+});
+
+describe("Container", () => {
+  it("renders a div of the chosen width", async () => {
+    const el = await render(<Container width="md" className="x" />);
+    expect(el.firstElementChild!.tagName).toBe("DIV");
+    expect(el.firstElementChild!.className).toBe("block-container block-container--md x");
+  });
+
+  it("defaults to lg and takes a render element", async () => {
+    const ref = createRef<HTMLElement>();
+    const el = await render(
+      <Container ref={ref} render={<main />}>
+        Page
+      </Container>,
+    );
+    const main = el.querySelector("main")!;
+    expect(main.className).toBe("block-container block-container--lg");
+    expect(main.textContent).toBe("Page");
+    expect(ref.current).toBe(main);
+  });
+});
+
+describe("Grid", () => {
+  it("defaults to three columns and the md gap", async () => {
+    const el = await render(<Grid />);
+    expect(el.firstElementChild!.className).toBe(
+      "block-grid block-grid--cols-3 block-grid--gap-md",
+    );
+  });
+
+  it("renders as a list when asked", async () => {
+    const el = await render(
+      <Grid columns={4} gap="lg" render={<ul />}>
+        <li>One</li>
+        <li>Two</li>
+      </Grid>,
+    );
+    const list = el.querySelector("ul")!;
+    expect(list.className).toBe("block-grid block-grid--cols-4 block-grid--gap-lg");
+    expect(list.querySelectorAll("li")).toHaveLength(2);
+  });
+});
+
+describe("blockLink", () => {
+  it("renders a plain link as a link-neutral anchor", async () => {
+    const el = await render(
+      <>{blockLink({ label: "Pricing", href: "/pricing", current: true })}</>,
+    );
+    const a = el.querySelector("a")!;
+    expect(a.getAttribute("href")).toBe("/pricing");
+    expect(a.getAttribute("aria-current")).toBe("page");
+    expect(a.hasAttribute("data-block-link")).toBe(true);
+    expect(a.className).toContain("btn--link-neutral");
+  });
+
+  it("renders the link's own element and keeps its click handler", async () => {
+    const own = vi.fn();
+    const track = vi.fn();
+    const el = await render(
+      <>
+        {blockLink({
+          label: "Sign up",
+          href: "/ignored",
+          render: <button type="button" onClick={own} />,
+          onClick: track,
+        })}
+      </>,
+    );
+    const button = el.querySelector("button")!;
+    expect(button.hasAttribute("href")).toBe(false);
+    await act(async () => button.click());
+    expect(track).toHaveBeenCalledTimes(1);
+    expect(own).toHaveBeenCalledTimes(1);
+  });
+
+  it("falls back to the block's renderLink, then to a plain anchor", async () => {
+    const renderLink = (link: { href?: string }) =>
+      // Button's clone replaces the element's children with the link's label.
+      link.href === "/docs" ? (
+        <a href="/docs" data-router="">
+          placeholder
+        </a>
+      ) : undefined;
+    const el = await render(
+      <>
+        {blockLink({ label: "Docs", href: "/docs" }, renderLink)}
+        {blockLink({ label: "Blog", href: "/blog" }, renderLink)}
+      </>,
+    );
+    const [docs, blog] = [...el.querySelectorAll("a")];
+    expect(docs!.hasAttribute("data-router")).toBe(true);
+    expect(blog!.hasAttribute("data-router")).toBe(false);
+    expect(blog!.getAttribute("href")).toBe("/blog");
+  });
+
+  it("lets the caller pick the intent", async () => {
+    const el = await render(
+      <>{blockLink({ label: "Start", href: "/start" }, undefined, { intent: "primary" })}</>,
+    );
+    expect(el.querySelector("a")!.className).toContain("btn--primary");
+  });
+
+  it("keys links by id, then a string label, then position", () => {
+    expect(blockLinkKey({ id: "a", label: "A" }, 0)).toBe("a");
+    expect(blockLinkKey({ label: "Docs" }, 1)).toBe("Docs");
+    expect(blockLinkKey({ label: <span>Docs</span> }, 2)).toBe("2");
+  });
+});

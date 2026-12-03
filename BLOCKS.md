@@ -1,0 +1,88 @@
+# Blocks
+
+Marketing sections built from the component library: a section band, a centred
+column and a grid today, then a hero, split section, feature grid, pricing,
+footer and header nav. One core and, for now, one adapter:
+
+| Package                      | What it holds                                                                                                                                                              |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@ui-organized/blocks-core`  | The whole stylesheet, the class recipes (`blockSectionStyles`, `blockContainerStyles`, `blockGridStyles`), the breakpoints and widths, and the shared types. No framework. |
+| `@ui-organized/react-blocks` | `Section`, `Container`, `Grid`.                                                                                                                                            |
+
+Both are in the 6.x lockstep: the `fixed` group in `.changeset/config.json`.
+The Svelte, Vue and Angular ports are board card B1. Until then, each block's
+components go in `REACT_ONLY` in `tooling/code-connect/test/scanner.test.ts`.
+
+```ts
+import "@ui-organized/tokens/variables.css";
+import "@ui-organized/react/styles";
+import "@ui-organized/react-blocks/styles"; // after the component styles
+```
+
+## Rules every block follows
+
+- **Classes start with `block-`.** `.container`, `.grid`, `.section` and `.hero`
+  collide with Tailwind and Bootstrap. `layout.test.ts` fails on any selector
+  that doesn't start with `.block-`.
+- **Layout follows the container, never the window.** `.block-section` is a
+  `block-section` size container and every `.block-container` is a
+  `block-content` one. Rules step at named `@container` queries only, at
+  `BLOCK_BREAKPOINTS`: sm 30rem, md 45rem, lg 60rem. `layout.test.ts` rejects
+  `@media` and any other width. That is what gives the docs' 390px Mobile stage
+  and the 340px usage cards the narrow layout.
+- **A section can't query itself**, so padding lives on its inner column
+  (`.block-section__inner`), which is a `block-content` container too.
+- **Widths** are sm 40rem, md 60rem, lg 72.5rem and full (none), mirrored in
+  `BLOCK_WIDTHS`.
+- **Tokens come from core's contract only.** `contract.test.ts` fails on a token
+  `packages/core/token-contract.json` lacks, so no theme needs anything new.
+  Core has no `space-10`, `space-12` or `space-32`: write
+  `calc(var(--spacing-space-06) * 2)` for 48px.
+- **Tone.** `default` and `subtle` are the page's surfaces. `inverse` sets
+  `data-tone="inverse"` (through `blockToneAttributes`), and the tokens'
+  inverse rules give the element the other mode (the docs' Theming page,
+  "Inverse sections"). A toned
+  root redeclares `color: var(--color-content-primary)`, because an inherited
+  computed colour doesn't flip. Inverse doesn't nest: it always resolves
+  against `<html>`.
+- **Overriding a library component inside a block** weighs at least (0,2,0),
+  such as `.block-container .section-header--lg .section-header__title`, so it
+  holds in either import order.
+- **No default copy, no router, no analytics.** Content comes in as typed props
+  and slots. Links are `BlockLink` objects whose `render` is the caller's own
+  `<Link>` or `<button>`; `blockLink()` renders them as `Button
+intent="link-neutral"` and chains the link's `onClick` with the element's,
+  because Button's `render` clone overwrites the element's own.
+- **Every root forwards its ref** and takes `render` to swap its host element.
+
+## Checklist for a new block
+
+One PR per block, stacked. Each must:
+
+1. **blocks-core:** add `src/styles/<block>.css` and import it from
+   `src/index.ts`; add a recipe to `styles.ts` if the block has variants; run
+   `pnpm --filter @ui-organized/blocks-core gen:contract`.
+2. **react-blocks:** add `src/components/<Block>/` (`.tsx`, `.types.ts`,
+   `index.ts`), export it from `src/index.ts`, and test it in jsdom, including a
+   hydration check.
+3. **Story:** `apps/storybook/src/stories/<Block>.stories.tsx`, titled
+   `Components/Blocks/<Block>`, `layout: "fullscreen"`, with an `Inspect` story
+   tagged `dev`. Then update the visual baselines.
+4. **Usage guide and examples:** `tooling/code-connect/src/usage/guides/<slug>.ts`
+   (plus `slugs.ts` and `usage/index.ts`) and
+   `apps/marketing/src/docs/usage/examples/<slug>.tsx` (plus its `index.ts`). At
+   least two do/don't pairs that fit the 340px card, with no brand or industry
+   words and no em dashes.
+5. **Interaction:** cases in `apps/storybook/interaction/blocks.spec.ts` for what
+   a screenshot can't show: layout at the breakpoints, inverse, focus.
+6. **Smoke:** use the block in `examples/blocks-smoke/src/main.jsx` and assert it
+   in `scripts/smoke-blocks.mjs`.
+7. **Lists:** add the slug to `BLOCK_SLUGS` in `scripts/quality/affected.mjs`, the
+   components to `REACT_ONLY`, and one to the page count in
+   `tooling/code-connect/test/framework-specs.test.ts`. Run
+   `pnpm --filter @ui-organized/code-connect scan`, stage `manifest/`, and update
+   the marketing registry snapshot.
+8. **Changeset:** a minor for blocks-core and react-blocks.
+9. **Figma:** the block in the library file's `📁 Blocks` group, built from
+   instances of the existing components, its axes as variants, every text layer
+   on a text style and every fill on a variable.

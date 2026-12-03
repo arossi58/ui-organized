@@ -1,0 +1,31 @@
+/*
+ * Container: a centred column of at most `width`, with a gutter, and the size
+ * container (`block-content`) its children lay out against.
+ *
+ * The width is the content's, not the box's (`content-box`), so the gutter
+ * never eats into it, and `auto` width fills the parent less the gutter.
+ */
+
+.block-container {
+  container: block-content / inline-size;
+  box-sizing: content-box;
+  max-inline-size: var(--block-container-width, 72.5rem);
+  margin-inline: auto;
+  padding-inline: var(--spacing-space-05);
+}
+
+.block-container--sm {
+  --block-container-width: 40rem;
+}
+
+.block-container--md {
+  --block-container-width: 60rem;
+}
+
+.block-container--lg {
+  --block-container-width: 72.5rem;
+}
+
+.block-container--full {
+  --block-container-width: none;
+}

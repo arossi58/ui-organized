@@ -81,6 +81,7 @@ export const COMPONENT_SLUGS = [
   "rating-group",
   "scroll-area",
   "search-input",
+  "section",
   "segmented-control",
   "select",
   "sheet",

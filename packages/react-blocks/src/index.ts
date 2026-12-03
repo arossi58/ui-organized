@@ -1,0 +1,20 @@
+// One stylesheet import for consumers: tsup inlines blocks-core's stylesheet
+// into this package's dist/index.css (see tsup.config.ts).
+import "@ui-organized/blocks-core/styles";
+
+export { Section, type SectionProps } from "./components/Section/index.js";
+export { Container, type ContainerProps } from "./components/Container/index.js";
+export { Grid, type GridProps } from "./components/Grid/index.js";
+export { BLOCK_BREAKPOINTS, BLOCK_WIDTHS } from "@ui-organized/blocks-core";
+export type {
+  BlockAlign,
+  BlockGridColumns,
+  BlockGridGap,
+  BlockHeadingProps,
+  BlockLink,
+  BlockPadding,
+  BlockSectionProps,
+  BlockTone,
+  BlockWidth,
+  RenderLink,
+} from "./types.js";

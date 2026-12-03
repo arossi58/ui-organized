@@ -1,0 +1,206 @@
+#!/usr/bin/env node
+/**
+ * Release gate for the marketing blocks: does a block survive a **production**
+ * build, with its stylesheet and the inverse rules it depends on?
+ *
+ * Usage: `node scripts/smoke-blocks.mjs <framework>`. React is the only adapter
+ * so far (BLOCKS.md); each port adds an entry to FRAMEWORKS.
+ *
+ * ── What only a build can break ─────────────────────────────────────────────
+ *
+ * 1. **The stylesheet.** `@ui-organized/<fw>-blocks/styles` resolves through
+ *    the adapter's `exports` map to blocks-core's dist. That indirection can
+ *    resolve to an empty file without an error, and an unstyled block is a
+ *    stack of full-width divs that looks plausible on a wide screen.
+ *
+ * 2. **The container queries.** Every block lays out against its container. A
+ *    minifier that rewrote or dropped `@container block-content (…)` would
+ *    leave every block in its one-column layout at every width.
+ *
+ * 3. **The inverse rules.** `tone="inverse"` does nothing on its own: it
+ *    relies on the `[data-tone="inverse"]` blocks in the tokens' stylesheet.
+ *
+ * So: build `examples/<fw>-blocks-smoke`, read the emitted CSS and JS, then
+ * execute the bundle in jsdom and check what it rendered.
+ */
+import { execFileSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { gzipSync } from "node:zlib";
+
+const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
+
+/**
+ * `budgetKb` is the gzip size of all emitted JS, framework runtime included,
+ * measured when the gate was written plus about 15%: the tripwire that says the
+ * whole component library came along with the two components the app uses.
+ */
+const FRAMEWORKS = {
+  react: {
+    example: "blocks-smoke",
+    pkg: "packages/react-blocks",
+    adapterDist: "dist/index.mjs",
+    budgetKb: 65,
+  },
+};
+
+const framework = process.argv[2];
+const config = FRAMEWORKS[framework];
+if (!config) {
+  process.stderr.write(
+    `\n✗ Usage: node scripts/smoke-blocks.mjs <${Object.keys(FRAMEWORKS).join("|")}>\n\n`,
+  );
+  process.exit(1);
+}
+const exampleDir = join(repoRoot, "examples", config.example);
+const distDir = join(exampleDir, "dist");
+const assetsDir = join(distDir, "assets");
+
+let failures = 0;
+const check = (name, ok, detail = "") => {
+  process.stdout.write(`  ${ok ? "✓" : "✗"} ${name}${detail ? ` — ${detail}` : ""}\n`);
+  if (!ok) failures++;
+};
+
+process.stdout.write(`\nBuilding examples/${config.example} and everything it depends on…\n`);
+try {
+  execFileSync("pnpm", ["--filter", `@ui-organized/example-${config.example}...`, "build"], {
+    cwd: repoRoot,
+    stdio: ["ignore", "pipe", "pipe"],
+    encoding: "utf8",
+  });
+} catch (error) {
+  process.stderr.write(
+    `\n✗ Could not build the example app or its dependencies.\n\n${error.stderr || error.stdout || error.message}\n`,
+  );
+  process.exit(1);
+}
+
+check("the adapter built", existsSync(join(repoRoot, config.pkg, config.adapterDist)));
+check("the example app builds", existsSync(join(distDir, "index.html")));
+
+// ── The stylesheet ───────────────────────────────────────────────────────────
+const files = existsSync(assetsDir) ? readdirSync(assetsDir) : [];
+const css = files
+  .filter((f) => f.endsWith(".css"))
+  .map((f) => readFileSync(join(assetsDir, f), "utf8"))
+  .join("\n");
+check(
+  "the blocks' own rules are in the stylesheet",
+  css.includes(".block-section") && css.includes(".block-container") && css.includes(".block-grid"),
+);
+check(
+  "and they lay out against their containers",
+  /container:\s*block-content\s*\/\s*inline-size/.test(css) &&
+    /@container block-content\s*\(min-width:\s*45rem\)/.test(css),
+  "the named size containers and their queries survived minification",
+);
+check(
+  'the tokens carry the inverse rules tone="inverse" relies on',
+  /\[data-tone=(?:"inverse"|inverse)\]/.test(css),
+);
+
+// ── The bundle ───────────────────────────────────────────────────────────────
+const jsFiles = files.filter((f) => f.endsWith(".js"));
+const js = jsFiles.map((f) => readFileSync(join(assetsDir, f), "utf8"));
+// Class names of components the app never renders. Present, they mean the
+// component library arrived whole rather than tree-shaken.
+const MARKERS = ["color-picker__", "data-table", "calendar__"];
+const leaked = MARKERS.filter((m) => js.some((source) => source.includes(m)));
+check(
+  "only the components the app uses are in the bundle",
+  leaked.length === 0,
+  leaked.length ? `found: ${leaked.join(", ")}` : "",
+);
+const gzipKb = Math.round(js.reduce((sum, source) => sum + gzipSync(source).length, 0) / 1024);
+if (config.budgetKb) {
+  check(
+    `the bundle stays inside its budget`,
+    gzipKb <= config.budgetKb,
+    `${gzipKb} KB gzip of ${config.budgetKb} KB`,
+  );
+} else {
+  process.stdout.write(`  · bundle: ${gzipKb} KB gzip (no budget set)\n`);
+}
+
+// ── The markup ───────────────────────────────────────────────────────────────
+const html = readFileSync(join(distDir, "index.html"), "utf8");
+const entry = /<script[^>]+src="([^"]+\.js)"/.exec(html)?.[1];
+if (!entry) {
+  process.stderr.write("\n✗ No module script found in the built index.html.\n\n");
+  process.exit(1);
+}
+// Resolved from the calling package, as smoke-charts does: jsdom is the
+// adapter's dependency, not the repo root's.
+const require = createRequire(join(process.cwd(), "package.json"));
+const { JSDOM } = await import(pathToFileURL(require.resolve("jsdom")).href);
+
+const dom = new JSDOM(html.replace(/<script[^>]*><\/script>/g, ""), {
+  url: "http://localhost/",
+  pretendToBeVisual: true,
+});
+const defineGlobal = (key, value) =>
+  Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
+defineGlobal("window", dom.window);
+defineGlobal("document", dom.window.document);
+for (const key of Object.getOwnPropertyNames(dom.window)) {
+  if (key in globalThis) continue;
+  const value = dom.window[key];
+  if (typeof value === "function" || (value && typeof value === "object")) defineGlobal(key, value);
+}
+defineGlobal("navigator", dom.window.navigator);
+defineGlobal("requestAnimationFrame", (cb) => setTimeout(() => cb(Date.now()), 0));
+defineGlobal("cancelAnimationFrame", clearTimeout);
+
+const noise = [];
+const realWarn = console.warn;
+const realError = console.error;
+console.warn = (...args) => noise.push(args.join(" "));
+console.error = (...args) => noise.push(args.join(" "));
+try {
+  await import(pathToFileURL(join(distDir, entry.replace(/^\//, ""))).href);
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  const doc = dom.window.document;
+  const sections = [...doc.querySelectorAll("section.block-section")];
+  check("every Section renders as a section", sections.length === 2, `${sections.length} of 2`);
+  check(
+    "each around a centred inner column",
+    sections.every((s) => s.firstElementChild?.matches(".block-container.block-section__inner")),
+  );
+  check(
+    "the inverse one carries the tokens' attribute, and only it",
+    sections[1]?.getAttribute("data-tone") === "inverse" && !sections[0]?.hasAttribute("data-tone"),
+  );
+  const grid = doc.querySelector("ul.block-grid.block-grid--cols-3");
+  check("the Grid renders as the list it was given", grid?.querySelectorAll("li").length === 3);
+  check(
+    "a Container takes its render element",
+    doc.querySelector("footer.block-container.block-container--sm")?.textContent === "Footer",
+  );
+  check(
+    "the library's components render inside",
+    doc.querySelectorAll(".section-header").length === 2 && !!doc.querySelector("button.btn"),
+  );
+} catch (error) {
+  console.warn = realWarn;
+  console.error = realError;
+  process.stderr.write(`\n✗ The built bundle threw when executed.\n\n${error.stack}\n`);
+  process.exit(1);
+} finally {
+  console.warn = realWarn;
+  console.error = realError;
+}
+if (noise.length) {
+  process.stdout.write(`\n  Console output while rendering:\n`);
+  for (const line of noise) process.stdout.write(`    ${line.split("\n")[0]}\n`);
+}
+check("the console stayed quiet", noise.length === 0);
+
+process.stdout.write(
+  failures === 0
+    ? `\n✓ ${framework} blocks smoke passed\n\n`
+    : `\n✗ ${framework} blocks smoke failed — ${failures} check(s)\n\n`,
+);
+process.exit(failures === 0 ? 0 : 1);

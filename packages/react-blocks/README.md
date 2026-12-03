@@ -1,0 +1,72 @@
+# @ui-organized/react-blocks
+
+React marketing blocks for the ui-organized design system, built from its
+components through [`@ui-organized/blocks-core`](../blocks-core):
+
+- **`Section`**: a full-width band with a surface (`tone`), vertical padding and
+  a centred column.
+- **`Container`**: the centred column on its own.
+- **`Grid`**: one to four equal columns that step down as the space narrows.
+
+All three lay out against their container, not the window, so a section in a
+narrow frame takes its narrow layout.
+
+## Install
+
+```bash
+pnpm add @ui-organized/react-blocks
+```
+
+`@ui-organized/react` is a **peer**, not a dependency, as with the data table.
+
+```ts
+import "@ui-organized/tokens/variables.css";
+import "@ui-organized/react/styles";
+import "@ui-organized/react-blocks/styles";
+```
+
+## Use
+
+```tsx
+import { Button, Card, CardBody, SectionHeader } from "@ui-organized/react";
+import { Grid, Section } from "@ui-organized/react-blocks";
+
+<Section aria-labelledby="features-title">
+  <SectionHeader
+    size="lg"
+    eyebrow="Features"
+    title={<span id="features-title">Everything in one place</span>}
+  />
+  <Grid columns={3} render={<ul />}>
+    <li>
+      <Card>
+        <CardBody>Tokens</CardBody>
+      </Card>
+    </li>
+    <li>
+      <Card>
+        <CardBody>Components</CardBody>
+      </Card>
+    </li>
+    <li>
+      <Card>
+        <CardBody>Themes</CardBody>
+      </Card>
+    </li>
+  </Grid>
+</Section>;
+
+<Section tone="inverse" aria-label="Get started">
+  <SectionHeader title="Start today" actions={<Button>Get started</Button>} />
+</Section>;
+```
+
+- `tone="inverse"` gives the section the page's other mode, components included.
+  It needs a theme exported with inverse rules: the tokens' own stylesheet has
+  them, and `uiorg theme` warns about a theme bundle whose `theme.css` doesn't.
+- `render` swaps the host element (`<footer />`, `<ul />`) and keeps its props.
+- A section is a landmark only when named, so give it `aria-labelledby` or
+  `aria-label`.
+
+The docs site has a page per block. BLOCKS.md in the repository explains how
+they are built.

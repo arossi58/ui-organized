@@ -41,6 +41,7 @@ import { attachmentUsage } from "./guides/attachment.js";
 import { kbdUsage } from "./guides/kbd.js";
 import { commandMenuUsage } from "./guides/command-menu.js";
 import { pageHeaderUsage } from "./guides/page-header.js";
+import { sectionUsage } from "./guides/section.js";
 import { descriptionListUsage } from "./guides/description-list.js";
 import { statUsage } from "./guides/stat.js";
 import { itemUsage } from "./guides/item.js";
@@ -142,6 +143,7 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   kbd: kbdUsage,
   "command-menu": commandMenuUsage,
   "page-header": pageHeaderUsage,
+  section: sectionUsage,
   "description-list": descriptionListUsage,
   stat: statUsage,
   item: itemUsage,

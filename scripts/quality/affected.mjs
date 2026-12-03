@@ -174,6 +174,15 @@ const CHARTS = [
 const CHART_SLUGS = ["line-chart", "area-chart", "bar-chart", "donut-chart", "sparkline", "stat"];
 
 /**
+ * The marketing blocks are two packages (BLOCKS.md). blocks-core styles every
+ * block and react-blocks' shared types and link helper reach all of them, so a
+ * change anywhere in either can reach any block. Section's page covers
+ * Container and Grid too. Each block PR adds its slug here.
+ */
+const BLOCKS = /^packages\/(blocks-core|react-blocks)\//;
+const BLOCK_SLUGS = ["section"];
+
+/**
  * A core stylesheet directory that backs more than one component. Its own name
  * is no component's slug, so the COMPONENT rule would attribute it to nothing
  * that has stories — the silent empty set the header warns about. Each entry
@@ -207,6 +216,11 @@ function classify(files) {
 
     if (CHARTS.some((re) => re.test(file))) {
       for (const slug of CHART_SLUGS) components.add(slug);
+      continue;
+    }
+
+    if (BLOCKS.test(file)) {
+      for (const slug of BLOCK_SLUGS) components.add(slug);
       continue;
     }
 

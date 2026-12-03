@@ -1,0 +1,21 @@
+# @ui-organized/blocks-core
+
+The framework-free half of the ui-organized marketing blocks. The React adapter
+is [`@ui-organized/react-blocks`](../react-blocks). Unless you are writing an
+adapter, install that, not this.
+
+What it holds:
+
+- **The stylesheet**, as `@ui-organized/blocks-core/styles`. Every class starts
+  with `block-`, and every layout rule is a named container query, so a block
+  takes its narrow layout in a narrow frame whatever the window's width.
+- **The class recipes**: `blockSectionStyles`, `blockContainerStyles`,
+  `blockGridStyles`, plus `blockToneAttributes(tone)`, which sets
+  `data-tone="inverse"` for the tokens' inverse rules.
+- **`BLOCK_BREAKPOINTS` and `BLOCK_WIDTHS`**, the values the stylesheet uses,
+  and the shared types (`BlockTone`, `BlockWidth`, `BlockPadding` and the rest).
+
+It uses only tokens in `@ui-organized/core`'s contract, so every theme that
+styles the components styles the blocks too.
+
+BLOCKS.md in the repository explains the design.

@@ -1,7 +1,109 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-03T17:20:46.763Z",
+  "generatedAt": "2026-12-03T18:14:34.810Z",
   "components": [
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Container",
+      "codeName": "Container",
+      "codePath": "packages/react-blocks/src/components/Container/Container.types.ts",
+      "framework": "react",
+      "importStatement": "import { Container } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<div>`."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Container />",
+      "propSignatureHash": "sha256:269a603ea6d2f9b2",
+      "lastSyncedAt": "2026-12-03T18:14:34.810Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Grid",
+      "codeName": "Grid",
+      "codePath": "packages/react-blocks/src/components/Grid/Grid.types.ts",
+      "framework": "react",
+      "importStatement": "import { Grid } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "columns",
+          "type": "BlockGridColumns",
+          "required": false,
+          "defaultValue": "3",
+          "description": "Columns at the widest."
+        },
+        {
+          "name": "gap",
+          "type": "BlockGridGap",
+          "required": false,
+          "description": "The space between cells: 24px (`md`) or 32px (`lg`)."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<div>`, such as `<ul />`."
+        }
+      ],
+      "usageSnippet": "<Grid />",
+      "propSignatureHash": "sha256:a3f9fdb1fb65921c",
+      "lastSyncedAt": "2026-12-03T18:14:34.810Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Section",
+      "codeName": "Section",
+      "codePath": "packages/react-blocks/src/components/Section/Section.types.ts",
+      "framework": "react",
+      "importStatement": "import { Section } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`, such as `<footer />` or `<aside />`."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Section>…</Section>",
+      "propSignatureHash": "sha256:888ad1c9fb86ba5f",
+      "lastSyncedAt": "2026-12-03T18:14:34.810Z",
+      "status": "draft"
+    },
     {
       "figmaComponentKey": "",
       "figmaComponentName": "AreaChart",

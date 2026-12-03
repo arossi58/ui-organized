@@ -171,6 +171,7 @@ export const CATEGORY_ORDER = [
   "Data Display",
   "Charts",
   "Layout",
+  "Blocks",
 ] as const;
 
 /** `"Components/Actions/Button"` → `{ category: "Actions", name: "Button" }`. */

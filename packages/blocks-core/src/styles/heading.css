@@ -1,0 +1,22 @@
+/*
+ * SectionHeader's marketing size inside a block.
+ *
+ * Its display-medium title is set for a wide section. In a narrow one (a
+ * phone, a preview frame, a card) it drops to heading-large, and grows back
+ * from the sm breakpoint of the block container it sits in.
+ *
+ * Scoped under a block container, and three classes deep, so it outweighs
+ * typography.css's single text class whatever order the stylesheets load in.
+ */
+
+.block-container .section-header--lg .section-header__title {
+  font-size: var(--type-size-heading-large);
+  line-height: var(--type-leading-heading-large);
+}
+
+@container block-content (min-width: 30rem) {
+  .block-container .section-header--lg .section-header__title {
+    font-size: var(--type-size-display-medium);
+    line-height: var(--type-leading-display-medium);
+  }
+}

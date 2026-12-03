@@ -104,6 +104,21 @@ export function GetStartedPage() {
             language={setup.charts.stylesLanguage ?? "ts"}
           />
           {setup.charts.note && <p>{setup.charts.note}</p>}
+          {setup.blocks && (
+            <>
+              <CodeBlock
+                title="Install the marketing blocks (optional)"
+                code={setup.blocks.install}
+                language="sh"
+              />
+              <p>The blocks have a stylesheet of their own as well:</p>
+              <CodeBlock
+                title="Import the blocks stylesheet"
+                code={setup.blocks.styles}
+                language="ts"
+              />
+            </>
+          )}
           <p>
             Icons come from one of {setup.iconPackages.length === 2 ? "two" : "three"} libraries.
             Install whichever set you picked in the <Link to="/tools">Theme Builder</Link>:

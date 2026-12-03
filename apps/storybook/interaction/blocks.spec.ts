@@ -1,0 +1,196 @@
+import { expect, type Page } from "@playwright/test";
+import { storyTest } from "../shared/interaction";
+
+/**
+ * Blocks: what a static screenshot cannot show.
+ *
+ * - An inverse section takes the page's other mode, in light and in dark, and
+ *   keeps the site's brand while it does.
+ * - The layout follows the section's width, not the window's: the Grid's
+ *   columns and the Section's padding step at the container breakpoints.
+ */
+
+const INVERSE = '[data-testid="inverse-section"]';
+const TOKENS = [
+  "--color-surface-primary",
+  "--color-content-primary",
+  "--color-interactive-primary-default",
+  "--color-interactive-tertiary-default",
+] as const;
+
+/** Each token as `selector` resolves it, plus its color-scheme. */
+function tokensOf(page: Page, selector: string) {
+  return page.locator(selector).evaluate((el, tokens) => {
+    const style = getComputedStyle(el);
+    return {
+      scheme: style.colorScheme,
+      ...Object.fromEntries(tokens.map((t) => [t, style.getPropertyValue(t).trim()])),
+    };
+  }, TOKENS);
+}
+
+/**
+ * The tokens an island of `mode` resolves to on this page. A `data-theme`
+ * element matches its mode block directly, and the brand sheet's island arm, so
+ * it is the reference an inverse section of that mode must equal.
+ */
+function island(page: Page, mode: "light" | "dark") {
+  return page.evaluate(
+    ([m, tokens]) => {
+      const probe = document.createElement("div");
+      probe.setAttribute("data-theme", m);
+      document.body.appendChild(probe);
+      const style = getComputedStyle(probe);
+      const out = Object.fromEntries(tokens.map((t) => [t, style.getPropertyValue(t).trim()]));
+      probe.remove();
+      return out;
+    },
+    [mode, TOKENS] as const,
+  );
+}
+
+async function setPageMode(page: Page, mode: "light" | "dark") {
+  await page.evaluate((m) => document.documentElement.setAttribute("data-theme", m), mode);
+}
+
+storyTest(
+  "components-blocks-section--inverse",
+  "takes the dark mode on a light page",
+  async (page) => {
+    const inverse = await tokensOf(page, INVERSE);
+    const dark = await island(page, "dark");
+    expect(inverse.scheme).toBe("dark");
+    for (const token of TOKENS) expect(inverse[token], token).toBe(dark[token]);
+    // And it actually differs from the page around it.
+    const page_ = await tokensOf(page, "html");
+    expect(inverse["--color-surface-primary"]).not.toBe(page_["--color-surface-primary"]);
+  },
+);
+
+storyTest(
+  "components-blocks-section--inverse",
+  "takes the light mode on a dark page",
+  async (page) => {
+    await setPageMode(page, "dark");
+    const inverse = await tokensOf(page, INVERSE);
+    const light = await island(page, "light");
+    expect(inverse.scheme).toBe("light");
+    for (const token of TOKENS) expect(inverse[token], token).toBe(light[token]);
+  },
+);
+
+storyTest(
+  "components-blocks-section--inverse",
+  "paints its own surface and text, and its components follow",
+  async (page) => {
+    const [section, button, expected] = await Promise.all([
+      page.locator(INVERSE).evaluate((el) => {
+        const s = getComputedStyle(el);
+        return { bg: s.backgroundColor, color: s.color };
+      }),
+      page
+        .locator('[data-testid="inverse-button"]')
+        .evaluate((el) => getComputedStyle(el).backgroundColor),
+      page.evaluate(() => {
+        const probe = document.createElement("div");
+        probe.setAttribute("data-theme", "dark");
+        probe.style.cssText =
+          "background: var(--color-surface-primary); color: var(--color-content-primary); border-color: var(--color-interactive-primary-default); border-style: solid;";
+        document.body.appendChild(probe);
+        const s = getComputedStyle(probe);
+        const out = { bg: s.backgroundColor, color: s.color, primary: s.borderTopColor };
+        probe.remove();
+        return out;
+      }),
+    ]);
+    expect(section.bg).toBe(expected.bg);
+    expect(section.color).toBe(expected.color);
+    expect(button).toBe(expected.primary);
+  },
+);
+
+storyTest(
+  "components-blocks-section--inverse",
+  "keeps the site's brand inside, in the other mode",
+  async (page) => {
+    // The marketing site shares its brand with Storybook through storage.
+    await page.evaluate(() =>
+      localStorage.setItem("ui-org-site-theme", JSON.stringify({ mode: "light", brand: "purple" })),
+    );
+    await page.reload();
+    await page.locator(INVERSE).waitFor();
+    await page.waitForFunction(
+      () => document.documentElement.getAttribute("data-theme") === "light",
+    );
+    const sheetDark = await page.evaluate(() => {
+      const css = document.getElementById("site-brand")?.textContent ?? "";
+      // The dark block's own selector list starts with the dark page; the light
+      // block's names the dark page too, for its inverse sections, so match
+      // the start of the list.
+      const start = css.indexOf(':root[data-theme="dark"], :root [data-theme="dark"]');
+      const block = css.slice(start, css.indexOf("}", start));
+      return /--color-interactive-tertiary-default:\s*([^;]+);/.exec(block)?.[1]?.trim();
+    });
+    expect(sheetDark, "the brand sheet's dark tertiary").toBeTruthy();
+    // Purple's, not the shipped orange's: the brand reached the sheet.
+    expect(sheetDark).not.toBe(
+      (await island(page, "light"))["--color-interactive-tertiary-default"],
+    );
+    const inverse = await tokensOf(page, INVERSE);
+    expect(inverse["--color-interactive-tertiary-default"]).toBe(sheetDark);
+    await page.evaluate(() => localStorage.removeItem("ui-org-site-theme"));
+  },
+);
+
+/** How many columns a grid lays out right now. */
+const columnsOf = (page: Page, columns: number) =>
+  page
+    .locator(`[data-testid="grid-${columns}"]`)
+    .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").filter(Boolean).length);
+
+async function resize(page: Page, width: number) {
+  await page.setViewportSize({ width, height: 900 });
+  // A frame for the container queries to re-resolve.
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(null))));
+}
+
+storyTest(
+  "components-blocks-section--grid-columns",
+  "steps its columns with the section's width",
+  async (page) => {
+    // Content width at each viewport: the window less the gutters (20px each
+    // side below 45rem, 32px from it), capped at 72.5rem.
+    const expected: [number, Record<number, number>][] = [
+      [1280, { 1: 1, 2: 2, 3: 3, 4: 4 }], // 1160px content: past lg
+      [800, { 1: 1, 2: 2, 3: 3, 4: 2 }], // 736px: past md, short of lg
+      [600, { 1: 1, 2: 1, 3: 2, 4: 2 }], // 560px: past sm, short of md
+      [390, { 1: 1, 2: 1, 3: 1, 4: 1 }], // 350px: short of sm
+      [340, { 1: 1, 2: 1, 3: 1, 4: 1 }],
+    ];
+    for (const [width, byColumns] of expected) {
+      await resize(page, width);
+      for (const [columns, count] of Object.entries(byColumns)) {
+        expect(await columnsOf(page, Number(columns)), `${width}px, columns=${columns}`).toBe(
+          count,
+        );
+      }
+    }
+  },
+);
+
+storyTest(
+  "components-blocks-section--default",
+  "grows its padding and gutter from the md breakpoint",
+  async (page) => {
+    const inner = page.locator(".block-section__inner").first();
+    const box = () =>
+      inner.evaluate((el) => {
+        const s = getComputedStyle(el);
+        return { block: s.paddingTop, inline: s.paddingLeft };
+      });
+    await resize(page, 1280);
+    expect(await box()).toEqual({ block: "64px", inline: "32px" });
+    await resize(page, 390);
+    expect(await box()).toEqual({ block: "48px", inline: "20px" });
+  },
+);
