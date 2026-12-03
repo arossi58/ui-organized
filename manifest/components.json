@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-03T18:54:16.911Z",
+  "generatedAt": "2026-12-03T19:06:34.678Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -27,6 +27,115 @@
       "propSignatureHash": "sha256:269a603ea6d2f9b2",
       "lastSyncedAt": "2026-12-03T18:14:34.810Z",
       "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "FeatureGrid",
+      "codeName": "FeatureGrid",
+      "codePath": "packages/react-blocks/src/components/FeatureGrid/FeatureGrid.types.ts",
+      "framework": "react",
+      "importStatement": "import { FeatureGrid } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading and the features centre or start at the edge."
+        },
+        {
+          "name": "columns",
+          "type": "2 | 3 | 4",
+          "required": false,
+          "defaultValue": "3",
+          "description": "The columns at the grid's widest; it steps down as the section narrows."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Content under the grid, usually a SectionFooter with a link to more."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level."
+        },
+        {
+          "name": "items",
+          "type": "FeatureItem[]",
+          "required": true,
+          "description": "The features, in reading order."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "renderLink",
+          "type": "RenderLink",
+          "required": false,
+          "description": "A fallback for item actions without a `render`, such as a router `<Link>`."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockFeatureVariant",
+          "required": false,
+          "description": "`plain` sets each feature on the section, `cards` puts each in a Card, and `bento` puts them in Cards that can span columns and rows."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<FeatureGrid items={/* FeatureItem[] */} />",
+      "propSignatureHash": "sha256:416eb26eb8c0163a",
+      "lastSyncedAt": "2026-12-03T19:06:34.678Z",
+      "status": "draft",
+      "referencedTypes": {
+        "FeatureItem": "{ id?: string; title: ReactNode; description?: ReactNode; icon?: IconName | IconComponent; media?: ReactNode; action?: BlockLink; span?: BlockFeatureSpan }",
+        "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }"
+      }
     },
     {
       "figmaComponentKey": "",

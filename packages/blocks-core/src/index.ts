@@ -6,6 +6,7 @@ import "./styles/container.css";
 import "./styles/grid.css";
 import "./styles/split.css";
 import "./styles/hero.css";
+import "./styles/feature-grid.css";
 import "./styles/heading.css";
 
 export {
@@ -13,6 +14,8 @@ export {
   BLOCK_WIDTHS,
   type BlockAlign,
   type BlockBreakpoint,
+  type BlockFeatureSpan,
+  type BlockFeatureVariant,
   type BlockGridColumns,
   type BlockGridGap,
   type BlockMediaPosition,
@@ -27,12 +30,15 @@ export { cx } from "class-variance-authority";
 export {
   BLOCK_SECTION_INNER_CLASS,
   blockContainerStyles,
+  blockFeatureGridStyles,
   blockGridStyles,
   blockHeroStyles,
   blockSectionStyles,
   blockSplitStyles,
   blockToneAttributes,
+  featureSpanClass,
   type BlockContainerVariants,
+  type BlockFeatureGridVariants,
   type BlockGridVariants,
   type BlockHeroVariants,
   type BlockSectionVariants,

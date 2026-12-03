@@ -12,6 +12,8 @@ components through [`@ui-organized/blocks-core`](../blocks-core):
   one.
 - **`Hero`**: the top of a page, with a badge, a title that grows with the
   section, a lead, the main actions and media, centred or beside the text.
+- **`FeatureGrid`**: a heading over a grid of features, as plain text with
+  icons, as cards, or as a bento of cards that span columns and rows.
 
 They all lay out against their container, not the window, so a section in a
 narrow frame takes its narrow layout.

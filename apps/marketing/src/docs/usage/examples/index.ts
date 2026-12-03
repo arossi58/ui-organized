@@ -29,6 +29,7 @@ import { pageHeaderExamples } from "./page-header";
 import { sectionExamples } from "./section";
 import { splitSectionExamples } from "./split-section";
 import { heroExamples } from "./hero";
+import { featureGridExamples } from "./feature-grid";
 import { descriptionListExamples } from "./description-list";
 import { statExamples } from "./stat";
 import { itemExamples } from "./item";
@@ -126,6 +127,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   section: sectionExamples,
   "split-section": splitSectionExamples,
   hero: heroExamples,
+  "feature-grid": featureGridExamples,
   "description-list": descriptionListExamples,
   stat: statExamples,
   item: itemExamples,

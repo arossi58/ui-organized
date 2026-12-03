@@ -56,3 +56,19 @@ export type BlockGridGap = "md" | "lg";
  * (`top`).
  */
 export type BlockMediaPosition = "start" | "end" | "top";
+
+/**
+ * How a FeatureGrid draws its items: text on the section (`plain`), each in a
+ * Card (`cards`), or Cards of different sizes (`bento`).
+ */
+export type BlockFeatureVariant = "plain" | "cards" | "bento";
+
+/**
+ * How far a bento item stretches: across 2 to 4 columns, and down 2 rows. A
+ * span is clamped to the grid's columns, and only takes effect where the grid
+ * has room for it (see `featureSpanClass`).
+ */
+export interface BlockFeatureSpan {
+  columns?: 2 | 3 | 4;
+  rows?: 2;
+}

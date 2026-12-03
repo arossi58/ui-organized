@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   BLOCK_SECTION_INNER_CLASS,
   blockContainerStyles,
+  blockFeatureGridStyles,
   blockGridStyles,
   blockHeroStyles,
   blockSectionStyles,
   blockSplitStyles,
   blockToneAttributes,
+  featureSpanClass,
 } from "./styles.js";
 
 describe("block class contract", () => {
@@ -47,6 +49,25 @@ describe("block class contract", () => {
   it("defaults a hero to centred", () => {
     expect(blockHeroStyles()).toBe("block-hero block-hero--center");
     expect(blockHeroStyles({ align: "start" })).toBe("block-hero block-hero--start");
+  });
+
+  it("defaults a feature grid to plain items aligned to the start", () => {
+    expect(blockFeatureGridStyles()).toBe(
+      "block-feature-grid block-feature-grid--plain block-feature-grid--align-start",
+    );
+  });
+
+  it("clamps a bento span to the grid's columns and drops a one-cell span", () => {
+    expect(featureSpanClass(undefined, 3)).toBeUndefined();
+    expect(featureSpanClass({}, 3)).toBeUndefined();
+    expect(featureSpanClass({ columns: 2 }, 3)).toBe("block-feature--span-2");
+    expect(featureSpanClass({ columns: 4 }, 3)).toBe("block-feature--span-3");
+    expect(featureSpanClass({ columns: 4 }, 2)).toBe("block-feature--span-2");
+    expect(featureSpanClass({ columns: 2 }, 1)).toBeUndefined();
+    expect(featureSpanClass({ rows: 2 }, 3)).toBe("block-feature--rows-2");
+    expect(featureSpanClass({ columns: 2, rows: 2 }, 4)).toBe(
+      "block-feature--span-2 block-feature--rows-2",
+    );
   });
 
   it("names the inner column", () => {

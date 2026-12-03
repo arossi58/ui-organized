@@ -95,6 +95,7 @@ check(
     ".block-grid",
     ".block-split__layout",
     ".block-hero__title",
+    ".block-feature__card",
   ].every((rule) => css.includes(rule)),
 );
 check(
@@ -170,17 +171,17 @@ try {
   await new Promise((resolve) => setTimeout(resolve, 100));
   const doc = dom.window.document;
   const sections = [...doc.querySelectorAll("section.block-section")];
-  check("every Section renders as a section", sections.length === 4, `${sections.length} of 4`);
+  check("every Section renders as a section", sections.length === 5, `${sections.length} of 5`);
   check(
     "each around a centred inner column",
     sections.every((s) => s.firstElementChild?.matches(".block-container.block-section__inner")),
   );
   check(
     "the inverse one carries the tokens' attribute, and only it",
-    sections[2]?.getAttribute("data-tone") === "inverse" &&
+    sections[3]?.getAttribute("data-tone") === "inverse" &&
       sections.filter((s) => s.hasAttribute("data-tone")).length === 1,
   );
-  const grid = doc.querySelector("ul.block-grid.block-grid--cols-3");
+  const grid = doc.querySelector("ul.block-grid.block-grid--cols-3:not(.block-feature-grid__list)");
   check("the Grid renders as the list it was given", grid?.querySelectorAll("li").length === 3);
   check(
     "a Container takes its render element",
@@ -188,7 +189,7 @@ try {
   );
   check(
     "the library's components render inside",
-    doc.querySelectorAll(".section-header").length === 3 && !!doc.querySelector("button.btn"),
+    doc.querySelectorAll(".section-header").length === 4 && !!doc.querySelector("button.btn"),
   );
   const hero = doc.querySelector("section.block-hero.block-hero--center");
   const h1 = doc.querySelectorAll("h1");
@@ -204,6 +205,17 @@ try {
     [...(hero?.querySelector(".block-hero__layout")?.children ?? [])]
       .map((c) => c.className)
       .join() === "block-hero__body,block-hero__media",
+  );
+  const features = doc.querySelector("section.block-feature-grid.block-feature-grid--cards");
+  check(
+    "a FeatureGrid lists its features as cards, titled a level under its heading",
+    features?.querySelectorAll("ul.block-feature-grid__list > li > .card.block-feature__card")
+      .length === 2 && features.querySelectorAll("ul h3").length === 2,
+  );
+  check(
+    "with each action a real link",
+    features?.querySelector(".block-feature__action a[data-block-link]")?.getAttribute("href") ===
+      "/how",
   );
   const split = doc.querySelector("section.block-split.block-split--media-start");
   const layout = split?.querySelector(".block-split__layout");

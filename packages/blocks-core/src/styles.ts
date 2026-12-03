@@ -6,7 +6,7 @@
  * use, and a block has to render the same wherever it lands.
  */
 import { cva, type VariantProps } from "class-variance-authority";
-import type { BlockTone } from "./layout.js";
+import type { BlockFeatureSpan, BlockGridColumns, BlockTone } from "./layout.js";
 
 export const blockSectionStyles = cva("block-section", {
   variants: {
@@ -99,6 +99,48 @@ export const blockHeroStyles = cva("block-hero", {
 });
 
 export type BlockHeroVariants = VariantProps<typeof blockHeroStyles>;
+
+/**
+ * A FeatureGrid's root, on top of the section classes: how its items are drawn
+ * and whether the heading and items centre.
+ */
+export const blockFeatureGridStyles = cva("block-feature-grid", {
+  variants: {
+    variant: {
+      plain: "block-feature-grid--plain",
+      cards: "block-feature-grid--cards",
+      bento: "block-feature-grid--bento",
+    },
+    align: {
+      start: "block-feature-grid--align-start",
+      center: "block-feature-grid--align-center",
+    },
+  },
+  defaultVariants: { variant: "plain", align: "start" },
+});
+
+export type BlockFeatureGridVariants = VariantProps<typeof blockFeatureGridStyles>;
+
+/**
+ * The classes for a bento item's span in a grid of `columns`, or `undefined`
+ * for a one-cell item.
+ *
+ * The column span is clamped to `columns` here. The stylesheet then clamps it
+ * to 2 while the grid shows two columns, and applies a row span only from the
+ * lg breakpoint, so a narrow grid stays a plain list. Items keep their order:
+ * there is no `dense` packing, so focus order matches what's on screen.
+ */
+export function featureSpanClass(
+  span: BlockFeatureSpan | undefined,
+  columns: BlockGridColumns,
+): string | undefined {
+  if (!span) return undefined;
+  const classes: string[] = [];
+  const across = Math.min(span.columns ?? 1, columns);
+  if (across > 1) classes.push(`block-feature--span-${across}`);
+  if (span.rows === 2) classes.push("block-feature--rows-2");
+  return classes.length > 0 ? classes.join(" ") : undefined;
+}
 
 /**
  * The attribute an inverse section carries. Only `inverse` sets one: the

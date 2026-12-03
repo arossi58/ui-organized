@@ -4,7 +4,8 @@ import { act, createRef } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Container, Grid, Hero, Section, SplitSection } from "./index.js";
+import { Container, FeatureGrid, Grid, Hero, Section, SplitSection } from "./index.js";
+import type { FeatureItem } from "./index.js";
 import { blockLink, blockLinkKey } from "./internal/link.js";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -397,6 +398,135 @@ describe("Hero", () => {
         <p>Proof</p>
       </Hero>
     );
+    host = document.createElement("div");
+    host.innerHTML = renderToString(ui);
+    document.body.appendChild(host);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    await act(async () => {
+      hydrateRoot(host, ui);
+    });
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+});
+
+describe("FeatureGrid", () => {
+  const Bolt = (props: Record<string, unknown>) => <svg data-icon="bolt" {...props} />;
+  const items: FeatureItem[] = [
+    {
+      title: "Live totals",
+      description: "Updated as orders arrive.",
+      icon: Bolt,
+      action: { label: "Read the guide", href: "/guide" },
+    },
+    { title: "Exports", description: "CSV on a schedule." },
+    { title: "Alerts", span: { columns: 4, rows: 2 } },
+  ];
+
+  it("lists its features under a heading that names the section", async () => {
+    const el = await render(
+      <FeatureGrid eyebrow="Features" title="Everything in one place" items={items} />,
+    );
+    const section = el.querySelector("section")!;
+    expect(section.className).toBe(
+      "block-section block-section--default block-section--padding-md block-feature-grid block-feature-grid--plain block-feature-grid--align-start",
+    );
+    const layout = section.querySelector(".block-section__inner > .block-feature-grid__layout")!;
+    const title = layout.querySelector(".section-header--lg h2")!;
+    expect(title.textContent).toBe("Everything in one place");
+    expect(section.getAttribute("aria-labelledby")).toBe(title.querySelector("span")!.id);
+
+    const list = layout.querySelector("ul")!;
+    expect(list.className).toBe(
+      "block-grid block-grid--cols-3 block-grid--gap-lg block-feature-grid__list",
+    );
+    const features = [...list.children];
+    expect(features.map((li) => li.tagName)).toEqual(["LI", "LI", "LI"]);
+    // A plain grid draws no cards, and ignores a bento span.
+    expect(features[2]!.className).toBe("block-feature");
+    expect(list.querySelector(".card")).toBeNull();
+
+    const body = features[0]!.querySelector(".block-feature__body")!;
+    expect([...body.children].map((c) => c.className.split(" ")[0])).toEqual([
+      "block-feature__icon",
+      "block-feature__title",
+      "block-feature__description",
+      "block-feature__action",
+    ]);
+    expect(body.querySelector("h3")!.textContent).toBe("Live totals");
+    expect(body.querySelector(".block-feature__icon svg[data-icon='bolt']")).not.toBeNull();
+    const link = body.querySelector<HTMLAnchorElement>(".block-feature__action a")!;
+    expect(link.getAttribute("href")).toBe("/guide");
+    expect(link.hasAttribute("data-block-link")).toBe(true);
+    expect(features[1]!.querySelector(".block-feature__action")).toBeNull();
+  });
+
+  it("puts each feature in a card, media first, for cards and bento", async () => {
+    const el = await render(
+      <FeatureGrid
+        variant="bento"
+        columns={3}
+        title="Features"
+        items={[{ title: "Live totals", media: <img src="/a.png" alt="" /> }, ...items.slice(1)]}
+      />,
+    );
+    const list = el.querySelector("ul")!;
+    expect(list.classList.contains("block-grid--gap-md")).toBe(true);
+    const cards = [...list.querySelectorAll(":scope > li > .card.block-feature__card")];
+    expect(cards).toHaveLength(3);
+    expect([...cards[0]!.children].map((c) => c.className)).toEqual([
+      "block-feature__media",
+      "block-feature__body",
+    ]);
+    // A span of 4 in a three-column grid is clamped to 3.
+    expect(list.children[2]!.className).toBe(
+      "block-feature block-feature--span-3 block-feature--rows-2",
+    );
+  });
+
+  it("drops the heading without a title, and keeps the items' level in step", async () => {
+    const bare = await render(<FeatureGrid aria-label="Features" items={items} />);
+    expect(bare.querySelector(".section-header")).toBeNull();
+    expect(bare.querySelector("section")!.hasAttribute("aria-labelledby")).toBe(false);
+    expect(bare.querySelectorAll("ul h2")).toHaveLength(3);
+    host.remove();
+
+    const nested = await render(<FeatureGrid title="Features" headingLevel={3} items={items} />);
+    expect(nested.querySelector(".section-header h3")!.textContent).toBe("Features");
+    expect(nested.querySelectorAll("ul h4")).toHaveLength(3);
+  });
+
+  it("centres the heading and features, and renders a footer under the grid", async () => {
+    const el = await render(
+      <FeatureGrid align="center" title="Features" items={items} footer={<p>See all</p>} />,
+    );
+    const section = el.querySelector("section")!;
+    expect(section.classList.contains("block-feature-grid--align-center")).toBe(true);
+    expect(section.querySelector(".section-header")!.className).toContain("center");
+    const layout = section.querySelector(".block-feature-grid__layout")!;
+    expect(layout.lastElementChild!.className).toBe("block-feature-grid__footer");
+    expect(layout.lastElementChild!.textContent).toBe("See all");
+  });
+
+  it("renders actions through renderLink, chaining both click handlers", async () => {
+    const linkClick = vi.fn();
+    const ownClick = vi.fn();
+    const el = await render(
+      <FeatureGrid
+        title="Features"
+        items={[{ title: "A", action: { label: "More", href: "/a", onClick: linkClick } }]}
+        renderLink={(link) => <button type="button" onClick={ownClick} data-to={link.href} />}
+      />,
+    );
+    const button = el.querySelector<HTMLButtonElement>(".block-feature__action button")!;
+    expect(button.getAttribute("data-to")).toBe("/a");
+    await act(async () => button.click());
+    expect(linkClick).toHaveBeenCalledTimes(1);
+    expect(ownClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    const ui = <FeatureGrid variant="cards" title="Features" items={items} />;
     host = document.createElement("div");
     host.innerHTML = renderToString(ui);
     document.body.appendChild(host);

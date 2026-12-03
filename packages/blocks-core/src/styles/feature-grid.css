@@ -1,0 +1,166 @@
+/*
+ * FeatureGrid: a heading over a grid of features.
+ *
+ *   section.block-section.block-feature-grid.block-feature-grid--{variant}.block-feature-grid--align-{align}
+ *     div.block-section__inner
+ *       div.block-feature-grid__layout
+ *         SectionHeader (lg)                       (if a title)
+ *         ul.block-grid.block-grid--cols-{n}.block-feature-grid__list
+ *           li.block-feature[.block-feature--span-{n}][.block-feature--rows-2]
+ *             div.block-feature__media             (if any)
+ *             div.block-feature__body
+ *               div.block-feature__icon            (if any)
+ *               h3.block-feature__title
+ *               p.block-feature__description       (if any)
+ *               div.block-feature__action          (if any)
+ *         div.block-feature-grid__footer           (if any)
+ *
+ * For `cards` and `bento`, each item's media and body sit in a Card
+ * (`div.card.block-feature__card`) inside the `li`. The columns are Grid's:
+ * they step with the section's inner column, never the window.
+ */
+
+.block-feature-grid__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+}
+
+.block-feature {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-05);
+  min-inline-size: 0;
+}
+
+.block-feature__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-03);
+}
+
+.block-feature__icon {
+  display: flex;
+  margin-block-end: var(--spacing-space-03);
+}
+
+.block-feature__title,
+.block-feature__description {
+  margin: 0;
+}
+
+.block-feature__description {
+  color: var(--color-content-secondary);
+}
+
+/* Last in the body, and pushed to its foot, so the links of a row of cards
+   line up whatever the length of the text above them. */
+.block-feature__action {
+  display: flex;
+  margin-block-start: auto;
+  padding-block-start: var(--spacing-space-02);
+}
+
+.block-feature__media :where(img, picture, video, iframe, svg) {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+/* ─── cards and bento ──────────────────────────────────────────────────── */
+
+/* The Card fills its cell, so a row of cards shares one height, and clips
+   its media to its corners. Two classes, to hold in either import order. */
+.block-feature-grid .block-feature__card {
+  flex: 1;
+  overflow: hidden;
+}
+
+.block-feature__card > .block-feature__body {
+  padding: var(--spacing-space-06);
+}
+
+/* A bento card's media fills whatever height its cell has: a tall card's
+   picture grows with it, and a wide one stays a banner rather than scaling
+   to its full aspect. An image or video covers the box; a component inside
+   sets the box's height itself. The text under it keeps its own height. */
+.block-feature-grid--bento .block-feature__media {
+  position: relative;
+  flex: 1 1 auto;
+  min-block-size: 12rem;
+}
+
+.block-feature-grid--bento .block-feature__media :where(img, video) {
+  position: absolute;
+  inset: 0;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.block-feature-grid--bento .block-feature__media + .block-feature__body {
+  flex-grow: 0;
+}
+
+/* ─── center ───────────────────────────────────────────────────────────── */
+
+.block-feature-grid--align-center .block-feature {
+  text-align: center;
+}
+
+/* The body is a column that stretches to its row, so it centres across only;
+   the icon and the action are rows, so they centre along. */
+.block-feature-grid--align-center .block-feature__body {
+  align-items: center;
+}
+
+.block-feature-grid--align-center .block-feature__icon,
+.block-feature-grid--align-center .block-feature__action {
+  justify-content: center;
+}
+
+/* ─── spans (bento) ────────────────────────────────────────────────────────
+ * featureSpanClass() has already clamped a span to the grid's columns. Here it
+ * is clamped again to 2 while the grid shows two columns: from sm for three-
+ * and four-column grids, from md for two-column ones (see grid.css). Row spans
+ * wait for lg, where every grid shows its full columns.
+ */
+
+@container block-content (min-width: 30rem) {
+  .block-grid--cols-3 > .block-feature--span-2,
+  .block-grid--cols-3 > .block-feature--span-3,
+  .block-grid--cols-4 > .block-feature--span-2,
+  .block-grid--cols-4 > .block-feature--span-3,
+  .block-grid--cols-4 > .block-feature--span-4 {
+    grid-column: span 2;
+  }
+}
+
+@container block-content (min-width: 45rem) {
+  .block-feature-grid__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  .block-grid--cols-2 > .block-feature--span-2 {
+    grid-column: span 2;
+  }
+
+  .block-grid--cols-3 > .block-feature--span-3 {
+    grid-column: span 3;
+  }
+}
+
+@container block-content (min-width: 60rem) {
+  .block-grid--cols-4 > .block-feature--span-3 {
+    grid-column: span 3;
+  }
+
+  .block-grid--cols-4 > .block-feature--span-4 {
+    grid-column: span 4;
+  }
+
+  .block-feature--rows-2 {
+    grid-row: span 2;
+  }
+}

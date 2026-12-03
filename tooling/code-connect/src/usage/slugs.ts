@@ -49,6 +49,7 @@ export const COMPONENT_SLUGS = [
   "drawer",
   "editable",
   "empty-state",
+  "feature-grid",
   "featured-icon",
   "field-error",
   "file-upload",

@@ -337,3 +337,59 @@ storyTest(
     expect(await heroLayout(page, "hero-start")).toMatchObject({ media: "below", title: "48px" });
   },
 );
+
+/**
+ * A bento grid right now: its column count, the columns each item covers, and
+ * whether the tall item reaches down beside the next row.
+ */
+const bentoCells = (page: Page) =>
+  page.locator('[data-testid="features-bento"] ul').evaluate((ul) => {
+    const style = getComputedStyle(ul);
+    const tracks = style.gridTemplateColumns.split(" ").filter(Boolean).map(parseFloat);
+    const gap = parseFloat(style.columnGap);
+    const cells = [...ul.children].map((li) => li.getBoundingClientRect());
+    return {
+      columns: tracks.length,
+      spans: cells.map((r) => Math.round((r.width + gap) / (tracks[0]! + gap))),
+      // The second item spans two rows when it ends level with the fourth.
+      tall: Math.abs(cells[1]!.bottom - cells[3]!.bottom) < 1 && cells[1]!.top < cells[3]!.top,
+    };
+  });
+
+storyTest(
+  "components-blocks-featuregrid--bento",
+  "spans its cards only where the grid has the columns for them",
+  async (page) => {
+    for (const [width, expected] of [
+      // 1160px of content: three columns, every span and the row span.
+      [1280, { columns: 3, spans: [2, 1, 1, 1, 3], tall: true }],
+      // 736px: three columns, but row spans wait for lg.
+      [800, { columns: 3, spans: [2, 1, 1, 1, 3], tall: false }],
+      // 560px: two columns, so the three-wide card is clamped to two.
+      [600, { columns: 2, spans: [2, 1, 1, 1, 2], tall: false }],
+      [390, { columns: 1, spans: [1, 1, 1, 1, 1], tall: false }],
+    ] as const) {
+      await resize(page, width);
+      expect(await bentoCells(page), `${width}px`).toEqual(expected);
+    }
+  },
+);
+
+storyTest(
+  "components-blocks-featuregrid--cards",
+  "gives a row of cards one height, with their links level at the foot",
+  async (page) => {
+    await resize(page, 1280);
+    const rows = await page.locator('[data-testid="features-cards"] ul').evaluate((ul) =>
+      [...ul.querySelectorAll(".block-feature__card")].map((card) => ({
+        height: Math.round(card.getBoundingClientRect().height),
+        link: Math.round(
+          card.querySelector(".block-feature__action")!.getBoundingClientRect().bottom,
+        ),
+      })),
+    );
+    expect(rows).toHaveLength(3);
+    expect(new Set(rows.map((r) => r.height)).size).toBe(1);
+    expect(new Set(rows.map((r) => r.link)).size).toBe(1);
+  },
+);

@@ -180,7 +180,7 @@ const CHART_SLUGS = ["line-chart", "area-chart", "bar-chart", "donut-chart", "sp
  * Container and Grid too. Each block PR adds its slug here.
  */
 const BLOCKS = /^packages\/(blocks-core|react-blocks)\//;
-const BLOCK_SLUGS = ["section", "split-section", "hero"];
+const BLOCK_SLUGS = ["section", "split-section", "hero", "feature-grid"];
 
 /**
  * A core stylesheet directory that backs more than one component. Its own name
