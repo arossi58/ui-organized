@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T19:30:36.882Z",
+  "generatedAt": "2026-12-03T19:53:23.856Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -94,6 +94,7 @@
     "packages/react/src/components/FloatingPanel/FloatingPanel.types.ts::FloatingPanelHeader": "sha256:8e43c867ebd12f85",
     "packages/react/src/components/FloatingPanel/FloatingPanel.types.ts::FloatingPanelTitle": "sha256:8e43c867ebd12f85",
     "packages/react/src/components/FloatingPanel/FloatingPanel.types.ts::FloatingPanelTrigger": "sha256:1ed85a7a7ad25c81",
+    "packages/react-blocks/src/components/Footer/Footer.types.ts::Footer": "sha256:5dc2e599787b541d",
     "packages/react-blocks/src/components/Grid/Grid.types.ts::Grid": "sha256:a3f9fdb1fb65921c",
     "packages/react-blocks/src/components/Hero/Hero.types.ts::Hero": "sha256:6ec08d911c1d6dbb",
     "packages/react/src/components/HoverCard/HoverCard.types.ts::HoverCard": "sha256:79017ced95806657",
@@ -3942,6 +3943,106 @@
         "type": "React.ReactElement",
         "required": false,
         "description": "Project the trigger onto a custom element, e.g. `render={<Button />}`."
+      }
+    ],
+    "packages/react-blocks/src/components/Footer/Footer.types.ts::Footer": [
+      {
+        "name": "brand",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The logo, the site's name, or both."
+      },
+      {
+        "name": "columns",
+        "type": "FooterColumn[]",
+        "required": false,
+        "description": "The `columns` variant's links, each column under a heading."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "defaultValue": "2",
+        "description": "The level of each column's heading."
+      },
+      {
+        "name": "legal",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The copyright line, at the start of the legal row."
+      },
+      {
+        "name": "legalLinks",
+        "type": "BlockLink[]",
+        "required": false,
+        "description": "Links beside the copyright line, such as \"Privacy\" and \"Terms\"."
+      },
+      {
+        "name": "links",
+        "type": "BlockLink[]",
+        "required": false,
+        "description": "The `simple` variant's links, in one row."
+      },
+      {
+        "name": "navLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Footer",
+        "description": "The nav's accessible name."
+      },
+      {
+        "name": "newsletter",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sign-up form under the tagline, such as a Field, an Input and a Button."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<footer>`."
+      },
+      {
+        "name": "renderLink",
+        "type": "RenderLink",
+        "required": false,
+        "description": "A fallback for links without a `render`, such as a router `<Link>`."
+      },
+      {
+        "name": "social",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Links to the site elsewhere, such as icon buttons, at the end of the legal row."
+      },
+      {
+        "name": "tagline",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence under the brand on what the site is."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "variant",
+        "type": "BlockFooterVariant",
+        "required": false,
+        "description": "How the links are laid out: `columns` of links under headings beside the brand, or one row of `links` (`simple`)."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
       }
     ],
     "packages/react-blocks/src/components/Grid/Grid.types.ts::Grid": [

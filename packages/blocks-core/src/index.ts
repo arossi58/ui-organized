@@ -8,6 +8,7 @@ import "./styles/split.css";
 import "./styles/hero.css";
 import "./styles/feature-grid.css";
 import "./styles/pricing.css";
+import "./styles/footer.css";
 import "./styles/heading.css";
 
 export {
@@ -17,6 +18,7 @@ export {
   type BlockBreakpoint,
   type BlockFeatureSpan,
   type BlockFeatureVariant,
+  type BlockFooterVariant,
   type BlockGridColumns,
   type BlockGridGap,
   type BlockMediaPosition,
@@ -32,6 +34,7 @@ export {
   BLOCK_SECTION_INNER_CLASS,
   blockContainerStyles,
   blockFeatureGridStyles,
+  blockFooterStyles,
   blockGridStyles,
   blockHeroStyles,
   blockPricingStyles,
@@ -42,6 +45,7 @@ export {
   pricingColumns,
   type BlockContainerVariants,
   type BlockFeatureGridVariants,
+  type BlockFooterVariants,
   type BlockGridVariants,
   type BlockHeroVariants,
   type BlockPricingVariants,

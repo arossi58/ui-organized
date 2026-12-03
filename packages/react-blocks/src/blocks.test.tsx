@@ -4,8 +4,17 @@ import { act, createRef } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Container, FeatureGrid, Grid, Hero, Pricing, Section, SplitSection } from "./index.js";
-import type { FeatureItem, PricingPeriod, PricingTier } from "./index.js";
+import {
+  Container,
+  FeatureGrid,
+  Footer,
+  Grid,
+  Hero,
+  Pricing,
+  Section,
+  SplitSection,
+} from "./index.js";
+import type { FeatureItem, FooterColumn, PricingPeriod, PricingTier } from "./index.js";
 import { blockLink, blockLinkKey } from "./internal/link.js";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -717,6 +726,142 @@ describe("Pricing", () => {
 
   it("hydrates its server markup without a mismatch", async () => {
     const ui = <Pricing title="Plans" tiers={tiers} periods={periods} />;
+    host = document.createElement("div");
+    host.innerHTML = renderToString(ui);
+    document.body.appendChild(host);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    await act(async () => {
+      hydrateRoot(host, ui);
+    });
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+});
+
+describe("Footer", () => {
+  const columns: FooterColumn[] = [
+    {
+      title: "Product",
+      links: [
+        { label: "Features", href: "/features" },
+        { label: "Pricing", href: "/pricing", current: true },
+      ],
+    },
+    { title: "Company", links: [{ label: "About", href: "/about" }] },
+  ];
+
+  it("renders a footer landmark with the brand beside columns of links under headings", async () => {
+    const ref = createRef<HTMLElement>();
+    const el = await render(
+      <Footer
+        ref={ref}
+        brand={<strong>Acme</strong>}
+        tagline="Tools for small teams."
+        newsletter={<form aria-label="Newsletter" />}
+        columns={columns}
+        legal="© 2026 Acme"
+        legalLinks={[{ label: "Privacy", href: "/privacy" }]}
+        social={<a href="/feed" aria-label="Feed" />}
+      />,
+    );
+    const footer = el.querySelector("footer")!;
+    expect(ref.current).toBe(footer);
+    expect(footer.className).toBe(
+      "block-section block-section--default block-section--padding-md block-footer block-footer--columns",
+    );
+    expect(footer.hasAttribute("aria-labelledby")).toBe(false);
+    expect(footer.querySelector(".block-footer__logo")!.textContent).toBe("Acme");
+    expect(footer.querySelector(".block-footer__tagline")!.textContent).toBe(
+      "Tools for small teams.",
+    );
+    expect(footer.querySelector(".block-footer__newsletter form")).not.toBeNull();
+
+    const nav = footer.querySelector("nav")!;
+    expect(nav.getAttribute("aria-label")).toBe("Footer");
+    expect([...nav.querySelectorAll("h2")].map((h) => h.textContent)).toEqual([
+      "Product",
+      "Company",
+    ]);
+    const links = [...nav.querySelectorAll("a")];
+    expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+      ["Features", "/features"],
+      ["Pricing", "/pricing"],
+      ["About", "/about"],
+    ]);
+    expect(links[1]!.getAttribute("aria-current")).toBe("page");
+    expect(links[0]!.className).toContain("btn--link-neutral");
+    expect(links[0]!.className).toContain("btn--sm");
+
+    // The legal row: copyright, its links outside the nav, then social.
+    const bottom = footer.querySelector(".block-footer__bottom")!;
+    expect([...bottom.children].map((c) => c.className.split(" ")[0])).toEqual([
+      "block-footer__legal",
+      "block-footer__list",
+      "block-footer__social",
+    ]);
+    expect(bottom.querySelector(".block-footer__legal-links a")!.textContent).toBe("Privacy");
+    expect(bottom.closest("nav")).toBeNull();
+  });
+
+  it("lays out one row of links when given links, and names the nav", async () => {
+    const el = await render(
+      <Footer
+        tone="inverse"
+        navLabel="Site"
+        links={[
+          { label: "Docs", href: "/docs" },
+          { label: "Blog", href: "/blog" },
+        ]}
+      />,
+    );
+    const footer = el.querySelector("footer")!;
+    expect(footer.className).toContain("block-footer--simple");
+    expect(footer.getAttribute("data-tone")).toBe("inverse");
+    expect(footer.querySelector("nav")!.getAttribute("aria-label")).toBe("Site");
+    expect(footer.querySelectorAll("ul.block-footer__links a")).toHaveLength(2);
+    expect(footer.querySelector("h2")).toBeNull();
+    // No brand, no legal row.
+    expect(footer.querySelector(".block-footer__brand")).toBeNull();
+    expect(footer.querySelector(".block-footer__bottom")).toBeNull();
+  });
+
+  it("sets the column headings' level and renders links through renderLink", async () => {
+    const calls: string[] = [];
+    const el = await render(
+      <Footer
+        headingLevel={3}
+        columns={[
+          { title: "Help", links: [{ label: "Contact", onClick: () => calls.push("link") }] },
+        ]}
+        renderLink={() => <button type="button" onClick={() => calls.push("element")} />}
+      />,
+    );
+    expect(el.querySelector("h3")!.textContent).toBe("Help");
+    await act(async () => el.querySelector<HTMLButtonElement>("nav button")!.click());
+    expect(calls).toEqual(["link", "element"]);
+  });
+
+  it("drops the nav when the variant's links are missing, and keeps a legal row alone unruled", async () => {
+    const el = await render(
+      <Footer variant="columns" links={[{ label: "Docs" }]} legal="© 2026" />,
+    );
+    const footer = el.querySelector("footer")!;
+    expect(footer.querySelector("nav")).toBeNull();
+    expect(footer.querySelector(".block-footer__top")).toBeNull();
+    expect(footer.querySelector(".block-footer__layout")!.firstElementChild!.className).toBe(
+      "block-footer__bottom",
+    );
+  });
+
+  it("swaps its host element with render", async () => {
+    const el = await render(<Footer render={<div className="own" />} legal="© 2026" />);
+    expect(el.querySelector("footer")).toBeNull();
+    expect(el.firstElementChild!.className).toContain("block-footer");
+    expect(el.firstElementChild!.className).toContain("own");
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    const ui = <Footer brand="Acme" columns={columns} legal="© 2026 Acme" />;
     host = document.createElement("div");
     host.innerHTML = renderToString(ui);
     document.body.appendChild(host);

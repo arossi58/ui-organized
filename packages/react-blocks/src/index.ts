@@ -20,11 +20,13 @@ export {
   type PricingProps,
   type PricingTier,
 } from "./components/Pricing/index.js";
+export { Footer, type FooterColumn, type FooterProps } from "./components/Footer/index.js";
 export { BLOCK_BREAKPOINTS, BLOCK_WIDTHS } from "@ui-organized/blocks-core";
 export type {
   BlockAlign,
   BlockFeatureSpan,
   BlockFeatureVariant,
+  BlockFooterVariant,
   BlockGridColumns,
   BlockGridGap,
   BlockHeadingProps,

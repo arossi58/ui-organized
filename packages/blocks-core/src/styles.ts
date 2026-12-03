@@ -170,6 +170,22 @@ export function pricingColumns(count: number): BlockGridColumns {
 }
 
 /**
+ * A Footer's root, on top of the section classes: columns of links under
+ * headings beside the brand, or one row of links.
+ */
+export const blockFooterStyles = cva("block-footer", {
+  variants: {
+    variant: {
+      simple: "block-footer--simple",
+      columns: "block-footer--columns",
+    },
+  },
+  defaultVariants: { variant: "columns" },
+});
+
+export type BlockFooterVariants = VariantProps<typeof blockFooterStyles>;
+
+/**
  * The attribute an inverse section carries. Only `inverse` sets one: the
  * attribute is the tokens' contract (`INVERSE_TONE` in `@ui-organized/tokens`),
  * and `default` and `subtle` are plain surfaces, styled by class.

@@ -46,6 +46,7 @@ import { splitSectionUsage } from "./guides/split-section.js";
 import { heroUsage } from "./guides/hero.js";
 import { featureGridUsage } from "./guides/feature-grid.js";
 import { pricingUsage } from "./guides/pricing.js";
+import { footerUsage } from "./guides/footer.js";
 import { descriptionListUsage } from "./guides/description-list.js";
 import { statUsage } from "./guides/stat.js";
 import { itemUsage } from "./guides/item.js";
@@ -152,6 +153,7 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   hero: heroUsage,
   "feature-grid": featureGridUsage,
   pricing: pricingUsage,
+  footer: footerUsage,
   "description-list": descriptionListUsage,
   stat: statUsage,
   item: itemUsage,

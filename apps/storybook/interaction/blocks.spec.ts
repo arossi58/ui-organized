@@ -1,5 +1,5 @@
-import { expect, type Page } from "@playwright/test";
-import { storyTest } from "../shared/interaction";
+import { expect, test, type Page } from "@playwright/test";
+import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
 
 /**
  * Blocks: what a static screenshot cannot show.
@@ -496,5 +496,139 @@ storyTest(
     await page.keyboard.press("ArrowLeft");
     await expect.poll(amounts).toEqual(["$0", "$24", "$80"]);
     await expect(badge).toHaveCount(0);
+  },
+);
+
+/** Where a Footer's parts sit, relative to its inner column. */
+const footerLayout = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"] .block-section__inner`).evaluate((inner) => {
+    const box = (selector: string) => {
+      const el = inner.querySelector(selector);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      const o = inner.getBoundingClientRect();
+      return {
+        left: Math.round(r.left - o.left),
+        top: Math.round(r.top - o.top),
+        right: Math.round(o.right - r.right),
+        middle: Math.round(r.top + r.height / 2 - o.top),
+      };
+    };
+    const columns = [...inner.querySelectorAll(".block-footer__column")].map((c) =>
+      Math.round(c.getBoundingClientRect().top - inner.getBoundingClientRect().top),
+    );
+    return {
+      brand: box(".block-footer__brand"),
+      logo: box(".block-footer__logo"),
+      nav: box(".block-footer__nav"),
+      links: box(".block-footer__links"),
+      legal: box(".block-footer__legal"),
+      social: box(".block-footer__social"),
+      // How many rows the columns fill.
+      columnRows: new Set(columns).size,
+    };
+  });
+
+storyTest(
+  "components-blocks-footer--default",
+  "sets the nav beside the brand from md, and the legal row on one line",
+  async (page) => {
+    for (const width of [1280, 800]) {
+      await resize(page, width);
+      const wide = await footerLayout(page, "footer-default");
+      expect(wide.nav!.top, `${width}px`).toBe(wide.brand!.top);
+      expect(wide.nav!.left, `${width}px`).toBeGreaterThan(wide.brand!.left);
+      expect(wide.columnRows, `${width}px`).toBe(1);
+      // Copyright at the start and the contact links at the end of one row.
+      expect(wide.legal!.left, `${width}px`).toBe(wide.brand!.left);
+      expect(Math.abs(wide.social!.middle - wide.legal!.middle), `${width}px`).toBeLessThanOrEqual(
+        1,
+      );
+      expect(wide.social!.right, `${width}px`).toBe(wide.nav!.right);
+    }
+
+    // 350px of content: the nav under the brand, two columns to a row.
+    await resize(page, 390);
+    const narrow = await footerLayout(page, "footer-default");
+    expect(narrow.nav!.left).toBe(narrow.brand!.left);
+    expect(narrow.nav!.top).toBeGreaterThan(narrow.brand!.top);
+    expect(narrow.columnRows).toBe(2);
+    expect(narrow.social!.left).toBe(narrow.legal!.left);
+    expect(narrow.social!.top).toBeGreaterThan(narrow.legal!.top);
+  },
+);
+
+storyTest(
+  "components-blocks-footer--default",
+  "is the page's footer landmark, with its links in a nav under headings",
+  async (page) => {
+    const footer = page.getByRole("contentinfo");
+    await expect(footer).toHaveCount(1);
+    const nav = footer.getByRole("navigation", { name: "Footer" });
+    await expect(nav.getByRole("heading", { level: 2 })).toHaveText([
+      "Product",
+      "Resources",
+      "Company",
+    ]);
+    await expect(nav.getByRole("link")).toHaveCount(9);
+    // The legal links sit outside the nav.
+    await expect(nav.getByRole("link", { name: "Privacy" })).toHaveCount(0);
+    await expect(footer.getByRole("link", { name: "Privacy" })).toHaveCount(1);
+  },
+);
+
+storyTest(
+  "components-blocks-footer--default",
+  "tabs through the form, the columns, the legal links and the contact links in reading order",
+  async (page) => {
+    // See WEBKIT_TAB_ORDER: Safari's default tab order skips links.
+    test.skip(page.context().browser()?.browserType().name() === "webkit", WEBKIT_TAB_ORDER);
+    const footer = page.getByRole("contentinfo");
+    await footer.getByRole("textbox", { name: "Get the monthly update" }).focus();
+    const order: string[] = [];
+    for (let i = 0; i < 14; i++) {
+      await page.keyboard.press("Tab");
+      order.push(
+        await page.evaluate(
+          () =>
+            document.activeElement?.getAttribute("aria-label") ??
+            document.activeElement?.textContent?.trim() ??
+            "",
+        ),
+      );
+    }
+    expect(order).toEqual([
+      "Subscribe",
+      "Features",
+      "Pricing",
+      "Changelog",
+      "Documentation",
+      "Guides",
+      "Status",
+      "About",
+      "Careers",
+      "Contact",
+      "Privacy",
+      "Terms",
+      "Email us",
+      "Call us",
+    ]);
+  },
+);
+
+storyTest(
+  "components-blocks-footer--simple",
+  "keeps one row of links level with the brand, and wraps them under it when narrow",
+  async (page) => {
+    await resize(page, 1280);
+    const wide = await footerLayout(page, "footer-simple");
+    expect(Math.abs(wide.links!.middle - wide.logo!.middle)).toBeLessThanOrEqual(1);
+    // The links end at the column's end edge, as the brand starts at its start.
+    expect(wide.nav!.right).toBe(wide.brand!.left);
+
+    await resize(page, 390);
+    const narrow = await footerLayout(page, "footer-simple");
+    expect(narrow.nav!.left).toBe(narrow.brand!.left);
+    expect(narrow.nav!.top).toBeGreaterThan(narrow.brand!.top);
   },
 );

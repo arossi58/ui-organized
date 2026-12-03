@@ -99,6 +99,7 @@ check(
     ".block-hero__title",
     ".block-feature__card",
     ".block-pricing__card",
+    ".block-footer__columns",
   ].every((rule) => css.includes(rule)),
 );
 check(
@@ -196,7 +197,7 @@ try {
   check("the Grid renders as the list it was given", grid?.querySelectorAll("li").length === 3);
   check(
     "a Container takes its render element",
-    doc.querySelector("footer.block-container.block-container--sm")?.textContent === "Footer",
+    doc.querySelector("aside.block-container.block-container--sm")?.textContent === "Aside",
   );
   check(
     "the library's components render inside",
@@ -263,6 +264,24 @@ try {
         li.querySelector(".block-pricing__action a[data-block-link]")?.getAttribute("href"),
       )
       .join() === "/signup,/signup?plan=pro",
+  );
+  const footer = doc.querySelector("footer.block-section.block-footer.block-footer--columns");
+  const footerNav = footer?.querySelector("nav");
+  check(
+    "a Footer is the page's footer, after main, its links in a nav named Footer",
+    footer?.parentElement?.id === "root" &&
+      footer.previousElementSibling?.tagName === "MAIN" &&
+      footerNav?.getAttribute("aria-label") === "Footer" &&
+      [...footerNav.querySelectorAll("h2")].map((h) => h.textContent).join() === "Product,Company",
+  );
+  check(
+    "with each link a real link, and the legal links under the nav",
+    [...(footerNav?.querySelectorAll("a[data-block-link]") ?? [])]
+      .map((a) => a.getAttribute("href"))
+      .join() === "/pricing,/about" &&
+      footer
+        ?.querySelector(".block-footer__bottom .block-footer__legal-links a")
+        ?.getAttribute("href") === "/privacy",
   );
 } catch (error) {
   console.warn = realWarn;

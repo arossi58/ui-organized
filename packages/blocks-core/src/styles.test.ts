@@ -3,6 +3,7 @@ import {
   BLOCK_SECTION_INNER_CLASS,
   blockContainerStyles,
   blockFeatureGridStyles,
+  blockFooterStyles,
   blockGridStyles,
   blockHeroStyles,
   blockPricingStyles,
@@ -79,6 +80,11 @@ describe("block class contract", () => {
 
   it("gives pricing a column per tier, from one to four", () => {
     expect([0, 1, 2, 3, 4, 5, 2.5].map(pricingColumns)).toEqual([1, 1, 2, 3, 4, 4, 2]);
+  });
+
+  it("defaults a footer to columns", () => {
+    expect(blockFooterStyles()).toBe("block-footer block-footer--columns");
+    expect(blockFooterStyles({ variant: "simple" })).toBe("block-footer block-footer--simple");
   });
 
   it("names the inner column", () => {

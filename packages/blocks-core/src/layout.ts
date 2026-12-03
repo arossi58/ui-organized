@@ -72,3 +72,9 @@ export interface BlockFeatureSpan {
   columns?: 2 | 3 | 4;
   rows?: 2;
 }
+
+/**
+ * How a Footer lays out its links: columns under headings beside the brand
+ * (`columns`), or one row of links (`simple`).
+ */
+export type BlockFooterVariant = "simple" | "columns";
