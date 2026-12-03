@@ -1,0 +1,51 @@
+{
+  "generatedAt": "2026-12-03T00:40:45.055Z",
+  "totals": {
+    "filesScanned": 7,
+    "components": 4,
+    "entrySkipped": 0,
+    "traversedOnly": 3
+  },
+  "files": [
+    {
+      "file": "../core/dist/index.d.ts",
+      "outcome": "traversed"
+    },
+    {
+      "file": "src/components/Button/Button.tsx",
+      "outcome": "component",
+      "components": [
+        "Button"
+      ]
+    },
+    {
+      "file": "src/components/Button/Button.types.ts",
+      "outcome": "traversed"
+    },
+    {
+      "file": "src/components/Button/index.ts",
+      "outcome": "component",
+      "components": [
+        "Button"
+      ]
+    },
+    {
+      "file": "src/components/Icon/Icon.types.ts",
+      "outcome": "traversed"
+    },
+    {
+      "file": "src/components/Icon/index.ts",
+      "outcome": "component",
+      "components": [
+        "Icon"
+      ]
+    },
+    {
+      "file": "src/components/Spinner/index.ts",
+      "outcome": "component",
+      "components": [
+        "Spinner"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1652 @@
+{
+  "schemaVersion": "1.1",
+  "generatedAt": "2026-12-03T00:41:32.730Z",
+  "commitSha": "5f98336+dirty",
+  "summary": {
+    "total": 66,
+    "bySeverity": {
+      "info": 23,
+      "warn": 11,
+      "error": 32
+    },
+    "topCodes": [
+      {
+        "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+        "count": 30
+      },
+      {
+        "code": "DISCOVERY_NON_COMPONENT_EXPORT",
+        "count": 13
+      },
+      {
+        "code": "SPREAD_ATTRIBUTE_UNRESOLVED",
+        "count": 10
+      },
+      {
+        "code": "ATTRIBUTE_EXPRESSION_UNTRANSLATABLE",
+        "count": 4
+      },
+      {
+        "code": "CLASSNAME_TEMPLATE_INTERPOLATION_DROPPED",
+        "count": 3
+      },
+      {
+        "code": "VARIANT_LOOKUP_UNRESOLVED",
+        "count": 2
+      },
+      {
+        "code": "COMPONENT_NO_TRANSLATABLE_JSX",
+        "count": 2
+      },
+      {
+        "code": "CONDITIONAL_EXPORT_RESOLVED",
+        "count": 1
+      },
+      {
+        "code": "TAILWIND_NOT_DETECTED",
+        "count": 1
+      }
+    ]
+  },
+  "phases": {
+    "import": {
+      "total": 66,
+      "issues": {
+        "info": [
+          {
+            "id": "a086d110-c9c0-49c0-b843-733fa4103b18",
+            "code": "DISCOVERY_NON_COMPONENT_EXPORT",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 241,
+              "column": 1,
+              "snippet": {
+                "startLine": 240,
+                "lines": [
+                  "/** The icon libraries (lucide/tabler/heroicons) all render in a 24-unit viewBox. */",
+                  "declare const ICON_VIEWBOX = 24;",
+                  "type IconStyle = \"outline\" | \"solid\";"
+                ]
+              }
+            },
+            "message": "Skipped export \"ICON_VIEWBOX\": not a component (constant, data, or non-render value).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "7c61d391-7926-41d7-9232-8fdfac08efea",
+            "code": "DISCOVERY_NON_COMPONENT_EXPORT",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 854,
+              "column": 1,
+              "snippet": {
+                "startLine": 853,
+                "lines": [
+                  " */",
+                  "declare const SIDEBAR_NAVIGATION_SELECTOR = \"a[href], .nav-sub-item, .nav-item__trigger:not([aria-expanded])\";",
+                  "/**"
+                ]
+              }
+            },
+            "message": "Skipped export \"SIDEBAR_NAVIGATION_SELECTOR\": not a component (constant, data, or non-render value).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "a1d48f96-f99c-4807-8a09-4e59a10ae17f",
+            "code": "DISCOVERY_NON_COMPONENT_EXPORT",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1093,
+              "column": 1,
+              "snippet": {
+                "startLine": 1092,
+                "lines": [
+                  "/** Permissions an embedded player asks for, so it can autoplay once pressed and go full screen. */",
+                  "declare const VIDEO_EMBED_ALLOW = \"autoplay; fullscreen; picture-in-picture\";",
+                  ""
+                ]
+              }
+            },
+            "message": "Skipped export \"VIDEO_EMBED_ALLOW\": not a component (constant, data, or non-render value).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "79ba5c8f-d395-45bc-8a58-59214f17c1ef",
+            "code": "DISCOVERY_NON_COMPONENT_EXPORT",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1136,
+              "column": 1,
+              "snippet": {
+                "startLine": 1135,
+                "lines": [
+                  " */",
+                  "declare const TAG_MORE_WIDTH = 32;",
+                  "/** The little of a DOM element `measureTagRow` reads; core is built without the DOM lib. */"
+                ]
+              }
+            },
+            "message": "Skipped export \"TAG_MORE_WIDTH\": not a component (constant, data, or non-render value).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "2fb00ab3-34e3-47c1-ae46-a746031ab223",
+            "code": "DISCOVERY_NON_COMPONENT_EXPORT",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1337,
+              "column": 1,
+              "snippet": {
+                "startLine": 1336,
+                "lines": [
+                  "/** The type class of a SectionFooter's status line. */",
+                  "declare const SECTION_FOOTER_TEXT_CLASS = \"text-default-body-medium\";",
+                  ""
+                ]
+              }
+            },
+            "message": "Skipped export \"SECTION_FOOTER_TEXT_CLASS\": not a component (constant, data, or non-render value).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "31ce21cf-1557-49a2-99d8-9567d726cb49",
+            "code": "DISCOVERY_NON_COMPONENT_EXPORT",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1430,
+              "column": 1,
+              "snippet": {
+                "startLine": 1429,
+                "lines": [
+                  "/** The title's type class. */",
+                  "declare const CODE_BLOCK_TITLE_CLASS = \"text-strong-body-small\";",
+                  "/**"
+                ]
+              }
+            },
+            "message": "Skipped export \"CODE_BLOCK_TITLE_CLASS\": not a component (constant, data, or non-render value).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "7f09a203-26b4-4d1e-a930-78c27757be34",
+            "code": "DISCOVERY_NON_COMPONENT_EXPORT",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1514,
+              "column": 1,
+              "snippet": {
+                "startLine": 1513,
+                "lines": [
+                  "/** The close button's icon size. */",
+                  "declare const DRAWER_CLOSE_ICON_SIZE = 20;",
+                  ""
+                ]
+              }
+            },
+            "message": "Skipped export \"DRAWER_CLOSE_ICON_SIZE\": not a component (constant, data, or non-render value).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "4c9365a7-0a1a-4b3f-a0cc-4843e6b1d2fe",
+            "code": "DISCOVERY_NON_COMPONENT_EXPORT",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1545,
+              "column": 1,
+              "snippet": {
+                "startLine": 1544,
+                "lines": [
+                  "/** The trigger's chevron and a panel link's icon, in px. */",
+                  "declare const NAVIGATION_MENU_CHEVRON_SIZE = 16;",
+                  "declare const NAVIGATION_MENU_LINK_ICON_SIZE = 20;"
+                ]
+              }
+            },
+            "message": "Skipped export \"NAVIGATION_MENU_CHEVRON_SIZE\": not a component (constant, data, or non-render value).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "5bd240c5-2bcc-494f-9d8f-b99c4636765b",
+            "code": "DISCOVERY_NON_COMPONENT_EXPORT",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1546,
+              "column": 1,
+              "snippet": {
+                "startLine": 1545,
+                "lines": [
+                  "declare const NAVIGATION_MENU_CHEVRON_SIZE = 16;",
+                  "declare const NAVIGATION_MENU_LINK_ICON_SIZE = 20;",
+                  "/** Zag's hover delays, so a menu opens and closes at the same pace in all four libraries. */"
+                ]
+              }
+            },
+            "message": "Skipped export \"NAVIGATION_MENU_LINK_ICON_SIZE\": not a component (constant, data, or non-render value).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "304bde73-4075-4804-bc9f-1ac026d9a005",
+            "code": "DISCOVERY_NON_COMPONENT_EXPORT",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1548,
+              "column": 1,
+              "snippet": {
+                "startLine": 1547,
+                "lines": [
+                  "/** Zag's hover delays, so a menu opens and closes at the same pace in all four libraries. */",
+                  "declare const NAVIGATION_MENU_OPEN_DELAY = 200;",
+                  "declare const NAVIGATION_MENU_CLOSE_DELAY = 300;"
+                ]
+              }
+            },
+            "message": "Skipped export \"NAVIGATION_MENU_OPEN_DELAY\": not a component (constant, data, or non-render value).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "675316b7-3850-468f-9672-ee6f4898e5e8",
+            "code": "DISCOVERY_NON_COMPONENT_EXPORT",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1549,
+              "column": 1,
+              "snippet": {
+                "startLine": 1548,
+                "lines": [
+                  "declare const NAVIGATION_MENU_OPEN_DELAY = 200;",
+                  "declare const NAVIGATION_MENU_CLOSE_DELAY = 300;",
+                  ""
+                ]
+              }
+            },
+            "message": "Skipped export \"NAVIGATION_MENU_CLOSE_DELAY\": not a component (constant, data, or non-render value).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "df531987-0aa3-4f05-88ae-149c6f8bbb99",
+            "code": "DISCOVERY_NON_COMPONENT_EXPORT",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1588,
+              "column": 1,
+              "snippet": {
+                "startLine": 1587,
+                "lines": [
+                  "/** The menu button's icon, the md icon-only Button's. */",
+                  "declare const APP_HEADER_MENU_ICON_SIZE = 20;",
+                  "/** Below this many pixels of viewport width, `auto` is the `sheet` layout. */"
+                ]
+              }
+            },
+            "message": "Skipped export \"APP_HEADER_MENU_ICON_SIZE\": not a component (constant, data, or non-render value).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "e406936a-4409-4556-a989-b336b0474fc6",
+            "code": "DISCOVERY_NON_COMPONENT_EXPORT",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1590,
+              "column": 1,
+              "snippet": {
+                "startLine": 1589,
+                "lines": [
+                  "/** Below this many pixels of viewport width, `auto` is the `sheet` layout. */",
+                  "declare const APP_SHELL_BREAKPOINT = 900;",
+                  "/** The media query that means \"narrow\": at or below `breakpoint`. */"
+                ]
+              }
+            },
+            "message": "Skipped export \"APP_SHELL_BREAKPOINT\": not a component (constant, data, or non-render value).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "dbd34cc6-4fcd-428a-8629-29825d5c3ef7",
+            "code": "CONDITIONAL_EXPORT_RESOLVED",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "src/components/Button/Button.tsx"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/react/src/components/Button/Button.tsx",
+              "line": 8,
+              "column": 1,
+              "snippet": {
+                "startLine": 7,
+                "lines": [
+                  "} from \"react\";",
+                  "import { clsx } from \"clsx\";",
+                  "import { CONTROL_ICON_SIZE, CONTROL_TEXT_CLASS, buttonStyles } from \"@ui-organized/core\";"
+                ]
+              }
+            },
+            "message": "Import 'clsx' resolved via 'default' conditional export",
+            "details": {
+              "specifier": "clsx",
+              "condition": "default",
+              "packageRoot": "../../node_modules/.pnpm/clsx@2.1.1/node_modules/clsx"
+            },
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:44.312Z"
+          },
+          {
+            "id": "ac305c45-0ecd-4268-8966-310f9352ae70",
+            "code": "VARIANT_LOOKUP_UNRESOLVED",
+            "status": "unresolved",
+            "target": {
+              "kind": "component",
+              "componentTempId": "cp_Button_components_Button_Button"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/react/src/components/Button/Button.tsx",
+              "line": 65,
+              "column": 5,
+              "snippet": {
+                "startLine": 64,
+                "lines": [
+                  "  const buttonClass = clsx(",
+                  "    CONTROL_TEXT_CLASS[size],",
+                  "    buttonStyles({ intent, size }),"
+                ]
+              }
+            },
+            "message": "Could not resolve variant lookup object `CONTROL_TEXT_CLASS` to a literal-only object; span dropped.",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.082Z"
+          },
+          {
+            "id": "51b6820f-8650-4e34-9f94-d82dfb23edb0",
+            "code": "CLASSNAME_TEMPLATE_INTERPOLATION_DROPPED",
+            "status": "unresolved",
+            "target": {
+              "kind": "component",
+              "componentTempId": "cp_Button_components_Button_Button"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/react/src/components/Button/Button.tsx",
+              "line": 115,
+              "column": 9,
+              "snippet": {
+                "startLine": 114,
+                "lines": [
+                  "      <a",
+                  "        className={buttonClass}",
+                  "        href={inert ? undefined : href}"
+                ]
+              }
+            },
+            "message": "3 className segments in indirect binding \"buttonClass\" could not be resolved.",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.082Z"
+          },
+          {
+            "id": "afb844f5-130f-4d1d-829c-2450aa0bee72",
+            "code": "ATTRIBUTE_EXPRESSION_UNTRANSLATABLE",
+            "status": "unresolved",
+            "target": {
+              "kind": "component",
+              "componentTempId": "cp_Button_components_Button_Button"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/react/src/components/Button/Button.tsx",
+              "line": 116,
+              "column": 9,
+              "snippet": {
+                "startLine": 115,
+                "lines": [
+                  "        className={buttonClass}",
+                  "        href={inert ? undefined : href}",
+                  "        target={target}"
+                ]
+              }
+            },
+            "message": "Attribute `href={inert ? undefined : href}` uses an expression that cannot become a Zoah prop. The attribute was dropped.",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.082Z"
+          },
+          {
+            "id": "65fc3c90-aac7-4c81-9c9b-808bfc3e2637",
+            "code": "VARIANT_LOOKUP_UNRESOLVED",
+            "status": "unresolved",
+            "target": {
+              "kind": "component",
+              "componentTempId": "cp_Button_components_Button_index"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/react/src/components/Button/index.ts",
+              "line": 65,
+              "column": 5,
+              "snippet": {
+                "startLine": 64,
+                "lines": []
+              }
+            },
+            "message": "Could not resolve variant lookup object `CONTROL_TEXT_CLASS` to a literal-only object; span dropped.",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.091Z"
+          },
+          {
+            "id": "cb8f056e-4f71-43b5-9730-81ba2a6ed5e9",
+            "code": "CLASSNAME_TEMPLATE_INTERPOLATION_DROPPED",
+            "status": "unresolved",
+            "target": {
+              "kind": "component",
+              "componentTempId": "cp_Button_components_Button_index"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/react/src/components/Button/index.ts",
+              "line": 115,
+              "column": 9,
+              "snippet": {
+                "startLine": 114,
+                "lines": []
+              }
+            },
+            "message": "3 className segments in indirect binding \"buttonClass\" could not be resolved.",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.091Z"
+          },
+          {
+            "id": "274eb30f-c339-49b6-9bc0-ccce9fbb4b42",
+            "code": "ATTRIBUTE_EXPRESSION_UNTRANSLATABLE",
+            "status": "unresolved",
+            "target": {
+              "kind": "component",
+              "componentTempId": "cp_Button_components_Button_index"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/react/src/components/Button/index.ts",
+              "line": 116,
+              "column": 9,
+              "snippet": {
+                "startLine": 115,
+                "lines": []
+              }
+            },
+            "message": "Attribute `href={inert ? undefined : href}` uses an expression that cannot become a Zoah prop. The attribute was dropped.",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.091Z"
+          },
+          {
+            "id": "e8ae3327-b29d-4fc9-b030-1aa68af2eaad",
+            "code": "ATTRIBUTE_EXPRESSION_UNTRANSLATABLE",
+            "status": "unresolved",
+            "target": {
+              "kind": "component",
+              "componentTempId": "cp_Icon_components_Icon_index"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/react/src/components/Icon/index.ts",
+              "line": 86,
+              "column": 7,
+              "snippet": {
+                "startLine": 85,
+                "lines": []
+              }
+            },
+            "message": "Attribute `aria-hidden={label ? undefined : true}` uses an expression that cannot become a Zoah prop. The attribute was dropped.",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.089Z"
+          },
+          {
+            "id": "3b263fab-1a62-4c3d-a5d2-f2dca3a4cdd6",
+            "code": "ATTRIBUTE_EXPRESSION_UNTRANSLATABLE",
+            "status": "unresolved",
+            "target": {
+              "kind": "component",
+              "componentTempId": "cp_Icon_components_Icon_index"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/react/src/components/Icon/index.ts",
+              "line": 87,
+              "column": 7,
+              "snippet": {
+                "startLine": 86,
+                "lines": []
+              }
+            },
+            "message": "Attribute `role={label ? \"img\" : undefined}` uses an expression that cannot become a Zoah prop. The attribute was dropped.",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.089Z"
+          },
+          {
+            "id": "88501518-937d-4f92-84ba-6b9e91ce7c73",
+            "code": "CLASSNAME_TEMPLATE_INTERPOLATION_DROPPED",
+            "status": "unresolved",
+            "target": {
+              "kind": "component",
+              "componentTempId": "cp_Spinner_components_Spinner_index"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/react/src/components/Spinner/index.ts",
+              "line": 14,
+              "column": 7,
+              "snippet": {
+                "startLine": 13,
+                "lines": []
+              }
+            },
+            "message": "1 className segment could not be resolved and was dropped.",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.091Z"
+          }
+        ],
+        "warn": [
+          {
+            "id": "0c279236-10e9-430e-930f-df0b2e52dc4d",
+            "code": "SPREAD_ATTRIBUTE_UNRESOLVED",
+            "status": "unresolved",
+            "target": {
+              "kind": "component",
+              "componentTempId": "cp_Button_components_Button_Button"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/react/src/components/Button/Button.tsx",
+              "line": 120,
+              "column": 9,
+              "snippet": {
+                "startLine": 119,
+                "lines": [
+                  "        download={download}",
+                  "        {...(inert ? { role: \"link\", \"aria-disabled\": true } : {})}",
+                  "        {...(disabled ? { \"data-disabled\": \"\" } : {})}"
+                ]
+              }
+            },
+            "message": "Spread attribute `{...(inert ? { role: \"link\", \"aria-disabled\": true } : {})}` could not be resolved to a declared prop and was skipped.",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.082Z"
+          },
+          {
+            "id": "a6662814-163f-4f1c-a1f4-b59d48ffb660",
+            "code": "SPREAD_ATTRIBUTE_UNRESOLVED",
+            "status": "unresolved",
+            "target": {
+              "kind": "component",
+              "componentTempId": "cp_Button_components_Button_Button"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/react/src/components/Button/Button.tsx",
+              "line": 121,
+              "column": 9,
+              "snippet": {
+                "startLine": 120,
+                "lines": [
+                  "        {...(inert ? { role: \"link\", \"aria-disabled\": true } : {})}",
+                  "        {...(disabled ? { \"data-disabled\": \"\" } : {})}",
+                  "        {...(loading ? { \"aria-busy\": true, \"data-loading\": \"\" } : {})}"
+                ]
+              }
+            },
+            "message": "Spread attribute `{...(disabled ? { \"data-disabled\": \"\" } : {})}` could not be resolved to a declared prop and was skipped.",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.082Z"
+          },
+          {
+            "id": "4afaa473-4220-4e44-9c79-57f8ae086430",
+            "code": "SPREAD_ATTRIBUTE_UNRESOLVED",
+            "status": "unresolved",
+            "target": {
+              "kind": "component",
+              "componentTempId": "cp_Button_components_Button_Button"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/react/src/components/Button/Button.tsx",
+              "line": 122,
+              "column": 9,
+              "snippet": {
+                "startLine": 121,
+                "lines": [
+                  "        {...(disabled ? { \"data-disabled\": \"\" } : {})}",
+                  "        {...(loading ? { \"aria-busy\": true, \"data-loading\": \"\" } : {})}",
+                  "        onClick={handleClick as ComponentPropsWithoutRef<\"a\">[\"onClick\"]}"
+                ]
+              }
+            },
+            "message": "Spread attribute `{...(loading ? { \"aria-busy\": true, \"data-loading\": \"\" } : {})}` could not be resolved to a declared prop and was skipped.",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.082Z"
+          },
+          {
+            "id": "ee83cffa-b6ca-402c-b8e5-8ad0b9482aa4",
+            "code": "SPREAD_ATTRIBUTE_UNRESOLVED",
+            "status": "unresolved",
+            "target": {
+              "kind": "component",
+              "componentTempId": "cp_Button_components_Button_Button"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/react/src/components/Button/Button.tsx",
+              "line": 124,
+              "column": 9,
+              "snippet": {
+                "startLine": 123,
+                "lines": [
+                  "        onClick={handleClick as ComponentPropsWithoutRef<\"a\">[\"onClick\"]}",
+                  "        {...(props as ComponentPropsWithoutRef<\"a\">)}",
+                  "      >"
+                ]
+              }
+            },
+            "message": "Spread attribute `{...(props as ComponentPropsWithoutRef<\"a\">)}` could not be resolved to a declared prop and was skipped.",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.082Z"
+          },
+          {
+            "id": "6f7f2291-1431-4016-8f6f-e6d6d58db6b0",
+            "code": "SPREAD_ATTRIBUTE_UNRESOLVED",
+            "status": "unresolved",
+            "target": {
+              "kind": "component",
+              "componentTempId": "cp_Button_components_Button_index"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/react/src/components/Button/index.ts",
+              "line": 120,
+              "column": 9,
+              "snippet": {
+                "startLine": 119,
+                "lines": []
+              }
+            },
+            "message": "Spread attribute `{...(inert ? { role: \"link\", \"aria-disabled\": true } : {})}` could not be resolved to a declared prop and was skipped.",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.091Z"
+          },
+          {
+            "id": "e668f2b5-f53a-4f1e-8db1-c6c12d75b3e9",
+            "code": "SPREAD_ATTRIBUTE_UNRESOLVED",
+            "status": "unresolved",
+            "target": {
+              "kind": "component",
+              "componentTempId": "cp_Button_components_Button_index"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/react/src/components/Button/index.ts",
+              "line": 121,
+              "column": 9,
+              "snippet": {
+                "startLine": 120,
+                "lines": []
+              }
+            },
+            "message": "Spread attribute `{...(disabled ? { \"data-disabled\": \"\" } : {})}` could not be resolved to a declared prop and was skipped.",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.091Z"
+          },
+          {
+            "id": "4e202fff-9379-456f-83ba-bd9f833b21ad",
+            "code": "SPREAD_ATTRIBUTE_UNRESOLVED",
+            "status": "unresolved",
+            "target": {
+              "kind": "component",
+              "componentTempId": "cp_Button_components_Button_index"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/react/src/components/Button/index.ts",
+              "line": 122,
+              "column": 9,
+              "snippet": {
+                "startLine": 121,
+                "lines": []
+              }
+            },
+            "message": "Spread attribute `{...(loading ? { \"aria-busy\": true, \"data-loading\": \"\" } : {})}` could not be resolved to a declared prop and was skipped.",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.092Z"
+          },
+          {
+            "id": "7de2f348-855a-4aa8-9309-6571dec9fb4c",
+            "code": "SPREAD_ATTRIBUTE_UNRESOLVED",
+            "status": "unresolved",
+            "target": {
+              "kind": "component",
+              "componentTempId": "cp_Button_components_Button_index"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/react/src/components/Button/index.ts",
+              "line": 124,
+              "column": 9,
+              "snippet": {
+                "startLine": 123,
+                "lines": []
+              }
+            },
+            "message": "Spread attribute `{...(props as ComponentPropsWithoutRef<\"a\">)}` could not be resolved to a declared prop and was skipped.",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.092Z"
+          },
+          {
+            "id": "d30d69a0-df90-43d2-984b-1fbfd180deee",
+            "code": "SPREAD_ATTRIBUTE_UNRESOLVED",
+            "status": "unresolved",
+            "target": {
+              "kind": "component",
+              "componentTempId": "cp_Icon_components_Icon_index"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/react/src/components/Icon/index.ts",
+              "line": 89,
+              "column": 22,
+              "snippet": {
+                "startLine": 88,
+                "lines": []
+              }
+            },
+            "message": "Spread attribute `{...svgProps}` could not be resolved to a declared prop and was skipped.",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.089Z"
+          },
+          {
+            "id": "ef5f2b5e-f604-450d-87ee-fbab490b74d1",
+            "code": "SPREAD_ATTRIBUTE_UNRESOLVED",
+            "status": "unresolved",
+            "target": {
+              "kind": "component",
+              "componentTempId": "cp_Spinner_components_Spinner_index"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/react/src/components/Spinner/index.ts",
+              "line": 15,
+              "column": 7,
+              "snippet": {
+                "startLine": 14,
+                "lines": []
+              }
+            },
+            "message": "Spread attribute `{...(decorative ? { \"aria-hidden\": true } : { role: \"status\", \"aria-label\": label })}` could not be resolved to a declared prop and was skipped.",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.091Z"
+          },
+          {
+            "id": "bef3c5c2-ed75-4f7c-8188-6a0e9b01f708",
+            "code": "TAILWIND_NOT_DETECTED",
+            "status": "unresolved",
+            "target": {
+              "kind": "project"
+            },
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.089Z"
+          }
+        ],
+        "error": [
+          {
+            "id": "63951def-2419-4cf4-b6fb-eccea8d30700",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 20,
+              "column": 1,
+              "snippet": {
+                "startLine": 19,
+                "lines": [
+                  "/** Icon edge length (px) per control size. */",
+                  "declare const CONTROL_ICON_SIZE: Record<ControlSize, number>;",
+                  "/** Typography utility class per control size (small steps down to body-medium). */"
+                ]
+              }
+            },
+            "message": "Skipped export \"CONTROL_ICON_SIZE\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "ac2c812b-4c60-45b2-91b9-9c4abf104130",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 22,
+              "column": 1,
+              "snippet": {
+                "startLine": 21,
+                "lines": [
+                  "/** Typography utility class per control size (small steps down to body-medium). */",
+                  "declare const CONTROL_TEXT_CLASS: Record<ControlSize, string>;",
+                  ""
+                ]
+              }
+            },
+            "message": "Skipped export \"CONTROL_TEXT_CLASS\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "3e2d6dad-547e-40e4-b7f1-9065969046b9",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 54,
+              "column": 1,
+              "snippet": {
+                "startLine": 53,
+                "lines": [
+                  " */",
+                  "declare const OMIT_ARIA: undefined;",
+                  "/**"
+                ]
+              }
+            },
+            "message": "Skipped export \"OMIT_ARIA\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "45c725c3-7f7d-48a1-a76b-910b36375eff",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 93,
+              "column": 1,
+              "snippet": {
+                "startLine": 92,
+                "lines": [
+                  " */",
+                  "declare const SYSTEM_GLYPHS: readonly [\"close\", \"check\", \"chevron-down\", \"chevron-up\", \"chevron-left\", \"chevron-right\", \"calendar\", \"download\", \"upload\", \"copy\", \"edit\", \"trash\", \"plus\", \"minus\", \"refresh\", \"undo\", \"rotate-ccw\", \"sort\", \"sort-asc\", \"sort-desc\", \"filter\", \"search\", \"check-circle\", \"alert-circle\", \"alert-triangle\", \"info\", \"eye\", \"eye-off\", \"star\", \"tag\", \"menu\", \"grid\", \"list\", \"file\", \"folder\", \"play\", \"pause\", \"user\", \"settings\", \"home\", \"pipette\"];",
+                  "type SystemGlyph = (typeof SYSTEM_GLYPHS)[number];"
+                ]
+              }
+            },
+            "message": "Skipped export \"SYSTEM_GLYPHS\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "088cf887-ee10-4257-a0f2-35b95a58b369",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 272,
+              "column": 1,
+              "snippet": {
+                "startLine": 271,
+                "lines": [
+                  "}",
+                  "declare const DEFAULT_ICON_CONFIG: Omit<IconConfig<never>, \"icons\">;",
+                  "/**"
+                ]
+              }
+            },
+            "message": "Skipped export \"DEFAULT_ICON_CONFIG\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "600b2657-c58c-4ae8-9a4e-912f5618c65f",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 398,
+              "column": 1,
+              "snippet": {
+                "startLine": 397,
+                "lines": [
+                  "/** The notations the select offers, in the order it offers them. */",
+                  "declare const COLOR_NOTATIONS: ColorNotationOption[];",
+                  "/**"
+                ]
+              }
+            },
+            "message": "Skipped export \"COLOR_NOTATIONS\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "8e48d07e-8b24-42b3-8a2c-cd7af5e5f355",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 414,
+              "column": 1,
+              "snippet": {
+                "startLine": 413,
+                "lines": [
+                  " */",
+                  "declare const MACHINE_FORMAT: {",
+                  "    readonly rgba: \"rgba\";"
+                ]
+              }
+            },
+            "message": "Skipped export \"MACHINE_FORMAT\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "0ac0dc60-5025-4363-a416-150808b5ea60",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 465,
+              "column": 1,
+              "snippet": {
+                "startLine": 464,
+                "lines": [
+                  " */",
+                  "declare const COLOR_NOTATION_FIELDS: Record<ColorNotation, ColorField[]>;",
+                  "/**"
+                ]
+              }
+            },
+            "message": "Skipped export \"COLOR_NOTATION_FIELDS\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "1b9f1d68-c7f8-4111-8b16-4e61afcdeab8",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 607,
+              "column": 1,
+              "snippet": {
+                "startLine": 606,
+                "lines": [
+                  "/** The status dot's default accessible name, per status. */",
+                  "declare const AVATAR_STATUS_LABEL: Record<AvatarStatus, string>;",
+                  "/** The verified badge's check (px), per avatar size; the badge is 10–20 px. */"
+                ]
+              }
+            },
+            "message": "Skipped export \"AVATAR_STATUS_LABEL\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "33de98ad-c767-44c1-a096-cf29fd5a6df9",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 609,
+              "column": 1,
+              "snippet": {
+                "startLine": 608,
+                "lines": [
+                  "/** The verified badge's check (px), per avatar size; the badge is 10–20 px. */",
+                  "declare const AVATAR_BADGE_ICON_SIZE: Record<\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\", number>;",
+                  ""
+                ]
+              }
+            },
+            "message": "Skipped export \"AVATAR_BADGE_ICON_SIZE\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "63914dc6-fbc4-47b2-96d0-451092ab09b3",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 631,
+              "column": 1,
+              "snippet": {
+                "startLine": 630,
+                "lines": [
+                  "/** The type class each line takes, per size; the avatar is the same size step. */",
+                  "declare const AVATAR_LABEL_TEXT_CLASS: Record<AvatarLabelSize, {",
+                  "    name: string;"
+                ]
+              }
+            },
+            "message": "Skipped export \"AVATAR_LABEL_TEXT_CLASS\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "b4ee0441-3c75-4539-b8aa-b8a5ae332e56",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 768,
+              "column": 1,
+              "snippet": {
+                "startLine": 767,
+                "lines": [
+                  " */",
+                  "declare const FEATURED_ICON_GLYPH_SIZE: Record<FeaturedIconSize, number>;",
+                  ""
+                ]
+              }
+            },
+            "message": "Skipped export \"FEATURED_ICON_GLYPH_SIZE\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "fb8dbca9-349a-43f2-95b7-d5a88bad2fb3",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 783,
+              "column": 1,
+              "snippet": {
+                "startLine": 782,
+                "lines": [
+                  "/** The FeaturedIcon size the `icon` shorthand renders at, per empty-state size. */",
+                  "declare const EMPTY_STATE_ICON_SIZE: Record<EmptyStateSize, FeaturedIconSize>;",
+                  "/** The type class each part takes, per size. */"
+                ]
+              }
+            },
+            "message": "Skipped export \"EMPTY_STATE_ICON_SIZE\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "c3b5ca92-9a2e-4ca4-9d4c-f73a5223d769",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 785,
+              "column": 1,
+              "snippet": {
+                "startLine": 784,
+                "lines": [
+                  "/** The type class each part takes, per size. */",
+                  "declare const EMPTY_STATE_TEXT_CLASS: Record<EmptyStateSize, {",
+                  "    title: string;"
+                ]
+              }
+            },
+            "message": "Skipped export \"EMPTY_STATE_TEXT_CLASS\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "3a503d06-cfdc-47ea-a51b-886dc7455586",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1037,
+              "column": 1,
+              "snippet": {
+                "startLine": 1036,
+                "lines": [
+                  "/** The inner Tag's size and the message's type class, per TagGroup size. */",
+                  "declare const TAG_GROUP_TAG_SIZE: Record<TagGroupSize, \"md\" | \"lg\">;",
+                  "declare const TAG_GROUP_TEXT_CLASS: Record<TagGroupSize, string>;"
+                ]
+              }
+            },
+            "message": "Skipped export \"TAG_GROUP_TAG_SIZE\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "e89284c3-b98d-4193-b998-37b94cd8c118",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1038,
+              "column": 1,
+              "snippet": {
+                "startLine": 1037,
+                "lines": [
+                  "declare const TAG_GROUP_TAG_SIZE: Record<TagGroupSize, \"md\" | \"lg\">;",
+                  "declare const TAG_GROUP_TEXT_CLASS: Record<TagGroupSize, string>;",
+                  "/** The trailing chevron's edge (px), per size. */"
+                ]
+              }
+            },
+            "message": "Skipped export \"TAG_GROUP_TEXT_CLASS\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "a2366b40-4d75-476e-aab3-704dd12b9fb3",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1040,
+              "column": 1,
+              "snippet": {
+                "startLine": 1039,
+                "lines": [
+                  "/** The trailing chevron's edge (px), per size. */",
+                  "declare const TAG_GROUP_ICON_SIZE: Record<TagGroupSize, number>;",
+                  ""
+                ]
+              }
+            },
+            "message": "Skipped export \"TAG_GROUP_ICON_SIZE\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "3eb2c794-00e1-4a50-841e-7322497430fd",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1328,
+              "column": 1,
+              "snippet": {
+                "startLine": 1327,
+                "lines": [
+                  "/** The type class each part takes, per size. */",
+                  "declare const PAGE_HEADER_TEXT_CLASS: Record<PageHeaderSize, {",
+                  "    title: string;"
+                ]
+              }
+            },
+            "message": "Skipped export \"PAGE_HEADER_TEXT_CLASS\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "59d77731-cfda-4188-b200-6d1b6f005821",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1332,
+              "column": 1,
+              "snippet": {
+                "startLine": 1331,
+                "lines": [
+                  "}>;",
+                  "declare const SECTION_HEADER_TEXT_CLASS: Record<SectionHeaderSize, {",
+                  "    title: string;"
+                ]
+              }
+            },
+            "message": "Skipped export \"SECTION_HEADER_TEXT_CLASS\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "618d5fde-ffac-4420-a4fc-ae55bb7f2ef9",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1373,
+              "column": 1,
+              "snippet": {
+                "startLine": 1372,
+                "lines": [
+                  "/** The Tag variant the delta takes, per sentiment. */",
+                  "declare const STAT_SENTIMENT_TAG_VARIANT: Record<StatSentiment, \"success\" | \"error\" | \"neutral\">;",
+                  "/** The glyph drawn in the delta, per trend. */"
+                ]
+              }
+            },
+            "message": "Skipped export \"STAT_SENTIMENT_TAG_VARIANT\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "fefb58a5-198e-4513-b5c2-247b921a61aa",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1375,
+              "column": 1,
+              "snippet": {
+                "startLine": 1374,
+                "lines": [
+                  "/** The glyph drawn in the delta, per trend. */",
+                  "declare const STAT_TREND_GLYPH: Record<StatTrend, SystemGlyph>;",
+                  "/** What a screen reader hears before the delta, per trend. The arrow alone says nothing. */"
+                ]
+              }
+            },
+            "message": "Skipped export \"STAT_TREND_GLYPH\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "2682a375-4e3f-4239-80eb-6b7f8cf3bd82",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1377,
+              "column": 1,
+              "snippet": {
+                "startLine": 1376,
+                "lines": [
+                  "/** What a screen reader hears before the delta, per trend. The arrow alone says nothing. */",
+                  "declare const STAT_TREND_LABEL: Record<StatTrend, string>;",
+                  "/** The type class each part takes, per size. */"
+                ]
+              }
+            },
+            "message": "Skipped export \"STAT_TREND_LABEL\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "a018f2b9-c590-4258-9c0e-6bb60fa94e62",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1379,
+              "column": 1,
+              "snippet": {
+                "startLine": 1378,
+                "lines": [
+                  "/** The type class each part takes, per size. */",
+                  "declare const STAT_TEXT_CLASS: Record<StatSize, {",
+                  "    label: string;"
+                ]
+              }
+            },
+            "message": "Skipped export \"STAT_TEXT_CLASS\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "ac7aabeb-f33d-449f-b890-b54e1681265a",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1408,
+              "column": 1,
+              "snippet": {
+                "startLine": 1407,
+                "lines": [
+                  "/** The type class each part takes, per size. */",
+                  "declare const ITEM_TEXT_CLASS: Record<ItemSize, {",
+                  "    title: string;"
+                ]
+              }
+            },
+            "message": "Skipped export \"ITEM_TEXT_CLASS\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "e0981c38-021b-44da-898a-b94201f93785",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1413,
+              "column": 1,
+              "snippet": {
+                "startLine": 1412,
+                "lines": [
+                  "/** The icon's size inside its tile, per size. The tile is 32px at sm and 40px at md. */",
+                  "declare const ITEM_ICON_SIZE: Record<ItemSize, number>;",
+                  ""
+                ]
+              }
+            },
+            "message": "Skipped export \"ITEM_ICON_SIZE\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "85bc693c-5e24-4ffd-b2e3-baa346862600",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1502,
+              "column": 1,
+              "snippet": {
+                "startLine": 1501,
+                "lines": [
+                  " */",
+                  "declare const DRAWER_CLASS: {",
+                  "    readonly backdrop: \"drawer__backdrop\";"
+                ]
+              }
+            },
+            "message": "Skipped export \"DRAWER_CLASS\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "c09dc1fe-284d-4b4d-a70a-48846b69a13f",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1525,
+              "column": 1,
+              "snippet": {
+                "startLine": 1524,
+                "lines": [
+                  " */",
+                  "declare const NAVIGATION_MENU_CLASS: {",
+                  "    readonly root: \"navigation-menu\";"
+                ]
+              }
+            },
+            "message": "Skipped export \"NAVIGATION_MENU_CLASS\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "8d941260-dfe8-4f36-b163-ea4fdf5f55a5",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1570,
+              "column": 1,
+              "snippet": {
+                "startLine": 1569,
+                "lines": [
+                  "type AppShellScroll = \"page\" | \"main\";",
+                  "declare const APP_SHELL_CLASS: {",
+                  "    readonly skip: \"app-shell__skip text-emphasis-body-medium\";"
+                ]
+              }
+            },
+            "message": "Skipped export \"APP_SHELL_CLASS\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "83a514ed-91d2-450b-8623-f325e26409d9",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1578,
+              "column": 1,
+              "snippet": {
+                "startLine": 1577,
+                "lines": [
+                  "};",
+                  "declare const APP_HEADER_CLASS: {",
+                  "    readonly root: \"app-header\";"
+                ]
+              }
+            },
+            "message": "Skipped export \"APP_HEADER_CLASS\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "6edf2698-4ac6-4ead-b18f-0ba24bb1b196",
+            "code": "DISCOVERY_UNSUPPORTED_COMPONENT_SHAPE",
+            "status": "unresolved",
+            "target": {
+              "kind": "file",
+              "file": "../core/dist/index.d.ts"
+            },
+            "location": {
+              "file": "/Users/andrewrossi/Documents/ui-organized/packages/core/dist/index.d.ts",
+              "line": 1618,
+              "column": 1,
+              "snippet": {
+                "startLine": 1617,
+                "lines": [
+                  " */",
+                  "declare const DRAWER_SWIPE: {",
+                  "    /** The window of pointer samples the release velocity is measured over. */"
+                ]
+              }
+            },
+            "message": "Skipped export \"DRAWER_SWIPE\": unsupported component shape (HOC, class, or non-function).",
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.055Z"
+          },
+          {
+            "id": "2cdea237-4412-4a11-b591-789a5e31b136",
+            "code": "COMPONENT_NO_TRANSLATABLE_JSX",
+            "status": "unresolved",
+            "target": {
+              "kind": "component",
+              "componentTempId": "cp_Spinner_components_Spinner_index"
+            },
+            "message": "Component \"Spinner\" produced no Zoah-renderable content after unsupported JSX was skipped.",
+            "details": {
+              "sourceFile": "/Users/andrewrossi/Documents/ui-organized/packages/react/src/components/Spinner/index.ts"
+            },
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.092Z"
+          },
+          {
+            "id": "4770a4b5-8166-4018-b1b7-4bc06e4a79ec",
+            "code": "COMPONENT_NO_TRANSLATABLE_JSX",
+            "status": "unresolved",
+            "target": {
+              "kind": "component",
+              "componentTempId": "cp_Icon_components_Icon_index"
+            },
+            "message": "Component \"Icon\" produced no Zoah-renderable content after unsupported JSX was skipped.",
+            "details": {
+              "sourceFile": "/Users/andrewrossi/Documents/ui-organized/packages/react/src/components/Icon/index.ts"
+            },
+            "commitSha": "5f98336+dirty",
+            "detectedAt": "2026-12-03T00:40:45.092Z"
+          }
+        ]
+      }
+    },
+    "package": {
+      "total": 0,
+      "issues": {
+        "info": [],
+        "warn": [],
+        "error": []
+      }
+    },
+    "swap": {
+      "total": 0,
+      "issues": {
+        "info": [],
+        "warn": [],
+        "error": []
+      }
+    }
+  }
+}
