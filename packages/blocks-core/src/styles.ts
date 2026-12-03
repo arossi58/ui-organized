@@ -84,6 +84,23 @@ export const blockSplitStyles = cva("block-split", {
 export type BlockSplitVariants = VariantProps<typeof blockSplitStyles>;
 
 /**
+ * A Hero's root, on top of the section classes: whether the text centres on
+ * the column, with the media under it, or starts at the edge, with the media
+ * beside it once the section is wide enough.
+ */
+export const blockHeroStyles = cva("block-hero", {
+  variants: {
+    align: {
+      center: "block-hero--center",
+      start: "block-hero--start",
+    },
+  },
+  defaultVariants: { align: "center" },
+});
+
+export type BlockHeroVariants = VariantProps<typeof blockHeroStyles>;
+
+/**
  * The attribute an inverse section carries. Only `inverse` sets one: the
  * attribute is the tokens' contract (`INVERSE_TONE` in `@ui-organized/tokens`),
  * and `default` and `subtle` are plain surfaces, styled by class.

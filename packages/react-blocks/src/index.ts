@@ -6,6 +6,7 @@ export { Section, type SectionProps } from "./components/Section/index.js";
 export { Container, type ContainerProps } from "./components/Container/index.js";
 export { Grid, type GridProps } from "./components/Grid/index.js";
 export { SplitSection, type SplitSectionProps } from "./components/SplitSection/index.js";
+export { Hero, type HeroProps } from "./components/Hero/index.js";
 export { BLOCK_BREAKPOINTS, BLOCK_WIDTHS } from "@ui-organized/blocks-core";
 export type {
   BlockAlign,

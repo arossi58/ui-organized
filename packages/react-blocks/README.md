@@ -10,6 +10,8 @@ components through [`@ui-organized/blocks-core`](../blocks-core):
 - **`SplitSection`**: a heading and its content beside a picture, video or
   component, side by side on a wide page and stacked, text first, on a narrow
   one.
+- **`Hero`**: the top of a page, with a badge, a title that grows with the
+  section, a lead, the main actions and media, centred or beside the text.
 
 They all lay out against their container, not the window, so a section in a
 narrow frame takes its narrow layout.

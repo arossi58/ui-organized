@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { Button, SectionHeader } from "@ui-organized/react";
-import { Container, Grid, Section, SplitSection } from "@ui-organized/react-blocks";
+import { Container, Grid, Hero, Section, SplitSection } from "@ui-organized/react-blocks";
 // The documented import order: tokens, the component library's styles, then
 // the blocks'. The third resolves through @ui-organized/react-blocks' `exports`
 // map to a file that physically lives in @ui-organized/blocks-core's dist.
@@ -12,6 +12,12 @@ const FEATURES = ["Tokens", "Components", "Themes"];
 
 createRoot(document.getElementById("root")).render(
   <main>
+    <Hero
+      title="Ship the page"
+      description="Sections that follow your theme."
+      actions={<Button>Get started</Button>}
+      media={<img src="/screen.png" alt="The product" width={1600} height={900} />}
+    />
     <Section aria-labelledby="features">
       <SectionHeader
         size="lg"

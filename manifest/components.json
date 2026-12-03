@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-03T18:41:12.275Z",
+  "generatedAt": "2026-12-03T18:54:16.911Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -59,6 +59,93 @@
       "usageSnippet": "<Grid />",
       "propSignatureHash": "sha256:a3f9fdb1fb65921c",
       "lastSyncedAt": "2026-12-03T18:14:34.810Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Hero",
+      "codeName": "Hero",
+      "codePath": "packages/react-blocks/src/components/Hero/Hero.types.ts",
+      "framework": "react",
+      "importStatement": "import { Hero } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons or links in a row under the description, such as \"Get started\"."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "`center` centres the text and puts the media under it at every width."
+        },
+        {
+          "name": "badge",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A short label above the title, usually a `TagGroup` (\"New\", and a line on what's new) or a `Tag`."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Content under the actions, such as a line of proof: logos, avatars or a rating."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "media",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An image, video or component: under the text, or beside it for `align=\"start\"`."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The page's title, an `<h1>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Hero title={/* ReactNode */}>…</Hero>",
+      "propSignatureHash": "sha256:6ec08d911c1d6dbb",
+      "lastSyncedAt": "2026-12-03T18:54:16.911Z",
       "status": "draft"
     },
     {

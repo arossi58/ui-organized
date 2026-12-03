@@ -5,6 +5,7 @@ import "./styles/section.css";
 import "./styles/container.css";
 import "./styles/grid.css";
 import "./styles/split.css";
+import "./styles/hero.css";
 import "./styles/heading.css";
 
 export {
@@ -27,11 +28,13 @@ export {
   BLOCK_SECTION_INNER_CLASS,
   blockContainerStyles,
   blockGridStyles,
+  blockHeroStyles,
   blockSectionStyles,
   blockSplitStyles,
   blockToneAttributes,
   type BlockContainerVariants,
   type BlockGridVariants,
+  type BlockHeroVariants,
   type BlockSectionVariants,
   type BlockSplitVariants,
 } from "./styles.js";

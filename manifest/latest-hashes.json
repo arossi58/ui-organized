@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T18:41:12.275Z",
+  "generatedAt": "2026-12-03T18:54:16.911Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -94,6 +94,7 @@
     "packages/react/src/components/FloatingPanel/FloatingPanel.types.ts::FloatingPanelTitle": "sha256:8e43c867ebd12f85",
     "packages/react/src/components/FloatingPanel/FloatingPanel.types.ts::FloatingPanelTrigger": "sha256:1ed85a7a7ad25c81",
     "packages/react-blocks/src/components/Grid/Grid.types.ts::Grid": "sha256:a3f9fdb1fb65921c",
+    "packages/react-blocks/src/components/Hero/Hero.types.ts::Hero": "sha256:6ec08d911c1d6dbb",
     "packages/react/src/components/HoverCard/HoverCard.types.ts::HoverCard": "sha256:79017ced95806657",
     "packages/react/src/components/HoverCard/HoverCard.types.ts::HoverCardContent": "sha256:86cfcb7831e4bad1",
     "packages/react/src/components/HoverCard/HoverCard.types.ts::HoverCardTrigger": "sha256:36a696a8661c284e",
@@ -3867,6 +3868,81 @@
         "type": "ReactElement",
         "required": false,
         "description": "The element to render instead of `<div>`, such as `<ul />`."
+      }
+    ],
+    "packages/react-blocks/src/components/Hero/Hero.types.ts::Hero": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons or links in a row under the description, such as \"Get started\"."
+      },
+      {
+        "name": "align",
+        "type": "BlockAlign",
+        "required": false,
+        "description": "`center` centres the text and puts the media under it at every width."
+      },
+      {
+        "name": "badge",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A short label above the title, usually a `TagGroup` (\"New\", and a line on what's new) or a `Tag`."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content under the actions, such as a line of proof: logos, avatars or a rating."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "defaultValue": "1",
+        "description": "The title's heading level."
+      },
+      {
+        "name": "media",
+        "type": "ReactNode",
+        "required": false,
+        "description": "An image, video or component: under the text, or beside it for `align=\"start\"`."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The page's title, an `<h1>` unless `headingLevel` says otherwise."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
       }
     ],
     "packages/react/src/components/HoverCard/HoverCard.types.ts::HoverCard": [

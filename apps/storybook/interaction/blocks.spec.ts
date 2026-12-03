@@ -270,3 +270,70 @@ storyTest(
     }
   },
 );
+
+/**
+ * A Hero's layout right now: where the media sits against the text, the
+ * title's size, and whether the text is centred on the section.
+ */
+const heroLayout = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"]`).evaluate((el) => {
+    const inner = el.querySelector(".block-section__inner")!.getBoundingClientRect();
+    const bodyEl = el.querySelector(".block-hero__body")!;
+    const body = bodyEl.getBoundingClientRect();
+    const media = el.querySelector(".block-hero__media")?.getBoundingClientRect();
+    const where = !media
+      ? "none"
+      : media.top >= body.bottom - 1
+        ? "below"
+        : media.left >= body.right - 1
+          ? "after"
+          : "overlapping";
+    const centre = (r: DOMRect) => (r.left + r.right) / 2;
+    return {
+      media: where,
+      title: getComputedStyle(el.querySelector(".block-hero__title")!).fontSize,
+      centred:
+        getComputedStyle(bodyEl).textAlign === "center" &&
+        Math.abs(centre(body) - centre(inner)) < 1,
+    };
+  });
+
+storyTest(
+  "components-blocks-hero--default",
+  "centres its text over the media, its title stepping with the section",
+  async (page) => {
+    // 1160px of content at 1280 (past lg), 560 at 600 (past sm), 350 at 390.
+    for (const [width, title] of [
+      [1280, "64px"],
+      [600, "48px"],
+      [390, "40px"],
+    ] as const) {
+      await resize(page, width);
+      expect(await heroLayout(page, "hero-center"), `${width}px`).toEqual({
+        media: "below",
+        title,
+        centred: true,
+      });
+    }
+  },
+);
+
+storyTest(
+  "components-blocks-hero--align-start",
+  "puts the media beside its text from 45rem, the title stepping with its column",
+  async (page) => {
+    // 1280: two 548px columns, so the title is display-large, not xlarge.
+    await resize(page, 1280);
+    expect(await heroLayout(page, "hero-start")).toEqual({
+      media: "after",
+      title: "48px",
+      centred: false,
+    });
+    // 800: two 344px columns, short of the sm step.
+    await resize(page, 800);
+    expect(await heroLayout(page, "hero-start")).toMatchObject({ media: "after", title: "40px" });
+    // 600: one column, the text first, and the full 560px for the title.
+    await resize(page, 600);
+    expect(await heroLayout(page, "hero-start")).toMatchObject({ media: "below", title: "48px" });
+  },
+);

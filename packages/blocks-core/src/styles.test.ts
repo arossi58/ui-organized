@@ -3,6 +3,7 @@ import {
   BLOCK_SECTION_INNER_CLASS,
   blockContainerStyles,
   blockGridStyles,
+  blockHeroStyles,
   blockSectionStyles,
   blockSplitStyles,
   blockToneAttributes,
@@ -41,6 +42,11 @@ describe("block class contract", () => {
     expect(blockSplitStyles({ mediaPosition: "top", align: "start" })).toBe(
       "block-split block-split--media-top block-split--align-start",
     );
+  });
+
+  it("defaults a hero to centred", () => {
+    expect(blockHeroStyles()).toBe("block-hero block-hero--center");
+    expect(blockHeroStyles({ align: "start" })).toBe("block-hero block-hero--start");
   });
 
   it("names the inner column", () => {

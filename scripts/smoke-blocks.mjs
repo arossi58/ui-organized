@@ -89,9 +89,13 @@ const css = files
   .join("\n");
 check(
   "the blocks' own rules are in the stylesheet",
-  [".block-section", ".block-container", ".block-grid", ".block-split__layout"].every((rule) =>
-    css.includes(rule),
-  ),
+  [
+    ".block-section",
+    ".block-container",
+    ".block-grid",
+    ".block-split__layout",
+    ".block-hero__title",
+  ].every((rule) => css.includes(rule)),
 );
 check(
   "and they lay out against their containers",
@@ -166,14 +170,15 @@ try {
   await new Promise((resolve) => setTimeout(resolve, 100));
   const doc = dom.window.document;
   const sections = [...doc.querySelectorAll("section.block-section")];
-  check("every Section renders as a section", sections.length === 3, `${sections.length} of 3`);
+  check("every Section renders as a section", sections.length === 4, `${sections.length} of 4`);
   check(
     "each around a centred inner column",
     sections.every((s) => s.firstElementChild?.matches(".block-container.block-section__inner")),
   );
   check(
     "the inverse one carries the tokens' attribute, and only it",
-    sections[1]?.getAttribute("data-tone") === "inverse" && !sections[0]?.hasAttribute("data-tone"),
+    sections[2]?.getAttribute("data-tone") === "inverse" &&
+      sections.filter((s) => s.hasAttribute("data-tone")).length === 1,
   );
   const grid = doc.querySelector("ul.block-grid.block-grid--cols-3");
   check("the Grid renders as the list it was given", grid?.querySelectorAll("li").length === 3);
@@ -184,6 +189,21 @@ try {
   check(
     "the library's components render inside",
     doc.querySelectorAll(".section-header").length === 3 && !!doc.querySelector("button.btn"),
+  );
+  const hero = doc.querySelector("section.block-hero.block-hero--center");
+  const h1 = doc.querySelectorAll("h1");
+  check(
+    "a Hero's title is the page's one h1, and names its section",
+    h1.length === 1 &&
+      h1[0].closest("section") === hero &&
+      hero?.getAttribute("aria-labelledby") === h1[0].id &&
+      h1[0].textContent === "Ship the page",
+  );
+  check(
+    "with its media after its text",
+    [...(hero?.querySelector(".block-hero__layout")?.children ?? [])]
+      .map((c) => c.className)
+      .join() === "block-hero__body,block-hero__media",
   );
   const split = doc.querySelector("section.block-split.block-split--media-start");
   const layout = split?.querySelector(".block-split__layout");

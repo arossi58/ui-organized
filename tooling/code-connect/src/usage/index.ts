@@ -43,6 +43,7 @@ import { commandMenuUsage } from "./guides/command-menu.js";
 import { pageHeaderUsage } from "./guides/page-header.js";
 import { sectionUsage } from "./guides/section.js";
 import { splitSectionUsage } from "./guides/split-section.js";
+import { heroUsage } from "./guides/hero.js";
 import { descriptionListUsage } from "./guides/description-list.js";
 import { statUsage } from "./guides/stat.js";
 import { itemUsage } from "./guides/item.js";
@@ -146,6 +147,7 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   "page-header": pageHeaderUsage,
   section: sectionUsage,
   "split-section": splitSectionUsage,
+  hero: heroUsage,
   "description-list": descriptionListUsage,
   stat: statUsage,
   item: itemUsage,

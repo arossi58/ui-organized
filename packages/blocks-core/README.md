@@ -10,7 +10,7 @@ What it holds:
   with `block-`, and every layout rule is a named container query, so a block
   takes its narrow layout in a narrow frame whatever the window's width.
 - **The class recipes**: `blockSectionStyles`, `blockContainerStyles`,
-  `blockGridStyles` and `blockSplitStyles`, plus `blockToneAttributes(tone)`,
+  `blockGridStyles`, `blockSplitStyles` and `blockHeroStyles`, plus `blockToneAttributes(tone)`,
   which sets `data-tone="inverse"` for the tokens' inverse rules.
 - **`BLOCK_BREAKPOINTS` and `BLOCK_WIDTHS`**, the values the stylesheet uses,
   and the shared types (`BlockTone`, `BlockWidth`, `BlockPadding` and the rest).

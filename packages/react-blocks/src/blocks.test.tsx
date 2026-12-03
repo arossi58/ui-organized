@@ -4,7 +4,7 @@ import { act, createRef } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Container, Grid, Section, SplitSection } from "./index.js";
+import { Container, Grid, Hero, Section, SplitSection } from "./index.js";
 import { blockLink, blockLinkKey } from "./internal/link.js";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -307,5 +307,104 @@ describe("blockLink", () => {
     expect(blockLinkKey({ id: "a", label: "A" }, 0)).toBe("a");
     expect(blockLinkKey({ label: "Docs" }, 1)).toBe("Docs");
     expect(blockLinkKey({ label: <span>Docs</span> }, 2)).toBe("2");
+  });
+});
+
+describe("Hero", () => {
+  const media = <img src="/hero.png" alt="A dashboard" />;
+
+  it("stacks the badge, title, lead, actions, proof and media, in that order", async () => {
+    const el = await render(
+      <Hero
+        badge={<span>New</span>}
+        title="Every order in one place"
+        description="Live totals, with nothing to refresh."
+        actions={<button type="button">Start</button>}
+        media={media}
+      >
+        <p>Trusted by 2,000 teams</p>
+      </Hero>,
+    );
+    const section = el.querySelector("section")!;
+    // A hero takes the large padding by default, and centres.
+    expect(section.className).toBe(
+      "block-section block-section--default block-section--padding-lg block-hero block-hero--center",
+    );
+    const layout = section.querySelector(".block-section__inner > .block-hero__layout")!;
+    expect([...layout.children].map((c) => c.className)).toEqual([
+      "block-hero__body",
+      "block-hero__media",
+    ]);
+    const body = layout.querySelector(".block-hero__body")!;
+    expect([...body.children].map((c) => c.className)).toEqual([
+      "block-hero__heading",
+      "block-hero__actions",
+      "block-hero__content",
+    ]);
+    const heading = body.querySelector(".block-hero__heading")!;
+    expect([...heading.children].map((c) => c.tagName)).toEqual(["DIV", "H1", "P"]);
+    expect(heading.querySelector(".block-hero__badge")!.textContent).toBe("New");
+    expect(heading.querySelector("h1")!.className).toBe(
+      "block-hero__title text-strong-display-medium",
+    );
+    expect(heading.querySelector("p")!.className).toBe(
+      "block-hero__description text-default-body-large",
+    );
+    expect(body.querySelector(".block-hero__content p")!.textContent).toBe(
+      "Trusted by 2,000 teams",
+    );
+    expect(layout.querySelector(".block-hero__media img")!.getAttribute("alt")).toBe("A dashboard");
+  });
+
+  it("is named by its title, at the heading level it is given", async () => {
+    const el = await render(<Hero title="Every order" />);
+    const section = el.querySelector("section")!;
+    expect(section.getAttribute("aria-labelledby")).toBe(el.querySelector("h1")!.id);
+    host.remove();
+
+    const h2 = await render(<Hero title="Every order" headingLevel={2} />);
+    expect(h2.querySelector("h1")).toBeNull();
+    expect(h2.querySelector("h2")!.textContent).toBe("Every order");
+  });
+
+  it("keeps a name the caller gives it", async () => {
+    const el = await render(<Hero aria-labelledby="page-title" title="Every order" />);
+    const section = el.querySelector("section")!;
+    expect(section.getAttribute("aria-labelledby")).toBe("page-title");
+  });
+
+  it("renders only the parts it is given", async () => {
+    const el = await render(<Hero align="start" title="Every order" />);
+    const section = el.querySelector("section")!;
+    expect(section.classList.contains("block-hero--start")).toBe(true);
+    expect(section.querySelector(".block-hero__layout")!.children).toHaveLength(1);
+    expect(section.querySelector(".block-hero__body")!.children).toHaveLength(1);
+    expect(section.querySelector(".block-hero__heading")!.children).toHaveLength(1);
+  });
+
+  it("passes tone, padding and ref through", async () => {
+    const ref = createRef<HTMLElement>();
+    const el = await render(<Hero ref={ref} tone="inverse" padding="md" title="A" media={media} />);
+    const section = el.querySelector("section")!;
+    expect(ref.current).toBe(section);
+    expect(section.getAttribute("data-tone")).toBe("inverse");
+    expect(section.classList.contains("block-section--padding-md")).toBe(true);
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    const ui = (
+      <Hero align="start" badge={<span>New</span>} title="Every order" media={media}>
+        <p>Proof</p>
+      </Hero>
+    );
+    host = document.createElement("div");
+    host.innerHTML = renderToString(ui);
+    document.body.appendChild(host);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    await act(async () => {
+      hydrateRoot(host, ui);
+    });
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
   });
 });

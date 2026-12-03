@@ -1,0 +1,145 @@
+/*
+ * Hero: the page's title, with a badge, a lead, actions and media.
+ *
+ *   section.block-section.block-hero.block-hero--{align}
+ *     div.block-section__inner
+ *       div.block-hero__layout
+ *         div.block-hero__body
+ *           div.block-hero__heading
+ *             div.block-hero__badge          (if any)
+ *             h1.block-hero__title
+ *             p.block-hero__description      (if any)
+ *           div.block-hero__actions          (if any)
+ *           div.block-hero__content          (the block's children, if any)
+ *         div.block-hero__media              (if any)
+ *
+ * `center` stacks everything on the column's axis, with the media under the
+ * text at every width. `start` aligns the text to the start edge and, once the
+ * inner column is 45rem wide, puts the media beside it, as SplitSection does.
+ *
+ * The title steps up with the width of the container it sits in: display-medium,
+ * display-large from 30rem and display-xlarge from 60rem. For `center` that is
+ * the section's inner column; for `start` the text column is a container of its
+ * own, so a title in half the section stays a step smaller.
+ */
+
+.block-hero__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing-space-06) * 2);
+  align-items: center;
+}
+
+.block-hero__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-08);
+  min-inline-size: 0;
+}
+
+.block-hero__heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-05);
+}
+
+.block-hero__badge,
+.block-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-03);
+}
+
+/* Three classes deep, under the container, so the steps below outweigh the
+   text class on the element whatever order the stylesheets load in. */
+.block-container .block-hero__heading .block-hero__title {
+  margin: 0;
+  font-size: var(--type-size-display-medium);
+  line-height: var(--type-leading-display-medium);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.block-hero__description {
+  max-inline-size: 40rem;
+  margin: 0;
+  color: var(--color-content-secondary);
+}
+
+.block-hero__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-05);
+}
+
+.block-hero__media {
+  container: block-content / inline-size;
+  min-inline-size: 0;
+}
+
+.block-hero__media :where(img, picture, video, iframe, svg) {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+/* ─── center ───────────────────────────────────────────────────────────── */
+
+.block-hero--center .block-hero__body {
+  max-inline-size: 48rem;
+  margin-inline: auto;
+  align-items: center;
+  text-align: center;
+}
+
+.block-hero--center .block-hero__heading,
+.block-hero--center .block-hero__content {
+  align-items: center;
+}
+
+.block-hero--center .block-hero__badge,
+.block-hero--center .block-hero__actions {
+  justify-content: center;
+}
+
+/* ─── start ────────────────────────────────────────────────────────────── */
+
+/* The text column is a container of its own here, so the title steps against
+   it rather than the whole section once the media sits beside it. */
+.block-hero--start .block-hero__body {
+  container: block-content / inline-size;
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 30rem) {
+  .block-container .block-hero__heading .block-hero__title {
+    font-size: var(--type-size-display-large);
+    line-height: var(--type-leading-display-large);
+  }
+}
+
+@container block-content (min-width: 45rem) {
+  /* One column per child: the text alone fills the row, and the text and
+     the media share it equally. */
+  .block-hero--start .block-hero__layout {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+}
+
+@container block-content (min-width: 60rem) {
+  .block-container .block-hero__heading .block-hero__title {
+    font-size: var(--type-size-display-xlarge);
+    line-height: var(--type-leading-display-xlarge);
+  }
+
+  .block-hero__layout {
+    gap: var(--spacing-space-16);
+  }
+}
