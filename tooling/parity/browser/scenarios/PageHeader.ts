@@ -34,6 +34,17 @@ const scenarios: BrowserScenario[] = [
       name: "sm, center, heading level, divided",
       props: { title: "Pricing", size: "sm", align: "center", headingLevel: 3, divided: true },
     },
+    {
+      name: "lg, eyebrow, center",
+      props: {
+        eyebrow: "Pricing",
+        title: "Plans for every team",
+        description: "Start free, upgrade when you grow.",
+        size: "lg",
+        align: "center",
+        withActions: true,
+      },
+    },
   ]),
   ...staticScenarios("SectionFooter", [
     { name: "both", props: { text: "Showing 1 to 10 of 48", withActions: true } },

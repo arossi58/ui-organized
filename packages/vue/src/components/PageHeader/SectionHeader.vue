@@ -28,6 +28,7 @@ const text = computed(() => SECTION_HEADER_TEXT_CLASS[props.size]);
 <template>
   <div :class="rootClass" v-bind="{ ...$attrs, class: undefined }">
     <div class="section-header__heading">
+      <p v-if="eyebrow" :class="['section-header__eyebrow', text.eyebrow]">{{ eyebrow }}</p>
       <component :is="`h${headingLevel}`" :class="['section-header__title', text.title]">{{ title }}</component>
       <p v-if="description" :class="['section-header__description', text.description]">{{ description }}</p>
     </div>

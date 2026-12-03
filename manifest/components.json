@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-01T01:52:29.680Z",
+  "generatedAt": "2026-12-03T17:20:46.763Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -7873,6 +7873,12 @@
           "description": "A rule under the header."
         },
         {
+          "name": "eyebrow",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
           "name": "headingLevel",
           "type": "1 | 2 | 3 | 4 | 5 | 6",
           "required": false,
@@ -7881,10 +7887,10 @@
         },
         {
           "name": "size",
-          "type": "\"sm\" | \"md\"",
+          "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "`sm` for a card or panel, `md` for a page section."
+          "description": "`sm` for a card or panel, `md` for a page section, `lg` for a marketing section, with a display-size title."
         },
         {
           "name": "title",
@@ -7894,8 +7900,8 @@
         }
       ],
       "usageSnippet": "<SectionHeader title={/* React.ReactNode */} />",
-      "propSignatureHash": "sha256:076961d4e3dadd5a",
-      "lastSyncedAt": "2026-11-26T03:25:31.318Z",
+      "propSignatureHash": "sha256:6916fb16c43aee38",
+      "lastSyncedAt": "2026-12-03T17:20:46.763Z",
       "status": "draft"
     },
     {

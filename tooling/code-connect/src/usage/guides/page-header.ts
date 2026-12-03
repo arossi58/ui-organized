@@ -34,6 +34,11 @@ export const pageHeaderUsage: UsageGuide = {
       do: "Use `tabs` for views of the same thing, and let the tabs hold the page body.",
       dont: "Put unrelated pages behind tabs in one header.",
     },
+    {
+      do: "Keep a SectionHeader `eyebrow` to one to three words naming the topic, and let the title make the point.",
+      dont: "Write a sentence in the eyebrow, so it competes with the title for attention.",
+      example: "eyebrow",
+    },
   ],
   accessibility: [
     "The title is a real heading, so the outline starts here; set `headingLevel` when the header is not the top of the page.",
@@ -43,6 +48,7 @@ export const pageHeaderUsage: UsageGuide = {
   content: [
     "Name the page with the noun a reader would look for: Billing, not Manage your billing.",
     "Keep the description to one sentence about what the page is for.",
+    "Use SectionHeader at size `lg` only for marketing sections; app pages keep `md` and `sm`.",
   ],
   related: [
     { slug: "breadcrumb", when: "the reader needs the path to this page." },

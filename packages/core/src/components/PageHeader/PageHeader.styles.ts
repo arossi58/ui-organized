@@ -30,15 +30,16 @@ export type PageHeaderVariants = VariantProps<typeof pageHeaderStyles>;
 export type PageHeaderSize = "md" | "lg";
 
 /**
- * A section's title row, one level down from PageHeader: the title, a line of
- * description and the section's actions. `align: "center"` is for marketing
- * sections, which reuse it.
+ * A section's title row, one level down from PageHeader: an optional eyebrow,
+ * the title, a line of description and the section's actions. `size: "lg"` and
+ * `align: "center"` are for marketing sections, which reuse it.
  */
 export const sectionHeaderStyles = cva("section-header", {
   variants: {
     size: {
       sm: "section-header--sm",
       md: "section-header--md",
+      lg: "section-header--lg",
     },
     align: {
       start: "",
@@ -55,7 +56,7 @@ export const sectionHeaderStyles = cva("section-header", {
 });
 
 export type SectionHeaderVariants = VariantProps<typeof sectionHeaderStyles>;
-export type SectionHeaderSize = "sm" | "md";
+export type SectionHeaderSize = "sm" | "md" | "lg";
 
 /** The row that closes a section: a status line ("Showing 1 to 10") and its actions. */
 export const sectionFooterStyles = cva("section-footer", {
@@ -79,10 +80,23 @@ export const PAGE_HEADER_TEXT_CLASS: Record<
 
 export const SECTION_HEADER_TEXT_CLASS: Record<
   SectionHeaderSize,
-  { title: string; description: string }
+  { eyebrow: string; title: string; description: string }
 > = {
-  sm: { title: "text-strong-body-large", description: "text-default-body-medium" },
-  md: { title: "text-strong-heading-small", description: "text-default-body-medium" },
+  sm: {
+    eyebrow: "text-strong-body-small",
+    title: "text-strong-body-large",
+    description: "text-default-body-medium",
+  },
+  md: {
+    eyebrow: "text-strong-body-medium",
+    title: "text-strong-heading-small",
+    description: "text-default-body-medium",
+  },
+  lg: {
+    eyebrow: "text-strong-body-large",
+    title: "text-strong-display-medium",
+    description: "text-default-body-large",
+  },
 };
 
 /** The type class of a SectionFooter's status line. */

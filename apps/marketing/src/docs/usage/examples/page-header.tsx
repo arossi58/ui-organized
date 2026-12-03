@@ -46,4 +46,23 @@ export const pageHeaderExamples: UsageExampleSet = {
       />
     ),
   },
+
+  eyebrow: {
+    layout: "padded",
+    Do: () => (
+      <SectionHeader
+        eyebrow="Pricing"
+        title="Plans that grow with you"
+        description="Start free, then pay for the seats you use."
+      />
+    ),
+    // The eyebrow says what the title should, so the two compete.
+    Dont: () => (
+      <SectionHeader
+        eyebrow="Choose the plan that fits the size of your team"
+        title="Pricing"
+        description="Start free, then pay for the seats you use."
+      />
+    ),
+  },
 };

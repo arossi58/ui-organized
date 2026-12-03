@@ -6,6 +6,7 @@
   import "@ui-organized/core/components/PageHeader/PageHeader.css";
 
   let {
+    eyebrow,
     title,
     description,
     actions,
@@ -22,6 +23,7 @@
 
 <div class={clsx(sectionHeaderStyles({ size, align, divided }), className)} {...rest}>
   <div class="section-header__heading">
+    {#if eyebrow}<p class={clsx("section-header__eyebrow", text.eyebrow)}>{eyebrow}</p>{/if}
     <svelte:element this={`h${headingLevel}`} class={clsx("section-header__title", text.title)}>{title}</svelte:element>
     {#if description}<p class={clsx("section-header__description", text.description)}>{description}</p>{/if}
   </div>

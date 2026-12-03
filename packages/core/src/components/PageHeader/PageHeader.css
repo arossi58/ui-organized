@@ -68,6 +68,14 @@
   color: var(--color-content-secondary);
 }
 
+/* A word or two above the title, naming the section's topic ("Pricing"). It
+   takes the link colour so it reads as part of the brand, not as body text,
+   and sits in the heading stack so it centres with the title. */
+.section-header__eyebrow {
+  margin: 0;
+  color: var(--color-interactive-tertiary-default);
+}
+
 .page-header__actions,
 .section-header__actions {
   display: flex;
@@ -90,6 +98,20 @@
 .section-header--divided {
   padding-block-end: var(--spacing-space-03);
   border-block-end: 1px solid var(--color-border-secondary);
+}
+
+/* The marketing size: a display title that balances its lines, and a wider
+   gap under the eyebrow. Blocks scale the title down in narrow containers. */
+.section-header--lg .section-header__heading {
+  gap: var(--spacing-space-03);
+}
+
+.section-header--lg .section-header__title {
+  text-wrap: balance;
+}
+
+.section-header--lg .section-header__description {
+  max-width: 40rem;
 }
 
 .section-header--center {

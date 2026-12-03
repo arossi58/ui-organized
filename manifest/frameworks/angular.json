@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-01T01:52:29.680Z",
+  "generatedAt": "2026-12-03T17:20:46.763Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -6771,6 +6771,12 @@
           "defaultValue": "false"
         },
         {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
           "name": "headingLevel",
           "type": "1 | 2 | 3 | 4 | 5 | 6",
           "required": false,
@@ -6779,7 +6785,7 @@
         },
         {
           "name": "size",
-          "type": "\"sm\" | \"md\"",
+          "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md"
         },
@@ -6790,8 +6796,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioSectionHeader] -->",
-      "propSignatureHash": "sha256:81745dc9c3881084",
-      "lastSyncedAt": "2026-11-26T03:25:31.318Z",
+      "propSignatureHash": "sha256:da87ff68b52dab4f",
+      "lastSyncedAt": "2026-12-03T17:20:46.763Z",
       "status": "draft"
     },
     {
