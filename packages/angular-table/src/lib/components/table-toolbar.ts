@@ -1,10 +1,21 @@
-import { Component, computed } from "@angular/core";
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+} from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import {
   UioButton,
+  UioCheckbox,
   UioDivider,
+  UioInput,
   UioMenu,
-  UioMenuCheckboxItem,
   UioMenuGroup,
   UioMenuGroupLabel,
   UioMenuItem,
@@ -13,8 +24,32 @@ import {
   UioMenuSeparator,
   UioMenuTrigger,
   UioSearchInput,
+  nextMachineId,
 } from "@ui-organized/angular";
-import { toggleableColumns } from "@ui-organized/table-core";
+import {
+  SETTINGS_MOVE_HINT,
+  columnSettingsItems,
+  currentColumnOrder,
+  dropColumn,
+  focusSettings,
+  focusSettingsGrip,
+  measureColumnFit,
+  parseSettingsWidth,
+  reorderModeOf,
+  resetColumnSettings,
+  settingsAnnouncementText,
+  settingsFitWidth,
+  settingsMovable,
+  settingsMoveLabel,
+  settingsTriggerOf,
+  settingsWidthLabels,
+  settingsWidthStep,
+  startSettingsDrag,
+  stepColumn,
+  trackSettingsInset,
+  type ColumnSettingsItem,
+  type SettingsAnnouncement,
+} from "@ui-organized/table-core";
 import { injectDataTable } from "../core/table-context.js";
 import { UioTableReorderToggle } from "./table-reorder-toggle.js";
 import { UioTableSelectionBar } from "./table-selection-bar.js";
@@ -54,13 +89,14 @@ import type { IconName } from "@ui-organized/angular";
   standalone: true,
   imports: [
     UioButton,
+    UioCheckbox,
     UioDivider,
+    UioInput,
     UioMenu,
     UioMenuTrigger,
     UioMenuGroup,
     UioMenuGroupLabel,
     UioMenuItem,
-    UioMenuCheckboxItem,
     UioMenuRadioGroup,
     UioMenuRadioItem,
     UioMenuSeparator,
@@ -230,47 +266,162 @@ import type { IconName } from "@ui-organized/angular";
       <ng-container [ngTemplateOutlet]="exportMenu" />
 
       <!--
-        Column visibility, and — when reordering is on — the keyboard-reachable
-        half of reordering. A drag-only affordance fails the a11y gate, so the menu
-        is the primary control and the drag is the enhancement.
+        The settings button, and the drawer it opens: every column the user can
+        show or hide, in on-screen order, with a grip to reorder it when the table
+        is reorderable, and − / a typed width / + / Auto when it is resizable.
+        The drawer opens inside the table, over its body (settings.css); it is
+        non-modal, every change applies as it is made, Save only closes (as its
+        close button, Escape and this button do), and Reset puts visibility,
+        order and widths back to the table's own. Every grip is also a button Up and Down move —
+        a drag-only affordance fails the a11y gate. In card mode it is
+        visibility only.
       -->
-      @if (hideable() && toggleable().length > 0) {
+      @if (hasSettings()) {
         <button
           uioButton
-          uioMenuTrigger
-          [menu]="columnsSurface"
-          intent="secondary"
+          [intent]="settingsOpen() ? 'primary' : 'secondary'"
           [size]="table.size()"
           [icon]="glyph('settings')"
           aria-label="Columns"
+          aria-haspopup="dialog"
+          [attr.aria-expanded]="settingsOpen()"
+          [attr.aria-controls]="settingsId"
+          (click)="toggleSettings()"
         ></button>
-        <uio-menu #columnsSurface="uioMenu" align="end">
-          <div uioMenuGroup>
-            <div uioMenuGroupLabel>Visible columns</div>
-            @for (column of toggleable(); track column.id) {
-              <div
-                uioMenuCheckboxItem
-                [value]="column.id"
-                [checked]="column.getIsVisible()"
-                (checkedChange)="column.toggleVisibility($event)"
-              >
-                {{ headerOf(column) }}
-              </div>
-            }
+        <div
+          [id]="settingsId"
+          class="data-table__settings"
+          role="dialog"
+          aria-modal="false"
+          [attr.aria-labelledby]="settingsId + '-title'"
+          tabindex="-1"
+          [hidden]="!settingsOpen()"
+          (keydown)="onSettingsKey($event)"
+        >
+          <button
+            uioButton
+            intent="ghost"
+            size="md"
+            class="data-table__settings-close"
+            [icon]="glyph('close')"
+            aria-label="Close columns"
+            (click)="closeSettings()"
+          ></button>
+
+          <div class="data-table__settings-body">
+            <span [id]="settingsId + '-title'" class="data-table__settings-title">Columns</span>
+
+            <ul
+              class="data-table__settings-list"
+              [attr.data-reorderable]="settingsReorderable() || null"
+            >
+              @for (item of settingsItems(); track item.id) {
+                <li
+                  class="data-table__settings-item"
+                  [attr.data-column-id]="item.id"
+                  [attr.data-pinned]="item.pinned || null"
+                >
+                  <div class="data-table__settings-main">
+                    @if (item.canMove) {
+                      <button
+                        uioButton
+                        intent="ghost"
+                        size="sm"
+                        class="data-table__settings-grip"
+                        [icon]="glyph('grip')"
+                        [attr.aria-label]="moveLabel(item.label)"
+                        [attr.aria-describedby]="settingsId + '-hint'"
+                        (keydown)="onGripKey($event, item)"
+                        (pointerdown)="onGripDown($event, item)"
+                      ></button>
+                    }
+                    <label
+                      uioCheckbox
+                      class="data-table__settings-check"
+                      [label]="item.label"
+                      [checked]="item.visible"
+                      (checkedChange)="setVisible(item, $event)"
+                    ></label>
+                    @if (item.pinned && settingsReorderable()) {
+                      <span class="data-table__settings-note">Pinned</span>
+                    }
+                  </div>
+                  @if (item.canResize) {
+                    <div
+                      class="data-table__settings-width"
+                      role="group"
+                      [attr.aria-label]="widthLabels(item.label).group"
+                    >
+                      <button
+                        uioButton
+                        intent="ghost"
+                        size="sm"
+                        [icon]="glyph('minus')"
+                        [attr.aria-label]="widthLabels(item.label).narrower"
+                        [disabled]="item.width <= item.min"
+                        (click)="stepWidth(item, -1)"
+                      ></button>
+                      <div
+                        uioInput
+                        size="sm"
+                        class="data-table__settings-input"
+                        [aria-label]="widthLabels(item.label).input"
+                        inputMode="numeric"
+                        autocomplete="off"
+                        [value]="'' + item.width"
+                        (change)="commitWidth(item, $event)"
+                        (keydown)="onWidthKey($event, item)"
+                      ></div>
+                      <button
+                        uioButton
+                        intent="ghost"
+                        size="sm"
+                        [icon]="glyph('plus')"
+                        [attr.aria-label]="widthLabels(item.label).wider"
+                        [disabled]="item.width >= item.max"
+                        (click)="stepWidth(item, 1)"
+                      ></button>
+                      <button
+                        uioButton
+                        intent="ghost"
+                        size="sm"
+                        [attr.aria-label]="widthLabels(item.label).fit"
+                        [disabled]="!item.visible"
+                        (click)="fitWidth(item)"
+                      >
+                        Auto
+                      </button>
+                    </div>
+                  }
+                </li>
+              }
+            </ul>
           </div>
-          @if (table.options.reorderable) {
-            <div uioMenuSeparator></div>
-            <div uioMenuGroup>
-              <div uioMenuGroupLabel>Reset</div>
-              <div uioMenuItem value="reset-order" (select)="table.table.resetColumnOrder()">
-                Reset column order
-              </div>
-              <div uioMenuItem value="reset-sizing" (select)="table.table.resetColumnSizing()">
-                Reset column widths
-              </div>
-            </div>
-          }
-        </uio-menu>
+
+          <div class="data-table__settings-footer">
+            <button
+              uioButton
+              intent="secondary"
+              size="md"
+              class="data-table__settings-action"
+              (click)="resetSettings()"
+            >
+              Reset
+            </button>
+            <button
+              uioButton
+              intent="primary"
+              size="md"
+              class="data-table__settings-action"
+              (click)="closeSettings()"
+            >
+              Save
+            </button>
+          </div>
+
+          <span [id]="settingsId + '-hint'" class="data-table__sr-only">{{ moveHint }}</span>
+          <span class="data-table__sr-only" role="status" aria-live="polite">{{ settingsStatus() }}</span>
+        </div>
       }
 
       <!--
@@ -292,32 +443,31 @@ import type { IconName } from "@ui-organized/angular";
 
     <!--
       Left and right, for a table wider than its viewport. The scrollbar is the
-      primary affordance; this is the *visible* one. Absent rather than disabled
+      primary affordance; this is the *visible* one. Hidden rather than disabled
       when everything fits: a pair of permanently dead buttons in every toolbar
-      is worse noise than no buttons at all.
+      is worse noise than no buttons at all. Always rendered and hidden, rather
+      than removed, so it can animate out as well as in (toolbar.css).
     -->
-    @if (scroll().overflowing) {
-      <div class="data-table__scroll-buttons">
-        <button
-          uioButton
-          intent="secondary"
-          [size]="table.size()"
-          [icon]="glyph('chevron-left')"
-          aria-label="Scroll left"
-          [disabled]="!scroll().canScrollLeft"
-          (click)="table.scroll.by(-1)"
-        ></button>
-        <button
-          uioButton
-          intent="secondary"
-          [size]="table.size()"
-          [icon]="glyph('chevron-right')"
-          aria-label="Scroll right"
-          [disabled]="!scroll().canScrollRight"
-          (click)="table.scroll.by(1)"
-        ></button>
-      </div>
-    }
+    <div class="data-table__scroll-buttons" [hidden]="!scroll().overflowing">
+      <button
+        uioButton
+        intent="secondary"
+        [size]="table.size()"
+        [icon]="glyph('chevron-left')"
+        aria-label="Scroll left"
+        [disabled]="!scroll().canScrollLeft"
+        (click)="table.scroll.by(-1)"
+      ></button>
+      <button
+        uioButton
+        intent="secondary"
+        [size]="table.size()"
+        [icon]="glyph('chevron-right')"
+        aria-label="Scroll right"
+        [disabled]="!scroll().canScrollRight"
+        (click)="table.scroll.by(1)"
+      ></button>
+    </div>
 
     <!--
       Rendered from both branches above: while rows are selected the export
@@ -388,9 +538,159 @@ export class UioTableToolbar {
   protected readonly sortableColumns = computed(() =>
     this.table.table.getAllLeafColumns().filter((column) => column.getCanSort()),
   );
-  protected readonly toggleable = computed(() =>
-    toggleableColumns(this.table.table.getAllLeafColumns()),
+  // ── Column settings drawer ────────────────────────────────────────────────
+  private readonly injector = inject(Injector);
+  // Found under the host rather than through `viewChild`: the drawer is this
+  // component's own markup, and a signal query is invisible to the JIT-compiled
+  // specs, which have no build step to register it.
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private panelElement(): HTMLElement | null {
+    return this.host.nativeElement.querySelector<HTMLElement>(":scope > .data-table__settings");
+  }
+  private listElement(): HTMLElement | null {
+    return this.panelElement()?.querySelector<HTMLElement>(".data-table__settings-list") ?? null;
+  }
+  protected readonly settingsId = `${nextMachineId()}settings`;
+  protected readonly moveHint = SETTINGS_MOVE_HINT;
+  protected readonly settingsOpen = signal(false);
+  private readonly announcement = signal<SettingsAnnouncement>(null);
+  private cancelDrag: (() => void) | null = null;
+
+  protected readonly settingsReorderable = computed(
+    () => reorderModeOf(this.table.options.reorderable) !== "off" && !this.cards(),
   );
+  protected readonly settingsResizable = computed(
+    () => (this.table.options.resizable ?? false) && !this.cards(),
+  );
+  protected readonly settingsItems = computed(() =>
+    columnSettingsItems(this.table.table, this.orderNow(), {
+      reorderable: this.settingsReorderable(),
+      resizable: this.settingsResizable(),
+      cards: this.cards(),
+    }),
+  );
+  protected readonly hasSettings = computed(
+    () => this.hideable() && this.settingsItems().length > 0,
+  );
+  private readonly settingsMovable = computed(() => settingsMovable(this.settingsItems()));
+  protected readonly settingsStatus = computed(() =>
+    settingsAnnouncementText(this.settingsItems(), this.announcement()),
+  );
+
+  constructor() {
+    // With the button, not with the drawer, so an opening drawer's first frame
+    // is already over the table's body.
+    // The drawer mounts with `settingsItems` turning non-empty, so that is what
+    // re-runs this — after the render that put it in the DOM.
+    effect((onCleanup) => {
+      if (!this.hasSettings()) return;
+      let stop = () => {};
+      this.afterRender(() => {
+        const panel = this.panelElement();
+        if (panel) stop = trackSettingsInset(panel);
+      });
+      onCleanup(() => stop());
+    });
+    inject(DestroyRef).onDestroy(() => this.cancelDrag?.());
+  }
+
+  private orderNow(): string[] {
+    return currentColumnOrder(
+      this.table.state().columnOrder ?? [],
+      this.table.table.getAllLeafColumns().map((column) => column.id),
+    );
+  }
+  private afterRender(run: () => void): void {
+    afterNextRender(run, { injector: this.injector });
+  }
+  protected toggleSettings(): void {
+    const opening = !this.settingsOpen();
+    this.settingsOpen.set(opening);
+    // Guarded: a drawer closed again before the next render keeps its focus
+    // where the close put it, on this button.
+    if (opening) {
+      this.afterRender(() => {
+        if (this.settingsOpen()) focusSettings(this.panelElement());
+      });
+    }
+  }
+  protected closeSettings(): void {
+    this.settingsOpen.set(false);
+    settingsTriggerOf(this.panelElement())?.focus();
+  }
+  protected onSettingsKey(event: KeyboardEvent): void {
+    if (event.key !== "Escape") return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.closeSettings();
+  }
+  protected setVisible(item: ColumnSettingsItem, visible: boolean): void {
+    this.table.table.getColumn(item.id)?.toggleVisibility(visible);
+  }
+  protected onGripKey(event: KeyboardEvent, item: ColumnSettingsItem): void {
+    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+    event.preventDefault();
+    const order = this.orderNow();
+    const next = stepColumn(order, item.id, event.key === "ArrowUp" ? -1 : 1, this.settingsMovable());
+    if (next.every((columnId, index) => columnId === order[index])) return;
+    this.table.table.setColumnOrder(next);
+    this.announcement.set({ kind: "move", id: item.id });
+    // Moving a focused element drops its focus; put it back on the grip.
+    this.afterRender(() =>
+      focusSettingsGrip(this.panelElement(), item.id),
+    );
+  }
+  protected onGripDown(event: PointerEvent, item: ColumnSettingsItem): void {
+    const list = this.listElement();
+    if (!list) return;
+    this.cancelDrag?.();
+    this.cancelDrag = startSettingsDrag(event, {
+      handle: event.currentTarget as HTMLElement,
+      list,
+      sourceId: item.id,
+      canDrop: this.settingsMovable(),
+      onDrop: (target, side) => {
+        this.table.table.setColumnOrder(dropColumn(this.orderNow(), item.id, target, side));
+        this.announcement.set({ kind: "move", id: item.id });
+      },
+    });
+  }
+  private setWidth(item: ColumnSettingsItem, width: number): void {
+    this.table.table.setColumnSizing((old) => ({ ...old, [item.id]: width }));
+    this.announcement.set({ kind: "width", id: item.id });
+  }
+  protected stepWidth(item: ColumnSettingsItem, direction: -1 | 1): void {
+    this.setWidth(item, settingsWidthStep(item, direction));
+  }
+  protected fitWidth(item: ColumnSettingsItem): void {
+    const root = this.panelElement()?.closest(".data-table");
+    const measured = root ? measureColumnFit(root, item.id) : null;
+    if (measured !== null) this.setWidth(item, settingsFitWidth(measured, item));
+  }
+  protected moveLabel(label: string): string {
+    return settingsMoveLabel(label);
+  }
+  protected widthLabels(label: string) {
+    return settingsWidthLabels(label);
+  }
+  // Commits on Enter or on `change` (blur), never per keystroke. Whatever the
+  // outcome, the field then shows the width the column really has — clamped,
+  // or put back when the text was not a number.
+  protected commitWidth(item: ColumnSettingsItem, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const width = parseSettingsWidth(input.value, item);
+    if (width !== null && width !== item.width) this.setWidth(item, width);
+    input.value = String(width ?? item.width);
+  }
+  protected onWidthKey(event: KeyboardEvent, item: ColumnSettingsItem): void {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    this.commitWidth(item, event);
+  }
+  protected resetSettings(): void {
+    resetColumnSettings(this.table.table, this.table.options.defaultColumnVisibility);
+    this.announcement.set({ kind: "reset" });
+  }
   protected readonly sortMenu = computed(
     () =>
       (this.table.options.sortMenu ?? true) &&

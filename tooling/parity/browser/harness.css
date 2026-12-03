@@ -29,3 +29,21 @@ body {
   color: var(--color-content-primary);
   font-family: var(--font-family-body, system-ui, sans-serif);
 }
+
+/**
+ * The stub icon set (`src/fixtures/stubIconSet.ts`) prints an icon's size as
+ * `data-size` and draws nothing, so its `<svg>` fell back to the replaced-element
+ * default of 300×150: every icon on these pages was a transparent box many times
+ * its size, laid over whatever sat near it. The column settings drawer found it —
+ * a checkbox's check, centred on its 16px indicator, covered the grip and the
+ * width buttons of the rows either side, so a click or a drag landed on the wrong
+ * row. A real icon library sizes its svg; this does the same from the number the
+ * stub printed, and changes no markup. The first pair is for a browser without
+ * typed `attr()`.
+ */
+svg[data-size] {
+  width: 16px;
+  height: 16px;
+  width: attr(data-size px, 16px);
+  height: attr(data-size px, 16px);
+}

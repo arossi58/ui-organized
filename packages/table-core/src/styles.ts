@@ -128,3 +128,10 @@ export const MAX_COLUMN_WIDTH = 800;
 /** Keyboard resize steps, in pixels. Shift is the fine-grained one. */
 export const RESIZE_STEP = 8;
 export const RESIZE_STEP_FINE = 1;
+
+/**
+ * One press of the settings drawer's narrower/wider buttons. Coarser than the
+ * keyboard step on the resize handle: that one is held down, and eight pixels
+ * a press would make a button that has to be clicked twenty times to matter.
+ */
+export const SETTINGS_WIDTH_STEP = 24;

@@ -46,6 +46,10 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [defaultSorting]="p['defaultSorting']"
       [defaultColumnVisibility]="p['defaultColumnVisibility']"
       [defaultFilters]="p['defaultFilters']"
+      [hideableColumns]="!!p['hideableColumns']"
+      [reorderable]="p['reorderable'] ?? false"
+      [resizable]="!!p['resizable']"
+      [responsive]="p['responsive']"
     ></div>
   `,
 })

@@ -120,3 +120,11 @@ export function dropColumn(
 export function dropSideAt(clientX: number, rect: { left: number; width: number }): DropSide {
   return clientX < rect.left + rect.width / 2 ? "before" : "after";
 }
+
+/**
+ * The vertical twin, for a list of columns rather than a row of headers — the
+ * settings drawer's. Top half of the target lands before it, bottom half after.
+ */
+export function dropSideAtY(clientY: number, rect: { top: number; height: number }): DropSide {
+  return clientY < rect.top + rect.height / 2 ? "before" : "after";
+}

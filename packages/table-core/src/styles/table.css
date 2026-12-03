@@ -8,6 +8,9 @@
    measured afterwards so a re-themed token corrects itself on the first frame. */
 
 .data-table {
+  /* The containing block for the column settings drawer (settings.css), which
+     opens inside the table rather than over the page. */
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-space-03);
@@ -20,6 +23,10 @@
      property on the viewport by the adapter, and without a declaration here it
      would enter the token contract as something every theme has to supply. */
   --data-table-max-height: none;
+  /* Likewise the settings drawer's top edge and height, which
+     `trackSettingsInset` measures and writes inline on the drawer itself. */
+  --data-table-settings-top: 0px;
+  --data-table-settings-height: 0px;
 
   /* Row background is inherited by every cell, because a pinned cell has to be
      opaque to cover the content it scrolls over. Set on the row so hover and

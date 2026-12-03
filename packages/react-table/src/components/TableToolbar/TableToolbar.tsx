@@ -1,9 +1,11 @@
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { clsx } from "clsx";
 import {
   Button,
+  Checkbox,
   Divider,
+  Input,
   Menu,
-  MenuCheckboxItem,
   MenuContent,
   MenuGroup,
   MenuGroupLabel,
@@ -14,7 +16,30 @@ import {
   MenuTrigger,
   SearchInput,
 } from "@ui-organized/react";
-import { toggleableColumns } from "@ui-organized/table-core";
+import {
+  SETTINGS_MOVE_HINT,
+  columnSettingsItems,
+  currentColumnOrder,
+  dropColumn,
+  focusSettings,
+  focusSettingsGrip,
+  measureColumnFit,
+  parseSettingsWidth,
+  reorderModeOf,
+  resetColumnSettings,
+  settingsAnnouncementText,
+  settingsFitWidth,
+  settingsMovable,
+  settingsMoveLabel,
+  settingsTriggerOf,
+  settingsWidthLabels,
+  settingsWidthStep,
+  startSettingsDrag,
+  stepColumn,
+  trackSettingsInset,
+  type ColumnSettingsItem,
+  type SettingsAnnouncement,
+} from "@ui-organized/table-core";
 import { useTableContext } from "../../core/TableContext.js";
 import { TableFilterAdd } from "../TableFilters/index.js";
 import { TableSelectionBar } from "../TableSelectionBar/index.js";
@@ -272,53 +297,302 @@ export function TableSearch({ placeholder = "Search", label, className }: TableS
 }
 
 /**
- * Column visibility, and — when reordering is on — the keyboard-reachable half
- * of reordering. A drag-only affordance fails the a11y gate, so the menu is the
- * primary control and the drag is the enhancement.
+ * A row's width, typed. Holds what is being typed as a draft and commits it on
+ * Enter or blur — never per keystroke, which would resize the column under the
+ * reader at every digit. Text that is not a number puts the width back.
+ */
+function SettingsWidthInput({
+  item,
+  label,
+  onCommit,
+}: {
+  item: ColumnSettingsItem;
+  label: string;
+  onCommit: (width: number) => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = () => {
+    if (draft === null) return;
+    const width = parseSettingsWidth(draft, item);
+    setDraft(null);
+    if (width !== null && width !== item.width) onCommit(width);
+  };
+  return (
+    <Input
+      size="sm"
+      className="data-table__settings-input"
+      aria-label={label}
+      inputMode="numeric"
+      autoComplete="off"
+      value={draft ?? String(item.width)}
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={commit}
+      onKeyDown={(event) => {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        commit();
+      }}
+    />
+  );
+}
+
+/**
+ * The settings button, and the drawer it opens: every column the user can
+ * show or hide, in on-screen order, with a grip to reorder it when the table is
+ * `reorderable`, and − / a typed width / + / Auto when it is `resizable`.
+ *
+ * The drawer opens inside the table, not over the page: over the table's body
+ * (the scroll viewport, or the card list), flush with its right edge, so opening
+ * it changes nothing underneath (settings.css). It is non-modal — the grid
+ * stays usable behind it. Every change applies as it is made: Save only closes,
+ * like its close button, Escape and this button do, and Reset puts visibility,
+ * order and widths back to the table's own.
+ *
+ * Reordering here is independent of `reorderable: "toggle"`'s reorder mode
+ * (the drawer is an explicit mode of its own) and includes hidden columns. A
+ * drag-only affordance fails the a11y gate, so every grip is also a button that
+ * Up and Down move. In card mode the drawer is visibility only: a card's fields
+ * follow `meta.priority`, not column order, and cards have no widths.
  */
 export function TableViewOptions({ label = "Columns", className }: TableViewOptionsProps) {
-  const { table, size, options } = useTableContext();
-  const columns = toggleableColumns(table.getAllLeafColumns());
-  if (columns.length === 0) return null;
+  const { table, size, options, mode } = useTableContext();
+  const [open, setOpen] = useState(false);
+  const [announcement, setAnnouncement] = useState<SettingsAnnouncement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const pendingGrip = useRef<string | null>(null);
+  const cancelDrag = useRef<(() => void) | null>(null);
+  const id = useId();
+  const panelId = `${id}settings`;
+  const titleId = `${id}settings-title`;
+  const hintId = `${id}settings-hint`;
+
+  const cards = mode === "cards";
+  const reorderable = reorderModeOf(options.reorderable) !== "off" && !cards;
+  const resizable = (options.resizable ?? false) && !cards;
+  const orderNow = () =>
+    currentColumnOrder(
+      table.state.columnOrder ?? [],
+      table.getAllLeafColumns().map((column) => column.id),
+    );
+  const items = columnSettingsItems(table, orderNow(), {
+    reorderable,
+    resizable,
+    cards,
+  });
+  const listed = items.length > 0;
+
+  // Mounted with the button, not with the drawer, so an opening drawer's first
+  // frame is already over the table's body.
+  useLayoutEffect(() => {
+    if (!listed || !panelRef.current) return;
+    return trackSettingsInset(panelRef.current);
+  }, [listed]);
+
+  useEffect(() => {
+    if (open) focusSettings(panelRef.current);
+  }, [open]);
+
+  // A keyboard move re-orders the rows, and moving a focused element drops its
+  // focus; put it back on the grip that was pressed.
+  useLayoutEffect(() => {
+    if (!pendingGrip.current) return;
+    focusSettingsGrip(panelRef.current, pendingGrip.current);
+    pendingGrip.current = null;
+  });
+
+  useEffect(() => () => cancelDrag.current?.(), []);
+
+  if (!listed) return null;
+
+  const movable = settingsMovable(items);
+  const close = () => {
+    setOpen(false);
+    settingsTriggerOf(panelRef.current)?.focus();
+  };
+  const step = (item: ColumnSettingsItem, direction: -1 | 1) => {
+    const order = orderNow();
+    const next = stepColumn(order, item.id, direction, movable);
+    if (next.every((columnId, index) => columnId === order[index])) return;
+    pendingGrip.current = item.id;
+    table.setColumnOrder(next);
+    setAnnouncement({ kind: "move", id: item.id });
+  };
+  const setWidth = (item: ColumnSettingsItem, width: number) => {
+    table.setColumnSizing((old) => ({ ...old, [item.id]: width }));
+    setAnnouncement({ kind: "width", id: item.id });
+  };
+  const fit = (item: ColumnSettingsItem) => {
+    const root = panelRef.current?.closest(".data-table");
+    const measured = root ? measureColumnFit(root, item.id) : null;
+    if (measured !== null) setWidth(item, settingsFitWidth(measured, item));
+  };
 
   return (
-    <Menu>
-      <MenuTrigger
-        render={<Button intent="secondary" size={size} icon={glyph("settings")} aria-label={label} />}
+    <>
+      <Button
+        intent={open ? "primary" : "secondary"}
+        size={size}
+        icon={glyph("settings")}
+        aria-label={label}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((was) => !was)}
       />
-      <MenuContent align="end" className={className}>
-        <MenuGroup>
-          <MenuGroupLabel>Visible columns</MenuGroupLabel>
-          {columns.map((column) => {
-            const header = column.columnDef.header;
-            return (
-              <MenuCheckboxItem
-                key={column.id}
-                value={column.id}
-                checked={column.getIsVisible()}
-                onCheckedChange={(checked) => column.toggleVisibility(checked)}
-              >
-                {typeof header === "string" ? header : column.id}
-              </MenuCheckboxItem>
-            );
-          })}
-        </MenuGroup>
-        {options.reorderable && (
-          <>
-            <MenuSeparator />
-            <MenuGroup>
-              <MenuGroupLabel>Reset</MenuGroupLabel>
-              <MenuItem value="reset-order" onSelect={() => table.resetColumnOrder()}>
-                Reset column order
-              </MenuItem>
-              <MenuItem value="reset-sizing" onSelect={() => table.resetColumnSizing()}>
-                Reset column widths
-              </MenuItem>
-            </MenuGroup>
-          </>
-        )}
-      </MenuContent>
-    </Menu>
+      {/* Escape closes a dialog, and the dialog is where it has to be caught:
+          focus can be on any control inside it. jsx-a11y counts `dialog` as a
+          non-interactive role and so flags the handler. */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
+      <div
+        ref={panelRef}
+        id={panelId}
+        className={clsx("data-table__settings", className)}
+        role="dialog"
+        aria-modal="false"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        hidden={!open}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape") return;
+          event.preventDefault();
+          event.stopPropagation();
+          close();
+        }}
+      >
+        <Button
+          intent="ghost"
+          size="md"
+          className="data-table__settings-close"
+          icon={glyph("close")}
+          aria-label={`Close ${label.toLowerCase()}`}
+          onClick={close}
+        />
+
+        <div className="data-table__settings-body">
+          <span id={titleId} className="data-table__settings-title">
+            {label}
+          </span>
+
+          <ul
+            ref={listRef}
+            className="data-table__settings-list"
+            data-reorderable={reorderable || undefined}
+          >
+            {items.map((item) => {
+              const words = settingsWidthLabels(item.label);
+              return (
+                <li
+                  key={item.id}
+                  className="data-table__settings-item"
+                  data-column-id={item.id}
+                  data-pinned={item.pinned || undefined}
+                >
+                  <div className="data-table__settings-main">
+                    {item.canMove && (
+                      <Button
+                        intent="ghost"
+                        size="sm"
+                        className="data-table__settings-grip"
+                        icon={glyph("grip")}
+                        aria-label={settingsMoveLabel(item.label)}
+                        aria-describedby={hintId}
+                        onKeyDown={(event) => {
+                          if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+                          event.preventDefault();
+                          step(item, event.key === "ArrowUp" ? -1 : 1);
+                        }}
+                        onPointerDown={(event) => {
+                          if (!listRef.current) return;
+                          cancelDrag.current?.();
+                          cancelDrag.current = startSettingsDrag(event.nativeEvent, {
+                            handle: event.currentTarget,
+                            list: listRef.current,
+                            sourceId: item.id,
+                            canDrop: movable,
+                            onDrop: (target, side) => {
+                              table.setColumnOrder(dropColumn(orderNow(), item.id, target, side));
+                              setAnnouncement({ kind: "move", id: item.id });
+                            },
+                          });
+                        }}
+                      />
+                    )}
+                    <Checkbox
+                      className="data-table__settings-check"
+                      label={item.label}
+                      checked={item.visible}
+                      onCheckedChange={(checked) => table.getColumn(item.id)?.toggleVisibility(checked)}
+                    />
+                    {item.pinned && reorderable && (
+                      <span className="data-table__settings-note">Pinned</span>
+                    )}
+                  </div>
+                  {item.canResize && (
+                    <div className="data-table__settings-width" role="group" aria-label={words.group}>
+                      <Button
+                        intent="ghost"
+                        size="sm"
+                        icon={glyph("minus")}
+                        aria-label={words.narrower}
+                        disabled={item.width <= item.min}
+                        onClick={() => setWidth(item, settingsWidthStep(item, -1))}
+                      />
+                      <SettingsWidthInput
+                        item={item}
+                        label={words.input}
+                        onCommit={(width) => setWidth(item, width)}
+                      />
+                      <Button
+                        intent="ghost"
+                        size="sm"
+                        icon={glyph("plus")}
+                        aria-label={words.wider}
+                        disabled={item.width >= item.max}
+                        onClick={() => setWidth(item, settingsWidthStep(item, 1))}
+                      />
+                      <Button
+                        intent="ghost"
+                        size="sm"
+                        aria-label={words.fit}
+                        disabled={!item.visible}
+                        onClick={() => fit(item)}
+                      >
+                        Auto
+                      </Button>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <div className="data-table__settings-footer">
+          <Button
+            intent="secondary"
+            size="md"
+            className="data-table__settings-action"
+            onClick={() => {
+              resetColumnSettings(table, options.defaultColumnVisibility);
+              setAnnouncement({ kind: "reset" });
+            }}
+          >
+            Reset
+          </Button>
+          <Button intent="primary" size="md" className="data-table__settings-action" onClick={close}>
+            Save
+          </Button>
+        </div>
+
+        <span id={hintId} className="data-table__sr-only">
+          {SETTINGS_MOVE_HINT}
+        </span>
+        <span className="data-table__sr-only" role="status" aria-live="polite">
+          {settingsAnnouncementText(items, announcement)}
+        </span>
+      </div>
+    </>
   );
 }
 
@@ -399,7 +673,7 @@ export function TableExportMenu({ label = "Export", className }: TableExportMenu
  * look deliberate all leave "there are more columns over there" as something the
  * user has to guess at.
  *
- * Absent rather than disabled when everything fits: a pair of permanently dead
+ * Hidden rather than disabled when everything fits: a pair of permanently dead
  * buttons in every toolbar is worse noise than no buttons at all. At the ends of
  * the scroll they *are* disabled — the same call `Pagination` makes for its own
  * prev/next, so the two read the same way.
@@ -410,12 +684,14 @@ export function TableScrollButtons({
   className,
 }: TableScrollButtonsProps) {
   const { scroll, size } = useTableContext();
-  if (!scroll.overflowing) return null;
 
   return (
     // Grouped, and tighter than the toolbar's own gap: two halves of one
-    // control rather than two more buttons in the row.
-    <div className={clsx("data-table__scroll-buttons", className)}>
+    // control rather than two more buttons in the row. Always rendered and
+    // `hidden` when nothing is off the edge, so it can animate out as well as
+    // in (toolbar.css) — hidden, it is as absent to a screen reader and the tab
+    // order as an unmounted one.
+    <div className={clsx("data-table__scroll-buttons", className)} hidden={!scroll.overflowing}>
       <Button
         intent="secondary"
         size={size}

@@ -229,6 +229,168 @@ describe("column reordering", () => {
 });
 
 /**
+ * The settings button's drawer. Mirrors React's "column settings drawer"; the
+ * pointer drag and "Auto" need layout and are checked in a browser.
+ */
+describe("column settings drawer", () => {
+  const COLS = [
+    { accessorKey: "name", header: "Name", meta: { primary: true } },
+    { accessorKey: "role", header: "Role" },
+    { accessorKey: "seats", header: "Seats" },
+  ];
+  const ROWS = [
+    { id: "a", name: "Ada", role: "Engineer", seats: 3 },
+    { id: "b", name: "Grace", role: "Admin", seats: 1 },
+  ];
+  const settings = (extra: Record<string, unknown> = {}) =>
+    render({ data: ROWS, columns: COLS, label: "Team", hideableColumns: true, ...extra });
+  const headers = (target: HTMLElement) =>
+    [...target.querySelectorAll("thead th")]
+      .map((cell) => cell.textContent?.replace(/\s+/g, " ").trim())
+      .filter(Boolean);
+  const trigger = (target: HTMLElement) =>
+    target.querySelector<HTMLButtonElement>('.data-table__toolbar button[aria-label="Columns"]')!;
+  const panel = (target: HTMLElement) => target.querySelector<HTMLElement>(".data-table__settings")!;
+  const button = (target: HTMLElement, label: string) =>
+    panel(target).querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`);
+  const press = (element: Element | null, key: string) => {
+    element?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+    flushSync();
+  };
+  const click = (element: HTMLElement | null) => {
+    element?.click();
+    flushSync();
+  };
+  const footerButton = (target: HTMLElement, text: string) =>
+    [...panel(target).querySelectorAll<HTMLButtonElement>(".data-table__settings-footer button")].find(
+      (element) => element.textContent?.trim() === text,
+    ) ?? null;
+  const widthField = (target: HTMLElement, label: string) =>
+    panel(target).querySelector<HTMLInputElement>(`input[aria-label="${label} width in pixels"]`);
+  const order = (target: HTMLElement) =>
+    [...panel(target).querySelectorAll(".data-table__settings-item")].map((item) =>
+      item.getAttribute("data-column-id"),
+    );
+
+  it("opens inside the table, from a button that says it controls it", () => {
+    const view = settings();
+    const drawer = panel(view.target);
+    expect(drawer.closest(".data-table")).not.toBeNull();
+    expect(drawer.hidden).toBe(true);
+    expect(trigger(view.target).getAttribute("aria-controls")).toBe(drawer.id);
+    click(trigger(view.target));
+    expect(drawer.hidden).toBe(false);
+    expect(trigger(view.target).getAttribute("aria-expanded")).toBe("true");
+
+    press(drawer, "Escape");
+    expect(drawer.hidden).toBe(true);
+    expect(document.activeElement).toBe(trigger(view.target));
+    view.destroy();
+  });
+
+  it("moves a column with Up and Down on its grip, including a hidden one", async () => {
+    const view = settings({ reorderable: "toggle", defaultColumnVisibility: { role: false } });
+    click(trigger(view.target));
+    press(button(view.target, "Move Role"), "ArrowUp");
+    expect(order(view.target)).toEqual(["role", "name", "seats"]);
+    expect(panel(view.target).querySelector('[role="status"]')?.textContent?.trim()).toBe(
+      "Role, position 1 of 3",
+    );
+    press(button(view.target, "Move Seats"), "ArrowUp");
+    expect(headers(view.target)).toEqual(["Seats", "Name"]);
+    view.destroy();
+  });
+
+  it("widens a column, and Save closes the drawer keeping it", () => {
+    const view = settings({ resizable: true });
+    click(trigger(view.target));
+    const width = () => (view.target.querySelector("colgroup col") as HTMLElement).style.width;
+    const before = width();
+    click(button(view.target, "Make Name wider"));
+    expect(width()).not.toBe(before);
+    const widened = width();
+    click(footerButton(view.target, "Save"));
+    expect(panel(view.target).hidden).toBe(true);
+    expect(document.activeElement).toBe(trigger(view.target));
+    expect(width()).toBe(widened);
+    view.destroy();
+  });
+
+  it("takes a typed width on Enter or change, and puts the old one back for text that is not one", () => {
+    const view = settings({ resizable: true });
+    click(trigger(view.target));
+    const width = () => (view.target.querySelector("colgroup col") as HTMLElement).style.width;
+    const field = widthField(view.target, "Name")!;
+    field.value = "300";
+    press(field, "Enter");
+    expect(width()).toBe("300px");
+    field.value = "250";
+    field.dispatchEvent(new Event("change", { bubbles: true }));
+    flushSync();
+    expect(width()).toBe("250px");
+    field.value = "wide";
+    press(field, "Enter");
+    expect(width()).toBe("250px");
+    expect(widthField(view.target, "Name")?.value).toBe("250");
+    view.destroy();
+  });
+
+  it("resets order and widths, and visibility to the table's defaults rather than to all", () => {
+    const view = settings({
+      reorderable: true,
+      resizable: true,
+      defaultColumnVisibility: { role: false },
+    });
+    click(trigger(view.target));
+    const width = () => (view.target.querySelector("colgroup col") as HTMLElement).style.width;
+    const before = width();
+    press(button(view.target, "Move Seats"), "ArrowUp");
+    press(button(view.target, "Move Seats"), "ArrowUp");
+    click(button(view.target, "Make Name wider"));
+    expect(headers(view.target)).toEqual(["Seats", "Name"]);
+    click(footerButton(view.target, "Reset"));
+    expect(headers(view.target)).toEqual(["Name", "Seats"]);
+    expect(width()).toBe(before);
+    expect(panel(view.target).querySelector('[role="status"]')?.textContent?.trim()).toBe(
+      "Columns reset to their defaults",
+    );
+    expect(panel(view.target).hidden).toBe(false);
+    view.destroy();
+  });
+
+  it("offers grips and widths only when the table allows them, and always Reset and Save", () => {
+    const view = settings();
+    expect(panel(view.target).querySelector(".data-table__settings-grip")).toBeNull();
+    expect(panel(view.target).querySelector(".data-table__settings-width")).toBeNull();
+    expect(
+      [...panel(view.target).querySelectorAll(".data-table__settings-footer button")].map((b) =>
+        b.textContent?.trim(),
+      ),
+    ).toEqual(["Reset", "Save"]);
+    view.destroy();
+  });
+
+  it("is visibility only in card mode", () => {
+    const view = settings({ reorderable: true, resizable: true, responsive: { mode: "cards" } });
+    const drawer = panel(view.target);
+    expect(drawer.querySelector(".data-table__settings-grip")).toBeNull();
+    expect(drawer.querySelector(".data-table__settings-width")).toBeNull();
+    expect(drawer.querySelector('.data-table__settings-item[data-column-id="role"]')).not.toBeNull();
+    view.destroy();
+  });
+});
+
+describe("horizontal scroll buttons", () => {
+  it("stay rendered but hidden while nothing is off the edge, so they can animate out", () => {
+    const view = render();
+    const pair = view.target.querySelector<HTMLElement>(".data-table__scroll-buttons");
+    expect(pair).not.toBeNull();
+    expect(pair?.hidden).toBe(true);
+    view.destroy();
+  });
+});
+
+/**
  * `meta.date`: US-formatted strings in, the column's own format out, sorted as
  * dates. Mirrors React's "date columns".
  */

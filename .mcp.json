@@ -2,7 +2,19 @@
   "mcpServers": {
     "code-connect": {
       "command": "pnpm",
-      "args": ["--filter", "@ui-organized/code-connect", "mcp"]
+      "args": [
+        "--filter",
+        "@ui-organized/code-connect",
+        "mcp"
+      ]
+    },
+    "zoah": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@zoahhq/cli@latest",
+        "mcp"
+      ]
     }
   }
 }

@@ -28,6 +28,7 @@ import {
   DocumentDuplicateIcon as CopyOutline,
   DocumentIcon as FileOutline,
   EyeDropperIcon as PipetteOutline,
+  ArrowsUpDownIcon as GripOutline,
   ExclamationCircleIcon as AlertCircleOutline,
   ExclamationTriangleIcon as AlertTriangleOutline,
   EyeIcon as EyeOutline,
@@ -70,6 +71,7 @@ import {
   DocumentDuplicateIcon as CopySolid,
   DocumentIcon as FileSolid,
   EyeDropperIcon as PipetteSolid,
+  ArrowsUpDownIcon as GripSolid,
   ExclamationCircleIcon as AlertCircleSolid,
   ExclamationTriangleIcon as AlertTriangleSolid,
   EyeIcon as EyeSolid,
@@ -137,6 +139,7 @@ export const heroiconsOutlineSet: Record<SystemGlyph, ComponentType<any>> = {
   home: HomeOutline,
   calendar: CalendarOutline,
   pipette: PipetteOutline,
+  grip: GripOutline,
   // Heroicons ships no clockwise-rotate glyph; ArrowPathIcon is the closest,
   // and already backs "refresh" and "loader" here for the same reason.
   "rotate-ccw": UndoOutline,
@@ -183,5 +186,6 @@ export const heroiconsSolidSet: Record<SystemGlyph, ComponentType<any>> = {
   home: HomeSolid,
   calendar: CalendarSolid,
   pipette: PipetteSolid,
+  grip: GripSolid,
   "rotate-ccw": UndoSolid,
 };

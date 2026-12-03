@@ -781,7 +781,9 @@ test.describe("Data Table horizontal scroll", () => {
       // Wide enough for every column: the spare width is given to a column, so
       // there is nothing off the edge and nothing to offer.
       await page.setViewportSize({ width: 1600, height: 800 });
-      await expect(page.locator(RIGHT)).toHaveCount(0);
+      // Rendered but hidden, so the pair can animate out (toolbar.css) — hidden
+      // is absent to a user, a screen reader and the tab order alike.
+      await expect(page.locator(RIGHT)).toBeHidden();
 
       // Narrow enough to cut the last columns off, wide enough to stay a table
       // rather than becoming cards.
@@ -851,13 +853,18 @@ test.describe("Data Table horizontal scroll", () => {
       await page.setViewportSize({ width: 860, height: 800 });
       await expect(page.locator(RIGHT)).toBeVisible();
 
+      // The drawer stays open across both: it is non-modal, and unticking a
+      // column is exactly what it is open for.
+      await page.getByRole("button", { name: "Columns" }).click();
+      const drawer = page.getByRole("dialog", { name: "Columns" });
+      // Ark's checkbox hides its <input>, so the click lands on the label.
       for (const column of ["Email", "Team"]) {
-        await page.getByRole("button", { name: "Columns" }).click();
-        await page.getByRole("menuitemcheckbox", { name: column }).click();
-        await page.keyboard.press("Escape");
+        await drawer.locator("label.checkbox").filter({ hasText: column }).click();
+        await expect(drawer.getByRole("checkbox", { name: column })).not.toBeChecked();
       }
+      await page.keyboard.press("Escape");
 
-      await expect(page.locator(RIGHT)).toHaveCount(0);
+      await expect(page.locator(RIGHT)).toBeHidden();
     },
   );
 
@@ -866,7 +873,205 @@ test.describe("Data Table horizontal scroll", () => {
     "offers nothing in card mode — a list of cards has no columns to reach",
     async (page) => {
       await expect(page.locator(".data-table__card")).not.toHaveCount(0);
-      await expect(page.locator(RIGHT)).toHaveCount(0);
+      await expect(page.locator(RIGHT)).toBeHidden();
     },
   );
+});
+
+// ── Column settings drawer ───────────────────────────────────────────────────
+// What jsdom cannot do: tick a box (Ark's checkbox wants real pointer events),
+// drag a row, measure a column for "Auto", and see that the drawer really sits
+// inside the table's box.
+test.describe("Data Table column settings drawer", () => {
+  const STORY = "components-data-display-data-table--column-tools";
+  const headerOrder = (page: Page) =>
+    page.locator(HEAD_CELL).evaluateAll((cells) =>
+      cells.map((cell) => cell.getAttribute("data-column-id")).filter((id) => id && !id.startsWith("__")),
+    );
+  const open = async (page: Page) => {
+    await page.getByRole("button", { name: "Columns" }).click();
+    const drawer = page.getByRole("dialog", { name: "Columns" });
+    await expect(drawer).toBeVisible();
+    return drawer;
+  };
+
+  storyTest(STORY, "opens over the grid's body, flush with its right edge", async (page) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const drawer = await open(page);
+    // Visible from its first frame, but still sliding in: measure where it lands.
+    await drawer.evaluate((element) => Promise.all(element.getAnimations().map((a) => a.finished)));
+    const table = await page.locator(".data-table").first().boundingBox();
+    const frame = await page.locator(".data-table__viewport").first().boundingBox();
+    const box = await drawer.boundingBox();
+    const width = await drawer.evaluate((element) =>
+      getComputedStyle(element).getPropertyValue("--dimension-08"),
+    );
+    expect(table && frame && box).toBeTruthy();
+    // The design's 320px panel, over exactly the scroll viewport: its top, its
+    // height and the table's right edge.
+    expect(box!.width).toBeCloseTo(Math.min(parseFloat(width), table!.width), 0);
+    expect(Math.abs(box!.x + box!.width - (table!.x + table!.width))).toBeLessThanOrEqual(1);
+    expect(Math.abs(box!.y - frame!.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(box!.height - frame!.height)).toBeLessThanOrEqual(1);
+    // Focus went into it, onto the first column's checkbox.
+    await expect(drawer.getByRole("checkbox").first()).toBeFocused();
+  });
+
+  storyTest(STORY, "keeps the table area's height when the area changes", async (page) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const drawer = await open(page);
+    const frame = page.locator(".data-table__viewport").first();
+    const matches = async () => {
+      const [a, b] = [await drawer.boundingBox(), await frame.boundingBox()];
+      return Math.abs(a!.y - b!.y) <= 1 && Math.abs(a!.height - b!.height) <= 1;
+    };
+    // A narrower window reflows the toolbar and the grid under an open drawer,
+    // which has to follow whatever the area becomes.
+    await page.setViewportSize({ width: 700, height: 900 });
+    await expect.poll(matches).toBe(true);
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await expect.poll(matches).toBe(true);
+  });
+
+  // The home page's hero shows this table inside a mockup scaled with a CSS
+  // transform. Screen rects scale and the drawer's CSS pixels do not, so a
+  // drawer sized from rects came out short by the scale.
+  storyTest(STORY, "keeps the table area's height inside a scaled ancestor", async (page) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.locator("#storybook-root").evaluate((root) => {
+      root.style.transformOrigin = "0 0";
+      root.style.transform = "scale(0.7)";
+    });
+    // A layout change, so the drawer measures again with the scale in place.
+    await page.setViewportSize({ width: 1240, height: 900 });
+    const drawer = await open(page);
+    await drawer.evaluate((element) => Promise.all(element.getAnimations().map((a) => a.finished)));
+    const frame = page.locator(".data-table__viewport").first();
+    const matches = async () => {
+      const [a, b] = [await drawer.boundingBox(), await frame.boundingBox()];
+      return Math.abs(a!.y - b!.y) <= 1 && Math.abs(a!.height - b!.height) <= 1;
+    };
+    await expect.poll(matches).toBe(true);
+  });
+
+  storyTest(STORY, "hides a column from its checkbox, and Escape hands focus back", async (page) => {
+    const drawer = await open(page);
+    // Ark's checkbox hides its <input>, so the click lands on the label.
+    await drawer.locator("label.checkbox").filter({ hasText: "Email" }).click();
+    await expect(drawer.getByRole("checkbox", { name: "Email" })).not.toBeChecked();
+    await expect(page.locator(`${HEAD_CELL}[data-column-id="email"]`)).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(drawer).toBeHidden();
+    await expect(page.getByRole("button", { name: "Columns" })).toBeFocused();
+  });
+
+  storyTest(STORY, "reorders by dragging a row's grip", async (page) => {
+    const drawer = await open(page);
+    const before = await headerOrder(page);
+    const items = drawer.locator(".data-table__settings-item");
+    const ids = await items.evaluateAll((rows) => rows.map((row) => row.getAttribute("data-column-id")));
+    // The first movable row, dragged below the third.
+    const source = drawer.locator(".data-table__settings-grip").first();
+    const sourceId = await source.evaluate((grip) => grip.closest("li")!.getAttribute("data-column-id"));
+    const target = items.nth(Math.min(3, ids.length - 1));
+    const from = (await source.boundingBox())!;
+    const to = (await target.boundingBox())!;
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    for (let step = 1; step <= 8; step++) {
+      await page.mouse.move(from.x + from.width / 2, from.y + ((to.y + to.height * 0.75 - from.y) * step) / 8);
+    }
+    await page.mouse.up();
+
+    const after = await headerOrder(page);
+    expect(after).not.toEqual(before);
+    expect(after.indexOf(sourceId!)).toBeGreaterThan(before.indexOf(sourceId!));
+  });
+
+  storyTest(STORY, "moves a column with the arrow keys on its grip", async (page) => {
+    const drawer = await open(page);
+    const before = await headerOrder(page);
+    const grip = drawer.locator(".data-table__settings-grip").first();
+    const id = await grip.evaluate((element) => element.closest("li")!.getAttribute("data-column-id"));
+    await grip.focus();
+    await page.keyboard.press("ArrowDown");
+    const after = await headerOrder(page);
+    expect(after.indexOf(id!)).toBe(before.indexOf(id!) + 1);
+    // Focus followed the row it moved.
+    await expect(drawer.locator(`li[data-column-id="${id}"] .data-table__settings-grip`)).toBeFocused();
+  });
+
+  storyTest(STORY, "widens, narrows and fits a column to its content", async (page) => {
+    const drawer = await open(page);
+    const row = drawer.locator(".data-table__settings-item").filter({ has: page.getByRole("group") }).first();
+    const id = await row.getAttribute("data-column-id");
+    const width = () =>
+      page.locator(`${HEAD_CELL}[data-column-id="${id}"]`).evaluate((cell) => cell.getBoundingClientRect().width);
+
+    const start = await width();
+    await row.getByRole("button", { name: /wider$/ }).click();
+    await expect.poll(width).toBeGreaterThan(start);
+    await row.getByRole("button", { name: /narrower$/ }).click();
+    await row.getByRole("button", { name: /narrower$/ }).click();
+    await expect.poll(width).toBeLessThan(start);
+
+    await row.getByRole("button", { name: /^Auto width for / }).click();
+    // Fitted: nothing in the column's rendered cells is cut off any more.
+    const clipped = await page
+      .locator(`.data-table td[data-column-id="${id}"]`)
+      .evaluateAll((cells) => cells.filter((cell) => cell.scrollWidth > cell.clientWidth + 1).length);
+    expect(clipped).toBe(0);
+  });
+
+  storyTest(STORY, "takes a typed width on Enter", async (page) => {
+    const drawer = await open(page);
+    const row = drawer.locator(".data-table__settings-item").filter({ has: page.getByRole("group") }).first();
+    const id = await row.getAttribute("data-column-id");
+    const field = row.getByRole("textbox", { name: / width in pixels$/ });
+    const width = () =>
+      page.locator(`${HEAD_CELL}[data-column-id="${id}"]`).evaluate((cell) => cell.getBoundingClientRect().width);
+
+    await field.fill("300");
+    await field.press("Enter");
+    await expect.poll(width).toBeCloseTo(300, 0);
+    // Not a number: the field puts back the width the column has.
+    await field.fill("wide");
+    await field.press("Enter");
+    await expect(field).toHaveValue("300");
+  });
+
+  storyTest(STORY, "Reset puts every column back, and Save closes keeping changes", async (page) => {
+    const drawer = await open(page);
+    const before = await headerOrder(page);
+    const id = await drawer
+      .locator(".data-table__settings-item")
+      .filter({ has: page.getByRole("group") })
+      .first()
+      .getAttribute("data-column-id");
+    // By id, not by position: the move below reorders the list under a
+    // positional locator.
+    const row = drawer.locator(`.data-table__settings-item[data-column-id="${id}"]`);
+    const width = () =>
+      page.locator(`${HEAD_CELL}[data-column-id="${id}"]`).evaluate((cell) => cell.getBoundingClientRect().width);
+    const start = await width();
+
+    await drawer.locator("label.checkbox").filter({ hasText: "Email" }).click();
+    await drawer.locator(".data-table__settings-grip").first().focus();
+    await page.keyboard.press("ArrowDown");
+    await row.getByRole("button", { name: /wider$/ }).click();
+    await expect.poll(width).toBeGreaterThan(start);
+
+    await drawer.getByRole("button", { name: "Reset", exact: true }).click();
+    await expect.poll(() => headerOrder(page)).toEqual(before);
+    await expect(drawer.getByRole("checkbox", { name: "Email" })).toBeChecked();
+    await expect.poll(width).toBeCloseTo(start, 0);
+    await expect(drawer).toBeVisible();
+
+    await row.getByRole("button", { name: /wider$/ }).click();
+    const widened = await width();
+    await drawer.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(drawer).toBeHidden();
+    await expect(page.getByRole("button", { name: "Columns" })).toBeFocused();
+    expect(await width()).toBeCloseTo(widened, 0);
+  });
 });

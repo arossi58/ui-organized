@@ -22,6 +22,7 @@ import {
   tablerChevronUp,
   tablerCircleCheck,
   tablerColorPicker,
+  tablerGripVertical,
   tablerCopy,
   tablerDownload,
   tablerEye,
@@ -119,6 +120,7 @@ export const tablerIconSet: Record<SystemGlyph, string> = {
   "home":           tablerHome,
   "calendar":       tablerCalendar,
   "pipette":        tablerColorPicker,
+  "grip":           tablerGripVertical,
   "rotate-ccw":     tablerRotate,
 };
 
