@@ -36,6 +36,9 @@ export { default as IconProvider } from "./context/IconProvider.vue";
 export type { IconProviderProps } from "./context/IconProvider.types.js";
 export { provideIconConfig, useIconConfig } from "./context/iconContext.js";
 export type { IconConfig, IconConfigRef } from "./context/iconContext.js";
+export { default as DirectionProvider } from "./context/DirectionProvider.vue";
+export type { DirectionProviderProps } from "./context/DirectionProvider.types.js";
+export { useDirection } from "./context/direction.js";
 
 // The registry, not the sets: this entry must not reach any icon library, or the
 // optional peers become mandatory again. See ./icons/registry.ts.

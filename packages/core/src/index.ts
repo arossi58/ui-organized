@@ -262,6 +262,15 @@ export { fitTagCount, measureTagRow, TAG_MORE_WIDTH } from "./tagOverflow.js";
 export type { TagRowLike } from "./tagOverflow.js";
 export { detectPlatform, formatKey, hotkeyKeys, parseHotkey, matchesHotkey, isTextEntry } from "./keys.js";
 export type { KeyPlatform, KeyLabel, Hotkey, KeyEventLike, NavigatorLike } from "./keys.js";
+export {
+  MIRRORED_GLYPHS,
+  ICON_MIRROR_CLASS,
+  isMirroredGlyph,
+  arrowStep,
+  localeDirection,
+  localeForDirection,
+} from "./direction.js";
+export type { Direction } from "./direction.js";
 export { createContains } from "./contains.js";
 export { kbdStyles, kbdLabels } from "./components/Kbd/Kbd.styles.js";
 export type { KbdVariants, KbdPlatform } from "./components/Kbd/Kbd.styles.js";

@@ -91,7 +91,7 @@
 .dialog__close {
   position: absolute;
   top: var(--spacing-space-04);
-  right: var(--spacing-space-04);
+  inset-inline-end: var(--spacing-space-04);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -121,7 +121,7 @@
 
 .dialog__title {
   margin: 0;
-  padding-right: var(--spacing-space-07);
+  padding-inline-end: var(--spacing-space-07);
   color: var(--color-content-primary);
 }
 

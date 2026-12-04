@@ -84,11 +84,13 @@
   box-shadow: none;
 }
 
-/* Square the input's right corners so its hover/active fill (inherited from
+/* Square the input's end corners so its hover/active fill (inherited from
    .field__control) sits flush against the chevron trigger instead of curving
    away from it. Scoped under the control to outrank .field__control's radius. */
 .combobox-field__control .combobox-field__input {
-  border-radius: var(--radius-interactive) 0 0 var(--radius-interactive);
+  border-radius: var(--radius-interactive);
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
 }
 
 .combobox-field__input:focus-visible {

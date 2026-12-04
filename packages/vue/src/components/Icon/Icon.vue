@@ -17,6 +17,8 @@
 import { computed, watchEffect } from "vue";
 import { clsx } from "clsx";
 import {
+  ICON_MIRROR_CLASS,
+  isMirroredGlyph,
   resolveIconStroke,
   resolveIconSvgProps,
   resolveSystemGlyph,
@@ -91,7 +93,7 @@ const svgProps = computed(() =>
 <template>
   <span
     v-if="iconComponent"
-    :class="clsx('icon', props.class)"
+    :class="clsx('icon', isMirroredGlyph(glyph) && ICON_MIRROR_CLASS, props.class)"
     :aria-label="label"
     :aria-hidden="label ? undefined : true"
     :role="label ? 'img' : undefined"

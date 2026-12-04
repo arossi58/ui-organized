@@ -11,7 +11,7 @@ import { withThemeByDataAttribute } from "@storybook/addon-themes";
 import { DocsContainer } from "@storybook/addon-docs/blocks";
 import { addons } from "storybook/preview-api";
 import { GLOBALS_UPDATED, SET_GLOBALS } from "storybook/internal/core-events";
-import { IconProvider } from "@ui-organized/react";
+import { DirectionProvider, IconProvider } from "@ui-organized/react";
 import { modeOverrideSelector } from "@ui-organized/tokens";
 // All three sets: the Icon stories switch library from the toolbar, so every one
 // has to be registered here. A consuming app would import only the set it uses.
@@ -134,6 +134,18 @@ function ThemedDocsContainer({
   );
 }
 
+/**
+ * The toolbar's direction, set the way an app sets it: `dir` on <html>, which
+ * the logical stylesheets follow, and a `DirectionProvider`, which the
+ * interactive components read for the direction they stamp on their parts.
+ */
+function DirectionRoot({ dir, children }: { dir: "ltr" | "rtl"; children: ReactNode }) {
+  useEffect(() => {
+    document.documentElement.setAttribute("dir", dir);
+  }, [dir]);
+  return <DirectionProvider dir={dir}>{children}</DirectionProvider>;
+}
+
 const preview: Preview = {
   // Generate an Autodocs page for every component meta. Each page pulls its prop
   // table from the component's `.types.ts` JSDoc and its intro from the
@@ -154,7 +166,27 @@ const preview: Preview = {
         <Story />
       </IconProvider>
     ),
+    (Story, context) => (
+      <DirectionRoot dir={context.globals.dir === "rtl" ? "rtl" : "ltr"}>
+        <Story />
+      </DirectionRoot>
+    ),
   ],
+  globalTypes: {
+    dir: {
+      description: "Writing direction",
+      toolbar: {
+        title: "Direction",
+        icon: "transfer",
+        items: [
+          { value: "ltr", title: "Left to right" },
+          { value: "rtl", title: "Right to left" },
+        ],
+        dynamicTitle: true,
+      },
+    },
+  },
+  initialGlobals: { dir: "ltr" },
   parameters: {
     backgrounds: { disabled: true },
     // The Figma-style Inspector panel is now the single place to drive a

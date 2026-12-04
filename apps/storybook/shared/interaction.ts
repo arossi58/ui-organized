@@ -8,7 +8,7 @@
  * smoke gates.
  */
 import { expect, test, type Page } from "@playwright/test";
-import { openStory, storyIncluded } from "./story";
+import { openStory, storyIncluded, type StoryOptions } from "./story";
 
 /**
  * Declare a test against one story. The story is opened and settled before the
@@ -24,10 +24,11 @@ export function storyTest(
   storyId: string,
   name: string,
   body: (page: Page) => Promise<void>,
+  options: StoryOptions = {},
 ): void {
   if (!storyIncluded(storyId)) return;
   test(`${storyId} › ${name}`, async ({ page }) => {
-    await openStory(page, storyId);
+    await openStory(page, storyId, options);
     await body(page);
   });
 }

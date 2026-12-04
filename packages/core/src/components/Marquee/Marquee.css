@@ -92,8 +92,15 @@
   background-image: linear-gradient(to right, var(--marquee-edge-color), transparent);
 }
 
-.marquee__edge[data-side="end"] {
+/* Each edge fades inward from its own side: the start edge is on the right
+   under dir="rtl", so the two gradients swap. */
+.marquee__edge[data-side="end"],
+:where(.marquee:not(.marquee--vertical)) .marquee__edge[data-side="start"]:dir(rtl) {
   background-image: linear-gradient(to left, var(--marquee-edge-color), transparent);
+}
+
+:where(.marquee:not(.marquee--vertical)) .marquee__edge[data-side="end"]:dir(rtl) {
+  background-image: linear-gradient(to right, var(--marquee-edge-color), transparent);
 }
 
 .marquee--vertical .marquee__edge {

@@ -787,7 +787,8 @@
     "Icon": {
       "attributes": {},
       "classes": [
-        "icon"
+        "icon",
+        "icon--mirror"
       ],
       "runtime": []
     },
@@ -902,7 +903,8 @@
       "attributes": {
         "data-paused": [],
         "data-side": [
-          "end"
+          "end",
+          "start"
         ]
       },
       "classes": [
@@ -1352,11 +1354,13 @@
         "sheet__footer",
         "sheet__popup",
         "sheet__popup--bottom",
+        "sheet__popup--end",
         "sheet__popup--left",
         "sheet__popup--lg",
         "sheet__popup--md",
         "sheet__popup--right",
         "sheet__popup--sm",
+        "sheet__popup--start",
         "sheet__popup--top",
         "sheet__positioner"
       ],
