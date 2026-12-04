@@ -33,6 +33,7 @@ import {
   Input,
   Item,
   ItemGroup,
+  Marker,
   Message,
   NumberField,
   Pagination,
@@ -672,6 +673,7 @@ function SupportChat() {
               statusLabel="Online"
             />
             <div className={styles.chatLog} ref={logRef} role="log" aria-live="polite" aria-label="Conversation">
+              <Marker variant="separator">Today</Marker>
               {messages.map((m) => (
                 <Message
                   key={m.id}
@@ -682,14 +684,9 @@ function SupportChat() {
                 </Message>
               ))}
               {typing && (
-                <p className={styles.typing}>
+                <Marker align="start" pending>
                   {AGENT.name.split(" ")[0]} is typing
-                  <span className={styles.dots} aria-hidden="true">
-                    <span />
-                    <span />
-                    <span />
-                  </span>
-                </p>
+                </Marker>
               )}
             </div>
             <div className={styles.quickReplies}>

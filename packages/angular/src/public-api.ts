@@ -542,6 +542,7 @@ export {
   type MessageAlign,
   type BubbleVariant,
 } from "./lib/message/message.js";
+export { UioMarker, type MarkerAlign, type MarkerVariant } from "./lib/marker/marker.js";
 export {
   UioCodeBlock,
   type CodeBlockVariant,

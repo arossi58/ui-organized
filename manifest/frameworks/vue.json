@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-04T17:02:27.299Z",
+  "generatedAt": "2026-12-04T17:24:08.719Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -6167,6 +6167,53 @@
       "referencedTypes": {
         "ListboxOption": "{ value: string; label: string; disabled?: boolean; group?: string }"
       }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Marker",
+      "codeName": "Marker",
+      "codePath": "packages/vue/src/components/Marker/Marker.types.ts",
+      "framework": "vue",
+      "importStatement": "import { Marker } from '@ui-organized/vue';",
+      "reactName": "Marker",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"center\" | \"end\"",
+          "required": false,
+          "defaultValue": "center",
+          "description": "Where the content sits: `center` for events and dates, `start` or `end` for one side's state, such as \"Jordan is typing\"."
+        },
+        {
+          "name": "icon",
+          "type": "IconName | IconComponent",
+          "required": false,
+          "description": "An icon before the text: the icon's native name in the active library or an icon component."
+        },
+        {
+          "name": "live",
+          "type": "boolean",
+          "required": false,
+          "description": "Announce changes to the text, as `role=\"status\"`."
+        },
+        {
+          "name": "pending",
+          "type": "boolean",
+          "required": false,
+          "description": "Shimmer the text while the state lasts, such as \"Thinking\"."
+        },
+        {
+          "name": "variant",
+          "type": "\"default\" | \"border\" | \"separator\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "`default` is plain text, `border` the text in an outlined pill and `separator` the text between two rules, for a date that splits a log."
+        }
+      ],
+      "usageSnippet": "<Marker>…</Marker>",
+      "propSignatureHash": "sha256:9a788c716ed09496",
+      "lastSyncedAt": "2026-12-04T17:24:08.719Z",
+      "status": "draft"
     },
     {
       "figmaComponentKey": "",

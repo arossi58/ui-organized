@@ -65,6 +65,7 @@ export const COMPONENT_SLUGS = [
   "kbd",
   "line-chart",
   "listbox",
+  "marker",
   "marquee",
   "menu",
   "menubar",

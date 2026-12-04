@@ -84,6 +84,7 @@ import { menuUsage } from "./guides/menu.js";
 import { contextMenuUsage } from "./guides/context-menu.js";
 import { menubarUsage } from "./guides/menubar.js";
 import { messageUsage } from "./guides/message.js";
+import { markerUsage } from "./guides/marker.js";
 import { accordionUsage } from "./guides/accordion.js";
 import { collapsibleUsage } from "./guides/collapsible.js";
 import { tabsUsage } from "./guides/tabs.js";
@@ -193,6 +194,7 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   "context-menu": contextMenuUsage,
   menubar: menubarUsage,
   message: messageUsage,
+  marker: markerUsage,
   accordion: accordionUsage,
   collapsible: collapsibleUsage,
   tabs: tabsUsage,

@@ -95,6 +95,7 @@ import "./components/ImageCropper/ImageCropper.css";
 import "./components/SignaturePad/SignaturePad.css";
 import "./components/QRCode/QRCode.css";
 import "./components/Message/Message.css";
+import "./components/Marker/Marker.css";
 /**
  * Last, and not a component: the `[hidden]` invariant. It lived in
  * `@ui-organized/react/src/base.css` and so reached React alone, which meant

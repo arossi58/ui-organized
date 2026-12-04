@@ -899,6 +899,21 @@
       ],
       "runtime": []
     },
+    "Marker": {
+      "attributes": {},
+      "classes": [
+        "marker",
+        "marker--border",
+        "marker--end",
+        "marker--pending",
+        "marker--separator",
+        "marker--start",
+        "marker__content",
+        "marker__icon",
+        "marker__label"
+      ],
+      "runtime": []
+    },
     "Marquee": {
       "attributes": {
         "data-paused": [],
