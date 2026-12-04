@@ -89,6 +89,7 @@ describe("block class contract", () => {
   it("defaults a footer to columns", () => {
     expect(blockFooterStyles()).toBe("block-footer block-footer--columns");
     expect(blockFooterStyles({ variant: "simple" })).toBe("block-footer block-footer--simple");
+    expect(blockFooterStyles({ variant: "inline" })).toBe("block-footer block-footer--inline");
   });
 
   it("defaults a header nav to collapsing below md, not sticky", () => {

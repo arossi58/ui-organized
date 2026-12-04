@@ -172,13 +172,15 @@ export function pricingColumns(count: number): BlockGridColumns {
 
 /**
  * A Footer's root, on top of the section classes: columns of links under
- * headings beside the brand, or one row of links.
+ * headings beside the brand, one row of links above a legal row, or
+ * everything on one row.
  */
 export const blockFooterStyles = cva("block-footer", {
   variants: {
     variant: {
       simple: "block-footer--simple",
       columns: "block-footer--columns",
+      inline: "block-footer--inline",
     },
   },
   defaultVariants: { variant: "columns" },

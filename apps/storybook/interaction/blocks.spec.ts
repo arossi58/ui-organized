@@ -689,6 +689,7 @@ const footerLayout = (page: Page, testid: string) =>
     return {
       brand: box(".block-footer__brand"),
       logo: box(".block-footer__logo"),
+      legalLinks: box(".block-footer__legal-links"),
       nav: box(".block-footer__nav"),
       links: box(".block-footer__links"),
       legal: box(".block-footer__legal"),
@@ -799,6 +800,35 @@ storyTest(
     const narrow = await footerLayout(page, "footer-simple");
     expect(narrow.nav!.left).toBe(narrow.brand!.left);
     expect(narrow.nav!.top).toBeGreaterThan(narrow.brand!.top);
+  },
+);
+
+storyTest(
+  "components-blocks-footer--inline",
+  "keeps every part on one row spread across it, and wraps in order when narrow",
+  async (page) => {
+    await resize(page, 1280);
+    const wide = await footerLayout(page, "footer-inline");
+    // One row: every part centred on the brand's line, the brand at the start
+    // and the legal links at the end. Both insets are the column's gutter.
+    for (const part of ["links", "legal", "legalLinks"] as const) {
+      expect(Math.abs(wide[part]!.middle - wide.logo!.middle), part).toBeLessThanOrEqual(1);
+    }
+    expect(wide.legalLinks!.right).toBe(wide.logo!.left);
+    expect(wide.nav!.left).toBeGreaterThan(wide.logo!.left);
+    expect(wide.legal!.left).toBeGreaterThan(wide.nav!.left);
+    // No rule between rows: there is no bottom row.
+    await expect(page.locator('[data-testid="footer-inline"] .block-footer__bottom')).toHaveCount(
+      0,
+    );
+
+    // 350px of content: it wraps, keeping the reading order.
+    await resize(page, 390);
+    const narrow = await footerLayout(page, "footer-inline");
+    expect(narrow.legal!.middle).toBeGreaterThan(narrow.logo!.middle);
+    // On the legal line's row or a later one. Parts of different heights share
+    // a row centred, so compare middles, not tops.
+    expect(narrow.legalLinks!.middle).toBeGreaterThanOrEqual(narrow.legal!.middle - 1);
   },
 );
 

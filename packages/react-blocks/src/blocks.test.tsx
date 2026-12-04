@@ -847,6 +847,42 @@ describe("Footer", () => {
     expect(footer.querySelector(".block-footer__bottom")).toBeNull();
   });
 
+  it("puts every part on one row for inline, with no rows and no tagline", async () => {
+    const el = await render(
+      <Footer
+        variant="inline"
+        brand="Acme"
+        tagline="Not shown inline"
+        newsletter={<form aria-label="Newsletter" />}
+        links={[
+          { label: "Privacy", href: "/privacy" },
+          { label: "Terms", href: "/terms" },
+        ]}
+        legal="© 2026 Acme"
+        legalLinks={[{ label: "Cookies", href: "/cookies" }]}
+        social={<a href="#email">Email us</a>}
+      />,
+    );
+    const footer = el.querySelector("footer")!;
+    expect(footer.className).toContain("block-footer--inline");
+    const layout = footer.querySelector(".block-footer__layout")!;
+    expect([...layout.children].map((child) => child.className.split(" ")[0])).toEqual([
+      "block-footer__logo",
+      "block-footer__nav",
+      "block-footer__legal",
+      "block-footer__list",
+      "block-footer__social",
+    ]);
+    expect(footer.querySelector("nav")!.getAttribute("aria-label")).toBe("Footer");
+    expect(footer.querySelectorAll("nav a")).toHaveLength(2);
+    // The legal links sit outside the nav, as in the other variants.
+    expect(layout.querySelector(":scope > .block-footer__legal-links a")!.textContent).toBe(
+      "Cookies",
+    );
+    expect(footer.querySelector(".block-footer__top, .block-footer__bottom")).toBeNull();
+    expect(footer.querySelector(".block-footer__tagline, form")).toBeNull();
+  });
+
   it("sets the column headings' level and renders links through renderLink", async () => {
     const calls: string[] = [];
     const el = await render(

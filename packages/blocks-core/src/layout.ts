@@ -78,9 +78,10 @@ export interface BlockFeatureSpan {
 
 /**
  * How a Footer lays out its links: columns under headings beside the brand
- * (`columns`), or one row of links (`simple`).
+ * (`columns`), one row of links above a legal row (`simple`), or everything on
+ * one row (`inline`).
  */
-export type BlockFooterVariant = "simple" | "columns";
+export type BlockFooterVariant = "simple" | "columns" | "inline";
 
 /**
  * Where a HeaderNav folds its links behind a menu button: below the md (45rem)

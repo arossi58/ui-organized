@@ -1,7 +1,7 @@
-/* The blocks' Footer (simple) as the site's one row: the brand, the legal
-   links and the licence note, spread across the page and wrapping. Two
-   classes deep, so each rule holds whatever order the blocks' stylesheet
-   loads in. */
+/* The blocks' inline Footer: the brand, the legal links and the licence note
+   on one row, spread across the page and wrapping. These rules set the
+   site's padding, spacing and type on it. Two classes deep, so each holds
+   whatever order the blocks' stylesheet loads in. */
 .site-footer.block-section {
   /* The block re-declares content-primary; the site's chrome is in ink. */
   color: var(--site-ink);
@@ -11,19 +11,8 @@
   padding: var(--spacing-space-10) var(--section-px) var(--spacing-space-12);
 }
 
-.site-footer .block-footer__layout {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+.site-footer.block-footer .block-footer__layout {
   gap: var(--spacing-space-04);
-}
-
-/* The block's top and bottom rows give way, so the brand, the links and the
-   note are the one row's items. */
-.site-footer .block-footer__top,
-.site-footer .block-footer__bottom {
-  display: contents;
 }
 
 .site-footer__brand {

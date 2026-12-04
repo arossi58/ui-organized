@@ -3982,7 +3982,7 @@
         "name": "links",
         "type": "BlockLink[]",
         "required": false,
-        "description": "The `simple` variant's links, in one row."
+        "description": "The `simple` and `inline` variants' links, in one row."
       },
       {
         "name": "navLabel",
@@ -4037,7 +4037,7 @@
         "name": "variant",
         "type": "BlockFooterVariant",
         "required": false,
-        "description": "How the links are laid out: `columns` of links under headings beside the brand, or one row of `links` (`simple`)."
+        "description": "How the links are laid out: `columns` of links under headings beside the brand, one row of `links` above the legal row (`simple`), or the brand, `links` and legal row all on one row that wraps (`inline`)."
       },
       {
         "name": "width",
