@@ -94,6 +94,7 @@ const PACKAGES = [
   verdictOnly("@ui-organized/token-io"),
   verdictOnly("@ui-organized/pack-ui-organized"),
   verdictOnly("@ui-organized/figma-token-plugin"),
+  verdictOnly("@ui-organized/figma-plugin"),
   verdictOnly("@ui-organized/react-vite"),
 ].map((entry) => (typeof entry === "string" ? { name: entry, attribute: true } : entry));
 

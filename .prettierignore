@@ -20,6 +20,8 @@ manifest/*.json
 packages/react/token-contract.json
 apps/storybook/a11y/known-violations.json
 apps/marketing/public/roadmap.json
+# A Theme Builder export kept as the builder writes it (JSON.stringify's shape).
+tooling/figma-plugin/test/fixtures/
 
 # Generated report, not source
 FIGMA-PARITY.html

@@ -96,7 +96,7 @@ function setAt(root: Group, path: readonly string[], value: Group): void {
     if (!isGroup(node[key])) node[key] = {};
     node = node[key] as Group;
   }
-  node[path.at(-1)!] = value;
+  node[path[path.length - 1]!] = value;
 }
 
 /**

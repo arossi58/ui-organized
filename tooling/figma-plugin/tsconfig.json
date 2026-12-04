@@ -15,6 +15,6 @@
     "noEmit": true,
     "types": ["@figma/plugin-typings", "react", "react-dom"]
   },
-  "include": ["src"],
+  "include": ["src", "test"],
   "exclude": ["node_modules", "dist"]
 }

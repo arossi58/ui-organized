@@ -107,7 +107,7 @@ export function rewriteAliases<T>(tree: T, renames: ReadonlyMap<string, string>)
       const ref = match?.[1];
       const parent = ref?.split(".").slice(0, -1).join(".");
       const renamed = parent !== undefined ? renames.get(parent) : undefined;
-      out[key] = renamed ? `{${renamed}.${ref!.split(".").at(-1)}}` : value;
+      out[key] = renamed ? `{${renamed}.${ref!.split(".").pop()}}` : value;
     } else {
       out[key] = isGroup(value) ? rewriteAliases(value, renames) : value;
     }

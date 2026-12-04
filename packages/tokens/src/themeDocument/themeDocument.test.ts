@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import { inverseToneSelector } from "../tone.js";
 import {
@@ -265,5 +266,20 @@ describe("mode helpers", () => {
     // No mode of the other scheme at all.
     const lightOnly = { ...color, modes: [mode("light")] };
     expect(inverseMode(lightOnly, mode("light"))).toBeUndefined();
+  });
+});
+
+describe("the module's runtime", () => {
+  // The Figma plugin bundles this module into its sandbox at es2017. esbuild
+  // lowers syntax to that, but not methods: one of these would be undefined
+  // there, and fail only inside Figma.
+  it("calls no built-in newer than the Figma sandbox has", () => {
+    const dir = new URL(".", import.meta.url);
+    const newer =
+      /\.at\(|Object\.hasOwn|\.replaceAll\(|structuredClone|\.findLast|\.toSorted|\.toReversed|Object\.groupBy/;
+    const offenders = readdirSync(dir)
+      .filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"))
+      .filter((f) => newer.test(readFileSync(new URL(f, dir), "utf8")));
+    expect(offenders).toEqual([]);
   });
 });

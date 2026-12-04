@@ -1,26 +1,30 @@
 /**
  * Plugin sandbox entry. Shows the UI and handles both directions:
- *  - import: parse a theme.json from the UI, create/update variables, and stash
- *    the parametric metadata ($extensions) on the document for later export.
+ *  - import: take a theme.json from the UI, with the modes the user picked, and
+ *    create/update variables (importTheme also stashes the metadata a later
+ *    export needs).
  *  - export: read the variables back into a theme.json and send it to the UI.
  */
 
+import type { ModeFilter } from "@ui-organized/tokens/theme-document";
 import { importTheme } from "./importTheme";
 import { planImport } from "./planImport";
-import { exportTheme, META_KEY } from "./exportTheme";
+import { exportTheme } from "./exportTheme";
 import { insertTables, listCollections } from "./insertTables";
 import type { NameFormat } from "./plan";
-import type { ThemeDoc } from "./types";
 
 figma.showUI(__html__, { width: 380, height: 600, title: "Theme Import / Export" });
 
 interface PreviewMessage {
   type: "preview";
   theme: unknown;
+  /** The modes to import, by group; a group it doesn't name keeps all of its. */
+  filter?: ModeFilter;
 }
 interface ImportMessage {
   type: "import";
   theme: unknown;
+  filter?: ModeFilter;
 }
 interface ExportMessage {
   type: "export";
@@ -79,7 +83,7 @@ figma.ui.onmessage = async (msg: UIMessage) => {
   if (msg.type === "preview") {
     try {
       const theme = validate(msg.theme);
-      const plan = await planImport(theme);
+      const plan = await planImport(theme, { filter: msg.filter });
       figma.ui.postMessage({ type: "planned", plan });
     } catch (err) {
       figma.ui.postMessage({ type: "error", message: err instanceof Error ? err.message : String(err) });
@@ -90,14 +94,7 @@ figma.ui.onmessage = async (msg: UIMessage) => {
   if (msg.type === "import") {
     try {
       const theme = validate(msg.theme);
-      const report = await importTheme(theme);
-      // Stash metadata the variables can't represent, so a later Export round-trips it.
-      if (theme.$extensions) {
-        figma.root.setPluginData(
-          META_KEY,
-          JSON.stringify({ $description: theme.$description, $extensions: theme.$extensions }),
-        );
-      }
+      const report = await importTheme(theme, { filter: msg.filter });
       figma.ui.postMessage({ type: "done", report });
       const { variableCount } = report;
       figma.notify(`Imported ${variableCount} variable${variableCount === 1 ? "" : "s"}.`);
@@ -115,6 +112,7 @@ figma.ui.onmessage = async (msg: UIMessage) => {
         json: result.json,
         warnings: result.warnings,
         inventory: result.inventory,
+        modeOrder: result.modeOrder,
       });
       figma.notify("Exported theme.json from variables.");
     } catch (err) {
@@ -149,17 +147,17 @@ figma.ui.onmessage = async (msg: UIMessage) => {
   }
 };
 
-/** Sanity-check the payload looks like a builder-exported theme.json. */
-function validate(input: unknown): ThemeDoc {
-  if (!input || typeof input !== "object") {
-    throw new Error("That doesn't look like JSON.");
+/**
+ * Sanity-check the payload before the theme-document reader gives its own,
+ * fuller account of anything else wrong with it.
+ */
+function validate(input: unknown): Record<string, unknown> {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    throw new Error("That doesn't look like a theme.json.");
   }
-  const t = input as ThemeDoc;
+  const t = input as { primitive?: { color?: unknown } };
   if (!t.primitive?.color) {
-    throw new Error("Missing `primitive.color` — is this a theme.json exported by the builder?");
+    throw new Error("Missing `primitive.color`: is this a theme.json exported by the Theme Builder?");
   }
-  if (!t.color?.light && !t.color?.dark) {
-    throw new Error("Missing `color.light` / `color.dark`.");
-  }
-  return t;
+  return input as Record<string, unknown>;
 }

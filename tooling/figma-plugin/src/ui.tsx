@@ -22,6 +22,7 @@ import "./ui.css";
 
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ChangeEvent,
@@ -33,6 +34,9 @@ import { createRoot } from "react-dom/client";
 import { Alert, Button, IconProvider, TextArea } from "@ui-organized/react";
 // Registers the Lucide set — the library imports no icon package itself.
 import "@ui-organized/react/icons/lucide";
+import { readDocumentModes, type ModeFilter, type ModeGroup } from "@ui-organized/tokens/theme-document";
+import { SCALE, SEMANTIC, TYPOGRAPHY, modeCounts } from "./collections";
+import type { ImportReport } from "./importTheme";
 import type {
   ChangeStatus,
   CollectionSummary,
@@ -40,21 +44,11 @@ import type {
   InventoryRow,
   NameFormat,
   PlanCell,
+  PlanCollection,
   PlanRow,
 } from "./plan";
 
 type Mode = "import" | "export" | "insert";
-
-interface CollectionReport {
-  name: string;
-  created: number;
-  updated: number;
-}
-interface ImportReport {
-  collections: CollectionReport[];
-  warnings: string[];
-  variableCount: number;
-}
 
 /** Fixed order for the leading collections; anything else sorts after, alphabetical. */
 const COLLECTION_ORDER = ["Primitives", "Semantic", "Scale", "Typography", "Icons"];
@@ -125,12 +119,14 @@ function CellValue({ cell }: { cell?: PlanCell }) {
   );
 }
 
-/** Stable left-to-right order for theme (mode) columns. */
-const MODE_ORDER = ["Light", "Dark", "Value"];
-
-/** The theme columns present in a set of rows, in canonical order. */
-function modeColumns(present: Set<string>): string[] {
-  return MODE_ORDER.filter((m) => present.has(m));
+/**
+ * A collection's mode columns: the modes in the order the theme (or the file)
+ * has them, then any others the rows have, in the order they first appear.
+ */
+function modeColumns(order: readonly string[] | undefined, present: readonly string[]): string[] {
+  const seen = new Set(present);
+  const known = (order ?? []).filter((m) => seen.has(m));
+  return [...known, ...[...seen].filter((m) => !known.includes(m))];
 }
 
 /** Grid template: a name column, then one equal-width column per theme. */
@@ -210,10 +206,13 @@ function TableGroup({
 /** Import preview: every affected variable, grouped by collection, themes in columns. */
 function PreviewTable({
   rows,
+  columns,
   hideUnchanged,
   query,
 }: {
   rows: PlanRow[];
+  /** Each collection's modes, in order. */
+  columns: Record<string, string[]>;
   hideUnchanged: boolean;
   query: string;
 }) {
@@ -225,7 +224,10 @@ function PreviewTable({
   return (
     <div className="table">
       {groups.map(({ collection, rows: group }) => {
-        const modes = modeColumns(new Set(group.flatMap((r) => r.after.map((c) => c.mode))));
+        const modes = modeColumns(
+          columns[collection],
+          group.flatMap((r) => r.after.map((c) => c.mode)),
+        );
         const cols = gridTemplate(modes);
         return (
           <TableGroup collection={collection} count={group.length} modes={modes} key={collection}>
@@ -250,14 +252,26 @@ function PreviewTable({
 }
 
 /** Export listing: every exported variable and its resolved value(s), themes in columns. */
-function InventoryTable({ rows, query }: { rows: InventoryRow[]; query: string }) {
+function InventoryTable({
+  rows,
+  columns,
+  query,
+}: {
+  rows: InventoryRow[];
+  /** Each collection's Figma modes, in order. */
+  columns: Record<string, string[]>;
+  query: string;
+}) {
   const visible = rows.filter((r) => matchesQuery(r.name, query));
   const groups = groupByCollection(visible);
   if (groups.length === 0) return <p className="table__empty">No variables match.</p>;
   return (
     <div className="table">
       {groups.map(({ collection, rows: group }) => {
-        const modes = modeColumns(new Set(group.flatMap((r) => r.cells.map((c) => c.mode))));
+        const modes = modeColumns(
+          columns[collection],
+          group.flatMap((r) => r.cells.map((c) => c.mode)),
+        );
         const cols = gridTemplate(modes);
         return (
           <TableGroup collection={collection} count={group.length} modes={modes} key={collection}>
@@ -282,6 +296,110 @@ function InventoryTable({ rows, query }: { rows: InventoryRow[]; query: string }
         );
       })}
     </div>
+  );
+}
+
+/** "a, b and c". */
+function listed(items: readonly string[]): string {
+  return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+/** The groups of a theme.json with modes to choose from, or null for one without. */
+function choosableGroups(json: string): ModeGroup[] | null {
+  if (!json.trim()) return null;
+  try {
+    const doc = JSON.parse(json) as Record<string, unknown>;
+    const { version, groups } = readDocumentModes(doc);
+    // A Light/Dark theme imports as it always has.
+    return version === 2 ? groups.filter((g) => g.modes.length > 1) : null;
+  } catch {
+    // Preview reports what's wrong with it.
+    return null;
+  }
+}
+
+/** The filter the picker's unticked modes make: only groups with something left out. */
+function filterFor(groups: readonly ModeGroup[], excluded: Record<string, string[]>): ModeFilter {
+  const filter: Record<string, string[]> = {};
+  for (const g of groups) {
+    const out = excluded[g.id] ?? [];
+    if (out.length) filter[g.id] = g.modes.map((m) => m.id).filter((id) => !out.includes(id));
+  }
+  return filter;
+}
+
+/**
+ * Which modes of a theme with mode groups to import. Every mode by default; a
+ * group's default mode can't be left out, since the others are written
+ * against it. Below, how many Figma modes each collection would get.
+ */
+function ModePicker({
+  groups,
+  excluded,
+  counts,
+  onToggle,
+}: {
+  groups: ModeGroup[];
+  excluded: Record<string, string[]>;
+  counts: Record<string, number> | null;
+  onToggle: (group: string, mode: string) => void;
+}) {
+  return (
+    <fieldset className="modes">
+      <legend className="modes__legend">Modes to import</legend>
+      {groups.map((g) => (
+        <div className="modes__group" key={g.id}>
+          <span className="modes__name">{g.name}</span>
+          <div className="modes__options">
+            {g.modes.map((m) => {
+              const isDefault = m.id === g.default;
+              return (
+                <label className="modes__option" key={m.id}>
+                  <input
+                    type="checkbox"
+                    checked={isDefault || !(excluded[g.id] ?? []).includes(m.id)}
+                    disabled={isDefault}
+                    onChange={() => onToggle(g.id, m.id)}
+                  />
+                  {m.name}
+                  {isDefault && <span className="modes__default">default</span>}
+                </label>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+      {counts && (
+        <p className="modes__counts">
+          Figma modes per collection:{" "}
+          {[SEMANTIC, SCALE, TYPOGRAPHY].map((c) => `${c} ${counts[c] ?? 1}`).join(" · ")}. A plan that
+          allows fewer imports the default first and lists what it skipped.
+        </p>
+      )}
+    </fieldset>
+  );
+}
+
+/** What the import does to each collection's modes, when it does more than fill them in. */
+function ModeChanges({ collections }: { collections: PlanCollection[] }) {
+  const lines = collections.flatMap((c) => {
+    const parts: string[] = [];
+    if (c.added.length) parts.push(`adds ${listed(c.added)}`);
+    if (c.renamed.length) parts.push(`renames ${listed(c.renamed.map(([from, to]) => `${from} → ${to}`))}`);
+    if (c.extra.length) {
+      parts.push(`keeps ${listed(c.extra)}, which the theme doesn't have`);
+    }
+    return parts.length ? [`${c.name} ${listed(parts)}.`] : [];
+  });
+  if (!lines.length) return null;
+  return (
+    <Alert variant="info" title="Modes">
+      <ul className="app__warnings">
+        {lines.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+    </Alert>
   );
 }
 
@@ -319,6 +437,9 @@ function App() {
   const [exportJson, setExportJson] = useState("");
   const [exportWarnings, setExportWarnings] = useState<string[]>([]);
   const [inventory, setInventory] = useState<InventoryRow[]>([]);
+  const [exportColumns, setExportColumns] = useState<Record<string, string[]>>({});
+  // Modes unticked in the picker, by group.
+  const [excluded, setExcluded] = useState<Record<string, string[]>>({});
   const [copied, setCopied] = useState(false);
   const [collections, setCollections] = useState<CollectionSummary[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -326,9 +447,26 @@ function App() {
   const [nameFormat, setNameFormat] = useState<NameFormat>("figma");
   const [inserted, setInserted] = useState<number | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  // The parsed theme captured at preview time — Apply reuses it, so the diff the
-  // user saw and what gets written can't drift apart from a later text edit.
+  // The parsed theme and modes captured at preview time — Apply reuses them, so
+  // the diff the user saw and what gets written can't drift apart from a later edit.
   const pendingTheme = useRef<unknown>(null);
+  const pendingFilter = useRef<ModeFilter>({});
+
+  const groups = useMemo(() => choosableGroups(json), [json]);
+  const filter = useMemo(() => (groups ? filterFor(groups, excluded) : {}), [groups, excluded]);
+  const counts = useMemo(() => {
+    if (!groups) return null;
+    try {
+      return modeCounts(JSON.parse(json), filter);
+    } catch {
+      return null;
+    }
+  }, [groups, json, filter]);
+  const toggleMode = (group: string, mode: string) =>
+    setExcluded((prev) => {
+      const out = prev[group] ?? [];
+      return { ...prev, [group]: out.includes(mode) ? out.filter((m) => m !== mode) : [...out, mode] };
+    });
 
   // Results streamed back from the sandbox (code.ts).
   useEffect(() => {
@@ -350,6 +488,7 @@ function App() {
         setExportJson(msg.json as string);
         setExportWarnings((msg.warnings as string[]) ?? []);
         setInventory((msg.inventory as InventoryRow[]) ?? []);
+        setExportColumns((msg.modeOrder as Record<string, string[]>) ?? {});
         setError(null);
       } else if (msg.type === "collections") {
         // Collections start unchecked — the user opts in to what they insert.
@@ -396,6 +535,7 @@ function App() {
 
   const loadFile = async (file: File) => {
     setJson(await file.text());
+    setExcluded({});
     setFilename(file.name);
     setError(null);
     resetPreview();
@@ -422,15 +562,19 @@ function App() {
     const theme = parseJson();
     if (theme === undefined) return;
     pendingTheme.current = theme;
+    pendingFilter.current = filter;
     setBusy(true);
-    parent.postMessage({ pluginMessage: { type: "preview", theme } }, "*");
+    parent.postMessage({ pluginMessage: { type: "preview", theme, filter } }, "*");
   };
 
   const onApply = () => {
     if (pendingTheme.current == null) return;
     setError(null);
     setBusy(true);
-    parent.postMessage({ pluginMessage: { type: "import", theme: pendingTheme.current } }, "*");
+    parent.postMessage(
+      { pluginMessage: { type: "import", theme: pendingTheme.current, filter: pendingFilter.current } },
+      "*",
+    );
   };
 
   const switchMode = (m: Mode) => {
@@ -564,12 +708,18 @@ function App() {
                 </ul>
               </Alert>
             )}
+            {!applied && <ModeChanges collections={plan.collections} />}
             {error && (
               <Alert variant="error" title="Something went wrong">
                 {error}
               </Alert>
             )}
-            <PreviewTable rows={plan.rows} hideUnchanged={hideUnchanged} query={query} />
+            <PreviewTable
+              rows={plan.rows}
+              columns={Object.fromEntries(plan.collections.map((c) => [c.name, c.modes]))}
+              hideUnchanged={hideUnchanged}
+              query={query}
+            />
           </div>
         </div>
       </IconProvider>
@@ -678,6 +828,10 @@ function App() {
               }}
             />
 
+            {groups && groups.length > 0 && (
+              <ModePicker groups={groups} excluded={excluded} counts={counts} onToggle={toggleMode} />
+            )}
+
             {json.trim() && (
               <div className="app__actions">
                 <Button intent="primary" onClick={onPreview} disabled={busy}>
@@ -771,7 +925,7 @@ function App() {
 
                 {inventory.length > 0 && (
                   <div className="table-scroll">
-                    <InventoryTable rows={inventory} query={query} />
+                    <InventoryTable rows={inventory} columns={exportColumns} query={query} />
                   </div>
                 )}
               </div>

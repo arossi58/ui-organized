@@ -582,3 +582,63 @@ body {
 .arrow {
   color: var(--color-content-secondary);
 }
+
+/* ── Mode picker (themes with mode groups) ────────────────────────────────── */
+
+.modes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-02, 8px);
+  margin: 0;
+  padding: var(--spacing-space-03, 12px);
+  border: 1px solid var(--color-border-secondary);
+  border-radius: var(--border-radius-04, 8px);
+  min-width: 0;
+}
+
+.modes__legend {
+  padding: 0 var(--spacing-space-01, 4px);
+  font-size: var(--type-size-caption, 12px);
+  font-weight: var(--type-weight-body-strong, 600);
+  color: var(--color-content-secondary);
+}
+
+.modes__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-01, 4px);
+}
+
+.modes__name {
+  font-size: var(--type-size-body-medium, 14px);
+  font-weight: var(--type-weight-body-strong, 600);
+  color: var(--color-content-primary);
+}
+
+.modes__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-01, 4px) var(--spacing-space-03, 12px);
+}
+
+.modes__option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-space-01, 4px);
+  font-size: var(--type-size-body-medium, 14px);
+  color: var(--color-content-primary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.modes__default {
+  font-size: var(--type-size-caption, 12px);
+  color: var(--color-content-tertiary);
+}
+
+.modes__counts {
+  margin: 0;
+  font-size: var(--type-size-caption, 12px);
+  line-height: 1.5;
+  color: var(--color-content-secondary);
+}

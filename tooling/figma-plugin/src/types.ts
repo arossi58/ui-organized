@@ -1,7 +1,6 @@
 /**
- * Minimal view of the DTCG `theme.json` the theme builder exports
- * (apps/marketing/.../utils/buildConfig.ts is the contract owner). Only the
- * parts the plugin consumes are typed; everything is read defensively.
+ * The DTCG shapes the plugin walks. The theme.json format itself, modes and
+ * all, is read by `@ui-organized/tokens/theme-document`.
  */
 
 export interface DtcgToken {
@@ -24,24 +23,6 @@ export interface IconsConfig {
   baseSize?: number;
   /** Stroke width at the reference size. */
   baseStroke?: number;
-}
-
-export interface ThemeDoc {
-  $description?: string;
-  /** Used global color steps: primitive.color.<group>.<step> → { $value: "#hex" } */
-  primitive?: { color?: Record<string, Record<string, DtcgToken>> };
-  /** Semantic colors per mode; each $value is an alias `{primitive.color.…}` or a raw literal. */
-  color?: { light?: Record<string, DtcgNode>; dark?: Record<string, DtcgNode> };
-  /** Typography: font (fontFamily), weight (fontWeight), size + leading (dimension). */
-  type?: Record<string, DtcgNode>;
-  spacing?: Record<string, DtcgNode>;
-  "border-radius"?: Record<string, DtcgNode>;
-  component?: Record<string, DtcgNode>;
-  /** Fixed layout sizes (`dimension.01…12`) — the sidebar rail, min-heights, etc. */
-  dimension?: Record<string, DtcgNode>;
-  $extensions?: {
-    "com.ui-organized.theme-builder"?: { icons?: IconsConfig };
-  };
 }
 
 /** Narrow a node to a leaf token (has a `$value`). */

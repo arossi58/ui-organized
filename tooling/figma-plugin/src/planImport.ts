@@ -1,28 +1,20 @@
 /**
  * Read-only dry run for importTheme: given a parsed theme.json, work out which
- * variables would be created, overwritten, or left unchanged — without mutating
- * anything. The result drives the import preview table in the UI ("what WILL be
- * added and overwritten"), and Apply then runs the real importTheme.
+ * variables would be created, overwritten, or left unchanged, and which modes
+ * each collection would get, without mutating anything. The result drives the
+ * import preview ("what WILL be added and overwritten"), and Apply then runs
+ * the real importTheme.
  *
- * This deliberately mirrors importTheme's traversal (same collections, names,
- * types, alias resolution) so the preview matches what Apply does. It does NOT
- * touch scopes, modes, or values — it only reads existing variables to compute
- * each row's `before`, and re-derives each `after` from the incoming theme.
+ * It reads the same `importModel` and `reconcileModes` importTheme applies, so
+ * the preview can't drift from what Apply does. The one thing it can't know is
+ * a plan's mode limit: Figma only says so when a mode is added.
  */
 
-import { adjustStrokeWidth, shouldAdjustStroke } from "@ui-organized/utils";
-import { parseColor, rgbaToCss, toFloat, type RGBA } from "./color";
-import type { ChangeStatus, ImportPlan, PlanCell, PlanRow } from "./plan";
-import { flattenTokens, type DtcgToken, type DtcgNode, type ThemeDoc } from "./types";
-
-const PRIMITIVES = "Primitives";
-const SEMANTIC = "Semantic";
-const SCALE = "Scale";
-const TYPOGRAPHY = "Typography";
-const ICONS = "Icons";
-
-const ICON_SIZES = [12, 16, 20, 24, 32, 40, 48, 64];
-const ALIAS_RE = /^\{primitive\.color\.([^.]+)\.([^.}]+)\}$/;
+import type { ModeFilter } from "@ui-organized/tokens/theme-document";
+import { rgbaToCss } from "./color";
+import { importModel, type ValueSpec } from "./collections";
+import type { ChangeStatus, ImportPlan, PlanCell, PlanCollection, PlanRow } from "./plan";
+import { MODES_KEY, parseStoredModes, reconcileModes } from "./reconcileModes";
 
 function isAlias(v: VariableValue): v is VariableAlias {
   return typeof v === "object" && v !== null && (v as { type?: string }).type === "VARIABLE_ALIAS";
@@ -46,14 +38,15 @@ function cellsEqual(a: PlanCell[], b: PlanCell[]): boolean {
   return a.every((c, i) => c.mode === b[i]!.mode && normDisplay(c.display) === normDisplay(b[i]!.display));
 }
 
-export async function planImport(theme: ThemeDoc): Promise<ImportPlan> {
-  const warnings: string[] = [];
+export async function planImport(theme: unknown, options: { filter?: ModeFilter } = {}): Promise<ImportPlan> {
+  const model = importModel(theme, options);
+  const warnings = [...model.warnings];
   const rows: PlanRow[] = [];
+  const planned: PlanCollection[] = [];
 
   // Index existing collections + variables once (read-only).
   const collections = await figma.variables.getLocalVariableCollectionsAsync();
   const colByName = new Map(collections.map((c) => [c.name, c] as const));
-  const colById = new Map(collections.map((c) => [c.id, c] as const));
   const colDefaultMode = new Map(collections.map((c) => [c.id, c.defaultModeId] as const));
   const allVars = await figma.variables.getLocalVariablesAsync();
   const byId = new Map(allVars.map((v) => [v.id, v] as const));
@@ -66,11 +59,6 @@ export async function planImport(theme: ThemeDoc): Promise<ImportPlan> {
     }
     m.set(v.name, v);
   }
-
-  const existingVar = (collection: string, name: string): Variable | undefined => {
-    const c = colByName.get(collection);
-    return c ? varsByCollection.get(c.id)?.get(name) : undefined;
-  };
 
   /** Resolve a stored variable value to a CSS color, following aliases. */
   const resolveColorCss = (val: VariableValue | undefined, depth = 0): string | null => {
@@ -85,192 +73,98 @@ export async function planImport(theme: ThemeDoc): Promise<ImportPlan> {
     return null;
   };
 
-  /**
-   * Resolve a stored value into a display cell: an alias keeps the referenced
-   * token's name (and resolves the hex behind it for the swatch/tooltip); a raw
-   * color just carries its hex.
-   */
-  const resolveColorCell = (val: VariableValue | undefined): { color?: string; token?: string } => {
-    if (val === undefined) return {};
-    if (isAlias(val)) {
-      const target = byId.get(val.id);
-      if (!target) return {};
-      const mode = colDefaultMode.get(target.variableCollectionId);
-      const color = resolveColorCss(mode ? target.valuesByMode[mode] : undefined) ?? undefined;
-      return { color, token: target.name };
+  /** A stored value as a display cell: an alias shows the token it names, a colour its hex. */
+  const beforeCell = (mode: string, val: VariableValue | undefined, kind: PlanRow["kind"]): PlanCell => {
+    if (val === undefined) return { mode, display: "—" };
+    if (kind === "color") {
+      if (isAlias(val)) {
+        const target = byId.get(val.id);
+        const color = resolveColorCss(val) ?? undefined;
+        return target ? { mode, display: target.name, color, token: target.name } : { mode, display: "—" };
+      }
+      const color = isRgba(val) ? rgbaToCss(val) : undefined;
+      return { mode, display: color ?? "—", color };
     }
-    if (isRgba(val)) return { color: rgbaToCss(val) };
-    return {};
+    if (kind === "number") return { mode, display: typeof val === "number" ? fmtNum(val) : "—" };
+    return { mode, display: typeof val === "string" ? val : "—" };
+  };
+
+  /** An incoming value as a display cell. */
+  const afterCell = (mode: string, value: ValueSpec): PlanCell => {
+    switch (value.kind) {
+      case "alias": {
+        const color = rgbaToCss(value.fallback);
+        return { mode, display: value.target, color, token: value.target };
+      }
+      case "color": {
+        const color = rgbaToCss(value.value);
+        return { mode, display: color, color };
+      }
+      case "float":
+        return { mode, display: fmtNum(value.value) };
+      case "string":
+        return { mode, display: value.value };
+    }
   };
 
   const statusOf = (before: PlanCell[] | null, after: PlanCell[]): ChangeStatus =>
     before === null ? "add" : cellsEqual(before, after) ? "unchanged" : "update";
 
-  /**
-   * Push a color row. `beforeModeId` maps an after-cell's mode label to the
-   * existing variable's matching mode id (single-mode collections ignore the
-   * label and use the collection default).
-   */
-  const colorRow = (
-    collection: string,
-    name: string,
-    after: PlanCell[],
-    beforeModeId: (mode: string, existing: Variable) => string | undefined,
-  ) => {
-    const ex = existingVar(collection, name);
-    if (ex && ex.resolvedType !== "COLOR") {
-      warnings.push(`Skipped "${collection} / ${name}": exists as ${ex.resolvedType}, expected COLOR.`);
-      return;
-    }
-    const before = ex
-      ? after.map((cell): PlanCell => {
-          const mid = beforeModeId(cell.mode, ex);
-          const r = mid ? resolveColorCell(ex.valuesByMode[mid]) : {};
-          return { mode: cell.mode, display: r.token ?? r.color ?? "—", color: r.color, token: r.token };
-        })
-      : null;
-    rows.push({ collection, name, kind: "color", status: statusOf(before, after), before: before ?? [], after });
-  };
+  const KIND = { COLOR: "color", FLOAT: "number", STRING: "string" } as const;
 
-  const floatRow = (collection: string, name: string, num: number) => {
-    const ex = existingVar(collection, name);
-    if (ex && ex.resolvedType !== "FLOAT") {
-      warnings.push(`Skipped "${collection} / ${name}": exists as ${ex.resolvedType}, expected FLOAT.`);
-      return;
-    }
-    const after: PlanCell[] = [{ mode: "Value", display: fmtNum(num) }];
-    let before: PlanCell[] | null = null;
-    if (ex) {
-      const cur = ex.valuesByMode[colDefaultMode.get(ex.variableCollectionId)!];
-      before = [{ mode: "Value", display: typeof cur === "number" ? fmtNum(cur) : "—" }];
-    }
-    rows.push({ collection, name, kind: "number", status: statusOf(before, after), before: before ?? [], after });
-  };
+  for (const spec of model.collections) {
+    const existing = colByName.get(spec.name);
+    const { actions, extra } = reconcileModes(
+      existing?.modes.map((m) => ({ modeId: m.modeId, name: m.name })) ?? [],
+      existing ? parseStoredModes(existing.getPluginData(MODES_KEY)) : undefined,
+      spec.modes,
+      model.groups,
+      spec.deps,
+    );
+    // A new collection starts with one placeholder mode, which its first mode takes.
+    const added = actions.filter((a) => a.kind === "add").slice(existing ? 0 : 1);
+    planned.push({
+      name: spec.name,
+      modes: spec.modes.map((m) => m.name),
+      added: added.map((a) => a.spec.name),
+      renamed: actions.flatMap((a) => (a.kind === "rename" ? [[a.from, a.spec.name] as [string, string]] : [])),
+      extra: extra.map((m) => m.name),
+    });
+    const modeIdFor = new Map(
+      actions.flatMap((a) => (a.kind === "add" ? [] : [[a.spec.key, a.modeId] as const])),
+    );
 
-  const stringRow = (collection: string, name: string, value: string) => {
-    const ex = existingVar(collection, name);
-    if (ex && ex.resolvedType !== "STRING") {
-      warnings.push(`Skipped "${collection} / ${name}": exists as ${ex.resolvedType}, expected STRING.`);
-      return;
-    }
-    const after: PlanCell[] = [{ mode: "Value", display: value }];
-    let before: PlanCell[] | null = null;
-    if (ex) {
-      const cur = ex.valuesByMode[colDefaultMode.get(ex.variableCollectionId)!];
-      before = [{ mode: "Value", display: typeof cur === "string" ? cur : "—" }];
-    }
-    rows.push({ collection, name, kind: "string", status: statusOf(before, after), before: before ?? [], after });
-  };
-
-  // ─── 1. Primitives ──────────────────────────────────────────────────────────
-  const primValue = new Map<string, RGBA>(); // "group.step" → incoming color (for semantic aliases)
-  const primDefaultMode = (_mode: string, ex: Variable) => colDefaultMode.get(ex.variableCollectionId);
-  for (const [group, steps] of Object.entries(theme.primitive?.color ?? {})) {
-    for (const [step, token] of Object.entries(steps)) {
-      const rgba = parseColor(String(token.$value));
-      if (!rgba) {
-        warnings.push(`Bad primitive color ${group}.${step}: "${token.$value}".`);
+    for (const variable of spec.variables) {
+      const kind = KIND[variable.type];
+      const ex = existing ? varsByCollection.get(existing.id)?.get(variable.name) : undefined;
+      if (ex && ex.resolvedType !== variable.type) {
+        warnings.push(`Skipped "${spec.name} / ${variable.name}": exists as ${ex.resolvedType}, expected ${variable.type}.`);
         continue;
       }
-      primValue.set(`${group}.${step}`, rgba);
-      const css = rgbaToCss(rgba);
-      colorRow(PRIMITIVES, `${group}/${step}`, [{ mode: "Value", display: css, color: css }], primDefaultMode);
-    }
-  }
-
-  // ─── 2. Semantic (Light / Dark, aliasing Primitives) ─────────────────────────
-  const semCol = colByName.get(SEMANTIC);
-  const semModeId = (label: string) =>
-    semCol?.modes.find((m) => m.name.toLowerCase() === label)?.modeId;
-  const lightId = semModeId("light");
-  const darkId = semModeId("dark");
-  const semBeforeMode = (mode: string) => (mode === "Light" ? lightId : darkId);
-
-  const merged = new Map<string, { light?: DtcgToken; dark?: DtcgToken }>();
-  const collect = (node: Record<string, DtcgNode> | undefined, mode: "light" | "dark") => {
-    for (const { path, token } of flattenTokens(node)) {
-      let e = merged.get(path);
-      if (!e) {
-        e = {};
-        merged.set(path, e);
-      }
-      e[mode] = token;
-    }
-  };
-  collect(theme.color?.light, "light");
-  collect(theme.color?.dark, "dark");
-
-  const semanticCell = (label: string, token: DtcgToken | undefined, path: string): PlanCell | null => {
-    if (!token) return null;
-    const raw = String(token.$value);
-    const alias = ALIAS_RE.exec(raw);
-    if (alias) {
-      // Show the referenced primitive token (its Figma variable name), not the hex.
-      const tokenName = `${alias[1]}/${alias[2]}`;
-      const rgba = primValue.get(`${alias[1]}.${alias[2]}`);
-      const css = rgba ? rgbaToCss(rgba) : undefined;
-      if (!css) warnings.push(`Unresolved alias "${raw}" for ${path}.`);
-      return { mode: label, display: tokenName, color: css, token: tokenName };
-    }
-    const rgba = parseColor(raw);
-    const css = rgba ? rgbaToCss(rgba) : undefined;
-    if (!css) warnings.push(`Unparseable color "${raw}" for ${path}.`);
-    return { mode: label, display: css ?? raw, color: css };
-  };
-
-  for (const [path, { light, dark }] of merged) {
-    const after: PlanCell[] = [];
-    const lc = semanticCell("Light", light, path);
-    const dc = semanticCell("Dark", dark, path);
-    if (lc) after.push(lc);
-    if (dc) after.push(dc);
-    if (after.length === 0) continue;
-    colorRow(SEMANTIC, path, after, semBeforeMode);
-  }
-
-  // ─── 3. Scale (spacing / radius / dimension / component) ─────────────────────
-  const planDimensions = (node: Record<string, DtcgNode> | undefined, prefix: string) => {
-    for (const { path, token } of flattenTokens(node)) {
-      const num = toFloat(token.$value);
-      if (num === null) {
-        warnings.push(`Bad dimension ${prefix}${path}: "${token.$value}".`);
-        continue;
-      }
-      floatRow(SCALE, `${prefix}${path}`, num);
-    }
-  };
-  planDimensions(theme.spacing, "spacing/");
-  planDimensions(theme["border-radius"], "radius/");
-  planDimensions(theme.dimension, "dimension/");
-  planDimensions(theme.component, "component/");
-
-  // ─── 4. Typography ───────────────────────────────────────────────────────────
-  for (const { path, token } of flattenTokens(theme.type)) {
-    if (token.$type === "fontFamily") {
-      stringRow(TYPOGRAPHY, path, String(token.$value));
-      continue;
-    }
-    const num = toFloat(token.$value);
-    if (num === null) {
-      warnings.push(`Bad typography value ${path}: "${token.$value}".`);
-      continue;
-    }
-    floatRow(TYPOGRAPHY, path, num);
-  }
-
-  // ─── 5. Icons (materialised size → stroke pairs) ─────────────────────────────
-  const icons = theme.$extensions?.["com.ui-organized.theme-builder"]?.icons;
-  if (icons && shouldAdjustStroke(!!icons.strokeAdjustment, icons.style ?? "outline")) {
-    const baseSize = icons.baseSize ?? 24;
-    const baseStroke = icons.baseStroke ?? 2;
-    for (const size of ICON_SIZES) {
-      floatRow(ICONS, `${size}px/size`, size);
-      floatRow(ICONS, `${size}px/stroke`, adjustStrokeWidth(size, baseStroke, baseSize));
+      const after = spec.modes.flatMap((m) =>
+        variable.values[m.key] ? [afterCell(m.name, variable.values[m.key]!)] : [],
+      );
+      if (!after.length) continue;
+      const before = ex
+        ? after.map((cell) => {
+            const mode = spec.modes.find((m) => m.name === cell.mode)!;
+            const modeId = modeIdFor.get(mode.key);
+            return beforeCell(cell.mode, modeId ? ex.valuesByMode[modeId] : undefined, kind);
+          })
+        : null;
+      rows.push({
+        collection: spec.name,
+        name: variable.name,
+        kind,
+        status: statusOf(before, after),
+        before: before ?? [],
+        after,
+      });
     }
   }
 
   const counts = { add: 0, update: 0, unchanged: 0, total: rows.length };
   for (const r of rows) counts[r.status]++;
 
-  return { rows, warnings, counts };
+  return { rows, warnings, counts, collections: planned };
 }
