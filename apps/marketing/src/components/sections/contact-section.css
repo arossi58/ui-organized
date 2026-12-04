@@ -4,16 +4,17 @@
  * consumes design-system tokens so it re-themes with the rest of the site.
  */
 
-.contact-section {
+.contact-section.block-section {
   background: var(--color-surface-base);
 }
 
-/* Narrow the shared page wrap down to a single readable form column, set on a
+/* A single readable form column, centred in the section's column and set on a
    surface-primary panel like the roadmap board. The max-width grows by the
    padding so the form column itself stays 600px. */
 .contact-section__wrap {
   --contact-panel-pad: var(--spacing-space-08);
   max-width: calc(600px + 2 * var(--contact-panel-pad));
+  margin-inline: auto;
   padding: var(--contact-panel-pad);
   background: var(--color-surface-primary);
   border-radius: var(--border-radius-08);
@@ -25,24 +26,31 @@
   }
 }
 
-.contact-section__header {
+/* The header is a SectionHeader in the editorial serif. `font: inherit` clears
+   its text classes first. */
+.contact-section .contact-section__header {
   margin-bottom: var(--spacing-space-08);
 }
 
-.contact-section__title {
+.contact-section__header > .section-header__heading {
+  gap: var(--spacing-space-04);
+}
+
+.contact-section__header .section-header__title {
+  font: inherit;
   font-family: var(--font-display);
   font-weight: 600;
   font-size: clamp(32px, 5vw, 48px);
   line-height: 1.2;
   color: var(--site-ink);
-  margin: 0 0 var(--spacing-space-04);
 }
 
-.contact-section__sub {
-  color: var(--site-ink-soft);
+.contact-section__header .section-header__description {
+  max-width: none;
+  font: inherit;
   font-size: 16px;
   line-height: 1.5;
-  margin: 0;
+  color: var(--site-ink-soft);
 }
 
 /* ─── Form layout ─────────────────────────────────────────────────────────── */

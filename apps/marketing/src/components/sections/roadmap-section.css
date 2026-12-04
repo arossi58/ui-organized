@@ -4,35 +4,37 @@
  * Branding mockup: editorial serif title + invite copy on the left, a live
  * "last updated" status badge on the right.
  */
-.roadmap-section {
+.roadmap-section.block-section {
   background: var(--color-surface-base);
 }
 
-/* Header row: intro on the left, the freshness badge pinned top-right. */
-.roadmap-section__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+/* Header row: a SectionHeader, intro on the left and the freshness badge (its
+   actions) pinned top-right, held to the site's spacing rather than its own. */
+.roadmap-section .roadmap-section__head {
+  flex-wrap: nowrap;
   gap: var(--spacing-space-06);
   margin-bottom: var(--spacing-space-08);
 }
 
-.roadmap-section__intro {
+.roadmap-section__head > .section-header__heading {
   flex: 1;
-  min-width: 0;
+  gap: var(--spacing-space-03);
 }
 
-/* The mockup's title is the brand display serif, not the Roboto section title. */
-.roadmap-section__title {
+/* The mockup's title is the brand display serif. `font: inherit` clears the
+   header's text class first, here and on the lede. */
+.roadmap-section__head .section-header__title {
+  font: inherit;
   font-family: var(--font-display);
   font-weight: 600;
   font-size: clamp(34px, 4.6vw, 48px);
   line-height: 1.15;
-  margin-bottom: var(--spacing-space-03);
+  color: var(--site-ink);
 }
 
-.roadmap-section__lede {
-  margin: 0;
+.roadmap-section__head .section-header__description {
+  max-width: none;
+  font: inherit;
   font-size: var(--type-size-body-large);
   line-height: 1.5;
   color: var(--site-ink);
@@ -50,7 +52,7 @@
 }
 
 @media (max-width: 720px) {
-  .roadmap-section__head {
+  .roadmap-section .roadmap-section__head {
     flex-direction: column;
     gap: var(--spacing-space-04);
   }
@@ -62,7 +64,7 @@
    than the viewport. `min-height: 0` on each link of the chain is what lets the
    inner scroll areas shrink instead of forcing the section to expand. */
 @media (min-width: 861px) {
-  .roadmap-section {
+  .roadmap-section.block-section {
     display: flex;
     flex-direction: column;
     /* Fill exactly one screen (never more) so the board has a definite height
@@ -74,12 +76,14 @@
     overflow: hidden;
   }
 
-  .roadmap-section > .wrap {
+  .roadmap-section > .block-section__inner {
     display: flex;
     flex-direction: column;
     flex: 1;
     min-height: 0;
-    width: 100%;
+    /* Its auto margins centre it, so it doesn't stretch, and its gutter sits
+       outside its width (content-box): the section's width less the gutter. */
+    width: calc(100% - 2 * var(--section-px));
   }
 
   .roadmap-section__board {

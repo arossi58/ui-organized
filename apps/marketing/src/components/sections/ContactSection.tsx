@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Alert, Button, Input, TextArea } from "@ui-organized/react";
+import { Alert, Button, Input, SectionHeader, TextArea } from "@ui-organized/react";
+import { Section } from "@ui-organized/react-blocks";
 import { Reveal } from "../Reveal";
 import { Turnstile } from "./Turnstile";
 import {
@@ -118,16 +119,13 @@ export function ContactSection() {
   }
 
   return (
-    <section className="section contact-section" id="contact">
-      <Reveal className="wrap contact-section__wrap">
-        <header className="contact-section__header">
-          <h2 className="contact-section__title">We&rsquo;d like to hear from you</h2>
-          <p className="contact-section__sub">
-            Feedback and ideas are welcome, and they shape what gets built next.
-            We&rsquo;re also looking for designers and developers who want to
-            help.
-          </p>
-        </header>
+    <Section tone="none" padding="none" className="site-section contact-section" id="contact">
+      <Reveal className="contact-section__wrap">
+        <SectionHeader
+          className="contact-section__header"
+          title="We’d like to hear from you"
+          description="Feedback and ideas are welcome, and they shape what gets built next. We’re also looking for designers and developers who want to help."
+        />
 
         <form className="contact-form" onSubmit={handleSubmit} noValidate>
           {status === "success" && (
@@ -240,6 +238,6 @@ export function ContactSection() {
           </p>
         </form>
       </Reveal>
-    </section>
+    </Section>
   );
 }

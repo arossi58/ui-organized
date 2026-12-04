@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Avatar, Icon, Tooltip } from "@ui-organized/react";
+import { Avatar, Icon, SectionHeader, Tooltip } from "@ui-organized/react";
+import { Container, Section } from "@ui-organized/react-blocks";
 import { Reveal } from "../Reveal";
 import { CONTRIBUTE_EVENT, CONTRIBUTORS, avatarSrc, type Contributor } from "../../lib/contributors";
 import "./contributors-section.css";
@@ -63,19 +64,32 @@ export function ContributorsSection() {
   }, [cols]);
 
   return (
-    <section className="section contributors-section" id="contributors">
-      <div className="wrap">
+    // Full width, so the grid can run to the section's edges; the header keeps
+    // to the wrap in a Container of its own.
+    <Section
+      tone="none"
+      padding="none"
+      width="full"
+      className="site-section contributors-section"
+      id="contributors"
+    >
+      <Container>
         <Reveal>
-          <h2 className="section-title contributors-section__title">The people making it happen</h2>
-          <p className="contributors-section__lede">
-            Everyone who has designed, built, or written part of ui-organized.
-            Want to see yourself here?{" "}
-            <a className="contributors-section__link" href="#contact" onClick={announceContribute}>
-              Get in touch below.
-            </a>
-          </p>
+          <SectionHeader
+            className="contributors-section__head"
+            title="The people making it happen"
+            description={
+              <>
+                Everyone who has designed, built, or written part of ui-organized.
+                Want to see yourself here?{" "}
+                <a className="contributors-section__link" href="#contact" onClick={announceContribute}>
+                  Get in touch below.
+                </a>
+              </>
+            }
+          />
         </Reveal>
-      </div>
+      </Container>
 
       <div
         ref={gridRef}
@@ -114,6 +128,6 @@ export function ContributorsSection() {
           ),
         )}
       </div>
-    </section>
+    </Section>
   );
 }

@@ -1,3 +1,5 @@
+import { SectionHeader } from "@ui-organized/react";
+import { Section } from "@ui-organized/react-blocks";
 import { Reveal } from "../Reveal";
 import { RoadmapBoard } from "../roadmap/RoadmapBoard";
 import { SyncStatus } from "../roadmap/SyncStatus";
@@ -17,31 +19,32 @@ export function RoadmapSection() {
   const hasData = roadmap.status === "ready" && roadmap.data && !isRoadmapEmpty(roadmap.data);
 
   return (
-    <section className="section roadmap-section" id="roadmap">
-      <div className="wrap">
-        <Reveal>
-          <div className="roadmap-section__head">
-            <div className="roadmap-section__intro">
-              <h2 className="section-title roadmap-section__title">What we’re working on</h2>
-              <p className="roadmap-section__lede">
-                What we have in progress, pulled from our GitHub board. If you
-                want to help with something here, or have an idea that
-                isn&rsquo;t on it,{" "}
-                <a className="roadmap-section__link" href="#contact">
-                  tell us below.
-                </a>
-              </p>
-            </div>
-            {hasData && roadmap.data && (
+    <Section tone="none" padding="none" className="site-section roadmap-section" id="roadmap">
+      <Reveal>
+        <SectionHeader
+          className="roadmap-section__head"
+          title="What we’re working on"
+          description={
+            <>
+              What we have in progress, pulled from our GitHub board. If you
+              want to help with something here, or have an idea that
+              isn&rsquo;t on it,{" "}
+              <a className="roadmap-section__link" href="#contact">
+                tell us below.
+              </a>
+            </>
+          }
+          actions={
+            hasData && roadmap.data ? (
               <SyncStatus data={roadmap.data} fromFixture={roadmap.fromFixture} />
-            )}
-          </div>
-        </Reveal>
+            ) : undefined
+          }
+        />
+      </Reveal>
 
-        <div className="roadmap-section__board">
-          <RoadmapBoard state={roadmap} />
-        </div>
+      <div className="roadmap-section__board">
+        <RoadmapBoard state={roadmap} />
       </div>
-    </section>
+    </Section>
   );
 }

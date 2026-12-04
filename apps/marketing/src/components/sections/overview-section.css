@@ -2,21 +2,24 @@
    animation. Mirrors the Figma "Branding" overview row, mapped onto the site's
    light paper/cream surfaces and DS tokens. */
 
-.overview {
+/* A Section (tone="none", see layout.css's .site-section) that paints the
+   site's surface itself, so it covers the hero as it scrolls up over it. */
+.overview.block-section {
   background: var(--color-surface-base);
 }
 
-/* Section header — editorial serif title (Branding mockup). */
-.overview__head {
+/* Section header: a SectionHeader set in the editorial serif title (Branding
+   mockup). `font: inherit` clears the header's text class first. */
+.overview .overview__head {
   margin-bottom: var(--spacing-space-12);
 }
 
-.overview__title {
+.overview__head .section-header__title {
+  font: inherit;
   font-family: var(--font-display);
   font-weight: 600;
   font-size: clamp(34px, 4.6vw, 48px);
   line-height: 1.15;
-  margin: 0;
   color: var(--site-ink);
 }
 

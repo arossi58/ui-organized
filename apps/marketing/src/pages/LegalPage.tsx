@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { SectionHeader } from "@ui-organized/react";
+import { Section } from "@ui-organized/react-blocks";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
 import "../components/gradient/dot-grid.css";
 import "./legal-page.css";
@@ -9,9 +11,12 @@ import "./legal-page.css";
  * the top, then a centred reading column sits on the same flat cream surface +
  * dot lattice as the rest of the site.
  *
- * Pages pass their body as children; the `.legal-prose` container styles the
- * headings/paragraphs/lists/links it contains (see legal-page.css), so pages
- * write plain semantic markup without per-element class names.
+ * The stage is the blocks' Section (tone="none", so the lattice shows through)
+ * rendered as the page's `<main>`, and the document's heading is a
+ * SectionHeader with an h1. Pages pass their body as children; the
+ * `.legal-prose` container styles the headings/paragraphs/lists/links it
+ * contains (see legal-page.css), so pages write plain semantic markup without
+ * per-element class names.
  */
 export function LegalPage({
   eyebrow = "Legal",
@@ -35,14 +40,18 @@ export function LegalPage({
       {/* Same flat-surface dot lattice the other routes sit on. */}
       <div className="legal-page__dots dot-grid" aria-hidden="true" />
 
-      <main className="legal-page__stage" id="main">
+      <Section tone="none" padding="none" render={<main />} id="main" className="legal-page__stage">
         <article className="legal-prose">
-          <p className="legal-prose__eyebrow">{eyebrow}</p>
-          <h1 className="legal-prose__title">{title}</h1>
-          <p className="legal-prose__updated">Last updated {updated}</p>
+          <SectionHeader
+            className="legal-prose__header"
+            headingLevel={1}
+            eyebrow={eyebrow}
+            title={title}
+            description={<>Last updated {updated}</>}
+          />
           {children}
         </article>
-      </main>
+      </Section>
     </div>
   );
 }

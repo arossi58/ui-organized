@@ -1,10 +1,29 @@
-.site-footer {
-  display: flex;
+/* The blocks' Footer (simple) as the site's one row: the brand, the legal
+   links and the licence note, spread across the page and wrapping. Two
+   classes deep, so each rule holds whatever order the blocks' stylesheet
+   loads in. */
+.site-footer.block-section {
+  /* The block re-declares content-primary; the site's chrome is in ink. */
+  color: var(--site-ink);
+}
+
+.site-footer > .block-section__inner {
+  padding: var(--spacing-space-10) var(--section-px) var(--spacing-space-12);
+}
+
+.site-footer .block-footer__layout {
+  flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-space-04);
-  flex-wrap: wrap;
-  padding: var(--spacing-space-10) var(--section-px) var(--spacing-space-12);
+}
+
+/* The block's top and bottom rows give way, so the brand, the links and the
+   note are the one row's items. */
+.site-footer .block-footer__top,
+.site-footer .block-footer__bottom {
+  display: contents;
 }
 
 .site-footer__brand {
@@ -23,25 +42,34 @@
 }
 
 /* Legal links sit between the brand and the licence note. */
-.site-footer__legal {
-  display: flex;
+.site-footer .block-footer__links {
   align-items: center;
   gap: var(--spacing-space-05);
-  flex-wrap: wrap;
 }
 
-.site-footer__link {
+/* A flex item, so the link sets the row's height, not the line around it. */
+.site-footer .block-footer__links > li {
+  display: flex;
+}
+
+/* The links are the library's link-neutral Buttons, worn at the site's size
+   and in its inks. `font: inherit` clears the Button's text class first. */
+.site-footer .block-footer__links .btn {
+  border: 0;
+  font: inherit;
   font-size: 14px;
-  text-decoration: none;
   color: var(--site-ink-soft);
+  text-decoration: none;
   transition: color 0.15s ease;
 }
 
-.site-footer__link:hover {
+.site-footer .block-footer__links .btn:hover {
   color: var(--site-ink);
+  text-decoration: none;
 }
 
-.site-footer__note {
+.site-footer .block-footer__legal {
+  font: inherit;
   font-family: var(--font-mono);
   font-size: 13px;
   color: var(--site-ink-soft);
