@@ -85,7 +85,9 @@ export function WorkspaceSettings() {
   const toast = useToastManager();
   const go = useBuilderStore((s) => s.setActiveExample);
   // The workspace's brand colour starts as the theme's own brand, so the two agree.
-  const themeBrand = useBuilderStore((s) => s.brandRamp[s.brandShade]?.hex ?? s.brandHex);
+  const themeBrand = useBuilderStore(
+    (s) => s.preview.brandRamp[s.preview.brandShade]?.hex ?? s.preview.brandHex,
+  );
 
   // ── Details and brand ──
   const [savedDetails, setSavedDetails] = useState(INITIAL_DETAILS);

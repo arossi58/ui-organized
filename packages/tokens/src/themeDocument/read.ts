@@ -345,30 +345,41 @@ export function readDocumentModes(doc: Group, options: ReadThemeOptions = {}): D
   const ordered = canonicalGroups(groups);
   return {
     version: 2,
-    groups: options.defaultMode ? applyDefaultMode(ordered, options.defaultMode) : ordered,
+    groups: options.defaultMode ? withColorDefault(ordered, options.defaultMode) : ordered,
     tokenModes,
   };
 }
 
-/** The colour mode `defaultMode` names: the mode with that id, else the first of that scheme. */
-function schemeMode(group: ModeGroup, scheme: "light" | "dark"): Mode | undefined {
+/**
+ * The colour mode that stands for a scheme: the mode with that id, else the
+ * first standard-contrast mode of that scheme, else any mode of it.
+ */
+export function colorModeForScheme(group: ModeGroup, scheme: "light" | "dark"): Mode | undefined {
   const byId = findMode(group, scheme);
   if (byId?.scheme === scheme) return byId;
   const ofScheme = group.modes.filter((m) => m.scheme === scheme);
   return ofScheme.find((m) => (m.contrast ?? "standard") === "standard") ?? ofScheme[0];
 }
 
-/** The legacy `defaultMode` option, on a theme with mode groups. */
-function applyDefaultMode(groups: ModeGroup[], defaultMode: DefaultColorMode): ModeGroup[] {
+/**
+ * Groups with a Light/Dark default applied to the colour group: `light` or
+ * `dark` makes that scheme's mode the default and stops following the OS
+ * colour scheme; `system` makes light the default and has dark follow it.
+ * Throws a `ThemeDocumentError` when the group has no mode of that scheme.
+ */
+export function withColorDefault(
+  groups: readonly ModeGroup[],
+  defaultMode: DefaultColorMode,
+): ModeGroup[] {
   return groups.map((group) => {
     if (group.id !== COLOR_GROUP_ID) return group;
-    const target = schemeMode(group, defaultMode === "dark" ? "dark" : "light");
+    const target = colorModeForScheme(group, defaultMode === "dark" ? "dark" : "light");
     if (!target) {
       throw new ThemeDocumentError(
         `defaultMode "${defaultMode}" needs a ${defaultMode === "dark" ? "dark" : "light"} colour mode, and this theme has none.`,
       );
     }
-    const dark = defaultMode === "system" ? schemeMode(group, "dark") : undefined;
+    const dark = defaultMode === "system" ? colorModeForScheme(group, "dark") : undefined;
     return {
       ...group,
       default: target.id,

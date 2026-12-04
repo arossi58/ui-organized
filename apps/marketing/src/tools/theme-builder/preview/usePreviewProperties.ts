@@ -9,8 +9,10 @@ import { computeAllPreviewVars } from "../utils/semanticMapping";
 type PreviewStyle = React.CSSProperties & Record<`--${string}`, string>;
 
 /**
- * Computes all CSS custom properties for the preview container based on
- * the current builder state. Memoized so it only recomputes on actual changes.
+ * Computes all CSS custom properties for the preview container from the theme
+ * the preview shows: the combination of modes picked for it (`preview` in the
+ * store), which need not be what the panels are editing. Memoized so it only
+ * recomputes on actual changes.
  */
 export function usePreviewProperties(): PreviewStyle {
   const {
@@ -30,18 +32,18 @@ export function usePreviewProperties(): PreviewStyle {
     // Only the fields the variables come from: a page switch in the example app
     // (or any other UI state) must not re-render the preview around it.
     useShallow((s) => ({
-      brandRamp: s.brandRamp,
-      neutralRamp: s.neutralRamp,
-      brandShade: s.brandShade,
-      headingFamily: s.headingFamily,
-      bodyFamily: s.bodyFamily,
-      headingWeights: s.headingWeights,
-      bodyWeights: s.bodyWeights,
-      typeScaleSteps: s.typeScaleSteps,
-      leadingSteps: s.leadingSteps,
-      spacingScale: s.spacingScale,
-      borderRadius: s.borderRadius,
-      previewMode: s.previewMode,
+      brandRamp: s.preview.brandRamp,
+      neutralRamp: s.preview.neutralRamp,
+      brandShade: s.preview.brandShade,
+      headingFamily: s.preview.headingFamily,
+      bodyFamily: s.preview.bodyFamily,
+      headingWeights: s.preview.headingWeights,
+      bodyWeights: s.preview.bodyWeights,
+      typeScaleSteps: s.preview.typeScaleSteps,
+      leadingSteps: s.preview.leadingSteps,
+      spacingScale: s.preview.spacingScale,
+      borderRadius: s.preview.borderRadius,
+      previewMode: s.preview.scheme,
     })),
   );
 
