@@ -48,13 +48,17 @@ Vite plugins, see [Without Vite](#without-vite).
 - **Writes the builder's stylesheet.** The CSS is the same `theme.css` the Theme
   Builder exports for that theme: the default mode on `:root`, then
   `[data-theme="light"]` and `[data-theme="dark"]`, plus a
-  `prefers-color-scheme` block when the default mode is `system`.
+  `prefers-color-scheme` block when the default mode is `system`. A theme with
+  more modes gets a block for each, as [Themes with modes](#themes-with-modes)
+  describes.
 - **Reads the token values, not the builder's settings.** A `theme.json`
   re-exported from Figma with the Theme Import plugin keeps every variable a
   designer edited there, which loading it back into the builder would not.
 - **Checks the token contract.** The build fails, naming each one, if the theme
   leaves out a token the installed library's components read. The list comes
-  from the `@ui-organized/core` your library depends on.
+  from the `@ui-organized/core` your library depends on. A theme with modes is
+  checked one combination of modes at a time, and the error names the
+  combination.
 - **Updates in place.** The theme is a CSS module, so in development an edit to
   `theme.json` swaps the stylesheet without reloading the page, and a broken
   edit shows Vite's error overlay until you fix it. In a build it lands in the
@@ -66,6 +70,34 @@ Vite plugins, see [Without Vite](#without-vite).
 | ------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `config`      | `"./theme.json"` | Path to the theme.json, relative to Vite's `root`.                                                                                                                             |
 | `defaultMode` | the theme's own  | `"light"`, `"dark"` or `"system"`: which mode lands on bare `:root`. Defaults to the Default mode set in the builder's export panel, which theme.json records, else `"light"`. |
+| `defaults`    | the theme's own  | For a theme with modes, each group's default by id: `{ brand: "globex", theme: "dark" }`. Applied after `defaultMode`. A group it doesn't name keeps the theme's default.      |
+
+## Themes with modes
+
+A theme from the builder can have more than Light and Dark: several brands, a
+denser layout for touch, high contrast. Each is a mode of a group, and each
+group is switched by its own attribute, on `<html>` or on any element for that
+part of the page:
+
+<!-- prettier-ignore -->
+```html
+<html data-brand="acme" data-density="default" data-theme="light">
+```
+
+The plugin builds them all into one stylesheet. `:root` gets every group's
+default mode, and a mode with a media query, such as `(prefers-contrast: more)`,
+applies when the page sets no attribute for its group. To start pages in other
+modes, name them:
+
+```ts
+themePlugin({ config: "./theme.json", defaults: { brand: "globex" } });
+```
+
+`setMode("brand", "globex")` from `@ui-organized/tokens` switches a group at
+runtime and remembers the choice. A Light/Dark theme builds exactly as it did in
+3.0. When a token varies by more than one group, the stylesheet needs browsers
+from 2021 on (`:is()` and `:not()` with complex selectors). See
+<https://uiorganized.com/docs/theming#more-than-light-and-dark>.
 
 ## Without Vite
 
@@ -80,7 +112,8 @@ const theme = JSON.parse(readFileSync("theme.json", "utf-8"));
 writeFileSync("src/styles/theme.css", themeJsonToCss(theme, { defaultMode: "system" }));
 ```
 
-It doesn't check the token contract; the plugin does.
+It takes the same `defaultMode` and `defaults` options. It doesn't check the
+token contract; the plugin does.
 
 ## Upgrading from 2.x
 
