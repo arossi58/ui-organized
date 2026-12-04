@@ -736,7 +736,6 @@ export function LandingPage() {
 
       <Metrics
         data-section="numbers"
-        align="center"
         eyebrow="Mossway in numbers"
         title="Growing in kitchens everywhere"
         items={[
