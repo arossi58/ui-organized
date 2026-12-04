@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T18:16:58.242Z",
+  "generatedAt": "2026-12-04T18:46:24.754Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -228,6 +228,8 @@
     "packages/react/src/components/Tooltip/Tooltip.types.ts::Tooltip": "sha256:e424ecc2c0d9e60c",
     "packages/react/src/components/Tooltip/Tooltip.types.ts::TooltipProvider": "sha256:7040e5e67adbe084",
     "packages/react/src/components/Tour/Tour.types.ts::Tour": "sha256:c9fda0ee4ed41a43",
+    "packages/react/src/components/Trace/Trace.types.ts::Trace": "sha256:8e43c867ebd12f85",
+    "packages/react/src/components/Trace/Trace.types.ts::TraceStep": "sha256:a3caac60c459be1d",
     "packages/react/src/components/TreeView/TreeView.types.ts::TreeView": "sha256:6fa3af288f279d38",
     "packages/react/src/components/VideoEmbed/VideoEmbed.types.ts::VideoEmbed": "sha256:ce5dc23be5f9ffe5"
   },
@@ -9206,6 +9208,71 @@
         "required": false,
         "defaultValue": "default",
         "description": "Card treatment."
+      }
+    ],
+    "packages/react/src/components/Trace/Trace.types.ts::Trace": [
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "required": false
+      }
+    ],
+    "packages/react/src/components/Trace/Trace.types.ts::TraceStep": [
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "Details the title opens and closes, such as a result or a CodeBlock."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "Whether the details start open."
+      },
+      {
+        "name": "description",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "A line under the title: what it found, or why it failed."
+      },
+      {
+        "name": "icon",
+        "type": "IconName | IconComponent",
+        "required": false,
+        "description": "The glyph for a done or pending step, in place of the check or the empty ring: name the tool it used."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": false,
+        "description": "Called when the reader opens or closes the details."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "Whether the details are open, when you control it."
+      },
+      {
+        "name": "status",
+        "type": "\"pending\" | \"running\" | \"done\" | \"error\"",
+        "required": false,
+        "defaultValue": "done",
+        "description": "Where the step is: `pending`, `running`, `done` or `error`."
+      },
+      {
+        "name": "statusLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Pending",
+        "description": "The status in words, read after the title, since the glyph is decorative."
+      },
+      {
+        "name": "title",
+        "type": "React.ReactNode",
+        "required": true,
+        "description": "What the step does or did, such as \"Looked up order #10471\"."
       }
     ],
     "packages/react/src/components/TreeView/TreeView.types.ts::TreeView": [

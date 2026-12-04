@@ -45,12 +45,15 @@ import {
   Select,
   Tag,
   Timer,
+  Trace,
+  TraceStep,
   useToastManager,
   type AccordionItem,
   type BreadcrumbItem,
   type CarouselSlide,
   type SelectOption,
   type TagProps,
+  type TraceStepStatus,
 } from "@ui-organized/react";
 import { useBuilderStore } from "../../../state/themeState";
 import { useExampleFrame } from "../frame";
@@ -576,12 +579,20 @@ interface ChatFile {
   size: number;
 }
 
+interface ChatStep {
+  title: string;
+  details: string;
+}
+
 interface ChatMessage {
   id: number;
   from: "agent" | "me";
   text: string;
   time: string;
   files?: ChatFile[];
+  /** The checks behind a reply, shown above it, and how many have finished. */
+  trace?: ChatStep[];
+  traceDone?: number;
 }
 
 const QUICK_REPLIES: { ask: string; answer: string }[] = [
@@ -604,6 +615,22 @@ const CHAT_SIZE = { width: 360, height: 480 };
 
 const FALLBACK_ANSWER = "Thanks! Give me a minute while I look into that for you.";
 
+/** An order number in a message, with or without its #: five digits. */
+const ORDER_NUMBER = /#?\b(\d{5})\b/;
+
+function orderTrace(order: string): ChatStep[] {
+  return [
+    { title: `Looked up order #${order}`, details: "Pod 2 and a seed pod set, paid by card." },
+    { title: "Checked delivery with UPS", details: "On the van since 7:40 AM." },
+  ];
+}
+
+function traceStatus(index: number, done: number): TraceStepStatus {
+  return index < done ? "done" : index === done ? "running" : "pending";
+}
+
+const AGENT_FIRST = AGENT.name.split(" ")[0];
+
 function clock(date = new Date()) {
   return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 }
@@ -615,7 +642,7 @@ function SupportChat() {
     {
       id: 1,
       from: "agent",
-      text: `Hi, I'm ${AGENT.name.split(" ")[0]} from the ${COMPANY.name} team. Ask me anything about gardens, pods or an order.`,
+      text: `Hi, I'm ${AGENT_FIRST} from the ${COMPANY.name} team. Ask me anything about gardens, pods or an order.`,
       time: clock(),
     },
   ]);
@@ -641,12 +668,34 @@ function SupportChat() {
         files: attached.length ? attached : undefined,
       },
     ]);
-    setTyping(true);
     window.clearTimeout(timer.current);
+    const order = ORDER_NUMBER.exec(trimmed)?.[1];
+    if (order) {
+      lookUp(order);
+      return;
+    }
+    setTyping(true);
     timer.current = window.setTimeout(() => {
       setTyping(false);
       setMessages((m) => [...m, { id: nextId.current++, from: "agent", text: answer, time: clock() }]);
     }, 1100);
+  };
+
+  // An order number: the reply shows the checks behind it, each step open
+  // while it runs, then the answer.
+  const lookUp = (order: string) => {
+    const id = nextId.current++;
+    const trace = orderTrace(order);
+    setTyping(false);
+    setMessages((m) => [...m, { id, from: "agent", text: "", time: clock(), trace, traceDone: 0 }]);
+    const finish = (done: number) => {
+      timer.current = window.setTimeout(() => {
+        const text = done === trace.length ? `Order #${order} is out for delivery and arrives today by 8 PM.` : "";
+        setMessages((m) => m.map((msg) => (msg.id === id ? { ...msg, traceDone: done, text } : msg)));
+        if (done < trace.length) finish(done + 1);
+      }, 1000);
+    };
+    finish(1);
   };
 
   // PromptInput sends on Enter and clears the draft itself.
@@ -707,9 +756,18 @@ function SupportChat() {
                 <Message
                   key={m.id}
                   align={m.from === "me" ? "end" : "start"}
-                  footer={`${m.from === "me" ? "You" : AGENT.name.split(" ")[0]}, ${m.time}`}
+                  footer={`${m.from === "me" ? "You" : AGENT_FIRST}, ${m.time}`}
                 >
-                  <Bubble variant={m.from === "me" ? "brand" : "neutral"}>{m.text}</Bubble>
+                  {m.trace && (
+                    <Trace aria-label={`How ${AGENT_FIRST} checked`}>
+                      {m.trace.map((step, i) => (
+                        <TraceStep key={step.title} title={step.title} status={traceStatus(i, m.traceDone ?? 0)}>
+                          {step.details}
+                        </TraceStep>
+                      ))}
+                    </Trace>
+                  )}
+                  {m.text && <Bubble variant={m.from === "me" ? "brand" : "neutral"}>{m.text}</Bubble>}
                   {m.files?.map((f) => (
                     <Attachment key={f.id} variant="chip" name={f.name} size={f.size} />
                   ))}
@@ -717,7 +775,7 @@ function SupportChat() {
               ))}
               {typing && (
                 <Marker align="start" pending>
-                  {AGENT.name.split(" ")[0]} is typing
+                  {AGENT_FIRST} is typing
                 </Marker>
               )}
             </MessageScroller>

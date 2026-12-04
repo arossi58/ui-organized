@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-04T18:16:58.242Z",
+  "generatedAt": "2026-12-04T18:46:24.754Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -10015,6 +10015,79 @@
         "TourStep": "{ id: string; title: string; description: string; target?: () => HTMLElement | null; type?: \"tooltip\" | \"dialog\" | \"wait\" | \"floating\"; placement?: \"top\" | \"bottom\" | \"left\" | \"right\" | \"center\"; actions?: TourStepAction[]; backdrop?: boolean; arrow?: boolean }",
         "TourStepAction": "{ label: string; action?: \"next\" | \"prev\" | \"dismiss\" | \"skip\" }"
       }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "TraceStep",
+      "codeName": "TraceStep",
+      "codePath": "packages/vue/src/components/Trace/Trace.types.ts",
+      "framework": "vue",
+      "importStatement": "import { TraceStep } from '@ui-organized/vue';",
+      "reactName": "TraceStep",
+      "props": [
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the details start open."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A line under the title: what it found, or why it failed."
+        },
+        {
+          "name": "icon",
+          "type": "IconName | IconComponent",
+          "required": false,
+          "description": "The glyph for a done or pending step, in place of the check or the empty ring: name the tool it used."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the details are open, when you control it."
+        },
+        {
+          "name": "status",
+          "type": "\"pending\" | \"running\" | \"done\" | \"error\"",
+          "required": false,
+          "defaultValue": "done",
+          "description": "Where the step is: `pending`, `running`, `done` or `error`."
+        },
+        {
+          "name": "statusLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Pending",
+          "description": "The status in words, read after the title, since the glyph is decorative."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "What the step does or did, such as \"Looked up order #10471\"."
+        }
+      ],
+      "usageSnippet": "<TraceStep :title=\"/* string */\">…</TraceStep>",
+      "propSignatureHash": "sha256:0dad95b076e3a205",
+      "lastSyncedAt": "2026-12-04T18:46:24.754Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Trace",
+      "codeName": "Trace",
+      "codePath": "packages/vue/src/components/Trace/Trace.vue",
+      "framework": "vue",
+      "importStatement": "import { Trace } from '@ui-organized/vue';",
+      "reactName": "Trace",
+      "props": [],
+      "usageSnippet": "<Trace>…</Trace>",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-04T18:46:24.754Z",
+      "status": "draft"
     },
     {
       "figmaComponentKey": "",

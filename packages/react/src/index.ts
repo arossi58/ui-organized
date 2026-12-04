@@ -538,6 +538,8 @@ export { MessageScroller } from "./components/MessageScroller/index.js";
 export type { MessageScrollerProps, MessageScrollerPosition } from "./components/MessageScroller/index.js";
 export { PromptInput } from "./components/PromptInput/index.js";
 export type { PromptInputProps, PromptInputStatus } from "./components/PromptInput/index.js";
+export { Trace, TraceStep } from "./components/Trace/index.js";
+export type { TraceProps, TraceStepProps, TraceStepStatus } from "./components/Trace/index.js";
 export { CodeBlock } from "./components/CodeBlock/index.js";
 export type { CodeBlockProps, CodeBlockVariants, CodeHighlighter, CodeLineSpec } from "./components/CodeBlock/index.js";
 export {

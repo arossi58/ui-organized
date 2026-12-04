@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-04T18:16:58.242Z",
+  "generatedAt": "2026-12-04T18:46:24.754Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -9486,6 +9486,95 @@
         "TourStep": "{ id: string; title: string; description: string; target?: () => HTMLElement | null; type?: \"tooltip\" | \"dialog\" | \"wait\" | \"floating\"; placement?: string; actions?: TourStepAction[]; backdrop?: boolean; arrow?: boolean }",
         "TourStepAction": "{ label: string; action?: \"next\" | \"prev\" | \"dismiss\" | \"skip\" }"
       }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTrace",
+      "codeName": "UioTrace",
+      "codePath": "packages/angular/src/lib/trace/trace.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTrace } from '@ui-organized/angular';",
+      "selector": "ol[uioTrace]",
+      "reactName": "Trace",
+      "props": [],
+      "usageSnippet": "<!-- ol[uioTrace] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-04T18:46:24.754Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTraceStep",
+      "codeName": "UioTraceStep",
+      "codePath": "packages/angular/src/lib/trace/trace.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTraceStep } from '@ui-organized/angular';",
+      "selector": "li[uioTraceStep]",
+      "reactName": "TraceStep",
+      "props": [
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Whether the details start open."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A line under the title: what it found, or why it failed."
+        },
+        {
+          "name": "icon",
+          "type": "string | IconGlyph",
+          "required": false,
+          "description": "The glyph for a done or pending step, in place of the check or the empty ring."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Two-way: bind with [(open)]. Whether the details are open."
+        },
+        {
+          "name": "status",
+          "type": "\"error\" | \"done\" | \"pending\" | \"running\"",
+          "required": false,
+          "defaultValue": "done",
+          "description": "`pending`, `running`, `done` or `error`."
+        },
+        {
+          "name": "statusLabel",
+          "type": "string",
+          "required": false,
+          "description": "The status in words, read after the title."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "What the step does or did, such as \"Looked up order #10471\"."
+        }
+      ],
+      "usageSnippet": "<!-- li[uioTraceStep] -->",
+      "propSignatureHash": "sha256:25a5542b4dc2de9d",
+      "lastSyncedAt": "2026-12-04T18:46:24.754Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTraceStepDetails",
+      "codeName": "UioTraceStepDetails",
+      "codePath": "packages/angular/src/lib/trace/trace.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTraceStepDetails } from '@ui-organized/angular';",
+      "selector": "ng-template[uioTraceStepDetails]",
+      "props": [],
+      "usageSnippet": "<!-- ng-template[uioTraceStepDetails] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-04T18:46:24.754Z",
+      "status": "draft"
     },
     {
       "figmaComponentKey": "",

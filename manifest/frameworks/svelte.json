@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-04T18:16:58.242Z",
+  "generatedAt": "2026-12-04T18:46:24.754Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -12034,6 +12034,107 @@
         "TourStep": "{ id: string; title: string; description: string; target?: () => HTMLElement | null; type?: \"tooltip\" | \"dialog\" | \"wait\" | \"floating\"; placement?: \"top\" | \"bottom\" | \"left\" | \"right\" | \"center\"; actions?: TourStepAction[]; backdrop?: boolean; arrow?: boolean }",
         "TourStepAction": "{ label: string; action?: \"next\" | \"prev\" | \"dismiss\" | \"skip\" }"
       }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Trace",
+      "codeName": "Trace",
+      "codePath": "packages/svelte/src/lib/components/Trace/Trace.types.ts",
+      "framework": "svelte",
+      "importStatement": "import { Trace } from '@ui-organized/svelte';",
+      "reactName": "Trace",
+      "props": [
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<Trace>…</Trace>",
+      "propSignatureHash": "sha256:9d95fa82b8ff9b63",
+      "lastSyncedAt": "2026-12-04T18:46:24.754Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "TraceStep",
+      "codeName": "TraceStep",
+      "codePath": "packages/svelte/src/lib/components/Trace/Trace.types.ts",
+      "framework": "svelte",
+      "importStatement": "import { TraceStep } from '@ui-organized/svelte';",
+      "reactName": "TraceStep",
+      "props": [
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false,
+          "description": "Details the title opens and closes."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the details start open."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A line under the title: what it found, or why it failed."
+        },
+        {
+          "name": "icon",
+          "type": "IconName | IconComponent",
+          "required": false,
+          "description": "The glyph for a done or pending step, in place of the check or the empty ring: name the tool it used."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Called when the reader opens or closes the details."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the details are open, when you control it."
+        },
+        {
+          "name": "status",
+          "type": "\"pending\" | \"running\" | \"done\" | \"error\"",
+          "required": false,
+          "defaultValue": "done",
+          "description": "Where the step is: `pending`, `running`, `done` or `error`."
+        },
+        {
+          "name": "statusLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Pending",
+          "description": "The status in words, read after the title, since the glyph is decorative."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "What the step does or did, such as \"Looked up order #10471\"."
+        }
+      ],
+      "usageSnippet": "<TraceStep title={/* string */}>…</TraceStep>",
+      "propSignatureHash": "sha256:edf8b5720569e0b8",
+      "lastSyncedAt": "2026-12-04T18:46:24.754Z",
+      "status": "draft"
     },
     {
       "figmaComponentKey": "",

@@ -103,6 +103,7 @@ Toggle → Toggle (component)
 Toolbar → Toolbar (component)
 Tooltip → Tooltip (component)
 Tour → Tour (component)
+Trace → TraceStep (component)
 TreeView → TreeView (component)
 VideoEmbed → VideoEmbed (component)"
 `;

@@ -98,6 +98,7 @@ import "./components/Message/Message.css";
 import "./components/Marker/Marker.css";
 import "./components/MessageScroller/MessageScroller.css";
 import "./components/PromptInput/PromptInput.css";
+import "./components/Trace/Trace.css";
 /**
  * Last, and not a component: the `[hidden]` invariant. It lived in
  * `@ui-organized/react/src/base.css` and so reached React alone, which meant

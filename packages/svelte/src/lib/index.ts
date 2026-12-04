@@ -392,6 +392,8 @@ export { MessageScroller } from "./components/MessageScroller/index.js";
 export type { MessageScrollerProps } from "./components/MessageScroller/index.js";
 export { PromptInput } from "./components/PromptInput/index.js";
 export type { PromptInputProps } from "./components/PromptInput/index.js";
+export { Trace, TraceStep } from "./components/Trace/index.js";
+export type { TraceProps, TraceStepProps } from "./components/Trace/index.js";
 export { CodeBlock } from "./components/CodeBlock/index.js";
 export type { CodeBlockProps } from "./components/CodeBlock/index.js";
 export {

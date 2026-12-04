@@ -114,6 +114,7 @@ export const COMPONENT_SLUGS = [
   "toolbar",
   "tooltip",
   "tour",
+  "trace",
   "tree-view",
   "video-embed",
 ] as const;
