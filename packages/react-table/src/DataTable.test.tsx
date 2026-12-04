@@ -10,7 +10,7 @@
  */
 import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { registerIconSet } from "@ui-organized/react";
 import { DataTable } from "./DataTable/index.js";
 import { Table, TableBody, TableHeader, TableViewport } from "./components/Table/index.js";
@@ -971,6 +971,60 @@ describe("date columns", () => {
     const dom = hires([{ columnId: "joined", operator: "gt", values: ["2025-12-01"] }]);
     expect(joined(dom)).toEqual(["31.12.2025", "1.2.2026"]);
     expect(dom.querySelector(".data-table__filter-chip")?.textContent).toContain("1.12.2025");
+  });
+});
+
+/**
+ * Strings sort as text: case aside, and numbers inside them by value. TanStack
+ * picks "alphanumeric" or "text" for a column of strings, but finds functions
+ * only by name in a registry that table-core used to leave empty, so every
+ * string column fell back to a plain `<` (capitals first, "Plan 10" before
+ * "Plan 2") and logged a warning on each sort in development.
+ */
+describe("sorting strings", () => {
+  interface Plan {
+    id: string;
+    name: string;
+  }
+  const PLANS: Plan[] = [
+    { id: "a", name: "plan 10" },
+    { id: "b", name: "Plan 2" },
+    { id: "c", name: "plan 1" },
+    { id: "d", name: "Basic" },
+  ];
+  const sorted = (sortFn?: TableColumn<Plan>["sortFn"]) => {
+    const dom = render(
+      <DataTable<Plan>
+        label="Plans"
+        // Only when given: an explicit `undefined` would replace TanStack's "auto".
+        columns={[{ accessorKey: "name", header: "Name", meta: { primary: true }, ...(sortFn ? { sortFn } : {}) }]}
+        data={PLANS}
+        getRowId={(row) => row.id}
+        defaultSorting={[{ id: "name", desc: false }]}
+      />,
+    );
+    return [...dom.querySelectorAll("tbody tr")].map((row) => row.firstElementChild?.textContent);
+  };
+
+  it("ignores case and orders the numbers in them by value", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(sorted()).toEqual(["Basic", "plan 1", "Plan 2", "plan 10"]);
+    expect(warn.mock.calls.filter((call) => String(call[0]).includes("is not registered"))).toEqual([]);
+    warn.mockRestore();
+  });
+
+  it("finds a built-in a column names", () => {
+    // "text" ignores case but not numbers, so 10 comes before 2; the fallback
+    // would have put the capital P first.
+    expect(sorted("text")).toEqual(["Basic", "plan 1", "plan 10", "Plan 2"]);
+  });
+
+  // Before the registry, every name was a type error, the real ones included.
+  it("types a column's sortFn by the registered names", () => {
+    const named: TableColumn<Plan> = { accessorKey: "name", sortFn: "alphanumeric" };
+    // @ts-expect-error -- not a registered name
+    const misspelt: TableColumn<Plan> = { accessorKey: "name", sortFn: "alphabetical" };
+    expect([named, misspelt]).toHaveLength(2);
   });
 });
 

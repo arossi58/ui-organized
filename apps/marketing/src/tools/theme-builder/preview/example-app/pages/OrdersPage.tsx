@@ -147,29 +147,18 @@ function FulfilmentTag({ status }: { status: FulfilmentStatus }) {
 
 // ─── Columns ──────────────────────────────────────────────────────────────────
 
-/**
- * Table-core registers no named sort functions, so TanStack's auto pick
- * ("text", "alphanumeric") is missing for every string column and it warns.
- * Each string column brings its own comparator instead. ISO days sort
- * correctly as text, and `numeric` keeps "#10459" before "#10482".
- */
-const byText: TableColumn<OrderRow>["sortFn"] = (a, b, id) =>
-  String(a.getValue(id) ?? "").localeCompare(String(b.getValue(id) ?? ""), "en-US", { numeric: true });
-
 // Widths sum, with the selection and row-action columns, to about 860px, so
 // every column but the hidden Channel fits a ~900px table without scrolling.
 const COLUMNS: TableColumn<OrderRow>[] = [
-  { accessorKey: "id", header: "Order", sortFn: byText, meta: { primary: true, width: 80 } },
+  { accessorKey: "id", header: "Order", meta: { primary: true, width: 80 } },
   {
     accessorKey: "date",
     header: "Date",
-    sortFn: byText,
     meta: { width: 80, filter: true, date: { format: { month: "short", day: "numeric" }, locale: "en-US" } },
   },
   {
     accessorKey: "customer",
     header: "Customer",
-    sortFn: byText,
     meta: { width: 156, filter: true },
     cell: ({ row }) => (
       <span className={styles.customer}>
@@ -184,7 +173,6 @@ const COLUMNS: TableColumn<OrderRow>[] = [
   {
     accessorKey: "items",
     header: "Items",
-    sortFn: byText,
     meta: { width: 132 },
     cell: ({ row }) => (
       <span className={styles.items} title={row.original.items}>
@@ -193,18 +181,16 @@ const COLUMNS: TableColumn<OrderRow>[] = [
       </span>
     ),
   },
-  { accessorKey: "channel", header: "Channel", sortFn: byText, meta: { width: 128, filter: { type: "enum" } } },
+  { accessorKey: "channel", header: "Channel", meta: { width: 128, filter: { type: "enum" } } },
   {
     accessorKey: "payment",
     header: "Payment",
-    sortFn: byText,
     meta: { width: 100, filter: { type: "enum" } },
     cell: ({ row }) => <PaymentTag status={row.original.payment} />,
   },
   {
     accessorKey: "fulfilment",
     header: "Fulfilment",
-    sortFn: byText,
     meta: { width: 124, filter: { type: "enum" } },
     cell: ({ row }) => <FulfilmentTag status={row.original.fulfilment} />,
   },

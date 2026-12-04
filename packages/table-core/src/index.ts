@@ -91,7 +91,7 @@ export {
 } from "./columns.js";
 
 // ─── Table configuration ─────────────────────────────────────────────────────
-export { TABLE_FEATURES, coreTableOptions, globalTextFilter } from "./config.js";
+export { TABLE_FEATURES, TABLE_SORT_FNS, coreTableOptions, globalTextFilter } from "./config.js";
 export type {
   CoreTableConfig,
   SelectionMode,
