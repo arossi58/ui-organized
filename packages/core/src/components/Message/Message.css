@@ -1,0 +1,152 @@
+/* ─── Message ─────────────────────────────────────────────────────────────────
+   One turn in a conversation: an avatar beside a column of header, content
+   and footer. The avatar sits at the bottom, beside the last line, as chat
+   apps put it. `end` (your own messages) reverses the row, which follows the
+   reading direction: under rtl, `end` is on the left.
+
+   A MessageGroup draws the avatar and the header once for several Messages
+   from one sender, with the same parts, so the two line up in one log. */
+
+.message,
+.message-group {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--spacing-space-02);
+  box-sizing: border-box;
+  min-width: 0;
+  color: var(--color-content-primary);
+  font-family: var(--type-font-body);
+}
+
+.message--end,
+.message-group--end {
+  flex-direction: row-reverse;
+}
+
+.message__avatar {
+  display: inline-flex;
+  flex: none;
+}
+
+.message__body,
+.message-group__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-01);
+  min-width: 0;
+}
+
+.message--end > .message__body,
+.message-group--end > .message-group__body {
+  align-items: flex-end;
+}
+
+/* A Message in a group spans the group's column. Shrunk to its content, it
+   would cap its Bubbles at 80% of their own text and wrap even a short one. */
+.message-group__body > .message {
+  align-self: stretch;
+}
+
+.message__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing-space-02);
+  margin: 0;
+  color: var(--color-content-secondary);
+}
+
+.message__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-01);
+  color: var(--color-content-secondary);
+}
+
+/* ─── Bubble ──────────────────────────────────────────────────────────────────
+   The text in a filled shape, at most --bubble-max-width of the message's
+   column. That and the two radii are component-local: set them on the bubble
+   (`.my-chat .bubble { --bubble-max-width: 60% }`) to change them. The corner nearest the avatar is tighter, so the bubble points at
+   its sender; the corners are logical, so it points the right way under rtl.
+
+   Every bubble has a 1px border, transparent unless `outline` colours it. In
+   forced-colours mode the fills are dropped and that border is what's left. */
+
+.bubble {
+  --bubble-radius: var(--border-radius-05);
+  --bubble-tail-radius: var(--border-radius-01);
+  --bubble-max-width: 80%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-01);
+  box-sizing: border-box;
+  max-width: var(--bubble-max-width);
+  min-width: 0;
+}
+
+.bubble--end {
+  align-items: flex-end;
+}
+
+.bubble__content {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0;
+  padding: max(var(--spacing-space-02), calc(var(--bubble-radius) * 0.3))
+    max(var(--spacing-space-03), calc(var(--bubble-radius) * 0.3));
+  /* 1px hairline — there is no border-width token family. */
+  border: 1px solid transparent;
+  border-radius: var(--bubble-radius);
+  overflow-wrap: anywhere;
+}
+
+.bubble--start > .bubble__content {
+  border-end-start-radius: var(--bubble-tail-radius);
+}
+
+.bubble--end > .bubble__content {
+  border-end-end-radius: var(--bubble-tail-radius);
+}
+
+.bubble--neutral > .bubble__content {
+  background-color: var(--color-surface-secondary);
+  color: var(--color-content-primary);
+}
+
+.bubble--brand > .bubble__content {
+  background-color: var(--color-interactive-primary-default);
+  color: var(--color-interactive-contents);
+}
+
+.bubble--outline > .bubble__content {
+  border-color: var(--color-border-primary);
+  color: var(--color-content-primary);
+}
+
+.bubble--error > .bubble__content {
+  background-color: var(--color-status-error-bg);
+  color: var(--color-status-error-content);
+}
+
+/* Unfilled and full width: an assistant's reply reads as text on the page. */
+.bubble--ghost {
+  align-self: stretch;
+  max-width: none;
+}
+
+.bubble--ghost > .bubble__content {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--color-content-primary);
+}
+
+.bubble__reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-01);
+}

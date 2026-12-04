@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-04T16:00:05.856Z",
+  "generatedAt": "2026-12-04T17:02:27.299Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -6113,6 +6113,136 @@
       "usageSnippet": "<!-- div[uioMenubar] -->",
       "propSignatureHash": "sha256:6e220e248d668ae7",
       "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioBubble",
+      "codeName": "UioBubble",
+      "codePath": "packages/angular/src/lib/message/message.ts",
+      "framework": "angular",
+      "importStatement": "import { UioBubble } from '@ui-organized/angular';",
+      "selector": "div[uioBubble]",
+      "reactName": "Bubble",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "description": "Which way the bubble points."
+        },
+        {
+          "name": "variant",
+          "type": "\"error\" | \"ghost\" | \"brand\" | \"neutral\" | \"outline\"",
+          "required": false,
+          "defaultValue": "neutral",
+          "description": "`neutral` for the other party, `brand` for your own, `outline`, `ghost` (unfilled, full width, for an assistant's long replies) or `error` for a message that failed."
+        }
+      ],
+      "usageSnippet": "<!-- div[uioBubble] -->",
+      "propSignatureHash": "sha256:eb4fe4050bc73318",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioBubbleReactions",
+      "codeName": "UioBubbleReactions",
+      "codePath": "packages/angular/src/lib/message/message.ts",
+      "framework": "angular",
+      "importStatement": "import { UioBubbleReactions } from '@ui-organized/angular';",
+      "selector": "[uioBubbleReactions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioBubbleReactions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioMessage",
+      "codeName": "UioMessage",
+      "codePath": "packages/angular/src/lib/message/message.ts",
+      "framework": "angular",
+      "importStatement": "import { UioMessage } from '@ui-organized/angular';",
+      "selector": "div[uioMessage]",
+      "reactName": "Message",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "description": "`start` for the other party, `end` for your own."
+        }
+      ],
+      "usageSnippet": "<!-- div[uioMessage] -->",
+      "propSignatureHash": "sha256:cfb62ee1a64b6e0f",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioMessageAvatar",
+      "codeName": "UioMessageAvatar",
+      "codePath": "packages/angular/src/lib/message/message.ts",
+      "framework": "angular",
+      "importStatement": "import { UioMessageAvatar } from '@ui-organized/angular';",
+      "selector": "[uioMessageAvatar]",
+      "props": [],
+      "usageSnippet": "<!-- [uioMessageAvatar] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioMessageFooter",
+      "codeName": "UioMessageFooter",
+      "codePath": "packages/angular/src/lib/message/message.ts",
+      "framework": "angular",
+      "importStatement": "import { UioMessageFooter } from '@ui-organized/angular';",
+      "selector": "[uioMessageFooter]",
+      "props": [],
+      "usageSnippet": "<!-- [uioMessageFooter] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioMessageGroup",
+      "codeName": "UioMessageGroup",
+      "codePath": "packages/angular/src/lib/message/message.ts",
+      "framework": "angular",
+      "importStatement": "import { UioMessageGroup } from '@ui-organized/angular';",
+      "selector": "div[uioMessageGroup]",
+      "reactName": "MessageGroup",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "start",
+          "description": "The side every Message in the group sits on."
+        }
+      ],
+      "usageSnippet": "<!-- div[uioMessageGroup] -->",
+      "propSignatureHash": "sha256:9c724d9063a50266",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioMessageHeader",
+      "codeName": "UioMessageHeader",
+      "codePath": "packages/angular/src/lib/message/message.ts",
+      "framework": "angular",
+      "importStatement": "import { UioMessageHeader } from '@ui-organized/angular';",
+      "selector": "[uioMessageHeader]",
+      "props": [],
+      "usageSnippet": "<!-- [uioMessageHeader] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
       "status": "draft"
     },
     {

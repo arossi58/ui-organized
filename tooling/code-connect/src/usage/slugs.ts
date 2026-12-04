@@ -68,6 +68,7 @@ export const COMPONENT_SLUGS = [
   "marquee",
   "menu",
   "menubar",
+  "message",
   "meter",
   "navigation",
   "navigation-menu",

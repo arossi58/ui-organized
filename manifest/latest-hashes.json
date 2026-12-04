@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T16:00:31.273Z",
+  "generatedAt": "2026-12-04T17:02:27.299Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -21,6 +21,7 @@
     "packages/react/src/components/AvatarLabel/AvatarLabel.types.ts::AvatarLabel": "sha256:a19a50ab3cf8d601",
     "packages/react-charts/src/components/BarChart/BarChart.types.ts::BarChart": "sha256:3b86379349606ea3",
     "packages/react/src/components/Breadcrumb/Breadcrumb.types.ts::Breadcrumb": "sha256:9ec3fcb8186f9831",
+    "packages/react/src/components/Message/Message.types.ts::Bubble": "sha256:df6f5269b4986c53",
     "packages/react/src/components/Button/Button.types.ts::Button": "sha256:f004b79877fd0a17",
     "packages/react/src/components/Calendar/Calendar.types.ts::Calendar": "sha256:442a5b39c1f980ce",
     "packages/react/src/components/Card/Card.types.ts::Card": "sha256:520564c416c01667",
@@ -123,6 +124,8 @@
     "packages/react/src/components/Menu/Menu.types.ts::MenuRadioItem": "sha256:b868f7539ba601cd",
     "packages/react/src/components/Menu/Menu.types.ts::MenuSeparator": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Menu/Menu.types.ts::MenuTrigger": "sha256:36a696a8661c284e",
+    "packages/react/src/components/Message/Message.types.ts::Message": "sha256:2ba89de970b5b33e",
+    "packages/react/src/components/Message/Message.types.ts::MessageGroup": "sha256:14ffa96cb66ff303",
     "packages/react/src/components/Meter/Meter.types.ts::Meter": "sha256:ef09ae151baf0f59",
     "packages/react/src/components/NavigationMenu/NavigationMenu.types.ts::NavigationMenu": "sha256:2e1ecc0870443d1e",
     "packages/react/src/components/NavigationMenu/NavigationMenu.types.ts::NavigationMenuItem": "sha256:a18df52fc4910fed",
@@ -1180,6 +1183,33 @@
         "required": false,
         "defaultValue": "a",
         "description": "Custom separator between crumbs."
+      }
+    ],
+    "packages/react/src/components/Message/Message.types.ts::Bubble": [
+      {
+        "name": "align",
+        "type": "\"start\" | \"end\"",
+        "required": false,
+        "defaultValue": "the",
+        "description": "Which way the bubble points."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "reactions",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "Under the bubble, such as a row of emoji counts."
+      },
+      {
+        "name": "variant",
+        "type": "\"neutral\" | \"brand\" | \"outline\" | \"ghost\" | \"error\"",
+        "required": false,
+        "defaultValue": "neutral",
+        "description": "`neutral` for the other party, `brand` for your own, `outline`, `ghost` (unfilled, full width, for an assistant's long replies) or `error` for a message that failed."
       }
     ],
     "packages/react/src/components/Button/Button.types.ts::Button": [
@@ -5185,6 +5215,66 @@
         "type": "React.ReactElement",
         "required": false,
         "description": "Project the trigger onto a custom element."
+      }
+    ],
+    "packages/react/src/components/Message/Message.types.ts::Message": [
+      {
+        "name": "align",
+        "type": "\"start\" | \"end\"",
+        "required": false,
+        "defaultValue": "the",
+        "description": "`start` for the other party, `end` for your own messages."
+      },
+      {
+        "name": "avatar",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "The sender's Avatar, drawn beside the last line."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "The message itself, usually one or more Bubbles."
+      },
+      {
+        "name": "footer",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "Below the content: actions such as copy and retry, or a delivery status."
+      },
+      {
+        "name": "header",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "Above the content: the author's name and the time."
+      }
+    ],
+    "packages/react/src/components/Message/Message.types.ts::MessageGroup": [
+      {
+        "name": "align",
+        "type": "\"start\" | \"end\"",
+        "required": false,
+        "defaultValue": "start",
+        "description": "The side every Message in the group sits on."
+      },
+      {
+        "name": "avatar",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "The sender's Avatar, drawn once, beside the last message."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "The Messages, from one sender."
+      },
+      {
+        "name": "header",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "Drawn once, above the first message: the author's name and the time."
       }
     ],
     "packages/react/src/components/Meter/Meter.types.ts::Meter": [

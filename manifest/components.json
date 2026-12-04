@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-04T16:00:31.273Z",
+  "generatedAt": "2026-12-04T17:02:27.299Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -7935,6 +7935,129 @@
       "usageSnippet": "<Menubar />",
       "propSignatureHash": "sha256:cb8cd33347e618f0",
       "lastSyncedAt": "2026-07-03T01:18:35.349Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Bubble",
+      "codeName": "Bubble",
+      "codePath": "packages/react/src/components/Message/Message.types.ts",
+      "framework": "react",
+      "importStatement": "import { Bubble } from '@ui-organized/react';",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "the",
+          "description": "Which way the bubble points."
+        },
+        {
+          "name": "children",
+          "type": "React.ReactNode",
+          "required": false
+        },
+        {
+          "name": "reactions",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "Under the bubble, such as a row of emoji counts."
+        },
+        {
+          "name": "variant",
+          "type": "\"neutral\" | \"brand\" | \"outline\" | \"ghost\" | \"error\"",
+          "required": false,
+          "defaultValue": "neutral",
+          "description": "`neutral` for the other party, `brand` for your own, `outline`, `ghost` (unfilled, full width, for an assistant's long replies) or `error` for a message that failed."
+        }
+      ],
+      "usageSnippet": "<Bubble>…</Bubble>",
+      "propSignatureHash": "sha256:df6f5269b4986c53",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Message",
+      "codeName": "Message",
+      "codePath": "packages/react/src/components/Message/Message.types.ts",
+      "framework": "react",
+      "importStatement": "import { Message } from '@ui-organized/react';",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "the",
+          "description": "`start` for the other party, `end` for your own messages."
+        },
+        {
+          "name": "avatar",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "The sender's Avatar, drawn beside the last line."
+        },
+        {
+          "name": "children",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "The message itself, usually one or more Bubbles."
+        },
+        {
+          "name": "footer",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "Below the content: actions such as copy and retry, or a delivery status."
+        },
+        {
+          "name": "header",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "Above the content: the author's name and the time."
+        }
+      ],
+      "usageSnippet": "<Message>…</Message>",
+      "propSignatureHash": "sha256:2ba89de970b5b33e",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "MessageGroup",
+      "codeName": "MessageGroup",
+      "codePath": "packages/react/src/components/Message/Message.types.ts",
+      "framework": "react",
+      "importStatement": "import { MessageGroup } from '@ui-organized/react';",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "start",
+          "description": "The side every Message in the group sits on."
+        },
+        {
+          "name": "avatar",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "The sender's Avatar, drawn once, beside the last message."
+        },
+        {
+          "name": "children",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "The Messages, from one sender."
+        },
+        {
+          "name": "header",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "Drawn once, above the first message: the author's name and the time."
+        }
+      ],
+      "usageSnippet": "<MessageGroup>…</MessageGroup>",
+      "propSignatureHash": "sha256:14ffa96cb66ff303",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
       "status": "draft"
     },
     {
