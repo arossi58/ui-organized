@@ -13,7 +13,8 @@
 import { semanticColorMap } from "./semanticColorMap.js";
 import { getAuthoredFamily, CORE_STEPS } from "./coreColors.js";
 import type { ColorRamp } from "./colorGeneration.js";
-import { contrastRatio } from "./contrast.js";
+import { contrastRatio, relativeLuminance } from "./contrast.js";
+import { CONTRAST_PAIRS, SURFACE_BEDS } from "./semanticContrastPairs.js";
 
 const FAMILY_REF = /^([a-z]+)\.(\d+)$/;
 
@@ -81,6 +82,22 @@ export interface ResolveOptions {
    * lighter) instead of the authored defaults.
    */
   brandShade?: string;
+  /**
+   * `high` walks text, labels, borders and status colours further from what
+   * they sit on until each pair in `CONTRAST_PAIRS` holds its high-contrast
+   * floor: 7:1 for text, 4.5:1 for focus rings, inputs and chart lines, 3:1 for
+   * every boundary. Surfaces and overlays stay put. Defaults to `standard`.
+   */
+  contrast?: "standard" | "high";
+}
+
+/** The ramp a "family.step" reference walks: the chosen brand or neutral, else its core family. */
+function rampFor(family: string, opts: ResolveOptions): ColorRamp {
+  return family === "brand"
+    ? opts.brandRamp
+    : family === "grey"
+      ? opts.neutralRamp
+      : getAuthoredFamily(family);
 }
 
 /** Resolve one "family.step" reference (or pass a raw value through). */
@@ -88,10 +105,7 @@ function resolveRef(ref: string, opts: ResolveOptions, cssVar: string): string {
   const m = FAMILY_REF.exec(ref);
   if (!m) return ref; // raw CSS value (#hex, rgba(), etc.)
   const [, family, step] = m;
-  const ramp =
-    family === "brand" ? opts.brandRamp :
-    family === "grey"  ? opts.neutralRamp :
-    getAuthoredFamily(family!);
+  const ramp = rampFor(family!, opts);
   const hex = ramp[step!]?.hex;
   // Emitting the ref itself would write "grey.2400" into CSS as an invalid value.
   if (!hex) throw missingStep(ref, family!, ramp, cssVar);
@@ -99,7 +113,8 @@ function resolveRef(ref: string, opts: ResolveOptions, cssVar: string): string {
 }
 
 function missingStep(ref: string, family: string, ramp: ColorRamp, cssVar: string): Error {
-  const which = family === "brand" ? "brand ramp" : family === "grey" ? "neutral ramp" : `"${family}" ramp`;
+  const which =
+    family === "brand" ? "brand ramp" : family === "grey" ? "neutral ramp" : `"${family}" ramp`;
   const steps = Object.keys(ramp);
   return new Error(
     `Semantic ref "${ref}" (${cssVar}) is not in the supplied ${which} ` +
@@ -117,6 +132,7 @@ function missingStep(ref: string, family: string, ramp: ColorRamp, cssVar: strin
 // Anything that already passes stays on its mapped step.
 
 const AA_TEXT = 4.5;
+const AAA_TEXT = 7;
 
 const PRIMARY_FILLS = [
   "--color-interactive-primary-default",
@@ -153,17 +169,23 @@ export interface PrimaryLabel {
 
 /**
  * The filled-button label (`--color-interactive-contents`) the resolver chooses
- * for a primary fill: near-white when it clears 4.5:1 (preferred), else
- * near-black when that does, else whichever reads better. Exported so shade
- * pickers can judge a fill by the label it will actually get.
+ * for a primary fill: near-white when it clears `target` (4.5:1, preferred),
+ * else near-black when that does, else whichever reads better. Exported so
+ * shade pickers can judge a fill by the label it will actually get.
  */
-export function pickPrimaryLabel(fillHex: string, neutralRamp: ColorRamp): PrimaryLabel {
+export function pickPrimaryLabel(
+  fillHex: string,
+  neutralRamp: ColorRamp,
+  target: number = AA_TEXT,
+): PrimaryLabel {
   const scored = LABEL_REFS.map((ref) => {
     const hex = neutralRamp[FAMILY_REF.exec(ref)![2]!]?.hex;
     if (!hex) throw missingStep(ref, "grey", neutralRamp, "--color-interactive-contents");
     return { ref, hex, ratio: contrastRatio(hex, fillHex) };
   });
-  return scored.find((c) => c.ratio >= AA_TEXT) ?? scored.reduce((a, b) => (b.ratio > a.ratio ? b : a));
+  return (
+    scored.find((c) => c.ratio >= target) ?? scored.reduce((a, b) => (b.ratio > a.ratio ? b : a))
+  );
 }
 
 function brandStep(ref: string | undefined): string | undefined {
@@ -206,6 +228,9 @@ function pickStep(
 function effectiveRefs(mode: "light" | "dark", opts: ResolveOptions): Record<string, string> {
   const refs: Record<string, string> = { ...semanticColorMap[mode] };
   const hex = (cssVar: string): string => resolveRef(refs[cssVar]!, opts, cssVar);
+  const high = opts.contrast === "high";
+  // The floor the contrast-derived roles walk to: AA, or AAA at high contrast.
+  const target = high ? AAA_TEXT : AA_TEXT;
 
   // Optional primary-shade override (the builder's primary-color tool).
   if (opts.brandShade) {
@@ -223,22 +248,35 @@ function effectiveRefs(mode: "light" | "dark", opts: ResolveOptions): Record<str
   // resting fill (white preferred), then any other fill state that fails with
   // that label walks away from it — darker under a light label, lighter under
   // a dark one — staying distinct from the resting step.
-  const restStep = brandStep(refs["--color-interactive-primary-default"]);
+  let restStep = brandStep(refs["--color-interactive-primary-default"]);
   if (restStep) {
-    const pick = pickPrimaryLabel(hex("--color-interactive-primary-default"), opts.neutralRamp);
+    const pick = pickPrimaryLabel(
+      hex("--color-interactive-primary-default"),
+      opts.neutralRamp,
+      target,
+    );
     refs["--color-interactive-contents"] = pick.ref;
 
     const away: 1 | -1 = pick.ref === LABEL_REFS[0] ? 1 : -1;
+    // At standard contrast the resting fill is the brand's own and never moves:
+    // the label is chosen for it. At high contrast, when neither label reaches
+    // 7:1 on it, the fill walks away from the label until one does, and the
+    // selected state follows it.
+    if (high && pick.ratio < target) {
+      restStep = pickStep(opts.brandRamp, restStep, away, [pick.hex], target);
+      refs["--color-interactive-primary-default"] = `brand.${restStep}`;
+      refs["--color-interactive-primary-selected"] = `brand.${restStep}`;
+    }
     const used = new Set([restStep]);
     for (const cssVar of PRIMARY_FILLS.slice(1)) {
       const step = brandStep(refs[cssVar]);
-      if (!step || contrastRatio(pick.hex, hex(cssVar)) >= AA_TEXT) {
+      if (!step || contrastRatio(pick.hex, hex(cssVar)) >= target) {
         if (step) used.add(step);
         continue;
       }
       // Selected mirrors the resting fill, so it may share its step.
       const avoid = cssVar.endsWith("-selected") ? new Set<string>() : used;
-      const next = pickStep(opts.brandRamp, step, away, [pick.hex], AA_TEXT, avoid);
+      const next = pickStep(opts.brandRamp, step, away, [pick.hex], target, avoid);
       refs[cssVar] = `brand.${next}`;
       used.add(next);
     }
@@ -249,9 +287,12 @@ function effectiveRefs(mode: "light" | "dark", opts: ResolveOptions): Record<str
   // in dark mode, darker in light.
   const linkStep = brandStep(refs[LINK_STATE]);
   if (linkStep) {
-    const beds = [hex("--color-surface-primary"), hex("--color-surface-secondary")];
+    // High contrast holds the link on every surface, the page's base included.
+    const beds = high
+      ? SURFACE_BEDS.map(hex)
+      : [hex("--color-surface-primary"), hex("--color-surface-secondary")];
     const toward: 1 | -1 = mode === "dark" ? -1 : 1;
-    refs[LINK_STATE] = `brand.${pickStep(opts.brandRamp, linkStep, toward, beds, AA_TEXT)}`;
+    refs[LINK_STATE] = `brand.${pickStep(opts.brandRamp, linkStep, toward, beds, target)}`;
   }
 
   // Outline-button fills: on hover and press the button fills solid with
@@ -276,11 +317,62 @@ function effectiveRefs(mode: "light" | "dark", opts: ResolveOptions): Record<str
     if (!step) continue;
     const from =
       prev && CORE_STEPS.indexOf(step) <= CORE_STEPS.indexOf(prev) ? offsetStep(prev, +1) : step;
-    prev = pickStep(opts.brandRamp, from, 1, [label], AA_TEXT);
+    prev = pickStep(opts.brandRamp, from, 1, [label], target);
     refs[cssVar] = `brand.${prev}`;
   }
 
+  if (high) raiseContrast(refs, mode, opts);
   return refs;
+}
+
+/**
+ * The high-contrast pass over `CONTRAST_PAIRS`: every pair that falls short of
+ * its `high` floor walks its own ramp until it holds. A foreground moves
+ * further from its backgrounds in the direction it already sits (darker text
+ * on light surfaces, lighter on dark), or the scheme's way when it sits between
+ * them; a fill moves away from the label drawn on it. Raw literals (`#fff`,
+ * `rgba()`) have no ramp and stay. A ramp that runs out keeps its best step.
+ */
+function raiseContrast(
+  refs: Record<string, string>,
+  scheme: "light" | "dark",
+  opts: ResolveOptions,
+): void {
+  const hex = (cssVar: string): string => resolveRef(refs[cssVar]!, opts, cssVar);
+  const walk = (cssVar: string, beds: string[], dir: 1 | -1, target: number): void => {
+    const m = FAMILY_REF.exec(refs[cssVar] ?? "");
+    if (!m) return;
+    const [, family, step] = m;
+    refs[cssVar] = `${family}.${pickStep(rampFor(family!, opts), step!, dir, beds, target)}`;
+  };
+  const worst = (fg: string, bgs: string[]): number =>
+    Math.min(...bgs.map((bg) => contrastRatio(fg, bg)));
+
+  for (const pair of CONTRAST_PAIRS) {
+    if (pair.high === null || pair.walk === "derived") continue;
+    if (!(pair.fg in refs) || pair.bgs.some((bg) => !(bg in refs))) continue;
+    const fg = hex(pair.fg);
+    const bgs = pair.bgs.map(hex);
+    if (worst(fg, bgs) >= pair.high) continue;
+
+    if (pair.walk === "fg") {
+      const l = relativeLuminance(fg);
+      const lum = bgs.map(relativeLuminance);
+      const dir: 1 | -1 = lum.every((b) => b > l)
+        ? 1
+        : lum.every((b) => b < l)
+          ? -1
+          : scheme === "light"
+            ? 1
+            : -1;
+      walk(pair.fg, bgs, dir, pair.high);
+    } else {
+      for (const bg of pair.bgs) {
+        const dir: 1 | -1 = relativeLuminance(fg) > relativeLuminance(hex(bg)) ? 1 : -1;
+        walk(bg, [fg], dir, pair.high);
+      }
+    }
+  }
 }
 
 /**

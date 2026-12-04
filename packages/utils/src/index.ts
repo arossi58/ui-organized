@@ -57,6 +57,8 @@ export {
   type SemanticRef,
 } from "./semanticResolve.js";
 
+export { CONTRAST_PAIRS, SURFACE_BEDS, type ContrastPair } from "./semanticContrastPairs.js";
+
 export {
   calculateTypeScale,
   getCanonicalTypeScale,
@@ -84,7 +86,6 @@ export {
   WEIGHT_ROLES,
   type WeightRole,
 } from "./weightFallback.js";
-
 
 export {
   adjustStrokeWidth,
