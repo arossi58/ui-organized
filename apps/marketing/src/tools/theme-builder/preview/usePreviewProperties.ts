@@ -28,6 +28,7 @@ export function usePreviewProperties(): PreviewStyle {
     spacingScale,
     borderRadius,
     previewMode,
+    contrast,
   } = useBuilderStore(
     // Only the fields the variables come from: a page switch in the example app
     // (or any other UI state) must not re-render the preview around it.
@@ -44,6 +45,7 @@ export function usePreviewProperties(): PreviewStyle {
       spacingScale: s.preview.spacingScale,
       borderRadius: s.preview.borderRadius,
       previewMode: s.preview.scheme,
+      contrast: s.preview.contrast,
     })),
   );
 
@@ -62,6 +64,7 @@ export function usePreviewProperties(): PreviewStyle {
         spacingScale,
         borderRadius,
         mode: previewMode,
+        contrast,
       }) as PreviewStyle,
     [
       brandRamp,
@@ -76,6 +79,7 @@ export function usePreviewProperties(): PreviewStyle {
       spacingScale,
       borderRadius,
       previewMode,
+      contrast,
     ],
   );
 }

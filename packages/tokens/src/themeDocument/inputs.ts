@@ -17,7 +17,9 @@ import {
   COLOR_GROUP_ID,
   TOKEN_CATEGORIES,
   canonicalGroups,
+  findGroup,
   findMode,
+  type Mode,
   type ModeGroup,
   type Selection,
   type TokenCategory,
@@ -267,4 +269,83 @@ export function effectiveInputs(
     }
   }
   return out as BuilderInputs;
+}
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** `mode` with `overrides`, or without the field when there are none. */
+function withOverrides(mode: Mode, overrides: Record<string, unknown>): Mode {
+  const { overrides: _, ...rest } = mode;
+  return Object.keys(overrides).length ? { ...rest, overrides } : rest;
+}
+
+/**
+ * Re-base a theme's inputs on new defaults: `before` is the groups as they
+ * were, `after` the same groups with some defaults moved (and possibly fewer
+ * modes).
+ *
+ * A group's default carries no overrides: it is the base. So a group whose
+ * default moved has its new default's overrides moved into the base, and each
+ * of its other modes records what it changes from that instead, the old
+ * default included.
+ *
+ * An earlier group's override of an input the new default sets is dropped, as
+ * the new default's value used to beat it. For a group folded to one mode that
+ * is exact. For a group that keeps other modes it is right wherever the new
+ * default applies and an approximation elsewhere.
+ *
+ * `moved` lists the inputs that changed in the base; empty when none did.
+ */
+export function rebaseModes(
+  base: BuilderInputs,
+  before: readonly ModeGroup[],
+  after: readonly ModeGroup[],
+): { base: BuilderInputs; groups: ModeGroup[]; moved: BuilderInputKey[] } {
+  let next = { ...base } as Record<string, unknown>;
+  const groups = [...after];
+  const moved = new Set<BuilderInputKey>();
+  groups.forEach((group, i) => {
+    if (group.default === findGroup(before, group.id)?.default) return;
+    const target = findMode(group, group.default);
+    const own = Object.fromEntries(
+      Object.entries(target?.overrides ?? {}).filter(([key]) => isBuilderInputKey(key)),
+    );
+    if (!Object.keys(own).length) return;
+    for (const key of Object.keys(own)) moved.add(key as BuilderInputKey);
+    const previous = next;
+    next = { ...next, ...own };
+    groups[i] = {
+      ...group,
+      modes: group.modes.map((mode) => {
+        const mine = mode.overrides ?? {};
+        const overrides: Record<string, unknown> = {};
+        for (const key of new Set([...Object.keys(mine), ...Object.keys(own)])) {
+          if (!isBuilderInputKey(key)) {
+            overrides[key] = mine[key];
+            continue;
+          }
+          const value = key in mine ? mine[key] : previous[key];
+          if (!same(value, next[key])) overrides[key] = value;
+        }
+        return withOverrides(mode, overrides);
+      }),
+    };
+    for (let j = 0; j < i; j++) {
+      const earlier = groups[j]!;
+      groups[j] = {
+        ...earlier,
+        modes: earlier.modes.map((mode) =>
+          mode.overrides
+            ? withOverrides(
+                mode,
+                Object.fromEntries(
+                  Object.entries(mode.overrides).filter(([key]) => !(key in own)),
+                ),
+              )
+            : mode,
+        ),
+      };
+    }
+  });
+  return { base: next as BuilderInputs, groups, moved: [...moved] };
 }

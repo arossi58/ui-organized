@@ -1,8 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Input, SegmentedControl } from "@ui-organized/react";
+import {
+  COLOR_GROUP_ID,
+  attributeFor,
+  canonicalGroups,
+  modeSwitchSnippet,
+} from "@ui-organized/tokens/theme-document";
 import { useBuilderStore, type ExportDefaultMode } from "../state/themeState";
 import { useExport } from "../hooks/useExport";
+import { isLightDark } from "../utils/buildConfig";
 import { BUNDLE_FILES } from "../utils/bundle";
 import { SavedThemes } from "./SavedThemes";
 import { ThemeCssDialog } from "./ThemeCssDialog";
@@ -14,9 +21,49 @@ const DEFAULT_MODES: Array<{ value: ExportDefaultMode; label: string }> = [
   { value: "system", label: "System" },
 ];
 
+/**
+ * A theme with modes: each group's attribute and default, and how a page
+ * switches. Which mode a page starts in is each group's default, set in Modes.
+ */
+function ModesSummary() {
+  const modeGroups = useBuilderStore((s) => s.modeGroups);
+  const setActivePanel = useBuilderStore((s) => s.setActivePanel);
+  const groups = canonicalGroups(modeGroups);
+  const { html, js } = modeSwitchSnippet(groups);
+  return (
+    <section className={styles.section}>
+      <h3 className={styles.sectionTitle}>Modes</h3>
+      <ul className={styles.steps}>
+        {groups.map((g) => {
+          const def = g.modes.find((m) => m.id === g.default);
+          const followers = g.modes.filter((m) => m.media).length;
+          return (
+            <li key={g.id}>
+              <strong>{g.id === COLOR_GROUP_ID ? "Color" : g.name}</strong>, <code>{attributeFor(g.id)}</code>:{" "}
+              {g.modes.length} modes, {def?.name ?? g.default} by default
+              {followers > 0 &&
+                `, ${followers === 1 ? "one follows" : `${followers} follow`} a media query`}
+            </li>
+          );
+        })}
+      </ul>
+      <p className={styles.hint}>
+        A page starts in each group&rsquo;s default.{" "}
+        <button type="button" className={styles.inlineLink} onClick={() => setActivePanel("modes")}>
+          Change the defaults in Modes
+        </button>
+        . To switch, set an attribute on <code>&lt;html&gt;</code>, or on any element for that
+        part of the page:
+      </p>
+      <pre className={styles.codeBlock}>{`${html}\n\n${js}`}</pre>
+    </section>
+  );
+}
+
 export function ExportPanel() {
   const { themeName, setThemeName, exportDefaultMode, setExportDefaultMode } =
     useBuilderStore();
+  const lightDark = useBuilderStore(isLightDark);
   const { exportBundle } = useExport();
   const [status, setStatus] = useState<"idle" | "busy" | "success" | "error">("idle");
   const [errors, setErrors] = useState<string[]>([]);
@@ -60,20 +107,24 @@ export function ExportPanel() {
         />
       </section>
 
-      <section className={styles.section}>
-        {/* SegmentedControl takes no visible label, so this one names it for
-            sighted readers and `aria-label` does the same for assistive tech. */}
-        <span className="field__label" aria-hidden="true">
-          Default mode
-        </span>
-        <SegmentedControl
-          size="sm"
-          aria-label="Default mode"
-          items={DEFAULT_MODES}
-          value={exportDefaultMode}
-          onValueChange={(v) => setExportDefaultMode(v as ExportDefaultMode)}
-        />
-      </section>
+      {lightDark ? (
+        <section className={styles.section}>
+          {/* SegmentedControl takes no visible label, so this one names it for
+              sighted readers and `aria-label` does the same for assistive tech. */}
+          <span className="field__label" aria-hidden="true">
+            Default mode
+          </span>
+          <SegmentedControl
+            size="sm"
+            aria-label="Default mode"
+            items={DEFAULT_MODES}
+            value={exportDefaultMode}
+            onValueChange={(v) => setExportDefaultMode(v as ExportDefaultMode)}
+          />
+        </section>
+      ) : (
+        <ModesSummary />
+      )}
 
       <button
         className={styles.downloadBtn}

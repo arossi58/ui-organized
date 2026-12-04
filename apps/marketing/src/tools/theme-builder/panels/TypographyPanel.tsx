@@ -9,6 +9,7 @@ import {
 } from "../hooks/useGoogleFonts";
 import { Select, Combobox, NumberField, Range, type SelectOption, type ComboboxOption } from "@ui-organized/react";
 import { StyleGuideLink } from "./StyleGuideLink";
+import { OverrideMark } from "./ScopeBar";
 import styles from "./TypographyPanel.module.css";
 
 // ─── Scale ratio options ──────────────────────────────────────────────────────
@@ -189,6 +190,17 @@ export function TypographyPanel() {
       {/* ── Fonts ────────────────────────────────────────────────────────── */}
       <section className={styles.section}>
         <h3 className={styles.sectionTitle}>Fonts</h3>
+        <OverrideMark
+          keys={[
+            "headingFamily",
+            "headingWeights",
+            "headingFontAvailable",
+            "bodyFamily",
+            "bodyWeights",
+            "bodyFontAvailable",
+          ]}
+          what="fonts"
+        />
         <div className={styles.fontPickers}>
           <FontPicker
             label="Heading font"
@@ -223,6 +235,17 @@ export function TypographyPanel() {
             </button>
           )}
         </div>
+        <OverrideMark
+          keys={[
+            "typeScaleMode",
+            "typeScaleBase",
+            "typeScaleRatio",
+            "lineHeightMode",
+            "headingLineHeight",
+            "bodyLineHeight",
+          ]}
+          what="type scale and line heights"
+        />
 
         <div className={styles.scaleControls}>
           <div className={styles.baseField}>

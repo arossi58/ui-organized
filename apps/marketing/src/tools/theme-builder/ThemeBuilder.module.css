@@ -59,6 +59,23 @@
   border-top: 1px solid var(--builder-border);
 }
 
+/* Its label stays on one line; the mode pickers beside it wrap instead. */
+.visionMenu {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* One picker per mode group; they wrap rather than squeeze. */
+.previewModes {
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
 /* ── Preview (right) ─────────────────────────────────────────────────────── */
 .preview {
   flex: 1;

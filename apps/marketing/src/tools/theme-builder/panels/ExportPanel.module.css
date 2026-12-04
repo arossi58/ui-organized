@@ -83,6 +83,17 @@
   line-height: 1.8;
 }
 
+.inlineLink {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--builder-accent);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* How it works */
 .steps {
   margin: 0;

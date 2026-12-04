@@ -1,6 +1,8 @@
 import { useId, useRef, useState, type CSSProperties, type ChangeEvent } from "react";
 import { Button, Card, ColorPicker, Range, Select, Tag } from "@ui-organized/react";
 import { useBuilderStore } from "../state/themeState";
+import { useModesUi } from "../modesUi";
+import { OverrideMark } from "./ScopeBar";
 import {
   BRAND_FAMILY_NAMES,
   NEUTRAL_FAMILY_NAMES,
@@ -274,12 +276,19 @@ export function ColorPanel() {
     setNeutralColor,
     setNeutralTint,
     loadFromThemeJson,
+    importAsMode,
+    setPreviewSelection,
+    modeGroups,
   } = useBuilderStore();
+  const modesUi = useModesUi();
 
   const [importStatus, setImportStatus] = useState<"idle" | "success" | "error">("idle");
   const [importError, setImportError] = useState("");
   const [replaced, setReplaced] = useState<ReplacedValue[]>([]);
+  /** Set when the file went in as a brand rather than replacing the theme. */
+  const [addedBrand, setAddedBrand] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const asBrand = useRef(false);
   const clearTimer = useRef<ReturnType<typeof setTimeout>>();
 
   async function handleImport(e: ChangeEvent<HTMLInputElement>) {
@@ -288,7 +297,25 @@ export function ColorPanel() {
     clearTimeout(clearTimer.current);
     try {
       const theme = JSON.parse(await file.text());
+      if (asBrand.current) {
+        // Into the theme's brand group, made if there is none. The new brand
+        // records only the settings where the file differs from this theme.
+        const target = modeGroups.find((g) => g.kind === "brand")?.id ?? "brand";
+        const { group, mode } = importAsMode(theme, { group: target });
+        const added = useBuilderStore
+          .getState()
+          .modeGroups.find((g) => g.id === group)
+          ?.modes.find((m) => m.id === mode);
+        setPreviewSelection({ [group]: mode });
+        setAddedBrand(added?.name ?? mode);
+        setReplaced([]);
+        setImportStatus("success");
+        setImportError("");
+        clearTimer.current = setTimeout(() => setImportStatus("idle"), 5000);
+        return;
+      }
       const changes = loadFromThemeJson(theme);
+      setAddedBrand(null);
       setReplaced(changes);
       setImportStatus("success");
       setImportError("");
@@ -313,6 +340,10 @@ export function ColorPanel() {
       {/* ── Brand Color ─────────────────────────────────────────────────── */}
       <section className={styles.section}>
         <h3 className={styles.sectionTitle}>Brand color</h3>
+        <OverrideMark
+          keys={["brandMode", "brandFamily", "brandHex", "brandShade"]}
+          what="brand color"
+        />
         <FamilySelect
           label="Brand family"
           options={BRAND_OPTIONS}
@@ -344,6 +375,10 @@ export function ColorPanel() {
       {/* ── Neutral & Surface Tint ──────────────────────────────────────── */}
       <section className={styles.section}>
         <h3 className={styles.sectionTitle}>Neutral &amp; surface tint</h3>
+        <OverrideMark
+          keys={["neutralMode", "neutralFamily", "neutralHex", "neutralTint"]}
+          what="neutral and tint"
+        />
         <FamilySelect
           label="Neutral family"
           options={NEUTRAL_OPTIONS}
@@ -398,14 +433,46 @@ export function ColorPanel() {
           hidden
           onChange={handleImport}
         />
-        <div>
-          <Button intent="secondary" size="sm" onClick={() => fileRef.current?.click()}>
+        <div className={styles.importActions}>
+          <Button
+            intent="secondary"
+            size="sm"
+            onClick={() => {
+              asBrand.current = false;
+              fileRef.current?.click();
+            }}
+          >
             Load theme.json…
           </Button>
+          {modesUi && (
+            <Button
+              intent="secondary"
+              size="sm"
+              onClick={() => {
+                asBrand.current = true;
+                fileRef.current?.click();
+              }}
+            >
+              Add as a brand…
+            </Button>
+          )}
         </div>
+        {modesUi && (
+          <p className={styles.hint}>
+            <strong>Add as a brand</strong> keeps this theme and adds the file as another
+            brand of it, recording only the settings that differ.
+          </p>
+        )}
         {/* Always mounted, so the outcome is announced when it changes. */}
         <div role="status">
+          {importStatus === "success" && addedBrand !== null && (
+            <p className={styles.importSuccess}>
+              ✓ Added {addedBrand} as a brand. The preview shows it; pick it under Editing to
+              change it.
+            </p>
+          )}
           {importStatus === "success" &&
+            addedBrand === null &&
             (replaced.length === 0 ? (
               <p className={styles.importSuccess}>✓ Theme loaded into the builder.</p>
             ) : (

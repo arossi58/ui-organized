@@ -1,0 +1,56 @@
+.bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--builder-border);
+  flex-shrink: 0;
+}
+
+.bar[data-scoped] {
+  background: var(--builder-surface-hover);
+}
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--builder-text-secondary);
+}
+
+.reset {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--builder-accent);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.mark {
+  margin: 0 0 4px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--builder-surface-hover);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--builder-text-primary);
+}
+
+/* The Editing menu takes the width; Modes sits at the end of its row. */
+.row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.row > :first-child:not(:last-child) {
+  flex: 1;
+  min-width: 0;
+}
+
+.row > :only-child {
+  margin-left: auto;
+}

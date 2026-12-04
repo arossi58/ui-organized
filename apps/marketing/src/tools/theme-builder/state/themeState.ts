@@ -18,12 +18,25 @@ import {
 import {
   BUILDER_INPUT_KEYS,
   COLOR_GROUP_ID,
+  TOKEN_CATEGORIES,
   colorModeForScheme,
+  defaultSelection,
+  diffInputs,
   findGroup,
   findMode,
   implicitV1Groups,
+  nestingPath,
+  readBuilderInputs,
+  readDocumentModes,
+  readThemeDocument,
+  rebaseModes,
+  subtreeAt,
   withColorDefault,
+  type BuilderInputKey,
+  type BuilderInputs,
+  type Mode,
   type ModeGroup,
+  type ModeGroupKind,
   type Selection,
 } from "@ui-organized/tokens/theme-document";
 import { pickAccessibleShade } from "../utils/accessibleShades";
@@ -31,12 +44,14 @@ import { buildThemeTokens } from "../utils/buildConfig";
 import { diffThemeTokens, type ReplacedValue } from "../utils/themeDiff";
 import {
   THEME_INPUT_KEYS,
+  TYPE_STEP_INPUTS,
   computeNeutralRamp,
   deriveTheme,
   generateRadiusScale,
   inputsOf,
   resolveLeadings,
   scopeInputs,
+  typeSteps,
   type DerivedTheme,
   type ThemeInputs,
 } from "./deriveTheme";
@@ -94,7 +109,7 @@ export interface IconsConfig {
 }
 
 /** The builder sidebar's sections, switched by its segmented control. */
-export type ActivePanel = "color" | "typography" | "sizing" | "icons" | "export";
+export type ActivePanel = "color" | "typography" | "sizing" | "icons" | "modes" | "export";
 
 /**
  * A page of the example app the preview always shows. Settings is one entry in
@@ -126,6 +141,17 @@ export type ExportDefaultMode = "light" | "dark" | "system";
 export interface EditScope {
   group: string;
   mode: string;
+}
+
+/** The kinds of group the Modes panel adds; the colour group is always there. */
+export type ModeGroupPreset = "brand" | "density" | "custom";
+
+/** A mode to add: a colour mode needs its scheme, and may ask for high contrast. */
+export interface NewMode {
+  name?: string;
+  scheme?: "light" | "dark";
+  contrast?: "standard" | "high";
+  media?: string;
 }
 
 /** The theme the preview shows: one combination of modes, derived. */
@@ -274,6 +300,45 @@ export interface BuilderState {
   preview: PreviewTheme;
   setEditScope: (scope: EditScope | null) => void;
   setPreviewSelection: (selection: Selection) => void;
+  /** Add a group from a preset, before the colour group. Returns its id. */
+  addModeGroup: (preset: ModeGroupPreset) => string;
+  /** Remove a group and its modes' overrides. The colour group stays. */
+  removeModeGroup: (group: string) => void;
+  renameModeGroup: (group: string, name: string) => void;
+  /** Add a mode to a group, without overrides. Returns its id. */
+  addMode: (group: string, mode?: NewMode) => string;
+  /** Remove a mode that isn't its group's default. */
+  removeMode: (group: string, mode: string) => void;
+  renameMode: (group: string, mode: string, name: string) => void;
+  /**
+   * Change a mode's id, its attribute value (`data-brand="globex"`). False when
+   * the id isn't a slug or the group already has it.
+   */
+  setModeId: (group: string, mode: string, id: string) => boolean;
+  moveMode: (group: string, mode: string, delta: -1 | 1) => void;
+  /**
+   * Make a mode its group's default. Its overrides move into the base, and the
+   * group's other modes record what they change from that instead.
+   */
+  setGroupDefault: (group: string, mode: string) => void;
+  /** The media query that picks a mode when a page sets no attribute for its group. */
+  setModeMedia: (group: string, mode: string, media: string | null) => void;
+  /** Drop the edit scope's overrides of `keys`, or all of them. */
+  resetOverrides: (keys?: readonly BuilderInputKey[]) => void;
+  /**
+   * Add another theme.json as a mode: its inputs that differ from this theme's
+   * base become the mode's overrides. A group that doesn't exist yet is made a
+   * brand group whose default is this theme. Returns the new mode's id.
+   */
+  /**
+   * Adds another theme as a mode of a group (a Brand group, made if `group`
+   * names none), its settings that differ from the base as the overrides.
+   * Returns where it went, which is a new group's id when one was made.
+   */
+  importAsMode: (
+    theme: unknown,
+    target: { group: string; name?: string },
+  ) => { group: string; mode: string };
 }
 
 // ─── Modes ────────────────────────────────────────────────────────────────────
@@ -386,6 +451,89 @@ function selectScheme(
   const color = findGroup(groups, COLOR_GROUP_ID);
   const mode = color && colorModeForScheme(color, scheme);
   return mode ? { ...selection, [COLOR_GROUP_ID]: mode.id } : selection;
+}
+
+const SLUG = /^[a-z][a-z0-9-]*$/;
+
+/** An id from a name, unique among `taken`: "High contrast" → "high-contrast". */
+export function modeSlug(name: string, taken: readonly string[], fallback = "mode"): string {
+  const base =
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .replace(/^(?=[0-9])/, "m-") || fallback;
+  let id = base;
+  for (let n = 2; taken.includes(id); n++) id = `${base}-${n}`;
+  return id;
+}
+
+/**
+ * The Light/Dark/System setting a colour group amounts to, for the Light/Dark
+ * export and the stylesheet header: its default's scheme, or System when a
+ * light default has a dark mode that follows the OS.
+ */
+function exportDefaultFor(groups: readonly ModeGroup[], fallback: ExportDefaultMode): ExportDefaultMode {
+  const color = findGroup(groups, COLOR_GROUP_ID);
+  const mode = color && findMode(color, color.default);
+  if (!color || !mode?.scheme) return fallback;
+  const followsOs = color.modes.some(
+    (m) => m.scheme === "dark" && /prefers-color-scheme:\s*dark/.test(m.media ?? ""),
+  );
+  return mode.scheme === "light" && followsOs ? "system" : mode.scheme;
+}
+
+/** `mode` with `overrides`, or without the field when there are none. */
+function withOverrides(mode: Mode, overrides: Record<string, unknown>): Mode {
+  const { overrides: _, ...rest } = mode;
+  return Object.keys(overrides).length ? { ...rest, overrides } : rest;
+}
+
+/** `groups` with one group changed. */
+function mapGroup(
+  groups: readonly ModeGroup[],
+  id: string,
+  change: (group: ModeGroup) => ModeGroup,
+): ModeGroup[] {
+  return groups.map((g) => (g.id === id ? change(g) : g));
+}
+
+/**
+ * The state after the groups (and perhaps the base) changed: an edit scope or
+ * preview pick of a mode that's gone falls back, and the Light/Dark setting
+ * follows the colour group.
+ */
+function regroup(
+  state: BuilderState,
+  modeGroups: ModeGroup[],
+  base: ThemeInputs = state.base,
+): Partial<BuilderState> {
+  const scope = state.editScope;
+  const group = scope && findGroup(modeGroups, scope.group);
+  const editScope = scope && group && findMode(group, scope.mode) ? scope : null;
+  const previewSelection = Object.fromEntries(
+    modeGroups.map((g) => {
+      const picked = state.previewSelection[g.id];
+      return [g.id, picked && findMode(g, picked) ? picked : g.default];
+    }),
+  );
+  return {
+    exportDefaultMode: exportDefaultFor(modeGroups, state.exportDefaultMode),
+    ...modeFields(base, modeGroups, editScope, previewSelection),
+  };
+}
+
+/**
+ * A theme.json's default combination, as a Light/Dark document's flat
+ * categories: what `buildStateFromTheme` reads the base from.
+ */
+function defaultCombination(doc: Record<string, unknown>, groups: ModeGroup[], tokenModes: Record<string, string[]>) {
+  const defaults = defaultSelection(groups);
+  const out: Record<string, unknown> = { ...doc };
+  for (const category of TOKEN_CATEGORIES) {
+    if (category in doc) out[category] = subtreeAt(doc[category], nestingPath(tokenModes[category] ?? [], defaults));
+  }
+  return out;
 }
 
 const INITIAL_INPUTS: ThemeInputs = {
@@ -657,6 +805,222 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       withModeFields(state, { previewSelection: { ...state.previewSelection, ...selection } }),
     ),
 
+  addModeGroup: (preset) => {
+    const state = get();
+    const taken = state.modeGroups.map((g) => g.id);
+    const themeName = state.themeName.trim() || "My Theme";
+    const spec: Record<ModeGroupPreset, { name: string; kind: ModeGroupKind; modes: Mode[] }> = {
+      // The theme as it is, and a second brand to make different.
+      brand: {
+        name: "Brand",
+        kind: "brand",
+        modes: [
+          { id: modeSlug(themeName, [], "default"), name: themeName },
+          { id: "brand-2", name: "Brand 2" },
+        ],
+      },
+      // Roomier spacing where the pointer is a finger.
+      density: {
+        name: "Density",
+        kind: "density",
+        modes: [
+          { id: "default", name: "Default" },
+          {
+            id: "mobile",
+            name: "Mobile",
+            media: "(pointer: coarse)",
+            overrides: { spacingBaseUnit: state.base.spacingBaseUnit + 1 },
+          },
+        ],
+      },
+      custom: {
+        name: "Group",
+        kind: "custom",
+        modes: [
+          { id: "default", name: "Default" },
+          { id: "alternate", name: "Alternate" },
+        ],
+      },
+    };
+    const { name, kind, modes } = spec[preset];
+    const id = modeSlug(preset === "custom" ? "group" : preset, taken);
+    const group: ModeGroup = { id, name: taken.includes(preset) ? `${name} ${id.split("-").pop()}` : name, kind, default: modes[0]!.id, modes };
+    const color = state.modeGroups.findIndex((g) => g.id === COLOR_GROUP_ID);
+    const modeGroups = [...state.modeGroups];
+    modeGroups.splice(color < 0 ? modeGroups.length : color, 0, group);
+    set((s) => regroup(s, modeGroups));
+    return id;
+  },
+
+  removeModeGroup: (group) =>
+    set((state) =>
+      group === COLOR_GROUP_ID ? {} : regroup(state, state.modeGroups.filter((g) => g.id !== group)),
+    ),
+
+  renameModeGroup: (group, name) =>
+    set((state) => regroup(state, mapGroup(state.modeGroups, group, (g) => ({ ...g, name })))),
+
+  addMode: (group, mode = {}) => {
+    const state = get();
+    const target = findGroup(state.modeGroups, group);
+    if (!target) return "";
+    const color = group === COLOR_GROUP_ID;
+    const fallback = color
+      ? `${mode.scheme === "dark" ? "Dark" : "Light"}${mode.contrast === "high" ? " high contrast" : ""}`
+      : `${target.name} ${target.modes.length + 1}`;
+    const name = mode.name?.trim() || fallback;
+    const id = modeSlug(name, target.modes.map((m) => m.id));
+    const next: Mode = {
+      id,
+      name,
+      ...(color ? { scheme: mode.scheme ?? "light", contrast: mode.contrast ?? "standard" } : {}),
+      ...(mode.media ? { media: mode.media } : {}),
+    };
+    set((s) => regroup(s, mapGroup(s.modeGroups, group, (g) => ({ ...g, modes: [...g.modes, next] }))));
+    return id;
+  },
+
+  removeMode: (group, mode) =>
+    set((state) => {
+      const target = findGroup(state.modeGroups, group);
+      if (!target || target.default === mode || target.modes.length < 2) return {};
+      return regroup(
+        state,
+        mapGroup(state.modeGroups, group, (g) => ({ ...g, modes: g.modes.filter((m) => m.id !== mode) })),
+      );
+    }),
+
+  renameMode: (group, mode, name) =>
+    set((state) =>
+      regroup(
+        state,
+        mapGroup(state.modeGroups, group, (g) => ({
+          ...g,
+          modes: g.modes.map((m) => (m.id === mode ? { ...m, name } : m)),
+        })),
+      ),
+    ),
+
+  setModeId: (group, mode, id) => {
+    const state = get();
+    const target = findGroup(state.modeGroups, group);
+    if (!target || !findMode(target, mode)) return false;
+    if (id === mode) return true;
+    if (!SLUG.test(id) || findMode(target, id)) return false;
+    const modeGroups = mapGroup(state.modeGroups, group, (g) => ({
+      ...g,
+      default: g.default === mode ? id : g.default,
+      modes: g.modes.map((m) => (m.id === mode ? { ...m, id } : m)),
+    }));
+    set((s) => {
+      const moved = (scope: EditScope | null) =>
+        scope && scope.group === group && scope.mode === mode ? { group, mode: id } : scope;
+      const previewSelection =
+        s.previewSelection[group] === mode ? { ...s.previewSelection, [group]: id } : s.previewSelection;
+      return regroup({ ...s, editScope: moved(s.editScope), previewSelection }, modeGroups);
+    });
+    return true;
+  },
+
+  moveMode: (group, mode, delta) =>
+    set((state) =>
+      regroup(
+        state,
+        mapGroup(state.modeGroups, group, (g) => {
+          const from = g.modes.findIndex((m) => m.id === mode);
+          const to = from + delta;
+          if (from < 0 || to < 0 || to >= g.modes.length) return g;
+          const modes = [...g.modes];
+          modes.splice(to, 0, modes.splice(from, 1)[0]!);
+          return { ...g, modes };
+        }),
+      ),
+    ),
+
+  setGroupDefault: (group, mode) =>
+    set((state) => {
+      const target = findGroup(state.modeGroups, group);
+      if (!target || target.default === mode || !findMode(target, mode)) return {};
+      // The new default is what a page gets without the attribute: it needs no query.
+      const after = mapGroup(state.modeGroups, group, (g) => ({
+        ...g,
+        default: mode,
+        modes: g.modes.map((m) => {
+          if (m.id !== mode || !m.media) return m;
+          const { media: _, ...rest } = m;
+          return rest;
+        }),
+      }));
+      const rebased = rebaseModes(state.base, state.modeGroups, after);
+      let base = { ...state.base, ...(rebased.base as Partial<ThemeInputs>) };
+      if (rebased.moved.some((k) => TYPE_STEP_INPUTS.has(k))) base = { ...base, ...typeSteps(base) };
+      return regroup(state, rebased.groups, base);
+    }),
+
+  setModeMedia: (group, mode, media) =>
+    set((state) =>
+      regroup(
+        state,
+        mapGroup(state.modeGroups, group, (g) => ({
+          ...g,
+          modes: g.modes.map((m) => {
+            if (m.id !== mode) return m;
+            const { media: _, ...rest } = m;
+            return media?.trim() && m.id !== g.default ? { ...rest, media: media.trim() } : rest;
+          }),
+        })),
+      ),
+    ),
+
+  resetOverrides: (keys) =>
+    set((state) => {
+      const scope = state.editScope;
+      if (!scope || editsBase(state.modeGroups, scope)) return {};
+      return regroup(
+        state,
+        mapGroup(state.modeGroups, scope.group, (g) => ({
+          ...g,
+          modes: g.modes.map((m) => {
+            if (m.id !== scope.mode) return m;
+            const kept = Object.fromEntries(
+              Object.entries(m.overrides ?? {}).filter(
+                ([key]) => keys !== undefined && !keys.includes(key as BuilderInputKey),
+              ),
+            );
+            return withOverrides(m, kept);
+          }),
+        })),
+      );
+    }),
+
+  importAsMode: (theme, target) => {
+    const state = get();
+    const doc = (theme ?? {}) as Record<string, unknown>;
+    readThemeDocument(doc);
+    const inputs = readBuilderInputs(doc);
+    const overrides = diffInputs(inputs, state.base as BuilderInputs) as Record<string, unknown>;
+    const ext = (doc.$extensions as Record<string, { themeName?: unknown }> | undefined)?.[
+      "com.ui-organized.theme-builder"
+    ];
+    const fileName = typeof ext?.themeName === "string" ? ext.themeName.trim() : "";
+    let modeGroups = state.modeGroups;
+    let groupId = target.group;
+    if (!findGroup(modeGroups, groupId)) {
+      groupId = get().addModeGroup("brand");
+      // The preset's placeholder second brand gives way to the imported one.
+      modeGroups = mapGroup(get().modeGroups, groupId, (g) => ({
+        ...g,
+        modes: g.modes.filter((m) => m.id === g.default),
+      }));
+    }
+    const group = findGroup(modeGroups, groupId)!;
+    const name = target.name?.trim() || fileName || `${group.name} ${group.modes.length + 1}`;
+    const id = modeSlug(name, group.modes.map((m) => m.id));
+    const mode = withOverrides({ id, name }, overrides);
+    set((s) => regroup(s, mapGroup(modeGroups, groupId, (g) => ({ ...g, modes: [...g.modes, mode] }))));
+    return { group: groupId, mode: id };
+  },
+
   setActiveExample: (id) => set(() => ({ activeExample: id })),
   showStyleGuide: (section) =>
     set((state) => ({
@@ -666,15 +1030,27 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
 
   loadFromThemeJson: (theme) => {
     set((state) => {
-      const loaded = { ...state, ...buildStateFromTheme(theme, state) };
-      const modeGroups = implicitV1Groups(loaded.exportDefaultMode);
+      const doc = (
+        theme && typeof theme === "object" && !Array.isArray(theme) ? theme : {}
+      ) as Record<string, unknown>;
+      const modes = readDocumentModes(doc);
+      // A theme with mode groups is read whole first, so one that wouldn't
+      // build fails here with its own errors, and its base comes from its
+      // default combination.
+      if (modes.version === 2) readThemeDocument(doc);
+      const flat =
+        modes.version === 2 ? defaultCombination(doc, modes.groups, modes.tokenModes) : theme;
+      const loaded = { ...state, ...buildStateFromTheme(flat, state) };
+      const modeGroups =
+        modes.version === 2 ? modes.groups : implicitV1Groups(loaded.exportDefaultMode);
       return {
         ...loaded,
+        exportDefaultMode: exportDefaultFor(modeGroups, loaded.exportDefaultMode),
         ...modeFields(
           inputsOf(loaded),
           modeGroups,
           null,
-          selectScheme(modeGroups, {}, state.previewMode),
+          selectScheme(modeGroups, defaultSelection(modeGroups), state.previewMode),
         ),
       };
     });

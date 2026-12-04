@@ -23,7 +23,7 @@ export const CSS_FILENAME = "theme.css";
 
 export const BUNDLE_FILES = [
   { name: "theme.json", description: "DTCG design tokens, the canonical config (code and Figma)." },
-  { name: CSS_FILENAME, description: "Ready-to-use CSS custom properties for both modes (web)." },
+  { name: CSS_FILENAME, description: "Ready-to-use CSS custom properties for every mode (web)." },
   { name: "icons.ts", description: "IconProvider config: library, style, size and stroke." },
   {
     name: "fonts.ts",

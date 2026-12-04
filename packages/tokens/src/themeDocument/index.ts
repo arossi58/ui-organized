@@ -63,6 +63,7 @@ export {
   effectiveInputs,
   isBuilderInputKey,
   readBaseInputs,
+  rebaseModes,
   staticDeps,
   writeBaseInputs,
   type BuilderInputKey,
