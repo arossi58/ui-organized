@@ -32,7 +32,7 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
     <uio-sheet
       #s="uioSheet"
       [open]="p['defaultOpen'] ?? false"
-      [side]="content['side'] ?? 'right'"
+      [side]="content['side'] ?? 'end'"
       [size]="content['size'] ?? 'md'"
       [showClose]="content['showClose'] ?? true"
       [modal]="p['modal'] ?? true"
