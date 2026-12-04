@@ -35,6 +35,7 @@ import {
   Item,
   ItemGroup,
   Kbd,
+  Marker,
   Menu,
   MenuCheckboxItem,
   MenuContent,
@@ -932,9 +933,10 @@ function Thread({
         <ol className={styles.entries} aria-label={`Conversation with ${customer.name}`}>
           {ticket.entries.map((entry) =>
             entry.type === "event" ? (
-              <li key={entry.id} className={styles.event}>
-                <span>{entry.text}</span>
-                <time dateTime={entry.at}>{threadTime(entry.at)}</time>
+              <li key={entry.id}>
+                <Marker>
+                  {entry.text} · <time dateTime={entry.at}>{threadTime(entry.at)}</time>
+                </Marker>
               </li>
             ) : (
               <MessageEntry

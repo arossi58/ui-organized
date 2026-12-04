@@ -532,6 +532,8 @@ export type {
   BubbleVariant,
   BubbleVariants,
 } from "./components/Message/index.js";
+export { Marker } from "./components/Marker/index.js";
+export type { MarkerProps, MarkerVariant, MarkerAlign, MarkerVariants } from "./components/Marker/index.js";
 export { CodeBlock } from "./components/CodeBlock/index.js";
 export type { CodeBlockProps, CodeBlockVariants, CodeHighlighter, CodeLineSpec } from "./components/CodeBlock/index.js";
 export {

@@ -217,6 +217,25 @@ for (const dir of DIRS) {
     { dir },
   );
 
+  storyTest(
+    "components-chat-marker--typing",
+    `${dir}: a marker aligned to the start sits there, and its shimmer runs in the reading direction`,
+    async (page) => {
+      const marker = page.locator(".marker--start").first();
+      const content = await inlineGaps(marker.locator(".marker__content"), marker, dir);
+      expect(content.start).toBeLessThan(content.end);
+
+      const animation = await marker.locator(".marker__label").evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { name: style.animationName, direction: style.animationDirection };
+      });
+      if (animation.name !== "none") {
+        expect(animation.direction).toBe(dir === "rtl" ? "reverse" : "normal");
+      }
+    },
+    { dir },
+  );
+
   for (const side of ["start", "end"] as const) {
     storyTest(
       "components-overlay-sheet--logical-sides",

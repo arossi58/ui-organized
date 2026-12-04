@@ -384,17 +384,6 @@
   list-style: none;
 }
 
-.event {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--spacing-space-01) var(--spacing-space-02);
-  font-size: var(--type-size-caption);
-  line-height: var(--type-leading-caption);
-  color: var(--color-content-tertiary);
-  text-align: center;
-}
-
 .entry {
   position: relative;
 }

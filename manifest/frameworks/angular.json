@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-04T17:02:27.299Z",
+  "generatedAt": "2026-12-04T17:24:08.719Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -5760,6 +5760,56 @@
       "referencedTypes": {
         "ListboxOption": "{ value: string; label: string; disabled?: boolean; group?: string }"
       }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioMarker",
+      "codeName": "UioMarker",
+      "codePath": "packages/angular/src/lib/marker/marker.ts",
+      "framework": "angular",
+      "importStatement": "import { UioMarker } from '@ui-organized/angular';",
+      "selector": "div[uioMarker]",
+      "reactName": "Marker",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\" | \"center\"",
+          "required": false,
+          "defaultValue": "center",
+          "description": "`center` for events and dates, `start` or `end` for one side's state."
+        },
+        {
+          "name": "icon",
+          "type": "string | IconGlyph",
+          "required": false,
+          "description": "An icon before the text."
+        },
+        {
+          "name": "live",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Announce changes to the text, as `role=\"status\"`."
+        },
+        {
+          "name": "pending",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Shimmer the text while the state lasts."
+        },
+        {
+          "name": "variant",
+          "type": "\"default\" | \"border\" | \"separator\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "`default` is plain text, `border` the text in an outlined pill and `separator` the text between two rules, for a date that splits a log."
+        }
+      ],
+      "usageSnippet": "<!-- div[uioMarker] -->",
+      "propSignatureHash": "sha256:6a6182f84fad0a82",
+      "lastSyncedAt": "2026-12-04T17:24:08.719Z",
+      "status": "draft"
     },
     {
       "figmaComponentKey": "",

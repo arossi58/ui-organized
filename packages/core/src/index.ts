@@ -331,6 +331,14 @@ export {
   type BubbleVariants,
 } from "./components/Message/Message.styles.js";
 export {
+  markerStyles,
+  MARKER_TEXT_CLASS,
+  MARKER_ICON_SIZE,
+  type MarkerVariant,
+  type MarkerAlign,
+  type MarkerVariants,
+} from "./components/Marker/Marker.styles.js";
+export {
   codeBlockStyles,
   codeBlockTheme,
   codeBlockMaxHeight,
