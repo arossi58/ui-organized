@@ -1,3 +1,4 @@
+import { forwardRef } from "react";
 import { clsx } from "clsx";
 import { Icon } from "../Icon/index.js";
 import { navSubItemStyles } from "@ui-organized/core";
@@ -7,20 +8,17 @@ import "@ui-organized/core/components/Navigation/Navigation.css";
 
 const ICON_SIZE = 20;
 
-export function NavSubItem({
-  label,
-  icon,
-  selected = false,
-  collapsed,
-  disabled,
-  className,
-  ...rest
-}: NavSubItemProps) {
+/** A row inside a NavItem's sub-list. `ref` reaches its `<button>`. */
+export const NavSubItem = forwardRef<HTMLButtonElement, NavSubItemProps>(function NavSubItem(
+  { label, icon, selected = false, collapsed, disabled, className, ...rest },
+  ref,
+) {
   const { collapsed: contextCollapsed } = useNavContext();
   const isCollapsed = collapsed ?? contextCollapsed;
 
   return (
     <button
+      ref={ref}
       type="button"
       className={clsx(
         "text-default-body-medium",
@@ -37,4 +35,5 @@ export function NavSubItem({
       <span className="nav-sub-item__label">{label}</span>
     </button>
   );
-}
+});
+NavSubItem.displayName = "NavSubItem";

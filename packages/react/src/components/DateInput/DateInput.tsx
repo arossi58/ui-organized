@@ -1,3 +1,4 @@
+import { forwardRef } from "react";
 import { DateFieldBase } from "../DateField/DateFieldBase.js";
 import type { DateInputProps } from "./DateInput.types.js";
 
@@ -9,6 +10,9 @@ import type { DateInputProps } from "./DateInput.types.js";
  * props (ISO `YYYY-MM-DD` strings) alongside the shared `label`, `helperText`,
  * `error`, `size`, and `required` / `disabled` props.
  */
-export function DateInput(props: DateInputProps) {
-  return <DateFieldBase type="date" pickerLabel="Choose date" {...props} />;
-}
+export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
+  function DateInput(props, ref) {
+    return <DateFieldBase ref={ref} type="date" pickerLabel="Choose date" {...props} />;
+  },
+);
+DateInput.displayName = "DateInput";

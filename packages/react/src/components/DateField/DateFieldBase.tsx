@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { forwardRef, useEffect, useRef, useState } from "react";
 import type * as React from "react";
 import { Field, Popover as ArkPopover } from "@ark-ui/react";
 import { clsx } from "clsx";
@@ -21,6 +21,7 @@ import "@ui-organized/core/components/Input/Input.css";
 import "@ui-organized/core/components/Input/InputAffix.css";
 import { glyph } from "../../icons/glyph.js";
 import { useFocusModality } from "../../utils/useFocusModality.js";
+import { useComposedRefs } from "../../utils/composeRefs.js";
 
 function splitDateTime(value: string): { date: string; time: string } {
   const [date = "", time = ""] = value.split("T");
@@ -34,25 +35,31 @@ function splitDateTime(value: string): { date: string; time: string } {
  * leading calendar button opens the DS-styled calendar popover on fine pointers
  * (mouse), or the OS-native picker on touch devices. For datetime the popover
  * adds a time field beneath the calendar.
+ *
+ * `ref` reaches the native `<input>`, beside the field's own ref, which the
+ * calendar writes through.
  */
-export function DateFieldBase({
-  type,
-  pickerLabel,
-  label,
-  helperText,
-  error,
-  size,
-  required,
-  className,
-  disabled,
-  value,
-  defaultValue,
-  onChange,
-  min,
-  max,
-  portalContainer,
-  ...inputProps
-}: DateFieldBaseProps) {
+export const DateFieldBase = forwardRef<HTMLInputElement, DateFieldBaseProps>(function DateFieldBase(
+  {
+    type,
+    pickerLabel,
+    label,
+    helperText,
+    error,
+    size,
+    required,
+    className,
+    disabled,
+    value,
+    defaultValue,
+    onChange,
+    min,
+    max,
+    portalContainer,
+    ...inputProps
+  },
+  ref,
+) {
   useFocusModality();
   const isInvalid = !!error;
   const errorMessage = typeof error === "string" ? error : undefined;
@@ -62,6 +69,7 @@ export function DateFieldBase({
   const coarse = useCoarsePointer();
   const [open, setOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const composedRef = useComposedRefs(inputRef, ref);
   const fieldRef = useRef<HTMLDivElement>(null);
   const activeDayRef = useRef<HTMLButtonElement | null>(null);
 
@@ -101,7 +109,7 @@ export function DateFieldBase({
 
   const control = (
     <Field.Input
-      ref={inputRef}
+      ref={composedRef}
       type={type}
       className="field__control field__control--affix-start"
       // Native date/time inputs are never `:placeholder-shown`; flag the empty
@@ -206,4 +214,5 @@ export function DateFieldBase({
       )}
     </Field.Root>
   );
-}
+});
+DateFieldBase.displayName = "DateFieldBase";

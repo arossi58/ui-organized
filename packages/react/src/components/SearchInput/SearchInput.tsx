@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { forwardRef, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Field } from "@ark-ui/react";
 import { clsx } from "clsx";
 import { CONTROL_ICON_SIZE, searchInputFieldStyles } from "@ui-organized/core";
@@ -11,27 +11,36 @@ import "@ui-organized/core/components/Input/Input.css";
 import "@ui-organized/core/components/Input/InputAffix.css";
 import { glyph } from "../../icons/glyph.js";
 import { useFocusModality } from "../../utils/useFocusModality.js";
+import { useComposedRefs } from "../../utils/composeRefs.js";
 
-export function SearchInput({
-  label,
-  helperText,
-  error,
-  size,
-  required,
-  clearable = true,
-  onClear,
-  className,
-  value,
-  defaultValue,
-  disabled,
-  onChange,
-  ...inputProps
-}: SearchInputProps) {
+/**
+ * A search field with a clear button. `ref` reaches the `<input>`, beside the
+ * component's own ref, which the clear button writes through.
+ */
+export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(function SearchInput(
+  {
+    label,
+    helperText,
+    error,
+    size,
+    required,
+    clearable = true,
+    onClear,
+    className,
+    value,
+    defaultValue,
+    disabled,
+    onChange,
+    ...inputProps
+  },
+  ref,
+) {
   useFocusModality();
   const isInvalid = !!error;
   const errorMessage = typeof error === "string" ? error : undefined;
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const composedRef = useComposedRefs(inputRef, ref);
   const isControlled = value !== undefined;
   const [hasValue, setHasValue] = useState(
     () => String((isControlled ? value : defaultValue) ?? "").length > 0,
@@ -85,7 +94,7 @@ export function SearchInput({
           <Icon name={glyph("search")} size={CONTROL_ICON_SIZE[size ?? "md"]} />
         </span>
         <Field.Input
-          ref={inputRef}
+          ref={composedRef}
           type="search"
           className={clsx(
             "field__control",
@@ -123,4 +132,5 @@ export function SearchInput({
       )}
     </Field.Root>
   );
-}
+});
+SearchInput.displayName = "SearchInput";

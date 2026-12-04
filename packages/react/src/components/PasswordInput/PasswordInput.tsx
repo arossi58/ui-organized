@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { forwardRef, useState } from "react";
 import { Field } from "@ark-ui/react";
 import { clsx } from "clsx";
 import { CONTROL_ICON_SIZE, passwordInputFieldStyles } from "@ui-organized/core";
@@ -12,17 +12,21 @@ import "@ui-organized/core/components/Input/InputAffix.css";
 import { glyph } from "../../icons/glyph.js";
 import { useFocusModality } from "../../utils/useFocusModality.js";
 
-export function PasswordInput({
-  label,
-  helperText,
-  error,
-  size,
-  required,
-  showToggle = true,
-  className,
-  disabled,
-  ...inputProps
-}: PasswordInputProps) {
+/** A password field with a show/hide toggle. `ref` reaches the `<input>`. */
+export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(function PasswordInput(
+  {
+    label,
+    helperText,
+    error,
+    size,
+    required,
+    showToggle = true,
+    className,
+    disabled,
+    ...inputProps
+  },
+  ref,
+) {
   useFocusModality();
   const isInvalid = !!error;
   const errorMessage = typeof error === "string" ? error : undefined;
@@ -41,6 +45,7 @@ export function PasswordInput({
       )}
       <div className="input-affix">
         <Field.Input
+          ref={ref}
           type={visible ? "text" : "password"}
           className={clsx(
             "field__control",
@@ -75,4 +80,5 @@ export function PasswordInput({
       )}
     </Field.Root>
   );
-}
+});
+PasswordInput.displayName = "PasswordInput";

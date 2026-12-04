@@ -107,3 +107,4 @@ export const ChipSegment = forwardRef<HTMLButtonElement, ChipSegmentProps>(funct
     </button>
   );
 });
+ChipSegment.displayName = "ChipSegment";
