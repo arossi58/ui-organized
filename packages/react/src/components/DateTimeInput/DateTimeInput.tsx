@@ -1,6 +1,6 @@
-import { forwardRef } from "react";
 import { DateFieldBase } from "../DateField/DateFieldBase.js";
 import type { DateTimeInputProps } from "./DateTimeInput.types.js";
+import { forwardRefNamed } from "../../utils/forwardRefNamed.js";
 
 /**
  * A single-line date-and-time field — native `<input type="datetime-local">` on
@@ -11,7 +11,8 @@ import type { DateTimeInputProps } from "./DateTimeInput.types.js";
  * `step` props (ISO `YYYY-MM-DDTHH:mm` strings) alongside the shared `label`,
  * `helperText`, `error`, `size`, and `required` / `disabled` props.
  */
-export const DateTimeInput = forwardRef<HTMLInputElement, DateTimeInputProps>(
+export const DateTimeInput = /* @__PURE__ */ forwardRefNamed<HTMLInputElement, DateTimeInputProps>(
+  "DateTimeInput",
   function DateTimeInput(props, ref) {
     return (
       <DateFieldBase
@@ -23,4 +24,3 @@ export const DateTimeInput = forwardRef<HTMLInputElement, DateTimeInputProps>(
     );
   },
 );
-DateTimeInput.displayName = "DateTimeInput";
