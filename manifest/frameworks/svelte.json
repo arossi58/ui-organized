@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-03T17:20:46.763Z",
+  "generatedAt": "2026-12-04T16:00:31.273Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -10064,9 +10064,9 @@
         },
         {
           "name": "side",
-          "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+          "type": "\"top\" | \"end\" | \"bottom\" | \"start\" | \"right\" | \"left\"",
           "required": false,
-          "defaultValue": "right",
+          "defaultValue": "end",
           "description": "Edge the panel slides in from."
         },
         {
@@ -10078,8 +10078,8 @@
         }
       ],
       "usageSnippet": "<SheetContent>…</SheetContent>",
-      "propSignatureHash": "sha256:f777f9662e395b2b",
-      "lastSyncedAt": "2026-11-13T15:36:11.261Z",
+      "propSignatureHash": "sha256:216398121710f80c",
+      "lastSyncedAt": "2026-12-04T16:00:31.273Z",
       "status": "draft"
     },
     {
@@ -11843,6 +11843,32 @@
       "usageSnippet": "<VideoEmbed src={/* string */} title={/* string */} />",
       "propSignatureHash": "sha256:590d97d39d8accfb",
       "lastSyncedAt": "2026-11-25T21:47:31.651Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "DirectionProvider",
+      "codeName": "DirectionProvider",
+      "codePath": "packages/svelte/src/lib/context/DirectionProvider.svelte",
+      "framework": "svelte",
+      "importStatement": "import { DirectionProvider } from '@ui-organized/svelte';",
+      "reactName": "DirectionProvider",
+      "props": [
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": true
+        },
+        {
+          "name": "dir",
+          "type": "\"ltr\" | \"rtl\"",
+          "required": true,
+          "description": "\"ltr\" (left to right) or \"rtl\" (right to left)."
+        }
+      ],
+      "usageSnippet": "<DirectionProvider dir={/* \"ltr\" | \"rtl\" */}>…</DirectionProvider>",
+      "propSignatureHash": "sha256:ab83cf99407aa4d0",
+      "lastSyncedAt": "2026-12-04T16:00:05.856Z",
       "status": "draft"
     },
     {

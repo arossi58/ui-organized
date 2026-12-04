@@ -58,7 +58,7 @@
 
 {#if config}
   <Sheet {open} onOpenChange={(next) => !next && detail.close()}>
-    <SheetContent side="right" {size} class={clsx("data-table__detail", className)}>
+    <SheetContent side="end" {size} class={clsx("data-table__detail", className)}>
       <!--
         The title clears the Sheet's own close control, which sits in the same
         top-right corner; the row pager gets its own line rather than competing

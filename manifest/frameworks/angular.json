@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-03T17:20:46.763Z",
+  "generatedAt": "2026-12-04T16:00:05.856Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -7892,10 +7892,10 @@
         },
         {
           "name": "side",
-          "type": "\"left\" | \"right\" | \"top\" | \"bottom\"",
+          "type": "\"left\" | \"right\" | \"start\" | \"end\" | \"top\" | \"bottom\"",
           "required": false,
-          "defaultValue": "right",
-          "description": "The edge the panel slides in from."
+          "defaultValue": "end",
+          "description": "The edge the panel slides in from: `\"end\"` by default, the right edge in a left-to-right page and the left one under `dir=\"rtl\"`."
         },
         {
           "name": "size",
@@ -7906,8 +7906,8 @@
         }
       ],
       "usageSnippet": "<!-- uio-sheet -->",
-      "propSignatureHash": "sha256:57b360d5fcaab749",
-      "lastSyncedAt": "2026-11-26T22:51:58.536Z",
+      "propSignatureHash": "sha256:9da674d200397005",
+      "lastSyncedAt": "2026-12-04T16:00:05.856Z",
       "status": "draft"
     },
     {

@@ -50,7 +50,7 @@ export type SheetSize = NonNullable<SheetVariants["size"]>;
  *
  * ```html
  * <button uioButton uioSheetTrigger [sheet]="filters">Filters</button>
- * <uio-sheet #filters="uioSheet" side="left" size="lg">
+ * <uio-sheet #filters="uioSheet" side="start" size="lg">
  *   <h2 uioSheetTitle>Filters</h2>
  *   <div uioSheetDescription>Narrow the results.</div>
  *   <div uioSheetFooter><button uioSheetClose>Done</button></div>
@@ -145,8 +145,12 @@ export type SheetSize = NonNullable<SheetVariants["size"]>;
 export class UioSheet implements OnInit, OnDestroy {
   protected readonly glyph = glyph;
   readonly open = model(false);
-  /** The edge the panel slides in from. */
-  readonly side = input<SheetSide>("right");
+  /**
+   * The edge the panel slides in from: `"end"` by default, the right edge in a
+   * left-to-right page and the left one under `dir="rtl"`. `left` and `right`
+   * are physical, and stay put in either direction.
+   */
+  readonly side = input<SheetSide>("end");
   /** Width for a left/right sheet, height for a top/bottom one. */
   readonly size = input<SheetSize>("md");
   /** On by default: a sheet is a place, and a place needs a way out. */

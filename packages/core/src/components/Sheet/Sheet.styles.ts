@@ -2,10 +2,15 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 export const sheetStyles = cva("sheet__popup", {
   variants: {
+    // `start` and `end` follow the page's direction: `end` is the right edge
+    // in a left-to-right page and the left edge under dir="rtl". `left` and
+    // `right` stay pinned to that physical edge in either direction.
     side: {
       top:    "sheet__popup--top",
-      right:  "sheet__popup--right",
+      end:    "sheet__popup--end",
       bottom: "sheet__popup--bottom",
+      start:  "sheet__popup--start",
+      right:  "sheet__popup--right",
       left:   "sheet__popup--left",
     },
     size: {
@@ -15,7 +20,7 @@ export const sheetStyles = cva("sheet__popup", {
     },
   },
   defaultVariants: {
-    side: "right",
+    side: "end",
     size: "md",
   },
 });

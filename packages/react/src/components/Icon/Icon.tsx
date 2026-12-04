@@ -1,5 +1,7 @@
 import { clsx } from "clsx";
 import {
+  ICON_MIRROR_CLASS,
+  isMirroredGlyph,
   resolveIconStroke,
   resolveIconSvgProps,
   resolveSystemGlyph,
@@ -81,7 +83,7 @@ export function Icon({ name, size = 24, label, className }: IconProps) {
 
   return (
     <span
-      className={clsx("icon", className)}
+      className={clsx("icon", isMirroredGlyph(glyph) && ICON_MIRROR_CLASS, className)}
       aria-label={label}
       aria-hidden={label ? undefined : true}
       role={label ? "img" : undefined}

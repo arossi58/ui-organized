@@ -22,7 +22,7 @@
   border-radius: var(--radius-interactive);
   background: transparent;
   color: var(--color-content-secondary);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   outline: none;
   transition:
@@ -116,7 +116,7 @@
   min-height: 0;
   overflow: hidden;
   padding-top: var(--spacing-space-02);
-  padding-left: var(--spacing-space-03);
+  padding-inline-start: var(--spacing-space-03);
   padding-bottom: var(--spacing-space-02);
 }
 
@@ -138,7 +138,7 @@
   border-radius: var(--radius-interactive);
   background: transparent;
   color: var(--color-content-tertiary);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   outline: none;
   transition:
@@ -250,7 +250,7 @@
   height: 100%;
   padding: var(--spacing-space-04);
   background: var(--color-surface-primary);
-  border-right: 1px solid var(--color-border-primary);
+  border-inline-end: 1px solid var(--color-border-primary);
   overflow: hidden;
   transition: width 200ms ease;
 }
@@ -317,7 +317,7 @@
   border-radius: var(--radius-interactive);
   background: transparent;
   color: var(--color-content-secondary);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   outline: none;
   transition:

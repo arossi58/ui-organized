@@ -40,13 +40,13 @@
 .input-affix .field__control--affix-start,
 .field--sm .input-affix .field__control--affix-start,
 .field--lg .input-affix .field__control--affix-start {
-  padding-left: calc(var(--affix-inset) + var(--affix-size) + var(--affix-gap));
+  padding-inline-start: calc(var(--affix-inset) + var(--affix-size) + var(--affix-gap));
 }
 
 .input-affix .field__control--affix-end,
 .field--sm .input-affix .field__control--affix-end,
 .field--lg .input-affix .field__control--affix-end {
-  padding-right: calc(var(--affix-inset) + var(--affix-size) + var(--affix-gap));
+  padding-inline-end: calc(var(--affix-inset) + var(--affix-size) + var(--affix-gap));
 }
 
 /* Hide the native WebKit search affordances — the design system supplies its
@@ -87,11 +87,11 @@
 }
 
 .input-affix__adornment--start {
-  left: var(--affix-inset);
+  inset-inline-start: var(--affix-inset);
 }
 
 .input-affix__adornment--end {
-  right: var(--affix-inset);
+  inset-inline-end: var(--affix-inset);
 }
 
 /* Decorative adornments are rendered as a <span> (e.g. SearchInput's leading

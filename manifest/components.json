@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-03T20:30:31.317Z",
+  "generatedAt": "2026-12-04T16:00:31.273Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -10027,9 +10027,9 @@
         },
         {
           "name": "side",
-          "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+          "type": "\"top\" | \"end\" | \"bottom\" | \"start\" | \"right\" | \"left\"",
           "required": false,
-          "defaultValue": "right",
+          "defaultValue": "end",
           "description": "Edge the panel slides in from."
         },
         {
@@ -10041,8 +10041,8 @@
         }
       ],
       "usageSnippet": "<SheetContent />",
-      "propSignatureHash": "sha256:e80310927344c2fc",
-      "lastSyncedAt": "2026-11-13T15:36:11.261Z",
+      "propSignatureHash": "sha256:02fe60a7b50369d9",
+      "lastSyncedAt": "2026-12-04T16:00:31.273Z",
       "status": "draft"
     },
     {
@@ -11642,6 +11642,31 @@
       "usageSnippet": "<VideoEmbed src={/* string */} title={/* string */} />",
       "propSignatureHash": "sha256:ce5dc23be5f9ffe5",
       "lastSyncedAt": "2026-11-25T21:47:31.651Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "DirectionProvider",
+      "codeName": "DirectionProvider",
+      "codePath": "packages/react/src/context/DirectionContext.tsx",
+      "framework": "react",
+      "importStatement": "import { DirectionProvider } from '@ui-organized/react';",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "dir",
+          "type": "\"ltr\" | \"rtl\"",
+          "required": true,
+          "description": "`\"ltr\"` (left to right) or `\"rtl\"` (right to left)."
+        }
+      ],
+      "usageSnippet": "<DirectionProvider dir={/* \"ltr\" | \"rtl\" */}>…</DirectionProvider>",
+      "propSignatureHash": "sha256:e70c72cc3fcc0033",
+      "lastSyncedAt": "2026-12-04T16:00:05.856Z",
       "status": "draft"
     },
     {

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T20:30:31.317Z",
+  "generatedAt": "2026-12-04T16:00:31.273Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -65,6 +65,7 @@
     "packages/react/src/components/Dialog/Dialog.types.ts::DialogFooter": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Dialog/Dialog.types.ts::DialogTitle": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Dialog/Dialog.types.ts::DialogTrigger": "sha256:36a696a8661c284e",
+    "packages/react/src/context/DirectionContext.tsx::DirectionProvider": "sha256:e70c72cc3fcc0033",
     "packages/react/src/components/Divider/Divider.types.ts::Divider": "sha256:61b596398a2dcd45",
     "packages/react-charts/src/components/DonutChart/DonutChart.types.ts::DonutChart": "sha256:56c7f9e4195fcc88",
     "packages/react/src/components/Drawer/Drawer.types.ts::Drawer": "sha256:8e605567ead9a6fd",
@@ -156,7 +157,7 @@
     "packages/react/src/components/Select/Select.types.ts::Select": "sha256:336f1cbad4a05d1c",
     "packages/react/src/components/Sheet/Sheet.types.ts::Sheet": "sha256:8e605567ead9a6fd",
     "packages/react/src/components/Sheet/Sheet.types.ts::SheetClose": "sha256:36a696a8661c284e",
-    "packages/react/src/components/Sheet/Sheet.types.ts::SheetContent": "sha256:e80310927344c2fc",
+    "packages/react/src/components/Sheet/Sheet.types.ts::SheetContent": "sha256:02fe60a7b50369d9",
     "packages/react/src/components/Sheet/Sheet.types.ts::SheetDescription": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Sheet/Sheet.types.ts::SheetFooter": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Sheet/Sheet.types.ts::SheetTitle": "sha256:4f53cda18c2baa0c",
@@ -3032,6 +3033,19 @@
         "type": "React.ReactElement",
         "required": false,
         "description": "Project the trigger onto a custom element."
+      }
+    ],
+    "packages/react/src/context/DirectionContext.tsx::DirectionProvider": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false
+      },
+      {
+        "name": "dir",
+        "type": "\"ltr\" | \"rtl\"",
+        "required": true,
+        "description": "`\"ltr\"` (left to right) or `\"rtl\"` (right to left)."
       }
     ],
     "packages/react/src/components/Divider/Divider.types.ts::Divider": [
@@ -6939,9 +6953,9 @@
       },
       {
         "name": "side",
-        "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+        "type": "\"top\" | \"end\" | \"bottom\" | \"start\" | \"right\" | \"left\"",
         "required": false,
-        "defaultValue": "right",
+        "defaultValue": "end",
         "description": "Edge the panel slides in from."
       },
       {

@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-03T17:20:46.763Z",
+  "generatedAt": "2026-12-04T16:00:31.273Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -8418,9 +8418,9 @@
         },
         {
           "name": "side",
-          "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+          "type": "\"top\" | \"end\" | \"bottom\" | \"start\" | \"right\" | \"left\"",
           "required": false,
-          "defaultValue": "right",
+          "defaultValue": "end",
           "description": "Edge the panel slides in from."
         },
         {
@@ -8432,8 +8432,8 @@
         }
       ],
       "usageSnippet": "<SheetContent>…</SheetContent>",
-      "propSignatureHash": "sha256:cf6025fe88e06c37",
-      "lastSyncedAt": "2026-11-13T15:36:11.261Z",
+      "propSignatureHash": "sha256:0797a47287d12ce5",
+      "lastSyncedAt": "2026-12-04T16:00:31.273Z",
       "status": "draft"
     },
     {
@@ -9926,6 +9926,27 @@
       "usageSnippet": "<VideoEmbed :src=\"/* string */\" :title=\"/* string */\">…</VideoEmbed>",
       "propSignatureHash": "sha256:ce5dc23be5f9ffe5",
       "lastSyncedAt": "2026-11-25T21:47:31.651Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "DirectionProvider",
+      "codeName": "DirectionProvider",
+      "codePath": "packages/vue/src/context/DirectionProvider.types.ts",
+      "framework": "vue",
+      "importStatement": "import { DirectionProvider } from '@ui-organized/vue';",
+      "reactName": "DirectionProvider",
+      "props": [
+        {
+          "name": "dir",
+          "type": "\"ltr\" | \"rtl\"",
+          "required": true,
+          "description": "`\"ltr\"` (left to right) or `\"rtl\"` (right to left)."
+        }
+      ],
+      "usageSnippet": "<DirectionProvider :dir=\"/* \"ltr\" | \"rtl\" */\">…</DirectionProvider>",
+      "propSignatureHash": "sha256:228884865ae625e3",
+      "lastSyncedAt": "2026-12-04T16:00:05.856Z",
       "status": "draft"
     },
     {
