@@ -9,6 +9,11 @@
  * "Every component" means every family, a directory under `src/components/`
  * (Menu, not each of MenuItem, MenuSeparator and the rest). The table package's
  * parts are the exception: `DataTable` composes them, so it stands for them all.
+ *
+ * The blocks are held to it too. A block renders library components itself, so
+ * a family the app only reaches through a block counts as used while the app
+ * imports that block (`RENDERED_BY`): the landing page's HeaderNav is its
+ * NavigationMenu, themed and on screen.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -23,7 +28,19 @@ const EXEMPT: Record<string, string> = {
   "react/context": "IconProvider wraps the app in PreviewContainer, which drives it from the Icons section.",
 };
 
-const PACKAGES = ["react", "react-charts"] as const;
+/**
+ * Families the app renders only inside a block, and the block that renders them.
+ * Each counts as used only while the app imports that block.
+ */
+const RENDERED_BY: Record<string, { pkg: string; name: string }> = {
+  "react/NavigationMenu": { pkg: "@ui-organized/react-blocks", name: "HeaderNav" },
+  "react/FeaturedIcon": { pkg: "@ui-organized/react-blocks", name: "FeatureGrid" },
+  // Every Section's inner column is a Container, and the page has no column
+  // outside a section to put one in.
+  "react-blocks/Container": { pkg: "@ui-organized/react-blocks", name: "Section" },
+};
+
+const PACKAGES = ["react", "react-charts", "react-blocks"] as const;
 
 interface ManifestEntry {
   codeName: string;
@@ -56,8 +73,9 @@ function importedNames(): Record<string, Set<string>> {
     "@ui-organized/react": new Set(),
     "@ui-organized/react-charts": new Set(),
     "@ui-organized/react-table": new Set(),
+    "@ui-organized/react-blocks": new Set(),
   };
-  const re = /import\s*\{([^}]*)\}\s*from\s*["'](@ui-organized\/react(?:-charts|-table)?)["']/g;
+  const re = /import\s*\{([^}]*)\}\s*from\s*["'](@ui-organized\/react(?:-charts|-table|-blocks)?)["']/g;
   for (const file of sourceFiles(APP_DIR)) {
     for (const [, list, pkg] of readFileSync(file, "utf8").matchAll(re)) {
       for (const raw of list!.split(",")) {
@@ -85,6 +103,8 @@ describe("example app coverage", () => {
     for (const [family, names] of fams) {
       if (EXEMPT[family]) continue;
       const pkg = `@ui-organized/${family.split("/")[0]}`;
+      const via = RENDERED_BY[family];
+      if (via && imported[via.pkg]!.has(via.name)) continue;
       if (!names.some((n) => imported[pkg]!.has(n))) missing.push(`${family} (${names.join(", ")})`);
     }
     expect(missing, `No page of the example app uses:\n  ${missing.join("\n  ")}`).toEqual([]);
@@ -96,5 +116,12 @@ describe("example app coverage", () => {
 
   it("exempts only families that exist", () => {
     for (const family of Object.keys(EXEMPT)) expect(fams.has(family), family).toBe(true);
+  });
+
+  it("counts a family through a block only when that block renders it", () => {
+    for (const [family, { pkg, name }] of Object.entries(RENDERED_BY)) {
+      expect(fams.has(family), family).toBe(true);
+      expect(fams.get(`${pkg.slice("@ui-organized/".length)}/${name}`), `${name} is a block`).toContain(name);
+    }
   });
 });

@@ -94,7 +94,12 @@ One PR per block, stacked. Each must:
    `tooling/code-connect/test/framework-specs.test.ts`. Run
    `pnpm --filter @ui-organized/code-connect scan`, stage `manifest/`, and update
    the marketing registry snapshot.
-8. **Changeset:** a minor for blocks-core and react-blocks.
-9. **Figma:** the block in the library file's `📁 Blocks` group, built from
-   instances of the existing components, its axes as variants, every text layer
-   on a text style and every fill on a variable.
+8. **Example app:** use the block on a page of the Theme Builder's example app
+   (`apps/marketing/src/tools/theme-builder/preview/example-app/`). Once the scan
+   puts the block in the manifest, the app's `coverage.test.ts` fails until a page
+   imports it. A library component the app then reaches only through a block,
+   the way NavigationMenu is only in HeaderNav, goes in that test's `RENDERED_BY`.
+9. **Changeset:** a minor for blocks-core and react-blocks.
+10. **Figma:** the block in the library file's `📁 Blocks` group, built from
+    instances of the existing components, its axes as variants, every text layer
+    on a text style and every fill on a variable.

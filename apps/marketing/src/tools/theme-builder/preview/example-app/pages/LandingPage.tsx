@@ -3,19 +3,12 @@ import {
   Accordion,
   AvatarLabel,
   Button,
-  Card,
   Carousel,
-  Divider,
-  FeaturedIcon,
   Icon,
   Input,
   Marquee,
-  NavigationMenu,
-  NavigationMenuItem,
-  NavigationMenuLink,
   SectionFooter,
   SectionHeader,
-  SegmentedControl,
   Tabs,
   Tag,
   VideoEmbed,
@@ -25,7 +18,21 @@ import {
   type MarqueeItem,
   type TabItem,
 } from "@ui-organized/react";
-import { useBuilderStore, type ExampleId } from "../../../state/themeState";
+import {
+  FeatureGrid,
+  Footer,
+  Grid,
+  HeaderNav,
+  Hero,
+  Pricing,
+  Section,
+  SplitSection,
+  type FooterColumn,
+  type HeaderNavItem,
+  type PricingPeriod,
+  type PricingTier,
+} from "@ui-organized/react-blocks";
+import { useBuilderStore } from "../../../state/themeState";
 import { useAppIcon, type AppIcon } from "../icons";
 import { COMPANY, CUSTOMERS, productById, usd } from "../data";
 import { LANDING_PHOTOS, personPhoto, type Photo } from "../photos";
@@ -35,6 +42,11 @@ import styles from "./LandingPage.module.css";
  * mossway.co: the marketing site, launching Pod Max. It is the site itself,
  * edge to edge under its own header, so every link either moves down the page
  * or opens another of Mossway's pages in the app.
+ *
+ * Built from the design system's blocks, the way a team would build it: a
+ * HeaderNav, a Hero, a FeatureGrid, Pricing, two SplitSections and a Footer,
+ * with plain Sections for the parts no block covers. What is left in the CSS
+ * module is Mossway's own: its wordmark, the hero art, the tour's app screens.
  */
 
 const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
@@ -51,6 +63,13 @@ const GARDEN_RATING = (POD_MAX.rating * POD_MAX.reviews + POD_2.rating * POD_2.r
  * then the source is an empty inline file, since the preview makes no requests.
  */
 const FILM = "data:video/mp4;base64,";
+
+/**
+ * Every link the blocks render stays inside the preview: a host button, never
+ * an `href`, and the link's own `onClick` moves down the page or to another of
+ * the app's pages.
+ */
+const asButton = () => <button type="button" />;
 
 // ─── Scrolling ────────────────────────────────────────────────────────────────
 
@@ -179,6 +198,30 @@ const PLANS: Plan[] = [
   },
 ];
 
+const PERIODS: PricingPeriod[] = [
+  { id: "monthly", label: "Monthly" },
+  { id: "yearly", label: "Yearly", badge: "2 months free" },
+];
+
+/** The plans as the Pricing block shows them: each amount formatted here, per period. */
+const TIERS: PricingTier[] = PLANS.map((plan) => ({
+  id: plan.id,
+  name: plan.name,
+  description: plan.fits,
+  highlighted: plan.popular,
+  badge: plan.popular ? "Most popular" : undefined,
+  price: {
+    monthly: { amount: usd.format(plan.monthly), unit: "a month", note: "Billed monthly, cancel any time" },
+    yearly: {
+      amount: usd.format(plan.yearly / 12),
+      unit: "a month",
+      note: `${usd.format(plan.yearly)} billed once a year`,
+    },
+  },
+  features: plan.features,
+  action: { label: `Choose ${plan.name}` },
+}));
+
 const TESTIMONIALS: { customerId: string; quote: string; owns: string }[] = [
   {
     customerId: "c03",
@@ -266,81 +309,6 @@ function Wordmark({ onClick }: { onClick: () => void }) {
       </span>
       <span className={styles.wordmarkText}>{COMPANY.name}</span>
     </button>
-  );
-}
-
-/**
- * A nav link that stays inside the preview: a host button, never an `href`, so
- * the menu can project its own props and ref straight onto it.
- */
-const navButton = (onClick: () => void) => <button type="button" onClick={onClick} />;
-
-function SiteHeader({ onJump, go }: { onJump: (id: SectionId) => void; go: (id: ExampleId) => void }) {
-  const icon = useAppIcon();
-  return (
-    <>
-      <Wordmark onClick={() => onJump("top")} />
-
-      <NavigationMenu aria-label="Main" className={styles.nav}>
-        <NavigationMenuItem value="product" label="Product" columns={2}>
-          <NavigationMenuLink
-            icon={icon("sparkles")}
-            description="Six pods and a taller arm. New this winter."
-            render={navButton(() => onJump("top"))}
-          >
-            Pod Max
-          </NavigationMenuLink>
-          <NavigationMenuLink
-            icon={icon("sun")}
-            description={`Our three-pod bestseller, ${usd.format(POD_2.price)}.`}
-            render={navButton(() => go("store"))}
-          >
-            Mossway Pod 2
-          </NavigationMenuLink>
-          <NavigationMenuLink
-            icon={icon("gift")}
-            description="Fresh pods every three months, from $5 a month."
-            render={navButton(() => onJump("pricing"))}
-          >
-            Seed pod plans
-          </NavigationMenuLink>
-          <NavigationMenuLink
-            icon={icon("smartphone")}
-            description="Water, light and harvest reminders on your phone."
-            render={navButton(() => onJump("tour"))}
-          >
-            The Mossway app
-          </NavigationMenuLink>
-          <NavigationMenuLink
-            icon={icon("droplet")}
-            description="Moisture, light and temperature for any pot."
-            render={navButton(() => go("store"))}
-          >
-            Soil Sensor
-          </NavigationMenuLink>
-          <NavigationMenuLink
-            icon={icon("store")}
-            description="Gardens, lights, pods and accessories."
-            render={navButton(() => go("store"))}
-          >
-            Shop everything
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-        <NavigationMenuItem value="pricing">
-          <NavigationMenuLink render={navButton(() => onJump("pricing"))}>Pricing</NavigationMenuLink>
-        </NavigationMenuItem>
-        <NavigationMenuItem value="blog">
-          <NavigationMenuLink render={navButton(() => go("blog"))}>Blog</NavigationMenuLink>
-        </NavigationMenuItem>
-        <NavigationMenuItem value="docs">
-          <NavigationMenuLink render={navButton(() => go("docs"))}>Docs</NavigationMenuLink>
-        </NavigationMenuItem>
-      </NavigationMenu>
-
-      <Button className={styles.headerCta} size="sm" icon={icon("cart")} onClick={() => go("store")}>
-        Shop now
-      </Button>
-    </>
   );
 }
 
@@ -443,6 +411,7 @@ function TourVisual({ step }: { step: "grow" | "monitor" | "harvest" }) {
   );
 }
 
+/** The text and the picture side by side where the section has room, a Grid of two. */
 function TourPanel({
   step,
   title,
@@ -456,7 +425,7 @@ function TourPanel({
 }) {
   const icon = useAppIcon();
   return (
-    <div className={styles.tourPanel}>
+    <Grid columns={2} gap="lg" className={styles.tourPanel}>
       <div className={styles.tourText}>
         <h3 className={styles.tourTitle}>{title}</h3>
         <p className={styles.tourBody}>{body}</p>
@@ -470,7 +439,7 @@ function TourPanel({
         </ul>
       </div>
       <TourVisual step={step} />
-    </div>
+    </Grid>
   );
 }
 
@@ -483,7 +452,6 @@ export function LandingPage() {
 
   const rootRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
-  const [billing, setBilling] = useState<"monthly" | "yearly">("yearly");
   const [played, setPlayed] = useState(false);
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState<string | undefined>();
@@ -493,13 +461,15 @@ export function LandingPage() {
     scrollIntoMain(target, id === "top" ? 0 : (headerRef.current?.offsetHeight ?? 0) + 16);
   };
 
-  const choosePlan = (plan: Plan) => {
+  const choosePlan = (tierId: string, period: string | undefined) => {
+    const plan = PLANS.find((p) => p.id === tierId);
+    if (!plan) return;
     toast.add({
       title: `${plan.name} plan added`,
       description:
-        billing === "yearly"
-          ? `Billed ${usd.format(plan.yearly)} a year. Your first ${plan.pods} pods ship on Thursday, 3 December.`
-          : `Billed ${usd.format(plan.monthly)} a month. Your first ${plan.pods} pods ship on Thursday, 3 December.`,
+        period === "monthly"
+          ? `Billed ${usd.format(plan.monthly)} a month. Your first ${plan.pods} pods ship on Thursday, 3 December.`
+          : `Billed ${usd.format(plan.yearly)} a year. Your first ${plan.pods} pods ship on Thursday, 3 December.`,
       type: "success",
     });
   };
@@ -519,6 +489,82 @@ export function LandingPage() {
       type: "success",
     });
   };
+
+  const navItems: HeaderNavItem[] = [
+    {
+      label: "Product",
+      columns: 2,
+      links: [
+        {
+          label: "Pod Max",
+          icon: icon("sparkles"),
+          description: "Six pods and a taller arm. New this winter.",
+          onClick: () => jump("top"),
+        },
+        {
+          label: "Mossway Pod 2",
+          icon: icon("sun"),
+          description: `Our three-pod bestseller, ${usd.format(POD_2.price)}.`,
+          onClick: () => go("store"),
+        },
+        {
+          label: "Seed pod plans",
+          icon: icon("gift"),
+          description: "Fresh pods every three months, from $5 a month.",
+          onClick: () => jump("pricing"),
+        },
+        {
+          label: "The Mossway app",
+          icon: icon("smartphone"),
+          description: "Water, light and harvest reminders on your phone.",
+          onClick: () => jump("tour"),
+        },
+        {
+          label: "Soil Sensor",
+          icon: icon("droplet"),
+          description: "Moisture, light and temperature for any pot.",
+          onClick: () => go("store"),
+        },
+        {
+          label: "Shop everything",
+          icon: icon("store"),
+          description: "Gardens, lights, pods and accessories.",
+          onClick: () => go("store"),
+        },
+      ],
+    },
+    { label: "Pricing", onClick: () => jump("pricing") },
+    { label: "Blog", onClick: () => go("blog") },
+    { label: "Docs", onClick: () => go("docs") },
+  ];
+
+  const footerColumns: FooterColumn[] = [
+    {
+      title: "Shop",
+      links: [
+        { label: "Pod Max", onClick: () => go("store") },
+        { label: "Pod 2", onClick: () => go("store") },
+        { label: "Seed pods", onClick: () => go("store") },
+        { label: "Pod plans", onClick: () => jump("pricing") },
+      ],
+    },
+    {
+      title: "Learn",
+      links: [
+        { label: "Growing guides", onClick: () => go("blog") },
+        { label: "Help centre", onClick: () => go("docs") },
+        { label: "FAQ", onClick: () => jump("faq") },
+      ],
+    },
+    {
+      title: "Company",
+      links: [
+        { label: "Journal", onClick: () => go("blog") },
+        { label: "Brand and press", onClick: () => go("style-guide") },
+        { label: "Reviews", onClick: () => jump("reviews") },
+      ],
+    },
+  ];
 
   const tourTabs: TabItem[] = [
     {
@@ -563,11 +609,11 @@ export function LandingPage() {
     },
   ];
 
-  // Two reviews to a slide, side by side, so the carousel pages through three.
+  // Two reviews to a slide, side by side where there is room, so the carousel pages through three.
   const reviewSlides: CarouselSlide[] = [0, 2, 4].map((start) => ({
     id: `reviews-${start}`,
     content: (
-      <div className={styles.quotePair}>
+      <Grid columns={2}>
         {TESTIMONIALS.slice(start, start + 2).map((t) => {
           const customer = CUSTOMERS.find((c) => c.id === t.customerId)!;
           return (
@@ -589,72 +635,78 @@ export function LandingPage() {
             </figure>
           );
         })}
-      </div>
+      </Grid>
     ),
   }));
 
   return (
     <div className={styles.landing} ref={rootRef}>
-      <header ref={headerRef} className={styles.header}>
-        <div className={styles.headerInner}>
-          <SiteHeader onJump={jump} go={go} />
+      <HeaderNav
+        ref={headerRef}
+        sticky
+        brand={<Wordmark onClick={() => jump("top")} />}
+        items={navItems}
+        renderLink={asButton}
+        actions={
+          <Button size="sm" icon={icon("cart")} onClick={() => go("store")}>
+            Shop now
+          </Button>
+        }
+      />
+
+      <Hero
+        data-section="top"
+        className={styles.hero}
+        align="start"
+        padding="md"
+        badge={
+          <Tag variant="brand" appearance="subtle" shape="pill" icon={icon("sparkles")}>
+            New: Pod Max
+          </Tag>
+        }
+        title="A kitchen garden that grows itself"
+        description="Pod Max grows six herbs or greens at once under a light that follows the sun. Plant a pod, top up the tank every two weeks, and start cutting in about four."
+        actions={
+          <>
+            <Button size="lg" icon={icon("cart")} onClick={() => go("store")}>
+              Buy Pod Max, {usd.format(POD_MAX.price)}
+            </Button>
+            <Button size="lg" intent="secondary" icon={icon("play")} onClick={() => jump("film")}>
+              Watch it grow
+            </Button>
+          </>
+        }
+        media={<HeroArt />}
+      >
+        <ul className={styles.proof}>
+          <li>
+            <Icon name={icon("star")} size={16} />
+            {POD_MAX.rating} out of 5 from {POD_MAX.reviews} reviews
+          </li>
+          <li>
+            <Icon name={icon("truck")} size={16} />
+            Free shipping, here in 2 to 4 days
+          </li>
+          <li>
+            <Icon name={icon("refresh")} size={16} />
+            60-day home trial
+          </li>
+        </ul>
+      </Hero>
+
+      <Section padding="none" aria-labelledby="landing-press">
+        <div className={styles.press}>
+          <h2 id="landing-press" className={styles.pressLabel}>
+            As seen in
+          </h2>
+          <Marquee className={styles.marquee} items={PRESS} speed={32} spacing="var(--spacing-space-12)" pauseOnInteraction />
         </div>
-      </header>
+      </Section>
 
-      {/* ── Hero ── */}
-      <section className={styles.hero} data-section="top" aria-labelledby="landing-hero">
-        <div className={styles.heroInner}>
-          <div className={styles.heroText}>
-            <Tag variant="brand" appearance="subtle" shape="pill" icon={icon("sparkles")}>
-              New: Pod Max
-            </Tag>
-            <h1 id="landing-hero" className={styles.heroTitle}>
-              A kitchen garden that grows itself
-            </h1>
-            <p className={styles.heroSub}>
-              Pod Max grows six herbs or greens at once under a light that follows the sun. Plant a pod, top up the
-              tank every two weeks, and start cutting in about four.
-            </p>
-            <div className={styles.heroActions}>
-              <Button size="lg" icon={icon("cart")} onClick={() => go("store")}>
-                Buy Pod Max, {usd.format(POD_MAX.price)}
-              </Button>
-              <Button size="lg" intent="secondary" icon={icon("play")} onClick={() => jump("film")}>
-                Watch it grow
-              </Button>
-            </div>
-            <ul className={styles.proof}>
-              <li>
-                <Icon name={icon("star")} size={16} />
-                {POD_MAX.rating} out of 5 from {POD_MAX.reviews} reviews
-              </li>
-              <li>
-                <Icon name={icon("truck")} size={16} />
-                Free shipping, here in 2 to 4 days
-              </li>
-              <li>
-                <Icon name={icon("refresh")} size={16} />
-                60-day home trial
-              </li>
-            </ul>
-          </div>
-          <HeroArt />
-        </div>
-      </section>
-
-      {/* ── Press ── */}
-      <section className={styles.press} aria-labelledby="landing-press">
-        <h2 id="landing-press" className={styles.pressLabel}>
-          As seen in
-        </h2>
-        <Marquee className={styles.marquee} items={PRESS} speed={32} spacing="var(--spacing-space-12)" pauseOnInteraction />
-      </section>
-
-      {/* ── Film ── */}
-      <section className={styles.section} data-section="film">
-        <div className={styles.sectionInner}>
+      <Section data-section="film">
+        <div className={styles.stack}>
           <SectionHeader
-            className={styles.sectionHeader}
+            size="lg"
             align="center"
             title="See it grow in 60 seconds"
             description="Four weeks of Genovese basil, from seed to first harvest, filmed on one Pod Max in a Leeds kitchen."
@@ -676,25 +728,15 @@ export function LandingPage() {
             )}
           </div>
         </div>
-      </section>
+      </Section>
 
-      {/* ── Features ── */}
-      <section className={cx(styles.section, styles.sectionMuted)} data-section="features">
-        <div className={styles.sectionInner}>
-          <SectionHeader
-            className={styles.sectionHeader}
-            title="Everything a garden needs, built in"
-            description="No soil, no guesswork and no green thumb required."
-          />
-          <ul className={styles.features}>
-            {FEATURES.map((f) => (
-              <li key={f.title} className={styles.feature}>
-                <FeaturedIcon icon={icon(f.icon)} size="lg" shape="square" />
-                <h3 className={styles.featureTitle}>{f.title}</h3>
-                <p className={styles.featureBody}>{f.body}</p>
-              </li>
-            ))}
-          </ul>
+      <FeatureGrid
+        data-section="features"
+        tone="subtle"
+        title="Everything a garden needs, built in"
+        description="No soil, no guesswork and no green thumb required."
+        items={FEATURES.map((f) => ({ id: f.title, title: f.title, description: f.body, icon: icon(f.icon) }))}
+        footer={
           <SectionFooter
             divided
             actions={
@@ -705,89 +747,31 @@ export function LandingPage() {
           >
             Pod Max ships in two to four days, with six herb pods to get you started.
           </SectionFooter>
-        </div>
-      </section>
+        }
+      />
 
-      {/* ── Tour ── */}
-      <section className={styles.section} data-section="tour">
-        <div className={styles.sectionInner}>
+      <Section data-section="tour">
+        <div className={styles.stack}>
           <SectionHeader
-            className={styles.sectionHeader}
+            size="lg"
             align="center"
             title="How Pod Max works"
             description="Three steps, and the app keeps track of the timing."
           />
           <Tabs className={styles.tabs} tabs={tourTabs} variant="bordered" />
         </div>
-      </section>
+      </Section>
 
-      {/* ── Pricing ── */}
-      <section className={cx(styles.section, styles.sectionMuted)} data-section="pricing">
-        <div className={styles.sectionInner}>
-          <SectionHeader
-            className={styles.sectionHeader}
-            align="center"
-            title="Seed pods, delivered"
-            description="A fresh box every three months, picked from 40 varieties. Skip, swap or cancel from the app."
-          />
-          <div className={styles.billing}>
-            <SegmentedControl
-              aria-label="Billing period"
-              items={[
-                { value: "monthly", label: "Monthly" },
-                { value: "yearly", label: "Yearly" },
-              ]}
-              value={billing}
-              onValueChange={(v) => setBilling(v as "monthly" | "yearly")}
-            />
-            <Tag variant="success" appearance="subtle" shape="pill">
-              Yearly: 2 months free
-            </Tag>
-          </div>
-          <div className={styles.plans}>
-            {PLANS.map((plan) => {
-              const perMonth = billing === "yearly" ? plan.yearly / 12 : plan.monthly;
-              return (
-                <Card
-                  key={plan.id}
-                  padding="lg"
-                  variant={plan.popular ? "elevated" : "default"}
-                  className={cx(styles.plan, plan.popular && styles.planPopular)}
-                >
-                  <div className={styles.planHead}>
-                    <h3 className={styles.planName}>{plan.name}</h3>
-                    {plan.popular && (
-                      <Tag variant="brand" size="sm" shape="pill">
-                        Most popular
-                      </Tag>
-                    )}
-                  </div>
-                  <p className={styles.planFits}>{plan.fits}</p>
-                  <p className={styles.planPrice}>
-                    <span className={styles.planAmount}>{usd.format(perMonth)}</span>
-                    <span className={styles.planPer}>a month</span>
-                  </p>
-                  <p className={styles.planBilling}>
-                    {billing === "yearly"
-                      ? `${usd.format(plan.yearly)} billed once a year`
-                      : "Billed monthly, cancel any time"}
-                  </p>
-                  <Button intent={plan.popular ? "primary" : "secondary"} onClick={() => choosePlan(plan)}>
-                    Choose {plan.name}
-                  </Button>
-                  <Divider />
-                  <ul className={styles.checks}>
-                    {plan.features.map((f) => (
-                      <li key={f}>
-                        <Icon name={icon("check")} size={16} />
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
-                </Card>
-              );
-            })}
-          </div>
+      <Pricing
+        data-section="pricing"
+        tone="subtle"
+        title="Seed pods, delivered"
+        description="A fresh box every three months, picked from 40 varieties. Skip, swap or cancel from the app."
+        periods={PERIODS}
+        defaultPeriod="yearly"
+        tiers={TIERS}
+        onTierSelect={choosePlan}
+        footer={
           <SectionFooter
             actions={
               <Button intent="link" onClick={() => go("store")}>
@@ -797,158 +781,68 @@ export function LandingPage() {
           >
             Prices in US dollars. Shipping is free on every plan.
           </SectionFooter>
-        </div>
-      </section>
+        }
+      />
 
-      {/* ── Reviews ── */}
-      <section className={styles.section} data-section="reviews">
-        <div className={styles.sectionInner}>
+      <Section data-section="reviews">
+        <div className={styles.stack}>
           <SectionHeader
-            className={styles.sectionHeader}
+            size="lg"
             title="Growing in kitchens from Leeds to Melbourne"
             description={`Rated ${GARDEN_RATING.toFixed(1)} out of 5 across ${GARDEN_REVIEWS.toLocaleString("en-US")} reviews of Pod 2 and Pod Max.`}
           />
           <Carousel label="Customer reviews" slides={reviewSlides} spacing="var(--spacing-space-06)" />
         </div>
-      </section>
+      </Section>
 
-      {/* ── FAQ ── */}
-      <section className={cx(styles.section, styles.sectionMuted)} data-section="faq">
-        <div className={cx(styles.sectionInner, styles.faq)}>
-          <div className={styles.faqIntro}>
-            <SectionHeader
-              className={styles.sectionHeader}
-              title="Questions, answered"
-              description="The things people ask before their first harvest."
+      <SplitSection
+        data-section="faq"
+        tone="subtle"
+        align="start"
+        title="Questions, answered"
+        description="The things people ask before their first harvest. Still wondering about something? The help centre has the rest."
+        actions={
+          <Button intent="secondary" icon={icon("docs")} onClick={() => go("docs")}>
+            Visit the help centre
+          </Button>
+        }
+        media={<Accordion items={FAQ} variant="separated" multiple={false} defaultValue={["harvest"]} />}
+      />
+
+      <SplitSection
+        tone="inverse"
+        title="Grow notes, once a month"
+        description="Seasonal planting guides, new pod varieties and the odd recipe. One email a month, and one click to leave."
+        media={
+          <form className={styles.signup} onSubmit={subscribe} noValidate>
+            <Input
+              className={styles.signupInput}
+              type="email"
+              aria-label="Email address"
+              placeholder="you@example.com"
+              startIcon={icon("mail")}
+              autoComplete="email"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (emailError) setEmailError(undefined);
+              }}
+              error={emailError}
             />
-            <SectionFooter
-              actions={
-                <Button intent="secondary" icon={icon("docs")} onClick={() => go("docs")}>
-                  Visit the help centre
-                </Button>
-              }
-            >
-              Still wondering about something?
-            </SectionFooter>
-          </div>
-          <Accordion className={styles.faqList} items={FAQ} variant="separated" multiple={false} defaultValue={["harvest"]} />
-        </div>
-      </section>
+            <Button type="submit">Subscribe</Button>
+          </form>
+        }
+      />
 
-      {/* ── Newsletter ── */}
-      <section className={styles.section} aria-labelledby="landing-newsletter">
-        <div className={styles.sectionInner}>
-          <div className={styles.newsletter}>
-            <div className={styles.newsletterText}>
-              <h2 id="landing-newsletter" className={styles.newsletterTitle}>
-                Grow notes, once a month
-              </h2>
-              <p className={styles.newsletterBody}>
-                Seasonal planting guides, new pod varieties and the odd recipe. One email a month, and one click to
-                leave.
-              </p>
-            </div>
-            <form className={styles.signup} onSubmit={subscribe} noValidate>
-              <Input
-                className={styles.signupInput}
-                type="email"
-                aria-label="Email address"
-                placeholder="you@example.com"
-                startIcon={icon("mail")}
-                autoComplete="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (emailError) setEmailError(undefined);
-                }}
-                error={emailError}
-              />
-              <Button type="submit">Subscribe</Button>
-            </form>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Footer ── */}
-      <footer className={styles.footer}>
-        <div className={styles.footerInner}>
-          <div className={styles.footerBrand}>
-            <Wordmark onClick={() => jump("top")} />
-            <p>{COMPANY.tagline}</p>
-          </div>
-          <nav className={styles.footerNav} aria-label="Footer">
-            <div>
-              <h2 className={styles.footerHeading}>Shop</h2>
-              <ul>
-                <li>
-                  <Button intent="link-neutral" size="sm" onClick={() => go("store")}>
-                    Pod Max
-                  </Button>
-                </li>
-                <li>
-                  <Button intent="link-neutral" size="sm" onClick={() => go("store")}>
-                    Pod 2
-                  </Button>
-                </li>
-                <li>
-                  <Button intent="link-neutral" size="sm" onClick={() => go("store")}>
-                    Seed pods
-                  </Button>
-                </li>
-                <li>
-                  <Button intent="link-neutral" size="sm" onClick={() => jump("pricing")}>
-                    Pod plans
-                  </Button>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h2 className={styles.footerHeading}>Learn</h2>
-              <ul>
-                <li>
-                  <Button intent="link-neutral" size="sm" onClick={() => go("blog")}>
-                    Growing guides
-                  </Button>
-                </li>
-                <li>
-                  <Button intent="link-neutral" size="sm" onClick={() => go("docs")}>
-                    Help centre
-                  </Button>
-                </li>
-                <li>
-                  <Button intent="link-neutral" size="sm" onClick={() => jump("faq")}>
-                    FAQ
-                  </Button>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h2 className={styles.footerHeading}>Company</h2>
-              <ul>
-                <li>
-                  <Button intent="link-neutral" size="sm" onClick={() => go("blog")}>
-                    Journal
-                  </Button>
-                </li>
-                <li>
-                  <Button intent="link-neutral" size="sm" onClick={() => go("style-guide")}>
-                    Brand and press
-                  </Button>
-                </li>
-                <li>
-                  <Button intent="link-neutral" size="sm" onClick={() => jump("reviews")}>
-                    Reviews
-                  </Button>
-                </li>
-              </ul>
-            </div>
-          </nav>
-        </div>
-        <div className={styles.footerBottom}>
-          <p>© 2026 {COMPANY.name}. All rights reserved.</p>
-          <p>{COMPANY.domain}</p>
-        </div>
-      </footer>
+      <Footer
+        tone="subtle"
+        brand={<Wordmark onClick={() => jump("top")} />}
+        tagline={COMPANY.tagline}
+        columns={footerColumns}
+        renderLink={asButton}
+        legal={`© 2026 ${COMPANY.name}. All rights reserved.`}
+        social={<span className={styles.domain}>{COMPANY.domain}</span>}
+      />
     </div>
   );
 }
