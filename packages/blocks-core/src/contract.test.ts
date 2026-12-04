@@ -32,6 +32,20 @@ describe("token contract", () => {
   it("reads exactly the hooks BLOCK_HOOKS documents, and always with a fallback", () => {
     // A `--block-` property read bare would land in `tokens` instead, and fail
     // the check above: a hook no theme supplies must never be required.
-    expect(read("token-contract.json").hooks).toEqual(Object.keys(BLOCK_HOOKS).sort());
+    const hooks = read("token-contract.json").hooks ?? [];
+    expect(hooks.filter((hook) => hook.startsWith("--block-"))).toEqual(
+      Object.keys(BLOCK_HOOKS).sort(),
+    );
+  });
+
+  it("reads no other hook core's contract doesn't list", () => {
+    // The heading rules read SectionHeader's title hooks, so a page's title
+    // size holds inside a block too.
+    const coreHooks = new Set(read("../core/token-contract.json").hooks);
+    const borrowed = (read("token-contract.json").hooks ?? []).filter(
+      (hook) => !hook.startsWith("--block-"),
+    );
+    expect(borrowed.length).toBeGreaterThan(0);
+    expect(borrowed.filter((hook) => !coreHooks.has(hook))).toEqual([]);
   });
 });

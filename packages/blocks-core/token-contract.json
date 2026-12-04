@@ -33,6 +33,8 @@
     "--block-padding-sm",
     "--block-width-lg",
     "--block-width-md",
-    "--block-width-sm"
+    "--block-width-sm",
+    "--section-header-title-font-size",
+    "--section-header-title-line-height"
   ]
 }

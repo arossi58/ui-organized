@@ -47,7 +47,8 @@
 }
 
 /* The heading is a SectionHeader: the eyebrow, the title (an h1) and the
-   date. `font: inherit` clears its text classes. The margins are set here in
+   date, set with its type hooks: the eyebrow and the date keep the prose's
+   1.65 line height, as they did inheriting it. The margins are set here in
    place of the header's gap, and outweigh the prose's paragraph margins below:
    16px under the eyebrow, 8px under the title and 16px under the date. */
 .legal-prose .legal-prose__header {
@@ -58,33 +59,37 @@
   gap: 0;
 }
 
+.legal-prose__header {
+  --section-header-eyebrow-font-family: var(--font-body);
+  --section-header-eyebrow-font-size: 14px;
+  --section-header-eyebrow-font-weight: 500;
+  --section-header-eyebrow-line-height: 1.65;
+  --section-header-eyebrow-color: var(--color-interactive-primary-default);
+  --section-header-title-font-family: var(--font-display);
+  --section-header-title-font-size: clamp(30px, 5vw, 44px);
+  --section-header-title-line-height: 1.1;
+  --section-header-title-font-weight: 600;
+  --section-header-title-color: var(--color-content-primary);
+  --section-header-description-font-family: var(--font-mono);
+  --section-header-description-font-size: 13px;
+  --section-header-description-font-weight: 400;
+  --section-header-description-line-height: 1.65;
+  --section-header-description-color: var(--site-ink-soft, var(--color-content-secondary));
+}
+
 .legal-prose__header .section-header__eyebrow {
   margin: 0 0 var(--spacing-space-04);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-interactive-primary-default);
 }
 
 .legal-prose__header .section-header__title {
   margin: 0 0 var(--spacing-space-02);
-  font: inherit;
-  font-family: var(--font-display);
-  font-size: clamp(30px, 5vw, 44px);
-  line-height: 1.1;
-  font-weight: 600;
-  color: var(--color-content-primary);
 }
 
 .legal-prose__header .section-header__description {
   max-width: none;
   margin: 0;
-  font: inherit;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--site-ink-soft, var(--color-content-secondary));
 }
 
 /* Long-form body: style the semantic elements pages emit as children. */

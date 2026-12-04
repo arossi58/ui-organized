@@ -73,7 +73,7 @@
    and sits in the heading stack so it centres with the title. */
 .section-header__eyebrow {
   margin: 0;
-  color: var(--color-interactive-tertiary-default);
+  color: var(--section-header-eyebrow-color, var(--color-interactive-tertiary-default));
 }
 
 .page-header__actions,
@@ -128,6 +128,90 @@
 
 .section-header--center .section-header__actions {
   justify-content: center;
+}
+
+/* ─── SectionHeader type hooks ────────────────────────────────────────────────
+   A page can restyle every SectionHeader's type without overriding its parts:
+   `--section-header-{eyebrow,title,description}-{font-family,font-size,
+   font-weight,line-height,color}` (SECTION_HEADER_HOOKS). Nothing declares
+   them, so they inherit from wherever a page sets them, and unset each falls
+   back to the value the part's text class (SECTION_HEADER_TEXT_CLASS) already
+   gives it, so nothing changes. `sectionHeaderHooks.test.ts` holds the
+   fallbacks to typography.css.
+
+   Each rule weighs (0,1,0), as a text class does, and wins by coming after
+   typography.css, which every library imports first. A page's own two-class
+   override of a part still beats it, whichever order the stylesheets load. */
+
+.section-header__title {
+  color: var(--section-header-title-color, var(--color-content-primary));
+}
+
+.section-header__description {
+  color: var(--section-header-description-color, var(--color-content-secondary));
+}
+
+:where(.section-header--sm) .section-header__eyebrow {
+  font-family: var(--section-header-eyebrow-font-family, var(--type-font-body));
+  font-size: var(--section-header-eyebrow-font-size, var(--type-size-body-small));
+  font-weight: var(--section-header-eyebrow-font-weight, var(--type-weight-body-strong));
+  line-height: var(--section-header-eyebrow-line-height, var(--type-leading-body-small));
+}
+
+:where(.section-header--sm) .section-header__title {
+  font-family: var(--section-header-title-font-family, var(--type-font-body));
+  font-size: var(--section-header-title-font-size, var(--type-size-body-large));
+  font-weight: var(--section-header-title-font-weight, var(--type-weight-body-strong));
+  line-height: var(--section-header-title-line-height, var(--type-leading-body-large));
+}
+
+:where(.section-header--sm) .section-header__description {
+  font-family: var(--section-header-description-font-family, var(--type-font-body));
+  font-size: var(--section-header-description-font-size, var(--type-size-body-medium));
+  font-weight: var(--section-header-description-font-weight, var(--type-weight-body-default));
+  line-height: var(--section-header-description-line-height, var(--type-leading-body-medium));
+}
+
+:where(.section-header--md) .section-header__eyebrow {
+  font-family: var(--section-header-eyebrow-font-family, var(--type-font-body));
+  font-size: var(--section-header-eyebrow-font-size, var(--type-size-body-medium));
+  font-weight: var(--section-header-eyebrow-font-weight, var(--type-weight-body-strong));
+  line-height: var(--section-header-eyebrow-line-height, var(--type-leading-body-medium));
+}
+
+:where(.section-header--md) .section-header__title {
+  font-family: var(--section-header-title-font-family, var(--type-font-heading));
+  font-size: var(--section-header-title-font-size, var(--type-size-heading-small));
+  font-weight: var(--section-header-title-font-weight, var(--type-weight-heading-strong));
+  line-height: var(--section-header-title-line-height, var(--type-leading-heading-small));
+}
+
+:where(.section-header--md) .section-header__description {
+  font-family: var(--section-header-description-font-family, var(--type-font-body));
+  font-size: var(--section-header-description-font-size, var(--type-size-body-medium));
+  font-weight: var(--section-header-description-font-weight, var(--type-weight-body-default));
+  line-height: var(--section-header-description-line-height, var(--type-leading-body-medium));
+}
+
+:where(.section-header--lg) .section-header__eyebrow {
+  font-family: var(--section-header-eyebrow-font-family, var(--type-font-body));
+  font-size: var(--section-header-eyebrow-font-size, var(--type-size-body-large));
+  font-weight: var(--section-header-eyebrow-font-weight, var(--type-weight-body-strong));
+  line-height: var(--section-header-eyebrow-line-height, var(--type-leading-body-large));
+}
+
+:where(.section-header--lg) .section-header__title {
+  font-family: var(--section-header-title-font-family, var(--type-font-heading));
+  font-size: var(--section-header-title-font-size, var(--type-size-display-medium));
+  font-weight: var(--section-header-title-font-weight, var(--type-weight-heading-strong));
+  line-height: var(--section-header-title-line-height, var(--type-leading-display-medium));
+}
+
+:where(.section-header--lg) .section-header__description {
+  font-family: var(--section-header-description-font-family, var(--type-font-body));
+  font-size: var(--section-header-description-font-size, var(--type-size-body-large));
+  font-weight: var(--section-header-description-font-weight, var(--type-weight-body-default));
+  line-height: var(--section-header-description-line-height, var(--type-leading-body-large));
 }
 
 /* ─── SectionFooter ───────────────────────────────────────────────────────── */

@@ -141,5 +141,22 @@
     "--z-index-popover",
     "--z-index-toast",
     "--z-index-tooltip"
+  ],
+  "hooks": [
+    "--section-header-description-color",
+    "--section-header-description-font-family",
+    "--section-header-description-font-size",
+    "--section-header-description-font-weight",
+    "--section-header-description-line-height",
+    "--section-header-eyebrow-color",
+    "--section-header-eyebrow-font-family",
+    "--section-header-eyebrow-font-size",
+    "--section-header-eyebrow-font-weight",
+    "--section-header-eyebrow-line-height",
+    "--section-header-title-color",
+    "--section-header-title-font-family",
+    "--section-header-title-font-size",
+    "--section-header-title-font-weight",
+    "--section-header-title-line-height"
   ]
 }

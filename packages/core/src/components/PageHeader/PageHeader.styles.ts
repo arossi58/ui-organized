@@ -99,5 +99,33 @@ export const SECTION_HEADER_TEXT_CLASS: Record<
   },
 };
 
+const SECTION_HEADER_PARTS = ["eyebrow", "title", "description"] as const;
+const SECTION_HEADER_TYPE_PROPERTIES = [
+  "font-family",
+  "font-size",
+  "font-weight",
+  "line-height",
+  "color",
+] as const;
+
+/** A SectionHeader type hook: `--section-header-{part}-{property}`. */
+export type SectionHeaderHook =
+  `--section-header-${(typeof SECTION_HEADER_PARTS)[number]}-${(typeof SECTION_HEADER_TYPE_PROPERTIES)[number]}`;
+
+/**
+ * Custom properties a page can set to restyle every SectionHeader's eyebrow,
+ * title and description, such as a site's own display face for titles. The
+ * stylesheet reads them and never declares them, so they inherit from wherever
+ * they are set (`:root`, a page wrapper or one header), and unset each part
+ * keeps its text class's value at every size. They are not theme tokens: the
+ * token contract lists them under `hooks`.
+ */
+export const SECTION_HEADER_HOOKS: readonly SectionHeaderHook[] = SECTION_HEADER_PARTS.flatMap(
+  (part) =>
+    SECTION_HEADER_TYPE_PROPERTIES.map(
+      (property) => `--section-header-${part}-${property}` as SectionHeaderHook,
+    ),
+);
+
 /** The type class of a SectionFooter's status line. */
 export const SECTION_FOOTER_TEXT_CLASS = "text-default-body-medium";

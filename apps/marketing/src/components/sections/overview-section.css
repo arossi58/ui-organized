@@ -9,18 +9,17 @@
 }
 
 /* Section header: a SectionHeader set in the editorial serif title (Branding
-   mockup). `font: inherit` clears the header's text class first. */
+   mockup), through its type hooks. */
 .overview .overview__head {
   margin-bottom: var(--spacing-space-12);
 }
 
-.overview__head .section-header__title {
-  font: inherit;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(34px, 4.6vw, 48px);
-  line-height: 1.15;
-  color: var(--site-ink);
+.overview__head {
+  --section-header-title-font-family: var(--font-display);
+  --section-header-title-font-weight: 600;
+  --section-header-title-font-size: clamp(34px, 4.6vw, 48px);
+  --section-header-title-line-height: 1.15;
+  --section-header-title-color: var(--site-ink);
 }
 
 .overview__grid {

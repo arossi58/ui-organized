@@ -26,8 +26,8 @@
   }
 }
 
-/* The header is a SectionHeader in the editorial serif. `font: inherit` clears
-   its text classes first. */
+/* The header is a SectionHeader in the editorial serif, set with its type
+   hooks. */
 .contact-section .contact-section__header {
   margin-bottom: var(--spacing-space-08);
 }
@@ -36,21 +36,21 @@
   gap: var(--spacing-space-04);
 }
 
-.contact-section__header .section-header__title {
-  font: inherit;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(32px, 5vw, 48px);
-  line-height: 1.2;
-  color: var(--site-ink);
+.contact-section__header {
+  --section-header-title-font-family: var(--font-display);
+  --section-header-title-font-weight: 600;
+  --section-header-title-font-size: clamp(32px, 5vw, 48px);
+  --section-header-title-line-height: 1.2;
+  --section-header-title-color: var(--site-ink);
+  --section-header-description-font-family: var(--font-body);
+  --section-header-description-font-weight: 400;
+  --section-header-description-font-size: 16px;
+  --section-header-description-line-height: 1.5;
+  --section-header-description-color: var(--site-ink-soft);
 }
 
 .contact-section__header .section-header__description {
   max-width: none;
-  font: inherit;
-  font-size: 16px;
-  line-height: 1.5;
-  color: var(--site-ink-soft);
 }
 
 /* ─── Form layout ─────────────────────────────────────────────────────────── */

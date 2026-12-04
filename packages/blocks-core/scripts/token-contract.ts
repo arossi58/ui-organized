@@ -18,13 +18,17 @@ import { writeFileSync } from "node:fs";
 // out `@ui-organized/core/contract` (that resolves to dist). It is the same
 // cross-package reach `core`'s own generator already makes to mirror its
 // contract into `packages/react`.
-import { deriveContract } from "../../core/src/contract.js";
+import { CORE_HOOKS, deriveContract } from "../../core/src/contract.js";
 
 const CONTRACT_PATH = "token-contract.json";
 
-// The blocks' own optional hooks (BLOCK_HOOKS): a page may set them, no theme
-// has to. Listed apart from the tokens, so the lint gate's diff shows a new one.
-const { required, hooks } = deriveContract("src", { hooks: /^--block-/ });
+// Optional hooks: the blocks' own (BLOCK_HOOKS), and core's SectionHeader type
+// hooks, which the blocks' heading rules read too. A page may set them, no
+// theme has to. Listed apart from the tokens, so the lint gate's diff shows a
+// new one.
+const { required, hooks } = deriveContract("src", {
+  hooks: new RegExp(`^--block-|${CORE_HOOKS.source}`),
+});
 const body = {
   $comment:
     "GENERATED — do not edit. Every CSS custom property the ui-organized block stylesheets consume but do not define; a theme must supply all of them. Regenerate with `pnpm --filter @ui-organized/blocks-core gen:contract`.",

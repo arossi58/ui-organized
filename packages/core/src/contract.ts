@@ -219,12 +219,20 @@ export function deriveContract(
   return { css, used, declared, required, hooks };
 }
 
+/**
+ * Core's own optional hooks: SectionHeader's type (`SECTION_HEADER_HOOKS`). A
+ * page may set them and no theme has to, so they are listed apart from the
+ * tokens, under `hooks`.
+ */
+export const CORE_HOOKS = /^--section-header-/;
+
 export function writeContract(): string[] {
-  const { required } = deriveContract();
+  const { required, hooks } = deriveContract(SRC_DIR, { hooks: CORE_HOOKS });
   const body = {
     $comment:
       "GENERATED — do not edit. Every CSS custom property the ui-organized component stylesheets consume but do not define; a theme must supply all of them. Regenerate with `pnpm --filter @ui-organized/core gen:contract`.",
     tokens: required,
+    hooks,
   };
   const json = JSON.stringify(body, null, 2) + "\n";
   for (const path of [CONTRACT_PATH, ...MIRROR_PATHS]) writeFileSync(path, json, "utf8");
