@@ -38,6 +38,7 @@ import {
   lucidePause,
   lucidePencil,
   lucidePipette,
+  lucideGripVertical,
   lucidePlay,
   lucidePlus,
   lucideRefreshCw,
@@ -96,5 +97,6 @@ export const lucideIconSet: Record<SystemGlyph, string> = {
   "home":           lucideHome,
   "calendar":       lucideCalendar,
   "pipette":        lucidePipette,
+  "grip":           lucideGripVertical,
   "rotate-ccw":     lucideRotateCcw,
 };

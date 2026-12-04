@@ -8222,12 +8222,14 @@
       {
         "name": "className",
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Applied to the drawer."
       },
       {
         "name": "label",
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "The settings button's accessible name and the drawer's title."
       }
     ],
     "packages/react-table/src/components/Table/Table.types.ts::TableViewport": [

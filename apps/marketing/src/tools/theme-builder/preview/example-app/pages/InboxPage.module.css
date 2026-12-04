@@ -316,37 +316,30 @@
   overflow-wrap: anywhere;
 }
 
-/* Status, assignee and labels on one row, wrapping only when the pane is
-   too narrow for all three. The fields' own labels are visually hidden (the
-   caption beside each is the visible one), so the row is one control high. */
-.props {
+/* ── Thread header ─────────────────────────────────────────────────────── */
+
+.titleRow {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-space-02) var(--spacing-space-05);
-  margin-top: var(--spacing-space-01);
+  align-items: flex-start;
+  gap: var(--spacing-space-03);
 }
 
-.prop {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-space-02);
+.titleRow .subject {
+  flex: 1 1 auto;
   min-width: 0;
 }
 
-.propLabels {
-  flex: 1 1 16rem;
-}
-
-.propLabel {
+.titleActions {
+  display: flex;
   flex: none;
-  font-size: var(--type-size-body-small);
-  line-height: var(--type-leading-body-small);
-  color: var(--color-content-secondary);
-  white-space: nowrap;
+  align-items: center;
+  gap: var(--spacing-space-02);
+  padding-top: var(--spacing-space-015);
 }
 
-.prop :global(.field__label) {
+/* The fields name themselves for assistive technology; the header shows the
+   values, which say what they are. */
+.titleActions :global(.field__label) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -356,16 +349,22 @@
 }
 
 .statusField {
-  width: 8.5rem;
+  width: auto;
 }
 
-.assigneeField {
-  width: 11.5rem;
+.detailsTrigger {
+  gap: var(--spacing-space-015);
 }
 
-.labelsField {
-  flex: 1 1 auto;
-  min-width: 0;
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+  width: 20rem;
+}
+
+.detailsTitle {
+  margin: 0;
 }
 
 /* ── Messages ──────────────────────────────────────────────────────────── */

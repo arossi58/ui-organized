@@ -53,6 +53,7 @@ import {
 import { useHighlighter } from "../../../../../docs/components/useHighlighter";
 import { useBuilderStore } from "../../../state/themeState";
 import { ME, TEAM, customerById, productById, usd, type TeamMember } from "../data";
+import { BLOG_PHOTOS, POST_PHOTOS, personPhoto } from "../photos";
 import { useAppIcon } from "../icons";
 import {
   ARTICLE,
@@ -374,7 +375,7 @@ function JournalSite({ title, dek, publishAt, coverUrl, allowComments }: SitePro
           <div className={styles.byline}>
             <HoverCard openDelay={250} closeDelay={150}>
               <HoverCardTrigger className={styles.authorTrigger}>
-                <AvatarLabel name={author.name} description={author.role} size="md" />
+                <AvatarLabel name={author.name} src={personPhoto(author.id)} description={author.role} size="md" />
               </HoverCardTrigger>
               <HoverCardContent side="bottom" align="start">
                 <div className={styles.bio}>
@@ -408,11 +409,15 @@ function JournalSite({ title, dek, publishAt, coverUrl, allowComments }: SitePro
         </header>
 
         <div className={styles.coverWrap}>
-          {coverUrl ? (
-            <img src={coverUrl} alt="" className={styles.coverImage} />
-          ) : (
-            <CoverArt />
-          )}
+          {/* The editor's upload replaces the stock cover. */}
+          <img
+            className={styles.coverImage}
+            src={coverUrl ?? BLOG_PHOTOS.cover.src}
+            alt={coverUrl ? "" : BLOG_PHOTOS.cover.alt}
+            width={BLOG_PHOTOS.cover.width}
+            height={BLOG_PHOTOS.cover.height}
+            decoding="async"
+          />
         </div>
 
         <div className={styles.body}>
@@ -441,15 +446,21 @@ function JournalSite({ title, dek, publishAt, coverUrl, allowComments }: SitePro
           <ul className={styles.cards}>
             {shown.map((post) => {
               const writer = teamMember(post.authorId);
-              const art = {
-                "--art-a": `var(--color-chart-${post.art[0]})`,
-                "--art-b": `var(--color-chart-${post.art[1]})`,
-              } as CSSProperties;
+              const shot = POST_PHOTOS[post.id];
               return (
                 <li key={post.id} className={styles.card}>
-                  <div className={styles.cardArt} style={art} aria-hidden="true">
-                    <span className={styles.cardSun} />
-                    <span className={styles.cardHill} />
+                  <div className={styles.cardArt}>
+                    {shot && (
+                      <img
+                        className={styles.cardPhoto}
+                        src={shot.src}
+                        alt=""
+                        width={shot.width}
+                        height={shot.height}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
                   </div>
                   <div className={styles.cardText}>
                     <p className={styles.cardSection}>{post.section}</p>
@@ -541,13 +552,12 @@ function ArticleBlockView({ block }: { block: ArticleBlock }) {
       return (
         <figure className={styles.figure}>
           <div className={styles.compare} aria-hidden="true">
-            <div className={styles.comparePane} data-tone="winter">
-              <PlantArt thriving={false} />
+            <div className={styles.comparePane}>
+              <img className={styles.comparePhoto} src={BLOG_PHOTOS.windowsill.src} alt="" loading="lazy" decoding="async" />
               <span className={styles.compareLabel}>Windowsill, 8 h</span>
             </div>
-            <div className={styles.comparePane} data-tone="pod">
-              <span className={styles.compareLamp} />
-              <PlantArt thriving />
+            <div className={styles.comparePane}>
+              <img className={styles.comparePhoto} src={BLOG_PHOTOS.thriving.src} alt="" loading="lazy" decoding="async" />
               <span className={styles.compareLabel}>Pod, 14 h</span>
             </div>
           </div>
@@ -738,6 +748,7 @@ function CommentItem({
         <AvatarLabel
           size="sm"
           name={name}
+          src={personPhoto(staff?.id ?? customer?.id)}
           description={staff ? `${staff.role} at Mossway` : `${customer?.city}, ${customer?.country}`}
         />
         {staff && (
@@ -763,55 +774,6 @@ function CommentItem({
         </Button>
       </div>
     </li>
-  );
-}
-
-// ─── CSS art ──────────────────────────────────────────────────────────────────
-
-/** The cover: a Pod on a winter counter, its light on while the sun sits low. */
-function CoverArt() {
-  return (
-    <div className={styles.cover} aria-hidden="true">
-      <span className={styles.coverWindow} />
-      <span className={styles.coverSun} />
-      <span className={styles.coverCounter} />
-      <span className={styles.coverGlow} />
-      <span className={styles.coverLamp} />
-      <span className={styles.coverArm} />
-      <span className={styles.coverBase} />
-      <div className={styles.coverPlants}>
-        <PlantArt thriving bare />
-      </div>
-    </div>
-  );
-}
-
-/** Leaf positions for a plant: x offset, height up the stem, angle, size. */
-const LEAVES_LUSH = [
-  [-34, 30, -28, 1.1], [30, 34, 24, 1.15], [-26, 52, -40, 1], [24, 56, 36, 1.05],
-  [-14, 74, -18, 0.95], [16, 76, 22, 0.95], [-30, 88, -44, 0.85], [28, 92, 40, 0.85],
-  [-4, 104, -8, 0.8], [8, 110, 14, 0.75], [-20, 40, -60, 0.9], [20, 44, 58, 0.9],
-] as const;
-const LEAVES_LEGGY = [
-  [-14, 96, -30, 0.55], [12, 104, 28, 0.6], [-6, 118, -12, 0.5], [4, 72, 20, 0.45],
-] as const;
-
-function PlantArt({ thriving, bare = false }: { thriving: boolean; bare?: boolean }) {
-  const leaves = thriving ? LEAVES_LUSH : LEAVES_LEGGY;
-  return (
-    <div className={styles.plant} data-thriving={thriving || undefined} data-bare={bare || undefined}>
-      <span className={styles.stem} />
-      {!thriving && <span className={styles.stem} data-lean="left" />}
-      {leaves.map(([x, y, r, s], i) => (
-        <span
-          key={i}
-          className={styles.leaf}
-          // Offsets in em, so the plant scales with its font size.
-          style={{ "--x": `${x / 16}em`, "--y": `${y / 16}em`, "--r": `${r}deg`, "--s": s } as CSSProperties}
-        />
-      ))}
-      {!bare && <span className={styles.pot} />}
-    </div>
   );
 }
 

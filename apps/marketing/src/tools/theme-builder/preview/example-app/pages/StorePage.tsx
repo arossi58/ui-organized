@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   Accordion,
   AvatarLabel,
@@ -51,6 +51,7 @@ import { useBuilderStore } from "../../../state/themeState";
 import { useExampleFrame } from "../frame";
 import { useAppIcon } from "../icons";
 import { COMPANY, PRODUCTS, TEAM, usd, usdCents, type Product, type ProductCategory } from "../data";
+import { LIFESTYLE_PHOTOS, PRODUCT_PHOTOS, personPhoto, type Photo } from "../photos";
 import styles from "./StorePage.module.css";
 
 /**
@@ -98,20 +99,6 @@ const BADGE_VARIANT: Record<NonNullable<Product["badge"]>, TagProps["variant"]> 
   Bestseller: "neutral",
 };
 
-/** What a product is drawn as. The art is CSS, so it re-themes with everything else. */
-const SHAPE: Record<string, string> = {
-  "pod-2": "garden",
-  "pod-max": "garden-max",
-  "light-bar": "light",
-  "soil-sensor": "sensor",
-  "herb-pack": "pods",
-  "salad-pack": "pods",
-  "chili-pack": "pods",
-  nutrients: "bottle",
-  planter: "planter",
-  "wall-kit": "bracket",
-};
-
 const DETAILS: Record<string, string> = {
   "pod-2":
     "Grows three pods at once. 31 cm tall, 52 cm with the arm raised. 12 W full-spectrum light, a 1.6 litre tank, Wi-Fi and Bluetooth. Three herb pods included to start.",
@@ -140,20 +127,6 @@ const SHIPPING_COPY =
 const RETURNS_COPY =
   "Every garden comes with a 60-day home trial. A seed pod that doesn't sprout is replaced free, no photos needed. Anything else can come back unopened within 30 days.";
 
-const GALLERY = [
-  { view: "front", alt: "front view" },
-  { view: "top", alt: "close-up of the top" },
-  { view: "base", alt: "close-up of the base" },
-  { view: "kitchen", alt: "on a kitchen counter" },
-] as const;
-
-type ArtView = (typeof GALLERY)[number]["view"];
-
-function artTone(product: Product): CSSProperties {
-  const index = PRODUCTS.indexOf(product) % 12;
-  return { "--art": `var(--color-chart-${index + 1})` } as CSSProperties;
-}
-
 // ─── Scrolling ────────────────────────────────────────────────────────────────
 
 function scrollParent(el: HTMLElement): HTMLElement | null {
@@ -175,36 +148,38 @@ function scrollIntoMain(el: HTMLElement | null, offset = 0) {
   scroller.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
 }
 
-// ─── Art ──────────────────────────────────────────────────────────────────────
+// ─── Photos ───────────────────────────────────────────────────────────────────
 
-function ProductArt({
+/**
+ * A product's photo in a fixed 4:3 frame, so a card keeps its shape while the
+ * image loads. Decorative unless given a label: on a card the product's name
+ * sits right below it.
+ */
+function ProductPhoto({
   product,
-  view = "front",
+  photo,
   className,
   label,
 }: {
   product: Product;
-  view?: ArtView;
+  /** Another photo in the product's frame, for the gallery. Defaults to the product's own. */
+  photo?: Photo;
   className?: string;
-  /** Alt text, for a gallery slide. Without it the art is decorative. */
+  /** Alt text, for a gallery slide. */
   label?: string;
 }) {
+  const shot = photo ?? PRODUCT_PHOTOS[product.id]!;
   return (
-    <div
-      className={cx(styles.art, className)}
-      data-shape={SHAPE[product.id] ?? "pods"}
-      data-view={view}
-      style={artTone(product)}
-      {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
-    >
-      <span className={styles.object}>
-        <span className={styles.glow} />
-        <span className={styles.leaves} />
-        <span className={styles.arm} />
-        <span className={styles.lamp} />
-        <span className={styles.base} />
-        <span className={styles.detail} />
-      </span>
+    <div className={cx(styles.art, className)}>
+      <img
+        className={styles.photo}
+        src={shot.src}
+        alt={label ?? ""}
+        width={shot.width}
+        height={shot.height}
+        loading="lazy"
+        decoding="async"
+      />
     </div>
   );
 }
@@ -278,7 +253,7 @@ function ProductCard({
   return (
     <Card padding="none" className={styles.card}>
       <div className={styles.media}>
-        <ProductArt product={product} />
+        <ProductPhoto product={product} />
         {product.badge && (
           <Tag className={styles.badge} size="sm" variant={BADGE_VARIANT[product.badge]}>
             {product.badge}
@@ -352,10 +327,17 @@ function QuickView({
   const slides: CarouselSlide[] = useMemo(
     () =>
       product
-        ? GALLERY.map(({ view, alt }) => ({
-            id: `${product.id}-${view}`,
-            content: <ProductArt product={product} view={view} className={styles.slideArt} label={`${product.name}, ${alt}`} />,
-          }))
+        ? [
+            {
+              id: `${product.id}-product`,
+              content: <ProductPhoto product={product} className={styles.slideArt} label={`${product.name}: ${PRODUCT_PHOTOS[product.id]!.alt}`} />,
+            },
+            // Then the product's life on the counter, as a store gallery shows it.
+            ...LIFESTYLE_PHOTOS.map((shot, index) => ({
+              id: `${product.id}-life-${index}`,
+              content: <ProductPhoto product={product} photo={shot} className={styles.slideArt} label={shot.alt} />,
+            })),
+          ]
         : [],
     [product],
   );
@@ -512,7 +494,7 @@ function CartDrawer({
               {items.map(({ product, quantity }) => (
                 <Item
                   key={product.id}
-                  media={<ProductArt product={product} className={styles.thumb} />}
+                  media={<ProductPhoto product={product} className={styles.thumb} />}
                   title={product.name}
                   description={`${usd.format(product.price)} each`}
                   actions={
@@ -681,6 +663,7 @@ function SupportChat() {
             <AvatarLabel
               className={styles.chatAgent}
               name={AGENT.name}
+              src={personPhoto(AGENT.id)}
               description={`${AGENT.role}. Usually replies in 2 minutes.`}
               size="sm"
               status="online"

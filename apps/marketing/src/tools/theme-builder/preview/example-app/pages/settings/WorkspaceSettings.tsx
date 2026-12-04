@@ -16,6 +16,7 @@ import {
 import { useBuilderStore } from "../../../../state/themeState";
 import { useAppIcon } from "../../icons";
 import { COMPANY, ME, TEAM } from "../../data";
+import { personPhoto } from "../../photos";
 import { SettingsPage, SettingsSection } from "./SettingsSection";
 import shared from "./settings.module.css";
 import styles from "./WorkspaceSettings.module.css";
@@ -333,6 +334,7 @@ export function WorkspaceSettings() {
                 media={
                   <Avatar
                     name={member.name}
+                    src={personPhoto(member.name)}
                     size="sm"
                     status={member.status}
                     statusLabel={STATUS_LABEL[member.status]}

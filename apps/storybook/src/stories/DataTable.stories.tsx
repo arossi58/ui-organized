@@ -671,7 +671,12 @@ export const ColumnTools: Story = {
 // Resize handles are focusable separators (arrows resize, Shift+arrow
 // fine-tunes, Enter resets), so the column widths are keyboard-reachable
 // rather than drag-only. \`reorderable\` lets a header be dragged, or moved
-// with the arrows that appear on hover and focus.
+// with the arrows that appear on hover and focus. The settings button opens
+// a Columns drawer inside the table: tick columns on and off, drag a row's
+// grip (or press Up and Down on it) to reorder, and set a width with − / +,
+// by typing it (Enter applies it), or with Auto, which fits the column to its
+// header and the rows on screen. Changes apply as you make them: Save closes
+// the drawer, and Reset puts visibility, order and widths back.
 <DataTable
   label="Team members"
   columns={columns}
@@ -708,7 +713,8 @@ export const ReorderColumns: Story = {
 // "toggle": columns move only inside a reorder mode, switched by the
 // toolbar's Reorder button. Drag a header, or use its arrows; Alt+Arrow on a
 // focused header does the same from the keyboard. "always" (or \`true\`)
-// leaves them movable at any time. Reset lives in the Columns menu.
+// leaves them movable at any time. The Columns drawer reorders whatever the
+// mode, and holds Reset.
 <DataTable
   label="Team members"
   columns={columns}

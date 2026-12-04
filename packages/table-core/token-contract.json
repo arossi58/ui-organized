@@ -20,6 +20,7 @@
     "--color-status-error",
     "--color-status-error-bg",
     "--color-status-error-content",
+    "--color-surface-overlay-tertiary",
     "--color-surface-primary",
     "--color-surface-secondary",
     "--control-height-lg",
@@ -42,10 +43,12 @@
     "--spacing-space-07",
     "--spacing-space-08",
     "--type-font-body",
+    "--type-font-heading",
     "--type-leading-body-large",
     "--type-leading-body-medium",
     "--type-leading-body-small",
     "--type-leading-caption",
+    "--type-leading-heading-small",
     "--type-size-body-large",
     "--type-size-body-medium",
     "--type-size-body-small",
@@ -54,6 +57,7 @@
     "--type-weight-body-default",
     "--type-weight-body-emphasis",
     "--type-weight-body-strong",
+    "--type-weight-heading-strong",
     "--z-index-popover"
   ]
 }

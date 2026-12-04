@@ -46,6 +46,10 @@ import {
   MenuSeparator,
   MenuTrigger,
   PageHeader,
+  Popover,
+  PopoverContent,
+  PopoverTitle,
+  PopoverTrigger,
   ScrollArea,
   SearchInput,
   Select,
@@ -62,6 +66,7 @@ import {
 import { useBuilderStore } from "../../../state/themeState";
 import { useAppIcon } from "../icons";
 import { ME, TEAM, customerById, type Customer } from "../data";
+import { personPhoto } from "../photos";
 import {
   CHANNELS,
   NOW,
@@ -87,15 +92,32 @@ const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boo
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTHS_LONG = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
 
 function parts(iso: string) {
   const [date = "", time = ""] = iso.split("T");
   const [y, m, d] = date.split("-").map(Number);
   const utc = new Date(Date.UTC(y!, m! - 1, d!));
-  return { y: y!, m: m!, d: d!, time: time.slice(0, 5), day: utc.getUTCDay(), serial: utc.getTime() / 86_400_000 };
+  return {
+    y: y!,
+    m: m!,
+    d: d!,
+    time: time.slice(0, 5),
+    day: utc.getUTCDay(),
+    serial: utc.getTime() / 86_400_000,
+  };
 }
 
 const TODAY = parts(NOW);
@@ -184,7 +206,9 @@ const FIELD_LABELS: Record<FilterField, string> = {
   label: "Label",
 };
 
-const INITIAL_FILTERS: Filter[] = [{ id: "f-priority", field: "priority", values: ["urgent", "high", "normal"] }];
+const INITIAL_FILTERS: Filter[] = [
+  { id: "f-priority", field: "priority", values: ["urgent", "high", "normal"] },
+];
 
 function fieldOptions(field: FilterField, tickets: Ticket[]): { value: string; label: string }[] {
   if (field === "priority") return PRIORITIES.map((p) => ({ value: p, label: PRIORITY_LABELS[p] }));
@@ -205,7 +229,9 @@ function matchesQuery(ticket: Ticket, query: string): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
   const customer = customerById(ticket.customerId);
-  return [ticket.id, ticket.subject, customer.name, customer.email].some((s) => s.toLowerCase().includes(q));
+  return [ticket.id, ticket.subject, customer.name, customer.email].some((s) =>
+    s.toLowerCase().includes(q),
+  );
 }
 
 // ─── Layout ───────────────────────────────────────────────────────────────────
@@ -229,7 +255,10 @@ function useWidth(ref: RefObject<HTMLElement | null>): number | null {
   return width;
 }
 
-const PRIORITY_TAG: Partial<Record<TicketPriority, "error" | "caution">> = { urgent: "error", high: "caution" };
+const PRIORITY_TAG: Partial<Record<TicketPriority, "error" | "caution">> = {
+  urgent: "error",
+  high: "caution",
+};
 
 function PriorityTag({ priority }: { priority: TicketPriority }) {
   const variant = PRIORITY_TAG[priority];
@@ -292,7 +321,9 @@ export function InboxPage() {
   const toggleFilterValue = (id: string, value: string, on: boolean) =>
     setFilters((fs) =>
       fs.map((f) =>
-        f.id === id ? { ...f, values: on ? [...f.values, value] : f.values.filter((v) => v !== value) } : f,
+        f.id === id
+          ? { ...f, values: on ? [...f.values, value] : f.values.filter((v) => v !== value) }
+          : f,
       ),
     );
 
@@ -302,7 +333,10 @@ export function InboxPage() {
   };
 
   const counts = useMemo(
-    () => Object.fromEntries(VIEW_ORDER.map((v) => [v, tickets.filter(VIEWS[v].test).length])) as Record<View, number>,
+    () =>
+      Object.fromEntries(
+        VIEW_ORDER.map((v) => [v, tickets.filter(VIEWS[v].test).length]),
+      ) as Record<View, number>,
     [tickets],
   );
 
@@ -321,7 +355,10 @@ export function InboxPage() {
             label="View"
             value={view}
             onValueChange={(v) => setView(v as View)}
-            options={VIEW_ORDER.map((v) => ({ value: v, label: `${VIEWS[v].label} (${counts[v]})` }))}
+            options={VIEW_ORDER.map((v) => ({
+              value: v,
+              label: `${VIEWS[v].label} (${counts[v]})`,
+            }))}
           />
           <Menu>
             <MenuTrigger
@@ -377,7 +414,10 @@ export function InboxPage() {
                   >
                     <MenuTrigger
                       render={
-                        <ChipSegment part="value" aria-label={`${label}: ${chosen.map((o) => o.label).join(", ") || "choose a value"}`}>
+                        <ChipSegment
+                          part="value"
+                          aria-label={`${label}: ${chosen.map((o) => o.label).join(", ") || "choose a value"}`}
+                        >
                           {chosen.length ? chosen.map((o) => o.label).join(", ") : "Choose a value"}
                         </ChipSegment>
                       }
@@ -416,8 +456,12 @@ export function InboxPage() {
                 <Item
                   key={t.id}
                   size="sm"
-                  className={cx(styles.ticket, isSelected && styles.ticketSelected, t.unread && styles.ticketUnread)}
-                  media={<Avatar name={customer.name} size="sm" />}
+                  className={cx(
+                    styles.ticket,
+                    isSelected && styles.ticketSelected,
+                    t.unread && styles.ticketUnread,
+                  )}
+                  media={<Avatar name={customer.name} src={personPhoto(customer.name)} size="sm" />}
                   title={
                     <>
                       <span className={styles.ticketCustomer}>{customer.name}</span>
@@ -486,10 +530,7 @@ export function InboxPage() {
 
   return (
     <div ref={rootRef} className={styles.root}>
-      <PageHeader
-        title="Inbox"
-        description="Every customer conversation from email and chat, shared by the whole team."
-      />
+      <PageHeader title="Inbox" />
       <div className={styles.desk}>
         {split ? (
           <Splitter
@@ -540,7 +581,10 @@ function ListEmpty({
     );
   }
   const copy: Record<View, { title: string; description: string; action?: [string, View] }> = {
-    open: { title: "Inbox zero", description: "Every customer has an answer. Time to water the basil." },
+    open: {
+      title: "Inbox zero",
+      description: "Every customer has an answer. Time to water the basil.",
+    },
     mine: {
       title: "Nothing assigned to you",
       description: "Pick up an unassigned ticket, or ask Jordan to pass one over.",
@@ -574,7 +618,10 @@ function ListEmpty({
 
 // ─── Thread ───────────────────────────────────────────────────────────────────
 
-const STATUS_OPTIONS = (Object.keys(STATUS_LABELS) as TicketStatus[]).map((s) => ({ value: s, label: STATUS_LABELS[s] }));
+const STATUS_OPTIONS = (Object.keys(STATUS_LABELS) as TicketStatus[]).map((s) => ({
+  value: s,
+  label: STATUS_LABELS[s],
+}));
 const TEAM_OPTIONS = TEAM.map((m) => ({ value: m.id, label: m.name }));
 
 interface DraftFile extends TicketAttachment {
@@ -627,7 +674,10 @@ function Thread({
   const note = (text: string) =>
     update((t) => ({
       ...t,
-      entries: [...t.entries, { type: "event", id: `ev-${Date.now()}`, at: nowStamp(sent.current), text }],
+      entries: [
+        ...t.entries,
+        { type: "event", id: `ev-${Date.now()}`, at: nowStamp(sent.current), text },
+      ],
     }));
 
   const setPriority = (priority: TicketPriority) => {
@@ -659,9 +709,17 @@ function Thread({
   const copy = async (message: TicketMessage) => {
     try {
       await navigator.clipboard.writeText(message.body.join("\n\n"));
-      toast.add({ title: "Copied", description: "The message is on your clipboard.", type: "success" });
+      toast.add({
+        title: "Copied",
+        description: "The message is on your clipboard.",
+        type: "success",
+      });
     } catch {
-      toast.add({ title: "Couldn't copy", description: "This browser blocked access to the clipboard.", type: "error" });
+      toast.add({
+        title: "Couldn't copy",
+        description: "This browser blocked access to the clipboard.",
+        type: "error",
+      });
     }
   };
 
@@ -685,7 +743,9 @@ function Thread({
       setFiles((fs) => [...fs, { id, name: file.name, size: file.size, progress: 0 }]);
       // Nothing leaves the page: the upload is acted out, a few steps a second.
       const timer = window.setInterval(() => {
-        setFiles((fs) => fs.map((f) => (f.id === id ? { ...f, progress: Math.min(100, f.progress + 20) } : f)));
+        setFiles((fs) =>
+          fs.map((f) => (f.id === id ? { ...f, progress: Math.min(100, f.progress + 20) } : f)),
+        );
       }, 220);
       timers.current.add(timer);
       window.setTimeout(() => {
@@ -703,8 +763,14 @@ function Thread({
     const text = draft.trim();
     // Paragraphs split on blank lines; a list takes one point per line.
     const body = formats.includes("list")
-      ? text.split("\n").map((l) => l.replace(/^[-•*]\s*/, "").trim()).filter(Boolean)
-      : text.split(/\n{2,}/).map((l) => l.trim()).filter(Boolean);
+      ? text
+          .split("\n")
+          .map((l) => l.replace(/^[-•*]\s*/, "").trim())
+          .filter(Boolean)
+      : text
+          .split(/\n{2,}/)
+          .map((l) => l.trim())
+          .filter(Boolean);
     sent.current += 1;
     const message: TicketMessage = {
       type: "message",
@@ -738,59 +804,119 @@ function Thread({
 
   const order = ticket.orderId;
   const opened = ticket.entries[0]?.at ?? NOW;
+  const assignee = teammate(ticket.assignee);
+  // The assignee list opens inside the popover. Portalled beside it instead,
+  // it would sit on the same tier and under it, behind the Labels field.
+  const [detailsEl, setDetailsEl] = useState<HTMLDivElement | null>(null);
 
   return (
     <section className={styles.thread} aria-labelledby={headingId}>
       <header className={styles.threadHeader}>
         {onBack && (
-          <Button intent="ghost" size="sm" icon={icon("arrowLeft")} onClick={onBack} className={styles.back}>
+          <Button
+            intent="ghost"
+            size="sm"
+            icon={icon("arrowLeft")}
+            onClick={onBack}
+            className={styles.back}
+          >
             All tickets
           </Button>
         )}
         <h2 id={headingId} className={styles.srOnly}>
           {ticket.id}: {ticket.subject}
         </h2>
-        <Editable
-          className={styles.subject}
-          label="Subject"
-          defaultValue={ticket.subject}
-          placeholder="Add a subject"
-          submitMode="both"
-          maxLength={90}
-          onValueCommit={(value) => {
-            const subject = value.trim();
-            if (subject && subject !== ticket.subject) update((t) => ({ ...t, subject }));
-          }}
-        />
+        {/* Two lines: what the ticket is, with what you change most beside it,
+            then where it came from. Assignee and labels sit in a popover, one
+            click away, instead of a third row of fields. */}
+        <div className={styles.titleRow}>
+          <Editable
+            className={styles.subject}
+            label="Subject"
+            defaultValue={ticket.subject}
+            placeholder="Add a subject"
+            submitMode="both"
+            maxLength={90}
+            onValueCommit={(value) => {
+              const subject = value.trim();
+              if (subject && subject !== ticket.subject) update((t) => ({ ...t, subject }));
+            }}
+          />
+          <div className={styles.titleActions}>
+            <Select
+              className={styles.statusField}
+              variant="ghost"
+              size="sm"
+              label="Status"
+              options={STATUS_OPTIONS}
+              defaultValue={ticket.status}
+              onValueChange={(v) => setStatus(v as TicketStatus)}
+            />
+            <Popover>
+              <PopoverTrigger
+                className={styles.detailsTrigger}
+                aria-label={`Ticket details. Assigned to ${assignee?.name ?? "nobody"}`}
+                render={<Button intent="secondary" size="sm" />}
+              >
+                {assignee ? (
+                  <Avatar name={assignee.name} src={personPhoto(assignee.id)} alt="" size="xs" />
+                ) : (
+                  <Icon name={icon("user")} size={16} />
+                )}
+                {assignee ? assignee.name.split(" ")[0] : "Unassigned"}
+              </PopoverTrigger>
+              <PopoverContent align="end">
+                <div ref={setDetailsEl} className={styles.details}>
+                  <PopoverTitle className={styles.detailsTitle}>Ticket details</PopoverTitle>
+                  <Combobox
+                    portalContainer={detailsEl}
+                    size="sm"
+                    label="Assignee"
+                    options={TEAM_OPTIONS}
+                    defaultValue={ticket.assignee ?? undefined}
+                    placeholder="Unassigned"
+                    emptyMessage="Nobody on the team by that name."
+                    onValueChange={setAssignee}
+                  />
+                  <TagsInput
+                    size="sm"
+                    label="Labels"
+                    defaultValue={ticket.labels}
+                    placeholder="Add a label"
+                    max={5}
+                    onValueChange={(labels) => update((t) => ({ ...t, labels }))}
+                  />
+                </div>
+              </PopoverContent>
+            </Popover>
+          </div>
+        </div>
         {/* A div, not a paragraph: the customer's hover card is a block. */}
         <div className={styles.threadMeta}>
           <span className={styles.ticketId}>{ticket.id}</span>
+          <HoverCard openDelay={300}>
+            <HoverCardTrigger className={styles.customerTrigger}>{customer.name}</HoverCardTrigger>
+            <HoverCardContent align="start" className={styles.customerCard}>
+              <div className={styles.customerCardHead}>
+                <Avatar name={customer.name} src={personPhoto(customer.name)} size="md" />
+                <div className={styles.customerCardName}>
+                  <span className="text-strong-body-medium">{customer.name}</span>
+                  <span className={styles.customerCardEmail}>{customer.email}</span>
+                </div>
+              </div>
+              <DescriptionList
+                size="sm"
+                items={[
+                  { term: "Location", details: `${customer.city}, ${customer.country}` },
+                  { term: "Orders", details: String(customer.orders) },
+                  { term: "Customer since", details: monthYear(customer.since) },
+                ]}
+              />
+            </HoverCardContent>
+          </HoverCard>
           <span className={styles.metaPart}>
             <Icon name={icon(ticket.channel === "Email" ? "mail" : "chat")} size={16} />
             {ticket.channel}
-          </span>
-          <span className={styles.metaPart}>
-            From
-            <HoverCard openDelay={300}>
-              <HoverCardTrigger className={styles.customerTrigger}>{customer.name}</HoverCardTrigger>
-              <HoverCardContent align="start" className={styles.customerCard}>
-                <div className={styles.customerCardHead}>
-                  <Avatar name={customer.name} size="md" />
-                  <div className={styles.customerCardName}>
-                    <span className="text-strong-body-medium">{customer.name}</span>
-                    <span className={styles.customerCardEmail}>{customer.email}</span>
-                  </div>
-                </div>
-                <DescriptionList
-                  size="sm"
-                  items={[
-                    { term: "Location", details: `${customer.city}, ${customer.country}` },
-                    { term: "Orders", details: String(customer.orders) },
-                    { term: "Customer since", details: monthYear(customer.since) },
-                  ]}
-                />
-              </HoverCardContent>
-            </HoverCard>
           </span>
           {order && (
             <Button intent="link" size="sm" onClick={() => go("orders")}>
@@ -799,52 +925,6 @@ function Thread({
           )}
           <span className={styles.metaPart}>Opened {threadTime(opened)}</span>
           <PriorityTag priority={ticket.priority} />
-        </div>
-        {/* One row of properties. Each field keeps its own label for assistive
-            technology; the short caption beside it is the visible one. */}
-        <div className={styles.props}>
-          <div className={styles.prop}>
-            <span className={styles.propLabel} aria-hidden="true">
-              Status
-            </span>
-            <Select
-              className={styles.statusField}
-              size="sm"
-              label="Status"
-              options={STATUS_OPTIONS}
-              defaultValue={ticket.status}
-              onValueChange={(v) => setStatus(v as TicketStatus)}
-            />
-          </div>
-          <div className={styles.prop}>
-            <span className={styles.propLabel} aria-hidden="true">
-              Assignee
-            </span>
-            <Combobox
-              className={styles.assigneeField}
-              size="sm"
-              label="Assignee"
-              options={TEAM_OPTIONS}
-              defaultValue={ticket.assignee ?? undefined}
-              placeholder="Unassigned"
-              emptyMessage="Nobody on the team by that name."
-              onValueChange={setAssignee}
-            />
-          </div>
-          <div className={cx(styles.prop, styles.propLabels)}>
-            <span className={styles.propLabel} aria-hidden="true">
-              Labels
-            </span>
-            <TagsInput
-              className={styles.labelsField}
-              size="sm"
-              label="Labels"
-              defaultValue={ticket.labels}
-              placeholder="Add a label"
-              max={5}
-              onValueChange={(labels) => update((t) => ({ ...t, labels }))}
-            />
-          </div>
         </div>
       </header>
 
@@ -870,13 +950,22 @@ function Thread({
           )}
           {sending && (
             <li className={styles.entry}>
-              <div className={cx(styles.message, styles.messageSending, sending.internal && styles.messageInternal)}>
-                <Avatar name={ME.name} size="sm" />
+              <div
+                className={cx(
+                  styles.message,
+                  styles.messageSending,
+                  sending.internal && styles.messageInternal,
+                )}
+              >
+                <Avatar name={ME.name} src={personPhoto(ME.name)} size="sm" />
                 <div className={styles.messageMain}>
                   <div className={styles.messageHead}>
                     <span className={styles.author}>{ME.name}</span>
                     <span className={styles.sendingLabel}>
-                      <Spinner size="sm" label={sending.internal ? "Adding note" : "Sending reply"} />
+                      <Spinner
+                        size="sm"
+                        label={sending.internal ? "Adding note" : "Sending reply"}
+                      />
                       <span aria-hidden="true">{sending.internal ? "Adding note" : "Sending"}</span>
                     </span>
                   </div>
@@ -927,7 +1016,12 @@ function Thread({
 
         <div className={styles.composerFooter}>
           <Toolbar aria-label="Reply tools" className={styles.toolbar}>
-            <ToggleGroup multiple value={formats} onValueChange={setFormats} aria-label="Text style">
+            <ToggleGroup
+              multiple
+              value={formats}
+              onValueChange={setFormats}
+              aria-label="Text style"
+            >
               <Toggle value="bold" size="sm" icon={icon("bold")} aria-label="Bold" />
               <Toggle value="italic" size="sm" icon={icon("italic")} aria-label="Italic" />
               <Toggle value="list" size="sm" icon={icon("list")} aria-label="Bulleted list" />
@@ -970,19 +1064,20 @@ function Thread({
               aria-label="Attach files"
               onChange={attach}
             />
-            <Toggle
-              size="sm"
-              icon={icon("lock")}
-              pressed={internal}
-              onPressedChange={setInternal}
-            >
+            <Toggle size="sm" icon={icon("lock")} pressed={internal} onPressedChange={setInternal}>
               Internal note
             </Toggle>
           </Toolbar>
           <span className={styles.hint}>
             <Kbd keys={["mod", "enter"]} size="sm" /> to send
           </span>
-          <Button size="sm" icon={icon("send")} loading={sending !== null} disabled={!canSend && !sending} onClick={send}>
+          <Button
+            size="sm"
+            icon={icon("send")}
+            loading={sending !== null}
+            disabled={!canSend && !sending}
+            onClick={send}
+          >
             {internal ? "Add note" : "Send"}
           </Button>
         </div>
@@ -1057,7 +1152,7 @@ function MessageEntry({
             message.internal && styles.messageInternal,
           )}
         >
-          <Avatar name={author.name} size="sm" />
+          <Avatar name={author.name} src={personPhoto(author.name)} size="sm" />
           <div className={styles.messageMain}>
             <div className={styles.messageHead}>
               <span className={styles.author}>{author.name}</span>
@@ -1092,7 +1187,10 @@ function MessageEntry({
           )}
           <ContextMenuSeparator />
           {/* The radio group is the labelled group itself, so it is not wrapped in another. */}
-          <ContextMenuRadioGroup value={priority} onValueChange={(v) => onPriority(v as TicketPriority)}>
+          <ContextMenuRadioGroup
+            value={priority}
+            onValueChange={(v) => onPriority(v as TicketPriority)}
+          >
             <ContextMenuGroupLabel>Ticket priority</ContextMenuGroupLabel>
             {PRIORITIES.map((p) => (
               <ContextMenuRadioItem key={p} value={p}>

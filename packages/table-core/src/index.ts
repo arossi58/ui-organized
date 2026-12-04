@@ -6,6 +6,7 @@ import "./styles/table.css";
 import "./styles/header.css";
 import "./styles/states.css";
 import "./styles/toolbar.css";
+import "./styles/settings.css";
 import "./styles/filters.css";
 import "./styles/cards.css";
 import "./styles/detail.css";
@@ -66,6 +67,7 @@ export {
   RESIZE_STEP,
   RESIZE_STEP_FINE,
   ROW_HEIGHT,
+  SETTINGS_WIDTH_STEP,
   VIRTUAL_THRESHOLD,
   dataTableStyles,
   tableCellStyles,
@@ -182,11 +184,44 @@ export {
   currentColumnOrder,
   dropColumn,
   dropSideAt,
+  dropSideAtY,
   isMovableColumn,
   reorderModeOf,
   stepColumn,
 } from "./reorder.js";
 export type { DropSide, ReorderMode, ReorderSetting } from "./reorder.js";
+
+// ─── Column settings drawer ──────────────────────────────────────────────────
+export {
+  SETTINGS_MOVE_HINT,
+  columnSettingsItems,
+  columnSettingsLabel,
+  settingsAnnouncementText,
+  settingsFitWidth,
+  settingsMoveAnnouncement,
+  settingsMoveLabel,
+  settingsMovable,
+  settingsWidthAnnouncement,
+  settingsWidthLabels,
+  settingsWidthStep,
+  parseSettingsWidth,
+  resetColumnSettings,
+  SETTINGS_RESET_ANNOUNCEMENT,
+} from "./settings.js";
+export type {
+  ColumnSettingsItem,
+  ColumnSettingsOptions,
+  SettingsAnnouncement,
+} from "./settings.js";
+export {
+  focusSettings,
+  focusSettingsGrip,
+  measureColumnFit,
+  settingsTriggerOf,
+  startSettingsDrag,
+  trackSettingsInset,
+} from "./settings-dom.js";
+export type { SettingsDragOptions } from "./settings-dom.js";
 
 // ─── Filters ─────────────────────────────────────────────────────────────────
 // The model is identifier + relative + value; see ./filters.

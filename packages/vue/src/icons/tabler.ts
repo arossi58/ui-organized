@@ -18,6 +18,7 @@ import {
   IconChevronUp,
   IconCircleCheck,
   IconColorPicker,
+  IconGripVertical,
   IconCopy,
   IconDownload,
   IconEye,
@@ -114,6 +115,7 @@ export const tablerIconSet: Record<SystemGlyph, IconComponent> = {
   "home":           IconHome,
   "calendar":       IconCalendar,
   "pipette":        IconColorPicker,
+  "grip":           IconGripVertical,
   "rotate-ccw":     IconRotate,
 };
 

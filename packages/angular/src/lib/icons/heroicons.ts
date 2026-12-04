@@ -32,6 +32,7 @@ import {
   heroExclamationTriangle,
   heroEye,
   heroEyeDropper,
+  heroArrowsUpDown,
   heroEyeSlash,
   heroFolder,
   heroFunnel,
@@ -72,6 +73,7 @@ import {
   heroExclamationCircleSolid,
   heroExclamationTriangleSolid,
   heroEyeDropperSolid,
+  heroArrowsUpDownSolid,
   heroEyeSlashSolid,
   heroEyeSolid,
   heroFolderSolid,
@@ -140,6 +142,7 @@ export const heroiconsOutlineSet: Record<SystemGlyph, string> = {
   "home":           heroHome,
   "calendar":       heroCalendar,
   "pipette":        heroEyeDropper,
+  "grip":           heroArrowsUpDown,
   "rotate-ccw":     heroArrowUturnLeft,
 };
 
@@ -184,5 +187,6 @@ export const heroiconsSolidSet: Record<SystemGlyph, string> = {
   "home":           heroHomeSolid,
   "calendar":       heroCalendarSolid,
   "pipette":        heroEyeDropperSolid,
+  "grip":           heroArrowsUpDownSolid,
   "rotate-ccw":     heroArrowUturnLeftSolid,
 };

@@ -55,14 +55,81 @@
 }
 
 /* ─── Horizontal scroll buttons ──────────────────────────────────────────────
-   Rendered only while the viewport is hiding columns. Gapped tighter than the
+   Shown only while the viewport is hiding columns. Gapped tighter than the
    toolbar itself so the pair reads as one control with two ends, rather than as
-   two more unrelated buttons at the end of the row. */
+   two more unrelated buttons at the end of the row.
+
+   Always rendered, and `hidden` while nothing is off the edge, so the pair can
+   leave as smoothly as it arrives. It sits at the end of the row, so its width
+   is what every control to its left moves by: animating that width slides them
+   aside instead of jumping them. The width is exact, not `auto` — two square
+   icon buttons and the gap between them — because `auto` does not interpolate.
+   Closed, a negative start margin cancels the toolbar's gap as well, so the
+   pair's footprint is zero before `display: none` lands and the last frame
+   does not snap. `clip-path` holds the buttons inside the narrowing box (with
+   room for a focus ring when it is not narrowing). */
 
 .data-table__scroll-buttons {
   display: flex;
   align-items: center;
   gap: var(--spacing-space-01);
+  flex: none;
+  width: calc(2 * var(--data-table-control-height) + var(--spacing-space-01));
+  clip-path: inset(-4px);
+  transition:
+    width 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    margin-inline-start 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 150ms ease-out,
+    display 200ms allow-discrete;
+}
+
+.data-table__scroll-buttons[hidden] {
+  display: none;
+  width: 0;
+  margin-inline-start: calc(-1 * var(--spacing-space-02));
+  opacity: 0;
+  transition:
+    width 150ms cubic-bezier(0.4, 0, 1, 1),
+    margin-inline-start 150ms cubic-bezier(0.4, 0, 1, 1),
+    opacity 120ms ease-in,
+    display 150ms allow-discrete;
+}
+
+/* The first frame of an arrival — including a toolbar that mounts with the
+   pair already shown. */
+@starting-style {
+  .data-table__scroll-buttons {
+    width: 0;
+    margin-inline-start: calc(-1 * var(--spacing-space-02));
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: the pair fades, and the controls beside it move over at
+   once rather than sliding. */
+@media (prefers-reduced-motion: reduce) {
+  .data-table__scroll-buttons {
+    transition:
+      opacity 120ms ease-out,
+      display 120ms allow-discrete;
+  }
+
+  /* Leaving, the width holds until the fade is over and then goes at once —
+     narrowed first, the clip would hide the fade entirely. */
+  .data-table__scroll-buttons[hidden] {
+    transition:
+      opacity 120ms ease-in,
+      width 0s 120ms,
+      margin-inline-start 0s 120ms,
+      display 120ms allow-discrete;
+  }
+
+  @starting-style {
+    .data-table__scroll-buttons {
+      width: calc(2 * var(--data-table-control-height) + var(--spacing-space-01));
+      margin-inline-start: 0;
+    }
+  }
 }
 
 /* ─── Pagination row ────────────────────────────────────────────────────────── */

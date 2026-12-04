@@ -1,0 +1,257 @@
+/* ─── Column settings drawer ──────────────────────────────────────────────────
+   Opens from the toolbar's settings button and stays inside the table: laid
+   over the table's body (the bordered grid, or the card list) against its right
+   edge, with the same top and height, so opening it changes no column's width
+   and nothing underneath reflows. The toolbar, filter chips and pagination stay
+   uncovered (Figma 2711:11888).
+
+   Positioned against `.data-table` (which is `position: relative`, table.css).
+   It lives in the toolbar's DOM, next to the button that opens it, and being
+   absolutely positioned takes no part in the toolbar's row. Its top and height
+   are the body's, measured (`trackSettingsInset`), because where the body sits
+   depends on how the toolbar wraps and which rows above it are showing.
+
+   Non-modal: the grid behind stays usable, and the drawer closes from its close
+   button, Save, Escape, or the settings button — not on a click elsewhere, which
+   would make scrolling the grid to look at a column close the drawer that is
+   changing it. Every change applies as it is made; Save only closes. */
+
+.data-table__settings {
+  position: absolute;
+  inset-block-start: var(--data-table-settings-top, 0);
+  inset-inline-end: 0;
+  /* Above the sticky header (2), pinned cells (3) and the selection footer (4). */
+  z-index: 5;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+  width: min(var(--dimension-08), 100%);
+  /* Always exactly the body's height, short or tall: the list scrolls when the
+     columns do not fit between the title and the footer. */
+  height: var(--data-table-settings-height, 0px);
+  /* 16px from the outer edge to the content, as drawn: the border is inside it. */
+  padding: calc(var(--spacing-space-04) - 1px);
+  background-color: var(--color-surface-primary);
+  border: 1px solid var(--color-border-primary);
+  /* Square where it meets the grid, rounded where it meets the grid's own
+     rounded corners. */
+  border-start-end-radius: var(--border-radius-05);
+  border-end-end-radius: var(--border-radius-05);
+  /* The shadow falls on the left edge only, the one that meets the grid. A blur
+     spreads every way, so the clip trims it at the top, bottom and right, and
+     leaves room on the left for the offset plus the blur. */
+  box-shadow: -2px 0 4px 0 rgb(0 0 0 / 0.15);
+  clip-path: inset(0 0 0 calc(-1 * var(--spacing-space-02)));
+  color: var(--color-content-primary);
+  transition:
+    opacity 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    display 200ms allow-discrete;
+}
+
+/* `display` above would otherwise beat `[hidden]` and leave a closed drawer
+   painted over the grid. Closing fades it a few pixels toward the edge it is
+   anchored to, faster than it arrived. */
+.data-table__settings[hidden] {
+  display: none;
+  opacity: 0;
+  transform: translateX(var(--spacing-space-04));
+  transition:
+    opacity 150ms cubic-bezier(0.4, 0, 1, 1),
+    transform 150ms cubic-bezier(0.4, 0, 1, 1),
+    display 150ms allow-discrete;
+}
+
+@starting-style {
+  .data-table__settings {
+    opacity: 0;
+    transform: translateX(var(--spacing-space-04));
+  }
+}
+
+/* Reduced motion: it fades, and nothing travels. */
+@media (prefers-reduced-motion: reduce) {
+  .data-table__settings,
+  .data-table__settings[hidden] {
+    transform: none;
+    transition:
+      opacity 120ms ease-out,
+      display 120ms allow-discrete;
+  }
+
+  @starting-style {
+    .data-table__settings {
+      transform: none;
+    }
+  }
+}
+
+.data-table__settings:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: -2px;
+}
+
+/* ─── Close, title, body, footer ───────────────────────────────────────────────
+   The close button sits in the corner over the scrolling body, as drawn, so the
+   first column lines up under the title rather than under a header bar. */
+
+.data-table__settings .data-table__settings-close {
+  position: absolute;
+  inset-block-start: calc(var(--spacing-space-04) - 1px);
+  inset-inline-end: calc(var(--spacing-space-04) - 1px);
+  z-index: 1;
+}
+
+.data-table__settings-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* A scroll container clips what it holds at its edges, focus rings included;
+     the padding makes room for them and the margin pays it back. */
+  margin: calc(-1 * var(--spacing-space-01));
+  padding: var(--spacing-space-01);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-content-tertiary) transparent;
+}
+
+.data-table__settings-title {
+  /* Clear of the close button in the corner. */
+  padding-inline-end: calc(var(--control-height-md) + var(--spacing-space-02));
+  font-size: var(--type-size-body-large);
+  font-weight: var(--type-weight-body-strong);
+  line-height: var(--type-leading-body-large);
+}
+
+.data-table__settings-footer {
+  display: flex;
+  flex: none;
+  gap: var(--spacing-space-02);
+}
+
+.data-table__settings-action {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* ─── The list ──────────────────────────────────────────────────────────────── */
+
+.data-table__settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One block per column: grip, checkbox and name on the first line; with
+   resizing on, the width controls on a second, under the checkbox. A rule
+   between blocks, the Divider's colour. */
+.data-table__settings-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+}
+
+.data-table__settings-item + .data-table__settings-item {
+  padding-block-start: var(--spacing-space-04);
+  border-top: 1px solid var(--color-surface-overlay-tertiary);
+}
+
+.data-table__settings-main {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-03);
+  min-width: 0;
+  min-height: var(--type-leading-heading-small);
+}
+
+/* A pinned row has no grip, and keeps its checkbox in line with the rest. */
+.data-table__settings-list[data-reorderable] .data-table__settings-item[data-pinned] .data-table__settings-main {
+  padding-inline-start: calc(var(--control-height-sm) + var(--spacing-space-03));
+}
+
+/* The column's name is the checkbox's own label, so a click on it toggles the
+   column and a screen reader hears one control — drawn at the name's size. */
+.data-table__settings-check {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: var(--spacing-space-03);
+}
+
+.data-table__settings-check .checkbox__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-content-secondary);
+  font-family: var(--type-font-heading);
+  font-size: var(--type-size-heading-small);
+  font-weight: var(--type-weight-heading-strong);
+  line-height: var(--type-leading-heading-small);
+}
+
+.data-table__settings-note {
+  flex: none;
+  color: var(--color-content-tertiary);
+  font-size: var(--type-size-caption);
+  white-space: nowrap;
+}
+
+/* ─── Grip ────────────────────────────────────────────────────────────────────
+   A ghost icon button — Up and Down move the row from the keyboard, and a drag
+   starts from a press on it. `touch-action: none` hands a touch to the drag
+   rather than to scrolling the list. */
+
+.data-table__settings .data-table__settings-grip {
+  cursor: grab;
+  touch-action: none;
+}
+
+.data-table__settings-list[data-dragging],
+.data-table__settings-list[data-dragging] .data-table__settings-grip {
+  cursor: grabbing;
+}
+
+.data-table__settings-item[data-dragging] {
+  opacity: 0.5;
+}
+
+/* Where the row will land: a line along the near or far edge of the row under
+   the pointer, in the same colour as the header drag's. */
+.data-table__settings-item[data-drop="before"] {
+  box-shadow: 0 -2px 0 var(--color-interactive-primary-default);
+}
+
+.data-table__settings-item[data-drop="after"] {
+  box-shadow: 0 2px 0 var(--color-interactive-primary-default);
+}
+
+/* ─── Width ───────────────────────────────────────────────────────────────────
+   Narrower, the width in pixels (typed), wider, and Auto. Indented to sit under
+   the checkbox — the grip's width and the gap after it, less the 2px the ghost
+   button's box overhangs its glyph — so the row reads as belonging to it. */
+
+.data-table__settings-width {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-02);
+}
+
+.data-table__settings-list[data-reorderable] .data-table__settings-width {
+  padding-inline-start: calc(
+    var(--control-height-sm) + var(--spacing-space-03) - var(--spacing-space-005)
+  );
+}
+
+.data-table__settings-input {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.data-table__settings-input input {
+  font-variant-numeric: tabular-nums;
+}
