@@ -24,6 +24,12 @@ import {
   rowPaginationFeature,
   rowSelectionFeature,
   rowSortingFeature,
+  sortFn_alphanumeric,
+  sortFn_alphanumericCaseSensitive,
+  sortFn_basic,
+  sortFn_datetime,
+  sortFn_text,
+  sortFn_textCaseSensitive,
   type FilterFn,
   type RowData,
   type TableFeatures,
@@ -101,6 +107,27 @@ export const TABLE_FEATURES = {
 } satisfies TableFeatures;
 
 /**
+ * TanStack's built-in sort functions, registered by name.
+ *
+ * v9 resolves a sort function by name only from this registry, and that
+ * includes its own automatic pick: a column of strings asks for "alphanumeric"
+ * or "text", and a column of dates for "datetime". With nothing registered,
+ * every string column fell back to a plain `<` comparison (case-sensitive, and
+ * "Item 10" before "Item 2") and logged "sortFn 'text' (auto) … is not
+ * registered" in development, so callers wrote their own comparators to get
+ * text sorting at all. All six are registered, so a column can also name one
+ * (`sortFn: "textCaseSensitive"`); they are a few lines each.
+ */
+export const TABLE_SORT_FNS = {
+  alphanumeric: sortFn_alphanumeric,
+  alphanumericCaseSensitive: sortFn_alphanumericCaseSensitive,
+  basic: sortFn_basic,
+  datetime: sortFn_datetime,
+  text: sortFn_text,
+  textCaseSensitive: sortFn_textCaseSensitive,
+};
+
+/**
  * The feature set, plus the row-model slots that fill it.
  *
  * The slots are optional because they are attached conditionally — a table with
@@ -117,7 +144,15 @@ export type UioTableFeatures = typeof TABLE_FEATURES &
     | "paginatedRowModel"
     | "facetedRowModel"
     | "facetedUniqueValues"
-  >;
+  > & {
+    /**
+     * Typed as the registry itself, so a column's `sortFn` name is checked.
+     * Required, not optional like the row-model slots: TanStack reads the names
+     * only from a `sortFns` that is always there, and an optional one types
+     * every name as an error.
+     */
+    sortFns: typeof TABLE_SORT_FNS;
+  };
 
 /**
  * Everything an adapter can share. `Partial` plus the two genuinely required
@@ -210,6 +245,9 @@ export function coreTableOptions<T extends RowData>(
     features: {
       ...TABLE_FEATURES,
       coreRowModel: createCoreRowModel(),
+      // Always registered, unlike the row models: a registry does no work until
+      // the sorted row model asks it for a function.
+      sortFns: TABLE_SORT_FNS,
       ...(sortable && !config.manual ? { sortedRowModel: createSortedRowModel() } : {}),
       ...(filterable && !config.manual ? { filteredRowModel: createFilteredRowModel() } : {}),
       ...(paginated && !config.manual ? { paginatedRowModel: createPaginatedRowModel() } : {}),
