@@ -22,6 +22,9 @@ components through [`@ui-organized/blocks-core`](../blocks-core):
 - **`CallToAction`**: a band that asks the reader to do one thing, with a
   heading over its actions or a sign-up form, or beside them on a wide page,
   on the section or in a panel of its own.
+- **`FAQ`**: a heading over a list of questions, each opening on its answer,
+  centred over the questions or beside them on a wide page. Each question is a
+  level 3 heading holding its button.
 - **`Footer`**: the foot of a page, with the brand, columns of links under
   headings (or one row of them), a slot for a newsletter form, and a legal row.
 - **`HeaderNav`**: the bar across the top of a page, with the brand, the site's

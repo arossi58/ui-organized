@@ -1578,6 +1578,171 @@
         "status": "none"
       }
     },
+    "faq": {
+      "name": "FAQ",
+      "category": "Blocks",
+      "visual": {
+        "status": "pass",
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "checks": [
+          {
+            "name": "Bordered",
+            "status": "pass"
+          },
+          {
+            "name": "Default",
+            "status": "pass"
+          },
+          {
+            "name": "Inspect",
+            "status": "pass"
+          },
+          {
+            "name": "Split",
+            "status": "pass"
+          }
+        ]
+      },
+      "interaction": {
+        "status": "pass",
+        "total": 15,
+        "passed": 13,
+        "failed": 0,
+        "skipped": 2,
+        "checks": [
+          {
+            "name": "centres its questions under the heading at a reading width, and opens each on a click",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "hidden parts are not rendered",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "puts the heading beside its questions from 45rem, one answer open at a time",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "reachable by keyboard",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "shows a focus indicator",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          }
+        ]
+      },
+      "a11y": {
+        "status": "pass",
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "checks": [
+          {
+            "name": "Bordered",
+            "status": "pass"
+          },
+          {
+            "name": "Default",
+            "status": "pass"
+          },
+          {
+            "name": "Inspect",
+            "status": "pass"
+          },
+          {
+            "name": "Split",
+            "status": "pass"
+          }
+        ]
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "pass",
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "browsers": {
+          "firefox": "pass",
+          "webkit": "pass"
+        },
+        "checks": [
+          {
+            "name": "Bordered",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Default",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Inspect",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Split",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          }
+        ]
+      }
+    },
     "feature-grid": {
       "name": "FeatureGrid",
       "category": "Blocks",

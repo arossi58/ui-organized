@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-04T19:31:03.131Z",
+  "generatedAt": "2026-12-04T19:46:36.968Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -119,6 +119,126 @@
       "propSignatureHash": "sha256:269a603ea6d2f9b2",
       "lastSyncedAt": "2026-12-03T18:14:34.810Z",
       "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "FAQ",
+      "codeName": "FAQ",
+      "codePath": "packages/react-blocks/src/components/FAQ/FAQ.types.ts",
+      "framework": "react",
+      "importStatement": "import { FAQ } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "accordionVariant",
+          "type": "\"default\" | \"bordered\" | \"separated\"",
+          "required": false,
+          "description": "The Accordion's look: rules between questions, a bordered box, or a card each."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "string[]",
+          "required": false,
+          "description": "The ids of the questions open at first."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Content under the questions, such as where to ask one that isn't here."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level."
+        },
+        {
+          "name": "items",
+          "type": "FAQItem[]",
+          "required": true,
+          "description": "The questions, in the order a reader would ask them."
+        },
+        {
+          "name": "layout",
+          "type": "BlockFaqLayout",
+          "required": false,
+          "description": "`stacked` centres the heading over the questions."
+        },
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether several answers can be open at once."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: string[]) => void",
+          "required": false,
+          "description": "Runs with the ids of the open questions whenever one opens or closes."
+        },
+        {
+          "name": "open",
+          "type": "string[]",
+          "required": false,
+          "description": "The ids of the open questions, controlled."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The section's heading."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<FAQ items={/* FAQItem[] */} title={/* ReactNode */} />",
+      "propSignatureHash": "sha256:977aca563eeae971",
+      "lastSyncedAt": "2026-12-04T19:46:36.968Z",
+      "status": "draft",
+      "referencedTypes": {
+        "FAQItem": "{ id: string; question: ReactNode; answer: ReactNode; disabled?: boolean }"
+      }
     },
     {
       "figmaComponentKey": "",

@@ -87,6 +87,7 @@ import { pinInputExamples } from "./pin-input";
 import { tagsInputExamples } from "./tags-input";
 import { editableExamples } from "./editable";
 import { emptyStateExamples } from "./empty-state";
+import { faqExamples } from "./faq";
 import { featuredIconExamples } from "./featured-icon";
 import { ratingGroupExamples } from "./rating-group";
 import { angleSliderExamples } from "./angle-slider";
@@ -190,6 +191,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "tags-input": tagsInputExamples,
   editable: editableExamples,
   "empty-state": emptyStateExamples,
+  faq: faqExamples,
   "featured-icon": featuredIconExamples,
   "rating-group": ratingGroupExamples,
   "angle-slider": angleSliderExamples,

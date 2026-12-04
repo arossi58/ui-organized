@@ -114,6 +114,12 @@ export type BlockMetricsVariant = "plain" | "cards";
 export type BlockCallToActionVariant = "plain" | "card";
 
 /**
+ * How an FAQ lays out its heading and questions: the heading centred over the
+ * list (`stacked`), or beside it at the start once there is room (`split`).
+ */
+export type BlockFaqLayout = "stacked" | "split";
+
+/**
  * How a Footer lays out its links: columns under headings beside the brand
  * (`columns`), one row of links above a legal row (`simple`), or everything on
  * one row (`inline`).

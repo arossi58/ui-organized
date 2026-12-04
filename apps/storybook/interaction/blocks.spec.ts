@@ -703,6 +703,95 @@ storyTest(
   },
 );
 
+/**
+ * An FAQ's layout right now: where the questions sit against the heading,
+ * their width, how far their centre is from the heading's, and their tops.
+ */
+const faqLayout = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"]`).evaluate((el) => {
+    const intro = el.querySelector(".block-faq__intro")!.getBoundingClientRect();
+    const body = el.querySelector(".block-faq__body")!.getBoundingClientRect();
+    return {
+      body:
+        body.top >= intro.bottom - 1
+          ? "below"
+          : body.left >= intro.right - 1
+            ? "after"
+            : "overlapping",
+      intro: Math.round(intro.width),
+      width: Math.round(body.width),
+      fromCentre: Math.round(
+        Math.abs((body.left + body.right) / 2 - (intro.left + intro.right) / 2),
+      ),
+      topsApart: Math.round(Math.abs(body.top - intro.top)),
+    };
+  });
+
+/** Whether each question in an FAQ is open, in order. */
+const faqOpen = (page: Page, testid: string) =>
+  page
+    .locator(`[data-testid="${testid}"] .block-faq__list h3 > button`)
+    .evaluateAll((buttons) => buttons.map((b) => b.getAttribute("aria-expanded") === "true"));
+
+storyTest(
+  "components-blocks-faq--default",
+  "centres its questions under the heading at a reading width, and opens each on a click",
+  async (page) => {
+    // 1160px of content: the questions held to 48rem, on the heading's axis.
+    await resize(page, 1280);
+    expect(await faqLayout(page, "faq-stacked")).toMatchObject({
+      body: "below",
+      width: 768,
+      fromCentre: 0,
+    });
+    // 350px: the column's full width.
+    await resize(page, 390);
+    expect(await faqLayout(page, "faq-stacked")).toMatchObject({ body: "below", width: 350 });
+
+    // Several open at once, each answer shown under its question.
+    expect(await faqOpen(page, "faq-stacked")).toEqual([true, false, false, false, false]);
+    const question = page.getByRole("button", { name: "How do I cancel?" });
+    await question.click();
+    expect(await faqOpen(page, "faq-stacked")).toEqual([true, false, true, false, false]);
+    await expect(page.getByText("Open Settings, then Billing")).toBeVisible();
+    // Each question is a level 3 heading, under the section's level 2.
+    await expect(page.getByRole("heading", { level: 3, name: "How do I cancel?" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Frequently asked questions" })).toBeVisible();
+  },
+);
+
+storyTest(
+  "components-blocks-faq--split",
+  "puts the heading beside its questions from 45rem, one answer open at a time",
+  async (page) => {
+    // 1160px: a third for the heading and two for the questions, tops aligned.
+    await resize(page, 1280);
+    const wide = await faqLayout(page, "faq-split");
+    expect(wide).toMatchObject({ body: "after", topsApart: 0 });
+    expect(wide.width / wide.intro).toBeCloseTo(2, 1);
+    // Between 45 and 60rem: two fifths for the heading, so it still has room.
+    await resize(page, 880);
+    const mid = await faqLayout(page, "faq-split");
+    expect(mid).toMatchObject({ body: "after", topsApart: 0 });
+    expect(mid.width / mid.intro).toBeCloseTo(1.5, 1);
+    // 560px: under the heading, at the column's full width.
+    await resize(page, 600);
+    expect(await faqLayout(page, "faq-split")).toMatchObject({ body: "below", width: 560 });
+
+    // On the subtle band, each question's card is filled, and stands apart.
+    const surfaces = await page.locator('[data-testid="faq-split"]').evaluate((el) => ({
+      section: getComputedStyle(el).backgroundColor,
+      card: getComputedStyle(el.querySelector(".accordion__item")!).backgroundColor,
+    }));
+    expect(surfaces.card).toMatch(/^rgb\(/);
+    expect(surfaces.card).not.toBe(surfaces.section);
+
+    expect(await faqOpen(page, "faq-split")).toEqual([false, true, false, false, false]);
+    await page.getByRole("button", { name: "How do I cancel?" }).click();
+    expect(await faqOpen(page, "faq-split")).toEqual([false, false, true, false, false]);
+  },
+);
+
 /** Each tier's box in a Pricing list, relative to the list. */
 const tierBoxes = (page: Page, testid: string) =>
   page.locator(`[data-testid="${testid}"] .block-pricing__tiers`).evaluate((ul) => {

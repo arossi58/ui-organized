@@ -8,6 +8,7 @@ import {
   blockHeaderNavStyles,
   blockHeroStyles,
   blockCallToActionStyles,
+  blockFaqStyles,
   blockMetricsStyles,
   blockPricingStyles,
   blockSectionStyles,
@@ -103,6 +104,11 @@ describe("block class contract", () => {
     expect(blockCallToActionStyles({ variant: "card", align: "start" })).toBe(
       "block-cta block-cta--card block-cta--align-start",
     );
+  });
+
+  it("defaults an FAQ to the stacked layout", () => {
+    expect(blockFaqStyles()).toBe("block-faq block-faq--stacked");
+    expect(blockFaqStyles({ layout: "split" })).toBe("block-faq block-faq--split");
   });
 
   it("gives metrics a column per number, from two to four", () => {

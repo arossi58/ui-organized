@@ -50,6 +50,7 @@ export const COMPONENT_SLUGS = [
   "drawer",
   "editable",
   "empty-state",
+  "faq",
   "feature-grid",
   "featured-icon",
   "field-error",

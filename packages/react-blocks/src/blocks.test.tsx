@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CallToAction,
   Container,
+  FAQ,
   FeatureGrid,
   Footer,
   Grid,
@@ -18,6 +19,7 @@ import {
   SplitSection,
 } from "./index.js";
 import type {
+  FAQItem,
   FeatureItem,
   FooterColumn,
   HeaderNavItem,
@@ -977,6 +979,137 @@ describe("CallToAction", () => {
 
   it("hydrates its server markup without a mismatch", async () => {
     const ui = <CallToAction variant="card" title="Start building today" actions={actions} />;
+    host = document.createElement("div");
+    host.innerHTML = renderToString(ui);
+    document.body.appendChild(host);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    await act(async () => {
+      hydrateRoot(host, ui);
+    });
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+});
+
+describe("FAQ", () => {
+  const items: FAQItem[] = [
+    { id: "trial", question: "Is there a free trial?", answer: "Yes, for 30 days." },
+    { id: "cancel", question: "Can I cancel at any time?", answer: "Yes, from your settings." },
+    {
+      id: "invoice",
+      question: "Do you send invoices?",
+      answer: "Every month, by email.",
+      disabled: true,
+    },
+  ];
+
+  it("centres a heading that names the section over its questions", async () => {
+    const el = await render(
+      <FAQ
+        eyebrow="Support"
+        title="Questions, answered"
+        description="The things people ask first."
+        items={items}
+        footer={<p>Still stuck? Write to us.</p>}
+      />,
+    );
+    const section = el.querySelector("section")!;
+    expect(section.className).toBe(
+      "block-section block-section--default block-section--padding-md block-faq block-faq--stacked",
+    );
+    const layout = section.querySelector(".block-section__inner > .block-faq__layout")!;
+    const [intro, body] = [...layout.children];
+    expect(intro!.className).toBe("block-faq__intro");
+    const header = intro!.firstElementChild!;
+    expect(header.className).toContain("section-header--lg");
+    expect(header.className).toContain("center");
+    const title = header.querySelector("h2")!;
+    expect(title.textContent).toBe("Questions, answered");
+    expect(section.getAttribute("aria-labelledby")).toBe(title.querySelector("span")!.id);
+    expect(intro!.querySelector(".block-faq__actions")).toBeNull();
+
+    // Each question is an h3 holding its button, under the section's h2.
+    expect(body!.className).toBe("block-faq__body");
+    const list = body!.firstElementChild!;
+    expect(list.className).toContain("accordion");
+    expect(list.className).toContain("block-faq__list");
+    const questions = [...list.querySelectorAll("h3 > button")];
+    expect(questions.map((q) => q.textContent)).toEqual([
+      "Is there a free trial?",
+      "Can I cancel at any time?",
+      "Do you send invoices?",
+    ]);
+    expect(questions.every((q) => q.getAttribute("aria-expanded") === "false")).toBe(true);
+    expect(questions[2]!.hasAttribute("disabled")).toBe(true);
+    expect(body!.lastElementChild!.className).toBe("block-faq__footer");
+    expect(body!.lastElementChild!.textContent).toBe("Still stuck? Write to us.");
+  });
+
+  it("puts the heading and its actions beside the questions, and reports what opens", async () => {
+    const onOpenChange = vi.fn();
+    const el = await render(
+      <FAQ
+        layout="split"
+        title="Questions, answered"
+        actions={<a href="/help">Visit the help centre</a>}
+        items={items}
+        multiple={false}
+        defaultOpen={["trial"]}
+        onOpenChange={onOpenChange}
+        accordionVariant="separated"
+      />,
+    );
+    const section = el.querySelector("section")!;
+    expect(section.classList.contains("block-faq--split")).toBe(true);
+    const intro = section.querySelector(".block-faq__intro")!;
+    expect(intro.firstElementChild!.className).not.toContain("center");
+    // The actions sit under the heading, not beside it in SectionHeader's row.
+    expect(intro.querySelector(".section-header__actions")).toBeNull();
+    expect(intro.lastElementChild!.className).toBe("block-faq__actions");
+    expect(intro.lastElementChild!.textContent).toBe("Visit the help centre");
+
+    const list = section.querySelector(".block-faq__list")!;
+    expect(list.className).toContain("accordion--separated");
+    const [trial, cancel] = [...list.querySelectorAll<HTMLButtonElement>("h3 > button")];
+    expect(trial!.getAttribute("aria-expanded")).toBe("true");
+    // Zag takes a click only on a focused trigger; a browser focuses it on press.
+    await act(async () => cancel!.focus());
+    await act(async () => cancel!.click());
+    expect(onOpenChange).toHaveBeenLastCalledWith(["cancel"]);
+    expect(cancel!.getAttribute("aria-expanded")).toBe("true");
+    // One at a time: opening one closes the other.
+    expect(trial!.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("forwards its ref, tone, padding and a caller's name", async () => {
+    const ref = createRef<HTMLElement>();
+    const el = await render(
+      <FAQ
+        ref={ref}
+        tone="subtle"
+        padding="lg"
+        aria-label="Help"
+        headingLevel={3}
+        title="Questions, answered"
+        items={items}
+        open={["cancel"]}
+      />,
+    );
+    const section = el.querySelector("section")!;
+    expect(ref.current).toBe(section);
+    expect(section.classList.contains("block-section--subtle")).toBe(true);
+    expect(section.classList.contains("block-section--padding-lg")).toBe(true);
+    expect(section.getAttribute("aria-label")).toBe("Help");
+    expect(section.hasAttribute("aria-labelledby")).toBe(false);
+    expect(section.querySelector(".section-header h3")!.textContent).toBe("Questions, answered");
+    const expanded = [...section.querySelectorAll(".block-faq__list h3 > button")].map((q) =>
+      q.getAttribute("aria-expanded"),
+    );
+    expect(expanded).toEqual(["false", "true", "false"]);
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    const ui = <FAQ layout="split" title="Questions, answered" items={items} />;
     host = document.createElement("div");
     host.innerHTML = renderToString(ui);
     document.body.appendChild(host);

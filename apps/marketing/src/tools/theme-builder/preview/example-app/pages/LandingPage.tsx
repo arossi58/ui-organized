@@ -1,6 +1,5 @@
 import { useRef, useState, type FormEvent } from "react";
 import {
-  Accordion,
   AvatarLabel,
   Button,
   Carousel,
@@ -13,7 +12,6 @@ import {
   Tag,
   VideoEmbed,
   useToastManager,
-  type AccordionItem,
   type CarouselSlide,
   type MarqueeItem,
   type TabItem,
@@ -21,6 +19,7 @@ import {
 import {
   CallToAction,
   Container,
+  FAQ,
   FeatureGrid,
   Footer,
   Grid,
@@ -30,6 +29,7 @@ import {
   Pricing,
   Section,
   SplitSection,
+  type FAQItem,
   type FooterColumn,
   type HeaderNavItem,
   type PricingPeriod,
@@ -47,8 +47,8 @@ import styles from "./LandingPage.module.css";
  * or opens another of Mossway's pages in the app.
  *
  * Built from the design system's blocks, the way a team would build it: a
- * HeaderNav, a Hero, Metrics, a FeatureGrid, Pricing, a SplitSection, a
- * CallToAction and a Footer, with plain Sections for the parts no block covers. What is left in the CSS
+ * HeaderNav, a Hero, a SplitSection, Metrics, a FeatureGrid, Pricing, an FAQ,
+ * a CallToAction and a Footer, with plain Sections for the parts no block covers. What is left in the CSS
  * module is Mossway's own: its wordmark, the hero art, the tour's app screens.
  */
 
@@ -262,41 +262,41 @@ const TESTIMONIALS: { customerId: string; quote: string; owns: string }[] = [
   },
 ];
 
-const FAQ: AccordionItem[] = [
+const QUESTIONS: FAQItem[] = [
   {
-    value: "harvest",
-    title: "How long until my first harvest?",
-    content:
+    id: "harvest",
+    question: "How long until my first harvest?",
+    answer:
       "Most herbs are ready in three to four weeks and salad greens in about four. Chili peppers take around twelve weeks to fruit. The app counts down to each pod's first harvest.",
   },
   {
-    value: "experience",
-    title: "Do I need any gardening experience?",
-    content:
+    id: "experience",
+    question: "Do I need any gardening experience?",
+    answer:
       "None at all. Pods arrive seeded and fed, the light runs itself, and the app tells you when to top up the tank and when to trim.",
   },
   {
-    value: "holiday",
-    title: "What happens when I go away?",
-    content:
+    id: "holiday",
+    question: "What happens when I go away?",
+    answer:
       "A full tank lasts about two weeks. For longer trips, turn on Holiday mode and the light dims to slow growth, so nothing bolts before you're back.",
   },
   {
-    value: "seeds",
-    title: "Can I grow my own seeds?",
-    content:
+    id: "seeds",
+    question: "Can I grow my own seeds?",
+    answer:
       "Yes. Put your seeds in an empty grow sponge and choose \"My own seeds\" in the app, which sets a general light schedule. Results vary by variety.",
   },
   {
-    value: "plan",
-    title: "Can I pause or cancel a seed pod plan?",
-    content:
+    id: "plan",
+    question: "Can I pause or cancel a seed pod plan?",
+    answer:
       "Any time, from the app or your account. Changes made before the first of the month apply to your next box.",
   },
   {
-    value: "shipping",
-    title: "Do you ship outside the US?",
-    content:
+    id: "shipping",
+    question: "Do you ship outside the US?",
+    answer:
       "We ship to the US, Canada, the UK, the EU and Australia. Duties are included at checkout, so there is nothing to pay on delivery.",
   },
 ];
@@ -708,15 +708,12 @@ export function LandingPage() {
         </div>
       </Container>
 
-      <Section data-section="film">
-        <div className={styles.stack}>
-          <SectionHeader
-            size="lg"
-            align="center"
-            title="See it grow in 60 seconds"
-            description="Four weeks of Genovese basil, from seed to first harvest, filmed on one Pod Max in a Leeds kitchen."
-          />
-          {/* Click-to-load: the poster is a still, and its caption steps aside once the film plays. */}
+      <SplitSection
+        data-section="film"
+        title="See it grow in 60 seconds"
+        description="Four weeks of Genovese basil, from seed to first harvest, filmed on one Pod Max in a Leeds kitchen."
+        media={
+          /* Click-to-load: the poster is a still, and its caption steps aside once the film plays. */
           <div className={styles.film} onClickCapture={() => setPlayed(true)}>
             <VideoEmbed
               className={styles.filmEmbed}
@@ -732,8 +729,8 @@ export function LandingPage() {
               </div>
             )}
           </div>
-        </div>
-      </Section>
+        }
+      />
 
       <Metrics
         data-section="numbers"
@@ -820,10 +817,10 @@ export function LandingPage() {
         </div>
       </Section>
 
-      <SplitSection
+      <FAQ
         data-section="faq"
+        layout="split"
         tone="subtle"
-        align="start"
         title="Questions, answered"
         description="The things people ask before their first harvest. Still wondering about something? The help centre has the rest."
         actions={
@@ -831,7 +828,10 @@ export function LandingPage() {
             Visit the help centre
           </Button>
         }
-        media={<Accordion items={FAQ} variant="separated" multiple={false} defaultValue={["harvest"]} />}
+        items={QUESTIONS}
+        accordionVariant="separated"
+        multiple={false}
+        defaultOpen={["harvest"]}
       />
 
       <CallToAction

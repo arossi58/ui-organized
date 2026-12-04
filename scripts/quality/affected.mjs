@@ -187,6 +187,7 @@ const BLOCK_SLUGS = [
   "feature-grid",
   "metrics",
   "call-to-action",
+  "faq",
   "pricing",
   "footer",
   "header-nav",

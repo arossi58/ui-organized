@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T19:31:03.131Z",
+  "generatedAt": "2026-12-04T19:46:36.968Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -77,6 +77,7 @@
     "packages/react/src/components/Drawer/Drawer.types.ts::DrawerTrigger": "sha256:36a696a8661c284e",
     "packages/react/src/components/Editable/Editable.types.ts::Editable": "sha256:4acc88909e051c06",
     "packages/react/src/components/EmptyState/EmptyState.types.ts::EmptyState": "sha256:607f0bbac47fb32f",
+    "packages/react-blocks/src/components/FAQ/FAQ.types.ts::FAQ": "sha256:977aca563eeae971",
     "packages/react/src/components/FeaturedIcon/FeaturedIcon.types.ts::FeaturedIcon": "sha256:7e233281cd254757",
     "packages/react-blocks/src/components/FeatureGrid/FeatureGrid.types.ts::FeatureGrid": "sha256:416eb26eb8c0163a",
     "packages/react/src/components/Field/Field.types.ts::Field": "sha256:1381062600517458",
@@ -3541,6 +3542,111 @@
         "type": "React.ReactNode",
         "required": true,
         "description": "What is missing, in a few words: \"No results\", \"Nothing here yet\"."
+      }
+    ],
+    "packages/react-blocks/src/components/FAQ/FAQ.types.ts::FAQ": [
+      {
+        "name": "accordionVariant",
+        "type": "\"default\" | \"bordered\" | \"separated\"",
+        "required": false,
+        "description": "The Accordion's look: rules between questions, a bordered box, or a card each."
+      },
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons or links beside or under the heading."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "string[]",
+        "required": false,
+        "description": "The ids of the questions open at first."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "eyebrow",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content under the questions, such as where to ask one that isn't here."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "The title's heading level."
+      },
+      {
+        "name": "items",
+        "type": "FAQItem[]",
+        "required": true,
+        "description": "The questions, in the order a reader would ask them."
+      },
+      {
+        "name": "layout",
+        "type": "BlockFaqLayout",
+        "required": false,
+        "description": "`stacked` centres the heading over the questions."
+      },
+      {
+        "name": "multiple",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Whether several answers can be open at once."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: string[]) => void",
+        "required": false,
+        "description": "Runs with the ids of the open questions whenever one opens or closes."
+      },
+      {
+        "name": "open",
+        "type": "string[]",
+        "required": false,
+        "description": "The ids of the open questions, controlled."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The section's heading."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
       }
     ],
     "packages/react/src/components/FeaturedIcon/FeaturedIcon.types.ts::FeaturedIcon": [

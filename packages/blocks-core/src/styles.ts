@@ -223,6 +223,22 @@ export const blockCallToActionStyles = cva("block-cta", {
 export type BlockCallToActionVariants = VariantProps<typeof blockCallToActionStyles>;
 
 /**
+ * An FAQ's root, on top of the section classes: the heading centred over the
+ * questions, or beside them.
+ */
+export const blockFaqStyles = cva("block-faq", {
+  variants: {
+    layout: {
+      stacked: "block-faq--stacked",
+      split: "block-faq--split",
+    },
+  },
+  defaultVariants: { layout: "stacked" },
+});
+
+export type BlockFaqVariants = VariantProps<typeof blockFaqStyles>;
+
+/**
  * A Footer's root, on top of the section classes: columns of links under
  * headings beside the brand, one row of links above a legal row, or
  * everything on one row.

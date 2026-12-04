@@ -102,6 +102,7 @@ check(
     ".block-feature__card",
     ".block-metrics__list",
     ".block-cta__panel",
+    ".block-faq__layout",
     ".block-pricing__card",
     ".block-footer__columns",
     ".block-header-nav__toggle",
@@ -188,7 +189,7 @@ try {
   await new Promise((resolve) => setTimeout(resolve, 100));
   const doc = dom.window.document;
   const sections = [...doc.querySelectorAll("section.block-section")];
-  check("every Section renders as a section", sections.length === 8, `${sections.length} of 8`);
+  check("every Section renders as a section", sections.length === 9, `${sections.length} of 9`);
   check(
     "each around a centred inner column",
     sections.every((s) => s.firstElementChild?.matches(".block-container.block-section__inner")),
@@ -208,7 +209,7 @@ try {
   );
   check(
     "the library's components render inside",
-    doc.querySelectorAll(".section-header").length === 7 && !!doc.querySelector("button.btn"),
+    doc.querySelectorAll(".section-header").length === 8 && !!doc.querySelector("button.btn"),
   );
   const hero = doc.querySelector("section.block-hero.block-hero--center");
   const h1 = doc.querySelectorAll("h1");
@@ -262,6 +263,18 @@ try {
     "and its title names the section",
     !!cta &&
       doc.getElementById(cta.getAttribute("aria-labelledby") ?? "")?.textContent === "Start today",
+  );
+  const faq = doc.querySelector("section.block-faq.block-faq--split");
+  const questions = [...(faq?.querySelectorAll(".block-faq__list h3 > button") ?? [])];
+  check(
+    "an FAQ asks each question as a heading holding its button, the first open",
+    questions.map((q) => q.textContent).join("|") === "Is there a trial?|Can I cancel?" &&
+      questions.map((q) => q.getAttribute("aria-expanded")).join() === "true,false",
+  );
+  check(
+    "and its title names the section",
+    !!faq &&
+      doc.getElementById(faq.getAttribute("aria-labelledby") ?? "")?.textContent === "Questions",
   );
   const split = doc.querySelector("section.block-split.block-split--media-start");
   const layout = split?.querySelector(".block-split__layout");

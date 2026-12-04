@@ -3,6 +3,7 @@ import { Button, SectionHeader } from "@ui-organized/react";
 import {
   CallToAction,
   Container,
+  FAQ,
   FeatureGrid,
   Footer,
   Grid,
@@ -111,6 +112,15 @@ createRoot(document.getElementById("root")).render(
         align="start"
         title="Start today"
         actions={<Button>Create an account</Button>}
+      />
+      <FAQ
+        layout="split"
+        title="Questions"
+        defaultOpen={["trial"]}
+        items={[
+          { id: "trial", question: "Is there a trial?", answer: "Thirty days." },
+          { id: "cancel", question: "Can I cancel?", answer: "At any time." },
+        ]}
       />
       <Container width="sm" render={<aside />}>
         Aside
