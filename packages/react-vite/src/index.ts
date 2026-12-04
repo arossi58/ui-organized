@@ -21,8 +21,9 @@
 import type { Plugin, ResolvedConfig, ViteDevServer } from "vite";
 import { readFileSync } from "node:fs";
 import { posix, resolve } from "node:path";
-import { declaredVars, themeJsonToModel, themeModelCss, type ThemeMode } from "./themeJson.js";
-import { loadTokenContract, missingTokens } from "./contract.js";
+import { combinationCount, missingPerCombination } from "@ui-organized/tokens/theme-document";
+import { themeJsonToModel, themeModelCss, type ThemeMode } from "./themeJson.js";
+import { loadTokenContract } from "./contract.js";
 
 export { themeJsonToCss, type ThemeJsonToCssOptions, type ThemeMode } from "./themeJson.js";
 
@@ -58,8 +59,18 @@ export interface ThemePluginOptions {
    * Which mode lands on bare `:root`: `"light"`, `"dark"`, or `"system"` (light,
    * switching to dark with the OS). Defaults to the Default mode chosen in the
    * builder, which theme.json records, else `"light"`.
+   *
+   * On a theme with mode groups, `"light"` and `"dark"` pick the colour mode
+   * of that scheme and stop following the OS colour scheme; `"system"` puts
+   * light on `:root` and switches to dark with it.
    */
   defaultMode?: ThemeMode;
+  /**
+   * The default mode of each group, by id, for a theme with mode groups:
+   * `{ brand: "globex", theme: "dark" }` puts Globex · Dark on bare `:root`.
+   * Applied after `defaultMode`. Groups it doesn't name keep the theme's own.
+   */
+  defaults?: Record<string, string>;
 }
 
 // ─── Plugin ────────────────────────────────────────────────────────────────────
@@ -106,14 +117,27 @@ export function themePlugin(options: ThemePluginOptions = {}): Plugin {
       throw new Error(`${configOption} isn't valid JSON: ${(err as Error).message}`);
     }
 
-    const model = themeJsonToModel(doc, { defaultMode: options.defaultMode });
+    const model = themeJsonToModel(doc, {
+      defaultMode: options.defaultMode,
+      defaults: options.defaults,
+    });
     const contract = loadTokenContract(root);
-    const missing = missingTokens(declaredVars(model), contract);
-    if (missing.length) {
+    // Per combination of modes: a token one combination lacks renders from
+    // whatever an enclosing element set, which a check of the union misses.
+    const gaps = missingPerCombination(model, contract.tokens);
+    if (gaps.length) {
+      const total = combinationCount(model);
+      const same =
+        gaps.length === total && gaps.every((g) => g.missing.join() === gaps[0]!.missing.join());
+      const checked = `(checked against ${contract.source})`;
       throw new Error(
-        `${configOption} is missing ${missing.length} of the ${contract.tokens.length} tokens ` +
-          `the components read (checked against ${contract.source}):\n` +
-          missing.map((name) => `  ${name}`).join("\n") +
+        (same
+          ? `${configOption} is missing ${gaps[0]!.missing.length} of the ${contract.tokens.length} tokens ` +
+            `the components read ${checked}:\n` +
+            gaps[0]!.missing.map((name) => `  ${name}`).join("\n")
+          : `${configOption} is missing tokens the components read in ${gaps.length} of its ` +
+            `${total} mode combinations ${checked}:\n` +
+            gaps.map((g) => `  ${g.name}: ${g.missing.join(", ")}`).join("\n")) +
           "\nRe-export the theme from the Theme Builder, which writes all of them.",
       );
     }

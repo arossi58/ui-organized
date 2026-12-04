@@ -106,6 +106,18 @@ export interface ThemeModel {
   vars: Record<TokenCategory, Record<string, VarMap>>;
 }
 
+/**
+ * Groups in canonical order: every other group as authored, the colour group
+ * last. Precedence (a later group's overrides win), the nesting of mode-keyed
+ * token groups in theme.json, and the order of a Figma mode name all follow it.
+ */
+export function canonicalGroups(groups: readonly ModeGroup[]): ModeGroup[] {
+  return [
+    ...groups.filter((g) => g.id !== COLOR_GROUP_ID),
+    ...groups.filter((g) => g.id === COLOR_GROUP_ID),
+  ];
+}
+
 /** The attribute a group is selected by. */
 export function attributeFor(groupId: string): string {
   return `data-${groupId}`;

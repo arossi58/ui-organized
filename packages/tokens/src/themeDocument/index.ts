@@ -12,6 +12,7 @@ export {
   COLOR_GROUP_ID,
   TOKEN_CATEGORIES,
   attributeFor,
+  canonicalGroups,
   colorGroup,
   comboKey,
   comboName,
@@ -36,13 +37,36 @@ export {
 } from "./model.js";
 export {
   THEME_BUILDER_URL,
+  THEME_DOCUMENT_VERSION,
   ThemeDocumentError,
   builderExtension,
+  foldedGroups,
   isLegacyConfig,
+  isMediaCondition,
+  isV1Expressible,
+  readBuilderInputs,
+  readDocumentModes,
   readThemeDocument,
+  selectGroups,
+  selectModes,
+  v1DefaultMode,
   type DefaultColorMode,
+  type DocumentModes,
   type ReadThemeOptions,
 } from "./read.js";
+export {
+  BUILDER_INPUT_KEYS,
+  INPUT_CATEGORIES,
+  diffInputs,
+  effectiveInputs,
+  isBuilderInputKey,
+  readBaseInputs,
+  staticDeps,
+  writeBaseInputs,
+  type BuilderInputKey,
+  type BuilderInputs,
+} from "./inputs.js";
+export { nestByDeps, nestingPath, subtreeAt } from "./tree.js";
 export {
   defaultHeader,
   themeCssRules,
@@ -51,3 +75,29 @@ export {
   type CssRule,
   type ThemeCssOptions,
 } from "./css.js";
+export {
+  aliasTargets,
+  pruneOrphanedPrimitives,
+  rewriteAliases,
+  serializeGroup,
+  withModes,
+} from "./write.js";
+export { filterDocument, type FilterOptions } from "./filter.js";
+export {
+  mergeThemeDocuments,
+  type MergeInput,
+  type MergeOptions,
+  type MergeResult,
+} from "./merge.js";
+export { combinationCount, missingPerCombination, type CombinationGap } from "./coverage.js";
+export {
+  fontLinkTags,
+  fontsModuleSource,
+  googleFontsHref,
+  normalizeWeights,
+  themeFontsFromDocument,
+  themeFontsFromRoles,
+  type FontRole,
+  type ThemeFont,
+} from "./fonts.js";
+export { modeSwitchSnippet } from "./snippet.js";
