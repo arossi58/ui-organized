@@ -545,6 +545,12 @@ export {
 export { UioMarker, type MarkerAlign, type MarkerVariant } from "./lib/marker/marker.js";
 export { UioMessageScroller, type MessageScrollerPosition } from "./lib/message-scroller/message-scroller.js";
 export {
+  UioPromptInput,
+  UioPromptInputAttachments,
+  UioPromptInputTools,
+  type PromptInputStatus,
+} from "./lib/prompt-input/prompt-input.js";
+export {
   UioCodeBlock,
   type CodeBlockVariant,
   type CodeHighlighter,

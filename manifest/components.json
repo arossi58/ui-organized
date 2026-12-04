@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-04T17:47:29.996Z",
+  "generatedAt": "2026-12-04T18:16:58.242Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -9358,6 +9358,113 @@
       "usageSnippet": "<Progress />",
       "propSignatureHash": "sha256:107504ef664f40a5",
       "lastSyncedAt": "2026-08-02T14:46:46.619Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "PromptInput",
+      "codeName": "PromptInput",
+      "codePath": "packages/react/src/components/PromptInput/PromptInput.types.ts",
+      "framework": "react",
+      "importStatement": "import { PromptInput } from '@ui-organized/react';",
+      "props": [
+        {
+          "name": "attachments",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "Above the textarea: files waiting to be sent, usually Attachments."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "description": "The text to start with, when you don't."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Message",
+          "description": "The textarea's accessible name."
+        },
+        {
+          "name": "maxRows",
+          "type": "number",
+          "required": false,
+          "defaultValue": "8",
+          "description": "How many lines the textarea grows to before it scrolls."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "The textarea's `name`, for a form that reads it."
+        },
+        {
+          "name": "onStop",
+          "type": "() => void",
+          "required": false,
+          "description": "Called when the reader presses Stop while a reply is on its way."
+        },
+        {
+          "name": "onSubmit",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the text when the reader sends it, by Enter or the send button."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called on every change, and with `''` once a message is sent."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "\"ready\" | \"submitted\" | \"streaming\" | \"error\"",
+          "required": false,
+          "defaultValue": "ready",
+          "description": "Where the conversation is: `ready`, a message `submitted`, a reply `streaming`, or an `error`."
+        },
+        {
+          "name": "stopLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Stop",
+          "description": "The stop button's accessible name."
+        },
+        {
+          "name": "submitLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Send",
+          "description": "The send button's accessible name."
+        },
+        {
+          "name": "tools",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "Beside the send button, at the start: buttons such as attach or a model picker."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The text, when you control it."
+        }
+      ],
+      "usageSnippet": "<PromptInput />",
+      "propSignatureHash": "sha256:aa72319dd812a7ee",
+      "lastSyncedAt": "2026-12-04T18:16:58.242Z",
       "status": "draft"
     },
     {

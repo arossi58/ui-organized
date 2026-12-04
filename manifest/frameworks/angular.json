@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-04T17:47:29.996Z",
+  "generatedAt": "2026-12-04T18:16:58.242Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -7451,6 +7451,108 @@
       "usageSnippet": "<!-- div[uioProgress] -->",
       "propSignatureHash": "sha256:703cd68443ff3602",
       "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioPromptInput",
+      "codeName": "UioPromptInput",
+      "codePath": "packages/angular/src/lib/prompt-input/prompt-input.ts",
+      "framework": "angular",
+      "importStatement": "import { UioPromptInput } from '@ui-organized/angular';",
+      "selector": "form[uioPromptInput]",
+      "reactName": "PromptInput",
+      "props": [
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "PROMPT_INPUT_DEFAULTS.label",
+          "description": "The textarea's accessible name."
+        },
+        {
+          "name": "maxRows",
+          "type": "number",
+          "required": false,
+          "description": "How many lines the textarea grows to before it scrolls."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "The textarea's `name`, for a form that reads it."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "\"error\" | \"ready\" | \"submitted\" | \"streaming\"",
+          "required": false,
+          "defaultValue": "ready",
+          "description": "Where the conversation is: `ready`, a message `submitted`, a reply `streaming`, or an `error`."
+        },
+        {
+          "name": "stopLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "PROMPT_INPUT_DEFAULTS.stopLabel",
+          "description": "The stop button's accessible name."
+        },
+        {
+          "name": "submitLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "PROMPT_INPUT_DEFAULTS.submitLabel",
+          "description": "The send button's accessible name."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "defaultValue": "",
+          "description": "Two-way: bind with [(value)]. The text, two-way: `[(value)]`."
+        }
+      ],
+      "usageSnippet": "<!-- form[uioPromptInput] -->",
+      "propSignatureHash": "sha256:25d9ab554b492a9d",
+      "lastSyncedAt": "2026-12-04T18:16:58.242Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioPromptInputAttachments",
+      "codeName": "UioPromptInputAttachments",
+      "codePath": "packages/angular/src/lib/prompt-input/prompt-input.ts",
+      "framework": "angular",
+      "importStatement": "import { UioPromptInputAttachments } from '@ui-organized/angular';",
+      "selector": "[uioPromptInputAttachments]",
+      "props": [],
+      "usageSnippet": "<!-- [uioPromptInputAttachments] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-04T18:16:58.242Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioPromptInputTools",
+      "codeName": "UioPromptInputTools",
+      "codePath": "packages/angular/src/lib/prompt-input/prompt-input.ts",
+      "framework": "angular",
+      "importStatement": "import { UioPromptInputTools } from '@ui-organized/angular';",
+      "selector": "[uioPromptInputTools]",
+      "props": [],
+      "usageSnippet": "<!-- [uioPromptInputTools] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-04T18:16:58.242Z",
       "status": "draft"
     },
     {

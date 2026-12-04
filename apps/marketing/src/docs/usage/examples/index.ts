@@ -39,6 +39,7 @@ import { itemExamples } from "./item";
 import { messageExamples } from "./message";
 import { markerExamples } from "./marker";
 import { messageScrollerExamples } from "./message-scroller";
+import { promptInputExamples } from "./prompt-input";
 import { codeBlockExamples } from "./code-block";
 import { lineChartExamples } from "./line-chart";
 import { areaChartExamples } from "./area-chart";
@@ -143,6 +144,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   message: messageExamples,
   marker: markerExamples,
   "message-scroller": messageScrollerExamples,
+  "prompt-input": promptInputExamples,
   "code-block": codeBlockExamples,
   "line-chart": lineChartExamples,
   "area-chart": areaChartExamples,

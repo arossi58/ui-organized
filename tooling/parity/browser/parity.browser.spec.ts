@@ -121,7 +121,25 @@ async function run(page: Page, framework: Framework, scenario: BrowserScenario):
     const mount = children.filter((el) => el.id === "mount");
     const portalled = children.filter((el) => el.id !== "mount");
     portalled.sort((a, b) => key(a).localeCompare(key(b)));
-    return [...mount, ...portalled].map((el) => el.outerHTML).join("");
+    /**
+     * A textarea's text is what it shows: its live `value`, not its markup.
+     *
+     * React keeps a controlled textarea's `defaultValue`, and so its text
+     * content, in step with the value; the other three set only the `value`
+     * property, so their markup stays empty as the reader types. Serialised as
+     * is, PromptInput's typed text is a difference no reader could see, and the
+     * value itself is compared nowhere. On a clone, so the page is left alone.
+     */
+    const serialise = (el: Element) => {
+      const live = el.querySelectorAll("textarea");
+      if (live.length === 0) return el.outerHTML;
+      const copy = el.cloneNode(true) as Element;
+      copy.querySelectorAll("textarea").forEach((textarea, i) => {
+        textarea.textContent = live[i]?.value ?? "";
+      });
+      return copy.outerHTML;
+    };
+    return [...mount, ...portalled].map(serialise).join("");
   });
 
   return { html, visible };

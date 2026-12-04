@@ -344,6 +344,18 @@ export {
   type MessageScrollerPosition,
 } from "./components/MessageScroller/MessageScroller.styles.js";
 export {
+  promptInputStyles,
+  PROMPT_INPUT_DEFAULTS,
+  type PromptInputStatus,
+} from "./components/PromptInput/PromptInput.styles.js";
+export {
+  isPromptSubmitKey,
+  isPromptBusy,
+  canSubmitPrompt,
+  pressFocusesPrompt,
+  type PromptKeyEventLike,
+} from "./promptInput.js";
+export {
   codeBlockStyles,
   codeBlockTheme,
   codeBlockMaxHeight,

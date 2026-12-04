@@ -86,6 +86,7 @@ import { menubarUsage } from "./guides/menubar.js";
 import { messageUsage } from "./guides/message.js";
 import { markerUsage } from "./guides/marker.js";
 import { messageScrollerUsage } from "./guides/message-scroller.js";
+import { promptInputUsage } from "./guides/prompt-input.js";
 import { accordionUsage } from "./guides/accordion.js";
 import { collapsibleUsage } from "./guides/collapsible.js";
 import { tabsUsage } from "./guides/tabs.js";
@@ -197,6 +198,7 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   message: messageUsage,
   marker: markerUsage,
   "message-scroller": messageScrollerUsage,
+  "prompt-input": promptInputUsage,
   accordion: accordionUsage,
   collapsible: collapsibleUsage,
   tabs: tabsUsage,

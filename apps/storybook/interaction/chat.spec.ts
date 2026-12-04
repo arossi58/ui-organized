@@ -78,3 +78,84 @@ storyTest(
     await expect(page.locator(".message-scroller__jump")).toHaveAttribute("data-active", "false");
   },
 );
+
+/**
+ * PromptInput, live: what jsdom can't show. The field grows a line at a time
+ * and stops at `maxRows`; a press on the surface hands focus to the field; and
+ * through a conversation the one button goes Send → Stop → Send, never taking
+ * focus away from the reader.
+ */
+
+function heightOf(field: Locator) {
+  return field.evaluate((el) => el.getBoundingClientRect().height);
+}
+
+storyTest(
+  "components-chat-promptinput--default",
+  "grows a line at a time with Shift+Enter, and stops growing at maxRows",
+  async (page) => {
+    const field = page.getByRole("textbox", { name: "Message" });
+    await field.click();
+    const oneLine = await heightOf(field);
+    await field.press("H");
+    await field.press("Shift+Enter");
+    await field.press("i");
+    await expect(field).toHaveValue("H\ni");
+    expect(await heightOf(field)).toBeCloseTo(oneLine * 2, 0);
+
+    await field.fill(Array.from({ length: 12 }, (_, i) => `Line ${i + 1}`).join("\n"));
+    expect(await heightOf(field)).toBeCloseTo(oneLine * 8, 0);
+    expect(await field.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+
+    // Sent, it's empty and one line again.
+    await field.press("Enter");
+    await expect(field).toHaveValue("");
+    await expect.poll(() => heightOf(field)).toBeCloseTo(oneLine, 0);
+  },
+);
+
+storyTest(
+  "components-chat-promptinput--default",
+  "hands a press on its surface to the field",
+  async (page) => {
+    await page.locator(".prompt-input__footer").click({ position: { x: 4, y: 4 } });
+    await expect(page.getByRole("textbox", { name: "Message" })).toBeFocused();
+  },
+);
+
+storyTest(
+  "components-chat-promptinput--conversation",
+  "sends on Enter, is Stop while the reply streams, and keeps the reader's focus throughout",
+  async (page) => {
+    const field = page.getByRole("textbox", { name: "Message" });
+    const button = page.locator(".prompt-input__submit");
+    const log = page.getByRole("log");
+
+    // Nothing to send yet: unavailable, but not `disabled`.
+    await expect(button).toHaveAccessibleName("Send");
+    await expect(button).toHaveAttribute("aria-disabled", "true");
+    await field.fill("Where's my order?");
+    await expect(button).not.toHaveAttribute("aria-disabled");
+
+    await field.press("Enter");
+    await expect(field).toHaveValue("");
+    await expect(log.getByText("Where's my order?")).toBeVisible();
+    await expect(button).toHaveAccessibleName("Stop");
+    await expect(field).toBeFocused();
+
+    // The reply ends, and the button is Send again with nothing to send.
+    await expect(button).toHaveAccessibleName("Send", { timeout: 10_000 });
+    await expect(button).toHaveAttribute("aria-disabled", "true");
+    await expect(log.getByText(/arrive on Thursday/)).toBeVisible();
+
+    // From the keyboard: Stop ends the next reply early, and focus stays on the
+    // button as it turns back into Send.
+    await field.fill("And the light?");
+    await field.press("Enter");
+    await expect(button).toHaveAccessibleName("Stop");
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await expect(button).toHaveAccessibleName("Send");
+    await expect(button).toBeFocused();
+  },
+);

@@ -9,7 +9,7 @@ import { defineConfig } from "tsup";
  *
  * `focus-modality` and `chat` are the DOM-touching helpers: pointer vs keyboard,
  * for the text fields' focus state, and the chat components' stick-to-bottom
- * scrolling. They stay out of `index` so `index` never touches the DOM; the
+ * scrolling and auto-growing textarea. They stay out of `index` so `index` never touches the DOM; the
  * libraries import them by subpath.
  *
  * `styles` exists only for its side effects: it imports every component

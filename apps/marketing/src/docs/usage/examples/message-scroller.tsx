@@ -1,4 +1,4 @@
-import { Bubble, Button, Input, Message, MessageScroller } from "@ui-organized/react";
+import { Bubble, Message, MessageScroller, PromptInput } from "@ui-organized/react";
 import type { UsageExampleSet } from "./types";
 
 const COLUMN = { display: "flex", flexDirection: "column", gap: 8, maxWidth: 340 } as const;
@@ -23,12 +23,7 @@ const turns = TURNS.map((t, i) => (
   </Message>
 ));
 
-const composer = (
-  <div style={{ display: "flex", gap: 8 }}>
-    <Input size="sm" aria-label="Message" placeholder="Type a message" style={{ flex: 1 }} />
-    <Button size="sm">Send</Button>
-  </div>
-);
+const composer = <PromptInput label="Message Jordan" placeholder="Type a message" />;
 
 export const messageScrollerExamples: UsageExampleSet = {
   height: {
