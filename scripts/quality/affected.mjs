@@ -191,6 +191,7 @@ const BLOCK_SLUGS = [
   "logo-cloud",
   "testimonials",
   "comparison-table",
+  "prose",
   "pricing",
   "footer",
   "header-nav",

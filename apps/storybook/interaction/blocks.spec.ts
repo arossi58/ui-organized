@@ -1209,6 +1209,151 @@ storyTest(
   },
 );
 
+/** A Prose block measured: each child's size and the space above it, and its inline parts. */
+const proseOf = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"]`).evaluate((prose) => {
+    const px = (value: string) => parseFloat(value);
+    const kids = [...prose.children].map((el) => {
+      const style = getComputedStyle(el);
+      const box = el.getBoundingClientRect();
+      return {
+        tag: el.tagName.toLowerCase(),
+        size: px(style.fontSize),
+        space: px(style.marginTop),
+        inside:
+          box.left >= prose.getBoundingClientRect().left - 0.5 &&
+          box.right <= prose.getBoundingClientRect().right + 0.5,
+      };
+    });
+    const link = prose.querySelector("p a:not([class])");
+    const code = prose.querySelector("p code");
+    return {
+      tag: prose.tagName.toLowerCase(),
+      // As wide as its column's content box.
+      fills:
+        Math.abs(
+          prose.getBoundingClientRect().width -
+            (prose.parentElement!.clientWidth -
+              px(getComputedStyle(prose.parentElement!).paddingLeft) -
+              px(getComputedStyle(prose.parentElement!).paddingRight)),
+        ) < 1,
+      pageOverflow: document.documentElement.scrollWidth > innerWidth,
+      kids,
+      text: getComputedStyle(prose).color,
+      link: link && {
+        color: getComputedStyle(link).color,
+        underline: getComputedStyle(link).textDecorationLine,
+      },
+      code: code && getComputedStyle(code).backgroundColor,
+    };
+  });
+
+/** The space above the first child of `tag` that follows one of `after`. */
+const spaceOf = (kids: { tag: string; space: number }[], tag: string, after?: string): number => {
+  const i = kids.findIndex(
+    (kid, n) => n > 0 && kid.tag === tag && (!after || kids[n - 1].tag === after),
+  );
+  expect(i, `${after ?? "anything"} + ${tag}`).toBeGreaterThan(0);
+  return kids[i].space;
+};
+
+for (const width of [1280, 390]) {
+  storyTest(
+    "components-blocks-prose--default",
+    `steps its headings above the text and spaces its parts at ${width}`,
+    async (page) => {
+      await resize(page, width);
+      const prose = await proseOf(page, "prose-default");
+      expect(prose).toMatchObject({ tag: "div", fills: true, pageOverflow: false });
+      expect(prose.kids.every((kid) => kid.inside)).toBe(true);
+
+      // The headings step down from h2, each above the text.
+      const size = (tag: string) => prose.kids.find((kid) => kid.tag === tag)!.size;
+      expect(size("h2")).toBeGreaterThan(size("h3"));
+      expect(size("h3")).toBeGreaterThan(size("p"));
+      expect(size("h4")).toBeGreaterThanOrEqual(size("p"));
+
+      // More room before a heading than between paragraphs, and less after one;
+      // more around anything that isn't running text.
+      expect(prose.kids[0].space).toBe(0);
+      const flow = spaceOf(prose.kids, "ul", "p");
+      expect(spaceOf(prose.kids, "h2", "blockquote")).toBeGreaterThan(flow);
+      expect(spaceOf(prose.kids, "p", "h2")).toBeLessThan(flow);
+      for (const tag of ["blockquote", "pre", "figure", "hr"]) {
+        expect(spaceOf(prose.kids, tag), tag).toBeGreaterThan(flow);
+      }
+
+      // A link is underlined and coloured; inline code is tinted.
+      expect(prose.link).toMatchObject({ underline: "underline" });
+      expect(prose.link!.color).not.toBe(prose.text);
+      expect(prose.code).not.toBe("rgba(0, 0, 0, 0)");
+
+      // A link shows a ring when focused.
+      const link = page.getByRole("link", { name: "the upgrade guide" });
+      await link.focus();
+      expect(await link.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
+    },
+  );
+}
+
+storyTest(
+  "components-blocks-prose--large",
+  "is an article in larger type, with more room between its parts",
+  async (page) => {
+    await resize(page, 1280);
+    await expect(page.getByRole("article")).toBeVisible();
+    const large = await proseOf(page, "prose-large");
+    // The same text at md, measured on the same element.
+    await page
+      .locator('[data-testid="prose-large"]')
+      .evaluate((el) => el.classList.replace("block-prose--lg", "block-prose--md"));
+    const medium = await proseOf(page, "prose-large");
+    for (const tag of ["p", "h2", "h3", "h4"]) {
+      const at = (kids: typeof large.kids) => kids.find((kid) => kid.tag === tag)!.size;
+      expect(at(large.kids), tag).toBeGreaterThan(at(medium.kids));
+    }
+    expect(spaceOf(large.kids, "ul", "p")).toBeGreaterThan(spaceOf(medium.kids, "ul", "p"));
+    expect(spaceOf(large.kids, "h2", "blockquote")).toBeGreaterThan(
+      spaceOf(medium.kids, "h2", "blockquote"),
+    );
+  },
+);
+
+storyTest(
+  "components-blocks-prose--with-components",
+  "leaves a component its own look, and gives it room",
+  async (page) => {
+    await resize(page, 1280);
+    const prose = await proseOf(page, "prose-components");
+    // The Alert gets more room than one paragraph leaves the next.
+    const flow = await page
+      .locator('[data-testid="prose-components"]')
+      .evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue("--block-prose-flow")));
+    expect(flow).toBeGreaterThan(0);
+    expect(spaceOf(prose.kids, "div", "p")).toBeGreaterThan(flow);
+    expect(spaceOf(prose.kids, "p", "div")).toBeGreaterThan(flow);
+    // A link Button in a sentence isn't restyled as a link: no underline at rest.
+    const button = page.getByRole("link", { name: "pick one from the list" });
+    expect(await button.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("none");
+  },
+);
+
+storyTest("components-blocks-prose--inverse", "takes the inverse band's colours", async (page) => {
+  await resize(page, 1280);
+  const band = await page
+    .locator('[data-tone="inverse"]')
+    .first()
+    .evaluate((el) => ({
+      text: getComputedStyle(el).color,
+      surface: getComputedStyle(el).backgroundColor,
+    }));
+  const prose = await proseOf(page, "prose-inverse");
+  expect(prose.text).toBe(band.text);
+  expect(prose.link!.color).not.toBe(prose.text);
+  expect(prose.code).not.toBe("rgba(0, 0, 0, 0)");
+  expect(prose.code).not.toBe(band.surface);
+});
+
 /** Each tier's box in a Pricing list, relative to the list. */
 const tierBoxes = (page: Page, testid: string) =>
   page.locator(`[data-testid="${testid}"] .block-pricing__tiers`).evaluate((ul) => {

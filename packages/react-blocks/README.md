@@ -35,6 +35,10 @@ components through [`@ui-organized/blocks-core`](../blocks-core):
   and a row a feature, in named groups. A check or a dash is read as words,
   one plan's column can be tinted, and when the plans don't fit the table
   scrolls sideways with the features held at the start.
+- **`Prose`**: type for rich text, such as an article from Markdown or a CMS:
+  its headings, paragraphs, lists, quotes, code, rules, tables and figures,
+  in body-medium (`md`) or body-large (`lg`). Not a section, so it goes inside
+  one; a component placed among the text keeps its own look.
 - **`Footer`**: the foot of a page, with the brand, columns of links under
   headings (or one row of them), a slot for a newsletter form, and a legal row.
 - **`HeaderNav`**: the bar across the top of a page, with the brand, the site's

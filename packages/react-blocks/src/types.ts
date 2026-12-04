@@ -18,6 +18,7 @@ export type {
   BlockMediaPosition,
   BlockMetricsVariant,
   BlockPadding,
+  BlockProseSize,
   BlockTone,
   BlockWidth,
 } from "@ui-organized/blocks-core";

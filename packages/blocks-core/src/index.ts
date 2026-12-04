@@ -14,6 +14,7 @@ import "./styles/faq.css";
 import "./styles/logo-cloud.css";
 import "./styles/testimonials.css";
 import "./styles/comparison.css";
+import "./styles/prose.css";
 import "./styles/footer.css";
 import "./styles/header-nav.css";
 import "./styles/heading.css";
@@ -40,6 +41,7 @@ export {
   type BlockTestimonialsColumns,
   type BlockTestimonialsVariant,
   type BlockPadding,
+  type BlockProseSize,
   type BlockTone,
   type BlockWidth,
 } from "./layout.js";
@@ -66,6 +68,7 @@ export {
   testimonialRating,
   blockComparisonStyles,
   comparisonValue,
+  blockProseStyles,
   blockPricingStyles,
   blockSectionStyles,
   blockSplitStyles,
@@ -85,6 +88,7 @@ export {
   type BlockLogoCloudVariants,
   type BlockTestimonialsVariants,
   type BlockComparisonVariants,
+  type BlockProseVariants,
   type BlockPricingVariants,
   type BlockSectionVariants,
   type BlockSplitVariants,

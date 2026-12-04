@@ -139,6 +139,12 @@ export type BlockTestimonialsVariant = "grid" | "carousel" | "marquee" | "featur
 export type BlockTestimonialsColumns = 2 | 3;
 
 /**
+ * The text size of a Prose block: body-medium (`md`) or body-large (`lg`),
+ * with its headings a step or two above.
+ */
+export type BlockProseSize = "md" | "lg";
+
+/**
  * How a Footer lays out its links: columns under headings beside the brand
  * (`columns`), one row of links above a legal row (`simple`), or everything on
  * one row (`inline`).

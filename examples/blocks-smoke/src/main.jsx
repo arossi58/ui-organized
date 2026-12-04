@@ -13,6 +13,7 @@ import {
   LogoCloud,
   Metrics,
   Pricing,
+  Prose,
   Section,
   SplitSection,
   Testimonials,
@@ -178,6 +179,18 @@ createRoot(document.getElementById("root")).render(
           },
         ]}
       />
+      <Section width="sm">
+        <Prose size="lg" render={<article />}>
+          <h2>Release notes</h2>
+          <p>
+            Lead with what changed. <a href="/guide">The upgrade guide</a> has the rest.
+          </p>
+          <ul>
+            <li>What changed</li>
+            <li>Who it affects</li>
+          </ul>
+        </Prose>
+      </Section>
       <Container width="sm" render={<aside />}>
         Aside
       </Container>

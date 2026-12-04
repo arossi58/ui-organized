@@ -108,6 +108,7 @@ check(
     ".block-logo-cloud__layout",
     ".block-testimonials__layout",
     ".block-comparison__table",
+    ".block-prose--lg",
     ".block-pricing__card",
     ".block-footer__columns",
     ".block-header-nav__toggle",
@@ -205,7 +206,7 @@ try {
   await new Promise((resolve) => setTimeout(resolve, 100));
   const doc = dom.window.document;
   const sections = [...doc.querySelectorAll("section.block-section")];
-  check("every Section renders as a section", sections.length === 12, `${sections.length} of 12`);
+  check("every Section renders as a section", sections.length === 13, `${sections.length} of 13`);
   check(
     "each around a centred inner column",
     sections.every((s) => s.firstElementChild?.matches(".block-container.block-section__inner")),
@@ -367,6 +368,13 @@ try {
       scroller.getAttribute("tabindex") === "0" &&
       doc.getElementById(scroller.getAttribute("aria-labelledby") ?? "")?.tagName === "CAPTION" &&
       table?.caption?.textContent === "Compare plans",
+  );
+  const prose = doc.querySelector("section.block-section article.block-prose.block-prose--lg");
+  check(
+    "a Prose renders as the article it was given, its rich text as written",
+    [...(prose?.children ?? [])].map((c) => c.tagName).join() === "H2,P,UL" &&
+      prose?.querySelector("p > a")?.getAttribute("href") === "/guide" &&
+      prose?.querySelectorAll("li").length === 2,
   );
   const split = doc.querySelector("section.block-split.block-split--media-start");
   const layout = split?.querySelector(".block-split__layout");

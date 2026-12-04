@@ -17,6 +17,7 @@ import {
   LogoCloud,
   Metrics,
   Pricing,
+  Prose,
   Section,
   SplitSection,
   Testimonials,
@@ -1651,6 +1652,62 @@ describe("ComparisonTable", () => {
 
   it("hydrates its server markup without a mismatch", async () => {
     const ui = <ComparisonTable title="Compare plans" plans={plans} groups={groups} />;
+    host = document.createElement("div");
+    host.innerHTML = renderToString(ui);
+    document.body.appendChild(host);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    await act(async () => {
+      hydrateRoot(host, ui);
+    });
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+});
+
+describe("Prose", () => {
+  it("wraps rich text in a div, in body-medium unless asked for lg", async () => {
+    const el = await render(
+      <Prose className="x" data-testid="prose">
+        <h2>Growing in winter</h2>
+        <p>
+          Basil wants <a href="#light">fourteen hours</a> of light.
+        </p>
+      </Prose>,
+    );
+    const prose = el.firstElementChild as HTMLElement;
+    expect(prose.tagName).toBe("DIV");
+    expect(prose.className).toBe("block-prose block-prose--md x");
+    expect(prose.dataset.testid).toBe("prose");
+    expect([...prose.children].map((child) => child.tagName)).toEqual(["H2", "P"]);
+
+    const lg = await render(<Prose size="lg" />);
+    expect(lg.firstElementChild!.className).toBe("block-prose block-prose--lg");
+  });
+
+  it("takes a render element, a ref, and HTML from a CMS", async () => {
+    const ref = createRef<HTMLElement>();
+    const el = await render(
+      <Prose
+        ref={ref}
+        render={<article className="post" />}
+        dangerouslySetInnerHTML={{ __html: "<p>One</p><ul><li>Two</li></ul>" }}
+      />,
+    );
+    const article = el.querySelector("article")!;
+    expect(article.className).toBe("block-prose block-prose--md post");
+    expect(article.innerHTML).toBe("<p>One</p><ul><li>Two</li></ul>");
+    expect(ref.current).toBe(article);
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    const ui = (
+      <Prose size="lg" render={<article />}>
+        <p>One</p>
+        <blockquote>
+          <p>Two</p>
+        </blockquote>
+      </Prose>
+    );
     host = document.createElement("div");
     host.innerHTML = renderToString(ui);
     document.body.appendChild(host);

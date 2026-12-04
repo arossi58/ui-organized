@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-04T21:25:06.303Z",
+  "generatedAt": "2026-12-04T21:59:22.415Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -1164,6 +1164,32 @@
         "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }",
         "ButtonProps": "React.ComponentPropsWithRef<\"button\"> & { intent?: \"primary\" | \"secondary\" | \"tertiary\" | \"ghost\" | \"destructive\" | \"destructive-ghost\" | \"link\" | \"link-neutral\"; size?: \"sm\" | \"md\" | \"lg\"; icon?: IconName | IconComponent; iconPosition?: \"left\" | \"right\"; loading?: boolean; href?: string; target?: React.HTMLAttributeAnchorTarget; rel?: string; download?: boolean | string; render?: React.ReactElement }"
       }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Prose",
+      "codeName": "Prose",
+      "codePath": "packages/react-blocks/src/components/Prose/Prose.types.ts",
+      "framework": "react",
+      "importStatement": "import { Prose } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<div>`, such as `<article />`."
+        },
+        {
+          "name": "size",
+          "type": "BlockProseSize",
+          "required": false,
+          "description": "The text size: body-medium (`md`, the default) for text beside other content, or body-large (`lg`) for an article the page is about."
+        }
+      ],
+      "usageSnippet": "<Prose />",
+      "propSignatureHash": "sha256:30c7bce1c7fccd62",
+      "lastSyncedAt": "2026-12-04T21:59:22.415Z",
+      "status": "draft"
     },
     {
       "figmaComponentKey": "",

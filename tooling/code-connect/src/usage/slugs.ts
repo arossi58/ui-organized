@@ -84,6 +84,7 @@ export const COMPONENT_SLUGS = [
   "popover",
   "pricing",
   "progress",
+  "prose",
   "qr-code",
   "radio-card-group",
   "radio-group",

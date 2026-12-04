@@ -1,0 +1,314 @@
+/*
+ * Prose: type for rich text, such as an article's body from Markdown or a CMS.
+ *
+ *   div.block-prose.block-prose--{md|lg}
+ *     h2 · h3 · h4 · p · ul · ol · blockquote · pre · hr · table · figure
+ *     anything else, such as a library component, as it is
+ *
+ * Not a section: it sits inside one (or a Container, or a card) and fills its
+ * column, so the column sets the line length. A Section of width `sm` keeps
+ * lines to a comfortable measure.
+ *
+ * Type is set on those elements as direct children only, and on the items of
+ * their lists, so a component placed in the prose keeps its own look. Links,
+ * inline code and images inside them take Prose's look only when they have no
+ * class of their own, as Markdown writes them: a Button or a Kbd in a sentence
+ * is left alone. Prose owns the space between all its children, components
+ * included: text runs closer, and anything that isn't text (a figure, code, a
+ * table, a quote, a rule or a component) gets more room.
+ *
+ * Every rule weighs one class, the element selectors sitting in `:where()`,
+ * so a class of the page's own, loaded after, overrides one.
+ *
+ * The sizes follow the body steps: `md` sets text in body-medium, `lg` in
+ * body-large, each with its headings a step or two above.
+ */
+
+.block-prose {
+  /* Core has no code font token; CodeBlock's own stack. */
+  --block-prose-code-font:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  color: var(--color-content-primary);
+  font-family: var(--type-font-body);
+  font-weight: var(--type-weight-body-default);
+  overflow-wrap: break-word;
+}
+
+.block-prose--md {
+  --block-prose-flow: var(--spacing-space-04);
+  --block-prose-after-heading: var(--spacing-space-02);
+  --block-prose-h2-space: var(--spacing-space-08);
+  --block-prose-h3-space: var(--spacing-space-06);
+  --block-prose-break: var(--spacing-space-06);
+  --block-prose-small-size: var(--type-size-body-small);
+  --block-prose-small-leading: var(--type-leading-body-small);
+  font-size: var(--type-size-body-medium);
+  line-height: var(--type-leading-body-medium);
+}
+
+.block-prose--lg {
+  --block-prose-flow: var(--spacing-space-05);
+  --block-prose-after-heading: var(--spacing-space-03);
+  --block-prose-h2-space: var(--spacing-space-11);
+  --block-prose-h3-space: var(--spacing-space-07);
+  --block-prose-break: var(--spacing-space-08);
+  --block-prose-small-size: var(--type-size-body-medium);
+  --block-prose-small-leading: var(--type-leading-body-medium);
+  font-size: var(--type-size-body-large);
+  line-height: var(--type-leading-body-large);
+}
+
+/* ─── the space between children ───────────────────────────────────────── */
+
+.block-prose > :where(h2, h3, h4, p, ul, ol, blockquote, pre, hr, table, figure) {
+  margin: 0;
+}
+
+.block-prose > :where(* + *) {
+  margin-block-start: var(--block-prose-flow);
+}
+
+/* Anything that isn't running text, before or after. */
+.block-prose > :where(* + :not(h2, h3, h4, p, ul, ol)),
+.block-prose > :where(:not(h2, h3, h4, p, ul, ol) + *) {
+  margin-block-start: var(--block-prose-break);
+}
+
+.block-prose > :where(* + h2) {
+  margin-block-start: var(--block-prose-h2-space);
+}
+
+.block-prose > :where(* + h3, * + h4) {
+  margin-block-start: var(--block-prose-h3-space);
+}
+
+/* A heading stays close to what it heads. */
+.block-prose > :where(:is(h2, h3, h4) + *) {
+  margin-block-start: var(--block-prose-after-heading);
+}
+
+/* ─── headings ─────────────────────────────────────────────────────────── */
+
+.block-prose > :where(h2, h3, h4) {
+  color: var(--color-content-primary);
+  text-wrap: balance;
+}
+
+.block-prose--md > :where(h2) {
+  font-family: var(--type-font-heading);
+  font-size: var(--type-size-heading-small);
+  font-weight: var(--type-weight-heading-strong);
+  line-height: var(--type-leading-heading-small);
+}
+
+.block-prose--md > :where(h3) {
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-body-large);
+  font-weight: var(--type-weight-body-strong);
+  line-height: var(--type-leading-body-large);
+}
+
+.block-prose--md > :where(h4) {
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-body-medium);
+  font-weight: var(--type-weight-body-strong);
+  line-height: var(--type-leading-body-medium);
+}
+
+.block-prose--lg > :where(h2) {
+  font-family: var(--type-font-heading);
+  font-size: var(--type-size-heading-medium);
+  font-weight: var(--type-weight-heading-strong);
+  line-height: var(--type-leading-heading-medium);
+}
+
+.block-prose--lg > :where(h3) {
+  font-family: var(--type-font-heading);
+  font-size: var(--type-size-heading-small);
+  font-weight: var(--type-weight-heading-strong);
+  line-height: var(--type-leading-heading-small);
+}
+
+.block-prose--lg > :where(h4) {
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-body-large);
+  font-weight: var(--type-weight-body-strong);
+  line-height: var(--type-leading-body-large);
+}
+
+/* ─── text ─────────────────────────────────────────────────────────────── */
+
+.block-prose > :where(p) {
+  text-wrap: pretty;
+}
+
+.block-prose > :where(p, ul, ol, blockquote, table, figure) :where(strong, b) {
+  font-weight: var(--type-weight-body-strong);
+}
+
+/* Underlined as well as coloured, so a link never stands out by colour
+   alone. The brand's text colour, as on Button's link intent. */
+.block-prose > :where(h2, h3, h4, p, ul, ol, blockquote, table, figure) :where(a:not([class])) {
+  color: var(--color-interactive-tertiary-default);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.block-prose
+  > :where(h2, h3, h4, p, ul, ol, blockquote, table, figure)
+  :where(a:not([class]):hover) {
+  text-decoration-thickness: 2px;
+}
+
+.block-prose
+  > :where(h2, h3, h4, p, ul, ol, blockquote, table, figure)
+  :where(a:not([class]):focus-visible) {
+  border-radius: var(--border-radius-01);
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
+}
+
+/* A translucent wash rather than a surface, so it shows on any band. */
+.block-prose > :where(h2, h3, h4, p, ul, ol, blockquote, table, figure) :where(code:not([class])) {
+  padding: var(--spacing-space-005) var(--spacing-space-01);
+  border-radius: var(--border-radius-02);
+  background-color: var(--color-surface-overlay-primary);
+  font-family: var(--block-prose-code-font);
+  font-size: 0.875em;
+}
+
+.block-prose > :where(p, figure) :where(img:not([class])) {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+/* ─── lists ────────────────────────────────────────────────────────────── */
+
+.block-prose > :where(ul, ol) {
+  padding-inline-start: var(--spacing-space-06);
+}
+
+.block-prose > :where(ul) {
+  list-style-type: disc;
+}
+
+.block-prose > :where(ol) {
+  list-style-type: decimal;
+}
+
+.block-prose > :where(ul, ol) :where(li + li) {
+  margin-block-start: var(--spacing-space-02);
+}
+
+.block-prose > :where(ul, ol) :where(li)::marker {
+  color: var(--color-content-secondary);
+}
+
+/* A list in an item, and the paragraphs of a loose list. */
+.block-prose > :where(ul, ol) :where(li > ul, li > ol) {
+  margin-block: var(--spacing-space-02) 0;
+  padding-inline-start: var(--spacing-space-06);
+}
+
+.block-prose > :where(ul, ol) :where(li > p) {
+  margin-block: 0;
+}
+
+.block-prose > :where(ul, ol) :where(li > p + p) {
+  margin-block-start: var(--spacing-space-02);
+}
+
+/* ─── quotes, code, rules ──────────────────────────────────────────────── */
+
+.block-prose > :where(blockquote) {
+  padding-inline-start: var(--spacing-space-05);
+  /* There is no border-width token family. */
+  border-inline-start: 3px solid var(--color-border-primary);
+  color: var(--color-content-secondary);
+}
+
+.block-prose > :where(blockquote) > :where(p, ul, ol) {
+  margin-block: 0;
+}
+
+.block-prose > :where(blockquote) > :where(* + *) {
+  margin-block-start: var(--block-prose-flow);
+}
+
+/* Code as Markdown writes it: <pre><code>. For a title, a copy button or
+   highlighting, use CodeBlock. */
+.block-prose > :where(pre) {
+  overflow-x: auto;
+  padding: var(--spacing-space-04);
+  border-radius: var(--border-radius-05);
+  background-color: var(--color-surface-overlay-primary);
+  font-family: var(--block-prose-code-font);
+  font-size: var(--block-prose-small-size);
+  line-height: var(--block-prose-small-leading);
+  tab-size: 2;
+  white-space: pre;
+}
+
+.block-prose > :where(pre) :where(code) {
+  font: inherit;
+}
+
+.block-prose > :where(hr) {
+  block-size: 0;
+  /* A 1px hairline: there is no border-width token family. */
+  border: 0;
+  border-block-start: 1px solid var(--color-border-primary);
+}
+
+/* ─── tables and figures ───────────────────────────────────────────────── */
+
+/* Body-medium at either size: smaller than an article's text, as large as a
+   short one's. */
+.block-prose > :where(table) {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--type-size-body-medium);
+  line-height: var(--type-leading-body-medium);
+}
+
+/* The first and last columns line up with the text above and below. */
+.block-prose > :where(table) :where(th, td) {
+  padding: var(--spacing-space-02) var(--spacing-space-03);
+  border-block-end: 1px solid var(--color-border-primary);
+  text-align: start;
+  vertical-align: top;
+}
+
+.block-prose > :where(table) :where(th:first-child, td:first-child) {
+  padding-inline-start: 0;
+}
+
+.block-prose > :where(table) :where(th:last-child, td:last-child) {
+  padding-inline-end: 0;
+}
+
+.block-prose > :where(table) :where(th) {
+  font-weight: var(--type-weight-body-strong);
+}
+
+.block-prose > :where(table) :where(caption) {
+  caption-side: bottom;
+  padding-block-start: var(--spacing-space-03);
+  color: var(--color-content-secondary);
+  text-align: start;
+}
+
+.block-prose > :where(figure) :where(:is(img, video):not([class])) {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--border-radius-05);
+}
+
+.block-prose > :where(figure) :where(figcaption) {
+  margin-block-start: var(--spacing-space-03);
+  color: var(--color-content-secondary);
+  font-size: var(--block-prose-small-size);
+  line-height: var(--block-prose-small-leading);
+}
