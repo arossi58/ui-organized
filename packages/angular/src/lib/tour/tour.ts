@@ -256,10 +256,10 @@ export function tourProgressText(steps: readonly TourStep[], stepId: string | nu
                   type="button"
                   data-scope="tour"
                   data-part="action-trigger"
-                  [intent]="action.action === 'next' ? 'primary' : 'secondary'"
+                  [intent]="kind(action) === 'next' ? 'primary' : 'secondary'"
                   [size]="size()"
                   [attr.data-type]="actionType(action)"
-                  [attr.aria-label]="actionLabel(action)"
+                  [attr.aria-label]="action.label"
                   [disabled]="actionDisabled(action)"
                   [attr.data-disabled]="flag(actionDisabled(action))"
                   (click)="run(action)"
@@ -364,23 +364,26 @@ export class UioTour implements OnInit, OnDestroy {
 
   protected readonly positionerStyle = "--tour-layer: 2;";
 
+  /** What an action does, with the documented default filled in. */
+  protected kind(action: TourStepAction): TourActionKind {
+    return action.action ?? "next";
+  }
+
   protected actionType(action: TourStepAction): string {
-    const kind = action.action ?? "next";
+    const kind = this.kind(action);
     if (kind === "next" || kind === "prev") return kind;
     if (kind === "dismiss") return "close";
     return "custom";
   }
 
-  protected actionLabel(action: TourStepAction): string | null {
-    const kind = action.action ?? "next";
-    if (kind === "next") return "next step";
-    if (kind === "prev") return "previous step";
-    if (kind === "dismiss") return "close tour";
-    return null;
-  }
+  /* An action button's `aria-label` repeats its visible label rather than
+     zag's translations ("next step", "previous step", "close tour"), so a Start
+     or Done button is announced, and found by voice control, as what it says
+     (WCAG 2.5.3, label in name). The other three libraries override zag's to
+     match. */
 
   protected actionDisabled(action: TourStepAction): boolean {
-    const kind = action.action ?? "next";
+    const kind = this.kind(action);
     if (kind === "next") return !this.hasNextStep();
     if (kind === "prev") return !this.hasPrevStep();
     return false;
@@ -520,7 +523,7 @@ export class UioTour implements OnInit, OnDestroy {
   }
 
   protected run(action: TourStepAction): void {
-    switch (action.action ?? "next") {
+    switch (this.kind(action)) {
       case "next":
         this.next();
         break;

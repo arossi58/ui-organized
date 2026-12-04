@@ -138,13 +138,22 @@ const scenarios: BrowserScenario[] = [
     stepId: "one",
   }),
   // A caller's own action row. `skip` is not one of the machine's three named
-  // actions, so it comes out `data-type="custom"` with no `aria-label` and no
-  // disabled state — three differences from a Back/Next button at once.
+  // actions, so it comes out `data-type="custom"` with no disabled state. Every
+  // action button's `aria-label` is its own label ("Skip", "Done"), never zag's
+  // "close tour": the accessible name has to contain what the button says.
   tour("explicit actions", {
     steps: [
       { ...steps[0], actions: [{ label: "Skip", action: "skip" }] },
       { ...steps[1], actions: [{ label: "Done", action: "dismiss" }] },
     ],
+    stepId: "one",
+  }),
+  // An action that names no `action` is documented as a Next. zag reads it as a
+  // custom action with no function, so each library fills the default in: the
+  // button is `data-type="next"`, primary, disabled on the last step like any
+  // Next, and named by its own label.
+  tour("action defaults to next", {
+    steps: [{ ...steps[0], actions: [{ label: "Start" }] }, steps[1]],
     stepId: "one",
   }),
   tour("no progress", { steps, stepId: "one", showProgress: false }),

@@ -43,18 +43,25 @@ export function Tour({
      it; Firefox and WebKit surfaced it as a page error, which is how it was
      found. Doing the inference here is what makes the documented contract true,
      rather than pushing `type: "dialog"` onto every caller who wants the
-     centred step the docs already promise them. */
+     centred step the docs already promise them.
+
+     An action's `action` is the same kind of promise: TourStepAction documents
+     it as defaulting to "next", but zag treats a missing one as a custom action
+     with no function, so `{ label: "Start" }` drew a button that did nothing. */
   const machineSteps = useMemo(
     () =>
       steps.map((step) => ({
         ...step,
         type: step.type ?? (step.target ? "tooltip" : ("dialog" as const)),
-        // zag types "skip" as an action but its trigger only handles next, prev
-        // and dismiss; anything else must be a function, so a "skip" button did
-        // nothing. Its function form is the one zag runs.
-        actions: (step.actions ?? DEFAULT_ACTIONS).map((a) =>
-          a.action === "skip" ? { ...a, action: (api: { skip: () => void }) => api.skip() } : a,
-        ),
+        actions: (step.actions ?? DEFAULT_ACTIONS).map((a) => {
+          const kind = a.action ?? "next";
+          // zag types "skip" as an action but its trigger only handles next, prev
+          // and dismiss; anything else must be a function, so a "skip" button did
+          // nothing. Its function form is the one zag runs.
+          return kind === "skip"
+            ? { ...a, action: (api: { skip: () => void }) => api.skip() }
+            : { ...a, action: kind };
+        }),
       })),
     [steps],
   );
@@ -127,12 +134,24 @@ export function Tour({
               {showProgress && <ArkTour.ProgressText className="tour__progress" />}
               {/* `Actions` is a render-prop over the *current step's* action
                   list, not an element — it takes no className, so the row it
-                  fills is a plain div here. */}
+                  fills is a plain div here.
+
+                  zag names next, prev and dismiss buttons "next step",
+                  "previous step" and "close tour", and puts that after the
+                  caller's attributes, so a Start or Done button was announced
+                  as "next step" and voice control could not find it by what it
+                  says (WCAG 2.5.3, label in name). The aria-label given here
+                  wins the merge and repeats the visible label. */}
               <div className="tour__actions">
                 <ArkTour.Actions>
                   {(actions) =>
                     actions.map((action) => (
-                      <ArkTour.ActionTrigger key={action.label} action={action} asChild>
+                      <ArkTour.ActionTrigger
+                        key={action.label}
+                        action={action}
+                        aria-label={action.label}
+                        asChild
+                      >
                         <Button
                           intent={action.action === "next" ? "primary" : "secondary"}
                           size={size}
