@@ -36,6 +36,20 @@ describe("layout", () => {
     }
   });
 
+  it("steps Container's gutter from 20 to 32px at the md breakpoint", () => {
+    // A Container can't query its own width, so its gutter is a clamp on the
+    // width of the box it sits in (a padding percentage), not an @container
+    // query. Hold that step to the same breakpoint and tokens as a Section's.
+    const source = readFileSync(join(STYLES, "container.css"), "utf8");
+    const step =
+      /\.block-container\s*\{[^}]*padding-inline:\s*clamp\(\s*var\(--spacing-space-05\),\s*\(100% - ([\d.]+rem) \+ 0\.01px\) \* 10000,\s*var\(--spacing-space-08\)\s*\);/.exec(
+        source,
+      );
+    expect(step?.[1]).toBe(BLOCK_BREAKPOINTS.md);
+    // The step is the only gutter rule a Section's column follows.
+    expect(readFileSync(join(STYLES, "section.css"), "utf8")).not.toMatch(/padding-inline/);
+  });
+
   it("names the two containers the queries use", () => {
     const all = css.map(([, s]) => s).join("\n");
     expect(all).toMatch(/container:\s*block-section \/ inline-size/);

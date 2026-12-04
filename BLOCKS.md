@@ -32,6 +32,12 @@ import "@ui-organized/react-blocks/styles"; // after the component styles
   and the 340px usage cards the narrow layout.
 - **A section can't query itself**, so padding lives on its inner column
   (`.block-section__inner`), which is a `block-content` container too.
+- **Nor can a Container**, and a bare one between sections has no container
+  around it. So its gutter (20px, 32px from md) is the one step that isn't an
+  `@container` query: a `clamp()` on a padding percentage, which measures the box
+  the Container sits in. A Section's column takes it too, so the two line up. A
+  Container inside another adds no gutter of its own. `layout.test.ts` holds the
+  step to `BLOCK_BREAKPOINTS.md`.
 - **A size container is a stacking context**, so every section paints as a
   layer of its own, in document order. Anything that hangs out of a block, such
   as HeaderNav's panels, needs the block's root positioned with a z-index

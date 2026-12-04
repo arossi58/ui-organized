@@ -35,9 +35,6 @@ const EXEMPT: Record<string, string> = {
 const RENDERED_BY: Record<string, { pkg: string; name: string }> = {
   "react/NavigationMenu": { pkg: "@ui-organized/react-blocks", name: "HeaderNav" },
   "react/FeaturedIcon": { pkg: "@ui-organized/react-blocks", name: "FeatureGrid" },
-  // Every Section's inner column is a Container, and the page has no column
-  // outside a section to put one in.
-  "react-blocks/Container": { pkg: "@ui-organized/react-blocks", name: "Section" },
 };
 
 const PACKAGES = ["react", "react-charts", "react-blocks"] as const;

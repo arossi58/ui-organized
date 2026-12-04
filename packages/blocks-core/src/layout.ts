@@ -10,7 +10,8 @@
 
 /**
  * The container widths at which block layouts step up. Every `@container`
- * query in `styles/` uses one of these, and a test holds it to that.
+ * query in `styles/` uses one of these, and so does Container's gutter, which
+ * steps at md on the width of the box it sits in. Tests hold both to that.
  */
 export const BLOCK_BREAKPOINTS = {
   sm: "30rem",

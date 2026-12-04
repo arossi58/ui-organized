@@ -19,6 +19,7 @@ import {
   type TabItem,
 } from "@ui-organized/react";
 import {
+  Container,
   FeatureGrid,
   Footer,
   Grid,
@@ -694,14 +695,16 @@ export function LandingPage() {
         </ul>
       </Hero>
 
-      <Section padding="none" aria-labelledby="landing-press">
+      {/* A bare Container, not a Section: the strip has no band of its own, and its
+          gutter steps with the sections' around it. */}
+      <Container render={<section />} aria-labelledby="landing-press">
         <div className={styles.press}>
           <h2 id="landing-press" className={styles.pressLabel}>
             As seen in
           </h2>
           <Marquee className={styles.marquee} items={PRESS} speed={32} spacing="var(--spacing-space-12)" pauseOnInteraction />
         </div>
-      </Section>
+      </Container>
 
       <Section data-section="film">
         <div className={styles.stack}>

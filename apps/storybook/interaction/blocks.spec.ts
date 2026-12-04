@@ -195,6 +195,65 @@ storyTest(
   },
 );
 
+storyTest(
+  "components-blocks-section--container-only",
+  "steps a bare Container's gutter with the space it sits in, as a Section's",
+  async (page) => {
+    // The Container's own host, and a Section's markup in a host of its own:
+    // both hosts are set to each width, so the step is pinned to the pixel.
+    const gutters = await page.evaluate(() => {
+      const container = document.querySelector<HTMLElement>(".block-container")!;
+      const host = container.parentElement!;
+      const sectionHost = document.createElement("div");
+      sectionHost.innerHTML =
+        '<section class="block-section"><div class="block-container block-section__inner"></div></section>';
+      host.after(sectionHost);
+      const inner = sectionHost.querySelector<HTMLElement>(".block-section__inner")!;
+      return [390, 719, 720, 1000].map((width) => {
+        host.style.width = sectionHost.style.width = `${width}px`;
+        return {
+          width,
+          container: getComputedStyle(container).paddingLeft,
+          section: getComputedStyle(inner).paddingLeft,
+        };
+      });
+    });
+    expect(gutters).toEqual([
+      { width: 390, container: "20px", section: "20px" },
+      { width: 719, container: "20px", section: "20px" },
+      { width: 720, container: "32px", section: "32px" },
+      { width: 1000, container: "32px", section: "32px" },
+    ]);
+  },
+);
+
+storyTest(
+  "components-blocks-section--container-only",
+  "adds no gutter to a Container inside another, and keeps a Section's",
+  async (page) => {
+    // Neither nesting is in a story, so build both inside the story's Container.
+    await page.evaluate(() => {
+      document
+        .querySelector(".block-container")!
+        .insertAdjacentHTML(
+          "beforeend",
+          '<div class="block-container block-container--sm" data-testid="nested"></div>' +
+            '<section class="block-section"><div class="block-container block-section__inner" data-testid="nested-section"></div></section>',
+        );
+    });
+    const gutter = (testid: string) =>
+      page.locator(`[data-testid="${testid}"]`).evaluate((el) => getComputedStyle(el).paddingLeft);
+    for (const [width, section] of [
+      [1280, "32px"], // the outer column's content is 960px wide (md)
+      [390, "20px"], // and 350px here
+    ] as const) {
+      await resize(page, width);
+      expect(await gutter("nested"), `${width}px, nested Container`).toBe("0px");
+      expect(await gutter("nested-section"), `${width}px, Section in a Container`).toBe(section);
+    }
+  },
+);
+
 /** A SplitSection's layout right now: its columns, where the media sits, and its title's size. */
 const splitLayout = (page: Page, testid: string) =>
   page.locator(`[data-testid="${testid}"]`).evaluate((el) => {
