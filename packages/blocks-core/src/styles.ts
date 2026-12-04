@@ -14,6 +14,7 @@ export const blockSectionStyles = cva("block-section", {
       default: "block-section--default",
       subtle: "block-section--subtle",
       inverse: "block-section--inverse",
+      none: "block-section--none",
     },
     padding: {
       none: "block-section--padding-none",
@@ -209,7 +210,7 @@ export type BlockHeaderNavVariants = VariantProps<typeof blockHeaderNavStyles>;
 /**
  * The attribute an inverse section carries. Only `inverse` sets one: the
  * attribute is the tokens' contract (`INVERSE_TONE` in `@ui-organized/tokens`),
- * and `default` and `subtle` are plain surfaces, styled by class.
+ * and `default`, `subtle` and `none` are styled by class.
  */
 export function blockToneAttributes(tone: BlockTone | undefined): { "data-tone"?: "inverse" } {
   return tone === "inverse" ? { "data-tone": "inverse" } : {};

@@ -47,7 +47,7 @@ const meta: Meta<typeof Section> = {
     },
   },
   argTypes: {
-    tone: { control: "inline-radio", options: ["default", "subtle", "inverse"] },
+    tone: { control: "inline-radio", options: ["default", "subtle", "inverse", "none"] },
     padding: { control: "inline-radio", options: ["none", "sm", "md", "lg"] },
     width: { control: "inline-radio", options: ["sm", "md", "lg", "full"] },
   },
@@ -91,23 +91,46 @@ export const Default: Story = {
   ),
 };
 
+/** A page background of its own, for `none` to sit on: a dot lattice. */
+const PAGE_PATTERN = {
+  backgroundColor: "var(--color-surface-secondary)",
+  backgroundImage: "radial-gradient(var(--color-border-primary) 1.5px, transparent 1.5px)",
+  backgroundSize: "16px 16px",
+} as const;
+
 /**
  * `default` and `subtle` are the page's own surfaces. `inverse` is the page's
  * other mode: dark on a light page, light on a dark one, for the section and
- * everything in it.
+ * everything in it. `none` paints no surface, so the page's own background
+ * shows through: here, a dot lattice.
  */
 export const Tones: Story = {
   render: () => (
     <>
-      {(["default", "subtle", "inverse"] as const).map((tone) => (
-        <Section key={tone} tone={tone} padding="sm" aria-label={`${tone} tone`}>
-          <SectionHeader
-            title={`tone="${tone}"`}
-            description="The surface, the text and every component inside follow the tone."
-            actions={<Button>Get started</Button>}
-          />
-        </Section>
-      ))}
+      {(["default", "subtle", "inverse", "none"] as const).map((tone) => {
+        const section = (
+          <Section
+            key={tone}
+            tone={tone}
+            padding="sm"
+            aria-label={`${tone} tone`}
+            data-testid={`tone-${tone}`}
+          >
+            <SectionHeader
+              title={`tone="${tone}"`}
+              description="The surface, the text and every component inside follow the tone."
+              actions={<Button>Get started</Button>}
+            />
+          </Section>
+        );
+        return tone === "none" ? (
+          <div key={tone} style={PAGE_PATTERN} data-testid="tone-none-page">
+            {section}
+          </div>
+        ) : (
+          section
+        );
+      })}
     </>
   ),
 };

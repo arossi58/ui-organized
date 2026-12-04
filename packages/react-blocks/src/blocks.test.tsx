@@ -86,6 +86,13 @@ describe("Section", () => {
     expect(section.firstElementChild!.classList.contains("block-container--sm")).toBe(true);
   });
 
+  it("styles none by class alone, with no surface of its own", async () => {
+    const el = await render(<Section tone="none">Body</Section>);
+    const section = el.querySelector("section")!;
+    expect(section.hasAttribute("data-tone")).toBe(false);
+    expect(section.classList.contains("block-section--none")).toBe(true);
+  });
+
   it("renders the render element as the host, keeping both classes", async () => {
     const ref = createRef<HTMLElement>();
     const el = await render(

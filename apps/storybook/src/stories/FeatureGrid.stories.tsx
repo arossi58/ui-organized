@@ -100,7 +100,7 @@ const meta: Meta<typeof FeatureGrid> = {
     variant: { control: "inline-radio", options: ["plain", "cards", "bento"] },
     columns: { control: "inline-radio", options: [2, 3, 4] },
     align: { control: "inline-radio", options: ["start", "center"] },
-    tone: { control: "inline-radio", options: ["default", "subtle", "inverse"] },
+    tone: { control: "inline-radio", options: ["default", "subtle", "inverse", "none"] },
     padding: { control: "inline-radio", options: ["none", "sm", "md", "lg"] },
     width: { control: "inline-radio", options: ["sm", "md", "lg", "full"] },
   },

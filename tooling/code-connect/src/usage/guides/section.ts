@@ -9,6 +9,7 @@ export const sectionUsage: UsageGuide = {
     "A part of a marketing page that no block covers, such as a logo strip or a short statement.",
     "Content that has to line up with the blocks around it, at the same width and padding.",
     'One band that has to stand apart from the page, with `tone="inverse"`.',
+    'A page that paints its own background, such as a colour, an image or a pattern, for the sections to sit on, with `tone="none"`.',
   ],
   avoid: [
     {
@@ -43,6 +44,7 @@ export const sectionUsage: UsageGuide = {
   accessibility: [
     "A Section renders a `section`, which becomes a region landmark only once it has a name: point `aria-labelledby` at its heading when it belongs in the landmark list.",
     '`tone="inverse"` switches every colour token inside, so text and controls keep the contrast they have in the other mode; colours set by hand do not follow.',
+    "`tone=\"none\"` keeps the text and controls in the page's colours but paints no surface behind them, so the page's own background has to give them the contrast a surface would.",
     "The layout responds to the section's width and never reorders content, so the reading order is the order on screen.",
   ],
   content: ["Write the heading as the section's point, and let the eyebrow name the topic."],

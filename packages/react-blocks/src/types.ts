@@ -45,7 +45,8 @@ export type RenderLink = (link: BlockLink) => ReactElement | undefined;
 export interface BlockSectionProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   /**
    * The section's surface. `inverse` takes the page's other mode (dark on a
-   * light page) for the section and everything in it. Defaults to `default`.
+   * light page) for the section and everything in it. `none` paints no surface,
+   * so the section sits on the page's own background. Defaults to `default`.
    */
   tone?: BlockTone;
   /** Vertical padding; each step grows when the section is 45rem or wider. Defaults to `md`. */
