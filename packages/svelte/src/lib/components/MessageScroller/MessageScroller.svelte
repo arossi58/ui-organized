@@ -64,6 +64,8 @@
 </script>
 
 <div class={clsx(messageScrollerStyles(), className)} {...rest}>
+  <!-- A scrolling region is focusable so the keyboard can scroll it (axe scrollable-region-focusable). -->
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div bind:this={viewport} class="message-scroller__viewport" role="region" aria-label={label} tabindex="0">
     <div
       bind:this={content}

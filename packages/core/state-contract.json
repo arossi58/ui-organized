@@ -1205,6 +1205,20 @@
       ],
       "runtime": []
     },
+    "PromptInput": {
+      "attributes": {
+        "data-disabled": []
+      },
+      "classes": [
+        "prompt-input",
+        "prompt-input__attachments",
+        "prompt-input__footer",
+        "prompt-input__submit",
+        "prompt-input__textarea",
+        "prompt-input__tools"
+      ],
+      "runtime": []
+    },
     "QRCode": {
       "attributes": {},
       "classes": [

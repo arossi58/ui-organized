@@ -230,6 +230,7 @@ export const ANGULAR_COMPONENTS = new Set([
   "Bubble",
   "Marker",
   "MessageScroller",
+  "PromptInput",
   "CodeBlock",
   "Drawer",
   "NavigationMenu",

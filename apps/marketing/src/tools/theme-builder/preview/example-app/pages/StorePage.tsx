@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import {
   Accordion,
+  Attachment,
   AvatarLabel,
   Breadcrumb,
   Bubble,
@@ -30,7 +31,6 @@ import {
   FloatingPanelTitle,
   FloatingPanelTrigger,
   Icon,
-  Input,
   Item,
   ItemGroup,
   Marker,
@@ -38,6 +38,7 @@ import {
   MessageScroller,
   NumberField,
   Pagination,
+  PromptInput,
   Range,
   RatingGroup,
   SearchInput,
@@ -569,11 +570,18 @@ function CartDrawer({
 
 const AGENT = TEAM.find((t) => t.id === "jordan") ?? TEAM[0]!;
 
+interface ChatFile {
+  id: string;
+  name: string;
+  size: number;
+}
+
 interface ChatMessage {
   id: number;
   from: "agent" | "me";
   text: string;
   time: string;
+  files?: ChatFile[];
 }
 
 const QUICK_REPLIES: { ask: string; answer: string }[] = [
@@ -612,16 +620,27 @@ function SupportChat() {
     },
   ]);
   const [draft, setDraft] = useState("");
+  const [files, setFiles] = useState<ChatFile[]>([]);
   const [typing, setTyping] = useState(false);
   const nextId = useRef(2);
   const timer = useRef<number>();
+  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const send = (text: string, answer = FALLBACK_ANSWER) => {
+  const send = (text: string, answer = FALLBACK_ANSWER, attached: ChatFile[] = []) => {
     const trimmed = text.trim();
     if (!trimmed) return;
-    setMessages((m) => [...m, { id: nextId.current++, from: "me", text: trimmed, time: clock() }]);
+    setMessages((m) => [
+      ...m,
+      {
+        id: nextId.current++,
+        from: "me",
+        text: trimmed,
+        time: clock(),
+        files: attached.length ? attached : undefined,
+      },
+    ]);
     setTyping(true);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
@@ -630,11 +649,25 @@ function SupportChat() {
     }, 1100);
   };
 
-  const onSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    const match = QUICK_REPLIES.find((q) => q.ask.toLowerCase() === draft.trim().toLowerCase());
-    send(draft, match?.answer);
-    setDraft("");
+  // PromptInput sends on Enter and clears the draft itself.
+  const onSubmit = (text: string) => {
+    const match = QUICK_REPLIES.find((q) => q.ask.toLowerCase() === text.trim().toLowerCase());
+    send(text, match?.answer, files);
+    setFiles([]);
+  };
+
+  // Nothing leaves the page: a picked photo is only named in the chat.
+  const attach = (event: ChangeEvent<HTMLInputElement>) => {
+    const picked = [...(event.target.files ?? [])];
+    event.target.value = "";
+    setFiles((fs) => [
+      ...fs,
+      ...picked.map((file) => ({
+        id: `${file.name}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name: file.name,
+        size: file.size,
+      })),
+    ]);
   };
 
   // Opens in the frame's bottom corner, over the dock button, wherever the
@@ -677,6 +710,9 @@ function SupportChat() {
                   footer={`${m.from === "me" ? "You" : AGENT.name.split(" ")[0]}, ${m.time}`}
                 >
                   <Bubble variant={m.from === "me" ? "brand" : "neutral"}>{m.text}</Bubble>
+                  {m.files?.map((f) => (
+                    <Attachment key={f.id} variant="chip" name={f.name} size={f.size} />
+                  ))}
                 </Message>
               ))}
               {typing && (
@@ -692,18 +728,48 @@ function SupportChat() {
                 </Button>
               ))}
             </div>
-            <form className={styles.composer} onSubmit={onSubmit}>
-              <Input
-                className={styles.composerInput}
-                aria-label="Message"
-                placeholder="Type a message"
-                size="sm"
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                autoComplete="off"
-              />
-              <Button type="submit" size="sm" icon={icon("send")} aria-label="Send message" disabled={!draft.trim()} />
-            </form>
+            <PromptInput
+              className={styles.composer}
+              placeholder="Type a message"
+              submitLabel="Send message"
+              maxRows={4}
+              value={draft}
+              onValueChange={setDraft}
+              onSubmit={onSubmit}
+              attachments={
+                files.length > 0
+                  ? files.map((f) => (
+                      <Attachment
+                        key={f.id}
+                        variant="chip"
+                        name={f.name}
+                        size={f.size}
+                        onRemove={() => setFiles((fs) => fs.filter((x) => x.id !== f.id))}
+                      />
+                    ))
+                  : undefined
+              }
+              tools={
+                <>
+                  <Button
+                    intent="ghost"
+                    size="sm"
+                    icon={icon("paperclip")}
+                    aria-label="Attach a photo"
+                    onClick={() => fileRef.current?.click()}
+                  />
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    hidden
+                    aria-label="Attach a photo"
+                    onChange={attach}
+                  />
+                </>
+              }
+            />
           </FloatingPanelBody>
         </FloatingPanelContent>
       </FloatingPanel>
