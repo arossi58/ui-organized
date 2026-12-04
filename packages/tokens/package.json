@@ -38,6 +38,16 @@
         "default": "./dist/index.cjs"
       }
     },
+    "./theme-document": {
+      "import": {
+        "types": "./dist/theme-document.d.ts",
+        "default": "./dist/theme-document.js"
+      },
+      "require": {
+        "types": "./dist/theme-document.d.cts",
+        "default": "./dist/theme-document.cjs"
+      }
+    },
     "./variables.css": "./output/variables.css"
   },
   "files": [
@@ -52,8 +62,8 @@
   "scripts": {
     "transform": "tsx transform.ts",
     "build:tokens": "tsx build.ts",
-    "build": "tsx build.ts && tsup src/index.ts --format esm,cjs --dts",
-    "dev": "tsup src/index.ts --format esm,cjs --dts --watch",
+    "build": "tsx build.ts && tsup",
+    "dev": "tsup --watch",
     "test": "vitest run",
     "lint": "eslint src/",
     "typecheck": "tsc --noEmit"

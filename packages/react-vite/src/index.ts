@@ -21,7 +21,7 @@
 import type { Plugin, ResolvedConfig, ViteDevServer } from "vite";
 import { readFileSync } from "node:fs";
 import { posix, resolve } from "node:path";
-import { themeJsonToVars, themeVarsToCss, type ThemeMode } from "./themeJson.js";
+import { declaredVars, themeJsonToModel, themeModelCss, type ThemeMode } from "./themeJson.js";
 import { loadTokenContract, missingTokens } from "./contract.js";
 
 export { themeJsonToCss, type ThemeJsonToCssOptions, type ThemeMode } from "./themeJson.js";
@@ -106,12 +106,9 @@ export function themePlugin(options: ThemePluginOptions = {}): Plugin {
       throw new Error(`${configOption} isn't valid JSON: ${(err as Error).message}`);
     }
 
-    const vars = themeJsonToVars(doc, { defaultMode: options.defaultMode });
+    const model = themeJsonToModel(doc, { defaultMode: options.defaultMode });
     const contract = loadTokenContract(root);
-    const missing = missingTokens(
-      [...Object.keys(vars.shared), ...Object.keys(vars.light), ...Object.keys(vars.dark)],
-      contract,
-    );
+    const missing = missingTokens(declaredVars(model), contract);
     if (missing.length) {
       throw new Error(
         `${configOption} is missing ${missing.length} of the ${contract.tokens.length} tokens ` +
@@ -120,7 +117,7 @@ export function themePlugin(options: ThemePluginOptions = {}): Plugin {
           "\nRe-export the theme from the Theme Builder, which writes all of them.",
       );
     }
-    return themeVarsToCss(vars);
+    return themeModelCss(model);
   }
 
   return {
