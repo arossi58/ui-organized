@@ -28,6 +28,12 @@ export {
   type LogoCloudItem,
   type LogoCloudProps,
 } from "./components/LogoCloud/index.js";
+export {
+  Testimonials,
+  type TestimonialAuthor,
+  type TestimonialItem,
+  type TestimonialsProps,
+} from "./components/Testimonials/index.js";
 export { Footer, type FooterColumn, type FooterProps } from "./components/Footer/index.js";
 export {
   HeaderNav,
@@ -47,6 +53,8 @@ export type {
   BlockHeaderNavCollapse,
   BlockLogoCloudColumns,
   BlockLogoCloudVariant,
+  BlockTestimonialsColumns,
+  BlockTestimonialsVariant,
   BlockGridColumns,
   BlockGridGap,
   BlockHeadingProps,

@@ -11,6 +11,8 @@ export type {
   BlockHeaderNavCollapse,
   BlockLogoCloudColumns,
   BlockLogoCloudVariant,
+  BlockTestimonialsColumns,
+  BlockTestimonialsVariant,
   BlockGridColumns,
   BlockGridGap,
   BlockMediaPosition,

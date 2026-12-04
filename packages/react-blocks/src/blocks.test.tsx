@@ -18,6 +18,7 @@ import {
   Pricing,
   Section,
   SplitSection,
+  Testimonials,
 } from "./index.js";
 import type {
   FAQItem,
@@ -28,6 +29,7 @@ import type {
   MetricItem,
   PricingPeriod,
   PricingTier,
+  TestimonialItem,
 } from "./index.js";
 import { blockLink, blockLinkKey } from "./internal/link.js";
 
@@ -43,6 +45,16 @@ globalThis.ResizeObserver ??= class {
   unobserve() {}
   disconnect() {}
 } as unknown as typeof ResizeObserver;
+// Testimonials' carousel is a zag carousel, which watches its slides scroll
+// into view.
+globalThis.IntersectionObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return [];
+  }
+} as unknown as typeof IntersectionObserver;
 
 let host: HTMLElement;
 // Unmounted, not just removed: a portal (HeaderNav's sheet) lives outside the
@@ -1205,6 +1217,201 @@ describe("LogoCloud", () => {
   it("hydrates its server markup without a mismatch", async () => {
     for (const variant of ["grid", "marquee"] as const) {
       const ui = <LogoCloud variant={variant} title="Trusted by 4,000 teams" logos={logos} />;
+      host = document.createElement("div");
+      host.innerHTML = renderToString(ui);
+      document.body.appendChild(host);
+      const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+      let root: ReturnType<typeof hydrateRoot> | undefined;
+      await act(async () => {
+        root = hydrateRoot(host, ui);
+      });
+      expect(errors, variant).not.toHaveBeenCalled();
+      errors.mockRestore();
+      await act(async () => root!.unmount());
+      host.remove();
+    }
+  });
+});
+
+describe("Testimonials", () => {
+  const items: TestimonialItem[] = [
+    {
+      quote: "We shipped the redesign a month early.",
+      author: { name: "Rowan Hale", description: "Design lead, Ottermill", avatar: "/rowan.png" },
+      rating: 4,
+      logo: <img src="/ottermill.svg" alt="" />,
+    },
+    {
+      id: "iris",
+      quote: (
+        <>
+          <p>Our handoffs got quieter.</p>
+          <p>Nobody asks which grey any more.</p>
+        </>
+      ),
+      author: { name: "Iris Okafor", description: "Engineer, Tidewell" },
+    },
+    { quote: "It just follows our theme.", author: { name: "Sam Whitby" }, rating: 5 },
+  ];
+  const figures = (root: Element) => [...root.querySelectorAll("figure.block-testimonial")];
+
+  it("puts each quote in a card in a grid, under a centred heading that names the section", async () => {
+    const el = await render(
+      <Testimonials
+        title="What teams say"
+        description="From the people who use it."
+        items={items}
+      />,
+    );
+    const section = el.querySelector("section")!;
+    expect(section.className).toBe(
+      "block-section block-section--default block-section--padding-md block-testimonials block-testimonials--grid block-testimonials--align-center",
+    );
+    const layout = section.querySelector(".block-section__inner > .block-testimonials__layout")!;
+    const header = layout.firstElementChild!;
+    expect(header.className).toContain("section-header");
+    expect(header.className).toContain("center");
+    const title = header.querySelector("h2")!;
+    expect(title.textContent).toBe("What teams say");
+    expect(section.getAttribute("aria-labelledby")).toBe(title.querySelector("span")!.id);
+
+    // A list of cards, three columns for three quotes.
+    const list = layout.querySelector(":scope > ul.block-testimonials__list")!;
+    expect(list.className).toContain("block-grid--cols-3");
+    const cards = [...list.children].map((li) => li.querySelector(":scope > .card")!);
+    expect(cards).toHaveLength(3);
+    expect(cards.every((card) => card.classList.contains("block-testimonials__card"))).toBe(true);
+
+    // Each a figure: the logo, the rating, the quote, then who said it.
+    const [first, second, third] = figures(list);
+    expect([...first!.children].map((c) => c.className.split(" ")[0])).toEqual([
+      "block-testimonial__logo",
+      "block-testimonial__rating",
+      "block-testimonial__quote",
+      "block-testimonial__author",
+    ]);
+    expect(first!.querySelector("blockquote > p")!.textContent).toBe(
+      "We shipped the redesign a month early.",
+    );
+    const caption = first!.querySelector("figcaption")!;
+    expect(caption.textContent).toContain("Rowan Hale");
+    expect(caption.textContent).toContain("Design lead, Ottermill");
+
+    // The stars are decoration; the rating is written out.
+    const rating = first!.querySelector(".block-testimonial__rating")!;
+    const stars = rating.querySelector(".block-testimonial__stars")!;
+    expect(stars.getAttribute("aria-hidden")).toBe("true");
+    expect(stars.querySelectorAll(".block-testimonial__star")).toHaveLength(5);
+    expect(stars.querySelectorAll(".block-testimonial__star--filled")).toHaveLength(4);
+    expect(rating.querySelector(".block-testimonial__sr")!.textContent).toBe("Rated 4 out of 5");
+
+    // A quote given as elements keeps them; no rating, no stars.
+    expect(second!.querySelectorAll("blockquote > p")).toHaveLength(2);
+    expect(second!.querySelector(".block-testimonial__rating")).toBeNull();
+    expect(third!.querySelector(".block-testimonial__logo")).toBeNull();
+  });
+
+  it("shows a carousel's quotes a slide at a time, large one to a slide or as cards", async () => {
+    let el = await render(<Testimonials variant="carousel" title="Reviews" items={items} />);
+    let section = el.querySelector("section")!;
+    expect(section.classList.contains("block-testimonials--carousel")).toBe(true);
+    const carousel = section.querySelector(".block-testimonials__layout > .carousel")!;
+    expect(carousel.classList.contains("block-testimonials__carousel")).toBe(true);
+    expect(
+      carousel.matches('[aria-label="Testimonials"]') ||
+        carousel.querySelector('[aria-label="Testimonials"]') !== null,
+    ).toBe(true);
+    let slides = [...section.querySelectorAll(".block-testimonials__slide")];
+    expect(slides).toHaveLength(3);
+    expect(slides.every((s) => s.classList.contains("block-testimonials__slide--1"))).toBe(true);
+    expect(section.querySelector(".card")).toBeNull();
+    expect(figures(section).every((f) => f.classList.contains("block-testimonial--featured"))).toBe(
+      true,
+    );
+    await act(async () => unmount!());
+    unmount = undefined;
+    host.remove();
+
+    el = await render(
+      <Testimonials
+        variant="carousel"
+        perSlide={2}
+        label="Reviews"
+        title="Reviews"
+        items={items}
+      />,
+    );
+    section = el.querySelector("section")!;
+    slides = [...section.querySelectorAll(".block-testimonials__slide")];
+    expect(slides.map((s) => s.querySelectorAll(":scope > .card").length)).toEqual([2, 1]);
+    expect(slides[0]!.classList.contains("block-testimonials__slide--2")).toBe(true);
+    expect(figures(section).some((f) => f.classList.contains("block-testimonial--featured"))).toBe(
+      false,
+    );
+  });
+
+  it("scrolls cards in a marquee that its button pauses and plays", async () => {
+    const el = await render(<Testimonials variant="marquee" title="Reviews" items={items} />);
+    const section = el.querySelector("section")!;
+    const track = section.querySelector(
+      ".block-testimonials__layout > .block-testimonials__track",
+    )!;
+    expect(track.firstElementChild!.className).toBe("block-testimonials__controls");
+    expect(track.lastElementChild!.classList.contains("marquee")).toBe(true);
+    expect(track.lastElementChild!.classList.contains("block-testimonials__marquee")).toBe(true);
+    const captions = figures(track)
+      .slice(0, items.length)
+      .map((f) => f.querySelector("figcaption")!.textContent!);
+    ["Rowan Hale", "Iris Okafor", "Sam Whitby"].forEach((name, i) =>
+      expect(captions[i]).toContain(name),
+    );
+
+    const button = track.querySelector(".block-testimonials__controls button")!;
+    expect(button.getAttribute("aria-label")).toBe("Pause testimonials");
+    expect(track.hasAttribute("data-paused")).toBe(false);
+    await act(async () => (button as HTMLButtonElement).click());
+    expect(button.getAttribute("aria-label")).toBe("Play testimonials");
+    expect(track.hasAttribute("data-paused")).toBe(true);
+    await act(async () => (button as HTMLButtonElement).click());
+    expect(track.hasAttribute("data-paused")).toBe(false);
+  });
+
+  it("sets featured quotes large at the start, and takes its labels, name, ref and tone", async () => {
+    const ref = createRef<HTMLElement>();
+    const el = await render(
+      <Testimonials
+        ref={ref}
+        variant="featured"
+        align="start"
+        tone="subtle"
+        aria-label="Customers"
+        items={items.slice(0, 1)}
+        ratingMax={4}
+        ratingLabel={(rating, max) => `${rating} of ${max} stars`}
+        footer={<a href="/reviews">Read every review</a>}
+      />,
+    );
+    const section = el.querySelector("section")!;
+    expect(ref.current).toBe(section);
+    expect(section.classList.contains("block-section--subtle")).toBe(true);
+    expect(section.classList.contains("block-testimonials--align-start")).toBe(true);
+    expect(section.getAttribute("aria-label")).toBe("Customers");
+    expect(section.hasAttribute("aria-labelledby")).toBe(false);
+    expect(section.querySelector(".section-header")).toBeNull();
+    const [figure] = figures(section);
+    expect(figure!.parentElement!.className).toBe("block-testimonials__featured");
+    expect(figure!.classList.contains("block-testimonial--featured")).toBe(true);
+    expect(figure!.querySelector("blockquote")!.className).toContain("text-default-heading-medium");
+    expect(figure!.querySelectorAll(".block-testimonial__star")).toHaveLength(4);
+    expect(figure!.querySelector(".block-testimonial__sr")!.textContent).toBe("4 of 4 stars");
+    expect(section.querySelector(".block-testimonials__footer > a")!.getAttribute("href")).toBe(
+      "/reviews",
+    );
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    for (const variant of ["grid", "carousel", "marquee", "featured"] as const) {
+      const ui = <Testimonials variant={variant} title="What teams say" items={items} />;
       host = document.createElement("div");
       host.innerHTML = renderToString(ui);
       document.body.appendChild(host);

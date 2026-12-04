@@ -28,6 +28,9 @@ components through [`@ui-organized/blocks-core`](../blocks-core):
 - **`LogoCloud`**: a row of logos under or beside a line that says who they
   are, in a grid or scrolling through a Marquee. Each logo is a picture named
   by its `name`, and in the grid it can be a link.
+- **`Testimonials`**: what customers say, each quote a figure captioned by who
+  said it, with their rating in stars and in words. In cards, a slide at a
+  time, scrolling in a row with a button to pause it, or one quote set large.
 - **`Footer`**: the foot of a page, with the brand, columns of links under
   headings (or one row of them), a slot for a newsletter form, and a legal row.
 - **`HeaderNav`**: the bar across the top of a page, with the brand, the site's

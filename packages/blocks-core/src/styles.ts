@@ -10,6 +10,8 @@ import type {
   BlockFeatureSpan,
   BlockGridColumns,
   BlockLogoCloudColumns,
+  BlockTestimonialsColumns,
+  BlockTestimonialsVariant,
   BlockTone,
 } from "./layout.js";
 
@@ -277,6 +279,54 @@ export function logoCloudColumns(count: number): BlockLogoCloudColumns {
     if (gaps < (best - (n % best)) % best) best = cols;
   }
   return best;
+}
+
+/**
+ * A Testimonials block's root, on top of the section classes: how the quotes
+ * are shown, and whether the heading (and a featured quote) centres or starts
+ * at the edge.
+ */
+export const blockTestimonialsStyles = cva("block-testimonials", {
+  variants: {
+    variant: {
+      grid: "block-testimonials--grid",
+      carousel: "block-testimonials--carousel",
+      marquee: "block-testimonials--marquee",
+      featured: "block-testimonials--featured",
+    } satisfies Record<BlockTestimonialsVariant, string>,
+    align: {
+      center: "block-testimonials--align-center",
+      start: "block-testimonials--align-start",
+    },
+  },
+  defaultVariants: { variant: "grid", align: "center" },
+});
+
+export type BlockTestimonialsVariants = VariantProps<typeof blockTestimonialsStyles>;
+
+/**
+ * The grid columns for `count` quotes at the widest: two for up to two, or for
+ * four (two rows of two, rather than three and one), and three otherwise.
+ */
+export function testimonialsColumns(count: number): BlockTestimonialsColumns {
+  const n = Math.trunc(count) || 0;
+  return n <= 2 || n === 4 ? 2 : 3;
+}
+
+/**
+ * The stars a rating draws, in order: `true` for a filled one. The rating is
+ * rounded to a whole star and held between none and `max`, so the stars and
+ * the words a screen reader hears (`testimonialRating`) always agree.
+ */
+export function testimonialStars(rating: number, max = 5): boolean[] {
+  const total = Math.max(Math.trunc(max) || 0, 0);
+  const filled = testimonialRating(rating, total);
+  return Array.from({ length: total }, (_, i) => i < filled);
+}
+
+/** A rating as the whole number of stars it draws, from none to `max`. */
+export function testimonialRating(rating: number, max = 5): number {
+  return Math.min(Math.max(Math.round(Number.isFinite(rating) ? rating : 0), 0), max);
 }
 
 /**

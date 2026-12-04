@@ -1,8 +1,6 @@
 import { useRef, useState, type FormEvent } from "react";
 import {
-  AvatarLabel,
   Button,
-  Carousel,
   Icon,
   Input,
   SectionFooter,
@@ -11,7 +9,6 @@ import {
   Tag,
   VideoEmbed,
   useToastManager,
-  type CarouselSlide,
   type TabItem,
 } from "@ui-organized/react";
 import {
@@ -27,12 +24,14 @@ import {
   Pricing,
   Section,
   SplitSection,
+  Testimonials,
   type FAQItem,
   type FooterColumn,
   type HeaderNavItem,
   type LogoCloudItem,
   type PricingPeriod,
   type PricingTier,
+  type TestimonialItem,
 } from "@ui-organized/react-blocks";
 import { useBuilderStore } from "../../../state/themeState";
 import { useAppIcon, type AppIcon } from "../icons";
@@ -225,42 +224,63 @@ const TIERS: PricingTier[] = PLANS.map((plan) => ({
   action: { label: `Choose ${plan.name}` },
 }));
 
-const TESTIMONIALS: { customerId: string; quote: string; owns: string }[] = [
+const TESTIMONIALS: { customerId: string; quote: string; owns: string; rating: number }[] = [
   {
     customerId: "c03",
     quote:
       "I haven't bought a plastic clamshell of basil since 2023. The Pod sits by the kettle and I cut from it most nights.",
     owns: "Pod 2 owner since 2023",
+    rating: 5,
   },
   {
     customerId: "c01",
     quote:
       "Our flat gets almost no sun from October to March. The light schedule kept us in mint and chives right through a Leeds winter.",
     owns: "Pod 2 owner since 2024",
+    rating: 5,
   },
   {
     customerId: "c06",
     quote:
       "The app told me the tank was low while I was away for a week. My neighbour topped it up and we came home to a jungle.",
     owns: "Pod Max owner",
+    rating: 5,
   },
   {
     customerId: "c09",
     quote: "The chili pods are the real deal. Six Padróns ripened in the same week and I fried the lot in one go.",
     owns: "Pod Max owner",
+    rating: 4,
   },
   {
     customerId: "c12",
     quote:
       "I bought it for herbs and ended up growing all our salad leaves. The Harvest plan means I never think about reordering.",
     owns: "Harvest plan member",
+    rating: 5,
   },
   {
     customerId: "c05",
     quote: "Honestly the nicest-looking thing on my counter. Guests always ask about it, then they ask for the basil.",
     owns: "Pod Max owner",
+    rating: 5,
   },
 ];
+
+/** Each review under the customer who wrote it: their photo, where they grow, and what they own. */
+const REVIEWS: TestimonialItem[] = TESTIMONIALS.map((t) => {
+  const customer = CUSTOMERS.find((c) => c.id === t.customerId)!;
+  return {
+    id: t.customerId,
+    quote: t.quote,
+    rating: t.rating,
+    author: {
+      name: customer.name,
+      avatar: personPhoto(customer.id),
+      description: `${customer.city}, ${customer.country}. ${t.owns}`,
+    },
+  };
+});
 
 const QUESTIONS: FAQItem[] = [
   {
@@ -612,36 +632,6 @@ export function LandingPage() {
     },
   ];
 
-  // Two reviews to a slide, side by side where there is room, so the carousel pages through three.
-  const reviewSlides: CarouselSlide[] = [0, 2, 4].map((start) => ({
-    id: `reviews-${start}`,
-    content: (
-      <Grid columns={2}>
-        {TESTIMONIALS.slice(start, start + 2).map((t) => {
-          const customer = CUSTOMERS.find((c) => c.id === t.customerId)!;
-          return (
-            <figure key={t.customerId} className={styles.quote}>
-              <span className={styles.quoteMark} aria-hidden="true">
-                <Icon name={icon("quote")} size={20} />
-              </span>
-              <blockquote className={styles.quoteText}>
-                <p>{t.quote}</p>
-              </blockquote>
-              <figcaption>
-                <AvatarLabel
-                  name={customer.name}
-                  src={personPhoto(customer.id)}
-                  description={`${customer.city}, ${customer.country}. ${t.owns}`}
-                  size="md"
-                />
-              </figcaption>
-            </figure>
-          );
-        })}
-      </Grid>
-    ),
-  }));
-
   return (
     <div className={styles.landing} ref={rootRef}>
       <HeaderNav
@@ -797,16 +787,17 @@ export function LandingPage() {
         }
       />
 
-      <Section data-section="reviews">
-        <div className={styles.stack}>
-          <SectionHeader
-            size="lg"
-            title="Growing in kitchens from Leeds to Melbourne"
-            description={`Rated ${GARDEN_RATING.toFixed(1)} out of 5 across ${GARDEN_REVIEWS.toLocaleString("en-US")} reviews of Pod 2 and Pod Max.`}
-          />
-          <Carousel label="Customer reviews" slides={reviewSlides} spacing="var(--spacing-space-06)" />
-        </div>
-      </Section>
+      {/* Two reviews to a slide, side by side where there is room, so the carousel pages through three. */}
+      <Testimonials
+        data-section="reviews"
+        variant="carousel"
+        perSlide={2}
+        align="start"
+        title="Growing in kitchens from Leeds to Melbourne"
+        description={`Rated ${GARDEN_RATING.toFixed(1)} out of 5 across ${GARDEN_REVIEWS.toLocaleString("en-US")} reviews of Pod 2 and Pod Max.`}
+        label="Customer reviews"
+        items={REVIEWS}
+      />
 
       <FAQ
         data-section="faq"

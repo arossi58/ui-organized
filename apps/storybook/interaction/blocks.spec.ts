@@ -894,6 +894,193 @@ storyTest(
   },
 );
 
+/** A Testimonials block's cards right now: how many rows, the most in a row, and whether each row shares one height. */
+const quoteRows = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"]`).evaluate((el) => {
+    // The cards in view: inside the section's column, not a slide or a copy off to the side.
+    const inner = el.querySelector(".block-section__inner")!.getBoundingClientRect();
+    const cards = [...el.querySelectorAll(".block-testimonials__card")]
+      .map((card) => card.getBoundingClientRect())
+      .filter((r) => r.width > 0 && r.left >= inner.left - 1 && r.right <= inner.right + 1);
+    const rows = new Map<number, DOMRect[]>();
+    for (const r of cards) rows.set(Math.round(r.top), [...(rows.get(Math.round(r.top)) ?? []), r]);
+    return {
+      rows: rows.size,
+      perRow: Math.max(...[...rows.values()].map((row) => row.length)),
+      evenHeights: [...rows.values()].every(
+        (row) => Math.max(...row.map((r) => r.height)) - Math.min(...row.map((r) => r.height)) < 1,
+      ),
+      pageFits: document.documentElement.scrollWidth <= innerWidth,
+    };
+  });
+
+storyTest(
+  "components-blocks-testimonials--default",
+  "sets six quotes in cards three across, then two, then one, each a figure with its rating in words",
+  async (page) => {
+    await resize(page, 1280);
+    expect(await quoteRows(page, "testimonials-grid")).toEqual({
+      rows: 2,
+      perRow: 3,
+      evenHeights: true,
+      pageFits: true,
+    });
+    await resize(page, 900);
+    expect(await quoteRows(page, "testimonials-grid")).toMatchObject({ rows: 3, perRow: 2 });
+    await resize(page, 600);
+    expect(await quoteRows(page, "testimonials-grid")).toMatchObject({ rows: 6, perRow: 1 });
+
+    const section = page.getByRole("region", { name: "Loved by product teams" });
+    await expect(section).toBeVisible();
+    await expect(section.getByRole("figure")).toHaveCount(6);
+    // The stars are hidden from a screen reader, which hears the rating in words.
+    await expect(section.getByText("Rated 4 out of 5")).toHaveCount(2);
+    await expect(section.locator(".block-testimonial__stars").first()).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+
+    // Who said it wraps at the narrowest, rather than trailing off.
+    await resize(page, 340);
+    const clipped = await section
+      .locator(".block-testimonial__author :is(.avatar-label__name, .avatar-label__description)")
+      .evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth + 1).length);
+    expect(clipped).toBe(0);
+  },
+);
+
+storyTest(
+  "components-blocks-testimonials--carousel",
+  "shows two quotes to a slide side by side, stacked when narrow, and pages to the next two",
+  async (page) => {
+    await resize(page, 1280);
+    expect(await quoteRows(page, "testimonials-carousel")).toEqual({
+      rows: 1,
+      perRow: 2,
+      evenHeights: true,
+      // A slide off to the side, its rating's hidden words included, stays inside the carousel.
+      pageFits: true,
+    });
+    const carousel = page.getByRole("region", { name: "Customer reviews" });
+    await expect(carousel).toBeVisible();
+    await expect(carousel.getByText("Rowan Hale")).toBeInViewport();
+    await carousel.getByRole("button", { name: /next/i }).click();
+    await expect(carousel.getByText("Sam Whitby")).toBeInViewport();
+    await expect(carousel.getByText("Rowan Hale")).not.toBeInViewport();
+
+    await resize(page, 600);
+    expect(await quoteRows(page, "testimonials-carousel")).toMatchObject({
+      perRow: 1,
+      pageFits: true,
+    });
+  },
+);
+
+storyTest(
+  "components-blocks-testimonials--marquee",
+  "scrolls its cards until its button pauses them, fading into the band",
+  async (page) => {
+    const track = page.locator('[data-testid="testimonials-marquee"] .block-testimonials__track');
+    const state = () =>
+      page.locator('[data-testid="testimonials-marquee"]').evaluate((el) => {
+        const marquee = el.querySelector(".block-testimonials__marquee")!;
+        const probe = document.createElement("span");
+        probe.style.color = getComputedStyle(marquee)
+          .getPropertyValue("--marquee-edge-color")
+          .trim();
+        el.append(probe);
+        const edge = getComputedStyle(probe).color;
+        probe.remove();
+        return {
+          playState: getComputedStyle(el.querySelector(".marquee__content")!).animationPlayState,
+          edge,
+          band: getComputedStyle(el).backgroundColor,
+          hoverPaused: marquee.hasAttribute("data-paused"),
+        };
+      });
+    await resize(page, 1280);
+    const moving = await state();
+    expect(moving.playState).toBe("running");
+    expect(moving.edge).toBe(moving.band);
+
+    // From the keyboard: the same button, still focused under its new name.
+    const pause = page.getByRole("button", { name: "Pause testimonials" });
+    await pause.focus();
+    await pause.press("Enter");
+    expect((await state()).playState).toBe("paused");
+    await expect(track).toHaveAttribute("data-paused", "");
+    const play = page.getByRole("button", { name: "Play testimonials" });
+    await expect(play).toBeFocused();
+    await play.press("Space");
+    expect((await state()).playState).toBe("running");
+    // And by pointer.
+    await page.getByRole("button", { name: "Pause testimonials" }).click();
+    expect((await state()).playState).toBe("paused");
+    await page.getByRole("button", { name: "Play testimonials" }).click();
+    expect((await state()).playState).toBe("running");
+
+    await page.locator('[data-testid="testimonials-marquee"] .block-testimonials__marquee').hover();
+    expect((await state()).hoverPaused).toBe(true);
+  },
+);
+
+storyTest(
+  "components-blocks-testimonials--marquee",
+  "wraps the marquee into rows with nothing to pause for readers who prefer less motion",
+  async (page) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await resize(page, 900);
+    await expect(page.getByRole("button", { name: "Pause testimonials" })).toBeHidden();
+    const layout = await page.locator('[data-testid="testimonials-marquee"]').evaluate((el) => {
+      const inner = el.querySelector(".block-section__inner")!.getBoundingClientRect();
+      const cards = [...el.querySelectorAll(".block-testimonials__card")].filter(
+        (card) => getComputedStyle(card).visibility !== "hidden",
+      );
+      return {
+        shown: cards.length,
+        inside: cards.every((card) => {
+          const r = card.getBoundingClientRect();
+          return r.left >= inner.left - 1 && r.right <= inner.right + 1;
+        }),
+      };
+    });
+    // The one set of six, every card inside the column: no copies, nothing cut off.
+    expect(layout).toEqual({ shown: 6, inside: true });
+  },
+);
+
+storyTest(
+  "components-blocks-testimonials--featured",
+  "sets one quote large and centred under its logo and rating, with no card",
+  async (page) => {
+    await resize(page, 1280);
+    const featured = await page.locator('[data-testid="testimonials-featured"]').evaluate((el) => {
+      const inner = el.querySelector(".block-section__inner")!.getBoundingClientRect();
+      const figure = el.querySelector("figure")!;
+      const box = figure.getBoundingClientRect();
+      const order = [...figure.children].map((c) => c.className.split(" ")[0]);
+      return {
+        fromCentre: Math.round(
+          Math.abs((box.left + box.right) / 2 - (inner.left + inner.right) / 2),
+        ),
+        width: Math.round(box.width),
+        cards: el.querySelectorAll(".card").length,
+        quoteSize: parseFloat(getComputedStyle(figure.querySelector("blockquote")!).fontSize),
+        order,
+      };
+    });
+    expect(featured).toMatchObject({ fromCentre: 0, width: 768, cards: 0 });
+    expect(featured.quoteSize).toBeGreaterThan(20);
+    expect(featured.order).toEqual([
+      "block-testimonial__logo",
+      "block-testimonial__rating",
+      "block-testimonial__quote",
+      "block-testimonial__author",
+    ]);
+    await expect(page.getByRole("region", { name: "Testimonial" })).toBeVisible();
+  },
+);
+
 /** Each tier's box in a Pricing list, relative to the list. */
 const tierBoxes = (page: Page, testid: string) =>
   page.locator(`[data-testid="${testid}"] .block-pricing__tiers`).evaluate((ul) => {

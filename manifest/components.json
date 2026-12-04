@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-04T20:07:15.183Z",
+  "generatedAt": "2026-12-04T20:40:04.950Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -1165,6 +1165,158 @@
       "propSignatureHash": "sha256:aa0412de2184bb35",
       "lastSyncedAt": "2026-12-03T18:41:12.275Z",
       "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Testimonials",
+      "codeName": "Testimonials",
+      "codePath": "packages/react-blocks/src/components/Testimonials/Testimonials.types.ts",
+      "framework": "react",
+      "importStatement": "import { Testimonials } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading, and a featured quote, centre or start at the edge."
+        },
+        {
+          "name": "columns",
+          "type": "BlockTestimonialsColumns",
+          "required": false,
+          "defaultValue": "two",
+          "description": "The grid's columns at its widest: one at first, two from md, and three from lg when set."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Content under the quotes, such as a link to every review."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level."
+        },
+        {
+          "name": "items",
+          "type": "TestimonialItem[]",
+          "required": true,
+          "description": "The quotes, in reading order."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Testimonials",
+          "description": "What a screen reader calls the carousel."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "pauseLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Pause",
+          "description": "The marquee's pause button, while it moves."
+        },
+        {
+          "name": "perSlide",
+          "type": "1 | 2 | 3",
+          "required": false,
+          "defaultValue": "1",
+          "description": "A carousel's quotes to a slide."
+        },
+        {
+          "name": "playLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Play",
+          "description": "The marquee's button, while it is paused."
+        },
+        {
+          "name": "ratingLabel",
+          "type": "(rating: number, max: number) => string",
+          "required": false,
+          "defaultValue": "Rated",
+          "description": "The rating in words, which a screen reader hears in place of the stars."
+        },
+        {
+          "name": "ratingMax",
+          "type": "number",
+          "required": false,
+          "defaultValue": "5",
+          "description": "The most stars a rating has."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "defaultValue": "30",
+          "description": "A marquee's speed, in pixels a second."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockTestimonialsVariant",
+          "required": false,
+          "description": "`grid` puts each quote in a card, in rows."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Testimonials items={/* TestimonialItem[] */} />",
+      "propSignatureHash": "sha256:cdbb2fb675a0ebed",
+      "lastSyncedAt": "2026-12-04T20:40:04.950Z",
+      "status": "draft",
+      "referencedTypes": {
+        "TestimonialItem": "{ id?: string; quote: ReactNode; author: TestimonialAuthor; rating?: number; logo?: ReactNode }",
+        "TestimonialAuthor": "{ name: string; description?: ReactNode; avatar?: string }"
+      }
     },
     {
       "figmaComponentKey": "",

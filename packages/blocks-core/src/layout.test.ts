@@ -10,7 +10,12 @@ const css = readdirSync(STYLES)
 
 describe("layout", () => {
   it("lays out against containers, never the viewport", () => {
-    for (const [file, source] of css) expect(source, file).not.toMatch(/@media\b/);
+    // A reader's preference is not a viewport: the one media query allowed is
+    // reduced motion, which a moving block (a Testimonials marquee) must honour.
+    for (const [file, source] of css) {
+      const queries = [...source.matchAll(/@media\b([^{]*)\{/g)].map((m) => m[1]!.trim());
+      for (const query of queries) expect(query, file).toBe("(prefers-reduced-motion: reduce)");
+    }
   });
 
   it("queries only the named block containers, at the shared breakpoints", () => {

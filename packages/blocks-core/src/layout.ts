@@ -129,6 +129,16 @@ export type BlockLogoCloudVariant = "grid" | "marquee";
 export type BlockLogoCloudColumns = 2 | 3 | 4 | 5 | 6;
 
 /**
+ * How a Testimonials block shows its quotes: cards in a grid (`grid`), a
+ * slide at a time (`carousel`), cards scrolling in one row (`marquee`), or set
+ * large with no card (`featured`).
+ */
+export type BlockTestimonialsVariant = "grid" | "carousel" | "marquee" | "featured";
+
+/** The columns a Testimonials grid shows at its widest. */
+export type BlockTestimonialsColumns = 2 | 3;
+
+/**
  * How a Footer lays out its links: columns under headings beside the brand
  * (`columns`), one row of links above a legal row (`simple`), or everything on
  * one row (`inline`).

@@ -107,6 +107,7 @@ export const COMPONENT_SLUGS = [
   "tag",
   "tag-group",
   "tags-input",
+  "testimonials",
   "text-area",
   "timer",
   "toast",

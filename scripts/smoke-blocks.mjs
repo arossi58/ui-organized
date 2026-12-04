@@ -39,15 +39,16 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
  * 72 KB when Pricing brought the first zag machine (its period switch) and an
  * icon set, so its budget went from 65 to 83; at 97 KB when HeaderNav brought
  * three more (the NavigationMenu, the Sheet's dialog with its focus trap, and
- * the sheet's Accordion), so it went to 112; and at 102 KB when LogoCloud
- * brought Marquee's, so it went to 117.
+ * the sheet's Accordion), so it went to 112; at 102 KB when LogoCloud
+ * brought Marquee's, so it went to 117; and at 111 KB when Testimonials
+ * brought Carousel's, so it went to 128.
  */
 const FRAMEWORKS = {
   react: {
     example: "blocks-smoke",
     pkg: "packages/react-blocks",
     adapterDist: "dist/index.mjs",
-    budgetKb: 117,
+    budgetKb: 128,
   },
 };
 
@@ -105,6 +106,7 @@ check(
     ".block-cta__panel",
     ".block-faq__layout",
     ".block-logo-cloud__layout",
+    ".block-testimonials__layout",
     ".block-pricing__card",
     ".block-footer__columns",
     ".block-header-nav__toggle",
@@ -168,6 +170,17 @@ dom.window.ResizeObserver ??= class {
   unobserve() {}
   disconnect() {}
 };
+// Testimonials' carousel is a zag carousel, which watches its slides scroll
+// into view and scrolls its track to the first page as it mounts.
+dom.window.IntersectionObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return [];
+  }
+};
+dom.window.Element.prototype.scrollTo ??= function scrollTo() {};
 const defineGlobal = (key, value) =>
   Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
 defineGlobal("window", dom.window);
@@ -191,7 +204,7 @@ try {
   await new Promise((resolve) => setTimeout(resolve, 100));
   const doc = dom.window.document;
   const sections = [...doc.querySelectorAll("section.block-section")];
-  check("every Section renders as a section", sections.length === 10, `${sections.length} of 10`);
+  check("every Section renders as a section", sections.length === 11, `${sections.length} of 11`);
   check(
     "each around a centred inner column",
     sections.every((s) => s.firstElementChild?.matches(".block-container.block-section__inner")),
@@ -211,7 +224,7 @@ try {
   );
   check(
     "the library's components render inside",
-    doc.querySelectorAll(".section-header").length === 8 && !!doc.querySelector("button.btn"),
+    doc.querySelectorAll(".section-header").length === 9 && !!doc.querySelector("button.btn"),
   );
   const hero = doc.querySelector("section.block-hero.block-hero--center");
   const h1 = doc.querySelectorAll("h1");
@@ -293,6 +306,36 @@ try {
     "and its title names the section",
     !!faq &&
       doc.getElementById(faq.getAttribute("aria-labelledby") ?? "")?.textContent === "Questions",
+  );
+  const reviews = doc.querySelector("section.block-testimonials.block-testimonials--carousel");
+  const quotes = [...(reviews?.querySelectorAll("figure.block-testimonial") ?? [])];
+  check(
+    "a Testimonials carousel sets its quotes two to a slide, each a figure captioned by its author",
+    [...(reviews?.querySelectorAll(".block-testimonials__slide--2") ?? [])]
+      .map((slide) => slide.querySelectorAll(".block-testimonials__card").length)
+      .join() === "2,1" &&
+      quotes.length === 3 &&
+      quotes.every(
+        (f) =>
+          f.querySelector(":scope > blockquote") &&
+          f.querySelector(":scope > figcaption .avatar-label"),
+      ),
+  );
+  check(
+    "with each rating in words and its stars hidden",
+    quotes.map((f) => f.querySelector(".block-testimonial__sr")?.textContent).join("|") ===
+      "Rated 5 out of 5|Rated 4 out of 5|Rated 5 out of 5" &&
+      quotes.every(
+        (f) => f.querySelector(".block-testimonial__stars")?.getAttribute("aria-hidden") === "true",
+      ),
+  );
+  check(
+    "and its title names the section, its label the carousel",
+    doc.getElementById(reviews?.getAttribute("aria-labelledby") ?? "")?.textContent ===
+      "What teams say" &&
+      reviews
+        .querySelector(".carousel.block-testimonials__carousel")
+        ?.getAttribute("aria-label") === "Customer reviews",
   );
   const split = doc.querySelector("section.block-split.block-split--media-start");
   const layout = split?.querySelector(".block-split__layout");

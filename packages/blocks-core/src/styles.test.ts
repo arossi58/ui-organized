@@ -12,6 +12,10 @@ import {
   blockLogoCloudStyles,
   logoCloudColumns,
   blockMetricsStyles,
+  blockTestimonialsStyles,
+  testimonialRating,
+  testimonialsColumns,
+  testimonialStars,
   blockPricingStyles,
   blockSectionStyles,
   blockSplitStyles,
@@ -121,6 +125,32 @@ describe("block class contract", () => {
     expect([1, 2, 3, 4, 5, 6].map(logoCloudColumns)).toEqual([2, 2, 3, 4, 5, 6]);
     // 7 → 4 + 3, 8 → 4 + 4, 9 → 5 + 4, 10 → 5 + 5, 11 → 6 + 5, 12 → 6 + 6.
     expect([7, 8, 9, 10, 11, 12].map(logoCloudColumns)).toEqual([4, 4, 5, 5, 6, 6]);
+  });
+
+  it("defaults testimonials to a centred grid", () => {
+    expect(blockTestimonialsStyles()).toBe(
+      "block-testimonials block-testimonials--grid block-testimonials--align-center",
+    );
+    expect(blockTestimonialsStyles({ variant: "marquee", align: "start" })).toBe(
+      "block-testimonials block-testimonials--marquee block-testimonials--align-start",
+    );
+  });
+
+  it("gives testimonials two columns for up to two quotes or for four, else three", () => {
+    expect([0, 1, 2, 3, 4, 5, 6, 7, 9].map(testimonialsColumns)).toEqual([
+      2, 2, 2, 3, 2, 3, 3, 3, 3,
+    ]);
+  });
+
+  it("draws a rating as whole stars, held between none and the most", () => {
+    expect(testimonialStars(4)).toEqual([true, true, true, true, false]);
+    expect(testimonialStars(4.5, 5).filter(Boolean)).toHaveLength(5);
+    expect(testimonialStars(4.4, 5).filter(Boolean)).toHaveLength(4);
+    expect(testimonialStars(9, 3)).toEqual([true, true, true]);
+    expect(testimonialStars(-1, 3)).toEqual([false, false, false]);
+    expect(testimonialStars(Number.NaN)).toHaveLength(5);
+    // The words agree with the stars.
+    expect([4.5, 4.4, 9, -1].map((r) => testimonialRating(r, 5))).toEqual([5, 4, 5, 0]);
   });
 
   it("defaults an FAQ to the stacked layout", () => {

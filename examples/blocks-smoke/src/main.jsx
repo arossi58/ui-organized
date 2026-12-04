@@ -14,6 +14,7 @@ import {
   Pricing,
   Section,
   SplitSection,
+  Testimonials,
 } from "@ui-organized/react-blocks";
 // The documented import order: tokens, the component library's styles, then
 // the blocks'. The third resolves through @ui-organized/react-blocks' `exports`
@@ -130,6 +131,29 @@ createRoot(document.getElementById("root")).render(
         items={[
           { id: "trial", question: "Is there a trial?", answer: "Thirty days." },
           { id: "cancel", question: "Can I cancel?", answer: "At any time." },
+        ]}
+      />
+      <Testimonials
+        variant="carousel"
+        perSlide={2}
+        title="What teams say"
+        label="Customer reviews"
+        items={[
+          {
+            quote: "We shipped a month early.",
+            author: { name: "Rowan Hale", description: "Design lead, Ottermill" },
+            rating: 5,
+          },
+          {
+            quote: "Our handoffs got quieter.",
+            author: { name: "Iris Okafor", description: "Engineer, Tidewell" },
+            rating: 4,
+          },
+          {
+            quote: "Dark mode took an afternoon.",
+            author: { name: "Sam Whitby", description: "Founder, Larkspur" },
+            rating: 5,
+          },
         ]}
       />
       <Container width="sm" render={<aside />}>
