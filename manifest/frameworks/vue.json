@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-04T16:00:31.273Z",
+  "generatedAt": "2026-12-04T17:02:27.299Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -6536,6 +6536,79 @@
       "usageSnippet": "<Menubar>…</Menubar>",
       "propSignatureHash": "sha256:cb8cd33347e618f0",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Bubble",
+      "codeName": "Bubble",
+      "codePath": "packages/vue/src/components/Message/Message.types.ts",
+      "framework": "vue",
+      "importStatement": "import { Bubble } from '@ui-organized/vue';",
+      "reactName": "Bubble",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "the",
+          "description": "Which way the bubble points."
+        },
+        {
+          "name": "variant",
+          "type": "\"neutral\" | \"brand\" | \"outline\" | \"ghost\" | \"error\"",
+          "required": false,
+          "defaultValue": "neutral",
+          "description": "`neutral` for the other party, `brand` for your own, `outline`, `ghost` (unfilled, full width, for an assistant's long replies) or `error` for a message that failed."
+        }
+      ],
+      "usageSnippet": "<Bubble>…</Bubble>",
+      "propSignatureHash": "sha256:2d237135550ac357",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Message",
+      "codeName": "Message",
+      "codePath": "packages/vue/src/components/Message/Message.types.ts",
+      "framework": "vue",
+      "importStatement": "import { Message } from '@ui-organized/vue';",
+      "reactName": "Message",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "the",
+          "description": "`start` for the other party, `end` for your own messages."
+        }
+      ],
+      "usageSnippet": "<Message>…</Message>",
+      "propSignatureHash": "sha256:1abfe54eedf7fc3b",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "MessageGroup",
+      "codeName": "MessageGroup",
+      "codePath": "packages/vue/src/components/Message/Message.types.ts",
+      "framework": "vue",
+      "importStatement": "import { MessageGroup } from '@ui-organized/vue';",
+      "reactName": "MessageGroup",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "start",
+          "description": "The side every Message in the group sits on."
+        }
+      ],
+      "usageSnippet": "<MessageGroup>…</MessageGroup>",
+      "propSignatureHash": "sha256:9c724d9063a50266",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
       "status": "draft"
     },
     {

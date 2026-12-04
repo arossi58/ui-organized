@@ -59,6 +59,7 @@ import {
   SparklineFixture,
 } from "./charts.fixture.js";
 import { ItemFixture, ItemGroupFixture } from "./item.fixture.js";
+import { BubbleFixture, MessageFixture, MessageGroupFixture } from "./message.fixture.js";
 import { CodeBlockFixture } from "./code-block.fixture.js";
 import { DrawerFixture } from "./drawer.fixture.js";
 import { NavigationMenuFixture } from "./navigation-menu.fixture.js";
@@ -174,6 +175,9 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   Sparkline: SparklineFixture,
   Item: ItemFixture,
   ItemGroup: ItemGroupFixture,
+  Message: MessageFixture,
+  MessageGroup: MessageGroupFixture,
+  Bubble: BubbleFixture,
   CodeBlock: CodeBlockFixture,
   Drawer: DrawerFixture,
   NavigationMenu: NavigationMenuFixture,

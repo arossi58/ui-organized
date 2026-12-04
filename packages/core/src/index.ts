@@ -320,6 +320,17 @@ export {
   type ItemVariant,
 } from "./components/Item/Item.styles.js";
 export {
+  messageStyles,
+  messageGroupStyles,
+  bubbleStyles,
+  MESSAGE_TEXT_CLASS,
+  type MessageAlign,
+  type MessageVariants,
+  type MessageGroupVariants,
+  type BubbleVariant,
+  type BubbleVariants,
+} from "./components/Message/Message.styles.js";
+export {
   codeBlockStyles,
   codeBlockTheme,
   codeBlockMaxHeight,

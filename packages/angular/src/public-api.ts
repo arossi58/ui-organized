@@ -531,6 +531,18 @@ export {
   type ItemVariant,
 } from "./lib/item/item.js";
 export {
+  UioMessage,
+  UioMessageGroup,
+  UioMessageAvatar,
+  UioMessageHeader,
+  UioMessageFooter,
+  UioBubble,
+  UioBubbleReactions,
+  UioMessageAlignSource,
+  type MessageAlign,
+  type BubbleVariant,
+} from "./lib/message/message.js";
+export {
   UioCodeBlock,
   type CodeBlockVariant,
   type CodeHighlighter,

@@ -190,6 +190,33 @@ for (const dir of DIRS) {
     { dir },
   );
 
+  storyTest(
+    "components-chat-message--default",
+    `${dir}: your message sits at the end, its bubble's tight corner points there, and the avatar is at the start`,
+    async (page) => {
+      const theirs = page.locator(".message--start").first();
+      const avatar = await inlineGaps(theirs.locator(".message__avatar"), theirs, dir);
+      expect(avatar.start).toBeLessThan(avatar.end);
+
+      const mine = page.locator(".message--end").first();
+      const content = mine.locator(".bubble__content");
+      const bubble = await inlineGaps(content, mine, dir);
+      expect(bubble.end).toBeLessThan(bubble.start);
+
+      const corners = await content.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return {
+          left: parseFloat(style.borderBottomLeftRadius),
+          right: parseFloat(style.borderBottomRightRadius),
+        };
+      });
+      const [endCorner, startCorner] =
+        dir === "rtl" ? [corners.left, corners.right] : [corners.right, corners.left];
+      expect(endCorner).toBeLessThan(startCorner);
+    },
+    { dir },
+  );
+
   for (const side of ["start", "end"] as const) {
     storyTest(
       "components-overlay-sheet--logical-sides",

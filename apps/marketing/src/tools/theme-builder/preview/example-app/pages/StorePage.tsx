@@ -3,6 +3,7 @@ import {
   Accordion,
   AvatarLabel,
   Breadcrumb,
+  Bubble,
   Button,
   Card,
   Carousel,
@@ -32,6 +33,7 @@ import {
   Input,
   Item,
   ItemGroup,
+  Message,
   NumberField,
   Pagination,
   Range,
@@ -671,12 +673,13 @@ function SupportChat() {
             />
             <div className={styles.chatLog} ref={logRef} role="log" aria-live="polite" aria-label="Conversation">
               {messages.map((m) => (
-                <div key={m.id} className={cx(styles.bubbleRow, m.from === "me" && styles.bubbleMine)}>
-                  <p className={styles.bubble}>{m.text}</p>
-                  <span className={styles.bubbleTime}>
-                    {m.from === "me" ? "You" : AGENT.name.split(" ")[0]}, {m.time}
-                  </span>
-                </div>
+                <Message
+                  key={m.id}
+                  align={m.from === "me" ? "end" : "start"}
+                  footer={`${m.from === "me" ? "You" : AGENT.name.split(" ")[0]}, ${m.time}`}
+                >
+                  <Bubble variant={m.from === "me" ? "brand" : "neutral"}>{m.text}</Bubble>
+                </Message>
               ))}
               {typing && (
                 <p className={styles.typing}>

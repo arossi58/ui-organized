@@ -964,6 +964,31 @@
       ],
       "runtime": []
     },
+    "Message": {
+      "attributes": {},
+      "classes": [
+        "bubble",
+        "bubble--brand",
+        "bubble--end",
+        "bubble--error",
+        "bubble--ghost",
+        "bubble--neutral",
+        "bubble--outline",
+        "bubble--start",
+        "bubble__content",
+        "bubble__reactions",
+        "message",
+        "message--end",
+        "message-group",
+        "message-group--end",
+        "message-group__body",
+        "message__avatar",
+        "message__body",
+        "message__footer",
+        "message__header"
+      ],
+      "runtime": []
+    },
     "Meter": {
       "attributes": {},
       "classes": [

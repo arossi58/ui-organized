@@ -221,6 +221,7 @@ const preview: Preview = {
             "Disclosure",
             "Feedback",
             "Data Display",
+            "Chat",
             "Charts",
             "Layout",
             "Blocks",
