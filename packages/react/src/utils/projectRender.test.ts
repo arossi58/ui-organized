@@ -72,8 +72,9 @@ describe("every render-prop trigger routes through projectRender", () => {
     const offenders: string[] = [];
     for (const file of tsxFiles()) {
       const src = readFileSync(file, "utf8");
-      // Only components that also accept `children` can drop them.
-      if (!/\{ render, children,/.test(src)) continue;
+      // Every file, not only those that destructure `children` next to
+      // `render`: a component that leaves `children` in `...props` drops them
+      // just the same, which is how CollapsibleTrigger escaped this check.
       for (const [i, line] of src.split("\n").entries()) {
         if (/^\s*\{render\}\s*$/.test(line)) offenders.push(`${file}:${i + 1}`);
       }
@@ -81,7 +82,7 @@ describe("every render-prop trigger routes through projectRender", () => {
     expect(offenders, "use projectRender(render, children, name) instead").toEqual([]);
   });
 
-  it("covers all twelve known triggers", () => {
+  it("covers all fourteen known render props", () => {
     const found = tsxFiles()
       .flatMap((f) => [
         ...readFileSync(f, "utf8").matchAll(/projectRender\(render, children, "(\w+)"\)/g),
@@ -90,6 +91,8 @@ describe("every render-prop trigger routes through projectRender", () => {
       .sort();
     expect(found).toEqual([
       "AlertDialogTrigger",
+      "CollapsibleContent",
+      "CollapsibleTrigger",
       "DialogClose",
       "DialogTrigger",
       "DrawerClose",

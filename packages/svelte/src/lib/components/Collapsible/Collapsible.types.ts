@@ -42,7 +42,10 @@ export interface CollapsibleTriggerProps
   extends ArkForwardable<Omit<HTMLButtonAttributes, "class" | "value">> {
   class?: string;
   children?: Snippet;
-  /** Project the trigger onto a custom element instead of rendering a button. */
+  /**
+   * Project the trigger onto a custom element instead of rendering a button.
+   * The element keeps its own look: the trigger's classes are not added to it.
+   */
   asChild?: Snippet<[CollapsibleTriggerPropsFn]>;
 }
 

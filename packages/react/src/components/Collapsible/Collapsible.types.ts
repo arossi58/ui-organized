@@ -19,7 +19,12 @@ export interface CollapsibleProps
 /** Toggle button. Pass `render` to project a custom element (mapped to `asChild`). */
 export interface CollapsibleTriggerProps
   extends React.ComponentPropsWithoutRef<"button"> {
-  /** Project the trigger onto a custom element instead of the default `<button>`. */
+  /**
+   * Project the trigger onto a custom element instead of the default `<button>`.
+   * The element keeps its own look: the trigger adds its behaviour and ARIA but
+   * not its classes. `children` become the element's content, unless it has
+   * its own.
+   */
   render?: React.ReactElement;
 }
 

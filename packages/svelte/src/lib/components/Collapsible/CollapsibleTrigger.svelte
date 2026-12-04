@@ -1,4 +1,12 @@
-<!-- Button that toggles the panel. Pass `asChild` to project a custom element. -->
+<!--
+  Button that toggles the panel. Pass `asChild` to project a custom element.
+
+  A projected element keeps its own look: it gets the trigger's behaviour and
+  ARIA and the caller's class, but not the trigger's classes, as in React.
+  `.collapsible__trigger` strips a background and padding, and
+  `text-emphasis-body-large` outranks a Button's text class, so a projected
+  Button used to lose its look.
+-->
 <script lang="ts">
   import { Collapsible as ArkCollapsible } from "@ark-ui/svelte";
   import { clsx } from "clsx";
@@ -17,7 +25,7 @@
 </script>
 
 {#if project}
-  <ArkCollapsible.Trigger class={triggerClass} {...rest}>
+  <ArkCollapsible.Trigger class={className} {...rest}>
     {#snippet asChild(props)}{@render project(props)}{/snippet}
   </ArkCollapsible.Trigger>
 {:else}
