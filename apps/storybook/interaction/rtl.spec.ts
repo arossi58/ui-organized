@@ -159,6 +159,19 @@ for (const dir of DIRS) {
   );
 
   storyTest(
+    "components-navigation-menubar--inspect",
+    `${dir}: the arrow that points along the line moves to the next menu`,
+    async (page) => {
+      // Three menus, so the next one is not also the one a wrap would reach.
+      const triggers = page.locator("[data-menubar-item]");
+      await triggers.first().focus();
+      await page.keyboard.press(dir === "rtl" ? "ArrowLeft" : "ArrowRight");
+      await expect(triggers.nth(1)).toBeFocused();
+    },
+    { dir },
+  );
+
+  storyTest(
     "components-feedback-toast--with-action",
     `${dir}: a toast lands in the end corner, and reads in the page's direction`,
     async (page) => {

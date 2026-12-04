@@ -119,6 +119,27 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: ["#mount"],
   },
+  {
+    /**
+     * Under rtl the indicators run right to left, so ArrowLeft is the next
+     * page. Without `loop` a left-to-right reading would go nowhere from the
+     * first page. The slides have to come into view too, which is the track
+     * scrolling the right way under rtl.
+     */
+    component: "Carousel",
+    name: "rtl: ArrowLeft on the indicators moves to the next page",
+    dir: "rtl",
+    props: { slides },
+    steps: [
+      ...settled,
+      { do: "click", target: `${part("carousel", "indicator")}[data-index="0"]` },
+      { do: "awaitFocus", target: `${part("carousel", "indicator")}[data-index="0"]` },
+      { do: "press", key: "ArrowLeft" },
+      { do: "wait", target: `${part("carousel", "indicator")}[data-index="1"][data-current]` },
+      { do: "wait", target: `${part("carousel", "item")}[data-index="1"][data-inview]` },
+    ],
+    regions: ["#mount"],
+  },
 ];
 
 export default scenarios;

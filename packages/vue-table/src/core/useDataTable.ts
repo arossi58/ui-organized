@@ -38,6 +38,7 @@ import {
   type VueTable,
 } from "@tanstack/vue-table";
 import { useVirtualizer } from "@tanstack/vue-virtual";
+import { useDirection } from "@ui-organized/vue";
 import {
   CARD_HEIGHT,
   DEFAULT_PAGE_SIZE,
@@ -200,6 +201,9 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
   // adapter. They are computeds rather than constants so that a table driven by
   // a component's props follows them.
   const label = computed(() => options.label);
+  // The page's direction, from the DirectionProvider: TanStack's pointer
+  // resizing, the arrow keys and the drop sides all turn round under rtl.
+  const direction = useDirection();
   const captionVisible = computed(() => options.captionVisible ?? false);
   const size = computed(() => options.size ?? "md");
   const variant = computed(() => options.variant ?? "default");
@@ -353,6 +357,7 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
       rowCount: options.rowCount,
       filterTypes: filterTypes.value,
       catalogue: catalogue.value,
+      dir: direction.value,
     }),
   );
 
@@ -786,6 +791,7 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
         multiSelect: selectionMode.value === "multiple",
         reorderable:
           Boolean(column) && cursor.row < 0 && reorderActive.value && isMovable(column!.id),
+        dir: direction.value,
       },
       {
         key: event.key,

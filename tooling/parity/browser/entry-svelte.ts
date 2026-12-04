@@ -10,11 +10,14 @@ import "@ui-organized/svelte/styles.css";
 import "@ui-organized/svelte-table/styles";
 // The charts, the same way: their own stylesheet, after the library's.
 import "@ui-organized/svelte-charts/styles";
-import { caseFromUrl, mountPoint, signalReady } from "./harness.js";
+import { applyDirection, caseFromUrl, mountPoint, signalReady } from "./harness.js";
+import RtlFixture from "./fixtures/RtlFixture.svelte";
 import { specFor } from "./specs.js";
 
-const { component, props } = caseFromUrl();
+const { component, props, dir } = caseFromUrl();
+applyDirection(dir);
 const fixture = specFor(component).svelte;
 if (!fixture) throw new Error(`parity harness: Svelte has no ${component} — the scenario should skip it`);
-mount(fixture as never, { target: mountPoint(), props });
+if (dir === "rtl") mount(RtlFixture, { target: mountPoint(), props: { fixture: fixture as never, props } });
+else mount(fixture as never, { target: mountPoint(), props });
 signalReady();

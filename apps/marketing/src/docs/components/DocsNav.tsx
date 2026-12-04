@@ -58,6 +58,7 @@ export const FIXED_LINKS = [
   { to: "/docs/theming", label: "Theming" },
   { to: "/docs/foundations/color", label: "Color" },
   { to: "/docs/foundations/typography", label: "Typography" },
+  { to: "/docs/foundations/right-to-left", label: "Right-to-left" },
   { to: "/docs/foundations/changelog", label: "Changelog" },
   { to: "/docs/foundations/quality", label: "Quality" },
 ] as const;
