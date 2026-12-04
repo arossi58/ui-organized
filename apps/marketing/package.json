@@ -20,6 +20,7 @@
     "@ui-organized/code-connect": "workspace:*",
     "@ui-organized/react": "workspace:*",
     "@ui-organized/react-charts": "workspace:*",
+    "@ui-organized/react-blocks": "workspace:*",
     "@ui-organized/react-table": "workspace:*",
     "@ui-organized/schema": "workspace:*",
     "@ui-organized/storybook-inspector": "workspace:*",

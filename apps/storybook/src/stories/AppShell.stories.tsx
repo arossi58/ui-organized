@@ -15,6 +15,7 @@ import {
   Sidebar,
   Stat,
 } from "@ui-organized/react";
+import { UIOrganizedBrand } from "../brand";
 
 const meta: Meta<typeof AppShell> = {
   title: "Components/Layout/AppShell",
@@ -43,7 +44,7 @@ const meta: Meta<typeof AppShell> = {
 export default meta;
 type Story = StoryObj<typeof AppShell>;
 
-const logo = <span className="text-strong-body-large">Acme</span>;
+const logo = <UIOrganizedBrand size={28} textClassName="text-strong-body-large" />;
 
 const header = (
   <AppHeader

@@ -55,6 +55,11 @@ export interface FrameworkSetup {
   table: { install: string; styles: string; stylesLanguage?: string };
   /** The charts' install and stylesheet, as `examples/*charts-smoke` set them up. */
   charts: { install: string; styles: string; stylesLanguage?: string; note?: string };
+  /**
+   * The marketing blocks' install and stylesheet, as `examples/blocks-smoke`
+   * sets them up. React only for now (BLOCKS.md), so absent for the others.
+   */
+  blocks?: { install: string; styles: string };
 }
 
 const TOKENS_WHY =
@@ -148,6 +153,10 @@ export default function App() {
     charts: {
       install: `npm install @ui-organized/react-charts`,
       styles: `import '@ui-organized/react-charts/styles'   // after the component styles`,
+    },
+    blocks: {
+      install: `npm install @ui-organized/react-blocks`,
+      styles: `import '@ui-organized/react-blocks/styles'   // after the component styles`,
     },
   },
 

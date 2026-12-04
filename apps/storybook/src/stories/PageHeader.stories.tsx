@@ -182,3 +182,29 @@ export const Sections: Story = {
     </div>
   ),
 };
+
+/**
+ * The marketing size: an eyebrow naming the topic, a display title and a wider
+ * description. Marketing blocks scale its title down in narrow containers.
+ */
+export const Marketing: Story = {
+  render: () => (
+    <div style={{ display: "flex", flexDirection: "column", gap: 48, maxWidth: 960 }}>
+      <SectionHeader
+        eyebrow="Features"
+        title="Everything a small team needs"
+        description="Plan the week, share the work and see what shipped, all in one place."
+        size="lg"
+      />
+      <SectionHeader
+        eyebrow="Pricing"
+        title="Plans that grow with you"
+        description="Start free, then pay for the seats you use."
+        size="lg"
+        align="center"
+        actions={<Button>Start free</Button>}
+      />
+      <SectionHeader eyebrow="Orders" title="Recent orders" description="The last 30 days." />
+    </div>
+  ),
+};

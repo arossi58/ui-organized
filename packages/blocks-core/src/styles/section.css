@@ -1,0 +1,61 @@
+/*
+ * Section: a full-width band with a surface, and the size container the blocks
+ * inside it lay out against.
+ *
+ *   section.block-section.block-section--{tone}.block-section--padding-{size}
+ *     div.block-container.block-container--{width}.block-section__inner
+ *
+ * A section cannot query its own width, so the padding sits on the inner
+ * column, which can: it steps up at the `md` breakpoint (45rem, see
+ * BLOCK_BREAKPOINTS). Every value is a spacing token, or a multiple of one, that
+ * `@ui-organized/core`'s contract already has, so no theme needs anything new.
+ */
+
+.block-section {
+  container: block-section / inline-size;
+  display: block;
+  margin: 0;
+  background-color: var(--color-surface-primary);
+  /* Re-declared, not inherited: an inherited colour is the page's computed
+     value, which an inverse section must not keep. */
+  color: var(--color-content-primary);
+}
+
+.block-section--subtle {
+  background-color: var(--color-surface-secondary);
+}
+
+/* `inverse` needs no colours of its own. Its `data-tone="inverse"` attribute
+   matches the inverse rules in every theme stylesheet, which give this element
+   the page's other mode; `--color-surface-primary` above then resolves there. */
+
+.block-section--padding-sm > .block-section__inner {
+  padding-block: var(--spacing-space-08);
+}
+
+.block-section--padding-md > .block-section__inner {
+  padding-block: calc(var(--spacing-space-06) * 2);
+}
+
+.block-section--padding-lg > .block-section__inner {
+  padding-block: var(--spacing-space-16);
+}
+
+@container block-section (min-width: 45rem) {
+  .block-section--padding-sm > .block-section__inner {
+    padding-block: calc(var(--spacing-space-06) * 2);
+  }
+
+  .block-section--padding-md > .block-section__inner {
+    padding-block: var(--spacing-space-16);
+  }
+
+  .block-section--padding-lg > .block-section__inner {
+    padding-block: calc(var(--spacing-space-16) * 1.5);
+  }
+}
+
+/* The inner column's gutter follows the section's width too, from 20px to 32px
+   at md. That rule is Container's (`container.css`): it measures the box the
+   column sits in, which here is the section, so a bare Container between
+   sections lines up with theirs. */

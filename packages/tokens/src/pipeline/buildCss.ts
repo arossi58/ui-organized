@@ -7,6 +7,8 @@
  *   - Semantic defaults on :root (the dark-first values in
  *     `definitions/semantic-color.ts`)
  *   - Per-mode overrides: [data-theme="dark"] { ... } etc.
+ *   - Inverse tone (../tone.ts): when the config has both light and dark,
+ *     one block per mode for `[data-tone="inverse"]` on a page of the other.
  *
  * Returns the generated CSS as a string (no file I/O — callers decide
  * where to write it).
@@ -15,6 +17,7 @@
 import type { TransformResult } from "./transform.js";
 import { semanticColorTokens } from "../definitions/semantic-color.js";
 import { componentTokens } from "../definitions/component-tokens.js";
+import { inverseToneBlock } from "../tone.js";
 
 // ─── CSS property name formatter ──────────────────────────────────────────────
 
@@ -178,6 +181,7 @@ export function buildCss(result: TransformResult): CssBuildResult {
 
   // ── 4. Mode override blocks ───────────────────────────────────────────────
   const modeBlocks: string[] = [];
+  const modeDeclarations: Record<string, string[]> = {};
 
   // :root already carries the dark-first semantic defaults. Every mode still
   // gets its own [data-theme="…"] block so explicit mode switching works.
@@ -196,7 +200,19 @@ export function buildCss(result: TransformResult): CssBuildResult {
       modeBlocks.push(
         declarationsToBlock(declarations, `[data-theme="${modeName}"]`),
       );
+      modeDeclarations[modeName] = declarations;
     }
+  }
+
+  // ── 5. Inverse tone blocks ────────────────────────────────────────────────
+  // After the mode blocks. :root is dark-first, so an inverse section on a page
+  // with no data-theme takes the light colours.
+  const { dark, light } = modeDeclarations;
+  if (dark && light) {
+    modeBlocks.push(
+      inverseToneBlock("dark", dark) + "\n",
+      inverseToneBlock("light", light, { unthemedRoot: true }) + "\n",
+    );
   }
 
   const css = [

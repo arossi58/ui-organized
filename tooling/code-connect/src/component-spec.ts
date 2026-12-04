@@ -77,6 +77,7 @@ export function buildComponentSpec(
   const usage = usageGuideForCodeName(entry.codeName);
   const table = entry.codePath.startsWith("packages/react-table/");
   const charts = entry.codePath.startsWith("packages/react-charts/");
+  const blocks = entry.codePath.startsWith("packages/react-blocks/");
   // The guide carries the real docs slug where one exists — `kebab()` of a
   // codeName is right for all but the components whose page is named after
   // the family rather than the export (`NavItem` → `/docs/navigation`).
@@ -105,7 +106,7 @@ export function buildComponentSpec(
       packageVersion,
       // Includes the icon set: omit it and every icon renders nothing — no
       // library imports an icon package itself.
-      setupImports: setupImportsFor(framework, { table, charts }),
+      setupImports: setupImportsFor(framework, { table, charts, blocks }),
       siteUrl: `${SITE_ORIGIN}/docs/${slug}${framework === "react" ? "" : `?framework=${framework}`}`,
       docUrl: `${SITE_ORIGIN}${aiSpecPath(framework, entry.codeName)}`,
       // The library's own index, not React's, and the number of components: one

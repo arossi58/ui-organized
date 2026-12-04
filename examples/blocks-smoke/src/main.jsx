@@ -1,0 +1,113 @@
+import { createRoot } from "react-dom/client";
+import { Button, SectionHeader } from "@ui-organized/react";
+import {
+  Container,
+  FeatureGrid,
+  Footer,
+  Grid,
+  HeaderNav,
+  Hero,
+  Pricing,
+  Section,
+  SplitSection,
+} from "@ui-organized/react-blocks";
+// The documented import order: tokens, the component library's styles, then
+// the blocks'. The third resolves through @ui-organized/react-blocks' `exports`
+// map to a file that physically lives in @ui-organized/blocks-core's dist.
+import "@ui-organized/tokens/variables.css";
+import "@ui-organized/react/styles";
+import "@ui-organized/react-blocks/styles";
+// An icon set, as every app registers one: Pricing draws its checks with it.
+import "@ui-organized/react/icons/lucide";
+
+const FEATURES = ["Tokens", "Components", "Themes"];
+
+createRoot(document.getElementById("root")).render(
+  <>
+    <HeaderNav
+      brand={<a href="/">Blocks</a>}
+      items={[
+        { label: "Product", links: [{ label: "Reports", href: "/reports" }] },
+        { label: "Pricing", href: "/pricing", current: true },
+      ]}
+      actions={<Button href="/signup">Sign up</Button>}
+    />
+    <main>
+      <Hero
+        title="Ship the page"
+        description="Sections that follow your theme."
+        actions={<Button>Get started</Button>}
+        media={<img src="/screen.png" alt="The product" width={1600} height={900} />}
+      />
+      <FeatureGrid
+        variant="cards"
+        title="Why it helps"
+        items={[
+          { title: "Fast", description: "Ships today.", action: { label: "How", href: "/how" } },
+          { title: "Themed", description: "Follows your tokens." },
+        ]}
+      />
+      <Section aria-labelledby="features">
+        <SectionHeader
+          size="lg"
+          eyebrow="Features"
+          title={<span id="features">Everything in one place</span>}
+        />
+        <Grid columns={3} render={<ul />}>
+          {FEATURES.map((f) => (
+            <li key={f}>{f}</li>
+          ))}
+        </Grid>
+      </Section>
+      <Section tone="inverse" padding="lg" aria-labelledby="cta">
+        <SectionHeader
+          title={<span id="cta">Start today</span>}
+          actions={<Button>Get started</Button>}
+        />
+      </Section>
+      <SplitSection
+        mediaPosition="start"
+        title="See every order"
+        actions={<Button>Start</Button>}
+        media={<img src="/screen.png" alt="The orders screen" width={1200} height={900} />}
+      />
+      <Pricing
+        title="Plans"
+        periods={[
+          { id: "month", label: "Monthly" },
+          { id: "year", label: "Yearly", badge: "Save 20%" },
+        ]}
+        tiers={[
+          {
+            id: "free",
+            name: "Free",
+            price: { amount: "$0" },
+            features: ["One project"],
+            action: { label: "Start free", href: "/signup" },
+          },
+          {
+            id: "pro",
+            name: "Pro",
+            highlighted: true,
+            price: { month: { amount: "$10" }, year: { amount: "$8" } },
+            features: ["Ten projects", "Exports"],
+            action: { label: "Choose Pro", href: "/signup?plan=pro" },
+          },
+        ]}
+      />
+      <Container width="sm" render={<aside />}>
+        Aside
+      </Container>
+    </main>
+    <Footer
+      brand={<strong>Blocks</strong>}
+      tagline="Sections for marketing pages."
+      columns={[
+        { title: "Product", links: [{ label: "Pricing", href: "/pricing" }] },
+        { title: "Company", links: [{ label: "About", href: "/about" }] },
+      ]}
+      legal="© 2026"
+      legalLinks={[{ label: "Privacy", href: "/privacy" }]}
+    />
+  </>,
+);

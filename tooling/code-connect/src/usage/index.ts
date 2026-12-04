@@ -41,6 +41,13 @@ import { attachmentUsage } from "./guides/attachment.js";
 import { kbdUsage } from "./guides/kbd.js";
 import { commandMenuUsage } from "./guides/command-menu.js";
 import { pageHeaderUsage } from "./guides/page-header.js";
+import { sectionUsage } from "./guides/section.js";
+import { splitSectionUsage } from "./guides/split-section.js";
+import { heroUsage } from "./guides/hero.js";
+import { featureGridUsage } from "./guides/feature-grid.js";
+import { pricingUsage } from "./guides/pricing.js";
+import { footerUsage } from "./guides/footer.js";
+import { headerNavUsage } from "./guides/header-nav.js";
 import { descriptionListUsage } from "./guides/description-list.js";
 import { statUsage } from "./guides/stat.js";
 import { itemUsage } from "./guides/item.js";
@@ -142,6 +149,13 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   kbd: kbdUsage,
   "command-menu": commandMenuUsage,
   "page-header": pageHeaderUsage,
+  section: sectionUsage,
+  "split-section": splitSectionUsage,
+  hero: heroUsage,
+  "feature-grid": featureGridUsage,
+  pricing: pricingUsage,
+  footer: footerUsage,
+  "header-nav": headerNavUsage,
   "description-list": descriptionListUsage,
   stat: statUsage,
   item: itemUsage,

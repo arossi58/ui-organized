@@ -199,6 +199,38 @@ function readContract(project: Project, framework: Framework): Contract | undefi
   return undefined;
 }
 
+// ─── 1b. Inverse sections ────────────────────────────────────────────────────
+
+/**
+ * Written out rather than imported: the CLI doesn't depend on
+ * `@ui-organized/tokens`, where `INVERSE_TONE` lives.
+ */
+const INVERSE_TONE = '[data-tone="inverse"]';
+
+/**
+ * A two-mode theme exported before the Theme Builder wrote inverse rules.
+ *
+ * A section marked `data-tone="inverse"` takes the other mode from whichever
+ * stylesheet has inverse rules. The shipped tokens do, so against an old theme
+ * the section silently shows the default palette in the other mode, not the
+ * theme's. A single-mode theme has no other mode to give it, so it isn't asked.
+ */
+export function checkInverseTone(bundle: Bundle): Finding[] {
+  const css = bundle.files.get("theme.css")!;
+  const bothModes = css.includes('[data-theme="light"]') && css.includes('[data-theme="dark"]');
+  if (!bothModes || css.includes(INVERSE_TONE)) return [];
+  return [
+    {
+      severity: "warning",
+      title: "Theme has no inverse-section rules",
+      detail:
+        `theme.css has light and dark blocks but no ${INVERSE_TONE} rules, so an inverse section ` +
+        "(a block with tone=\"inverse\", or any element with that attribute) shows the default palette's other mode " +
+        "instead of yours. Re-export the theme from the Theme Builder to add them.",
+    },
+  ];
+}
+
 // ─── 2. Fonts named but not loadable ─────────────────────────────────────────
 
 /**

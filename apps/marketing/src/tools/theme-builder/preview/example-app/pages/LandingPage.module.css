@@ -1,14 +1,12 @@
-/* mossway.co, the marketing site. Edge to edge under its own sticky header,
-   reflowed on the page container rather than the viewport. */
+/* mossway.co, the marketing site, on the design system's blocks.
+
+   The blocks own the sections: their surfaces, widths, gutters, padding and
+   type steps. This file keeps what is Mossway's own: the wordmark, the hero
+   art, the press strip, the film, the tour's app screens and the reviews.
+   Each piece reflows on the block container it sits in (`block-content`), so
+   it folds with the blocks around it, not with the window. */
 
 .landing {
-  --leaf: color-mix(in oklab, var(--color-status-success) 70%, var(--color-chart-brand));
-  --leaf-light: color-mix(in oklab, var(--leaf) 65%, var(--color-surface-primary));
-  --leaf-deep: color-mix(in oklab, var(--leaf) 80%, var(--color-content-dark));
-  --metal: color-mix(in oklab, var(--color-content-secondary) 80%, var(--color-chart-brand));
-  --pot: color-mix(in oklab, var(--color-surface-primary) 86%, var(--color-chart-brand));
-  --pot-shade: color-mix(in oklab, var(--pot) 80%, var(--color-content-dark));
-  --warm: var(--color-status-caution);
   --tint: color-mix(in oklab, var(--color-interactive-primary-default) 10%, var(--color-surface-secondary));
 
   min-height: 100%;
@@ -19,23 +17,11 @@
   line-height: var(--type-leading-body-large);
 }
 
-/* ── Header ────────────────────────────────────────────────────────────── */
-
-.header {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: color-mix(in oklab, var(--color-surface-primary) 94%, transparent);
-  border-bottom: 1px solid var(--color-border-secondary);
-}
-
-.headerInner {
+/* A plain Section's column: its header over what it introduces. */
+.stack {
   display: flex;
-  align-items: center;
-  gap: var(--spacing-space-08);
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: var(--spacing-space-03) var(--spacing-space-08);
+  flex-direction: column;
+  gap: var(--spacing-space-10);
 }
 
 .wordmark {
@@ -74,64 +60,12 @@
   letter-spacing: -0.01em;
 }
 
-.nav {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.headerCta {
-  flex: none;
-}
-
 /* ── Hero ──────────────────────────────────────────────────────────────── */
 
+/* An image over the Hero's own surface colour: `background-image`, never the
+   shorthand, which would reset that colour. */
 .hero {
-  background:
-    radial-gradient(70% 60% at 85% 10%, color-mix(in oklab, var(--color-interactive-primary-default) 12%, transparent), transparent 70%),
-    var(--color-surface-primary);
-}
-
-.heroInner {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: var(--spacing-space-12);
-  align-items: center;
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: var(--spacing-space-16) var(--spacing-space-08);
-}
-
-.heroText {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--spacing-space-05);
-}
-
-.heroTitle {
-  margin: 0;
-  font-family: var(--type-font-heading);
-  font-size: var(--type-size-display-xlarge);
-  line-height: var(--type-leading-display-xlarge);
-  font-weight: var(--type-weight-heading-heavy);
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-}
-
-.heroSub {
-  max-width: 34rem;
-  margin: 0;
-  color: var(--color-content-secondary);
-  font-size: var(--type-size-heading-small);
-  line-height: var(--type-leading-heading-small);
-  font-weight: var(--type-weight-body-default);
-}
-
-.heroActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-space-03);
-  padding-top: var(--spacing-space-02);
+  background-image: radial-gradient(70% 60% at 85% 10%, color-mix(in oklab, var(--color-interactive-primary-default) 12%, transparent), transparent 70%);
 }
 
 .proof {
@@ -167,7 +101,9 @@
   max-height: 560px;
 }
 
-.scene {
+/* Two classes: the Hero sizes a bare <img> in its media at the image's own
+   aspect ratio, and this one fills the art box instead. */
+.heroArt .scene {
   position: absolute;
   inset: 0;
   display: block;
@@ -233,10 +169,7 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-space-08);
-  max-width: 1160px;
-  box-sizing: border-box;
-  margin: 0 auto;
-  padding: var(--spacing-space-06) var(--spacing-space-08);
+  padding-block: var(--spacing-space-06);
   border-block: 1px solid var(--color-border-secondary);
 }
 
@@ -292,40 +225,6 @@
   letter-spacing: 0.02em;
 }
 
-/* ── Sections ──────────────────────────────────────────────────────────── */
-
-.section {
-  padding-block: var(--spacing-space-16);
-}
-
-.sectionMuted {
-  background: var(--color-surface-secondary);
-}
-
-.sectionInner {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-space-10);
-  max-width: 1160px;
-  margin: 0 auto;
-  padding-inline: var(--spacing-space-08);
-}
-
-/* A marketing section speaks up: the header's app-sized title is scaled to the page. */
-.sectionHeader :global(.section-header__title) {
-  font-size: var(--type-size-display-medium);
-  line-height: var(--type-leading-display-medium);
-  font-weight: var(--type-weight-heading-heavy);
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-
-.sectionHeader :global(.section-header__description) {
-  max-width: 40rem;
-  font-size: var(--type-size-body-large);
-  line-height: var(--type-leading-body-large);
-}
-
 /* ── Film ──────────────────────────────────────────────────────────────── */
 
 .film {
@@ -357,42 +256,17 @@
   pointer-events: none;
 }
 
-.filmLength {
+/* Both labels sit on a pill of the page's surface: the poster is a photo,
+   which doesn't change with the mode, so bare text would vanish on it in one
+   mode or the other. */
+.filmCaption > span {
   padding: var(--spacing-space-005) var(--spacing-space-02);
   border-radius: var(--radius-status);
   background: var(--color-surface-primary);
+}
+
+.filmLength {
   font-variant-numeric: tabular-nums;
-}
-
-/* ── Features ──────────────────────────────────────────────────────────── */
-
-.features {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--spacing-space-10) var(--spacing-space-08);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.feature {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--spacing-space-03);
-}
-
-.featureTitle {
-  margin: var(--spacing-space-02) 0 0;
-  font-family: var(--type-font-heading);
-  font-size: var(--type-size-heading-small);
-  line-height: var(--type-leading-heading-small);
-  font-weight: var(--type-weight-heading-strong);
-}
-
-.featureBody {
-  margin: 0;
-  color: var(--color-content-secondary);
 }
 
 /* ── Tour ──────────────────────────────────────────────────────────────── */
@@ -402,12 +276,12 @@
   margin-inline: auto;
 }
 
-.tourPanel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: var(--spacing-space-12);
+/* Each panel is a Grid of two, the text and the picture on their centres. Two
+   classes, so the margin outweighs the Grid's own reset whichever stylesheet
+   loads last. */
+.tabs .tourPanel {
   align-items: center;
-  padding-top: var(--spacing-space-08);
+  margin-top: var(--spacing-space-08);
 }
 
 .tourText {
@@ -577,89 +451,7 @@
   font-weight: var(--type-weight-body-strong);
 }
 
-/* ── Pricing ───────────────────────────────────────────────────────────── */
-
-.billing {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-space-03);
-  margin-top: calc(-1 * var(--spacing-space-04));
-}
-
-.plans {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--spacing-space-06);
-  align-items: stretch;
-}
-
-/* Card rounds with --border-radius-06; the padding keeps the "Most popular" tag clear of it. */
-.plan {
-  gap: var(--spacing-space-04);
-  padding: max(var(--spacing-space-06), calc(var(--border-radius-06) * 0.3));
-}
-
-.planPopular {
-  outline: 2px solid var(--color-interactive-primary-default);
-  outline-offset: -2px;
-}
-
-.planHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-space-02);
-}
-
-.planName {
-  margin: 0;
-  font-family: var(--type-font-heading);
-  font-size: var(--type-size-heading-medium);
-  line-height: var(--type-leading-heading-medium);
-  font-weight: var(--type-weight-heading-strong);
-}
-
-.planFits {
-  margin: calc(-1 * var(--spacing-space-03)) 0 0;
-  color: var(--color-content-secondary);
-  font-size: var(--type-size-body-medium);
-}
-
-.planPrice {
-  display: flex;
-  align-items: baseline;
-  gap: var(--spacing-space-02);
-  margin: var(--spacing-space-02) 0 0;
-}
-
-.planAmount {
-  font-family: var(--type-font-heading);
-  font-size: var(--type-size-display-medium);
-  line-height: var(--type-leading-display-medium);
-  font-weight: var(--type-weight-heading-heavy);
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-.planPer {
-  color: var(--color-content-secondary);
-}
-
-.planBilling {
-  margin: calc(-1 * var(--spacing-space-03)) 0 0;
-  color: var(--color-content-tertiary);
-  font-size: var(--type-size-body-small);
-}
-
 /* ── Reviews ───────────────────────────────────────────────────────────── */
-
-.quotePair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--spacing-space-06);
-}
 
 .quote {
   display: flex;
@@ -695,63 +487,7 @@
   font-weight: var(--type-weight-heading-default);
 }
 
-/* ── FAQ ───────────────────────────────────────────────────────────────── */
-
-.faq {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: var(--spacing-space-12);
-  align-items: start;
-}
-
-.faqIntro {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-space-08);
-}
-
-.faqIntro :global(.section-footer) {
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.faqList {
-  min-width: 0;
-}
-
 /* ── Newsletter ────────────────────────────────────────────────────────── */
-
-.newsletter {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--spacing-space-08);
-  align-items: center;
-  padding: var(--spacing-space-12);
-  border-radius: var(--border-radius-08);
-  background:
-    radial-gradient(60% 120% at 100% 0%, color-mix(in oklab, var(--color-interactive-primary-default) 22%, transparent), transparent 70%),
-    var(--tint);
-}
-
-.newsletterText {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-space-03);
-}
-
-.newsletterTitle {
-  margin: 0;
-  font-family: var(--type-font-heading);
-  font-size: var(--type-size-heading-large);
-  line-height: var(--type-leading-heading-large);
-  font-weight: var(--type-weight-heading-heavy);
-  letter-spacing: -0.015em;
-}
-
-.newsletterBody {
-  margin: 0;
-  color: var(--color-content-secondary);
-}
 
 .signup {
   display: flex;
@@ -766,144 +502,18 @@
 
 /* ── Footer ────────────────────────────────────────────────────────────── */
 
-.footer {
-  border-top: 1px solid var(--color-border-secondary);
-  background: var(--color-surface-secondary);
-}
-
-.footerInner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: var(--spacing-space-10);
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: var(--spacing-space-12) var(--spacing-space-08) var(--spacing-space-10);
-}
-
-.footerBrand {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--spacing-space-03);
-}
-
-.footerBrand p {
-  max-width: 18rem;
-  margin: 0;
-  color: var(--color-content-secondary);
-  font-size: var(--type-size-body-medium);
-}
-
-.footerNav {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--spacing-space-06);
-}
-
-.footerNav ul {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--spacing-space-02);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.footerHeading {
-  margin: 0 0 var(--spacing-space-03);
-  color: var(--color-content-primary);
-  font-family: var(--type-font-body);
-  font-size: var(--type-size-body-small);
-  line-height: var(--type-leading-body-small);
-  font-weight: var(--type-weight-body-strong);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.footerBottom {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--spacing-space-02);
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: var(--spacing-space-05) var(--spacing-space-08) var(--spacing-space-08);
-  border-top: 1px solid var(--color-border-secondary);
+/* The site's address, at the end of the Footer's legal row. */
+.domain {
   color: var(--color-content-tertiary);
-  font-size: var(--type-size-body-small);
-  line-height: var(--type-leading-body-small);
-}
-
-.footerBottom p {
-  margin: 0;
+  font-size: var(--type-size-body-medium);
+  line-height: var(--type-leading-body-medium);
 }
 
 /* ── Reflow ────────────────────────────────────────────────────────────── */
 
-@container page (max-width: 1080px) {
-  .heroTitle {
-    font-size: var(--type-size-display-large);
-    line-height: var(--type-leading-display-large);
-  }
-
-  .features {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@container page (max-width: 900px) {
-  .heroInner {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--spacing-space-10);
-    padding-block: var(--spacing-space-12);
-  }
-
-  .heroArt {
-    width: 100%;
-    max-width: 520px;
-    aspect-ratio: 5 / 4;
-    margin-inline: auto;
-  }
-
-  .plans {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 480px;
-    width: 100%;
-    margin-inline: auto;
-  }
-
-  .faq {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--spacing-space-08);
-  }
-
-  .newsletter {
-    grid-template-columns: minmax(0, 1fr);
-    padding: max(var(--spacing-space-08), calc(var(--border-radius-08) * 0.3));
-  }
-
-  .footerInner {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@container page (max-width: 760px) {
-  /* The Product panel's two columns need about 420px from where it opens, so
-     it folds to one only on a page too narrow to hold them. */
-  .nav :global(.navigation-menu__content) {
-    --navigation-menu-columns: 1;
-  }
-
-  .tourPanel {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--spacing-space-08);
-  }
-
-  .quotePair {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
+/* A narrow section: the press label stacks over its marquee, and the cards
+   give their quotes more of the width. */
+@container block-content (width < 45rem) {
   .press {
     flex-direction: column;
     align-items: stretch;
@@ -911,66 +521,22 @@
     text-align: center;
   }
 
-  .sectionHeader :global(.section-header__title) {
-    font-size: var(--type-size-heading-large);
-    line-height: var(--type-leading-heading-large);
-  }
-}
-
-@container page (max-width: 680px) {
-  .headerInner {
-    gap: var(--spacing-space-04);
-    padding-inline: var(--spacing-space-05);
-  }
-
-  .headerCta {
-    display: none;
-  }
-
-  .heroInner,
-  .sectionInner,
-  .press,
-  .footerInner,
-  .footerBottom {
-    padding-inline: var(--spacing-space-05);
-  }
-
-  .section {
-    padding-block: var(--spacing-space-12);
-  }
-
-  .heroTitle {
-    font-size: var(--type-size-display-medium);
-    line-height: var(--type-leading-display-medium);
-  }
-
-  .heroSub {
-    font-size: var(--type-size-body-large);
-    line-height: var(--type-leading-body-large);
-  }
-
-  .features {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .signup {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .newsletter {
-    padding: max(var(--spacing-space-06), calc(var(--border-radius-08) * 0.3));
-  }
-
   .quote {
     padding: max(var(--spacing-space-06), calc(var(--border-radius-08) * 0.3));
   }
+}
 
-  .footerNav {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
+/* A narrow hero picture (the Hero's media is a container of its own). */
+@container block-content (width < 30rem) {
   .floatCard {
     font-size: var(--type-size-caption);
+  }
+}
+
+/* A sign-up column too narrow for the field and the button side by side. */
+@container block-content (width < 20rem) {
+  .signup {
+    flex-direction: column;
+    align-items: stretch;
   }
 }

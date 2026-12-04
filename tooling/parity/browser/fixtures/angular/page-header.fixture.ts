@@ -49,6 +49,7 @@ export class PageHeaderFixture {
   template: `
     <div
       uioSectionHeader
+      [eyebrow]="p['eyebrow']"
       [title]="p['title']"
       [description]="p['description']"
       [size]="p['size'] ?? 'md'"

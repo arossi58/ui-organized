@@ -1,0 +1,12 @@
+{
+  "extends": "@ui-organized/tsconfig/base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    // No DOM: blocks-core is class names, constants and CSS. Layout responds to
+    // container queries, so nothing here measures anything.
+    "rootDir": "src"
+  },
+  // `scripts/` is outside the program, as in table-core: the token-contract
+  // generator reaches into core's source by relative path.
+  "include": ["src"]
+}

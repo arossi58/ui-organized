@@ -1,0 +1,52 @@
+/*
+ * Container: a centred column of at most `width`, with a gutter, and the size
+ * container (`block-content`) its children lay out against.
+ *
+ * The width is the content's, not the box's (`content-box`), so the gutter
+ * never eats into it, and `auto` width fills the parent less the gutter.
+ */
+
+.block-container {
+  container: block-content / inline-size;
+  box-sizing: content-box;
+  max-inline-size: var(--block-container-width, 72.5rem);
+  margin-inline: auto;
+  /* The gutter is 20px, and 32px once the box the Container sits in is 45rem
+     wide (BLOCK_BREAKPOINTS.md). A Container can't query its own width, and a
+     bare one between sections has no container around it to query, but a
+     padding percentage is a share of that box's width. So this is a step at
+     45rem: below it the middle term is negative and clamps to 20px, and at or
+     past it the term is at least 100px and clamps to 32px. The 0.01px puts 45rem
+     itself on the upper side, as `min-width: 45rem` does; it is finer than any
+     width a browser lays out, so nothing narrower crosses. A Section's inner
+     column takes the same step, measured on the section, so the two line up. */
+  padding-inline: clamp(
+    var(--spacing-space-05),
+    (100% - 45rem + 0.01px) * 10000,
+    var(--spacing-space-08)
+  );
+}
+
+/* A Container inside another (a narrower column in a section, say) lines up
+   with the outer one's content: the outer gutter already keeps it off the
+   edge. A Section's own column keeps its gutter wherever the Section is, since
+   its surface needs one. */
+.block-container .block-container:not(.block-section__inner) {
+  padding-inline: 0;
+}
+
+.block-container--sm {
+  --block-container-width: 40rem;
+}
+
+.block-container--md {
+  --block-container-width: 60rem;
+}
+
+.block-container--lg {
+  --block-container-width: 72.5rem;
+}
+
+.block-container--full {
+  --block-container-width: none;
+}

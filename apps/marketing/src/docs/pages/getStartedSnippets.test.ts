@@ -177,3 +177,31 @@ describe("the charts step is the chart smokes' setup", () => {
     expect(options.allowedCommonJsDependencies).toEqual(["striptags"]);
   });
 });
+
+/**
+ * The blocks step, against `examples/blocks-smoke`, as the charts step is
+ * against the chart smokes. React is the only library with blocks so far.
+ */
+describe("the blocks step is the blocks smoke's setup", () => {
+  const sheetOf = (snippet: string) => /['"]([^'"]+)['"]/.exec(snippet)![1];
+  const importsOf = (source: string) =>
+    [...source.matchAll(/^import\s+['"]([^'"]+)['"];?$/gm)].map((m) => m[1]);
+
+  it("imports the blocks' stylesheet after the component styles", () => {
+    const blocks = SETUP.react.blocks!;
+    const imports = importsOf(read("examples/blocks-smoke/src/main.jsx"));
+    const at = imports.indexOf("@ui-organized/react/styles");
+    expect(at).toBeGreaterThan(-1);
+    expect(imports[at + 1]).toBe(sheetOf(blocks.styles));
+    const pkg = blocks.install.replace("npm install ", "");
+    expect(
+      Object.keys(JSON.parse(read("examples/blocks-smoke/package.json")).dependencies),
+    ).toContain(pkg);
+  });
+
+  it("is offered only where blocks exist", () => {
+    expect(SETUP.svelte.blocks).toBeUndefined();
+    expect(SETUP.vue.blocks).toBeUndefined();
+    expect(SETUP.angular.blocks).toBeUndefined();
+  });
+});

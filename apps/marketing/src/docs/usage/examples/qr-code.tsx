@@ -1,4 +1,5 @@
-import { Icon, QRCode } from "@ui-organized/react";
+import { QRCode } from "@ui-organized/react";
+import { UIOrganizedLogo } from "../../../../../storybook/src/brand";
 import type { UsageExampleSet } from "./types";
 
 const SHORT = "https://example.com/setup";
@@ -29,7 +30,7 @@ export const qrCodeExamples: UsageExampleSet = {
         size="sm"
         variant="framed"
         errorCorrection="H"
-        overlay={<Icon name="star" size={16} />}
+        overlay={<UIOrganizedLogo size={20} />}
       />
     ),
     // At low correction the logo hides modules the scanner cannot rebuild.
@@ -39,7 +40,7 @@ export const qrCodeExamples: UsageExampleSet = {
         size="sm"
         variant="framed"
         errorCorrection="L"
-        overlay={<Icon name="star" size={16} />}
+        overlay={<UIOrganizedLogo size={20} />}
       />
     ),
   },

@@ -1,0 +1,49 @@
+/*
+ * Grid: equal columns that step up with the `block-content` container it sits
+ * in (a Section's inner column, or a Container), never with the viewport.
+ *
+ *   columns  below sm  sm (30rem)  md (45rem)  lg (60rem)
+ *   1        1         1           1           1
+ *   2        1         1           2           2
+ *   3        1         2           3           3
+ *   4        1         2           2           4
+ *
+ * Outside a block container there is nothing to query, so it stays one column.
+ * It may render as a list (`render={<ul />}`), hence the list reset.
+ */
+
+.block-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-space-06);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-grid--gap-lg {
+  gap: var(--spacing-space-08);
+}
+
+@container block-content (min-width: 30rem) {
+  .block-grid--cols-3,
+  .block-grid--cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container block-content (min-width: 45rem) {
+  .block-grid--cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .block-grid--cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container block-content (min-width: 60rem) {
+  .block-grid--cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

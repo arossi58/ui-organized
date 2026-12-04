@@ -131,6 +131,9 @@ export class UioSectionHeaderActions {}
   standalone: true,
   template: `
     <div class="section-header__heading">
+      @if (eyebrow(); as text) {
+        <p [class]="eyebrowClass()">{{ text }}</p>
+      }
       @switch (headingLevel()) {
         @case (1) {
           <h1 [class]="titleClass()">{{ title() }}</h1>
@@ -160,6 +163,8 @@ export class UioSectionHeaderActions {}
   host: { "[class]": "hostClass()", "[attr.title]": "null" },
 })
 export class UioSectionHeader {
+  /** A word or two above the title naming the section's topic, such as "Pricing". */
+  readonly eyebrow = input<string | undefined>(undefined);
   readonly title = input.required<string>();
   readonly description = input<string | undefined>(undefined);
   readonly size = input<SectionHeaderSize>("md");
@@ -170,6 +175,9 @@ export class UioSectionHeader {
 
   protected readonly hostClass = computed(() =>
     sectionHeaderStyles({ size: this.size(), align: this.align(), divided: this.divided() }),
+  );
+  protected readonly eyebrowClass = computed(() =>
+    clsx("section-header__eyebrow", SECTION_HEADER_TEXT_CLASS[this.size()].eyebrow),
   );
   protected readonly titleClass = computed(() =>
     clsx("section-header__title", SECTION_HEADER_TEXT_CLASS[this.size()].title),

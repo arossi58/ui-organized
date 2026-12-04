@@ -1,0 +1,108 @@
+import { describe, expect, it } from "vitest";
+import {
+  BLOCK_SECTION_INNER_CLASS,
+  blockContainerStyles,
+  blockFeatureGridStyles,
+  blockFooterStyles,
+  blockGridStyles,
+  blockHeaderNavStyles,
+  blockHeroStyles,
+  blockPricingStyles,
+  blockSectionStyles,
+  blockSplitStyles,
+  blockToneAttributes,
+  featureSpanClass,
+  pricingColumns,
+} from "./styles.js";
+
+describe("block class contract", () => {
+  it("defaults a section to the default tone and md padding", () => {
+    expect(blockSectionStyles()).toBe(
+      "block-section block-section--default block-section--padding-md",
+    );
+  });
+
+  it("names every tone and padding", () => {
+    expect(blockSectionStyles({ tone: "inverse", padding: "lg" })).toBe(
+      "block-section block-section--inverse block-section--padding-lg",
+    );
+    expect(blockSectionStyles({ tone: "subtle", padding: "none" })).toContain(
+      "block-section--subtle",
+    );
+  });
+
+  it("defaults a container to lg", () => {
+    expect(blockContainerStyles()).toBe("block-container block-container--lg");
+    expect(blockContainerStyles({ width: "full" })).toBe("block-container block-container--full");
+  });
+
+  it("defaults a grid to three columns and the md gap", () => {
+    expect(blockGridStyles()).toBe("block-grid block-grid--cols-3 block-grid--gap-md");
+    expect(blockGridStyles({ columns: 2, gap: "lg" })).toBe(
+      "block-grid block-grid--cols-2 block-grid--gap-lg",
+    );
+  });
+
+  it("defaults a split to the media at the end, centred", () => {
+    expect(blockSplitStyles()).toBe("block-split block-split--media-end block-split--align-center");
+    expect(blockSplitStyles({ mediaPosition: "top", align: "start" })).toBe(
+      "block-split block-split--media-top block-split--align-start",
+    );
+  });
+
+  it("defaults a hero to centred", () => {
+    expect(blockHeroStyles()).toBe("block-hero block-hero--center");
+    expect(blockHeroStyles({ align: "start" })).toBe("block-hero block-hero--start");
+  });
+
+  it("defaults a feature grid to plain items aligned to the start", () => {
+    expect(blockFeatureGridStyles()).toBe(
+      "block-feature-grid block-feature-grid--plain block-feature-grid--align-start",
+    );
+  });
+
+  it("clamps a bento span to the grid's columns and drops a one-cell span", () => {
+    expect(featureSpanClass(undefined, 3)).toBeUndefined();
+    expect(featureSpanClass({}, 3)).toBeUndefined();
+    expect(featureSpanClass({ columns: 2 }, 3)).toBe("block-feature--span-2");
+    expect(featureSpanClass({ columns: 4 }, 3)).toBe("block-feature--span-3");
+    expect(featureSpanClass({ columns: 4 }, 2)).toBe("block-feature--span-2");
+    expect(featureSpanClass({ columns: 2 }, 1)).toBeUndefined();
+    expect(featureSpanClass({ rows: 2 }, 3)).toBe("block-feature--rows-2");
+    expect(featureSpanClass({ columns: 2, rows: 2 }, 4)).toBe(
+      "block-feature--span-2 block-feature--rows-2",
+    );
+  });
+
+  it("defaults pricing to a centred heading", () => {
+    expect(blockPricingStyles()).toBe("block-pricing block-pricing--align-center");
+    expect(blockPricingStyles({ align: "start" })).toBe("block-pricing block-pricing--align-start");
+  });
+
+  it("gives pricing a column per tier, from one to four", () => {
+    expect([0, 1, 2, 3, 4, 5, 2.5].map(pricingColumns)).toEqual([1, 1, 2, 3, 4, 4, 2]);
+  });
+
+  it("defaults a footer to columns", () => {
+    expect(blockFooterStyles()).toBe("block-footer block-footer--columns");
+    expect(blockFooterStyles({ variant: "simple" })).toBe("block-footer block-footer--simple");
+  });
+
+  it("defaults a header nav to collapsing below md, not sticky", () => {
+    expect(blockHeaderNavStyles()).toBe("block-header-nav block-header-nav--collapse-md");
+    expect(blockHeaderNavStyles({ collapseBelow: "lg", sticky: true })).toBe(
+      "block-header-nav block-header-nav--collapse-lg block-header-nav--sticky",
+    );
+  });
+
+  it("names the inner column", () => {
+    expect(BLOCK_SECTION_INNER_CLASS).toBe("block-section__inner");
+  });
+
+  it("sets the tokens' inverse attribute for inverse only", () => {
+    expect(blockToneAttributes("inverse")).toEqual({ "data-tone": "inverse" });
+    expect(blockToneAttributes("subtle")).toEqual({});
+    expect(blockToneAttributes("default")).toEqual({});
+    expect(blockToneAttributes(undefined)).toEqual({});
+  });
+});

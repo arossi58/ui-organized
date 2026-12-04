@@ -1,0 +1,265 @@
+/*
+ * Pricing: a heading, an optional period switch, and a card per tier.
+ *
+ *   section.block-section.block-pricing.block-pricing--align-{align}
+ *     div.block-section__inner
+ *       div.block-pricing__layout
+ *         SectionHeader (lg)                          (if a title)
+ *         div.block-pricing__period                   (two or more periods)
+ *           SegmentedControl
+ *           span.tag                                  (the period's badge, if any)
+ *         ul.block-grid.block-grid--cols-{n}.block-pricing__tiers
+ *           li.block-pricing__tier[.block-pricing__tier--highlighted]
+ *             div.card.block-pricing__card            (card--elevated when highlighted)
+ *               div.block-pricing__header
+ *                 div.block-pricing__name-row
+ *                   h3.block-pricing__name
+ *                   span.tag                          (the tier's badge, if any)
+ *                 p.block-pricing__description        (if any)
+ *               div.block-pricing__price              (if the period has one)
+ *                 p.block-pricing__amount-row
+ *                   span.block-pricing__amount
+ *                   span.block-pricing__unit          (if any)
+ *                 p.block-pricing__note               (if any)
+ *               div.block-pricing__features           (if any)
+ *                 hr.divider
+ *                 ul.block-pricing__feature-list
+ *                   li.block-pricing__feature
+ *                     span.block-pricing__check > svg
+ *               div.block-pricing__action
+ *         div.block-pricing__footer                   (if any)
+ */
+
+.block-pricing__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+}
+
+.block-pricing__period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-03);
+}
+
+.block-pricing--align-center .block-pricing__period {
+  justify-content: center;
+}
+
+/* ─── tiers ────────────────────────────────────────────────────────────── */
+
+.block-pricing__tiers {
+  justify-content: start;
+}
+
+.block-pricing--align-center .block-pricing__tiers {
+  justify-content: center;
+}
+
+.block-pricing__tier {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+/* The Card fills its cell, so a row of tiers shares one height and the
+   buttons at their feet line up; the rows below line up the rest. Two
+   classes, to beat Card's padding classes in either import order. */
+.block-pricing .block-pricing__card {
+  flex: 1;
+  gap: var(--spacing-space-06);
+  padding: var(--spacing-space-06);
+}
+
+/* The raised tier's edge. An elevated Card has a shadow and no border, and on
+   a dark surface the shadow doesn't show, so without this the card would melt
+   into the section. It also keeps the raised card's contents level with its
+   neighbours', which have a 1px border, and gives it an outline in forced
+   colours, where shadows are dropped. */
+.block-pricing__tier--highlighted > .block-pricing__card {
+  border: 1px solid var(--color-interactive-primary-default);
+}
+
+.block-pricing__header,
+.block-pricing__price,
+.block-pricing__features {
+  display: flex;
+  flex-direction: column;
+}
+
+.block-pricing__header {
+  gap: var(--spacing-space-03);
+}
+
+.block-pricing__name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-space-03);
+}
+
+.block-pricing__name,
+.block-pricing__description,
+.block-pricing__amount-row,
+.block-pricing__note {
+  margin: 0;
+}
+
+.block-pricing__description,
+.block-pricing__unit,
+.block-pricing__note {
+  color: var(--color-content-secondary);
+}
+
+.block-pricing__price {
+  gap: var(--spacing-space-02);
+}
+
+.block-pricing__amount-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing-space-02);
+}
+
+.block-pricing__features {
+  gap: var(--spacing-space-06);
+}
+
+.block-pricing__feature-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-03);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-pricing__feature {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-space-03);
+}
+
+/* One line tall, so the check centres on a feature's first line however many
+   it wraps to. */
+.block-pricing__check {
+  display: flex;
+  flex: none;
+  align-items: center;
+  block-size: 1lh;
+  color: var(--color-interactive-tertiary-default);
+}
+
+/* Last in the card and pushed to its foot. The button stretches across it. */
+.block-pricing__action {
+  display: flex;
+  flex-direction: column;
+  margin-block-start: auto;
+}
+
+/* ─── rows ─────────────────────────────────────────────────────────────────
+ * Each tier, and the Card in it, is a subgrid of rows that the list shares:
+ * the header, the price, the features and the button. A row is as tall as its
+ * tallest tier, so a description that wraps to two lines moves every tier's
+ * price down with it, and the prices, the dividers and the buttons stay level
+ * along the row. Each part names its row, so a tier with no price for the
+ * period leaves that row empty rather than pulling its features up.
+ *
+ * The rows are spaced by the list's own gap (`normal` in a subgrid), which is
+ * also what separates tiers that stack. A part that no tier has gets no row,
+ * since an empty row would still cost a gap.
+ *
+ * The padding is on the parts, not the Card: Firefox leaves a subgrid's own
+ * padding out of the row sizes, so a padded Card came out 48px short of its
+ * contents. Without subgrid the Card stays the flex column above: its button
+ * at its foot, its price free.
+ */
+@supports (grid-template-rows: subgrid) {
+  .block-pricing__tier {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: normal;
+  }
+
+  .block-pricing .block-pricing__card {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+    row-gap: normal;
+    padding: 0;
+  }
+
+  .block-pricing__header,
+  .block-pricing__price,
+  .block-pricing__features,
+  .block-pricing__action {
+    padding-inline: var(--spacing-space-06);
+  }
+
+  .block-pricing__header {
+    grid-row: 1;
+    padding-block-start: var(--spacing-space-06);
+  }
+
+  .block-pricing__price {
+    grid-row: 2;
+  }
+
+  .block-pricing__features {
+    grid-row: 3;
+  }
+
+  /* The last row, however many there are. */
+  .block-pricing__action {
+    grid-row: -2;
+    margin-block-start: 0;
+    padding-block-end: var(--spacing-space-06);
+  }
+
+  .block-pricing__tiers:not(:has(.block-pricing__features)) > .block-pricing__tier,
+  .block-pricing__tiers:not(:has(.block-pricing__price)) > .block-pricing__tier {
+    grid-row: span 3;
+  }
+
+  .block-pricing__tiers:not(:has(.block-pricing__price)) .block-pricing__features {
+    grid-row: 2;
+  }
+
+  .block-pricing__tiers:not(:has(.block-pricing__price, .block-pricing__features))
+    > .block-pricing__tier {
+    grid-row: span 2;
+  }
+}
+
+/* ─── columns ──────────────────────────────────────────────────────────────
+ * The tiers are a Grid of one column per tier (`pricingColumns`). Grid would
+ * show three tiers two to a row from sm, leaving the third alone, so two and
+ * three tiers (and one) stay in a single column, at most 32rem wide, until
+ * they all fit side by side. Four tiers keep Grid's two-by-two.
+ */
+
+@container block-content (min-width: 30rem) {
+  .block-pricing__tiers.block-grid--cols-1,
+  .block-pricing__tiers.block-grid--cols-2,
+  .block-pricing__tiers.block-grid--cols-3 {
+    grid-template-columns: minmax(0, 32rem);
+  }
+}
+
+@container block-content (min-width: 45rem) {
+  .block-pricing__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  .block-pricing__tiers.block-grid--cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 32rem));
+  }
+
+  .block-pricing__tiers.block-grid--cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

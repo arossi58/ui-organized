@@ -1,0 +1,175 @@
+/*
+ * Footer: the brand, the site's links, and a legal row.
+ *
+ *   footer.block-section.block-footer.block-footer--{variant}
+ *     div.block-section__inner
+ *       div.block-footer__layout
+ *         div.block-footer__top                       (if a brand or links)
+ *           div.block-footer__brand                   (if a brand, tagline or newsletter)
+ *             div.block-footer__logo                  (the brand slot)
+ *             p.block-footer__tagline
+ *             div.block-footer__newsletter            (a slot)
+ *           nav.block-footer__nav
+ *             div.block-footer__columns               (columns)
+ *               div.block-footer__column
+ *                 h2.block-footer__column-title
+ *                 ul.block-footer__list > li > a.btn--link-neutral
+ *             ul.block-footer__list.block-footer__links    (simple)
+ *         div.block-footer__bottom                    (if legal text, legal links or social)
+ *           p.block-footer__legal
+ *           ul.block-footer__list.block-footer__legal-links
+ *           div.block-footer__social                  (a slot)
+ */
+
+.block-footer__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+}
+
+/* ─── top: the brand and the nav ───────────────────────────────────────── */
+
+.block-footer__top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+}
+
+.block-footer__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-05);
+  min-inline-size: 0;
+}
+
+.block-footer__logo {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-03);
+}
+
+.block-footer__tagline {
+  max-inline-size: 24rem;
+  margin: 0;
+  color: var(--color-content-secondary);
+}
+
+.block-footer__newsletter {
+  inline-size: 100%;
+  max-inline-size: 24rem;
+}
+
+.block-footer__nav {
+  min-inline-size: 0;
+}
+
+.block-footer__list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-03);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Columns of links, as many to a row as fit at 8rem or wider: two on a phone,
+   and all of them once the nav is wide enough. `min()` keeps a single column
+   from overflowing a nav narrower than 8rem. */
+.block-footer__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  gap: var(--spacing-space-08) var(--spacing-space-06);
+}
+
+.block-footer__column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+  min-inline-size: 0;
+}
+
+.block-footer__column-title {
+  margin: 0;
+}
+
+/* `simple`: one row of links, wrapping. */
+.block-footer__links {
+  flex-direction: row;
+  flex-wrap: wrap;
+  column-gap: var(--spacing-space-06);
+}
+
+/* ─── bottom: the legal row ────────────────────────────────────────────── */
+
+.block-footer__bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-05);
+}
+
+/* Ruled off from the brand and links when there are any above it. */
+.block-footer__top + .block-footer__bottom {
+  padding-block-start: var(--spacing-space-08);
+  border-block-start: 1px solid var(--color-border-primary);
+}
+
+.block-footer__legal {
+  margin: 0;
+  color: var(--color-content-secondary);
+}
+
+.block-footer__legal-links {
+  flex-direction: row;
+  flex-wrap: wrap;
+  column-gap: var(--spacing-space-06);
+}
+
+.block-footer__social {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02);
+}
+
+/* ─── md: the nav beside the brand, the legal row on one line ──────────── */
+
+@container block-content (min-width: 45rem) {
+  .block-footer__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  .block-footer--columns .block-footer__top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--spacing-space-08);
+  }
+
+  /* Without a brand, the columns take the whole row. */
+  .block-footer--columns .block-footer__top > .block-footer__nav:only-child {
+    grid-column: 1 / -1;
+  }
+
+  .block-footer--simple .block-footer__top {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .block-footer--simple .block-footer__links {
+    justify-content: flex-end;
+  }
+
+  .block-footer__bottom {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--spacing-space-08);
+  }
+
+  .block-footer__social {
+    margin-inline-start: auto;
+  }
+}

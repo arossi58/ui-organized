@@ -10,6 +10,17 @@ export {
   type ThemePreference,
   type InitThemeOptions,
 } from "./theme.js";
+export {
+  INVERSE_TONE,
+  oppositeMode,
+  inverseToneSelector,
+  inverseToneBlock,
+  inverseToneBlocks,
+  modeOverrideSelector,
+  type ColorMode,
+  type InverseToneSelectorOptions,
+  type InverseToneBlocksOptions,
+} from "./tone.js";
 export { transformConfig, type TransformResult } from "./pipeline/transform.js";
 export { buildCss, type CssBuildResult } from "./pipeline/buildCss.js";
 export { semanticColorTokens } from "./definitions/semantic-color.js";

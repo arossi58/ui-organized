@@ -1,0 +1,48 @@
+// One stylesheet import for consumers: tsup inlines blocks-core's stylesheet
+// into this package's dist/index.css (see tsup.config.ts).
+import "@ui-organized/blocks-core/styles";
+
+export { Section, type SectionProps } from "./components/Section/index.js";
+export { Container, type ContainerProps } from "./components/Container/index.js";
+export { Grid, type GridProps } from "./components/Grid/index.js";
+export { SplitSection, type SplitSectionProps } from "./components/SplitSection/index.js";
+export { Hero, type HeroProps } from "./components/Hero/index.js";
+export {
+  FeatureGrid,
+  type FeatureGridProps,
+  type FeatureItem,
+} from "./components/FeatureGrid/index.js";
+export {
+  Pricing,
+  type PricingAction,
+  type PricingPeriod,
+  type PricingPrice,
+  type PricingProps,
+  type PricingTier,
+} from "./components/Pricing/index.js";
+export { Footer, type FooterColumn, type FooterProps } from "./components/Footer/index.js";
+export {
+  HeaderNav,
+  type HeaderNavGroup,
+  type HeaderNavItem,
+  type HeaderNavLink,
+  type HeaderNavProps,
+} from "./components/HeaderNav/index.js";
+export { BLOCK_BREAKPOINTS, BLOCK_WIDTHS } from "@ui-organized/blocks-core";
+export type {
+  BlockAlign,
+  BlockFeatureSpan,
+  BlockFeatureVariant,
+  BlockFooterVariant,
+  BlockHeaderNavCollapse,
+  BlockGridColumns,
+  BlockGridGap,
+  BlockHeadingProps,
+  BlockLink,
+  BlockMediaPosition,
+  BlockPadding,
+  BlockSectionProps,
+  BlockTone,
+  BlockWidth,
+  RenderLink,
+} from "./types.js";

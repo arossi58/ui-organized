@@ -1,0 +1,137 @@
+/*
+ * HeaderNav: the bar across the top of a page. Its links are a NavigationMenu
+ * where the bar has room, and a Sheet behind a menu button where it hasn't.
+ *
+ *   header.block-section.block-header-nav.block-header-nav--collapse-{md|lg}
+ *          [.block-header-nav--sticky]
+ *     div.block-section__inner
+ *       div.block-header-nav__bar
+ *         div.block-header-nav__brand
+ *         div.block-header-nav__menu > nav.navigation-menu      (wide)
+ *         div.block-header-nav__actions[.--fold]                 (wide)
+ *         span.block-header-nav__toggle > button.btn            (narrow)
+ *
+ *   div.sheet__popup.block-header-nav__sheet                   (portalled)
+ *     h2.dialog__title
+ *     nav.block-header-nav__sheet-nav
+ *       ul.block-header-nav__sheet-links > li > a.btn--ghost   (a run of links)
+ *       div.accordion                                          (a run of groups)
+ *     div.sheet__footer.block-header-nav__sheet-actions        (the actions)
+ *
+ * The collapse is CSS alone: the menu and the actions swap with the toggle at
+ * the container breakpoint, so the server's markup is right at every width.
+ * Without items there is no toggle, and the actions never fold.
+ */
+
+/* Over the sections after it, sticky or not. Every block section is a size
+   container, and containment makes each its own stacking context, so without
+   a z-index here the next section would paint over an open panel. */
+.block-header-nav {
+  --block-header-nav-z-index: 10;
+
+  position: relative;
+  z-index: var(--block-header-nav-z-index);
+  border-block-end: 1px solid var(--color-border-primary);
+}
+
+.block-header-nav--sticky {
+  position: sticky;
+  inset-block-start: 0;
+}
+
+.block-header-nav__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-06);
+  min-block-size: 4rem;
+  padding-block: var(--spacing-space-03);
+}
+
+.block-header-nav__brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--spacing-space-03);
+}
+
+.block-header-nav__menu {
+  display: none;
+  min-inline-size: 0;
+}
+
+/* The actions sit at the end where the bar is wide, and the toggle where it
+   is narrow; the two are never shown together. */
+.block-header-nav__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-03);
+  margin-inline-start: auto;
+}
+
+.block-header-nav__actions--fold {
+  display: none;
+}
+
+.block-header-nav__toggle {
+  display: flex;
+  margin-inline-start: auto;
+}
+
+/* ─── the sheet ────────────────────────────────────────────────────────── */
+
+.block-header-nav__sheet-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-03);
+}
+
+.block-header-nav__sheet-links {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A row per link, the full width of the sheet, reading from the start. Two
+   classes, to outweigh Button's centring in either import order. */
+.block-header-nav__sheet-links .block-header-nav__sheet-link {
+  justify-content: flex-start;
+  inline-size: 100%;
+}
+
+/* The current page, marked as the bar marks it. */
+.block-header-nav__sheet-links .block-header-nav__sheet-link[aria-current="page"] {
+  background-color: var(--color-interactive-ui-selected);
+  font-weight: var(--type-weight-body-strong);
+}
+
+/* ─── collapse: the menu where it fits, the toggle where it doesn't ────── */
+
+@container block-content (min-width: 45rem) {
+  .block-header-nav--collapse-md .block-header-nav__menu {
+    display: block;
+  }
+
+  .block-header-nav--collapse-md .block-header-nav__actions--fold {
+    display: flex;
+  }
+
+  .block-header-nav--collapse-md .block-header-nav__toggle {
+    display: none;
+  }
+}
+
+@container block-content (min-width: 60rem) {
+  .block-header-nav--collapse-lg .block-header-nav__menu {
+    display: block;
+  }
+
+  .block-header-nav--collapse-lg .block-header-nav__actions--fold {
+    display: flex;
+  }
+
+  .block-header-nav--collapse-lg .block-header-nav__toggle {
+    display: none;
+  }
+}

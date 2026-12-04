@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T01:52:29.680Z",
+  "generatedAt": "2026-12-03T20:30:31.317Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -40,6 +40,7 @@
     "packages/react/src/components/ColorPicker/ColorPicker.types.ts::ColorPicker": "sha256:986a424f729e6c35",
     "packages/react/src/components/Combobox/Combobox.types.ts::Combobox": "sha256:cc4796c046c537e1",
     "packages/react/src/components/CommandMenu/CommandMenu.types.ts::CommandMenu": "sha256:ee936c7daf517091",
+    "packages/react-blocks/src/components/Container/Container.types.ts::Container": "sha256:269a603ea6d2f9b2",
     "packages/react/src/components/ContextMenu/ContextMenu.types.ts::ContextMenu": "sha256:45d508fd30c96523",
     "packages/react/src/components/ContextMenu/ContextMenu.types.ts::ContextMenuCheckboxItem": "sha256:a689780b8ecb2542",
     "packages/react/src/components/ContextMenu/ContextMenu.types.ts::ContextMenuContent": "sha256:3a6de950be38dd59",
@@ -76,6 +77,7 @@
     "packages/react/src/components/Editable/Editable.types.ts::Editable": "sha256:4acc88909e051c06",
     "packages/react/src/components/EmptyState/EmptyState.types.ts::EmptyState": "sha256:607f0bbac47fb32f",
     "packages/react/src/components/FeaturedIcon/FeaturedIcon.types.ts::FeaturedIcon": "sha256:7e233281cd254757",
+    "packages/react-blocks/src/components/FeatureGrid/FeatureGrid.types.ts::FeatureGrid": "sha256:416eb26eb8c0163a",
     "packages/react/src/components/Field/Field.types.ts::Field": "sha256:1381062600517458",
     "packages/react/src/components/Field/Field.types.ts::FieldControl": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Field/Field.types.ts::FieldDescription": "sha256:4f53cda18c2baa0c",
@@ -92,6 +94,10 @@
     "packages/react/src/components/FloatingPanel/FloatingPanel.types.ts::FloatingPanelHeader": "sha256:8e43c867ebd12f85",
     "packages/react/src/components/FloatingPanel/FloatingPanel.types.ts::FloatingPanelTitle": "sha256:8e43c867ebd12f85",
     "packages/react/src/components/FloatingPanel/FloatingPanel.types.ts::FloatingPanelTrigger": "sha256:1ed85a7a7ad25c81",
+    "packages/react-blocks/src/components/Footer/Footer.types.ts::Footer": "sha256:5dc2e599787b541d",
+    "packages/react-blocks/src/components/Grid/Grid.types.ts::Grid": "sha256:a3f9fdb1fb65921c",
+    "packages/react-blocks/src/components/HeaderNav/HeaderNav.types.ts::HeaderNav": "sha256:ef65995d512c4ae0",
+    "packages/react-blocks/src/components/Hero/Hero.types.ts::Hero": "sha256:6ec08d911c1d6dbb",
     "packages/react/src/components/HoverCard/HoverCard.types.ts::HoverCard": "sha256:79017ced95806657",
     "packages/react/src/components/HoverCard/HoverCard.types.ts::HoverCardContent": "sha256:86cfcb7831e4bad1",
     "packages/react/src/components/HoverCard/HoverCard.types.ts::HoverCardTrigger": "sha256:36a696a8661c284e",
@@ -134,6 +140,7 @@
     "packages/react/src/components/Popover/Popover.types.ts::PopoverDescription": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Popover/Popover.types.ts::PopoverTitle": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Popover/Popover.types.ts::PopoverTrigger": "sha256:36a696a8661c284e",
+    "packages/react-blocks/src/components/Pricing/Pricing.types.ts::Pricing": "sha256:0097c7fc74f0b281",
     "packages/react/src/components/Progress/Progress.types.ts::Progress": "sha256:107504ef664f40a5",
     "packages/react/src/components/QRCode/QRCode.types.ts::QRCode": "sha256:651243f891e80bbe",
     "packages/react/src/components/RadioCardGroup/RadioCardGroup.types.ts::RadioCardGroup": "sha256:bb87d95212f5c458",
@@ -142,8 +149,9 @@
     "packages/react/src/components/RatingGroup/RatingGroup.types.ts::RatingGroup": "sha256:f91adc6c16e05917",
     "packages/react/src/components/ScrollArea/ScrollArea.types.ts::ScrollArea": "sha256:206685e02d9d0872",
     "packages/react/src/components/SearchInput/SearchInput.types.ts::SearchInput": "sha256:102ee6860f02c5fa",
+    "packages/react-blocks/src/components/Section/Section.types.ts::Section": "sha256:888ad1c9fb86ba5f",
     "packages/react/src/components/PageHeader/PageHeader.types.ts::SectionFooter": "sha256:719420a4aa03f91f",
-    "packages/react/src/components/PageHeader/PageHeader.types.ts::SectionHeader": "sha256:076961d4e3dadd5a",
+    "packages/react/src/components/PageHeader/PageHeader.types.ts::SectionHeader": "sha256:6916fb16c43aee38",
     "packages/react/src/components/SegmentedControl/SegmentedControl.types.ts::SegmentedControl": "sha256:f727abc048f7e838",
     "packages/react/src/components/Select/Select.types.ts::Select": "sha256:336f1cbad4a05d1c",
     "packages/react/src/components/Sheet/Sheet.types.ts::Sheet": "sha256:8e605567ead9a6fd",
@@ -158,6 +166,7 @@
     "packages/react/src/components/Skeleton/Skeleton.types.ts::Skeleton": "sha256:fb1f7adb5e58b02b",
     "packages/react-charts/src/components/Sparkline/Sparkline.types.ts::Sparkline": "sha256:991a9be70a4e55df",
     "packages/react/src/components/Spinner/Spinner.types.ts::Spinner": "sha256:f0d7d188b4f34b49",
+    "packages/react-blocks/src/components/SplitSection/SplitSection.types.ts::SplitSection": "sha256:aa0412de2184bb35",
     "packages/react/src/components/Splitter/Splitter.types.ts::Splitter": "sha256:333d3414459f7252",
     "packages/react/src/components/Stat/Stat.types.ts::Stat": "sha256:e89222de7ac9455f",
     "packages/react/src/components/Steps/Steps.types.ts::Steps": "sha256:ba967994bcab4048",
@@ -2207,6 +2216,20 @@
         "description": "DOM element to portal the menu into."
       }
     ],
+    "packages/react-blocks/src/components/Container/Container.types.ts::Container": [
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<div>`."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+      }
+    ],
     "packages/react/src/components/ContextMenu/ContextMenu.types.ts::ContextMenu": [
       {
         "name": "children",
@@ -3480,6 +3503,99 @@
         "description": "Colour."
       }
     ],
+    "packages/react-blocks/src/components/FeatureGrid/FeatureGrid.types.ts::FeatureGrid": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons or links beside or under the heading."
+      },
+      {
+        "name": "align",
+        "type": "BlockAlign",
+        "required": false,
+        "description": "Whether the heading and the features centre or start at the edge."
+      },
+      {
+        "name": "columns",
+        "type": "2 | 3 | 4",
+        "required": false,
+        "defaultValue": "3",
+        "description": "The columns at the grid's widest; it steps down as the section narrows."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "eyebrow",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content under the grid, usually a SectionFooter with a link to more."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "The title's heading level."
+      },
+      {
+        "name": "items",
+        "type": "FeatureItem[]",
+        "required": true,
+        "description": "The features, in reading order."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "renderLink",
+        "type": "RenderLink",
+        "required": false,
+        "description": "A fallback for item actions without a `render`, such as a router `<Link>`."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The section's title."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "variant",
+        "type": "BlockFeatureVariant",
+        "required": false,
+        "description": "`plain` sets each feature on the section, `cards` puts each in a Card, and `bento` puts them in Cards that can span columns and rows."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+      }
+    ],
     "packages/react/src/components/Field/Field.types.ts::Field": [
       {
         "name": "disabled",
@@ -3828,6 +3944,299 @@
         "type": "React.ReactElement",
         "required": false,
         "description": "Project the trigger onto a custom element, e.g. `render={<Button />}`."
+      }
+    ],
+    "packages/react-blocks/src/components/Footer/Footer.types.ts::Footer": [
+      {
+        "name": "brand",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The logo, the site's name, or both."
+      },
+      {
+        "name": "columns",
+        "type": "FooterColumn[]",
+        "required": false,
+        "description": "The `columns` variant's links, each column under a heading."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "defaultValue": "2",
+        "description": "The level of each column's heading."
+      },
+      {
+        "name": "legal",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The copyright line, at the start of the legal row."
+      },
+      {
+        "name": "legalLinks",
+        "type": "BlockLink[]",
+        "required": false,
+        "description": "Links beside the copyright line, such as \"Privacy\" and \"Terms\"."
+      },
+      {
+        "name": "links",
+        "type": "BlockLink[]",
+        "required": false,
+        "description": "The `simple` variant's links, in one row."
+      },
+      {
+        "name": "navLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Footer",
+        "description": "The nav's accessible name."
+      },
+      {
+        "name": "newsletter",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sign-up form under the tagline, such as a Field, an Input and a Button."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<footer>`."
+      },
+      {
+        "name": "renderLink",
+        "type": "RenderLink",
+        "required": false,
+        "description": "A fallback for links without a `render`, such as a router `<Link>`."
+      },
+      {
+        "name": "social",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Links to the site elsewhere, such as icon buttons, at the end of the legal row."
+      },
+      {
+        "name": "tagline",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence under the brand on what the site is."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "variant",
+        "type": "BlockFooterVariant",
+        "required": false,
+        "description": "How the links are laid out: `columns` of links under headings beside the brand, or one row of `links` (`simple`)."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+      }
+    ],
+    "packages/react-blocks/src/components/Grid/Grid.types.ts::Grid": [
+      {
+        "name": "columns",
+        "type": "BlockGridColumns",
+        "required": false,
+        "defaultValue": "3",
+        "description": "Columns at the widest."
+      },
+      {
+        "name": "gap",
+        "type": "BlockGridGap",
+        "required": false,
+        "description": "The space between cells: 24px (`md`) or 32px (`lg`)."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<div>`, such as `<ul />`."
+      }
+    ],
+    "packages/react-blocks/src/components/HeaderNav/HeaderNav.types.ts::HeaderNav": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons at the end, such as Sign in."
+      },
+      {
+        "name": "brand",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The site's mark at the start, usually a link home."
+      },
+      {
+        "name": "collapseBelow",
+        "type": "BlockHeaderNavCollapse",
+        "required": false,
+        "description": "Fold the links behind a menu button below this breakpoint of the bar's width."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Whether the sheet is open at first, uncontrolled."
+      },
+      {
+        "name": "items",
+        "type": "HeaderNavItem[]",
+        "required": false,
+        "description": "The links and groups, in the bar where it has room and in a sheet where it hasn't."
+      },
+      {
+        "name": "menuLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Open",
+        "description": "The menu button's accessible name."
+      },
+      {
+        "name": "navLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Main",
+        "description": "The nav's accessible name, in the bar and in the sheet."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": false,
+        "description": "Called when the sheet opens or closes, including when a link in it is followed."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "Whether the sheet is open, controlled."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<header>`."
+      },
+      {
+        "name": "renderLink",
+        "type": "RenderLink",
+        "required": false,
+        "description": "A fallback for links without a `render`, such as a router `<Link>`."
+      },
+      {
+        "name": "sheetTitle",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Menu",
+        "description": "The sheet's title."
+      },
+      {
+        "name": "sticky",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Stick to the top of the page as it scrolls."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+      }
+    ],
+    "packages/react-blocks/src/components/Hero/Hero.types.ts::Hero": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons or links in a row under the description, such as \"Get started\"."
+      },
+      {
+        "name": "align",
+        "type": "BlockAlign",
+        "required": false,
+        "description": "`center` centres the text and puts the media under it at every width."
+      },
+      {
+        "name": "badge",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A short label above the title, usually a `TagGroup` (\"New\", and a line on what's new) or a `Tag`."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content under the actions, such as a line of proof: logos, avatars or a rating."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "defaultValue": "1",
+        "description": "The title's heading level."
+      },
+      {
+        "name": "media",
+        "type": "ReactNode",
+        "required": false,
+        "description": "An image, video or component: under the text, or beside it for `align=\"start\"`."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The page's title, an `<h1>` unless `headingLevel` says otherwise."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
       }
     ],
     "packages/react/src/components/HoverCard/HoverCard.types.ts::HoverCard": [
@@ -5503,6 +5912,124 @@
         "description": "Project the trigger onto a custom element instead of rendering a button."
       }
     ],
+    "packages/react-blocks/src/components/Pricing/Pricing.types.ts::Pricing": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons or links beside or under the heading."
+      },
+      {
+        "name": "align",
+        "type": "BlockAlign",
+        "required": false,
+        "description": "Whether the heading and the switch centre or start at the edge."
+      },
+      {
+        "name": "defaultPeriod",
+        "type": "string",
+        "required": false,
+        "defaultValue": "the",
+        "description": "The period chosen at first, uncontrolled."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "eyebrow",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content under the tiers, such as a note on taxes or a link to compare plans."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "The title's heading level."
+      },
+      {
+        "name": "onPeriodChange",
+        "type": "(period: string) => void",
+        "required": false,
+        "description": "Called with the period's id when the visitor switches."
+      },
+      {
+        "name": "onTierSelect",
+        "type": "(tierId: string, period: string | undefined) => void",
+        "required": false,
+        "description": "Called when a tier's button is pressed, with the tier's id and the period chosen then, after the action's own `onClick`."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "period",
+        "type": "string",
+        "required": false,
+        "description": "The chosen period's id, controlled."
+      },
+      {
+        "name": "periodLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Billing",
+        "description": "The period switch's accessible name."
+      },
+      {
+        "name": "periods",
+        "type": "PricingPeriod[]",
+        "required": false,
+        "description": "The billing periods."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "renderLink",
+        "type": "RenderLink",
+        "required": false,
+        "description": "A fallback for tier actions without a `render`, such as a router `<Link>`."
+      },
+      {
+        "name": "tiers",
+        "type": "PricingTier[]",
+        "required": true,
+        "description": "The plans, in reading order: one column each, up to four."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The section's title."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+      }
+    ],
     "packages/react/src/components/Progress/Progress.types.ts::Progress": [
       {
         "name": "className",
@@ -6070,6 +6597,37 @@
         "description": "Size variant."
       }
     ],
+    "packages/react-blocks/src/components/Section/Section.types.ts::Section": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`, such as `<footer />` or `<aside />`."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+      }
+    ],
     "packages/react/src/components/PageHeader/PageHeader.types.ts::SectionFooter": [
       {
         "name": "actions",
@@ -6117,6 +6675,12 @@
         "description": "A rule under the header."
       },
       {
+        "name": "eyebrow",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+      },
+      {
         "name": "headingLevel",
         "type": "1 | 2 | 3 | 4 | 5 | 6",
         "required": false,
@@ -6125,10 +6689,10 @@
       },
       {
         "name": "size",
-        "type": "\"sm\" | \"md\"",
+        "type": "\"sm\" | \"md\" | \"lg\"",
         "required": false,
         "defaultValue": "md",
-        "description": "`sm` for a card or panel, `md` for a page section."
+        "description": "`sm` for a card or panel, `md` for a page section, `lg` for a marketing section, with a display-size title."
       },
       {
         "name": "title",
@@ -6686,6 +7250,86 @@
         "required": false,
         "defaultValue": "md",
         "description": "Edge length."
+      }
+    ],
+    "packages/react-blocks/src/components/SplitSection/SplitSection.types.ts::SplitSection": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons or links in a row under the description, such as \"Get started\"."
+      },
+      {
+        "name": "align",
+        "type": "BlockAlign",
+        "required": false,
+        "description": "How the text and the media line up side by side: on their centres (`center`) or their top edges (`start`)."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content under the heading and actions, such as a checklist, an Accordion or a form."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "eyebrow",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "The title's heading level."
+      },
+      {
+        "name": "media",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The image, video, illustration or component beside the text."
+      },
+      {
+        "name": "mediaPosition",
+        "type": "BlockMediaPosition",
+        "required": false,
+        "description": "Where the media sits: after the text (`end`) or before it (`start`) once the section is 45rem wide, or above it at every width (`top`)."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The section's title, an `<h2>` unless `headingLevel` says otherwise."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
       }
     ],
     "packages/react/src/components/Splitter/Splitter.types.ts::Splitter": [

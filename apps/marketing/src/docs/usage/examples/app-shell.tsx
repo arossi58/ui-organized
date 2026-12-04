@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { AppHeader, AppShell, Button, NavItem, Sidebar } from "@ui-organized/react";
+import { UIOrganizedBrand } from "../../../../../storybook/src/brand";
 import type { UsageExampleSet } from "./types";
 
 // The shell's own frame, inside the card: `scroll="main"` in a box of fixed height.
 const frame = { height: 220, width: "100%" };
-const logo = <span className="text-strong-body-medium">Acme</span>;
+const logo = <UIOrganizedBrand size={24} textClassName="text-strong-body-medium" />;
 
 function Shell({ selected, actions }: { selected?: string; actions?: ReactNode }) {
   return (

@@ -154,6 +154,7 @@ export function aiContextInputFor(
       setupImports: setupImportsFor(framework, {
         table: component.slug === "data-table",
         charts: entry.codePath.startsWith("packages/react-charts/"),
+        blocks: entry.codePath.startsWith("packages/react-blocks/"),
       }),
       siteUrl: `${SITE_ORIGIN}/docs/${component.slug}${query}`,
       docUrl: `${SITE_ORIGIN}${aiSpecPath(framework, entry.codeName)}`,

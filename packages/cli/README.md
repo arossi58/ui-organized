@@ -21,6 +21,7 @@ plausible while rendering the wrong thing:
 | Check | What it catches |
 | --- | --- |
 | **Token coverage** | A theme that doesn't define everything the components read. Diffed against `token-contract.json`, which ships with `@ui-organized/core` and is generated from the component CSS. It's read through the library you have installed (React, Svelte, Vue or Angular), so it matches your version and can't drift. **Blocks by default.** |
+| **Inverse sections** | A two-mode `theme.css` with no `[data-tone="inverse"]` rules, exported before the Theme Builder wrote them. An inverse section then shows the default palette's other mode instead of yours. A warning: re-export the theme. |
 | **Fonts named but not loadable** | `theme.css` copied, `fonts.ts` left behind. The head keeps loading the *previous* theme's typefaces, the new metrics apply over them, and it looks deliberate. |
 | **Weights that don't exist** | A family that doesn't ship a weight the theme asks for. Google answers `200` and quietly omits the face, so only reading the returned `@font-face` rules reveals it — the browser then synthesises the weight, heavier and looser than a real cut. |
 | **Cascade conflicts** | A `--type-font-*` declaration in your own CSS that will silently beat the theme. Loading the font doesn't fix this, and the symptom points at the wrong file. |

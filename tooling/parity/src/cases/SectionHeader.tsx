@@ -31,6 +31,26 @@ const spec: ParitySpec = {
       },
     },
     { name: "heading level", props: { title: "Recent orders", headingLevel: 3 } },
+    { name: "eyebrow", props: { eyebrow: "Orders", title: "Recent orders" } },
+    {
+      name: "lg",
+      props: {
+        eyebrow: "Pricing",
+        title: "Plans for every team",
+        description: "Start free, upgrade when you grow.",
+        size: "lg",
+      },
+    },
+    {
+      name: "lg, center, actions",
+      props: {
+        eyebrow: "Pricing",
+        title: "Plans for every team",
+        size: "lg",
+        align: "center",
+        withActions: true,
+      },
+    },
     { name: "divided", props: { title: "Recent orders", divided: true } },
   ],
 };

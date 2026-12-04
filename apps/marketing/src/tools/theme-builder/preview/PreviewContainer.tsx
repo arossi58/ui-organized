@@ -1,7 +1,9 @@
-import { useState, type CSSProperties } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { IconProvider } from "@ui-organized/react";
 import { useBuilderStore } from "../state/themeState";
 import { usePreviewProperties } from "./usePreviewProperties";
+import { PREVIEW_ID, previewInverseCss } from "./previewInverseCss";
 import { PreviewPortalContext } from "./previewPortal";
 import { ExampleApp } from "./example-app/ExampleApp";
 import { visionFilterValue } from "../../../docs/a11y/VisionFilters";
@@ -17,16 +19,34 @@ import styles from "./PreviewContainer.module.css";
 export function PreviewContainer({ vision = null }: { vision?: string | null }) {
   const icons = useBuilderStore((s) => s.icons);
   const previewStyle = usePreviewProperties();
+  const colors = useBuilderStore(
+    useShallow((s) => ({
+      brandRamp: s.brandRamp,
+      neutralRamp: s.neutralRamp,
+      brandShade: s.brandShade,
+      mode: s.previewMode,
+    })),
+  );
+  // Inverse sections and data-theme islands inside the preview; see previewInverseCss.
+  const toneCss = useMemo(() => previewInverseCss(colors), [colors]);
   // State-backed callback ref so portaled overlays re-render once the themed
   // element is mounted and can be used as their portal container.
   const [themedEl, setThemedEl] = useState<HTMLDivElement | null>(null);
 
   return (
     <div className={styles.container}>
+      <style>{toneCss}</style>
       <div
         ref={setThemedEl}
+        id={PREVIEW_ID}
         className={styles.content}
-        style={{ ...previewStyle, filter: visionFilterValue(vision) } as CSSProperties}
+        style={
+          {
+            ...previewStyle,
+            colorScheme: colors.mode,
+            filter: visionFilterValue(vision),
+          } as CSSProperties
+        }
       >
         <PreviewPortalContext.Provider value={themedEl}>
           <IconProvider

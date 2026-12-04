@@ -1,0 +1,1100 @@
+// @vitest-environment jsdom
+import * as React from "react";
+import { act, createRef } from "react";
+import { createRoot, hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  Container,
+  FeatureGrid,
+  Footer,
+  Grid,
+  HeaderNav,
+  Hero,
+  Pricing,
+  Section,
+  SplitSection,
+} from "./index.js";
+import type {
+  FeatureItem,
+  FooterColumn,
+  HeaderNavItem,
+  PricingPeriod,
+  PricingTier,
+} from "./index.js";
+import { blockLink, blockLinkKey } from "./internal/link.js";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+// Pricing's period switch is a zag segment group, which finds its inputs by
+// escaped id and measures its indicator; jsdom has neither CSS nor
+// ResizeObserver.
+(globalThis as { CSS?: { escape(value: string): string } }).CSS ??= {
+  escape: (value) => value.replace(/[^\w-]/g, (c) => `\\${c}`),
+};
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as unknown as typeof ResizeObserver;
+
+let host: HTMLElement;
+// Unmounted, not just removed: a portal (HeaderNav's sheet) lives outside the
+// host and would otherwise outlast its test.
+let unmount: (() => void) | undefined;
+afterEach(async () => {
+  if (unmount) await act(async () => unmount!());
+  unmount = undefined;
+  host?.remove();
+});
+
+async function render(ui: React.ReactElement): Promise<HTMLElement> {
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  const root = createRoot(host);
+  unmount = () => root.unmount();
+  await act(async () => root.render(ui));
+  return host;
+}
+
+describe("Section", () => {
+  it("renders a section around a centred inner column", async () => {
+    const el = await render(<Section aria-label="Features">Body</Section>);
+    const section = el.querySelector("section")!;
+    expect(section.className).toBe(
+      "block-section block-section--default block-section--padding-md",
+    );
+    expect(section.getAttribute("aria-label")).toBe("Features");
+    expect(section.hasAttribute("data-tone")).toBe(false);
+    const inner = section.firstElementChild!;
+    expect(inner.className).toBe("block-container block-container--lg block-section__inner");
+    expect(inner.textContent).toBe("Body");
+  });
+
+  it("marks an inverse section with the tokens' attribute", async () => {
+    const el = await render(<Section tone="inverse">Body</Section>);
+    const section = el.querySelector("section")!;
+    expect(section.getAttribute("data-tone")).toBe("inverse");
+    expect(section.classList.contains("block-section--inverse")).toBe(true);
+  });
+
+  it("styles subtle by class alone", async () => {
+    const el = await render(<Section tone="subtle" padding="lg" width="sm" />);
+    const section = el.querySelector("section")!;
+    expect(section.hasAttribute("data-tone")).toBe(false);
+    expect(section.classList.contains("block-section--subtle")).toBe(true);
+    expect(section.classList.contains("block-section--padding-lg")).toBe(true);
+    expect(section.firstElementChild!.classList.contains("block-container--sm")).toBe(true);
+  });
+
+  it("renders the render element as the host, keeping both classes", async () => {
+    const ref = createRef<HTMLElement>();
+    const el = await render(
+      <Section ref={ref} tone="inverse" className="mine" render={<footer className="theirs" />}>
+        Legal
+      </Section>,
+    );
+    const footer = el.querySelector("footer")!;
+    expect(el.querySelector("section")).toBeNull();
+    expect(footer.className).toBe(
+      "block-section block-section--inverse block-section--padding-md mine theirs",
+    );
+    expect(footer.getAttribute("data-tone")).toBe("inverse");
+    expect(footer.querySelector(".block-section__inner")!.textContent).toBe("Legal");
+    expect(ref.current).toBe(footer);
+  });
+
+  it("forwards its ref to the section", async () => {
+    const ref = createRef<HTMLElement>();
+    const el = await render(<Section ref={ref} />);
+    expect(ref.current).toBe(el.querySelector("section"));
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    const ui = (
+      <Section tone="inverse" id="cta">
+        <Grid columns={2}>
+          <div>A</div>
+          <div>B</div>
+        </Grid>
+      </Section>
+    );
+    host = document.createElement("div");
+    host.innerHTML = renderToString(ui);
+    document.body.appendChild(host);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    await act(async () => {
+      hydrateRoot(host, ui);
+    });
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+});
+
+describe("Container", () => {
+  it("renders a div of the chosen width", async () => {
+    const el = await render(<Container width="md" className="x" />);
+    expect(el.firstElementChild!.tagName).toBe("DIV");
+    expect(el.firstElementChild!.className).toBe("block-container block-container--md x");
+  });
+
+  it("defaults to lg and takes a render element", async () => {
+    const ref = createRef<HTMLElement>();
+    const el = await render(
+      <Container ref={ref} render={<main />}>
+        Page
+      </Container>,
+    );
+    const main = el.querySelector("main")!;
+    expect(main.className).toBe("block-container block-container--lg");
+    expect(main.textContent).toBe("Page");
+    expect(ref.current).toBe(main);
+  });
+});
+
+describe("Grid", () => {
+  it("defaults to three columns and the md gap", async () => {
+    const el = await render(<Grid />);
+    expect(el.firstElementChild!.className).toBe(
+      "block-grid block-grid--cols-3 block-grid--gap-md",
+    );
+  });
+
+  it("renders as a list when asked", async () => {
+    const el = await render(
+      <Grid columns={4} gap="lg" render={<ul />}>
+        <li>One</li>
+        <li>Two</li>
+      </Grid>,
+    );
+    const list = el.querySelector("ul")!;
+    expect(list.className).toBe("block-grid block-grid--cols-4 block-grid--gap-lg");
+    expect(list.querySelectorAll("li")).toHaveLength(2);
+  });
+});
+
+describe("SplitSection", () => {
+  const media = <img src="/hero.png" alt="A dashboard" />;
+
+  it("puts the text first and the media after it", async () => {
+    const el = await render(
+      <SplitSection
+        eyebrow="Analytics"
+        title="See every order"
+        description="Live."
+        actions={<button type="button">Start</button>}
+        media={media}
+      >
+        <ul>
+          <li>Exports</li>
+        </ul>
+      </SplitSection>,
+    );
+    const section = el.querySelector("section")!;
+    expect(section.className).toBe(
+      "block-section block-section--default block-section--padding-md block-split block-split--media-end block-split--align-center",
+    );
+    const layout = section.querySelector(".block-section__inner > .block-split__layout")!;
+    expect([...layout.children].map((c) => c.className)).toEqual([
+      "block-split__body",
+      "block-split__media",
+    ]);
+    const body = layout.querySelector(".block-split__body")!;
+    expect(body.querySelector(".section-header--lg .section-header__eyebrow")!.textContent).toBe(
+      "Analytics",
+    );
+    // The actions sit in their own row under the header, not inside it.
+    expect([...body.children].map((c) => c.className.split(" ")[0])).toEqual([
+      "section-header",
+      "block-split__actions",
+      "block-split__content",
+    ]);
+    expect(body.querySelector(".section-header__actions")).toBeNull();
+    expect(body.querySelector(".block-split__actions button")!.textContent).toBe("Start");
+    expect(body.querySelector(".block-split__content li")!.textContent).toBe("Exports");
+    expect(layout.querySelector(".block-split__media img")!.getAttribute("alt")).toBe(
+      "A dashboard",
+    );
+  });
+
+  it("is named by its title", async () => {
+    const el = await render(
+      <SplitSection title="See every order" media={media} headingLevel={3} />,
+    );
+    const section = el.querySelector("section")!;
+    const title = el.querySelector("h3")!;
+    expect(title.textContent).toBe("See every order");
+    expect(document.getElementById(section.getAttribute("aria-labelledby")!)!.closest("h3")).toBe(
+      title,
+    );
+  });
+
+  it("keeps a name the caller gives it", async () => {
+    const el = await render(
+      <SplitSection aria-label="Orders" title="See every order" media={media} />,
+    );
+    const section = el.querySelector("section")!;
+    expect(section.getAttribute("aria-label")).toBe("Orders");
+    expect(section.hasAttribute("aria-labelledby")).toBe(false);
+  });
+
+  it("moves the media by class for start, and first in the document for top", async () => {
+    const start = await render(
+      <SplitSection title="A" media={media} mediaPosition="start" align="start" />,
+    );
+    const layoutStart = start.querySelector(".block-split__layout")!;
+    expect(layoutStart.firstElementChild!.className).toBe("block-split__body");
+    expect(start.querySelector("section")!.classList.contains("block-split--media-start")).toBe(
+      true,
+    );
+    expect(start.querySelector("section")!.classList.contains("block-split--align-start")).toBe(
+      true,
+    );
+    host.remove();
+
+    const top = await render(<SplitSection title="A" media={media} mediaPosition="top" />);
+    expect(top.querySelector(".block-split__layout")!.firstElementChild!.className).toBe(
+      "block-split__media",
+    );
+  });
+
+  it("leaves out the content wrapper without children, and passes tone and ref through", async () => {
+    const ref = createRef<HTMLElement>();
+    const el = await render(<SplitSection ref={ref} tone="inverse" title="A" media={media} />);
+    const section = el.querySelector("section")!;
+    expect(ref.current).toBe(section);
+    expect(section.getAttribute("data-tone")).toBe("inverse");
+    expect(section.querySelector(".block-split__content")).toBeNull();
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    const ui = <SplitSection title="See every order" media={media} mediaPosition="top" />;
+    host = document.createElement("div");
+    host.innerHTML = renderToString(ui);
+    document.body.appendChild(host);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    await act(async () => {
+      hydrateRoot(host, ui);
+    });
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+});
+
+describe("blockLink", () => {
+  it("renders a plain link as a link-neutral anchor", async () => {
+    const el = await render(
+      <>{blockLink({ label: "Pricing", href: "/pricing", current: true })}</>,
+    );
+    const a = el.querySelector("a")!;
+    expect(a.getAttribute("href")).toBe("/pricing");
+    expect(a.getAttribute("aria-current")).toBe("page");
+    expect(a.hasAttribute("data-block-link")).toBe(true);
+    expect(a.className).toContain("btn--link-neutral");
+  });
+
+  it("renders the link's own element and keeps its click handler", async () => {
+    const own = vi.fn();
+    const track = vi.fn();
+    const el = await render(
+      <>
+        {blockLink({
+          label: "Sign up",
+          href: "/ignored",
+          render: <button type="button" onClick={own} />,
+          onClick: track,
+        })}
+      </>,
+    );
+    const button = el.querySelector("button")!;
+    expect(button.hasAttribute("href")).toBe(false);
+    await act(async () => button.click());
+    expect(track).toHaveBeenCalledTimes(1);
+    expect(own).toHaveBeenCalledTimes(1);
+  });
+
+  it("falls back to the block's renderLink, then to a plain anchor", async () => {
+    const renderLink = (link: { href?: string }) =>
+      // Button's clone replaces the element's children with the link's label.
+      link.href === "/docs" ? (
+        <a href="/docs" data-router="">
+          placeholder
+        </a>
+      ) : undefined;
+    const el = await render(
+      <>
+        {blockLink({ label: "Docs", href: "/docs" }, renderLink)}
+        {blockLink({ label: "Blog", href: "/blog" }, renderLink)}
+      </>,
+    );
+    const [docs, blog] = [...el.querySelectorAll("a")];
+    expect(docs!.hasAttribute("data-router")).toBe(true);
+    expect(blog!.hasAttribute("data-router")).toBe(false);
+    expect(blog!.getAttribute("href")).toBe("/blog");
+  });
+
+  it("lets the caller pick the intent", async () => {
+    const el = await render(
+      <>{blockLink({ label: "Start", href: "/start" }, undefined, { intent: "primary" })}</>,
+    );
+    expect(el.querySelector("a")!.className).toContain("btn--primary");
+  });
+
+  it("keys links by id, then a string label, then position", () => {
+    expect(blockLinkKey({ id: "a", label: "A" }, 0)).toBe("a");
+    expect(blockLinkKey({ label: "Docs" }, 1)).toBe("Docs");
+    expect(blockLinkKey({ label: <span>Docs</span> }, 2)).toBe("2");
+  });
+});
+
+describe("Hero", () => {
+  const media = <img src="/hero.png" alt="A dashboard" />;
+
+  it("stacks the badge, title, lead, actions, proof and media, in that order", async () => {
+    const el = await render(
+      <Hero
+        badge={<span>New</span>}
+        title="Every order in one place"
+        description="Live totals, with nothing to refresh."
+        actions={<button type="button">Start</button>}
+        media={media}
+      >
+        <p>Trusted by 2,000 teams</p>
+      </Hero>,
+    );
+    const section = el.querySelector("section")!;
+    // A hero takes the large padding by default, and centres.
+    expect(section.className).toBe(
+      "block-section block-section--default block-section--padding-lg block-hero block-hero--center",
+    );
+    const layout = section.querySelector(".block-section__inner > .block-hero__layout")!;
+    expect([...layout.children].map((c) => c.className)).toEqual([
+      "block-hero__body",
+      "block-hero__media",
+    ]);
+    const body = layout.querySelector(".block-hero__body")!;
+    expect([...body.children].map((c) => c.className)).toEqual([
+      "block-hero__heading",
+      "block-hero__actions",
+      "block-hero__content",
+    ]);
+    const heading = body.querySelector(".block-hero__heading")!;
+    expect([...heading.children].map((c) => c.tagName)).toEqual(["DIV", "H1", "P"]);
+    expect(heading.querySelector(".block-hero__badge")!.textContent).toBe("New");
+    expect(heading.querySelector("h1")!.className).toBe(
+      "block-hero__title text-strong-display-medium",
+    );
+    expect(heading.querySelector("p")!.className).toBe(
+      "block-hero__description text-default-body-large",
+    );
+    expect(body.querySelector(".block-hero__content p")!.textContent).toBe(
+      "Trusted by 2,000 teams",
+    );
+    expect(layout.querySelector(".block-hero__media img")!.getAttribute("alt")).toBe("A dashboard");
+  });
+
+  it("is named by its title, at the heading level it is given", async () => {
+    const el = await render(<Hero title="Every order" />);
+    const section = el.querySelector("section")!;
+    expect(section.getAttribute("aria-labelledby")).toBe(el.querySelector("h1")!.id);
+    host.remove();
+
+    const h2 = await render(<Hero title="Every order" headingLevel={2} />);
+    expect(h2.querySelector("h1")).toBeNull();
+    expect(h2.querySelector("h2")!.textContent).toBe("Every order");
+  });
+
+  it("keeps a name the caller gives it", async () => {
+    const el = await render(<Hero aria-labelledby="page-title" title="Every order" />);
+    const section = el.querySelector("section")!;
+    expect(section.getAttribute("aria-labelledby")).toBe("page-title");
+  });
+
+  it("renders only the parts it is given", async () => {
+    const el = await render(<Hero align="start" title="Every order" />);
+    const section = el.querySelector("section")!;
+    expect(section.classList.contains("block-hero--start")).toBe(true);
+    expect(section.querySelector(".block-hero__layout")!.children).toHaveLength(1);
+    expect(section.querySelector(".block-hero__body")!.children).toHaveLength(1);
+    expect(section.querySelector(".block-hero__heading")!.children).toHaveLength(1);
+  });
+
+  it("passes tone, padding and ref through", async () => {
+    const ref = createRef<HTMLElement>();
+    const el = await render(<Hero ref={ref} tone="inverse" padding="md" title="A" media={media} />);
+    const section = el.querySelector("section")!;
+    expect(ref.current).toBe(section);
+    expect(section.getAttribute("data-tone")).toBe("inverse");
+    expect(section.classList.contains("block-section--padding-md")).toBe(true);
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    const ui = (
+      <Hero align="start" badge={<span>New</span>} title="Every order" media={media}>
+        <p>Proof</p>
+      </Hero>
+    );
+    host = document.createElement("div");
+    host.innerHTML = renderToString(ui);
+    document.body.appendChild(host);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    await act(async () => {
+      hydrateRoot(host, ui);
+    });
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+});
+
+describe("FeatureGrid", () => {
+  const Bolt = (props: Record<string, unknown>) => <svg data-icon="bolt" {...props} />;
+  const items: FeatureItem[] = [
+    {
+      title: "Live totals",
+      description: "Updated as orders arrive.",
+      icon: Bolt,
+      action: { label: "Read the guide", href: "/guide" },
+    },
+    { title: "Exports", description: "CSV on a schedule." },
+    { title: "Alerts", span: { columns: 4, rows: 2 } },
+  ];
+
+  it("lists its features under a heading that names the section", async () => {
+    const el = await render(
+      <FeatureGrid eyebrow="Features" title="Everything in one place" items={items} />,
+    );
+    const section = el.querySelector("section")!;
+    expect(section.className).toBe(
+      "block-section block-section--default block-section--padding-md block-feature-grid block-feature-grid--plain block-feature-grid--align-start",
+    );
+    const layout = section.querySelector(".block-section__inner > .block-feature-grid__layout")!;
+    const title = layout.querySelector(".section-header--lg h2")!;
+    expect(title.textContent).toBe("Everything in one place");
+    expect(section.getAttribute("aria-labelledby")).toBe(title.querySelector("span")!.id);
+
+    const list = layout.querySelector("ul")!;
+    expect(list.className).toBe(
+      "block-grid block-grid--cols-3 block-grid--gap-lg block-feature-grid__list",
+    );
+    const features = [...list.children];
+    expect(features.map((li) => li.tagName)).toEqual(["LI", "LI", "LI"]);
+    // A plain grid draws no cards, and ignores a bento span.
+    expect(features[2]!.className).toBe("block-feature");
+    expect(list.querySelector(".card")).toBeNull();
+
+    const body = features[0]!.querySelector(".block-feature__body")!;
+    expect([...body.children].map((c) => c.className.split(" ")[0])).toEqual([
+      "block-feature__icon",
+      "block-feature__title",
+      "block-feature__description",
+      "block-feature__action",
+    ]);
+    expect(body.querySelector("h3")!.textContent).toBe("Live totals");
+    expect(body.querySelector(".block-feature__icon svg[data-icon='bolt']")).not.toBeNull();
+    const link = body.querySelector<HTMLAnchorElement>(".block-feature__action a")!;
+    expect(link.getAttribute("href")).toBe("/guide");
+    expect(link.hasAttribute("data-block-link")).toBe(true);
+    expect(features[1]!.querySelector(".block-feature__action")).toBeNull();
+  });
+
+  it("puts each feature in a card, media first, for cards and bento", async () => {
+    const el = await render(
+      <FeatureGrid
+        variant="bento"
+        columns={3}
+        title="Features"
+        items={[{ title: "Live totals", media: <img src="/a.png" alt="" /> }, ...items.slice(1)]}
+      />,
+    );
+    const list = el.querySelector("ul")!;
+    expect(list.classList.contains("block-grid--gap-md")).toBe(true);
+    const cards = [...list.querySelectorAll(":scope > li > .card.block-feature__card")];
+    expect(cards).toHaveLength(3);
+    expect([...cards[0]!.children].map((c) => c.className)).toEqual([
+      "block-feature__media",
+      "block-feature__body",
+    ]);
+    // A span of 4 in a three-column grid is clamped to 3.
+    expect(list.children[2]!.className).toBe(
+      "block-feature block-feature--span-3 block-feature--rows-2",
+    );
+  });
+
+  it("drops the heading without a title, and keeps the items' level in step", async () => {
+    const bare = await render(<FeatureGrid aria-label="Features" items={items} />);
+    expect(bare.querySelector(".section-header")).toBeNull();
+    expect(bare.querySelector("section")!.hasAttribute("aria-labelledby")).toBe(false);
+    expect(bare.querySelectorAll("ul h2")).toHaveLength(3);
+    host.remove();
+
+    const nested = await render(<FeatureGrid title="Features" headingLevel={3} items={items} />);
+    expect(nested.querySelector(".section-header h3")!.textContent).toBe("Features");
+    expect(nested.querySelectorAll("ul h4")).toHaveLength(3);
+  });
+
+  it("centres the heading and features, and renders a footer under the grid", async () => {
+    const el = await render(
+      <FeatureGrid align="center" title="Features" items={items} footer={<p>See all</p>} />,
+    );
+    const section = el.querySelector("section")!;
+    expect(section.classList.contains("block-feature-grid--align-center")).toBe(true);
+    expect(section.querySelector(".section-header")!.className).toContain("center");
+    const layout = section.querySelector(".block-feature-grid__layout")!;
+    expect(layout.lastElementChild!.className).toBe("block-feature-grid__footer");
+    expect(layout.lastElementChild!.textContent).toBe("See all");
+  });
+
+  it("renders actions through renderLink, chaining both click handlers", async () => {
+    const linkClick = vi.fn();
+    const ownClick = vi.fn();
+    const el = await render(
+      <FeatureGrid
+        title="Features"
+        items={[{ title: "A", action: { label: "More", href: "/a", onClick: linkClick } }]}
+        renderLink={(link) => <button type="button" onClick={ownClick} data-to={link.href} />}
+      />,
+    );
+    const button = el.querySelector<HTMLButtonElement>(".block-feature__action button")!;
+    expect(button.getAttribute("data-to")).toBe("/a");
+    await act(async () => button.click());
+    expect(linkClick).toHaveBeenCalledTimes(1);
+    expect(ownClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    const ui = <FeatureGrid variant="cards" title="Features" items={items} />;
+    host = document.createElement("div");
+    host.innerHTML = renderToString(ui);
+    document.body.appendChild(host);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    await act(async () => {
+      hydrateRoot(host, ui);
+    });
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+});
+
+describe("Pricing", () => {
+  const periods: PricingPeriod[] = [
+    { id: "month", label: "Monthly" },
+    { id: "year", label: "Yearly", badge: "Save 20%" },
+  ];
+  const tiers: PricingTier[] = [
+    {
+      id: "starter",
+      name: "Starter",
+      description: "For one shop.",
+      price: { amount: "$0", unit: "/ month" },
+      features: ["One shop", "Daily exports"],
+      action: { label: "Start free", href: "/signup" },
+    },
+    {
+      id: "growth",
+      name: "Growth",
+      badge: "Most popular",
+      highlighted: true,
+      price: {
+        month: { amount: "$12", unit: "/ month" },
+        year: { amount: "$120", unit: "/ year", note: "Billed yearly" },
+      },
+      features: ["Five shops", "Hourly exports", "Alerts"],
+      action: { label: "Choose Growth", href: "/signup?plan=growth" },
+    },
+    {
+      id: "scale",
+      name: "Scale",
+      price: { month: { amount: "$40" } },
+      action: { label: "Talk to us", href: "/contact", intent: "tertiary" },
+    },
+  ];
+
+  const amounts = (el: HTMLElement) =>
+    [...el.querySelectorAll(".block-pricing__tier")].map(
+      (li) => li.querySelector(".block-pricing__amount")?.textContent ?? null,
+    );
+  const radio = (el: HTMLElement, value: string) =>
+    el.querySelector<HTMLInputElement>(`.block-pricing__period input[value="${value}"]`)!;
+
+  it("lists its tiers as cards under a heading that names the section", async () => {
+    const el = await render(
+      <Pricing eyebrow="Pricing" title="Plans for every shop" tiers={tiers} />,
+    );
+    const section = el.querySelector("section")!;
+    expect(section.className).toBe(
+      "block-section block-section--default block-section--padding-md block-pricing block-pricing--align-center",
+    );
+    const title = section.querySelector(".section-header--lg h2")!;
+    expect(section.getAttribute("aria-labelledby")).toBe(title.querySelector("span")!.id);
+    // One period or none: no switch.
+    expect(section.querySelector(".block-pricing__period")).toBeNull();
+
+    const list = section.querySelector("ul.block-pricing__tiers")!;
+    expect(list.className).toBe(
+      "block-grid block-grid--cols-3 block-grid--gap-md block-pricing__tiers",
+    );
+    const cards = [...list.querySelectorAll(":scope > li > .card.block-pricing__card")];
+    expect(cards).toHaveLength(3);
+    expect([...cards[1]!.children].map((c) => c.className)).toEqual([
+      "block-pricing__header",
+      "block-pricing__price",
+      "block-pricing__features",
+      "block-pricing__action",
+    ]);
+    expect([...list.querySelectorAll("h3")].map((h) => h.textContent)).toEqual([
+      "Starter",
+      "Growth",
+      "Scale",
+    ]);
+    expect(cards[1]!.querySelector(".block-pricing__name-row .tag")!.textContent).toBe(
+      "Most popular",
+    );
+    // A record price with no period shows its first entry.
+    expect(amounts(el)).toEqual(["$0", "$12", "$40"]);
+    expect(cards[0]!.querySelector(".block-pricing__unit")!.textContent).toBe("/ month");
+    expect(cards[2]!.querySelector(".block-pricing__features")).toBeNull();
+    expect(
+      cards[1]!.querySelectorAll(".block-pricing__feature .block-pricing__check"),
+    ).toHaveLength(3);
+
+    // The highlighted tier is raised, and its button primary; the rest are secondary.
+    expect(list.children[1]!.className).toBe(
+      "block-pricing__tier block-pricing__tier--highlighted",
+    );
+    expect(cards[1]!.classList.contains("card--elevated")).toBe(true);
+    expect(cards[0]!.classList.contains("card--default")).toBe(true);
+    const buttons = cards.map(
+      (c) => c.querySelector<HTMLAnchorElement>(".block-pricing__action a")!,
+    );
+    expect(buttons.map((b) => b.getAttribute("href"))).toEqual([
+      "/signup",
+      "/signup?plan=growth",
+      "/contact",
+    ]);
+    expect(buttons[0]!.className).toContain("secondary");
+    expect(buttons[1]!.className).toContain("primary");
+    expect(buttons[2]!.className).toContain("tertiary");
+  });
+
+  it("switches every tier's price with the period, and shows the period's badge", async () => {
+    const onPeriodChange = vi.fn();
+    const el = await render(
+      <Pricing title="Plans" tiers={tiers} periods={periods} onPeriodChange={onPeriodChange} />,
+    );
+    const group = el.querySelector(".block-pricing__period [role='radiogroup']")!;
+    expect(group.getAttribute("aria-label")).toBe("Billing period");
+    expect(amounts(el)).toEqual(["$0", "$12", "$40"]);
+    expect(el.querySelector(".block-pricing__period .tag")).toBeNull();
+
+    await act(async () => radio(el, "year").click());
+    expect(onPeriodChange).toHaveBeenCalledWith("year");
+    // Scale has no yearly price, so it shows none rather than the monthly one.
+    expect(amounts(el)).toEqual(["$0", "$120", null]);
+    expect(el.querySelector(".block-pricing__note")!.textContent).toBe("Billed yearly");
+    expect(el.querySelector(".block-pricing__period .tag")!.textContent).toBe("Save 20%");
+  });
+
+  it("follows a controlled period", async () => {
+    const onPeriodChange = vi.fn();
+    const el = await render(
+      <Pricing
+        title="Plans"
+        tiers={tiers}
+        periods={periods}
+        period="year"
+        onPeriodChange={onPeriodChange}
+        periodLabel="Billing"
+      />,
+    );
+    expect(amounts(el)[1]).toBe("$120");
+    expect(el.querySelector("[role='radiogroup']")!.getAttribute("aria-label")).toBe("Billing");
+    await act(async () => radio(el, "month").click());
+    expect(onPeriodChange).toHaveBeenCalledWith("month");
+    expect(amounts(el)[1]).toBe("$120");
+  });
+
+  it("reports the chosen tier and period after the action's own click", async () => {
+    const calls: string[] = [];
+    const el = await render(
+      <Pricing
+        title="Plans"
+        tiers={[{ ...tiers[1]!, action: { label: "Choose", onClick: () => calls.push("action") } }]}
+        periods={periods}
+        defaultPeriod="year"
+        onTierSelect={(id, period) => calls.push(`${id}:${period}`)}
+        renderLink={() => <button type="button" onClick={() => calls.push("element")} />}
+      />,
+    );
+    expect(el.querySelector("ul.block-pricing__tiers")!.className).toContain("block-grid--cols-1");
+    await act(async () =>
+      el.querySelector<HTMLButtonElement>(".block-pricing__action button")!.click(),
+    );
+    expect(calls).toEqual(["action", "growth:year", "element"]);
+  });
+
+  it("drops the heading without a title, and keeps the tiers' level in step", async () => {
+    const bare = await render(<Pricing aria-label="Plans" tiers={tiers} align="start" />);
+    expect(bare.querySelector(".section-header")).toBeNull();
+    expect(bare.querySelector("section")!.hasAttribute("aria-labelledby")).toBe(false);
+    expect(bare.querySelector("section")!.className).toContain("block-pricing--align-start");
+    expect(bare.querySelectorAll("ul h2")).toHaveLength(3);
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    const ui = <Pricing title="Plans" tiers={tiers} periods={periods} />;
+    host = document.createElement("div");
+    host.innerHTML = renderToString(ui);
+    document.body.appendChild(host);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    await act(async () => {
+      hydrateRoot(host, ui);
+    });
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+});
+
+describe("Footer", () => {
+  const columns: FooterColumn[] = [
+    {
+      title: "Product",
+      links: [
+        { label: "Features", href: "/features" },
+        { label: "Pricing", href: "/pricing", current: true },
+      ],
+    },
+    { title: "Company", links: [{ label: "About", href: "/about" }] },
+  ];
+
+  it("renders a footer landmark with the brand beside columns of links under headings", async () => {
+    const ref = createRef<HTMLElement>();
+    const el = await render(
+      <Footer
+        ref={ref}
+        brand={<strong>Acme</strong>}
+        tagline="Tools for small teams."
+        newsletter={<form aria-label="Newsletter" />}
+        columns={columns}
+        legal="© 2026 Acme"
+        legalLinks={[{ label: "Privacy", href: "/privacy" }]}
+        social={<a href="/feed" aria-label="Feed" />}
+      />,
+    );
+    const footer = el.querySelector("footer")!;
+    expect(ref.current).toBe(footer);
+    expect(footer.className).toBe(
+      "block-section block-section--default block-section--padding-md block-footer block-footer--columns",
+    );
+    expect(footer.hasAttribute("aria-labelledby")).toBe(false);
+    expect(footer.querySelector(".block-footer__logo")!.textContent).toBe("Acme");
+    expect(footer.querySelector(".block-footer__tagline")!.textContent).toBe(
+      "Tools for small teams.",
+    );
+    expect(footer.querySelector(".block-footer__newsletter form")).not.toBeNull();
+
+    const nav = footer.querySelector("nav")!;
+    expect(nav.getAttribute("aria-label")).toBe("Footer");
+    expect([...nav.querySelectorAll("h2")].map((h) => h.textContent)).toEqual([
+      "Product",
+      "Company",
+    ]);
+    const links = [...nav.querySelectorAll("a")];
+    expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+      ["Features", "/features"],
+      ["Pricing", "/pricing"],
+      ["About", "/about"],
+    ]);
+    expect(links[1]!.getAttribute("aria-current")).toBe("page");
+    expect(links[0]!.className).toContain("btn--link-neutral");
+    expect(links[0]!.className).toContain("btn--sm");
+
+    // The legal row: copyright, its links outside the nav, then social.
+    const bottom = footer.querySelector(".block-footer__bottom")!;
+    expect([...bottom.children].map((c) => c.className.split(" ")[0])).toEqual([
+      "block-footer__legal",
+      "block-footer__list",
+      "block-footer__social",
+    ]);
+    expect(bottom.querySelector(".block-footer__legal-links a")!.textContent).toBe("Privacy");
+    expect(bottom.closest("nav")).toBeNull();
+  });
+
+  it("lays out one row of links when given links, and names the nav", async () => {
+    const el = await render(
+      <Footer
+        tone="inverse"
+        navLabel="Site"
+        links={[
+          { label: "Docs", href: "/docs" },
+          { label: "Blog", href: "/blog" },
+        ]}
+      />,
+    );
+    const footer = el.querySelector("footer")!;
+    expect(footer.className).toContain("block-footer--simple");
+    expect(footer.getAttribute("data-tone")).toBe("inverse");
+    expect(footer.querySelector("nav")!.getAttribute("aria-label")).toBe("Site");
+    expect(footer.querySelectorAll("ul.block-footer__links a")).toHaveLength(2);
+    expect(footer.querySelector("h2")).toBeNull();
+    // No brand, no legal row.
+    expect(footer.querySelector(".block-footer__brand")).toBeNull();
+    expect(footer.querySelector(".block-footer__bottom")).toBeNull();
+  });
+
+  it("sets the column headings' level and renders links through renderLink", async () => {
+    const calls: string[] = [];
+    const el = await render(
+      <Footer
+        headingLevel={3}
+        columns={[
+          { title: "Help", links: [{ label: "Contact", onClick: () => calls.push("link") }] },
+        ]}
+        renderLink={() => <button type="button" onClick={() => calls.push("element")} />}
+      />,
+    );
+    expect(el.querySelector("h3")!.textContent).toBe("Help");
+    await act(async () => el.querySelector<HTMLButtonElement>("nav button")!.click());
+    expect(calls).toEqual(["link", "element"]);
+  });
+
+  it("drops the nav when the variant's links are missing, and keeps a legal row alone unruled", async () => {
+    const el = await render(
+      <Footer variant="columns" links={[{ label: "Docs" }]} legal="© 2026" />,
+    );
+    const footer = el.querySelector("footer")!;
+    expect(footer.querySelector("nav")).toBeNull();
+    expect(footer.querySelector(".block-footer__top")).toBeNull();
+    expect(footer.querySelector(".block-footer__layout")!.firstElementChild!.className).toBe(
+      "block-footer__bottom",
+    );
+  });
+
+  it("swaps its host element with render", async () => {
+    const el = await render(<Footer render={<div className="own" />} legal="© 2026" />);
+    expect(el.querySelector("footer")).toBeNull();
+    expect(el.firstElementChild!.className).toContain("block-footer");
+    expect(el.firstElementChild!.className).toContain("own");
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    const ui = <Footer brand="Acme" columns={columns} legal="© 2026 Acme" />;
+    host = document.createElement("div");
+    host.innerHTML = renderToString(ui);
+    document.body.appendChild(host);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    await act(async () => {
+      hydrateRoot(host, ui);
+    });
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+});
+
+describe("HeaderNav", () => {
+  const items: HeaderNavItem[] = [
+    {
+      label: "Product",
+      columns: 2,
+      links: [
+        { label: "Reports", href: "/reports", description: "Charts of every metric." },
+        { label: "Exports", href: "/exports" },
+      ],
+    },
+    { label: "Pricing", href: "/pricing", current: true },
+    { label: "Blog", href: "/blog" },
+  ];
+  const dialog = () => document.querySelector<HTMLElement>("[role='dialog']");
+  // The sheet's machine state. Its `hidden` waits on an exit animation.
+  const sheetOpen = () => dialog()?.getAttribute("data-state") === "open";
+
+  it("renders a header with the brand, a nav named Main, the actions and a menu button", async () => {
+    const ref = createRef<HTMLElement>();
+    const el = await render(
+      <HeaderNav
+        ref={ref}
+        brand={<a href="/">Acme</a>}
+        items={items}
+        actions={<button type="button">Sign in</button>}
+      />,
+    );
+    const header = el.querySelector("header")!;
+    expect(ref.current).toBe(header);
+    expect(header.className).toBe(
+      "block-section block-section--default block-section--padding-none block-header-nav block-header-nav--collapse-md",
+    );
+    const bar = header.querySelector(".block-header-nav__bar")!;
+    expect([...bar.children].map((c) => c.className.split(" ")[0])).toEqual([
+      "block-header-nav__brand",
+      "block-header-nav__menu",
+      "block-header-nav__actions",
+      "block-header-nav__toggle",
+    ]);
+    const nav = bar.querySelector("nav")!;
+    expect(nav.getAttribute("aria-label")).toBe("Main");
+    // A group is a trigger; a link goes straight to its page.
+    expect(nav.querySelector("button.navigation-menu__trigger")!.textContent).toBe("Product");
+    const pricing = nav.querySelector<HTMLAnchorElement>("a[href='/pricing']")!;
+    expect(pricing.getAttribute("aria-current")).toBe("page");
+    expect(pricing.hasAttribute("data-block-link")).toBe(true);
+    expect(nav.querySelector("a[href='/blog']")).not.toBeNull();
+    // The group's links are in its panel, with their descriptions.
+    const panelLink = nav.querySelector<HTMLAnchorElement>(
+      "a.navigation-menu__link[href='/reports']",
+    )!;
+    expect(panelLink.textContent).toBe("ReportsCharts of every metric.");
+    expect(panelLink.closest(".navigation-menu__content")!.className).toContain(
+      "navigation-menu__content--columns-2",
+    );
+    // The actions fold with the links.
+    expect(bar.querySelector(".block-header-nav__actions")!.className).toContain(
+      "block-header-nav__actions--fold",
+    );
+    // The menu button is named; the sheet is shut.
+    expect(bar.querySelector(".block-header-nav__toggle button")!.getAttribute("aria-label")).toBe(
+      "Open navigation",
+    );
+    expect(sheetOpen()).toBe(false);
+  });
+
+  it("opens a sheet titled Menu with the links in the bar's order, groups as accordion sections", async () => {
+    const changes: boolean[] = [];
+    const el = await render(
+      <HeaderNav
+        brand="Acme"
+        items={items}
+        actions={<a href="/start">Start</a>}
+        onOpenChange={(open) => changes.push(open)}
+      />,
+    );
+    await act(async () =>
+      el.querySelector<HTMLButtonElement>(".block-header-nav__toggle button")!.click(),
+    );
+    expect(changes).toEqual([true]);
+    expect(sheetOpen()).toBe(true);
+    const sheet = dialog()!;
+    expect(sheet.className).toContain("block-header-nav__sheet");
+    expect(sheet.querySelector(".dialog__title")!.textContent).toBe("Menu");
+    const nav = sheet.querySelector("nav")!;
+    expect(nav.getAttribute("aria-label")).toBe("Main");
+    // The group first, as an accordion section, then the two links as rows.
+    expect([...nav.children].map((c) => c.className.split(" ")[0])).toEqual([
+      "accordion",
+      "block-header-nav__sheet-links",
+    ]);
+    expect(nav.querySelector(".accordion")!.textContent).toContain("Product");
+    const rows = [
+      ...nav.querySelectorAll<HTMLAnchorElement>(
+        ":scope > .block-header-nav__sheet-links > li > a",
+      ),
+    ];
+    expect(rows.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+      ["Pricing", "/pricing"],
+      ["Blog", "/blog"],
+    ]);
+    expect(rows[0]!.className).toContain("btn--ghost");
+    expect(rows[0]!.getAttribute("aria-current")).toBe("page");
+    // The actions follow the links into the sheet, at its foot.
+    const foot = sheet.querySelector(".block-header-nav__sheet-actions")!;
+    expect(foot.className).toContain("sheet__footer");
+    expect(foot.previousElementSibling).toBe(nav);
+    expect(foot.querySelector("a")!.getAttribute("href")).toBe("/start");
+  });
+
+  it("closes the sheet when a link in it is followed, after the link's own handler", async () => {
+    const calls: string[] = [];
+    const el = await render(
+      <HeaderNav
+        items={[{ label: "Docs", href: "#docs", onClick: () => calls.push("link") }]}
+        onOpenChange={(open) => calls.push(open ? "open" : "close")}
+        defaultOpen
+      />,
+    );
+    expect(el).toBeTruthy();
+    await act(async () =>
+      dialog()!.querySelector<HTMLAnchorElement>(".block-header-nav__sheet-links a")!.click(),
+    );
+    expect(calls).toEqual(["link", "close"]);
+    expect(sheetOpen()).toBe(false);
+  });
+
+  it("closes the sheet on an action that is a link, and not on an accordion trigger", async () => {
+    await render(<HeaderNav items={items} actions={<a href="#start">Start</a>} defaultOpen />);
+    await act(async () => dialog()!.querySelector<HTMLButtonElement>(".accordion button")!.click());
+    expect(sheetOpen()).toBe(true);
+    await act(async () =>
+      dialog()!.querySelector<HTMLAnchorElement>(".block-header-nav__sheet-actions a")!.click(),
+    );
+    expect(sheetOpen()).toBe(false);
+  });
+
+  it("follows a controlled open state", async () => {
+    const changes: boolean[] = [];
+    function Controlled() {
+      const [open, setOpen] = React.useState(false);
+      return (
+        <>
+          <button type="button" id="outside" onClick={() => setOpen(true)} />
+          <HeaderNav
+            items={items}
+            open={open}
+            onOpenChange={(next) => {
+              changes.push(next);
+              setOpen(next);
+            }}
+          />
+        </>
+      );
+    }
+    const el = await render(<Controlled />);
+    expect(sheetOpen()).toBe(false);
+    await act(async () => el.querySelector<HTMLButtonElement>("#outside")!.click());
+    expect(sheetOpen()).toBe(true);
+    // A change from outside isn't reported back.
+    expect(changes).toEqual([]);
+  });
+
+  it("renders bar links through renderLink, chaining both click handlers", async () => {
+    const calls: string[] = [];
+    const el = await render(
+      <HeaderNav
+        items={[{ label: "Store", onClick: () => calls.push("link") }]}
+        renderLink={() => <button type="button" onClick={() => calls.push("element")} />}
+      />,
+    );
+    const link = el.querySelector<HTMLButtonElement>(
+      ".block-header-nav__menu button[data-block-link]",
+    )!;
+    expect(link.textContent).toBe("Store");
+    await act(async () => link.click());
+    expect(calls.sort()).toEqual(["element", "link"]);
+  });
+
+  it("sticks, collapses below lg, takes a tone, and has no menu without items", async () => {
+    const el = await render(
+      <HeaderNav sticky collapseBelow="lg" tone="inverse" brand="Acme" actions="Sign in" />,
+    );
+    const header = el.querySelector("header")!;
+    expect(header.className).toContain("block-header-nav--collapse-lg");
+    expect(header.className).toContain("block-header-nav--sticky");
+    expect(header.getAttribute("data-tone")).toBe("inverse");
+    expect(header.querySelector("nav")).toBeNull();
+    expect(header.querySelector(".block-header-nav__toggle")).toBeNull();
+    // With nothing to fold into, the actions stay at every width.
+    expect(header.querySelector(".block-header-nav__actions")!.className).toBe(
+      "block-header-nav__actions",
+    );
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    const ui = <HeaderNav brand="Acme" items={items} actions="Sign in" />;
+    host = document.createElement("div");
+    host.innerHTML = renderToString(ui);
+    document.body.appendChild(host);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    await act(async () => {
+      const root = hydrateRoot(host, ui);
+      unmount = () => root.unmount();
+    });
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+});

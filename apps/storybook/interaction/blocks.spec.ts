@@ -1,0 +1,947 @@
+import { expect, test, type Page } from "@playwright/test";
+import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
+
+/**
+ * Blocks: what a static screenshot cannot show.
+ *
+ * - An inverse section takes the page's other mode, in light and in dark, and
+ *   keeps the site's brand while it does.
+ * - The layout follows the section's width, not the window's: the Grid's
+ *   columns and the Section's padding step at the container breakpoints.
+ */
+
+const INVERSE = '[data-testid="inverse-section"]';
+const TOKENS = [
+  "--color-surface-primary",
+  "--color-content-primary",
+  "--color-interactive-primary-default",
+  "--color-interactive-tertiary-default",
+] as const;
+
+/** Each token as `selector` resolves it, plus its color-scheme. */
+function tokensOf(page: Page, selector: string) {
+  return page.locator(selector).evaluate((el, tokens) => {
+    const style = getComputedStyle(el);
+    return {
+      scheme: style.colorScheme,
+      ...Object.fromEntries(tokens.map((t) => [t, style.getPropertyValue(t).trim()])),
+    };
+  }, TOKENS);
+}
+
+/**
+ * The tokens an island of `mode` resolves to on this page. A `data-theme`
+ * element matches its mode block directly, and the brand sheet's island arm, so
+ * it is the reference an inverse section of that mode must equal.
+ */
+function island(page: Page, mode: "light" | "dark") {
+  return page.evaluate(
+    ([m, tokens]) => {
+      const probe = document.createElement("div");
+      probe.setAttribute("data-theme", m);
+      document.body.appendChild(probe);
+      const style = getComputedStyle(probe);
+      const out = Object.fromEntries(tokens.map((t) => [t, style.getPropertyValue(t).trim()]));
+      probe.remove();
+      return out;
+    },
+    [mode, TOKENS] as const,
+  );
+}
+
+async function setPageMode(page: Page, mode: "light" | "dark") {
+  await page.evaluate((m) => document.documentElement.setAttribute("data-theme", m), mode);
+}
+
+storyTest(
+  "components-blocks-section--inverse",
+  "takes the dark mode on a light page",
+  async (page) => {
+    const inverse = await tokensOf(page, INVERSE);
+    const dark = await island(page, "dark");
+    expect(inverse.scheme).toBe("dark");
+    for (const token of TOKENS) expect(inverse[token], token).toBe(dark[token]);
+    // And it actually differs from the page around it.
+    const page_ = await tokensOf(page, "html");
+    expect(inverse["--color-surface-primary"]).not.toBe(page_["--color-surface-primary"]);
+  },
+);
+
+storyTest(
+  "components-blocks-section--inverse",
+  "takes the light mode on a dark page",
+  async (page) => {
+    await setPageMode(page, "dark");
+    const inverse = await tokensOf(page, INVERSE);
+    const light = await island(page, "light");
+    expect(inverse.scheme).toBe("light");
+    for (const token of TOKENS) expect(inverse[token], token).toBe(light[token]);
+  },
+);
+
+storyTest(
+  "components-blocks-section--inverse",
+  "paints its own surface and text, and its components follow",
+  async (page) => {
+    const [section, button, expected] = await Promise.all([
+      page.locator(INVERSE).evaluate((el) => {
+        const s = getComputedStyle(el);
+        return { bg: s.backgroundColor, color: s.color };
+      }),
+      page
+        .locator('[data-testid="inverse-button"]')
+        .evaluate((el) => getComputedStyle(el).backgroundColor),
+      page.evaluate(() => {
+        const probe = document.createElement("div");
+        probe.setAttribute("data-theme", "dark");
+        probe.style.cssText =
+          "background: var(--color-surface-primary); color: var(--color-content-primary); border-color: var(--color-interactive-primary-default); border-style: solid;";
+        document.body.appendChild(probe);
+        const s = getComputedStyle(probe);
+        const out = { bg: s.backgroundColor, color: s.color, primary: s.borderTopColor };
+        probe.remove();
+        return out;
+      }),
+    ]);
+    expect(section.bg).toBe(expected.bg);
+    expect(section.color).toBe(expected.color);
+    expect(button).toBe(expected.primary);
+  },
+);
+
+storyTest(
+  "components-blocks-section--inverse",
+  "keeps the site's brand inside, in the other mode",
+  async (page) => {
+    // The marketing site shares its brand with Storybook through storage.
+    await page.evaluate(() =>
+      localStorage.setItem("ui-org-site-theme", JSON.stringify({ mode: "light", brand: "purple" })),
+    );
+    await page.reload();
+    await page.locator(INVERSE).waitFor();
+    await page.waitForFunction(
+      () => document.documentElement.getAttribute("data-theme") === "light",
+    );
+    const sheetDark = await page.evaluate(() => {
+      const css = document.getElementById("site-brand")?.textContent ?? "";
+      // The dark block's own selector list starts with the dark page; the light
+      // block's names the dark page too, for its inverse sections, so match
+      // the start of the list.
+      const start = css.indexOf(':root[data-theme="dark"], :root [data-theme="dark"]');
+      const block = css.slice(start, css.indexOf("}", start));
+      return /--color-interactive-tertiary-default:\s*([^;]+);/.exec(block)?.[1]?.trim();
+    });
+    expect(sheetDark, "the brand sheet's dark tertiary").toBeTruthy();
+    // Purple's, not the shipped orange's: the brand reached the sheet.
+    expect(sheetDark).not.toBe(
+      (await island(page, "light"))["--color-interactive-tertiary-default"],
+    );
+    const inverse = await tokensOf(page, INVERSE);
+    expect(inverse["--color-interactive-tertiary-default"]).toBe(sheetDark);
+    await page.evaluate(() => localStorage.removeItem("ui-org-site-theme"));
+  },
+);
+
+/** How many columns a grid lays out right now. */
+const columnsOf = (page: Page, columns: number) =>
+  page
+    .locator(`[data-testid="grid-${columns}"]`)
+    .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").filter(Boolean).length);
+
+async function resize(page: Page, width: number) {
+  await page.setViewportSize({ width, height: 900 });
+  // A frame for the container queries to re-resolve.
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(null))));
+}
+
+storyTest(
+  "components-blocks-section--grid-columns",
+  "steps its columns with the section's width",
+  async (page) => {
+    // Content width at each viewport: the window less the gutters (20px each
+    // side below 45rem, 32px from it), capped at 72.5rem.
+    const expected: [number, Record<number, number>][] = [
+      [1280, { 1: 1, 2: 2, 3: 3, 4: 4 }], // 1160px content: past lg
+      [800, { 1: 1, 2: 2, 3: 3, 4: 2 }], // 736px: past md, short of lg
+      [600, { 1: 1, 2: 1, 3: 2, 4: 2 }], // 560px: past sm, short of md
+      [390, { 1: 1, 2: 1, 3: 1, 4: 1 }], // 350px: short of sm
+      [340, { 1: 1, 2: 1, 3: 1, 4: 1 }],
+    ];
+    for (const [width, byColumns] of expected) {
+      await resize(page, width);
+      for (const [columns, count] of Object.entries(byColumns)) {
+        expect(await columnsOf(page, Number(columns)), `${width}px, columns=${columns}`).toBe(
+          count,
+        );
+      }
+    }
+  },
+);
+
+storyTest(
+  "components-blocks-section--default",
+  "grows its padding and gutter from the md breakpoint",
+  async (page) => {
+    const inner = page.locator(".block-section__inner").first();
+    const box = () =>
+      inner.evaluate((el) => {
+        const s = getComputedStyle(el);
+        return { block: s.paddingTop, inline: s.paddingLeft };
+      });
+    await resize(page, 1280);
+    expect(await box()).toEqual({ block: "64px", inline: "32px" });
+    await resize(page, 390);
+    expect(await box()).toEqual({ block: "48px", inline: "20px" });
+  },
+);
+
+storyTest(
+  "components-blocks-section--container-only",
+  "steps a bare Container's gutter with the space it sits in, as a Section's",
+  async (page) => {
+    // The Container's own host, and a Section's markup in a host of its own:
+    // both hosts are set to each width, so the step is pinned to the pixel.
+    const gutters = await page.evaluate(() => {
+      const container = document.querySelector<HTMLElement>(".block-container")!;
+      const host = container.parentElement!;
+      const sectionHost = document.createElement("div");
+      sectionHost.innerHTML =
+        '<section class="block-section"><div class="block-container block-section__inner"></div></section>';
+      host.after(sectionHost);
+      const inner = sectionHost.querySelector<HTMLElement>(".block-section__inner")!;
+      return [390, 719, 720, 1000].map((width) => {
+        host.style.width = sectionHost.style.width = `${width}px`;
+        return {
+          width,
+          container: getComputedStyle(container).paddingLeft,
+          section: getComputedStyle(inner).paddingLeft,
+        };
+      });
+    });
+    expect(gutters).toEqual([
+      { width: 390, container: "20px", section: "20px" },
+      { width: 719, container: "20px", section: "20px" },
+      { width: 720, container: "32px", section: "32px" },
+      { width: 1000, container: "32px", section: "32px" },
+    ]);
+  },
+);
+
+storyTest(
+  "components-blocks-section--container-only",
+  "adds no gutter to a Container inside another, and keeps a Section's",
+  async (page) => {
+    // Neither nesting is in a story, so build both inside the story's Container.
+    await page.evaluate(() => {
+      document
+        .querySelector(".block-container")!
+        .insertAdjacentHTML(
+          "beforeend",
+          '<div class="block-container block-container--sm" data-testid="nested"></div>' +
+            '<section class="block-section"><div class="block-container block-section__inner" data-testid="nested-section"></div></section>',
+        );
+    });
+    const gutter = (testid: string) =>
+      page.locator(`[data-testid="${testid}"]`).evaluate((el) => getComputedStyle(el).paddingLeft);
+    for (const [width, section] of [
+      [1280, "32px"], // the outer column's content is 960px wide (md)
+      [390, "20px"], // and 350px here
+    ] as const) {
+      await resize(page, width);
+      expect(await gutter("nested"), `${width}px, nested Container`).toBe("0px");
+      expect(await gutter("nested-section"), `${width}px, Section in a Container`).toBe(section);
+    }
+  },
+);
+
+/** A SplitSection's layout right now: its columns, where the media sits, and its title's size. */
+const splitLayout = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"]`).evaluate((el) => {
+    const layout = el.querySelector(".block-split__layout")!;
+    const body = el.querySelector(".block-split__body")!.getBoundingClientRect();
+    const media = el.querySelector(".block-split__media")!.getBoundingClientRect();
+    const where =
+      media.bottom <= body.top + 1
+        ? "above"
+        : media.top >= body.bottom - 1
+          ? "below"
+          : media.left >= body.right - 1
+            ? "after"
+            : media.right <= body.left + 1
+              ? "before"
+              : "overlapping";
+    return {
+      columns: getComputedStyle(layout).gridTemplateColumns.split(" ").filter(Boolean).length,
+      media: where,
+      first: layout.firstElementChild!.className,
+      title: getComputedStyle(el.querySelector(".section-header__title")!).fontSize,
+    };
+  });
+
+storyTest(
+  "components-blocks-splitsection--default",
+  "sits beside its text from 45rem, under it below",
+  async (page) => {
+    // 1280: two 548px columns, so the lg title has room for its display size.
+    await resize(page, 1280);
+    expect(await splitLayout(page, "split-end")).toEqual({
+      columns: 2,
+      media: "after",
+      first: "block-split__body",
+      title: "40px",
+    });
+    // 800: still two columns, but each is 344px, and the title steps down
+    // with its column, not with the section.
+    await resize(page, 800);
+    expect(await splitLayout(page, "split-end")).toMatchObject({ columns: 2, title: "32px" });
+    // 600: one column, the text first.
+    await resize(page, 600);
+    expect(await splitLayout(page, "split-end")).toMatchObject({ columns: 1, media: "below" });
+  },
+);
+
+storyTest(
+  "components-blocks-splitsection--media-start",
+  "draws the media first on a wide section, keeping the text first in the document",
+  async (page) => {
+    await resize(page, 1280);
+    expect(await splitLayout(page, "split-start")).toMatchObject({
+      columns: 2,
+      media: "before",
+      first: "block-split__body",
+    });
+    await resize(page, 600);
+    expect(await splitLayout(page, "split-start")).toMatchObject({ columns: 1, media: "below" });
+  },
+);
+
+storyTest(
+  "components-blocks-splitsection--media-top",
+  "keeps the media above the text at every width",
+  async (page) => {
+    for (const width of [1280, 390]) {
+      await resize(page, width);
+      expect(await splitLayout(page, "split-top"), `${width}px`).toMatchObject({
+        columns: 1,
+        media: "above",
+        first: "block-split__media",
+      });
+    }
+  },
+);
+
+/**
+ * A Hero's layout right now: where the media sits against the text, the
+ * title's size, and whether the text is centred on the section.
+ */
+const heroLayout = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"]`).evaluate((el) => {
+    const inner = el.querySelector(".block-section__inner")!.getBoundingClientRect();
+    const bodyEl = el.querySelector(".block-hero__body")!;
+    const body = bodyEl.getBoundingClientRect();
+    const media = el.querySelector(".block-hero__media")?.getBoundingClientRect();
+    const where = !media
+      ? "none"
+      : media.top >= body.bottom - 1
+        ? "below"
+        : media.left >= body.right - 1
+          ? "after"
+          : "overlapping";
+    const centre = (r: DOMRect) => (r.left + r.right) / 2;
+    return {
+      media: where,
+      title: getComputedStyle(el.querySelector(".block-hero__title")!).fontSize,
+      centred:
+        getComputedStyle(bodyEl).textAlign === "center" &&
+        Math.abs(centre(body) - centre(inner)) < 1,
+    };
+  });
+
+storyTest(
+  "components-blocks-hero--default",
+  "centres its text over the media, its title stepping with the section",
+  async (page) => {
+    // 1160px of content at 1280 (past lg), 560 at 600 (past sm), 350 at 390.
+    for (const [width, title] of [
+      [1280, "64px"],
+      [600, "48px"],
+      [390, "40px"],
+    ] as const) {
+      await resize(page, width);
+      expect(await heroLayout(page, "hero-center"), `${width}px`).toEqual({
+        media: "below",
+        title,
+        centred: true,
+      });
+    }
+  },
+);
+
+storyTest(
+  "components-blocks-hero--align-start",
+  "puts the media beside its text from 45rem, the title stepping with its column",
+  async (page) => {
+    // 1280: two 548px columns, so the title is display-large, not xlarge.
+    await resize(page, 1280);
+    expect(await heroLayout(page, "hero-start")).toEqual({
+      media: "after",
+      title: "48px",
+      centred: false,
+    });
+    // 800: two 344px columns, short of the sm step.
+    await resize(page, 800);
+    expect(await heroLayout(page, "hero-start")).toMatchObject({ media: "after", title: "40px" });
+    // 600: one column, the text first, and the full 560px for the title.
+    await resize(page, 600);
+    expect(await heroLayout(page, "hero-start")).toMatchObject({ media: "below", title: "48px" });
+  },
+);
+
+/**
+ * A bento grid right now: its column count, the columns each item covers, and
+ * whether the tall item reaches down beside the next row.
+ */
+const bentoCells = (page: Page) =>
+  page.locator('[data-testid="features-bento"] ul').evaluate((ul) => {
+    const style = getComputedStyle(ul);
+    const tracks = style.gridTemplateColumns.split(" ").filter(Boolean).map(parseFloat);
+    const gap = parseFloat(style.columnGap);
+    const cells = [...ul.children].map((li) => li.getBoundingClientRect());
+    return {
+      columns: tracks.length,
+      spans: cells.map((r) => Math.round((r.width + gap) / (tracks[0]! + gap))),
+      // The second item spans two rows when it ends level with the fourth.
+      tall: Math.abs(cells[1]!.bottom - cells[3]!.bottom) < 1 && cells[1]!.top < cells[3]!.top,
+    };
+  });
+
+storyTest(
+  "components-blocks-featuregrid--bento",
+  "spans its cards only where the grid has the columns for them",
+  async (page) => {
+    for (const [width, expected] of [
+      // 1160px of content: three columns, every span and the row span.
+      [1280, { columns: 3, spans: [2, 1, 1, 1, 3], tall: true }],
+      // 736px: three columns, but row spans wait for lg.
+      [800, { columns: 3, spans: [2, 1, 1, 1, 3], tall: false }],
+      // 560px: two columns, so the three-wide card is clamped to two.
+      [600, { columns: 2, spans: [2, 1, 1, 1, 2], tall: false }],
+      [390, { columns: 1, spans: [1, 1, 1, 1, 1], tall: false }],
+    ] as const) {
+      await resize(page, width);
+      expect(await bentoCells(page), `${width}px`).toEqual(expected);
+    }
+  },
+);
+
+storyTest(
+  "components-blocks-featuregrid--cards",
+  "gives a row of cards one height, with their links level at the foot",
+  async (page) => {
+    await resize(page, 1280);
+    const rows = await page.locator('[data-testid="features-cards"] ul').evaluate((ul) =>
+      [...ul.querySelectorAll(".block-feature__card")].map((card) => ({
+        height: Math.round(card.getBoundingClientRect().height),
+        link: Math.round(
+          card.querySelector(".block-feature__action")!.getBoundingClientRect().bottom,
+        ),
+      })),
+    );
+    expect(rows).toHaveLength(3);
+    expect(new Set(rows.map((r) => r.height)).size).toBe(1);
+    expect(new Set(rows.map((r) => r.link)).size).toBe(1);
+  },
+);
+
+/** Each tier's box in a Pricing list, relative to the list. */
+const tierBoxes = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"] .block-pricing__tiers`).evaluate((ul) => {
+    const list = ul.getBoundingClientRect();
+    return [...ul.children].map((li) => {
+      const r = li.getBoundingClientRect();
+      return {
+        left: Math.round(r.left - list.left),
+        top: Math.round(r.top - list.top),
+        width: Math.round(r.width),
+      };
+    });
+  });
+
+const rowsOf = (boxes: { top: number }[]) => new Set(boxes.map((b) => b.top)).size;
+
+storyTest(
+  "components-blocks-pricing--default",
+  "keeps three plans in one column until all three fit side by side",
+  async (page) => {
+    await resize(page, 1280);
+    expect(rowsOf(await tierBoxes(page, "pricing-default"))).toBe(1);
+    // 736px of content: three across.
+    await resize(page, 800);
+    expect(rowsOf(await tierBoxes(page, "pricing-default"))).toBe(1);
+    // 560px: Grid would show two and leave one alone; one column, 32rem wide and centred.
+    await resize(page, 600);
+    const mid = await tierBoxes(page, "pricing-default");
+    expect(rowsOf(mid)).toBe(3);
+    expect(mid.map((b) => b.width)).toEqual([512, 512, 512]);
+    expect(mid.map((b) => b.left)).toEqual([24, 24, 24]);
+    // 350px: the full column.
+    await resize(page, 390);
+    const narrow = await tierBoxes(page, "pricing-default");
+    expect(narrow.map((b) => [b.left, b.width])).toEqual([
+      [0, 350],
+      [0, 350],
+      [0, 350],
+    ]);
+  },
+);
+
+storyTest(
+  "components-blocks-pricing--four-plans",
+  "puts four plans in a row, two by two, then one",
+  async (page) => {
+    for (const [width, rows] of [
+      [1280, 1],
+      [800, 2],
+      [390, 4],
+    ] as const) {
+      await resize(page, width);
+      expect(rowsOf(await tierBoxes(page, "pricing-four")), `${width}px`).toBe(rows);
+    }
+  },
+);
+
+storyTest(
+  "components-blocks-pricing--default",
+  "gives a row of plans one height, with their buttons level at the foot",
+  async (page) => {
+    await resize(page, 1280);
+    const cards = await page
+      .locator('[data-testid="pricing-default"] .block-pricing__card')
+      .evaluateAll((els) =>
+        els.map((card) => {
+          const action = card.querySelector<HTMLElement>(".block-pricing__action")!;
+          const button = action.firstElementChild!.getBoundingClientRect();
+          // The action holds the card's inline padding, so the button fills its
+          // content box rather than its border box.
+          const style = getComputedStyle(action);
+          const content =
+            action.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+          return {
+            height: Math.round(card.getBoundingClientRect().height),
+            button: Math.round(button.bottom),
+            stretched: Math.round(button.width) === Math.round(content),
+          };
+        }),
+      );
+    expect(new Set(cards.map((c) => c.height)).size).toBe(1);
+    expect(new Set(cards.map((c) => c.button)).size).toBe(1);
+    expect(cards.every((c) => c.stretched)).toBe(true);
+  },
+);
+
+/** Where each part of each plan starts and ends, relative to the tier list. */
+const tierParts = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"] .block-pricing__tiers`).evaluate((ul) => {
+    const top = ul.getBoundingClientRect().top;
+    const y = (el: Element | null, edge: "top" | "bottom" = "top") =>
+      el ? Math.round(el.getBoundingClientRect()[edge] - top) : null;
+    return [...ul.querySelectorAll(".block-pricing__card")].map((card) => ({
+      cardTop: y(card),
+      cardBottom: y(card, "bottom"),
+      descriptionHeight: Math.round(
+        card.querySelector(".block-pricing__description")!.getBoundingClientRect().height,
+      ),
+      descriptionBottom: y(card.querySelector(".block-pricing__description"), "bottom"),
+      price: y(card.querySelector(".block-pricing__price")),
+      divider: y(
+        card.querySelector(".block-pricing__features .divider, .block-pricing__features hr"),
+      ),
+      button: y(card.querySelector(".block-pricing__action > *")),
+    }));
+  });
+
+storyTest(
+  "components-blocks-pricing--default",
+  "lines up the plans' prices, dividers and buttons when their descriptions wrap differently",
+  async (page) => {
+    const block = page.locator('[data-testid="pricing-default"]');
+    for (const width of [1280, 1024]) {
+      await resize(page, width);
+      for (const period of ["Monthly", "Yearly"]) {
+        await block.getByRole("radiogroup", { name: "Billing period" }).getByText(period).click();
+        const parts = await tierParts(page, "pricing-default");
+        const at = `${width}px, ${period}`;
+        // The case this is for: at 1024px one plan's description runs a line
+        // longer than another's. (At 1280px every engine fits each on one line,
+        // and at 800px every one wraps.)
+        if (width === 1024) {
+          expect(new Set(parts.map((p) => p.descriptionHeight)).size, at).toBeGreaterThan(1);
+        }
+        for (const key of ["price", "divider", "button"] as const) {
+          expect(new Set(parts.map((p) => p[key])).size, `${at}: ${key}`).toBe(1);
+        }
+        // The longest description keeps the usual 24px above the price.
+        const longest = parts.reduce((a, b) => (b.descriptionHeight > a.descriptionHeight ? b : a));
+        expect(longest.price! - longest.descriptionBottom!, at).toBe(24);
+      }
+    }
+  },
+);
+
+storyTest(
+  "components-blocks-pricing--default",
+  "keeps stacked plans 24px apart, with their parts spaced as before",
+  async (page) => {
+    await resize(page, 390);
+    const parts = await tierParts(page, "pricing-default");
+    for (let i = 1; i < parts.length; i++) {
+      expect(parts[i]!.cardTop! - parts[i - 1]!.cardBottom!, `gap above plan ${i + 1}`).toBe(24);
+    }
+    for (const p of parts) expect(p.price! - p.descriptionBottom!).toBe(24);
+  },
+);
+
+storyTest(
+  "components-blocks-pricing--default",
+  "gives a part no plan has no row, so it leaves no gap",
+  async (page) => {
+    await resize(page, 1280);
+    // No story has plans without features, so take them out of this one. Nothing
+    // re-renders afterwards, so React never meets the missing nodes.
+    await page.evaluate(() =>
+      document
+        .querySelectorAll('[data-testid="pricing-default"] .block-pricing__features')
+        .forEach((el) => el.remove()),
+    );
+    const gaps = await page
+      .locator('[data-testid="pricing-default"] .block-pricing__card')
+      .evaluateAll((cards) =>
+        cards.map((card) => {
+          const price = card.querySelector(".block-pricing__price")!.getBoundingClientRect();
+          const action = card.querySelector(".block-pricing__action")!.getBoundingClientRect();
+          return Math.round(action.top - price.bottom);
+        }),
+      );
+    expect(gaps).toEqual([24, 24, 24]);
+  },
+);
+
+storyTest(
+  "components-blocks-pricing--default",
+  "switches every price with the period, by pointer and by keyboard",
+  async (page) => {
+    const block = page.locator('[data-testid="pricing-default"]');
+    const amounts = () => block.locator(".block-pricing__amount").allTextContents();
+    const badge = block.locator(".block-pricing__period .tag");
+    expect(await amounts()).toEqual(["$0", "$24", "$80"]);
+    await expect(badge).toHaveCount(0);
+
+    await block.getByRole("radiogroup", { name: "Billing period" }).getByText("Yearly").click();
+    await expect.poll(amounts).toEqual(["$0", "$19", "$64"]);
+    await expect(badge).toHaveText("Save 20%");
+    await expect(block.locator(".block-pricing__note").nth(1)).toHaveText("$228 billed yearly");
+
+    await block.locator(".block-pricing__period input[value='year']").focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect.poll(amounts).toEqual(["$0", "$24", "$80"]);
+    await expect(badge).toHaveCount(0);
+  },
+);
+
+/** Where a Footer's parts sit, relative to its inner column. */
+const footerLayout = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"] .block-section__inner`).evaluate((inner) => {
+    const box = (selector: string) => {
+      const el = inner.querySelector(selector);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      const o = inner.getBoundingClientRect();
+      return {
+        left: Math.round(r.left - o.left),
+        top: Math.round(r.top - o.top),
+        right: Math.round(o.right - r.right),
+        middle: Math.round(r.top + r.height / 2 - o.top),
+      };
+    };
+    const columns = [...inner.querySelectorAll(".block-footer__column")].map((c) =>
+      Math.round(c.getBoundingClientRect().top - inner.getBoundingClientRect().top),
+    );
+    return {
+      brand: box(".block-footer__brand"),
+      logo: box(".block-footer__logo"),
+      nav: box(".block-footer__nav"),
+      links: box(".block-footer__links"),
+      legal: box(".block-footer__legal"),
+      social: box(".block-footer__social"),
+      // How many rows the columns fill.
+      columnRows: new Set(columns).size,
+    };
+  });
+
+storyTest(
+  "components-blocks-footer--default",
+  "sets the nav beside the brand from md, and the legal row on one line",
+  async (page) => {
+    for (const width of [1280, 800]) {
+      await resize(page, width);
+      const wide = await footerLayout(page, "footer-default");
+      expect(wide.nav!.top, `${width}px`).toBe(wide.brand!.top);
+      expect(wide.nav!.left, `${width}px`).toBeGreaterThan(wide.brand!.left);
+      expect(wide.columnRows, `${width}px`).toBe(1);
+      // Copyright at the start and the contact links at the end of one row.
+      expect(wide.legal!.left, `${width}px`).toBe(wide.brand!.left);
+      expect(Math.abs(wide.social!.middle - wide.legal!.middle), `${width}px`).toBeLessThanOrEqual(
+        1,
+      );
+      expect(wide.social!.right, `${width}px`).toBe(wide.nav!.right);
+    }
+
+    // 350px of content: the nav under the brand, two columns to a row.
+    await resize(page, 390);
+    const narrow = await footerLayout(page, "footer-default");
+    expect(narrow.nav!.left).toBe(narrow.brand!.left);
+    expect(narrow.nav!.top).toBeGreaterThan(narrow.brand!.top);
+    expect(narrow.columnRows).toBe(2);
+    expect(narrow.social!.left).toBe(narrow.legal!.left);
+    expect(narrow.social!.top).toBeGreaterThan(narrow.legal!.top);
+  },
+);
+
+storyTest(
+  "components-blocks-footer--default",
+  "is the page's footer landmark, with its links in a nav under headings",
+  async (page) => {
+    const footer = page.getByRole("contentinfo");
+    await expect(footer).toHaveCount(1);
+    const nav = footer.getByRole("navigation", { name: "Footer" });
+    await expect(nav.getByRole("heading", { level: 2 })).toHaveText([
+      "Product",
+      "Resources",
+      "Company",
+    ]);
+    await expect(nav.getByRole("link")).toHaveCount(9);
+    // The legal links sit outside the nav.
+    await expect(nav.getByRole("link", { name: "Privacy" })).toHaveCount(0);
+    await expect(footer.getByRole("link", { name: "Privacy" })).toHaveCount(1);
+  },
+);
+
+storyTest(
+  "components-blocks-footer--default",
+  "tabs through the form, the columns, the legal links and the contact links in reading order",
+  async (page) => {
+    // See WEBKIT_TAB_ORDER: Safari's default tab order skips links.
+    test.skip(page.context().browser()?.browserType().name() === "webkit", WEBKIT_TAB_ORDER);
+    const footer = page.getByRole("contentinfo");
+    await footer.getByRole("textbox", { name: "Get the monthly update" }).focus();
+    const order: string[] = [];
+    for (let i = 0; i < 14; i++) {
+      await page.keyboard.press("Tab");
+      order.push(
+        await page.evaluate(
+          () =>
+            document.activeElement?.getAttribute("aria-label") ??
+            document.activeElement?.textContent?.trim() ??
+            "",
+        ),
+      );
+    }
+    expect(order).toEqual([
+      "Subscribe",
+      "Features",
+      "Pricing",
+      "Changelog",
+      "Documentation",
+      "Guides",
+      "Status",
+      "About",
+      "Careers",
+      "Contact",
+      "Privacy",
+      "Terms",
+      "Email us",
+      "Call us",
+    ]);
+  },
+);
+
+storyTest(
+  "components-blocks-footer--simple",
+  "keeps one row of links level with the brand, and wraps them under it when narrow",
+  async (page) => {
+    await resize(page, 1280);
+    const wide = await footerLayout(page, "footer-simple");
+    expect(Math.abs(wide.links!.middle - wide.logo!.middle)).toBeLessThanOrEqual(1);
+    // The links end at the column's end edge, as the brand starts at its start.
+    expect(wide.nav!.right).toBe(wide.brand!.left);
+
+    await resize(page, 390);
+    const narrow = await footerLayout(page, "footer-simple");
+    expect(narrow.nav!.left).toBe(narrow.brand!.left);
+    expect(narrow.nav!.top).toBeGreaterThan(narrow.brand!.top);
+  },
+);
+
+/** The bar's menu, its actions and its menu button: which of them are shown. */
+const barShown = (page: Page, testid: string) =>
+  page.getByTestId(testid).evaluate((header) => {
+    const shown = (selector: string) => {
+      const el = header.querySelector(selector);
+      return el != null && el.getClientRects().length > 0;
+    };
+    return {
+      menu: shown(".block-header-nav__menu"),
+      actions: shown(".block-header-nav__actions"),
+      toggle: shown(".block-header-nav__toggle"),
+    };
+  });
+
+storyTest(
+  "components-blocks-headernav--default",
+  "is the page's banner, with one nav named Main at every width",
+  async (page) => {
+    await resize(page, 1280);
+    await expect(page.getByRole("banner")).toHaveCount(1);
+    expect(await barShown(page, "header-nav-default")).toEqual({
+      menu: true,
+      actions: true,
+      toggle: false,
+    });
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await expect(nav).toHaveCount(1);
+    await expect(nav.getByRole("button")).toHaveText(["Product", "Resources"]);
+    await expect(nav.getByRole("link", { name: "Pricing" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+
+    // Folded, the bar's nav leaves the tree, and the sheet's joins it once open.
+    await resize(page, 390);
+    expect(await barShown(page, "header-nav-default")).toEqual({
+      menu: false,
+      actions: false,
+      toggle: true,
+    });
+    await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Open navigation" }).click();
+    const sheet = page.getByRole("dialog", { name: "Menu" });
+    await expect(sheet).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(1);
+    await expect(sheet.getByRole("navigation", { name: "Main" })).toHaveCount(1);
+  },
+);
+
+storyTest(
+  "components-blocks-headernav--default",
+  "opens a panel over the section after it",
+  async (page) => {
+    await resize(page, 1280);
+    await page.getByRole("button", { name: "Product" }).click();
+    const panel = page.locator(".navigation-menu__content[data-state='open']");
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole("link")).toHaveCount(4);
+    // Every block section is its own stacking context; without the header's
+    // z-index the next section would paint over the panel's lower half.
+    const hit = await panel.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const section = document.querySelector("section");
+      const top = document.elementFromPoint(r.left + r.width / 2, r.bottom - 8);
+      return {
+        overSection: r.bottom > section!.getBoundingClientRect().top,
+        inPanel: el.contains(top),
+      };
+    });
+    expect(hit).toEqual({ overSection: true, inPanel: true });
+  },
+);
+
+storyTest(
+  "components-blocks-headernav--default",
+  "opens the sheet when narrow, with groups as sections, and closes it when a link is followed",
+  async (page) => {
+    await resize(page, 390);
+    const toggle = page.getByRole("button", { name: "Open navigation" });
+    await toggle.click();
+    const sheet = page.getByRole("dialog", { name: "Menu" });
+    await expect(sheet).toBeVisible();
+    // The actions came with the links.
+    await expect(sheet.getByRole("link", { name: "Get started" })).toBeVisible();
+    // A group opens in place, and its trigger leaves the sheet open.
+    await sheet.getByRole("button", { name: "Product" }).click();
+    const reports = sheet.getByRole("link", { name: "Reports" });
+    await expect(reports).toBeVisible();
+    await expect(sheet).toBeVisible();
+    await reports.click();
+    await expect(sheet).toBeHidden();
+    expect(await page.evaluate(() => location.hash)).toBe("#reports");
+  },
+);
+
+storyTest(
+  "components-blocks-headernav--default",
+  "closes the sheet on Escape and returns focus to the menu button",
+  async (page) => {
+    await resize(page, 390);
+    const toggle = page.getByRole("button", { name: "Open navigation" });
+    await toggle.click();
+    const sheet = page.getByRole("dialog", { name: "Menu" });
+    await expect(sheet).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(toggle).toBeFocused();
+  },
+);
+
+storyTest(
+  "components-blocks-headernav--default",
+  "closes an open sheet when the bar grows past the breakpoint",
+  async (page) => {
+    await resize(page, 390);
+    await page.getByRole("button", { name: "Open navigation" }).click();
+    const sheet = page.getByRole("dialog", { name: "Menu" });
+    await expect(sheet).toBeVisible();
+    await resize(page, 1280);
+    await expect(sheet).toBeHidden();
+    await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(1);
+  },
+);
+
+storyTest(
+  "components-blocks-headernav--default",
+  "tabs from the brand through the bar's links to the actions",
+  async (page) => {
+    // See WEBKIT_TAB_ORDER: Safari's default tab order skips links.
+    test.skip(page.context().browser()?.browserType().name() === "webkit", WEBKIT_TAB_ORDER);
+    await resize(page, 1280);
+    await page.getByRole("link", { name: "UI Organized" }).focus();
+    const order: string[] = [];
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press("Tab");
+      order.push(await page.evaluate(() => document.activeElement?.textContent?.trim() ?? ""));
+    }
+    expect(order).toEqual(["Product", "Resources", "Pricing", "About", "Sign in", "Get started"]);
+  },
+);
+
+storyTest(
+  "components-blocks-headernav--sticky",
+  "stays at the top of the page as it scrolls, and folds below lg",
+  async (page) => {
+    // 900 wide gives a 52rem column: past md, short of lg.
+    await resize(page, 900);
+    expect(await barShown(page, "header-nav-sticky")).toEqual({
+      menu: false,
+      actions: false,
+      toggle: true,
+    });
+    await page.evaluate(() => window.scrollTo(0, 400));
+    const header = page.getByTestId("header-nav-sticky");
+    await expect.poll(() => header.evaluate((el) => el.getBoundingClientRect().top)).toBe(0);
+    await resize(page, 1280);
+    expect(await barShown(page, "header-nav-sticky")).toEqual({
+      menu: true,
+      actions: true,
+      toggle: false,
+    });
+  },
+);

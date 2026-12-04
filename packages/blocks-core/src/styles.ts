@@ -1,0 +1,216 @@
+/**
+ * The block class contract.
+ *
+ * Every class is prefixed `block-`: `.section`, `.container`, `.grid` and
+ * `.hero` are exactly the names a page's own CSS, Tailwind or Bootstrap already
+ * use, and a block has to render the same wherever it lands.
+ */
+import { cva, type VariantProps } from "class-variance-authority";
+import type { BlockFeatureSpan, BlockGridColumns, BlockTone } from "./layout.js";
+
+export const blockSectionStyles = cva("block-section", {
+  variants: {
+    tone: {
+      default: "block-section--default",
+      subtle: "block-section--subtle",
+      inverse: "block-section--inverse",
+    },
+    padding: {
+      none: "block-section--padding-none",
+      sm: "block-section--padding-sm",
+      md: "block-section--padding-md",
+      lg: "block-section--padding-lg",
+    },
+  },
+  defaultVariants: { tone: "default", padding: "md" },
+});
+
+export type BlockSectionVariants = VariantProps<typeof blockSectionStyles>;
+
+/** A Section's inner column: a Container that also carries the padding. */
+export const BLOCK_SECTION_INNER_CLASS = "block-section__inner";
+
+export const blockContainerStyles = cva("block-container", {
+  variants: {
+    width: {
+      sm: "block-container--sm",
+      md: "block-container--md",
+      lg: "block-container--lg",
+      full: "block-container--full",
+    },
+  },
+  defaultVariants: { width: "lg" },
+});
+
+export type BlockContainerVariants = VariantProps<typeof blockContainerStyles>;
+
+export const blockGridStyles = cva("block-grid", {
+  variants: {
+    columns: {
+      1: "block-grid--cols-1",
+      2: "block-grid--cols-2",
+      3: "block-grid--cols-3",
+      4: "block-grid--cols-4",
+    },
+    gap: {
+      md: "block-grid--gap-md",
+      lg: "block-grid--gap-lg",
+    },
+  },
+  defaultVariants: { columns: 3, gap: "md" },
+});
+
+export type BlockGridVariants = VariantProps<typeof blockGridStyles>;
+
+/**
+ * A SplitSection's root, on top of the section classes: where the media sits,
+ * and how the two columns line up when they sit side by side.
+ */
+export const blockSplitStyles = cva("block-split", {
+  variants: {
+    mediaPosition: {
+      start: "block-split--media-start",
+      end: "block-split--media-end",
+      top: "block-split--media-top",
+    },
+    align: {
+      start: "block-split--align-start",
+      center: "block-split--align-center",
+    },
+  },
+  defaultVariants: { mediaPosition: "end", align: "center" },
+});
+
+export type BlockSplitVariants = VariantProps<typeof blockSplitStyles>;
+
+/**
+ * A Hero's root, on top of the section classes: whether the text centres on
+ * the column, with the media under it, or starts at the edge, with the media
+ * beside it once the section is wide enough.
+ */
+export const blockHeroStyles = cva("block-hero", {
+  variants: {
+    align: {
+      center: "block-hero--center",
+      start: "block-hero--start",
+    },
+  },
+  defaultVariants: { align: "center" },
+});
+
+export type BlockHeroVariants = VariantProps<typeof blockHeroStyles>;
+
+/**
+ * A FeatureGrid's root, on top of the section classes: how its items are drawn
+ * and whether the heading and items centre.
+ */
+export const blockFeatureGridStyles = cva("block-feature-grid", {
+  variants: {
+    variant: {
+      plain: "block-feature-grid--plain",
+      cards: "block-feature-grid--cards",
+      bento: "block-feature-grid--bento",
+    },
+    align: {
+      start: "block-feature-grid--align-start",
+      center: "block-feature-grid--align-center",
+    },
+  },
+  defaultVariants: { variant: "plain", align: "start" },
+});
+
+export type BlockFeatureGridVariants = VariantProps<typeof blockFeatureGridStyles>;
+
+/**
+ * The classes for a bento item's span in a grid of `columns`, or `undefined`
+ * for a one-cell item.
+ *
+ * The column span is clamped to `columns` here. The stylesheet then clamps it
+ * to 2 while the grid shows two columns, and applies a row span only from the
+ * lg breakpoint, so a narrow grid stays a plain list. Items keep their order:
+ * there is no `dense` packing, so focus order matches what's on screen.
+ */
+export function featureSpanClass(
+  span: BlockFeatureSpan | undefined,
+  columns: BlockGridColumns,
+): string | undefined {
+  if (!span) return undefined;
+  const classes: string[] = [];
+  const across = Math.min(span.columns ?? 1, columns);
+  if (across > 1) classes.push(`block-feature--span-${across}`);
+  if (span.rows === 2) classes.push("block-feature--rows-2");
+  return classes.length > 0 ? classes.join(" ") : undefined;
+}
+
+/**
+ * A Pricing block's root, on top of the section classes: whether the heading
+ * and the period switch centre or start at the edge.
+ */
+export const blockPricingStyles = cva("block-pricing", {
+  variants: {
+    align: {
+      start: "block-pricing--align-start",
+      center: "block-pricing--align-center",
+    },
+  },
+  defaultVariants: { align: "center" },
+});
+
+export type BlockPricingVariants = VariantProps<typeof blockPricingStyles>;
+
+/**
+ * The Grid columns for `count` tiers: one per tier, up to four.
+ *
+ * The stylesheet keeps two and three tiers in one column, at most 32rem wide,
+ * until all of them fit side by side, so a narrow section never leaves a tier
+ * alone under a row of two.
+ */
+export function pricingColumns(count: number): BlockGridColumns {
+  return Math.min(Math.max(Math.trunc(count), 1), 4) as BlockGridColumns;
+}
+
+/**
+ * A Footer's root, on top of the section classes: columns of links under
+ * headings beside the brand, or one row of links.
+ */
+export const blockFooterStyles = cva("block-footer", {
+  variants: {
+    variant: {
+      simple: "block-footer--simple",
+      columns: "block-footer--columns",
+    },
+  },
+  defaultVariants: { variant: "columns" },
+});
+
+export type BlockFooterVariants = VariantProps<typeof blockFooterStyles>;
+
+/**
+ * A HeaderNav's root, on top of the section classes: the breakpoint below
+ * which its links fold behind a menu button, and whether it sticks to the top
+ * of the page as it scrolls.
+ */
+export const blockHeaderNavStyles = cva("block-header-nav", {
+  variants: {
+    collapseBelow: {
+      md: "block-header-nav--collapse-md",
+      lg: "block-header-nav--collapse-lg",
+    },
+    sticky: {
+      true: "block-header-nav--sticky",
+      false: "",
+    },
+  },
+  defaultVariants: { collapseBelow: "md", sticky: false },
+});
+
+export type BlockHeaderNavVariants = VariantProps<typeof blockHeaderNavStyles>;
+
+/**
+ * The attribute an inverse section carries. Only `inverse` sets one: the
+ * attribute is the tokens' contract (`INVERSE_TONE` in `@ui-organized/tokens`),
+ * and `default` and `subtle` are plain surfaces, styled by class.
+ */
+export function blockToneAttributes(tone: BlockTone | undefined): { "data-tone"?: "inverse" } {
+  return tone === "inverse" ? { "data-tone": "inverse" } : {};
+}

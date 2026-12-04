@@ -26,6 +26,13 @@ import { attachmentExamples } from "./attachment";
 import { kbdExamples } from "./kbd";
 import { commandMenuExamples } from "./command-menu";
 import { pageHeaderExamples } from "./page-header";
+import { sectionExamples } from "./section";
+import { splitSectionExamples } from "./split-section";
+import { heroExamples } from "./hero";
+import { featureGridExamples } from "./feature-grid";
+import { pricingExamples } from "./pricing";
+import { footerExamples } from "./footer";
+import { headerNavExamples } from "./header-nav";
 import { descriptionListExamples } from "./description-list";
 import { statExamples } from "./stat";
 import { itemExamples } from "./item";
@@ -120,6 +127,13 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   kbd: kbdExamples,
   "command-menu": commandMenuExamples,
   "page-header": pageHeaderExamples,
+  section: sectionExamples,
+  "split-section": splitSectionExamples,
+  hero: heroExamples,
+  "feature-grid": featureGridExamples,
+  pricing: pricingExamples,
+  footer: footerExamples,
+  "header-nav": headerNavExamples,
   "description-list": descriptionListExamples,
   stat: statExamples,
   item: itemExamples,

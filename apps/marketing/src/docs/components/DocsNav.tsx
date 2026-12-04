@@ -25,6 +25,7 @@ import {
   Compass,
   Layers,
   LayoutGrid,
+  LayoutTemplate,
   MessageSquareWarning,
   MousePointerClick,
   SquareStack,
@@ -85,6 +86,7 @@ const CATEGORY_ICONS: Record<string, typeof Layers> = {
   "Data Display": Table2,
   Charts: ChartLine,
   Layout: LayoutGrid,
+  Blocks: LayoutTemplate,
 };
 
 /**

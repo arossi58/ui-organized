@@ -28,14 +28,19 @@ export interface PageHeaderProps extends Omit<React.HTMLAttributes<HTMLDivElemen
 }
 
 export interface SectionHeaderProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
+  /** A word or two above the title naming the section's topic, such as "Pricing". */
+  eyebrow?: React.ReactNode;
   /** The section's name. */
   title: React.ReactNode;
   /** One sentence on what the section holds. */
   description?: React.ReactNode;
   /** The section's actions, beside the title. */
   actions?: React.ReactNode;
-  /** `sm` for a card or panel, `md` for a page section. Defaults to 'md'. */
-  size?: "sm" | "md";
+  /**
+   * `sm` for a card or panel, `md` for a page section, `lg` for a marketing
+   * section, with a display-size title. Defaults to 'md'.
+   */
+  size?: "sm" | "md" | "lg";
   /** `center` stacks and centres everything, for a marketing section. Defaults to 'start'. */
   align?: "start" | "center";
   /** The title's heading level. Defaults to 2; step it down for a section within a section. */

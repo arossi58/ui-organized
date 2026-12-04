@@ -661,8 +661,8 @@ export function frameworkSample(
 /**
  * The once-per-app imports an AI spec lists, in the order Get started documents
  * and the release smoke apps (`examples/*-table-smoke`) build with. `table`
- * adds the data table's stylesheet, which is separate in every library, and
- * `charts` the charts', for the same reason.
+ * adds the data table's stylesheet, which is separate in every library,
+ * `charts` the charts' and `blocks` the marketing blocks', for the same reason.
  *
  * Only React's packages ship type declarations for the bare `/styles` subpath.
  * TypeScript 6 checks side-effect imports, so `svelte-check` and `vue-tsc`
@@ -671,13 +671,14 @@ export function frameworkSample(
  */
 export function setupImportsFor(
   framework: DocFramework,
-  options: { table?: boolean; charts?: boolean } = {},
+  options: { table?: boolean; charts?: boolean; blocks?: boolean } = {},
 ): string[] {
   const pkg = FRAMEWORK_INFO[framework].packageName;
   const styles = framework === "react" ? "styles" : "styles.css";
   const table = [
     ...(options.table ? [`${pkg}-table/${styles}`] : []),
     ...(options.charts ? [`${pkg}-charts/${styles}`] : []),
+    ...(options.blocks ? [`${pkg}-blocks/${styles}`] : []),
   ];
   // Registers the icon set. Omit it and every icon renders nothing — no
   // library imports an icon package itself.

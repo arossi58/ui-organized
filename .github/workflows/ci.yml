@@ -459,8 +459,8 @@ jobs:
           retention-days: 7
 
   # The release smoke, against bugs that only exist in the published/production
-  # artifact, which unit tests cannot reach. `pnpm smoke` runs seventeen suites
-  # of five kinds; the CLI and icon ones have each already caught a shipped
+  # artifact, which unit tests cannot reach. `pnpm smoke` runs eighteen suites
+  # of six kinds; the CLI and icon ones have each already caught a shipped
   # regression. `pnpm release` runs them too, so a manual publish is gated the
   # same way.
   #
@@ -494,6 +494,11 @@ jobs:
   #    Unovis from the tokens, that none of Unovis' map, 3D or graph-layout code
   #    (nor its 485 KB orphan worker, nor lazy chunks) reached the bundle, and
   #    that the charts drew in jsdom.
+  #
+  #  · Blocks, React — builds examples/blocks-smoke for production and checks
+  #    the block rules and their named container queries survived minification,
+  #    that the tokens carry the inverse rules `tone="inverse"` relies on, and
+  #    that the sections rendered in jsdom.
   #
   # Before all of them, `check:tarballs` packs every publishable package and checks
   # that what its `exports` map promises is inside. A workspace consumer

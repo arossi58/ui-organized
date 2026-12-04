@@ -5,6 +5,7 @@ import "@ui-organized/core/components/PageHeader/PageHeader.css";
 
 /** A section's title row, one level down from PageHeader. */
 export function SectionHeader({
+  eyebrow,
   title,
   description,
   actions,
@@ -20,6 +21,9 @@ export function SectionHeader({
   return (
     <div className={clsx(sectionHeaderStyles({ size, align, divided }), className)} {...props}>
       <div className="section-header__heading">
+        {eyebrow != null && (
+          <p className={clsx("section-header__eyebrow", text.eyebrow)}>{eyebrow}</p>
+        )}
         <Title className={clsx("section-header__title", text.title)}>{title}</Title>
         {description != null && (
           <p className={clsx("section-header__description", text.description)}>{description}</p>

@@ -103,6 +103,23 @@ describe("exportCss", () => {
     expect(darkText).toBeDefined();
     expect(lightText).not.toBe(darkText);
   });
+
+  it("gives inverse sections the other mode's values, after the mode blocks", () => {
+    const darkInverse = ':where(:root[data-theme="light"]) [data-tone="inverse"] {';
+    const lightInverse = ':where(:root[data-theme="dark"]) [data-tone="inverse"] {';
+    expect(css.indexOf(darkInverse)).toBeGreaterThan(css.indexOf('[data-theme="dark"] {'));
+    expect(css.indexOf(lightInverse)).toBeGreaterThan(css.indexOf('[data-theme="dark"] {'));
+    const body = (start: string) => css.slice(css.indexOf(start)).split("}")[0]!;
+    const text = (start: string) => /--color-text: (#[0-9a-f]{6});/.exec(body(start))?.[1];
+    expect(body(darkInverse)).toContain("color-scheme: dark;");
+    expect(text(darkInverse)).toBe(text('[data-theme="dark"] {'));
+    expect(text(lightInverse)).toBe(text('[data-theme="light"] {'));
+  });
+
+  it("writes no inverse block for a single-mode document", () => {
+    const single = exportCss({ ...doc, modes: { light: {} } });
+    expect(single).not.toContain("data-tone");
+  });
 });
 
 describe("exportResolvedTokens", () => {

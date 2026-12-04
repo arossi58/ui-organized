@@ -1066,8 +1066,10 @@
         "section-header",
         "section-header--center",
         "section-header--divided",
+        "section-header--lg",
         "section-header__actions",
         "section-header__description",
+        "section-header__eyebrow",
         "section-header__heading",
         "section-header__title"
       ],

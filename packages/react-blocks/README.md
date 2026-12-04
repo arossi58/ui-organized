@@ -1,0 +1,88 @@
+# @ui-organized/react-blocks
+
+React marketing blocks for the ui-organized design system, built from its
+components through [`@ui-organized/blocks-core`](../blocks-core):
+
+- **`Section`**: a full-width band with a surface (`tone`), vertical padding and
+  a centred column.
+- **`Container`**: the centred column on its own.
+- **`Grid`**: one to four equal columns that step down as the space narrows.
+- **`SplitSection`**: a heading and its content beside a picture, video or
+  component, side by side on a wide page and stacked, text first, on a narrow
+  one.
+- **`Hero`**: the top of a page, with a badge, a title that grows with the
+  section, a lead, the main actions and media, centred or beside the text.
+- **`FeatureGrid`**: a heading over a grid of features, as plain text with
+  icons, as cards, or as a bento of cards that span columns and rows.
+- **`Pricing`**: a card per plan, with its price, what it includes and a
+  button, and a switch between billing periods when there is more than one.
+  Amounts arrive formatted: the block only picks which one each plan shows.
+- **`Footer`**: the foot of a page, with the brand, columns of links under
+  headings (or one row of them), a slot for a newsletter form, and a legal row.
+- **`HeaderNav`**: the bar across the top of a page, with the brand, the site's
+  links and the actions. Where it has room the links are a navigation menu of
+  links and panels; where it hasn't, they fold with the actions behind a menu
+  button into a sheet.
+
+They all lay out against their container, not the window, so a section in a
+narrow frame takes its narrow layout.
+
+## Install
+
+```bash
+pnpm add @ui-organized/react-blocks
+```
+
+`@ui-organized/react` is a **peer**, not a dependency, as with the data table.
+
+```ts
+import "@ui-organized/tokens/variables.css";
+import "@ui-organized/react/styles";
+import "@ui-organized/react-blocks/styles";
+```
+
+## Use
+
+```tsx
+import { Button, Card, CardBody, SectionHeader } from "@ui-organized/react";
+import { Grid, Section } from "@ui-organized/react-blocks";
+
+<Section aria-labelledby="features-title">
+  <SectionHeader
+    size="lg"
+    eyebrow="Features"
+    title={<span id="features-title">Everything in one place</span>}
+  />
+  <Grid columns={3} render={<ul />}>
+    <li>
+      <Card>
+        <CardBody>Tokens</CardBody>
+      </Card>
+    </li>
+    <li>
+      <Card>
+        <CardBody>Components</CardBody>
+      </Card>
+    </li>
+    <li>
+      <Card>
+        <CardBody>Themes</CardBody>
+      </Card>
+    </li>
+  </Grid>
+</Section>;
+
+<Section tone="inverse" aria-label="Get started">
+  <SectionHeader title="Start today" actions={<Button>Get started</Button>} />
+</Section>;
+```
+
+- `tone="inverse"` gives the section the page's other mode, components included.
+  It needs a theme exported with inverse rules: the tokens' own stylesheet has
+  them, and `uiorg theme` warns about a theme bundle whose `theme.css` doesn't.
+- `render` swaps the host element (`<footer />`, `<ul />`) and keeps its props.
+- A section is a landmark only when named, so give it `aria-labelledby` or
+  `aria-label`.
+
+The docs site has a page per block. BLOCKS.md in the repository explains how
+they are built.

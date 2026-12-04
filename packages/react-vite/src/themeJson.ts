@@ -21,7 +21,7 @@
  * token-contract check.
  */
 
-import { globalConstantVars } from "@ui-organized/tokens";
+import { globalConstantVars, inverseToneBlocks } from "@ui-organized/tokens";
 
 export type ThemeMode = "light" | "dark" | "system";
 
@@ -389,6 +389,9 @@ export function themeVarsToCss({ name, defaultMode, light, dark, shared }: Theme
   }
 
   blocks.push(block('[data-theme="light"]', light), block('[data-theme="dark"]', dark));
+  // Inverse sections take the other mode's colours; identical to the Theme
+  // Builder's export, which calls the same function.
+  blocks.push(...inverseToneBlocks(byMode, rootMode, { system: defaultMode === "system" }));
   return blocks.join("\n\n") + "\n";
 }
 

@@ -1,7 +1,765 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-01T01:52:29.680Z",
+  "generatedAt": "2026-12-03T20:30:31.317Z",
   "components": [
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Container",
+      "codeName": "Container",
+      "codePath": "packages/react-blocks/src/components/Container/Container.types.ts",
+      "framework": "react",
+      "importStatement": "import { Container } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<div>`."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Container />",
+      "propSignatureHash": "sha256:269a603ea6d2f9b2",
+      "lastSyncedAt": "2026-12-03T18:14:34.810Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "FeatureGrid",
+      "codeName": "FeatureGrid",
+      "codePath": "packages/react-blocks/src/components/FeatureGrid/FeatureGrid.types.ts",
+      "framework": "react",
+      "importStatement": "import { FeatureGrid } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading and the features centre or start at the edge."
+        },
+        {
+          "name": "columns",
+          "type": "2 | 3 | 4",
+          "required": false,
+          "defaultValue": "3",
+          "description": "The columns at the grid's widest; it steps down as the section narrows."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Content under the grid, usually a SectionFooter with a link to more."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level."
+        },
+        {
+          "name": "items",
+          "type": "FeatureItem[]",
+          "required": true,
+          "description": "The features, in reading order."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "renderLink",
+          "type": "RenderLink",
+          "required": false,
+          "description": "A fallback for item actions without a `render`, such as a router `<Link>`."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockFeatureVariant",
+          "required": false,
+          "description": "`plain` sets each feature on the section, `cards` puts each in a Card, and `bento` puts them in Cards that can span columns and rows."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<FeatureGrid items={/* FeatureItem[] */} />",
+      "propSignatureHash": "sha256:416eb26eb8c0163a",
+      "lastSyncedAt": "2026-12-03T19:06:34.678Z",
+      "status": "draft",
+      "referencedTypes": {
+        "FeatureItem": "{ id?: string; title: ReactNode; description?: ReactNode; icon?: IconName | IconComponent; media?: ReactNode; action?: BlockLink; span?: BlockFeatureSpan }",
+        "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Footer",
+      "codeName": "Footer",
+      "codePath": "packages/react-blocks/src/components/Footer/Footer.types.ts",
+      "framework": "react",
+      "importStatement": "import { Footer } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "brand",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The logo, the site's name, or both."
+        },
+        {
+          "name": "columns",
+          "type": "FooterColumn[]",
+          "required": false,
+          "description": "The `columns` variant's links, each column under a heading."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The level of each column's heading."
+        },
+        {
+          "name": "legal",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The copyright line, at the start of the legal row."
+        },
+        {
+          "name": "legalLinks",
+          "type": "BlockLink[]",
+          "required": false,
+          "description": "Links beside the copyright line, such as \"Privacy\" and \"Terms\"."
+        },
+        {
+          "name": "links",
+          "type": "BlockLink[]",
+          "required": false,
+          "description": "The `simple` variant's links, in one row."
+        },
+        {
+          "name": "navLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Footer",
+          "description": "The nav's accessible name."
+        },
+        {
+          "name": "newsletter",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sign-up form under the tagline, such as a Field, an Input and a Button."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<footer>`."
+        },
+        {
+          "name": "renderLink",
+          "type": "RenderLink",
+          "required": false,
+          "description": "A fallback for links without a `render`, such as a router `<Link>`."
+        },
+        {
+          "name": "social",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Links to the site elsewhere, such as icon buttons, at the end of the legal row."
+        },
+        {
+          "name": "tagline",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence under the brand on what the site is."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockFooterVariant",
+          "required": false,
+          "description": "How the links are laid out: `columns` of links under headings beside the brand, or one row of `links` (`simple`)."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Footer />",
+      "propSignatureHash": "sha256:5dc2e599787b541d",
+      "lastSyncedAt": "2026-12-03T19:53:23.856Z",
+      "status": "draft",
+      "referencedTypes": {
+        "FooterColumn": "{ id?: string; title: ReactNode; links: BlockLink[] }",
+        "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Grid",
+      "codeName": "Grid",
+      "codePath": "packages/react-blocks/src/components/Grid/Grid.types.ts",
+      "framework": "react",
+      "importStatement": "import { Grid } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "columns",
+          "type": "BlockGridColumns",
+          "required": false,
+          "defaultValue": "3",
+          "description": "Columns at the widest."
+        },
+        {
+          "name": "gap",
+          "type": "BlockGridGap",
+          "required": false,
+          "description": "The space between cells: 24px (`md`) or 32px (`lg`)."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<div>`, such as `<ul />`."
+        }
+      ],
+      "usageSnippet": "<Grid />",
+      "propSignatureHash": "sha256:a3f9fdb1fb65921c",
+      "lastSyncedAt": "2026-12-03T18:14:34.810Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "HeaderNav",
+      "codeName": "HeaderNav",
+      "codePath": "packages/react-blocks/src/components/HeaderNav/HeaderNav.types.ts",
+      "framework": "react",
+      "importStatement": "import { HeaderNav } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons at the end, such as Sign in."
+        },
+        {
+          "name": "brand",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The site's mark at the start, usually a link home."
+        },
+        {
+          "name": "collapseBelow",
+          "type": "BlockHeaderNavCollapse",
+          "required": false,
+          "description": "Fold the links behind a menu button below this breakpoint of the bar's width."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Whether the sheet is open at first, uncontrolled."
+        },
+        {
+          "name": "items",
+          "type": "HeaderNavItem[]",
+          "required": false,
+          "description": "The links and groups, in the bar where it has room and in a sheet where it hasn't."
+        },
+        {
+          "name": "menuLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Open",
+          "description": "The menu button's accessible name."
+        },
+        {
+          "name": "navLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Main",
+          "description": "The nav's accessible name, in the bar and in the sheet."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Called when the sheet opens or closes, including when a link in it is followed."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the sheet is open, controlled."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<header>`."
+        },
+        {
+          "name": "renderLink",
+          "type": "RenderLink",
+          "required": false,
+          "description": "A fallback for links without a `render`, such as a router `<Link>`."
+        },
+        {
+          "name": "sheetTitle",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Menu",
+          "description": "The sheet's title."
+        },
+        {
+          "name": "sticky",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Stick to the top of the page as it scrolls."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<HeaderNav />",
+      "propSignatureHash": "sha256:ef65995d512c4ae0",
+      "lastSyncedAt": "2026-12-03T20:30:31.317Z",
+      "status": "draft",
+      "referencedTypes": {
+        "HeaderNavItem": "HeaderNavLink | HeaderNavGroup",
+        "HeaderNavLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement>; description?: ReactNode; icon?: IconName | IconComponent }",
+        "HeaderNavGroup": "{ id?: string; label: ReactNode; links: HeaderNavLink[]; columns?: 1 | 2 | 3 }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Hero",
+      "codeName": "Hero",
+      "codePath": "packages/react-blocks/src/components/Hero/Hero.types.ts",
+      "framework": "react",
+      "importStatement": "import { Hero } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons or links in a row under the description, such as \"Get started\"."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "`center` centres the text and puts the media under it at every width."
+        },
+        {
+          "name": "badge",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A short label above the title, usually a `TagGroup` (\"New\", and a line on what's new) or a `Tag`."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Content under the actions, such as a line of proof: logos, avatars or a rating."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "media",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An image, video or component: under the text, or beside it for `align=\"start\"`."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The page's title, an `<h1>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Hero title={/* ReactNode */}>…</Hero>",
+      "propSignatureHash": "sha256:6ec08d911c1d6dbb",
+      "lastSyncedAt": "2026-12-03T18:54:16.911Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Pricing",
+      "codeName": "Pricing",
+      "codePath": "packages/react-blocks/src/components/Pricing/Pricing.types.ts",
+      "framework": "react",
+      "importStatement": "import { Pricing } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading and the switch centre or start at the edge."
+        },
+        {
+          "name": "defaultPeriod",
+          "type": "string",
+          "required": false,
+          "defaultValue": "the",
+          "description": "The period chosen at first, uncontrolled."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Content under the tiers, such as a note on taxes or a link to compare plans."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level."
+        },
+        {
+          "name": "onPeriodChange",
+          "type": "(period: string) => void",
+          "required": false,
+          "description": "Called with the period's id when the visitor switches."
+        },
+        {
+          "name": "onTierSelect",
+          "type": "(tierId: string, period: string | undefined) => void",
+          "required": false,
+          "description": "Called when a tier's button is pressed, with the tier's id and the period chosen then, after the action's own `onClick`."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "period",
+          "type": "string",
+          "required": false,
+          "description": "The chosen period's id, controlled."
+        },
+        {
+          "name": "periodLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Billing",
+          "description": "The period switch's accessible name."
+        },
+        {
+          "name": "periods",
+          "type": "PricingPeriod[]",
+          "required": false,
+          "description": "The billing periods."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "renderLink",
+          "type": "RenderLink",
+          "required": false,
+          "description": "A fallback for tier actions without a `render`, such as a router `<Link>`."
+        },
+        {
+          "name": "tiers",
+          "type": "PricingTier[]",
+          "required": true,
+          "description": "The plans, in reading order: one column each, up to four."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Pricing tiers={/* PricingTier[] */} />",
+      "propSignatureHash": "sha256:0097c7fc74f0b281",
+      "lastSyncedAt": "2026-12-03T19:30:36.882Z",
+      "status": "draft",
+      "referencedTypes": {
+        "PricingPeriod": "{ id: string; label: ReactNode; badge?: ReactNode }",
+        "PricingTier": "{ id: string; name: ReactNode; description?: ReactNode; price: PricingPrice | Record<string, PricingPrice>; features?: ReactNode[]; action: PricingAction; highlighted?: boolean; badge?: ReactNode }",
+        "PricingPrice": "{ amount: ReactNode; unit?: ReactNode; note?: ReactNode }",
+        "PricingAction": "BlockLink & { intent?: ButtonProps[\"intent\"]; }",
+        "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }",
+        "ButtonProps": "React.ComponentPropsWithRef<\"button\"> & { intent?: \"primary\" | \"secondary\" | \"tertiary\" | \"ghost\" | \"destructive\" | \"destructive-ghost\" | \"link\" | \"link-neutral\"; size?: \"sm\" | \"md\" | \"lg\"; icon?: IconName | IconComponent; iconPosition?: \"left\" | \"right\"; loading?: boolean; href?: string; target?: React.HTMLAttributeAnchorTarget; rel?: string; download?: boolean | string; render?: React.ReactElement }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Section",
+      "codeName": "Section",
+      "codePath": "packages/react-blocks/src/components/Section/Section.types.ts",
+      "framework": "react",
+      "importStatement": "import { Section } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`, such as `<footer />` or `<aside />`."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Section>…</Section>",
+      "propSignatureHash": "sha256:888ad1c9fb86ba5f",
+      "lastSyncedAt": "2026-12-03T18:14:34.810Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "SplitSection",
+      "codeName": "SplitSection",
+      "codePath": "packages/react-blocks/src/components/SplitSection/SplitSection.types.ts",
+      "framework": "react",
+      "importStatement": "import { SplitSection } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons or links in a row under the description, such as \"Get started\"."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "How the text and the media line up side by side: on their centres (`center`) or their top edges (`start`)."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Content under the heading and actions, such as a checklist, an Accordion or a form."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level."
+        },
+        {
+          "name": "media",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The image, video, illustration or component beside the text."
+        },
+        {
+          "name": "mediaPosition",
+          "type": "BlockMediaPosition",
+          "required": false,
+          "description": "Where the media sits: after the text (`end`) or before it (`start`) once the section is 45rem wide, or above it at every width (`top`)."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The section's title, an `<h2>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<SplitSection media={/* ReactNode */} title={/* ReactNode */}>…</SplitSection>",
+      "propSignatureHash": "sha256:aa0412de2184bb35",
+      "lastSyncedAt": "2026-12-03T18:41:12.275Z",
+      "status": "draft"
+    },
     {
       "figmaComponentKey": "",
       "figmaComponentName": "AreaChart",
@@ -7875,6 +8633,12 @@
           "description": "A rule under the header."
         },
         {
+          "name": "eyebrow",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
           "name": "headingLevel",
           "type": "1 | 2 | 3 | 4 | 5 | 6",
           "required": false,
@@ -7883,10 +8647,10 @@
         },
         {
           "name": "size",
-          "type": "\"sm\" | \"md\"",
+          "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "`sm` for a card or panel, `md` for a page section."
+          "description": "`sm` for a card or panel, `md` for a page section, `lg` for a marketing section, with a display-size title."
         },
         {
           "name": "title",
@@ -7896,8 +8660,8 @@
         }
       ],
       "usageSnippet": "<SectionHeader title={/* React.ReactNode */} />",
-      "propSignatureHash": "sha256:076961d4e3dadd5a",
-      "lastSyncedAt": "2026-11-26T03:25:31.318Z",
+      "propSignatureHash": "sha256:6916fb16c43aee38",
+      "lastSyncedAt": "2026-12-03T17:20:46.763Z",
       "status": "draft"
     },
     {

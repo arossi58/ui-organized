@@ -16,12 +16,14 @@ export interface PageHeaderProps {
 
 /** Slots: `actions`. */
 export interface SectionHeaderProps {
+  /** A word or two above the title naming the section's topic, such as "Pricing". */
+  eyebrow?: string;
   /** The section's name. */
   title: string;
   /** One sentence on what the section holds. */
   description?: string;
-  /** `sm` for a card or panel, `md` for a page section. Defaults to 'md'. */
-  size?: "sm" | "md";
+  /** `sm` for a card or panel, `md` for a page section, `lg` for a marketing section. Defaults to 'md'. */
+  size?: "sm" | "md" | "lg";
   /** `center` stacks and centres everything. Defaults to 'start'. */
   align?: "start" | "center";
   /** The title's heading level. Defaults to 2. */

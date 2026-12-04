@@ -12,6 +12,7 @@ import { DocsContainer } from "@storybook/addon-docs/blocks";
 import { addons } from "storybook/preview-api";
 import { GLOBALS_UPDATED, SET_GLOBALS } from "storybook/internal/core-events";
 import { IconProvider } from "@ui-organized/react";
+import { modeOverrideSelector } from "@ui-organized/tokens";
 // All three sets: the Icon stories switch library from the toolbar, so every one
 // has to be registered here. A consuming app would import only the set it uses.
 import "@ui-organized/react/icons/lucide";
@@ -26,6 +27,8 @@ import "@ui-organized/react/styles";
 import "@ui-organized/react-table/styles";
 // The charts ship their own stylesheet too, for the same reason.
 import "@ui-organized/react-charts/styles";
+// And the marketing blocks theirs.
+import "@ui-organized/react-blocks/styles";
 import "../src/preview.css";
 import {
   BRAND_TOKEN_KEYS,
@@ -58,16 +61,25 @@ if (typeof window !== "undefined") {
 // via localStorage on the same origin). Only the brand-derived tokens are
 // overridden — the same subset the site's ThemeProvider sets — so the shipped
 // `[data-theme]` cascade keeps owning the neutrals and the translucent control
-// surfaces. The brand hex is mode-independent, so applying it once is enough;
-// light/dark is handled by the themes toolbar below. Falls back to the default
-// brand in local dev where storage isn't shared.
+// surfaces. Like the site, it is a stylesheet with a block per mode rather than
+// inline values on <html>: the tertiary roles differ between modes, and an
+// inverse section (`data-tone="inverse"`) or a `data-theme` island needs the
+// brand in its own mode. Light/dark itself is handled by the themes toolbar
+// below. Falls back to the default brand in local dev where storage isn't shared.
 const site = readSiteTheme();
 if (typeof document !== "undefined") {
-  const vars = resolveVars(site.mode, site.brand);
-  for (const key of BRAND_TOKEN_KEYS) {
-    const value = vars[key];
-    if (value) document.documentElement.style.setProperty(key, value);
-  }
+  const style = document.createElement("style");
+  style.id = "site-brand";
+  style.textContent = (["light", "dark"] as const)
+    .map((mode) => {
+      const vars = resolveVars(mode, site.brand);
+      const body = BRAND_TOKEN_KEYS.flatMap((key) =>
+        vars[key] ? [`  ${key}: ${vars[key]};`] : [],
+      ).join("\n");
+      return `${modeOverrideSelector(mode)} {\n${body}\n}`;
+    })
+    .join("\n\n");
+  document.head.appendChild(style);
 }
 
 // Live light/dark for the DOCS pages. The themes toolbar only sets `data-theme`
@@ -95,8 +107,8 @@ function useThemeMode(initial: ThemeMode): ThemeMode {
 
 /**
  * Docs wrapper that re-themes the whole page (background, text, code, sidebar
- * chrome) to the active mode + the site's brand, and exposes `data-theme` +
- * brand vars so any DS `var(--color-*)` inside the docs resolves correctly.
+ * chrome) to the active mode + the site's brand, and exposes `data-theme` so
+ * any DS `var(--color-*)` inside the docs resolves to that mode and brand.
  */
 function ThemedDocsContainer({
   context,
@@ -108,18 +120,10 @@ function ThemedDocsContainer({
   const { brand } = useMemo(readSiteTheme, []);
   const mode = useThemeMode(site.mode);
   const theme = useMemo(() => makeManagerTheme(mode, brand), [mode, brand]);
-  const style = useMemo(() => {
-    const vars = resolveVars(mode, brand);
-    // `display: contents` so this carrier of data-theme + brand vars never
-    // affects the docs layout — custom properties and the attribute still
-    // cascade to descendants by DOM ancestry.
-    const s: Record<string, string> = { display: "contents" };
-    for (const key of BRAND_TOKEN_KEYS) {
-      const value = vars[key];
-      if (value) s[key] = value;
-    }
-    return s as CSSProperties;
-  }, [mode, brand]);
+  // `display: contents` so this carrier of data-theme never affects the docs
+  // layout; the attribute still cascades to descendants by DOM ancestry, and
+  // the `site-brand` sheet's `:root [data-theme]` arm gives it the brand.
+  const style: CSSProperties = { display: "contents" };
 
   return (
     <DocsContainer context={context} theme={theme}>
@@ -187,6 +191,7 @@ const preview: Preview = {
             "Data Display",
             "Charts",
             "Layout",
+            "Blocks",
           ],
           "*",
         ],

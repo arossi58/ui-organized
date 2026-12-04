@@ -17,6 +17,7 @@ import StyleDictionary from "style-dictionary";
 import { fileURLToPath } from "url";
 import { dirname, resolve } from "path";
 import { readFileSync, appendFileSync } from "fs";
+import { inverseToneBlock } from "./src/tone.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -83,8 +84,8 @@ function flattenToDeclarations(tree: Record<string, unknown>, path: string[] = [
   return out;
 }
 
-/** Build a `[data-theme="<name>"] { … }` block from a folder of semantic color files. */
-function buildThemeBlock(themeName: string, dir: string): string {
+/** Every `--token: value;` declaration in a folder of semantic color files. */
+function themeDeclarations(dir: string): string[] {
   const declarations: string[] = [];
   for (const file of SEMANTIC_COLOR_FILES) {
     let raw: string;
@@ -95,6 +96,11 @@ function buildThemeBlock(themeName: string, dir: string): string {
     }
     declarations.push(...flattenToDeclarations(JSON.parse(raw)));
   }
+  return declarations;
+}
+
+/** Build a `[data-theme="<name>"] { … }` block from its declarations. */
+function buildThemeBlock(themeName: string, declarations: string[]): string {
   return `\n[data-theme="${themeName}"] {\n${declarations.join("\n")}\n}\n`;
 }
 
@@ -140,8 +146,18 @@ export async function buildTokens(): Promise<void> {
   const outFile = resolve(__dirname, "output/variables.css");
   const themesDir = resolve(__dirname, "src/themes");
 
-  const darkBlock = buildThemeBlock("dark", resolve(__dirname, "src/semantic"));
-  const lightBlock = buildThemeBlock("light", resolve(themesDir, "light"));
+  const dark = themeDeclarations(resolve(__dirname, "src/semantic"));
+  const light = themeDeclarations(resolve(themesDir, "light"));
+  const darkBlock = buildThemeBlock("dark", dark);
+  const lightBlock = buildThemeBlock("light", light);
+
+  // Inverse tone (src/tone.ts): an element with data-tone="inverse" takes the
+  // other mode's colours. After the mode blocks, as blocks of their own. The
+  // bare :root is dark, so an inverse section on a page with no data-theme is
+  // light.
+  const inverseBlocks =
+    `\n${inverseToneBlock("dark", dark)}\n` +
+    `\n${inverseToneBlock("light", light, { unthemedRoot: true })}\n`;
 
   // Bare --brand alias (the brand primary). Mode-independent, so it lives on :root.
   const brandBlock = `\n:root {\n  --brand: var(--brand-1400);\n}\n`;
@@ -152,5 +168,5 @@ export async function buildTokens(): Promise<void> {
   // Dictionary emits it into the `:root` block above and `definitions/globals.ts`
   // can read the same file. `buildThemeBlock` only reads SEMANTIC_COLOR_FILES, so
   // it stays out of the per-mode blocks where it doesn't belong.
-  appendFileSync(outFile, darkBlock + lightBlock + brandBlock, "utf-8");
+  appendFileSync(outFile, darkBlock + lightBlock + inverseBlocks + brandBlock, "utf-8");
 }
