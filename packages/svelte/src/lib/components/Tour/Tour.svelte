@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
   import { Tour as ArkTour, useTour, Portal } from "@ark-ui/svelte";
+  import { untrack } from "svelte";
   import { clsx } from "clsx";
   import { tourStyles } from "@ui-organized/core";
   import Button from "../Button/Button.svelte";
@@ -36,18 +37,40 @@
 
   /* Steps carry render data our card reads back; the machine only needs the
      shape it defines. Defaults are filled in here so a caller who writes only
-     `{ id, title, description }` still gets a working Back/Next row. */
+     `{ id, title, description }` still gets a working Back/Next row.
+
+     The machine fills in neither of the documented defaults below. A step with
+     no `target` and no `type` makes it throw ("Step <id> has no target or
+     type") and the tour never opens; and an action with no `action` is a custom
+     action with no function, so `{ label: "Start" }` drew a button that did
+     nothing. */
   const machineSteps = $derived(
-    steps.map((step) => ({ ...step, actions: step.actions ?? DEFAULT_ACTIONS })),
+    steps.map((step) => ({
+      ...step,
+      type: step.type ?? (step.target ? "tooltip" : ("dialog" as const)),
+      actions: (step.actions ?? DEFAULT_ACTIONS).map((a) => ({
+        ...a,
+        action: a.action ?? ("next" as const),
+      })),
+    })),
   );
 
   /* Tour is the one Ark component whose Root takes no props: it takes the
      return value of `useTour`. Every other component (`ColorPicker.Root`,
-     `TreeView.Root`, …) extends its `Use*Props` directly. */
+     `TreeView.Root`, …) extends its `Use*Props` directly.
+
+     Closing is reported from the status, not the step. zag 1.43, which Ark
+     Svelte bundles, stopped clearing the step when a tour is dismissed or
+     skipped (1.41, in Ark React, still does), so `onStepChange` never heard
+     the `null` that TourProps promises, and a caller's state kept a step the
+     tour was no longer showing. */
   const tour = useTour(() => ({
     steps: machineSteps,
     stepId,
     onStepChange: (details) => onStepChange?.(details.stepId),
+    onStatusChange: (details) => {
+      if (details.status === "dismissed" || details.status === "skipped") onStepChange?.(null);
+    },
     spotlightRadius,
     preventInteraction,
     closeOnInteractOutside,
@@ -66,17 +89,23 @@
      `onStepChange(null)` — keep that wired to your state and the two stay in
      sync.
 
-     The guards are what stop this from looping: it writes machine state that it
-     also reads, so an unconditional `setStep` would re-trigger itself. */
+     It acts only when the prop changes, never on the machine's own changes,
+     which is why the machine is read untracked. Tracked, every Next or close
+     re-ran it against a prop that had not caught up yet (or that the caller
+     never updates), and it put the tour back on the prop's step: React had the
+     same race, and its fix is the same. */
   $effect(() => {
-    if (stepId == null) return;
-    const api = tour();
-    if (!api.isValidStep(stepId)) return;
-    if (api.open) {
-      if (api.step?.id !== stepId) api.setStep(stepId);
-    } else {
-      api.start(stepId);
-    }
+    const id = stepId;
+    untrack(() => {
+      if (id == null) return;
+      const api = tour();
+      if (!api.isValidStep(id)) return;
+      if (api.open) {
+        if (api.step?.id !== id) api.setStep(id);
+      } else {
+        api.start(id);
+      }
+    });
   });
 </script>
 
@@ -120,6 +149,11 @@
                       The button *is* the library Button, projected through Ark's
                       asChild so it inherits every interactive token instead of
                       restating them.
+
+                      zag names next, prev, dismiss and skip buttons "next step",
+                      "previous step", "close tour" and "skip tour", which hid
+                      the visible label from voice control (WCAG 2.5.3, label in
+                      name). The aria-label after the spread repeats the label.
                     -->
                     {#snippet asChild(props)}
                       <Button
@@ -127,6 +161,7 @@
                         {size}
                         type="button"
                         {...props()}
+                        aria-label={action.label}
                       >
                         {action.label}
                       </Button>

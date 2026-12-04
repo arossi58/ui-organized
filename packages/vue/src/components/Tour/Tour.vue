@@ -55,19 +55,40 @@ const contentClass = computed(() =>
 
 /* Steps carry render data our card reads back; the machine only needs the shape
    it defines. Defaults are filled in here so a caller who writes only
-   `{ id, title, description }` still gets a working Back/Next row. */
+   `{ id, title, description }` still gets a working Back/Next row.
+
+   The machine fills in neither of the documented defaults below. A step with no
+   `target` and no `type` makes it throw ("Step <id> has no target or type") and
+   the tour never opens; and an action with no `action` is a custom action with
+   no function, so `{ label: "Start" }` drew a button that did nothing. */
 const machineSteps = computed(() =>
-  props.steps.map((step) => ({ ...step, actions: step.actions ?? DEFAULT_ACTIONS })),
+  props.steps.map((step) => ({
+    ...step,
+    type: step.type ?? (step.target ? "tooltip" : ("dialog" as const)),
+    actions: (step.actions ?? DEFAULT_ACTIONS).map((a) => ({
+      ...a,
+      action: a.action ?? ("next" as const),
+    })),
+  })),
 );
 
 /* Tour is the one Ark component whose Root takes no props: it takes the return
    value of `useTour`. Every other component (`ColorPicker.Root`,
-   `TreeView.Root`, …) declares its machine props on the Root itself. */
+   `TreeView.Root`, …) declares its machine props on the Root itself.
+
+   Closing is reported from the status, not the step. zag 1.43, which Ark Vue
+   bundles, stopped clearing the step when a tour is dismissed or skipped (1.41,
+   in Ark React, still does), so `stepChange` never emitted the `null` that
+   TourProps promises, and a caller's state kept a step the tour was no longer
+   showing. */
 const tour = useTour(
   computed(() => ({
     steps: machineSteps.value,
     stepId: props.stepId,
     onStepChange: (details: { stepId: string | null }) => emit("stepChange", details.stepId),
+    onStatusChange: (details: { status: string }) => {
+      if (details.status === "dismissed" || details.status === "skipped") emit("stepChange", null);
+    },
     spotlightRadius: props.spotlightRadius,
     preventInteraction: props.preventInteraction,
     closeOnInteractOutside: props.closeOnInteractOutside,
@@ -149,11 +170,18 @@ watch(() => props.stepId, syncStep);
                     The button *is* the library Button, projected through Ark's
                     `as-child` so it inherits every interactive token instead of
                     restating them.
+
+                    zag names next, prev, dismiss and skip buttons "next step",
+                    "previous step", "close tour" and "skip tour", which hid the
+                    visible label from voice control (WCAG 2.5.3, label in name).
+                    Ark merges the child's props over the trigger's, so the
+                    aria-label here wins and repeats the label.
                   -->
                   <Button
                     :intent="action.action === 'next' ? 'primary' : 'secondary'"
                     :size="size"
                     type="button"
+                    :aria-label="action.label"
                   >
                     {{ action.label }}
                   </Button>
