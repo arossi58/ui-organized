@@ -19,6 +19,9 @@ components through [`@ui-organized/blocks-core`](../blocks-core):
   Amounts arrive formatted: the block only picks which one each plan shows.
 - **`Metrics`**: a heading over a row of figures, each a `Stat` with its
   label, value and change, as plain text or as cards, and centred if you like.
+- **`CallToAction`**: a band that asks the reader to do one thing, with a
+  heading over its actions or a sign-up form, or beside them on a wide page,
+  on the section or in a panel of its own.
 - **`Footer`**: the foot of a page, with the brand, columns of links under
   headings (or one row of them), a slot for a newsletter form, and a legal row.
 - **`HeaderNav`**: the bar across the top of a page, with the brand, the site's

@@ -5,6 +5,7 @@ import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  CallToAction,
   Container,
   FeatureGrid,
   Footer,
@@ -862,6 +863,120 @@ describe("Pricing", () => {
 
   it("hydrates its server markup without a mismatch", async () => {
     const ui = <Pricing title="Plans" tiers={tiers} periods={periods} />;
+    host = document.createElement("div");
+    host.innerHTML = renderToString(ui);
+    document.body.appendChild(host);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    await act(async () => {
+      hydrateRoot(host, ui);
+    });
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+});
+
+describe("CallToAction", () => {
+  const actions = (
+    <>
+      <button type="button">Start for free</button>
+      <a href="/sales">Talk to us</a>
+    </>
+  );
+
+  it("centres a heading that names the section over its actions", async () => {
+    const el = await render(
+      <CallToAction
+        eyebrow="Ready?"
+        title="Start building today"
+        description="Free for your first project."
+        actions={actions}
+      />,
+    );
+    const section = el.querySelector("section")!;
+    expect(section.className).toBe(
+      "block-section block-section--default block-section--padding-md block-cta block-cta--plain block-cta--align-center",
+    );
+    const layout = section.querySelector(
+      ".block-section__inner > .block-cta__panel > .block-cta__layout",
+    )!;
+    const header = layout.firstElementChild!;
+    expect(header.className).toContain("section-header--lg");
+    expect(header.className).toContain("center");
+    const title = header.querySelector("h2")!;
+    expect(title.textContent).toBe("Start building today");
+    expect(section.getAttribute("aria-labelledby")).toBe(title.querySelector("span")!.id);
+    // The heading comes before the actions in the document.
+    const aside = layout.lastElementChild!;
+    expect(aside.className).toBe("block-cta__aside");
+    expect(aside.children).toHaveLength(1);
+    expect(aside.querySelector(".block-cta__actions")!.textContent).toBe(
+      "Start for freeTalk to us",
+    );
+    expect(section.querySelector(".block-cta__media")).toBeNull();
+  });
+
+  it("puts a form above the actions, and media under the row", async () => {
+    const el = await render(
+      <CallToAction
+        align="start"
+        title="Notes, once a month"
+        form={
+          <form aria-label="Newsletter">
+            <input type="email" aria-label="Email address" />
+            <button type="submit">Subscribe</button>
+          </form>
+        }
+        actions={<a href="/archive">Read past notes</a>}
+        media={<img src="data:," alt="" />}
+      />,
+    );
+    const section = el.querySelector("section")!;
+    expect(section.classList.contains("block-cta--align-start")).toBe(true);
+    expect(section.querySelector(".section-header")!.className).not.toContain("center");
+    const aside = section.querySelector(".block-cta__aside")!;
+    expect([...aside.children].map((c) => c.className)).toEqual([
+      "block-cta__form",
+      "block-cta__actions",
+    ]);
+    expect(aside.querySelector(".block-cta__form > form")!.getAttribute("aria-label")).toBe(
+      "Newsletter",
+    );
+    const panel = section.querySelector(".block-cta__panel")!;
+    expect(panel.lastElementChild!.className).toBe("block-cta__media");
+    expect(panel.lastElementChild!.querySelector("img")).not.toBeNull();
+  });
+
+  it("draws a card, and leaves the aside out with nothing to put in it", async () => {
+    const el = await render(<CallToAction variant="card" title="Questions?" />);
+    const section = el.querySelector("section")!;
+    expect(section.classList.contains("block-cta--card")).toBe(true);
+    expect(section.querySelector(".block-cta__aside")).toBeNull();
+  });
+
+  it("forwards its ref, tone, padding and a caller's name", async () => {
+    const ref = createRef<HTMLElement>();
+    const el = await render(
+      <CallToAction
+        ref={ref}
+        tone="inverse"
+        padding="lg"
+        aria-label="Sign up"
+        headingLevel={3}
+        title="Start building today"
+        actions={actions}
+      />,
+    );
+    const section = el.querySelector("section")!;
+    expect(ref.current).toBe(section);
+    expect(section.getAttribute("data-tone")).toBe("inverse");
+    expect(section.classList.contains("block-section--padding-lg")).toBe(true);
+    expect(section.getAttribute("aria-label")).toBe("Sign up");
+    expect(section.hasAttribute("aria-labelledby")).toBe(false);
+    expect(section.querySelector("h3")!.textContent).toBe("Start building today");
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    const ui = <CallToAction variant="card" title="Start building today" actions={actions} />;
     host = document.createElement("div");
     host.innerHTML = renderToString(ui);
     document.body.appendChild(host);

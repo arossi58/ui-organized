@@ -31,6 +31,7 @@ import { splitSectionExamples } from "./split-section";
 import { heroExamples } from "./hero";
 import { featureGridExamples } from "./feature-grid";
 import { metricsExamples } from "./metrics";
+import { callToActionExamples } from "./call-to-action";
 import { pricingExamples } from "./pricing";
 import { footerExamples } from "./footer";
 import { headerNavExamples } from "./header-nav";
@@ -133,6 +134,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   hero: heroExamples,
   "feature-grid": featureGridExamples,
   metrics: metricsExamples,
+  "call-to-action": callToActionExamples,
   pricing: pricingExamples,
   footer: footerExamples,
   "header-nav": headerNavExamples,

@@ -108,6 +108,12 @@ export interface BlockFeatureSpan {
 export type BlockMetricsVariant = "plain" | "cards";
 
 /**
+ * How a CallToAction draws its content: on the section (`plain`) or in a
+ * tinted, rounded panel on it (`card`).
+ */
+export type BlockCallToActionVariant = "plain" | "card";
+
+/**
  * How a Footer lays out its links: columns under headings beside the brand
  * (`columns`), one row of links above a legal row (`simple`), or everything on
  * one row (`inline`).

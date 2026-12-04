@@ -7,6 +7,7 @@ import {
   blockGridStyles,
   blockHeaderNavStyles,
   blockHeroStyles,
+  blockCallToActionStyles,
   blockMetricsStyles,
   blockPricingStyles,
   blockSectionStyles,
@@ -94,6 +95,13 @@ describe("block class contract", () => {
     );
     expect(blockMetricsStyles({ variant: "cards", align: "center" })).toBe(
       "block-metrics block-metrics--cards block-metrics--align-center",
+    );
+  });
+
+  it("defaults a call to action to plain and centred", () => {
+    expect(blockCallToActionStyles()).toBe("block-cta block-cta--plain block-cta--align-center");
+    expect(blockCallToActionStyles({ variant: "card", align: "start" })).toBe(
+      "block-cta block-cta--card block-cta--align-start",
     );
   });
 

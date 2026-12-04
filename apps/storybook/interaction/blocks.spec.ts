@@ -609,6 +609,100 @@ storyTest(
   },
 );
 
+/**
+ * A CallToAction's layout right now: where its aside sits against the heading,
+ * the form's width, and how far the actions sit from the panel's centre and
+ * its end edge.
+ */
+const ctaLayout = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"]`).evaluate((el) => {
+    const panelEl = el.querySelector(".block-cta__panel")!;
+    const panel = panelEl.getBoundingClientRect();
+    const pad = parseFloat(getComputedStyle(panelEl).paddingInlineEnd);
+    const header = el.querySelector(".section-header")!.getBoundingClientRect();
+    const aside = el.querySelector(".block-cta__aside")!.getBoundingClientRect();
+    const actions = el.querySelector(".block-cta__actions");
+    const row = actions ? [...actions.children].map((c) => c.getBoundingClientRect()) : [];
+    const left = Math.min(...row.map((r) => r.left));
+    const right = Math.max(...row.map((r) => r.right));
+    return {
+      aside:
+        aside.top >= header.bottom - 1
+          ? "below"
+          : aside.left >= header.right - 1
+            ? "after"
+            : "overlapping",
+      form: Math.round(el.querySelector(".block-cta__form")?.getBoundingClientRect().width ?? 0),
+      fromCentre: row.length
+        ? Math.round(Math.abs((left + right) / 2 - (panel.left + panel.right) / 2))
+        : null,
+      fromEnd: row.length ? Math.round(panel.right - pad - right) : null,
+      fromStart: Math.round(aside.left - header.left),
+    };
+  });
+
+storyTest(
+  "components-blocks-calltoaction--default",
+  "centres its actions under the heading at every width",
+  async (page) => {
+    for (const width of [1280, 390]) {
+      await resize(page, width);
+      const layout = await ctaLayout(page, "cta-center");
+      expect(layout.aside, `${width}px`).toBe("below");
+      expect(layout.fromCentre, `${width}px`).toBeLessThanOrEqual(1);
+    }
+  },
+);
+
+storyTest(
+  "components-blocks-calltoaction--newsletter",
+  "puts its form beside the heading from 45rem, and under it narrower",
+  async (page) => {
+    // 1160px of content: beside, 24rem wide, at the end of the row.
+    await resize(page, 1280);
+    const wide = await ctaLayout(page, "cta-newsletter");
+    expect(wide.aside).toBe("after");
+    expect(wide.form).toBe(384);
+    // 560px: under the heading, at its start edge, still 24rem.
+    await resize(page, 600);
+    const mid = await ctaLayout(page, "cta-newsletter");
+    expect(mid).toMatchObject({ aside: "below", form: 384, fromStart: 0 });
+    // 350px: the column's full width.
+    await resize(page, 390);
+    expect(await ctaLayout(page, "cta-newsletter")).toMatchObject({ aside: "below", form: 350 });
+  },
+);
+
+storyTest(
+  "components-blocks-calltoaction--card",
+  "sets its content in a tinted panel, with the actions at the end of the row",
+  async (page) => {
+    await resize(page, 1280);
+    const surfaces = await page.locator('[data-testid="cta-card"]').evaluate((el) => {
+      const panel = getComputedStyle(el.querySelector(".block-cta__panel")!);
+      return {
+        section: getComputedStyle(el).backgroundColor,
+        panel: panel.backgroundColor,
+        radius: panel.borderTopLeftRadius,
+        padding: panel.paddingTop,
+      };
+    });
+    expect(surfaces.panel).not.toBe(surfaces.section);
+    expect(surfaces).toMatchObject({ radius: "16px", padding: "48px" });
+    const wide = await ctaLayout(page, "cta-card");
+    expect(wide.aside).toBe("after");
+    expect(wide.fromEnd).toBeLessThanOrEqual(1);
+    // Narrow: the actions under the heading, and a smaller inset.
+    await resize(page, 390);
+    expect((await ctaLayout(page, "cta-card")).aside).toBe("below");
+    expect(
+      await page
+        .locator('[data-testid="cta-card"] .block-cta__panel')
+        .evaluate((el) => getComputedStyle(el).paddingTop),
+    ).toBe("32px");
+  },
+);
+
 /** Each tier's box in a Pricing list, relative to the list. */
 const tierBoxes = (page: Page, testid: string) =>
   page.locator(`[data-testid="${testid}"] .block-pricing__tiers`).evaluate((ul) => {

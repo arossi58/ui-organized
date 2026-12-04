@@ -1,0 +1,125 @@
+/*
+ * CallToAction: a band that asks the reader to do one thing, usually the last
+ * before the footer.
+ *
+ *   section.block-section.block-cta.block-cta--{variant}.block-cta--align-{align}
+ *     div.block-section__inner
+ *       div.block-cta__panel                (a tinted, rounded panel for `card`)
+ *         div.block-cta__layout
+ *           SectionHeader (lg)
+ *           div.block-cta__aside            (if actions or a form)
+ *             div.block-cta__form           (a slot, if any)
+ *             div.block-cta__actions        (if any)
+ *         div.block-cta__media              (if any)
+ *
+ * `center` stacks the heading over the actions on the column's axis. `start`
+ * aligns everything to the start edge and, once the panel is 45rem wide inside,
+ * moves the actions and the form beside the heading, at the end of the row.
+ * The aside takes what it needs, up to 24rem, and the heading the rest.
+ *
+ * `card` sets it all in a panel on the section, on the band's secondary
+ * surface, or its primary one when the band is subtle, so the panel always
+ * stands apart from the band behind it.
+ *
+ * The panel is the `block-content` container its contents step against, so a
+ * card's heading and actions go side by side only once the panel's inside,
+ * not the section, is 45rem wide. Its own inset steps with the section's
+ * column, through a clamp on a percentage as Section's padding does, rather
+ * than from a container rule.
+ */
+
+.block-cta__panel {
+  container: block-content / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+}
+
+.block-cta__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-space-08);
+  align-items: center;
+}
+
+.block-cta__aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-05);
+  min-inline-size: 0;
+}
+
+.block-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-03);
+}
+
+/* A form is an email field and a button: the width a reader types into, and
+   never wider than the column. What goes inside it is the caller's. */
+.block-cta__form {
+  inline-size: 24rem;
+  max-inline-size: 100%;
+}
+
+.block-cta__media {
+  container: block-content / inline-size;
+  min-inline-size: 0;
+}
+
+.block-cta__media :where(img, picture, video, iframe, svg) {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+/* ─── center ───────────────────────────────────────────────────────────── */
+
+.block-cta--align-center .block-cta__layout {
+  justify-items: center;
+}
+
+.block-cta--align-center .block-cta__aside {
+  align-items: center;
+}
+
+.block-cta--align-center .block-cta__actions {
+  justify-content: center;
+}
+
+/* ─── card ─────────────────────────────────────────────────────────────── */
+
+/* 32px, then 48px once the column is 45rem wide: `(100% - 45rem + 0.01px) *
+   10000` is far below the minimum until then, then far above the maximum. */
+.block-cta--card .block-cta__panel {
+  padding: clamp(
+    var(--spacing-space-08),
+    (100% - 45rem + 0.01px) * 10000,
+    calc(var(--spacing-space-06) * 2)
+  );
+  border-radius: var(--border-radius-06);
+  background-color: var(--color-surface-secondary);
+}
+
+.block-section--subtle.block-cta--card .block-cta__panel {
+  background-color: var(--color-surface-primary);
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 45rem) {
+  .block-cta--align-start .block-cta__layout {
+    grid-template-columns: minmax(0, 1fr) fit-content(24rem);
+    column-gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  .block-cta--align-start .block-cta__aside {
+    align-items: flex-end;
+  }
+
+  .block-cta--align-start .block-cta__actions {
+    justify-content: flex-end;
+  }
+}

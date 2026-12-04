@@ -3,6 +3,7 @@ import type { BlockPadding, BlockTone, BlockWidth } from "@ui-organized/blocks-c
 
 export type {
   BlockAlign,
+  BlockCallToActionVariant,
   BlockFeatureSpan,
   BlockFeatureVariant,
   BlockFooterVariant,

@@ -1,6 +1,7 @@
 {
   "$comment": "GENERATED — do not edit. Every CSS custom property the ui-organized block stylesheets consume but do not define; a theme must supply all of them. Regenerate with `pnpm --filter @ui-organized/blocks-core gen:contract`.",
   "tokens": [
+    "--border-radius-06",
     "--color-border-primary",
     "--color-content-primary",
     "--color-content-secondary",

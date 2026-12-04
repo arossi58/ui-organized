@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { Button, SectionHeader } from "@ui-organized/react";
 import {
+  CallToAction,
   Container,
   FeatureGrid,
   Footer,
@@ -104,6 +105,12 @@ createRoot(document.getElementById("root")).render(
             action: { label: "Choose Pro", href: "/signup?plan=pro" },
           },
         ]}
+      />
+      <CallToAction
+        variant="card"
+        align="start"
+        title="Start today"
+        actions={<Button>Create an account</Button>}
       />
       <Container width="sm" render={<aside />}>
         Aside

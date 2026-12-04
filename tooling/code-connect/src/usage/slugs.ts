@@ -26,6 +26,7 @@ export const COMPONENT_SLUGS = [
   "breadcrumb",
   "button",
   "calendar",
+  "call-to-action",
   "card",
   "carousel",
   "checkbox",

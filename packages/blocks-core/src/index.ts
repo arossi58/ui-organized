@@ -9,6 +9,7 @@ import "./styles/hero.css";
 import "./styles/feature-grid.css";
 import "./styles/pricing.css";
 import "./styles/metrics.css";
+import "./styles/call-to-action.css";
 import "./styles/footer.css";
 import "./styles/header-nav.css";
 import "./styles/heading.css";
@@ -28,6 +29,7 @@ export {
   type BlockGridGap,
   type BlockMediaPosition,
   type BlockMetricsVariant,
+  type BlockCallToActionVariant,
   type BlockPadding,
   type BlockTone,
   type BlockWidth,
@@ -45,6 +47,7 @@ export {
   blockHeaderNavStyles,
   blockHeroStyles,
   blockMetricsStyles,
+  blockCallToActionStyles,
   blockPricingStyles,
   blockSectionStyles,
   blockSplitStyles,
@@ -59,6 +62,7 @@ export {
   type BlockHeaderNavVariants,
   type BlockHeroVariants,
   type BlockMetricsVariants,
+  type BlockCallToActionVariants,
   type BlockPricingVariants,
   type BlockSectionVariants,
   type BlockSplitVariants,

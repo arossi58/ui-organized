@@ -101,6 +101,7 @@ check(
     ".block-hero__title",
     ".block-feature__card",
     ".block-metrics__list",
+    ".block-cta__panel",
     ".block-pricing__card",
     ".block-footer__columns",
     ".block-header-nav__toggle",
@@ -187,7 +188,7 @@ try {
   await new Promise((resolve) => setTimeout(resolve, 100));
   const doc = dom.window.document;
   const sections = [...doc.querySelectorAll("section.block-section")];
-  check("every Section renders as a section", sections.length === 7, `${sections.length} of 7`);
+  check("every Section renders as a section", sections.length === 8, `${sections.length} of 8`);
   check(
     "each around a centred inner column",
     sections.every((s) => s.firstElementChild?.matches(".block-container.block-section__inner")),
@@ -207,7 +208,7 @@ try {
   );
   check(
     "the library's components render inside",
-    doc.querySelectorAll(".section-header").length === 6 && !!doc.querySelector("button.btn"),
+    doc.querySelectorAll(".section-header").length === 7 && !!doc.querySelector("button.btn"),
   );
   const hero = doc.querySelector("section.block-hero.block-hero--center");
   const h1 = doc.querySelectorAll("h1");
@@ -245,6 +246,22 @@ try {
   check(
     "with a delta's direction written out",
     metrics?.querySelector(".stat__delta")?.textContent === "Increase, +18%",
+  );
+  const cta = doc.querySelector("section.block-cta.block-cta--card.block-cta--align-start");
+  const ctaLayout = cta?.querySelector(
+    ".block-section__inner > .block-cta__panel > .block-cta__layout",
+  );
+  check(
+    "a CallToAction sets its heading before its actions, in a panel",
+    ctaLayout?.firstElementChild?.matches(".section-header") === true &&
+      ctaLayout?.lastElementChild?.matches(".block-cta__aside") === true &&
+      ctaLayout.querySelector(".block-cta__actions > button.btn")?.textContent ===
+        "Create an account",
+  );
+  check(
+    "and its title names the section",
+    !!cta &&
+      doc.getElementById(cta.getAttribute("aria-labelledby") ?? "")?.textContent === "Start today",
   );
   const split = doc.querySelector("section.block-split.block-split--media-start");
   const layout = split?.querySelector(".block-split__layout");

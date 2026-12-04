@@ -21,6 +21,7 @@ export {
   type PricingTier,
 } from "./components/Pricing/index.js";
 export { Metrics, type MetricItem, type MetricsProps } from "./components/Metrics/index.js";
+export { CallToAction, type CallToActionProps } from "./components/CallToAction/index.js";
 export { Footer, type FooterColumn, type FooterProps } from "./components/Footer/index.js";
 export {
   HeaderNav,
@@ -32,6 +33,7 @@ export {
 export { BLOCK_BREAKPOINTS, BLOCK_WIDTHS } from "@ui-organized/blocks-core";
 export type {
   BlockAlign,
+  BlockCallToActionVariant,
   BlockFeatureSpan,
   BlockFeatureVariant,
   BlockFooterVariant,

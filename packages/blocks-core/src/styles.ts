@@ -202,6 +202,27 @@ export function metricsColumns(count: number): 2 | 3 | 4 {
 }
 
 /**
+ * A CallToAction's root, on top of the section classes: whether its content
+ * sits on the section or in a panel, and whether it centres or starts at the
+ * edge with the actions beside the heading.
+ */
+export const blockCallToActionStyles = cva("block-cta", {
+  variants: {
+    variant: {
+      plain: "block-cta--plain",
+      card: "block-cta--card",
+    },
+    align: {
+      start: "block-cta--align-start",
+      center: "block-cta--align-center",
+    },
+  },
+  defaultVariants: { variant: "plain", align: "center" },
+});
+
+export type BlockCallToActionVariants = VariantProps<typeof blockCallToActionStyles>;
+
+/**
  * A Footer's root, on top of the section classes: columns of links under
  * headings beside the brand, one row of links above a legal row, or
  * everything on one row.

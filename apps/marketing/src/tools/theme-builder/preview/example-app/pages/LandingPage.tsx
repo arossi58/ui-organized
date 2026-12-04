@@ -19,6 +19,7 @@ import {
   type TabItem,
 } from "@ui-organized/react";
 import {
+  CallToAction,
   Container,
   FeatureGrid,
   Footer,
@@ -46,8 +47,8 @@ import styles from "./LandingPage.module.css";
  * or opens another of Mossway's pages in the app.
  *
  * Built from the design system's blocks, the way a team would build it: a
- * HeaderNav, a Hero, a FeatureGrid, Pricing, two SplitSections and a Footer,
- * with plain Sections for the parts no block covers. What is left in the CSS
+ * HeaderNav, a Hero, Metrics, a FeatureGrid, Pricing, a SplitSection, a
+ * CallToAction and a Footer, with plain Sections for the parts no block covers. What is left in the CSS
  * module is Mossway's own: its wordmark, the hero art, the tour's app screens.
  */
 
@@ -833,11 +834,13 @@ export function LandingPage() {
         media={<Accordion items={FAQ} variant="separated" multiple={false} defaultValue={["harvest"]} />}
       />
 
-      <SplitSection
+      <CallToAction
+        data-section="newsletter"
         tone="inverse"
+        align="start"
         title="Grow notes, once a month"
         description="Seasonal planting guides, new pod varieties and the odd recipe. One email a month, and one click to leave."
-        media={
+        form={
           <form className={styles.signup} onSubmit={subscribe} noValidate>
             <Input
               className={styles.signupInput}
