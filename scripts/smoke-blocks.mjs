@@ -37,16 +37,17 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
  * measured plus about 15%: the tripwire that says the whole component library
  * came along with the few components the app uses. React's was re-measured at
  * 72 KB when Pricing brought the first zag machine (its period switch) and an
- * icon set, so its budget went from 65 to 83; and at 97 KB when HeaderNav
- * brought three more (the NavigationMenu, the Sheet's dialog with its focus
- * trap, and the sheet's Accordion), so it went to 112.
+ * icon set, so its budget went from 65 to 83; at 97 KB when HeaderNav brought
+ * three more (the NavigationMenu, the Sheet's dialog with its focus trap, and
+ * the sheet's Accordion), so it went to 112; and at 102 KB when LogoCloud
+ * brought Marquee's, so it went to 117.
  */
 const FRAMEWORKS = {
   react: {
     example: "blocks-smoke",
     pkg: "packages/react-blocks",
     adapterDist: "dist/index.mjs",
-    budgetKb: 112,
+    budgetKb: 117,
   },
 };
 
@@ -103,6 +104,7 @@ check(
     ".block-metrics__list",
     ".block-cta__panel",
     ".block-faq__layout",
+    ".block-logo-cloud__layout",
     ".block-pricing__card",
     ".block-footer__columns",
     ".block-header-nav__toggle",
@@ -189,14 +191,14 @@ try {
   await new Promise((resolve) => setTimeout(resolve, 100));
   const doc = dom.window.document;
   const sections = [...doc.querySelectorAll("section.block-section")];
-  check("every Section renders as a section", sections.length === 9, `${sections.length} of 9`);
+  check("every Section renders as a section", sections.length === 10, `${sections.length} of 10`);
   check(
     "each around a centred inner column",
     sections.every((s) => s.firstElementChild?.matches(".block-container.block-section__inner")),
   );
   check(
     "the inverse one carries the tokens' attribute, and only it",
-    sections[4]?.getAttribute("data-tone") === "inverse" &&
+    sections[5]?.getAttribute("data-tone") === "inverse" &&
       sections.filter((s) => s.hasAttribute("data-tone")).length === 1,
   );
   const grid = doc.querySelector(
@@ -225,6 +227,22 @@ try {
     [...(hero?.querySelector(".block-hero__layout")?.children ?? [])]
       .map((c) => c.className)
       .join() === "block-hero__body,block-hero__media",
+  );
+  const logos = doc.querySelector(
+    "section.block-logo-cloud.block-logo-cloud--marquee.block-logo-cloud--align-start",
+  );
+  const marks = [
+    ...(logos?.querySelectorAll(".block-logo-cloud__marquee [role='img']") ?? []),
+  ].filter((mark) => !mark.closest("[aria-hidden='true']"));
+  check(
+    "a LogoCloud scrolls its logos through a Marquee, each a named picture, none a link",
+    marks.map((mark) => mark.getAttribute("aria-label")).join() ===
+      "Ottermill,Quillworks,Tidewell" && !logos.querySelector("a"),
+  );
+  check(
+    "and its title names the section",
+    !!logos &&
+      doc.getElementById(logos.getAttribute("aria-labelledby") ?? "")?.textContent === "Used by",
   );
   const features = doc.querySelector("section.block-feature-grid.block-feature-grid--cards");
   check(

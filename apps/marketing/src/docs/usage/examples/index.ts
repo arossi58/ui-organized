@@ -94,6 +94,7 @@ import { angleSliderExamples } from "./angle-slider";
 import { colorPickerExamples } from "./color-picker";
 import { signaturePadExamples } from "./signature-pad";
 import { listboxExamples } from "./listbox";
+import { logoCloudExamples } from "./logo-cloud";
 import { treeViewExamples } from "./tree-view";
 import { dataTableExamples } from "./data-table";
 import { stepsExamples } from "./steps";
@@ -198,6 +199,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "color-picker": colorPickerExamples,
   "signature-pad": signaturePadExamples,
   listbox: listboxExamples,
+  "logo-cloud": logoCloudExamples,
   "tree-view": treeViewExamples,
   "data-table": dataTableExamples,
   steps: stepsExamples,

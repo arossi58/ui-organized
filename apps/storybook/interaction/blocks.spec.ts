@@ -792,6 +792,108 @@ storyTest(
   },
 );
 
+/** A LogoCloud's logos right now: how many rows, the most in a row, and how far the rows' centre is from the title's. */
+const logoRows = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"]`).evaluate((el) => {
+    const marks = [...el.querySelectorAll(".block-logo-cloud__item")].map((li) =>
+      li.getBoundingClientRect(),
+    );
+    const rows = new Map<number, DOMRect[]>();
+    for (const r of marks) rows.set(Math.round(r.top), [...(rows.get(Math.round(r.top)) ?? []), r]);
+    const first = [...rows.values()][0]!;
+    const title = el.querySelector(".block-logo-cloud__title")?.getBoundingClientRect();
+    const left = Math.min(...first.map((r) => r.left));
+    const right = Math.max(...first.map((r) => r.right));
+    return {
+      rows: rows.size,
+      perRow: Math.max(...[...rows.values()].map((row) => row.length)),
+      fromCentre: title
+        ? Math.round(Math.abs((left + right) / 2 - (title.left + title.right) / 2))
+        : null,
+      height: Math.round(
+        el.querySelector(".block-logo-cloud__logo svg")!.getBoundingClientRect().height,
+      ),
+    };
+  });
+
+storyTest(
+  "components-blocks-logocloud--default",
+  "sets six logos in a row under the title, then in rows of three and two",
+  async (page) => {
+    await resize(page, 1280);
+    expect(await logoRows(page, "logos-grid")).toEqual({
+      rows: 1,
+      perRow: 6,
+      fromCentre: 0,
+      height: 32,
+    });
+    await resize(page, 600);
+    expect(await logoRows(page, "logos-grid")).toMatchObject({ rows: 2, perRow: 3 });
+    await resize(page, 390);
+    expect(await logoRows(page, "logos-grid")).toMatchObject({ rows: 3, perRow: 2 });
+    // Each logo is a picture named for the reader, and the title names the section.
+    await expect(page.getByRole("img", { name: "Quillworks" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Trusted by 4,000 teams" })).toBeVisible();
+  },
+);
+
+storyTest(
+  "components-blocks-logocloud--marquee",
+  "scrolls its logos beside the title from 45rem, fading into the band, and pauses on hover",
+  async (page) => {
+    const layout = () =>
+      page.locator('[data-testid="logos-marquee"]').evaluate((el) => {
+        const title = el.querySelector(".block-logo-cloud__title")!.getBoundingClientRect();
+        const marquee = el.querySelector(".block-logo-cloud__marquee")!;
+        const box = marquee.getBoundingClientRect();
+        return {
+          marquee:
+            box.top >= title.bottom - 1
+              ? "below"
+              : box.left >= title.right - 1
+                ? "after"
+                : "overlapping",
+          // The custom property resolves to the colour itself; read it back as rgb.
+          edge: (() => {
+            const probe = document.createElement("span");
+            probe.style.color = getComputedStyle(marquee)
+              .getPropertyValue("--marquee-edge-color")
+              .trim();
+            el.append(probe);
+            const rgb = getComputedStyle(probe).color;
+            probe.remove();
+            return rgb;
+          })(),
+          band: getComputedStyle(el).backgroundColor,
+          paused: marquee.hasAttribute("data-paused"),
+        };
+      });
+    await resize(page, 1280);
+    const wide = await layout();
+    expect(wide).toMatchObject({ marquee: "after", paused: false });
+    expect(wide.edge).toBe(wide.band);
+    await resize(page, 600);
+    expect((await layout()).marquee).toBe("below");
+
+    await page.locator('[data-testid="logos-marquee"] .block-logo-cloud__marquee').hover();
+    expect((await layout()).paused).toBe(true);
+    // Nothing in a marquee is a link.
+    await expect(page.locator('[data-testid="logos-marquee"] a')).toHaveCount(0);
+  },
+);
+
+storyTest(
+  "components-blocks-logocloud--linked",
+  "lays eight linked logos out in two rows of four, each named by its logo",
+  async (page) => {
+    await resize(page, 1280);
+    expect(await logoRows(page, "logos-linked")).toMatchObject({ rows: 2, perRow: 4 });
+    const link = page.getByRole("link", { name: "Ottermill" });
+    await expect(link).toHaveAttribute("href", "#ottermill");
+    await expect(page.locator('[data-testid="logos-linked"] a')).toHaveCount(8);
+  },
+);
+
 /** Each tier's box in a Pricing list, relative to the list. */
 const tierBoxes = (page: Page, testid: string) =>
   page.locator(`[data-testid="${testid}"] .block-pricing__tiers`).evaluate((ul) => {

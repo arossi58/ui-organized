@@ -25,6 +25,9 @@ components through [`@ui-organized/blocks-core`](../blocks-core):
 - **`FAQ`**: a heading over a list of questions, each opening on its answer,
   centred over the questions or beside them on a wide page. Each question is a
   level 3 heading holding its button.
+- **`LogoCloud`**: a row of logos under or beside a line that says who they
+  are, in a grid or scrolling through a Marquee. Each logo is a picture named
+  by its `name`, and in the grid it can be a link.
 - **`Footer`**: the foot of a page, with the brand, columns of links under
   headings (or one row of them), a slot for a newsletter form, and a legal row.
 - **`HeaderNav`**: the bar across the top of a page, with the brand, the site's

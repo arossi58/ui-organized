@@ -11,6 +11,7 @@ import "./styles/pricing.css";
 import "./styles/metrics.css";
 import "./styles/call-to-action.css";
 import "./styles/faq.css";
+import "./styles/logo-cloud.css";
 import "./styles/footer.css";
 import "./styles/header-nav.css";
 import "./styles/heading.css";
@@ -32,6 +33,8 @@ export {
   type BlockMetricsVariant,
   type BlockCallToActionVariant,
   type BlockFaqLayout,
+  type BlockLogoCloudColumns,
+  type BlockLogoCloudVariant,
   type BlockPadding,
   type BlockTone,
   type BlockWidth,
@@ -51,6 +54,8 @@ export {
   blockMetricsStyles,
   blockCallToActionStyles,
   blockFaqStyles,
+  blockLogoCloudStyles,
+  logoCloudColumns,
   blockPricingStyles,
   blockSectionStyles,
   blockSplitStyles,
@@ -67,6 +72,7 @@ export {
   type BlockMetricsVariants,
   type BlockCallToActionVariants,
   type BlockFaqVariants,
+  type BlockLogoCloudVariants,
   type BlockPricingVariants,
   type BlockSectionVariants,
   type BlockSplitVariants,

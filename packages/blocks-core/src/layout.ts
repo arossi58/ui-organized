@@ -120,6 +120,15 @@ export type BlockCallToActionVariant = "plain" | "card";
 export type BlockFaqLayout = "stacked" | "split";
 
 /**
+ * How a LogoCloud shows its logos: in equal cells that wrap (`grid`), or
+ * scrolling in one row (`marquee`).
+ */
+export type BlockLogoCloudVariant = "grid" | "marquee";
+
+/** The columns a LogoCloud's grid shows at its widest. */
+export type BlockLogoCloudColumns = 2 | 3 | 4 | 5 | 6;
+
+/**
  * How a Footer lays out its links: columns under headings beside the brand
  * (`columns`), one row of links above a legal row (`simple`), or everything on
  * one row (`inline`).

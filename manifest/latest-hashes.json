@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T19:46:36.968Z",
+  "generatedAt": "2026-12-04T20:07:15.183Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -112,6 +112,7 @@
     "packages/react/src/components/Kbd/Kbd.types.ts::Kbd": "sha256:628ccf7b274eeef5",
     "packages/react-charts/src/components/LineChart/LineChart.types.ts::LineChart": "sha256:c044554575bbf682",
     "packages/react/src/components/Listbox/Listbox.types.ts::Listbox": "sha256:c4aac84c484bb4e8",
+    "packages/react-blocks/src/components/LogoCloud/LogoCloud.types.ts::LogoCloud": "sha256:4256bf8bddfdd0d9",
     "packages/react/src/components/Marquee/Marquee.types.ts::Marquee": "sha256:5990e288f07f2275",
     "packages/react/src/components/Menu/Menu.types.ts::Menu": "sha256:45d508fd30c96523",
     "packages/react/src/components/Menubar/Menubar.types.ts::Menubar": "sha256:cb8cd33347e618f0",
@@ -5104,6 +5105,82 @@
         "required": false,
         "defaultValue": "default",
         "description": "Visual treatment."
+      }
+    ],
+    "packages/react-blocks/src/components/LogoCloud/LogoCloud.types.ts::LogoCloud": [
+      {
+        "name": "align",
+        "type": "BlockAlign",
+        "required": false,
+        "description": "`center` centres the title over the logos."
+      },
+      {
+        "name": "columns",
+        "type": "BlockLogoCloudColumns",
+        "required": false,
+        "defaultValue": "one",
+        "description": "The grid's columns at its widest: two across at first, three from sm, and these from md."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "The title's heading level."
+      },
+      {
+        "name": "logos",
+        "type": "LogoCloudItem[]",
+        "required": true,
+        "description": "The logos, in the order to show them."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "renderLink",
+        "type": "RenderLink",
+        "required": false,
+        "description": "Renders a logo's link when the logo has no `render` of its own, such as a router `<Link>`."
+      },
+      {
+        "name": "speed",
+        "type": "number",
+        "required": false,
+        "defaultValue": "Marquee",
+        "description": "A marquee's speed, in pixels a second."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A line saying who the logos are, such as \"Trusted by 4,000 teams\", as a heading at `headingLevel`."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "variant",
+        "type": "BlockLogoCloudVariant",
+        "required": false,
+        "description": "`grid` sets the logos in equal cells that wrap; `marquee` scrolls them in one row, and pauses while hovered or focused."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
       }
     ],
     "packages/react/src/components/Marquee/Marquee.types.ts::Marquee": [

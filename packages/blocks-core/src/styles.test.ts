@@ -9,6 +9,8 @@ import {
   blockHeroStyles,
   blockCallToActionStyles,
   blockFaqStyles,
+  blockLogoCloudStyles,
+  logoCloudColumns,
   blockMetricsStyles,
   blockPricingStyles,
   blockSectionStyles,
@@ -104,6 +106,21 @@ describe("block class contract", () => {
     expect(blockCallToActionStyles({ variant: "card", align: "start" })).toBe(
       "block-cta block-cta--card block-cta--align-start",
     );
+  });
+
+  it("defaults a LogoCloud to a centred grid", () => {
+    expect(blockLogoCloudStyles()).toBe(
+      "block-logo-cloud block-logo-cloud--grid block-logo-cloud--align-center",
+    );
+    expect(blockLogoCloudStyles({ variant: "marquee", align: "start" })).toBe(
+      "block-logo-cloud block-logo-cloud--marquee block-logo-cloud--align-start",
+    );
+  });
+
+  it("gives a logo grid a column per logo up to six, then the fewest gaps", () => {
+    expect([1, 2, 3, 4, 5, 6].map(logoCloudColumns)).toEqual([2, 2, 3, 4, 5, 6]);
+    // 7 → 4 + 3, 8 → 4 + 4, 9 → 5 + 4, 10 → 5 + 5, 11 → 6 + 5, 12 → 6 + 6.
+    expect([7, 8, 9, 10, 11, 12].map(logoCloudColumns)).toEqual([4, 4, 5, 5, 6, 6]);
   });
 
   it("defaults an FAQ to the stacked layout", () => {

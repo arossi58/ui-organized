@@ -6,7 +6,12 @@
  * use, and a block has to render the same wherever it lands.
  */
 import { cva, type VariantProps } from "class-variance-authority";
-import type { BlockFeatureSpan, BlockGridColumns, BlockTone } from "./layout.js";
+import type {
+  BlockFeatureSpan,
+  BlockGridColumns,
+  BlockLogoCloudColumns,
+  BlockTone,
+} from "./layout.js";
 
 export const blockSectionStyles = cva("block-section", {
   variants: {
@@ -237,6 +242,42 @@ export const blockFaqStyles = cva("block-faq", {
 });
 
 export type BlockFaqVariants = VariantProps<typeof blockFaqStyles>;
+
+/**
+ * A LogoCloud's root, on top of the section classes: the logos in a grid or a
+ * marquee, and the title centred over them or beside them at the start.
+ */
+export const blockLogoCloudStyles = cva("block-logo-cloud", {
+  variants: {
+    variant: {
+      grid: "block-logo-cloud--grid",
+      marquee: "block-logo-cloud--marquee",
+    },
+    align: {
+      center: "block-logo-cloud--align-center",
+      start: "block-logo-cloud--align-start",
+    },
+  },
+  defaultVariants: { variant: "grid", align: "center" },
+});
+
+export type BlockLogoCloudVariants = VariantProps<typeof blockLogoCloudStyles>;
+
+/**
+ * The grid columns for `count` logos at the widest. Up to six, one each, so
+ * they fit in a row; past that, four, five or six, whichever leaves the
+ * fewest gaps in the last row, and the more columns on a tie.
+ */
+export function logoCloudColumns(count: number): BlockLogoCloudColumns {
+  const n = Math.max(Math.trunc(count) || 2, 2);
+  if (n <= 6) return n as BlockLogoCloudColumns;
+  let best: 4 | 5 | 6 = 6;
+  for (const cols of [6, 5, 4] as const) {
+    const gaps = (cols - (n % cols)) % cols;
+    if (gaps < (best - (n % best)) % best) best = cols;
+  }
+  return best;
+}
 
 /**
  * A Footer's root, on top of the section classes: columns of links under

@@ -9,6 +9,8 @@ export type {
   BlockFeatureVariant,
   BlockFooterVariant,
   BlockHeaderNavCollapse,
+  BlockLogoCloudColumns,
+  BlockLogoCloudVariant,
   BlockGridColumns,
   BlockGridGap,
   BlockMediaPosition,

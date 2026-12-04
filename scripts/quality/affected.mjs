@@ -188,6 +188,7 @@ const BLOCK_SLUGS = [
   "metrics",
   "call-to-action",
   "faq",
+  "logo-cloud",
   "pricing",
   "footer",
   "header-nav",

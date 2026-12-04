@@ -109,6 +109,7 @@ import { angleSliderUsage } from "./guides/angle-slider.js";
 import { colorPickerUsage } from "./guides/color-picker.js";
 import { signaturePadUsage } from "./guides/signature-pad.js";
 import { listboxUsage } from "./guides/listbox.js";
+import { logoCloudUsage } from "./guides/logo-cloud.js";
 import { treeViewUsage } from "./guides/tree-view.js";
 import { dataTableUsage } from "./guides/data-table.js";
 import { stepsUsage } from "./guides/steps.js";
@@ -220,6 +221,7 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   "color-picker": colorPickerUsage,
   "signature-pad": signaturePadUsage,
   listbox: listboxUsage,
+  "logo-cloud": logoCloudUsage,
   "tree-view": treeViewUsage,
   "data-table": dataTableUsage,
   steps: stepsUsage,

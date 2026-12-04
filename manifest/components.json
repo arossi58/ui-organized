@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-04T19:46:36.968Z",
+  "generatedAt": "2026-12-04T20:07:15.183Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -698,6 +698,98 @@
       "propSignatureHash": "sha256:6ec08d911c1d6dbb",
       "lastSyncedAt": "2026-12-03T18:54:16.911Z",
       "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "LogoCloud",
+      "codeName": "LogoCloud",
+      "codePath": "packages/react-blocks/src/components/LogoCloud/LogoCloud.types.ts",
+      "framework": "react",
+      "importStatement": "import { LogoCloud } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "`center` centres the title over the logos."
+        },
+        {
+          "name": "columns",
+          "type": "BlockLogoCloudColumns",
+          "required": false,
+          "defaultValue": "one",
+          "description": "The grid's columns at its widest: two across at first, three from sm, and these from md."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level."
+        },
+        {
+          "name": "logos",
+          "type": "LogoCloudItem[]",
+          "required": true,
+          "description": "The logos, in the order to show them."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "renderLink",
+          "type": "RenderLink",
+          "required": false,
+          "description": "Renders a logo's link when the logo has no `render` of its own, such as a router `<Link>`."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "defaultValue": "Marquee",
+          "description": "A marquee's speed, in pixels a second."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A line saying who the logos are, such as \"Trusted by 4,000 teams\", as a heading at `headingLevel`."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockLogoCloudVariant",
+          "required": false,
+          "description": "`grid` sets the logos in equal cells that wrap; `marquee` scrolls them in one row, and pauses while hovered or focused."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<LogoCloud logos={/* LogoCloudItem[] */} />",
+      "propSignatureHash": "sha256:4256bf8bddfdd0d9",
+      "lastSyncedAt": "2026-12-04T20:07:15.183Z",
+      "status": "draft",
+      "referencedTypes": {
+        "LogoCloudItem": "Pick<BlockLink, \"id\" | \"href\" | \"render\" | \"onClick\"> & { name: string; logo: ReactNode }",
+        "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }"
+      }
     },
     {
       "figmaComponentKey": "",

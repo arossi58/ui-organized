@@ -13,6 +13,7 @@ import {
   Grid,
   HeaderNav,
   Hero,
+  LogoCloud,
   Metrics,
   Pricing,
   Section,
@@ -23,6 +24,7 @@ import type {
   FeatureItem,
   FooterColumn,
   HeaderNavItem,
+  LogoCloudItem,
   MetricItem,
   PricingPeriod,
   PricingTier,
@@ -1119,6 +1121,103 @@ describe("FAQ", () => {
     });
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
+  });
+});
+
+describe("LogoCloud", () => {
+  const svg = (label: string) => (
+    <svg viewBox="0 0 120 32" aria-hidden="true">
+      <text x="0" y="24">
+        {label}
+      </text>
+    </svg>
+  );
+  const logos: LogoCloudItem[] = [
+    { name: "Northwind", logo: svg("NW") },
+    { id: "lumen", name: "Lumen", logo: svg("LU"), href: "/customers/lumen" },
+    { name: "Quarry", logo: svg("QU") },
+    { name: "Fieldwork", logo: svg("FW") },
+    { name: "Atlas", logo: svg("AT") },
+  ];
+
+  it("centres a title that names the section over a list of named logos", async () => {
+    const el = await render(<LogoCloud title="Trusted by 4,000 teams" logos={logos} />);
+    const section = el.querySelector("section")!;
+    expect(section.className).toBe(
+      "block-section block-section--default block-section--padding-md block-logo-cloud block-logo-cloud--grid block-logo-cloud--align-center",
+    );
+    const layout = section.querySelector(".block-section__inner > .block-logo-cloud__layout")!;
+    const title = layout.firstElementChild!;
+    expect(title.tagName).toBe("H2");
+    expect(title.textContent).toBe("Trusted by 4,000 teams");
+    expect(section.getAttribute("aria-labelledby")).toBe(title.id);
+
+    // A column per logo, up to six.
+    const list = layout.lastElementChild!;
+    expect(list.tagName).toBe("UL");
+    expect(list.className).toBe("block-logo-cloud__list block-logo-cloud__list--cols-5");
+    const items = [...list.children];
+    expect(items.every((li) => li.className === "block-logo-cloud__item")).toBe(true);
+    const names = [...list.querySelectorAll('[role="img"]')].map((m) =>
+      m.getAttribute("aria-label"),
+    );
+    expect(names).toEqual(["Northwind", "Lumen", "Quarry", "Fieldwork", "Atlas"]);
+
+    // Only the logo with an href is a link, named by the logo inside it.
+    const links = list.querySelectorAll("a");
+    expect(links).toHaveLength(1);
+    expect(links[0]!.getAttribute("href")).toBe("/customers/lumen");
+    expect(links[0]!.querySelector('[role="img"]')!.getAttribute("aria-label")).toBe("Lumen");
+    expect(items[0]!.querySelector("a, button")).toBeNull();
+  });
+
+  it("scrolls the logos in a marquee beside a title at the start, never as links", async () => {
+    const el = await render(
+      <LogoCloud variant="marquee" align="start" title="As seen in" logos={logos} speed={20} />,
+    );
+    const section = el.querySelector("section")!;
+    expect(section.classList.contains("block-logo-cloud--marquee")).toBe(true);
+    expect(section.classList.contains("block-logo-cloud--align-start")).toBe(true);
+    expect(section.querySelector("ul")).toBeNull();
+    const marquee = section.querySelector(".block-logo-cloud__layout > .marquee")!;
+    expect(marquee.classList.contains("block-logo-cloud__marquee")).toBe(true);
+    const first = [...marquee.querySelectorAll('[role="img"]')]
+      .slice(0, logos.length)
+      .map((m) => m.getAttribute("aria-label"));
+    expect(first).toEqual(["Northwind", "Lumen", "Quarry", "Fieldwork", "Atlas"]);
+    expect(section.querySelector("a")).toBeNull();
+  });
+
+  it("takes its columns, a name with no title, its ref and its tone", async () => {
+    const ref = createRef<HTMLElement>();
+    const el = await render(
+      <LogoCloud ref={ref} tone="subtle" aria-label="Customers" columns={3} logos={logos} />,
+    );
+    const section = el.querySelector("section")!;
+    expect(ref.current).toBe(section);
+    expect(section.classList.contains("block-section--subtle")).toBe(true);
+    expect(section.getAttribute("aria-label")).toBe("Customers");
+    expect(section.hasAttribute("aria-labelledby")).toBe(false);
+    expect(section.querySelector("h2")).toBeNull();
+    expect(section.querySelector("ul")!.className).toContain("block-logo-cloud__list--cols-3");
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    for (const variant of ["grid", "marquee"] as const) {
+      const ui = <LogoCloud variant={variant} title="Trusted by 4,000 teams" logos={logos} />;
+      host = document.createElement("div");
+      host.innerHTML = renderToString(ui);
+      document.body.appendChild(host);
+      const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+      let root: ReturnType<typeof hydrateRoot> | undefined;
+      await act(async () => {
+        root = hydrateRoot(host, ui);
+      });
+      expect(errors, variant).not.toHaveBeenCalled();
+      errors.mockRestore();
+      await act(async () => root!.unmount());
+      host.remove();
+    }
   });
 });
 

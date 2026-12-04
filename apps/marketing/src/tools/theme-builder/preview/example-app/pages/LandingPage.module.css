@@ -2,7 +2,7 @@
 
    The blocks own the sections: their surfaces, widths, gutters, padding and
    type steps. This file keeps what is Mossway's own: the wordmark, the hero
-   art, the press strip, the film, the tour's app screens and the reviews.
+   art, the press wordmarks, the film, the tour's app screens and the reviews.
    Each piece reflows on the block container it sits in (`block-content`), so
    it folds with the blocks around it, not with the window. */
 
@@ -164,32 +164,6 @@
 }
 
 /* ── Press ─────────────────────────────────────────────────────────────── */
-
-.press {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-space-08);
-  padding-block: var(--spacing-space-06);
-  border-block: 1px solid var(--color-border-secondary);
-}
-
-.pressLabel {
-  flex: none;
-  margin: 0;
-  color: var(--color-content-tertiary);
-  font-family: var(--type-font-body);
-  font-size: var(--type-size-body-small);
-  line-height: var(--type-leading-body-small);
-  font-weight: var(--type-weight-body-strong);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-.press .marquee {
-  --marquee-edge-color: var(--color-surface-primary);
-  flex: 1 1 auto;
-  min-width: 0;
-}
 
 .pressMark {
   display: inline-block;

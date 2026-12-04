@@ -5,7 +5,6 @@ import {
   Carousel,
   Icon,
   Input,
-  Marquee,
   SectionFooter,
   SectionHeader,
   Tabs,
@@ -13,18 +12,17 @@ import {
   VideoEmbed,
   useToastManager,
   type CarouselSlide,
-  type MarqueeItem,
   type TabItem,
 } from "@ui-organized/react";
 import {
   CallToAction,
-  Container,
   FAQ,
   FeatureGrid,
   Footer,
   Grid,
   HeaderNav,
   Hero,
+  LogoCloud,
   Metrics,
   Pricing,
   Section,
@@ -32,6 +30,7 @@ import {
   type FAQItem,
   type FooterColumn,
   type HeaderNavItem,
+  type LogoCloudItem,
   type PricingPeriod,
   type PricingTier,
 } from "@ui-organized/react-blocks";
@@ -47,8 +46,8 @@ import styles from "./LandingPage.module.css";
  * or opens another of Mossway's pages in the app.
  *
  * Built from the design system's blocks, the way a team would build it: a
- * HeaderNav, a Hero, a SplitSection, Metrics, a FeatureGrid, Pricing, an FAQ,
- * a CallToAction and a Footer, with plain Sections for the parts no block covers. What is left in the CSS
+ * HeaderNav, a Hero, a LogoCloud, a SplitSection, Metrics, a FeatureGrid,
+ * Pricing, an FAQ, a CallToAction and a Footer, with plain Sections for the parts no block covers. What is left in the CSS
  * module is Mossway's own: its wordmark, the hero art, the tour's app screens.
  */
 
@@ -97,7 +96,7 @@ type SectionId = "top" | "film" | "features" | "tour" | "pricing" | "reviews" | 
 
 // ─── Content ──────────────────────────────────────────────────────────────────
 
-const PRESS: MarqueeItem[] = [
+const PRESS: LogoCloudItem[] = [
   { id: "counter", name: "The Counter", look: "serif" },
   { id: "greenhouse", name: "Greenhouse Weekly", look: "bold" },
   { id: "kitchen", name: "Kitchen & Co.", look: "caps" },
@@ -109,7 +108,8 @@ const PRESS: MarqueeItem[] = [
   { id: "tabletop", name: "Tabletop", look: "caps" },
 ].map(({ id, name, look }) => ({
   id,
-  content: (
+  name,
+  logo: (
     <span className={styles.pressMark} data-look={look}>
       {name}
     </span>
@@ -697,16 +697,7 @@ export function LandingPage() {
         </ul>
       </Hero>
 
-      {/* A bare Container, not a Section: the strip has no band of its own, and its
-          gutter steps with the sections' around it. */}
-      <Container render={<section />} aria-labelledby="landing-press">
-        <div className={styles.press}>
-          <h2 id="landing-press" className={styles.pressLabel}>
-            As seen in
-          </h2>
-          <Marquee className={styles.marquee} items={PRESS} speed={32} spacing="var(--spacing-space-12)" pauseOnInteraction />
-        </div>
-      </Container>
+      <LogoCloud variant="marquee" align="start" padding="sm" title="As seen in" logos={PRESS} speed={32} />
 
       <SplitSection
         data-section="film"

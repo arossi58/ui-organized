@@ -2972,6 +2972,180 @@
         "status": "none"
       }
     },
+    "logo-cloud": {
+      "name": "LogoCloud",
+      "category": "Blocks",
+      "visual": {
+        "status": "pass",
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "checks": [
+          {
+            "name": "Default",
+            "status": "pass"
+          },
+          {
+            "name": "Inspect",
+            "status": "pass"
+          },
+          {
+            "name": "Linked",
+            "status": "pass"
+          },
+          {
+            "name": "Marquee",
+            "status": "pass"
+          }
+        ]
+      },
+      "interaction": {
+        "status": "pass",
+        "total": 18,
+        "passed": 12,
+        "failed": 0,
+        "skipped": 6,
+        "checks": [
+          {
+            "name": "hidden parts are not rendered",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "lays eight linked logos out in two rows of four, each named by its logo",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "reachable by keyboard",
+            "status": "skip",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "scrolls its logos beside the title from 45rem, fading into the band, and pauses on hover",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "sets six logos in a row under the title, then in rows of three and two",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "shows a focus indicator",
+            "status": "skip",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          }
+        ]
+      },
+      "a11y": {
+        "status": "pass",
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "checks": [
+          {
+            "name": "Default",
+            "status": "pass"
+          },
+          {
+            "name": "Inspect",
+            "status": "pass"
+          },
+          {
+            "name": "Linked",
+            "status": "pass"
+          },
+          {
+            "name": "Marquee",
+            "status": "pass"
+          }
+        ]
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "pass",
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "browsers": {
+          "firefox": "pass",
+          "webkit": "pass"
+        },
+        "checks": [
+          {
+            "name": "Default",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Inspect",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Linked",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Marquee",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          }
+        ]
+      }
+    },
     "marquee": {
       "name": "Marquee",
       "category": "Data Display",

@@ -9,6 +9,7 @@ import {
   Grid,
   HeaderNav,
   Hero,
+  LogoCloud,
   Metrics,
   Pricing,
   Section,
@@ -41,6 +42,15 @@ createRoot(document.getElementById("root")).render(
         description="Sections that follow your theme."
         actions={<Button>Get started</Button>}
         media={<img src="/screen.png" alt="The product" width={1600} height={900} />}
+      />
+      <LogoCloud
+        variant="marquee"
+        align="start"
+        title="Used by"
+        logos={["Ottermill", "Quillworks", "Tidewell"].map((name) => ({
+          name,
+          logo: <svg viewBox="0 0 96 32" width={96} height={32} />,
+        }))}
       />
       <FeatureGrid
         variant="cards"

@@ -23,6 +23,11 @@ export {
 export { Metrics, type MetricItem, type MetricsProps } from "./components/Metrics/index.js";
 export { CallToAction, type CallToActionProps } from "./components/CallToAction/index.js";
 export { FAQ, type FAQItem, type FAQProps } from "./components/FAQ/index.js";
+export {
+  LogoCloud,
+  type LogoCloudItem,
+  type LogoCloudProps,
+} from "./components/LogoCloud/index.js";
 export { Footer, type FooterColumn, type FooterProps } from "./components/Footer/index.js";
 export {
   HeaderNav,
@@ -40,6 +45,8 @@ export type {
   BlockFeatureVariant,
   BlockFooterVariant,
   BlockHeaderNavCollapse,
+  BlockLogoCloudColumns,
+  BlockLogoCloudVariant,
   BlockGridColumns,
   BlockGridGap,
   BlockHeadingProps,
