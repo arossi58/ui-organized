@@ -1,3 +1,4 @@
+import { forwardRef } from "react";
 import { DateFieldBase } from "../DateField/DateFieldBase.js";
 import type { DateTimeInputProps } from "./DateTimeInput.types.js";
 
@@ -10,6 +11,16 @@ import type { DateTimeInputProps } from "./DateTimeInput.types.js";
  * `step` props (ISO `YYYY-MM-DDTHH:mm` strings) alongside the shared `label`,
  * `helperText`, `error`, `size`, and `required` / `disabled` props.
  */
-export function DateTimeInput(props: DateTimeInputProps) {
-  return <DateFieldBase type="datetime-local" pickerLabel="Choose date and time" {...props} />;
-}
+export const DateTimeInput = forwardRef<HTMLInputElement, DateTimeInputProps>(
+  function DateTimeInput(props, ref) {
+    return (
+      <DateFieldBase
+        ref={ref}
+        type="datetime-local"
+        pickerLabel="Choose date and time"
+        {...props}
+      />
+    );
+  },
+);
+DateTimeInput.displayName = "DateTimeInput";

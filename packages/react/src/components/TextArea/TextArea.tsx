@@ -1,3 +1,4 @@
+import { forwardRef } from "react";
 import { Field } from "@ark-ui/react";
 import { clsx } from "clsx";
 import { textAreaFieldStyles } from "@ui-organized/core";
@@ -9,16 +10,20 @@ import "@ui-organized/core/components/Input/Input.css";
 import "@ui-organized/core/components/TextArea/TextArea.css";
 import { useFocusModality } from "../../utils/useFocusModality.js";
 
-export function TextArea({
-  label,
-  helperText,
-  error,
-  size,
-  resize = "both",
-  required,
-  className,
-  ...textareaProps
-}: TextAreaProps) {
+/** A multi-line text field. `ref` reaches the `<textarea>`. */
+export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextArea(
+  {
+    label,
+    helperText,
+    error,
+    size,
+    resize = "both",
+    required,
+    className,
+    ...textareaProps
+  },
+  ref,
+) {
   useFocusModality();
   const isInvalid = !!error;
   const errorMessage = typeof error === "string" ? error : undefined;
@@ -35,6 +40,7 @@ export function TextArea({
         </Field.Label>
       )}
       <Field.Textarea
+        ref={ref}
         className="field__control textarea-field__control"
         required={required}
         data-resize={resize}
@@ -52,4 +58,5 @@ export function TextArea({
       )}
     </Field.Root>
   );
-}
+});
+TextArea.displayName = "TextArea";

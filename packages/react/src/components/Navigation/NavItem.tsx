@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { forwardRef, useId, useState } from "react";
 import { clsx } from "clsx";
 import { Icon } from "../Icon/index.js";
 import { navItemStyles } from "@ui-organized/core";
@@ -10,20 +10,24 @@ import { glyph } from "../../icons/glyph.js";
 const ICON_SIZE = 18;
 const CARET_SIZE = 20;
 
-export function NavItem({
-  label,
-  icon,
-  selected = false,
-  collapsed,
-  disabled,
-  children,
-  expanded,
-  defaultExpanded = false,
-  onExpandedChange,
-  className,
-  onClick,
-  ...rest
-}: NavItemProps) {
+/** A sidebar row, optionally expanding a sub-list. `ref` reaches its `<button>`. */
+export const NavItem = forwardRef<HTMLButtonElement, NavItemProps>(function NavItem(
+  {
+    label,
+    icon,
+    selected = false,
+    collapsed,
+    disabled,
+    children,
+    expanded,
+    defaultExpanded = false,
+    onExpandedChange,
+    className,
+    onClick,
+    ...rest
+  },
+  ref,
+) {
   const { collapsed: contextCollapsed } = useNavContext();
   const isCollapsed = collapsed ?? contextCollapsed;
 
@@ -55,6 +59,7 @@ export function NavItem({
       )}
     >
       <button
+        ref={ref}
         type="button"
         className={clsx("text-default-body-medium", navItemStyles({ selected, expandable: showSubList }))}
         disabled={disabled}
@@ -87,4 +92,5 @@ export function NavItem({
       )}
     </div>
   );
-}
+});
+NavItem.displayName = "NavItem";

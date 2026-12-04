@@ -1,4 +1,4 @@
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { forwardRef, useId, type ComponentProps, type ReactNode, type Ref } from "react";
 import { Field, useFieldContext } from "@ark-ui/react";
 import { clsx } from "clsx";
 import { CONTROL_ICON_SIZE, inputFieldStyles } from "@ui-organized/core";
@@ -29,27 +29,35 @@ function Addon({ side, id, children }: { side: "start" | "end"; id: string; chil
  * (helper and error text) and a prop would replace it, so the two are joined
  * here, inside the field where its context is readable.
  */
-function DescribedInput({ addonIds, ...props }: ComponentProps<typeof Field.Input> & { addonIds: string[] }) {
+function DescribedInput({
+  addonIds,
+  inputRef,
+  ...props
+}: ComponentProps<typeof Field.Input> & { addonIds: string[]; inputRef: Ref<HTMLInputElement> }) {
   const field = useFieldContext();
   const describedBy =
     [...addonIds, field?.ariaDescribedby, props["aria-describedby"]].filter(Boolean).join(" ") || undefined;
-  return <Field.Input {...props} aria-describedby={describedBy} />;
+  return <Field.Input ref={inputRef} {...props} aria-describedby={describedBy} />;
 }
 
-export function Input({
-  label,
-  helperText,
-  error,
-  size,
-  required,
-  id,
-  className,
-  startIcon,
-  endIcon,
-  startAddon,
-  endAddon,
-  ...inputProps
-}: InputProps) {
+/** A single-line text field. `ref` reaches the `<input>`. */
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
+  {
+    label,
+    helperText,
+    error,
+    size,
+    required,
+    id,
+    className,
+    startIcon,
+    endIcon,
+    startAddon,
+    endAddon,
+    ...inputProps
+  },
+  ref,
+) {
   useFocusModality();
   const isInvalid = !!error;
   const errorMessage = typeof error === "string" ? error : undefined;
@@ -70,9 +78,15 @@ export function Input({
     endIcon != null && "field__control--affix-end",
   );
   const input = addonIds.length ? (
-    <DescribedInput className={inputClassName} required={required} {...inputProps} addonIds={addonIds} />
+    <DescribedInput
+      inputRef={ref}
+      className={inputClassName}
+      required={required}
+      {...inputProps}
+      addonIds={addonIds}
+    />
   ) : (
-    <Field.Input className={inputClassName} required={required} {...inputProps} />
+    <Field.Input ref={ref} className={inputClassName} required={required} {...inputProps} />
   );
   // Icons are overlays inside the control, as on SearchInput.
   const control = hasIcons ? (
@@ -126,4 +140,5 @@ export function Input({
       )}
     </Field.Root>
   );
-}
+});
+Input.displayName = "Input";

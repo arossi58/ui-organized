@@ -1,9 +1,11 @@
 import {
   cloneElement,
+  forwardRef,
   isValidElement,
   type ComponentPropsWithoutRef,
   type MouseEvent,
   type ReactElement,
+  type Ref,
 } from "react";
 import { clsx } from "clsx";
 import { CONTROL_ICON_SIZE, CONTROL_TEXT_CLASS, buttonStyles } from "@ui-organized/core";
@@ -11,30 +13,38 @@ import { Icon } from "../Icon/index.js";
 import { Spinner } from "../Spinner/index.js";
 import type { ButtonProps } from "./Button.types.js";
 import "@ui-organized/core/components/Button/Button.css";
+import { elementRef, useComposedRefs } from "../../utils/composeRefs.js";
 
 /** Drops `undefined` entries, so a cloned element keeps its own value for them. */
 function defined<T extends Record<string, unknown>>(values: T): Partial<T> {
   return Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined)) as Partial<T>;
 }
 
-export function Button({
-  intent,
-  size = "md",
-  icon,
-  iconPosition = "left",
-  loading = false,
-  href,
-  target,
-  rel,
-  download,
-  type = "button",
-  disabled,
-  onClick,
-  className,
-  children,
-  render,
-  ...props
-}: ButtonProps) {
+/**
+ * `ref` reaches the element the Button renders: its `<button>`, the `<a>` it
+ * renders for `href`, or the element given as `render` (whose own ref is kept).
+ */
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  {
+    intent,
+    size = "md",
+    icon,
+    iconPosition = "left",
+    loading = false,
+    href,
+    target,
+    rel,
+    download,
+    type = "button",
+    disabled,
+    onClick,
+    className,
+    children,
+    render,
+    ...props
+  },
+  ref,
+) {
   const iconElement = icon ? (
     <Icon name={icon} size={CONTROL_ICON_SIZE[size]} />
   ) : null;
@@ -68,6 +78,10 @@ export function Button({
     className,
   );
 
+  // The caller's ref and the render element's own, both kept. Called on every
+  // render, render or not, because it is a hook.
+  const renderRef = useComposedRefs(ref, isValidElement(render) ? elementRef(render) : undefined);
+
   const content = (
     <>
       {leading}
@@ -100,7 +114,8 @@ export function Button({
         ...busy,
         ...defined({ href, target, rel, download, disabled, onClick: handleClick }),
         ...props,
-      },
+        ref: renderRef,
+      } as Record<string, unknown>,
       content,
     );
   }
@@ -112,6 +127,7 @@ export function Button({
     const inert = loading || !!disabled;
     return (
       <a
+        ref={ref as unknown as Ref<HTMLAnchorElement>}
         className={buttonClass}
         href={inert ? undefined : href}
         target={target}
@@ -131,8 +147,17 @@ export function Button({
   // Default: own a native <button>; default type to "button" to preserve the
   // no-implicit-submit behavior.
   return (
-    <button type={type} className={buttonClass} disabled={disabled} {...busy} onClick={handleClick} {...props}>
+    <button
+      ref={ref}
+      type={type}
+      className={buttonClass}
+      disabled={disabled}
+      {...busy}
+      onClick={handleClick}
+      {...props}
+    >
       {content}
     </button>
   );
-}
+});
+Button.displayName = "Button";

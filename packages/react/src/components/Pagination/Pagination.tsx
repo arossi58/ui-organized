@@ -1,3 +1,4 @@
+import { forwardRef } from "react";
 import { clsx } from "clsx";
 import { getPageItems, withEllipsisPages, type PageItem } from "@ui-organized/core";
 import { Button } from "../Button/index.js";
@@ -6,20 +7,24 @@ import type { PaginationProps } from "./Pagination.types.js";
 import "@ui-organized/core/components/Pagination/Pagination.css";
 import { glyph } from "../../icons/glyph.js";
 
-export function Pagination({
-  page,
-  count,
-  onPageChange,
-  siblingCount = 1,
-  boundaryCount = 1,
-  showPrevNext = true,
-  className,
-  ...props
-}: PaginationProps) {
+/** Page links with previous and next. `ref` reaches the `<nav>`. */
+export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagination(
+  {
+    page,
+    count,
+    onPageChange,
+    siblingCount = 1,
+    boundaryCount = 1,
+    showPrevNext = true,
+    className,
+    ...props
+  },
+  ref,
+) {
   const items = withEllipsisPages(getPageItems(page, count, siblingCount, boundaryCount));
 
   return (
-    <nav aria-label="Pagination" className={clsx("pagination", className)} {...props}>
+    <nav ref={ref} aria-label="Pagination" className={clsx("pagination", className)} {...props}>
       <ul className="pagination__list">
         {showPrevNext && (
           <li>
@@ -86,4 +91,5 @@ export function Pagination({
       </ul>
     </nav>
   );
-}
+});
+Pagination.displayName = "Pagination";
