@@ -7,9 +7,10 @@ import { defineConfig } from "tsup";
  * imported by every framework package and must stay free of DOM and framework
  * references.
  *
- * `focus-modality` is the one DOM-touching helper (pointer vs keyboard, for the
- * text fields' focus state). It stays out of `index` so `index` never touches
- * the DOM; the libraries import it by subpath.
+ * `focus-modality` and `chat` are the DOM-touching helpers: pointer vs keyboard,
+ * for the text fields' focus state, and the chat components' stick-to-bottom
+ * scrolling. They stay out of `index` so `index` never touches the DOM; the
+ * libraries import them by subpath.
  *
  * `styles` exists only for its side effects: it imports every component
  * stylesheet in cascade order, so esbuild emits `dist/styles.css` as one
@@ -27,10 +28,11 @@ export default defineConfig((options) => ({
     index: "src/index.ts",
     contract: "src/contract.ts",
     "focus-modality": "src/focusModality.ts",
+    chat: "src/chat.ts",
     styles: "src/styles.ts",
   },
   format: ["esm", "cjs"],
-  dts: { entry: { index: "src/index.ts", contract: "src/contract.ts", "focus-modality": "src/focusModality.ts" } },
+  dts: { entry: { index: "src/index.ts", contract: "src/contract.ts", "focus-modality": "src/focusModality.ts", chat: "src/chat.ts" } },
   splitting: false,
   sourcemap: false,
   // Clean only for one-off builds. A watcher that wipes dist on start races

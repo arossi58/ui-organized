@@ -38,6 +38,7 @@ import { statExamples } from "./stat";
 import { itemExamples } from "./item";
 import { messageExamples } from "./message";
 import { markerExamples } from "./marker";
+import { messageScrollerExamples } from "./message-scroller";
 import { codeBlockExamples } from "./code-block";
 import { lineChartExamples } from "./line-chart";
 import { areaChartExamples } from "./area-chart";
@@ -141,6 +142,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   item: itemExamples,
   message: messageExamples,
   marker: markerExamples,
+  "message-scroller": messageScrollerExamples,
   "code-block": codeBlockExamples,
   "line-chart": lineChartExamples,
   "area-chart": areaChartExamples,

@@ -339,6 +339,11 @@ export {
   type MarkerVariants,
 } from "./components/Marker/Marker.styles.js";
 export {
+  messageScrollerStyles,
+  MESSAGE_SCROLLER_DEFAULTS,
+  type MessageScrollerPosition,
+} from "./components/MessageScroller/MessageScroller.styles.js";
+export {
   codeBlockStyles,
   codeBlockTheme,
   codeBlockMaxHeight,

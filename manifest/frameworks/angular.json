@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-04T17:24:08.719Z",
+  "generatedAt": "2026-12-04T17:47:29.996Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -6163,6 +6163,57 @@
       "usageSnippet": "<!-- div[uioMenubar] -->",
       "propSignatureHash": "sha256:6e220e248d668ae7",
       "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioMessageScroller",
+      "codeName": "UioMessageScroller",
+      "codePath": "packages/angular/src/lib/message-scroller/message-scroller.ts",
+      "framework": "angular",
+      "importStatement": "import { UioMessageScroller } from '@ui-organized/angular';",
+      "selector": "div[uioMessageScroller]",
+      "reactName": "MessageScroller",
+      "props": [
+        {
+          "name": "autoScroll",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Follow new messages while the reader is at the newest."
+        },
+        {
+          "name": "defaultPosition",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "end",
+          "description": "Where the log opens."
+        },
+        {
+          "name": "jumpLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "MESSAGE_SCROLLER_DEFAULTS.jumpLabel",
+          "description": "The button back to the newest message."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "MESSAGE_SCROLLER_DEFAULTS.label",
+          "description": "The scrolling region's accessible name."
+        },
+        {
+          "name": "streaming",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "A reply is still arriving: the log is `aria-busy` until it's whole."
+        }
+      ],
+      "usageSnippet": "<!-- div[uioMessageScroller] -->",
+      "propSignatureHash": "sha256:140b639e172bc778",
+      "lastSyncedAt": "2026-12-04T17:47:29.996Z",
       "status": "draft"
     },
     {

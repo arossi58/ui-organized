@@ -1004,6 +1004,20 @@
       ],
       "runtime": []
     },
+    "MessageScroller": {
+      "attributes": {
+        "data-active": [
+          "true"
+        ]
+      },
+      "classes": [
+        "message-scroller",
+        "message-scroller__content",
+        "message-scroller__jump",
+        "message-scroller__viewport"
+      ],
+      "runtime": []
+    },
     "Meter": {
       "attributes": {},
       "classes": [
