@@ -1,13 +1,13 @@
 # Blocks
 
 Marketing sections built from the component library: a section band, a centred
-column, a grid, a split section, a hero, a feature grid, pricing, a footer and a
-header nav. One core and, for now, one adapter:
+column, a grid, a split section, a hero, a feature grid, pricing, metrics, a
+footer and a header nav. One core and, for now, one adapter:
 
-| Package                      | What it holds                                                                                                                                                                                                                                                                                                                                                                   |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@ui-organized/blocks-core`  | The whole stylesheet, the class recipes (`blockSectionStyles`, `blockContainerStyles`, `blockGridStyles`, `blockSplitStyles`, `blockHeroStyles`, `blockFeatureGridStyles`, `featureSpanClass`, `blockPricingStyles`, `pricingColumns`, `blockFooterStyles`, `blockHeaderNavStyles`), `resolveTierPrice`, the breakpoints, widths and hooks, and the shared types. No framework. |
-| `@ui-organized/react-blocks` | `Section`, `Container`, `Grid`, `SplitSection`, `Hero`, `FeatureGrid`, `Pricing`, `Footer`, `HeaderNav`.                                                                                                                                                                                                                                                                        |
+| Package                      | What it holds                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@ui-organized/blocks-core`  | The whole stylesheet, the class recipes (`blockSectionStyles`, `blockContainerStyles`, `blockGridStyles`, `blockSplitStyles`, `blockHeroStyles`, `blockFeatureGridStyles`, `featureSpanClass`, `blockPricingStyles`, `pricingColumns`, `blockMetricsStyles`, `metricsColumns`, `blockFooterStyles`, `blockHeaderNavStyles`), `resolveTierPrice`, the breakpoints, widths and hooks, and the shared types. No framework. |
+| `@ui-organized/react-blocks` | `Section`, `Container`, `Grid`, `SplitSection`, `Hero`, `FeatureGrid`, `Pricing`, `Metrics`, `Footer`, `HeaderNav`.                                                                                                                                                                                                                                                                                                     |
 
 Both are in the 6.x lockstep: the `fixed` group in `.changeset/config.json`.
 The Svelte, Vue and Angular ports are board card B1. Until then, each block's

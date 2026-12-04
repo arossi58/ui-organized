@@ -10,6 +10,7 @@ export type {
   BlockGridColumns,
   BlockGridGap,
   BlockMediaPosition,
+  BlockMetricsVariant,
   BlockPadding,
   BlockTone,
   BlockWidth,

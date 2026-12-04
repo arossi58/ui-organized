@@ -102,6 +102,12 @@ export interface BlockFeatureSpan {
 }
 
 /**
+ * How a Metrics block draws its numbers: on the section (`plain`) or each in a
+ * Card (`cards`).
+ */
+export type BlockMetricsVariant = "plain" | "cards";
+
+/**
  * How a Footer lays out its links: columns under headings beside the brand
  * (`columns`), one row of links above a legal row (`simple`), or everything on
  * one row (`inline`).

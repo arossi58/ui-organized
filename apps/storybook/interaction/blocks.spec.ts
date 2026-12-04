@@ -541,6 +541,74 @@ storyTest(
   },
 );
 
+/** How many columns a Metrics list shows right now. */
+const metricColumns = (page: Page, testid: string) =>
+  page
+    .locator(`[data-testid="${testid}"] .block-metrics__list`)
+    .evaluate((ul) => getComputedStyle(ul).gridTemplateColumns.split(" ").filter(Boolean).length);
+
+storyTest(
+  "components-blocks-metrics--default",
+  "goes two across from sm and shows every column from md, a step ahead of Grid",
+  async (page) => {
+    for (const [width, columns] of [
+      // 1160px of content (lg): four.
+      [1280, 4],
+      // 736px (md): already four, where a four-column Grid still shows two.
+      [800, 4],
+      // 560px (sm): two.
+      [600, 2],
+      // 350px: one.
+      [390, 1],
+    ] as const) {
+      await resize(page, width);
+      expect(await metricColumns(page, "metrics-plain"), `${width}px`).toBe(columns);
+    }
+  },
+);
+
+storyTest(
+  "components-blocks-metrics--centered",
+  "gives three numbers three columns from md, and centres each on its cell",
+  async (page) => {
+    await resize(page, 600);
+    expect(await metricColumns(page, "metrics-center")).toBe(2);
+    await resize(page, 800);
+    expect(await metricColumns(page, "metrics-center")).toBe(3);
+    const offsets = await page.locator('[data-testid="metrics-center"] ul').evaluate((ul) =>
+      [...ul.children].flatMap((li) => {
+        const cell = li.getBoundingClientRect();
+        const mid = cell.left + cell.width / 2;
+        return [".stat__label", ".stat__value"].map((part) => {
+          const r = li.querySelector(part)!;
+          const range = document.createRange();
+          range.selectNodeContents(r);
+          const text = range.getBoundingClientRect();
+          return Math.round(Math.abs(text.left + text.width / 2 - mid));
+        });
+      }),
+    );
+    for (const offset of offsets) expect(offset).toBeLessThanOrEqual(1);
+  },
+);
+
+storyTest(
+  "components-blocks-metrics--cards",
+  "gives a row of number cards one height",
+  async (page) => {
+    await resize(page, 1280);
+    const heights = await page
+      .locator('[data-testid="metrics-cards"] ul')
+      .evaluate((ul) =>
+        [...ul.querySelectorAll(".stat.card")].map((card) =>
+          Math.round(card.getBoundingClientRect().height),
+        ),
+      );
+    expect(heights).toHaveLength(3);
+    expect(new Set(heights).size).toBe(1);
+  },
+);
+
 /** Each tier's box in a Pricing list, relative to the list. */
 const tierBoxes = (page: Page, testid: string) =>
   page.locator(`[data-testid="${testid}"] .block-pricing__tiers`).evaluate((ul) => {

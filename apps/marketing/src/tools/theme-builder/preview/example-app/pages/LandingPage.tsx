@@ -25,6 +25,7 @@ import {
   Grid,
   HeaderNav,
   Hero,
+  Metrics,
   Pricing,
   Section,
   SplitSection,
@@ -732,6 +733,27 @@ export function LandingPage() {
           </div>
         </div>
       </Section>
+
+      <Metrics
+        data-section="numbers"
+        align="center"
+        eyebrow="Mossway in numbers"
+        title="Growing in kitchens everywhere"
+        items={[
+          { id: "gardens", label: "Gardens growing", value: "48,200", delta: "+31%", trend: "up", description: "since last spring" },
+          { id: "harvests", label: "Cuttings this year", value: "2.1M" },
+          {
+            id: "first-harvest",
+            label: "Days to a first harvest",
+            value: "26",
+            delta: "-4 days",
+            trend: "down",
+            sentiment: "positive",
+            description: "vs the first Pod",
+          },
+          { id: "rating", label: "Average rating", value: `${POD_MAX.rating} / 5`, description: `from ${POD_MAX.reviews} reviews` },
+        ]}
+      />
 
       <FeatureGrid
         data-section="features"

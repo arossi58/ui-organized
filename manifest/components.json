@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-03T20:30:31.317Z",
+  "generatedAt": "2026-12-04T19:03:35.334Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -486,6 +486,108 @@
       "propSignatureHash": "sha256:6ec08d911c1d6dbb",
       "lastSyncedAt": "2026-12-03T18:54:16.911Z",
       "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Metrics",
+      "codeName": "Metrics",
+      "codePath": "packages/react-blocks/src/components/Metrics/Metrics.types.ts",
+      "framework": "react",
+      "importStatement": "import { Metrics } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading and the numbers centre or start at the edge."
+        },
+        {
+          "name": "columns",
+          "type": "2 | 3 | 4",
+          "required": false,
+          "defaultValue": "one",
+          "description": "The columns at the section's widest: two side by side from sm, all of them from md."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Content under the numbers, such as a SectionFooter with a source or a link."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level."
+        },
+        {
+          "name": "items",
+          "type": "MetricItem[]",
+          "required": true,
+          "description": "The numbers, in reading order."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockMetricsVariant",
+          "required": false,
+          "description": "`plain` sets each number on the section, `cards` puts each in a Card."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Metrics items={/* MetricItem[] */} />",
+      "propSignatureHash": "sha256:7400fb7dd86c9f95",
+      "lastSyncedAt": "2026-12-04T19:03:35.334Z",
+      "status": "draft",
+      "referencedTypes": {
+        "MetricItem": "{ id?: string; label: ReactNode; value: ReactNode; delta?: ReactNode; trend?: \"up\" | \"down\" | \"flat\"; sentiment?: \"positive\" | \"negative\" | \"neutral\"; trendLabel?: string; description?: ReactNode }"
+      }
     },
     {
       "figmaComponentKey": "",

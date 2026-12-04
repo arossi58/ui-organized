@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T20:30:31.317Z",
+  "generatedAt": "2026-12-04T19:03:35.334Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -123,6 +123,7 @@
     "packages/react/src/components/Menu/Menu.types.ts::MenuSeparator": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Menu/Menu.types.ts::MenuTrigger": "sha256:36a696a8661c284e",
     "packages/react/src/components/Meter/Meter.types.ts::Meter": "sha256:ef09ae151baf0f59",
+    "packages/react-blocks/src/components/Metrics/Metrics.types.ts::Metrics": "sha256:7400fb7dd86c9f95",
     "packages/react/src/components/NavigationMenu/NavigationMenu.types.ts::NavigationMenu": "sha256:2e1ecc0870443d1e",
     "packages/react/src/components/NavigationMenu/NavigationMenu.types.ts::NavigationMenuItem": "sha256:a18df52fc4910fed",
     "packages/react/src/components/NavigationMenu/NavigationMenu.types.ts::NavigationMenuLink": "sha256:7d17b199ac237268",
@@ -5237,6 +5238,93 @@
         "required": false,
         "defaultValue": "default",
         "description": "Color variant."
+      }
+    ],
+    "packages/react-blocks/src/components/Metrics/Metrics.types.ts::Metrics": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons or links beside or under the heading."
+      },
+      {
+        "name": "align",
+        "type": "BlockAlign",
+        "required": false,
+        "description": "Whether the heading and the numbers centre or start at the edge."
+      },
+      {
+        "name": "columns",
+        "type": "2 | 3 | 4",
+        "required": false,
+        "defaultValue": "one",
+        "description": "The columns at the section's widest: two side by side from sm, all of them from md."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "eyebrow",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content under the numbers, such as a SectionFooter with a source or a link."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "The title's heading level."
+      },
+      {
+        "name": "items",
+        "type": "MetricItem[]",
+        "required": true,
+        "description": "The numbers, in reading order."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The section's title."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "variant",
+        "type": "BlockMetricsVariant",
+        "required": false,
+        "description": "`plain` sets each number on the section, `cards` puts each in a Card."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
       }
     ],
     "packages/react/src/components/NavigationMenu/NavigationMenu.types.ts::NavigationMenu": [

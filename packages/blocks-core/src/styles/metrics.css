@@ -1,0 +1,70 @@
+/*
+ * Metrics: a heading over a row of numbers, each a Stat.
+ *
+ *   section.block-section.block-metrics.block-metrics--{variant}.block-metrics--align-{align}
+ *     div.block-section__inner
+ *       div.block-metrics__layout
+ *         SectionHeader (lg)                       (if a title)
+ *         ul.block-grid.block-grid--cols-{n}.block-metrics__list
+ *           li.block-metrics__item
+ *             div.stat.stat--lg                    (plain, or a Card for `cards`)
+ *         div.block-metrics__footer                (if any)
+ *
+ * The columns are Grid's, stepped a breakpoint sooner: a number is narrower
+ * than a feature, so the list goes two across from sm and shows all its
+ * columns from md. They step with the section's inner column, never the window.
+ */
+
+.block-metrics__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+}
+
+.block-metrics__item {
+  display: flex;
+  min-inline-size: 0;
+}
+
+/* The Stat fills its cell, so a row of cards shares one height. */
+.block-metrics__item > .stat {
+  flex: 1;
+}
+
+/* ─── center ───────────────────────────────────────────────────────────── */
+
+.block-metrics--align-center .block-metrics__item {
+  text-align: center;
+}
+
+/* Stat is a column, so it centres across; its footer is a row of the delta
+   and the line beside it, so it centres along. */
+.block-metrics--align-center .stat {
+  align-items: center;
+}
+
+.block-metrics--align-center .stat__footer {
+  justify-content: center;
+}
+
+/* ─── columns ──────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 30rem) {
+  .block-metrics .block-metrics__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container block-content (min-width: 45rem) {
+  .block-metrics__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  .block-metrics .block-metrics__list.block-grid--cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .block-metrics .block-metrics__list.block-grid--cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

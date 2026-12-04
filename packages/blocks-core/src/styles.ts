@@ -171,6 +171,37 @@ export function pricingColumns(count: number): BlockGridColumns {
 }
 
 /**
+ * A Metrics block's root, on top of the section classes: whether each number
+ * sits on the section or in a Card, and whether the heading and the numbers
+ * centre.
+ */
+export const blockMetricsStyles = cva("block-metrics", {
+  variants: {
+    variant: {
+      plain: "block-metrics--plain",
+      cards: "block-metrics--cards",
+    },
+    align: {
+      start: "block-metrics--align-start",
+      center: "block-metrics--align-center",
+    },
+  },
+  defaultVariants: { variant: "plain", align: "start" },
+});
+
+export type BlockMetricsVariants = VariantProps<typeof blockMetricsStyles>;
+
+/**
+ * The Grid columns for `count` numbers: one per number, from two to four.
+ *
+ * Numbers are narrow, so the stylesheet sets two side by side from sm, a step
+ * ahead of Grid, and all the columns from md.
+ */
+export function metricsColumns(count: number): 2 | 3 | 4 {
+  return Math.min(Math.max(Math.trunc(count) || 2, 2), 4) as 2 | 3 | 4;
+}
+
+/**
  * A Footer's root, on top of the section classes: columns of links under
  * headings beside the brand, one row of links above a legal row, or
  * everything on one row.

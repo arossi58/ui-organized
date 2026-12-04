@@ -100,6 +100,7 @@ check(
     ".block-split__layout",
     ".block-hero__title",
     ".block-feature__card",
+    ".block-metrics__list",
     ".block-pricing__card",
     ".block-footer__columns",
     ".block-header-nav__toggle",
@@ -186,17 +187,19 @@ try {
   await new Promise((resolve) => setTimeout(resolve, 100));
   const doc = dom.window.document;
   const sections = [...doc.querySelectorAll("section.block-section")];
-  check("every Section renders as a section", sections.length === 6, `${sections.length} of 6`);
+  check("every Section renders as a section", sections.length === 7, `${sections.length} of 7`);
   check(
     "each around a centred inner column",
     sections.every((s) => s.firstElementChild?.matches(".block-container.block-section__inner")),
   );
   check(
     "the inverse one carries the tokens' attribute, and only it",
-    sections[3]?.getAttribute("data-tone") === "inverse" &&
+    sections[4]?.getAttribute("data-tone") === "inverse" &&
       sections.filter((s) => s.hasAttribute("data-tone")).length === 1,
   );
-  const grid = doc.querySelector("ul.block-grid.block-grid--cols-3:not(.block-feature-grid__list)");
+  const grid = doc.querySelector(
+    "ul.block-grid.block-grid--cols-3:not(.block-feature-grid__list):not(.block-metrics__list)",
+  );
   check("the Grid renders as the list it was given", grid?.querySelectorAll("li").length === 3);
   check(
     "a Container takes its render element",
@@ -204,7 +207,7 @@ try {
   );
   check(
     "the library's components render inside",
-    doc.querySelectorAll(".section-header").length === 5 && !!doc.querySelector("button.btn"),
+    doc.querySelectorAll(".section-header").length === 6 && !!doc.querySelector("button.btn"),
   );
   const hero = doc.querySelector("section.block-hero.block-hero--center");
   const h1 = doc.querySelectorAll("h1");
@@ -231,6 +234,17 @@ try {
     "with each action a real link",
     features?.querySelector(".block-feature__action a[data-block-link]")?.getAttribute("href") ===
       "/how",
+  );
+  const metrics = doc.querySelector("section.block-metrics.block-metrics--cards");
+  check(
+    "a Metrics block lists its numbers as Stats in cards, a column each",
+    metrics?.querySelectorAll(
+      "ul.block-grid--cols-3.block-metrics__list > li.block-metrics__item > .stat.card",
+    ).length === 3,
+  );
+  check(
+    "with a delta's direction written out",
+    metrics?.querySelector(".stat__delta")?.textContent === "Increase, +18%",
   );
   const split = doc.querySelector("section.block-split.block-split--media-start");
   const layout = split?.querySelector(".block-split__layout");
