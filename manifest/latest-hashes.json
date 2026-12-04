@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T17:24:08.719Z",
+  "generatedAt": "2026-12-04T17:47:29.996Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -127,6 +127,7 @@
     "packages/react/src/components/Menu/Menu.types.ts::MenuTrigger": "sha256:36a696a8661c284e",
     "packages/react/src/components/Message/Message.types.ts::Message": "sha256:2ba89de970b5b33e",
     "packages/react/src/components/Message/Message.types.ts::MessageGroup": "sha256:14ffa96cb66ff303",
+    "packages/react/src/components/MessageScroller/MessageScroller.types.ts::MessageScroller": "sha256:4c402e7882f78f90",
     "packages/react/src/components/Meter/Meter.types.ts::Meter": "sha256:ef09ae151baf0f59",
     "packages/react/src/components/NavigationMenu/NavigationMenu.types.ts::NavigationMenu": "sha256:2e1ecc0870443d1e",
     "packages/react/src/components/NavigationMenu/NavigationMenu.types.ts::NavigationMenuItem": "sha256:a18df52fc4910fed",
@@ -5315,6 +5316,54 @@
         "type": "React.ReactNode",
         "required": false,
         "description": "Drawn once, above the first message: the author's name and the time."
+      }
+    ],
+    "packages/react/src/components/MessageScroller/MessageScroller.types.ts::MessageScroller": [
+      {
+        "name": "autoScroll",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Follow new messages while the reader is at the newest."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "The messages: Messages, Markers, anything."
+      },
+      {
+        "name": "defaultPosition",
+        "type": "\"start\" | \"end\"",
+        "required": false,
+        "defaultValue": "end",
+        "description": "Where the log opens: at the newest message (`end`) or the oldest (`start`)."
+      },
+      {
+        "name": "jumpLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Jump",
+        "description": "The button back to the newest message."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Messages",
+        "description": "The scrolling region's accessible name."
+      },
+      {
+        "name": "onAtEndChange",
+        "type": "(atEnd: boolean) => void",
+        "required": false,
+        "description": "Called when the log reaches its newest message, or leaves it."
+      },
+      {
+        "name": "streaming",
+        "type": "boolean",
+        "required": false,
+        "description": "A reply is still arriving."
       }
     ],
     "packages/react/src/components/Meter/Meter.types.ts::Meter": [

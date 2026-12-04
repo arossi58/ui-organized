@@ -534,6 +534,8 @@ export type {
 } from "./components/Message/index.js";
 export { Marker } from "./components/Marker/index.js";
 export type { MarkerProps, MarkerVariant, MarkerAlign, MarkerVariants } from "./components/Marker/index.js";
+export { MessageScroller } from "./components/MessageScroller/index.js";
+export type { MessageScrollerProps, MessageScrollerPosition } from "./components/MessageScroller/index.js";
 export { CodeBlock } from "./components/CodeBlock/index.js";
 export type { CodeBlockProps, CodeBlockVariants, CodeHighlighter, CodeLineSpec } from "./components/CodeBlock/index.js";
 export {

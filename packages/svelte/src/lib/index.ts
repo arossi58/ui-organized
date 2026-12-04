@@ -388,6 +388,8 @@ export { Message, MessageGroup, Bubble } from "./components/Message/index.js";
 export type { MessageProps, MessageGroupProps, BubbleProps } from "./components/Message/index.js";
 export { Marker } from "./components/Marker/index.js";
 export type { MarkerProps } from "./components/Marker/index.js";
+export { MessageScroller } from "./components/MessageScroller/index.js";
+export type { MessageScrollerProps } from "./components/MessageScroller/index.js";
 export { CodeBlock } from "./components/CodeBlock/index.js";
 export type { CodeBlockProps } from "./components/CodeBlock/index.js";
 export {

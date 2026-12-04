@@ -35,6 +35,7 @@ import {
   ItemGroup,
   Marker,
   Message,
+  MessageScroller,
   NumberField,
   Pagination,
   Range,
@@ -614,13 +615,8 @@ function SupportChat() {
   const [typing, setTyping] = useState(false);
   const nextId = useRef(2);
   const timer = useRef<number>();
-  const logRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
-  useEffect(() => {
-    const log = logRef.current;
-    if (log) log.scrollTop = log.scrollHeight;
-  }, [messages, typing]);
 
   const send = (text: string, answer = FALLBACK_ANSWER) => {
     const trimmed = text.trim();
@@ -672,7 +668,7 @@ function SupportChat() {
               status="online"
               statusLabel="Online"
             />
-            <div className={styles.chatLog} ref={logRef} role="log" aria-live="polite" aria-label="Conversation">
+            <MessageScroller className={styles.chatLog} label="Conversation">
               <Marker variant="separator">Today</Marker>
               {messages.map((m) => (
                 <Message
@@ -688,7 +684,7 @@ function SupportChat() {
                   {AGENT.name.split(" ")[0]} is typing
                 </Marker>
               )}
-            </div>
+            </MessageScroller>
             <div className={styles.quickReplies}>
               {QUICK_REPLIES.filter((q) => !asked.has(q.ask)).map((q) => (
                 <Button key={q.ask} intent="secondary" size="sm" onClick={() => send(q.ask, q.answer)}>

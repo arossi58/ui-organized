@@ -543,6 +543,7 @@ export {
   type BubbleVariant,
 } from "./lib/message/message.js";
 export { UioMarker, type MarkerAlign, type MarkerVariant } from "./lib/marker/marker.js";
+export { UioMessageScroller, type MessageScrollerPosition } from "./lib/message-scroller/message-scroller.js";
 export {
   UioCodeBlock,
   type CodeBlockVariant,
