@@ -1242,6 +1242,189 @@
         "status": "none"
       }
     },
+    "comparison-table": {
+      "name": "ComparisonTable",
+      "category": "Blocks",
+      "visual": {
+        "status": "pass",
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "checks": [
+          {
+            "name": "Default",
+            "status": "pass"
+          },
+          {
+            "name": "Inspect",
+            "status": "pass"
+          },
+          {
+            "name": "Inverse",
+            "status": "pass"
+          },
+          {
+            "name": "Subtle",
+            "status": "pass"
+          }
+        ]
+      },
+      "interaction": {
+        "status": "pass",
+        "total": 21,
+        "passed": 19,
+        "failed": 0,
+        "skipped": 2,
+        "checks": [
+          {
+            "name": "fills the column with a plan a column, its buttons level and one column tinted",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "hidden parts are not rendered",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "paints the subtle band under its held column, and the tint as the page's surface",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "reachable by keyboard",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "scrolls sideways when narrow, from the keyboard too, holding the features in view",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "shows a focus indicator",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "takes the inverse band's colours, and scrolls four plans when narrow",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          }
+        ]
+      },
+      "a11y": {
+        "status": "pass",
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "checks": [
+          {
+            "name": "Default",
+            "status": "pass"
+          },
+          {
+            "name": "Inspect",
+            "status": "pass"
+          },
+          {
+            "name": "Inverse",
+            "status": "pass"
+          },
+          {
+            "name": "Subtle",
+            "status": "pass"
+          }
+        ]
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "pass",
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "browsers": {
+          "firefox": "pass",
+          "webkit": "pass"
+        },
+        "checks": [
+          {
+            "name": "Default",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Inspect",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Inverse",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Subtle",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          }
+        ]
+      }
+    },
     "context-menu": {
       "name": "ContextMenu",
       "category": "Overlay",

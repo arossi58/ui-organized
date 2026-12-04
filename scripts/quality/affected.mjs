@@ -190,6 +190,7 @@ const BLOCK_SLUGS = [
   "faq",
   "logo-cloud",
   "testimonials",
+  "comparison-table",
   "pricing",
   "footer",
   "header-nav",

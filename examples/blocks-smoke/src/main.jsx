@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import { Button, SectionHeader } from "@ui-organized/react";
 import {
   CallToAction,
+  ComparisonTable,
   Container,
   FAQ,
   FeatureGrid,
@@ -153,6 +154,27 @@ createRoot(document.getElementById("root")).render(
             quote: "Dark mode took an afternoon.",
             author: { name: "Sam Whitby", description: "Founder, Larkspur" },
             rating: 5,
+          },
+        ]}
+      />
+      <ComparisonTable
+        title="Compare plans"
+        plans={[
+          { id: "free", name: "Free" },
+          {
+            id: "pro",
+            name: "Pro",
+            highlighted: true,
+            action: { label: "Choose Pro", href: "/signup?plan=pro" },
+          },
+        ]}
+        groups={[
+          {
+            id: "all",
+            features: [
+              { id: "projects", label: "Projects", values: { free: "1", pro: "10" } },
+              { id: "exports", label: "Exports", values: { free: false, pro: true } },
+            ],
           },
         ]}
       />

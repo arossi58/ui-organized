@@ -34,6 +34,14 @@ export {
   type TestimonialItem,
   type TestimonialsProps,
 } from "./components/Testimonials/index.js";
+export {
+  ComparisonTable,
+  type ComparisonAction,
+  type ComparisonFeature,
+  type ComparisonGroup,
+  type ComparisonPlan,
+  type ComparisonTableProps,
+} from "./components/ComparisonTable/index.js";
 export { Footer, type FooterColumn, type FooterProps } from "./components/Footer/index.js";
 export {
   HeaderNav,

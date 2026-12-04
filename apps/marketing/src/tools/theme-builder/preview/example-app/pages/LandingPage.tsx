@@ -13,6 +13,7 @@ import {
 } from "@ui-organized/react";
 import {
   CallToAction,
+  ComparisonTable,
   FAQ,
   FeatureGrid,
   Footer,
@@ -25,6 +26,7 @@ import {
   Section,
   SplitSection,
   Testimonials,
+  type ComparisonGroup,
   type FAQItem,
   type FooterColumn,
   type HeaderNavItem,
@@ -46,7 +48,8 @@ import styles from "./LandingPage.module.css";
  *
  * Built from the design system's blocks, the way a team would build it: a
  * HeaderNav, a Hero, a LogoCloud, a SplitSection, Metrics, a FeatureGrid,
- * Pricing, an FAQ, a CallToAction and a Footer, with plain Sections for the parts no block covers. What is left in the CSS
+ * Pricing and a ComparisonTable, Testimonials, an FAQ, a CallToAction and a
+ * Footer, with plain Sections for the parts no block covers. What is left in the CSS
  * module is Mossway's own: its wordmark, the hero art, the tour's app screens.
  */
 
@@ -223,6 +226,45 @@ const TIERS: PricingTier[] = PLANS.map((plan) => ({
   features: plan.features,
   action: { label: `Choose ${plan.name}` },
 }));
+
+/** What each plan includes, row by row, for the comparison under the cards. */
+const COMPARISON: ComparisonGroup[] = [
+  {
+    id: "box",
+    features: [
+      { id: "pods", label: "Pods every three months", values: { sprout: "9", harvest: "18", kitchen: "27" } },
+      {
+        id: "varieties",
+        label: "Varieties",
+        values: { sprout: "Herbs and salad greens", harvest: "All 40", kitchen: "All 40" },
+      },
+      {
+        id: "fruiting",
+        label: "Chili and tomato",
+        description: "Fruiting plants, which need Pod Max's taller arm",
+        values: { sprout: false, harvest: true, kitchen: true },
+      },
+      { id: "refill", label: "A nutrient refill", values: { sprout: false, harvest: true, kitchen: true } },
+    ],
+  },
+  {
+    id: "delivery",
+    title: "Delivery",
+    features: [
+      { id: "swap", label: "Swap varieties before every box", values: { sprout: true, harvest: true, kitchen: true } },
+      { id: "skip", label: "Skip or pause a box", values: { sprout: true, harvest: true, kitchen: true } },
+      { id: "shipping", label: "Free shipping", values: { sprout: true, harvest: true, kitchen: true } },
+    ],
+  },
+  {
+    id: "extras",
+    title: "Extras",
+    features: [
+      { id: "early", label: "New varieties a month early", values: { kitchen: true } },
+      { id: "help", label: "Priority help from the grow team", values: { kitchen: true } },
+    ],
+  },
+];
 
 const TESTIMONIALS: { customerId: string; quote: string; owns: string; rating: number }[] = [
   {
@@ -476,6 +518,8 @@ export function LandingPage() {
   const rootRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const [played, setPlayed] = useState(false);
+  // Pricing's period, which the comparison under it follows.
+  const [period, setPeriod] = useState("yearly");
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState<string | undefined>();
 
@@ -771,7 +815,8 @@ export function LandingPage() {
         title="Seed pods, delivered"
         description="A fresh box every three months, picked from 40 varieties. Skip, swap or cancel from the app."
         periods={PERIODS}
-        defaultPeriod="yearly"
+        period={period}
+        onPeriodChange={setPeriod}
         tiers={TIERS}
         onTierSelect={choosePlan}
         footer={
@@ -785,6 +830,21 @@ export function LandingPage() {
             Prices in US dollars. Shipping is free on every plan.
           </SectionFooter>
         }
+      />
+
+      {/* Every plan's contents row by row, priced for the period chosen above. */}
+      <ComparisonTable
+        data-section="compare"
+        title="Compare plans"
+        description="Every plan works with Pod 2 and Pod Max, and you can change plans before any box."
+        plans={PLANS.map((plan) => ({
+          id: plan.id,
+          name: plan.name,
+          description: `${usd.format(period === "monthly" ? plan.monthly : plan.yearly / 12)} a month`,
+          highlighted: plan.popular,
+          action: { label: `Choose ${plan.name}`, onClick: () => choosePlan(plan.id, period) },
+        }))}
+        groups={COMPARISON}
       />
 
       {/* Two reviews to a slide, side by side where there is room, so the carousel pages through three. */}

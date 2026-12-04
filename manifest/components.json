@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-04T20:40:04.950Z",
+  "generatedAt": "2026-12-04T21:25:06.303Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -93,6 +93,140 @@
       "propSignatureHash": "sha256:ac0fc4755cf9f945",
       "lastSyncedAt": "2026-12-04T19:31:03.131Z",
       "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "ComparisonTable",
+      "codeName": "ComparisonTable",
+      "codePath": "packages/react-blocks/src/components/ComparisonTable/ComparisonTable.types.ts",
+      "framework": "react",
+      "importStatement": "import { ComparisonTable } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading centres or starts at the edge."
+        },
+        {
+          "name": "caption",
+          "type": "ReactNode",
+          "required": false,
+          "defaultValue": "the",
+          "description": "The table's name, read before its rows, and the name of the group it scrolls in."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "excludedLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Not",
+          "description": "What a screen reader hears for a dash."
+        },
+        {
+          "name": "eyebrow",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Content under the table, such as a note on taxes or a link to every feature."
+        },
+        {
+          "name": "groups",
+          "type": "ComparisonGroup[]",
+          "required": true,
+          "description": "The features, in groups."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level."
+        },
+        {
+          "name": "includedLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Included",
+          "description": "What a screen reader hears for a check."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Plan",
+          "description": "The scrolling group's name when there is no caption or title."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "plans",
+          "type": "ComparisonPlan[]",
+          "required": true,
+          "description": "The plans, in reading order: a column each."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "renderLink",
+          "type": "RenderLink",
+          "required": false,
+          "description": "A fallback for plan actions without a `render`, such as a router `<Link>`."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<ComparisonTable groups={/* ComparisonGroup[] */} plans={/* ComparisonPlan[] */} />",
+      "propSignatureHash": "sha256:424a2c4ca08aace5",
+      "lastSyncedAt": "2026-12-04T21:25:06.303Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ComparisonGroup": "{ id: string; title?: ReactNode; features: ComparisonFeature[] }",
+        "ComparisonPlan": "{ id: string; name: ReactNode; description?: ReactNode; badge?: ReactNode; action?: ComparisonAction; highlighted?: boolean }",
+        "ComparisonFeature": "{ id: string; label: ReactNode; description?: ReactNode; values: Record<string, boolean | ReactNode> }",
+        "ComparisonAction": "BlockLink & { intent?: ButtonProps[\"intent\"]; }",
+        "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }",
+        "ButtonProps": "React.ComponentPropsWithRef<\"button\"> & { intent?: \"primary\" | \"secondary\" | \"tertiary\" | \"ghost\" | \"destructive\" | \"destructive-ghost\" | \"link\" | \"link-neutral\"; size?: \"sm\" | \"md\" | \"lg\"; icon?: IconName | IconComponent; iconPosition?: \"left\" | \"right\"; loading?: boolean; href?: string; target?: React.HTMLAttributeAnchorTarget; rel?: string; download?: boolean | string; render?: React.ReactElement }"
+      }
     },
     {
       "figmaComponentKey": "",

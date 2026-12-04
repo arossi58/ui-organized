@@ -111,6 +111,7 @@ import { signaturePadUsage } from "./guides/signature-pad.js";
 import { listboxUsage } from "./guides/listbox.js";
 import { logoCloudUsage } from "./guides/logo-cloud.js";
 import { testimonialsUsage } from "./guides/testimonials.js";
+import { comparisonTableUsage } from "./guides/comparison-table.js";
 import { treeViewUsage } from "./guides/tree-view.js";
 import { dataTableUsage } from "./guides/data-table.js";
 import { stepsUsage } from "./guides/steps.js";
@@ -224,6 +225,7 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   listbox: listboxUsage,
   "logo-cloud": logoCloudUsage,
   testimonials: testimonialsUsage,
+  "comparison-table": comparisonTableUsage,
   "tree-view": treeViewUsage,
   "data-table": dataTableUsage,
   steps: stepsUsage,

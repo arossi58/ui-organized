@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T20:40:04.950Z",
+  "generatedAt": "2026-12-04T21:25:06.303Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -41,6 +41,7 @@
     "packages/react/src/components/ColorPicker/ColorPicker.types.ts::ColorPicker": "sha256:986a424f729e6c35",
     "packages/react/src/components/Combobox/Combobox.types.ts::Combobox": "sha256:cc4796c046c537e1",
     "packages/react/src/components/CommandMenu/CommandMenu.types.ts::CommandMenu": "sha256:ee936c7daf517091",
+    "packages/react-blocks/src/components/ComparisonTable/ComparisonTable.types.ts::ComparisonTable": "sha256:424a2c4ca08aace5",
     "packages/react-blocks/src/components/Container/Container.types.ts::Container": "sha256:269a603ea6d2f9b2",
     "packages/react/src/components/ContextMenu/ContextMenu.types.ts::ContextMenu": "sha256:45d508fd30c96523",
     "packages/react/src/components/ContextMenu/ContextMenu.types.ts::ContextMenuCheckboxItem": "sha256:a689780b8ecb2542",
@@ -2299,6 +2300,120 @@
         "type": "HTMLElement | null",
         "required": false,
         "description": "DOM element to portal the menu into."
+      }
+    ],
+    "packages/react-blocks/src/components/ComparisonTable/ComparisonTable.types.ts::ComparisonTable": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons or links beside or under the heading."
+      },
+      {
+        "name": "align",
+        "type": "BlockAlign",
+        "required": false,
+        "description": "Whether the heading centres or starts at the edge."
+      },
+      {
+        "name": "caption",
+        "type": "ReactNode",
+        "required": false,
+        "defaultValue": "the",
+        "description": "The table's name, read before its rows, and the name of the group it scrolls in."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "excludedLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Not",
+        "description": "What a screen reader hears for a dash."
+      },
+      {
+        "name": "eyebrow",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content under the table, such as a note on taxes or a link to every feature."
+      },
+      {
+        "name": "groups",
+        "type": "ComparisonGroup[]",
+        "required": true,
+        "description": "The features, in groups."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "The title's heading level."
+      },
+      {
+        "name": "includedLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Included",
+        "description": "What a screen reader hears for a check."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Plan",
+        "description": "The scrolling group's name when there is no caption or title."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "plans",
+        "type": "ComparisonPlan[]",
+        "required": true,
+        "description": "The plans, in reading order: a column each."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "renderLink",
+        "type": "RenderLink",
+        "required": false,
+        "description": "A fallback for plan actions without a `render`, such as a router `<Link>`."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The section's title."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
       }
     ],
     "packages/react-blocks/src/components/Container/Container.types.ts::Container": [

@@ -31,6 +31,10 @@ components through [`@ui-organized/blocks-core`](../blocks-core):
 - **`Testimonials`**: what customers say, each quote a figure captioned by who
   said it, with their rating in stars and in words. In cards, a slide at a
   time, scrolling in a row with a button to pause it, or one quote set large.
+- **`ComparisonTable`**: a table of what each plan includes, a column a plan
+  and a row a feature, in named groups. A check or a dash is read as words,
+  one plan's column can be tinted, and when the plans don't fit the table
+  scrolls sideways with the features held at the start.
 - **`Footer`**: the foot of a page, with the brand, columns of links under
   headings (or one row of them), a slot for a newsletter form, and a legal row.
 - **`HeaderNav`**: the bar across the top of a page, with the brand, the site's

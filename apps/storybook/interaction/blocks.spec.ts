@@ -1081,6 +1081,134 @@ storyTest(
   },
 );
 
+/** A ComparisonTable's scroller and table, measured. */
+const comparisonOf = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"]`).evaluate((section) => {
+    const scroller = section.querySelector<HTMLElement>(".block-comparison__scroller")!;
+    const table = scroller.querySelector("table")!;
+    const box = (el: Element) => el.getBoundingClientRect();
+    const plans = [...table.querySelectorAll('th[scope="col"]')].map((th) => box(th));
+    const buttons = [...table.querySelectorAll(".block-comparison__action a")].map((a) => box(a));
+    const bg = (el: Element) => getComputedStyle(el).backgroundColor;
+    return {
+      scrolls: scroller.scrollWidth > scroller.clientWidth,
+      pageOverflow: document.documentElement.scrollWidth > window.innerWidth,
+      tableWidth: Math.round(box(table).width),
+      scrollerWidth: scroller.clientWidth,
+      planWidths: plans.map((r) => Math.round(r.width)),
+      buttonTops: [...new Set(buttons.map((r) => Math.round(r.top)))],
+      band: bg(section),
+      held: [
+        ...new Set([...table.querySelectorAll(".block-comparison__corner, th[scope=row]")].map(bg)),
+      ],
+      tint: [...new Set([...table.querySelectorAll("[class*='--highlighted']")].map(bg))],
+    };
+  });
+
+storyTest(
+  "components-blocks-comparisontable--default",
+  "fills the column with a plan a column, its buttons level and one column tinted",
+  async (page) => {
+    await resize(page, 1280);
+    const table = await comparisonOf(page, "comparison-default");
+    expect(table).toMatchObject({
+      scrolls: false,
+      pageOverflow: false,
+      buttonTops: [expect.any(Number)],
+    });
+    expect(table.tableWidth).toBe(table.scrollerWidth);
+    // The plans share the width the features leave, evenly.
+    expect(Math.max(...table.planWidths) - Math.min(...table.planWidths)).toBeLessThanOrEqual(1);
+    // The held column paints the band, and the highlighted column one tint.
+    expect(table.held).toEqual([table.band]);
+    expect(table.tint).toHaveLength(1);
+    expect(table.tint[0]).not.toBe(table.band);
+
+    // A table a screen reader can walk: its name, its plans and its features.
+    const grid = page.getByRole("table", { name: "Compare plans" });
+    await expect(grid).toBeVisible();
+    await expect(page.getByRole("group", { name: "Compare plans" })).toBeVisible();
+    await expect(grid.getByRole("columnheader")).toHaveText([/^Starter/, /^Team/, /^Studio/]);
+    await expect(grid.getByRole("rowheader", { name: /^Shared libraries/ })).toBeVisible();
+    await expect(grid.getByRole("cell", { name: "Not included", exact: true })).toHaveCount(6);
+    await expect(grid.getByRole("cell", { name: "Included", exact: true })).toHaveCount(8);
+  },
+);
+
+storyTest(
+  "components-blocks-comparisontable--default",
+  "scrolls sideways when narrow, from the keyboard too, holding the features in view",
+  async (page) => {
+    await resize(page, 390);
+    const narrow = await comparisonOf(page, "comparison-default");
+    expect(narrow).toMatchObject({ scrolls: true, pageOverflow: false });
+
+    // The group is the first stop, and the arrow keys scroll it.
+    const region = page.getByRole("group", { name: "Compare plans" });
+    await page.keyboard.press("Tab");
+    await expect(region).toBeFocused();
+    if (page.context().browser()?.browserType().name() !== "webkit") {
+      // See WEBKIT_FOCUS_VISIBLE.
+      expect(await region.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
+    }
+    // WebKit lets the first press after Tab go by, so press until it moves.
+    await expect
+      .poll(async () => {
+        await page.keyboard.press("ArrowRight");
+        return region.evaluate((el) => el.scrollLeft);
+      })
+      .toBeGreaterThan(0);
+    await region.evaluate((el) => (el.scrollLeft = el.scrollWidth));
+
+    // Scrolled to the end, each feature still starts at the group's edge,
+    // and the values slide under it.
+    const held = await region.evaluate((el) => {
+      const edge = el.getBoundingClientRect().left;
+      const row = el.querySelector("tr.block-comparison__row")!;
+      const feature = row.querySelector("th")!.getBoundingClientRect();
+      const first = row.querySelector("td")!.getBoundingClientRect();
+      return {
+        offset: Math.round(feature.left - edge),
+        under: first.left < feature.right,
+        scrolled: el.scrollLeft > 0,
+      };
+    });
+    expect(held).toEqual({ offset: 0, under: true, scrolled: true });
+  },
+);
+
+storyTest(
+  "components-blocks-comparisontable--subtle",
+  "paints the subtle band under its held column, and the tint as the page's surface",
+  async (page) => {
+    await resize(page, 900);
+    const table = await comparisonOf(page, "comparison-subtle");
+    expect(table.held).toEqual([table.band]);
+    expect(table.tint).toHaveLength(1);
+    expect(table.tint[0]).not.toBe(table.band);
+    await expect(page.getByRole("link", { name: "Questions about billing?" })).toBeVisible();
+  },
+);
+
+storyTest(
+  "components-blocks-comparisontable--inverse",
+  "takes the inverse band's colours, and scrolls four plans when narrow",
+  async (page) => {
+    await resize(page, 1280);
+    const wide = await comparisonOf(page, "comparison-inverse");
+    expect(wide).toMatchObject({ scrolls: false, pageOverflow: false });
+    expect(wide.planWidths).toHaveLength(4);
+    expect(wide.held).toEqual([wide.band]);
+    // No descriptions and no buttons: the names alone make the header.
+    await expect(page.locator('[data-testid="comparison-inverse"] thead tr')).toHaveCount(1);
+    await resize(page, 600);
+    expect(await comparisonOf(page, "comparison-inverse")).toMatchObject({
+      scrolls: true,
+      pageOverflow: false,
+    });
+  },
+);
+
 /** Each tier's box in a Pricing list, relative to the list. */
 const tierBoxes = (page: Page, testid: string) =>
   page.locator(`[data-testid="${testid}"] .block-pricing__tiers`).evaluate((ul) => {
