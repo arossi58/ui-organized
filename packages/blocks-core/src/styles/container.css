@@ -4,12 +4,17 @@
  *
  * The width is the content's, not the box's (`content-box`), so the gutter
  * never eats into it, and `auto` width fills the parent less the gutter.
+ *
+ * A page can fit the widths and the gutter to its own layout with the hooks
+ * in BLOCK_HOOKS (`--block-width-sm|md|lg`, `--block-gutter`). Nothing here
+ * declares them: they are read with today's value as the fallback, so they
+ * inherit from wherever the page sets them, and unset they change nothing.
  */
 
 .block-container {
   container: block-content / inline-size;
   box-sizing: content-box;
-  max-inline-size: var(--block-container-width, 72.5rem);
+  max-inline-size: var(--block-container-width, var(--block-width-lg, 72.5rem));
   margin-inline: auto;
   /* The gutter is 20px, and 32px once the box the Container sits in is 45rem
      wide (BLOCK_BREAKPOINTS.md). A Container can't query its own width, and a
@@ -19,11 +24,11 @@
      past it the term is at least 100px and clamps to 32px. The 0.01px puts 45rem
      itself on the upper side, as `min-width: 45rem` does; it is finer than any
      width a browser lays out, so nothing narrower crosses. A Section's inner
-     column takes the same step, measured on the section, so the two line up. */
-  padding-inline: clamp(
-    var(--spacing-space-05),
-    (100% - 45rem + 0.01px) * 10000,
-    var(--spacing-space-08)
+     column takes the same step, measured on the section, so the two line up.
+     `--block-gutter` replaces the step, such as with a page's fluid margin. */
+  padding-inline: var(
+    --block-gutter,
+    clamp(var(--spacing-space-05), (100% - 45rem + 0.01px) * 10000, var(--spacing-space-08))
   );
 }
 
@@ -35,16 +40,17 @@
   padding-inline: 0;
 }
 
+/* Each width is a hook's value, so a page can say what `lg` means for it. */
 .block-container--sm {
-  --block-container-width: 40rem;
+  --block-container-width: var(--block-width-sm, 40rem);
 }
 
 .block-container--md {
-  --block-container-width: 60rem;
+  --block-container-width: var(--block-width-md, 60rem);
 }
 
 .block-container--lg {
-  --block-container-width: 72.5rem;
+  --block-container-width: var(--block-width-lg, 72.5rem);
 }
 
 .block-container--full {

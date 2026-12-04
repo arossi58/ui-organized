@@ -12,7 +12,7 @@ export function SiteFooter() {
     <Footer
       variant="inline"
       tone="none"
-      padding="none"
+      padding="sm"
       width="full"
       className="site-footer"
       brand={

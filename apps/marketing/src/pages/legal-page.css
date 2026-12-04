@@ -30,10 +30,12 @@
   min-height: 0;
 }
 
-/* Its column is the centred reading column: a constrained measure. */
-.legal-page__stage > .block-section__inner {
-  --block-container-width: 720px;
-  padding: var(--spacing-space-08) var(--section-px) var(--spacing-space-10);
+/* Its column is the centred reading column, a constrained measure, with the
+   site's gutter and the page's own padding at every width. */
+.legal-page__stage {
+  --block-width-sm: 720px;
+  --block-gutter: var(--section-px);
+  --block-padding-sm: var(--spacing-space-08) var(--spacing-space-10);
 }
 
 /* Generous line height for the long-form body. */

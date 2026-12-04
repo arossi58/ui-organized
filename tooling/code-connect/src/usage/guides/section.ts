@@ -40,6 +40,10 @@ export const sectionUsage: UsageGuide = {
       do: "Wrap anything a block doesn't cover in a Section, so its edges line up with the blocks around it.",
       dont: "Write a one-off wrapper with its own padding and width, so it sits out of line with the rest of the page.",
     },
+    {
+      do: "Fit the blocks to a site's own column with the hooks, such as `--block-width-lg` and `--block-gutter` on the page, so every section follows.",
+      dont: "Override a block's classes one section at a time, so the next section added misses the change.",
+    },
   ],
   accessibility: [
     "A Section renders a `section`, which becomes a region landmark only once it has a name: point `aria-labelledby` at its heading when it belongs in the landmark list.",

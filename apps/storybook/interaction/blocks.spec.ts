@@ -216,6 +216,72 @@ storyTest(
 );
 
 storyTest(
+  "components-blocks-section--theme-hooks",
+  "keeps viewport units live inside a section with a fluid gutter",
+  async (page) => {
+    // Chromium froze every `vw` size inside a Section at its first value once
+    // the column's gutter was in vw and its padding came from an @container
+    // rule. Firefox and WebKit never did; the padding is a clamp now.
+    await resize(page, 1280);
+    await page.evaluate(() => {
+      const section = document.querySelector<HTMLElement>('[data-testid="hooks-page"]')!;
+      section.style.setProperty("--block-gutter", "4vw");
+      const probe = document.createElement("span");
+      probe.dataset.testid = "vw-probe";
+      probe.style.fontSize = "5vw";
+      section.querySelector(".block-section__inner")!.append(probe);
+    });
+    const probe = page.locator('[data-testid="vw-probe"]');
+    const size = () => probe.evaluate((el) => getComputedStyle(el).fontSize);
+    expect(await size()).toBe("64px");
+    await resize(page, 600);
+    expect(await size()).toBe("30px");
+    await resize(page, 1000);
+    expect(await size()).toBe("50px");
+  },
+);
+
+storyTest(
+  "components-blocks-section--theme-hooks",
+  "takes the page's hooks at every width, and a section's own over the page's",
+  async (page) => {
+    const boxOf = (selector: string) =>
+      page.locator(selector).evaluate((el) => {
+        const s = getComputedStyle(el);
+        return {
+          top: s.paddingTop,
+          bottom: s.paddingBottom,
+          gutter: s.paddingLeft,
+          content: el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight),
+        };
+      });
+    const inner = (testid: string) => boxOf(`[data-testid="${testid}"] > .block-section__inner`);
+    for (const width of [1280, 390]) {
+      await resize(page, width);
+      // No step at md: a hook holds at every width. The column caps at 50rem.
+      const content = Math.min(800, width - 96);
+      expect(await inner("hooks-page"), `${width}`).toEqual({
+        top: "24px",
+        bottom: "72px",
+        gutter: "48px",
+        content,
+      });
+      expect(await inner("hooks-own"), `${width}`).toEqual({
+        top: "32px",
+        bottom: "32px",
+        gutter: "48px",
+        content,
+      });
+      const container = await boxOf('[data-testid="hooks-container"]');
+      expect({ gutter: container.gutter, content: container.content }, `${width}`).toEqual({
+        gutter: "48px",
+        content,
+      });
+    }
+  },
+);
+
+storyTest(
   "components-blocks-section--container-only",
   "steps a bare Container's gutter with the space it sits in, as a Section's",
   async (page) => {
@@ -226,7 +292,7 @@ storyTest(
       const host = container.parentElement!;
       const sectionHost = document.createElement("div");
       sectionHost.innerHTML =
-        '<section class="block-section"><div class="block-container block-section__inner"></div></section>';
+        '<section class="block-section block-section--padding-md"><div class="block-container block-section__inner"></div></section>';
       host.after(sectionHost);
       const inner = sectionHost.querySelector<HTMLElement>(".block-section__inner")!;
       return [390, 719, 720, 1000].map((width) => {
@@ -235,14 +301,16 @@ storyTest(
           width,
           container: getComputedStyle(container).paddingLeft,
           section: getComputedStyle(inner).paddingLeft,
+          // The section's padding takes the same step, by the same means.
+          padding: getComputedStyle(inner).paddingTop,
         };
       });
     });
     expect(gutters).toEqual([
-      { width: 390, container: "20px", section: "20px" },
-      { width: 719, container: "20px", section: "20px" },
-      { width: 720, container: "32px", section: "32px" },
-      { width: 1000, container: "32px", section: "32px" },
+      { width: 390, container: "20px", section: "20px", padding: "48px" },
+      { width: 719, container: "20px", section: "20px", padding: "48px" },
+      { width: 720, container: "32px", section: "32px", padding: "64px" },
+      { width: 1000, container: "32px", section: "32px", padding: "64px" },
     ]);
   },
 );

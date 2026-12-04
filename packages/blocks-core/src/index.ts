@@ -14,6 +14,7 @@ import "./styles/heading.css";
 
 export {
   BLOCK_BREAKPOINTS,
+  BLOCK_HOOKS,
   BLOCK_WIDTHS,
   type BlockAlign,
   type BlockBreakpoint,
@@ -21,6 +22,7 @@ export {
   type BlockFeatureVariant,
   type BlockFooterVariant,
   type BlockHeaderNavCollapse,
+  type BlockHook,
   type BlockGridColumns,
   type BlockGridGap,
   type BlockMediaPosition,

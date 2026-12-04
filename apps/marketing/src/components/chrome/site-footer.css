@@ -1,14 +1,16 @@
 /* The blocks' inline Footer: the brand, the legal links and the licence note
-   on one row, spread across the page and wrapping. These rules set the
-   site's padding, spacing and type on it. Two classes deep, so each holds
-   whatever order the blocks' stylesheet loads in. */
+   on one row, spread across the page and wrapping. The hooks give it the
+   site's gutter and its sm padding at every width; these rules set its
+   spacing and type. Two classes deep, so each holds whatever order the
+   blocks' stylesheet loads in. */
+.site-footer {
+  --block-gutter: var(--section-px);
+  --block-padding-sm: var(--spacing-space-10) var(--spacing-space-12);
+}
+
 .site-footer.block-section {
   /* The block re-declares content-primary; the site's chrome is in ink. */
   color: var(--site-ink);
-}
-
-.site-footer > .block-section__inner {
-  padding: var(--spacing-space-10) var(--section-px) var(--spacing-space-12);
 }
 
 .site-footer.block-footer .block-footer__layout {

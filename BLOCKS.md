@@ -4,10 +4,10 @@ Marketing sections built from the component library: a section band, a centred
 column, a grid, a split section, a hero, a feature grid, pricing, a footer and a
 header nav. One core and, for now, one adapter:
 
-| Package                      | What it holds                                                                                                                                                                                                                                                                                                                                                            |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `@ui-organized/blocks-core`  | The whole stylesheet, the class recipes (`blockSectionStyles`, `blockContainerStyles`, `blockGridStyles`, `blockSplitStyles`, `blockHeroStyles`, `blockFeatureGridStyles`, `featureSpanClass`, `blockPricingStyles`, `pricingColumns`, `blockFooterStyles`, `blockHeaderNavStyles`), `resolveTierPrice`, the breakpoints and widths, and the shared types. No framework. |
-| `@ui-organized/react-blocks` | `Section`, `Container`, `Grid`, `SplitSection`, `Hero`, `FeatureGrid`, `Pricing`, `Footer`, `HeaderNav`.                                                                                                                                                                                                                                                                 |
+| Package                      | What it holds                                                                                                                                                                                                                                                                                                                                                                   |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@ui-organized/blocks-core`  | The whole stylesheet, the class recipes (`blockSectionStyles`, `blockContainerStyles`, `blockGridStyles`, `blockSplitStyles`, `blockHeroStyles`, `blockFeatureGridStyles`, `featureSpanClass`, `blockPricingStyles`, `pricingColumns`, `blockFooterStyles`, `blockHeaderNavStyles`), `resolveTierPrice`, the breakpoints, widths and hooks, and the shared types. No framework. |
+| `@ui-organized/react-blocks` | `Section`, `Container`, `Grid`, `SplitSection`, `Hero`, `FeatureGrid`, `Pricing`, `Footer`, `HeaderNav`.                                                                                                                                                                                                                                                                        |
 
 Both are in the 6.x lockstep: the `fixed` group in `.changeset/config.json`.
 The Svelte, Vue and Angular ports are board card B1. Until then, each block's
@@ -33,17 +33,35 @@ import "@ui-organized/react-blocks/styles"; // after the component styles
 - **A section can't query itself**, so padding lives on its inner column
   (`.block-section__inner`), which is a `block-content` container too.
 - **Nor can a Container**, and a bare one between sections has no container
-  around it. So its gutter (20px, 32px from md) is the one step that isn't an
-  `@container` query: a `clamp()` on a padding percentage, which measures the box
-  the Container sits in. A Section's column takes it too, so the two line up. A
-  Container inside another adds no gutter of its own. `layout.test.ts` holds the
-  step to `BLOCK_BREAKPOINTS.md`.
+  around it. So its gutter (20px, 32px from md) is a `clamp()` on a padding
+  percentage, which measures the box the Container sits in, not an `@container`
+  query. A Section's column takes it too, so the two line up, and a Section's
+  padding steps the same way. A Container inside another adds no gutter of its
+  own. `layout.test.ts` holds both steps to `BLOCK_BREAKPOINTS.md`.
+- **No `@container` rule restyles a column** (`.block-section__inner` or a
+  `.block-container`). Chromium (149) stops updating viewport units inside a
+  container whose layout an outer container query sets: with a fluid gutter,
+  such as `--block-gutter: 4vw`, every `vw` size in a Section kept its first
+  value through each resize. Firefox and WebKit are unaffected. Style what sits
+  in the column from a query instead; `layout.test.ts` fails on a column
+  selector inside one.
 - **A size container is a stacking context**, so every section paints as a
   layer of its own, in document order. Anything that hangs out of a block, such
   as HeaderNav's panels, needs the block's root positioned with a z-index
   (`--block-header-nav-z-index`), or the next section paints over it.
 - **Widths** are sm 40rem, md 60rem, lg 72.5rem and full (none), mirrored in
   `BLOCK_WIDTHS`.
+- **Hooks fit the blocks to a page's own layout.** `BLOCK_HOOKS` lists them:
+  `--block-width-sm|md|lg`, `--block-padding-sm|md|lg` (one value or two, start
+  and end, at every width) and `--block-gutter`. The stylesheet reads each with
+  today's value as the fallback and never declares one, so a hook set on
+  `:root`, a page wrapper or one section inherits down, and unset it changes
+  nothing. Declaring a default at `:root` instead would resolve the spacing
+  tokens there and lose a scoped theme, such as the Theme Builder preview's.
+  `token-contract.json` lists them under `hooks`, apart from the tokens a theme
+  must supply, and `contract.test.ts` holds that list to `BLOCK_HOOKS`. A new
+  hook is a `--block-` property read with a fallback on every use: read bare
+  once, it lands in `tokens` and fails the contract test.
 - **Tokens come from core's contract only.** `contract.test.ts` fails on a token
   `packages/core/token-contract.json` lacks, so no theme needs anything new.
   Core has no `space-10`, `space-12` or `space-32`: write

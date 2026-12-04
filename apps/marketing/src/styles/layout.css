@@ -65,25 +65,22 @@ a {
   padding-inline: var(--section-px);
 }
 
-/* A section built on the blocks' Section with tone="none" and padding="none"
-   (BLOCKS.md). The band paints no surface of its own, and these rules give
-   the block's column the site's rhythm: the section padding above and the
-   wrap's width. Two classes deep, so they hold whatever order the blocks'
-   stylesheet loads in. */
+/* A section built on the blocks' Section with tone="none" (BLOCKS.md). The
+   band paints no surface of its own, and the blocks' hooks give its column the
+   site's rhythm: the wrap's width for lg, on the column and on any Container
+   inside it, the section gutter, and the section padding for md at every width.
+   Set here rather than on :root, so the docs' own block examples keep the
+   blocks' values. */
+.site-section {
+  --block-width-lg: var(--wrap-max);
+  --block-gutter: var(--section-px);
+  --block-padding-md: var(--section-py);
+}
+
+/* Two classes deep, so it holds whatever order the blocks' stylesheet loads in. */
 .site-section.block-section {
   /* The block re-declares content-primary; the site's sections are in ink. */
   color: var(--site-ink);
-}
-
-.site-section > .block-section__inner {
-  padding-block: var(--section-py);
-  padding-inline: var(--section-px);
-}
-
-/* The wrap's width in place of the blocks' lg, on the section's column and on
-   any Container inside it. A `full` section keeps no limit. */
-.site-section .block-container--lg {
-  --block-container-width: var(--wrap-max);
 }
 
 /* Mono eyebrow label, shared by every section header */

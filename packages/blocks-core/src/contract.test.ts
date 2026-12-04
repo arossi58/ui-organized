@@ -12,8 +12,10 @@
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { BLOCK_HOOKS } from "./layout.js";
 
-const read = (path: string) => JSON.parse(readFileSync(path, "utf8")) as { tokens: string[] };
+const read = (path: string) =>
+  JSON.parse(readFileSync(path, "utf8")) as { tokens: string[]; hooks?: string[] };
 
 describe("token contract", () => {
   const blocks = read("token-contract.json").tokens;
@@ -25,5 +27,11 @@ describe("token contract", () => {
 
   it("reads only tokens core's contract already asks every theme for", () => {
     expect(blocks.filter((token) => !core.has(token))).toEqual([]);
+  });
+
+  it("reads exactly the hooks BLOCK_HOOKS documents, and always with a fallback", () => {
+    // A `--block-` property read bare would land in `tokens` instead, and fail
+    // the check above: a hook no theme supplies must never be required.
+    expect(read("token-contract.json").hooks).toEqual(Object.keys(BLOCK_HOOKS).sort());
   });
 });

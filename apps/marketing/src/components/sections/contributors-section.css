@@ -9,8 +9,8 @@
 }
 
 /* The grid's faded bottom rows already read as breathing room. */
-.contributors-section.site-section > .block-section__inner {
-  padding-block-end: var(--spacing-space-04);
+.contributors-section.site-section {
+  --block-padding-md: var(--section-py) var(--spacing-space-04);
 }
 
 /* The header is a SectionHeader in the editorial serif. `font: inherit` clears
