@@ -96,7 +96,7 @@ const meta: Meta<typeof HeaderNav> = {
   },
   argTypes: {
     collapseBelow: { control: "inline-radio", options: ["md", "lg"] },
-    tone: { control: "inline-radio", options: ["default", "subtle", "inverse"] },
+    tone: { control: "inline-radio", options: ["default", "subtle", "inverse", "none"] },
     width: { control: "inline-radio", options: ["sm", "md", "lg", "full"] },
   },
 };

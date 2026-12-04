@@ -66,7 +66,7 @@ const meta: Meta<typeof SplitSection> = {
   argTypes: {
     mediaPosition: { control: "inline-radio", options: ["end", "start", "top"] },
     align: { control: "inline-radio", options: ["center", "start"] },
-    tone: { control: "inline-radio", options: ["default", "subtle", "inverse"] },
+    tone: { control: "inline-radio", options: ["default", "subtle", "inverse", "none"] },
     padding: { control: "inline-radio", options: ["none", "sm", "md", "lg"] },
     width: { control: "inline-radio", options: ["sm", "md", "lg", "full"] },
   },

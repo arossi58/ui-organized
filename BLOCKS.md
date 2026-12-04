@@ -54,7 +54,8 @@ import "@ui-organized/react-blocks/styles"; // after the component styles
   "Inverse sections"). A toned
   root redeclares `color: var(--color-content-primary)`, because an inherited
   computed colour doesn't flip. Inverse doesn't nest: it always resolves
-  against `<html>`.
+  against `<html>`. `none` paints no surface, so a block sits on whatever the
+  page paints behind it; every block takes it through Section.
 - **Overriding a library component inside a block** weighs at least (0,2,0),
   such as `.block-container .section-header--lg .section-header__title`, so it
   holds in either import order.

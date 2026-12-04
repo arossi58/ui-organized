@@ -25,6 +25,13 @@
   background-color: var(--color-surface-secondary);
 }
 
+/* `none` paints no surface: the section sits on whatever the page paints, such
+   as its own background colour, an image or a pattern. It keeps the text colour
+   above, which resolves in the page's mode like any other tone's. */
+.block-section--none {
+  background-color: transparent;
+}
+
 /* `inverse` needs no colours of its own. Its `data-tone="inverse"` attribute
    matches the inverse rules in every theme stylesheet, which give this element
    the page's other mode; `--color-surface-primary` above then resolves there. */

@@ -196,6 +196,26 @@ storyTest(
 );
 
 storyTest(
+  "components-blocks-section--tones",
+  "paints no surface for tone none, so the page shows through",
+  async (page) => {
+    const look = (testid: string) =>
+      page.locator(`[data-testid="${testid}"]`).evaluate((el) => {
+        const s = getComputedStyle(el);
+        return { background: s.backgroundColor, image: s.backgroundImage, color: s.color };
+      });
+    const none = await look("tone-none");
+    expect(none.background).toBe("rgba(0, 0, 0, 0)");
+    expect(none.image).toBe("none");
+    // The page's lattice is what shows, and the text keeps the default tone's colour.
+    expect((await look("tone-none-page")).image).toContain("radial-gradient");
+    const plain = await look("tone-default");
+    expect(plain.background).not.toBe("rgba(0, 0, 0, 0)");
+    expect(none.color).toBe(plain.color);
+  },
+);
+
+storyTest(
   "components-blocks-section--container-only",
   "steps a bare Container's gutter with the space it sits in, as a Section's",
   async (page) => {

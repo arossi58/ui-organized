@@ -29,6 +29,9 @@ describe("block class contract", () => {
     expect(blockSectionStyles({ tone: "subtle", padding: "none" })).toContain(
       "block-section--subtle",
     );
+    expect(blockSectionStyles({ tone: "none" })).toBe(
+      "block-section block-section--none block-section--padding-md",
+    );
   });
 
   it("defaults a container to lg", () => {
@@ -103,6 +106,7 @@ describe("block class contract", () => {
     expect(blockToneAttributes("inverse")).toEqual({ "data-tone": "inverse" });
     expect(blockToneAttributes("subtle")).toEqual({});
     expect(blockToneAttributes("default")).toEqual({});
+    expect(blockToneAttributes("none")).toEqual({});
     expect(blockToneAttributes(undefined)).toEqual({});
   });
 });

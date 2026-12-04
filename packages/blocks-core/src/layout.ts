@@ -35,9 +35,11 @@ export type BlockWidth = keyof typeof BLOCK_WIDTHS;
 /**
  * A section's surface. `inverse` takes the page's other mode through the
  * `data-tone="inverse"` rules every theme stylesheet carries, so the section
- * and everything in it switch colours without a prop on any child.
+ * and everything in it switch colours without a prop on any child. `none`
+ * paints no surface, so the section sits on whatever the page paints behind
+ * it: its own background colour, an image or a pattern.
  */
-export type BlockTone = "default" | "subtle" | "inverse";
+export type BlockTone = "default" | "subtle" | "inverse" | "none";
 
 /** How a block's heading and content line up. */
 export type BlockAlign = "start" | "center";

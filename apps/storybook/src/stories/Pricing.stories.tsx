@@ -64,7 +64,7 @@ const meta: Meta<typeof Pricing> = {
   },
   argTypes: {
     align: { control: "inline-radio", options: ["start", "center"] },
-    tone: { control: "inline-radio", options: ["default", "subtle", "inverse"] },
+    tone: { control: "inline-radio", options: ["default", "subtle", "inverse", "none"] },
     padding: { control: "inline-radio", options: ["none", "sm", "md", "lg"] },
     width: { control: "inline-radio", options: ["sm", "md", "lg", "full"] },
   },

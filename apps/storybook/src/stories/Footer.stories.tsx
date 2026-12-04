@@ -80,7 +80,7 @@ const meta: Meta<typeof Footer> = {
   },
   argTypes: {
     variant: { control: "inline-radio", options: ["columns", "simple"] },
-    tone: { control: "inline-radio", options: ["default", "subtle", "inverse"] },
+    tone: { control: "inline-radio", options: ["default", "subtle", "inverse", "none"] },
     padding: { control: "inline-radio", options: ["none", "sm", "md", "lg"] },
     width: { control: "inline-radio", options: ["sm", "md", "lg", "full"] },
   },
