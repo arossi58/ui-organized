@@ -14,7 +14,8 @@ export interface CollapsibleProps {
 export interface CollapsibleTriggerProps {
   /**
    * Render the slot's own root element as the trigger instead of a native
-   * `<button>`, merging in the trigger's classes, ARIA and click handler.
+   * `<button>`, merging in the trigger's ARIA and click handler. The element
+   * keeps its own look: the trigger's classes are not added to it.
    *
    * Ark UI's Vue convention — a boolean, where React takes an element through
    * `render` and Svelte takes a snippet through `asChild`. Same idea, third

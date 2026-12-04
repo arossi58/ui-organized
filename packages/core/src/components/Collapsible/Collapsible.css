@@ -8,7 +8,14 @@
 
 /* ─── Trigger ─────────────────────────────────────────────────────────────── */
 
-.collapsible__trigger {
+/* Every trigger rule is in :where(), so it has no specificity: a class the
+   trigger shares an element with wins wherever its stylesheet lands. Styling
+   the trigger as a button (`className="btn btn--ghost"` in React, Svelte and
+   Vue, `class="btn …"` on Angular's uioCollapsibleTrigger) used to depend on
+   load order, and when this file came later its reset stripped the button's
+   background and padding. */
+
+:where(.collapsible__trigger) {
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-space-02);
@@ -22,16 +29,16 @@
   transition: color 150ms ease;
 }
 
-.collapsible__trigger:hover {
+:where(.collapsible__trigger:hover) {
   color: var(--color-content-secondary);
 }
 
-.collapsible__trigger:focus-visible {
+:where(.collapsible__trigger:focus-visible) {
   outline: 2px solid var(--color-interactive-focus);
   outline-offset: 0;
 }
 
-.collapsible__trigger[data-disabled] {
+:where(.collapsible__trigger[data-disabled]) {
   cursor: not-allowed;
   opacity: 0.4;
 }

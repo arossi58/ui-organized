@@ -3442,7 +3442,7 @@
           "name": "asChild",
           "type": "boolean",
           "required": false,
-          "description": "Render the slot's own root element as the trigger instead of a native `<button>`, merging in the trigger's classes, ARIA and click handler."
+          "description": "Render the slot's own root element as the trigger instead of a native `<button>`, merging in the trigger's ARIA and click handler."
         }
       ],
       "usageSnippet": "<CollapsibleTrigger>…</CollapsibleTrigger>",
