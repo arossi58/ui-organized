@@ -1410,7 +1410,7 @@
       "status": "draft",
       "referencedTypes": {
         "ElementProps": "{ className?: string; style?: TableStyle; role?: string; tabIndex?: number; id?: string; scope?: \"col\" | \"row\" | \"colgroup\" | \"rowgroup\"; colSpan?: number; hidden?: boolean; title?: string; [aria: `aria-${string}`]: AttrValue; [data: `data-${string}`]: AttrValue }",
-        "TableStyle": "{ width?: string | number; minWidth?: string | number; maxWidth?: string | number; height?: string | number; minHeight?: string | number; left?: string | number; right?: string | number; top?: string | number; position?: \"sticky\" | \"relative\" | \"absolute\" | \"static\"; tableLayout?: \"fixed\" | \"auto\"; textAlign?: \"left\" | \"center\" | \"right\" | \"start\" | \"end\"; zIndex?: number; transform?: string }",
+        "TableStyle": "{ width?: string | number; minWidth?: string | number; maxWidth?: string | number; height?: string | number; minHeight?: string | number; insetInlineStart?: string | number; insetInlineEnd?: string | number; top?: string | number; position?: \"sticky\" | \"relative\" | \"absolute\" | \"static\"; tableLayout?: \"fixed\" | \"auto\"; textAlign?: \"left\" | \"center\" | \"right\" | \"start\" | \"end\"; zIndex?: number; transform?: string }",
         "AttrValue": "string | number | boolean | undefined"
       }
     },

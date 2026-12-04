@@ -15,6 +15,7 @@ import {
   isSameMonth,
   isSameYMD,
   isWithin,
+  logicalKey,
   monthGrid,
   monthLabel,
   monthName,
@@ -28,6 +29,7 @@ import {
 import Button from "../Button/Button.vue";
 import Select from "../Select/Select.vue";
 import type { CalendarGridProps, CalendarRange } from "./Calendar.types.js";
+import { useDirection } from "../../context/direction.js";
 import "@ui-organized/core/components/Calendar/Calendar.css";
 import { glyph } from "../../icons/glyph.js";
 
@@ -40,6 +42,7 @@ const props = withDefaults(defineProps<CalendarGridProps>(), {
 });
 
 const today = todayYMD();
+const direction = useDirection();
 const start = computed(() => props.rangeValue?.start ?? null);
 const end = computed(() => props.rangeValue?.end ?? null);
 
@@ -117,7 +120,7 @@ function selectDay(day: YMD) {
 function onGridKeyDown(event: KeyboardEvent) {
   const weekday = (ymdToDate(focused.value).getDay() - props.weekStartsOn + 7) % 7;
   let next: YMD | null = null;
-  switch (event.key) {
+  switch (logicalKey(event.key, direction.value)) {
     case "ArrowLeft": next = addDays(focused.value, -1); break;
     case "ArrowRight": next = addDays(focused.value, 1); break;
     case "ArrowUp": next = addDays(focused.value, -7); break;

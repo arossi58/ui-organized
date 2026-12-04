@@ -39,6 +39,7 @@ import { moveHighlight } from "../overlay/roving.js";
 import { applyOverlayStacking } from "../overlay/stacking.js";
 import { stateFlag } from "../part.js";
 import { calendarKeyTarget } from "./calendar-keys.js";
+import { injectDirection } from "../direction.js";
 import { glyph } from "../icons/glyph.js";
 
 /** The start and end of a range selection; either end may be missing. */
@@ -424,6 +425,7 @@ export class UioCalendarGrid implements OnInit, OnDestroy {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly document = inject(DOCUMENT);
   private readonly appRef = inject(ApplicationRef);
+  private readonly direction = injectDirection();
 
   private readonly today = todayYMD();
 
@@ -627,7 +629,12 @@ export class UioCalendarGrid implements OnInit, OnDestroy {
       this.selectDay(this.focused());
       return;
     }
-    const target = calendarKeyTarget(event.key, this.focused(), this.weekStartsOn());
+    const target = calendarKeyTarget(
+      event.key,
+      this.focused(),
+      this.weekStartsOn(),
+      this.direction(),
+    );
     if (!target) return;
     event.preventDefault();
     this.moveFocus(clampYMD(target, this.min(), this.max()));

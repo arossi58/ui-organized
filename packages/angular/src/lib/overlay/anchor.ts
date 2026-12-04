@@ -109,3 +109,28 @@ export function anchoredPositions(
     position: positionFor(candidate, align, sideOffset, alignOffset),
   }));
 }
+
+/**
+ * The candidates as the CDK has to be told them under `dir`.
+ *
+ * The CDK's `start` and `end` follow the overlay's direction. For a top or
+ * bottom surface that is what Ark does too: floating-ui lines `bottom-start` up
+ * with the trigger's right edge under rtl, and turns an align offset round. A
+ * `left` or `right` side, though, is physical in floating-ui, so under rtl its
+ * CDK ends are swapped back. Identity matters (see `AnchoredSurface`), so a
+ * left-to-right list comes back as the same objects.
+ */
+export function forDirection(
+  candidates: AnchoredPosition[],
+  dir: "ltr" | "rtl",
+): AnchoredPosition[] {
+  if (dir !== "rtl") return candidates;
+  const swap = (x: "start" | "center" | "end") =>
+    x === "start" ? "end" : x === "end" ? "start" : x;
+  return candidates.map(({ placement, position }) => ({
+    placement,
+    position: isVertical(sideOf(placement))
+      ? { ...position, offsetX: position.offsetX ? -position.offsetX : position.offsetX }
+      : { ...position, originX: swap(position.originX), overlayX: swap(position.overlayX) },
+  }));
+}

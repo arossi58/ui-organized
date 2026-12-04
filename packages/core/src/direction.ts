@@ -104,3 +104,19 @@ export function arrowStep(
   if (block && key === "ArrowUp") return -1;
   return 0;
 }
+
+/**
+ * The key a press stands for in a left-to-right page: under `dir="rtl"`,
+ * ArrowLeft and ArrowRight swap, and every other key is itself. A key handler
+ * written for left to right can switch on this and read correctly both ways.
+ *
+ * This is zag's `getEventKey`, which the Ark-based libraries already follow;
+ * the Angular engines use it so that each component swaps exactly where its Ark
+ * twin does. (Some don't: zag's toggle group never swaps, so Angular's doesn't.)
+ */
+export function logicalKey(key: string, dir: Direction = "ltr"): string {
+  if (dir !== "rtl") return key;
+  if (key === "ArrowLeft") return "ArrowRight";
+  if (key === "ArrowRight") return "ArrowLeft";
+  return key;
+}

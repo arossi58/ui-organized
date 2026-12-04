@@ -11,7 +11,8 @@ import {
   output,
   signal,
 } from "@angular/core";
-import { splitterStyles, type SplitterVariants } from "@ui-organized/core";
+import { logicalKey, splitterStyles, type SplitterVariants } from "@ui-organized/core";
+import { injectDirection } from "../direction.js";
 import { UioPart } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
 import { flushNow } from "../overlay/flush.js";
@@ -395,6 +396,7 @@ export class UioSplitter extends UioPart {
   protected readonly rootId = `splitter:${nextMachineId()}`;
 
   private readonly appRef = inject(ApplicationRef);
+  private readonly direction = injectDirection();
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** The index of the handle being dragged, or `null`. Also drives `data-dragging`. */
@@ -467,8 +469,10 @@ export class UioSplitter extends UioPart {
     const box = this.host.nativeElement.getBoundingClientRect();
     const extent = this.horizontal() ? box.width : box.height;
     if (!extent) return;
-    // Pixels to percent of the *group*, which is the unit every size is in.
-    const moved = (this.horizontal() ? event.clientX : event.clientY) - this.origin;
+    // Pixels to percent of the *group*, which is the unit every size is in. A
+    // row runs right to left under rtl, so the first panel grows leftwards.
+    const along = (this.horizontal() ? event.clientX : event.clientY) - this.origin;
+    const moved = this.horizontal() && this.direction() === "rtl" ? -along : along;
     this.commit(applySplitterDelta(this.panels(), this.startSizes, index, (moved / extent) * 100));
   }
 
@@ -489,12 +493,14 @@ export class UioSplitter extends UioPart {
    * that would move it sideways are left alone rather than silently swallowed.
    * Shift multiplies the step by ten, which is zag's, and Home/End run the
    * handle to its limits by asking for a delta no constraint can grant.
+   *
+   * Under rtl the first panel sits on the right, so ArrowLeft grows it, as in zag.
    */
   protected onKeydown(event: KeyboardEvent, index: number): void {
     const step = event.shiftKey ? 10 : 1;
     const horizontal = this.horizontal();
     let delta: number | null = null;
-    switch (event.key) {
+    switch (logicalKey(event.key, this.direction())) {
       case "ArrowLeft":
         delta = horizontal ? -step : null;
         break;

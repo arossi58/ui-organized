@@ -267,6 +267,7 @@ export {
   ICON_MIRROR_CLASS,
   isMirroredGlyph,
   arrowStep,
+  logicalKey,
   localeDirection,
   localeForDirection,
 } from "./direction.js";

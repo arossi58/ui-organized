@@ -15,6 +15,7 @@
     isSameMonth,
     isSameYMD,
     isWithin,
+    logicalKey,
     monthGrid,
     monthLabel,
     monthName,
@@ -28,6 +29,7 @@
   import Button from "../Button/Button.svelte";
   import Select from "../Select/Select.svelte";
   import type { CalendarGridProps } from "./Calendar.types.js";
+  import { useDirection } from "../../context/direction.js";
   import "@ui-organized/core/components/Calendar/Calendar.css";
   import { glyph } from "../../icons/glyph.js";
 
@@ -46,6 +48,7 @@
   }: CalendarGridProps = $props();
 
   const today = todayYMD();
+  const direction = useDirection();
   const start = $derived(rangeValue?.start ?? null);
   const end = $derived(rangeValue?.end ?? null);
 
@@ -143,7 +146,7 @@
   function onGridKeyDown(event: KeyboardEvent) {
     const weekday = (ymdToDate(focused).getDay() - weekStartsOn + 7) % 7;
     let next: YMD | null = null;
-    switch (event.key) {
+    switch (logicalKey(event.key, direction())) {
       case "ArrowLeft": next = addDays(focused, -1); break;
       case "ArrowRight": next = addDays(focused, 1); break;
       case "ArrowUp": next = addDays(focused, -7); break;

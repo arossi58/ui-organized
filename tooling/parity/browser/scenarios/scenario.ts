@@ -134,6 +134,13 @@ export interface BrowserScenario {
   stylesheets?: string[];
   allow?: ParityAllowance[];
   allowTextIn?: ParityTextAllowance[];
+  /**
+   * Run the scenario right to left: `<html dir="rtl">`, plus each library's
+   * `DirectionProvider` (Angular reads the page's `dir` through the CDK). For
+   * the keys whose meaning turns round, ArrowLeft moving forward, so the four
+   * have to agree on what a press did and not only on how it looks.
+   */
+  dir?: "rtl";
 }
 
 /**

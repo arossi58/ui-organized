@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   arrowStep,
   isMirroredGlyph,
+  logicalKey,
   localeDirection,
   localeForDirection,
   MIRRORED_GLYPHS,
@@ -81,5 +82,20 @@ describe("localeForDirection", () => {
         new Intl.DateTimeFormat(l, { dateStyle: "full", timeStyle: "short" }).format(date);
       expect(format(swapped)).toBe(format(locale));
     }
+  });
+});
+
+describe("logicalKey", () => {
+  it("swaps Left and Right under rtl and leaves every other key alone", () => {
+    expect(logicalKey("ArrowLeft", "rtl")).toBe("ArrowRight");
+    expect(logicalKey("ArrowRight", "rtl")).toBe("ArrowLeft");
+    for (const key of ["ArrowUp", "ArrowDown", "Home", "End", "PageUp", "Enter", "a"]) {
+      expect(logicalKey(key, "rtl")).toBe(key);
+    }
+  });
+
+  it("is the identity in a left-to-right page", () => {
+    expect(logicalKey("ArrowLeft")).toBe("ArrowLeft");
+    expect(logicalKey("ArrowRight", "ltr")).toBe("ArrowRight");
   });
 });

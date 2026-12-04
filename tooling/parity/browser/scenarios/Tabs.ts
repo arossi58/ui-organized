@@ -137,6 +137,30 @@ const scenarios: BrowserScenario[] = [
     allow: [PANEL_STATE_SKEW],
     stylesheets: ["Tabs/Tabs.css"],
   },
+  {
+    /**
+     * Under rtl the strip reads right to left, so ArrowLeft is the next tab.
+     * Three enabled tabs and a start in the middle, because with two (or with
+     * the disabled third) wrapping makes left and right land on the same tab.
+     */
+    component: "Tabs",
+    name: "rtl: ArrowLeft selects the next tab",
+    dir: "rtl",
+    props: {
+      tabs: TABS.map(({ value, label, content }) => ({ value, label, content })),
+      defaultValue: "two",
+    },
+    steps: [
+      { do: "click", target: trigger("two") },
+      { do: "awaitFocus", target: part("tabs", "list") },
+      { do: "press", key: "ArrowLeft" },
+      { do: "wait", target: `${trigger("three")}[data-selected]` },
+      { do: "wait", target: `${panelOf("two")}[hidden]` },
+    ],
+    regions: ["#mount"],
+    allow: [PANEL_STATE_SKEW],
+    stylesheets: ["Tabs/Tabs.css"],
+  },
 ];
 
 export default scenarios;

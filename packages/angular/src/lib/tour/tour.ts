@@ -20,7 +20,8 @@ import {
   signal,
   untracked,
 } from "@angular/core";
-import { tourStyles, type ControlSize, type TourVariants } from "@ui-organized/core";
+import { logicalKey, tourStyles, type ControlSize, type TourVariants } from "@ui-organized/core";
+import { injectDirection } from "../direction.js";
 import { stateFlag } from "../part.js";
 import { HostPresence } from "../host-presence.js";
 import { UioButton } from "../button/button.js";
@@ -397,6 +398,7 @@ export class UioTour implements OnInit, OnDestroy {
   private readonly document = inject(DOCUMENT);
   private readonly presence = inject(HostPresence);
   private readonly appRef = inject(ApplicationRef);
+  private readonly direction = injectDirection();
 
   private overlayRef?: OverlayRef;
   private surfaceView?: EmbeddedViewRef<unknown>;
@@ -543,8 +545,10 @@ export class UioTour implements OnInit, OnDestroy {
       if (this.closeOnEscape()) this.dismiss();
       return;
     }
-    if (event.key === "ArrowRight" && this.hasNextStep()) this.next();
-    else if (event.key === "ArrowLeft" && this.hasPrevStep()) this.previous();
+    // Under rtl the steps read right to left, so ArrowLeft is next.
+    const key = logicalKey(event.key, this.direction());
+    if (key === "ArrowRight" && this.hasNextStep()) this.next();
+    else if (key === "ArrowLeft" && this.hasPrevStep()) this.previous();
   }
 
   private readonly onDocumentPointerDown = (event: PointerEvent): void => {
