@@ -1018,6 +1018,9 @@ importers:
       '@ui-organized/code-connect':
         specifier: workspace:*
         version: link:../../tooling/code-connect
+      '@ui-organized/tokens':
+        specifier: workspace:*
+        version: link:../tokens
       '@ui-organized/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig

@@ -204,7 +204,7 @@ export function mergeThemeDocuments(
   const newGroup: ModeGroup = {
     id: groupId,
     name: options.group.name ?? groupId.charAt(0).toUpperCase() + groupId.slice(1),
-    kind: options.group.kind ?? (groupId === "brand" ? "brand" : "custom"),
+    kind: options.group.kind ?? (groupId === "brand" || groupId === "density" ? groupId : "custom"),
     default: inputs[0]!.modeId,
     modes: inputs.map((input, i) => {
       const overrides = i === 0 ? {} : diffInputs(readBuilderInputs(docs[i]), baseInputs);

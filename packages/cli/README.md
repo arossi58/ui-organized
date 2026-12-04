@@ -20,7 +20,8 @@ plausible while rendering the wrong thing:
 
 | Check | What it catches |
 | --- | --- |
-| **Token coverage** | A theme that doesn't define everything the components read. Diffed against `token-contract.json`, which ships with `@ui-organized/core` and is generated from the component CSS. It's read through the library you have installed (React, Svelte, Vue or Angular), so it matches your version and can't drift. **Blocks by default.** |
+| **Token coverage** | A theme that doesn't define everything the components read. Diffed against `token-contract.json`, which ships with `@ui-organized/core` and is generated from the component CSS. It's read through the library you have installed (React, Svelte, Vue or Angular), so it matches your version and can't drift. With `theme.json`, every combination of modes is checked: Light and Dark, or Acme · Dark and Globex · Light. **Blocks by default.** |
+| **theme.css against theme.json** | A `theme.css` edited by hand, or a `theme.json` that no longer reads. `theme.css` is what's applied; the Figma plugin and `@ui-organized/react-vite` read `theme.json`, so the two drifting apart breaks one route or the other. A warning that names the differences. |
 | **Inverse sections** | A two-mode `theme.css` with no `[data-tone="inverse"]` rules, exported before the Theme Builder wrote them. An inverse section then shows the default palette's other mode instead of yours. A warning: re-export the theme. |
 | **Fonts named but not loadable** | `theme.css` copied, `fonts.ts` left behind. The head keeps loading the *previous* theme's typefaces, the new metrics apply over them, and it looks deliberate. |
 | **Weights that don't exist** | A family that doesn't ship a weight the theme asks for. Google answers `200` and quietly omits the face, so only reading the returned `@font-face` rules reveals it — the browser then synthesises the weight, heavier and looser than a real cut. |
@@ -43,6 +44,7 @@ with an unused `import { IconProvider }`, which is a hard error under
 ```sh
 uiorg theme <bundle>          # a .zip, or a folder you already unzipped
 uiorg theme <bundle> --check  # report only, write nothing
+uiorg theme merge <a> <b> --group brand   # see "Themes with modes"
 ```
 
 | Option | |
@@ -53,10 +55,71 @@ uiorg theme <bundle> --check  # report only, write nothing
 | `--offline` | Skip the Google Fonts weight verification |
 | `--cwd <dir>` | Treat `<dir>` as the project root. At a monorepo root, point it at the app |
 | `--framework <f>` | `react`, `svelte`, `vue` or `angular`, when package.json lists none or several |
+| `--modes <list>` | Keep only these modes, as `group:mode`, comma-separated. See below |
+| `--default <list>` | Each group's default mode, in the same form. See below |
 
 Exit code is non-zero when a check blocks, so it works in CI. A finding marked
 `✓` is a check that ran and passed; `!` is a warning, including a check that
 couldn't run; `·` is context.
+
+## Themes with modes
+
+A theme can carry more than Light and Dark: high contrast, a denser layout for
+touch, several brands. Each is a mode of a **group**, and each group is switched
+by its own attribute, on `<html>` or on any element for that part of the page:
+
+```html
+<html data-brand="acme" data-density="default" data-theme="light">
+```
+
+A group without the attribute takes its default, or follows a media query such as
+`(prefers-color-scheme: dark)` when the theme gives one. `uiorg theme` lists a
+theme's modes as it applies it, and prints the attributes in its next steps.
+
+### Choosing modes
+
+```sh
+uiorg theme acme-globex-theme --modes brand:acme          # Acme alone
+uiorg theme acme-globex-theme --modes theme:light,dark    # drop high contrast
+uiorg theme acme-globex-theme --default brand:globex,theme:dark
+```
+
+`--modes` keeps the modes it names. A group it doesn't name keeps all of them, and
+a group left with one mode is folded away: its values become the theme's, so
+`--modes brand:acme` gives a plain Light/Dark theme. `--default` chooses the mode a
+page gets without the attribute. A mode id only one group has needs no `group:`;
+one two groups share has to say which.
+
+Either flag rebuilds `theme.css` from the bundle's `theme.json`, so the bundle needs
+one, and writes the `theme.json` and `fonts.ts` to match. Without them, `theme.css`
+is copied as the bundle has it.
+
+### Merging themes
+
+Two themes exported separately, say one per brand, become one theme with a mode
+for each:
+
+```sh
+uiorg theme merge acme-theme.zip globex-theme.zip --group brand
+uiorg theme ./acme-globex-theme
+```
+
+The themes must have the same modes otherwise (both Light and Dark, say). Tokens
+the themes share stay shared; the ones they differ in vary by the new group. It
+writes a folder: `theme.json`, `theme.css`, a `fonts.ts` with every typeface any
+mode uses, the first theme's `icons.ts` (icons can't differ by mode), and a README.
+
+| Option | |
+| --- | --- |
+| `--group <id>` | The new group, which names its attribute: `brand` gives `data-brand`. Required |
+| `--group-name <name>` | Its display name, in Figma and the Theme Builder. Default: the id, capitalised |
+| `--names <list>` | One name per theme, in order: `--names Acme,Globex`. Each mode's id is its name in lower case. Default: each theme's own name |
+| `--out <dir>` | The folder to write. Default: `./<ids>-theme` |
+| `--force` | Write into a folder that isn't empty |
+| `--check` | Report only, write nothing |
+
+Multi-group stylesheets need browsers from 2021 on (`:is()` and `:not()` with
+complex selectors). A Light/Dark theme's stylesheet is unchanged.
 
 ## Set up AI agents
 

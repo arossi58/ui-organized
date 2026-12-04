@@ -117,8 +117,12 @@ function builderDoc(o: ThemeOptions): Doc {
   };
 }
 
-const acme = () =>
-  builderDoc({ name: "Acme", brandFamily: "tangerine", brand: ["#fff1e6", "#bc4900", "#3d1800"] });
+const ACME: ThemeOptions = {
+  name: "Acme",
+  brandFamily: "tangerine",
+  brand: ["#fff1e6", "#bc4900", "#3d1800"],
+};
+const acme = () => builderDoc(ACME);
 const globex = () =>
   builderDoc({
     name: "Globex",
@@ -307,6 +311,35 @@ describe("filterDocument", () => {
       },
     ]);
     expect(Object.keys(dark.color)).toEqual(["dark"]);
+  });
+
+  it("re-bases the inputs on a new default, every combination's inputs unchanged", () => {
+    const { doc } = merged();
+    const moved = filterDocument(doc, { defaults: { brand: "globex" } });
+    const brand = moved.$extensions[BUILDER_EXTENSION].modeGroups[0];
+    expect(brand.default).toBe("globex");
+    // The new default is the base; the old one records what it changes from it.
+    expect(brand.modes[1].overrides).toBeUndefined();
+    expect(brand.modes[0].overrides).toMatchObject({
+      brandFamily: "tangerine",
+      headingFamily: "Inter",
+    });
+    expect(readBuilderInputs(moved)).toEqual(readBuilderInputs(globex()));
+    for (const selection of combinations(readDocumentModes(doc).groups)) {
+      expect(readBuilderInputs(moved, selection)).toEqual(readBuilderInputs(doc, selection));
+    }
+    expect(themeFontsFromDocument(moved)).toEqual(themeFontsFromDocument(doc));
+  });
+
+  it("drops the media query of a mode it makes the default", () => {
+    const system = builderDoc({ ...ACME, exportDefaultMode: "system" });
+    const dark = filterDocument(system, { defaults: { theme: "dark" } });
+    // Still the Light/Dark format: dark everywhere, no longer following the OS.
+    expect(dark.$extensions[BUILDER_EXTENSION].exportDefaultMode).toBe("dark");
+    expect(dark.$extensions[BUILDER_EXTENSION].version).toBeUndefined();
+    // Light stays the default here, so dark keeps following the OS.
+    const light = filterDocument(system, { defaults: { theme: "light" } });
+    expect(light.$extensions[BUILDER_EXTENSION].exportDefaultMode).toBe("system");
   });
 
   it("names the group or mode it doesn't know", () => {

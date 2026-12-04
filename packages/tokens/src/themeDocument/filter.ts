@@ -8,11 +8,14 @@
  */
 
 import { isGroup, type Group } from "./dtcg.js";
-import { effectiveInputs, isBuilderInputKey, readBaseInputs, writeBaseInputs } from "./inputs.js";
+import { isBuilderInputKey, writeBaseInputs, type BuilderInputs } from "./inputs.js";
 import {
   BUILDER_EXTENSION,
   TOKEN_CATEGORIES,
   canonicalGroups,
+  findGroup,
+  findMode,
+  type Mode,
   type ModeGroup,
   type Selection,
   type TokenCategory,
@@ -20,6 +23,7 @@ import {
 import {
   builderExtension,
   foldedGroups,
+  readBuilderInputs,
   readDocumentModes,
   readThemeDocument,
   selectGroups,
@@ -30,49 +34,81 @@ import { pruneOrphanedPrimitives, withModes } from "./write.js";
 
 export type FilterOptions = Pick<ReadThemeOptions, "filter" | "defaults">;
 
-/**
- * Fold single-mode groups into the base: their mode's overrides become base
- * inputs, and an earlier group's override of the same input is dropped, since
- * the folded group's value used to win over it.
- */
-function foldOverrides(
-  ext: Group,
-  defaultType: unknown,
-  kept: readonly ModeGroup[],
-  folded: readonly ModeGroup[],
-): { ext: Group; groups: ModeGroup[] } {
-  const withOverrides = folded.filter((g) => Object.keys(g.modes[0]!.overrides ?? {}).length);
-  if (!withOverrides.length) return { ext, groups: [...kept] };
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-  const all = canonicalGroups([...kept, ...folded]);
-  const foldedSelection: Selection = Object.fromEntries(folded.map((g) => [g.id, g.modes[0]!.id]));
-  // The base as the folded groups leave it: the old base with their overrides.
-  const base = effectiveInputs(
-    readBaseInputs(ext, defaultType),
-    all.filter((g) => folded.includes(g)),
-    foldedSelection,
-  );
-  const rank = (g: ModeGroup) => all.indexOf(g);
-  const groups = kept.map((group) => {
-    const shadowing = new Set<string>(
-      folded
-        .filter((f) => rank(f) > rank(group))
-        .flatMap((f) => Object.keys(f.modes[0]!.overrides ?? {}).filter(isBuilderInputKey)),
+/** `mode` with `overrides`, or without the field when there are none. */
+function withOverrides(mode: Mode, overrides: Record<string, unknown>): Mode {
+  const { overrides: _, ...rest } = mode;
+  return Object.keys(overrides).length ? { ...rest, overrides } : rest;
+}
+
+/**
+ * Re-base the builder inputs on the selected defaults.
+ *
+ * A group's default carries no overrides: it is the base. A group whose
+ * default the options moved, a group folded to one mode among them, has its
+ * new default's overrides moved into the base, and each of its other modes
+ * records what it changes from that instead, the old default included.
+ *
+ * An earlier group's override of an input the new default sets is dropped, as
+ * the new default's value used to beat it. For a folded group that is exact.
+ * For a group that keeps other modes it is right wherever the new default
+ * applies and an approximation elsewhere; only the inputs are approximate,
+ * since every combination's token values are stored as they are.
+ */
+function rebaseInputs(
+  doc: Group,
+  before: readonly ModeGroup[],
+  selected: readonly ModeGroup[],
+): { ext: Group; groups: ModeGroup[] } {
+  let base = readBuilderInputs(doc) as Record<string, unknown>;
+  const groups = [...selected];
+  let changed = false;
+  groups.forEach((group, i) => {
+    if (group.default === findGroup(before, group.id)?.default) return;
+    const target = findMode(group, group.default)!;
+    const moved = Object.fromEntries(
+      Object.entries(target.overrides ?? {}).filter(([key]) => isBuilderInputKey(key)),
     );
-    if (!shadowing.size) return group;
-    return {
+    if (!Object.keys(moved).length) return;
+    changed = true;
+    const previous = base;
+    base = { ...base, ...moved };
+    groups[i] = {
       ...group,
-      modes: group.modes.map((m) => {
-        if (!m.overrides) return m;
-        const overrides = Object.fromEntries(
-          Object.entries(m.overrides).filter(([k]) => !shadowing.has(k)),
-        );
-        const { overrides: _, ...rest } = m;
-        return Object.keys(overrides).length ? { ...rest, overrides } : rest;
+      modes: group.modes.map((mode) => {
+        const own = mode.overrides ?? {};
+        const overrides: Record<string, unknown> = {};
+        for (const key of new Set([...Object.keys(own), ...Object.keys(moved)])) {
+          if (!isBuilderInputKey(key)) {
+            overrides[key] = own[key];
+            continue;
+          }
+          const value = key in own ? own[key] : previous[key];
+          if (!same(value, base[key])) overrides[key] = value;
+        }
+        return withOverrides(mode, overrides);
       }),
     };
+    for (let j = 0; j < i; j++) {
+      const earlier = groups[j]!;
+      groups[j] = {
+        ...earlier,
+        modes: earlier.modes.map((mode) =>
+          mode.overrides
+            ? withOverrides(
+                mode,
+                Object.fromEntries(
+                  Object.entries(mode.overrides).filter(([key]) => !(key in moved)),
+                ),
+              )
+            : mode,
+        ),
+      };
+    }
   });
-  return { ext: writeBaseInputs(ext, base), groups };
+  const ext = builderExtension(doc);
+  return { ext: changed ? writeBaseInputs(ext, base as BuilderInputs) : ext, groups };
 }
 
 /**
@@ -108,19 +144,14 @@ export function filterDocument(input: unknown, options: FilterOptions): Group {
     });
   }
 
-  const defaults = Object.fromEntries(selected.map((g) => [g.id, g.default]));
-  const defaultType = subtreeAt(next.type, nestingPath(tokenModes.type, defaults));
-  const ext = builderExtension(doc);
-  const foldedResult = foldOverrides(ext, defaultType, kept, folded);
+  const rebased = rebaseInputs(doc, modes.groups, selected);
   const withExt: Group = {
     ...next,
     $extensions: {
       ...(isGroup(doc.$extensions) ? doc.$extensions : {}),
-      [BUILDER_EXTENSION]: foldedResult.ext,
+      [BUILDER_EXTENSION]: rebased.ext,
     },
   };
-  return pruneOrphanedPrimitives(
-    doc,
-    withModes(withExt, canonicalGroups(foldedResult.groups), tokenModes),
-  );
+  const keptGroups = rebased.groups.filter((g) => kept.some((k) => k.id === g.id));
+  return pruneOrphanedPrimitives(doc, withModes(withExt, canonicalGroups(keptGroups), tokenModes));
 }

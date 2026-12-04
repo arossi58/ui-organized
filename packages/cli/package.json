@@ -53,6 +53,7 @@
   "devDependencies": {
     "@types/node": "^20.0.0",
     "@ui-organized/code-connect": "workspace:*",
+    "@ui-organized/tokens": "workspace:*",
     "@ui-organized/tsconfig": "workspace:*",
     "tsup": "^8.0.0",
     "typescript": "^5.4.0",

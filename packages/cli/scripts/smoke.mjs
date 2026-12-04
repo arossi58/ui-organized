@@ -23,7 +23,7 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, existsSync, lstatSync, readFileSync } from "node:fs";
+import { mkdtempSync, rmSync, existsSync, lstatSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -138,6 +138,43 @@ try {
   // A real run, so the gate covers more than argument parsing.
   const missing = attempt(bin, ["theme", join(work, "does-not-exist.zip")]);
   check("a missing bundle is reported, not swallowed", (missing.stdout + missing.stderr).length > 0 && missing.code !== 0, `exit ${missing.code}`);
+
+  // @ui-organized/tokens is a devDependency that tsup bundles in. An import of
+  // it left in dist would install fine here, where the workspace hoists it, and
+  // fail for everyone else with ERR_MODULE_NOT_FOUND.
+  const installed = join(app, "node_modules", "@ui-organized", "cli", "dist");
+  // Statements only: the next steps print `import … from '@ui-organized/react'`
+  // as advice, inside template strings.
+  const statement = /^\s*(?:import|export)\b[^`\n]*\bfrom\s*["']@ui-organized\/|\b(?:import|require)\(\s*["']@ui-organized\//m;
+  const leaked = readdirSync(installed)
+    .filter((name) => name.endsWith(".js"))
+    .filter((name) => statement.test(readFileSync(join(installed, name), "utf8")));
+  check("dist imports no @ui-organized package", leaked.length === 0, leaked.join(", "));
+  // Nor may the types: a .d.ts naming tokens' types fails to resolve for a consumer.
+  const types = readdirSync(installed).filter((name) => name.endsWith(".d.ts"));
+  const typed = types.filter((name) => readFileSync(join(installed, name), "utf8").includes("@ui-organized/"));
+  check("dist types name no @ui-organized package", types.length > 0 && typed.length === 0, typed.join(", ") || `${types.length} .d.ts`);
+
+  // Mode groups through the bin, which runs the bundled theme-document code:
+  // split the multi-mode fixture into its brands, merge them back, apply that.
+  const fixture = join(pkgRoot, "test", "fixtures", "multi-mode-theme.zip");
+  const applied = attempt(bin, ["theme", fixture, "--cwd", app, "--offline", "--check"]);
+  check(
+    "`uiorg theme` reads a theme with mode groups",
+    applied.code === 0 && applied.stdout.includes("Modes: Brand (teal*, violet) · Color (light*, dark)"),
+    `exit ${applied.code}`,
+  );
+  for (const brand of ["teal", "violet"]) {
+    attempt(bin, ["theme", fixture, "--cwd", app, "--offline", "--modes", brand, "--out", brand]);
+  }
+  const merged = attempt(bin, ["theme", "merge", join(app, "teal"), join(app, "violet"), "--group", "brand", "--names", "Teal,Violet", "--out", join(app, "merged")]);
+  check("`uiorg theme merge` merges two themes", merged.code === 0 && existsSync(join(app, "merged", "theme.css")), `exit ${merged.code}${merged.stderr ? `: ${merged.stderr.trim()}` : ""}`);
+  const reapplied = attempt(bin, ["theme", join(app, "merged"), "--cwd", app, "--offline", "--check"]);
+  check(
+    "the merged theme applies, its theme.css matching its theme.json",
+    reapplied.code === 0 && reapplied.stdout.includes("Modes: Brand (teal*, violet)") && !reapplied.stdout.includes("doesn't match"),
+    `exit ${reapplied.code}`,
+  );
 } finally {
   rmSync(work, { recursive: true, force: true });
 }
