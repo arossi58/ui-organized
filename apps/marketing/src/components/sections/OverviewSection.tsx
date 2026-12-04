@@ -1,4 +1,6 @@
 import { useState, type ComponentType } from "react";
+import { SectionHeader } from "@ui-organized/react";
+import { Section } from "@ui-organized/react-blocks";
 import { Reveal } from "../Reveal";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { OverviewCard } from "./OverviewCard";
@@ -50,51 +52,47 @@ export function OverviewSection() {
     setOpenId((current) => (current === id ? null : id));
 
   return (
-    <section className="section overview" id="overview">
-      <div className="wrap">
-        <Reveal>
-          <div className="overview__head">
-            <h2 className="overview__title">An open source design system</h2>
-          </div>
-        </Reveal>
+    <Section tone="none" padding="none" className="site-section overview" id="overview">
+      <Reveal>
+        <SectionHeader className="overview__head" title="An open source design system" />
+      </Reveal>
 
-        <div className="overview__grid">
-          {CARDS.map((card) => {
-            const open = openId === card.id;
-            const cardPanelId = `${PANEL_ID}-${card.id}`;
-            return (
-              <Reveal key={card.id} className="overview__cell">
-                <OverviewCard
-                  title={card.title}
-                  Art={card.Art}
-                  open={open}
-                  panelId={inlineDetail ? cardPanelId : PANEL_ID}
-                  onToggle={() => toggle(card.id)}
-                />
+      <div className="overview__grid">
+        {CARDS.map((card) => {
+          const open = openId === card.id;
+          const cardPanelId = `${PANEL_ID}-${card.id}`;
+          return (
+            <Reveal key={card.id} className="overview__cell">
+              <OverviewCard
+                title={card.title}
+                Art={card.Art}
+                open={open}
+                panelId={inlineDetail ? cardPanelId : PANEL_ID}
+                onToggle={() => toggle(card.id)}
+              />
 
-                {/* Mobile: each card gets its own accordion panel beneath it. */}
-                {inlineDetail && (
-                  <div
-                    id={cardPanelId}
-                    role="region"
-                    aria-label={`${card.title} details`}
-                    className={`ov-accordion${open ? " is-open" : ""}`}
-                  >
-                    <div className="ov-accordion__inner">
-                      <div className="ov-detail ov-detail--inline">
-                        <DetailBody content={DETAILS[card.id]} />
-                      </div>
+              {/* Mobile: each card gets its own accordion panel beneath it. */}
+              {inlineDetail && (
+                <div
+                  id={cardPanelId}
+                  role="region"
+                  aria-label={`${card.title} details`}
+                  className={`ov-accordion${open ? " is-open" : ""}`}
+                >
+                  <div className="ov-accordion__inner">
+                    <div className="ov-detail ov-detail--inline">
+                      <DetailBody content={DETAILS[card.id]} />
                     </div>
                   </div>
-                )}
-              </Reveal>
-            );
-          })}
-        </div>
-
-        {/* Desktop: one shared panel below the row. */}
-        {!inlineDetail && <OverviewDetail id={PANEL_ID} openId={openId} />}
+                </div>
+              )}
+            </Reveal>
+          );
+        })}
       </div>
-    </section>
+
+      {/* Desktop: one shared panel below the row. */}
+      {!inlineDetail && <OverviewDetail id={PANEL_ID} openId={openId} />}
+    </Section>
   );
 }
