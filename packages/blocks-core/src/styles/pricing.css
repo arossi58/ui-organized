@@ -64,8 +64,8 @@
 }
 
 /* The Card fills its cell, so a row of tiers shares one height and the
-   buttons at their feet line up. Two classes, to beat Card's padding classes
-   in either import order. */
+   buttons at their feet line up; the rows below line up the rest. Two
+   classes, to beat Card's padding classes in either import order. */
 .block-pricing .block-pricing__card {
   flex: 1;
   gap: var(--spacing-space-06);
@@ -158,6 +158,81 @@
   display: flex;
   flex-direction: column;
   margin-block-start: auto;
+}
+
+/* ─── rows ─────────────────────────────────────────────────────────────────
+ * Each tier, and the Card in it, is a subgrid of rows that the list shares:
+ * the header, the price, the features and the button. A row is as tall as its
+ * tallest tier, so a description that wraps to two lines moves every tier's
+ * price down with it, and the prices, the dividers and the buttons stay level
+ * along the row. Each part names its row, so a tier with no price for the
+ * period leaves that row empty rather than pulling its features up.
+ *
+ * The rows are spaced by the list's own gap (`normal` in a subgrid), which is
+ * also what separates tiers that stack. A part that no tier has gets no row,
+ * since an empty row would still cost a gap.
+ *
+ * The padding is on the parts, not the Card: Firefox leaves a subgrid's own
+ * padding out of the row sizes, so a padded Card came out 48px short of its
+ * contents. Without subgrid the Card stays the flex column above: its button
+ * at its foot, its price free.
+ */
+@supports (grid-template-rows: subgrid) {
+  .block-pricing__tier {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: normal;
+  }
+
+  .block-pricing .block-pricing__card {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+    row-gap: normal;
+    padding: 0;
+  }
+
+  .block-pricing__header,
+  .block-pricing__price,
+  .block-pricing__features,
+  .block-pricing__action {
+    padding-inline: var(--spacing-space-06);
+  }
+
+  .block-pricing__header {
+    grid-row: 1;
+    padding-block-start: var(--spacing-space-06);
+  }
+
+  .block-pricing__price {
+    grid-row: 2;
+  }
+
+  .block-pricing__features {
+    grid-row: 3;
+  }
+
+  /* The last row, however many there are. */
+  .block-pricing__action {
+    grid-row: -2;
+    margin-block-start: 0;
+    padding-block-end: var(--spacing-space-06);
+  }
+
+  .block-pricing__tiers:not(:has(.block-pricing__features)) > .block-pricing__tier,
+  .block-pricing__tiers:not(:has(.block-pricing__price)) > .block-pricing__tier {
+    grid-row: span 3;
+  }
+
+  .block-pricing__tiers:not(:has(.block-pricing__price)) .block-pricing__features {
+    grid-row: 2;
+  }
+
+  .block-pricing__tiers:not(:has(.block-pricing__price, .block-pricing__features))
+    > .block-pricing__tier {
+    grid-row: span 2;
+  }
 }
 
 /* ─── columns ──────────────────────────────────────────────────────────────

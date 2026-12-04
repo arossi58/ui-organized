@@ -459,21 +459,111 @@ storyTest(
     const cards = await page
       .locator('[data-testid="pricing-default"] .block-pricing__card')
       .evaluateAll((els) =>
-        els.map((card) => ({
-          height: Math.round(card.getBoundingClientRect().height),
-          button: Math.round(
-            card.querySelector(".block-pricing__action > *")!.getBoundingClientRect().bottom,
-          ),
-          stretched:
-            Math.round(
-              card.querySelector(".block-pricing__action > *")!.getBoundingClientRect().width,
-            ) ===
-            Math.round(card.querySelector(".block-pricing__action")!.getBoundingClientRect().width),
-        })),
+        els.map((card) => {
+          const action = card.querySelector<HTMLElement>(".block-pricing__action")!;
+          const button = action.firstElementChild!.getBoundingClientRect();
+          // The action holds the card's inline padding, so the button fills its
+          // content box rather than its border box.
+          const style = getComputedStyle(action);
+          const content =
+            action.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+          return {
+            height: Math.round(card.getBoundingClientRect().height),
+            button: Math.round(button.bottom),
+            stretched: Math.round(button.width) === Math.round(content),
+          };
+        }),
       );
     expect(new Set(cards.map((c) => c.height)).size).toBe(1);
     expect(new Set(cards.map((c) => c.button)).size).toBe(1);
     expect(cards.every((c) => c.stretched)).toBe(true);
+  },
+);
+
+/** Where each part of each plan starts and ends, relative to the tier list. */
+const tierParts = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"] .block-pricing__tiers`).evaluate((ul) => {
+    const top = ul.getBoundingClientRect().top;
+    const y = (el: Element | null, edge: "top" | "bottom" = "top") =>
+      el ? Math.round(el.getBoundingClientRect()[edge] - top) : null;
+    return [...ul.querySelectorAll(".block-pricing__card")].map((card) => ({
+      cardTop: y(card),
+      cardBottom: y(card, "bottom"),
+      descriptionHeight: Math.round(
+        card.querySelector(".block-pricing__description")!.getBoundingClientRect().height,
+      ),
+      descriptionBottom: y(card.querySelector(".block-pricing__description"), "bottom"),
+      price: y(card.querySelector(".block-pricing__price")),
+      divider: y(
+        card.querySelector(".block-pricing__features .divider, .block-pricing__features hr"),
+      ),
+      button: y(card.querySelector(".block-pricing__action > *")),
+    }));
+  });
+
+storyTest(
+  "components-blocks-pricing--default",
+  "lines up the plans' prices, dividers and buttons when their descriptions wrap differently",
+  async (page) => {
+    const block = page.locator('[data-testid="pricing-default"]');
+    for (const width of [1280, 1024]) {
+      await resize(page, width);
+      for (const period of ["Monthly", "Yearly"]) {
+        await block.getByRole("radiogroup", { name: "Billing period" }).getByText(period).click();
+        const parts = await tierParts(page, "pricing-default");
+        const at = `${width}px, ${period}`;
+        // The case this is for: at 1024px one plan's description runs a line
+        // longer than another's. (At 1280px every engine fits each on one line,
+        // and at 800px every one wraps.)
+        if (width === 1024) {
+          expect(new Set(parts.map((p) => p.descriptionHeight)).size, at).toBeGreaterThan(1);
+        }
+        for (const key of ["price", "divider", "button"] as const) {
+          expect(new Set(parts.map((p) => p[key])).size, `${at}: ${key}`).toBe(1);
+        }
+        // The longest description keeps the usual 24px above the price.
+        const longest = parts.reduce((a, b) => (b.descriptionHeight > a.descriptionHeight ? b : a));
+        expect(longest.price! - longest.descriptionBottom!, at).toBe(24);
+      }
+    }
+  },
+);
+
+storyTest(
+  "components-blocks-pricing--default",
+  "keeps stacked plans 24px apart, with their parts spaced as before",
+  async (page) => {
+    await resize(page, 390);
+    const parts = await tierParts(page, "pricing-default");
+    for (let i = 1; i < parts.length; i++) {
+      expect(parts[i]!.cardTop! - parts[i - 1]!.cardBottom!, `gap above plan ${i + 1}`).toBe(24);
+    }
+    for (const p of parts) expect(p.price! - p.descriptionBottom!).toBe(24);
+  },
+);
+
+storyTest(
+  "components-blocks-pricing--default",
+  "gives a part no plan has no row, so it leaves no gap",
+  async (page) => {
+    await resize(page, 1280);
+    // No story has plans without features, so take them out of this one. Nothing
+    // re-renders afterwards, so React never meets the missing nodes.
+    await page.evaluate(() =>
+      document
+        .querySelectorAll('[data-testid="pricing-default"] .block-pricing__features')
+        .forEach((el) => el.remove()),
+    );
+    const gaps = await page
+      .locator('[data-testid="pricing-default"] .block-pricing__card')
+      .evaluateAll((cards) =>
+        cards.map((card) => {
+          const price = card.querySelector(".block-pricing__price")!.getBoundingClientRect();
+          const action = card.querySelector(".block-pricing__action")!.getBoundingClientRect();
+          return Math.round(action.top - price.bottom);
+        }),
+      );
+    expect(gaps).toEqual([24, 24, 24]);
   },
 );
 
