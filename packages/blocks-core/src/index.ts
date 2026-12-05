@@ -13,6 +13,7 @@ import "./styles/call-to-action.css";
 import "./styles/faq.css";
 import "./styles/logo-cloud.css";
 import "./styles/testimonials.css";
+import "./styles/comparison.css";
 import "./styles/footer.css";
 import "./styles/header-nav.css";
 import "./styles/heading.css";
@@ -63,6 +64,8 @@ export {
   testimonialsColumns,
   testimonialStars,
   testimonialRating,
+  blockComparisonStyles,
+  comparisonValue,
   blockPricingStyles,
   blockSectionStyles,
   blockSplitStyles,
@@ -81,6 +84,7 @@ export {
   type BlockFaqVariants,
   type BlockLogoCloudVariants,
   type BlockTestimonialsVariants,
+  type BlockComparisonVariants,
   type BlockPricingVariants,
   type BlockSectionVariants,
   type BlockSplitVariants,

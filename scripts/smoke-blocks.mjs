@@ -107,6 +107,7 @@ check(
     ".block-faq__layout",
     ".block-logo-cloud__layout",
     ".block-testimonials__layout",
+    ".block-comparison__table",
     ".block-pricing__card",
     ".block-footer__columns",
     ".block-header-nav__toggle",
@@ -204,7 +205,7 @@ try {
   await new Promise((resolve) => setTimeout(resolve, 100));
   const doc = dom.window.document;
   const sections = [...doc.querySelectorAll("section.block-section")];
-  check("every Section renders as a section", sections.length === 11, `${sections.length} of 11`);
+  check("every Section renders as a section", sections.length === 12, `${sections.length} of 12`);
   check(
     "each around a centred inner column",
     sections.every((s) => s.firstElementChild?.matches(".block-container.block-section__inner")),
@@ -224,7 +225,7 @@ try {
   );
   check(
     "the library's components render inside",
-    doc.querySelectorAll(".section-header").length === 9 && !!doc.querySelector("button.btn"),
+    doc.querySelectorAll(".section-header").length === 10 && !!doc.querySelector("button.btn"),
   );
   const hero = doc.querySelector("section.block-hero.block-hero--center");
   const h1 = doc.querySelectorAll("h1");
@@ -336,6 +337,36 @@ try {
       reviews
         .querySelector(".carousel.block-testimonials__carousel")
         ?.getAttribute("aria-label") === "Customer reviews",
+  );
+  const compare = doc.querySelector("section.block-comparison.block-comparison--align-center");
+  const scroller = compare?.querySelector(".block-comparison__scroller");
+  const table = scroller?.querySelector("table.block-comparison__table");
+  check(
+    "a ComparisonTable is a table, its plans heading the columns and its features the rows",
+    [...(table?.querySelectorAll('thead th[scope="col"]') ?? [])]
+      .map((th) => th.textContent)
+      .join() === "Free,Pro" &&
+      [...(table?.querySelectorAll('tbody th[scope="row"]') ?? [])]
+        .map((th) => th.textContent)
+        .join() === "Projects,Exports" &&
+      table?.querySelector(".block-comparison__action a[data-block-link]")?.getAttribute("href") ===
+        "/signup?plan=pro",
+  );
+  check(
+    "with its checks and dashes in words, the marks hidden",
+    [...(table?.querySelectorAll("tbody tr:last-child td") ?? [])]
+      .map((td) => td.querySelector(".block-comparison__sr")?.textContent)
+      .join("|") === "Not included|Included" &&
+      [...(table?.querySelectorAll(".block-comparison__mark") ?? [])].every(
+        (m) => m.getAttribute("aria-hidden") === "true",
+      ),
+  );
+  check(
+    "and it scrolls in a focusable group its caption names",
+    scroller?.getAttribute("role") === "group" &&
+      scroller.getAttribute("tabindex") === "0" &&
+      doc.getElementById(scroller.getAttribute("aria-labelledby") ?? "")?.tagName === "CAPTION" &&
+      table?.caption?.textContent === "Compare plans",
   );
   const split = doc.querySelector("section.block-split.block-split--media-start");
   const layout = split?.querySelector(".block-split__layout");

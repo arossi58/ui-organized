@@ -12,11 +12,12 @@ What it holds:
 - **The class recipes**: `blockSectionStyles`, `blockContainerStyles`,
   `blockGridStyles`, `blockSplitStyles`, `blockHeroStyles`,
   `blockFeatureGridStyles`, `blockPricingStyles`, `blockMetricsStyles`,
-  `blockCallToActionStyles`, `blockFaqStyles`, `blockLogoCloudStyles`, `blockTestimonialsStyles`, `blockFooterStyles` and `blockHeaderNavStyles`, with `featureSpanClass()` for
+  `blockCallToActionStyles`, `blockFaqStyles`, `blockLogoCloudStyles`, `blockTestimonialsStyles`, `blockComparisonStyles`, `blockFooterStyles` and `blockHeaderNavStyles`, with `featureSpanClass()` for
   bento spans, `pricingColumns()` for a row of plans, `metricsColumns()` for
   a row of figures, `logoCloudColumns()` for a grid of logos and
   `testimonialsColumns()` for a grid of quotes, `testimonialStars()` and
-  `testimonialRating()` for a quote's rating, plus
+  `testimonialRating()` for a quote's rating, `comparisonValue()` for
+  whether a comparison cell is a check, a dash or text, plus
   `blockToneAttributes(tone)`, which sets `data-tone="inverse"` for the
   tokens' inverse rules.
 - **`resolveTierPrice(price, period)`**, which picks the price a pricing tier

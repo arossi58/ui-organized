@@ -1,0 +1,282 @@
+/*
+ * ComparisonTable: a heading over a table of what each plan includes.
+ *
+ *   section.block-section.block-comparison.block-comparison--align-{align}
+ *     div.block-section__inner
+ *       div.block-comparison__layout
+ *         SectionHeader (lg)                                  (if a title)
+ *         div.block-comparison__scroller[role=group][tabindex=0]
+ *           table.block-comparison__table                     (style: --block-comparison-plans)
+ *             caption.block-comparison__caption               (visually hidden; the title)
+ *             thead
+ *               tr.block-comparison__names
+ *                 td.block-comparison__corner                 (rowspan: the header's rows)
+ *                 th.block-comparison__plan[scope=col](.block-comparison__plan--highlighted)
+ *                   span.block-comparison__plan-name
+ *                   span.tag                                  (the plan's badge, if any)
+ *               tr.block-comparison__descriptions             (if a plan has one)
+ *                 td.block-comparison__plan-description
+ *               tr.block-comparison__actions                  (if a plan has one)
+ *                 td.block-comparison__action > div.block-comparison__action-inner
+ *             tbody.block-comparison__group                   (one a group)
+ *               tr.block-comparison__group-row                (if the group has a title)
+ *                 th.block-comparison__group-title[scope=rowgroup] > span
+ *                 td.block-comparison__group-cell             (empty, so a tint runs through)
+ *               tr.block-comparison__row
+ *                 th.block-comparison__feature[scope=row]
+ *                   span.block-comparison__feature-label
+ *                   span.block-comparison__feature-description   (if any)
+ *                 td.block-comparison__value(.block-comparison__value--highlighted)
+ *                   span.block-comparison__mark(--included|--excluded) > svg
+ *                   span.block-comparison__sr                 ("Included" / "Not included")
+ *         div.block-comparison__footer                        (if any)
+ *
+ * A real table, so a screen reader reads each value with its plan and its
+ * feature. The header is split into rows, names, descriptions and buttons, so
+ * the names alone head each column and the buttons line up along their row.
+ *
+ * The plan columns share the width the feature column leaves, and the table is
+ * never narrower than a feature column and a minimum per plan
+ * (`--block-comparison-plans`, which the adapter sets). Narrower than that, it
+ * scrolls sideways in its group, the feature column held at the start.
+ */
+
+.block-comparison {
+  /* What the held column paints, so the values scrolling under it are hidden:
+     the section's surface, or the page's when the section paints none. */
+  --block-comparison-surface: var(--color-surface-primary);
+  --block-comparison-highlight: var(--color-surface-secondary);
+}
+
+.block-section--subtle.block-comparison {
+  --block-comparison-surface: var(--color-surface-secondary);
+  --block-comparison-highlight: var(--color-surface-primary);
+}
+
+.block-comparison__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+}
+
+.block-comparison__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-03);
+}
+
+.block-comparison__footer > :where(p) {
+  margin: 0;
+}
+
+.block-comparison--align-center .block-comparison__footer {
+  align-items: center;
+  text-align: center;
+}
+
+/* ─── the scroller ─────────────────────────────────────────────────────── */
+
+/* Focusable, so a keyboard can scroll it; its ring is drawn inside, where the
+   section can't clip it. */
+.block-comparison__scroller {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  border-radius: var(--border-radius-06);
+}
+
+.block-comparison__scroller:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: -2px;
+}
+
+.block-comparison__table {
+  --block-comparison-plans: 3;
+  /* Two plans fit a 26rem column; three scroll below 35rem. */
+  --block-comparison-feature-size: 8rem;
+  --block-comparison-plan-size: 9rem;
+  inline-size: 100%;
+  min-inline-size: calc(
+    var(--block-comparison-feature-size) + var(--block-comparison-plans) *
+      var(--block-comparison-plan-size)
+  );
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--color-content-primary);
+}
+
+.block-comparison__caption {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ─── cells ────────────────────────────────────────────────────────────── */
+
+.block-comparison__corner,
+.block-comparison__plan,
+.block-comparison__plan-description,
+.block-comparison__action,
+.block-comparison__group-title,
+.block-comparison__group-cell,
+.block-comparison__feature,
+.block-comparison__value {
+  padding: var(--spacing-space-04);
+  font-weight: inherit;
+  text-align: center;
+  vertical-align: middle;
+}
+
+/* The feature column, held at the start as the plans scroll under it. */
+.block-comparison__corner,
+.block-comparison__group-title,
+.block-comparison__feature {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  inline-size: var(--block-comparison-feature-size);
+  background-color: var(--block-comparison-surface);
+  text-align: start;
+}
+
+/* ─── the header ───────────────────────────────────────────────────────── */
+
+/* Names start level, so a badge under one doesn't push the others down. */
+.block-comparison__plan {
+  padding-block-start: var(--spacing-space-06);
+  vertical-align: top;
+}
+
+.block-comparison__plan-name {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.block-comparison__plan > .tag {
+  margin-block-start: var(--spacing-space-02);
+}
+
+.block-comparison__plan-description {
+  padding-block-start: 0;
+  color: var(--color-content-secondary);
+  vertical-align: top;
+}
+
+/* Buttons get more of their column than text does: a label such as "Choose
+   Harvest" fills a narrow plan column. */
+.block-comparison__action {
+  padding-block-start: 0;
+  padding-block-end: var(--spacing-space-06);
+  padding-inline: var(--spacing-space-03);
+  vertical-align: bottom;
+}
+
+/* The button fills its column. */
+.block-comparison__action > .block-comparison__action-inner {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The highlighted plan's column is tinted from its name to its last value,
+   with rounded ends. */
+.block-comparison__plan--highlighted,
+.block-comparison__plan-description--highlighted,
+.block-comparison__action--highlighted,
+.block-comparison__group-cell--highlighted,
+.block-comparison__value--highlighted {
+  background-color: var(--block-comparison-highlight);
+}
+
+.block-comparison__plan--highlighted {
+  border-start-start-radius: var(--border-radius-06);
+  border-start-end-radius: var(--border-radius-06);
+}
+
+.block-comparison__group:last-of-type
+  > .block-comparison__row:last-child
+  > .block-comparison__value--highlighted {
+  border-end-start-radius: var(--border-radius-06);
+  border-end-end-radius: var(--border-radius-06);
+}
+
+/* ─── the body ─────────────────────────────────────────────────────────── */
+
+.block-comparison__group-title,
+.block-comparison__group-cell {
+  padding-block-start: var(--spacing-space-08);
+  vertical-align: bottom;
+}
+
+.block-comparison__feature,
+.block-comparison__value {
+  border-block-start: 1px solid var(--color-border-primary);
+}
+
+.block-comparison__feature-label,
+.block-comparison__feature-description {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.block-comparison__feature-description {
+  margin-block-start: var(--spacing-space-01);
+  color: var(--color-content-secondary);
+}
+
+/* Positioned, so the hidden words are clipped with their cell rather than
+   measured against the page. */
+.block-comparison__value {
+  position: relative;
+}
+
+.block-comparison__mark {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.block-comparison__mark--included {
+  color: var(--color-interactive-tertiary-default);
+}
+
+.block-comparison__mark--excluded {
+  color: var(--color-content-tertiary);
+}
+
+.block-comparison__sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ─── widths ───────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 45rem) {
+  .block-comparison__table {
+    --block-comparison-feature-size: 15rem;
+    --block-comparison-plan-size: 10rem;
+  }
+
+  .block-comparison__corner,
+  .block-comparison__plan,
+  .block-comparison__plan-description,
+  .block-comparison__group-title,
+  .block-comparison__group-cell,
+  .block-comparison__feature,
+  .block-comparison__value {
+    padding-inline: var(--spacing-space-06);
+  }
+}

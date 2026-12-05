@@ -12,7 +12,7 @@ export const pricingUsage: UsageGuide = {
   avoid: [
     {
       text: "A comparison of many features across plans, row by row.",
-      instead: ["data-table"],
+      instead: ["comparison-table"],
     },
     {
       text: "A single price in the middle of a page, next to what it buys.",
@@ -57,5 +57,9 @@ export const pricingUsage: UsageGuide = {
     },
     { slug: "card", when: "a single plan sits on its own, away from the others." },
     { slug: "feature-grid", when: "the section sets out what the product does, with no prices." },
+    {
+      slug: "comparison-table",
+      when: "the plans need comparing feature by feature, under the cards.",
+    },
   ],
 };

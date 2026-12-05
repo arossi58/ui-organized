@@ -38,6 +38,7 @@ export const COMPONENT_SLUGS = [
   "color-picker",
   "combobox",
   "command-menu",
+  "comparison-table",
   "context-menu",
   "data-table",
   "date-input",

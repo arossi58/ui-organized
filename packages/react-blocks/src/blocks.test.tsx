@@ -6,6 +6,7 @@ import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CallToAction,
+  ComparisonTable,
   Container,
   FAQ,
   FeatureGrid,
@@ -21,6 +22,8 @@ import {
   Testimonials,
 } from "./index.js";
 import type {
+  ComparisonGroup,
+  ComparisonPlan,
   FAQItem,
   FeatureItem,
   FooterColumn,
@@ -1425,6 +1428,238 @@ describe("Testimonials", () => {
       await act(async () => root!.unmount());
       host.remove();
     }
+  });
+});
+
+describe("ComparisonTable", () => {
+  const plans: ComparisonPlan[] = [
+    {
+      id: "starter",
+      name: "Starter",
+      description: "For one person",
+      action: { label: "Start free", href: "/signup" },
+    },
+    {
+      id: "team",
+      name: "Team",
+      description: "For a team that shares its work",
+      badge: "Most popular",
+      highlighted: true,
+      action: { label: "Try Team", href: "/signup?plan=team" },
+    },
+    {
+      id: "studio",
+      name: "Studio",
+      action: { label: "Talk to us", href: "/contact", intent: "tertiary" },
+    },
+  ];
+  const groups: ComparisonGroup[] = [
+    {
+      id: "basics",
+      features: [
+        {
+          id: "projects",
+          label: "Projects",
+          values: { starter: "3", team: "Unlimited", studio: "Unlimited" },
+        },
+        {
+          id: "libraries",
+          label: "Shared libraries",
+          description: "Components every project can use",
+          values: { starter: false, team: true, studio: true },
+        },
+      ],
+    },
+    {
+      id: "collaboration",
+      title: "Collaboration",
+      features: [
+        { id: "comments", label: "Comments", values: { starter: true, team: true, studio: true } },
+        { id: "sso", label: "Single sign-on", values: { studio: true } },
+      ],
+    },
+  ];
+
+  const words = (row: Element) =>
+    [...row.querySelectorAll("td")].map(
+      (td) => td.querySelector(".block-comparison__sr")?.textContent ?? td.textContent,
+    );
+
+  it("is a table of plans and features under a heading that names the section", async () => {
+    const el = await render(
+      <ComparisonTable title="Compare plans" plans={plans} groups={groups} />,
+    );
+    const section = el.querySelector("section")!;
+    expect(section.className).toBe(
+      "block-section block-section--default block-section--padding-md block-comparison block-comparison--align-center",
+    );
+    const title = section.querySelector(".section-header--lg h2")!;
+    expect(section.getAttribute("aria-labelledby")).toBe(title.querySelector("span")!.id);
+
+    // The table scrolls in a focusable group its caption names: a group, as
+    // a region would repeat the section's landmark name.
+    const region = section.querySelector(".block-comparison__scroller")!;
+    expect(region.getAttribute("role")).toBe("group");
+    expect(region.getAttribute("tabindex")).toBe("0");
+    const table = region.querySelector<HTMLTableElement>("table.block-comparison__table")!;
+    expect(table.caption!.textContent).toBe("Compare plans");
+    expect(region.getAttribute("aria-labelledby")).toBe(table.caption!.id);
+    expect(region.hasAttribute("aria-label")).toBe(false);
+    expect(table.style.getPropertyValue("--block-comparison-plans")).toBe("3");
+
+    // The names alone head the columns; descriptions and buttons have rows of their own.
+    const head = table.tHead!;
+    expect([...head.rows].map((r) => r.className)).toEqual([
+      "block-comparison__names",
+      "block-comparison__descriptions",
+      "block-comparison__actions",
+    ]);
+    expect(head.querySelector(".block-comparison__corner")!.getAttribute("rowspan")).toBe("3");
+    const columns = [...head.querySelectorAll('th[scope="col"]')];
+    expect(
+      columns.map((th) => th.querySelector(".block-comparison__plan-name")!.textContent),
+    ).toEqual(["Starter", "Team", "Studio"]);
+    expect(columns[1]!.querySelector(".tag")!.textContent).toBe("Most popular");
+    expect(words(head.rows[1]!)).toEqual(["For one person", "For a team that shares its work", ""]);
+    const buttons = [...head.rows[2]!.querySelectorAll("a")];
+    expect(buttons.map((b) => b.getAttribute("href"))).toEqual([
+      "/signup",
+      "/signup?plan=team",
+      "/contact",
+    ]);
+    expect(buttons[0]!.className).toContain("secondary");
+    expect(buttons[1]!.className).toContain("primary");
+    expect(buttons[2]!.className).toContain("tertiary");
+
+    // A body a group; a titled group heads its rows.
+    const bodies = [...table.tBodies];
+    expect(bodies).toHaveLength(2);
+    expect(bodies[0]!.querySelector('th[scope="rowgroup"]')).toBeNull();
+    expect(bodies[1]!.querySelector('th[scope="rowgroup"]')!.textContent).toBe("Collaboration");
+    expect(
+      [...table.querySelectorAll('th[scope="row"] .block-comparison__feature-label')].map(
+        (l) => l.textContent,
+      ),
+    ).toEqual(["Projects", "Shared libraries", "Comments", "Single sign-on"]);
+    expect(
+      table.querySelector('th[scope="row"] .block-comparison__feature-description')!.textContent,
+    ).toBe("Components every project can use");
+
+    // Checks and dashes are hidden marks with words beside them; text is as given.
+    const rows = [...table.querySelectorAll("tbody tr.block-comparison__row")];
+    expect(words(rows[0]!)).toEqual(["3", "Unlimited", "Unlimited"]);
+    expect(words(rows[1]!)).toEqual(["Not included", "Included", "Included"]);
+    // A plan with no value gets a dash.
+    expect(words(rows[3]!)).toEqual(["Not included", "Not included", "Included"]);
+    const marks = [...rows[1]!.querySelectorAll(".block-comparison__mark")];
+    expect(marks.map((m) => m.getAttribute("aria-hidden"))).toEqual(["true", "true", "true"]);
+    expect(marks.map((m) => m.className)).toEqual([
+      "block-comparison__mark block-comparison__mark--excluded",
+      "block-comparison__mark block-comparison__mark--included",
+      "block-comparison__mark block-comparison__mark--included",
+    ]);
+
+    // The highlighted plan's column is tinted from its name to its last value.
+    expect(
+      [...table.querySelectorAll("[class*='--highlighted']")].map((c) =>
+        [...(c.parentElement as HTMLTableRowElement).cells].indexOf(c as HTMLTableCellElement),
+      ),
+    ).toEqual([2, 1, 1, 2, 2, 2, 2, 2]);
+  });
+
+  it("names its checks and dashes as it is told, and its group by label without a title", async () => {
+    const el = await render(
+      <ComparisonTable
+        aria-label="Plans"
+        label="Every plan side by side"
+        includedLabel="Yes"
+        excludedLabel="No"
+        align="start"
+        plans={plans.map(({ description: _d, action: _a, ...plan }) => plan)}
+        groups={groups}
+      />,
+    );
+    const section = el.querySelector("section")!;
+    expect(section.getAttribute("aria-label")).toBe("Plans");
+    expect(section.hasAttribute("aria-labelledby")).toBe(false);
+    expect(section.querySelector(".section-header")).toBeNull();
+    expect(section.className).toContain("block-comparison--align-start");
+    const region = section.querySelector(".block-comparison__scroller")!;
+    expect(region.getAttribute("aria-label")).toBe("Every plan side by side");
+    expect(region.hasAttribute("aria-labelledby")).toBe(false);
+    const table = region.querySelector("table")!;
+    expect(table.caption).toBeNull();
+    // No descriptions and no buttons: the names are the whole header.
+    expect(table.tHead!.rows).toHaveLength(1);
+    expect(table.querySelector(".block-comparison__corner")!.getAttribute("rowspan")).toBe("1");
+    expect(words(table.querySelectorAll("tr.block-comparison__row")[1]!)).toEqual([
+      "No",
+      "Yes",
+      "Yes",
+    ]);
+  });
+
+  it("takes a caption of its own, a footer, tone and a ref", async () => {
+    const ref = createRef<HTMLElement>();
+    const el = await render(
+      <ComparisonTable
+        ref={ref}
+        tone="subtle"
+        title="Compare plans"
+        caption="What each plan includes"
+        plans={plans}
+        groups={groups}
+        footer={<p>Prices exclude tax.</p>}
+      />,
+    );
+    const section = el.querySelector("section")!;
+    expect(ref.current).toBe(section);
+    expect(section.className).toContain("block-section--subtle");
+    expect(section.querySelector("caption")!.textContent).toBe("What each plan includes");
+    expect(section.querySelector(".block-comparison__footer")!.textContent).toBe(
+      "Prices exclude tax.",
+    );
+    // The footer follows the table.
+    expect(
+      [...section.querySelector(".block-comparison__layout")!.children].map((c) => c.className),
+    ).toEqual([
+      "section-header section-header--lg section-header--center",
+      "block-comparison__scroller",
+      "block-comparison__footer",
+    ]);
+  });
+
+  it("renders actions through renderLink, chaining both click handlers", async () => {
+    const own = vi.fn();
+    const onClick = vi.fn();
+    const el = await render(
+      <ComparisonTable
+        title="Compare plans"
+        plans={[{ id: "team", name: "Team", action: { label: "Try Team", onClick } }]}
+        groups={groups}
+        renderLink={(link) => (
+          <button type="button" data-label={String(link.label)} onClick={own} />
+        )}
+      />,
+    );
+    const button = el.querySelector<HTMLButtonElement>(".block-comparison__action button")!;
+    expect(button.dataset.label).toBe("Try Team");
+    await act(async () => button.click());
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(own).toHaveBeenCalledTimes(1);
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    const ui = <ComparisonTable title="Compare plans" plans={plans} groups={groups} />;
+    host = document.createElement("div");
+    host.innerHTML = renderToString(ui);
+    document.body.appendChild(host);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    await act(async () => {
+      hydrateRoot(host, ui);
+    });
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
   });
 });
 

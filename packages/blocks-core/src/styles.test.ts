@@ -16,6 +16,8 @@ import {
   testimonialRating,
   testimonialsColumns,
   testimonialStars,
+  blockComparisonStyles,
+  comparisonValue,
   blockPricingStyles,
   blockSectionStyles,
   blockSplitStyles,
@@ -151,6 +153,28 @@ describe("block class contract", () => {
     expect(testimonialStars(Number.NaN)).toHaveLength(5);
     // The words agree with the stars.
     expect([4.5, 4.4, 9, -1].map((r) => testimonialRating(r, 5))).toEqual([5, 4, 5, 0]);
+  });
+
+  it("defaults a comparison table to a centred heading", () => {
+    expect(blockComparisonStyles()).toBe("block-comparison block-comparison--align-center");
+    expect(blockComparisonStyles({ align: "start" })).toBe(
+      "block-comparison block-comparison--align-start",
+    );
+  });
+
+  it("draws true as a check, false or nothing as a dash, and anything else as it is", () => {
+    expect([true, false, null, undefined].map(comparisonValue)).toEqual([
+      "included",
+      "excluded",
+      "excluded",
+      "excluded",
+    ]);
+    expect(["10 GB", 0, "", { type: "span" }].map(comparisonValue)).toEqual([
+      "content",
+      "content",
+      "content",
+      "content",
+    ]);
   });
 
   it("defaults an FAQ to the stacked layout", () => {

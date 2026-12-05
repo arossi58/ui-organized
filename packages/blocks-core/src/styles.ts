@@ -330,6 +330,34 @@ export function testimonialRating(rating: number, max = 5): number {
 }
 
 /**
+ * A ComparisonTable's root, on top of the section classes: whether the heading
+ * centres or starts at the edge. The table itself always fills the column.
+ */
+export const blockComparisonStyles = cva("block-comparison", {
+  variants: {
+    align: {
+      center: "block-comparison--align-center",
+      start: "block-comparison--align-start",
+    },
+  },
+  defaultVariants: { align: "center" },
+});
+
+export type BlockComparisonVariants = VariantProps<typeof blockComparisonStyles>;
+
+/**
+ * How a ComparisonTable draws one plan's value for a feature: `true` is a
+ * check (`included`); `false`, or no value at all, is a dash (`excluded`); and
+ * anything else, such as "10 GB" or "Unlimited", is shown as it is
+ * (`content`).
+ */
+export function comparisonValue(value: unknown): "included" | "excluded" | "content" {
+  if (value === true) return "included";
+  if (value === false || value == null) return "excluded";
+  return "content";
+}
+
+/**
  * A Footer's root, on top of the section classes: columns of links under
  * headings beside the brand, one row of links above a legal row, or
  * everything on one row.
