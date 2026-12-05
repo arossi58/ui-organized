@@ -2,12 +2,12 @@
 
 Marketing sections built from the component library: a section band, a centred
 column, a grid, a split section, a hero, a feature grid, pricing, metrics, a
-footer and a header nav. One core and, for now, one adapter:
+call to action, an FAQ, a logo cloud, testimonials, a footer and a header nav. One core and, for now, one adapter:
 
-| Package                      | What it holds                                                                                                                                                                                                                                                                                                                                                                                                           |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@ui-organized/blocks-core`  | The whole stylesheet, the class recipes (`blockSectionStyles`, `blockContainerStyles`, `blockGridStyles`, `blockSplitStyles`, `blockHeroStyles`, `blockFeatureGridStyles`, `featureSpanClass`, `blockPricingStyles`, `pricingColumns`, `blockMetricsStyles`, `metricsColumns`, `blockFooterStyles`, `blockHeaderNavStyles`), `resolveTierPrice`, the breakpoints, widths and hooks, and the shared types. No framework. |
-| `@ui-organized/react-blocks` | `Section`, `Container`, `Grid`, `SplitSection`, `Hero`, `FeatureGrid`, `Pricing`, `Metrics`, `Footer`, `HeaderNav`.                                                                                                                                                                                                                                                                                                     |
+| Package                      | What it holds                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@ui-organized/blocks-core`  | The whole stylesheet, the class recipes (`blockSectionStyles`, `blockContainerStyles`, `blockGridStyles`, `blockSplitStyles`, `blockHeroStyles`, `blockFeatureGridStyles`, `featureSpanClass`, `blockPricingStyles`, `pricingColumns`, `blockMetricsStyles`, `metricsColumns`, `blockCallToActionStyles`, `blockFaqStyles`, `blockLogoCloudStyles`, `logoCloudColumns`, `blockTestimonialsStyles`, `testimonialsColumns`, `testimonialStars`, `testimonialRating`, `blockFooterStyles`, `blockHeaderNavStyles`), `resolveTierPrice`, the breakpoints, widths and hooks, and the shared types. No framework. |
+| `@ui-organized/react-blocks` | `Section`, `Container`, `Grid`, `SplitSection`, `Hero`, `FeatureGrid`, `Pricing`, `Metrics`, `CallToAction`, `FAQ`, `LogoCloud`, `Testimonials`, `Footer`, `HeaderNav`.                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 Both are in the 6.x lockstep: the `fixed` group in `.changeset/config.json`.
 The Svelte, Vue and Angular ports are board card B1. Until then, each block's
@@ -28,8 +28,9 @@ import "@ui-organized/react-blocks/styles"; // after the component styles
   `block-section` size container and every `.block-container` is a
   `block-content` one. Rules step at named `@container` queries only, at
   `BLOCK_BREAKPOINTS`: sm 30rem, md 45rem, lg 60rem. `layout.test.ts` rejects
-  `@media` and any other width. That is what gives the docs' 390px Mobile stage
-  and the 340px usage cards the narrow layout.
+  any other width, and every `@media` query but `prefers-reduced-motion`, which
+  a moving block (the Testimonials marquee) must honour. That is what gives the
+  docs' 390px Mobile stage and the 340px usage cards the narrow layout.
 - **A section can't query itself**, so padding lives on its inner column
   (`.block-section__inner`), which is a `block-content` container too.
 - **Nor can a Container**, and a bare one between sections has no container

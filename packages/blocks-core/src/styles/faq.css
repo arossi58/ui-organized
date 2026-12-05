@@ -1,0 +1,83 @@
+/*
+ * FAQ: a heading over a list of questions, each opening on its answer.
+ *
+ *   section.block-section.block-faq.block-faq--{layout}
+ *     div.block-section__inner
+ *       div.block-faq__layout
+ *         div.block-faq__intro
+ *           SectionHeader (lg)
+ *           div.block-faq__actions          (if any)
+ *         div.block-faq__body
+ *           div.accordion.block-faq__list   (each question an h3 holding its button)
+ *           div.block-faq__footer           (if any)
+ *
+ * `stacked` centres the heading over the list, and keeps the list to a
+ * reading width. `split` puts the heading beside the list once the inner
+ * column is 45rem wide: in two fifths of the row, then a third from 60rem, so
+ * a heading in a narrow page still has room to wrap. Narrower, it stacks at
+ * the start edge.
+ *
+ * The intro and the body are `block-content` containers of their own, so a
+ * heading in a third of the row steps against that third, not the section.
+ */
+
+.block-faq__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-space-08);
+}
+
+.block-faq__intro,
+.block-faq__body {
+  container: block-content / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-06);
+  min-inline-size: 0;
+}
+
+.block-faq__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-03);
+}
+
+/* A boxed list, a card per question (`separated`) or one box (`bordered`),
+   draws no fill of its own. On a subtle band it takes the primary surface, so
+   it stands apart from the band as a CallToAction's card does. */
+.block-section--subtle.block-faq .accordion--separated .accordion__item,
+.block-section--subtle.block-faq .accordion--bordered {
+  background-color: var(--color-surface-primary);
+}
+
+/* ─── stacked ──────────────────────────────────────────────────────────── */
+
+.block-faq--stacked .block-faq__actions {
+  justify-content: center;
+}
+
+.block-faq--stacked .block-faq__body {
+  inline-size: 100%;
+  max-inline-size: 48rem;
+  margin-inline: auto;
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 45rem) {
+  .block-faq__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  .block-faq--split .block-faq__layout {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+  }
+}
+
+@container block-content (min-width: 60rem) {
+  .block-faq--split .block-faq__layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}

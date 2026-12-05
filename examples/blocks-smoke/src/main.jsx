@@ -1,16 +1,20 @@
 import { createRoot } from "react-dom/client";
 import { Button, SectionHeader } from "@ui-organized/react";
 import {
+  CallToAction,
   Container,
+  FAQ,
   FeatureGrid,
   Footer,
   Grid,
   HeaderNav,
   Hero,
+  LogoCloud,
   Metrics,
   Pricing,
   Section,
   SplitSection,
+  Testimonials,
 } from "@ui-organized/react-blocks";
 // The documented import order: tokens, the component library's styles, then
 // the blocks'. The third resolves through @ui-organized/react-blocks' `exports`
@@ -39,6 +43,15 @@ createRoot(document.getElementById("root")).render(
         description="Sections that follow your theme."
         actions={<Button>Get started</Button>}
         media={<img src="/screen.png" alt="The product" width={1600} height={900} />}
+      />
+      <LogoCloud
+        variant="marquee"
+        align="start"
+        title="Used by"
+        logos={["Ottermill", "Quillworks", "Tidewell"].map((name) => ({
+          name,
+          logo: <svg viewBox="0 0 96 32" width={96} height={32} />,
+        }))}
       />
       <FeatureGrid
         variant="cards"
@@ -102,6 +115,44 @@ createRoot(document.getElementById("root")).render(
             price: { month: { amount: "$10" }, year: { amount: "$8" } },
             features: ["Ten projects", "Exports"],
             action: { label: "Choose Pro", href: "/signup?plan=pro" },
+          },
+        ]}
+      />
+      <CallToAction
+        variant="card"
+        align="start"
+        title="Start today"
+        actions={<Button>Create an account</Button>}
+      />
+      <FAQ
+        layout="split"
+        title="Questions"
+        defaultOpen={["trial"]}
+        items={[
+          { id: "trial", question: "Is there a trial?", answer: "Thirty days." },
+          { id: "cancel", question: "Can I cancel?", answer: "At any time." },
+        ]}
+      />
+      <Testimonials
+        variant="carousel"
+        perSlide={2}
+        title="What teams say"
+        label="Customer reviews"
+        items={[
+          {
+            quote: "We shipped a month early.",
+            author: { name: "Rowan Hale", description: "Design lead, Ottermill" },
+            rating: 5,
+          },
+          {
+            quote: "Our handoffs got quieter.",
+            author: { name: "Iris Okafor", description: "Engineer, Tidewell" },
+            rating: 4,
+          },
+          {
+            quote: "Dark mode took an afternoon.",
+            author: { name: "Sam Whitby", description: "Founder, Larkspur" },
+            rating: 5,
           },
         ]}
       />

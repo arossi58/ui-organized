@@ -17,7 +17,7 @@ export const footerUsage: UsageGuide = {
     },
     {
       text: "A last call to action at the end of a page, above the footer.",
-      instead: ["split-section", "section"],
+      instead: ["call-to-action"],
     },
   ],
   guidance: [

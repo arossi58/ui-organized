@@ -31,6 +31,7 @@ import { splitSectionExamples } from "./split-section";
 import { heroExamples } from "./hero";
 import { featureGridExamples } from "./feature-grid";
 import { metricsExamples } from "./metrics";
+import { callToActionExamples } from "./call-to-action";
 import { pricingExamples } from "./pricing";
 import { footerExamples } from "./footer";
 import { headerNavExamples } from "./header-nav";
@@ -91,12 +92,15 @@ import { pinInputExamples } from "./pin-input";
 import { tagsInputExamples } from "./tags-input";
 import { editableExamples } from "./editable";
 import { emptyStateExamples } from "./empty-state";
+import { faqExamples } from "./faq";
 import { featuredIconExamples } from "./featured-icon";
 import { ratingGroupExamples } from "./rating-group";
 import { angleSliderExamples } from "./angle-slider";
 import { colorPickerExamples } from "./color-picker";
 import { signaturePadExamples } from "./signature-pad";
 import { listboxExamples } from "./listbox";
+import { logoCloudExamples } from "./logo-cloud";
+import { testimonialsExamples } from "./testimonials";
 import { treeViewExamples } from "./tree-view";
 import { dataTableExamples } from "./data-table";
 import { stepsExamples } from "./steps";
@@ -138,6 +142,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   hero: heroExamples,
   "feature-grid": featureGridExamples,
   metrics: metricsExamples,
+  "call-to-action": callToActionExamples,
   pricing: pricingExamples,
   footer: footerExamples,
   "header-nav": headerNavExamples,
@@ -198,12 +203,15 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "tags-input": tagsInputExamples,
   editable: editableExamples,
   "empty-state": emptyStateExamples,
+  faq: faqExamples,
   "featured-icon": featuredIconExamples,
   "rating-group": ratingGroupExamples,
   "angle-slider": angleSliderExamples,
   "color-picker": colorPickerExamples,
   "signature-pad": signaturePadExamples,
   listbox: listboxExamples,
+  "logo-cloud": logoCloudExamples,
+  testimonials: testimonialsExamples,
   "tree-view": treeViewExamples,
   "data-table": dataTableExamples,
   steps: stepsExamples,

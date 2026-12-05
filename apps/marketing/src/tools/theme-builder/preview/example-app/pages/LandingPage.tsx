@@ -1,38 +1,37 @@
 import { useRef, useState, type FormEvent } from "react";
 import {
-  Accordion,
-  AvatarLabel,
   Button,
-  Carousel,
   Icon,
   Input,
-  Marquee,
   SectionFooter,
   SectionHeader,
   Tabs,
   Tag,
   VideoEmbed,
   useToastManager,
-  type AccordionItem,
-  type CarouselSlide,
-  type MarqueeItem,
   type TabItem,
 } from "@ui-organized/react";
 import {
-  Container,
+  CallToAction,
+  FAQ,
   FeatureGrid,
   Footer,
   Grid,
   HeaderNav,
   Hero,
+  LogoCloud,
   Metrics,
   Pricing,
   Section,
   SplitSection,
+  Testimonials,
+  type FAQItem,
   type FooterColumn,
   type HeaderNavItem,
+  type LogoCloudItem,
   type PricingPeriod,
   type PricingTier,
+  type TestimonialItem,
 } from "@ui-organized/react-blocks";
 import { useBuilderStore } from "../../../state/themeState";
 import { useAppIcon, type AppIcon } from "../icons";
@@ -46,8 +45,8 @@ import styles from "./LandingPage.module.css";
  * or opens another of Mossway's pages in the app.
  *
  * Built from the design system's blocks, the way a team would build it: a
- * HeaderNav, a Hero, a FeatureGrid, Pricing, two SplitSections and a Footer,
- * with plain Sections for the parts no block covers. What is left in the CSS
+ * HeaderNav, a Hero, a LogoCloud, a SplitSection, Metrics, a FeatureGrid,
+ * Pricing, an FAQ, a CallToAction and a Footer, with plain Sections for the parts no block covers. What is left in the CSS
  * module is Mossway's own: its wordmark, the hero art, the tour's app screens.
  */
 
@@ -96,7 +95,7 @@ type SectionId = "top" | "film" | "features" | "tour" | "pricing" | "reviews" | 
 
 // ─── Content ──────────────────────────────────────────────────────────────────
 
-const PRESS: MarqueeItem[] = [
+const PRESS: LogoCloudItem[] = [
   { id: "counter", name: "The Counter", look: "serif" },
   { id: "greenhouse", name: "Greenhouse Weekly", look: "bold" },
   { id: "kitchen", name: "Kitchen & Co.", look: "caps" },
@@ -108,7 +107,8 @@ const PRESS: MarqueeItem[] = [
   { id: "tabletop", name: "Tabletop", look: "caps" },
 ].map(({ id, name, look }) => ({
   id,
-  content: (
+  name,
+  logo: (
     <span className={styles.pressMark} data-look={look}>
       {name}
     </span>
@@ -224,78 +224,99 @@ const TIERS: PricingTier[] = PLANS.map((plan) => ({
   action: { label: `Choose ${plan.name}` },
 }));
 
-const TESTIMONIALS: { customerId: string; quote: string; owns: string }[] = [
+const TESTIMONIALS: { customerId: string; quote: string; owns: string; rating: number }[] = [
   {
     customerId: "c03",
     quote:
       "I haven't bought a plastic clamshell of basil since 2023. The Pod sits by the kettle and I cut from it most nights.",
     owns: "Pod 2 owner since 2023",
+    rating: 5,
   },
   {
     customerId: "c01",
     quote:
       "Our flat gets almost no sun from October to March. The light schedule kept us in mint and chives right through a Leeds winter.",
     owns: "Pod 2 owner since 2024",
+    rating: 5,
   },
   {
     customerId: "c06",
     quote:
       "The app told me the tank was low while I was away for a week. My neighbour topped it up and we came home to a jungle.",
     owns: "Pod Max owner",
+    rating: 5,
   },
   {
     customerId: "c09",
     quote: "The chili pods are the real deal. Six Padróns ripened in the same week and I fried the lot in one go.",
     owns: "Pod Max owner",
+    rating: 4,
   },
   {
     customerId: "c12",
     quote:
       "I bought it for herbs and ended up growing all our salad leaves. The Harvest plan means I never think about reordering.",
     owns: "Harvest plan member",
+    rating: 5,
   },
   {
     customerId: "c05",
     quote: "Honestly the nicest-looking thing on my counter. Guests always ask about it, then they ask for the basil.",
     owns: "Pod Max owner",
+    rating: 5,
   },
 ];
 
-const FAQ: AccordionItem[] = [
+/** Each review under the customer who wrote it: their photo, where they grow, and what they own. */
+const REVIEWS: TestimonialItem[] = TESTIMONIALS.map((t) => {
+  const customer = CUSTOMERS.find((c) => c.id === t.customerId)!;
+  return {
+    id: t.customerId,
+    quote: t.quote,
+    rating: t.rating,
+    author: {
+      name: customer.name,
+      avatar: personPhoto(customer.id),
+      description: `${customer.city}, ${customer.country}. ${t.owns}`,
+    },
+  };
+});
+
+const QUESTIONS: FAQItem[] = [
   {
-    value: "harvest",
-    title: "How long until my first harvest?",
-    content:
+    id: "harvest",
+    question: "How long until my first harvest?",
+    answer:
       "Most herbs are ready in three to four weeks and salad greens in about four. Chili peppers take around twelve weeks to fruit. The app counts down to each pod's first harvest.",
   },
   {
-    value: "experience",
-    title: "Do I need any gardening experience?",
-    content:
+    id: "experience",
+    question: "Do I need any gardening experience?",
+    answer:
       "None at all. Pods arrive seeded and fed, the light runs itself, and the app tells you when to top up the tank and when to trim.",
   },
   {
-    value: "holiday",
-    title: "What happens when I go away?",
-    content:
+    id: "holiday",
+    question: "What happens when I go away?",
+    answer:
       "A full tank lasts about two weeks. For longer trips, turn on Holiday mode and the light dims to slow growth, so nothing bolts before you're back.",
   },
   {
-    value: "seeds",
-    title: "Can I grow my own seeds?",
-    content:
+    id: "seeds",
+    question: "Can I grow my own seeds?",
+    answer:
       "Yes. Put your seeds in an empty grow sponge and choose \"My own seeds\" in the app, which sets a general light schedule. Results vary by variety.",
   },
   {
-    value: "plan",
-    title: "Can I pause or cancel a seed pod plan?",
-    content:
+    id: "plan",
+    question: "Can I pause or cancel a seed pod plan?",
+    answer:
       "Any time, from the app or your account. Changes made before the first of the month apply to your next box.",
   },
   {
-    value: "shipping",
-    title: "Do you ship outside the US?",
-    content:
+    id: "shipping",
+    question: "Do you ship outside the US?",
+    answer:
       "We ship to the US, Canada, the UK, the EU and Australia. Duties are included at checkout, so there is nothing to pay on delivery.",
   },
 ];
@@ -611,36 +632,6 @@ export function LandingPage() {
     },
   ];
 
-  // Two reviews to a slide, side by side where there is room, so the carousel pages through three.
-  const reviewSlides: CarouselSlide[] = [0, 2, 4].map((start) => ({
-    id: `reviews-${start}`,
-    content: (
-      <Grid columns={2}>
-        {TESTIMONIALS.slice(start, start + 2).map((t) => {
-          const customer = CUSTOMERS.find((c) => c.id === t.customerId)!;
-          return (
-            <figure key={t.customerId} className={styles.quote}>
-              <span className={styles.quoteMark} aria-hidden="true">
-                <Icon name={icon("quote")} size={20} />
-              </span>
-              <blockquote className={styles.quoteText}>
-                <p>{t.quote}</p>
-              </blockquote>
-              <figcaption>
-                <AvatarLabel
-                  name={customer.name}
-                  src={personPhoto(customer.id)}
-                  description={`${customer.city}, ${customer.country}. ${t.owns}`}
-                  size="md"
-                />
-              </figcaption>
-            </figure>
-          );
-        })}
-      </Grid>
-    ),
-  }));
-
   return (
     <div className={styles.landing} ref={rootRef}>
       <HeaderNav
@@ -696,26 +687,14 @@ export function LandingPage() {
         </ul>
       </Hero>
 
-      {/* A bare Container, not a Section: the strip has no band of its own, and its
-          gutter steps with the sections' around it. */}
-      <Container render={<section />} aria-labelledby="landing-press">
-        <div className={styles.press}>
-          <h2 id="landing-press" className={styles.pressLabel}>
-            As seen in
-          </h2>
-          <Marquee className={styles.marquee} items={PRESS} speed={32} spacing="var(--spacing-space-12)" pauseOnInteraction />
-        </div>
-      </Container>
+      <LogoCloud variant="marquee" align="start" padding="sm" title="As seen in" logos={PRESS} speed={32} />
 
-      <Section data-section="film">
-        <div className={styles.stack}>
-          <SectionHeader
-            size="lg"
-            align="center"
-            title="See it grow in 60 seconds"
-            description="Four weeks of Genovese basil, from seed to first harvest, filmed on one Pod Max in a Leeds kitchen."
-          />
-          {/* Click-to-load: the poster is a still, and its caption steps aside once the film plays. */}
+      <SplitSection
+        data-section="film"
+        title="See it grow in 60 seconds"
+        description="Four weeks of Genovese basil, from seed to first harvest, filmed on one Pod Max in a Leeds kitchen."
+        media={
+          /* Click-to-load: the poster is a still, and its caption steps aside once the film plays. */
           <div className={styles.film} onClickCapture={() => setPlayed(true)}>
             <VideoEmbed
               className={styles.filmEmbed}
@@ -731,8 +710,8 @@ export function LandingPage() {
               </div>
             )}
           </div>
-        </div>
-      </Section>
+        }
+      />
 
       <Metrics
         data-section="numbers"
@@ -808,21 +787,22 @@ export function LandingPage() {
         }
       />
 
-      <Section data-section="reviews">
-        <div className={styles.stack}>
-          <SectionHeader
-            size="lg"
-            title="Growing in kitchens from Leeds to Melbourne"
-            description={`Rated ${GARDEN_RATING.toFixed(1)} out of 5 across ${GARDEN_REVIEWS.toLocaleString("en-US")} reviews of Pod 2 and Pod Max.`}
-          />
-          <Carousel label="Customer reviews" slides={reviewSlides} spacing="var(--spacing-space-06)" />
-        </div>
-      </Section>
-
-      <SplitSection
-        data-section="faq"
-        tone="subtle"
+      {/* Two reviews to a slide, side by side where there is room, so the carousel pages through three. */}
+      <Testimonials
+        data-section="reviews"
+        variant="carousel"
+        perSlide={2}
         align="start"
+        title="Growing in kitchens from Leeds to Melbourne"
+        description={`Rated ${GARDEN_RATING.toFixed(1)} out of 5 across ${GARDEN_REVIEWS.toLocaleString("en-US")} reviews of Pod 2 and Pod Max.`}
+        label="Customer reviews"
+        items={REVIEWS}
+      />
+
+      <FAQ
+        data-section="faq"
+        layout="split"
+        tone="subtle"
         title="Questions, answered"
         description="The things people ask before their first harvest. Still wondering about something? The help centre has the rest."
         actions={
@@ -830,14 +810,19 @@ export function LandingPage() {
             Visit the help centre
           </Button>
         }
-        media={<Accordion items={FAQ} variant="separated" multiple={false} defaultValue={["harvest"]} />}
+        items={QUESTIONS}
+        accordionVariant="separated"
+        multiple={false}
+        defaultOpen={["harvest"]}
       />
 
-      <SplitSection
+      <CallToAction
+        data-section="newsletter"
         tone="inverse"
+        align="start"
         title="Grow notes, once a month"
         description="Seasonal planting guides, new pod varieties and the odd recipe. One email a month, and one click to leave."
-        media={
+        form={
           <form className={styles.signup} onSubmit={subscribe} noValidate>
             <Input
               className={styles.signupInput}

@@ -9,6 +9,10 @@ import "./styles/hero.css";
 import "./styles/feature-grid.css";
 import "./styles/pricing.css";
 import "./styles/metrics.css";
+import "./styles/call-to-action.css";
+import "./styles/faq.css";
+import "./styles/logo-cloud.css";
+import "./styles/testimonials.css";
 import "./styles/footer.css";
 import "./styles/header-nav.css";
 import "./styles/heading.css";
@@ -28,6 +32,12 @@ export {
   type BlockGridGap,
   type BlockMediaPosition,
   type BlockMetricsVariant,
+  type BlockCallToActionVariant,
+  type BlockFaqLayout,
+  type BlockLogoCloudColumns,
+  type BlockLogoCloudVariant,
+  type BlockTestimonialsColumns,
+  type BlockTestimonialsVariant,
   type BlockPadding,
   type BlockTone,
   type BlockWidth,
@@ -45,6 +55,14 @@ export {
   blockHeaderNavStyles,
   blockHeroStyles,
   blockMetricsStyles,
+  blockCallToActionStyles,
+  blockFaqStyles,
+  blockLogoCloudStyles,
+  logoCloudColumns,
+  blockTestimonialsStyles,
+  testimonialsColumns,
+  testimonialStars,
+  testimonialRating,
   blockPricingStyles,
   blockSectionStyles,
   blockSplitStyles,
@@ -59,6 +77,10 @@ export {
   type BlockHeaderNavVariants,
   type BlockHeroVariants,
   type BlockMetricsVariants,
+  type BlockCallToActionVariants,
+  type BlockFaqVariants,
+  type BlockLogoCloudVariants,
+  type BlockTestimonialsVariants,
   type BlockPricingVariants,
   type BlockSectionVariants,
   type BlockSplitVariants,

@@ -1,0 +1,276 @@
+/*
+ * Testimonials: a heading over what customers say, each quote with who said it.
+ *
+ *   section.block-section.block-testimonials.block-testimonials--{variant}.block-testimonials--align-{align}
+ *     div.block-section__inner
+ *       div.block-testimonials__layout
+ *         SectionHeader (lg)                                  (if a title)
+ *         ul.block-grid.block-testimonials__list > li.block-testimonials__item   (grid)
+ *         div.carousel.block-testimonials__carousel           (carousel: a slide a group)
+ *           div.block-testimonials__slide.block-testimonials__slide--{n}
+ *         div.block-testimonials__track                       (marquee)
+ *           div.block-testimonials__controls                  (the pause button)
+ *           div.marquee.block-testimonials__marquee
+ *         div.block-testimonials__featured                    (featured)
+ *         div.block-testimonials__footer                      (if any)
+ *
+ *   and each quote, in a Card (div.card.block-testimonials__card) or alone:
+ *
+ *   figure.block-testimonial(.block-testimonial--featured)
+ *     div.block-testimonial__logo                             (if any)
+ *     div.block-testimonial__rating                           (if any: stars, and the rating in words)
+ *     blockquote.block-testimonial__quote
+ *     figcaption.block-testimonial__author                    (an AvatarLabel)
+ *
+ * The grid is one column, two from 45rem, and three from 60rem when it has
+ * them: a quote needs a reading width, so it steps later than Grid does. A
+ * carousel slide with two or three quotes steps the same way. A featured
+ * quote, or a carousel's one to a slide, is set large with no card.
+ *
+ * A marquee can be paused from its button, and pauses while hovered. For
+ * readers who prefer less motion it does not move at all, so its quotes wrap
+ * into rows instead, where every one can be read.
+ */
+
+.block-testimonials__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+}
+
+.block-testimonials__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-03);
+}
+
+.block-testimonials__footer > :where(p) {
+  margin: 0;
+}
+
+.block-testimonials--align-center .block-testimonials__footer {
+  align-items: center;
+  text-align: center;
+}
+
+/* ─── a quote ──────────────────────────────────────────────────────────── */
+
+.block-testimonial {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-space-06);
+  margin: 0;
+  padding: var(--spacing-space-06);
+  text-align: start;
+}
+
+.block-testimonial__logo {
+  display: flex;
+  color: var(--color-content-secondary);
+}
+
+.block-testimonial__logo :where(img, svg) {
+  display: block;
+  inline-size: auto;
+  max-inline-size: 100%;
+  block-size: var(--spacing-space-08);
+}
+
+/* Positioned, so the rating's hidden words are clipped with the slide they
+   are in. Otherwise their containing block is outside the carousel's
+   scroller, and a slide off to the side widens the whole page. */
+.block-testimonial__rating {
+  position: relative;
+  display: flex;
+}
+
+.block-testimonial__stars {
+  display: inline-flex;
+  gap: var(--spacing-space-01);
+}
+
+/* Icons are stroked outlines; a filled star fills its shapes with its stroke
+   colour, as RatingGroup's do. An empty star keeps the outline. */
+.block-testimonial__star {
+  color: var(--color-interactive-inactive-02);
+}
+
+.block-testimonial__star--filled {
+  color: var(--color-interactive-primary-default);
+}
+
+.block-testimonial__star--filled svg * {
+  fill: currentColor;
+}
+
+.block-testimonial__sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The quote takes the room, so the people line up along a row of cards. */
+.block-testimonial__quote {
+  flex: 1;
+  margin: 0;
+  color: var(--color-content-primary);
+}
+
+.block-testimonial__quote > :where(p) {
+  margin: 0;
+}
+
+.block-testimonial__quote > :where(* + *) {
+  margin-block-start: var(--spacing-space-04);
+}
+
+.block-testimonial__author {
+  margin: 0;
+}
+
+/* Who said it is the quote's attribution, so their name and role wrap rather
+   than trail off, as an AvatarLabel's do in a list. */
+.block-testimonial__author .avatar-label__name,
+.block-testimonial__author .avatar-label__description {
+  overflow: visible;
+  white-space: normal;
+}
+
+/* A Card fills its cell or slide, so cards in a row share one height. */
+.block-testimonials__card {
+  flex: 1;
+}
+
+/* ─── featured ─────────────────────────────────────────────────────────── */
+
+.block-testimonials__featured {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing-space-06) * 2);
+}
+
+.block-testimonial--featured {
+  gap: var(--spacing-space-08);
+  inline-size: 100%;
+  max-inline-size: 48rem;
+  padding: 0;
+}
+
+.block-testimonials--align-center .block-testimonial--featured {
+  align-items: center;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.block-testimonials--align-center .block-testimonial--featured .block-testimonial__logo,
+.block-testimonials--align-center .block-testimonial--featured .block-testimonial__rating {
+  justify-content: center;
+}
+
+/* ─── grid ─────────────────────────────────────────────────────────────── */
+
+.block-testimonials__item {
+  display: flex;
+  min-inline-size: 0;
+}
+
+/* One column until a quote has a reading width beside another. */
+.block-testimonials .block-testimonials__list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ─── carousel ─────────────────────────────────────────────────────────── */
+
+.block-testimonials__slide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-space-06);
+  block-size: 100%;
+}
+
+.block-testimonials__slide > .block-testimonials__card {
+  display: flex;
+}
+
+/* ─── marquee ──────────────────────────────────────────────────────────── */
+
+.block-testimonials__track {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+  min-inline-size: 0;
+}
+
+.block-testimonials__controls {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* The button pauses the track as hovering does, by holding the animation
+   where it is, so playing again does not jump. */
+.block-testimonials__track[data-paused] .marquee__content {
+  animation-play-state: paused;
+}
+
+.block-testimonials__marquee .marquee__item {
+  display: flex;
+}
+
+.block-testimonials__marquee .block-testimonials__card {
+  inline-size: 20rem;
+}
+
+.block-section--subtle .block-testimonials__marquee {
+  --marquee-edge-color: var(--color-surface-secondary);
+}
+
+/* Marquee stops for readers who prefer less motion, which would leave the
+   quotes past the edge out of reach. Here the copies go, the one set wraps
+   into rows, and there is nothing to pause. zag writes each copy's `display`
+   inline, so a copy is taken out of the flow and hidden instead. */
+@media (prefers-reduced-motion: reduce) {
+  .block-testimonials__controls,
+  .block-testimonials__marquee .marquee__edge {
+    display: none;
+  }
+
+  .block-testimonials__marquee .marquee__content[data-clone] {
+    position: absolute;
+    visibility: hidden;
+  }
+
+  .block-testimonials__marquee .marquee__content {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 45rem) {
+  .block-testimonials__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  .block-testimonials .block-testimonials__list,
+  .block-testimonials__slide--2,
+  .block-testimonials__slide--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container block-content (min-width: 60rem) {
+  .block-testimonials .block-testimonials__list.block-grid--cols-3,
+  .block-testimonials__slide--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

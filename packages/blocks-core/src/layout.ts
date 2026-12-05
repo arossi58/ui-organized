@@ -108,6 +108,37 @@ export interface BlockFeatureSpan {
 export type BlockMetricsVariant = "plain" | "cards";
 
 /**
+ * How a CallToAction draws its content: on the section (`plain`) or in a
+ * tinted, rounded panel on it (`card`).
+ */
+export type BlockCallToActionVariant = "plain" | "card";
+
+/**
+ * How an FAQ lays out its heading and questions: the heading centred over the
+ * list (`stacked`), or beside it at the start once there is room (`split`).
+ */
+export type BlockFaqLayout = "stacked" | "split";
+
+/**
+ * How a LogoCloud shows its logos: in equal cells that wrap (`grid`), or
+ * scrolling in one row (`marquee`).
+ */
+export type BlockLogoCloudVariant = "grid" | "marquee";
+
+/** The columns a LogoCloud's grid shows at its widest. */
+export type BlockLogoCloudColumns = 2 | 3 | 4 | 5 | 6;
+
+/**
+ * How a Testimonials block shows its quotes: cards in a grid (`grid`), a
+ * slide at a time (`carousel`), cards scrolling in one row (`marquee`), or set
+ * large with no card (`featured`).
+ */
+export type BlockTestimonialsVariant = "grid" | "carousel" | "marquee" | "featured";
+
+/** The columns a Testimonials grid shows at its widest. */
+export type BlockTestimonialsColumns = 2 | 3;
+
+/**
  * How a Footer lays out its links: columns under headings beside the brand
  * (`columns`), one row of links above a legal row (`simple`), or everything on
  * one row (`inline`).

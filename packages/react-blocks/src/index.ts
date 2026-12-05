@@ -21,6 +21,19 @@ export {
   type PricingTier,
 } from "./components/Pricing/index.js";
 export { Metrics, type MetricItem, type MetricsProps } from "./components/Metrics/index.js";
+export { CallToAction, type CallToActionProps } from "./components/CallToAction/index.js";
+export { FAQ, type FAQItem, type FAQProps } from "./components/FAQ/index.js";
+export {
+  LogoCloud,
+  type LogoCloudItem,
+  type LogoCloudProps,
+} from "./components/LogoCloud/index.js";
+export {
+  Testimonials,
+  type TestimonialAuthor,
+  type TestimonialItem,
+  type TestimonialsProps,
+} from "./components/Testimonials/index.js";
 export { Footer, type FooterColumn, type FooterProps } from "./components/Footer/index.js";
 export {
   HeaderNav,
@@ -32,10 +45,16 @@ export {
 export { BLOCK_BREAKPOINTS, BLOCK_WIDTHS } from "@ui-organized/blocks-core";
 export type {
   BlockAlign,
+  BlockCallToActionVariant,
+  BlockFaqLayout,
   BlockFeatureSpan,
   BlockFeatureVariant,
   BlockFooterVariant,
   BlockHeaderNavCollapse,
+  BlockLogoCloudColumns,
+  BlockLogoCloudVariant,
+  BlockTestimonialsColumns,
+  BlockTestimonialsVariant,
   BlockGridColumns,
   BlockGridGap,
   BlockHeadingProps,

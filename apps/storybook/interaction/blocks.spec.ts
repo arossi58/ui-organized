@@ -609,6 +609,478 @@ storyTest(
   },
 );
 
+/**
+ * A CallToAction's layout right now: where its aside sits against the heading,
+ * the form's width, and how far the actions sit from the panel's centre and
+ * its end edge.
+ */
+const ctaLayout = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"]`).evaluate((el) => {
+    const panelEl = el.querySelector(".block-cta__panel")!;
+    const panel = panelEl.getBoundingClientRect();
+    const pad = parseFloat(getComputedStyle(panelEl).paddingInlineEnd);
+    const header = el.querySelector(".section-header")!.getBoundingClientRect();
+    const aside = el.querySelector(".block-cta__aside")!.getBoundingClientRect();
+    const actions = el.querySelector(".block-cta__actions");
+    const row = actions ? [...actions.children].map((c) => c.getBoundingClientRect()) : [];
+    const left = Math.min(...row.map((r) => r.left));
+    const right = Math.max(...row.map((r) => r.right));
+    return {
+      aside:
+        aside.top >= header.bottom - 1
+          ? "below"
+          : aside.left >= header.right - 1
+            ? "after"
+            : "overlapping",
+      form: Math.round(el.querySelector(".block-cta__form")?.getBoundingClientRect().width ?? 0),
+      fromCentre: row.length
+        ? Math.round(Math.abs((left + right) / 2 - (panel.left + panel.right) / 2))
+        : null,
+      fromEnd: row.length ? Math.round(panel.right - pad - right) : null,
+      fromStart: Math.round(aside.left - header.left),
+    };
+  });
+
+storyTest(
+  "components-blocks-calltoaction--default",
+  "centres its actions under the heading at every width",
+  async (page) => {
+    for (const width of [1280, 390]) {
+      await resize(page, width);
+      const layout = await ctaLayout(page, "cta-center");
+      expect(layout.aside, `${width}px`).toBe("below");
+      expect(layout.fromCentre, `${width}px`).toBeLessThanOrEqual(1);
+    }
+  },
+);
+
+storyTest(
+  "components-blocks-calltoaction--newsletter",
+  "puts its form beside the heading from 45rem, and under it narrower",
+  async (page) => {
+    // 1160px of content: beside, 24rem wide, at the end of the row.
+    await resize(page, 1280);
+    const wide = await ctaLayout(page, "cta-newsletter");
+    expect(wide.aside).toBe("after");
+    expect(wide.form).toBe(384);
+    // 560px: under the heading, at its start edge, still 24rem.
+    await resize(page, 600);
+    const mid = await ctaLayout(page, "cta-newsletter");
+    expect(mid).toMatchObject({ aside: "below", form: 384, fromStart: 0 });
+    // 350px: the column's full width.
+    await resize(page, 390);
+    expect(await ctaLayout(page, "cta-newsletter")).toMatchObject({ aside: "below", form: 350 });
+  },
+);
+
+storyTest(
+  "components-blocks-calltoaction--card",
+  "sets its content in a tinted panel, with the actions at the end of the row",
+  async (page) => {
+    await resize(page, 1280);
+    const surfaces = await page.locator('[data-testid="cta-card"]').evaluate((el) => {
+      const panel = getComputedStyle(el.querySelector(".block-cta__panel")!);
+      return {
+        section: getComputedStyle(el).backgroundColor,
+        panel: panel.backgroundColor,
+        radius: panel.borderTopLeftRadius,
+        padding: panel.paddingTop,
+      };
+    });
+    expect(surfaces.panel).not.toBe(surfaces.section);
+    expect(surfaces).toMatchObject({ radius: "16px", padding: "48px" });
+    const wide = await ctaLayout(page, "cta-card");
+    expect(wide.aside).toBe("after");
+    expect(wide.fromEnd).toBeLessThanOrEqual(1);
+    // Narrow: the actions under the heading, and a smaller inset.
+    await resize(page, 390);
+    expect((await ctaLayout(page, "cta-card")).aside).toBe("below");
+    expect(
+      await page
+        .locator('[data-testid="cta-card"] .block-cta__panel')
+        .evaluate((el) => getComputedStyle(el).paddingTop),
+    ).toBe("32px");
+  },
+);
+
+/**
+ * An FAQ's layout right now: where the questions sit against the heading,
+ * their width, how far their centre is from the heading's, and their tops.
+ */
+const faqLayout = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"]`).evaluate((el) => {
+    const intro = el.querySelector(".block-faq__intro")!.getBoundingClientRect();
+    const body = el.querySelector(".block-faq__body")!.getBoundingClientRect();
+    return {
+      body:
+        body.top >= intro.bottom - 1
+          ? "below"
+          : body.left >= intro.right - 1
+            ? "after"
+            : "overlapping",
+      intro: Math.round(intro.width),
+      width: Math.round(body.width),
+      fromCentre: Math.round(
+        Math.abs((body.left + body.right) / 2 - (intro.left + intro.right) / 2),
+      ),
+      topsApart: Math.round(Math.abs(body.top - intro.top)),
+    };
+  });
+
+/** Whether each question in an FAQ is open, in order. */
+const faqOpen = (page: Page, testid: string) =>
+  page
+    .locator(`[data-testid="${testid}"] .block-faq__list h3 > button`)
+    .evaluateAll((buttons) => buttons.map((b) => b.getAttribute("aria-expanded") === "true"));
+
+storyTest(
+  "components-blocks-faq--default",
+  "centres its questions under the heading at a reading width, and opens each on a click",
+  async (page) => {
+    // 1160px of content: the questions held to 48rem, on the heading's axis.
+    await resize(page, 1280);
+    expect(await faqLayout(page, "faq-stacked")).toMatchObject({
+      body: "below",
+      width: 768,
+      fromCentre: 0,
+    });
+    // 350px: the column's full width.
+    await resize(page, 390);
+    expect(await faqLayout(page, "faq-stacked")).toMatchObject({ body: "below", width: 350 });
+
+    // Several open at once, each answer shown under its question.
+    expect(await faqOpen(page, "faq-stacked")).toEqual([true, false, false, false, false]);
+    const question = page.getByRole("button", { name: "How do I cancel?" });
+    await question.click();
+    expect(await faqOpen(page, "faq-stacked")).toEqual([true, false, true, false, false]);
+    await expect(page.getByText("Open Settings, then Billing")).toBeVisible();
+    // Each question is a level 3 heading, under the section's level 2.
+    await expect(page.getByRole("heading", { level: 3, name: "How do I cancel?" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Frequently asked questions" })).toBeVisible();
+  },
+);
+
+storyTest(
+  "components-blocks-faq--split",
+  "puts the heading beside its questions from 45rem, one answer open at a time",
+  async (page) => {
+    // 1160px: a third for the heading and two for the questions, tops aligned.
+    await resize(page, 1280);
+    const wide = await faqLayout(page, "faq-split");
+    expect(wide).toMatchObject({ body: "after", topsApart: 0 });
+    expect(wide.width / wide.intro).toBeCloseTo(2, 1);
+    // Between 45 and 60rem: two fifths for the heading, so it still has room.
+    await resize(page, 880);
+    const mid = await faqLayout(page, "faq-split");
+    expect(mid).toMatchObject({ body: "after", topsApart: 0 });
+    expect(mid.width / mid.intro).toBeCloseTo(1.5, 1);
+    // 560px: under the heading, at the column's full width.
+    await resize(page, 600);
+    expect(await faqLayout(page, "faq-split")).toMatchObject({ body: "below", width: 560 });
+
+    // On the subtle band, each question's card is filled, and stands apart.
+    const surfaces = await page.locator('[data-testid="faq-split"]').evaluate((el) => ({
+      section: getComputedStyle(el).backgroundColor,
+      card: getComputedStyle(el.querySelector(".accordion__item")!).backgroundColor,
+    }));
+    expect(surfaces.card).toMatch(/^rgb\(/);
+    expect(surfaces.card).not.toBe(surfaces.section);
+
+    expect(await faqOpen(page, "faq-split")).toEqual([false, true, false, false, false]);
+    await page.getByRole("button", { name: "How do I cancel?" }).click();
+    expect(await faqOpen(page, "faq-split")).toEqual([false, false, true, false, false]);
+  },
+);
+
+/** A LogoCloud's logos right now: how many rows, the most in a row, and how far the rows' centre is from the title's. */
+const logoRows = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"]`).evaluate((el) => {
+    const marks = [...el.querySelectorAll(".block-logo-cloud__item")].map((li) =>
+      li.getBoundingClientRect(),
+    );
+    const rows = new Map<number, DOMRect[]>();
+    for (const r of marks) rows.set(Math.round(r.top), [...(rows.get(Math.round(r.top)) ?? []), r]);
+    const first = [...rows.values()][0]!;
+    const title = el.querySelector(".block-logo-cloud__title")?.getBoundingClientRect();
+    const left = Math.min(...first.map((r) => r.left));
+    const right = Math.max(...first.map((r) => r.right));
+    return {
+      rows: rows.size,
+      perRow: Math.max(...[...rows.values()].map((row) => row.length)),
+      fromCentre: title
+        ? Math.round(Math.abs((left + right) / 2 - (title.left + title.right) / 2))
+        : null,
+      height: Math.round(
+        el.querySelector(".block-logo-cloud__logo svg")!.getBoundingClientRect().height,
+      ),
+    };
+  });
+
+storyTest(
+  "components-blocks-logocloud--default",
+  "sets six logos in a row under the title, then in rows of three and two",
+  async (page) => {
+    await resize(page, 1280);
+    expect(await logoRows(page, "logos-grid")).toEqual({
+      rows: 1,
+      perRow: 6,
+      fromCentre: 0,
+      height: 32,
+    });
+    await resize(page, 600);
+    expect(await logoRows(page, "logos-grid")).toMatchObject({ rows: 2, perRow: 3 });
+    await resize(page, 390);
+    expect(await logoRows(page, "logos-grid")).toMatchObject({ rows: 3, perRow: 2 });
+    // Each logo is a picture named for the reader, and the title names the section.
+    await expect(page.getByRole("img", { name: "Quillworks" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Trusted by 4,000 teams" })).toBeVisible();
+  },
+);
+
+storyTest(
+  "components-blocks-logocloud--marquee",
+  "scrolls its logos beside the title from 45rem, fading into the band, and pauses on hover",
+  async (page) => {
+    const layout = () =>
+      page.locator('[data-testid="logos-marquee"]').evaluate((el) => {
+        const title = el.querySelector(".block-logo-cloud__title")!.getBoundingClientRect();
+        const marquee = el.querySelector(".block-logo-cloud__marquee")!;
+        const box = marquee.getBoundingClientRect();
+        return {
+          marquee:
+            box.top >= title.bottom - 1
+              ? "below"
+              : box.left >= title.right - 1
+                ? "after"
+                : "overlapping",
+          // The custom property resolves to the colour itself; read it back as rgb.
+          edge: (() => {
+            const probe = document.createElement("span");
+            probe.style.color = getComputedStyle(marquee)
+              .getPropertyValue("--marquee-edge-color")
+              .trim();
+            el.append(probe);
+            const rgb = getComputedStyle(probe).color;
+            probe.remove();
+            return rgb;
+          })(),
+          band: getComputedStyle(el).backgroundColor,
+          paused: marquee.hasAttribute("data-paused"),
+        };
+      });
+    await resize(page, 1280);
+    const wide = await layout();
+    expect(wide).toMatchObject({ marquee: "after", paused: false });
+    expect(wide.edge).toBe(wide.band);
+    await resize(page, 600);
+    expect((await layout()).marquee).toBe("below");
+
+    await page.locator('[data-testid="logos-marquee"] .block-logo-cloud__marquee').hover();
+    expect((await layout()).paused).toBe(true);
+    // Nothing in a marquee is a link.
+    await expect(page.locator('[data-testid="logos-marquee"] a')).toHaveCount(0);
+  },
+);
+
+storyTest(
+  "components-blocks-logocloud--linked",
+  "lays eight linked logos out in two rows of four, each named by its logo",
+  async (page) => {
+    await resize(page, 1280);
+    expect(await logoRows(page, "logos-linked")).toMatchObject({ rows: 2, perRow: 4 });
+    const link = page.getByRole("link", { name: "Ottermill" });
+    await expect(link).toHaveAttribute("href", "#ottermill");
+    await expect(page.locator('[data-testid="logos-linked"] a')).toHaveCount(8);
+  },
+);
+
+/** A Testimonials block's cards right now: how many rows, the most in a row, and whether each row shares one height. */
+const quoteRows = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"]`).evaluate((el) => {
+    // The cards in view: inside the section's column, not a slide or a copy off to the side.
+    const inner = el.querySelector(".block-section__inner")!.getBoundingClientRect();
+    const cards = [...el.querySelectorAll(".block-testimonials__card")]
+      .map((card) => card.getBoundingClientRect())
+      .filter((r) => r.width > 0 && r.left >= inner.left - 1 && r.right <= inner.right + 1);
+    const rows = new Map<number, DOMRect[]>();
+    for (const r of cards) rows.set(Math.round(r.top), [...(rows.get(Math.round(r.top)) ?? []), r]);
+    return {
+      rows: rows.size,
+      perRow: Math.max(...[...rows.values()].map((row) => row.length)),
+      evenHeights: [...rows.values()].every(
+        (row) => Math.max(...row.map((r) => r.height)) - Math.min(...row.map((r) => r.height)) < 1,
+      ),
+      pageFits: document.documentElement.scrollWidth <= innerWidth,
+    };
+  });
+
+storyTest(
+  "components-blocks-testimonials--default",
+  "sets six quotes in cards three across, then two, then one, each a figure with its rating in words",
+  async (page) => {
+    await resize(page, 1280);
+    expect(await quoteRows(page, "testimonials-grid")).toEqual({
+      rows: 2,
+      perRow: 3,
+      evenHeights: true,
+      pageFits: true,
+    });
+    await resize(page, 900);
+    expect(await quoteRows(page, "testimonials-grid")).toMatchObject({ rows: 3, perRow: 2 });
+    await resize(page, 600);
+    expect(await quoteRows(page, "testimonials-grid")).toMatchObject({ rows: 6, perRow: 1 });
+
+    const section = page.getByRole("region", { name: "Loved by product teams" });
+    await expect(section).toBeVisible();
+    await expect(section.getByRole("figure")).toHaveCount(6);
+    // The stars are hidden from a screen reader, which hears the rating in words.
+    await expect(section.getByText("Rated 4 out of 5")).toHaveCount(2);
+    await expect(section.locator(".block-testimonial__stars").first()).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+
+    // Who said it wraps at the narrowest, rather than trailing off.
+    await resize(page, 340);
+    const clipped = await section
+      .locator(".block-testimonial__author :is(.avatar-label__name, .avatar-label__description)")
+      .evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth + 1).length);
+    expect(clipped).toBe(0);
+  },
+);
+
+storyTest(
+  "components-blocks-testimonials--carousel",
+  "shows two quotes to a slide side by side, stacked when narrow, and pages to the next two",
+  async (page) => {
+    await resize(page, 1280);
+    expect(await quoteRows(page, "testimonials-carousel")).toEqual({
+      rows: 1,
+      perRow: 2,
+      evenHeights: true,
+      // A slide off to the side, its rating's hidden words included, stays inside the carousel.
+      pageFits: true,
+    });
+    const carousel = page.getByRole("region", { name: "Customer reviews" });
+    await expect(carousel).toBeVisible();
+    await expect(carousel.getByText("Rowan Hale")).toBeInViewport();
+    await carousel.getByRole("button", { name: /next/i }).click();
+    await expect(carousel.getByText("Sam Whitby")).toBeInViewport();
+    await expect(carousel.getByText("Rowan Hale")).not.toBeInViewport();
+
+    await resize(page, 600);
+    expect(await quoteRows(page, "testimonials-carousel")).toMatchObject({
+      perRow: 1,
+      pageFits: true,
+    });
+  },
+);
+
+storyTest(
+  "components-blocks-testimonials--marquee",
+  "scrolls its cards until its button pauses them, fading into the band",
+  async (page) => {
+    const track = page.locator('[data-testid="testimonials-marquee"] .block-testimonials__track');
+    const state = () =>
+      page.locator('[data-testid="testimonials-marquee"]').evaluate((el) => {
+        const marquee = el.querySelector(".block-testimonials__marquee")!;
+        const probe = document.createElement("span");
+        probe.style.color = getComputedStyle(marquee)
+          .getPropertyValue("--marquee-edge-color")
+          .trim();
+        el.append(probe);
+        const edge = getComputedStyle(probe).color;
+        probe.remove();
+        return {
+          playState: getComputedStyle(el.querySelector(".marquee__content")!).animationPlayState,
+          edge,
+          band: getComputedStyle(el).backgroundColor,
+          hoverPaused: marquee.hasAttribute("data-paused"),
+        };
+      });
+    await resize(page, 1280);
+    const moving = await state();
+    expect(moving.playState).toBe("running");
+    expect(moving.edge).toBe(moving.band);
+
+    // From the keyboard: the same button, still focused under its new name.
+    const pause = page.getByRole("button", { name: "Pause testimonials" });
+    await pause.focus();
+    await pause.press("Enter");
+    expect((await state()).playState).toBe("paused");
+    await expect(track).toHaveAttribute("data-paused", "");
+    const play = page.getByRole("button", { name: "Play testimonials" });
+    await expect(play).toBeFocused();
+    await play.press("Space");
+    expect((await state()).playState).toBe("running");
+    // And by pointer.
+    await page.getByRole("button", { name: "Pause testimonials" }).click();
+    expect((await state()).playState).toBe("paused");
+    await page.getByRole("button", { name: "Play testimonials" }).click();
+    expect((await state()).playState).toBe("running");
+
+    await page.locator('[data-testid="testimonials-marquee"] .block-testimonials__marquee').hover();
+    expect((await state()).hoverPaused).toBe(true);
+  },
+);
+
+storyTest(
+  "components-blocks-testimonials--marquee",
+  "wraps the marquee into rows with nothing to pause for readers who prefer less motion",
+  async (page) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await resize(page, 900);
+    await expect(page.getByRole("button", { name: "Pause testimonials" })).toBeHidden();
+    const layout = await page.locator('[data-testid="testimonials-marquee"]').evaluate((el) => {
+      const inner = el.querySelector(".block-section__inner")!.getBoundingClientRect();
+      const cards = [...el.querySelectorAll(".block-testimonials__card")].filter(
+        (card) => getComputedStyle(card).visibility !== "hidden",
+      );
+      return {
+        shown: cards.length,
+        inside: cards.every((card) => {
+          const r = card.getBoundingClientRect();
+          return r.left >= inner.left - 1 && r.right <= inner.right + 1;
+        }),
+      };
+    });
+    // The one set of six, every card inside the column: no copies, nothing cut off.
+    expect(layout).toEqual({ shown: 6, inside: true });
+  },
+);
+
+storyTest(
+  "components-blocks-testimonials--featured",
+  "sets one quote large and centred under its logo and rating, with no card",
+  async (page) => {
+    await resize(page, 1280);
+    const featured = await page.locator('[data-testid="testimonials-featured"]').evaluate((el) => {
+      const inner = el.querySelector(".block-section__inner")!.getBoundingClientRect();
+      const figure = el.querySelector("figure")!;
+      const box = figure.getBoundingClientRect();
+      const order = [...figure.children].map((c) => c.className.split(" ")[0]);
+      return {
+        fromCentre: Math.round(
+          Math.abs((box.left + box.right) / 2 - (inner.left + inner.right) / 2),
+        ),
+        width: Math.round(box.width),
+        cards: el.querySelectorAll(".card").length,
+        quoteSize: parseFloat(getComputedStyle(figure.querySelector("blockquote")!).fontSize),
+        order,
+      };
+    });
+    expect(featured).toMatchObject({ fromCentre: 0, width: 768, cards: 0 });
+    expect(featured.quoteSize).toBeGreaterThan(20);
+    expect(featured.order).toEqual([
+      "block-testimonial__logo",
+      "block-testimonial__rating",
+      "block-testimonial__quote",
+      "block-testimonial__author",
+    ]);
+    await expect(page.getByRole("region", { name: "Testimonial" })).toBeVisible();
+  },
+);
+
 /** Each tier's box in a Pricing list, relative to the list. */
 const tierBoxes = (page: Page, testid: string) =>
   page.locator(`[data-testid="${testid}"] .block-pricing__tiers`).evaluate((ul) => {

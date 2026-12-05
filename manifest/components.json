@@ -1,7 +1,99 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-05T20:56:33.086Z",
+  "generatedAt": "2026-12-05T21:11:32.267Z",
   "components": [
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "CallToAction",
+      "codeName": "CallToAction",
+      "codePath": "packages/react-blocks/src/components/CallToAction/CallToAction.types.ts",
+      "framework": "react",
+      "importStatement": "import { CallToAction } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The buttons or links that do it, such as \"Start for free\": usually one primary, and at most one more beside it."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "`center` stacks the heading over the actions on the column's axis."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "form",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A form in place of the actions, or above them: usually an email field and a button."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level."
+        },
+        {
+          "name": "media",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An image, video or component under the heading and the actions."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "What the reader is asked to do, as a heading at `headingLevel`."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockCallToActionVariant",
+          "required": false,
+          "description": "`plain` sets the content on the section; `card` puts it in a tinted, rounded panel on it."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<CallToAction title={/* ReactNode */} />",
+      "propSignatureHash": "sha256:ac0fc4755cf9f945",
+      "lastSyncedAt": "2026-12-05T21:04:36.544Z",
+      "status": "draft"
+    },
     {
       "figmaComponentKey": "",
       "figmaComponentName": "Container",
@@ -27,6 +119,126 @@
       "propSignatureHash": "sha256:269a603ea6d2f9b2",
       "lastSyncedAt": "2026-12-03T18:14:34.810Z",
       "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "FAQ",
+      "codeName": "FAQ",
+      "codePath": "packages/react-blocks/src/components/FAQ/FAQ.types.ts",
+      "framework": "react",
+      "importStatement": "import { FAQ } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "accordionVariant",
+          "type": "\"default\" | \"bordered\" | \"separated\"",
+          "required": false,
+          "description": "The Accordion's look: rules between questions, a bordered box, or a card each."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "string[]",
+          "required": false,
+          "description": "The ids of the questions open at first."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Content under the questions, such as where to ask one that isn't here."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level."
+        },
+        {
+          "name": "items",
+          "type": "FAQItem[]",
+          "required": true,
+          "description": "The questions, in the order a reader would ask them."
+        },
+        {
+          "name": "layout",
+          "type": "BlockFaqLayout",
+          "required": false,
+          "description": "`stacked` centres the heading over the questions."
+        },
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether several answers can be open at once."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: string[]) => void",
+          "required": false,
+          "description": "Runs with the ids of the open questions whenever one opens or closes."
+        },
+        {
+          "name": "open",
+          "type": "string[]",
+          "required": false,
+          "description": "The ids of the open questions, controlled."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The section's heading."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<FAQ items={/* FAQItem[] */} title={/* ReactNode */} />",
+      "propSignatureHash": "sha256:977aca563eeae971",
+      "lastSyncedAt": "2026-12-05T21:06:27.025Z",
+      "status": "draft",
+      "referencedTypes": {
+        "FAQItem": "{ id: string; question: ReactNode; answer: ReactNode; disabled?: boolean }"
+      }
     },
     {
       "figmaComponentKey": "",
@@ -489,6 +701,98 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "LogoCloud",
+      "codeName": "LogoCloud",
+      "codePath": "packages/react-blocks/src/components/LogoCloud/LogoCloud.types.ts",
+      "framework": "react",
+      "importStatement": "import { LogoCloud } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "`center` centres the title over the logos."
+        },
+        {
+          "name": "columns",
+          "type": "BlockLogoCloudColumns",
+          "required": false,
+          "defaultValue": "one",
+          "description": "The grid's columns at its widest: two across at first, three from sm, and these from md."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level."
+        },
+        {
+          "name": "logos",
+          "type": "LogoCloudItem[]",
+          "required": true,
+          "description": "The logos, in the order to show them."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "renderLink",
+          "type": "RenderLink",
+          "required": false,
+          "description": "Renders a logo's link when the logo has no `render` of its own, such as a router `<Link>`."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "defaultValue": "Marquee",
+          "description": "A marquee's speed, in pixels a second."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A line saying who the logos are, such as \"Trusted by 4,000 teams\", as a heading at `headingLevel`."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockLogoCloudVariant",
+          "required": false,
+          "description": "`grid` sets the logos in equal cells that wrap; `marquee` scrolls them in one row, and pauses while hovered or focused."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<LogoCloud logos={/* LogoCloudItem[] */} />",
+      "propSignatureHash": "sha256:4256bf8bddfdd0d9",
+      "lastSyncedAt": "2026-12-05T21:07:37.869Z",
+      "status": "draft",
+      "referencedTypes": {
+        "LogoCloudItem": "Pick<BlockLink, \"id\" | \"href\" | \"render\" | \"onClick\"> & { name: string; logo: ReactNode }",
+        "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "Metrics",
       "codeName": "Metrics",
       "codePath": "packages/react-blocks/src/components/Metrics/Metrics.types.ts",
@@ -861,6 +1165,158 @@
       "propSignatureHash": "sha256:aa0412de2184bb35",
       "lastSyncedAt": "2026-12-03T18:41:12.275Z",
       "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Testimonials",
+      "codeName": "Testimonials",
+      "codePath": "packages/react-blocks/src/components/Testimonials/Testimonials.types.ts",
+      "framework": "react",
+      "importStatement": "import { Testimonials } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading, and a featured quote, centre or start at the edge."
+        },
+        {
+          "name": "columns",
+          "type": "BlockTestimonialsColumns",
+          "required": false,
+          "defaultValue": "two",
+          "description": "The grid's columns at its widest: one at first, two from md, and three from lg when set."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Content under the quotes, such as a link to every review."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level."
+        },
+        {
+          "name": "items",
+          "type": "TestimonialItem[]",
+          "required": true,
+          "description": "The quotes, in reading order."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Testimonials",
+          "description": "What a screen reader calls the carousel."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "pauseLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Pause",
+          "description": "The marquee's pause button, while it moves."
+        },
+        {
+          "name": "perSlide",
+          "type": "1 | 2 | 3",
+          "required": false,
+          "defaultValue": "1",
+          "description": "A carousel's quotes to a slide."
+        },
+        {
+          "name": "playLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Play",
+          "description": "The marquee's button, while it is paused."
+        },
+        {
+          "name": "ratingLabel",
+          "type": "(rating: number, max: number) => string",
+          "required": false,
+          "defaultValue": "Rated",
+          "description": "The rating in words, which a screen reader hears in place of the stars."
+        },
+        {
+          "name": "ratingMax",
+          "type": "number",
+          "required": false,
+          "defaultValue": "5",
+          "description": "The most stars a rating has."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "defaultValue": "30",
+          "description": "A marquee's speed, in pixels a second."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockTestimonialsVariant",
+          "required": false,
+          "description": "`grid` puts each quote in a card, in rows."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Testimonials items={/* TestimonialItem[] */} />",
+      "propSignatureHash": "sha256:cdbb2fb675a0ebed",
+      "lastSyncedAt": "2026-12-05T21:11:32.267Z",
+      "status": "draft",
+      "referencedTypes": {
+        "TestimonialItem": "{ id?: string; quote: ReactNode; author: TestimonialAuthor; rating?: number; logo?: ReactNode }",
+        "TestimonialAuthor": "{ name: string; description?: ReactNode; avatar?: string }"
+      }
     },
     {
       "figmaComponentKey": "",
