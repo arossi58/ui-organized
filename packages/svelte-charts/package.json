@@ -45,7 +45,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "svelte-package -i src/lib -o dist && node scripts/copy-styles.mjs",
+    "build": "svelte-package -i src/lib -o dist && node ../../scripts/check-svelte-declarations.mjs && node scripts/copy-styles.mjs",
     "dev": "svelte-package -i src/lib -o dist --watch",
     "test": "vitest run",
     "lint": "eslint src/",
