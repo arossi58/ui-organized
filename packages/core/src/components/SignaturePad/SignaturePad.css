@@ -86,8 +86,7 @@
 
 .signature-pad__guide {
   position: absolute;
-  left: var(--spacing-space-04);
-  right: var(--spacing-space-04);
+  inset-inline: var(--spacing-space-04);
   bottom: var(--spacing-space-05);
   /* The primary border color, not the secondary one a divider would use: this
      rule is an instruction about where to sign, so it has to be legible on the

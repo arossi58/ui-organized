@@ -13,10 +13,12 @@ import {
 } from "@angular/core";
 import {
   CONTROL_ICON_SIZE,
+  logicalKey,
   treeViewStyles,
   type ControlSize,
   type TreeViewVariants,
 } from "@ui-organized/core";
+import { injectDirection } from "../direction.js";
 import { UioPart, stateFlag } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
 import { UioIcon } from "../icons/icon.js";
@@ -322,6 +324,7 @@ export class UioTreeView extends UioPart {
 
   private readonly appRef = inject(ApplicationRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly direction = injectDirection();
 
   /** `null` until something has been focused, when it means "the first node". */
   private readonly focusedValue = signal<string | null>(null);
@@ -497,7 +500,7 @@ export class UioTreeView extends UioPart {
       }
     };
 
-    switch (event.key) {
+    switch (logicalKey(event.key, this.direction())) {
       case "ArrowDown":
         return moveTo(rows[index + 1]);
       case "ArrowUp":

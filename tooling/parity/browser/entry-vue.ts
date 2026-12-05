@@ -1,4 +1,5 @@
-import { createApp } from "vue";
+import { createApp, h } from "vue";
+import { DirectionProvider } from "@ui-organized/vue";
 import "@ui-organized/tokens/variables.css";
 import "./harness.css";
 import "@ui-organized/vue/styles.css";
@@ -10,14 +11,20 @@ import "@ui-organized/vue/styles.css";
 import "@ui-organized/vue-table/styles";
 // The charts, the same way: their own stylesheet, after the library's.
 import "@ui-organized/vue-charts/styles";
-import { caseFromUrl, mountPoint, signalReady } from "./harness.js";
+import { applyDirection, caseFromUrl, mountPoint, signalReady } from "./harness.js";
 import { specFor } from "./specs.js";
 
-const { component, props } = caseFromUrl();
+const { component, props, dir } = caseFromUrl();
+applyDirection(dir);
 const mount = mountPoint();
 const fixture = specFor(component).vue;
 if (!fixture) throw new Error(`parity harness: Vue has no ${component} — the scenario should skip it`);
-createApp(fixture as never, props).mount(mount);
+// A provider renders no element, so the wrapped tree is the same DOM.
+const root =
+  dir === "rtl"
+    ? createApp({ render: () => h(DirectionProvider, { dir: "rtl" }, () => h(fixture as never, props)) })
+    : createApp(fixture as never, props);
+root.mount(mount);
 
 /**
  * `mount()` stamps `data-v-app` on the element it took over. That marks the

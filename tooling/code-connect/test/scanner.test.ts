@@ -59,10 +59,14 @@ describe("type text — named unions spelled out", () => {
   });
 
   it("reads a cva recipe's variants through its VariantProps alias", () => {
-    expect(typeOf(scanned, "SheetContent", "side")).toBe('"top" | "right" | "bottom" | "left"');
+    expect(typeOf(scanned, "SheetContent", "side")).toBe(
+      '"top" | "end" | "bottom" | "start" | "right" | "left"',
+    );
     expect(typeOf(scanned, "AlertDialogContent", "size")).toBe('"sm" | "md" | "lg" | "fullscreen"');
     // Vue spells it `NonNullable<SheetVariants["side"]>`.
-    expect(typeOf(scanLibrary(REPO, LIBRARIES.vue), "SheetContent", "side")).toBe('"top" | "right" | "bottom" | "left"');
+    expect(typeOf(scanLibrary(REPO, LIBRARIES.vue), "SheetContent", "side")).toBe(
+      '"top" | "end" | "bottom" | "start" | "right" | "left"',
+    );
   });
 });
 

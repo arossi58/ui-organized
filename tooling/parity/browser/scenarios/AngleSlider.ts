@@ -106,6 +106,8 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: ["#mount"],
   },
+  // Under rtl the dial turns the other way, so ArrowLeft raises the angle.
+  { ...typed("rtl: ArrowLeft raises the angle", { defaultValue: 90 }, "ArrowLeft", 91), dir: "rtl" },
 ];
 
 export default scenarios;

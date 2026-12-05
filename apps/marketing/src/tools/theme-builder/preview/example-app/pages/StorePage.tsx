@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import {
   Accordion,
+  Attachment,
   AvatarLabel,
   Breadcrumb,
+  Bubble,
   Button,
   Card,
   Carousel,
@@ -29,23 +31,29 @@ import {
   FloatingPanelTitle,
   FloatingPanelTrigger,
   Icon,
-  Input,
   Item,
   ItemGroup,
+  Marker,
+  Message,
+  MessageScroller,
   NumberField,
   Pagination,
+  PromptInput,
   Range,
   RatingGroup,
   SearchInput,
   Select,
   Tag,
   Timer,
+  Trace,
+  TraceStep,
   useToastManager,
   type AccordionItem,
   type BreadcrumbItem,
   type CarouselSlide,
   type SelectOption,
   type TagProps,
+  type TraceStepStatus,
 } from "@ui-organized/react";
 import { useBuilderStore } from "../../../state/themeState";
 import { useExampleFrame } from "../frame";
@@ -565,11 +573,26 @@ function CartDrawer({
 
 const AGENT = TEAM.find((t) => t.id === "jordan") ?? TEAM[0]!;
 
+interface ChatFile {
+  id: string;
+  name: string;
+  size: number;
+}
+
+interface ChatStep {
+  title: string;
+  details: string;
+}
+
 interface ChatMessage {
   id: number;
   from: "agent" | "me";
   text: string;
   time: string;
+  files?: ChatFile[];
+  /** The checks behind a reply, shown above it, and how many have finished. */
+  trace?: ChatStep[];
+  traceDone?: number;
 }
 
 const QUICK_REPLIES: { ask: string; answer: string }[] = [
@@ -592,6 +615,22 @@ const CHAT_SIZE = { width: 360, height: 480 };
 
 const FALLBACK_ANSWER = "Thanks! Give me a minute while I look into that for you.";
 
+/** An order number in a message, with or without its #: five digits. */
+const ORDER_NUMBER = /#?\b(\d{5})\b/;
+
+function orderTrace(order: string): ChatStep[] {
+  return [
+    { title: `Looked up order #${order}`, details: "Pod 2 and a seed pod set, paid by card." },
+    { title: "Checked delivery with UPS", details: "On the van since 7:40 AM." },
+  ];
+}
+
+function traceStatus(index: number, done: number): TraceStepStatus {
+  return index < done ? "done" : index === done ? "running" : "pending";
+}
+
+const AGENT_FIRST = AGENT.name.split(" ")[0];
+
 function clock(date = new Date()) {
   return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 }
@@ -603,39 +642,81 @@ function SupportChat() {
     {
       id: 1,
       from: "agent",
-      text: `Hi, I'm ${AGENT.name.split(" ")[0]} from the ${COMPANY.name} team. Ask me anything about gardens, pods or an order.`,
+      text: `Hi, I'm ${AGENT_FIRST} from the ${COMPANY.name} team. Ask me anything about gardens, pods or an order.`,
       time: clock(),
     },
   ]);
   const [draft, setDraft] = useState("");
+  const [files, setFiles] = useState<ChatFile[]>([]);
   const [typing, setTyping] = useState(false);
   const nextId = useRef(2);
   const timer = useRef<number>();
-  const logRef = useRef<HTMLDivElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
-  useEffect(() => {
-    const log = logRef.current;
-    if (log) log.scrollTop = log.scrollHeight;
-  }, [messages, typing]);
 
-  const send = (text: string, answer = FALLBACK_ANSWER) => {
+  const send = (text: string, answer = FALLBACK_ANSWER, attached: ChatFile[] = []) => {
     const trimmed = text.trim();
     if (!trimmed) return;
-    setMessages((m) => [...m, { id: nextId.current++, from: "me", text: trimmed, time: clock() }]);
-    setTyping(true);
+    setMessages((m) => [
+      ...m,
+      {
+        id: nextId.current++,
+        from: "me",
+        text: trimmed,
+        time: clock(),
+        files: attached.length ? attached : undefined,
+      },
+    ]);
     window.clearTimeout(timer.current);
+    const order = ORDER_NUMBER.exec(trimmed)?.[1];
+    if (order) {
+      lookUp(order);
+      return;
+    }
+    setTyping(true);
     timer.current = window.setTimeout(() => {
       setTyping(false);
       setMessages((m) => [...m, { id: nextId.current++, from: "agent", text: answer, time: clock() }]);
     }, 1100);
   };
 
-  const onSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    const match = QUICK_REPLIES.find((q) => q.ask.toLowerCase() === draft.trim().toLowerCase());
-    send(draft, match?.answer);
-    setDraft("");
+  // An order number: the reply shows the checks behind it, each step open
+  // while it runs, then the answer.
+  const lookUp = (order: string) => {
+    const id = nextId.current++;
+    const trace = orderTrace(order);
+    setTyping(false);
+    setMessages((m) => [...m, { id, from: "agent", text: "", time: clock(), trace, traceDone: 0 }]);
+    const finish = (done: number) => {
+      timer.current = window.setTimeout(() => {
+        const text = done === trace.length ? `Order #${order} is out for delivery and arrives today by 8 PM.` : "";
+        setMessages((m) => m.map((msg) => (msg.id === id ? { ...msg, traceDone: done, text } : msg)));
+        if (done < trace.length) finish(done + 1);
+      }, 1000);
+    };
+    finish(1);
+  };
+
+  // PromptInput sends on Enter and clears the draft itself.
+  const onSubmit = (text: string) => {
+    const match = QUICK_REPLIES.find((q) => q.ask.toLowerCase() === text.trim().toLowerCase());
+    send(text, match?.answer, files);
+    setFiles([]);
+  };
+
+  // Nothing leaves the page: a picked photo is only named in the chat.
+  const attach = (event: ChangeEvent<HTMLInputElement>) => {
+    const picked = [...(event.target.files ?? [])];
+    event.target.value = "";
+    setFiles((fs) => [
+      ...fs,
+      ...picked.map((file) => ({
+        id: `${file.name}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name: file.name,
+        size: file.size,
+      })),
+    ]);
   };
 
   // Opens in the frame's bottom corner, over the dock button, wherever the
@@ -669,26 +750,35 @@ function SupportChat() {
               status="online"
               statusLabel="Online"
             />
-            <div className={styles.chatLog} ref={logRef} role="log" aria-live="polite" aria-label="Conversation">
+            <MessageScroller className={styles.chatLog} label="Conversation">
+              <Marker variant="separator">Today</Marker>
               {messages.map((m) => (
-                <div key={m.id} className={cx(styles.bubbleRow, m.from === "me" && styles.bubbleMine)}>
-                  <p className={styles.bubble}>{m.text}</p>
-                  <span className={styles.bubbleTime}>
-                    {m.from === "me" ? "You" : AGENT.name.split(" ")[0]}, {m.time}
-                  </span>
-                </div>
+                <Message
+                  key={m.id}
+                  align={m.from === "me" ? "end" : "start"}
+                  footer={`${m.from === "me" ? "You" : AGENT_FIRST}, ${m.time}`}
+                >
+                  {m.trace && (
+                    <Trace aria-label={`How ${AGENT_FIRST} checked`}>
+                      {m.trace.map((step, i) => (
+                        <TraceStep key={step.title} title={step.title} status={traceStatus(i, m.traceDone ?? 0)}>
+                          {step.details}
+                        </TraceStep>
+                      ))}
+                    </Trace>
+                  )}
+                  {m.text && <Bubble variant={m.from === "me" ? "brand" : "neutral"}>{m.text}</Bubble>}
+                  {m.files?.map((f) => (
+                    <Attachment key={f.id} variant="chip" name={f.name} size={f.size} />
+                  ))}
+                </Message>
               ))}
               {typing && (
-                <p className={styles.typing}>
-                  {AGENT.name.split(" ")[0]} is typing
-                  <span className={styles.dots} aria-hidden="true">
-                    <span />
-                    <span />
-                    <span />
-                  </span>
-                </p>
+                <Marker align="start" pending>
+                  {AGENT_FIRST} is typing
+                </Marker>
               )}
-            </div>
+            </MessageScroller>
             <div className={styles.quickReplies}>
               {QUICK_REPLIES.filter((q) => !asked.has(q.ask)).map((q) => (
                 <Button key={q.ask} intent="secondary" size="sm" onClick={() => send(q.ask, q.answer)}>
@@ -696,18 +786,48 @@ function SupportChat() {
                 </Button>
               ))}
             </div>
-            <form className={styles.composer} onSubmit={onSubmit}>
-              <Input
-                className={styles.composerInput}
-                aria-label="Message"
-                placeholder="Type a message"
-                size="sm"
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                autoComplete="off"
-              />
-              <Button type="submit" size="sm" icon={icon("send")} aria-label="Send message" disabled={!draft.trim()} />
-            </form>
+            <PromptInput
+              className={styles.composer}
+              placeholder="Type a message"
+              submitLabel="Send message"
+              maxRows={4}
+              value={draft}
+              onValueChange={setDraft}
+              onSubmit={onSubmit}
+              attachments={
+                files.length > 0
+                  ? files.map((f) => (
+                      <Attachment
+                        key={f.id}
+                        variant="chip"
+                        name={f.name}
+                        size={f.size}
+                        onRemove={() => setFiles((fs) => fs.filter((x) => x.id !== f.id))}
+                      />
+                    ))
+                  : undefined
+              }
+              tools={
+                <>
+                  <Button
+                    intent="ghost"
+                    size="sm"
+                    icon={icon("paperclip")}
+                    aria-label="Attach a photo"
+                    onClick={() => fileRef.current?.click()}
+                  />
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    hidden
+                    aria-label="Attach a photo"
+                    onChange={attach}
+                  />
+                </>
+              }
+            />
           </FloatingPanelBody>
         </FloatingPanelContent>
       </FloatingPanel>

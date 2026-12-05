@@ -128,9 +128,9 @@
   content: "";
   position: absolute;
   bottom: 4px;
-  left: 50%;
-  transform: translateX(-50%);
+  inset-inline: 0;
   width: 4px;
+  margin-inline: auto;
   height: 4px;
   border-radius: var(--border-radius-full);
   background-color: var(--color-interactive-primary-default);
@@ -148,7 +148,10 @@
   background-color: var(--color-interactive-ui-selected);
 }
 
-.calendar__day[data-range-lo] {
+/* The band runs toward the other end of the range: rightward from the first day
+   in a left-to-right page, leftward under dir="rtl", where the grid is mirrored. */
+.calendar__day[data-range-lo],
+.calendar__day[data-range-hi]:dir(rtl) {
   background: linear-gradient(
     to right,
     transparent 50%,
@@ -156,7 +159,8 @@
   );
 }
 
-.calendar__day[data-range-hi] {
+.calendar__day[data-range-hi],
+.calendar__day[data-range-lo]:dir(rtl) {
   background: linear-gradient(
     to left,
     transparent 50%,

@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import { DirectionProvider } from "@ui-organized/react";
 import "@ui-organized/tokens/variables.css";
 import "./harness.css";
 // Each page loads its *own* package's stylesheet rather than a shared one, so a
@@ -13,9 +14,13 @@ import "@ui-organized/react/styles";
 import "@ui-organized/react-table/styles";
 // The charts, the same way: their own stylesheet, after the library's.
 import "@ui-organized/react-charts/styles";
-import { caseFromUrl, mountPoint, signalReady } from "./harness.js";
+import { applyDirection, caseFromUrl, mountPoint, signalReady } from "./harness.js";
 import { specFor } from "./specs.js";
 
-const { component, props } = caseFromUrl();
-createRoot(mountPoint()).render(specFor(component).react(props));
+const { component, props, dir } = caseFromUrl();
+applyDirection(dir);
+const tree = specFor(component).react(props);
+createRoot(mountPoint()).render(
+  dir === "rtl" ? <DirectionProvider dir="rtl">{tree}</DirectionProvider> : tree,
+);
 signalReady();

@@ -370,6 +370,7 @@
 /* ── Messages ──────────────────────────────────────────────────────────── */
 
 .messages {
+  --message-scroller-padding: 0;
   flex: 1 1 0;
   min-height: 0;
   background: var(--color-surface-base);
@@ -382,17 +383,6 @@
   margin: 0;
   padding: var(--spacing-space-05);
   list-style: none;
-}
-
-.event {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--spacing-space-01) var(--spacing-space-02);
-  font-size: var(--type-size-caption);
-  line-height: var(--type-leading-caption);
-  color: var(--color-content-tertiary);
-  text-align: center;
 }
 
 .entry {

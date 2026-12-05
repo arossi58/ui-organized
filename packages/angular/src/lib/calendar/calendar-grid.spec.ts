@@ -61,6 +61,13 @@ describe("calendarKeyTarget", () => {
     expect(calendarKeyTarget("a", day, 0)).toBeNull();
   });
 
+  it("reads left and right the other way under rtl, as zag's date picker does", () => {
+    expect(calendarKeyTarget("ArrowLeft", day, 0, "rtl")).toEqual({ year: 2024, month: 2, day: 16 });
+    expect(calendarKeyTarget("ArrowRight", day, 0, "rtl")).toEqual({ year: 2024, month: 2, day: 14 });
+    expect(calendarKeyTarget("ArrowUp", day, 0, "rtl")).toEqual({ year: 2024, month: 2, day: 8 });
+    expect(calendarKeyTarget("Home", day, 0, "rtl")).toEqual({ year: 2024, month: 2, day: 10 });
+  });
+
   it("is clamped into the bounds rather than refused at them", () => {
     // The composition the grid performs. Arrowing past `min` lands *on* it, so
     // focus stops at the edge instead of leaving the selectable window.

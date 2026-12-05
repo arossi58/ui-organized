@@ -1,0 +1,196 @@
+/* ─── Trace ───────────────────────────────────────────────────────────────────
+   The steps an assistant took on its way to a reply: what it looked up, what it
+   ran, what failed. Each step is a row: a glyph for its status, with a rule
+   down to the next step, then its title and description. A step with details
+   is a Collapsible's root, and its title is the trigger, so the panel opens on
+   Collapsible.css's own keyframes. */
+
+.trace {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trace-step {
+  display: flex;
+  gap: var(--spacing-space-02);
+  min-inline-size: 0;
+}
+
+/* ─── Marker: the status glyph, and the rule to the next step ─────────────── */
+
+.trace-step__marker {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  inline-size: var(--spacing-space-04);
+  color: var(--color-content-tertiary);
+}
+
+/* As tall as the title's first line, so the glyph sits level with it. */
+.trace-step__glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  block-size: var(--type-leading-body-small);
+}
+
+.trace-step:not(:last-child) > .trace-step__marker::after {
+  content: "";
+  flex: 1 1 auto;
+  /* 1px hairline: there is no border-width token family. */
+  inline-size: 1px;
+  min-block-size: var(--spacing-space-02);
+  margin-block-start: var(--spacing-space-01);
+  background-color: var(--color-border-secondary);
+}
+
+/* Pending: an empty ring, a step not yet started. */
+.trace-step__dot {
+  box-sizing: border-box;
+  inline-size: var(--spacing-space-02);
+  block-size: var(--spacing-space-02);
+  border: 1px solid currentColor;
+  border-radius: var(--border-radius-full);
+}
+
+.trace-step--running > .trace-step__marker,
+.trace-step--done > .trace-step__marker {
+  color: var(--color-content-secondary);
+}
+
+.trace-step--error > .trace-step__marker {
+  color: var(--color-status-error-message);
+}
+
+/* ─── Body ────────────────────────────────────────────────────────────────── */
+
+.trace-step__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  min-inline-size: 0;
+  padding-block-end: var(--spacing-space-03);
+}
+
+.trace-step:last-child > .trace-step__body {
+  padding-block-end: 0;
+}
+
+/* The header is a plain row, or, on a step with details, the Collapsible's
+   trigger. Collapsible.css's trigger rules have no specificity, so these win. */
+.trace-step__header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-01);
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  color: var(--color-content-primary);
+  text-align: start;
+}
+
+.trace-step--pending .trace-step__header {
+  color: var(--color-content-tertiary);
+}
+
+button.trace-step__header:hover {
+  color: var(--color-content-secondary);
+}
+
+.trace-step__title {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.trace-step__chevron {
+  flex: none;
+  color: var(--color-content-tertiary);
+  transition: transform 150ms ease;
+}
+
+.trace-step__header[aria-expanded="true"] > .trace-step__chevron {
+  transform: rotate(180deg);
+}
+
+.trace-step__description {
+  margin: 0;
+  color: var(--color-content-tertiary);
+  overflow-wrap: anywhere;
+}
+
+/* Details: whatever the caller puts there, in the body-small type unless it
+   brings its own. */
+.trace-step__panel {
+  align-self: stretch;
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-body-small);
+  font-weight: var(--type-weight-body-default);
+  line-height: var(--type-leading-body-small);
+}
+
+.trace-step__panel > .collapsible__content {
+  padding-block-start: var(--spacing-space-02);
+}
+
+/* The status in words, after the title: the glyph is decorative. */
+.trace-step__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ─── Running ─────────────────────────────────────────────────────────────────
+   A highlight sweeps through the title in the reading direction while the
+   step runs, as through a pending Marker's text. With reduced motion it is
+   plain text, and the spinner says it's running. */
+
+.trace-step--running .trace-step__title {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-content-tertiary) 40%,
+    var(--color-content-primary) 50%,
+    var(--color-content-tertiary) 60%
+  );
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: trace-shimmer 2s linear infinite;
+}
+
+.trace-step--running:dir(rtl) .trace-step__title {
+  animation-direction: reverse;
+}
+
+@keyframes trace-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace-step__chevron {
+    transition: none;
+  }
+
+  .trace-step--running .trace-step__title {
+    background-image: none;
+    color: inherit;
+    animation: none;
+  }
+}

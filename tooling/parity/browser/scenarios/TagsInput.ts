@@ -115,6 +115,21 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: ["#mount"],
   },
+  {
+    // Under rtl the chips sit to the right of the field, so ArrowRight steps
+    // into them and highlights the last one.
+    component: "TagsInput",
+    name: "rtl: ArrowRight highlights the last tag",
+    dir: "rtl",
+    props: { defaultValue: TAGS },
+    steps: [
+      { do: "click", target: ENTRY },
+      { do: "awaitFocus", target: ENTRY },
+      { do: "press", key: "ArrowRight" },
+      { do: "wait", target: `${PREVIEW}[data-highlighted]` },
+    ],
+    regions: ["#mount"],
+  },
 ];
 
 export default scenarios;

@@ -46,6 +46,7 @@ import {
   type Updater,
 } from "@tanstack/angular-table";
 import { injectVirtualizer } from "@tanstack/angular-virtual";
+import { injectDirection } from "@ui-organized/angular";
 import {
   CARD_HEIGHT,
   DEFAULT_PAGE_SIZE,
@@ -209,6 +210,9 @@ export function createDataTable<T extends RowData>(
   options: () => UseDataTableOptions<T>,
 ): DataTableApi<T> {
   const destroyRef = inject(DestroyRef);
+  // The page's direction: arrows, resize keys, drop sides and pinned offsets
+  // all follow it, through table-core.
+  const direction = injectDirection();
 
   // ── Options, read reactively ──────────────────────────────────────────────
   const label = computed(() => options().label);
@@ -414,6 +418,7 @@ export function createDataTable<T extends RowData>(
       rowCount: options().rowCount,
       filterTypes: filterTypes(),
       catalogue: catalogue(),
+      dir: direction(),
     }),
   );
 
@@ -821,6 +826,7 @@ export function createDataTable<T extends RowData>(
           cursor.row < 0 &&
           untracked(reorderActive) &&
           untracked(() => isMovable(column!.id)),
+        dir: untracked(direction),
       },
       {
         key: event.key,

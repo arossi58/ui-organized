@@ -136,7 +136,7 @@
 }
 
 .data-table__filter-option-count {
-  margin-left: var(--spacing-space-01);
+  margin-inline-start: var(--spacing-space-01);
   color: var(--color-content-tertiary);
   font-variant-numeric: tabular-nums;
 }

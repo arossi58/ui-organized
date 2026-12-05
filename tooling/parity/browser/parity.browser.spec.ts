@@ -4,7 +4,10 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { contractOf, hiddenFromAssistiveTech, type ElementContract } from "../src/contract.js";
 import { SCENARIOS, type BrowserScenario } from "./scenarios/index.js";
+import popoverScenarios from "./scenarios/Popover.js";
 import selectInDialogScenarios from "./scenarios/SelectInDialog.js";
+import sheetScenarios from "./scenarios/Sheet.js";
+import toastScenarios from "./scenarios/Toast.js";
 import { FRAMEWORKS, comparedIn, mountScenario, type Framework } from "./mount.js";
 
 /**
@@ -118,7 +121,25 @@ async function run(page: Page, framework: Framework, scenario: BrowserScenario):
     const mount = children.filter((el) => el.id === "mount");
     const portalled = children.filter((el) => el.id !== "mount");
     portalled.sort((a, b) => key(a).localeCompare(key(b)));
-    return [...mount, ...portalled].map((el) => el.outerHTML).join("");
+    /**
+     * A textarea's text is what it shows: its live `value`, not its markup.
+     *
+     * React keeps a controlled textarea's `defaultValue`, and so its text
+     * content, in step with the value; the other three set only the `value`
+     * property, so their markup stays empty as the reader types. Serialised as
+     * is, PromptInput's typed text is a difference no reader could see, and the
+     * value itself is compared nowhere. On a clone, so the page is left alone.
+     */
+    const serialise = (el: Element) => {
+      const live = el.querySelectorAll("textarea");
+      if (live.length === 0) return el.outerHTML;
+      const copy = el.cloneNode(true) as Element;
+      copy.querySelectorAll("textarea").forEach((textarea, i) => {
+        textarea.textContent = live[i]?.value ?? "";
+      });
+      return copy.outerHTML;
+    };
+    return [...mount, ...portalled].map(serialise).join("");
   });
 
   return { html, visible };
@@ -319,4 +340,96 @@ test("Angular: a popover opened inside a dialog paints above it", async ({ page 
   expect(measured.popoverPane).toBeGreaterThan(measured.dialogPane);
   expect(measured.popoverIsOnTop, "the popover must be the element under the pointer").toBe(true);
   expect(measured.topLayerSurfaces, "CDK still shows overlays in the top layer").toBe(2);
+});
+
+/**
+ * Where a surface lands right to left, which no attribute records.
+ *
+ * The contract compares `data-side` and `data-placement`, so the four already
+ * have to agree on what a surface is *called*. What they could still disagree
+ * on is where it is drawn. The CDK reads `start` and `end` against the page's
+ * direction, while floating-ui (and so Ark) keeps `left` and `right` physical;
+ * an Angular popover named `right` could sit on the left with a perfect DOM.
+ * The Sheet's `start` and the toast's `bottom-end` corner are logical in all
+ * four, through the stylesheet and zag's insets, and land on the right and the
+ * bottom left.
+ *
+ * Imported directly rather than taken from `SCENARIOS`, like the stacking tests
+ * above, so it runs on every run whatever the narrowing.
+ */
+const rtl = (scenarios: BrowserScenario[], name: string): BrowserScenario => {
+  const scenario = scenarios.find((s) => s.name === name);
+  if (!scenario) throw new Error(`no scenario named "${name}"`);
+  return { ...scenario, name: `rtl: ${name}`, dir: "rtl" };
+};
+
+test("rtl: surfaces land where their side says in every library", async ({ page }) => {
+  const popover = rtl(popoverScenarios, "open with side and offset");
+  const sheet = rtl(sheetScenarios, "open from the left");
+  const toast = rtl(toastScenarios, "created");
+
+  for (const framework of ["react", ...comparedIn(popover)] as Framework[]) {
+    await run(page, framework, popover);
+    // A popover asking for `right` may flip for lack of room; whichever side it
+    // reports, it has to be drawn on that side of its trigger. Polled, because
+    // the positioner is placed a frame or two after the content opens.
+    await page
+      .waitForFunction(
+        () => {
+          const trigger = document.querySelector('[data-scope="popover"][data-part="trigger"]');
+          const content = document.querySelector('[data-scope="popover"][data-part="content"]');
+          if (!trigger || !content) return false;
+          const t = trigger.getBoundingClientRect();
+          const c = content.getBoundingClientRect();
+          const side = content.getAttribute("data-side");
+          if (side === "right") return c.left >= t.right - 1;
+          if (side === "left") return c.right <= t.left + 1;
+          return false;
+        },
+        undefined,
+        { timeout: 5_000 },
+      )
+      .catch(() => {
+        throw new Error(`${framework}: the popover is not drawn on the side it reports`);
+      });
+  }
+
+  for (const framework of ["react", ...comparedIn(sheet)] as Framework[]) {
+    await run(page, framework, sheet);
+    // `start` is the right edge under rtl. Polled, because the panel slides in.
+    await page
+      .waitForFunction(
+        () => {
+          const panel = document.querySelector('[data-scope="dialog"][data-part="content"]');
+          return !!panel && Math.abs(panel.getBoundingClientRect().right - window.innerWidth) <= 1;
+        },
+        undefined,
+        { timeout: 5_000 },
+      )
+      .catch(() => {
+        throw new Error(`${framework}: a start sheet is not against the right edge`);
+      });
+  }
+
+  for (const framework of ["react", ...comparedIn(toast)] as Framework[]) {
+    await run(page, framework, toast);
+    // `bottom-end` is the bottom left under rtl.
+    const box = await page.evaluate(() => {
+      const root = document.querySelector('[data-scope="toast"][data-part="root"]')!;
+      const r = root.getBoundingClientRect();
+      return {
+        left: r.left,
+        right: r.right,
+        bottom: r.bottom,
+        width: window.innerWidth,
+        height: window.innerHeight,
+      };
+    });
+    expect(box.right, `${framework}: the toast sits in the left half`).toBeLessThan(
+      box.width / 2 + 1,
+    );
+    expect(box.bottom, `${framework}: the toast sits in the bottom half`).toBeGreaterThan(
+      box.height / 2,
+    );
+  }
 });
