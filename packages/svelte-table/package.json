@@ -54,7 +54,7 @@
     "test:smoke": "node ../../scripts/smoke-table.mjs svelte"
   },
   "peerDependencies": {
-    "@ui-organized/svelte": ">=6.0.0",
+    "@ui-organized/svelte": ">=6.3.0",
     "svelte": ">=5.20.0"
   },
   "dependencies": {

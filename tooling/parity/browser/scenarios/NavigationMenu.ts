@@ -129,6 +129,24 @@ const scenarios: BrowserScenario[] = [
     regions: ["#mount"],
     hidden: [CONTENT],
   },
+  {
+    /**
+     * Under rtl the bar reads right to left, so ArrowLeft moves from the first
+     * trigger to the link after it. The bar never wraps, so in a left-to-right
+     * reading focus would stay where it was.
+     */
+    component: "NavigationMenu",
+    name: "rtl: ArrowLeft moves along the bar",
+    dir: "rtl",
+    props: { ...CLICKS_ONLY, items: ITEMS },
+    steps: [
+      { do: "press", key: "Tab" },
+      { do: "awaitFocus", target: TRIGGER },
+      { do: "press", key: "ArrowLeft" },
+      { do: "awaitFocus", target: `${LINK}[href="/pricing"]` },
+    ],
+    regions: ["#mount"],
+  },
 ];
 
 export default scenarios;

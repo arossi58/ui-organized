@@ -161,7 +161,7 @@ export const HeaderNav = forwardRef<HTMLElement, HeaderNavProps>(function Header
         </div>
         {hasItems && (
           <SheetContent
-            side="right"
+            side="end"
             size="sm"
             className="block-header-nav__sheet"
             onClick={closeOnLink}

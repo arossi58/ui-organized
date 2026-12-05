@@ -64,6 +64,9 @@
   content: "";
   width: 18px;
   height: 20px;
+  /* An optical nudge: the triangle points right in every direction, like the
+     media glyphs, so its offset is physical too. */
+  /* stylelint-disable-next-line property-disallowed-list */
   margin-left: 4px;
   background-color: currentColor;
   clip-path: polygon(0 0, 100% 50%, 0 100%);

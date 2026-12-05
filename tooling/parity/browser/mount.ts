@@ -89,7 +89,8 @@ export async function mountScenario(
   scenario: BrowserScenario,
 ): Promise<void> {
   const props = encodeURIComponent(JSON.stringify(inDialect(scenario.props ?? {}, framework)));
-  await page.goto(`/${framework}.html?component=${scenario.component}&props=${props}`);
+  const dir = scenario.dir === "rtl" ? "&dir=rtl" : "";
+  await page.goto(`/${framework}.html?component=${scenario.component}&props=${props}${dir}`);
   try {
     await page.waitForSelector("html[data-parity-ready]", { state: "attached", timeout: 10_000 });
   } catch (cause) {

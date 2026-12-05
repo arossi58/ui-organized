@@ -262,6 +262,16 @@ export { fitTagCount, measureTagRow, TAG_MORE_WIDTH } from "./tagOverflow.js";
 export type { TagRowLike } from "./tagOverflow.js";
 export { detectPlatform, formatKey, hotkeyKeys, parseHotkey, matchesHotkey, isTextEntry } from "./keys.js";
 export type { KeyPlatform, KeyLabel, Hotkey, KeyEventLike, NavigatorLike } from "./keys.js";
+export {
+  MIRRORED_GLYPHS,
+  ICON_MIRROR_CLASS,
+  isMirroredGlyph,
+  arrowStep,
+  logicalKey,
+  localeDirection,
+  localeForDirection,
+} from "./direction.js";
+export type { Direction } from "./direction.js";
 export { createContains } from "./contains.js";
 export { kbdStyles, kbdLabels } from "./components/Kbd/Kbd.styles.js";
 export type { KbdVariants, KbdPlatform } from "./components/Kbd/Kbd.styles.js";
@@ -311,6 +321,52 @@ export {
   type ItemSize,
   type ItemVariant,
 } from "./components/Item/Item.styles.js";
+export {
+  messageStyles,
+  messageGroupStyles,
+  bubbleStyles,
+  MESSAGE_TEXT_CLASS,
+  type MessageAlign,
+  type MessageVariants,
+  type MessageGroupVariants,
+  type BubbleVariant,
+  type BubbleVariants,
+} from "./components/Message/Message.styles.js";
+export {
+  markerStyles,
+  MARKER_TEXT_CLASS,
+  MARKER_ICON_SIZE,
+  type MarkerVariant,
+  type MarkerAlign,
+  type MarkerVariants,
+} from "./components/Marker/Marker.styles.js";
+export {
+  messageScrollerStyles,
+  MESSAGE_SCROLLER_DEFAULTS,
+  type MessageScrollerPosition,
+} from "./components/MessageScroller/MessageScroller.styles.js";
+export {
+  promptInputStyles,
+  PROMPT_INPUT_DEFAULTS,
+  type PromptInputStatus,
+} from "./components/PromptInput/PromptInput.styles.js";
+export {
+  isPromptSubmitKey,
+  isPromptBusy,
+  canSubmitPrompt,
+  pressFocusesPrompt,
+  type PromptKeyEventLike,
+} from "./promptInput.js";
+export {
+  traceStyles,
+  traceStepStyles,
+  TRACE_STEP_STATUS_LABELS,
+  TRACE_TEXT_CLASS,
+  TRACE_ICON_SIZE,
+  type TraceStepStatus,
+  type TraceStepVariants,
+} from "./components/Trace/Trace.styles.js";
+export { traceStepOpen } from "./trace.js";
 export {
   codeBlockStyles,
   codeBlockTheme,

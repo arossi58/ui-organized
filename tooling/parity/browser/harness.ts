@@ -10,6 +10,8 @@
 export interface HarnessCase {
   component: string;
   props: Record<string, unknown>;
+  /** The scenario's writing direction; `?dir=rtl` in the URL, left to right otherwise. */
+  dir: "ltr" | "rtl";
 }
 
 export function caseFromUrl(): HarnessCase {
@@ -17,7 +19,19 @@ export function caseFromUrl(): HarnessCase {
   const component = params.get("component");
   if (!component) throw new Error("parity harness: ?component= is required");
   const raw = params.get("props");
-  return { component, props: raw ? JSON.parse(raw) : {} };
+  const dir = params.get("dir") === "rtl" ? "rtl" : "ltr";
+  return { component, props: raw ? JSON.parse(raw) : {}, dir };
+}
+
+/**
+ * Puts the page in the scenario's direction before anything mounts, the way an
+ * app sets `<html dir>`: the stylesheets follow it, and Angular's CDK
+ * `Directionality` reads it when it is first injected. React, Svelte and Vue
+ * also wrap the fixture in their `DirectionProvider`, which is the half an app
+ * adds for Ark. A left-to-right scenario touches nothing.
+ */
+export function applyDirection(dir: HarnessCase["dir"]): void {
+  if (dir === "rtl") document.documentElement.dir = "rtl";
 }
 
 /**

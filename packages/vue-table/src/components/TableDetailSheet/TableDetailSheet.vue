@@ -58,7 +58,7 @@ watch(open, (isOpen) => {
 <template>
   <template v-if="config">
     <Sheet :open="open" @update:open="(next: boolean) => !next && detail.close()">
-      <SheetContent side="right" :size="size" :class="clsx('data-table__detail', $props.class)">
+      <SheetContent side="end" :size="size" :class="clsx('data-table__detail', $props.class)">
         <!--
           The title clears the Sheet's own close control, which sits in the same
           top-right corner; the row pager gets its own line rather than competing

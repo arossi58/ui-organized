@@ -10,6 +10,7 @@ import {
   isSameMonth,
   isSameYMD,
   isWithin,
+  logicalKey,
   monthGrid,
   monthLabel,
   monthName,
@@ -20,6 +21,7 @@ import {
   ymdToDate,
   type YMD,
 } from "@ui-organized/core";
+import { useDirection } from "../../context/DirectionContext.js";
 import "@ui-organized/core/components/Calendar/Calendar.css";
 import { glyph } from "../../icons/glyph.js";
 
@@ -88,6 +90,7 @@ export function CalendarGrid({
   const initialAnchor = (mode === "single" ? value : start) ?? clampYMD(today, min, max);
   const [viewMonth, setViewMonth] = useState<YMD>(() => startOfMonth(initialAnchor));
   const [focused, setFocused] = useState<YMD>(() => initialAnchor);
+  const dir = useDirection();
   const [hover, setHover] = useState<YMD | null>(null);
   // Portal the year Select's popup into the calendar's own subtree so option
   // clicks aren't seen as an outside-interaction that dismisses the enclosing
@@ -136,7 +139,7 @@ export function CalendarGrid({
   const onGridKeyDown = (event: React.KeyboardEvent) => {
     const weekday = (ymdToDate(focused).getDay() - weekStartsOn + 7) % 7;
     let next: YMD | null = null;
-    switch (event.key) {
+    switch (logicalKey(event.key, dir)) {
       case "ArrowLeft":
         next = addDays(focused, -1);
         break;

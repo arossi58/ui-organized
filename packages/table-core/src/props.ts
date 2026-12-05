@@ -31,8 +31,8 @@ export interface TableStyle {
   maxWidth?: string | number;
   height?: string | number;
   minHeight?: string | number;
-  left?: string | number;
-  right?: string | number;
+  insetInlineStart?: string | number;
+  insetInlineEnd?: string | number;
   top?: string | number;
   position?: "sticky" | "relative" | "absolute" | "static";
   tableLayout?: "fixed" | "auto";
@@ -62,6 +62,11 @@ export interface ElementProps {
 
 /** Where a pinned column sits once the viewport has scrolled. */
 export interface StickyPosition {
+  /**
+   * `meta.sticky`'s spelling, which names the line's start (`"left"`) and end
+   * (`"right"`): the offset is logical, so under `dir="rtl"` a `"left"` column
+   * pins to the right, and the edge classes' shadows swap to match.
+   */
   side: "left" | "right";
   /** Distance from the edge, in pixels, from `column.getStart()`/`getAfter()`. */
   offset: number;
@@ -351,6 +356,6 @@ export function getSpacerProps(
 function stickyStyle(sticky: StickyPosition | undefined): TableStyle | undefined {
   if (!sticky) return undefined;
   return sticky.side === "left"
-    ? { position: "sticky", left: sticky.offset }
-    : { position: "sticky", right: sticky.offset };
+    ? { position: "sticky", insetInlineStart: sticky.offset }
+    : { position: "sticky", insetInlineEnd: sticky.offset };
 }

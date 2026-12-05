@@ -175,10 +175,10 @@
 .angle-slider__thumb {
   position: absolute;
   top: 0;
-  left: 50%;
+  inset-inline: 0;
   width: var(--angle-slider-track);
   height: var(--angle-slider-track);
-  margin-left: calc(var(--angle-slider-track) / -2);
+  margin-inline: auto;
   border-radius: var(--border-radius-full);
   transform-origin: 50% calc(var(--angle-slider-dial) / 2);
   outline: none;
@@ -228,10 +228,10 @@
 .angle-slider__marker {
   position: absolute;
   top: calc(var(--angle-slider-track) / 4);
-  left: 50%;
+  inset-inline: 0;
   width: 1px;
   height: calc(var(--angle-slider-track) / 2);
-  margin-left: -0.5px;
+  margin-inline: auto;
   background-color: var(--color-content-tertiary);
   transform-origin: 50% calc(var(--angle-slider-dial) / 2 - var(--angle-slider-track) / 4);
 }

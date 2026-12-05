@@ -13,7 +13,8 @@ import {
   signal,
   type Signal,
 } from "@angular/core";
-import { tabsStyles, type TabsVariants } from "@ui-organized/core";
+import { logicalKey, tabsStyles, type TabsVariants } from "@ui-organized/core";
+import { injectDirection } from "../direction.js";
 import { UioPart, stateFlag } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
 import { flushNow } from "../overlay/flush.js";
@@ -190,6 +191,7 @@ export class UioTabs extends UioPart {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly appRef = inject(ApplicationRef);
+  private readonly direction = injectDirection();
 
   protected readonly flag = stateFlag;
   protected readonly hostClass = computed(() =>
@@ -327,7 +329,7 @@ export class UioTabs extends UioPart {
   protected onKeydown(event: KeyboardEvent): void {
     const horizontal = this.orientation() === "horizontal";
     const move = ((): number | "home" | "end" | null => {
-      switch (event.key) {
+      switch (logicalKey(event.key, this.direction())) {
         case "ArrowRight":
           return horizontal ? 1 : null;
         case "ArrowLeft":
