@@ -25,5 +25,16 @@
     "--type-size-display-xlarge",
     "--type-size-heading-large",
     "--type-weight-body-strong"
+  ],
+  "hooks": [
+    "--block-gutter",
+    "--block-padding-lg",
+    "--block-padding-md",
+    "--block-padding-sm",
+    "--block-width-lg",
+    "--block-width-md",
+    "--block-width-sm",
+    "--section-header-title-font-size",
+    "--section-header-title-line-height"
   ]
 }

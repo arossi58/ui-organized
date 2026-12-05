@@ -216,6 +216,72 @@ storyTest(
 );
 
 storyTest(
+  "components-blocks-section--theme-hooks",
+  "keeps viewport units live inside a section with a fluid gutter",
+  async (page) => {
+    // Chromium froze every `vw` size inside a Section at its first value once
+    // the column's gutter was in vw and its padding came from an @container
+    // rule. Firefox and WebKit never did; the padding is a clamp now.
+    await resize(page, 1280);
+    await page.evaluate(() => {
+      const section = document.querySelector<HTMLElement>('[data-testid="hooks-page"]')!;
+      section.style.setProperty("--block-gutter", "4vw");
+      const probe = document.createElement("span");
+      probe.dataset.testid = "vw-probe";
+      probe.style.fontSize = "5vw";
+      section.querySelector(".block-section__inner")!.append(probe);
+    });
+    const probe = page.locator('[data-testid="vw-probe"]');
+    const size = () => probe.evaluate((el) => getComputedStyle(el).fontSize);
+    expect(await size()).toBe("64px");
+    await resize(page, 600);
+    expect(await size()).toBe("30px");
+    await resize(page, 1000);
+    expect(await size()).toBe("50px");
+  },
+);
+
+storyTest(
+  "components-blocks-section--theme-hooks",
+  "takes the page's hooks at every width, and a section's own over the page's",
+  async (page) => {
+    const boxOf = (selector: string) =>
+      page.locator(selector).evaluate((el) => {
+        const s = getComputedStyle(el);
+        return {
+          top: s.paddingTop,
+          bottom: s.paddingBottom,
+          gutter: s.paddingLeft,
+          content: el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight),
+        };
+      });
+    const inner = (testid: string) => boxOf(`[data-testid="${testid}"] > .block-section__inner`);
+    for (const width of [1280, 390]) {
+      await resize(page, width);
+      // No step at md: a hook holds at every width. The column caps at 50rem.
+      const content = Math.min(800, width - 96);
+      expect(await inner("hooks-page"), `${width}`).toEqual({
+        top: "24px",
+        bottom: "72px",
+        gutter: "48px",
+        content,
+      });
+      expect(await inner("hooks-own"), `${width}`).toEqual({
+        top: "32px",
+        bottom: "32px",
+        gutter: "48px",
+        content,
+      });
+      const container = await boxOf('[data-testid="hooks-container"]');
+      expect({ gutter: container.gutter, content: container.content }, `${width}`).toEqual({
+        gutter: "48px",
+        content,
+      });
+    }
+  },
+);
+
+storyTest(
   "components-blocks-section--container-only",
   "steps a bare Container's gutter with the space it sits in, as a Section's",
   async (page) => {
@@ -226,7 +292,7 @@ storyTest(
       const host = container.parentElement!;
       const sectionHost = document.createElement("div");
       sectionHost.innerHTML =
-        '<section class="block-section"><div class="block-container block-section__inner"></div></section>';
+        '<section class="block-section block-section--padding-md"><div class="block-container block-section__inner"></div></section>';
       host.after(sectionHost);
       const inner = sectionHost.querySelector<HTMLElement>(".block-section__inner")!;
       return [390, 719, 720, 1000].map((width) => {
@@ -235,14 +301,16 @@ storyTest(
           width,
           container: getComputedStyle(container).paddingLeft,
           section: getComputedStyle(inner).paddingLeft,
+          // The section's padding takes the same step, by the same means.
+          padding: getComputedStyle(inner).paddingTop,
         };
       });
     });
     expect(gutters).toEqual([
-      { width: 390, container: "20px", section: "20px" },
-      { width: 719, container: "20px", section: "20px" },
-      { width: 720, container: "32px", section: "32px" },
-      { width: 1000, container: "32px", section: "32px" },
+      { width: 390, container: "20px", section: "20px", padding: "48px" },
+      { width: 719, container: "20px", section: "20px", padding: "48px" },
+      { width: 720, container: "32px", section: "32px", padding: "64px" },
+      { width: 1000, container: "32px", section: "32px", padding: "64px" },
     ]);
   },
 );
@@ -473,6 +541,74 @@ storyTest(
   },
 );
 
+/** How many columns a Metrics list shows right now. */
+const metricColumns = (page: Page, testid: string) =>
+  page
+    .locator(`[data-testid="${testid}"] .block-metrics__list`)
+    .evaluate((ul) => getComputedStyle(ul).gridTemplateColumns.split(" ").filter(Boolean).length);
+
+storyTest(
+  "components-blocks-metrics--default",
+  "goes two across from sm and shows every column from md, a step ahead of Grid",
+  async (page) => {
+    for (const [width, columns] of [
+      // 1160px of content (lg): four.
+      [1280, 4],
+      // 736px (md): already four, where a four-column Grid still shows two.
+      [800, 4],
+      // 560px (sm): two.
+      [600, 2],
+      // 350px: one.
+      [390, 1],
+    ] as const) {
+      await resize(page, width);
+      expect(await metricColumns(page, "metrics-plain"), `${width}px`).toBe(columns);
+    }
+  },
+);
+
+storyTest(
+  "components-blocks-metrics--centered",
+  "gives three numbers three columns from md, and centres each on its cell",
+  async (page) => {
+    await resize(page, 600);
+    expect(await metricColumns(page, "metrics-center")).toBe(2);
+    await resize(page, 800);
+    expect(await metricColumns(page, "metrics-center")).toBe(3);
+    const offsets = await page.locator('[data-testid="metrics-center"] ul').evaluate((ul) =>
+      [...ul.children].flatMap((li) => {
+        const cell = li.getBoundingClientRect();
+        const mid = cell.left + cell.width / 2;
+        return [".stat__label", ".stat__value"].map((part) => {
+          const r = li.querySelector(part)!;
+          const range = document.createRange();
+          range.selectNodeContents(r);
+          const text = range.getBoundingClientRect();
+          return Math.round(Math.abs(text.left + text.width / 2 - mid));
+        });
+      }),
+    );
+    for (const offset of offsets) expect(offset).toBeLessThanOrEqual(1);
+  },
+);
+
+storyTest(
+  "components-blocks-metrics--cards",
+  "gives a row of number cards one height",
+  async (page) => {
+    await resize(page, 1280);
+    const heights = await page
+      .locator('[data-testid="metrics-cards"] ul')
+      .evaluate((ul) =>
+        [...ul.querySelectorAll(".stat.card")].map((card) =>
+          Math.round(card.getBoundingClientRect().height),
+        ),
+      );
+    expect(heights).toHaveLength(3);
+    expect(new Set(heights).size).toBe(1);
+  },
+);
+
 /** Each tier's box in a Pricing list, relative to the list. */
 const tierBoxes = (page: Page, testid: string) =>
   page.locator(`[data-testid="${testid}"] .block-pricing__tiers`).evaluate((ul) => {
@@ -689,6 +825,7 @@ const footerLayout = (page: Page, testid: string) =>
     return {
       brand: box(".block-footer__brand"),
       logo: box(".block-footer__logo"),
+      legalLinks: box(".block-footer__legal-links"),
       nav: box(".block-footer__nav"),
       links: box(".block-footer__links"),
       legal: box(".block-footer__legal"),
@@ -799,6 +936,35 @@ storyTest(
     const narrow = await footerLayout(page, "footer-simple");
     expect(narrow.nav!.left).toBe(narrow.brand!.left);
     expect(narrow.nav!.top).toBeGreaterThan(narrow.brand!.top);
+  },
+);
+
+storyTest(
+  "components-blocks-footer--inline",
+  "keeps every part on one row spread across it, and wraps in order when narrow",
+  async (page) => {
+    await resize(page, 1280);
+    const wide = await footerLayout(page, "footer-inline");
+    // One row: every part centred on the brand's line, the brand at the start
+    // and the legal links at the end. Both insets are the column's gutter.
+    for (const part of ["links", "legal", "legalLinks"] as const) {
+      expect(Math.abs(wide[part]!.middle - wide.logo!.middle), part).toBeLessThanOrEqual(1);
+    }
+    expect(wide.legalLinks!.right).toBe(wide.logo!.left);
+    expect(wide.nav!.left).toBeGreaterThan(wide.logo!.left);
+    expect(wide.legal!.left).toBeGreaterThan(wide.nav!.left);
+    // No rule between rows: there is no bottom row.
+    await expect(page.locator('[data-testid="footer-inline"] .block-footer__bottom')).toHaveCount(
+      0,
+    );
+
+    // 350px of content: it wraps, keeping the reading order.
+    await resize(page, 390);
+    const narrow = await footerLayout(page, "footer-inline");
+    expect(narrow.legal!.middle).toBeGreaterThan(narrow.logo!.middle);
+    // On the legal line's row or a later one. Parts of different heights share
+    // a row centred, so compare middles, not tops.
+    expect(narrow.legalLinks!.middle).toBeGreaterThanOrEqual(narrow.legal!.middle - 1);
   },
 );
 

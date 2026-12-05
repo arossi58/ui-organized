@@ -4,10 +4,11 @@ export const footerUsage: UsageGuide = {
   slug: "footer",
   codeName: "Footer",
   summary:
-    "The foot of a page: the brand, the site's links and a legal row. `columns` puts links under headings beside the brand once there is room, and `simple` puts a few links in one row. A newsletter form and contact links have slots of their own.",
+    "The foot of a page: the brand, the site's links and a legal row. `columns` puts links under headings beside the brand once there is room, `simple` puts a few links in one row above the legal row, and `inline` puts everything on one row. A newsletter form and contact links have slots of their own.",
   useWhen: [
     "The foot of every page of a site, with the links readers look for there: help, the company, the legal terms.",
     "A short site with a handful of links, in one row (`simple`).",
+    "A site with a few links and a one-line legal note, where the whole footer fits on one row (`inline`).",
   ],
   avoid: [
     {

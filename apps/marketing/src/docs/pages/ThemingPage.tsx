@@ -160,6 +160,26 @@ const INVERSE_OVERRIDE = `/* Your light colours: light pages, and inverse sectio
   --color-interactive-primary-default: #22c58b;
 }`;
 
+const BLOCK_HOOKS = `/* The site's own column, gutter and section rhythm, for every block. */
+:root {
+  --block-width-lg: 80rem;
+  --block-gutter: clamp(1.5rem, 5vw, 4rem);
+  --block-padding-md: clamp(4rem, 8vw, 7rem);
+}
+
+/* One section can differ: a tighter end, before the footer. */
+.closing-section {
+  --block-padding-md: 6rem 2rem;
+}`;
+
+const SECTION_HEADER_HOOKS = `/* Every SectionHeader's title in the site's display face. */
+:root {
+  --section-header-title-font-family: 'Fraunces', serif;
+  --section-header-title-font-weight: 600;
+  --section-header-title-font-size: clamp(2rem, 5vw, 3rem);
+  --section-header-title-line-height: 1.15;
+}`;
+
 const VITE_PLUGIN = `// vite.config.ts
 import { themePlugin } from '@ui-organized/react-vite'
 
@@ -575,6 +595,76 @@ export function ThemingPage() {
             too, or inverse sections show the default palette for the tokens you changed:
           </p>
           <CodeBlock code={INVERSE_OVERRIDE} language="css" />
+        </DocsSection>
+
+        <DocsSection
+          title="Blocks on your own layout"
+          subtitle="Give the blocks your site's column width, gutter and section padding."
+        >
+          <CodeBlock code={BLOCK_HOOKS} language="css" />
+          <p>
+            The blocks read these custom properties and never set them, so each one applies to
+            everything inside the element you set it on: <code>:root</code> for the whole site,
+            or one section. Left unset, the blocks keep their own values. They are not theme
+            tokens, so a theme doesn't have to define them.
+          </p>
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th scope="col">Property</th>
+                  <th scope="col">What it sets</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <code>--block-width-sm</code>, <code>-md</code>, <code>-lg</code>
+                  </td>
+                  <td>
+                    What each <code>width</code> means. Unset, they are 40, 60 and 72.5rem.
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>--block-padding-sm</code>, <code>-md</code>, <code>-lg</code>
+                  </td>
+                  <td>
+                    A section's <code>padding</code> at every width: one value, or two for the
+                    top and the bottom. Unset, each grows once the section is 45rem wide.
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>--block-gutter</code>
+                  </td>
+                  <td>The space beside the column. Unset, it is 20px, then 32px from 45rem.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </DocsSection>
+
+        <DocsSection
+          title="Section header type"
+          subtitle="Give every SectionHeader your site's own type, in all four libraries."
+        >
+          <CodeBlock code={SECTION_HEADER_HOOKS} language="css" />
+          <p>
+            Each part of a SectionHeader reads five custom properties:{" "}
+            <code>--section-header-&#123;part&#125;-&#123;property&#125;</code>, where the part
+            is <code>eyebrow</code>, <code>title</code> or <code>description</code> and the
+            property is <code>font-family</code>, <code>font-size</code>,{" "}
+            <code>font-weight</code>, <code>line-height</code> or <code>color</code>. A hook
+            applies at every size and to every header inside the element you set it on. Left
+            unset, each part keeps the type of its size. They are not theme tokens, so a theme
+            doesn't have to define them.
+          </p>
+          <p>
+            A colour set to a fixed value stays that colour inside an inverse section. Set it to a
+            colour token, such as <code>var(--color-content-primary)</code>, and it follows the
+            section's mode.
+          </p>
         </DocsSection>
 
         <DocsSection title="Design ↔ code">

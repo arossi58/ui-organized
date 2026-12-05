@@ -185,6 +185,7 @@ const BLOCK_SLUGS = [
   "split-section",
   "hero",
   "feature-grid",
+  "metrics",
   "pricing",
   "footer",
   "header-nav",

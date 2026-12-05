@@ -119,7 +119,7 @@ export function ContactSection() {
   }
 
   return (
-    <Section tone="none" padding="none" className="site-section contact-section" id="contact">
+    <Section tone="none" className="site-section contact-section" id="contact">
       <Reveal className="contact-section__wrap">
         <SectionHeader
           className="contact-section__header"

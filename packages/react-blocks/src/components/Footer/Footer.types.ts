@@ -15,19 +15,23 @@ export interface FooterColumn {
 export interface FooterProps extends BlockSectionProps {
   /**
    * How the links are laid out: `columns` of links under headings beside the
-   * brand, or one row of `links` (`simple`). Defaults to `columns` when you
-   * pass `columns`, and `simple` otherwise.
+   * brand, one row of `links` above the legal row (`simple`), or the brand,
+   * `links` and legal row all on one row that wraps (`inline`). Defaults to
+   * `columns` when you pass `columns`, and `simple` otherwise.
    */
   variant?: BlockFooterVariant;
   /** The logo, the site's name, or both. */
   brand?: ReactNode;
-  /** A sentence under the brand on what the site is. */
+  /** A sentence under the brand on what the site is. Not shown by `inline`. */
   tagline?: ReactNode;
-  /** A sign-up form under the tagline, such as a Field, an Input and a Button. */
+  /**
+   * A sign-up form under the tagline, such as a Field, an Input and a Button.
+   * Not shown by `inline`.
+   */
   newsletter?: ReactNode;
   /** The `columns` variant's links, each column under a heading. */
   columns?: FooterColumn[];
-  /** The `simple` variant's links, in one row. */
+  /** The `simple` and `inline` variants' links, in one row. */
   links?: BlockLink[];
   /** Links to the site elsewhere, such as icon buttons, at the end of the legal row. */
   social?: ReactNode;

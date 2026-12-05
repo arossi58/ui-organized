@@ -6,7 +6,8 @@ import { Section } from "../Section/Section.js";
 import type { FooterProps } from "./Footer.types.js";
 
 /**
- * The foot of a page: the brand, the site's links, and a legal row.
+ * The foot of a page: the brand, the site's links, and a legal row. The
+ * `inline` variant puts them all on one row that wraps, for a small site.
  *
  * It renders a `<footer>`, which is the page's footer landmark when it isn't
  * inside an `<article>`, `<main>` or `<section>`. Its links are a nav named
@@ -60,6 +61,42 @@ export const Footer = forwardRef<HTMLElement, FooterProps>(function Footer(
           <LinkList links={links} renderLink={renderLink} className="block-footer__links" />
         );
   const hasBottom = legal != null || (legalLinks?.length ?? 0) > 0 || social != null;
+  const legalParts = (
+    <>
+      {legal != null && <p className="block-footer__legal text-default-body-medium">{legal}</p>}
+      {legalLinks != null && legalLinks.length > 0 && (
+        <LinkList
+          links={legalLinks}
+          renderLink={renderLink}
+          className="block-footer__legal-links"
+        />
+      )}
+      {social != null && <div className="block-footer__social">{social}</div>}
+    </>
+  );
+
+  if (variant === "inline") {
+    // One row of the parts themselves, with no top and bottom rows to rule
+    // apart. The tagline and newsletter belong to the stacked variants.
+    return (
+      <Section
+        ref={ref}
+        render={render ?? <footer />}
+        {...props}
+        className={cx(blockFooterStyles({ variant }), className)}
+      >
+        <div className="block-footer__layout">
+          {brand != null && <div className="block-footer__logo">{brand}</div>}
+          {nav && (
+            <nav className="block-footer__nav" aria-label={navLabel}>
+              {nav}
+            </nav>
+          )}
+          {legalParts}
+        </div>
+      </Section>
+    );
+  }
 
   return (
     <Section
@@ -87,21 +124,7 @@ export const Footer = forwardRef<HTMLElement, FooterProps>(function Footer(
             )}
           </div>
         )}
-        {hasBottom && (
-          <div className="block-footer__bottom">
-            {legal != null && (
-              <p className="block-footer__legal text-default-body-medium">{legal}</p>
-            )}
-            {legalLinks != null && legalLinks.length > 0 && (
-              <LinkList
-                links={legalLinks}
-                renderLink={renderLink}
-                className="block-footer__legal-links"
-              />
-            )}
-            {social != null && <div className="block-footer__social">{social}</div>}
-          </div>
-        )}
+        {hasBottom && <div className="block-footer__bottom">{legalParts}</div>}
       </div>
     </Section>
   );

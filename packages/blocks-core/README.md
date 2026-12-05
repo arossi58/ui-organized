@@ -11,8 +11,10 @@ What it holds:
   takes its narrow layout in a narrow frame whatever the window's width.
 - **The class recipes**: `blockSectionStyles`, `blockContainerStyles`,
   `blockGridStyles`, `blockSplitStyles`, `blockHeroStyles`,
-  `blockFeatureGridStyles`, `blockPricingStyles`, `blockFooterStyles` and
-  `blockHeaderNavStyles`, with `featureSpanClass()` for bento spans and `pricingColumns()` for a row of plans, plus
+  `blockFeatureGridStyles`, `blockPricingStyles`, `blockMetricsStyles`,
+  `blockFooterStyles` and `blockHeaderNavStyles`, with `featureSpanClass()` for
+  bento spans, `pricingColumns()` for a row of plans and `metricsColumns()` for
+  a row of figures, plus
   `blockToneAttributes(tone)`, which sets `data-tone="inverse"` for the
   tokens' inverse rules.
 - **`resolveTierPrice(price, period)`**, which picks the price a pricing tier

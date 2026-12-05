@@ -7,6 +7,7 @@ import {
   Grid,
   HeaderNav,
   Hero,
+  Metrics,
   Pricing,
   Section,
   SplitSection,
@@ -45,6 +46,15 @@ createRoot(document.getElementById("root")).render(
         items={[
           { title: "Fast", description: "Ships today.", action: { label: "How", href: "/how" } },
           { title: "Themed", description: "Follows your tokens." },
+        ]}
+      />
+      <Metrics
+        variant="cards"
+        title="By the numbers"
+        items={[
+          { label: "Teams", value: "12,400", delta: "+18%", trend: "up", description: "this year" },
+          { label: "Uptime", value: "99.98%" },
+          { label: "Countries", value: "140" },
         ]}
       />
       <Section aria-labelledby="features">

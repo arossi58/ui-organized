@@ -10,6 +10,7 @@ export type {
   BlockGridColumns,
   BlockGridGap,
   BlockMediaPosition,
+  BlockMetricsVariant,
   BlockPadding,
   BlockTone,
   BlockWidth,
@@ -49,9 +50,17 @@ export interface BlockSectionProps extends Omit<HTMLAttributes<HTMLElement>, "ti
    * so the section sits on the page's own background. Defaults to `default`.
    */
   tone?: BlockTone;
-  /** Vertical padding; each step grows when the section is 45rem or wider. Defaults to `md`. */
+  /**
+   * Vertical padding; each step grows when the section is 45rem or wider.
+   * Defaults to `md`. A page can give a step its own value, at every width,
+   * with `--block-padding-sm`, `-md` or `-lg` (`BLOCK_HOOKS`).
+   */
   padding?: BlockPadding;
-  /** The widest the content gets: 40, 60 or 72.5rem, or `full`. Defaults to `lg`. */
+  /**
+   * The widest the content gets: 40, 60 or 72.5rem, or `full`. Defaults to
+   * `lg`. A page can redefine a width with `--block-width-sm`, `-md` or `-lg`,
+   * and the gutter beside it with `--block-gutter` (`BLOCK_HOOKS`).
+   */
   width?: BlockWidth;
 }
 

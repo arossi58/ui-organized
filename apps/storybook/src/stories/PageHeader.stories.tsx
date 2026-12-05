@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { CSSProperties } from "react";
 import {
   Breadcrumb,
   Button,
@@ -205,6 +206,57 @@ export const Marketing: Story = {
         actions={<Button>Start free</Button>}
       />
       <SectionHeader eyebrow="Orders" title="Recent orders" description="The last 30 days." />
+    </div>
+  ),
+};
+
+/**
+ * SectionHeader's type hooks, set on a wrapper as a site would set them on
+ * `:root`: every header inside takes the same title, eyebrow and description
+ * type at every size. The last header is outside the wrapper and keeps its
+ * size's own type. See `SECTION_HEADER_HOOKS` in `@ui-organized/core`.
+ */
+export const TypeHooks: Story = {
+  name: "Section header type hooks",
+  render: () => (
+    <div style={{ display: "flex", flexDirection: "column", gap: 48, maxWidth: 960 }}>
+      <div
+        data-testid="hooked"
+        style={
+          {
+            display: "flex",
+            flexDirection: "column",
+            gap: 48,
+            "--section-header-eyebrow-font-size": "12px",
+            "--section-header-eyebrow-color": "var(--color-content-secondary)",
+            "--section-header-title-font-family": "Georgia, serif",
+            "--section-header-title-font-size": "40px",
+            "--section-header-title-font-weight": "400",
+            "--section-header-title-line-height": "1.1",
+            "--section-header-title-color": "var(--color-interactive-primary-default)",
+            "--section-header-description-font-size": "18px",
+            "--section-header-description-line-height": "28px",
+          } as CSSProperties
+        }
+      >
+        {(["sm", "md", "lg"] as const).map((size) => (
+          <SectionHeader
+            key={size}
+            data-testid={`hooked-${size}`}
+            size={size}
+            eyebrow="Features"
+            title={`A ${size} header in the page's type`}
+            description="Set once on the page, the same at every size."
+          />
+        ))}
+      </div>
+      <SectionHeader
+        data-testid="plain-lg"
+        size="lg"
+        eyebrow="Features"
+        title="An lg header in its own type"
+        description="No hook reaches it, so it keeps its size's text classes."
+      />
     </div>
   ),
 };

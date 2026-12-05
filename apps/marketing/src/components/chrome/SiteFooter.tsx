@@ -4,15 +4,15 @@ import { BrandMark } from "./BrandMark";
 import "./site-footer.css";
 
 /**
- * The site's footer: the blocks' simple Footer, laid out as one row (see
- * site-footer.css) with the brand, the legal links and the licence note.
+ * The site's footer: the blocks' inline Footer, with the brand, the legal links
+ * and the licence note on one row.
  */
 export function SiteFooter() {
   return (
     <Footer
-      variant="simple"
+      variant="inline"
       tone="none"
-      padding="none"
+      padding="sm"
       width="full"
       className="site-footer"
       brand={

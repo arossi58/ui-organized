@@ -11,6 +11,7 @@ import {
   Grid,
   HeaderNav,
   Hero,
+  Metrics,
   Pricing,
   Section,
   SplitSection,
@@ -19,6 +20,7 @@ import type {
   FeatureItem,
   FooterColumn,
   HeaderNavItem,
+  MetricItem,
   PricingPeriod,
   PricingTier,
 } from "./index.js";
@@ -581,6 +583,118 @@ describe("FeatureGrid", () => {
   });
 });
 
+describe("Metrics", () => {
+  const items: MetricItem[] = [
+    {
+      label: "Teams on board",
+      value: "12,400",
+      delta: "+18%",
+      trend: "up",
+      description: "this year",
+    },
+    { label: "Uptime", value: "99.98%" },
+    {
+      id: "wait",
+      label: "Median reply",
+      value: "4 min",
+      delta: "-2 min",
+      trend: "down",
+      sentiment: "positive",
+    },
+  ];
+
+  it("lists its numbers as Stats under a heading that names the section", async () => {
+    const el = await render(
+      <Metrics eyebrow="By the numbers" title="Built to last" items={items} />,
+    );
+    const section = el.querySelector("section")!;
+    expect(section.className).toBe(
+      "block-section block-section--default block-section--padding-md block-metrics block-metrics--plain block-metrics--align-start",
+    );
+    const layout = section.querySelector(".block-section__inner > .block-metrics__layout")!;
+    const title = layout.querySelector(".section-header--lg h2")!;
+    expect(title.textContent).toBe("Built to last");
+    expect(section.getAttribute("aria-labelledby")).toBe(title.querySelector("span")!.id);
+
+    // A column per number by default.
+    const list = layout.querySelector("ul")!;
+    expect(list.className).toBe(
+      "block-grid block-grid--cols-3 block-grid--gap-lg block-metrics__list",
+    );
+    const stats = [...list.querySelectorAll(":scope > li.block-metrics__item > .stat")];
+    expect(stats).toHaveLength(3);
+    // Plain: large Stats with no Card.
+    expect(stats[0]!.className).toContain("stat--lg");
+    expect(list.querySelector(".card")).toBeNull();
+    expect(stats[0]!.querySelector(".stat__label")!.textContent).toBe("Teams on board");
+    expect(stats[0]!.querySelector(".stat__value")!.textContent).toBe("12,400");
+    expect(stats[0]!.querySelector(".stat__delta")!.textContent).toBe("Increase, +18%");
+    expect(stats[0]!.querySelector(".stat__description")!.textContent).toBe("this year");
+    expect(stats[1]!.querySelector(".stat__footer")).toBeNull();
+  });
+
+  it("puts each number in a card, and takes its columns from the caller", async () => {
+    const el = await render(
+      <Metrics variant="cards" columns={4} aria-label="Numbers" items={items} />,
+    );
+    const section = el.querySelector("section")!;
+    expect(section.querySelector(".section-header")).toBeNull();
+    expect(section.hasAttribute("aria-labelledby")).toBe(false);
+    expect(section.getAttribute("aria-label")).toBe("Numbers");
+    const list = section.querySelector("ul")!;
+    expect(list.className).toBe(
+      "block-grid block-grid--cols-4 block-grid--gap-md block-metrics__list",
+    );
+    expect(list.querySelectorAll(":scope > li > .stat.card")).toHaveLength(3);
+  });
+
+  it("gives two numbers two columns and caps many at four", async () => {
+    const two = await render(<Metrics aria-label="Numbers" items={items.slice(0, 1)} />);
+    expect(two.querySelector("ul")!.classList.contains("block-grid--cols-2")).toBe(true);
+    host.remove();
+    const many = [...items, ...items].map((item, i) => ({ ...item, id: String(i) }));
+    const six = await render(<Metrics aria-label="Numbers" items={many} />);
+    expect(six.querySelector("ul")!.classList.contains("block-grid--cols-4")).toBe(true);
+    expect(six.querySelectorAll("li")).toHaveLength(6);
+  });
+
+  it("centres the heading and numbers, and renders a footer under them", async () => {
+    const el = await render(
+      <Metrics align="center" title="Numbers" items={items} footer={<p>Source: our logs</p>} />,
+    );
+    const section = el.querySelector("section")!;
+    expect(section.classList.contains("block-metrics--align-center")).toBe(true);
+    expect(section.querySelector(".section-header")!.className).toContain("center");
+    const layout = section.querySelector(".block-metrics__layout")!;
+    expect(layout.lastElementChild!.className).toBe("block-metrics__footer");
+    expect(layout.lastElementChild!.textContent).toBe("Source: our logs");
+  });
+
+  it("forwards its ref, tone and padding to the section", async () => {
+    const ref = createRef<HTMLElement>();
+    const el = await render(
+      <Metrics ref={ref} tone="inverse" padding="lg" title="Numbers" items={items} />,
+    );
+    const section = el.querySelector("section")!;
+    expect(ref.current).toBe(section);
+    expect(section.getAttribute("data-tone")).toBe("inverse");
+    expect(section.classList.contains("block-section--padding-lg")).toBe(true);
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    const ui = <Metrics variant="cards" title="Numbers" items={items} />;
+    host = document.createElement("div");
+    host.innerHTML = renderToString(ui);
+    document.body.appendChild(host);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    await act(async () => {
+      hydrateRoot(host, ui);
+    });
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+});
+
 describe("Pricing", () => {
   const periods: PricingPeriod[] = [
     { id: "month", label: "Monthly" },
@@ -845,6 +959,42 @@ describe("Footer", () => {
     // No brand, no legal row.
     expect(footer.querySelector(".block-footer__brand")).toBeNull();
     expect(footer.querySelector(".block-footer__bottom")).toBeNull();
+  });
+
+  it("puts every part on one row for inline, with no rows and no tagline", async () => {
+    const el = await render(
+      <Footer
+        variant="inline"
+        brand="Acme"
+        tagline="Not shown inline"
+        newsletter={<form aria-label="Newsletter" />}
+        links={[
+          { label: "Privacy", href: "/privacy" },
+          { label: "Terms", href: "/terms" },
+        ]}
+        legal="© 2026 Acme"
+        legalLinks={[{ label: "Cookies", href: "/cookies" }]}
+        social={<a href="#email">Email us</a>}
+      />,
+    );
+    const footer = el.querySelector("footer")!;
+    expect(footer.className).toContain("block-footer--inline");
+    const layout = footer.querySelector(".block-footer__layout")!;
+    expect([...layout.children].map((child) => child.className.split(" ")[0])).toEqual([
+      "block-footer__logo",
+      "block-footer__nav",
+      "block-footer__legal",
+      "block-footer__list",
+      "block-footer__social",
+    ]);
+    expect(footer.querySelector("nav")!.getAttribute("aria-label")).toBe("Footer");
+    expect(footer.querySelectorAll("nav a")).toHaveLength(2);
+    // The legal links sit outside the nav, as in the other variants.
+    expect(layout.querySelector(":scope > .block-footer__legal-links a")!.textContent).toBe(
+      "Cookies",
+    );
+    expect(footer.querySelector(".block-footer__top, .block-footer__bottom")).toBeNull();
+    expect(footer.querySelector(".block-footer__tagline, form")).toBeNull();
   });
 
   it("sets the column headings' level and renders links through renderLink", async () => {

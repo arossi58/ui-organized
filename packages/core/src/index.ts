@@ -288,6 +288,7 @@ export {
   sectionFooterStyles,
   PAGE_HEADER_TEXT_CLASS,
   SECTION_HEADER_TEXT_CLASS,
+  SECTION_HEADER_HOOKS,
   SECTION_FOOTER_TEXT_CLASS,
 } from "./components/PageHeader/PageHeader.styles.js";
 export type {
@@ -295,6 +296,7 @@ export type {
   PageHeaderSize,
   SectionHeaderVariants,
   SectionHeaderSize,
+  SectionHeaderHook,
   SectionFooterVariants,
 } from "./components/PageHeader/PageHeader.styles.js";
 export { descriptionListStyles } from "./components/DescriptionList/DescriptionList.styles.js";

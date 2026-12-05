@@ -68,7 +68,6 @@ export function ContributorsSection() {
     // to the wrap in a Container of its own.
     <Section
       tone="none"
-      padding="none"
       width="full"
       className="site-section contributors-section"
       id="contributors"

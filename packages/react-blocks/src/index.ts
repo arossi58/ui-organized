@@ -20,6 +20,7 @@ export {
   type PricingProps,
   type PricingTier,
 } from "./components/Pricing/index.js";
+export { Metrics, type MetricItem, type MetricsProps } from "./components/Metrics/index.js";
 export { Footer, type FooterColumn, type FooterProps } from "./components/Footer/index.js";
 export {
   HeaderNav,
@@ -40,6 +41,7 @@ export type {
   BlockHeadingProps,
   BlockLink,
   BlockMediaPosition,
+  BlockMetricsVariant,
   BlockPadding,
   BlockSectionProps,
   BlockTone,

@@ -8,12 +8,14 @@ import "./styles/split.css";
 import "./styles/hero.css";
 import "./styles/feature-grid.css";
 import "./styles/pricing.css";
+import "./styles/metrics.css";
 import "./styles/footer.css";
 import "./styles/header-nav.css";
 import "./styles/heading.css";
 
 export {
   BLOCK_BREAKPOINTS,
+  BLOCK_HOOKS,
   BLOCK_WIDTHS,
   type BlockAlign,
   type BlockBreakpoint,
@@ -21,9 +23,11 @@ export {
   type BlockFeatureVariant,
   type BlockFooterVariant,
   type BlockHeaderNavCollapse,
+  type BlockHook,
   type BlockGridColumns,
   type BlockGridGap,
   type BlockMediaPosition,
+  type BlockMetricsVariant,
   type BlockPadding,
   type BlockTone,
   type BlockWidth,
@@ -40,11 +44,13 @@ export {
   blockGridStyles,
   blockHeaderNavStyles,
   blockHeroStyles,
+  blockMetricsStyles,
   blockPricingStyles,
   blockSectionStyles,
   blockSplitStyles,
   blockToneAttributes,
   featureSpanClass,
+  metricsColumns,
   pricingColumns,
   type BlockContainerVariants,
   type BlockFeatureGridVariants,
@@ -52,6 +58,7 @@ export {
   type BlockGridVariants,
   type BlockHeaderNavVariants,
   type BlockHeroVariants,
+  type BlockMetricsVariants,
   type BlockPricingVariants,
   type BlockSectionVariants,
   type BlockSplitVariants,

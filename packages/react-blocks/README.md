@@ -17,6 +17,8 @@ components through [`@ui-organized/blocks-core`](../blocks-core):
 - **`Pricing`**: a card per plan, with its price, what it includes and a
   button, and a switch between billing periods when there is more than one.
   Amounts arrive formatted: the block only picks which one each plan shows.
+- **`Metrics`**: a heading over a row of figures, each a `Stat` with its
+  label, value and change, as plain text or as cards, and centred if you like.
 - **`Footer`**: the foot of a page, with the brand, columns of links under
   headings (or one row of them), a slot for a newsletter form, and a legal row.
 - **`HeaderNav`**: the bar across the top of a page, with the brand, the site's

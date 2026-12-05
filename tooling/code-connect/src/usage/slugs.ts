@@ -72,6 +72,7 @@ export const COMPONENT_SLUGS = [
   "message",
   "message-scroller",
   "meter",
+  "metrics",
   "navigation",
   "navigation-menu",
   "number-field",

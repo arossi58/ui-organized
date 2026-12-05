@@ -7,11 +7,13 @@ import {
   blockGridStyles,
   blockHeaderNavStyles,
   blockHeroStyles,
+  blockMetricsStyles,
   blockPricingStyles,
   blockSectionStyles,
   blockSplitStyles,
   blockToneAttributes,
   featureSpanClass,
+  metricsColumns,
   pricingColumns,
 } from "./styles.js";
 
@@ -86,9 +88,25 @@ describe("block class contract", () => {
     expect([0, 1, 2, 3, 4, 5, 2.5].map(pricingColumns)).toEqual([1, 1, 2, 3, 4, 4, 2]);
   });
 
+  it("defaults metrics to plain numbers aligned to the start", () => {
+    expect(blockMetricsStyles()).toBe(
+      "block-metrics block-metrics--plain block-metrics--align-start",
+    );
+    expect(blockMetricsStyles({ variant: "cards", align: "center" })).toBe(
+      "block-metrics block-metrics--cards block-metrics--align-center",
+    );
+  });
+
+  it("gives metrics a column per number, from two to four", () => {
+    expect([0, 1, 2, 3, 4, 5, 3.5, Number.NaN].map(metricsColumns)).toEqual([
+      2, 2, 2, 3, 4, 4, 3, 2,
+    ]);
+  });
+
   it("defaults a footer to columns", () => {
     expect(blockFooterStyles()).toBe("block-footer block-footer--columns");
     expect(blockFooterStyles({ variant: "simple" })).toBe("block-footer block-footer--simple");
+    expect(blockFooterStyles({ variant: "inline" })).toBe("block-footer block-footer--inline");
   });
 
   it("defaults a header nav to collapsing below md, not sticky", () => {
