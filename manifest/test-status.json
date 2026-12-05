@@ -3329,6 +3329,34 @@
         ]
       }
     },
+    "marker": {
+      "name": "Marker",
+      "category": "Chat",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
     "marquee": {
       "name": "Marquee",
       "category": "Data Display",
@@ -3388,6 +3416,62 @@
     "menubar": {
       "name": "Menubar",
       "category": "Navigation",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "message": {
+      "name": "Message",
+      "category": "Chat",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "message-scroller": {
+      "name": "MessageScroller",
+      "category": "Chat",
       "visual": {
         "status": "none"
       },
@@ -4282,6 +4366,34 @@
     "progress": {
       "name": "Progress",
       "category": "Feedback",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "prompt-input": {
+      "name": "PromptInput",
+      "category": "Chat",
       "visual": {
         "status": "none"
       },
@@ -6015,6 +6127,34 @@
     "tour": {
       "name": "Tour",
       "category": "Overlay",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "trace": {
+      "name": "Trace",
+      "category": "Chat",
       "visual": {
         "status": "none"
       },

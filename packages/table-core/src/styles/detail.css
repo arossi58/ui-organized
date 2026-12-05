@@ -7,7 +7,7 @@
   flex-direction: column;
   gap: var(--spacing-space-01);
   /* Clears the Sheet's own close control, which occupies this corner. */
-  padding-right: var(--spacing-space-08);
+  padding-inline-end: var(--spacing-space-08);
 }
 
 .data-table__detail-nav {

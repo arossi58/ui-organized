@@ -18,9 +18,12 @@ import {
   NAVIGATION_MENU_CLOSE_DELAY,
   NAVIGATION_MENU_LINK_ICON_SIZE,
   NAVIGATION_MENU_OPEN_DELAY,
+  logicalKey,
   navigationMenuContentStyles,
+  type Direction,
   type NavigationMenuColumns,
 } from "@ui-organized/core";
+import { injectDirection } from "../direction.js";
 import { stateFlag } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
 import { UioIcon, type IconName } from "../icons/icon.js";
@@ -42,13 +45,15 @@ const NAVIGATION_KEYS = new Set<string>([
 /**
  * zag's `navigate`: the element a key moves to, or null when it moves nowhere.
  * It never wraps, and at either end it returns the element it started on, so
- * the key is still consumed. Left to right only, as the menu is.
+ * the key is still consumed. ArrowLeft is forward under rtl, as it is in zag,
+ * which passes the direction to the same helper.
  */
 function navigate(
   items: readonly HTMLElement[],
   current: Element | null,
   key: string,
   orientation: "horizontal" | "both",
+  dir: Direction,
 ): HTMLElement | null {
   if (!current || !items.length || !NAVIGATION_KEYS.has(key)) return null;
   const vertical = key === "ArrowUp" || key === "ArrowDown";
@@ -57,7 +62,7 @@ function navigate(
   if (key === "End") return items[items.length - 1] ?? null;
   const index = items.indexOf(current as HTMLElement);
   if (index === -1) return null;
-  const forward = (key as Key) === "ArrowDown" || key === "ArrowRight";
+  const forward = (key as Key) === "ArrowDown" || logicalKey(key, dir) === "ArrowRight";
   return items[forward ? Math.min(index + 1, items.length - 1) : Math.max(0, index - 1)] ?? null;
 }
 
@@ -155,6 +160,7 @@ export class UioNavigationMenu implements OnDestroy {
   readonly rootId = `nav-menu:${this.machine}`;
 
   private readonly document = inject(DOCUMENT);
+  private readonly direction = injectDirection();
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   private closeTimer: ReturnType<typeof setTimeout> | null = null;
@@ -283,7 +289,7 @@ export class UioNavigationMenu implements OnDestroy {
     const active = this.document.activeElement;
     const links = this.linkElements(value);
     if (active && links.includes(active as HTMLElement)) {
-      navigate(links, active, event.key, "both")?.focus();
+      navigate(links, active, event.key, "both", this.direction())?.focus();
     }
     event.preventDefault();
     event.stopPropagation();
@@ -347,7 +353,13 @@ export class UioNavigationMenu implements OnDestroy {
     items: readonly HTMLElement[],
     orientation: "horizontal" | "both",
   ): void {
-    const next = navigate(items, event.currentTarget as Element, event.key, orientation);
+    const next = navigate(
+      items,
+      event.currentTarget as Element,
+      event.key,
+      orientation,
+      this.direction(),
+    );
     if (!next) return;
     next.focus();
     event.preventDefault();

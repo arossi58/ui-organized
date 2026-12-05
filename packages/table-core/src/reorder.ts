@@ -12,6 +12,7 @@
  * says, so moving one would change state with nothing on screen to show for it.
  */
 import { isReservedColumn } from "./columns.js";
+import type { TableDirection } from "./keyboard.js";
 
 /**
  * - `true` / `"always"`: headers can be dragged, and their move buttons appear
@@ -116,9 +117,17 @@ export function dropColumn(
   return next;
 }
 
-/** Left half of the target lands before it, right half after. */
-export function dropSideAt(clientX: number, rect: { left: number; width: number }): DropSide {
-  return clientX < rect.left + rect.width / 2 ? "before" : "after";
+/**
+ * The half of the target nearer the line's start lands before it, the other
+ * half after: the left half left to right, the right half under `"rtl"`.
+ */
+export function dropSideAt(
+  clientX: number,
+  rect: { left: number; width: number },
+  dir: TableDirection = "ltr",
+): DropSide {
+  const leftHalf = clientX < rect.left + rect.width / 2;
+  return leftHalf === (dir === "ltr") ? "before" : "after";
 }
 
 /**

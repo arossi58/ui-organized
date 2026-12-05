@@ -1,0 +1,118 @@
+/* ─── PromptInput ─────────────────────────────────────────────────────────────
+   A chat composer: attachments, a textarea that grows with its text, and a row
+   of tools with the send button. The shell is the field: it takes a text
+   field's surface, border, radius and focus ring (as Field.css draws them for
+   `.field__group`), and the textarea inside it drops its own.
+
+   The textarea is one line tall to start, and grows to `--prompt-input-max-rows`
+   lines before it scrolls. Core's `autosize` sets its height; the cap is here. */
+
+.prompt-input {
+  --prompt-input-max-rows: 8;
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+  inline-size: 100%;
+  padding: var(--spacing-space-03);
+  background-color: var(--color-interactive-ui-default);
+  border: 1px solid var(--color-border-data-entry);
+  border-radius: var(--radius-interactive);
+  cursor: text;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.prompt-input:not([data-disabled]):hover {
+  background-color: var(--color-interactive-ui-hover);
+}
+
+/* Focus rings the shell, only for the textarea: a focused tool or the send
+   button draws its own ring. */
+.prompt-input:has(.prompt-input__textarea:focus-visible) {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 0;
+}
+
+/* Pointer focus: the border takes the focus colour instead of the ring, as on a
+   text field (data-focus-modality from @ui-organized/core/focus-modality). */
+:root[data-focus-modality="pointer"] .prompt-input:has(.prompt-input__textarea:focus-visible) {
+  outline: none;
+  border-color: var(--color-interactive-focus);
+}
+
+.prompt-input[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+/* The shell's fade is the disabled look; the button's own would fade it twice. */
+.prompt-input[data-disabled] .prompt-input__submit {
+  opacity: 1;
+}
+
+/* ─── Attachments ─────────────────────────────────────────────────────────── */
+
+.prompt-input__attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-02);
+}
+
+/* ─── Textarea ────────────────────────────────────────────────────────────── */
+
+.prompt-input__textarea {
+  box-sizing: border-box;
+  display: block;
+  inline-size: 100%;
+  min-block-size: 1lh;
+  max-block-size: calc(var(--prompt-input-max-rows) * 1lh);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-content-primary);
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-body-large);
+  font-weight: var(--type-weight-body-default);
+  line-height: var(--type-leading-body-large);
+  resize: none;
+  overflow-y: auto;
+  outline: none;
+  cursor: inherit;
+}
+
+.prompt-input__textarea::placeholder {
+  color: var(--color-content-placeholder);
+  opacity: 1;
+}
+
+/* ─── Footer: tools at the start, the send button at the end ─────────────── */
+
+.prompt-input__footer {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-02);
+}
+
+.prompt-input__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-01);
+  min-inline-size: 0;
+}
+
+.prompt-input__submit {
+  margin-inline-start: auto;
+}
+
+/* Nothing to send. The button is `aria-disabled`, not `disabled`, so a
+   keyboard user on Stop keeps their focus when the reply ends and it turns back
+   into Send; Button draws `[data-disabled]` as disabled. A press passes
+   through to the surface, which hands focus to the textarea. */
+.prompt-input__submit[data-disabled] {
+  pointer-events: none;
+}

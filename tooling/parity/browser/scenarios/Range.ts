@@ -114,6 +114,8 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: ["#mount"],
   },
+  // Under rtl the track fills from the right, so ArrowLeft raises the value.
+  { ...typed("rtl: ArrowLeft raises the value", { defaultValue: 40 }, "ArrowLeft", 41), dir: "rtl" },
 ];
 
 export default scenarios;

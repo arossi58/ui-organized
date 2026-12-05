@@ -103,6 +103,24 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: ["#mount"],
   },
+  {
+    /**
+     * Under rtl the cells run right to left, so ArrowLeft moves to the next one.
+     * Focus is not in the contract; the `awaitFocus` on the second cell is the
+     * assertion, and in a left-to-right reading focus would stay on the first.
+     */
+    component: "PinInput",
+    name: "rtl: ArrowLeft moves to the next cell",
+    dir: "rtl",
+    props: { length: 4, defaultValue: "1234" },
+    steps: [
+      { do: "click", target: cell(0) },
+      { do: "awaitFocus", target: cell(0) },
+      { do: "press", key: "ArrowLeft" },
+      { do: "awaitFocus", target: cell(1) },
+    ],
+    regions: ["#mount"],
+  },
 ];
 
 export default scenarios;

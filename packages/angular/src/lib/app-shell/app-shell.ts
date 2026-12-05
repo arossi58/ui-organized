@@ -92,7 +92,7 @@ export class UioAppShellSidebar {
     </div>
     <uio-sheet
       #sheet="uioSheet"
-      side="left"
+      side="start"
       size="sm"
       [panelClass]="classes.sheet"
       [open]="sheetOpen()"

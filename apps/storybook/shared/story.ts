@@ -147,6 +147,11 @@ export function inspectStories(): StoryEntry[] {
   return [...byTitle.values()];
 }
 
+/** How a story is opened: in a left-to-right page unless `dir` says otherwise. */
+export interface StoryOptions {
+  dir?: "ltr" | "rtl";
+}
+
 /**
  * Navigate to a story and wait for it to be genuinely settled.
  *
@@ -154,9 +159,15 @@ export function inspectStories(): StoryEntry[] {
  * intentionally (FieldError with an empty message, for instance) and should be
  * skipped rather than failed.
  */
-export async function gotoStory(page: Page, id: string): Promise<boolean> {
+export async function gotoStory(
+  page: Page,
+  id: string,
+  options: StoryOptions = {},
+): Promise<boolean> {
   // viewMode=story → bare canvas; globals=theme:light → deterministic theme.
-  await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:light`);
+  // `dir:rtl` → the preview's direction decorator sets <html dir="rtl">.
+  const dir = options.dir ?? "ltr";
+  await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:light;dir:${dir}`);
   const root = page.locator("#storybook-root");
   await root.waitFor({ state: "attached" });
 
@@ -178,6 +189,12 @@ export async function gotoStory(page: Page, id: string): Promise<boolean> {
   await page.waitForFunction(
     () => document.documentElement.getAttribute("data-theme") === "light",
     undefined,
+    { timeout: 10_000 },
+  );
+  // …and the direction, which the same kind of effect sets.
+  await page.waitForFunction(
+    (want) => (document.documentElement.getAttribute("dir") ?? "ltr") === want,
+    dir,
     { timeout: 10_000 },
   );
 
@@ -261,7 +278,7 @@ export function collectPageErrors(page: Page): string[] {
 }
 
 /** Open a story and fail loudly if it did not render. */
-export async function openStory(page: Page, id: string): Promise<void> {
-  const laidOut = await gotoStory(page, id);
+export async function openStory(page: Page, id: string, options: StoryOptions = {}): Promise<void> {
+  const laidOut = await gotoStory(page, id, options);
   expect(laidOut, `story ${id} rendered no visible content`).toBe(true);
 }

@@ -144,8 +144,7 @@
 
 .floating-panel__resize--n,
 .floating-panel__resize--s {
-  left: 0;
-  right: 0;
+  inset-inline: 0;
   height: 6px;
   cursor: ns-resize;
 }
@@ -157,6 +156,9 @@
   bottom: 0;
 }
 
+/* The side and corner handles are compass points: zag resizes along physical
+   axes (e is always the right edge), so these stay physical in RTL too. */
+/* stylelint-disable property-disallowed-list */
 .floating-panel__resize--e,
 .floating-panel__resize--w {
   top: 0;
@@ -202,3 +204,4 @@
   left: 0;
   cursor: nesw-resize;
 }
+/* stylelint-enable property-disallowed-list */

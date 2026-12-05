@@ -123,7 +123,7 @@ provide(APP_SHELL_KEY, {
       </div>
       <SheetContent
         v-if="resolved === 'sheet' && slots.sidebar"
-        side="left"
+        side="start"
         size="sm"
         :class="APP_SHELL_CLASS.sheet"
         :container="portalContainer"

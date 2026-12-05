@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-03T17:20:46.763Z",
+  "generatedAt": "2026-12-04T18:46:24.754Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -1410,7 +1410,7 @@
       "status": "draft",
       "referencedTypes": {
         "ElementProps": "{ className?: string; style?: TableStyle; role?: string; tabIndex?: number; id?: string; scope?: \"col\" | \"row\" | \"colgroup\" | \"rowgroup\"; colSpan?: number; hidden?: boolean; title?: string; [aria: `aria-${string}`]: AttrValue; [data: `data-${string}`]: AttrValue }",
-        "TableStyle": "{ width?: string | number; minWidth?: string | number; maxWidth?: string | number; height?: string | number; minHeight?: string | number; left?: string | number; right?: string | number; top?: string | number; position?: \"sticky\" | \"relative\" | \"absolute\" | \"static\"; tableLayout?: \"fixed\" | \"auto\"; textAlign?: \"left\" | \"center\" | \"right\" | \"start\" | \"end\"; zIndex?: number; transform?: string }",
+        "TableStyle": "{ width?: string | number; minWidth?: string | number; maxWidth?: string | number; height?: string | number; minHeight?: string | number; insetInlineStart?: string | number; insetInlineEnd?: string | number; top?: string | number; position?: \"sticky\" | \"relative\" | \"absolute\" | \"static\"; tableLayout?: \"fixed\" | \"auto\"; textAlign?: \"left\" | \"center\" | \"right\" | \"start\" | \"end\"; zIndex?: number; transform?: string }",
         "AttrValue": "string | number | boolean | undefined"
       }
     },
@@ -5763,6 +5763,56 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "UioMarker",
+      "codeName": "UioMarker",
+      "codePath": "packages/angular/src/lib/marker/marker.ts",
+      "framework": "angular",
+      "importStatement": "import { UioMarker } from '@ui-organized/angular';",
+      "selector": "div[uioMarker]",
+      "reactName": "Marker",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\" | \"center\"",
+          "required": false,
+          "defaultValue": "center",
+          "description": "`center` for events and dates, `start` or `end` for one side's state."
+        },
+        {
+          "name": "icon",
+          "type": "string | IconGlyph",
+          "required": false,
+          "description": "An icon before the text."
+        },
+        {
+          "name": "live",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Announce changes to the text, as `role=\"status\"`."
+        },
+        {
+          "name": "pending",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Shimmer the text while the state lasts."
+        },
+        {
+          "name": "variant",
+          "type": "\"default\" | \"border\" | \"separator\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "`default` is plain text, `border` the text in an outlined pill and `separator` the text between two rules, for a date that splits a log."
+        }
+      ],
+      "usageSnippet": "<!-- div[uioMarker] -->",
+      "propSignatureHash": "sha256:6a6182f84fad0a82",
+      "lastSyncedAt": "2026-12-04T17:24:08.719Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "UioMarquee",
       "codeName": "UioMarquee",
       "codePath": "packages/angular/src/lib/marquee/marquee.ts",
@@ -6113,6 +6163,187 @@
       "usageSnippet": "<!-- div[uioMenubar] -->",
       "propSignatureHash": "sha256:6e220e248d668ae7",
       "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioMessageScroller",
+      "codeName": "UioMessageScroller",
+      "codePath": "packages/angular/src/lib/message-scroller/message-scroller.ts",
+      "framework": "angular",
+      "importStatement": "import { UioMessageScroller } from '@ui-organized/angular';",
+      "selector": "div[uioMessageScroller]",
+      "reactName": "MessageScroller",
+      "props": [
+        {
+          "name": "autoScroll",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Follow new messages while the reader is at the newest."
+        },
+        {
+          "name": "defaultPosition",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "end",
+          "description": "Where the log opens."
+        },
+        {
+          "name": "jumpLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "MESSAGE_SCROLLER_DEFAULTS.jumpLabel",
+          "description": "The button back to the newest message."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "MESSAGE_SCROLLER_DEFAULTS.label",
+          "description": "The scrolling region's accessible name."
+        },
+        {
+          "name": "streaming",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "A reply is still arriving: the log is `aria-busy` until it's whole."
+        }
+      ],
+      "usageSnippet": "<!-- div[uioMessageScroller] -->",
+      "propSignatureHash": "sha256:140b639e172bc778",
+      "lastSyncedAt": "2026-12-04T17:47:29.996Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioBubble",
+      "codeName": "UioBubble",
+      "codePath": "packages/angular/src/lib/message/message.ts",
+      "framework": "angular",
+      "importStatement": "import { UioBubble } from '@ui-organized/angular';",
+      "selector": "div[uioBubble]",
+      "reactName": "Bubble",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "description": "Which way the bubble points."
+        },
+        {
+          "name": "variant",
+          "type": "\"error\" | \"ghost\" | \"brand\" | \"neutral\" | \"outline\"",
+          "required": false,
+          "defaultValue": "neutral",
+          "description": "`neutral` for the other party, `brand` for your own, `outline`, `ghost` (unfilled, full width, for an assistant's long replies) or `error` for a message that failed."
+        }
+      ],
+      "usageSnippet": "<!-- div[uioBubble] -->",
+      "propSignatureHash": "sha256:eb4fe4050bc73318",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioBubbleReactions",
+      "codeName": "UioBubbleReactions",
+      "codePath": "packages/angular/src/lib/message/message.ts",
+      "framework": "angular",
+      "importStatement": "import { UioBubbleReactions } from '@ui-organized/angular';",
+      "selector": "[uioBubbleReactions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioBubbleReactions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioMessage",
+      "codeName": "UioMessage",
+      "codePath": "packages/angular/src/lib/message/message.ts",
+      "framework": "angular",
+      "importStatement": "import { UioMessage } from '@ui-organized/angular';",
+      "selector": "div[uioMessage]",
+      "reactName": "Message",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "description": "`start` for the other party, `end` for your own."
+        }
+      ],
+      "usageSnippet": "<!-- div[uioMessage] -->",
+      "propSignatureHash": "sha256:cfb62ee1a64b6e0f",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioMessageAvatar",
+      "codeName": "UioMessageAvatar",
+      "codePath": "packages/angular/src/lib/message/message.ts",
+      "framework": "angular",
+      "importStatement": "import { UioMessageAvatar } from '@ui-organized/angular';",
+      "selector": "[uioMessageAvatar]",
+      "props": [],
+      "usageSnippet": "<!-- [uioMessageAvatar] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioMessageFooter",
+      "codeName": "UioMessageFooter",
+      "codePath": "packages/angular/src/lib/message/message.ts",
+      "framework": "angular",
+      "importStatement": "import { UioMessageFooter } from '@ui-organized/angular';",
+      "selector": "[uioMessageFooter]",
+      "props": [],
+      "usageSnippet": "<!-- [uioMessageFooter] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioMessageGroup",
+      "codeName": "UioMessageGroup",
+      "codePath": "packages/angular/src/lib/message/message.ts",
+      "framework": "angular",
+      "importStatement": "import { UioMessageGroup } from '@ui-organized/angular';",
+      "selector": "div[uioMessageGroup]",
+      "reactName": "MessageGroup",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "start",
+          "description": "The side every Message in the group sits on."
+        }
+      ],
+      "usageSnippet": "<!-- div[uioMessageGroup] -->",
+      "propSignatureHash": "sha256:9c724d9063a50266",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioMessageHeader",
+      "codeName": "UioMessageHeader",
+      "codePath": "packages/angular/src/lib/message/message.ts",
+      "framework": "angular",
+      "importStatement": "import { UioMessageHeader } from '@ui-organized/angular';",
+      "selector": "[uioMessageHeader]",
+      "props": [],
+      "usageSnippet": "<!-- [uioMessageHeader] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
       "status": "draft"
     },
     {
@@ -7224,6 +7455,108 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "UioPromptInput",
+      "codeName": "UioPromptInput",
+      "codePath": "packages/angular/src/lib/prompt-input/prompt-input.ts",
+      "framework": "angular",
+      "importStatement": "import { UioPromptInput } from '@ui-organized/angular';",
+      "selector": "form[uioPromptInput]",
+      "reactName": "PromptInput",
+      "props": [
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "PROMPT_INPUT_DEFAULTS.label",
+          "description": "The textarea's accessible name."
+        },
+        {
+          "name": "maxRows",
+          "type": "number",
+          "required": false,
+          "description": "How many lines the textarea grows to before it scrolls."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "The textarea's `name`, for a form that reads it."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "\"error\" | \"ready\" | \"submitted\" | \"streaming\"",
+          "required": false,
+          "defaultValue": "ready",
+          "description": "Where the conversation is: `ready`, a message `submitted`, a reply `streaming`, or an `error`."
+        },
+        {
+          "name": "stopLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "PROMPT_INPUT_DEFAULTS.stopLabel",
+          "description": "The stop button's accessible name."
+        },
+        {
+          "name": "submitLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "PROMPT_INPUT_DEFAULTS.submitLabel",
+          "description": "The send button's accessible name."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "defaultValue": "",
+          "description": "Two-way: bind with [(value)]. The text, two-way: `[(value)]`."
+        }
+      ],
+      "usageSnippet": "<!-- form[uioPromptInput] -->",
+      "propSignatureHash": "sha256:25d9ab554b492a9d",
+      "lastSyncedAt": "2026-12-04T18:16:58.242Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioPromptInputAttachments",
+      "codeName": "UioPromptInputAttachments",
+      "codePath": "packages/angular/src/lib/prompt-input/prompt-input.ts",
+      "framework": "angular",
+      "importStatement": "import { UioPromptInputAttachments } from '@ui-organized/angular';",
+      "selector": "[uioPromptInputAttachments]",
+      "props": [],
+      "usageSnippet": "<!-- [uioPromptInputAttachments] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-04T18:16:58.242Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioPromptInputTools",
+      "codeName": "UioPromptInputTools",
+      "codePath": "packages/angular/src/lib/prompt-input/prompt-input.ts",
+      "framework": "angular",
+      "importStatement": "import { UioPromptInputTools } from '@ui-organized/angular';",
+      "selector": "[uioPromptInputTools]",
+      "props": [],
+      "usageSnippet": "<!-- [uioPromptInputTools] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-04T18:16:58.242Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "UioQrCode",
       "codeName": "UioQrCode",
       "codePath": "packages/angular/src/lib/qr-code/qr-code.ts",
@@ -7892,10 +8225,10 @@
         },
         {
           "name": "side",
-          "type": "\"left\" | \"right\" | \"top\" | \"bottom\"",
+          "type": "\"left\" | \"right\" | \"start\" | \"end\" | \"top\" | \"bottom\"",
           "required": false,
-          "defaultValue": "right",
-          "description": "The edge the panel slides in from."
+          "defaultValue": "end",
+          "description": "The edge the panel slides in from: `\"end\"` by default, the right edge in a left-to-right page and the left one under `dir=\"rtl\"`."
         },
         {
           "name": "size",
@@ -7906,8 +8239,8 @@
         }
       ],
       "usageSnippet": "<!-- uio-sheet -->",
-      "propSignatureHash": "sha256:57b360d5fcaab749",
-      "lastSyncedAt": "2026-11-26T22:51:58.536Z",
+      "propSignatureHash": "sha256:9da674d200397005",
+      "lastSyncedAt": "2026-12-04T16:00:05.856Z",
       "status": "draft"
     },
     {
@@ -9153,6 +9486,95 @@
         "TourStep": "{ id: string; title: string; description: string; target?: () => HTMLElement | null; type?: \"tooltip\" | \"dialog\" | \"wait\" | \"floating\"; placement?: string; actions?: TourStepAction[]; backdrop?: boolean; arrow?: boolean }",
         "TourStepAction": "{ label: string; action?: \"next\" | \"prev\" | \"dismiss\" | \"skip\" }"
       }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTrace",
+      "codeName": "UioTrace",
+      "codePath": "packages/angular/src/lib/trace/trace.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTrace } from '@ui-organized/angular';",
+      "selector": "ol[uioTrace]",
+      "reactName": "Trace",
+      "props": [],
+      "usageSnippet": "<!-- ol[uioTrace] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-04T18:46:24.754Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTraceStep",
+      "codeName": "UioTraceStep",
+      "codePath": "packages/angular/src/lib/trace/trace.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTraceStep } from '@ui-organized/angular';",
+      "selector": "li[uioTraceStep]",
+      "reactName": "TraceStep",
+      "props": [
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Whether the details start open."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A line under the title: what it found, or why it failed."
+        },
+        {
+          "name": "icon",
+          "type": "string | IconGlyph",
+          "required": false,
+          "description": "The glyph for a done or pending step, in place of the check or the empty ring."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Two-way: bind with [(open)]. Whether the details are open."
+        },
+        {
+          "name": "status",
+          "type": "\"error\" | \"done\" | \"pending\" | \"running\"",
+          "required": false,
+          "defaultValue": "done",
+          "description": "`pending`, `running`, `done` or `error`."
+        },
+        {
+          "name": "statusLabel",
+          "type": "string",
+          "required": false,
+          "description": "The status in words, read after the title."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "What the step does or did, such as \"Looked up order #10471\"."
+        }
+      ],
+      "usageSnippet": "<!-- li[uioTraceStep] -->",
+      "propSignatureHash": "sha256:25a5542b4dc2de9d",
+      "lastSyncedAt": "2026-12-04T18:46:24.754Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTraceStepDetails",
+      "codeName": "UioTraceStepDetails",
+      "codePath": "packages/angular/src/lib/trace/trace.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTraceStepDetails } from '@ui-organized/angular';",
+      "selector": "ng-template[uioTraceStepDetails]",
+      "props": [],
+      "usageSnippet": "<!-- ng-template[uioTraceStepDetails] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-04T18:46:24.754Z",
+      "status": "draft"
     },
     {
       "figmaComponentKey": "",
