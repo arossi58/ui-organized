@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-03T17:20:46.763Z",
+  "generatedAt": "2026-12-04T18:46:24.754Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -7328,6 +7328,63 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "Marker",
+      "codeName": "Marker",
+      "codePath": "packages/svelte/src/lib/components/Marker/Marker.types.ts",
+      "framework": "svelte",
+      "importStatement": "import { Marker } from '@ui-organized/svelte';",
+      "reactName": "Marker",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"center\" | \"end\"",
+          "required": false,
+          "defaultValue": "center",
+          "description": "Where the content sits: `center` for events and dates, `start` or `end` for one side's state, such as \"Jordan is typing\"."
+        },
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "icon",
+          "type": "IconName | IconComponent",
+          "required": false,
+          "description": "An icon before the text: the icon's native name in the active library or an icon component."
+        },
+        {
+          "name": "live",
+          "type": "boolean",
+          "required": false,
+          "description": "Announce changes to the text, as `role=\"status\"`."
+        },
+        {
+          "name": "pending",
+          "type": "boolean",
+          "required": false,
+          "description": "Shimmer the text while the state lasts, such as \"Thinking\"."
+        },
+        {
+          "name": "variant",
+          "type": "\"default\" | \"border\" | \"separator\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "`default` is plain text, `border` the text in an outlined pill and `separator` the text between two rules, for a date that splits a log."
+        }
+      ],
+      "usageSnippet": "<Marker>…</Marker>",
+      "propSignatureHash": "sha256:70e25839b52aef30",
+      "lastSyncedAt": "2026-12-04T17:24:08.719Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "Marquee",
       "codeName": "Marquee",
       "codePath": "packages/svelte/src/lib/components/Marquee/Marquee.types.ts",
@@ -7797,6 +7854,213 @@
       "usageSnippet": "<Menubar>…</Menubar>",
       "propSignatureHash": "sha256:e64940a4f995e8fd",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Bubble",
+      "codeName": "Bubble",
+      "codePath": "packages/svelte/src/lib/components/Message/Message.types.ts",
+      "framework": "svelte",
+      "importStatement": "import { Bubble } from '@ui-organized/svelte';",
+      "reactName": "Bubble",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "the",
+          "description": "Which way the bubble points."
+        },
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "reactions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Under the bubble, such as a row of emoji counts."
+        },
+        {
+          "name": "variant",
+          "type": "\"neutral\" | \"brand\" | \"outline\" | \"ghost\" | \"error\"",
+          "required": false,
+          "defaultValue": "neutral",
+          "description": "`neutral` for the other party, `brand` for your own, `outline`, `ghost` (unfilled, full width, for an assistant's long replies) or `error` for a message that failed."
+        }
+      ],
+      "usageSnippet": "<Bubble>…</Bubble>",
+      "propSignatureHash": "sha256:09140cd2bad0c63d",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Message",
+      "codeName": "Message",
+      "codePath": "packages/svelte/src/lib/components/Message/Message.types.ts",
+      "framework": "svelte",
+      "importStatement": "import { Message } from '@ui-organized/svelte';",
+      "reactName": "Message",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "the",
+          "description": "`start` for the other party, `end` for your own messages."
+        },
+        {
+          "name": "avatar",
+          "type": "Snippet",
+          "required": false,
+          "description": "The sender's Avatar, drawn beside the last line."
+        },
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false,
+          "description": "The message itself, usually one or more Bubbles."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "footer",
+          "type": "Snippet",
+          "required": false,
+          "description": "Below the content: actions such as copy and retry, or a delivery status."
+        },
+        {
+          "name": "header",
+          "type": "Snippet",
+          "required": false,
+          "description": "Above the content: the author's name and the time."
+        }
+      ],
+      "usageSnippet": "<Message>…</Message>",
+      "propSignatureHash": "sha256:34ceea365fa2e913",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "MessageGroup",
+      "codeName": "MessageGroup",
+      "codePath": "packages/svelte/src/lib/components/Message/Message.types.ts",
+      "framework": "svelte",
+      "importStatement": "import { MessageGroup } from '@ui-organized/svelte';",
+      "reactName": "MessageGroup",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "start",
+          "description": "The side every Message in the group sits on."
+        },
+        {
+          "name": "avatar",
+          "type": "Snippet",
+          "required": false,
+          "description": "The sender's Avatar, drawn once, beside the last message."
+        },
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false,
+          "description": "The Messages, from one sender."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "header",
+          "type": "Snippet",
+          "required": false,
+          "description": "Drawn once, above the first message: the author's name and the time."
+        }
+      ],
+      "usageSnippet": "<MessageGroup>…</MessageGroup>",
+      "propSignatureHash": "sha256:93ca9e5c878710bf",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "MessageScroller",
+      "codeName": "MessageScroller",
+      "codePath": "packages/svelte/src/lib/components/MessageScroller/MessageScroller.types.ts",
+      "framework": "svelte",
+      "importStatement": "import { MessageScroller } from '@ui-organized/svelte';",
+      "reactName": "MessageScroller",
+      "props": [
+        {
+          "name": "autoScroll",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Follow new messages while the reader is at the newest."
+        },
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false,
+          "description": "The messages: Messages, Markers, anything."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "defaultPosition",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "end",
+          "description": "Where the log opens: at the newest message (`end`) or the oldest (`start`)."
+        },
+        {
+          "name": "jumpLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Jump",
+          "description": "The button back to the newest message."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Messages",
+          "description": "The scrolling region's accessible name."
+        },
+        {
+          "name": "onAtEndChange",
+          "type": "(atEnd: boolean) => void",
+          "required": false,
+          "description": "Called when the log reaches its newest message, or leaves it."
+        },
+        {
+          "name": "streaming",
+          "type": "boolean",
+          "required": false,
+          "description": "A reply is still arriving."
+        }
+      ],
+      "usageSnippet": "<MessageScroller>…</MessageScroller>",
+      "propSignatureHash": "sha256:1e3c456a46450e53",
+      "lastSyncedAt": "2026-12-04T17:47:29.996Z",
       "status": "draft"
     },
     {
@@ -9119,6 +9383,113 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "PromptInput",
+      "codeName": "PromptInput",
+      "codePath": "packages/svelte/src/lib/components/PromptInput/PromptInput.types.ts",
+      "framework": "svelte",
+      "importStatement": "import { PromptInput } from '@ui-organized/svelte';",
+      "reactName": "PromptInput",
+      "props": [
+        {
+          "name": "attachments",
+          "type": "Snippet",
+          "required": false,
+          "description": "Above the textarea: files waiting to be sent, usually Attachments."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Message",
+          "description": "The textarea's accessible name."
+        },
+        {
+          "name": "maxRows",
+          "type": "number",
+          "required": false,
+          "defaultValue": "8",
+          "description": "How many lines the textarea grows to before it scrolls."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "The textarea's `name`, for a form that reads it."
+        },
+        {
+          "name": "onStop",
+          "type": "() => void",
+          "required": false,
+          "description": "Called when the reader presses Stop while a reply is on its way."
+        },
+        {
+          "name": "onSubmit",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the text when the reader sends it, by Enter or the send button."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called on every change, and with `''` once a message is sent."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "\"ready\" | \"submitted\" | \"streaming\" | \"error\"",
+          "required": false,
+          "defaultValue": "ready",
+          "description": "Where the conversation is: `ready`, a message `submitted`, a reply `streaming`, or an `error`."
+        },
+        {
+          "name": "stopLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Stop",
+          "description": "The stop button's accessible name."
+        },
+        {
+          "name": "submitLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Send",
+          "description": "The send button's accessible name."
+        },
+        {
+          "name": "tools",
+          "type": "Snippet",
+          "required": false,
+          "description": "Beside the send button, at the start: buttons such as attach or a model picker."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The text."
+        }
+      ],
+      "usageSnippet": "<PromptInput />",
+      "propSignatureHash": "sha256:57a53eff04f0d9ba",
+      "lastSyncedAt": "2026-12-04T18:16:58.242Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "QRCode",
       "codeName": "QRCode",
       "codePath": "packages/svelte/src/lib/components/QRCode/QRCode.types.ts",
@@ -10064,9 +10435,9 @@
         },
         {
           "name": "side",
-          "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+          "type": "\"top\" | \"end\" | \"bottom\" | \"start\" | \"right\" | \"left\"",
           "required": false,
-          "defaultValue": "right",
+          "defaultValue": "end",
           "description": "Edge the panel slides in from."
         },
         {
@@ -10078,8 +10449,8 @@
         }
       ],
       "usageSnippet": "<SheetContent>…</SheetContent>",
-      "propSignatureHash": "sha256:f777f9662e395b2b",
-      "lastSyncedAt": "2026-11-13T15:36:11.261Z",
+      "propSignatureHash": "sha256:216398121710f80c",
+      "lastSyncedAt": "2026-12-04T16:00:31.273Z",
       "status": "draft"
     },
     {
@@ -11666,6 +12037,107 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "Trace",
+      "codeName": "Trace",
+      "codePath": "packages/svelte/src/lib/components/Trace/Trace.types.ts",
+      "framework": "svelte",
+      "importStatement": "import { Trace } from '@ui-organized/svelte';",
+      "reactName": "Trace",
+      "props": [
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<Trace>…</Trace>",
+      "propSignatureHash": "sha256:9d95fa82b8ff9b63",
+      "lastSyncedAt": "2026-12-04T18:46:24.754Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "TraceStep",
+      "codeName": "TraceStep",
+      "codePath": "packages/svelte/src/lib/components/Trace/Trace.types.ts",
+      "framework": "svelte",
+      "importStatement": "import { TraceStep } from '@ui-organized/svelte';",
+      "reactName": "TraceStep",
+      "props": [
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false,
+          "description": "Details the title opens and closes."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the details start open."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A line under the title: what it found, or why it failed."
+        },
+        {
+          "name": "icon",
+          "type": "IconName | IconComponent",
+          "required": false,
+          "description": "The glyph for a done or pending step, in place of the check or the empty ring: name the tool it used."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Called when the reader opens or closes the details."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the details are open, when you control it."
+        },
+        {
+          "name": "status",
+          "type": "\"pending\" | \"running\" | \"done\" | \"error\"",
+          "required": false,
+          "defaultValue": "done",
+          "description": "Where the step is: `pending`, `running`, `done` or `error`."
+        },
+        {
+          "name": "statusLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Pending",
+          "description": "The status in words, read after the title, since the glyph is decorative."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "What the step does or did, such as \"Looked up order #10471\"."
+        }
+      ],
+      "usageSnippet": "<TraceStep title={/* string */}>…</TraceStep>",
+      "propSignatureHash": "sha256:edf8b5720569e0b8",
+      "lastSyncedAt": "2026-12-04T18:46:24.754Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "TreeView",
       "codeName": "TreeView",
       "codePath": "packages/svelte/src/lib/components/TreeView/TreeView.types.ts",
@@ -11843,6 +12315,32 @@
       "usageSnippet": "<VideoEmbed src={/* string */} title={/* string */} />",
       "propSignatureHash": "sha256:590d97d39d8accfb",
       "lastSyncedAt": "2026-11-25T21:47:31.651Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "DirectionProvider",
+      "codeName": "DirectionProvider",
+      "codePath": "packages/svelte/src/lib/context/DirectionProvider.svelte",
+      "framework": "svelte",
+      "importStatement": "import { DirectionProvider } from '@ui-organized/svelte';",
+      "reactName": "DirectionProvider",
+      "props": [
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": true
+        },
+        {
+          "name": "dir",
+          "type": "\"ltr\" | \"rtl\"",
+          "required": true,
+          "description": "\"ltr\" (left to right) or \"rtl\" (right to left)."
+        }
+      ],
+      "usageSnippet": "<DirectionProvider dir={/* \"ltr\" | \"rtl\" */}>…</DirectionProvider>",
+      "propSignatureHash": "sha256:ab83cf99407aa4d0",
+      "lastSyncedAt": "2026-12-04T16:00:05.856Z",
       "status": "draft"
     },
     {

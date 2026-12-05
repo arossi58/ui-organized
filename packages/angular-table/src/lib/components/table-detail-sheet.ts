@@ -78,7 +78,7 @@ import { addSheetPopupClass } from "./sheet-popup-class.js";
     UioSheetTitle,
   ],
   template: `
-    <uio-sheet side="right" [size]="size()" controlled (closeRequest)="close()">
+    <uio-sheet side="end" [size]="size()" controlled (closeRequest)="close()">
       @if (row(); as row) {
         <!-- The title clears the Sheet's own close control, which sits in the
              same top-right corner; the row pager gets its own line rather than

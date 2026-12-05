@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-04T21:25:06.303Z",
+  "generatedAt": "2026-12-05T21:12:49.483Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -91,7 +91,7 @@
       ],
       "usageSnippet": "<CallToAction title={/* ReactNode */} />",
       "propSignatureHash": "sha256:ac0fc4755cf9f945",
-      "lastSyncedAt": "2026-12-04T19:31:03.131Z",
+      "lastSyncedAt": "2026-12-05T21:04:36.544Z",
       "status": "draft"
     },
     {
@@ -217,7 +217,7 @@
       ],
       "usageSnippet": "<ComparisonTable groups={/* ComparisonGroup[] */} plans={/* ComparisonPlan[] */} />",
       "propSignatureHash": "sha256:424a2c4ca08aace5",
-      "lastSyncedAt": "2026-12-04T21:25:06.303Z",
+      "lastSyncedAt": "2026-12-05T21:12:49.483Z",
       "status": "draft",
       "referencedTypes": {
         "ComparisonGroup": "{ id: string; title?: ReactNode; features: ComparisonFeature[] }",
@@ -368,7 +368,7 @@
       ],
       "usageSnippet": "<FAQ items={/* FAQItem[] */} title={/* ReactNode */} />",
       "propSignatureHash": "sha256:977aca563eeae971",
-      "lastSyncedAt": "2026-12-04T19:46:36.968Z",
+      "lastSyncedAt": "2026-12-05T21:06:27.025Z",
       "status": "draft",
       "referencedTypes": {
         "FAQItem": "{ id: string; question: ReactNode; answer: ReactNode; disabled?: boolean }"
@@ -918,7 +918,7 @@
       ],
       "usageSnippet": "<LogoCloud logos={/* LogoCloudItem[] */} />",
       "propSignatureHash": "sha256:4256bf8bddfdd0d9",
-      "lastSyncedAt": "2026-12-04T20:07:15.183Z",
+      "lastSyncedAt": "2026-12-05T21:07:37.869Z",
       "status": "draft",
       "referencedTypes": {
         "LogoCloudItem": "Pick<BlockLink, \"id\" | \"href\" | \"render\" | \"onClick\"> & { name: string; logo: ReactNode }",
@@ -1021,7 +1021,7 @@
       ],
       "usageSnippet": "<Metrics items={/* MetricItem[] */} />",
       "propSignatureHash": "sha256:7400fb7dd86c9f95",
-      "lastSyncedAt": "2026-12-04T19:03:35.334Z",
+      "lastSyncedAt": "2026-12-05T20:56:33.086Z",
       "status": "draft",
       "referencedTypes": {
         "MetricItem": "{ id?: string; label: ReactNode; value: ReactNode; delta?: ReactNode; trend?: \"up\" | \"down\" | \"flat\"; sentiment?: \"positive\" | \"negative\" | \"neutral\"; trendLabel?: string; description?: ReactNode }"
@@ -1445,7 +1445,7 @@
       ],
       "usageSnippet": "<Testimonials items={/* TestimonialItem[] */} />",
       "propSignatureHash": "sha256:cdbb2fb675a0ebed",
-      "lastSyncedAt": "2026-12-04T20:40:04.950Z",
+      "lastSyncedAt": "2026-12-05T21:11:32.267Z",
       "status": "draft",
       "referencedTypes": {
         "TestimonialItem": "{ id?: string; quote: ReactNode; author: TestimonialAuthor; rating?: number; logo?: ReactNode }",
@@ -8229,6 +8229,57 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "Marker",
+      "codeName": "Marker",
+      "codePath": "packages/react/src/components/Marker/Marker.types.ts",
+      "framework": "react",
+      "importStatement": "import { Marker } from '@ui-organized/react';",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"center\" | \"end\"",
+          "required": false,
+          "defaultValue": "center",
+          "description": "Where the content sits: `center` for events and dates, `start` or `end` for one side's state, such as \"Jordan is typing\"."
+        },
+        {
+          "name": "children",
+          "type": "React.ReactNode",
+          "required": false
+        },
+        {
+          "name": "icon",
+          "type": "IconName | IconComponent",
+          "required": false,
+          "description": "An icon before the text: the icon's native name in the active library or an icon component."
+        },
+        {
+          "name": "live",
+          "type": "boolean",
+          "required": false,
+          "description": "Announce changes to the text, as `role=\"status\"`."
+        },
+        {
+          "name": "pending",
+          "type": "boolean",
+          "required": false,
+          "description": "Shimmer the text while the state lasts, such as \"Thinking\"."
+        },
+        {
+          "name": "variant",
+          "type": "\"default\" | \"border\" | \"separator\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "`default` is plain text, `border` the text in an outlined pill and `separator` the text between two rules, for a date that splits a log."
+        }
+      ],
+      "usageSnippet": "<Marker>…</Marker>",
+      "propSignatureHash": "sha256:c60933c586c0ad7e",
+      "lastSyncedAt": "2026-12-04T17:24:08.719Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "Marquee",
       "codeName": "Marquee",
       "codePath": "packages/react/src/components/Marquee/Marquee.types.ts",
@@ -8627,6 +8678,189 @@
       "usageSnippet": "<Menubar />",
       "propSignatureHash": "sha256:cb8cd33347e618f0",
       "lastSyncedAt": "2026-07-03T01:18:35.349Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Bubble",
+      "codeName": "Bubble",
+      "codePath": "packages/react/src/components/Message/Message.types.ts",
+      "framework": "react",
+      "importStatement": "import { Bubble } from '@ui-organized/react';",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "the",
+          "description": "Which way the bubble points."
+        },
+        {
+          "name": "children",
+          "type": "React.ReactNode",
+          "required": false
+        },
+        {
+          "name": "reactions",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "Under the bubble, such as a row of emoji counts."
+        },
+        {
+          "name": "variant",
+          "type": "\"neutral\" | \"brand\" | \"outline\" | \"ghost\" | \"error\"",
+          "required": false,
+          "defaultValue": "neutral",
+          "description": "`neutral` for the other party, `brand` for your own, `outline`, `ghost` (unfilled, full width, for an assistant's long replies) or `error` for a message that failed."
+        }
+      ],
+      "usageSnippet": "<Bubble>…</Bubble>",
+      "propSignatureHash": "sha256:df6f5269b4986c53",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Message",
+      "codeName": "Message",
+      "codePath": "packages/react/src/components/Message/Message.types.ts",
+      "framework": "react",
+      "importStatement": "import { Message } from '@ui-organized/react';",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "the",
+          "description": "`start` for the other party, `end` for your own messages."
+        },
+        {
+          "name": "avatar",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "The sender's Avatar, drawn beside the last line."
+        },
+        {
+          "name": "children",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "The message itself, usually one or more Bubbles."
+        },
+        {
+          "name": "footer",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "Below the content: actions such as copy and retry, or a delivery status."
+        },
+        {
+          "name": "header",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "Above the content: the author's name and the time."
+        }
+      ],
+      "usageSnippet": "<Message>…</Message>",
+      "propSignatureHash": "sha256:2ba89de970b5b33e",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "MessageGroup",
+      "codeName": "MessageGroup",
+      "codePath": "packages/react/src/components/Message/Message.types.ts",
+      "framework": "react",
+      "importStatement": "import { MessageGroup } from '@ui-organized/react';",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "start",
+          "description": "The side every Message in the group sits on."
+        },
+        {
+          "name": "avatar",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "The sender's Avatar, drawn once, beside the last message."
+        },
+        {
+          "name": "children",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "The Messages, from one sender."
+        },
+        {
+          "name": "header",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "Drawn once, above the first message: the author's name and the time."
+        }
+      ],
+      "usageSnippet": "<MessageGroup>…</MessageGroup>",
+      "propSignatureHash": "sha256:14ffa96cb66ff303",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "MessageScroller",
+      "codeName": "MessageScroller",
+      "codePath": "packages/react/src/components/MessageScroller/MessageScroller.types.ts",
+      "framework": "react",
+      "importStatement": "import { MessageScroller } from '@ui-organized/react';",
+      "props": [
+        {
+          "name": "autoScroll",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Follow new messages while the reader is at the newest."
+        },
+        {
+          "name": "children",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "The messages: Messages, Markers, anything."
+        },
+        {
+          "name": "defaultPosition",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "end",
+          "description": "Where the log opens: at the newest message (`end`) or the oldest (`start`)."
+        },
+        {
+          "name": "jumpLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Jump",
+          "description": "The button back to the newest message."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Messages",
+          "description": "The scrolling region's accessible name."
+        },
+        {
+          "name": "onAtEndChange",
+          "type": "(atEnd: boolean) => void",
+          "required": false,
+          "description": "Called when the log reaches its newest message, or leaves it."
+        },
+        {
+          "name": "streaming",
+          "type": "boolean",
+          "required": false,
+          "description": "A reply is still arriving."
+        }
+      ],
+      "usageSnippet": "<MessageScroller>…</MessageScroller>",
+      "propSignatureHash": "sha256:4c402e7882f78f90",
+      "lastSyncedAt": "2026-12-04T17:47:29.996Z",
       "status": "draft"
     },
     {
@@ -9820,6 +10054,113 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "PromptInput",
+      "codeName": "PromptInput",
+      "codePath": "packages/react/src/components/PromptInput/PromptInput.types.ts",
+      "framework": "react",
+      "importStatement": "import { PromptInput } from '@ui-organized/react';",
+      "props": [
+        {
+          "name": "attachments",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "Above the textarea: files waiting to be sent, usually Attachments."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "description": "The text to start with, when you don't."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Message",
+          "description": "The textarea's accessible name."
+        },
+        {
+          "name": "maxRows",
+          "type": "number",
+          "required": false,
+          "defaultValue": "8",
+          "description": "How many lines the textarea grows to before it scrolls."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "The textarea's `name`, for a form that reads it."
+        },
+        {
+          "name": "onStop",
+          "type": "() => void",
+          "required": false,
+          "description": "Called when the reader presses Stop while a reply is on its way."
+        },
+        {
+          "name": "onSubmit",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the text when the reader sends it, by Enter or the send button."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called on every change, and with `''` once a message is sent."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "\"ready\" | \"submitted\" | \"streaming\" | \"error\"",
+          "required": false,
+          "defaultValue": "ready",
+          "description": "Where the conversation is: `ready`, a message `submitted`, a reply `streaming`, or an `error`."
+        },
+        {
+          "name": "stopLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Stop",
+          "description": "The stop button's accessible name."
+        },
+        {
+          "name": "submitLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Send",
+          "description": "The send button's accessible name."
+        },
+        {
+          "name": "tools",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "Beside the send button, at the start: buttons such as attach or a model picker."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The text, when you control it."
+        }
+      ],
+      "usageSnippet": "<PromptInput />",
+      "propSignatureHash": "sha256:aa72319dd812a7ee",
+      "lastSyncedAt": "2026-12-04T18:16:58.242Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "QRCode",
       "codeName": "QRCode",
       "codePath": "packages/react/src/components/QRCode/QRCode.types.ts",
@@ -10719,9 +11060,9 @@
         },
         {
           "name": "side",
-          "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+          "type": "\"top\" | \"end\" | \"bottom\" | \"start\" | \"right\" | \"left\"",
           "required": false,
-          "defaultValue": "right",
+          "defaultValue": "end",
           "description": "Edge the panel slides in from."
         },
         {
@@ -10733,8 +11074,8 @@
         }
       ],
       "usageSnippet": "<SheetContent />",
-      "propSignatureHash": "sha256:e80310927344c2fc",
-      "lastSyncedAt": "2026-11-13T15:36:11.261Z",
+      "propSignatureHash": "sha256:02fe60a7b50369d9",
+      "lastSyncedAt": "2026-12-04T16:00:31.273Z",
       "status": "draft"
     },
     {
@@ -12164,6 +12505,95 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "Trace",
+      "codeName": "Trace",
+      "codePath": "packages/react/src/components/Trace/Trace.types.ts",
+      "framework": "react",
+      "importStatement": "import { Trace } from '@ui-organized/react';",
+      "props": [
+        {
+          "name": "children",
+          "type": "React.ReactNode",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<Trace>…</Trace>",
+      "propSignatureHash": "sha256:8e43c867ebd12f85",
+      "lastSyncedAt": "2026-12-04T18:46:24.754Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "TraceStep",
+      "codeName": "TraceStep",
+      "codePath": "packages/react/src/components/Trace/Trace.types.ts",
+      "framework": "react",
+      "importStatement": "import { TraceStep } from '@ui-organized/react';",
+      "props": [
+        {
+          "name": "children",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "Details the title opens and closes, such as a result or a CodeBlock."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the details start open."
+        },
+        {
+          "name": "description",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "A line under the title: what it found, or why it failed."
+        },
+        {
+          "name": "icon",
+          "type": "IconName | IconComponent",
+          "required": false,
+          "description": "The glyph for a done or pending step, in place of the check or the empty ring: name the tool it used."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Called when the reader opens or closes the details."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the details are open, when you control it."
+        },
+        {
+          "name": "status",
+          "type": "\"pending\" | \"running\" | \"done\" | \"error\"",
+          "required": false,
+          "defaultValue": "done",
+          "description": "Where the step is: `pending`, `running`, `done` or `error`."
+        },
+        {
+          "name": "statusLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Pending",
+          "description": "The status in words, read after the title, since the glyph is decorative."
+        },
+        {
+          "name": "title",
+          "type": "React.ReactNode",
+          "required": true,
+          "description": "What the step does or did, such as \"Looked up order #10471\"."
+        }
+      ],
+      "usageSnippet": "<TraceStep title={/* React.ReactNode */}>…</TraceStep>",
+      "propSignatureHash": "sha256:a3caac60c459be1d",
+      "lastSyncedAt": "2026-12-04T18:46:24.754Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "TreeView",
       "codeName": "TreeView",
       "codePath": "packages/react/src/components/TreeView/TreeView.types.ts",
@@ -12334,6 +12764,31 @@
       "usageSnippet": "<VideoEmbed src={/* string */} title={/* string */} />",
       "propSignatureHash": "sha256:ce5dc23be5f9ffe5",
       "lastSyncedAt": "2026-11-25T21:47:31.651Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "DirectionProvider",
+      "codeName": "DirectionProvider",
+      "codePath": "packages/react/src/context/DirectionContext.tsx",
+      "framework": "react",
+      "importStatement": "import { DirectionProvider } from '@ui-organized/react';",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "dir",
+          "type": "\"ltr\" | \"rtl\"",
+          "required": true,
+          "description": "`\"ltr\"` (left to right) or `\"rtl\"` (right to left)."
+        }
+      ],
+      "usageSnippet": "<DirectionProvider dir={/* \"ltr\" | \"rtl\" */}>…</DirectionProvider>",
+      "propSignatureHash": "sha256:e70c72cc3fcc0033",
+      "lastSyncedAt": "2026-12-04T16:00:05.856Z",
       "status": "draft"
     },
     {

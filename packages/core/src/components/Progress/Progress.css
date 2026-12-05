@@ -73,12 +73,27 @@
   animation: progress-indeterminate 1.2s ease-in-out infinite;
 }
 
+/* The segment travels from the start of the track to its end: rightward, or
+   leftward under dir="rtl", where it also starts at the right. */
+.progress__indicator[data-state="indeterminate"]:dir(rtl) {
+  animation-name: progress-indeterminate-rtl;
+}
+
 @keyframes progress-indeterminate {
   0% {
     transform: translateX(-110%);
   }
   100% {
     transform: translateX(360%);
+  }
+}
+
+@keyframes progress-indeterminate-rtl {
+  0% {
+    transform: translateX(110%);
+  }
+  100% {
+    transform: translateX(-360%);
   }
 }
 

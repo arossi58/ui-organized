@@ -21,6 +21,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUpdated, ref, useAttrs } from "vue";
 import { clsx } from "clsx";
+import { useDirection } from "../../context/direction.js";
 import { provideMenubar } from "./menubarContext.js";
 import type { MenubarProps } from "./Menubar.types.js";
 import "@ui-organized/core/components/Menubar/Menubar.css";
@@ -28,6 +29,7 @@ import "@ui-organized/core/components/Menubar/Menubar.css";
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<MenubarProps>(), { orientation: "horizontal" });
 const attrs = useAttrs();
+const direction = useDirection();
 const rootClass = computed(() => clsx("menubar", attrs.class as string));
 
 provideMenubar();
@@ -66,7 +68,11 @@ const onKeydown = (event: KeyboardEvent) => {
   if (event.defaultPrevented) return;
 
   const [back, forward] =
-    props.orientation === "vertical" ? ["ArrowUp", "ArrowDown"] : ["ArrowLeft", "ArrowRight"];
+    props.orientation === "vertical"
+      ? ["ArrowUp", "ArrowDown"]
+      : direction.value === "rtl"
+        ? ["ArrowRight", "ArrowLeft"]
+        : ["ArrowLeft", "ArrowRight"];
   const items = triggers();
   const from = items.indexOf(document.activeElement as HTMLElement);
   if (from === -1 || items.length === 0) return;

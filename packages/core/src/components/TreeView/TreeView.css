@@ -122,6 +122,12 @@
   rotate: 90deg;
 }
 
+/* Under dir="rtl" the closed chevron is mirrored to point left (Icon.css), so
+   turning it down is a quarter turn the other way. */
+.tree-view__branch-indicator[data-state="open"]:dir(rtl) {
+  rotate: -90deg;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tree-view__branch-indicator {
     transition: none;

@@ -35,6 +35,8 @@ export type { IconComponent, IconName, IconProps } from "./components/Icon/index
 export { default as IconProvider } from "./context/IconProvider.svelte";
 export { getIconConfig, setIconConfig } from "./context/iconContext.svelte.js";
 export type { IconConfig, IconConfigAccessor } from "./context/iconContext.svelte.js";
+export { default as DirectionProvider } from "./context/DirectionProvider.svelte";
+export { useDirection } from "./context/direction.js";
 
 // The registry, not the sets: this entry must not reach any icon library, or the
 // optional peers become mandatory again. See ./icons/registry.ts.
@@ -382,6 +384,16 @@ export { Stat } from "./components/Stat/index.js";
 export type { StatProps } from "./components/Stat/index.js";
 export { Item, ItemGroup } from "./components/Item/index.js";
 export type { ItemProps, ItemGroupProps } from "./components/Item/index.js";
+export { Message, MessageGroup, Bubble } from "./components/Message/index.js";
+export type { MessageProps, MessageGroupProps, BubbleProps } from "./components/Message/index.js";
+export { Marker } from "./components/Marker/index.js";
+export type { MarkerProps } from "./components/Marker/index.js";
+export { MessageScroller } from "./components/MessageScroller/index.js";
+export type { MessageScrollerProps } from "./components/MessageScroller/index.js";
+export { PromptInput } from "./components/PromptInput/index.js";
+export type { PromptInputProps } from "./components/PromptInput/index.js";
+export { Trace, TraceStep } from "./components/Trace/index.js";
+export type { TraceProps, TraceStepProps } from "./components/Trace/index.js";
 export { CodeBlock } from "./components/CodeBlock/index.js";
 export type { CodeBlockProps } from "./components/CodeBlock/index.js";
 export {

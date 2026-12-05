@@ -13,7 +13,7 @@ const scenarios: BrowserScenario[] = [
     // than a Dialog, and both are recipe variants on the portalled panel — so
     // the SSR gate, which compares the trigger only, never sees them.
     name: "open from the left",
-    props: { contentProps: { side: "left", size: "lg" } },
+    props: { contentProps: { side: "start", size: "lg" } },
     steps: openViaTrigger("dialog"),
     regions: [part("dialog", "positioner")],
   },

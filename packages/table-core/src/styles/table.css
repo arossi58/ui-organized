@@ -167,7 +167,7 @@
 .data-table__caption {
   caption-side: top;
   padding: 0 0 var(--spacing-space-02);
-  text-align: left;
+  text-align: start;
   font-size: var(--type-size-body-medium);
   font-weight: var(--type-weight-body-strong);
   color: var(--color-content-primary);
@@ -224,7 +224,7 @@
   border-bottom: 1px solid var(--color-border-secondary);
   color: var(--color-content-primary);
   font-weight: var(--type-weight-body-default);
-  text-align: left;
+  text-align: start;
   vertical-align: middle;
   /* `table-layout: fixed` gives the column its width; this stops long content
      from being the reason a row is taller than every other one. */
@@ -234,7 +234,7 @@
 }
 
 .data-table__cell--start {
-  text-align: left;
+  text-align: start;
 }
 
 .data-table__cell--center {
@@ -242,7 +242,7 @@
 }
 
 .data-table__cell--end {
-  text-align: right;
+  text-align: end;
 }
 
 /* The identifying column is a `<th scope="row">`, which browsers bold by
@@ -299,32 +299,42 @@
    offset sideways keep the cell's full height and meet their neighbours
    exactly; stacked at falling opacity they compose a fade outward. (A
    pseudo-element gradient would be smoother, but cells clip their overflow.) */
-.data-table__cell--sticky-left-edge {
+/* TanStack's `left` pin is the start edge and `right` the end, so these follow
+   the direction: the shadow falls toward the scrolling columns either way. */
+.data-table__cell--sticky-left-edge,
+.data-table__cell--sticky-right-edge:dir(rtl) {
   box-shadow:
     1px 0 0 rgba(0, 0, 0, 0.08),
     2px 0 0 rgba(0, 0, 0, 0.06),
     4px 0 0 rgba(0, 0, 0, 0.04),
     6px 0 0 rgba(0, 0, 0, 0.03);
-  border-right: 1px solid var(--color-border-primary);
 }
 
-.data-table__cell--sticky-right-edge {
+.data-table__cell--sticky-right-edge,
+.data-table__cell--sticky-left-edge:dir(rtl) {
   box-shadow:
     -1px 0 0 rgba(0, 0, 0, 0.08),
     -2px 0 0 rgba(0, 0, 0, 0.06),
     -4px 0 0 rgba(0, 0, 0, 0.04),
     -6px 0 0 rgba(0, 0, 0, 0.03);
-  border-left: 1px solid var(--color-border-primary);
+}
+
+.data-table__cell--sticky-left-edge {
+  border-inline-end: 1px solid var(--color-border-primary);
+}
+
+.data-table__cell--sticky-right-edge {
+  border-inline-start: 1px solid var(--color-border-primary);
 }
 
 /* ─── Bordered variant ─────────────────────────────────────────────────────── */
 
 .data-table--bordered .data-table__cell {
-  border-right: 1px solid var(--color-border-secondary);
+  border-inline-end: 1px solid var(--color-border-secondary);
 }
 
 .data-table--bordered .data-table__cell:last-child {
-  border-right: 0;
+  border-inline-end: 0;
 }
 
 /* ─── Virtualizer spacers ────────────────────────────────────────────────────

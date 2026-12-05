@@ -19,6 +19,8 @@
 <script lang="ts">
   import { clsx } from "clsx";
   import {
+    ICON_MIRROR_CLASS,
+    isMirroredGlyph,
     resolveIconStroke,
     resolveIconSvgProps,
     resolveSystemGlyph,
@@ -92,7 +94,7 @@
 
 {#if IconComponent}
   <span
-    class={clsx("icon", className)}
+    class={clsx("icon", isMirroredGlyph(glyph) && ICON_MIRROR_CLASS, className)}
     aria-label={label}
     aria-hidden={label ? undefined : true}
     role={label ? "img" : undefined}

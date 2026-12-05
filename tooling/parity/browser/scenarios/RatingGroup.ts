@@ -42,6 +42,22 @@ const scenarios: BrowserScenario[] = [
     { name: "disabled", props: { disabled: true, defaultValue: 4 } },
     { name: "named", props: { name: "score", label: "Rating" } },
   ]),
+  {
+    // Under rtl the stars run right to left, so ArrowLeft adds one.
+    component: "RatingGroup",
+    name: "rtl: ArrowLeft raises the rating",
+    dir: "rtl",
+    props: { label: "Rating", defaultValue: 3 },
+    steps: [
+      { do: "press", key: "Tab" },
+      { do: "press", key: "ArrowLeft" },
+      {
+        do: "wait",
+        target: '[data-scope="rating-group"][data-part="item"][aria-posinset="4"][data-checked]',
+      },
+    ],
+    regions: ["#mount"],
+  },
 ];
 
 export default scenarios;

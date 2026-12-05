@@ -15,7 +15,13 @@ import {
   untracked,
 } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
-import { carouselStyles, type CarouselVariants, type ControlSize } from "@ui-organized/core";
+import {
+  carouselStyles,
+  logicalKey,
+  type CarouselVariants,
+  type ControlSize,
+} from "@ui-organized/core";
+import { injectDirection } from "../direction.js";
 import { UioPart, stateFlag } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
 import { UioButton } from "../button/button.js";
@@ -53,6 +59,17 @@ const IN_VIEW_THRESHOLD = 0.6;
  * back. zag's `DRIFT_THRESHOLD`, in pixels.
  */
 const DRIFT_THRESHOLD = 1;
+
+/**
+ * Whether a horizontal track scrolls right to left. Read off the element's own
+ * computed `direction`, as zag's scroll-snap does, because the geometry follows
+ * the CSS whatever the injector says. Such a track starts at its right edge and
+ * its `scrollLeft` runs from 0 down to minus the overflow, so offsets are
+ * measured from the right and a scroll target is negated.
+ */
+function scrollsRtl(el: HTMLElement, horizontal: boolean): boolean {
+  return horizontal && getComputedStyle(el).direction === "rtl";
+}
 
 /** Authored default gap, matching the React component's. */
 const DEFAULT_SPACING = "var(--spacing-space-04)";
@@ -328,6 +345,7 @@ export class UioCarousel extends UioPart {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly appRef = inject(ApplicationRef);
+  private readonly direction = injectDirection();
 
   protected readonly hostClass = computed(() =>
     carouselStyles({ size: this.size(), variant: this.variant() }),
@@ -559,10 +577,12 @@ export class UioCarousel extends UioPart {
      */
     if ((horizontal ? el.offsetWidth : el.offsetHeight) === 0) return;
     const groupBox = el.getBoundingClientRect();
-    const scrolled = horizontal ? el.scrollLeft : el.scrollTop;
+    const rtl = scrollsRtl(el, horizontal);
+    const scrolled = horizontal ? Math.abs(el.scrollLeft) : el.scrollTop;
     const offsets = this.itemEls().map((item) => {
       const box = item.getBoundingClientRect();
-      return horizontal ? box.left - groupBox.left + scrolled : box.top - groupBox.top + scrolled;
+      if (!horizontal) return box.top - groupBox.top + scrolled;
+      return rtl ? groupBox.right - box.right + scrolled : box.left - groupBox.left + scrolled;
     });
     const maxScroll = horizontal
       ? el.scrollWidth - el.offsetWidth
@@ -584,7 +604,7 @@ export class UioCarousel extends UioPart {
     // nobody asked for.
     const target = points[this.activePage()];
     if (target == null || Math.abs(scrolled - target) <= DRIFT_THRESHOLD) return;
-    el.scrollTo(horizontal ? { left: target } : { top: target });
+    el.scrollTo(horizontal ? { left: rtl ? -target : target } : { top: target });
   }
 
   private scrollToPage(page: number): void {
@@ -592,8 +612,11 @@ export class UioCarousel extends UioPart {
     const target = this.snapPoints()?.[page];
     if (!el || target == null) return;
     const horizontal = this.horizontal();
-    if (Math.abs((horizontal ? el.scrollLeft : el.scrollTop) - target) <= DRIFT_THRESHOLD) return;
-    el.scrollTo(horizontal ? { left: target } : { top: target });
+    const scrolled = horizontal ? Math.abs(el.scrollLeft) : el.scrollTop;
+    if (Math.abs(scrolled - target) <= DRIFT_THRESHOLD) return;
+    el.scrollTo(
+      horizontal ? { left: scrollsRtl(el, horizontal) ? -target : target } : { top: target },
+    );
   }
 
   private runAutoplay(playing: boolean, delay: number): void {
@@ -695,8 +718,14 @@ export class UioCarousel extends UioPart {
     flushNow(this.appRef);
   }
 
-  private stepForKey(key: string): number | null {
+  /**
+   * Under rtl the track runs right to left, so ArrowLeft is the next page. zag
+   * swaps on the indicators only, and its track listener keeps ArrowRight as
+   * next whatever the direction; here both follow the direction.
+   */
+  private stepForKey(rawKey: string): number | null {
     const horizontal = this.horizontal();
+    const key = logicalKey(rawKey, this.direction());
     if (key === "ArrowRight") return horizontal ? 1 : null;
     if (key === "ArrowLeft") return horizontal ? -1 : null;
     if (key === "ArrowDown") return horizontal ? null : 1;

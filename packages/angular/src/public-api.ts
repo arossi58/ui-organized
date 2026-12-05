@@ -3,6 +3,7 @@ export { UioAlert, type AlertVariant } from "./lib/alert/alert.js";
 export { UioButton, type ButtonIntent } from "./lib/button/button.js";
 export { UioFieldError } from "./lib/field-error/field-error.js";
 export { HostPresence } from "./lib/host-presence.js";
+export { provideDirection, injectDirection } from "./lib/direction.js";
 export { UioInteractionState } from "./lib/interaction-state.js";
 export { UioSwitch } from "./lib/switch/switch.js";
 export { UioCheckbox } from "./lib/checkbox/checkbox.js";
@@ -529,6 +530,32 @@ export {
   type ItemSize,
   type ItemVariant,
 } from "./lib/item/item.js";
+export {
+  UioMessage,
+  UioMessageGroup,
+  UioMessageAvatar,
+  UioMessageHeader,
+  UioMessageFooter,
+  UioBubble,
+  UioBubbleReactions,
+  UioMessageAlignSource,
+  type MessageAlign,
+  type BubbleVariant,
+} from "./lib/message/message.js";
+export { UioMarker, type MarkerAlign, type MarkerVariant } from "./lib/marker/marker.js";
+export { UioMessageScroller, type MessageScrollerPosition } from "./lib/message-scroller/message-scroller.js";
+export {
+  UioPromptInput,
+  UioPromptInputAttachments,
+  UioPromptInputTools,
+  type PromptInputStatus,
+} from "./lib/prompt-input/prompt-input.js";
+export {
+  UioTrace,
+  UioTraceStep,
+  UioTraceStepDetails,
+  type TraceStepStatus,
+} from "./lib/trace/trace.js";
 export {
   UioCodeBlock,
   type CodeBlockVariant,

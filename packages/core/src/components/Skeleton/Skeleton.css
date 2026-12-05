@@ -48,10 +48,13 @@
    quarter of the cycle so the placeholder settles between passes instead of
    pulsing continuously. Transform-only, so it stays on the compositor. */
 .skeleton--animated::after {
+  /* 1, or -1 under dir="rtl", where the band sweeps from the start edge on the
+     right. */
+  --skeleton-sweep: 1;
   content: "";
   position: absolute;
   inset: 0;
-  transform: translateX(-100%);
+  transform: translateX(calc(-100% * var(--skeleton-sweep)));
   background: linear-gradient(
     90deg,
     transparent 0%,
@@ -61,13 +64,17 @@
   animation: skeleton-shimmer 2s ease-in-out infinite;
 }
 
+.skeleton--animated:dir(rtl)::after {
+  --skeleton-sweep: -1;
+}
+
 @keyframes skeleton-shimmer {
   0% {
-    transform: translateX(-100%);
+    transform: translateX(calc(-100% * var(--skeleton-sweep)));
   }
   75%,
   100% {
-    transform: translateX(100%);
+    transform: translateX(calc(100% * var(--skeleton-sweep)));
   }
 }
 

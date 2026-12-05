@@ -5,7 +5,7 @@
 .toast__viewport {
   --gap: var(--spacing-space-02);
   bottom: var(--spacing-space-04);
-  right: var(--spacing-space-04);
+  inset-inline-end: var(--spacing-space-04);
   z-index: var(--z-index-toast, 1400);
   outline: none;
 }

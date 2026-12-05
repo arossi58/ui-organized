@@ -77,7 +77,7 @@ export function DocsNavSheet({ container }: DocsNavSheetProps) {
         />
       </nav>
 
-      <SheetContent side="left" size="sm" container={container} className={styles.navSheet}>
+      <SheetContent side="start" size="sm" container={container} className={styles.navSheet}>
         {/* Names the dialog for screen readers (Ark wires `aria-labelledby`),
             and its inherited right padding clears the close ×. */}
         <SheetTitle className={styles.navSheetTitle}>Documentation</SheetTitle>

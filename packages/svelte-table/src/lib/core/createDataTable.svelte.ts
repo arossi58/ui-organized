@@ -40,6 +40,7 @@ import {
   type Updater,
 } from "@tanstack/svelte-table";
 import { createVirtualizer, type Virtualizer } from "@tanstack/svelte-virtual";
+import { useDirection } from "@ui-organized/svelte";
 import {
   CARD_HEIGHT,
   DEFAULT_PAGE_SIZE,
@@ -203,6 +204,10 @@ export function createDataTable<T extends RowData>(
   options: () => UseDataTableOptions<T>,
 ): DataTableApi<T> {
   // ── Options, read reactively ──────────────────────────────────────────────
+  // The page's direction, from the DirectionProvider: TanStack's pointer
+  // resizing, the arrow keys and the drop sides all turn round under rtl.
+  // eslint-disable-next-line react-hooks/rules-of-hooks -- a Svelte context read, not a React hook
+  const direction = useDirection();
   const label = $derived(options().label);
   const captionVisible = $derived(options().captionVisible ?? false);
   const size = $derived(options().size ?? "md");
@@ -377,6 +382,7 @@ export function createDataTable<T extends RowData>(
       rowCount: options().rowCount,
       filterTypes,
       catalogue,
+      dir: direction(),
     }),
   );
 
@@ -876,6 +882,7 @@ export function createDataTable<T extends RowData>(
         selectable: selectionMode !== "none",
         multiSelect: selectionMode === "multiple",
         reorderable: Boolean(column) && cursor.row < 0 && reorderActive && isMovable(column!.id),
+        dir: direction(),
       },
       {
         key: event.key,
