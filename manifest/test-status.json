@@ -4419,6 +4419,214 @@
         "status": "none"
       }
     },
+    "prose": {
+      "name": "Prose",
+      "category": "Blocks",
+      "visual": {
+        "status": "pass",
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "checks": [
+          {
+            "name": "Default",
+            "status": "pass"
+          },
+          {
+            "name": "Inspect",
+            "status": "pass"
+          },
+          {
+            "name": "Inverse",
+            "status": "pass"
+          },
+          {
+            "name": "Large",
+            "status": "pass"
+          },
+          {
+            "name": "With Components",
+            "status": "pass"
+          }
+        ]
+      },
+      "interaction": {
+        "status": "pass",
+        "total": 24,
+        "passed": 22,
+        "failed": 0,
+        "skipped": 2,
+        "checks": [
+          {
+            "name": "hidden parts are not rendered",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "is an article in larger type, with more room between its parts",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "leaves a component its own look, and gives it room",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "reachable by keyboard",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "shows a focus indicator",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "steps its headings above the text and spaces its parts at 1280",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "steps its headings above the text and spaces its parts at 390",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "takes the inverse band's colours",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          }
+        ]
+      },
+      "a11y": {
+        "status": "pass",
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "checks": [
+          {
+            "name": "Default",
+            "status": "pass"
+          },
+          {
+            "name": "Inspect",
+            "status": "pass"
+          },
+          {
+            "name": "Inverse",
+            "status": "pass"
+          },
+          {
+            "name": "Large",
+            "status": "pass"
+          },
+          {
+            "name": "With Components",
+            "status": "pass"
+          }
+        ]
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "pass",
+        "total": 10,
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "browsers": {
+          "firefox": "pass",
+          "webkit": "pass"
+        },
+        "checks": [
+          {
+            "name": "Default",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Inspect",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Inverse",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Large",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "With Components",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          }
+        ]
+      }
+    },
     "qr-code": {
       "name": "QRCode",
       "category": "Data Display",

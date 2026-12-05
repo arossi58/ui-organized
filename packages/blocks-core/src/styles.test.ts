@@ -18,6 +18,7 @@ import {
   testimonialStars,
   blockComparisonStyles,
   comparisonValue,
+  blockProseStyles,
   blockPricingStyles,
   blockSectionStyles,
   blockSplitStyles,
@@ -175,6 +176,11 @@ describe("block class contract", () => {
       "content",
       "content",
     ]);
+  });
+
+  it("sets prose in body-medium unless asked for body-large", () => {
+    expect(blockProseStyles()).toBe("block-prose block-prose--md");
+    expect(blockProseStyles({ size: "lg" })).toBe("block-prose block-prose--lg");
   });
 
   it("defaults an FAQ to the stacked layout", () => {

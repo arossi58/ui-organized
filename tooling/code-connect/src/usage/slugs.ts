@@ -88,6 +88,7 @@ export const COMPONENT_SLUGS = [
   "pricing",
   "progress",
   "prompt-input",
+  "prose",
   "qr-code",
   "radio-card-group",
   "radio-group",

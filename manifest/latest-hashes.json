@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T21:12:49.483Z",
+  "generatedAt": "2026-12-05T21:14:08.412Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -154,6 +154,7 @@
     "packages/react-blocks/src/components/Pricing/Pricing.types.ts::Pricing": "sha256:0097c7fc74f0b281",
     "packages/react/src/components/Progress/Progress.types.ts::Progress": "sha256:107504ef664f40a5",
     "packages/react/src/components/PromptInput/PromptInput.types.ts::PromptInput": "sha256:aa72319dd812a7ee",
+    "packages/react-blocks/src/components/Prose/Prose.types.ts::Prose": "sha256:30c7bce1c7fccd62",
     "packages/react/src/components/QRCode/QRCode.types.ts::QRCode": "sha256:651243f891e80bbe",
     "packages/react/src/components/RadioCardGroup/RadioCardGroup.types.ts::RadioCardGroup": "sha256:bb87d95212f5c458",
     "packages/react/src/components/Radio/Radio.types.ts::RadioGroup": "sha256:6b1a92c950305c6c",
@@ -6842,6 +6843,20 @@
         "type": "string",
         "required": false,
         "description": "The text, when you control it."
+      }
+    ],
+    "packages/react-blocks/src/components/Prose/Prose.types.ts::Prose": [
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<div>`, such as `<article />`."
+      },
+      {
+        "name": "size",
+        "type": "BlockProseSize",
+        "required": false,
+        "description": "The text size: body-medium (`md`, the default) for text beside other content, or body-large (`lg`) for an article the page is about."
       }
     ],
     "packages/react/src/components/QRCode/QRCode.types.ts::QRCode": [

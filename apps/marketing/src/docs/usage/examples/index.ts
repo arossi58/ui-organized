@@ -102,6 +102,7 @@ import { listboxExamples } from "./listbox";
 import { logoCloudExamples } from "./logo-cloud";
 import { testimonialsExamples } from "./testimonials";
 import { comparisonTableExamples } from "./comparison-table";
+import { proseExamples } from "./prose";
 import { treeViewExamples } from "./tree-view";
 import { dataTableExamples } from "./data-table";
 import { stepsExamples } from "./steps";
@@ -214,6 +215,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "logo-cloud": logoCloudExamples,
   testimonials: testimonialsExamples,
   "comparison-table": comparisonTableExamples,
+  prose: proseExamples,
   "tree-view": treeViewExamples,
   "data-table": dataTableExamples,
   steps: stepsExamples,

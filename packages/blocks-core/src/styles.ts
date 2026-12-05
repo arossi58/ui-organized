@@ -358,6 +358,22 @@ export function comparisonValue(value: unknown): "included" | "excluded" | "cont
 }
 
 /**
+ * A Prose block's root: type for the rich text inside it, in body-medium
+ * (`md`) or body-large (`lg`). Not a section, so it carries no section classes.
+ */
+export const blockProseStyles = cva("block-prose", {
+  variants: {
+    size: {
+      md: "block-prose--md",
+      lg: "block-prose--lg",
+    },
+  },
+  defaultVariants: { size: "md" },
+});
+
+export type BlockProseVariants = VariantProps<typeof blockProseStyles>;
+
+/**
  * A Footer's root, on top of the section classes: columns of links under
  * headings beside the brand, one row of links above a legal row, or
  * everything on one row.

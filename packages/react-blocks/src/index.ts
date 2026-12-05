@@ -42,6 +42,7 @@ export {
   type ComparisonPlan,
   type ComparisonTableProps,
 } from "./components/ComparisonTable/index.js";
+export { Prose, type ProseProps } from "./components/Prose/index.js";
 export { Footer, type FooterColumn, type FooterProps } from "./components/Footer/index.js";
 export {
   HeaderNav,
@@ -70,6 +71,7 @@ export type {
   BlockMediaPosition,
   BlockMetricsVariant,
   BlockPadding,
+  BlockProseSize,
   BlockSectionProps,
   BlockTone,
   BlockWidth,
