@@ -19,6 +19,9 @@ export interface CardProps extends CardPartProps {
   padding?: "none" | "sm" | "md" | "lg";
 }
 
-export type CardHeaderProps = CardPartProps;
-export type CardBodyProps = CardPartProps;
-export type CardFooterProps = CardPartProps;
+// Interfaces, not aliases of CardPartProps: svelte-package emits each part's
+// declaration against its props type's *name*, and an alias resolves to the
+// unexported base, which leaves the part with no .d.ts at all.
+export interface CardHeaderProps extends CardPartProps {}
+export interface CardBodyProps extends CardPartProps {}
+export interface CardFooterProps extends CardPartProps {}

@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-04T18:46:24.754Z",
+  "generatedAt": "2026-12-05T23:12:05.790Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -3283,10 +3283,22 @@
       "framework": "svelte",
       "importStatement": "import { CardBody } from '@ui-organized/svelte';",
       "reactName": "CardBody",
-      "props": [],
+      "props": [
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false
+        },
+        {
+          "name": "class",
+          "type": "ClassValue | null",
+          "required": false,
+          "description": "Merged after the recipe's classes."
+        }
+      ],
       "usageSnippet": "<CardBody />",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "propSignatureHash": "sha256:8d2881a80a5517ae",
+      "lastSyncedAt": "2026-12-05T23:12:05.790Z",
       "status": "draft"
     },
     {
@@ -3297,10 +3309,22 @@
       "framework": "svelte",
       "importStatement": "import { CardFooter } from '@ui-organized/svelte';",
       "reactName": "CardFooter",
-      "props": [],
+      "props": [
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false
+        },
+        {
+          "name": "class",
+          "type": "ClassValue | null",
+          "required": false,
+          "description": "Merged after the recipe's classes."
+        }
+      ],
       "usageSnippet": "<CardFooter />",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "propSignatureHash": "sha256:8d2881a80a5517ae",
+      "lastSyncedAt": "2026-12-05T23:12:05.790Z",
       "status": "draft"
     },
     {
@@ -3311,10 +3335,22 @@
       "framework": "svelte",
       "importStatement": "import { CardHeader } from '@ui-organized/svelte';",
       "reactName": "CardHeader",
-      "props": [],
+      "props": [
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false
+        },
+        {
+          "name": "class",
+          "type": "ClassValue | null",
+          "required": false,
+          "description": "Merged after the recipe's classes."
+        }
+      ],
       "usageSnippet": "<CardHeader />",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "propSignatureHash": "sha256:8d2881a80a5517ae",
+      "lastSyncedAt": "2026-12-05T23:12:05.790Z",
       "status": "draft"
     },
     {
@@ -5285,10 +5321,26 @@
       "framework": "svelte",
       "importStatement": "import { DialogClose } from '@ui-organized/svelte';",
       "reactName": "DialogClose",
-      "props": [],
+      "props": [
+        {
+          "name": "asChild",
+          "type": "Snippet<[DialogPropsFn]>",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        }
+      ],
       "usageSnippet": "<DialogClose />",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "propSignatureHash": "sha256:0cb6e2f4f10bb786",
+      "lastSyncedAt": "2026-12-05T23:12:05.790Z",
       "status": "draft"
     },
     {
@@ -5420,10 +5472,26 @@
       "framework": "svelte",
       "importStatement": "import { DialogTrigger } from '@ui-organized/svelte';",
       "reactName": "DialogTrigger",
-      "props": [],
+      "props": [
+        {
+          "name": "asChild",
+          "type": "Snippet<[DialogPropsFn]>",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        }
+      ],
       "usageSnippet": "<DialogTrigger />",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "propSignatureHash": "sha256:0cb6e2f4f10bb786",
+      "lastSyncedAt": "2026-12-05T23:12:05.790Z",
       "status": "draft"
     },
     {
@@ -7633,10 +7701,21 @@
       "framework": "svelte",
       "importStatement": "import { MenuGroup } from '@ui-organized/svelte';",
       "reactName": "MenuGroup",
-      "props": [],
+      "props": [
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        }
+      ],
       "usageSnippet": "<MenuGroup />",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "propSignatureHash": "sha256:9d95fa82b8ff9b63",
+      "lastSyncedAt": "2026-12-05T23:12:05.790Z",
       "status": "draft"
     },
     {
@@ -7647,10 +7726,21 @@
       "framework": "svelte",
       "importStatement": "import { MenuGroupLabel } from '@ui-organized/svelte';",
       "reactName": "MenuGroupLabel",
-      "props": [],
+      "props": [
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        }
+      ],
       "usageSnippet": "<MenuGroupLabel />",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "propSignatureHash": "sha256:9d95fa82b8ff9b63",
+      "lastSyncedAt": "2026-12-05T23:12:05.790Z",
       "status": "draft"
     },
     {

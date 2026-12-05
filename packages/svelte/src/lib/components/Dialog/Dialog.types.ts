@@ -23,11 +23,13 @@ interface TriggerLike extends ArkForwardable<Omit<HTMLButtonAttributes, "class" 
   asChild?: Snippet<[DialogPropsFn]>;
 }
 
-export type DialogTriggerProps = TriggerLike;
-export type DialogCloseProps = TriggerLike;
+// Interfaces, not aliases: see CardHeaderProps in ../Card/Card.types.ts.
+export interface DialogTriggerProps extends TriggerLike {}
+export interface DialogCloseProps extends TriggerLike {}
 
-export interface DialogContentProps
-  extends ArkForwardable<Omit<HTMLAttributes<HTMLDivElement>, "class">> {
+export interface DialogContentProps extends ArkForwardable<
+  Omit<HTMLAttributes<HTMLDivElement>, "class">
+> {
   /** Width preset. Defaults to 'md'. */
   size?: "sm" | "md" | "lg" | "fullscreen";
   /** Render a close (x) button in the top-right corner. Defaults to true. */
@@ -38,14 +40,16 @@ export interface DialogContentProps
   children?: Snippet;
 }
 
-export interface DialogTitleProps
-  extends ArkForwardable<Omit<HTMLAttributes<HTMLHeadingElement>, "class">> {
+export interface DialogTitleProps extends ArkForwardable<
+  Omit<HTMLAttributes<HTMLHeadingElement>, "class">
+> {
   class?: string;
   children?: Snippet;
 }
 
-export interface DialogDescriptionProps
-  extends ArkForwardable<Omit<HTMLAttributes<HTMLParagraphElement>, "class">> {
+export interface DialogDescriptionProps extends ArkForwardable<
+  Omit<HTMLAttributes<HTMLParagraphElement>, "class">
+> {
   class?: string;
   children?: Snippet;
 }
