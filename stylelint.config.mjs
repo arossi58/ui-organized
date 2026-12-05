@@ -45,6 +45,37 @@ export default {
     "at-rule-no-unknown": true,
     "function-no-unknown": true,
 
+    // ── Right-to-left: logical properties only ───────────────────────────────
+    // A physical side (`padding-left`, `right: 0`, `text-align: left`) stays
+    // put when a page sets `dir="rtl"`, so the component comes out mirrored
+    // wrong. Write the logical property (`padding-inline-start`,
+    // `inset-inline-end`, `text-align: start`) and it follows the direction.
+    // A rule that is genuinely physical (true centring with `left: 50%` and a
+    // translate, a compass-point resize handle, a Sheet's `side="left"`) keeps
+    // its property behind a `stylelint-disable-next-line` that says why.
+    "property-disallowed-list": [
+      [
+        /^(margin|padding)-(left|right)$/,
+        /^border-(left|right)(-|$)/,
+        /^border-(top|bottom)-(left|right)-radius$/,
+        "left",
+        "right",
+        "float",
+        "clear",
+      ],
+      {
+        message: (property) =>
+          `"${property}" is a physical side: use its logical form (inline-start/inline-end, inset-inline-*) so it follows dir="rtl"`,
+      },
+    ],
+    "declaration-property-value-disallowed-list": [
+      { "text-align": ["left", "right"] },
+      {
+        message: (property, value) =>
+          `"${property}: ${value}" does not follow dir="rtl": use start or end`,
+      },
+    ],
+
     // ── `!important` ─────────────────────────────────────────────────────────
     // Warned, not banned. There is one legitimate use in the package
     // (base.css restoring `[hidden]`), and it is annotated; anything else should

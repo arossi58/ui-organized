@@ -1,6 +1,7 @@
 import { Directive, ElementRef, computed, effect, inject, input } from "@angular/core";
 import { HostPresence } from "../host-presence.js";
 import {
+  isMirroredGlyph,
   resolveIconStroke,
   resolveIconSvgProps,
   resolveSystemGlyph,
@@ -113,6 +114,9 @@ export function applySvgProps(
   providers: [HostPresence],
   host: {
     class: "icon",
+    // A glyph that points along the line (a "next" chevron) flips under
+    // dir="rtl"; Icon.css does the flipping, keyed on this class.
+    "[class.icon--mirror]": "mirrored()",
     "[attr.aria-label]": "label() ?? null",
     "[attr.aria-hidden]": "label() ? null : true",
     "[attr.role]": "label() ? 'img' : null",
@@ -137,6 +141,11 @@ export class UioIcon {
    * most icons sit beside a label that already says the same thing.
    */
   readonly label = input<string | undefined>(undefined);
+
+  protected readonly mirrored = computed(() => {
+    const name = this.name();
+    return name !== undefined && isMirroredGlyph(glyphOf(name));
+  });
 
   private readonly config = injectIconConfig();
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

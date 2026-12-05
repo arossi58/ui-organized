@@ -1,4 +1,4 @@
-import { addDays, addMonths, ymdToDate, type YMD } from "@ui-organized/core";
+import { addDays, addMonths, logicalKey, ymdToDate, type Direction, type YMD } from "@ui-organized/core";
 
 /**
  * Where a key press moves the calendar's roving focus, before any clamping.
@@ -9,6 +9,10 @@ import { addDays, addMonths, ymdToDate, type YMD } from "@ui-organized/core";
  * nothing. `input()` is invisible to the JIT compiler the specs run under, so a
  * TestBed fixture cannot drive `min`/`max` either — a pure function can be
  * driven by anything.
+ *
+ * Left and right follow `dir`: under rtl the grid reads right to left, so
+ * ArrowLeft is the next day, as it is in zag's date picker. Up and down, Home
+ * and End, and the Page keys don't change.
  *
  * `null` means "not a navigation key", which the caller must pass through rather
  * than swallow; Enter and Space are handled separately because they select
@@ -28,12 +32,13 @@ export function calendarKeyTarget(
   key: string,
   focused: YMD,
   weekStartsOn: number,
+  dir: Direction = "ltr",
 ): YMD | null {
   // The focused day's column, counted from whichever day the week starts on —
   // which is what makes Home/End land on the ends of *this* week rather than on
   // Sunday and Saturday.
   const weekday = (ymdToDate(focused).getDay() - weekStartsOn + 7) % 7;
-  switch (key) {
+  switch (logicalKey(key, dir)) {
     case "ArrowLeft":
       return addDays(focused, -1);
     case "ArrowRight":

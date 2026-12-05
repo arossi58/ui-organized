@@ -15,6 +15,8 @@ export type { IconComponent, IconName, IconProps } from "./components/Icon/index
 
 export { IconProvider, useIconConfig } from "./context/IconContext.js";
 export type { IconConfig, IconProviderProps } from "./context/IconContext.js";
+export { DirectionProvider, useDirection } from "./context/DirectionContext.js";
+export type { DirectionProviderProps } from "./context/DirectionContext.js";
 // The registry, not the sets: this entry must not reach any icon library, or the
 // optional peers become mandatory again. See ./icons/registry.ts.
 export {
@@ -519,6 +521,25 @@ export { Stat } from "./components/Stat/index.js";
 export type { StatProps, StatVariants, StatTrend, StatSentiment } from "./components/Stat/index.js";
 export { Item, ItemGroup } from "./components/Item/index.js";
 export type { ItemProps, ItemGroupProps, ItemVariants, ItemGroupVariants } from "./components/Item/index.js";
+export { Message, MessageGroup, Bubble } from "./components/Message/index.js";
+export type {
+  MessageProps,
+  MessageGroupProps,
+  BubbleProps,
+  MessageAlign,
+  MessageVariants,
+  MessageGroupVariants,
+  BubbleVariant,
+  BubbleVariants,
+} from "./components/Message/index.js";
+export { Marker } from "./components/Marker/index.js";
+export type { MarkerProps, MarkerVariant, MarkerAlign, MarkerVariants } from "./components/Marker/index.js";
+export { MessageScroller } from "./components/MessageScroller/index.js";
+export type { MessageScrollerProps, MessageScrollerPosition } from "./components/MessageScroller/index.js";
+export { PromptInput } from "./components/PromptInput/index.js";
+export type { PromptInputProps, PromptInputStatus } from "./components/PromptInput/index.js";
+export { Trace, TraceStep } from "./components/Trace/index.js";
+export type { TraceProps, TraceStepProps, TraceStepStatus } from "./components/Trace/index.js";
 export { CodeBlock } from "./components/CodeBlock/index.js";
 export type { CodeBlockProps, CodeBlockVariants, CodeHighlighter, CodeLineSpec } from "./components/CodeBlock/index.js";
 export {

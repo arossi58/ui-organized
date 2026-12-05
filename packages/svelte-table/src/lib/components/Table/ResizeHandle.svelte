@@ -10,6 +10,7 @@
   import {
     getResizeHandleProps,
     resizeKeyDown,
+    tableDirection,
     type RowData,
     type TableHeaderInstance,
   } from "@ui-organized/table-core";
@@ -48,12 +49,16 @@
   }
 
   function onKeyDown(event: KeyboardEvent) {
-    const action = resizeKeyDown(bounds, {
-      key: event.key,
-      shift: event.shiftKey,
-      ctrl: event.ctrlKey,
-      meta: event.metaKey,
-    });
+    const action = resizeKeyDown(
+      bounds,
+      {
+        key: event.key,
+        shift: event.shiftKey,
+        ctrl: event.ctrlKey,
+        meta: event.metaKey,
+      },
+      tableDirection(table.table),
+    );
     if (action.type === "none") return;
     event.preventDefault();
     event.stopPropagation();

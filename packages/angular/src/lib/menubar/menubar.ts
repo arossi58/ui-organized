@@ -6,6 +6,7 @@ import {
   inject,
   input,
 } from "@angular/core";
+import { injectDirection } from "../direction.js";
 import { UioMenubarContext } from "./menubar-context.js";
 
 export type MenubarOrientation = "horizontal" | "vertical";
@@ -74,6 +75,7 @@ export class UioMenubar {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   /** Injected rather than global, like every other part of this library. */
   private readonly document = inject(DOCUMENT);
+  private readonly direction = injectDirection();
 
   constructor() {
     /**
@@ -113,7 +115,9 @@ export class UioMenubar {
     const [back, forward] =
       this.orientation() === "vertical"
         ? ["ArrowUp", "ArrowDown"]
-        : ["ArrowLeft", "ArrowRight"];
+        : this.direction() === "rtl"
+          ? ["ArrowRight", "ArrowLeft"]
+          : ["ArrowLeft", "ArrowRight"];
     const items = this.triggers();
     const from = items.indexOf(this.document.activeElement as HTMLElement);
     // -1 means focus is inside an *open menu* rather than on a trigger, where

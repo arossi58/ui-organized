@@ -105,7 +105,11 @@ export interface TableColumnMeta<T = unknown> {
   primary?: boolean;
   /** Ordering within a card. Lower comes first. Defaults to column order. */
   priority?: number;
-  /** Pin the column to an edge of the scroll viewport. */
+  /**
+   * Pin the column to an edge of the scroll viewport: `"left"` is the line's
+   * start and `"right"` its end, so under `dir="rtl"` they pin to the right
+   * and the left.
+   */
   sticky?: "left" | "right";
   width?: number;
   minWidth?: number;

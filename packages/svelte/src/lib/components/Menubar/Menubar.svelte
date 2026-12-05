@@ -20,6 +20,7 @@
 -->
 <script lang="ts">
   import { clsx } from "clsx";
+  import { useDirection } from "../../context/direction.js";
   import { setInMenubar } from "./menubarContext.js";
   import type { MenubarProps } from "./Menubar.types.js";
   import "@ui-organized/core/components/Menubar/Menubar.css";
@@ -34,6 +35,7 @@
   }: MenubarProps = $props();
 
   setInMenubar();
+  const direction = useDirection();
 
   let root = $state<HTMLDivElement | null>(null);
 
@@ -84,7 +86,11 @@
     if (event.defaultPrevented) return;
 
     const [back, forward] =
-      orientation === "vertical" ? ["ArrowUp", "ArrowDown"] : ["ArrowLeft", "ArrowRight"];
+      orientation === "vertical"
+        ? ["ArrowUp", "ArrowDown"]
+        : direction() === "rtl"
+          ? ["ArrowRight", "ArrowLeft"]
+          : ["ArrowLeft", "ArrowRight"];
     const items = triggers();
     const from = items.indexOf(document.activeElement as HTMLElement);
     if (from === -1 || items.length === 0) return;

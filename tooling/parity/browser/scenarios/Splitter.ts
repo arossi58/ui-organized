@@ -61,6 +61,19 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: ["#mount"],
   },
+  {
+    // Under rtl the first panel is on the right, so ArrowLeft grows it.
+    component: "Splitter",
+    name: "rtl: ArrowLeft grows the first panel",
+    dir: "rtl",
+    props: { panels: two },
+    steps: [
+      { do: "click", target: part("splitter", "resize-trigger") },
+      { do: "press", key: "ArrowLeft" },
+      { do: "wait", target: `${part("splitter", "resize-trigger")}[aria-valuenow="51"]` },
+    ],
+    regions: ["#mount"],
+  },
 ];
 
 export default scenarios;

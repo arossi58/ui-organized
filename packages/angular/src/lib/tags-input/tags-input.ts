@@ -13,7 +13,8 @@ import {
   afterNextRender,
 } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
-import { tagsInputStyles, type ControlSize } from "@ui-organized/core";
+import { logicalKey, tagsInputStyles, type ControlSize } from "@ui-organized/core";
+import { injectDirection } from "../direction.js";
 import { UioPart, stateFlag } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
 import { UioIcon } from "../icons/icon.js";
@@ -267,6 +268,7 @@ export class UioTagsInput extends UioPart implements ControlValueAccessor {
   protected readonly helperVisible = computed(() => !!this.helperText() && !this.invalid());
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly direction = injectDirection();
 
   protected readonly hostClass = computed(() => tagsInputStyles({ size: this.size() }));
   protected readonly tags = computed(() => this.value() ?? []);
@@ -333,6 +335,8 @@ export class UioTagsInput extends UioPart implements ControlValueAccessor {
     if (!this.interactive) return;
     const element = event.target as HTMLInputElement;
     const atStart = element.selectionStart === 0 && element.selectionEnd === 0;
+    // Under rtl the chips sit to the input's right, so ArrowRight steps into them.
+    const arrow = logicalKey(event.key, this.direction());
 
     if (event.key === "Enter") {
       event.preventDefault();
@@ -365,7 +369,7 @@ export class UioTagsInput extends UioPart implements ControlValueAccessor {
       this.removeAt(highlighted);
       return;
     }
-    if (event.key === "ArrowLeft" && atStart && !this.empty()) {
+    if (arrow === "ArrowLeft" && atStart && !this.empty()) {
       event.preventDefault();
       const highlighted = this.highlightedIndex();
       this.highlightedIndex.set(
@@ -373,7 +377,7 @@ export class UioTagsInput extends UioPart implements ControlValueAccessor {
       );
       return;
     }
-    if (event.key === "ArrowRight") {
+    if (arrow === "ArrowRight") {
       const highlighted = this.highlightedIndex();
       if (highlighted == null) return;
       event.preventDefault();

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { clsx } from "clsx";
+import { useDirection } from "../../context/DirectionContext.js";
 import { MenubarContext } from "./MenubarContext.js";
 import type { MenubarProps } from "./Menubar.types.js";
 import "@ui-organized/core/components/Menubar/Menubar.css";
@@ -33,6 +34,7 @@ export function Menubar({
   ...props
 }: MenubarProps) {
   const ref = React.useRef<HTMLDivElement>(null);
+  const dir = useDirection();
 
   // `data-menubar-item`, not `[role="menuitem"]` — a menu whose content is
   // portalled *into* the bar (the docs previews contain their overlays) would
@@ -60,7 +62,11 @@ export function Menubar({
     if (event.defaultPrevented) return;
 
     const [back, forward] =
-      orientation === "vertical" ? ["ArrowUp", "ArrowDown"] : ["ArrowLeft", "ArrowRight"];
+      orientation === "vertical"
+        ? ["ArrowUp", "ArrowDown"]
+        : dir === "rtl"
+          ? ["ArrowRight", "ArrowLeft"]
+          : ["ArrowLeft", "ArrowRight"];
     const items = triggers();
     const from = items.indexOf(document.activeElement as HTMLElement);
     if (from === -1 || items.length === 0) return;
