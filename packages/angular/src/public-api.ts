@@ -551,6 +551,12 @@ export {
   type PromptInputStatus,
 } from "./lib/prompt-input/prompt-input.js";
 export {
+  UioTrace,
+  UioTraceStep,
+  UioTraceStepDetails,
+  type TraceStepStatus,
+} from "./lib/trace/trace.js";
+export {
   UioCodeBlock,
   type CodeBlockVariant,
   type CodeHighlighter,

@@ -1,4 +1,4 @@
-import { expect, type Locator } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { storyTest } from "../shared/interaction";
 
 /**
@@ -157,5 +157,90 @@ storyTest(
     await page.keyboard.press("Enter");
     await expect(button).toHaveAccessibleName("Send");
     await expect(button).toBeFocused();
+  },
+);
+
+/** A TraceStep's title, when it has details: the Collapsible's trigger. */
+function traceTrigger(page: Page, index: number) {
+  return page.locator(".trace-step").nth(index).locator("button.trace-step__header");
+}
+
+/**
+ * A step's name: its title, then its status in words. Browsers put a space
+ * before the comma, because the hidden status is absolutely positioned and so
+ * counts as a block; a screen reader reads the pause either way.
+ */
+function stepName(title: string, status: string) {
+  return new RegExp(`^${title}\\s*, ${status}$`);
+}
+
+storyTest(
+  "components-chat-trace--live",
+  "opens each step while it runs, and closes it when it's done",
+  async (page) => {
+    const run = page.getByRole("button", { name: "Run", exact: true });
+    await run.click();
+
+    await expect(traceTrigger(page, 0)).toHaveAccessibleName(
+      stepName("Looked up order #10471", "Running"),
+    );
+    await expect(traceTrigger(page, 0)).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByText(/card ending 4242/)).toBeVisible();
+
+    // The next step starts: the finished one closes and says so.
+    await expect(traceTrigger(page, 1)).toHaveAttribute("aria-expanded", "true", {
+      timeout: 5_000,
+    });
+    await expect(traceTrigger(page, 0)).toHaveAttribute("aria-expanded", "false");
+    await expect(traceTrigger(page, 0)).toHaveAccessibleName(
+      stepName("Looked up order #10471", "Done"),
+    );
+
+    await expect(run).toBeEnabled({ timeout: 8_000 });
+    for (const i of [0, 1, 2])
+      await expect(traceTrigger(page, i)).toHaveAttribute("aria-expanded", "false");
+  },
+);
+
+storyTest(
+  "components-chat-trace--live",
+  "keeps a step the reader opened or closed that way, whatever its status does",
+  async (page) => {
+    const run = page.getByRole("button", { name: "Run", exact: true });
+    await run.click();
+
+    // Closed while it runs: it stays closed when it finishes.
+    await expect(traceTrigger(page, 0)).toHaveAttribute("aria-expanded", "true");
+    await traceTrigger(page, 0).click();
+    await expect(traceTrigger(page, 0)).toHaveAttribute("aria-expanded", "false");
+    await expect(traceTrigger(page, 1)).toHaveAttribute("aria-expanded", "true", {
+      timeout: 5_000,
+    });
+    await expect(traceTrigger(page, 0)).toHaveAttribute("aria-expanded", "false");
+
+    // Opened once it's done: it stays open while the rest run and finish.
+    await traceTrigger(page, 0).click();
+    await expect(run).toBeEnabled({ timeout: 8_000 });
+    await expect(traceTrigger(page, 0)).toHaveAttribute("aria-expanded", "true");
+    await expect(traceTrigger(page, 1)).toHaveAttribute("aria-expanded", "false");
+  },
+);
+
+storyTest(
+  "components-chat-trace--default",
+  "opens and closes a step's details from the keyboard",
+  async (page) => {
+    const trigger = page.getByRole("button", { name: stepName("Ran a shipping query", "Done") });
+    const code = page.locator(".trace-step__panel .code-block");
+    await expect(code).toBeHidden();
+
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(code).toBeVisible();
+
+    await page.keyboard.press("Space");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(code).toBeHidden();
   },
 );

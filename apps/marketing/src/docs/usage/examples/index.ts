@@ -40,6 +40,7 @@ import { messageExamples } from "./message";
 import { markerExamples } from "./marker";
 import { messageScrollerExamples } from "./message-scroller";
 import { promptInputExamples } from "./prompt-input";
+import { traceExamples } from "./trace";
 import { codeBlockExamples } from "./code-block";
 import { lineChartExamples } from "./line-chart";
 import { areaChartExamples } from "./area-chart";
@@ -145,6 +146,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   marker: markerExamples,
   "message-scroller": messageScrollerExamples,
   "prompt-input": promptInputExamples,
+  trace: traceExamples,
   "code-block": codeBlockExamples,
   "line-chart": lineChartExamples,
   "area-chart": areaChartExamples,

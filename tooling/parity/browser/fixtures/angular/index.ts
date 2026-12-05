@@ -63,6 +63,7 @@ import { BubbleFixture, MessageFixture, MessageGroupFixture } from "./message.fi
 import { MarkerFixture } from "./marker.fixture.js";
 import { MessageScrollerFixture } from "./message-scroller.fixture.js";
 import { PromptInputFixture } from "./prompt-input.fixture.js";
+import { TraceFixture } from "./trace.fixture.js";
 import { CodeBlockFixture } from "./code-block.fixture.js";
 import { DrawerFixture } from "./drawer.fixture.js";
 import { NavigationMenuFixture } from "./navigation-menu.fixture.js";
@@ -184,6 +185,7 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   Marker: MarkerFixture,
   MessageScroller: MessageScrollerFixture,
   PromptInput: PromptInputFixture,
+  Trace: TraceFixture,
   CodeBlock: CodeBlockFixture,
   Drawer: DrawerFixture,
   NavigationMenu: NavigationMenuFixture,

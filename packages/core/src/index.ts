@@ -356,6 +356,16 @@ export {
   type PromptKeyEventLike,
 } from "./promptInput.js";
 export {
+  traceStyles,
+  traceStepStyles,
+  TRACE_STEP_STATUS_LABELS,
+  TRACE_TEXT_CLASS,
+  TRACE_ICON_SIZE,
+  type TraceStepStatus,
+  type TraceStepVariants,
+} from "./components/Trace/Trace.styles.js";
+export { traceStepOpen } from "./trace.js";
+export {
   codeBlockStyles,
   codeBlockTheme,
   codeBlockMaxHeight,
