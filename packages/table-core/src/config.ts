@@ -41,7 +41,8 @@ import { createColumnFilterFn } from "./filters/predicate.js";
 import { normalizeFilterDef } from "./filters/types.js";
 import type { FilterOperatorCatalogue, TableFilterType } from "./filters/types.js";
 import { DEFAULT_COLUMN_WIDTH, MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH } from "./styles.js";
-import type { TableColumn } from "./types.js";
+import type { TableColumn, TableInstance } from "./types.js";
+import type { TableDirection } from "./keyboard.js";
 
 export type SelectionMode = "none" | "single" | "multiple";
 
@@ -53,6 +54,11 @@ export interface CoreTableConfig<T extends RowData> {
    * keyed by it, so without one they break the moment a row moves.
    */
   getRowId?: (row: T, index: number) => string;
+  /**
+   * Which way the columns run. Under `"rtl"` dragging a resize handle left
+   * widens its column, since the handle sits on the column's left edge.
+   */
+  dir?: TableDirection;
   selection?: SelectionMode;
   sortable?: boolean;
   filterable?: boolean;
@@ -269,10 +275,21 @@ export function coreTableOptions<T extends RowData>(
 
     enableColumnResizing: config.resizable ?? false,
     columnResizeMode: "onChange",
+    columnResizeDirection: config.dir ?? "ltr",
 
     manualSorting: config.manual ?? false,
     manualFiltering: config.manual ?? false,
     manualPagination: config.manual ?? false,
     rowCount: config.manual ? config.rowCount : undefined,
   };
+}
+
+/**
+ * The direction a table was built with (`dir` in `coreTableOptions`), for the
+ * parts that decide something by it: a drop side, a resize key. Read back off
+ * the table so the adapters ask their library for it once, where they build
+ * the table, and never disagree with TanStack's pointer resizing.
+ */
+export function tableDirection<T extends RowData>(table: TableInstance<T>): TableDirection {
+  return table.options.columnResizeDirection === "rtl" ? "rtl" : "ltr";
 }

@@ -44,6 +44,37 @@ export const Inspect: Story = {
   ),
 };
 
+/**
+ * `start` and `end` follow the page's direction: `end` (the default) is the
+ * right edge in a left-to-right page and the left edge under `dir="rtl"`.
+ * Switch the toolbar's Direction to see them swap; `left` and `right` never
+ * do.
+ */
+export const LogicalSides: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+      {(["start", "end"] as const).map((side) => (
+        <Sheet key={side}>
+          <SheetTrigger className="text-default-body-large btn btn--secondary btn--md">
+            {side}
+          </SheetTrigger>
+          <SheetContent side={side}>
+            <SheetTitle>Side: {side}</SheetTitle>
+            <SheetDescription>
+              The panel slides in from the {side} edge of the line.
+            </SheetDescription>
+            <SheetFooter>
+              <SheetClose className="text-default-body-large btn btn--primary btn--md">
+                Close
+              </SheetClose>
+            </SheetFooter>
+          </SheetContent>
+        </Sheet>
+      ))}
+    </div>
+  ),
+};
+
 export const Sides: Story = {
   render: () => (
     <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>

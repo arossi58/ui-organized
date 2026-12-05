@@ -32,4 +32,21 @@ scenarios.push({
   allowTextIn: [HIDDEN_SELECT_TEXT],
 });
 
+scenarios.push({
+  // Under rtl the week runs right to left, so ArrowLeft is the next day. Focus
+  // is not in the contract; the `awaitFocus` on the 19th is the assertion.
+  component: "Calendar",
+  name: "rtl: ArrowLeft moves to the next day",
+  dir: "rtl",
+  props: { defaultValue: "2026-03-18", ...IN_2026 },
+  steps: [
+    { do: "click", target: '.calendar__day[aria-label*="March 18,"]' },
+    { do: "awaitFocus", target: '.calendar__day[aria-label*="March 18,"]' },
+    { do: "press", key: "ArrowLeft" },
+    { do: "awaitFocus", target: '.calendar__day[aria-label*="March 19,"]' },
+  ],
+  regions: ["#mount"],
+  allowTextIn: [HIDDEN_SELECT_TEXT],
+});
+
 export default scenarios;

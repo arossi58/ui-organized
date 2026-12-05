@@ -16,6 +16,7 @@ import { UseWithAiPage } from "./pages/UseWithAiPage";
 import { ThemingPage } from "./pages/ThemingPage";
 import { FoundationsColorPage } from "./pages/FoundationsColorPage";
 import { FoundationsTypographyPage } from "./pages/FoundationsTypographyPage";
+import { FoundationsDirectionPage } from "./pages/FoundationsDirectionPage";
 import { FoundationsChangelogPage } from "./pages/FoundationsChangelogPage";
 import { FoundationsQualityPage } from "./pages/FoundationsQualityPage";
 import { ComponentDocsPage } from "./pages/ComponentDocsPage";
@@ -59,6 +60,7 @@ function DocsRouteTree({ overlayHost }: { overlayHost: RefObject<HTMLDivElement 
         <Route path="theming" element={<ThemingPage />} />
         <Route path="foundations/color" element={<FoundationsColorPage />} />
         <Route path="foundations/typography" element={<FoundationsTypographyPage />} />
+        <Route path="foundations/right-to-left" element={<FoundationsDirectionPage />} />
         <Route path="foundations/changelog" element={<FoundationsChangelogPage />} />
         <Route path="foundations/quality" element={<FoundationsQualityPage />} />
         {/* Every component view is a real route so they're linkable and the

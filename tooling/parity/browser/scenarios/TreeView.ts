@@ -122,6 +122,20 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: ["#mount"],
   },
+  {
+    // Under rtl a branch opens towards the left, so ArrowLeft expands it.
+    component: "TreeView",
+    name: "rtl: ArrowLeft expands a branch",
+    dir: "rtl",
+    props: { items, label },
+    steps: [
+      { do: "press", key: "Tab" },
+      { do: "awaitFocus", target: branchControl },
+      { do: "press", key: "ArrowLeft" },
+      { do: "wait", target: `${branchControl}[data-state="open"]` },
+    ],
+    regions: ["#mount"],
+  },
 ];
 
 export default scenarios;

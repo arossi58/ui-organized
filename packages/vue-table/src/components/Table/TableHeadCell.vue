@@ -9,6 +9,7 @@ import {
   getHeadCellProps,
   metaOf,
   stickyPositionOf,
+  tableDirection,
   type RowData,
   type TableHeaderInstance,
   type TableInstance,
@@ -74,6 +75,7 @@ function onDragOver(event: DragEvent) {
   const side = dropSideAt(
     event.clientX,
     (event.currentTarget as HTMLElement).getBoundingClientRect(),
+    tableDirection(table.table),
   );
   if (current.target !== column.value.id || current.side !== side) {
     table.reorder.setDrag({ ...current, target: column.value.id, side });
@@ -87,6 +89,7 @@ function onDrop(event: DragEvent) {
   const side = dropSideAt(
     event.clientX,
     (event.currentTarget as HTMLElement).getBoundingClientRect(),
+    tableDirection(table.table),
   );
   table.reorder.drop(current.source, column.value.id, side);
   table.reorder.setDrag(null);

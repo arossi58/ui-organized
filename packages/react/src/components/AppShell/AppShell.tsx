@@ -118,7 +118,7 @@ export function AppShell({
           </div>
           {resolved === "sheet" && hasSidebar && (
             <SheetContent
-              side="left"
+              side="start"
               size="sm"
               className={APP_SHELL_CLASS.sheet}
               container={portalContainer}

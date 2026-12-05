@@ -25,6 +25,8 @@ export const ignores = [
   "**/test-results/**",
   "**/.quality/**",
   "**/.turbo/**",
+  // svelte-package's staging copy of a package's compiled output.
+  "**/.svelte-kit/**",
   "**/.wrangler/**",
   "_site/**",
   "**/coverage/**",

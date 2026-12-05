@@ -232,14 +232,20 @@
   min-width: 0;
   /* Mounts with the first ticked row and stays mounted while the count
      changes, so this plays once per selection, not once per click. It slides a
-     few pixels in from the right edge it is anchored to. */
+     few pixels in from the end edge it is anchored to: the right, or the left
+     under dir="rtl". */
+  --data-table-selection-x: 1;
   animation: data-table-actions-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.data-table__selection-bar:dir(rtl) {
+  --data-table-selection-x: -1;
 }
 
 @keyframes data-table-actions-in {
   from {
     opacity: 0;
-    transform: translateX(var(--spacing-space-03));
+    transform: translateX(calc(var(--spacing-space-03) * var(--data-table-selection-x)));
   }
 }
 
@@ -285,7 +291,7 @@
 .data-table__selection-footer {
   position: sticky;
   bottom: 0;
-  left: 0;
+  inset-inline-start: 0;
   /* Over the pinned columns (1), the sticky header (2) and their corner (3). */
   z-index: 4;
   display: flex;

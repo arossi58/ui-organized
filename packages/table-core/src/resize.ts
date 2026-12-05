@@ -6,7 +6,7 @@
  * they are the same function with a different delta.
  */
 import { RESIZE_STEP, RESIZE_STEP_FINE } from "./styles.js";
-import type { KeyEvent } from "./keyboard.js";
+import { forwardArrow, type KeyEvent, type TableDirection } from "./keyboard.js";
 
 export interface ResizeBounds {
   width: number;
@@ -28,14 +28,23 @@ export type ResizeAction =
 /**
  * Keyboard resizing on the `role="separator"` handle. Shift is the fine-grained
  * modifier, matching how every other stepper in the system behaves.
+ *
+ * The handle sits on the column's end edge, so the arrow pointing past that
+ * edge widens it: ArrowRight left to right, ArrowLeft under `"rtl"`.
  */
-export function resizeKeyDown(bounds: ResizeBounds, event: KeyEvent): ResizeAction {
+export function resizeKeyDown(
+  bounds: ResizeBounds,
+  event: KeyEvent,
+  dir: TableDirection = "ltr",
+): ResizeAction {
   const step = event.shift ? RESIZE_STEP_FINE : RESIZE_STEP;
   switch (event.key) {
     case "ArrowLeft":
-      return { type: "resize", width: resizeStep(bounds, -step) };
     case "ArrowRight":
-      return { type: "resize", width: resizeStep(bounds, step) };
+      return {
+        type: "resize",
+        width: resizeStep(bounds, event.key === forwardArrow(dir) ? step : -step),
+      };
     case "Home":
     case "Enter":
       return { type: "reset" };

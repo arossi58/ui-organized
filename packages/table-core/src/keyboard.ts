@@ -13,6 +13,18 @@
  */
 import type { TableRowScope } from "./types.js";
 
+/**
+ * The table's writing direction. Under `"rtl"` the columns run right to left,
+ * so the next column is to the *left*: ArrowLeft moves forward, and so does
+ * Alt+ArrowLeft when it moves a column. Up and down never change.
+ */
+export type TableDirection = "ltr" | "rtl";
+
+/** The arrow that points to the next column, in a direction. */
+export function forwardArrow(dir: TableDirection = "ltr"): "ArrowLeft" | "ArrowRight" {
+  return dir === "rtl" ? "ArrowLeft" : "ArrowRight";
+}
+
 export interface KeyEvent {
   key: string;
   shift?: boolean;
@@ -44,6 +56,8 @@ export interface GridState {
   multiSelect?: boolean;
   /** The focused header's column can be moved right now — gates Alt+Arrow. */
   reorderable?: boolean;
+  /** Which way the columns run. Defaults to `"ltr"`. */
+  dir?: TableDirection;
 }
 
 export type GridAction =
@@ -96,6 +110,7 @@ function nextCell(state: GridState, cursor: GridCursor, step: 1 | -1): GridCurso
 }
 
 export function gridKeyDown(state: GridState, event: KeyEvent): GridAction {
+  const forward = forwardArrow(state.dir);
   const { cursor } = state;
   const mod = Boolean(event.ctrl || event.meta);
 
@@ -126,15 +141,17 @@ export function gridKeyDown(state: GridState, event: KeyEvent): GridAction {
     !mod &&
     (event.key === "ArrowLeft" || event.key === "ArrowRight")
   ) {
-    return { type: "move-column", direction: event.key === "ArrowLeft" ? -1 : 1 };
+    return { type: "move-column", direction: event.key === forward ? 1 : -1 };
   }
 
   switch (event.key) {
     // ── Movement ────────────────────────────────────────────────────────────
     case "ArrowRight":
-      return { type: "move", cursor: at(state, cursor.row, cursor.col + 1) };
     case "ArrowLeft":
-      return { type: "move", cursor: at(state, cursor.row, cursor.col - 1) };
+      return {
+        type: "move",
+        cursor: at(state, cursor.row, cursor.col + (event.key === forward ? 1 : -1)),
+      };
     case "ArrowDown": {
       const next = at(state, cursor.row + 1, cursor.col);
       // Extending a range out of the header would select rows the cursor never

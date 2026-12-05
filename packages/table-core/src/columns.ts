@@ -133,13 +133,11 @@ export function toggleableColumns<T extends RowData>(
  * edge is the innermost pinned column: the last on the start side, the first on
  * the end side.
  *
- * The vocabulary changes here and only here. TanStack v9 pins to `start`/`end`,
- * which is the right call for a library that has to work in both writing
- * directions — but this design system's `meta.sticky` says `left`/`right`, and
- * so does its CSS, because the sticky offsets are physical `left`/`right`
- * properties. Translating at this boundary keeps one public vocabulary and one
- * stylesheet; the day the table earns RTL support, this function is where the
- * two meanings are already separated.
+ * The vocabulary changes here and only here. TanStack v9 pins to `start`/`end`;
+ * this design system's `meta.sticky` and its edge classes say `left`/`right`,
+ * meaning the line's start and end. The offsets are logical
+ * (`inset-inline-start`/`-end`), so under `dir="rtl"` a `left` column pins to
+ * the right edge without either vocabulary changing.
  */
 export function stickyPositionOf<T extends RowData>(
   table: TableInstance<T>,
