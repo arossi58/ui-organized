@@ -47,3 +47,12 @@ svg[data-size] {
   width: attr(data-size px, 16px);
   height: attr(data-size px, 16px);
 }
+
+/**
+ * A MessageScroller fills the height it is given. Its fixtures pass this class
+ * (a class, not a style, because each library spells a style prop its own way)
+ * so a dozen messages overflow it and the jump button has somewhere to go.
+ */
+.parity-tall {
+  height: 120px;
+}

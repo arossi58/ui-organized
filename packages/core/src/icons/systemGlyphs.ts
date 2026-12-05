@@ -58,6 +58,8 @@ export const SYSTEM_GLYPHS = [
   "settings",
   "home",
   "pipette",
+  "arrow-up",
+  "stop",
 ] as const;
 
 export type SystemGlyph = (typeof SYSTEM_GLYPHS)[number];

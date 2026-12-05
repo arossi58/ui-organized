@@ -54,7 +54,7 @@
     "@angular/cdk": ">=21.0.0",
     "@angular/common": ">=21.0.0",
     "@angular/core": ">=21.0.0",
-    "@ui-organized/angular": ">=6.0.0"
+    "@ui-organized/angular": ">=6.3.0"
   },
   "dependencies": {
     "@tanstack/angular-table": "^9.2.4",

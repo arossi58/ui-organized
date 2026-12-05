@@ -8,6 +8,7 @@
     getHeadCellProps,
     metaOf,
     stickyPositionOf,
+    tableDirection,
     type RowData,
     type TableHeaderInstance,
     type TableInstance,
@@ -63,6 +64,7 @@
     const side = dropSideAt(
       event.clientX,
       (event.currentTarget as HTMLElement).getBoundingClientRect(),
+      tableDirection(table.table),
     );
     if (drag.target !== column.id || drag.side !== side) {
       table.reorder.setDrag({ ...drag, target: column.id, side });
@@ -74,6 +76,7 @@
     const side = dropSideAt(
       event.clientX,
       (event.currentTarget as HTMLElement).getBoundingClientRect(),
+      tableDirection(table.table),
     );
     table.reorder.drop(drag.source, column.id, side);
     table.reorder.setDrag(null);

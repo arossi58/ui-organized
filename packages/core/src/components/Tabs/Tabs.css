@@ -22,7 +22,7 @@
 .tabs--vertical .tabs__list {
   flex-direction: column;
   border-bottom: none;
-  border-right: 1px solid var(--color-border-primary);
+  border-inline-end: 1px solid var(--color-border-primary);
   min-width: 160px;
 }
 
@@ -92,17 +92,17 @@
 
 .tabs--vertical .tabs__tab {
   border-bottom: none;
-  border-right: 4px solid transparent;
+  border-inline-end: 4px solid transparent;
   margin-bottom: 0;
-  margin-right: -1px;
+  margin-inline-end: -1px;
 }
 
 .tabs--vertical .tabs__tab:hover:not([data-disabled]):not([data-selected]) {
-  border-right-color: var(--color-interactive-primary-hover);
+  border-inline-end-color: var(--color-interactive-primary-hover);
 }
 
 .tabs--vertical .tabs__tab[data-selected] {
-  border-right-color: var(--color-interactive-primary-selected);
+  border-inline-end-color: var(--color-interactive-primary-selected);
 }
 
 /* ─── Pill and bordered variants ──────────────────────────────────────────────
@@ -116,7 +116,7 @@
 }
 
 .tabs--pill.tabs--vertical .tabs__list {
-  border-right: none;
+  border-inline-end: none;
 }
 
 .tabs--pill .tabs__tab,

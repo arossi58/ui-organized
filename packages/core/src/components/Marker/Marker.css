@@ -1,0 +1,106 @@
+/* ─── Marker ──────────────────────────────────────────────────────────────────
+   A line in a conversation that isn't a message: a date, an event, or a state
+   such as "Jordan is typing". The row spans the log; the content sits at its
+   start, centre or end, and is the part `border` outlines.
+
+   `separator` draws a rule either side of the text, as a labelled Divider
+   does. It is not role="separator", because a separator's children are
+   presentational and the date would not be read. */
+
+.marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-space-03);
+  box-sizing: border-box;
+  min-width: 0;
+  color: var(--color-content-tertiary);
+  font-family: var(--type-font-body);
+  text-align: center;
+}
+
+.marker--start {
+  justify-content: flex-start;
+  text-align: start;
+}
+
+.marker--end {
+  justify-content: flex-end;
+  text-align: end;
+}
+
+.marker__content {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-space-01);
+  min-width: 0;
+}
+
+.marker__icon {
+  flex: none;
+}
+
+.marker__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.marker--border > .marker__content {
+  padding: var(--spacing-space-01) var(--spacing-space-03);
+  /* 1px hairline — there is no border-width token family. */
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--border-radius-full);
+}
+
+.marker--separator::before,
+.marker--separator::after {
+  content: "";
+  flex: 1 1 0;
+  height: 1px;
+  background-color: var(--color-surface-overlay-tertiary);
+}
+
+.marker--separator.marker--start::before,
+.marker--separator.marker--end::after {
+  display: none;
+}
+
+/* ─── Pending ─────────────────────────────────────────────────────────────────
+   A highlight sweeps through the text in the reading direction while the state
+   lasts. The text is painted by its background, so the icon, outside the
+   label, keeps its own colour. With reduced motion it is plain text. */
+
+.marker--pending .marker__label {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-content-tertiary) 40%,
+    var(--color-content-primary) 50%,
+    var(--color-content-tertiary) 60%
+  );
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: marker-shimmer 2s linear infinite;
+}
+
+.marker--pending:dir(rtl) .marker__label {
+  animation-direction: reverse;
+}
+
+@keyframes marker-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marker--pending .marker__label {
+    background-image: none;
+    color: inherit;
+    animation: none;
+  }
+}

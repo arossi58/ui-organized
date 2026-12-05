@@ -14,7 +14,7 @@ import "@ui-organized/angular/overlay.css";
 import "@ui-organized/angular-table/styles";
 // The charts, the same way.
 import "@ui-organized/angular-charts/styles";
-import { caseFromUrl, mountPoint, registerSettle, signalReady } from "./harness.js";
+import { applyDirection, caseFromUrl, mountPoint, registerSettle, signalReady } from "./harness.js";
 import { PARITY_PROPS } from "./fixtures/angular/parity-props.js";
 import { angularFixtureFor } from "./fixtures/angular/index.js";
 
@@ -29,7 +29,10 @@ import { angularFixtureFor } from "./fixtures/angular/index.js";
  * the DOM, and a change-detection strategy the library does not require has no
  * business being what the gate measures.
  */
-const { component, props } = caseFromUrl();
+const { component, props, dir } = caseFromUrl();
+// Before bootstrap: the CDK's root Directionality reads <html dir> when first
+// injected, the way an Angular app picks up its page's direction.
+applyDirection(dir);
 const mount = mountPoint();
 
 // Angular bootstraps into an element matching the component's selector, so the

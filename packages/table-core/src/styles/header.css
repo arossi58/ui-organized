@@ -15,14 +15,14 @@
   color: var(--color-content-secondary);
   font-size: var(--type-size-body-small);
   font-weight: var(--type-weight-body-strong);
-  text-align: left;
+  text-align: start;
   white-space: nowrap;
   /* `position: sticky` above also makes this the containing block for the
      absolutely-positioned resize handle. */
 }
 
 .data-table__head-cell--start {
-  text-align: left;
+  text-align: start;
 }
 
 .data-table__head-cell--center {
@@ -30,7 +30,7 @@
 }
 
 .data-table__head-cell--end {
-  text-align: right;
+  text-align: end;
 }
 
 .data-table__head-cell:focus-visible {
@@ -117,7 +117,7 @@
 .data-table__resize-handle {
   position: absolute;
   top: 0;
-  right: 0;
+  inset-inline-end: 0;
   width: var(--spacing-space-02);
   height: 100%;
   padding: 0;
@@ -132,7 +132,7 @@
   content: "";
   position: absolute;
   top: 25%;
-  right: calc(var(--spacing-space-02) / 2);
+  inset-inline-end: calc(var(--spacing-space-02) / 2);
   width: 1px;
   height: 50%;
   background-color: var(--color-border-primary);
@@ -165,11 +165,13 @@
 
 /* Where the column will land: a line down the near or far edge of the header
    under the pointer. Inset, so the sticky header's own border is untouched. */
-.data-table__head-cell[data-drop="before"] {
+.data-table__head-cell[data-drop="before"],
+.data-table__head-cell[data-drop="after"]:dir(rtl) {
   box-shadow: inset 2px 0 0 var(--color-interactive-primary-default);
 }
 
-.data-table__head-cell[data-drop="after"] {
+.data-table__head-cell[data-drop="after"],
+.data-table__head-cell[data-drop="before"]:dir(rtl) {
   box-shadow: inset -2px 0 0 var(--color-interactive-primary-default);
 }
 
@@ -181,7 +183,7 @@
   top: 50%;
   /* Clear of the resize handle (one `space-02` wide, at the edge), with a gap
      of its own, so neither is aimed at by mistake for the other. */
-  right: calc(var(--spacing-space-02) + var(--spacing-space-01));
+  inset-inline-end: calc(var(--spacing-space-02) + var(--spacing-space-01));
   display: inline-flex;
   gap: var(--spacing-space-005);
   padding-inline-start: var(--spacing-space-01);
@@ -189,11 +191,11 @@
   transform: translateY(-50%);
 }
 
-/* An end-aligned header's label is at its right, where the buttons would
-   cover it; put them at the start instead. */
+/* An end-aligned header's label is at its end, where the buttons would cover
+   it; put them at the start instead. */
 .data-table__head-cell--end .data-table__move {
-  right: auto;
-  left: var(--spacing-space-02);
+  inset-inline-end: auto;
+  inset-inline-start: var(--spacing-space-02);
   padding-inline: 0 var(--spacing-space-01);
 }
 

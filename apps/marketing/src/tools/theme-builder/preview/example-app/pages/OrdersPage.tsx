@@ -283,7 +283,7 @@ function OrderSheet({ row, open, onOpenChange, onRefund, onShip, onReceipt }: Or
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" size="md" className={styles.sheet}>
+      <SheetContent side="end" size="md" className={styles.sheet}>
         {row && order && customer && (
           <>
             <div className={styles.sheetHead}>

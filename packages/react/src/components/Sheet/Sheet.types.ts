@@ -30,7 +30,11 @@ export type SheetDescriptionProps = React.ComponentPropsWithoutRef<"p">;
 export type SheetFooterProps = React.HTMLAttributes<HTMLDivElement>;
 
 export interface SheetContentProps extends React.ComponentPropsWithoutRef<"div"> {
-  /** Edge the panel slides in from. Defaults to 'right'. */
+  /**
+   * Edge the panel slides in from. Defaults to 'end': the right edge in a
+   * left-to-right page, the left one under `dir="rtl"`. `left` and `right`
+   * are physical, and stay put in either direction.
+   */
   side?: SheetVariants["side"];
   /** Panel extent (width for left/right, height for top/bottom). Defaults to 'md'. */
   size?: SheetVariants["size"];

@@ -25,7 +25,7 @@ export const sheetExamples: UsageExampleSet = {
     // Filters live beside the list they filter, so the panel comes from the side.
     Do: () => (
       <Sheet defaultOpen>
-        <SheetContent side="right" size="sm">
+        <SheetContent side="end" size="sm">
           <SheetTitle>Filters</SheetTitle>
           <div style={options}>
             <Checkbox label="Active only" defaultChecked />
@@ -52,7 +52,7 @@ export const sheetExamples: UsageExampleSet = {
     ...staged,
     Do: () => (
       <Sheet defaultOpen>
-        <SheetContent side="right" size="sm">
+        <SheetContent side="end" size="sm">
           <SheetTitle>Filters</SheetTitle>
           <SheetDescription>Applied to the list behind this panel.</SheetDescription>
           <div style={options}>
@@ -70,7 +70,7 @@ export const sheetExamples: UsageExampleSet = {
     // scrolls away exactly when it is wanted.
     Dont: () => (
       <Sheet defaultOpen>
-        <SheetContent side="right" size="sm">
+        <SheetContent side="end" size="sm">
           <SheetTitle>Filters</SheetTitle>
           <SheetDescription>Applied to the list behind this panel.</SheetDescription>
           <div style={options}>

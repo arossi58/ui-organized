@@ -107,7 +107,7 @@
       <main id={main} class={APP_SHELL_CLASS.main} tabindex="-1">{@render children?.()}</main>
     </div>
     {#if resolved === "sheet" && sidebar}
-      <SheetContent side="left" size="sm" class={APP_SHELL_CLASS.sheet} container={portalContainer}>
+      <SheetContent side="start" size="sm" class={APP_SHELL_CLASS.sheet} container={portalContainer}>
         <SheetTitle class={APP_SHELL_CLASS.sheetTitle}>{navTitle}</SheetTitle>
         <SheetSidebarHost onNavigate={() => setOpen(false)}>{@render sidebar()}</SheetSidebarHost>
       </SheetContent>

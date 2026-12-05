@@ -28,6 +28,7 @@ import {
   isSameMonth,
   isSameYMD,
   isWithin,
+  logicalKey,
   monthLabel,
   parseISODate,
   startOfMonth,
@@ -38,6 +39,7 @@ import {
   type DatePickerVariants,
   type YMD,
 } from "@ui-organized/core";
+import { injectDirection } from "../direction.js";
 import { UioFieldError } from "../field-error/field-error.js";
 import { UioIcon } from "../icons/icon.js";
 import { AnchoredSurface } from "../overlay/anchored.js";
@@ -558,6 +560,7 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly document = inject(DOCUMENT);
   private readonly appRef = inject(ApplicationRef);
+  private readonly direction = injectDirection();
 
   private surfaceView?: EmbeddedViewRef<unknown>;
   private applied = false;
@@ -691,7 +694,7 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy {
       return { year: next.getFullYear(), month: next.getMonth(), day: next.getDate() };
     };
     let next: YMD | null = null;
-    switch (event.key) {
+    switch (logicalKey(event.key, this.direction())) {
       case "ArrowLeft":
         next = shift(-1);
         break;

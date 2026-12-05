@@ -9,6 +9,7 @@ import { TestBed } from "@angular/core/testing";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { UioMenu, UioMenuItem, UioMenuTrigger } from "../menu/menu.js";
 import { UioMenubar } from "./menubar.js";
+import { provideDirection } from "../direction.js";
 
 /**
  * The half of a menubar the parity gate cannot see.
@@ -123,6 +124,19 @@ describe("UioMenubar", () => {
     press("ArrowLeft");
     expect(focused()).toBe(2);
     expect(tabStops()).toEqual([-1, -1, 0]);
+    fixture.destroy();
+  });
+
+  it("reads the arrows the other way under rtl", () => {
+    // The bar runs right to left, so ArrowLeft is the next trigger, as it is in
+    // the other three libraries' bars.
+    TestBed.configureTestingModule({ providers: [provideDirection("rtl")] });
+    const { fixture, triggers, focused, press } = render();
+    triggers()[0]!.focus();
+    press("ArrowLeft");
+    expect(focused()).toBe(1);
+    press("ArrowRight");
+    expect(focused()).toBe(0);
     fixture.destroy();
   });
 

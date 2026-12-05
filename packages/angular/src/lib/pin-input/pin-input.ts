@@ -13,7 +13,13 @@ import {
   afterNextRender,
 } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
-import { pinInputStyles, type ControlSize, type PinInputVariants } from "@ui-organized/core";
+import {
+  logicalKey,
+  pinInputStyles,
+  type ControlSize,
+  type PinInputVariants,
+} from "@ui-organized/core";
+import { injectDirection } from "../direction.js";
 import { UioPart, stateFlag } from "../part.js";
 import { VISUALLY_HIDDEN_INPUT, nextMachineId } from "../part-ids.js";
 import { UioFieldError } from "../field-error/field-error.js";
@@ -235,6 +241,7 @@ export class UioPinInput extends UioPart implements ControlValueAccessor {
   protected readonly helperVisible = computed(() => !!this.helperText() && !this.invalid());
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly direction = injectDirection();
 
   protected readonly hostClass = computed(() =>
     pinInputStyles({ size: this.size(), variant: this.variant() }),
@@ -367,7 +374,7 @@ export class UioPinInput extends UioPart implements ControlValueAccessor {
     const index = this.focusedIndex();
     if (index === -1) return;
 
-    switch (event.key) {
+    switch (logicalKey(event.key, this.direction())) {
       case "Backspace": {
         event.preventDefault();
         if (this.readOnly()) return;
