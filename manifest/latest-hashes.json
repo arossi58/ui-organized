@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T21:14:08.412Z",
+  "generatedAt": "2026-12-06T02:31:29.512Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -137,9 +137,9 @@
     "packages/react/src/components/NavigationMenu/NavigationMenu.types.ts::NavigationMenu": "sha256:2e1ecc0870443d1e",
     "packages/react/src/components/NavigationMenu/NavigationMenu.types.ts::NavigationMenuItem": "sha256:a18df52fc4910fed",
     "packages/react/src/components/NavigationMenu/NavigationMenu.types.ts::NavigationMenuLink": "sha256:7d17b199ac237268",
-    "packages/react/src/components/Navigation/Navigation.types.ts::NavItem": "sha256:6e365b82364e442b",
+    "packages/react/src/components/Navigation/Navigation.types.ts::NavItem": "sha256:2b82cba802e18467",
     "packages/react/src/components/Navigation/NavContext.tsx::NavProvider": "sha256:c3f9c36951922c79",
-    "packages/react/src/components/Navigation/Navigation.types.ts::NavSubItem": "sha256:4eec07fc20eae447",
+    "packages/react/src/components/Navigation/Navigation.types.ts::NavSubItem": "sha256:71a4c5933abab159",
     "packages/react/src/components/NumberField/NumberField.types.ts::NumberField": "sha256:b91cfb22028b086d",
     "packages/react/src/components/PageHeader/PageHeader.types.ts::PageHeader": "sha256:a0a571d42ff635a8",
     "packages/react/src/components/Pagination/Pagination.types.ts::Pagination": "sha256:3db469cd143dd0c1",
@@ -221,7 +221,7 @@
     "packages/react-table/src/components/TableToolbar/TableToolbar.types.ts::TableViewOptions": "sha256:cfb165bf50cb1789",
     "packages/react-table/src/components/Table/Table.types.ts::TableViewport": "sha256:b002972530fec3c2",
     "packages/react/src/components/Tabs/Tabs.types.ts::Tabs": "sha256:83aef997089ad117",
-    "packages/react/src/components/Tag/Tag.types.ts::Tag": "sha256:6a954f4503203af3",
+    "packages/react/src/components/Tag/Tag.types.ts::Tag": "sha256:810ef15b1427d810",
     "packages/react/src/components/TagGroup/TagGroup.types.ts::TagGroup": "sha256:199676f8d2d2a85f",
     "packages/react/src/components/TagsInput/TagsInput.types.ts::TagsInput": "sha256:552c98b946bd1448",
     "packages/react-blocks/src/components/Testimonials/Testimonials.types.ts::Testimonials": "sha256:cdbb2fb675a0ebed",
@@ -234,7 +234,7 @@
     "packages/react/src/components/Toolbar/Toolbar.types.ts::ToolbarGroup": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Tooltip/Tooltip.types.ts::Tooltip": "sha256:e424ecc2c0d9e60c",
     "packages/react/src/components/Tooltip/Tooltip.types.ts::TooltipProvider": "sha256:7040e5e67adbe084",
-    "packages/react/src/components/Tour/Tour.types.ts::Tour": "sha256:c9fda0ee4ed41a43",
+    "packages/react/src/components/Tour/Tour.types.ts::Tour": "sha256:ddac531493a6a344",
     "packages/react/src/components/Trace/Trace.types.ts::Trace": "sha256:8e43c867ebd12f85",
     "packages/react/src/components/Trace/Trace.types.ts::TraceStep": "sha256:a3caac60c459be1d",
     "packages/react/src/components/TreeView/TreeView.types.ts::TreeView": "sha256:6fa3af288f279d38",
@@ -2691,7 +2691,8 @@
       {
         "name": "hideableColumns",
         "type": "boolean",
-        "required": false
+        "required": false,
+        "description": "Adds a Columns button to the toolbar."
       },
       {
         "name": "label",
@@ -6062,6 +6063,12 @@
         "description": "Expanded state for controlled usage."
       },
       {
+        "name": "href",
+        "type": "string",
+        "required": false,
+        "description": "Render the row as a real `<a href>`, so the page can be opened in a new tab, bookmarked or copied."
+      },
+      {
         "name": "icon",
         "type": "IconName | React.ComponentType<Record<string, unknown>>",
         "required": false,
@@ -6080,10 +6087,22 @@
         "description": "Called with the next expanded state whenever the caret is toggled."
       },
       {
+        "name": "rel",
+        "type": "string",
+        "required": false,
+        "description": "Passed to the anchor when `href` is set."
+      },
+      {
         "name": "selected",
         "type": "boolean",
         "required": false,
         "description": "Marks this page as the current page — renders the filled, emphasized appearance."
+      },
+      {
+        "name": "target",
+        "type": "React.HTMLAttributeAnchorTarget",
+        "required": false,
+        "description": "Passed to the anchor when `href` is set."
       }
     ],
     "packages/react/src/components/Navigation/NavContext.tsx::NavProvider": [
@@ -6109,6 +6128,12 @@
         "description": "Render as an icon-only rail (label hidden)."
       },
       {
+        "name": "href",
+        "type": "string",
+        "required": false,
+        "description": "Render the row as a real `<a href>`, so the page can be opened in a new tab, bookmarked or copied."
+      },
+      {
         "name": "icon",
         "type": "IconName | IconComponent",
         "required": false,
@@ -6121,10 +6146,22 @@
         "description": "Text label for the sub-page."
       },
       {
+        "name": "rel",
+        "type": "string",
+        "required": false,
+        "description": "Passed to the anchor when `href` is set."
+      },
+      {
         "name": "selected",
         "type": "boolean",
         "required": false,
         "description": "Marks this sub-page as the current page."
+      },
+      {
+        "name": "target",
+        "type": "React.HTMLAttributeAnchorTarget",
+        "required": false,
+        "description": "Passed to the anchor when `href` is set."
       }
     ],
     "packages/react/src/components/NumberField/NumberField.types.ts::NumberField": [
@@ -9123,7 +9160,8 @@
         "name": "removeLabel",
         "type": "string",
         "required": false,
-        "description": "The remove button's accessible name, naming what it removes: \"Remove Design\"."
+        "defaultValue": "Remove",
+        "description": "The remove button's accessible name."
       },
       {
         "name": "shape",
@@ -9774,6 +9812,13 @@
         "required": false,
         "defaultValue": "true",
         "description": "Closes when clicking outside the card."
+      },
+      {
+        "name": "doneLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Done",
+        "description": "The label of the button that finishes the tour on its last step, when that step names no actions of its own."
       },
       {
         "name": "onStepChange",

@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-04T18:46:24.754Z",
+  "generatedAt": "2026-12-06T02:31:29.512Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -1713,7 +1713,8 @@
         {
           "name": "hideableColumns",
           "type": "boolean",
-          "required": false
+          "required": false,
+          "description": "Adds a Columns button to the toolbar."
         },
         {
           "name": "label",
@@ -6817,6 +6818,12 @@
           "description": "Expanded state for controlled usage."
         },
         {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "description": "Render the row as a real `<a href>`, so the page can be opened in a new tab, bookmarked or copied."
+        },
+        {
           "name": "icon",
           "type": "IconName | IconComponent",
           "required": false,
@@ -6829,15 +6836,27 @@
           "description": "Text label for the page."
         },
         {
+          "name": "rel",
+          "type": "string",
+          "required": false,
+          "description": "Passed to the anchor when `href` is set."
+        },
+        {
           "name": "selected",
           "type": "boolean",
           "required": false,
           "description": "Marks this page as the current page — renders the filled, emphasized appearance."
+        },
+        {
+          "name": "target",
+          "type": "string",
+          "required": false,
+          "description": "Passed to the anchor when `href` is set."
         }
       ],
       "usageSnippet": "<NavItem :label=\"/* string | Component */\">…</NavItem>",
-      "propSignatureHash": "sha256:122f764d55d5bc77",
-      "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "propSignatureHash": "sha256:57efe78bc2714e1a",
+      "lastSyncedAt": "2026-12-06T02:31:29.512Z",
       "status": "draft"
     },
     {
@@ -6885,6 +6904,12 @@
           "description": "Disables the button."
         },
         {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "description": "Render the row as a real `<a href>`, so the page can be opened in a new tab, bookmarked or copied."
+        },
+        {
           "name": "icon",
           "type": "IconName | IconComponent",
           "required": false,
@@ -6897,15 +6922,27 @@
           "description": "Text label for the sub-page."
         },
         {
+          "name": "rel",
+          "type": "string",
+          "required": false,
+          "description": "Passed to the anchor when `href` is set."
+        },
+        {
           "name": "selected",
           "type": "boolean",
           "required": false,
           "description": "Marks this sub-page as the current page."
+        },
+        {
+          "name": "target",
+          "type": "string",
+          "required": false,
+          "description": "Passed to the anchor when `href` is set."
         }
       ],
       "usageSnippet": "<NavSubItem :label=\"/* string | Component */\">…</NavSubItem>",
-      "propSignatureHash": "sha256:5a5af5bad3cddc32",
-      "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "propSignatureHash": "sha256:1dbd442427d57183",
+      "lastSyncedAt": "2026-12-06T02:31:29.512Z",
       "status": "draft"
     },
     {
@@ -9329,7 +9366,8 @@
           "name": "removeLabel",
           "type": "string",
           "required": false,
-          "description": "The remove button's accessible name, naming what it removes: \"Remove Design\"."
+          "defaultValue": "Remove",
+          "description": "The remove button's accessible name."
         },
         {
           "name": "shape",
@@ -9353,8 +9391,8 @@
         }
       ],
       "usageSnippet": "<Tag>…</Tag>",
-      "propSignatureHash": "sha256:c4b3dfceb98019e1",
-      "lastSyncedAt": "2026-11-25T16:39:17.646Z",
+      "propSignatureHash": "sha256:23d818bd9ad7549d",
+      "lastSyncedAt": "2026-12-06T02:31:29.512Z",
       "status": "draft"
     },
     {
@@ -9960,6 +9998,13 @@
           "description": "Closes when clicking outside the card."
         },
         {
+          "name": "doneLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Done",
+          "description": "The label of the button that finishes the tour on its last step, when that step names no actions of its own."
+        },
+        {
           "name": "preventInteraction",
           "type": "boolean",
           "required": false,
@@ -10008,8 +10053,8 @@
         }
       ],
       "usageSnippet": "<Tour :stepId=\"/* string | null */\" :steps=\"/* TourStep[] */\">…</Tour>",
-      "propSignatureHash": "sha256:68646ee88f5e95ce",
-      "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "propSignatureHash": "sha256:fb63dc080fd7d459",
+      "lastSyncedAt": "2026-12-06T02:31:29.512Z",
       "status": "draft",
       "referencedTypes": {
         "TourStep": "{ id: string; title: string; description: string; target?: () => HTMLElement | null; type?: \"tooltip\" | \"dialog\" | \"wait\" | \"floating\"; placement?: \"top\" | \"bottom\" | \"left\" | \"right\" | \"center\"; actions?: TourStepAction[]; backdrop?: boolean; arrow?: boolean }",

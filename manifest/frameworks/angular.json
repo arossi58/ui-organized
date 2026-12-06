@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-04T18:46:24.754Z",
+  "generatedAt": "2026-12-06T02:31:29.512Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -1560,7 +1560,8 @@
           "name": "hideableColumns",
           "type": "boolean",
           "required": false,
-          "defaultValue": "false"
+          "defaultValue": "false",
+          "description": "Adds a Columns button to the toolbar."
         },
         {
           "name": "label",
@@ -6581,6 +6582,12 @@
           "description": "Two-way: bind with [(expanded)]. Uncontrolled until something binds it — see `UioSidebar.collapsed`."
         },
         {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "description": "Render the row as a real `<a href>`, so the page can be opened in a new tab, bookmarked or copied."
+        },
+        {
           "name": "icon",
           "type": "string | IconGlyph",
           "required": false
@@ -6591,6 +6598,12 @@
           "required": false,
           "defaultValue": "",
           "description": "Text label for the page."
+        },
+        {
+          "name": "rel",
+          "type": "string",
+          "required": false,
+          "description": "Passed to the anchor when `href` is set."
         },
         {
           "name": "selected",
@@ -6605,14 +6618,20 @@
           "required": false,
           "defaultValue": "[]",
           "description": "Sub-pages shown beneath the item when expanded."
+        },
+        {
+          "name": "target",
+          "type": "string",
+          "required": false,
+          "description": "Passed to the anchor when `href` is set."
         }
       ],
       "usageSnippet": "<!-- div[uioNavItem] -->",
-      "propSignatureHash": "sha256:e9fccd7ca66b1648",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:97e94f3159f36368",
+      "lastSyncedAt": "2026-12-06T02:31:29.512Z",
       "status": "draft",
       "referencedTypes": {
-        "NavSubItem": "{ label: string; icon?: string | IconGlyph; selected?: boolean; disabled?: boolean }"
+        "NavSubItem": "{ label: string; icon?: string | IconGlyph; selected?: boolean; disabled?: boolean; href?: string; target?: string; rel?: string }"
       }
     },
     {
@@ -6645,7 +6664,7 @@
       "codePath": "packages/angular/src/lib/navigation/navigation.ts",
       "framework": "angular",
       "importStatement": "import { UioNavSubItem } from '@ui-organized/angular';",
-      "selector": "button[uioNavSubItem]",
+      "selector": "button[uioNavSubItem], a[uioNavSubItem]",
       "reactName": "NavSubItem",
       "props": [
         {
@@ -6661,6 +6680,12 @@
           "defaultValue": "false"
         },
         {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "description": "The page the row links to, on an `<a uioNavSubItem>`, so it can be opened in a new tab, bookmarked or copied."
+        },
+        {
           "name": "icon",
           "type": "string | IconGlyph",
           "required": false
@@ -6673,16 +6698,28 @@
           "description": "Text label for the sub-page."
         },
         {
+          "name": "rel",
+          "type": "string",
+          "required": false,
+          "description": "Passed to the anchor."
+        },
+        {
           "name": "selected",
           "type": "boolean",
           "required": false,
           "defaultValue": "false",
           "description": "Marks this sub-page as the current page."
+        },
+        {
+          "name": "target",
+          "type": "string",
+          "required": false,
+          "description": "Passed to the anchor."
         }
       ],
       "usageSnippet": "<!-- button[uioNavSubItem] -->",
-      "propSignatureHash": "sha256:4c1f0f236abd6416",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:7b648fdb4c9e9280",
+      "lastSyncedAt": "2026-12-06T02:31:29.512Z",
       "status": "draft"
     },
     {
@@ -8919,7 +8956,9 @@
         {
           "name": "removeLabel",
           "type": "string",
-          "required": false
+          "required": false,
+          "defaultValue": "Remove",
+          "description": "The remove button's accessible name."
         },
         {
           "name": "shape",
@@ -8941,8 +8980,8 @@
         }
       ],
       "usageSnippet": "<!-- span[uioTag] -->",
-      "propSignatureHash": "sha256:c43fa9336fd8ba29",
-      "lastSyncedAt": "2026-11-25T16:39:17.646Z",
+      "propSignatureHash": "sha256:320d2c43b9fec064",
+      "lastSyncedAt": "2026-12-06T02:31:29.512Z",
       "status": "draft"
     },
     {
@@ -9433,6 +9472,13 @@
           "description": "Closes when clicking outside the card."
         },
         {
+          "name": "doneLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Done",
+          "description": "The label of the button that ends the tour on its last step."
+        },
+        {
           "name": "preventInteraction",
           "type": "boolean",
           "required": false,
@@ -9479,8 +9525,8 @@
         }
       ],
       "usageSnippet": "<!-- uio-tour -->",
-      "propSignatureHash": "sha256:8892e80e9c6fa017",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:65d748b8379cc991",
+      "lastSyncedAt": "2026-12-06T02:31:29.512Z",
       "status": "draft",
       "referencedTypes": {
         "TourStep": "{ id: string; title: string; description: string; target?: () => HTMLElement | null; type?: \"tooltip\" | \"dialog\" | \"wait\" | \"floating\"; placement?: string; actions?: TourStepAction[]; backdrop?: boolean; arrow?: boolean }",
