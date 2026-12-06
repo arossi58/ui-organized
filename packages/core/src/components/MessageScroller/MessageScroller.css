@@ -3,8 +3,12 @@
    log, and a button back to the newest message that shows once the reader has
    scrolled away from it. The behaviour is core's createStickToBottom.
 
-   It fills the height its container gives it, so give it one: a height, a
-   max-height, or `flex: 1` in a column with `min-height: 0`.
+   It never grows past its container's height, so in a container with a
+   height the log scrolls instead of pushing out of it. To make it fill that
+   height when the log is short, set `height: 100%` on it, or `flex: 1` in a
+   column with `min-height: 0`. A container whose height is auto (a max-height
+   alone is not a height) bounds nothing, so there give the scroller a height
+   or a max-height of its own.
 
    The gap between messages and the padding around them are component-local:
    set `--message-scroller-gap` and `--message-scroller-padding` on it. */
@@ -17,6 +21,14 @@
   flex-direction: column;
   box-sizing: border-box;
   min-height: 0;
+}
+
+/* A cap, not a fill: `height: 100%` would make a short log's flex basis the
+   whole container and squash a fixed-height header or composer beside it.
+   Zero specificity, so a max-height set on the scroller with one class of the
+   caller's own wins wherever the stylesheets load. */
+:where(.message-scroller) {
+  max-height: 100%;
 }
 
 .message-scroller__viewport {

@@ -28,7 +28,9 @@ export type { MessageScrollerPosition };
  * shows a button back to it once they've scrolled away. The behaviour is
  * core's `createStickToBottom`, as in the other three libraries.
  *
- * Give it a height: a height, a max-height, or `flex: 1` in a column.
+ * It never grows past a container that has a height, and scrolls instead.
+ * To fill that height, or to bound it in a container without one, give it a
+ * height, a max-height, or `flex: 1` in a column.
  *
  * ```html
  * <div uioMessageScroller label="Conversation" [streaming]="replying()">

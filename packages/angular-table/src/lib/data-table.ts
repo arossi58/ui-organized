@@ -142,8 +142,8 @@ export class UioDataTable<T extends RowData> implements OnInit {
   readonly resizable = input(false);
   /**
    * Lets people rearrange the columns by dragging a header, or with its move
-   * buttons (and Alt+Arrow on a focused header). Adds "Reset column order" to
-   * the Columns menu.
+   * buttons (and Alt+Arrow on a focused header). With `hideableColumns`, the
+   * Columns drawer moves them too, and its Reset puts the order back.
    *
    * - `true` / `"always"`: movable at any time; the move buttons appear on
    *   hover and focus.
@@ -153,6 +153,15 @@ export class UioDataTable<T extends RowData> implements OnInit {
    * where they are.
    */
   readonly reorderable = input<ReorderSetting>(false);
+  /**
+   * Adds a Columns button to the toolbar. It opens a drawer listing the columns
+   * people can show or hide, in on-screen order, with a grip to move each one
+   * when the table is `reorderable` and a width control when it is `resizable`.
+   * Its Reset puts visibility, order and widths back to the table's own.
+   *
+   * Off by default. The table's own columns (selection, row actions) are never
+   * listed; leave another out with `meta.hideFromViewOptions`.
+   */
   readonly hideableColumns = input(false);
   readonly sortMenu = input(true);
   readonly exportable = input(false);
