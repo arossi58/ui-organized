@@ -398,7 +398,7 @@ export function registerReadTools(server: McpServer, options: ReadToolsOptions):
         components: z.array(
           z.object({
             key: z.string().describe("Component set key, or component key if it has no set"),
-            properties: z.record(z.union([z.string(), z.boolean()])).optional(),
+            properties: z.record(z.string(), z.union([z.string(), z.boolean()])).optional(),
           }),
         ),
         framework: FRAMEWORK_ENUM.optional().describe("Library to write; defaults to this project's"),

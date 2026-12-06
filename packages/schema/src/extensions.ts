@@ -11,18 +11,16 @@ import { z } from "zod";
  * This schema is neutral: the `packId` is supplied by the caller, never
  * hardcoded to `uiorganized`.
  */
-export const ProvenanceSchema = z
-  .object({
-    /** Recipe/generator id that produced this token. */
-    generatedBy: z.string().optional(),
-    /** Input token paths or config keys the value was derived from. */
-    generatedFrom: z.array(z.string()).optional(),
-    /** UI hint only — never enforced as a hard lock. */
-    locked: z.boolean().optional(),
-    /** Palette ramp position, e.g. `{ family: "brand", step: 500 }`. */
-    ramp: z.object({ family: z.string(), step: z.number() }).optional(),
-  })
-  .passthrough();
+export const ProvenanceSchema = z.looseObject({
+  /** Recipe/generator id that produced this token. */
+  generatedBy: z.string().optional(),
+  /** Input token paths or config keys the value was derived from. */
+  generatedFrom: z.array(z.string()).optional(),
+  /** UI hint only — never enforced as a hard lock. */
+  locked: z.boolean().optional(),
+  /** Palette ramp position, e.g. `{ family: "brand", step: 500 }`. */
+  ramp: z.object({ family: z.string(), step: z.number() }).optional(),
+});
 export type Provenance = z.infer<typeof ProvenanceSchema>;
 
 /**

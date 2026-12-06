@@ -224,7 +224,7 @@ const metadataSchema = z.object({
   name: z.string().min(1, "Theme name is required"),
   schemaVersion: semverString,
   /** ISO 8601 timestamp — set on export. */
-  timestamp: z.string().datetime().optional(),
+  timestamp: z.iso.datetime().optional(),
 });
 
 // ─── Root ─────────────────────────────────────────────────────────────────────
@@ -257,7 +257,7 @@ export type ThemeConfig = z.infer<typeof themeConfigSchema>;
 export function validateConfig(input: unknown): ThemeConfig {
   const result = themeConfigSchema.safeParse(input);
   if (!result.success) {
-    const messages = result.error.errors
+    const messages = result.error.issues
       .map((e) => `  • ${e.path.join(".")}: ${e.message}`)
       .join("\n");
     throw new Error(`Invalid theme config:\n${messages}`);
