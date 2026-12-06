@@ -317,6 +317,27 @@ try {
     `a dropped ${libraryPackage} peer shows up here first`,
   );
 
+  // Sorting draws its arrow. The arrow is one of the components' own glyphs,
+  // and Angular's table once named it with a bare string, which Angular reads
+  // as a native icon name: the rows sorted, `aria-sort` was set, and the icon
+  // stayed empty. Only a rendered build shows that.
+  const sortButton = doc.querySelector("thead th .data-table__sort-button");
+  sortButton?.click();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  const sortedHeader = doc.querySelector('thead th[aria-sort="ascending"]');
+  const arrow = Boolean(sortedHeader?.querySelector(".data-table__sort-icon svg"));
+  check(
+    "sorting a column draws its arrow",
+    arrow,
+    arrow
+      ? ""
+      : !sortButton
+        ? "no sortable header"
+        : !sortedHeader
+          ? "the click sorted nothing"
+          : "the header is sorted, but .data-table__sort-icon has no svg",
+  );
+
   if (config.getStarted) {
     const button = (label) =>
       [...doc.querySelectorAll("button")].find((el) => el.textContent?.trim() === label);

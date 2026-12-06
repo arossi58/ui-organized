@@ -20,6 +20,7 @@ import { UioPart, stateFlag } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
 import { UioButton } from "../button/button.js";
 import { UioIcon } from "../icons/icon.js";
+import { glyph } from "../icons/glyph.js";
 
 export type ClipboardSize = NonNullable<ClipboardVariants["size"]>;
 export type ClipboardVariant = NonNullable<ClipboardVariants["variant"]>;
@@ -122,7 +123,7 @@ export type ClipboardVariant = NonNullable<ClipboardVariants["variant"]>;
           .clipboard__indicator still selects the icon alone.
         -->
         <div class="clipboard__indicator" data-scope="clipboard" data-part="indicator">
-          <span uioIcon [name]="copied() ? 'check' : 'copy'" [size]="iconSize()"></span>
+          <span uioIcon [name]="glyph(copied() ? 'check' : 'copy')" [size]="iconSize()"></span>
         </div>
         <div data-scope="clipboard" data-part="indicator">
           {{ copied() ? copiedLabel() : copyLabel() }}
@@ -160,6 +161,7 @@ export class UioClipboard extends UioPart implements OnDestroy {
 
   protected readonly copied = signal(false);
   protected readonly flag = stateFlag;
+  protected readonly glyph = glyph;
   protected readonly iconSize = computed(() => CONTROL_ICON_SIZE[this.size() as ControlSize]);
 
   /**

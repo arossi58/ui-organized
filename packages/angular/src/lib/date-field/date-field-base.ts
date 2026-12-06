@@ -28,6 +28,7 @@ import { UioCalendarGrid } from "../calendar/calendar-grid.js";
 import { flushNow } from "../overlay/flush.js";
 import { UioFieldContext } from "../field/field-context.js";
 import { UioPart, stateFlag } from "../part.js";
+import { glyph } from "../icons/glyph.js";
 import { coarsePointer } from "./coarse-pointer.js";
 import { openDatePicker } from "./open-date-picker.js";
 import { UioDatePopover } from "./date-popover.js";
@@ -120,6 +121,7 @@ export abstract class UioDateFieldBase
   protected readonly hostClass = computed(() => inputFieldStyles({ size: this.size() }));
   protected readonly iconSize = computed(() => CONTROL_ICON_SIZE[this.size() as ControlSize]);
   protected readonly flag = stateFlag;
+  protected readonly glyph = glyph;
 
   private readonly parts = computed(() => splitDateTime(this.value()));
   protected readonly datePart = computed(() => this.parts().date);
@@ -256,7 +258,7 @@ export const DATE_FIELD_TEMPLATE = `
         [disabled]="isDisabled()"
         (click)="openNativePicker()"
       >
-        <span uioIcon name="calendar" [size]="iconSize()"></span>
+        <span uioIcon [name]="glyph('calendar')" [size]="iconSize()"></span>
       </button>
       <input
         #control
@@ -289,7 +291,7 @@ export const DATE_FIELD_TEMPLATE = `
         [attr.aria-label]="pickerLabel"
         [disabled]="isDisabled()"
       >
-        <span uioIcon name="calendar" [size]="iconSize()"></span>
+        <span uioIcon [name]="glyph('calendar')" [size]="iconSize()"></span>
       </button>
       <input
         #control
