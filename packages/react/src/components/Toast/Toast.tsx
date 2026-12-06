@@ -8,7 +8,9 @@ import { glyph } from "../../icons/glyph.js";
 
 // Ark uses a standalone toaster instance (not a React context manager). One
 // module-level instance backs both the rendered region and the imperative API.
-const toaster = createToaster({
+// Annotated pure, so an app that never shows a toast doesn't carry Ark's toast
+// store: unannotated, a bundler has to keep a top-level call it can't see into.
+const toaster = /* @__PURE__ */ createToaster({
   placement: "bottom-end",
   overlap: false,
   gap: 8,

@@ -26,7 +26,9 @@ import "@ui-organized/core/components/Radio/Radio.css";
 import { glyph } from "../../icons/glyph.js";
 
 type Positioning = NonNullable<React.ComponentProps<typeof ArkMenu.Root>["positioning"]>;
-const SetPositioningContext = React.createContext<((p: Positioning) => void) | null>(null);
+const SetPositioningContext = /* @__PURE__ */ React.createContext<
+  ((p: Positioning) => void) | null
+>(null);
 
 /** Menu root — controls open state. */
 export function Menu({ open, defaultOpen, onOpenChange, children }: MenuProps) {

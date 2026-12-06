@@ -310,30 +310,5 @@ describe("forwardRef components", () => {
     expect(unnamed).toEqual([]);
   });
 
-  /**
-   * A statement at the top of a module that a bundler can't prove is pure
-   * keeps its component, and everything that component imports, in every app
-   * that imports anything from this package. `Button.displayName = "Button"`
-   * after a `forwardRef` was one: DateFieldBase's brought the whole Calendar
-   * into a page of marketing blocks. So each is a `forwardRefNamed` call,
-   * annotated `@__PURE__`, which names the component inside the call.
-   */
-  it("are defined in one pure call, with no statement after it", () => {
-    const root = "src/components";
-    const found: string[] = [];
-    for (const dir of readdirSync(root)) {
-      for (const file of readdirSync(join(root, dir))) {
-        if (!file.endsWith(".tsx") || file.includes(".test.") || file.includes(".stories."))
-          continue;
-        const src = readFileSync(join(root, dir, file), "utf8");
-        for (const m of src.matchAll(/^(\w+)\.displayName = /gm))
-          found.push(`${dir}/${file}: ${m[1]}.displayName`);
-        for (const m of src.matchAll(
-          /^export const (\w+) = (?!\/\* @__PURE__ \*\/ )\w*forwardRef/gm,
-        ))
-          found.push(`${dir}/${file}: ${m[1]} is not annotated @__PURE__`);
-      }
-    }
-    expect(found, "use /* @__PURE__ */ forwardRefNamed(name, render)").toEqual([]);
-  });
+  // Each is defined in one pure `forwardRefNamed` call: see treeShaking.test.ts.
 });
