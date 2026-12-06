@@ -76,11 +76,10 @@ const machineSteps = computed(() =>
    value of `useTour`. Every other component (`ColorPicker.Root`,
    `TreeView.Root`, …) declares its machine props on the Root itself.
 
-   Closing is reported from the status, not the step. zag 1.43, which Ark Vue
-   bundles, stopped clearing the step when a tour is dismissed or skipped (1.41,
-   in Ark React, still does), so `stepChange` never emitted the `null` that
-   TourProps promises, and a caller's state kept a step the tour was no longer
-   showing. */
+   Closing is reported from the status, not the step. Since zag 1.43 the
+   machine no longer clears the step when a tour is dismissed or skipped, so
+   `stepChange` never emitted the `null` that TourProps promises, and a
+   caller's state kept a step the tour was no longer showing. */
 const tour = useTour(
   computed(() => ({
     steps: machineSteps.value,
@@ -156,7 +155,19 @@ const defaulted = computed(
       and Ark Vue relies on it rather than shipping its own.
     -->
     <Teleport to="body">
-      <ArkTour.Backdrop class="tour__backdrop" :style="backdropStyle" />
+      <!--
+        Not Ark's Tour.Backdrop: Ark Vue leaves it out of the DOM while there is
+        no step or the step asks for no backdrop, where Ark React and Ark Svelte
+        keep it mounted and `hidden`. Built from the machine's own props so the
+        four libraries render one element. Nothing animates the backdrop, so
+        Ark's presence handling adds nothing here.
+      -->
+      <div
+        v-bind="tour.getBackdropProps()"
+        class="tour__backdrop"
+        :style="backdropStyle"
+        :hidden="!tour.open || !tour.step?.backdrop"
+      />
       <ArkTour.Spotlight class="tour__spotlight" />
       <!--
         The positioner class must stay a plain string literal — the

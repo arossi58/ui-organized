@@ -79,6 +79,15 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # The libraries take caret ranges for Ark UI, so users install the newest
+      # in range while the gates ran whatever the lockfile last resolved. Ark
+      # pins its zag machines, which is where behaviour lives, so a lockfile
+      # behind npm means the release was tested against older machines than it
+      # ships with. Stop before versioning or publishing until it is refreshed
+      # and CI has run on the result (scripts/check-ark-current.mjs).
+      - name: Check that the gates tested the Ark UI users install
+        run: node scripts/check-ark-current.mjs
+
       - name: Create Release PR or publish to npm
         id: changesets
         uses: changesets/action@v1

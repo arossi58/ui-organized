@@ -51,26 +51,30 @@ export function Tour({
       steps.map((step) => ({
         ...step,
         type: step.type ?? (step.target ? "tooltip" : ("dialog" as const)),
-        actions: (step.actions ?? defaultTourActions(steps, step.id, doneLabel)).map((a) => {
-          const kind = a.action ?? "next";
-          // zag types "skip" as an action but its trigger only handles next, prev
-          // and dismiss; anything else must be a function, so a "skip" button did
-          // nothing. Its function form is the one zag runs.
-          return kind === "skip"
-            ? { ...a, action: (api: { skip: () => void }) => api.skip() }
-            : { ...a, action: kind };
-        }),
+        actions: (step.actions ?? defaultTourActions(steps, step.id, doneLabel)).map((a) => ({
+          ...a,
+          action: a.action ?? "next",
+        })),
       })),
     [steps, doneLabel],
   );
 
   /* Tour is the one Ark component whose Root takes no props: it takes the
      return value of `useTour`. Every other component (`ColorPicker.Root`,
-     `TreeView.Root`, …) extends its `Use*Props` directly. */
+     `TreeView.Root`, …) extends its `Use*Props` directly.
+
+     Closing is reported from the status, not the step. Since zag 1.43 the
+     machine no longer clears the step when a tour is dismissed or skipped, so
+     `onStepChange` never heard the `null` that TourProps promises, and a
+     caller's state kept a step the tour was no longer showing. Ark React
+     reached that zag with 5.40; Svelte and Vue had it first. */
   const tour = useTour({
     steps: machineSteps,
     stepId,
     onStepChange: (details) => onStepChange?.(details.stepId),
+    onStatusChange: (details) => {
+      if (details.status === "dismissed" || details.status === "skipped") onStepChange?.(null);
+    },
     spotlightRadius,
     preventInteraction,
     closeOnInteractOutside: closeOnInteractOutside ?? contained.closeOnInteractOutside,

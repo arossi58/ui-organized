@@ -1,4 +1,4 @@
-import { ARK_ERROR_TEXT_SKEW, staticScenarios, type BrowserScenario } from "./scenario.js";
+import { staticScenarios, type BrowserScenario } from "./scenario.js";
 
 const SIZES = ["sm", "md", "lg"] as const;
 const CLEAR = "button.input-affix__action";
@@ -13,7 +13,6 @@ const scenarios: BrowserScenario[] = [
     {
       name: "error message",
       props: { label: "Search", error: "Required" },
-      skip: ARK_ERROR_TEXT_SKEW,
     },
     { name: "invalid without message", props: { label: "Search", error: true } },
     ...SIZES.map((size) => ({ name: `size/${size}`, props: { size, label: "S" } })),

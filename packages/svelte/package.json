@@ -83,7 +83,7 @@
     }
   },
   "dependencies": {
-    "@ark-ui/svelte": "^5.24.0",
+    "@ark-ui/svelte": "^5.25.2",
     "@ui-organized/core": "workspace:*",
     "@ui-organized/utils": "workspace:*",
     "clsx": "^2.1.0"

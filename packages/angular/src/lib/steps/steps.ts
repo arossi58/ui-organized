@@ -90,6 +90,9 @@ const COMPLETE_ICON_SIZE = 16;
           data-part="item"
           role="presentation"
           [attr.data-orientation]="orientation()"
+          [attr.data-complete]="flag($index < step())"
+          [attr.data-current]="flag($index === step())"
+          [attr.data-incomplete]="flag($index > step())"
         >
           <!--
             The panel a trigger names only exists while "showContent" is on.
@@ -106,6 +109,7 @@ const COMPLETE_ICON_SIZE = 16;
             [id]="partId('trigger:' + $index)"
             [attr.tabindex]="!linear() || $index === step() ? 0 : -1"
             [attr.aria-selected]="$index === step()"
+            [attr.aria-current]="$index === step() ? 'step' : null"
             [attr.aria-controls]="showContent() ? partId('content:' + $index) : null"
             [attr.data-state]="$index === step() ? 'open' : 'closed'"
             [attr.data-orientation]="orientation()"

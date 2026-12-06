@@ -81,6 +81,7 @@ pnpm quality --skip-build            # reuse existing Storybook build; much fast
 pnpm --filter @ui-organized/parity test:browser   # parity's browser half: CI only (4 shards), 35–40 min whole
 pnpm check:tarballs                  # pack every publishable package, assert its exports resolve inside
 pnpm check:published                 # every publishable package@version is on npm (release.yml runs it after a publish)
+pnpm check:ark-current               # the lockfile's Ark UI is the newest npm has in each declared range (release.yml runs it before versioning or publishing)
 pnpm local-registry                  # build + check:tarballs, publish all to a Verdaccio on 127.0.0.1 (never npm: ~/.npmrc is never read), serve until Ctrl+C for a test app to install from
 pnpm smoke                           # release smoke, 18 suites: cli + mcp (packed tarballs), each library's icons, Svelte's and Vue's per-component CSS, the four tables + Get Started's Angular CLI app, the four libraries' charts, and React's blocks (production builds)
 ```

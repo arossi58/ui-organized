@@ -1,4 +1,3 @@
-import type { ParityAllowance } from "../../src/cases/spec.js";
 import { type BrowserScenario } from "./scenario.js";
 
 /**
@@ -26,44 +25,13 @@ import { type BrowserScenario } from "./scenario.js";
 const SIZES = ["sm", "md", "lg"] as const;
 const value = "https://ui-organized.dev";
 
-/**
- * zag 1.43.3 — the machine `@ark-ui/svelte` and `@ark-ui/vue` bundle — gives the
- * overlay part an id so `getDataUrl` can composite the logo into the exported
- * PNG; zag 1.41.2, the one `@ark-ui/react` bundles, does not. Note which way
- * round that is: the wrappers trail and the machine leads, so React *gains* the
- * id rather than the other two losing it. Angular reproduces React, because
- * React is what this gate compares against.
- *
- * One extra id renumbers every placeholder after it, so this is not a
- * per-attribute difference that could be narrowed to the overlay — it blinds
- * `id` for the whole scenario. That costs less here than almost anywhere else:
- * nothing in a QR code points at anything else (`aria-label` is the whole of
- * its ARIA), so there is no reference for a wrong id to dangle from, and an
- * extra or missing element still shows up as an extra or missing entry. Remove
- * this once Ark React ships the newer machine — the check below fails the
- * moment QRCode.css starts selecting on id.
- *
- * The same allowance `cases/QRCode.tsx` carries, for the same reason and with
- * the same expiry, and applied to the one scenario that renders an overlay
- * rather than to all of them.
- */
-const OVERLAY_ID_SKEW: ParityAllowance = {
-  attribute: "id",
-  reason:
-    "zag 1.43.3 gives the QR overlay an id and zag 1.41.2, which @ark-ui/react " +
-    "bundles, does not. QRCode.css selects on classes alone, so nothing renders " +
-    "differently, and one extra id renumbers every later placeholder — which is " +
-    "why this is the whole attribute rather than one element's.",
-};
-
-const qr = (name: string, props: Record<string, unknown>, allow?: ParityAllowance[]): BrowserScenario => ({
+const qr = (name: string, props: Record<string, unknown>): BrowserScenario => ({
   component: "QRCode",
   name,
   props: { value, ...props },
   steps: [],
   regions: ["#mount"],
   stylesheets: ["QRCode/QRCode.css"],
-  ...(allow ? { allow } : {}),
 });
 
 const scenarios: BrowserScenario[] = [
@@ -77,7 +45,7 @@ const scenarios: BrowserScenario[] = [
   ...(["L", "M", "Q", "H"] as const).map((ecc) => qr(`error correction/${ecc}`, { errorCorrection: ecc })),
   // An overlay is only safe at high error correction, so it is paired with it
   // here the way the prop's own documentation says to.
-  qr("overlay", { overlay: true, errorCorrection: "H" }, [OVERLAY_ID_SKEW]),
+  qr("overlay", { overlay: true, errorCorrection: "H" }),
   qr("download", { showDownload: true }),
   qr("download label", { showDownload: true, downloadLabel: "Save PNG" }),
   qr("download file name", { showDownload: true, downloadFileName: "ticket" }),

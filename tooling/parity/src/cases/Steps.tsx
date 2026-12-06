@@ -50,22 +50,6 @@ const spec: ParitySpec = {
     ];
   })(),
   stylesheets: ["Steps/Steps.css"],
-  allow: [
-    {
-      attribute: "type",
-      reason:
-        "zag 1.43 — the machine @ark-ui/svelte and @ark-ui/vue bundle — adds " +
-        "type=\"button\" to the step trigger; zag 1.41, the one @ark-ui/react " +
-        "bundles, does not. Note which way round that is: the wrappers trail " +
-        "and the machine leads, so React gains the attribute rather than the " +
-        "other two losing it. Steps.css selects on neither [type] nor the " +
-        "element it sits on, so nothing renders differently, and the Back and " +
-        "Next buttons this also blinds are the library Button, whose own type " +
-        "is gated by cases/Button.tsx. Remove this once Ark React ships the " +
-        "newer machine — the assertion below fails the moment Steps.css " +
-        "starts selecting on type.",
-    },
-  ],
 };
 
 export default spec;

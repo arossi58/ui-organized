@@ -169,7 +169,19 @@
         </ArkSelect.Content>
       </ArkSelect.Positioner>
     </Portal>
-    <ArkSelect.HiddenSelect aria-labelledby={label ? undefined : OMIT_ARIA} />
+    <!--
+      Ark Svelte's HiddenSelect does not read the Field context, where Ark
+      React's adds `aria-describedby: field?.ariaDescribedby`; passed in by hand,
+      as Combobox does for its input.
+    -->
+    <Field.Context>
+      {#snippet render(field)}
+        <ArkSelect.HiddenSelect
+          aria-labelledby={label ? undefined : OMIT_ARIA}
+          aria-describedby={field()?.ariaDescribedby}
+        />
+      {/snippet}
+    </Field.Context>
   </ArkSelect.Root>
   {#if helperText && !isInvalid}
     <Field.HelperText class="field__description">{helperText}</Field.HelperText>

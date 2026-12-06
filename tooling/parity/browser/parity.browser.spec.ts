@@ -147,13 +147,25 @@ async function run(page: Page, framework: Framework, scenario: BrowserScenario):
      * property, so their markup stays empty as the reader types. Serialised as
      * is, PromptInput's typed text is a difference no reader could see, and the
      * value itself is compared nowhere. On a clone, so the page is left alone.
+     *
+     * And a live announcer goes last among its siblings. zag appends its
+     * `[data-live-announcer]` regions to a component's root at runtime, outside
+     * the renderer's knowledge, so where they end up next to an element the
+     * framework inserts later (a combobox's hidden input, say) is the
+     * renderer's habit: React appends after them, Svelte and Vue insert before
+     * an anchor that precedes them. Their presence and attributes are still
+     * compared; only that order is not.
      */
     const serialise = (el: Element) => {
       const live = el.querySelectorAll("textarea");
-      if (live.length === 0) return el.outerHTML;
+      const announcers = el.querySelectorAll("[data-live-announcer]");
+      if (live.length === 0 && announcers.length === 0) return el.outerHTML;
       const copy = el.cloneNode(true) as Element;
       copy.querySelectorAll("textarea").forEach((textarea, i) => {
         textarea.textContent = live[i]?.value ?? "";
+      });
+      copy.querySelectorAll("[data-live-announcer]").forEach((announcer) => {
+        announcer.parentElement?.append(announcer);
       });
       return copy.outerHTML;
     };

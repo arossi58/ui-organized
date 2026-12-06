@@ -125,7 +125,9 @@ export function toCells(code: string, length: number): string[] {
       class="pin-input__control"
       data-scope="pin-input"
       data-part="control"
+      role="group"
       [id]="partId('control')"
+      [attr.aria-labelledby]="label() ? partId('label') : null"
     >
       @for (index of indexes(); track index) {
         <input

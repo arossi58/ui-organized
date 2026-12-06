@@ -10,18 +10,6 @@ const spec: ParitySpec = {
   svelte: TabsFixture as unknown as ComponentType<any>,
   vue: VueTabsFixture as unknown as ComponentType<any>,
   stylesheets: ["Tabs/Tabs.css"],
-  allow: [
-    {
-      attribute: "data-state",
-      reason:
-        "@ark-ui/svelte is on 5.24 while @ark-ui/react is on 5.37, and the " +
-        "tab panel gained data-state=open|closed in between. Tabs.css styles " +
-        "the panel on [hidden] and [data-selected], both of which Svelte does " +
-        "emit, so nothing renders differently. Remove this once the Svelte " +
-        "package catches up — the assertion below fails the moment Tabs.css " +
-        "starts selecting on data-state.",
-    },
-  ],
   cases: (() => {
     // String labels and content, because React takes ReactNode here and Svelte
     // takes a string-or-snippet union; strings are the shape both accept.

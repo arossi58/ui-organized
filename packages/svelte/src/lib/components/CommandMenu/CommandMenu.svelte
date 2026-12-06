@@ -102,12 +102,7 @@
       {#if item.icon != null}
         <span class="command-menu__item-icon" aria-hidden="true"><Icon name={item.icon} size={16} /></span>
       {/if}
-      <!-- Pinned to a div: Ark Svelte 5.24's part is a span, React's a div. See Listbox. -->
-      <ArkListbox.ItemText>
-        {#snippet asChild(project)}
-          <div {...project()} class="command-menu__item-text" data-highlighted={item.value === highlighted ? "" : undefined}>{item.label}</div>
-        {/snippet}
-      </ArkListbox.ItemText>
+      <ArkListbox.ItemText class="command-menu__item-text" data-highlighted={item.value === highlighted ? "" : undefined}>{item.label}</ArkListbox.ItemText>
       {#if item.shortcut}<Kbd keys={item.shortcut} size="sm" {platform} />{/if}
     </ArkListbox.Item>
   {/each}

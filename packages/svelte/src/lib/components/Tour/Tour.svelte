@@ -57,11 +57,10 @@
      return value of `useTour`. Every other component (`ColorPicker.Root`,
      `TreeView.Root`, …) extends its `Use*Props` directly.
 
-     Closing is reported from the status, not the step. zag 1.43, which Ark
-     Svelte bundles, stopped clearing the step when a tour is dismissed or
-     skipped (1.41, in Ark React, still does), so `onStepChange` never heard
-     the `null` that TourProps promises, and a caller's state kept a step the
-     tour was no longer showing. */
+     Closing is reported from the status, not the step. Since zag 1.43 the
+     machine no longer clears the step when a tour is dismissed or skipped, so
+     `onStepChange` never heard the `null` that TourProps promises, and a
+     caller's state kept a step the tour was no longer showing. */
   const tour = useTour(() => ({
     steps: machineSteps,
     stepId,

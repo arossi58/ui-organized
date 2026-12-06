@@ -95,6 +95,10 @@ const ARROW_PADDING = 4;
 
 const NO_RECT: TourRect = { x: 0, y: 0, width: 0, height: 0 };
 
+function sameRect(a: TourRect | undefined, b: TourRect): boolean {
+  return !!a && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
+}
+
 const SIDES: readonly OverlaySide[] = ["top", "right", "bottom", "left"];
 
 /** A step's `placement`, split the way the CDK candidates want it. */
@@ -125,9 +129,9 @@ const ARROW_TIP_ROTATION: Record<OverlaySide, string> = {
  * with `type: "wait"` and **no target** falls into the *dialog* branch, because
  * `target == null` is tested before the type is — so it keeps its own `type` (the
  * spread comes last) while picking up `backdrop: true` from a branch it does not
- * belong to. That is why a waiting step with no target renders an *un*-hidden
- * backdrop, which is the sort of thing no amount of reading the prop types
- * predicts and which the browser cases pin.
+ * belong to. Nothing shows it today, because zag 1.49 keeps the tour closed at
+ * a waiting step with no target (see `open`), but the step's fields are still
+ * what the machine holds, so they are reproduced exactly.
  *
  * Exported so `tour.spec.ts` can hold every branch against the values a running
  * `@ark-ui/react` Tour rendered.
@@ -169,20 +173,14 @@ export function tourProgressText(steps: readonly TourStep[], stepId: string | nu
  * <uio-tour [steps]="steps" [(stepId)]="stepId" />
  * ```
  *
- * ── Opening is a *change* to `stepId`, never its initial value ──────────────
+ * ── A `stepId` opens the tour, the first one included ──────────────────────
  *
- * This is the component's one genuine surprise, it is shared by all four
- * libraries, and it is worth stating rather than smoothing over. zag seeds its
- * `stepId` from the prop and moves the tour into its running state from a
- * **watch** on that value — so a tour rendered with `stepId` already set has
- * nothing to watch, and `start()` sets the id it already holds. It stays closed.
- * The card, the backdrop and the spotlight are all rendered; the card is
- * `hidden` and `data-state="closed"`.
- *
- * Reproduced rather than fixed, because "fixed" here means Angular alone opening
- * a tour on page load where React, Svelte and Vue do not. Open it from an
- * interaction — a click that sets `stepId`, or `start(id)` — which is what the
- * React component's own documentation says.
+ * A tour rendered with `stepId` naming a step opens at it, as the other three
+ * do on zag 1.43 and later, whose START clears the step before setting it so the
+ * machine's watch fires even for the id it was seeded with. (On zag 1.41 that
+ * tour stayed closed, and so did this one.) An id that names no step leaves it
+ * closed. Opening from an interaction is still the safer habit for a tooltip
+ * step, whose target has to be in the page to be measured.
  *
  * ── Where the numbers come from ────────────────────────────────────────────
  *
@@ -231,6 +229,7 @@ export function tourProgressText(steps: readonly TourStep[], stepId: string | nu
         [attr.hidden]="backdropHidden() ? '' : null"
         [attr.data-state]="state()"
         [attr.data-type]="step()?.type ?? null"
+        [attr.data-instant]="flag(instant())"
         [attr.style]="backdropStyle()"
       ></div>
 
@@ -245,6 +244,7 @@ export function tourProgressText(steps: readonly TourStep[], stepId: string | nu
         data-part="spotlight"
         [attr.hidden]="spotlightHidden() ? '' : null"
         [attr.data-state]="state()"
+        [attr.data-instant]="flag(instant())"
         [attr.style]="spotlightStyle()"
       ></div>
     </ng-template>
@@ -258,13 +258,14 @@ export function tourProgressText(steps: readonly TourStep[], stepId: string | nu
         [attr.data-type]="step()?.type ?? null"
         [attr.data-placement]="placement()"
         [attr.data-side]="side()"
+        [attr.data-instant]="flag(instant())"
         [attr.style]="positionerStyle()"
       >
         <div
           [class]="contentClass()"
           data-scope="tour"
           data-part="content"
-          role="alertdialog"
+          role="dialog"
           aria-modal="true"
           aria-live="polite"
           aria-atomic="true"
@@ -312,16 +313,11 @@ export function tourProgressText(steps: readonly TourStep[], stepId: string | nu
               [attr.data-side]="labelSide()"
               >{{ step()?.title ?? "" }}</h2
             >
-            <!--
-              No "type" attribute, deliberately: zag normalises this part with
-              "normalize.element" rather than "normalize.button", so none of the
-              four libraries renders one. Adding it would be the safer HTML and
-              would put Angular out of step on an element the gate compares.
-            -->
             <button
               class="tour__close"
               data-scope="tour"
               data-part="close-trigger"
+              type="button"
               aria-label="End tour"
               [attr.data-type]="step()?.type ?? null"
               (click)="dismiss()"
@@ -375,8 +371,8 @@ export class UioTour implements OnInit, OnDestroy {
   /**
    * The step to show, by id.
    *
-   * Setting it to another id *after mount* opens the tour there — see the class
-   * note for why its initial value does not.
+   * Naming a step opens the tour there, on first render as well as after it;
+   * see the class note.
    */
   readonly stepId = model<string | null>(null);
   readonly stepIdChange = output<string | null>();
@@ -410,9 +406,24 @@ export class UioTour implements OnInit, OnDestroy {
     return `tour-${part}-${this.machine}`;
   }
 
+  /** Whether the tour is under way, at a step, whether or not anything shows. */
   private readonly running = signal(false);
-  protected readonly open = this.running.asReadonly();
-  protected readonly state = computed(() => (this.running() ? "open" : "closed"));
+
+  /**
+   * Whether the card is up, which is `running` except at a waiting step.
+   *
+   * zag 1.49 routes a `wait` step with no target to its `running.waiting`
+   * state, which is tagged closed: the card, backdrop and spotlight all stay
+   * hidden while the app does whatever the step waits for, and `next()` still
+   * moves the tour on. A waiting step that does name a target is resolved and
+   * shown like any other.
+   */
+  protected readonly open = computed(() => {
+    if (!this.running()) return false;
+    const step = this.step();
+    return !(step?.type === "wait" && step.target == null);
+  });
+  protected readonly state = computed(() => (this.open() ? "open" : "closed"));
 
   protected readonly step = computed(() => {
     const id = this.stepId();
@@ -476,10 +487,10 @@ export class UioTour implements OnInit, OnDestroy {
   );
   protected readonly labelSide = computed(() => (this.hasTarget() ? this.side() : null));
 
-  /** Hidden by the *step*, not by the tour: a step may ask for no dimming. */
-  protected readonly backdropHidden = computed(() => !this.step()?.backdrop);
+  /** Hidden while the tour is closed, and by a step that asks for no dimming. */
+  protected readonly backdropHidden = computed(() => !this.open() || !this.step()?.backdrop);
   protected readonly spotlightHidden = computed(
-    () => !this.running() || !this.step()?.target?.(),
+    () => !this.open() || !this.step()?.target?.(),
   );
 
   /**
@@ -502,11 +513,23 @@ export class UioTour implements OnInit, OnDestroy {
     return `${base} clip-path: path("${path}"); will-change: clip-path;`;
   });
 
+  /**
+   * zag's `suppressSpotlightTransition`: set while the spotlight should jump
+   * rather than glide, which is on opening, on every step that is not a tooltip
+   * and on the first measurement of each tooltip step reached from no other.
+   * Moving from one tooltip step to another is the one case that animates.
+   */
+  protected readonly instant = signal(true);
+  private prevSpotlightStepId: string | undefined;
+  private prevSpotlightRect: TourRect | undefined;
+
   protected readonly spotlightStyle = computed(() => {
     const { x, y, width, height } = this.targetRect();
+    const still = this.instant() ? " transition-duration: 0ms; transition-delay: 0ms;" : "";
     return (
       `--tour-layer: 1; position: fixed; width: ${width}px; height: ${height}px; ` +
-      `left: ${x}px; top: ${y}px; border-radius: ${this.spotlightRadius()}px; pointer-events: none;`
+      `left: ${x}px; top: ${y}px; border-radius: ${this.spotlightRadius()}px; pointer-events: none;` +
+      still
     );
   });
 
@@ -536,11 +559,10 @@ export class UioTour implements OnInit, OnDestroy {
     return kind === "next" || (kind === "dismiss" && this.defaulted());
   }
 
+  /** zag's `data-type` for each named action: dismiss is the one renamed. */
   protected actionType(action: TourStepAction): string {
     const kind = this.kind(action);
-    if (kind === "next" || kind === "prev") return kind;
-    if (kind === "dismiss") return "close";
-    return "custom";
+    return kind === "dismiss" ? "close" : kind;
   }
 
   /* An action button's `aria-label` repeats its visible label rather than
@@ -573,10 +595,7 @@ export class UioTour implements OnInit, OnDestroy {
   private scrimView?: EmbeddedViewRef<unknown>;
   private cardView?: EmbeddedViewRef<unknown>;
   private applied = false;
-  /**
-   * `undefined` until the first pass, which is what makes the initial `stepId` a
-   * seed rather than an instruction. See the class note.
-   */
+  /** The last `stepId` acted on, so a value the tour set itself is not re-applied. */
   private seenStepId: string | null | undefined = undefined;
 
   /** The step the surfaces were last laid out for, by identity. */
@@ -595,7 +614,7 @@ export class UioTour implements OnInit, OnDestroy {
       untracked(() => this.onStepId(id));
     });
     effect(() => {
-      this.running();
+      this.open();
       this.step();
       this.doneLabel();
       untracked(() => this.sync());
@@ -674,12 +693,6 @@ export class UioTour implements OnInit, OnDestroy {
   }
 
   private onStepId(id: string | null): void {
-    if (this.seenStepId === undefined) {
-      // The seed. zag's `stepId` bindable takes the prop as its default value,
-      // so the machine already holds it and its watch never fires.
-      this.seenStepId = id;
-      return;
-    }
     if (id === this.seenStepId) return;
     this.seenStepId = id;
     if (id != null && this.isValidStep(id)) this.running.set(true);
@@ -692,7 +705,7 @@ export class UioTour implements OnInit, OnDestroy {
   }
 
   private sync(): void {
-    const open = this.running();
+    const open = this.open();
     this.scrimView?.detectChanges();
     this.cardView?.detectChanges();
     const scrim = this.scrimRef;
@@ -704,13 +717,11 @@ export class UioTour implements OnInit, OnDestroy {
      * The other three libraries portal the backdrop straight into `document.body`
      * where it blocks the page on its own; Angular's sits inside a CDK pane, and
      * `.cdk-overlay-pane` is what actually receives the pointer. So the two have
-     * to be kept in step by hand — and the condition is the *backdrop's*, not the
-     * tour's, because a closed tour whose current step asks for dimming still
-     * renders an un-hidden backdrop in every library. That is a finding about the
-     * machine rather than about this port; what matters here is that Angular
-     * blocks the page in exactly the cases React does. The cutout over a
-     * tooltip step's target is clipped out of the backdrop, so the target still
-     * takes clicks through it.
+     * to be kept in step by hand, on the *backdrop's* condition: an open step
+     * that asks for no dimming leaves the page usable. (Before zag 1.49 a closed
+     * tour whose step asked for dimming still painted the backdrop; it no longer
+     * does.) The cutout over a tooltip step's target is clipped out of the
+     * backdrop, so the target still takes clicks through it.
      */
     setSurfaceInteractive(scrim, !this.backdropHidden());
     setSurfaceInteractive(card, open);
@@ -742,6 +753,11 @@ export class UioTour implements OnInit, OnDestroy {
     this.connected = undefined;
 
     if (step) this.currentPlacement.set(step.placement ?? "bottom");
+    if (step?.type !== "tooltip") {
+      this.prevSpotlightStepId = undefined;
+      this.prevSpotlightRect = undefined;
+      this.instant.set(true);
+    }
     const target = step?.type === "tooltip" ? (step.target?.() ?? null) : null;
     this.target = target;
 
@@ -840,6 +856,13 @@ export class UioTour implements OnInit, OnDestroy {
     }
     const box = target.getBoundingClientRect();
     const rect = growTourRect({ x: box.left, y: box.top, width: box.width, height: box.height });
+    const stepId = this.stepId() ?? undefined;
+    if (!sameRect(this.prevSpotlightRect, rect)) {
+      const prev = this.prevSpotlightStepId;
+      this.instant.set(prev == null || prev === stepId);
+    }
+    this.prevSpotlightStepId = stepId;
+    this.prevSpotlightRect = rect;
     this.targetRect.set(rect);
     this.viewport.set({ width: view.innerWidth, height: view.innerHeight });
     this.cutout.set(true);
@@ -891,7 +914,7 @@ export class UioTour implements OnInit, OnDestroy {
   }
 
   protected onKeydown(event: KeyboardEvent): void {
-    if (event.defaultPrevented || !this.running()) return;
+    if (event.defaultPrevented || !this.open()) return;
     if (event.key === "Escape") {
       if (this.closeOnEscape()) this.dismiss();
       return;
@@ -908,7 +931,7 @@ export class UioTour implements OnInit, OnDestroy {
    * about. zag excludes both the same way.
    */
   private readonly onDocumentPointerDown = (event: PointerEvent): void => {
-    if (!this.running() || !this.closeOnInteractOutside()) return;
+    if (!this.open() || !this.closeOnInteractOutside()) return;
     const content = this.contentElement();
     const target = event.target;
     if (!content || (target instanceof Node && content.contains(target))) return;

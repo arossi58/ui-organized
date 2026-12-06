@@ -43,7 +43,7 @@ import { ANGULAR_ROOT } from "./parity-props.js";
       <h2 uioDialogTitle>Dialog</h2>
       <button uioPopoverTrigger [popover]="p">Open popover</button>
       <uio-popover #p="uioPopover">
-        <div uioPopoverTitle>Popover content</div>
+        <h2 uioPopoverTitle>Popover content</h2>
       </uio-popover>
     </uio-dialog>
   `,

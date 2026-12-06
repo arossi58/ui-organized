@@ -328,7 +328,7 @@ function releasePointer(element: HTMLElement, pointerId: number): void {
           [attr.data-id]="handleId(index)"
           [attr.data-ownedby]="rootId"
           [attr.data-orientation]="orientation()"
-          [attr.aria-orientation]="orientation()"
+          [attr.aria-orientation]="orientation() === 'horizontal' ? 'vertical' : 'horizontal'"
           [attr.aria-valuenow]="aria(index).valueNow"
           [attr.aria-valuemin]="aria(index).valueMin"
           [attr.aria-valuemax]="aria(index).valueMax"

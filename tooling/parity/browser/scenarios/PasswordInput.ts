@@ -1,4 +1,4 @@
-import { ARK_ERROR_TEXT_SKEW, staticScenarios, type BrowserScenario } from "./scenario.js";
+import { staticScenarios, type BrowserScenario } from "./scenario.js";
 
 const SIZES = ["sm", "md", "lg"] as const;
 const TOGGLE = "button.input-affix__action";
@@ -12,13 +12,11 @@ const scenarios: BrowserScenario[] = [
     {
       name: "error message",
       props: { label: "Password", error: "Too short" },
-      skip: ARK_ERROR_TEXT_SKEW,
     },
     { name: "invalid without message", props: { label: "Password", error: true } },
     {
       name: "helper hidden by error",
       props: { label: "P", helperText: "H", error: "Bad" },
-      skip: ARK_ERROR_TEXT_SKEW,
     },
     ...SIZES.map((size) => ({ name: `size/${size}`, props: { size, label: "P" } })),
     /**

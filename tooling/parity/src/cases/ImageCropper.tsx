@@ -31,26 +31,6 @@ const spec: ParitySpec = {
   svelte: ImageCropperFixture as unknown as ComponentType<any>,
   vue: VueImageCropperFixture as unknown as ComponentType<any>,
   stylesheets: ["ImageCropper/ImageCropper.css"],
-  allow: [
-    {
-      attribute: "aria-disabled",
-      reason:
-        "zag 1.43.3 — the machine @ark-ui/svelte and @ark-ui/vue bundle — drops " +
-        "aria-disabled from the selection under fixedCropArea and gives it a " +
-        "tabIndex unconditionally; zag 1.41.2, the one @ark-ui/react bundles, " +
-        "marks it disabled and takes it out of the tab order. Note which way " +
-        "round that is: the wrappers trail and the machine leads, so React " +
-        "loses the attribute rather than the other two failing to emit it — and " +
-        "the change is deliberate, because a fixed crop area is still pannable " +
-        "by keyboard and so is not disabled. ImageCropper.css selects on " +
-        "classes and on [data-axis], never on [aria-disabled], and " +
-        "[data-disabled] — which every library still emits on the selection, " +
-        "the viewport and all eight handles — is what carries the state here. " +
-        "Remove this once Ark React ships the newer machine, and expect the " +
-        "assertion below to fail the moment ImageCropper.css starts selecting " +
-        "on aria-disabled.",
-    },
-  ],
   cases: [
     { name: "default", props: { src } },
     { name: "with alt", props: { src, alt: "A photograph" } },

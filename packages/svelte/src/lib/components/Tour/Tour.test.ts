@@ -5,9 +5,9 @@ import Tour from "./Tour.svelte";
 import type { TourStep } from "./Tour.types.js";
 
 /**
- * The action row of a running tour, which the parity gate does not compare for
- * Svelte (see `MACHINE_SKEW` in `browser/scenarios/Tour.ts`). React pins the
- * same cases in `Tour.test.tsx`, and Vue in its own `Tour.test.ts`.
+ * The action row of a running tour, pressed. The parity gate compares the card
+ * each step renders (`browser/scenarios/Tour.ts`) but drives no buttons. React
+ * pins the same cases in `Tour.test.tsx`, and Vue in its own `Tour.test.ts`.
  *
  * - A step with no `target` and no `type` is documented as a centred step. zag
  *   throws on it ("has no target or type"), so the facade has to infer it.

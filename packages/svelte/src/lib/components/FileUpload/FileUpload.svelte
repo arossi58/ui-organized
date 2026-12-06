@@ -53,27 +53,6 @@
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
   const iconSize = $derived(CONTROL_ICON_SIZE[size as ControlSize]);
-
-  /**
-   * Drops `data-invalid` from the label's projected props.
-   *
-   * zag 1.43 — the machine `@ark-ui/svelte` bundles — stamps `data-invalid` on
-   * the label part; zag 1.41, the one `@ark-ui/react` bundles, does not. Note
-   * which way round that is: the wrapper version here is the *older* of the two
-   * and the machine the newer, so this is the machine leading rather than this
-   * library lagging.
-   *
-   * It comes off anyway, because one stylesheet styles all three libraries and
-   * FileUpload.css already selects on `[data-invalid]`. A label that carries the
-   * attribute in one library and not the others is how a rule ends up applying
-   * to two of three. Delete this once Ark React ships the newer machine — the
-   * parity gate reddens at that point and says so.
-   */
-  function withoutInvalid<T extends object>(props: T): Omit<T, "data-invalid"> {
-    const rest = { ...props };
-    delete (rest as Record<string, unknown>)["data-invalid"];
-    return rest;
-  }
 </script>
 
 <!--
@@ -114,10 +93,9 @@
   {name}
 >
   {#if label}
-    <!-- See `withoutInvalid` above for why the props go through it. -->
     <ArkFileUpload.Label>
       {#snippet asChild(props)}
-        <label {...withoutInvalid(props({ class: "field__label" }))}>
+        <label {...props({ class: "field__label" })}>
           {label}
           {#if required}<span class="field__required" aria-hidden="true"></span>{/if}
         </label>

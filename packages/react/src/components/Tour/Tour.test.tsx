@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 /**
- * The action row of a running tour, which the parity gate cannot reach: on the
- * zag React bundles, a tour rendered with a `stepId` stays closed, so every
- * browser case compares a closed card (see `browser/scenarios/Tour.ts`). Here
+ * The action row of a running tour, pressed. The parity gate compares the card
+ * each step renders (`browser/scenarios/Tour.ts`) but drives no buttons. Here
  * the tour is opened the documented way, after mount, and its buttons pressed.
  *
  * - An action with no `action` is documented as a "next". zag reads a missing

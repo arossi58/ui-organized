@@ -77,12 +77,13 @@ const SWATCH_STATE_SKEW: ParityAllowance = {
  * The swatch group's `role`, which Ark Vue drops.
  *
  * `ColorPicker.SwatchGroup` spreads `getSwatchGroupProps()` in Ark React and Ark
- * Svelte and, in Ark Vue 5.39.0, spreads only the anatomy's `data-scope` and
- * `data-part` — so the group loses `role="group"` and stops being a group to a
- * screen reader. That is upstream and nothing in this repository can reach it;
- * it is also a real accessibility difference rather than an invisible one, which
- * is why it is skipped rather than allowed. An allowance would have to claim the
- * difference cannot reach a user, and this one can.
+ * Svelte and, in Ark Vue (5.39.0, and still 5.40.1), spreads only the anatomy's
+ * `data-scope` and `data-part` — so the group loses `role="group"` and stops
+ * being a group to a screen reader. That is upstream and nothing in this
+ * repository can reach it; it is also a real accessibility difference rather
+ * than an invisible one, which is why it is skipped rather than allowed. An
+ * allowance would have to claim the difference cannot reach a user, and this
+ * one can.
  *
  * Remove the moment Ark Vue's SwatchGroup calls the props getter — at which
  * point these cases compare all four.
@@ -91,7 +92,7 @@ const VUE_SWATCH_GROUP_ROLE = [
   {
     framework: "vue",
     reason:
-      "Ark Vue 5.39.0's ColorPicker.SwatchGroup renders `ark.div` with the " +
+      "Ark Vue's ColorPicker.SwatchGroup (5.39.0 and 5.40.1) renders `ark.div` with the " +
       "anatomy attributes alone and never calls getSwatchGroupProps(), so the " +
       "group has no role=\"group\" where React's and Svelte's do. Upstream, " +
       "and a real difference to assistive technology rather than an invisible " +

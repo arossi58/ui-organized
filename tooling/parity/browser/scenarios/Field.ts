@@ -1,4 +1,4 @@
-import { ARK_ERROR_TEXT_SKEW, staticScenarios, type BrowserScenario } from "./scenario.js";
+import { staticScenarios, type BrowserScenario } from "./scenario.js";
 
 /**
  * The composed field: a label, a control, helper text and an error, all reading
@@ -19,7 +19,6 @@ const scenarios: BrowserScenario[] = staticScenarios("Field", [
   {
     name: "invalid with message",
     props: { invalid: true, errorMessage: "Required" },
-    skip: ARK_ERROR_TEXT_SKEW,
   },
   { name: "error hidden when valid", props: { errorMessage: "Required" } },
   { name: "disabled", props: { disabled: true } },

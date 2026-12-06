@@ -12,7 +12,6 @@ import {
 import { definedOnly } from "../../props.js";
 import Icon from "../Icon/Icon.vue";
 import FieldError from "../FieldError/FieldError.vue";
-import FileUploadLabel from "./FileUploadLabel.vue";
 import FileUploadTrigger from "./FileUploadTrigger.vue";
 import type { FileUploadProps } from "./FileUpload.types.js";
 // The shared field chrome, ahead of this component's own sheet, which may override it.
@@ -103,11 +102,10 @@ function onFileReject(details: { files: unknown[] }) {
     @file-change="onFileChange"
     @file-reject="onFileReject"
   >
-    <!-- See FileUploadLabel for why the label is written out rather than projected. -->
-    <FileUploadLabel v-if="label">
+    <ArkFileUpload.Label v-if="label" class="field__label">
       {{ label }}
       <span v-if="required" class="field__required" aria-hidden="true" />
-    </FileUploadLabel>
+    </ArkFileUpload.Label>
 
     <!-- `button` drops the dropzone entirely and leaves the trigger alone. -->
     <FileUploadTrigger v-if="variant === 'button'" :label="triggerLabel" :size="size" />

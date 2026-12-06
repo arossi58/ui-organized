@@ -1,4 +1,4 @@
-import { staticScenarios, type BrowserScenario } from "./scenario.js";
+import { part, staticScenarios, type BrowserScenario } from "./scenario.js";
 
 /**
  * The preview, the input, and everything about them that holds still.
@@ -7,19 +7,16 @@ import { staticScenarios, type BrowserScenario } from "./scenario.js";
  * compared here is the resting half. The SSR gate covers these for the other
  * three; Angular is compared in the browser only, so they are repeated here.
  *
- * ── Why the edit itself is not driven here ──────────────────────────────────
+ * ── The edit itself ─────────────────────────────────────────────────────────
  *
- * `@ark-ui/react` 5.37 — zag 1.41 — does not enter edit mode at all in a real
- * browser: clicking the preview, focusing it, double-clicking it and pressing
- * the Edit trigger all leave the input `hidden` and focus on the preview.
- * `@ark-ui/svelte` and `@ark-ui/vue`, on zag 1.43, all four routes work. React
- * is this gate's reference, so an editing Editable has nothing to be compared
- * *against* — a scenario would fail on React's own step rather than on a port.
- *
- * Starting an edit, committing one, and cancelling one are asserted in
- * `editable.spec.ts` instead. Re-check this the moment Ark React ships the
- * newer machine: the interactive cases belong here, not there.
+ * The last cases drive an edit: started from the Edit button and by focus, and
+ * cancelled with Escape. They were left out while Ark React ran zag 1.41, which
+ * did not enter edit mode at all in a real browser, so React (this gate's
+ * reference) failed its own step. All four run zag 1.49 now. Committing, and
+ * the finer points of each activation mode, stay in `editable.spec.ts`.
  */
+const p = (name: string) => part("editable", name);
+const editing = `${p("input")}:not([hidden])`;
 const SIZES = ["sm", "md", "lg"] as const;
 
 const scenarios: BrowserScenario[] = [
@@ -58,6 +55,40 @@ const scenarios: BrowserScenario[] = [
     { name: "read only", props: { label: "Name", readOnly: true, defaultValue: "Ada" } },
     { name: "named", props: { name: "display-name", defaultValue: "Ada" } },
   ]),
+  {
+    component: "Editable",
+    name: "editing from the Edit button",
+    props: { label: "Name", showControls: true, defaultValue: "Ada" },
+    steps: [
+      { do: "click", target: p("edit-trigger") },
+      { do: "wait", target: editing },
+      { do: "awaitFocus", target: p("input") },
+    ],
+    regions: ["#mount"],
+  },
+  {
+    component: "Editable",
+    name: "editing on focus",
+    props: { label: "Name", defaultValue: "Ada" },
+    steps: [
+      { do: "focus", target: p("preview") },
+      { do: "wait", target: editing },
+      { do: "awaitFocus", target: p("input") },
+    ],
+    regions: ["#mount"],
+  },
+  {
+    component: "Editable",
+    name: "edit cancelled with Escape",
+    props: { label: "Name", defaultValue: "Ada" },
+    steps: [
+      { do: "focus", target: p("preview") },
+      { do: "awaitFocus", target: p("input") },
+      { do: "press", key: "Escape" },
+      { do: "wait", target: `${p("input")}[hidden]` },
+    ],
+    regions: ["#mount"],
+  },
 ];
 
 export default scenarios;

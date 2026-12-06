@@ -122,6 +122,7 @@ export type EditableSubmitMode = "blur" | "enter" | "both" | "none";
         data-part="input"
         aria-label="editable input"
         [id]="partId('input')"
+        [attr.aria-labelledby]="label() ? partId('label') : null"
         [attr.name]="name()"
         [attr.hidden]="inputHidden()"
         [attr.placeholder]="placeholder()"
