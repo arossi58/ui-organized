@@ -50,6 +50,11 @@ const result = spawnSync(
     "run",
     "--rm",
     "--ipc=host",
+    // CI's runners are x86_64. On an Apple Silicon Mac Docker would pick the
+    // image's arm64 build, whose Chromium rasterises differently, so baselines
+    // recorded there would not be CI's. Rosetta or QEMU runs the x86_64 build.
+    "--platform",
+    "linux/amd64",
     "-v",
     `${root}:/work`,
     "-w",
