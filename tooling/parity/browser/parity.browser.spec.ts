@@ -575,6 +575,16 @@ function tourProblems(geometry: TourGeometry, side: "top" | "bottom"): string[] 
     !near(spotlight.height, target.height + 20)
   )
     problems.push(`spotlight ${JSON.stringify(spotlight)} is not over ${JSON.stringify(target)}`);
+  // zag's own scroll stops at the target's edge, which left the spotlight's
+  // outer 10px past the window's.
+  if (
+    spotlight &&
+    (spotlight.x < -1 ||
+      spotlight.y < -1 ||
+      spotlight.x + spotlight.width > viewport.width + 1 ||
+      spotlight.y + spotlight.height > viewport.height + 1)
+  )
+    problems.push(`the spotlight ${JSON.stringify(spotlight)} runs past the window`);
   if (geometry.side !== side) problems.push(`data-side is ${geometry.side}, not ${side}`);
   if (spotlight) {
     const gap = side === "bottom" ? card.y - (spotlight.y + spotlight.height) : spotlight.y - (card.y + card.height);
@@ -622,6 +632,15 @@ test("a tour follows its target down a long page in every library", async ({ pag
         `${framework}: stepping to the second target scrolls the page`,
       )
       .toBeGreaterThan(1000);
+    await settle(framework, "tour-second", "top");
+
+    // Back up the page, and down again: each way, the scroll leaves the
+    // spotlight inside the window.
+    await content.getByRole("button", { name: "Back", exact: true }).click();
+    await page.locator('[data-scope="tour"][data-part="content"][data-step="first"]').waitFor();
+    await settle(framework, "tour-first", "bottom");
+    await content.getByRole("button", { name: "Next", exact: true }).click();
+    await page.locator('[data-scope="tour"][data-part="content"][data-step="second"]').waitFor();
     await settle(framework, "tour-second", "top");
 
     const done = content.getByRole("button", { name: "Done", exact: true });

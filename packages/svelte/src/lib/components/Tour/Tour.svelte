@@ -7,7 +7,12 @@
   import { Tour as ArkTour, useTour, Portal } from "@ark-ui/svelte";
   import { untrack } from "svelte";
   import { clsx } from "clsx";
-  import { defaultTourActions, observeDocumentHeight, tourStyles } from "@ui-organized/core";
+  import {
+    defaultTourActions,
+    observeDocumentHeight,
+    scrollTourTargetIntoView,
+    tourStyles,
+  } from "@ui-organized/core";
   import Button from "../Button/Button.svelte";
   import Icon from "../Icon/Icon.svelte";
   import type { TourProps } from "./Tour.types.js";
@@ -72,6 +77,7 @@
     preventInteraction,
     closeOnInteractOutside,
     closeOnEscape,
+    scrollToTargetFn: ({ target }) => scrollTourTargetIntoView(target),
   }));
 
   /* The machine's `stepId` is a bindable seeded from the prop *once*, not a

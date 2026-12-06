@@ -32,6 +32,7 @@ import {
   defaultTourActions,
   growTourRect,
   logicalKey,
+  scrollTourTargetIntoView,
   tourClipPath,
   tourStyles,
   type ControlSize,
@@ -737,9 +738,10 @@ export class UioTour implements OnInit, OnDestroy {
   /**
    * Lay the surfaces out for the step on show, or for none.
    *
-   * A tooltip step scrolls its target into view (zag's `scrollToTarget`, with
-   * the same options), pins the card to it and follows it from then on. Any
-   * other step drops the pin, which leaves the card to the stylesheet.
+   * A tooltip step scrolls its target into view with room for the spotlight
+   * (what the other three pass zag as `scrollToTargetFn`), pins the card to it
+   * and follows it from then on. Any other step drops the pin, which leaves the
+   * card to the stylesheet.
    */
   private layout(step: TourStep | null): void {
     if (step === this.placedStep) {
@@ -762,7 +764,7 @@ export class UioTour implements OnInit, OnDestroy {
     this.target = target;
 
     if (target && step) {
-      target.scrollIntoView({ behavior: "instant", block: "nearest", inline: "nearest" });
+      scrollTourTargetIntoView(target);
       this.cardRef?.updatePositionStrategy(this.pinTo(step));
       this.track(target);
     } else {
