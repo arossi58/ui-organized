@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type ConsoleMessage, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -60,8 +60,23 @@ async function run(page: Page, framework: Framework, scenario: BrowserScenario):
   const errors: Error[] = [];
   const onError = (error: Error) => errors.push(error);
   page.on("pageerror", onError);
+  const logged: string[] = [];
+  const onConsole = (message: ConsoleMessage) => {
+    if (message.type() === "error" || message.type() === "warning")
+      logged.push(`${message.type()}: ${message.text()}`);
+  };
+  page.on("console", onConsole);
 
   await mountScenario(page, framework, scenario);
+
+  for (const { selector, name, value } of scenario.attributes ?? []) {
+    const actual = await page
+      .locator(selector)
+      .first()
+      .getAttribute(name, { timeout: 5_000 })
+      .catch(() => `${selector} not found`);
+    expect.soft(actual, `${framework}: ${selector} [${name}]`).toBe(value);
+  }
 
   for (const selector of scenario.hidden ?? []) {
     await expect
@@ -75,7 +90,10 @@ async function run(page: Page, framework: Framework, scenario: BrowserScenario):
   }
 
   page.off("pageerror", onError);
+  page.off("console", onConsole);
   expect(errors.map(String), `${framework} logged a page error`).toEqual([]);
+  if (scenario.cleanConsole)
+    expect.soft(logged, `${framework} logged to the console`).toEqual([]);
 
   const html = await page.evaluate(() => {
     /**

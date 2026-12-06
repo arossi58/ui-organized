@@ -91,7 +91,6 @@ const setMedia = (el: unknown) => {
         :src="src"
         :title="title"
         :allow="VIDEO_EMBED_ALLOW"
-        allowfullscreen
       />
     </template>
     <button
@@ -129,7 +128,6 @@ const setMedia = (el: unknown) => {
             :src="src"
             :title="title"
             :allow="VIDEO_EMBED_ALLOW"
-            allowfullscreen
           />
         </div>
       </DialogContent>

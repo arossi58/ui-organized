@@ -12,7 +12,7 @@ import {
 } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { clsx } from "clsx";
-import { VIDEO_EMBED_ALLOW, videoEmbedKind, videoEmbedStyles } from "@ui-organized/core";
+import { videoEmbedKind, videoEmbedStyles } from "@ui-organized/core";
 import { UioDialog, UioDialogTitle } from "../dialog/dialog.js";
 
 /**
@@ -27,6 +27,12 @@ import { UioDialog, UioDialogTitle } from "../dialog/dialog.js";
  * wholesale would mean a peer dependency on the platform sanitizer. So the
  * iframe's `src` is written after render, and only for an http(s) or relative
  * URL: a `javascript:` URL is never loaded.
+ *
+ * The iframe's `allow` is written out in the template, duplicating core's
+ * `VIDEO_EMBED_ALLOW`, because Angular refuses to bind it (NG0910): an iframe's
+ * security-sensitive attributes may only be static. The parity gate's
+ * "plays an embed in place" scenario checks the two still match. It sets no
+ * `allowfullscreen`, which `fullscreen` in `allow` already grants.
  *
  * `title` names the player. It is an input, and the host drops the attribute a
  * static `title="…"` would otherwise leave behind, which would put a tooltip on
@@ -96,8 +102,7 @@ import { UioDialog, UioDialogTitle } from "../dialog/dialog.js";
           #media
           class="video-embed__media"
           [title]="title()"
-          [attr.allow]="ALLOW"
-          allowfullscreen
+          allow="autoplay; fullscreen; picture-in-picture"
         ></iframe>
       }
     </ng-template>
@@ -133,7 +138,6 @@ export class UioVideoEmbed {
   /** Whether the lightbox is open. */
   readonly open = model(false);
 
-  protected readonly ALLOW = VIDEO_EMBED_ALLOW;
   protected readonly playing = signal(false);
   protected readonly kind = computed(() => videoEmbedKind(this.src(), this.type()));
   /** The iframe's URL, when it is http(s) or relative; `null` refuses anything else. */

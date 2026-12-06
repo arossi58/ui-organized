@@ -57,7 +57,7 @@
       {#if captions}<track kind="captions" src={captions} srclang={captionsLang} default />{/if}
     </video>
   {:else}
-    <iframe bind:this={media} class="video-embed__media" {src} {title} allow={VIDEO_EMBED_ALLOW} allowfullscreen
+    <iframe bind:this={media} class="video-embed__media" {src} {title} allow={VIDEO_EMBED_ALLOW}
     ></iframe>
   {/if}
 {/snippet}

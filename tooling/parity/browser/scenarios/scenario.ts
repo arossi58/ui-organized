@@ -112,6 +112,26 @@ export interface BrowserScenario {
    * where React's did not would still fail here.
    */
   visibilityMatches?: string[];
+  /**
+   * Attributes outside the contract that must have exactly this value in every
+   * framework; `null` means the attribute must be absent.
+   *
+   * The contract compares `aria-*`, `data-*` and a few others, and React is
+   * only the reference for those. An attribute such as an iframe's `allow` is
+   * invisible to it, and four libraries that all wrote the wrong value would
+   * agree. This names the right value instead.
+   */
+  attributes?: { selector: string; name: string; value: string | null }[];
+  /**
+   * Fail when any framework logs a console error or warning while mounting and
+   * driving the scenario.
+   *
+   * A page error is always a failure. This is the stricter claim, for a
+   * scenario whose failure only reaches the console: Angular reports a
+   * template error through its `ErrorHandler`, which logs it rather than
+   * throwing, and Chrome warns about an attribute it ignores.
+   */
+  cleanConsole?: boolean;
   exclude?: string;
   /**
    * Libraries this scenario does not apply to, with the reason.

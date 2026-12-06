@@ -1,3 +1,4 @@
+import { VIDEO_EMBED_ALLOW } from "@ui-organized/core";
 import { part, staticScenarios, type BrowserScenario } from "./scenario.js";
 
 /**
@@ -27,6 +28,25 @@ scenarios.push(
       { do: "wait", target: "video.video-embed__media" },
     ],
     regions: ["#mount"],
+  },
+  {
+    // An embed URL plays in an iframe, in place. Angular once refused to render
+    // it (NG0910, for binding `allow`), and every library logged a warning for
+    // setting `allowfullscreen` beside an `allow` that already grants it.
+    component: "VideoEmbed",
+    name: "plays an embed in place",
+    props: { src: "/media/player.html", title: "Launch talk" },
+    steps: [
+      { do: "click", target: ".video-embed__poster" },
+      { do: "wait", target: "iframe.video-embed__media" },
+    ],
+    regions: ["#mount"],
+    attributes: [
+      { selector: "iframe.video-embed__media", name: "allow", value: VIDEO_EMBED_ALLOW },
+      { selector: "iframe.video-embed__media", name: "allowfullscreen", value: null },
+      { selector: "iframe.video-embed__media", name: "src", value: "/media/player.html" },
+    ],
+    cleanConsole: true,
   },
   {
     // With `lightbox`, the player opens in a full-screen dialog instead.
