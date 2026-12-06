@@ -41,6 +41,33 @@ function withoutAllowed(contract: ElementContract[], allowed: string[]): Element
 }
 
 /**
+ * Errors raised on `window` that Playwright's listeners never hear.
+ *
+ * Chromium reports a ResizeObserver loop ("ResizeObserver loop completed with
+ * undelivered notifications") only as an `error` event on `window`: not as a
+ * `pageerror`, and not on the console. Error trackers record it, and Cypress
+ * fails a test on it, so a library that raises one has a bug its users see.
+ * Svelte's Tour raised six over a two-step tour, and nothing here noticed.
+ *
+ * Armed once per page, from the first script of every document it loads, so
+ * each mount starts with an empty list.
+ */
+const recordingWindowErrors = new WeakSet<Page>();
+async function recordWindowErrors(page: Page): Promise<void> {
+  if (recordingWindowErrors.has(page)) return;
+  recordingWindowErrors.add(page);
+  await page.addInitScript(() => {
+    const errors: string[] = [];
+    (window as { __windowErrors?: string[] }).__windowErrors = errors;
+    window.addEventListener("error", (event) => errors.push(event.message));
+  });
+}
+
+function windowErrors(page: Page): Promise<string[]> {
+  return page.evaluate(() => (window as { __windowErrors?: string[] }).__windowErrors ?? []);
+}
+
+/**
  * Mount one scenario in one framework, drive its steps, and hand back the whole
  * document body.
  *
@@ -66,6 +93,7 @@ async function run(page: Page, framework: Framework, scenario: BrowserScenario):
       logged.push(`${message.type()}: ${message.text()}`);
   };
   page.on("console", onConsole);
+  await recordWindowErrors(page);
 
   await mountScenario(page, framework, scenario);
 
@@ -92,6 +120,7 @@ async function run(page: Page, framework: Framework, scenario: BrowserScenario):
   page.off("pageerror", onError);
   page.off("console", onConsole);
   expect(errors.map(String), `${framework} logged a page error`).toEqual([]);
+  expect(await windowErrors(page), `${framework} raised an error on window`).toEqual([]);
   if (scenario.cleanConsole)
     expect.soft(logged, `${framework} logged to the console`).toEqual([]);
 
@@ -546,6 +575,16 @@ function tourProblems(geometry: TourGeometry, side: "top" | "bottom"): string[] 
     !near(spotlight.height, target.height + 20)
   )
     problems.push(`spotlight ${JSON.stringify(spotlight)} is not over ${JSON.stringify(target)}`);
+  // zag's own scroll stops at the target's edge, which left the spotlight's
+  // outer 10px past the window's.
+  if (
+    spotlight &&
+    (spotlight.x < -1 ||
+      spotlight.y < -1 ||
+      spotlight.x + spotlight.width > viewport.width + 1 ||
+      spotlight.y + spotlight.height > viewport.height + 1)
+  )
+    problems.push(`the spotlight ${JSON.stringify(spotlight)} runs past the window`);
   if (geometry.side !== side) problems.push(`data-side is ${geometry.side}, not ${side}`);
   if (spotlight) {
     const gap = side === "bottom" ? card.y - (spotlight.y + spotlight.height) : spotlight.y - (card.y + card.height);
@@ -579,6 +618,8 @@ test("a tour follows its target down a long page in every library", async ({ pag
     expect.soft(problems, `${framework}: ${targetId}`).toEqual([]);
   };
 
+  // Not through `run()`, so armed here.
+  await recordWindowErrors(page);
   for (const framework of FRAMEWORKS) {
     await mountScenario(page, framework, TOUR_ANCHORED);
     await settle(framework, "tour-first", "bottom");
@@ -593,12 +634,22 @@ test("a tour follows its target down a long page in every library", async ({ pag
       .toBeGreaterThan(1000);
     await settle(framework, "tour-second", "top");
 
+    // Back up the page, and down again: each way, the scroll leaves the
+    // spotlight inside the window.
+    await content.getByRole("button", { name: "Back", exact: true }).click();
+    await page.locator('[data-scope="tour"][data-part="content"][data-step="first"]').waitFor();
+    await settle(framework, "tour-first", "bottom");
+    await content.getByRole("button", { name: "Next", exact: true }).click();
+    await page.locator('[data-scope="tour"][data-part="content"][data-step="second"]').waitFor();
+    await settle(framework, "tour-second", "top");
+
     const done = content.getByRole("button", { name: "Done", exact: true });
     await expect.soft(done, `${framework}: the last step ends with Done`).toBeEnabled();
     if (await done.isVisible()) {
       await done.click();
       await expect.soft(content, `${framework}: Done closes the tour`).toBeHidden();
     }
+    expect.soft(await windowErrors(page), `${framework}: the tour raised an error`).toEqual([]);
   }
 });
 

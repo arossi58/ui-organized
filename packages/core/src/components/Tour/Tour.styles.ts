@@ -127,6 +127,34 @@ export function observeDocumentHeight(
   };
 }
 
+/** The parts of an element that `scrollTourTargetIntoView` uses. */
+export interface TourTarget {
+  style: { scrollMargin: string };
+  scrollIntoView(options: { behavior: "instant"; block: "nearest"; inline: "nearest" }): void;
+}
+
+/**
+ * Scroll a step's target into view with room for the spotlight around it.
+ *
+ * zag's own scroll, which Angular copied, is `scrollIntoView` with `"nearest"`.
+ * That stops at the target's edge, so a step that scrolled left the outer
+ * `offset` pixels of the spotlight past the window's. `scrollIntoView` keeps a
+ * target's `scroll-margin` clear as well, so it is set for the call. The
+ * position is worked out inside the call, and the margin goes back after it.
+ *
+ * React, Svelte and Vue pass this to zag as `scrollToTargetFn`; Angular calls
+ * it directly.
+ */
+export function scrollTourTargetIntoView(
+  target: TourTarget,
+  offset: number = TOUR_SPOTLIGHT_OFFSET,
+): void {
+  const previous = target.style.scrollMargin;
+  target.style.scrollMargin = `${offset}px`;
+  target.scrollIntoView({ behavior: "instant", block: "nearest", inline: "nearest" });
+  target.style.scrollMargin = previous;
+}
+
 // ─── Default actions ─────────────────────────────────────────────────────────
 
 /** What a step's action row holds when the step names no actions of its own. */

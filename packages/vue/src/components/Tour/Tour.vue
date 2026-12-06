@@ -7,7 +7,12 @@
 import { computed, onMounted, ref, useAttrs, watch } from "vue";
 import { Tour as ArkTour, useTour } from "@ark-ui/vue";
 import { clsx } from "clsx";
-import { defaultTourActions, observeDocumentHeight, tourStyles } from "@ui-organized/core";
+import {
+  defaultTourActions,
+  observeDocumentHeight,
+  scrollTourTargetIntoView,
+  tourStyles,
+} from "@ui-organized/core";
 import Button from "../Button/Button.vue";
 import Icon from "../Icon/Icon.vue";
 import type { TourProps } from "./Tour.types.js";
@@ -92,6 +97,7 @@ const tour = useTour(
     preventInteraction: props.preventInteraction,
     closeOnInteractOutside: props.closeOnInteractOutside,
     closeOnEscape: props.closeOnEscape,
+    scrollToTargetFn: ({ target }: { target: HTMLElement }) => scrollTourTargetIntoView(target),
   })),
 );
 

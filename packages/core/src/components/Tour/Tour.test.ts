@@ -3,8 +3,10 @@ import {
   defaultTourActions,
   growTourRect,
   observeDocumentHeight,
+  scrollTourTargetIntoView,
   tourClipPath,
   type TourDocument,
+  type TourTarget,
 } from "./Tour.styles.js";
 
 describe("growTourRect", () => {
@@ -148,5 +150,34 @@ describe("observeDocumentHeight", () => {
     const heights: number[] = [];
     observeDocumentHeight((height) => heights.push(height), undefined)();
     expect(heights).toEqual([]);
+  });
+});
+
+describe("scrollTourTargetIntoView", () => {
+  /** A target that records the margin it had while it was scrolled to. */
+  function fakeTarget(margin = "") {
+    const calls: { options: unknown; margin: string }[] = [];
+    const target: TourTarget = {
+      style: { scrollMargin: margin },
+      scrollIntoView(options) {
+        calls.push({ options, margin: target.style.scrollMargin });
+      },
+    };
+    return { target, calls };
+  }
+
+  it("keeps the spotlight's offset clear for the scroll, as zag's options do", () => {
+    const { target, calls } = fakeTarget();
+    scrollTourTargetIntoView(target);
+    expect(calls).toEqual([
+      { options: { behavior: "instant", block: "nearest", inline: "nearest" }, margin: "10px" },
+    ]);
+  });
+
+  it("puts the target's own margin back", () => {
+    const { target, calls } = fakeTarget("4px");
+    scrollTourTargetIntoView(target, 24);
+    expect(calls[0]!.margin).toBe("24px");
+    expect(target.style.scrollMargin).toBe("4px");
   });
 });

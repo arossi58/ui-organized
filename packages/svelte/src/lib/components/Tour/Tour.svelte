@@ -7,7 +7,12 @@
   import { Tour as ArkTour, useTour, Portal } from "@ark-ui/svelte";
   import { untrack } from "svelte";
   import { clsx } from "clsx";
-  import { defaultTourActions, observeDocumentHeight, tourStyles } from "@ui-organized/core";
+  import {
+    defaultTourActions,
+    observeDocumentHeight,
+    scrollTourTargetIntoView,
+    tourStyles,
+  } from "@ui-organized/core";
   import Button from "../Button/Button.svelte";
   import Icon from "../Icon/Icon.svelte";
   import type { TourProps } from "./Tour.types.js";
@@ -72,6 +77,7 @@
     preventInteraction,
     closeOnInteractOutside,
     closeOnEscape,
+    scrollToTargetFn: ({ target }) => scrollTourTargetIntoView(target),
   }));
 
   /* The machine's `stepId` is a bindable seeded from the prop *once*, not a
@@ -107,10 +113,19 @@
 
   /* A tooltip step's backdrop spans the document, the space zag measures its
      cutout in; see `.tour__backdrop[data-type="tooltip"]` in Tour.css. Kept
-     current while the tour is open, since the page can grow under it. */
+     current while the tour is open, since the page can grow under it.
+
+     The effect reads `open` through a derived, which tells its readers only
+     when the value changes. `tour()` is a new object on every change to the
+     machine, so an effect that read it directly re-ran on each one: it made a
+     new observer about eight times a step, and a ResizeObserver that starts
+     while the browser is still delivering others raised "ResizeObserver loop
+     completed with undelivered notifications" on window. One per opening, like
+     React's and Vue's. */
+  const isOpen = $derived(tour().open);
   let documentHeight = $state<number | null>(null);
   $effect(() => {
-    if (!tour().open) return;
+    if (!isOpen) return;
     return observeDocumentHeight((height) => (documentHeight = height));
   });
 

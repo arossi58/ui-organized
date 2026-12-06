@@ -3,7 +3,12 @@ import { Tour as ArkTour, useTour, Portal } from "@ark-ui/react";
 import { clsx } from "clsx";
 import { Button } from "../Button/index.js";
 import { Icon } from "../Icon/index.js";
-import { defaultTourActions, observeDocumentHeight, tourStyles } from "@ui-organized/core";
+import {
+  defaultTourActions,
+  observeDocumentHeight,
+  scrollTourTargetIntoView,
+  tourStyles,
+} from "@ui-organized/core";
 import type { TourProps } from "./Tour.types.js";
 import "@ui-organized/core/components/Tour/Tour.css";
 import { useContainedTourProps, useOverlayPortal } from "../../preview/useOverlayPortal.js";
@@ -79,6 +84,7 @@ export function Tour({
     preventInteraction,
     closeOnInteractOutside: closeOnInteractOutside ?? contained.closeOnInteractOutside,
     closeOnEscape,
+    scrollToTargetFn: ({ target }) => scrollTourTargetIntoView(target),
   });
 
   /* The machine's `stepId` is a bindable seeded from the prop *once*, not a

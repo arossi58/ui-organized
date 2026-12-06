@@ -260,6 +260,7 @@ export {
   tourClipPath,
   growTourRect,
   observeDocumentHeight,
+  scrollTourTargetIntoView,
   defaultTourActions,
   TOUR_SPOTLIGHT_OFFSET,
   TOUR_GUTTER,
@@ -269,6 +270,7 @@ export type {
   TourRect,
   TourDefaultAction,
   TourDocument,
+  TourTarget,
 } from "./components/Tour/Tour.styles.js";
 export { treeViewStyles } from "./components/TreeView/TreeView.styles.js";
 export type { TreeViewVariants } from "./components/TreeView/TreeView.styles.js";
