@@ -17,9 +17,9 @@ import type { TraceProps, TraceStepProps } from "./Trace.types.js";
 import "@ui-organized/core/components/Collapsible/Collapsible.css";
 import "@ui-organized/core/components/Trace/Trace.css";
 
-const CHECK = glyph("check");
-const ERROR = glyph("alert-circle");
-const CHEVRON = glyph("chevron-down");
+const CHECK = /* @__PURE__ */ glyph("check");
+const ERROR = /* @__PURE__ */ glyph("alert-circle");
+const CHEVRON = /* @__PURE__ */ glyph("chevron-down");
 
 /** The steps an assistant took on its way to a reply, in order. */
 export function Trace({ className, ...props }: TraceProps) {

@@ -36,10 +36,11 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { gzipSync } from "node:zlib";
 
 const pkgRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const repoRoot = dirname(dirname(pkgRoot));
@@ -53,12 +54,36 @@ const distDir = join(exampleDir, "dist");
  */
 const EXPECTED_ICONS = 10;
 
+/**
+ * The gzip size of all emitted JS, React included, measured at 56 KB plus
+ * about 15%. React and react-dom are 52 of it: the app's own components add 4.
+ */
+const BUDGET_KB = 65;
+
+/**
+ * Class names and strings from components the app never renders. Present, one
+ * means a module ran code at import that a bundler had to keep, and that code
+ * brought its component along. Before 6.3.0 this app was 126 KB gzip and held
+ * all five: `displayName` statements after eighteen forwardRefs kept the
+ * Calendar, Menu, Pagination and FloatingPanel, and an unannotated
+ * `createToaster` kept Ark's toast store. The toast store has no class names,
+ * so it is found by a warning zag compiles into it; the budget backs that up if
+ * zag rewords it. `src/treeShaking.test.ts` names the line; this measures what
+ * it cost.
+ */
+const LEAKS = {
+  Calendar: "calendar__",
+  Menu: "menu__",
+  Pagination: "pagination__",
+  FloatingPanel: "floating-panel__",
+  "Ark's toast store": "[zag-js > toast]",
+};
+
 let failures = 0;
 const check = (name, ok, detail = "") => {
   process.stdout.write(`  ${ok ? "✓" : "✗"} ${name}${detail ? ` — ${detail}` : ""}\n`);
   if (!ok) failures++;
 };
-
 
 process.stdout.write("\nBuilding examples/icon-smoke and everything it depends on…\n");
 
@@ -82,6 +107,30 @@ try {
 
 check("the library built", existsSync(join(pkgRoot, "dist", "icons", "lucide.mjs")));
 check("the example app builds", existsSync(join(distDir, "index.html")));
+
+// ── What the app carries ─────────────────────────────────────────────────────
+// One Alert and some icons, so anything else from the library got in by being
+// impossible to tree-shake.
+const assetsDir = join(distDir, "assets");
+const bundles = existsSync(assetsDir)
+  ? readdirSync(assetsDir)
+      .filter((file) => file.endsWith(".js"))
+      .map((file) => readFileSync(join(assetsDir, file), "utf8"))
+  : [];
+const leaked = Object.entries(LEAKS)
+  .filter(([, marker]) => bundles.some((source) => source.includes(marker)))
+  .map(([name]) => name);
+check(
+  "only the components the app uses are in the bundle",
+  leaked.length === 0,
+  leaked.length ? `found: ${leaked.join(", ")}` : "",
+);
+const gzipKb = Math.round(bundles.reduce((sum, source) => sum + gzipSync(source).length, 0) / 1024);
+check(
+  "the bundle stays inside its budget",
+  gzipKb <= BUDGET_KB,
+  `${gzipKb} KB gzip of ${BUDGET_KB} KB`,
+);
 
 // The one JS bundle Vite emitted, found via the built index.html rather than a
 // glob — the hashed filename changes every build.
