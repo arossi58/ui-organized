@@ -1,7 +1,14 @@
 <script lang="ts">
   import { FileUpload as ArkFileUpload } from "@ark-ui/svelte";
   import { clsx } from "clsx";
-  import { CONTROL_ICON_SIZE, clampProgress, fileUploadStyles, type ControlSize, OMIT_ARIA } from "@ui-organized/core";
+  import {
+    CONTROL_ICON_SIZE,
+    clampProgress,
+    fileUploadStyles,
+    formatFileSize,
+    type ControlSize,
+    OMIT_ARIA,
+  } from "@ui-organized/core";
   import Button from "../Button/Button.svelte";
   import Icon from "../Icon/Icon.svelte";
   import FieldError from "../FieldError/FieldError.svelte";
@@ -184,7 +191,10 @@
                   {:else if status === "error"}
                     <span class="file-upload__item-status">{reported?.error}</span>
                   {:else}
-                    <ArkFileUpload.ItemSizeText class="file-upload__item-size" />
+                    <!-- Ours rather than zag's, which reads "70 byte"; see formatFileSize. -->
+                    <ArkFileUpload.ItemSizeText class="file-upload__item-size"
+                      >{formatFileSize(file.size)}</ArkFileUpload.ItemSizeText
+                    >
                   {/if}
                   {#if status === "uploading"}
                     <div

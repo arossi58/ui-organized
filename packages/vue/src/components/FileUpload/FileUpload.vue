@@ -2,7 +2,13 @@
 import { computed, useAttrs } from "vue";
 import { FileUpload as ArkFileUpload } from "@ark-ui/vue";
 import { clsx } from "clsx";
-import { CONTROL_ICON_SIZE, clampProgress, fileUploadStyles, OMIT_ARIA } from "@ui-organized/core";
+import {
+  CONTROL_ICON_SIZE,
+  clampProgress,
+  fileUploadStyles,
+  formatFileSize,
+  OMIT_ARIA,
+} from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
 import Icon from "../Icon/Icon.vue";
 import FieldError from "../FieldError/FieldError.vue";
@@ -163,7 +169,10 @@ function onFileReject(details: { files: unknown[] }) {
             <span v-else-if="statusOf(file).status === 'error'" class="file-upload__item-status">{{
               statusOf(file).reported?.error
             }}</span>
-            <ArkFileUpload.ItemSizeText v-else class="file-upload__item-size" />
+            <!-- Ours rather than zag's, which reads "70 byte"; see formatFileSize. -->
+            <ArkFileUpload.ItemSizeText v-else class="file-upload__item-size">{{
+              formatFileSize(file.size)
+            }}</ArkFileUpload.ItemSizeText>
             <div
               v-if="statusOf(file).status === 'uploading'"
               class="file-upload__item-progress"
