@@ -430,7 +430,8 @@ export class UioCalendarGrid implements OnInit, OnDestroy {
   private readonly today = todayYMD();
 
   /**
-   * Where the calendar opens. Seeded in `ngOnInit` and never again.
+   * Where the calendar opens. Seeded in `ngOnInit`, and moved after that only
+   * by the reader and by `showDay`.
    *
    * `ngOnInit` rather than a field initialiser because that is the first moment
    * the inputs are bound — a signal input read in the constructor answers with
@@ -587,6 +588,31 @@ export class UioCalendarGrid implements OnInit, OnDestroy {
       clampYMD(this.today, this.min(), this.max());
     this.viewMonth.set(startOfMonth(anchor));
     this.focused.set(anchor);
+  }
+
+  /**
+   * Show the month `day` is in, with `day` as the tab stop: what the grid
+   * shows when it opens there.
+   *
+   * `UioCalendar` calls this when a preset is chosen, which is the one time
+   * the view has to follow the value. It used to remount the grid for it with
+   * a one-item `@for` keyed on a counter, which is what React's `key` does and
+   * what Angular warns about (NG0956). So this also resets what a remount
+   * would: the hover, an open year list, and the year triggers' sticky
+   * placement, which Ark clears with the remounted Select.
+   */
+  showDay(day: YMD): void {
+    const open = this.openYear();
+    if (open !== null) {
+      this.openYear.set(null);
+      this.highlightedYear.set(null);
+      removeLayer(this.yearLayer);
+      this.parkYear(open);
+    }
+    this.hover.set(null);
+    this.placed.set(new Set());
+    this.viewMonth.set(startOfMonth(day));
+    this.focused.set(day);
   }
 
   ngOnDestroy(): void {

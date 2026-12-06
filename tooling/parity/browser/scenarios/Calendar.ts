@@ -20,6 +20,8 @@ const scenarios: BrowserScenario[] = staticScenarios("Calendar", [
 
 scenarios.push({
   // A preset sets the range, presses itself, and moves the view to its month.
+  // Quietly: Angular's calendar remounted its grid to move it, through a
+  // one-item @for, and logged NG0956 for every preset in development.
   component: "Calendar",
   name: "picks a preset",
   props: { mode: "range", presets: PRESETS, defaultValue: { start: "", end: "" }, ...IN_2026 },
@@ -30,6 +32,7 @@ scenarios.push({
   ],
   regions: ["#mount"],
   allowTextIn: [HIDDEN_SELECT_TEXT],
+  cleanConsole: true,
 });
 
 scenarios.push({
