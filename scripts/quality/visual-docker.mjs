@@ -74,6 +74,10 @@ const result = spawnSync(
     [
       "corepack enable",
       "pnpm install --frozen-lockfile",
+      // What Storybook loads, built as CI's setup action builds it: the
+      // libraries' dist and the inspector addon's, which a checkout without
+      // a build doesn't have.
+      "pnpm turbo run build --filter=@ui-organized/storybook^...",
       "pnpm --filter @ui-organized/storybook exec storybook build --quiet",
       `pnpm --filter @ui-organized/storybook exec playwright test --project=visual ${passthrough}`,
     ].join(" && "),
