@@ -50,19 +50,22 @@
    #fcfcfc). The token is fixed light in both themes, so the label stays legible on
    the solid status fill regardless of the surrounding theme.
 
-   KNOWN WCAG AA GAP (light theme). The label is 12px, so it needs 4.5:1, and three
-   of the five fills don't reach it against #fcfcfc:
+   KNOWN WCAG AA GAP (both themes). The label is 12px, so it needs 4.5:1, and
+   four fills don't reach it against #fcfcfc, three in the light theme and one
+   in the dark:
 
-     success         lima.1500       #589f00   3.21
-     caution         candlelight.1500 #b7a000  2.55
-     info-secondary  caribbean.1500  #00a072   3.26
-     (info 8.34 and error 7.66 pass)
+     light  success         lima.1500         #589f00   3.21
+     light  caution         candlelight.1500  #b7a000   2.55
+     light  info-secondary  caribbean.1500    #00a072   3.26
+     dark   caution         candlelight.1700  #897800   4.31
+     (light info 8.34 and error 7.66 pass; dark success 5.23, info 7.10,
+     info-secondary 5.36 and error 10.57 pass)
 
    Deliberately left as-is: the fills come from the semantic color JSON in
    @ui-organized/tokens (mirrored by hand in `semanticColorMap.ts` for the Theme
-   Builder), so closing this is a palette decision — either darker light-theme
-   steps (the dark theme's 1700s all clear 4.5) or a dark label on the light
-   fills — not something to patch in this file. */
+   Builder), so closing this is a palette decision — either darker steps
+   (dark caution on candlelight.1800, #736400, is 5.76) or a dark label on the
+   fills that miss — not something to patch in this file. */
 
 .tag--success {
   background-color: var(--color-status-success);
