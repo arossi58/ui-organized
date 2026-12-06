@@ -55,6 +55,15 @@ const result = spawnSync(
     // recorded there would not be CI's. Rosetta or QEMU runs the x86_64 build.
     "--platform",
     "linux/amd64",
+    // A checkout that has been installed on the host already has node_modules
+    // with the host's native bindings (oxc-parser, esbuild, rollup). pnpm sees
+    // the platform differs and asks before reinstalling; with no terminal to
+    // answer it went on without reinstalling, and Storybook's build then failed
+    // on a missing linux-x64 binding. Under CI it reinstalls without asking.
+    // That replaces the host's node_modules with Linux ones, so run this from
+    // a checkout you can reinstall afterwards.
+    "-e",
+    "CI=true",
     "-v",
     `${root}:/work`,
     "-w",
