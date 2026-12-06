@@ -589,3 +589,65 @@ test("a tour follows its target down a long page in every library", async ({ pag
     }
   }
 });
+
+/**
+ * Where a sidebar's links go, which the contract cannot see: it compares the
+ * tag and the ARIA and data attributes, not `href`. A NavItem or NavSubItem
+ * given an `href` is an `<a>`, so a reader can open the page in a new tab or
+ * copy its address; disabled, it keeps the tag and loses the `href`. Angular's
+ * sub-items reach the link through data, and its unit test runs under JIT,
+ * which cannot bind the `href` input, so this is where that path is checked.
+ *
+ * Imported nowhere else and filtered by nothing, like the stacking tests, so it
+ * runs on every run.
+ */
+const SIDEBAR_LINKS: BrowserScenario[] = [
+  {
+    component: "Navigation",
+    name: "links",
+    props: {
+      homeProps: { href: "/" },
+      itemProps: { defaultExpanded: true, href: "/reports" },
+      subLinks: true,
+    },
+    steps: [],
+    regions: [],
+  },
+  {
+    component: "Navigation",
+    name: "collapsed item links",
+    props: { defaultCollapsed: true, itemProps: { href: "/reports" } },
+    steps: [],
+    regions: [],
+  },
+  {
+    component: "Navigation",
+    name: "disabled link",
+    props: { homeProps: { href: "/", disabled: true } },
+    steps: [],
+    regions: [],
+  },
+];
+
+function sidebarLinks(): string[] {
+  return [...document.querySelectorAll("#mount .nav-item__trigger, #mount .nav-sub-item")].map(
+    (row) => `${row.tagName.toLowerCase()} ${row.getAttribute("href") ?? "(no href)"}`,
+  );
+}
+
+test("sidebar links carry their href in every library", async ({ page }) => {
+  const expected: Record<string, string[]> = {
+    links: ["a /", "button (no href)", "a /reports/weekly", "a /reports/monthly"],
+    "collapsed item links": ["button (no href)", "a /reports"],
+    // A closed sub-list is still rendered, hidden by its stylesheet.
+    "disabled link": ["a (no href)", "button (no href)", "button (no href)", "button (no href)"],
+  };
+  for (const scenario of SIDEBAR_LINKS) {
+    for (const framework of FRAMEWORKS) {
+      await mountScenario(page, framework, scenario);
+      expect
+        .soft(await page.evaluate(sidebarLinks), `${framework}: ${scenario.name}`)
+        .toEqual(expected[scenario.name]);
+    }
+  }
+});

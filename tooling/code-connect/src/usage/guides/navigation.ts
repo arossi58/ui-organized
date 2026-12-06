@@ -36,6 +36,10 @@ export const navigationUsage: UsageGuide = {
       example: "plain-names",
     },
     {
+      do: "Give each destination an `href`, so it is a real link the reader can open in a new tab or copy.",
+      dont: "Navigate from a click handler alone, which leaves a button that can't be opened elsewhere or shared.",
+    },
+    {
       do: "Keep the collapsed rail's icons paired with names on hover and in the expanded state.",
       dont: "Collapse to glyphs alone and expect them to be learned.",
     },

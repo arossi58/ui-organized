@@ -10,6 +10,10 @@ defineProps<{
   footer?: string;
   /** Applied to the expandable item, so a case can open it. */
   itemProps?: Record<string, unknown>;
+  /** Applied to the plain item. */
+  homeProps?: Record<string, unknown>;
+  /** Gives the sub-items an `href` each. */
+  subLinks?: boolean;
 }>();
 </script>
 
@@ -17,10 +21,10 @@ defineProps<{
   <Sidebar v-bind="$attrs">
     <template v-if="logo" #logo>{{ logo }}</template>
     <template v-if="footer" #footer>{{ footer }}</template>
-    <NavItem label="Home" icon="check" selected />
+    <NavItem label="Home" icon="check" selected v-bind="homeProps" />
     <NavItem label="Reports" icon="check" v-bind="itemProps">
-      <NavSubItem label="Weekly" />
-      <NavSubItem label="Monthly" selected />
+      <NavSubItem label="Weekly" :href="subLinks ? '/reports/weekly' : undefined" />
+      <NavSubItem label="Monthly" selected :href="subLinks ? '/reports/monthly' : undefined" />
     </NavItem>
   </Sidebar>
 </template>

@@ -21,12 +21,12 @@ const spec: ParitySpec = {
   component: "Navigation",
   // React takes the logo and footer as nodes; Vue takes them as slots, and the
   // fixture translates. Same job the gate already does for `className`.
-  react: ({ logo, footer, itemProps = {}, ...p }) => (
+  react: ({ logo, footer, itemProps = {}, homeProps = {}, subLinks, ...p }) => (
     <RSidebar logo={logo} footer={footer} {...p}>
-      <RNavItem label="Home" icon="check" selected />
+      <RNavItem label="Home" icon="check" selected {...homeProps} />
       <RNavItem label="Reports" icon="check" {...itemProps}>
-        <RNavSubItem label="Weekly" />
-        <RNavSubItem label="Monthly" selected />
+        <RNavSubItem label="Weekly" href={subLinks ? "/reports/weekly" : undefined} />
+        <RNavSubItem label="Monthly" selected href={subLinks ? "/reports/monthly" : undefined} />
       </RNavItem>
     </RSidebar>
   ),
@@ -56,6 +56,22 @@ const spec: ParitySpec = {
     { name: "expanded item", props: { itemProps: { defaultExpanded: true } } },
     { name: "disabled item", props: { itemProps: { disabled: true } } },
     { name: "nav label", props: { navLabel: "Sections" } },
+    // Links: a plain item, and sub-items, as `<a href>`. The expandable item
+    // keeps its button while it shows its list, whatever its `href`.
+    {
+      name: "links",
+      props: {
+        homeProps: { href: "/" },
+        itemProps: { defaultExpanded: true, href: "/reports" },
+        subLinks: true,
+      },
+    },
+    // On a rail the list is hidden, so the expandable item is the link.
+    {
+      name: "collapsed item links",
+      props: { defaultCollapsed: true, itemProps: { href: "/reports" } },
+    },
+    { name: "disabled link", props: { homeProps: { href: "/", disabled: true } } },
   ],
 };
 

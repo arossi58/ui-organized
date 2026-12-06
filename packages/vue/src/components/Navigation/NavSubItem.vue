@@ -23,6 +23,7 @@ const nav = useNavContext();
 
 const isCollapsed = computed(() => props.collapsed ?? nav.value.collapsed);
 const labelIsString = computed(() => typeof props.label === "string");
+const link = computed(() => props.href !== undefined);
 const rootClass = computed(() =>
   clsx(
     "text-default-body-medium",
@@ -34,10 +35,20 @@ const rootClass = computed(() =>
 </script>
 
 <template>
-  <button
-    type="button"
+  <!--
+    A link for `href`. Disabled, it keeps its role but loses its `href`, so it
+    can't be followed, opened in a new tab or reached with Tab.
+  -->
+  <component
+    :is="link ? 'a' : 'button'"
+    :type="link ? undefined : 'button'"
     :class="rootClass"
-    :disabled="disabled"
+    :disabled="link ? undefined : disabled"
+    :href="link && !disabled ? href : undefined"
+    :target="link ? target : undefined"
+    :rel="link ? rel : undefined"
+    :role="link && disabled ? 'link' : undefined"
+    :aria-disabled="link && disabled ? 'true' : undefined"
     :aria-current="selected ? 'page' : undefined"
     :title="isCollapsed && labelIsString ? (label as string) : undefined"
     v-bind="{ ...$attrs, class: undefined }"
@@ -47,5 +58,5 @@ const rootClass = computed(() =>
       <template v-if="labelIsString">{{ label }}</template>
       <component :is="label" v-else />
     </span>
-  </button>
+  </component>
 </template>
