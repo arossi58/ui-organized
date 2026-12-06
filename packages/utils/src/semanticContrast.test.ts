@@ -102,6 +102,48 @@ describe("semantic contrast across every brand × neutral × mode", () => {
 });
 
 /**
+ * The status fills in dark mode, which don't follow the brand.
+ *
+ * A solid Tag draws `--color-content-light` on its status fill, so each fill
+ * holds 4.5:1 under it. (Light mode's success, caution and info-secondary
+ * fills are a known gap, recorded in Tag.css.) Caution's solid fill is its own
+ * token, a step darker than `--color-status-caution`, because that one is also
+ * drawn straight on the surfaces (Toast's warning icon and border, Avatar's
+ * away dot), where a graphic needs 3:1 and the darker step would not have it.
+ */
+describe("status fills in dark mode", () => {
+  const SOLID_FILLS = [
+    "--color-status-success",
+    "--color-status-info",
+    "--color-status-info-secondary",
+    "--color-status-caution-solid",
+    "--color-status-error",
+  ];
+
+  it("hold 4.5:1 under the solid Tag's label, and caution 3:1 on every surface", () => {
+    const failures: string[] = [];
+    for (const neutral of NEUTRAL_FAMILY_NAMES) {
+      for (const strength of STRENGTHS) {
+        const vars = resolveSemanticColors("dark", {
+          brandRamp: getCoreFamily(BRAND_FAMILY_NAMES[0]!),
+          neutralRamp: getNeutralRamp(neutral, strength),
+        });
+        for (const fill of SOLID_FILLS) {
+          const ratio = contrastRatio(vars["--color-content-light"]!, vars[fill]!);
+          if (!(ratio >= 4.5)) failures.push(`${fill} ${ratio.toFixed(2)}:1 under the label`);
+        }
+        for (const bed of BEDS) {
+          const ratio = contrastRatio(vars["--color-status-caution"]!, vars[bed]!);
+          if (!(ratio >= 3))
+            failures.push(`${neutral}@${strength} caution on ${bed} ${ratio.toFixed(2)}:1`);
+        }
+      }
+    }
+    expect(failures, failures.join("\n")).toEqual([]);
+  });
+});
+
+/**
  * The surface ladder, held to shadcn/ui's contrast (its neutral theme, v4).
  *
  * Dark: page → card is 1.10:1 (L 0.145 → 0.205) and card → muted is 1.19:1

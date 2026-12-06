@@ -55,6 +55,7 @@
     "--color-status-caution",
     "--color-status-caution-bg",
     "--color-status-caution-content",
+    "--color-status-caution-solid",
     "--color-status-error",
     "--color-status-error-bg",
     "--color-status-error-content",
