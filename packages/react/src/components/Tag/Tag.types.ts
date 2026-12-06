@@ -31,10 +31,14 @@ export interface TagProps extends React.HTMLAttributes<HTMLSpanElement> {
   iconPosition?: "left" | "right";
   /**
    * Renders a remove button after the label and calls this when it is pressed.
-   * Give it a `removeLabel`: the button has no text of its own.
+   * Give it a `removeLabel`, since the button has no text of its own.
    */
   onRemove?: (event: React.MouseEvent<HTMLButtonElement>) => void;
-  /** The remove button's accessible name, naming what it removes: "Remove Design". */
+  /**
+   * The remove button's accessible name. Defaults to "Remove", so the button
+   * is never unnamed; name what it removes, such as "Remove Design", so a row
+   * of tags is not a row of identical Remove buttons.
+   */
   removeLabel?: string;
   children?: React.ReactNode;
 }

@@ -36,7 +36,7 @@ export type { TagAppearance };
         <span uioIcon class="tag__icon" [name]="name" [size]="ICON_SIZE"></span>
       }
     }@if (removable()) {
-      <button type="button" class="tag__remove" [attr.aria-label]="removeLabel() ?? null" (click)="remove.emit($event)">
+      <button type="button" class="tag__remove" [attr.aria-label]="removeLabel()" (click)="remove.emit($event)">
         <span uioIcon [name]="CLOSE" [size]="REMOVE_ICON_SIZE"></span>
       </button>
     }
@@ -60,7 +60,17 @@ export class UioTag {
   readonly iconPosition = input<"left" | "right">("left");
   /** Renders the remove button. `removeLabel` is its whole accessible name. */
   readonly removable = input(false, { transform: booleanAttribute });
-  readonly removeLabel = input<string | undefined>(undefined);
+  /**
+   * The remove button's accessible name. Defaults to "Remove", so the button
+   * is never unnamed; name what it removes, such as "Remove Design", so a row
+   * of tags is not a row of identical Remove buttons.
+   *
+   * Bound to `undefined` it is still "Remove", as an omitted prop is in the
+   * other three libraries.
+   */
+  readonly removeLabel = input("Remove", {
+    transform: (label: string | undefined) => label ?? "Remove",
+  });
   readonly remove = output<MouseEvent>();
 
   /** Icons render at 16px across every tag size. */

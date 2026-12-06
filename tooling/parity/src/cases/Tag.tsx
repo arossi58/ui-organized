@@ -31,6 +31,8 @@ const spec: ParitySpec = {
     { name: "pill sm", props: { shape: "pill", size: "sm" } },
     { name: "dot", props: { dot: true } },
     { name: "removable", props: { removable: true, removeLabel: "Remove Label" } },
+    // No `removeLabel`: the button is named "Remove" rather than not at all.
+    { name: "removable, unlabelled", props: { removable: true } },
   ],
 };
 

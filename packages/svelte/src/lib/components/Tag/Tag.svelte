@@ -21,7 +21,7 @@
     icon,
     iconPosition = "left",
     onremove,
-    removeLabel,
+    removeLabel = "Remove",
     class: className,
     children,
     ...rest

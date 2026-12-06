@@ -13,6 +13,8 @@ const scenarios: BrowserScenario[] = staticScenarios("Tag", [
   { name: "outline pill dot", props: { appearance: "outline", shape: "pill", dot: true } },
   // The remove button is a sibling of the label, named by `removeLabel`.
   { name: "removable", props: { removable: true, removeLabel: "Remove Label" } },
+  // No `removeLabel`: the button is named "Remove" rather than not at all.
+  { name: "removable, unlabelled", props: { removable: true } },
 ]);
 
 export default scenarios;

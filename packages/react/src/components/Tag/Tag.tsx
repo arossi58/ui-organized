@@ -20,7 +20,7 @@ export function Tag({
   icon,
   iconPosition = "left",
   onRemove,
-  removeLabel,
+  removeLabel = "Remove",
   className,
   children,
   ...props

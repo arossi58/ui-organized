@@ -25,10 +25,14 @@ export interface TagProps extends Omit<HTMLAttributes<HTMLSpanElement>, "class">
   dot?: boolean;
   /**
    * Renders a remove button after the label and calls this when it is pressed.
-   * Give it a `removeLabel`: the button has no text of its own.
+   * Give it a `removeLabel`, since the button has no text of its own.
    */
   onremove?: (event: MouseEvent) => void;
-  /** The remove button's accessible name, naming what it removes: "Remove Design". */
+  /**
+   * The remove button's accessible name. Defaults to "Remove", so the button
+   * is never unnamed; name what it removes, such as "Remove Design", so a row
+   * of tags is not a row of identical Remove buttons.
+   */
   removeLabel?: string;
   /**
    * Optional icon rendered inside the tag — its native name in the active
