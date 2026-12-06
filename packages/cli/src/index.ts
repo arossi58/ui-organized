@@ -1,6 +1,14 @@
 import { readFileSync } from "node:fs";
 import { commit, describeWrite, planApply } from "./apply.js";
-import { BundleError, FONTS_TS, loadBundle, parseFonts, readIconSettings, type BundleFont } from "./bundle.js";
+import {
+  BundleError,
+  FONTS_TS,
+  loadBundle,
+  parseFonts,
+  readDefaultMode,
+  readIconSettings,
+  type BundleFont,
+} from "./bundle.js";
 import {
   checkCascade,
   checkFontsPresent,
@@ -301,6 +309,7 @@ async function applyTheme(options: Options): Promise<number> {
     project,
     framework,
     themeCssPath: plan.themeCssPath,
+    defaultMode: readDefaultMode(bundle.files.get("theme.css")),
     ...(plan.iconsTsPath ? { iconsTsPath: plan.iconsTsPath } : {}),
     ...(icons ? { icons } : {}),
     fonts,

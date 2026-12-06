@@ -142,6 +142,18 @@ export interface IconSettings {
 }
 
 /**
+ * The mode the theme was exported with.
+ *
+ * The bundle records it only in theme.css's header comment ("Default mode:
+ * light."), the same text `checkInverseTone` reads the file for. A header the
+ * Theme Builder did not write, or none, reads as light.
+ */
+export function readDefaultMode(themeCss: string | undefined): "light" | "dark" | "system" {
+  const mode = /Default mode: (light|dark|system)\b/.exec(themeCss ?? "")?.[1];
+  return (mode as "light" | "dark" | "system" | undefined) ?? "light";
+}
+
+/**
  * The bundle's icon settings, for printing as another library's provider.
  *
  * `icons.ts` is React's, so for Svelte, Vue and Angular its values are what

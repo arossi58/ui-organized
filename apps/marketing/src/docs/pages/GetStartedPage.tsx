@@ -137,6 +137,13 @@ export function GetStartedPage() {
               <code>npm install {firstIconPkg}@34</code>.
             </p>
           )}
+          {isAngular && (
+            <p className={styles.propNote}>
+              It works on Angular 22 too. Install <code>@angular/cdk@^22</code> and{" "}
+              <code>@angular/forms@^22</code> instead, and the current <code>@ng-icons</code>.
+              Angular 22's CLI needs Node 24.15 or later.
+            </p>
+          )}
         </DocsSection>
 
         <DocsSection title="Add your theme">
@@ -154,8 +161,8 @@ export function GetStartedPage() {
               </>
             )}{" "}
             where your project keeps them, after checking the theme covers every token the
-            components read. It finishes by printing the stylesheet, icon and font steps for{" "}
-            {label}, with your theme's values filled in. Add <code>--dry-run</code> to see the
+            components read. It finishes by printing the stylesheet, mode, icon and font steps
+            for {label}, with your theme's values filled in. Add <code>--dry-run</code> to see the
             plan without writing.
           </p>
           {framework !== "react" && (
@@ -231,10 +238,12 @@ export function GetStartedPage() {
           )}
           {isAngular && (
             <p className={styles.propNote}>
-              Expect <code>ng build</code> to warn that the initial bundle is over budget. A new
-              app's default warning budget is 500&nbsp;kB, and the stylesheets plus a data table
-              take a fresh app to roughly 950&nbsp;kB, close to the 1&nbsp;MB error budget. Raise
-              both under <code>budgets</code> in <code>angular.json</code>.
+              Expect <code>ng build</code> to go over budget. A new app warns at 500&nbsp;kB and
+              fails at 1&nbsp;MB. The stylesheets and a data table come to about 950&nbsp;kB, and
+              adding the charts takes the app to about 1.3&nbsp;MB, which fails the build. Raise
+              both limits under <code>budgets</code> in <code>angular.json</code>, for example to
+              1.5&nbsp;MB and 2&nbsp;MB. An app that uses many of the components can still reach the
+              1.5&nbsp;MB warning.
             </p>
           )}
         </DocsSection>
