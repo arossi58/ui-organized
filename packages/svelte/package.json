@@ -51,6 +51,9 @@
   },
   "files": [
     "dist",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.fixture.*",
     "README.md",
     "LICENSE"
   ],

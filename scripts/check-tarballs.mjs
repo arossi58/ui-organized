@@ -25,6 +25,10 @@
  *   - something was emitted into `dist/`
  *   - every path in `exports`, `main` and `types` exists in the tarball,
  *     including wildcard subpaths like `./components/*`
+ *   - no test, spec or test-fixture file is in it. The Svelte packages keep
+ *     their tests beside the source in `src/lib`, `svelte-package` copies
+ *     everything there into `dist`, and for several releases they shipped
+ *     dozens of test modules with their declarations and maps.
  *
  * `pnpm pack` builds nothing, so run this after `pnpm build`.
  */
@@ -111,6 +115,9 @@ function satisfied(target, names) {
   return [...names].some((name) => name.startsWith(prefix) && name !== prefix);
 }
 
+/** A test module, spec or test fixture, compiled or not, with its maps and declarations. */
+const TEST_FILE = /\.(test|spec|fixture)\./;
+
 let failures = 0;
 const outDir = mkdtempSync(join(tmpdir(), "uio-pack-"));
 
@@ -165,6 +172,12 @@ try {
       if (!names.has(required)) problems.push(`missing ${required}`);
     }
     if (![...names].some((file) => file.startsWith("dist/"))) problems.push("nothing in dist/");
+
+    const tests = [...names].filter((file) => TEST_FILE.test(file)).sort();
+    if (tests.length) {
+      const shown = tests.slice(0, 3).join(", ");
+      problems.push(`ships ${tests.length} test file(s): ${shown}${tests.length > 3 ? ", …" : ""}`);
+    }
 
     const targets = exportTargets(manifest.exports);
     for (const field of ["main", "types", "module"]) {
