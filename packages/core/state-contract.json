@@ -1037,7 +1037,11 @@
       "runtime": []
     },
     "Navigation": {
-      "attributes": {},
+      "attributes": {
+        "aria-disabled": [
+          "true"
+        ]
+      },
       "classes": [
         "nav-item",
         "nav-item--collapsed",
