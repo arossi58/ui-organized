@@ -1,7 +1,8 @@
-import { Carousel as ArkCarousel } from "@ark-ui/react";
+import { Carousel as ArkCarousel, useCarouselContext } from "@ark-ui/react";
 import { clsx } from "clsx";
+import { useEffect, useRef, type RefObject } from "react";
 import { Button } from "../Button/index.js";
-import { carouselStyles } from "@ui-organized/core";
+import { carouselStyles, keepCarouselOnPage } from "@ui-organized/core";
 import type { CarouselProps } from "./Carousel.types.js";
 import "@ui-organized/core/components/Carousel/Carousel.css";
 import { glyph } from "../../icons/glyph.js";
@@ -14,6 +15,33 @@ import { glyph } from "../../icons/glyph.js";
  * though the value zag computes from it is not.
  */
 const DEFAULT_SPACING = "var(--spacing-space-04)";
+
+/**
+ * Puts the strip back on its page when a scroll ends between two, which zag
+ * 1.49 leaves undone after a resize mid-scroll. See `keepCarouselOnPage`.
+ */
+function StayOnPage({
+  strip,
+  horizontal,
+}: {
+  strip: RefObject<HTMLDivElement | null>;
+  horizontal: boolean;
+}) {
+  const carousel = useCarouselContext();
+  const latest = useRef({ carousel, horizontal });
+  useEffect(() => {
+    latest.current = { carousel, horizontal };
+  });
+  useEffect(() => {
+    const el = strip.current;
+    if (!el) return;
+    return keepCarouselOnPage(el, {
+      snapPoint: () => latest.current.carousel.pageSnapPoints[latest.current.carousel.page],
+      horizontal: () => latest.current.horizontal,
+    });
+  }, [strip]);
+  return null;
+}
 
 export function Carousel({
   slides,
@@ -31,6 +59,7 @@ export function Carousel({
   showIndicators = true,
   className,
 }: CarouselProps) {
+  const strip = useRef<HTMLDivElement>(null);
   return (
     <ArkCarousel.Root
       className={clsx(carouselStyles({ size, variant }), className)}
@@ -47,7 +76,8 @@ export function Carousel({
       orientation={orientation}
       aria-label={label}
     >
-      <ArkCarousel.ItemGroup className="carousel__items">
+      <StayOnPage strip={strip} horizontal={orientation !== "vertical"} />
+      <ArkCarousel.ItemGroup ref={strip} className="carousel__items">
         {slides.map((slide, index) => (
           <ArkCarousel.Item key={slide.id} index={index} className="carousel__item">
             {slide.content}

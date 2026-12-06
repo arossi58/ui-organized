@@ -3,6 +3,7 @@
   import { clsx } from "clsx";
   import { carouselStyles } from "@ui-organized/core";
   import Button from "../Button/Button.svelte";
+  import CarouselStayOnPage from "./CarouselStayOnPage.svelte";
   import type { CarouselProps } from "./Carousel.types.js";
   import "@ui-organized/core/components/Carousel/Carousel.css";
   import { glyph } from "../../icons/glyph.js";
@@ -33,6 +34,8 @@
     class: className,
   }: CarouselProps = $props();
 
+  let strip = $state<HTMLElement | null>(null);
+
   /* Reduced motion is not decided here. The autoplay timer is the machine's,
      and the only motion this package authors for Carousel is the indicator
      transition — which Carousel.css already drops under
@@ -57,7 +60,8 @@
   {orientation}
   aria-label={label}
 >
-  <ArkCarousel.ItemGroup class="carousel__items">
+  <CarouselStayOnPage {strip} horizontal={orientation !== "vertical"} />
+  <ArkCarousel.ItemGroup class="carousel__items" bind:ref={strip}>
     {#each slides as slide, index (slide.id)}
       <ArkCarousel.Item {index} class="carousel__item">
         {#if typeof slide.content === "string"}{slide.content}{:else}{@render slide.content?.()}{/if}

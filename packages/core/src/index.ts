@@ -124,8 +124,13 @@ export { buttonStyles } from "./components/Button/Button.styles.js";
 export type { ButtonVariants } from "./components/Button/Button.styles.js";
 export { cardStyles } from "./components/Card/Card.styles.js";
 export type { CardVariants } from "./components/Card/Card.styles.js";
-export { carouselStyles } from "./components/Carousel/Carousel.styles.js";
-export type { CarouselVariants } from "./components/Carousel/Carousel.styles.js";
+export { carouselStyles, keepCarouselOnPage } from "./components/Carousel/Carousel.styles.js";
+export type {
+  CarouselPagePosition,
+  CarouselStrip,
+  CarouselVariants,
+  CarouselWindow,
+} from "./components/Carousel/Carousel.styles.js";
 export { checkboxBaseClass } from "./components/Checkbox/Checkbox.styles.js";
 export { chipStyles, chipSegmentStyles } from "./components/Chip/Chip.styles.js";
 export type { ChipSegmentPart } from "./components/Chip/Chip.styles.js";
