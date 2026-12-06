@@ -55,6 +55,7 @@ export const tourUsage: UsageGuide = {
   content: [
     "Title a step with what the part is for: Share your work, not Step 2.",
     "Name actions by what they do: Next, Back, Skip tour, Done.",
+    "A step that names no actions gets Back and Next, and the last step Back and Done. Rename Done with `doneLabel` when finishing does something specific, such as Start building.",
   ],
   related: [
     { slug: "popover", when: "a single element needs an explanation the reader opens on demand." },

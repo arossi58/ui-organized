@@ -113,11 +113,14 @@ const scenarios: BrowserScenario[] = [
   // it is guarded by hand in every library, where an unguarded `start()` throws.
   tour("unknown step id", { steps, stepId: "nope" }),
   // The three positions in a sequence, which is what decides `disabled` on the
-  // Back and Next buttons and what the counter reads.
+  // Back and Next buttons and what the counter reads. The last step's default
+  // row is Back and Done, a primary dismiss action, so the tour can be
+  // finished from its own buttons; it used to end on a disabled Next.
   tour("first step", { steps, stepId: "one" }),
   tour("middle step", { steps, stepId: "two" }),
   tour("last step", { steps, stepId: "three" }),
-  // One step is both the first and the last, so both buttons are disabled.
+  tour("done label", { steps, stepId: "three", doneLabel: "Finish" }),
+  // One step is both the first and the last: Back is disabled and Done is not.
   tour("single step", { steps: steps.slice(0, 1), stepId: "one" }),
   /**
    * A `wait` step is the case where two counts deliberately disagree: it is

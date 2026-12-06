@@ -250,8 +250,21 @@ export { toastStyles } from "./components/Toast/Toast.styles.js";
 export type { ToastVariants } from "./components/Toast/Toast.styles.js";
 export { toggleStyles } from "./components/Toggle/Toggle.styles.js";
 export type { ToggleVariants } from "./components/Toggle/Toggle.styles.js";
-export { tourStyles } from "./components/Tour/Tour.styles.js";
-export type { TourVariants } from "./components/Tour/Tour.styles.js";
+export {
+  tourStyles,
+  tourClipPath,
+  growTourRect,
+  observeDocumentHeight,
+  defaultTourActions,
+  TOUR_SPOTLIGHT_OFFSET,
+  TOUR_GUTTER,
+} from "./components/Tour/Tour.styles.js";
+export type {
+  TourVariants,
+  TourRect,
+  TourDefaultAction,
+  TourDocument,
+} from "./components/Tour/Tour.styles.js";
 export { treeViewStyles } from "./components/TreeView/TreeView.styles.js";
 export type { TreeViewVariants } from "./components/TreeView/TreeView.styles.js";
 export { videoEmbedStyles, videoEmbedKind, VIDEO_EMBED_ALLOW } from "./components/VideoEmbed/VideoEmbed.styles.js";

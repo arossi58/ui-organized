@@ -1,20 +1,15 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Tour as ArkTour, useTour, Portal } from "@ark-ui/react";
 import { clsx } from "clsx";
 import { Button } from "../Button/index.js";
 import { Icon } from "../Icon/index.js";
-import { tourStyles } from "@ui-organized/core";
+import { defaultTourActions, observeDocumentHeight, tourStyles } from "@ui-organized/core";
 import type { TourProps } from "./Tour.types.js";
 import "@ui-organized/core/components/Tour/Tour.css";
 import { useContainedTourProps, useOverlayPortal } from "../../preview/useOverlayPortal.js";
 import { glyph } from "../../icons/glyph.js";
 
 const CLOSE_ICON_SIZE = 16;
-
-const DEFAULT_ACTIONS = [
-  { label: "Back", action: "prev" as const },
-  { label: "Next", action: "next" as const },
-];
 
 export function Tour({
   steps,
@@ -27,6 +22,7 @@ export function Tour({
   size,
   variant,
   showProgress = true,
+  doneLabel = "Done",
   className,
 }: TourProps) {
   const portal = useOverlayPortal();
@@ -34,7 +30,9 @@ export function Tour({
 
   /* Steps carry render data our card reads back; the machine only needs the
      shape it defines. Defaults are filled in here so a caller who writes only
-     `{ id, title, description }` still gets a working Back/Next row.
+     `{ id, title, description }` still gets a working row: Back and Next, or
+     Back and Done on the last step, so the tour can be finished from its own
+     buttons rather than only by closing it.
 
      `type` is defaulted for the same reason. TourStep documents it as "inferred
      from `target` when omitted", but the machine does no such inference — it
@@ -53,7 +51,7 @@ export function Tour({
       steps.map((step) => ({
         ...step,
         type: step.type ?? (step.target ? "tooltip" : ("dialog" as const)),
-        actions: (step.actions ?? DEFAULT_ACTIONS).map((a) => {
+        actions: (step.actions ?? defaultTourActions(steps, step.id, doneLabel)).map((a) => {
           const kind = a.action ?? "next";
           // zag types "skip" as an action but its trigger only handles next, prev
           // and dismiss; anything else must be a function, so a "skip" button did
@@ -63,7 +61,7 @@ export function Tour({
             : { ...a, action: kind };
         }),
       })),
-    [steps],
+    [steps, doneLabel],
   );
 
   /* Tour is the one Ark component whose Root takes no props: it takes the
@@ -108,10 +106,30 @@ export function Tour({
     }
   }, [stepId, tour]);
 
+  /* A tooltip step's backdrop spans the document, the space zag measures its
+     cutout in; see `.tour__backdrop[data-type="tooltip"]` in Tour.css. Kept
+     current while the tour is open, since the page can grow under it. */
+  const [documentHeight, setDocumentHeight] = useState<number | null>(null);
+  useEffect(() => {
+    if (!tour.open) return;
+    return observeDocumentHeight(setDocumentHeight);
+  }, [tour.open]);
+  const backdropStyle = useMemo(
+    () =>
+      documentHeight == null
+        ? undefined
+        : ({ "--tour-document-height": `${documentHeight}px` } as CSSProperties),
+    [documentHeight],
+  );
+
+  /* The default Done takes Next's place, and its emphasis with it. A caller's
+     own dismiss action keeps the secondary look it always had. */
+  const defaulted = steps.find((step) => step.id === tour.step?.id)?.actions == null;
+
   return (
     <ArkTour.Root tour={tour}>
       <Portal {...portal}>
-        <ArkTour.Backdrop className="tour__backdrop" />
+        <ArkTour.Backdrop className="tour__backdrop" style={backdropStyle} />
         <ArkTour.Spotlight className="tour__spotlight" />
         {/* The positioner className must stay a plain string literal — the
             overlay-stacking test scans for it. */}
@@ -153,7 +171,11 @@ export function Tour({
                         asChild
                       >
                         <Button
-                          intent={action.action === "next" ? "primary" : "secondary"}
+                          intent={
+                            action.action === "next" || (defaulted && action.action === "dismiss")
+                              ? "primary"
+                              : "secondary"
+                          }
                           size={size}
                           type="button"
                         >

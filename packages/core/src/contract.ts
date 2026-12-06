@@ -92,6 +92,9 @@ export const RUNTIME_PROVIDED = new Set([
   // Ours, not zag's: CodeBlock writes the widest line number's digit count on
   // its <pre>, and the line-number gutter is sized from it.
   "--code-block-digits",
+  // Ours: React, Svelte and Vue write the document's scroll height on a
+  // tooltip step's backdrop, so it spans the page zag measures its cutout in.
+  "--tour-document-height",
 ]);
 
 // ─── Reading ─────────────────────────────────────────────────────────────────

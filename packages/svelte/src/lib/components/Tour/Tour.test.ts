@@ -91,6 +91,50 @@ describe("Tour actions", () => {
 });
 
 /**
+ * A tour whose steps name no actions ended on a Back button and a disabled
+ * Next, so the only way out of its last step was the close button. The last
+ * step's default row is Back and Done, and Done takes Next's primary look.
+ */
+describe("Tour default actions", () => {
+  const PLAIN: TourStep[] = [
+    { id: "one", title: "Welcome", description: "A quick look round" },
+    { id: "two", title: "That's all", description: "Off you go" },
+  ];
+
+  it("ends the last step with a primary Done that closes the tour", async () => {
+    const changes: Array<string | null> = [];
+    render(Tour, { steps: PLAIN, stepId: "one", onStepChange: (id) => changes.push(id) });
+    await settle();
+    expect(buttons().map((b) => b.textContent?.trim())).toEqual(["Back", "Next"]);
+    button("Next")!.click();
+    await settle();
+    expect(buttons().map((b) => b.textContent?.trim())).toEqual(["Back", "Done"]);
+    const done = button("Done")!;
+    expect(done.dataset.type).toBe("close");
+    expect(done.disabled).toBe(false);
+    expect(done.className).toContain("btn--primary");
+    done.click();
+    await settle();
+    expect(changes.at(-1)).toBe(null);
+  });
+
+  it("takes the Done label from `doneLabel`", async () => {
+    render(Tour, { steps: PLAIN, stepId: "two", doneLabel: "Finish" });
+    await settle();
+    expect(buttons().map((b) => [b.textContent?.trim(), b.getAttribute("aria-label")])).toEqual([
+      ["Back", "Back"],
+      ["Finish", "Finish"],
+    ]);
+  });
+
+  it("leaves a step's own dismiss action secondary", async () => {
+    render(Tour, { steps: STEPS, stepId: "three" });
+    await settle();
+    expect(button("Done")!.className).toContain("btn--secondary");
+  });
+});
+
+/**
  * The step sync acts on the prop, not on the machine. It used to re-run on the
  * tour's own state too, so a Next was undone by a prop that had not changed.
  * React's `Tour.tsx` had the same race.

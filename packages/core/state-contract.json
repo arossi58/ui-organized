@@ -1733,7 +1733,8 @@
     "Tour": {
       "attributes": {
         "data-type": [
-          "dialog"
+          "dialog",
+          "tooltip"
         ],
         "hidden": []
       },
@@ -1758,6 +1759,7 @@
         "tour__title"
       ],
       "runtime": [
+        "--tour-document-height",
         "--tour-layer"
       ]
     },

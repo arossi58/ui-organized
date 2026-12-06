@@ -20,6 +20,7 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [size]="p['size'] ?? 'md'"
       [variant]="p['variant'] ?? 'default'"
       [showProgress]="p['showProgress'] ?? true"
+      [doneLabel]="p['doneLabel'] ?? 'Done'"
       [spotlightRadius]="p['spotlightRadius'] ?? 4"
       [preventInteraction]="!!p['preventInteraction']"
       [closeOnInteractOutside]="p['closeOnInteractOutside'] ?? true"

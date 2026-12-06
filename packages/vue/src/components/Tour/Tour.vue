@@ -4,27 +4,23 @@
   place until it opens.
 -->
 <script setup lang="ts">
-import { computed, onMounted, useAttrs, watch } from "vue";
+import { computed, onMounted, ref, useAttrs, watch } from "vue";
 import { Tour as ArkTour, useTour } from "@ark-ui/vue";
 import { clsx } from "clsx";
-import { tourStyles } from "@ui-organized/core";
+import { defaultTourActions, observeDocumentHeight, tourStyles } from "@ui-organized/core";
 import Button from "../Button/Button.vue";
 import Icon from "../Icon/Icon.vue";
-import type { TourProps, TourStepAction } from "./Tour.types.js";
+import type { TourProps } from "./Tour.types.js";
 import "@ui-organized/core/components/Tour/Tour.css";
 import { glyph } from "../../icons/glyph.js";
 
 const CLOSE_ICON_SIZE = 16;
 
-const DEFAULT_ACTIONS: TourStepAction[] = [
-  { label: "Back", action: "prev" },
-  { label: "Next", action: "next" },
-];
-
 // `showProgress` defaults to true, which Vue's Boolean cast would get wrong — an
 // absent prop becomes `false`, not `undefined`. See ../../props.ts.
 const props = withDefaults(defineProps<TourProps>(), {
   showProgress: true,
+  doneLabel: "Done",
   preventInteraction: undefined,
   closeOnInteractOutside: undefined,
   closeOnEscape: undefined,
@@ -55,7 +51,9 @@ const contentClass = computed(() =>
 
 /* Steps carry render data our card reads back; the machine only needs the shape
    it defines. Defaults are filled in here so a caller who writes only
-   `{ id, title, description }` still gets a working Back/Next row.
+   `{ id, title, description }` still gets a working row: Back and Next, or Back
+   and Done on the last step, so the tour can be finished from its own buttons
+   rather than only by closing it.
 
    The machine fills in neither of the documented defaults below. A step with no
    `target` and no `type` makes it throw ("Step <id> has no target or type") and
@@ -65,10 +63,12 @@ const machineSteps = computed(() =>
   props.steps.map((step) => ({
     ...step,
     type: step.type ?? (step.target ? "tooltip" : ("dialog" as const)),
-    actions: (step.actions ?? DEFAULT_ACTIONS).map((a) => ({
-      ...a,
-      action: a.action ?? ("next" as const),
-    })),
+    actions: (step.actions ?? defaultTourActions(props.steps, step.id, props.doneLabel)).map(
+      (a) => ({
+        ...a,
+        action: a.action ?? ("next" as const),
+      }),
+    ),
   })),
 );
 
@@ -122,6 +122,31 @@ function syncStep() {
 }
 onMounted(syncStep);
 watch(() => props.stepId, syncStep);
+
+/* A tooltip step's backdrop spans the document, the space zag measures its
+   cutout in; see `.tour__backdrop[data-type="tooltip"]` in Tour.css. Kept
+   current while the tour is open, since the page can grow under it. Nothing
+   runs until the tour opens, which never happens on the server. */
+const documentHeight = ref<number | null>(null);
+watch(
+  () => tour.value.open,
+  (open, _, onCleanup) => {
+    if (!open) return;
+    onCleanup(observeDocumentHeight((height) => (documentHeight.value = height)));
+  },
+  { immediate: true },
+);
+const backdropStyle = computed(() =>
+  documentHeight.value == null
+    ? undefined
+    : { "--tour-document-height": `${documentHeight.value}px` },
+);
+
+/* The default Done takes Next's place, and its emphasis with it. A caller's own
+   dismiss action keeps the secondary look it always had. */
+const defaulted = computed(
+  () => props.steps.find((step) => step.id === tour.value.step?.id)?.actions == null,
+);
 </script>
 
 <template>
@@ -131,7 +156,7 @@ watch(() => props.stepId, syncStep);
       and Ark Vue relies on it rather than shipping its own.
     -->
     <Teleport to="body">
-      <ArkTour.Backdrop class="tour__backdrop" />
+      <ArkTour.Backdrop class="tour__backdrop" :style="backdropStyle" />
       <ArkTour.Spotlight class="tour__spotlight" />
       <!--
         The positioner class must stay a plain string literal — the
@@ -178,7 +203,11 @@ watch(() => props.stepId, syncStep);
                     aria-label here wins and repeats the label.
                   -->
                   <Button
-                    :intent="action.action === 'next' ? 'primary' : 'secondary'"
+                    :intent="
+                      action.action === 'next' || (defaulted && action.action === 'dismiss')
+                        ? 'primary'
+                        : 'secondary'
+                    "
                     :size="size"
                     type="button"
                     :aria-label="action.label"

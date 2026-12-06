@@ -451,3 +451,141 @@ test("rtl: surfaces land where their side says in every library", async ({ page 
     );
   }
 });
+
+/**
+ * Where a tour is drawn over a page taller than the window, which no attribute
+ * records: the spotlight over its target, the card beside it on the side it
+ * reports, the target usable through the cutout, and the rest of the window
+ * dimmed, before and after a step scrolls the page.
+ *
+ * Two findings from consumer testing, both invisible to the contract. In React,
+ * Svelte and Vue the backdrop is absolutely positioned with `inset: 0`, which
+ * spans only the first window of the page, so a step that scrolled to a target
+ * further down left the screen undimmed. Angular placed no card at all: every
+ * step was centred, and the spotlight never left the top-left corner.
+ *
+ * Then the last step's default row ends with Done, which closes the tour; it
+ * used to end on a disabled Next.
+ *
+ * Imported nowhere else and filtered by nothing, like the stacking tests, so it
+ * runs on every run.
+ */
+const TOUR_ANCHORED: BrowserScenario = {
+  component: "TourAnchored",
+  name: "anchored",
+  props: {},
+  steps: [
+    { do: "click", target: "#start" },
+    { do: "wait", target: '[data-scope="tour"][data-part="content"][data-step="first"]' },
+  ],
+  regions: [],
+};
+
+interface TourGeometry {
+  side: string | null;
+  target: DOMRect;
+  spotlight: DOMRect | null;
+  card: DOMRect;
+  viewport: { width: number; height: number };
+  /** What a press lands on at the card's centre, the target's, and two window corners. */
+  hits: { card: boolean; target: boolean; corners: boolean[] };
+}
+
+/** Measured in the page; `null` while any of the parts is missing. */
+function tourGeometry(targetId: string): TourGeometry | null {
+  const part = (name: string) =>
+    document.querySelector<HTMLElement>(`[data-scope="tour"][data-part="${name}"]`);
+  const target = document.getElementById(targetId);
+  const content = part("content");
+  const spotlight = part("spotlight");
+  const backdrop = part("backdrop");
+  if (!target || !content || !backdrop || content.hidden) return null;
+  const rect = (el: Element) => el.getBoundingClientRect().toJSON() as DOMRect;
+  const at = (x: number, y: number) => document.elementFromPoint(x, y);
+  const centre = (r: DOMRect) => at(r.x + r.width / 2, r.y + r.height / 2);
+  const card = rect(content);
+  const box = rect(target);
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  return {
+    side: content.getAttribute("data-side"),
+    target: box,
+    spotlight: spotlight && !spotlight.hidden ? rect(spotlight) : null,
+    card,
+    viewport: { width: w, height: h },
+    hits: {
+      card: content.contains(centre(card)),
+      target: target.contains(centre(box)),
+      corners: [at(4, 4), at(w - 4, h - 4)].map((hit) => hit === backdrop),
+    },
+  };
+}
+
+/** Every way `geometry` can be wrong for a step placed on `side`, as messages. */
+function tourProblems(geometry: TourGeometry, side: "top" | "bottom"): string[] {
+  const { target, spotlight, card, viewport, hits } = geometry;
+  const problems: string[] = [];
+  const near = (a: number, b: number) => Math.abs(a - b) <= 1;
+  if (!spotlight) problems.push("no spotlight");
+  else if (
+    !near(spotlight.x, target.x - 10) ||
+    !near(spotlight.y, target.y - 10) ||
+    !near(spotlight.width, target.width + 20) ||
+    !near(spotlight.height, target.height + 20)
+  )
+    problems.push(`spotlight ${JSON.stringify(spotlight)} is not over ${JSON.stringify(target)}`);
+  if (geometry.side !== side) problems.push(`data-side is ${geometry.side}, not ${side}`);
+  if (spotlight) {
+    const gap = side === "bottom" ? card.y - (spotlight.y + spotlight.height) : spotlight.y - (card.y + card.height);
+    if (gap < -1 || gap > 40) problems.push(`the card is ${gap}px from the spotlight's ${side}`);
+    if (card.x >= spotlight.x + spotlight.width || card.x + card.width <= spotlight.x)
+      problems.push("the card is not beside the target");
+  }
+  if (card.y < -1 || card.y + card.height > viewport.height + 1) problems.push("the card is off screen");
+  if (!hits.card) problems.push("the card's centre is covered");
+  if (!hits.target) problems.push("the target cannot be pressed through the cutout");
+  if (!hits.corners.every(Boolean)) problems.push(`the window is not dimmed at its corners: ${hits.corners}`);
+  return problems;
+}
+
+test("a tour follows its target down a long page in every library", async ({ page }) => {
+  const content = page.locator('[data-scope="tour"][data-part="content"]');
+  /**
+   * Re-measured until the geometry is right or time runs out, because zag
+   * places the card a frame after the step shows and Angular after its own
+   * measure; a card still moving on the first read is not a failure.
+   */
+  const settle = async (framework: Framework, targetId: string, side: "top" | "bottom") => {
+    let problems = ["never showed"];
+    const deadline = Date.now() + 5_000;
+    while (Date.now() < deadline) {
+      const geometry = await page.evaluate(tourGeometry, targetId);
+      problems = geometry ? tourProblems(geometry, side) : ["never showed"];
+      if (problems.length === 0) break;
+      await page.waitForTimeout(100);
+    }
+    expect.soft(problems, `${framework}: ${targetId}`).toEqual([]);
+  };
+
+  for (const framework of FRAMEWORKS) {
+    await mountScenario(page, framework, TOUR_ANCHORED);
+    await settle(framework, "tour-first", "bottom");
+
+    await content.getByRole("button", { name: "Next", exact: true }).click();
+    await page.locator('[data-scope="tour"][data-part="content"][data-step="second"]').waitFor();
+    expect
+      .soft(
+        await page.evaluate(() => window.scrollY),
+        `${framework}: stepping to the second target scrolls the page`,
+      )
+      .toBeGreaterThan(1000);
+    await settle(framework, "tour-second", "top");
+
+    const done = content.getByRole("button", { name: "Done", exact: true });
+    await expect.soft(done, `${framework}: the last step ends with Done`).toBeEnabled();
+    if (await done.isVisible()) {
+      await done.click();
+      await expect.soft(content, `${framework}: Done closes the tour`).toBeHidden();
+    }
+  }
+});
