@@ -8,12 +8,15 @@
  * something if everyone renders it the same way - which means everyone renders
  * it in this container.
  *
- * As things stand the committed set is 334 `-darwin` files and no `-linux` ones,
- * so CI has no oracle for the platform it actually renders on. That is what this
- * script is for: run it once with `--update-snapshots` and commit the `-linux`
- * set. Until then the gate reports those baselines as "not yet recorded" rather
- * than as diffs, which the aggregator distinguishes deliberately - "we have never
- * measured this" and "this changed" are different facts.
+ * CI compares against the `-linux` set this script records. A story with no
+ * baseline is reported as "not yet recorded" rather than as a diff, which the
+ * aggregator distinguishes deliberately - "we have never measured this" and
+ * "this changed" are different facts - so a new story needs its baseline
+ * recorded here and committed, or the docs show its Visual cell as "none".
+ *
+ * It installs and builds inside the container, so it replaces the checkout's
+ * node_modules with Linux ones: run it from a worktree, not your working
+ * checkout, or reinstall afterwards.
  *
  * Regenerate baselines after an intended visual change:
  *   pnpm --filter @ui-organized/storybook run test:visual:docker -- --update-snapshots
