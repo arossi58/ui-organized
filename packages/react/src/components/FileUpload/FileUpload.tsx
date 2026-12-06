@@ -4,7 +4,13 @@ import { Button } from "../Button/index.js";
 import { Icon } from "../Icon/index.js";
 import { OMIT_ARIA } from "@ui-organized/core";
 import { FieldError } from "../FieldError/index.js";
-import { CONTROL_ICON_SIZE, clampProgress, fileUploadStyles, type ControlSize } from "@ui-organized/core";
+import {
+  CONTROL_ICON_SIZE,
+  clampProgress,
+  fileUploadStyles,
+  formatFileSize,
+  type ControlSize,
+} from "@ui-organized/core";
 import type { FileUploadProps } from "./FileUpload.types.js";
 import "@ui-organized/core/components/FileUpload/FileUpload.css";
 import { glyph } from "../../icons/glyph.js";
@@ -141,7 +147,10 @@ export function FileUpload({
                     ) : status === "error" ? (
                       <span className="file-upload__item-status">{reported?.error}</span>
                     ) : (
-                      <ArkFileUpload.ItemSizeText className="file-upload__item-size" />
+                      // Ours rather than zag's, which reads "70 byte"; see formatFileSize.
+                      <ArkFileUpload.ItemSizeText className="file-upload__item-size">
+                        {formatFileSize(file.size)}
+                      </ArkFileUpload.ItemSizeText>
                     )}
                     {status === "uploading" && (
                       <div

@@ -1,6 +1,7 @@
 <!--
   A collapsible whose trigger is projected onto the library Button through
-  `asChild`, and one whose trigger is its own button.
+  `asChild`, one projected onto a plain button that sets its own class before
+  the spread, and one whose trigger is its own button.
 -->
 <script lang="ts">
   import Button from "../Button/Button.svelte";
@@ -14,6 +15,17 @@
     <CollapsibleTrigger class="mine">
       {#snippet asChild(props)}
         <Button intent="secondary" size="sm" {...props()}>Show more</Button>
+      {/snippet}
+    </CollapsibleTrigger>
+    <CollapsibleContent>Details</CollapsibleContent>
+  </Collapsible>
+</div>
+
+<div data-testid="spread-after-class">
+  <Collapsible>
+    <CollapsibleTrigger>
+      {#snippet asChild(props)}
+        <button class="own-trigger" {...props()}>Show more</button>
       {/snippet}
     </CollapsibleTrigger>
     <CollapsibleContent>Details</CollapsibleContent>

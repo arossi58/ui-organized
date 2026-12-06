@@ -24,16 +24,19 @@ export type AttachmentStatus = "uploading" | "done" | "error";
 const BYTE_PREFIXES = ["", "kilo", "mega", "giga", "tera", "peta"];
 
 /**
- * A file size in the shape Zag renders it, so an Attachment reads the same as
- * a FileUpload row in every library.
+ * A file size, the same in an Attachment and a FileUpload row in every library.
  *
  * Decimal rather than binary, 1000 to the kilobyte, and three significant
  * figures, which is what turns 1536 into `1.54 kB`. `Intl` supplies the unit
  * name, so the string is localised rather than hand-assembled.
+ *
+ * Below a kilobyte it is the number and `B`. Intl's short `byte` unit reads
+ * "70 byte" in English, singular whatever the number, and zag's own size text
+ * says the same, so the FileUploads built on zag print this instead of it.
  */
 export function formatFileSize(bytes: number, locale = "en-US"): string {
   if (Number.isNaN(bytes)) return "";
-  if (bytes === 0) return "0 B";
+  if (Math.abs(bytes) < 1000) return `${new Intl.NumberFormat(locale).format(bytes)} B`;
   let value = Math.abs(bytes);
   let index = 0;
   while (value >= 1000 && index < BYTE_PREFIXES.length - 1) {

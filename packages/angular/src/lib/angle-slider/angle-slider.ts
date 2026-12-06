@@ -123,8 +123,9 @@ export function snapAngleToStep(value: number, step: number): number {
     >
       @if (markers().length) {
         <div class="angle-slider__markers" data-scope="angle-slider" data-part="marker-group">
+          <!-- A <span>, as Ark renders it in the other three libraries. -->
           @for (marker of markers(); track $index) {
-            <div
+            <span
               class="angle-slider__marker"
               data-scope="angle-slider"
               data-part="marker"
@@ -134,7 +135,7 @@ export function snapAngleToStep(value: number, step: number): number {
               [style.--marker-value]="marker"
               [style.--marker-display-value]="displayAngle(marker)"
               [style.rotate]="'calc(var(--marker-display-value) * 1deg)'"
-            ></div>
+            ></span>
           }
         </div>
       }
@@ -149,7 +150,7 @@ export function snapAngleToStep(value: number, step: number): number {
       @if (showValue() || label()) {
         <div class="angle-slider__readout">
           @if (showValue()) {
-            <div class="angle-slider__value">{{ current() }}°</div>
+            <span class="angle-slider__value">{{ current() }}°</span>
           }
           @if (label(); as text) {
             <label

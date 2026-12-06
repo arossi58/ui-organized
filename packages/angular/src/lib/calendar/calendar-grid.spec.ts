@@ -162,6 +162,18 @@ describe("UioCalendarGrid roving focus", () => {
     fixture.destroy();
   });
 
+  it("shows the day it is told to, as the tab stop", () => {
+    // How UioCalendar moves to a preset's month, in place of remounting the
+    // grid through a one-item @for (NG0956 in development).
+    const { fixture, days, activeLabel, labelFor } = render();
+    const day = { year: 2020, month: 3, day: 15 };
+    fixture.componentInstance.showDay(day);
+    fixture.detectChanges();
+    expect(activeLabel()).toBe(labelFor(day));
+    expect(days().filter((cell) => cell.getAttribute("tabindex") === "0")).toHaveLength(1);
+    fixture.destroy();
+  });
+
   it("reports the focused day to the popover that has to open onto it", () => {
     // The date popover asks for this rather than focusing the first focusable
     // element, which would be the "Previous month" button.

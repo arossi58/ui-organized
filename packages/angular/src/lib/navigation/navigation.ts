@@ -50,13 +50,20 @@ export interface NavSubItem {
   /** Marks this sub-page as the current page. */
   selected?: boolean;
   disabled?: boolean;
+  /** Renders the row as a real `<a href>`; see `UioNavSubItem.href`. */
+  href?: string;
+  /** Passed to the anchor when `href` is set. */
+  target?: string;
+  /** Passed to the anchor when `href` is set. */
+  rel?: string;
 }
 
 /**
- * A sub-page button, on its own.
+ * A sub-page button, on its own, or a link on an `<a>`.
  *
  * ```html
  * <button uioNavSubItem label="Weekly" icon="chart" selected></button>
+ * <a uioNavSubItem label="Weekly" href="/reports/weekly"></a>
  * ```
  *
  * `UioNavItem` renders each of its `subItems` through this, so the two spellings
@@ -66,7 +73,7 @@ export interface NavSubItem {
  * only ever visible on a sub-item placed by hand.
  */
 @Component({
-  selector: "button[uioNavSubItem]",
+  selector: "button[uioNavSubItem], a[uioNavSubItem]",
   standalone: true,
   imports: [UioIcon],
   template: `
@@ -75,10 +82,18 @@ export interface NavSubItem {
     }
     <span class="nav-sub-item__label">{{ label() }}</span>
   `,
+  // Attributes rather than `[disabled]`, which the compiler rejects on an
+  // `<a>`. A disabled link keeps its role but loses its `href`, so it can't be
+  // followed, opened in a new tab or reached with Tab.
   host: {
-    type: "button",
+    "[attr.type]": "isAnchor ? null : 'button'",
     "[class]": "hostClass()",
-    "[disabled]": "disabled()",
+    "[attr.disabled]": "!isAnchor && disabled() ? '' : null",
+    "[attr.href]": "isAnchor && !disabled() ? (href() ?? null) : null",
+    "[attr.target]": "isAnchor ? (target() ?? null) : null",
+    "[attr.rel]": "isAnchor ? (rel() ?? null) : null",
+    "[attr.role]": "isAnchor && disabled() ? 'link' : null",
+    "[attr.aria-disabled]": "isAnchor && disabled() ? 'true' : null",
     "[attr.aria-current]": "selected() ? 'page' : null",
     // The label is out of sight on a rail, so the accessible name has to come
     // from somewhere the pointer can reach. Same trick `UioNavItem` uses.
@@ -97,9 +112,23 @@ export class UioNavSubItem {
    */
   readonly collapsed = input<boolean | undefined>(undefined);
   readonly disabled = input(false, { transform: booleanAttribute });
+  /**
+   * The page the row links to, on an `<a uioNavSubItem>`, so it can be opened
+   * in a new tab, bookmarked or copied. Set it with this input rather than
+   * `routerLink`, which writes `href` too; with the router, handle `(click)`:
+   * call `preventDefault()` and `navigateByUrl()` for a plain click (one with
+   * no modifier key), so a new tab still opens the page.
+   */
+  readonly href = input<string | undefined>(undefined);
+  /** Passed to the anchor. */
+  readonly target = input<string | undefined>(undefined);
+  /** Passed to the anchor. */
+  readonly rel = input<string | undefined>(undefined);
 
   /** Optional, so a sub-item outside any sidebar renders uncollapsed. */
   private readonly nav = inject(UioNavContext, { optional: true });
+  protected readonly isAnchor =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.tagName === "A";
 
   protected readonly SUB_ICON_SIZE = SUB_ICON_SIZE;
 
@@ -299,18 +328,9 @@ export class UioSidebar {
   selector: "div[uioNavItem]",
   standalone: true,
   exportAs: "uioNavItem",
-  imports: [UioIcon, UioNavSubItem],
+  imports: [NgTemplateOutlet, UioIcon, UioNavSubItem],
   template: `
-    <button
-      type="button"
-      [class]="triggerClass()"
-      [disabled]="disabled()"
-      [attr.aria-current]="selected() ? 'page' : null"
-      [attr.aria-expanded]="showSubList() ? expanded() : null"
-      [attr.aria-controls]="showSubList() ? subListId : null"
-      [attr.title]="isCollapsed() ? label() : null"
-      (click)="toggle()"
-    >
+    <ng-template #content>
       <span class="nav-item__content">
         @if (icon(); as name) {
           <span uioIcon class="nav-item__icon" [name]="name" [size]="ITEM_ICON_SIZE"></span>
@@ -325,7 +345,38 @@ export class UioSidebar {
           [size]="CARET_SIZE"
         ></span>
       }
-    </button>
+    </ng-template>
+    @if (link()) {
+      <!--
+        Disabled, the link keeps its role but loses its href, so it can't be
+        followed, opened in a new tab or reached with Tab.
+      -->
+      <a
+        [class]="triggerClass()"
+        [attr.href]="disabled() ? null : href()"
+        [attr.target]="target() ?? null"
+        [attr.rel]="rel() ?? null"
+        [attr.role]="disabled() ? 'link' : null"
+        [attr.aria-disabled]="disabled() ? 'true' : null"
+        [attr.aria-current]="selected() ? 'page' : null"
+        [attr.title]="isCollapsed() ? label() : null"
+      >
+        <ng-container [ngTemplateOutlet]="content" />
+      </a>
+    } @else {
+      <button
+        type="button"
+        [class]="triggerClass()"
+        [disabled]="disabled()"
+        [attr.aria-current]="selected() ? 'page' : null"
+        [attr.aria-expanded]="showSubList() ? expanded() : null"
+        [attr.aria-controls]="showSubList() ? subListId : null"
+        [attr.title]="isCollapsed() ? label() : null"
+        (click)="toggle()"
+      >
+        <ng-container [ngTemplateOutlet]="content" />
+      </button>
+    }
     @if (showSubList()) {
       <!--
         role="group", not list: the sub-items are buttons, and a list may only
@@ -342,14 +393,28 @@ export class UioSidebar {
               differ from the provider's, and the sub-item would otherwise read
               the wrong one.
             -->
-            <button
-              uioNavSubItem
-              [label]="sub.label"
-              [icon]="sub.icon"
-              [selected]="!!sub.selected"
-              [disabled]="!!sub.disabled"
-              [collapsed]="isCollapsed()"
-            ></button>
+            @if (sub.href !== undefined) {
+              <a
+                uioNavSubItem
+                [label]="sub.label"
+                [icon]="sub.icon"
+                [selected]="!!sub.selected"
+                [disabled]="!!sub.disabled"
+                [collapsed]="isCollapsed()"
+                [href]="sub.href"
+                [target]="sub.target"
+                [rel]="sub.rel"
+              ></a>
+            } @else {
+              <button
+                uioNavSubItem
+                [label]="sub.label"
+                [icon]="sub.icon"
+                [selected]="!!sub.selected"
+                [disabled]="!!sub.disabled"
+                [collapsed]="isCollapsed()"
+              ></button>
+            }
           }
         </div>
       </div>
@@ -371,6 +436,21 @@ export class UioNavItem {
    */
   readonly collapsed = input<boolean | undefined>(undefined);
   readonly disabled = input(false, { transform: booleanAttribute });
+  /**
+   * Render the row as a real `<a href>`, so the page can be opened in a new
+   * tab, bookmarked or copied. Disabled, the link drops its `href` and is
+   * marked `aria-disabled`. With the router, handle `(click)` on the item:
+   * call `preventDefault()` and `navigateByUrl()` for a plain click (one with
+   * no modifier key), so a new tab still opens the page.
+   *
+   * An item showing its sub-list stays a button, because a click opens the
+   * list. On a collapsed rail, where the list is hidden, it is the link.
+   */
+  readonly href = input<string | undefined>(undefined);
+  /** Passed to the anchor when `href` is set. */
+  readonly target = input<string | undefined>(undefined);
+  /** Passed to the anchor when `href` is set. */
+  readonly rel = input<string | undefined>(undefined);
   /** Sub-pages shown beneath the item when expanded. Providing any makes it expandable. */
   readonly subItems = input<readonly NavSubItem[]>([]);
   /** Uncontrolled until something binds it — see `UioSidebar.collapsed`. */
@@ -402,6 +482,8 @@ export class UioNavItem {
   protected readonly showSubList = computed(
     () => this.subItems().length > 0 && !this.isCollapsed(),
   );
+  /** An item showing its sub-list opens it, so it stays a button. */
+  protected readonly link = computed(() => this.href() !== undefined && !this.showSubList());
 
   protected readonly hostClass = computed(() =>
     clsx(

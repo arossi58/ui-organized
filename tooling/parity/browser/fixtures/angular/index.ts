@@ -107,6 +107,7 @@ import { ImageCropperFixture } from "./image-cropper.fixture.js";
 import { MarqueeFixture } from "./marquee.fixture.js";
 import { SignaturePadFixture } from "./signature-pad.fixture.js";
 import { TourFixture } from "./tour.fixture.js";
+import { TourAnchoredFixture } from "./tour-anchored.fixture.js";
 
 /**
  * Which components the Angular library implements, as far as this gate is
@@ -235,6 +236,7 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   Marquee: MarqueeFixture,
   SignaturePad: SignaturePadFixture,
   Tour: TourFixture,
+  TourAnchored: TourAnchoredFixture,
 };
 
 export function angularFixtureFor(component: string): Type<unknown> {

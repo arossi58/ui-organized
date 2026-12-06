@@ -9,9 +9,9 @@ import Tour from "./Tour.vue";
 import type { TourStep } from "./Tour.types.js";
 
 /**
- * A running tour, which the parity gate does not compare for Vue (see
- * `MACHINE_SKEW` in `browser/scenarios/Tour.ts`). React and Svelte pin the same
- * cases in their own `Tour.test`.
+ * A running tour, pressed. The parity gate compares the card each step renders
+ * (`browser/scenarios/Tour.ts`) but drives no buttons. React and Svelte pin the
+ * same cases in their own `Tour.test`.
  *
  * - A step with no `target` and no `type` is documented as a centred step. zag
  *   throws on it ("has no target or type"), so the facade has to infer it.
@@ -59,8 +59,18 @@ const settle = async () => {
   await nextTick();
 };
 
+/** Steps that name no actions, so every row is the default one. */
+const PLAIN: TourStep[] = [
+  { id: "one", title: "Welcome", description: "A quick look round" },
+  { id: "two", title: "That's all", description: "Off you go" },
+];
+
 /** Wired the documented way: each `stepChange` comes back as the prop. */
-async function mount(initial: string) {
+async function mount(
+  initial: string,
+  steps: TourStep[] = STEPS,
+  extra: { doneLabel?: string } = {},
+) {
   // No icon set is registered in a unit test, so the close button's icon says so.
   vi.spyOn(console, "warn").mockImplementation(() => {});
   const stepId = ref<string | null>(initial);
@@ -70,7 +80,8 @@ async function mount(initial: string) {
   const app = createApp({
     render: () =>
       h(Tour, {
-        steps: STEPS,
+        steps,
+        ...extra,
         stepId: stepId.value,
         onStepChange: (id: string | null) => {
           changes.push(id);
@@ -138,5 +149,41 @@ describe("Tour stepId", () => {
     await settle();
     expect(changes).toEqual([null]);
     expect(cardState()).toBe("closed");
+  });
+});
+
+/**
+ * A tour whose steps name no actions ended on a Back button and a disabled
+ * Next, so the only way out of its last step was the close button. The last
+ * step's default row is Back and Done, and Done takes Next's primary look.
+ */
+describe("Tour default actions", () => {
+  it("ends the last step with a primary Done that closes the tour", async () => {
+    const { changes } = await mount("one", PLAIN);
+    expect(buttons().map((b) => b.textContent?.trim())).toEqual(["Back", "Next"]);
+    button("Next")!.click();
+    await settle();
+    expect(buttons().map((b) => b.textContent?.trim())).toEqual(["Back", "Done"]);
+    const done = button("Done")!;
+    expect(done.dataset.type).toBe("close");
+    expect(done.disabled).toBe(false);
+    expect(done.className).toContain("btn--primary");
+    done.click();
+    await settle();
+    expect(changes.at(-1)).toBe(null);
+    expect(cardState()).toBe("closed");
+  });
+
+  it("takes the Done label from `doneLabel`", async () => {
+    await mount("two", PLAIN, { doneLabel: "Finish" });
+    expect(buttons().map((b) => [b.textContent?.trim(), b.getAttribute("aria-label")])).toEqual([
+      ["Back", "Back"],
+      ["Finish", "Finish"],
+    ]);
+  });
+
+  it("leaves a step's own dismiss action secondary", async () => {
+    await mount("three");
+    expect(button("Done")!.className).toContain("btn--secondary");
   });
 });

@@ -18,6 +18,7 @@ import {
   Select as RSelect,
   Combobox as RCombobox,
   CommandMenu as RCommandMenu,
+  Tour as RTour,
   type ToastOptions as ReactToastOptions,
 } from "@ui-organized/react";
 import { SPECS } from "../src/cases/index.js";
@@ -32,6 +33,9 @@ import VueComboboxAsyncFixture from "./fixtures/vue/ComboboxAsyncFixture.vue";
 import { OPTIONS_ARRIVE_AFTER } from "./fixtures/comboboxAsync.js";
 import CommandMenuFixture from "./fixtures/CommandMenuFixture.svelte";
 import VueCommandMenuFixture from "./fixtures/vue/CommandMenuFixture.vue";
+import TourAnchoredFixture from "./fixtures/TourAnchoredFixture.svelte";
+import VueTourAnchoredFixture from "./fixtures/vue/TourAnchoredFixture.vue";
+import { TOUR_ANCHORED_STEPS } from "./fixtures/tourAnchored.js";
 
 /**
  * What the harness pages can mount.
@@ -150,6 +154,30 @@ function ReactComboboxAsyncFixture({ options = [], ...props }: { options?: any[]
   return <RCombobox {...props} options={loaded} />;
 }
 
+/**
+ * A tour over a page taller than the window, opened from a click. See
+ * `fixtures/tourAnchored.ts`.
+ */
+function ReactTourAnchoredFixture() {
+  const [stepId, setStepId] = useState<string | null>(null);
+  return (
+    <>
+      <button id="start" onClick={() => setStepId("first")}>
+        Start
+      </button>
+      <div id="tour-first" className="parity-tour-target">
+        First
+      </div>
+      <div className="parity-tour-spacer" />
+      <div id="tour-second" className="parity-tour-target">
+        Second
+      </div>
+      <div className="parity-tour-spacer" />
+      <RTour steps={TOUR_ANCHORED_STEPS as any} stepId={stepId} onStepChange={setStepId} />
+    </>
+  );
+}
+
 const EXTRA: Record<string, BrowserSpec> = {
   MenuOptions: {
     react: () => <ReactMenuOptionsFixture />,
@@ -177,6 +205,13 @@ const EXTRA: Record<string, BrowserSpec> = {
     react: (p) => <ReactComboboxAsyncFixture {...p} />,
     svelte: ComboboxAsyncFixture as unknown as ComponentType<any>,
     vue: VueComboboxAsyncFixture as unknown as ComponentType<any>,
+  },
+  // Browser only, and a standalone test rather than a scenario: what it checks
+  // is where the tour is drawn, which no attribute records.
+  TourAnchored: {
+    react: () => <ReactTourAnchoredFixture />,
+    svelte: TourAnchoredFixture as unknown as ComponentType<any>,
+    vue: VueTourAnchoredFixture as unknown as ComponentType<any>,
   },
 };
 

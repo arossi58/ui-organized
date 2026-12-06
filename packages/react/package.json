@@ -102,7 +102,7 @@
     }
   },
   "dependencies": {
-    "@ark-ui/react": "^5.37.2",
+    "@ark-ui/react": "^5.40.1",
     "@ui-organized/core": "workspace:*",
     "@ui-organized/tokens": "workspace:*",
     "@ui-organized/utils": "workspace:*",

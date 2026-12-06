@@ -2,7 +2,7 @@
 import { computed, useAttrs, onMounted } from "vue";
 import { PinInput as ArkPinInput } from "@ark-ui/vue";
 import { clsx } from "clsx";
-import { pinInputStyles } from "@ui-organized/core";
+import { OMIT_ARIA, pinInputStyles } from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
 import FieldError from "../FieldError/FieldError.vue";
 import type { PinInputProps } from "./PinInput.types.js";
@@ -101,7 +101,15 @@ function onValueComplete(details: { value: string[] }) {
       {{ label }}
       <span v-if="required" class="field__required" aria-hidden="true" />
     </ArkPinInput.Label>
-    <ArkPinInput.Control class="pin-input__control">
+    <!--
+      zag names the group by the label part whether or not one is rendered. An
+      object, because Vue passes an explicit undefined through and it would drop
+      the label's id too.
+    -->
+    <ArkPinInput.Control
+      class="pin-input__control"
+      v-bind="label ? {} : { 'aria-labelledby': OMIT_ARIA }"
+    >
       <ArkPinInput.Input
         v-for="index in cellIndexes"
         :key="index"

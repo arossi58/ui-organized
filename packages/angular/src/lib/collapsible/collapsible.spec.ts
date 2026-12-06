@@ -129,12 +129,11 @@ describe("UioCollapsible", () => {
     expect(panel.hasAttribute("hidden")).toBe(false);
   });
 
-  it("refuses the click while disabled, and keeps the trigger focusable", () => {
+  it("refuses the click while disabled, and disables the trigger natively", () => {
     const { root, trigger, panel, click } = render({ disabled: true });
-    // No native `disabled`: Zag puts none on the trigger and refuses the click
-    // in its handler instead, so the button stays in the tab order. A port that
-    // reached for the attribute would look like it was being helpful.
-    expect(trigger.disabled).toBe(false);
+    // The native attribute as well as the data one, as zag 1.49 renders it in
+    // the other three libraries: the trigger leaves the tab order.
+    expect(trigger.disabled).toBe(true);
     expect(trigger.getAttribute("data-disabled")).toBe("");
     expect(panel.getAttribute("data-disabled")).toBe("");
     // The root reports none — only the trigger and the panel do.

@@ -124,8 +124,13 @@ export { buttonStyles } from "./components/Button/Button.styles.js";
 export type { ButtonVariants } from "./components/Button/Button.styles.js";
 export { cardStyles } from "./components/Card/Card.styles.js";
 export type { CardVariants } from "./components/Card/Card.styles.js";
-export { carouselStyles } from "./components/Carousel/Carousel.styles.js";
-export type { CarouselVariants } from "./components/Carousel/Carousel.styles.js";
+export { carouselStyles, keepCarouselOnPage } from "./components/Carousel/Carousel.styles.js";
+export type {
+  CarouselPagePosition,
+  CarouselStrip,
+  CarouselVariants,
+  CarouselWindow,
+} from "./components/Carousel/Carousel.styles.js";
 export { checkboxBaseClass } from "./components/Checkbox/Checkbox.styles.js";
 export { chipStyles, chipSegmentStyles } from "./components/Chip/Chip.styles.js";
 export type { ChipSegmentPart } from "./components/Chip/Chip.styles.js";
@@ -250,8 +255,21 @@ export { toastStyles } from "./components/Toast/Toast.styles.js";
 export type { ToastVariants } from "./components/Toast/Toast.styles.js";
 export { toggleStyles } from "./components/Toggle/Toggle.styles.js";
 export type { ToggleVariants } from "./components/Toggle/Toggle.styles.js";
-export { tourStyles } from "./components/Tour/Tour.styles.js";
-export type { TourVariants } from "./components/Tour/Tour.styles.js";
+export {
+  tourStyles,
+  tourClipPath,
+  growTourRect,
+  observeDocumentHeight,
+  defaultTourActions,
+  TOUR_SPOTLIGHT_OFFSET,
+  TOUR_GUTTER,
+} from "./components/Tour/Tour.styles.js";
+export type {
+  TourVariants,
+  TourRect,
+  TourDefaultAction,
+  TourDocument,
+} from "./components/Tour/Tour.styles.js";
 export { treeViewStyles } from "./components/TreeView/TreeView.styles.js";
 export type { TreeViewVariants } from "./components/TreeView/TreeView.styles.js";
 export { videoEmbedStyles, videoEmbedKind, VIDEO_EMBED_ALLOW } from "./components/VideoEmbed/VideoEmbed.styles.js";

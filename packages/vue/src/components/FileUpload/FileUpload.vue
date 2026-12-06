@@ -2,11 +2,16 @@
 import { computed, useAttrs } from "vue";
 import { FileUpload as ArkFileUpload } from "@ark-ui/vue";
 import { clsx } from "clsx";
-import { CONTROL_ICON_SIZE, clampProgress, fileUploadStyles, OMIT_ARIA } from "@ui-organized/core";
+import {
+  CONTROL_ICON_SIZE,
+  clampProgress,
+  fileUploadStyles,
+  formatFileSize,
+  OMIT_ARIA,
+} from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
 import Icon from "../Icon/Icon.vue";
 import FieldError from "../FieldError/FieldError.vue";
-import FileUploadLabel from "./FileUploadLabel.vue";
 import FileUploadTrigger from "./FileUploadTrigger.vue";
 import type { FileUploadProps } from "./FileUpload.types.js";
 // The shared field chrome, ahead of this component's own sheet, which may override it.
@@ -97,11 +102,10 @@ function onFileReject(details: { files: unknown[] }) {
     @file-change="onFileChange"
     @file-reject="onFileReject"
   >
-    <!-- See FileUploadLabel for why the label is written out rather than projected. -->
-    <FileUploadLabel v-if="label">
+    <ArkFileUpload.Label v-if="label" class="field__label">
       {{ label }}
       <span v-if="required" class="field__required" aria-hidden="true" />
-    </FileUploadLabel>
+    </ArkFileUpload.Label>
 
     <!-- `button` drops the dropzone entirely and leaves the trigger alone. -->
     <FileUploadTrigger v-if="variant === 'button'" :label="triggerLabel" :size="size" />
@@ -163,7 +167,10 @@ function onFileReject(details: { files: unknown[] }) {
             <span v-else-if="statusOf(file).status === 'error'" class="file-upload__item-status">{{
               statusOf(file).reported?.error
             }}</span>
-            <ArkFileUpload.ItemSizeText v-else class="file-upload__item-size" />
+            <!-- Ours rather than zag's, which reads "70 byte"; see formatFileSize. -->
+            <ArkFileUpload.ItemSizeText v-else class="file-upload__item-size">{{
+              formatFileSize(file.size)
+            }}</ArkFileUpload.ItemSizeText>
             <div
               v-if="statusOf(file).status === 'uploading'"
               class="file-upload__item-progress"

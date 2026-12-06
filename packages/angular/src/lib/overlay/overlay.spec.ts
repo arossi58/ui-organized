@@ -216,8 +216,8 @@ describe("hiding the page from assistive technology", () => {
   it("marks another overlay's positioner rather than the pane around it", () => {
     // The CDK puts two scaffolding elements between the container and the
     // surface. Marking the pane would hide the same subtree and render a
-    // different tree — and the gate compares a Select-inside-a-Dialog *with* the
-    // marks the dialog left on it.
+    // different tree — and the gate compares a closed Select-inside-a-Dialog
+    // *with* the marks the dialog left on it.
     document.body.innerHTML = `
       <div id="mount">app</div>
       <div class="cdk-overlay-container">
@@ -234,6 +234,72 @@ describe("hiding the page from assistive technology", () => {
     expect(select.parentElement!.hasAttribute("aria-hidden")).toBe(false);
     restore();
     expect(select.hasAttribute("aria-hidden")).toBe(false);
+  });
+
+  it("leaves what a control inside the dialog has opened readable, and follows it closing", async () => {
+    // zag 1.49: an expanded control that names a non-modal listbox keeps that
+    // surface out of the set, and the set is worked out again when the
+    // expansion changes.
+    document.body.innerHTML = `
+      <div id="mount">app</div>
+      <div class="cdk-overlay-container">
+        <div class="cdk-overlay-pane">
+          <div data-part="positioner" id="dialog">
+            <button id="trigger" aria-expanded="true" aria-controls="list"></button>
+          </div>
+        </div>
+        <div class="cdk-overlay-pane">
+          <div data-part="positioner" id="select"><div role="listbox" id="list"></div></div>
+        </div>
+      </div>`;
+    const restore = hideOthersFrom(document.getElementById("dialog")!);
+    const select = document.getElementById("select")!;
+    expect(select.hasAttribute("aria-hidden")).toBe(false);
+    expect(document.getElementById("mount")!.getAttribute("aria-hidden")).toBe("true");
+
+    document.getElementById("trigger")!.setAttribute("aria-expanded", "false");
+    await Promise.resolve();
+    expect(select.getAttribute("aria-hidden")).toBe("true");
+    restore();
+    expect(select.hasAttribute("aria-hidden")).toBe(false);
+  });
+
+  it("never hides a live region", () => {
+    document.body.innerHTML = `
+      <div id="mount">app</div>
+      <div id="toast" aria-live="polite"></div>
+      <span id="announcer" data-live-announcer="true"></span>
+      <div class="cdk-overlay-container">
+        <div class="cdk-overlay-pane"><div data-part="positioner" id="dialog"></div></div>
+      </div>`;
+    const restore = hideOthersFrom(document.getElementById("dialog")!);
+    expect(document.getElementById("toast")!.hasAttribute("aria-hidden")).toBe(false);
+    expect(document.getElementById("announcer")!.hasAttribute("aria-hidden")).toBe(false);
+    restore();
+  });
+
+  it("lets only the topmost dialog hide, and hands back to the one beneath", () => {
+    document.body.innerHTML = `
+      <div id="mount">app</div>
+      <div class="cdk-overlay-container">
+        <div class="cdk-overlay-pane"><div data-part="positioner" id="outer"></div></div>
+        <div class="cdk-overlay-pane"><div data-part="positioner" id="inner"></div></div>
+      </div>`;
+    const outer = document.getElementById("outer")!;
+    const inner = document.getElementById("inner")!;
+    const restoreOuter = hideOthersFrom(outer);
+    expect(inner.getAttribute("aria-hidden")).toBe("true");
+
+    const restoreInner = hideOthersFrom(inner);
+    // The outer dialog is covered, so it is hidden and the inner one is not.
+    expect(outer.getAttribute("aria-hidden")).toBe("true");
+    expect(inner.hasAttribute("aria-hidden")).toBe(false);
+
+    restoreInner();
+    expect(outer.hasAttribute("aria-hidden")).toBe(false);
+    expect(inner.getAttribute("aria-hidden")).toBe("true");
+    restoreOuter();
+    expect(document.getElementById("mount")!.hasAttribute("aria-hidden")).toBe(false);
   });
 
   it("gives back an aria-hidden the page already had", () => {

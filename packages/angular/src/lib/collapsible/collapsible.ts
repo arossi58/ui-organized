@@ -131,14 +131,13 @@ export class UioCollapsible extends UioPart implements OnInit {
 /**
  * The button that opens and closes the panel.
  *
- * ── No native `disabled` ────────────────────────────────────────────────────
+ * ── A native `disabled` ─────────────────────────────────────────────────────
  *
- * A disabled collapsible's trigger carries `data-disabled` and stays focusable:
- * Zag's connect puts no `disabled` on it and refuses the click in the handler
- * instead. That is the rendered contract in all three other libraries, so it is
- * the one reproduced here — adding the native attribute would look like an
- * improvement and would take the trigger out of the tab order in one library
- * only.
+ * A disabled collapsible's trigger carries both `data-disabled` and the native
+ * attribute, which takes it out of the tab order. zag added the native one in
+ * 1.49 (before that it refused the click in the handler and left the trigger
+ * focusable), and the other three libraries render what their zag does. The
+ * click guard stays, for the same reason zag keeps its own.
  */
 @Component({
   selector: "button[uioCollapsibleTrigger]",
@@ -150,6 +149,7 @@ export class UioCollapsible extends UioPart implements OnInit {
     "[id]": "ctx.partId('trigger')",
     "[attr.aria-controls]": "ctx.partId('content')",
     "[attr.aria-expanded]": "ctx.visible()",
+    "[attr.disabled]": "ctx.disabled() ? '' : null",
     "(click)": "toggle()",
   },
 })

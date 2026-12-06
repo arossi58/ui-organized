@@ -105,7 +105,7 @@ export interface CommandMenuItem {
             ><span uioIcon [name]="icon" [size]="16"></span
           ></span>
         }
-        <div
+        <span
           class="command-menu__item-text"
           data-scope="listbox"
           data-part="item-text"
@@ -114,7 +114,7 @@ export interface CommandMenuItem {
           [attr.data-disabled]="flag(!!item.disabled)"
         >
           {{ item.label }}
-        </div>
+        </span>
         @if (item.shortcut; as keys) {
           <kbd uioKbd size="sm" [keys]="keys" [platform]="platform()"></kbd>
         }

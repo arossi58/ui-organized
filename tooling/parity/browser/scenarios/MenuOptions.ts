@@ -31,10 +31,10 @@ const scenarios: BrowserScenario[] = [
     // `#mount`, not the positioner. The `wait` above is the assertion — it runs
     // per framework, so a library that failed to mark the item checked times out
     // there rather than passing quietly. Comparing the surface afterwards would
-    // instead compare a *closed* menu, and the three Ark packages disagree about
-    // whether a closed content carries `hidden` (react 5.37 emits it, svelte
-    // 5.24 and vue 5.39 do not). That is an upstream difference, and holding
-    // this case hostage to it would say nothing about checkbox items.
+    // instead compare a *closed* menu, and the three Ark packages have disagreed
+    // about whether a closed content carries `hidden` (React 5.37 emitted it,
+    // Svelte 5.24 and Vue 5.39 did not). That is upstream, and holding this
+    // case hostage to it would say nothing about checkbox items.
     regions: ["#mount"],
   },
   {

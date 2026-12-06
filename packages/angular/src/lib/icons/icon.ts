@@ -223,6 +223,10 @@ export class UioIcon {
       const element = parseIconMarkup(host.ownerDocument, markup);
       if (!element) return;
       host.appendChild(element);
+      // Hidden whatever drew it: the host carries the icon's semantics, and a
+      // caller's own `[svg]` markup does not go through the adapter props that
+      // hide every other icon's SVG. See `resolveIconSvgProps`.
+      element.setAttribute("aria-hidden", "true");
       this.drawn = { markup, element };
       this.applied = new Set();
     }

@@ -16,31 +16,60 @@
     collapsed,
     disabled,
     class: className,
+    href,
+    target,
+    rel,
     ...rest
   }: NavSubItemProps = $props();
 
   const nav = useNavContext();
   // `??`, not `||`: an explicit `false` overrides the rail rather than inheriting it.
   const isCollapsed = $derived(collapsed ?? nav.collapsed);
+  const rowClass = $derived(
+    clsx(
+      "text-default-body-medium",
+      navSubItemStyles({ selected }),
+      isCollapsed && "nav-sub-item--collapsed",
+      className,
+    ),
+  );
+  const title = $derived(isCollapsed && typeof label === "string" ? label : undefined);
 </script>
 
-<button
-  type="button"
-  class={clsx(
-    "text-default-body-medium",
-    navSubItemStyles({ selected }),
-    isCollapsed && "nav-sub-item--collapsed",
-    className,
-  )}
-  {disabled}
-  aria-current={selected ? "page" : undefined}
-  title={isCollapsed && typeof label === "string" ? label : undefined}
-  {...rest}
->
+{#snippet content()}
   {#if icon}
     <Icon name={icon} size={ICON_SIZE} class="nav-sub-item__icon" />
   {/if}
   <span class="nav-sub-item__label">
     {#if typeof label === "string"}{label}{:else}{@render label()}{/if}
   </span>
-</button>
+{/snippet}
+
+{#if href !== undefined}
+  <!-- Disabled, the link keeps its role but loses its `href`, so it can't be
+       followed, opened in a new tab or reached with Tab. -->
+  <a
+    class={rowClass}
+    href={disabled ? undefined : href}
+    {target}
+    {rel}
+    role={disabled ? "link" : undefined}
+    aria-disabled={disabled ? "true" : undefined}
+    aria-current={selected ? "page" : undefined}
+    {title}
+    {...rest as Record<string, unknown>}
+  >
+    {@render content()}
+  </a>
+{:else}
+  <button
+    type="button"
+    class={rowClass}
+    {disabled}
+    aria-current={selected ? "page" : undefined}
+    {title}
+    {...rest}
+  >
+    {@render content()}
+  </button>
+{/if}

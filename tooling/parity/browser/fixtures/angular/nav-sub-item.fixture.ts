@@ -17,14 +17,26 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
   imports: [UioNavSubItem],
   providers: [UioNavContext],
   template: `
-    <button
-      uioNavSubItem
-      label="Weekly"
-      [icon]="p['icon']"
-      [selected]="!!p['selected']"
-      [disabled]="!!p['disabled']"
-      [collapsed]="p['collapsed']"
-    ></button>
+    @if (p["href"] !== undefined) {
+      <a
+        uioNavSubItem
+        label="Weekly"
+        [href]="p['href']"
+        [icon]="p['icon']"
+        [selected]="!!p['selected']"
+        [disabled]="!!p['disabled']"
+        [collapsed]="p['collapsed']"
+      ></a>
+    } @else {
+      <button
+        uioNavSubItem
+        label="Weekly"
+        [icon]="p['icon']"
+        [selected]="!!p['selected']"
+        [disabled]="!!p['disabled']"
+        [collapsed]="p['collapsed']"
+      ></button>
+    }
   `,
 })
 export class NavSubItemFixture {

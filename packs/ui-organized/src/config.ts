@@ -40,15 +40,15 @@ export const UiOrganizedConfigSchema = z.object({
       /** Type-scale ratio (input; rounded step values are authoritative). */
       ratio: z.number().positive().default(1.25),
     })
-    .default({}),
-  spacing: z.object({ baseUnit: z.number().positive().default(4) }).default({}),
-  radius: z.object({ baseUnit: z.number().positive().default(4) }).default({}),
+    .prefault({}),
+  spacing: z.object({ baseUnit: z.number().positive().default(4) }).prefault({}),
+  radius: z.object({ baseUnit: z.number().positive().default(4) }).prefault({}),
   elevation: z
     .object({
       subtle: z.number().min(0).max(1).default(0.08),
       medium: z.number().min(0).max(1).default(0.16),
     })
-    .default({}),
+    .prefault({}),
 });
 
 export type UiOrganizedConfig = z.infer<typeof UiOrganizedConfigSchema>;

@@ -120,13 +120,13 @@ const EMPTY = -1;
           role="radio"
           aria-roledescription="rating"
           [id]="partId('item:' + index)"
-          [attr.aria-label]="index + ' stars'"
+          [attr.aria-label]="(isValueStar(index) ? value() : index) + ' stars'"
           [attr.aria-disabled]="isDisabled()"
           [attr.data-disabled]="flag(isDisabled())"
           [attr.data-readonly]="flag(readOnlyInput())"
           [attr.aria-setsize]="count()"
           [attr.aria-posinset]="index"
-          [attr.aria-checked]="isChecked(index)"
+          [attr.aria-checked]="isValueStar(index)"
           [attr.data-checked]="flag(isChecked(index))"
           [attr.data-highlighted]="flag(isHighlighted(index))"
           [attr.data-half]="flag(halfIndex() === index)"
@@ -247,6 +247,16 @@ export class UioRatingGroup extends UioPart implements ControlValueAccessor {
    */
   protected isChecked(index: number): boolean {
     return Math.ceil(this.shownValue()) === index || (this.value() <= 0 && index === 1);
+  }
+  /**
+   * The star the value itself lands on, which is what `aria-checked` and the
+   * star's label report: never the hover preview, and nothing when the rating
+   * is empty. zag split this from `isChecked` (which still drives
+   * `data-checked` and the tab stop), so a screen reader hears the rating that
+   * is set, and a half value is read as itself, "2.5 stars".
+   */
+  protected isValueStar(index: number): boolean {
+    return Math.ceil(this.value()) === index;
   }
   /** Everything up to and including the checked star is filled. */
   protected isHighlighted(index: number): boolean {

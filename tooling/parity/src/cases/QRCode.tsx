@@ -37,25 +37,6 @@ const spec: ParitySpec = {
   svelte: QRCodeFixture as unknown as ComponentType<any>,
   vue: VueQRCodeFixture as unknown as ComponentType<any>,
   stylesheets: ["QRCode/QRCode.css"],
-  allow: [
-    {
-      attribute: "id",
-      reason:
-        "zag 1.43.3 — the machine @ark-ui/svelte and @ark-ui/vue bundle — gives " +
-        "the overlay part an id, so getDataUrl can find it and composite the " +
-        "logo into the exported PNG; zag 1.41.2, the one @ark-ui/react bundles, " +
-        "does not. Note which way round that is: the wrappers trail and the " +
-        "machine leads, so React gains the id rather than the other two losing " +
-        "it. QRCode.css selects on classes alone, so nothing renders " +
-        "differently. What this also blinds is the id on the root and the " +
-        "frame, and that costs less here than it would elsewhere: nothing in a " +
-        "QR code points at anything else — aria-label is the whole of its ARIA " +
-        "— so there is no reference for a wrong id to dangle from, and an " +
-        "extra or missing element still shows up as an extra or missing entry " +
-        "in the contract. Remove this once Ark React ships the newer machine — " +
-        "the assertion below fails the moment QRCode.css starts selecting on id.",
-    },
-  ],
   cases: [
     { name: "default", props: { value } },
     { name: "with label", props: { value, label: "Scan to open" } },

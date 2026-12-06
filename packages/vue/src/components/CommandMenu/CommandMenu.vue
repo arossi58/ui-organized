@@ -143,7 +143,7 @@ onBeforeUnmount(() => typeof document !== "undefined" && document.removeEventLis
             <template v-if="group == null">
               <ArkListbox.Item v-for="item in bucket" :key="item.value" :item="item" highlight-on-hover class="command-menu__item" :data-highlighted="item.value === highlighted ? '' : undefined">
                 <span v-if="item.icon != null" class="command-menu__item-icon" aria-hidden="true"><Icon :name="item.icon" :size="16" /></span>
-                <ArkListbox.ItemText as-child :data-highlighted="item.value === highlighted ? '' : undefined"><div class="command-menu__item-text">{{ item.label }}</div></ArkListbox.ItemText>
+                <ArkListbox.ItemText class="command-menu__item-text" :data-highlighted="item.value === highlighted ? '' : undefined">{{ item.label }}</ArkListbox.ItemText>
                 <Kbd v-if="item.shortcut" :keys="item.shortcut" size="sm" :platform="platform" />
               </ArkListbox.Item>
             </template>
@@ -151,7 +151,7 @@ onBeforeUnmount(() => typeof document !== "undefined" && document.removeEventLis
               <ArkListbox.ItemGroupLabel class="command-menu__group-label">{{ group }}</ArkListbox.ItemGroupLabel>
               <ArkListbox.Item v-for="item in bucket" :key="item.value" :item="item" highlight-on-hover class="command-menu__item" :data-highlighted="item.value === highlighted ? '' : undefined">
                 <span v-if="item.icon != null" class="command-menu__item-icon" aria-hidden="true"><Icon :name="item.icon" :size="16" /></span>
-                <ArkListbox.ItemText as-child :data-highlighted="item.value === highlighted ? '' : undefined"><div class="command-menu__item-text">{{ item.label }}</div></ArkListbox.ItemText>
+                <ArkListbox.ItemText class="command-menu__item-text" :data-highlighted="item.value === highlighted ? '' : undefined">{{ item.label }}</ArkListbox.ItemText>
                 <Kbd v-if="item.shortcut" :keys="item.shortcut" size="sm" :platform="platform" />
               </ArkListbox.Item>
             </ArkListbox.ItemGroup>

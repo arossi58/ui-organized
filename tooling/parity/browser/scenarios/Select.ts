@@ -1,5 +1,4 @@
 import {
-  ARK_ERROR_TEXT_SKEW,
   FRUIT,
   HIDDEN_SELECT_TEXT,
   openViaTrigger,
@@ -55,9 +54,6 @@ const scenarios: BrowserScenario[] = [
     {
       name: "error",
       props: { options: FRUIT, label: "Fruit", error: "Required" },
-      // Compared against React alone: Ark's three Field machines disagree about
-      // which attribute names the error text. See ARK_ERROR_TEXT_SKEW.
-      skip: ARK_ERROR_TEXT_SKEW,
     },
   ]),
   {

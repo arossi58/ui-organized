@@ -224,7 +224,7 @@ export class UioTableHeadCell<T extends RowData> extends UioTablePropsHost {
   protected readonly interactive = computed(() => this.table.interactive());
   protected readonly editable = computed(() => Boolean(metaOf<T>(this.column().columnDef)?.edit));
   protected readonly sortIcon = computed(() =>
-    this.sorted() === "desc" ? "sort-desc" : "sort-asc",
+    glyph(this.sorted() === "desc" ? "sort-desc" : "sort-asc"),
   );
 
   private readonly focused = computed(() => {

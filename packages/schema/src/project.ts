@@ -56,9 +56,7 @@ export type Theme = z.infer<typeof ThemeSchema>;
  * mappings only; primitive ramps are mode-constant. The definition is an open
  * bag so packs/importers can attach mode metadata without schema changes.
  */
-export const ModeDefinitionSchema = z
-  .object({ $description: z.string().optional() })
-  .passthrough();
+export const ModeDefinitionSchema = z.looseObject({ $description: z.string().optional() });
 export type ModeDefinition = z.infer<typeof ModeDefinitionSchema>;
 
 /** Open map of mode name → definition. */
@@ -73,7 +71,7 @@ export type ModeMap = z.infer<typeof ModeMapSchema>;
  */
 export const PackInstanceSchema = z.object({
   packId: z.string().min(1),
-  config: z.unknown(),
+  config: z.unknown().optional(),
 });
 export type PackInstance = z.infer<typeof PackInstanceSchema>;
 
@@ -86,7 +84,7 @@ export const GeneratorRecipeSchema = z.object({
   generator: z.string().min(1),
   packId: z.string().optional(),
   set: z.string().optional(),
-  inputs: z.unknown(),
+  inputs: z.unknown().optional(),
   outputPaths: z.array(z.string()),
 });
 export type GeneratorRecipe = z.infer<typeof GeneratorRecipeSchema>;

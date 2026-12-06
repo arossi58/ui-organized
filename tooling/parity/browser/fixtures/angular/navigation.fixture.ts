@@ -31,7 +31,14 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [collapsible]="!!p['collapsible']"
       [collapsed]="p['collapsed'] ?? p['defaultCollapsed'] ?? false"
     >
-      <div uioNavItem label="Home" icon="check" selected></div>
+      <div
+        uioNavItem
+        label="Home"
+        icon="check"
+        selected
+        [href]="home['href']"
+        [disabled]="!!home['disabled']"
+      ></div>
       <div
         uioNavItem
         label="Reports"
@@ -39,6 +46,7 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
         [subItems]="subItems"
         [expanded]="!!item['defaultExpanded']"
         [disabled]="!!item['disabled']"
+        [href]="item['href']"
       ></div>
     </div>
   `,
@@ -46,8 +54,11 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
 export class NavigationFixture {
   protected readonly p = parityProps();
   protected readonly item = (this.p["itemProps"] ?? {}) as Record<string, any>;
-  protected readonly subItems: NavSubItem[] = [
-    { label: "Weekly" },
-    { label: "Monthly", selected: true },
-  ];
+  protected readonly home = (this.p["homeProps"] ?? {}) as Record<string, any>;
+  protected readonly subItems: NavSubItem[] = this.p["subLinks"]
+    ? [
+        { label: "Weekly", href: "/reports/weekly" },
+        { label: "Monthly", selected: true, href: "/reports/monthly" },
+      ]
+    : [{ label: "Weekly" }, { label: "Monthly", selected: true }];
 }

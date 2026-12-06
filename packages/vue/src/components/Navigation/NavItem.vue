@@ -46,9 +46,11 @@ const showSubList = computed(() => expandable.value && !isCollapsed.value);
 const internalExpanded = ref(props.defaultExpanded);
 const isExpanded = computed(() => props.expanded ?? internalExpanded.value);
 const subListId = useId();
+// An item showing its sub-list opens it, so it stays a button.
+const link = computed(() => props.href !== undefined && !showSubList.value);
 
 const onClick = () => {
-  if (!showSubList.value) return;
+  if (link.value || !showSubList.value) return;
   const next = !isExpanded.value;
   if (props.expanded === undefined) internalExpanded.value = next;
   emit("update:expanded", next);
@@ -80,10 +82,20 @@ const forwarded = computed(() => {
 
 <template>
   <div :class="rootClass">
-    <button
-      type="button"
+    <!--
+      A link for `href`. Disabled, it keeps its role but loses its `href`, so it
+      can't be followed, opened in a new tab or reached with Tab.
+    -->
+    <component
+      :is="link ? 'a' : 'button'"
+      :type="link ? undefined : 'button'"
       :class="triggerClass"
-      :disabled="disabled"
+      :disabled="link ? undefined : disabled"
+      :href="link && !disabled ? href : undefined"
+      :target="link ? target : undefined"
+      :rel="link ? rel : undefined"
+      :role="link && disabled ? 'link' : undefined"
+      :aria-disabled="link && disabled ? 'true' : undefined"
       :aria-current="selected ? 'page' : undefined"
       :aria-expanded="showSubList ? isExpanded : undefined"
       :aria-controls="showSubList ? subListId : undefined"
@@ -104,7 +116,7 @@ const forwarded = computed(() => {
         :size="CARET_SIZE"
         class="nav-item__caret"
       />
-    </button>
+    </component>
     <!--
       `role="group"`, not `list`: the sub-items are buttons, and a list may only
       contain listitems — the mismatch is an ARIA error. What the panel actually

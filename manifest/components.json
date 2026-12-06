@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-05T21:14:08.412Z",
+  "generatedAt": "2026-12-06T02:31:29.512Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -3482,7 +3482,8 @@
         {
           "name": "hideableColumns",
           "type": "boolean",
-          "required": false
+          "required": false,
+          "description": "Adds a Columns button to the toolbar."
         },
         {
           "name": "label",
@@ -9028,6 +9029,12 @@
           "description": "Expanded state for controlled usage."
         },
         {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "description": "Render the row as a real `<a href>`, so the page can be opened in a new tab, bookmarked or copied."
+        },
+        {
           "name": "icon",
           "type": "IconName | React.ComponentType<Record<string, unknown>>",
           "required": false,
@@ -9046,15 +9053,27 @@
           "description": "Called with the next expanded state whenever the caret is toggled."
         },
         {
+          "name": "rel",
+          "type": "string",
+          "required": false,
+          "description": "Passed to the anchor when `href` is set."
+        },
+        {
           "name": "selected",
           "type": "boolean",
           "required": false,
           "description": "Marks this page as the current page — renders the filled, emphasized appearance."
+        },
+        {
+          "name": "target",
+          "type": "React.HTMLAttributeAnchorTarget",
+          "required": false,
+          "description": "Passed to the anchor when `href` is set."
         }
       ],
       "usageSnippet": "<NavItem label={/* React.ReactNode */}>…</NavItem>",
-      "propSignatureHash": "sha256:6e365b82364e442b",
-      "lastSyncedAt": "2026-11-05T02:51:10.385Z",
+      "propSignatureHash": "sha256:2b82cba802e18467",
+      "lastSyncedAt": "2026-12-06T02:31:29.512Z",
       "status": "draft"
     },
     {
@@ -9073,6 +9092,12 @@
           "description": "Render as an icon-only rail (label hidden)."
         },
         {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "description": "Render the row as a real `<a href>`, so the page can be opened in a new tab, bookmarked or copied."
+        },
+        {
           "name": "icon",
           "type": "IconName | IconComponent",
           "required": false,
@@ -9085,15 +9110,27 @@
           "description": "Text label for the sub-page."
         },
         {
+          "name": "rel",
+          "type": "string",
+          "required": false,
+          "description": "Passed to the anchor when `href` is set."
+        },
+        {
           "name": "selected",
           "type": "boolean",
           "required": false,
           "description": "Marks this sub-page as the current page."
+        },
+        {
+          "name": "target",
+          "type": "React.HTMLAttributeAnchorTarget",
+          "required": false,
+          "description": "Passed to the anchor when `href` is set."
         }
       ],
       "usageSnippet": "<NavSubItem label={/* React.ReactNode */} />",
-      "propSignatureHash": "sha256:4eec07fc20eae447",
-      "lastSyncedAt": "2026-11-05T02:51:10.385Z",
+      "propSignatureHash": "sha256:71a4c5933abab159",
+      "lastSyncedAt": "2026-12-06T02:31:29.512Z",
       "status": "draft"
     },
     {
@@ -11803,7 +11840,8 @@
           "name": "removeLabel",
           "type": "string",
           "required": false,
-          "description": "The remove button's accessible name, naming what it removes: \"Remove Design\"."
+          "defaultValue": "Remove",
+          "description": "The remove button's accessible name."
         },
         {
           "name": "shape",
@@ -11827,8 +11865,8 @@
         }
       ],
       "usageSnippet": "<Tag>…</Tag>",
-      "propSignatureHash": "sha256:6a954f4503203af3",
-      "lastSyncedAt": "2026-11-25T16:39:17.646Z",
+      "propSignatureHash": "sha256:810ef15b1427d810",
+      "lastSyncedAt": "2026-12-06T02:31:29.512Z",
       "status": "draft"
     },
     {
@@ -12467,6 +12505,13 @@
           "description": "Closes when clicking outside the card."
         },
         {
+          "name": "doneLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Done",
+          "description": "The label of the button that finishes the tour on its last step, when that step names no actions of its own."
+        },
+        {
           "name": "onStepChange",
           "type": "(stepId: string | null) => void",
           "required": false,
@@ -12521,8 +12566,8 @@
         }
       ],
       "usageSnippet": "<Tour stepId={/* string | null */} steps={/* TourStep[] */} />",
-      "propSignatureHash": "sha256:c9fda0ee4ed41a43",
-      "lastSyncedAt": "2026-08-02T18:17:38.357Z",
+      "propSignatureHash": "sha256:ddac531493a6a344",
+      "lastSyncedAt": "2026-12-06T02:31:29.512Z",
       "status": "draft",
       "referencedTypes": {
         "TourStep": "{ id: string; title: React.ReactNode; description: React.ReactNode; target?: () => HTMLElement | null; type?: \"tooltip\" | \"dialog\" | \"wait\" | \"floating\"; placement?: \"top\" | \"bottom\" | \"left\" | \"right\" | \"center\"; actions?: TourStepAction[]; backdrop?: boolean; arrow?: boolean }",

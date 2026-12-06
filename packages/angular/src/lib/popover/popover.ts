@@ -39,7 +39,7 @@ import { UioPopoverContext } from "./popover-context.js";
  * ```html
  * <button uioButton uioPopoverTrigger [popover]="details">Details</button>
  * <uio-popover #details="uioPopover" side="right" align="start">
- *   <div uioPopoverTitle>Shipping</div>
+ *   <h2 uioPopoverTitle>Shipping</h2>
  *   <div uioPopoverDescription>Arrives in 2 days.</div>
  *   <button uioButton uioPopoverClose>Got it</button>
  * </uio-popover>

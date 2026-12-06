@@ -34,14 +34,22 @@ function isFlipped(locator: Locator) {
   });
 }
 
-/** Lets entrance animations finish, so a panel is measured where it rests. */
+/**
+ * Lets entrance animations finish, so a panel is measured where it rests.
+ *
+ * A cancelled animation counts as finished. Its `finished` promise rejects with
+ * an AbortError, and in WebKit that happens on every Sheet open: the trigger's
+ * hover colour transition is cut off and restarted about 100ms after the click,
+ * once the backdrop has come up under the pointer. The panel's own animation
+ * is untouched, and a cancelled one has no resting state left to wait for.
+ */
 async function settle(page: Page) {
   await page.evaluate(() =>
     Promise.all(
       document
         .getAnimations()
         .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-        .map((a) => a.finished),
+        .map((a) => a.finished.catch(() => undefined)),
     ),
   );
 }

@@ -34,7 +34,7 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [alignOffset]="content['alignOffset'] ?? 0"
       [modal]="props['modal'] ?? false"
     >
-      <div uioPopoverTitle>Title</div>
+      <h2 uioPopoverTitle>Title</h2>
       <div uioPopoverDescription>Description</div>
       <button uioPopoverClose>Close</button>
     </uio-popover>

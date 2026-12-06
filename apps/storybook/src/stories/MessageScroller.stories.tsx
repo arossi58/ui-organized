@@ -11,7 +11,7 @@ const meta: Meta<typeof MessageScroller> = {
     docs: {
       description: {
         component:
-          "A chat log that keeps to the newest message while the reader is there. Scrolling up lets go of it, and a button back to the newest message appears; scrolling back down, or the button, takes it up again. It fills the height its container gives it.",
+          "A chat log that keeps to the newest message while the reader is there. Scrolling up lets go of it, and a button back to the newest message appears; scrolling back down, or the button, takes it up again. It never grows past a container that has a height, and scrolls instead; give it `height: 100%` to fill that height.",
       },
     },
   },

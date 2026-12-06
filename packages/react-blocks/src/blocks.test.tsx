@@ -62,7 +62,9 @@ globalThis.IntersectionObserver ??= class {
 
 let host: HTMLElement;
 // Unmounted, not just removed: a portal (HeaderNav's sheet) lives outside the
-// host and would otherwise outlast its test.
+// host and would otherwise outlast its test. Hydrated roots too: zag 1.49's
+// segment group watches its container with a MutationObserver, and removing a
+// still-mounted Pricing fired it after the environment had torn down.
 let unmount: (() => void) | undefined;
 afterEach(async () => {
   if (unmount) await act(async () => unmount!());
@@ -153,7 +155,8 @@ describe("Section", () => {
     document.body.appendChild(host);
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     await act(async () => {
-      hydrateRoot(host, ui);
+      const root = hydrateRoot(host, ui);
+      unmount = () => root.unmount();
     });
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
@@ -303,7 +306,8 @@ describe("SplitSection", () => {
     document.body.appendChild(host);
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     await act(async () => {
-      hydrateRoot(host, ui);
+      const root = hydrateRoot(host, ui);
+      unmount = () => root.unmount();
     });
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
@@ -468,7 +472,8 @@ describe("Hero", () => {
     document.body.appendChild(host);
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     await act(async () => {
-      hydrateRoot(host, ui);
+      const root = hydrateRoot(host, ui);
+      unmount = () => root.unmount();
     });
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
@@ -597,7 +602,8 @@ describe("FeatureGrid", () => {
     document.body.appendChild(host);
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     await act(async () => {
-      hydrateRoot(host, ui);
+      const root = hydrateRoot(host, ui);
+      unmount = () => root.unmount();
     });
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
@@ -709,7 +715,8 @@ describe("Metrics", () => {
     document.body.appendChild(host);
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     await act(async () => {
-      hydrateRoot(host, ui);
+      const root = hydrateRoot(host, ui);
+      unmount = () => root.unmount();
     });
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
@@ -888,7 +895,8 @@ describe("Pricing", () => {
     document.body.appendChild(host);
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     await act(async () => {
-      hydrateRoot(host, ui);
+      const root = hydrateRoot(host, ui);
+      unmount = () => root.unmount();
     });
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
@@ -1002,7 +1010,8 @@ describe("CallToAction", () => {
     document.body.appendChild(host);
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     await act(async () => {
-      hydrateRoot(host, ui);
+      const root = hydrateRoot(host, ui);
+      unmount = () => root.unmount();
     });
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
@@ -1133,7 +1142,8 @@ describe("FAQ", () => {
     document.body.appendChild(host);
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     await act(async () => {
-      hydrateRoot(host, ui);
+      const root = hydrateRoot(host, ui);
+      unmount = () => root.unmount();
     });
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
@@ -1657,7 +1667,8 @@ describe("ComparisonTable", () => {
     document.body.appendChild(host);
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     await act(async () => {
-      hydrateRoot(host, ui);
+      const root = hydrateRoot(host, ui);
+      unmount = () => root.unmount();
     });
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
@@ -1713,7 +1724,8 @@ describe("Prose", () => {
     document.body.appendChild(host);
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     await act(async () => {
-      hydrateRoot(host, ui);
+      const root = hydrateRoot(host, ui);
+      unmount = () => root.unmount();
     });
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
@@ -1885,7 +1897,8 @@ describe("Footer", () => {
     document.body.appendChild(host);
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     await act(async () => {
-      hydrateRoot(host, ui);
+      const root = hydrateRoot(host, ui);
+      unmount = () => root.unmount();
     });
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();

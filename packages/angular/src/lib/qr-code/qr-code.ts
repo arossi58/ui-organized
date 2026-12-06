@@ -84,15 +84,14 @@ const DEFAULT_PIXEL_SIZE = 10;
     </svg>
     @if (overlay(); as template) {
       <!--
-        No id, matching Ark React. zag 1.43.3 gives this part one so that its
-        getDataUrl can composite the logo into the exported PNG, and the older
-        machine React bundles does not — see the allowance in the parity case.
-        The download below rasterises the frame alone in every library.
+        The id is how download() finds the logo to composite into the PNG, as
+        zag's getDataUrl finds it in the other three.
       -->
       <div
         data-scope="qr-code"
         data-part="overlay"
         class="qr-code__overlay"
+        [id]="partId('overlay')"
         [attr.style]="OVERLAY_STYLE"
       >
         <ng-container [ngTemplateOutlet]="template" />
@@ -192,7 +191,8 @@ export class UioQrCode extends UioPart {
   );
 
   /**
-   * Rasterise the frame and hand it to the browser as a download.
+   * Rasterise the frame, with the overlay's logo drawn into it, and hand it to
+   * the browser as a download.
    *
    * The SVG is serialised, drawn into a canvas at device-pixel resolution and
    * exported as a PNG — the same route `@zag-js/dom-query`'s `getDataUrl` takes,
@@ -203,11 +203,15 @@ export class UioQrCode extends UioPart {
    * Everything after `image.onload` is one frame later, which is why this is not
    * a signal: there is no rendered state to hold, only a side effect.
    */
-  download(): void {
-    const frame = this.host.nativeElement.querySelector("svg");
+  async download(): Promise<void> {
+    const frame = this.host.nativeElement.querySelector<SVGSVGElement>(
+      '[data-scope="qr-code"][data-part="frame"]',
+    );
     if (!frame) return;
     const box = frame.getBoundingClientRect();
-    const source = new XMLSerializer().serializeToString(frame);
+    const overlay = this.document.getElementById(this.partId("overlay"));
+    const drawn = (overlay && (await withOverlay(frame, overlay))) ?? frame;
+    const source = new XMLSerializer().serializeToString(drawn);
     const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(source)}`;
 
     const ratio = this.document.defaultView?.devicePixelRatio || 1;
@@ -231,4 +235,99 @@ export class UioQrCode extends UioPart {
     };
     image.src = svgUrl;
   }
+}
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+/**
+ * A copy of `frame` with the overlay's logo drawn over the spot it covers, or
+ * null when there is nothing drawable in it (the PNG is then the code alone).
+ *
+ * zag 1.49's qr-code `getDataUrl`, ported: the logo is the overlay's `<img>` or
+ * `<svg>`, placed by the two elements' on-screen boxes scaled into the frame's
+ * viewBox, over a rect in the overlay's outline colour (or its background, when
+ * it has no outline) so the code's modules do not show through around it.
+ */
+async function withOverlay(
+  frame: SVGSVGElement,
+  overlay: HTMLElement,
+): Promise<SVGSVGElement | null> {
+  const frameBox = frame.getBoundingClientRect();
+  const overlayBox = overlay.getBoundingClientRect();
+  const href = frameBox.width && overlayBox.width ? await overlayHref(overlay) : null;
+  if (!href) return null;
+
+  const viewBox = frame.viewBox.baseVal;
+  const sx = (viewBox.width || frameBox.width) / frameBox.width;
+  const sy = (viewBox.height || frameBox.height) / frameBox.height;
+  const x = (overlayBox.left - frameBox.left) * sx;
+  const y = (overlayBox.top - frameBox.top) * sy;
+  const w = overlayBox.width * sx;
+  const h = overlayBox.height * sy;
+  const style = (overlay.ownerDocument.defaultView ?? window).getComputedStyle(overlay);
+  const pad = style.outlineStyle === "none" ? 0 : (parseFloat(style.outlineWidth) || 0) * sx;
+
+  const clone = frame.cloneNode(true) as SVGSVGElement;
+  clone.querySelectorAll("foreignObject").forEach((node) => node.remove());
+  const fill = pad ? style.outlineColor : style.backgroundColor;
+  if (pad || (fill && fill !== "transparent" && fill !== "rgba(0, 0, 0, 0)")) {
+    const rect = clone.ownerDocument.createElementNS(SVG_NS, "rect");
+    rect.setAttribute("x", String(x - pad));
+    rect.setAttribute("y", String(y - pad));
+    rect.setAttribute("width", String(w + pad * 2));
+    rect.setAttribute("height", String(h + pad * 2));
+    rect.setAttribute("fill", fill);
+    clone.appendChild(rect);
+  }
+  const image = clone.ownerDocument.createElementNS(SVG_NS, "image");
+  image.setAttribute("href", href);
+  image.setAttribute("x", String(x));
+  image.setAttribute("y", String(y));
+  image.setAttribute("width", String(w));
+  image.setAttribute("height", String(h));
+  clone.appendChild(image);
+  return clone;
+}
+
+/** The logo as a URL an SVG `<image>` can load once serialised, or null. */
+async function overlayHref(overlay: HTMLElement): Promise<string | null> {
+  const img =
+    overlay.localName === "img" ? (overlay as HTMLImageElement) : overlay.querySelector("img");
+  if (img) {
+    const src = img.currentSrc || img.src;
+    if (!src) return null;
+    if (src.startsWith("data:")) return src;
+    try {
+      return await imageToDataUrl(overlay.ownerDocument, src);
+    } catch {
+      return null;
+    }
+  }
+  const svg = overlay.localName === "svg" ? overlay : overlay.querySelector("svg");
+  if (!svg) return null;
+  const clone = svg.cloneNode(true) as Element;
+  clone.setAttribute("xmlns", SVG_NS);
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(clone))}`;
+}
+
+/** An image URL inlined as a data URL, because a serialised SVG cannot fetch. */
+function imageToDataUrl(doc: Document, src: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new (doc.defaultView ?? window).Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      const canvas = doc.createElement("canvas");
+      canvas.width = img.naturalWidth || img.width;
+      canvas.height = img.naturalHeight || img.height;
+      const context = canvas.getContext("2d");
+      if (!canvas.width || !context) {
+        reject(new Error("the logo has no size"));
+        return;
+      }
+      context.drawImage(img, 0, 0);
+      resolve(canvas.toDataURL());
+    };
+    img.onerror = () => reject(new Error("the logo did not load"));
+    img.src = src;
+  });
 }

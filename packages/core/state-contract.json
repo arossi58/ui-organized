@@ -1037,7 +1037,11 @@
       "runtime": []
     },
     "Navigation": {
-      "attributes": {},
+      "attributes": {
+        "aria-disabled": [
+          "true"
+        ]
+      },
       "classes": [
         "nav-item",
         "nav-item--collapsed",
@@ -1733,7 +1737,8 @@
     "Tour": {
       "attributes": {
         "data-type": [
-          "dialog"
+          "dialog",
+          "tooltip"
         ],
         "hidden": []
       },
@@ -1758,6 +1763,7 @@
         "tour__title"
       ],
       "runtime": [
+        "--tour-document-height",
         "--tour-layer"
       ]
     },

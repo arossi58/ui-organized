@@ -21,6 +21,7 @@ const props = withDefaults(defineProps<TagProps>(), {
   dot: false,
   removable: false,
   iconPosition: "left",
+  removeLabel: "Remove",
 });
 const emit = defineEmits<{ remove: [event: MouseEvent] }>();
 const attrs = useAttrs();

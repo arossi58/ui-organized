@@ -56,3 +56,16 @@ svg[data-size] {
 .parity-tall {
   height: 120px;
 }
+
+/**
+ * The `TourAnchored` page: two tour targets with a spacer between them taller
+ * than any window, so the second can only be reached by scrolling.
+ */
+.parity-tour-target {
+  width: 160px;
+  height: 40px;
+  margin: 40px;
+}
+.parity-tour-spacer {
+  height: 2000px;
+}

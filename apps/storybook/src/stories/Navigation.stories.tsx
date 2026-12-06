@@ -303,6 +303,44 @@ export const SidebarNav: Story = {
   ),
 };
 
+/* ─── Links ──────────────────────────────────────────────────────────────────── */
+
+/**
+ * Rows given an `href` are real links, so a reader can open a page in a new tab
+ * or copy its address. An item showing its sub-list stays a button, because a
+ * click opens the list; its sub-items are the links. Disabled, a link keeps its
+ * place and loses its `href`.
+ */
+export const Links: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<NavItem label="Home" icon="house" href="/" />
+<NavItem label="Dashboard" icon="grid-2x2" selected defaultExpanded>
+  <NavSubItem label="Overview" href="/dashboard" selected />
+  <NavSubItem label="Activity" href="/dashboard/activity" />
+</NavItem>
+<NavItem label="Messages" icon="mail" href="/messages" />
+<NavItem label="Archived" icon="bookmark" href="/archived" disabled />
+`.trim(),
+      },
+    },
+  },
+  // Hash links, so following one leaves the story where it is.
+  render: () => (
+    <>
+      <NavItem label="Home" icon="house" href="#home" />
+      <NavItem label="Dashboard" icon="grid-2x2" selected defaultExpanded>
+        <NavSubItem label="Overview" href="#dashboard" selected />
+        <NavSubItem label="Activity" href="#activity" />
+      </NavItem>
+      <NavItem label="Messages" icon="mail" href="#messages" />
+      <NavItem label="Archived" icon="bookmark" href="#archived" disabled />
+    </>
+  ),
+};
+
 /* ─── Full Sidebar container ─────────────────────────────────────────────────── */
 
 /** Full-height host so the sidebar's logo/nav/footer regions lay out correctly. */

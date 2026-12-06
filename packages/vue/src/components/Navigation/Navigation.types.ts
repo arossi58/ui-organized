@@ -45,6 +45,21 @@ export interface NavItemProps {
   expanded?: boolean;
   /** Initial expanded state for uncontrolled usage. @default false */
   defaultExpanded?: boolean;
+  /**
+   * Render the row as a real `<a href>`, so the page can be opened in a new
+   * tab, bookmarked or copied. Disabled, the link drops its `href` and is
+   * marked `aria-disabled`. With Vue Router, keep the `href` and, in `@click`,
+   * call `preventDefault()` and `router.push()` for a plain click (one with no
+   * modifier key), so a new tab still opens the page.
+   *
+   * An item showing its sub-list stays a button, because a click opens the
+   * list. On a collapsed rail, where the list is hidden, it is the link.
+   */
+  href?: string;
+  /** Passed to the anchor when `href` is set. */
+  target?: string;
+  /** Passed to the anchor when `href` is set. */
+  rel?: string;
 }
 
 export interface NavSubItemProps {
@@ -61,4 +76,16 @@ export interface NavSubItemProps {
   collapsed?: boolean;
   /** Disables the button. */
   disabled?: boolean;
+  /**
+   * Render the row as a real `<a href>`, so the page can be opened in a new
+   * tab, bookmarked or copied. Disabled, the link drops its `href` and is
+   * marked `aria-disabled`. With Vue Router, keep the `href` and, in `@click`,
+   * call `preventDefault()` and `router.push()` for a plain click (one with no
+   * modifier key), so a new tab still opens the page.
+   */
+  href?: string;
+  /** Passed to the anchor when `href` is set. */
+  target?: string;
+  /** Passed to the anchor when `href` is set. */
+  rel?: string;
 }

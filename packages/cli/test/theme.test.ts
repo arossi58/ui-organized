@@ -138,6 +138,23 @@ describe("uiorg theme, per library", () => {
     expect(existsSync(join(root, "src", "icons.ts"))).toBe(false);
   });
 
+  /**
+   * Unpinned, the token baseline reads the page as dark, so a light theme's
+   * inverse sections came out light-on-light. The step comes straight after
+   * the stylesheets, and names the page Vite serves.
+   */
+  it("Vue: pins the theme's default mode on index.html, after the stylesheets", async () => {
+    app("vue");
+    writeFileSync(join(root, "index.html"), "<!doctype html>");
+    expect(await theme()).toBe(0);
+    const text = stdout();
+    expect(text).toContain(
+      "2. Pin the theme's default mode on your page's root element, in index.html:",
+    );
+    expect(text).toContain('      <html lang="en" data-theme="light">');
+    expect(text).toContain("document.documentElement.setAttribute('data-theme', 'dark')");
+  });
+
   it("Vue: leaves icons.ts out of the plan, not just off the disk", async () => {
     app("vue");
     expect(await theme("--check")).toBe(0);
@@ -181,6 +198,10 @@ describe("uiorg theme, per library", () => {
     expect(text).toContain("provideIconConfig({");
     expect(text).toContain("  library: 'lucide',");
     expect(text).toContain("  strokeAdjustment: false,");
+    expect(text).toContain(
+      "Pin the theme's default mode on your page's root element, in src/index.html:",
+    );
+    expect(text).toContain('      <html lang="en" data-theme="light">');
     expect(existsSync(join(root, "src", "icons.ts"))).toBe(false);
   });
 
@@ -241,5 +262,38 @@ describe("uiorg theme findings", () => {
     expect(stdout()).toContain("! Applying anyway (--force)");
     expect(stdout()).not.toContain("Not applied");
     expect(existsSync(join(root, "src", "styles", "theme.css"))).toBe(true);
+  });
+});
+
+describe("uiorg theme, the mode step", () => {
+  /** The fixture bundle, unzipped, with its theme.css header saying `mode`. */
+  function bundleWithMode(mode: string): string {
+    const bundle = join(root, "bundle");
+    mkdirSync(bundle);
+    for (const entry of readZip(readFileSync(FIXTURE)))
+      writeFileSync(join(bundle, entry.name), entry.data);
+    const css = join(bundle, "theme.css");
+    writeFileSync(
+      css,
+      readFileSync(css, "utf8").replace(/Default mode: \w+\./, `Default mode: ${mode}.`),
+    );
+    return bundle;
+  }
+
+  it("pins a dark theme dark", async () => {
+    app("react");
+    expect(await run(["theme", bundleWithMode("dark"), "--cwd", root, "--offline"])).toBe(0);
+    const text = stdout();
+    expect(text).toContain('<html lang="en" data-theme="dark">');
+    expect(text).toContain("document.documentElement.setAttribute('data-theme', 'light')");
+  });
+
+  it("leaves a theme that follows the system setting unpinned", async () => {
+    app("svelte");
+    const bundle = bundleWithMode("system (follows prefers-color-scheme)");
+    expect(await run(["theme", bundle, "--cwd", root, "--offline"])).toBe(0);
+    const text = stdout();
+    expect(text).toContain("Leave data-theme off your page's root element (index.html)");
+    expect(text).not.toContain('data-theme="light"');
   });
 });

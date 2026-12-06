@@ -21,29 +21,6 @@ const surface = part("floating-panel", "positioner");
 const content = part("floating-panel", "content");
 const CLOSE = part("floating-panel", "close-trigger");
 
-/**
- * The one attribute the four libraries cannot agree on after a panel closes.
- *
- * zag keeps a stack of open panels and reports the top one. In 1.41.2 — the
- * machine `@ark-ui/react` bundles — a panel that closes stays marked
- * `data-topmost`, because nothing recomputes the flag on the way down; in
- * 1.43.3, which `@ark-ui/svelte` and `@ark-ui/vue` bundle, it is popped off the
- * stack and comes back `data-behind`. Both are defensible and the newer one is
- * the better answer; neither is a port's doing, and Angular follows React
- * because React is what it is compared against.
- *
- * Invisible, and the gate re-checks that on every run: `FloatingPanel.css`
- * selects on `[data-dragging]` and nothing else, so no rule reads either
- * attribute. Remove this once Ark React ships the newer machine.
- */
-const TOPMOST_SKEW =
-  "zag 1.41.2 (Ark React's) leaves data-topmost on a panel that has closed; " +
-  "zag 1.43.3 (Ark Svelte's and Ark Vue's) pops it off the panel stack and " +
-  "writes data-behind instead. The difference is upstream — no port did this — " +
-  "and FloatingPanel.css selects on [data-dragging] alone, so nothing renders " +
-  "differently either way. Angular follows React, which is the reference. " +
-  "Remove once Ark React ships the newer machine.";
-
 /** Open by clicking, and wait until the panel says it is open. */
 const openViaTrigger: Step[] = [
   { do: "click", target: part("floating-panel", "trigger") },
@@ -113,17 +90,6 @@ const scenarios: BrowserScenario[] = [
       { do: "wait", target: `${content}[data-state="closed"][hidden]` },
     ],
     regions: ["#mount", surface],
-    stylesheets: ["FloatingPanel/FloatingPanel.css"],
-    allow: [
-      {
-        attribute: "data-topmost",
-        reason: TOPMOST_SKEW,
-      },
-      {
-        attribute: "data-behind",
-        reason: TOPMOST_SKEW,
-      },
-    ],
     /**
      * Not `hidden`: `.floating-panel__content` declares `display: flex`, which
      * overrides the `hidden` attribute the machine puts on it, so a closed panel
@@ -154,11 +120,6 @@ const scenarios: BrowserScenario[] = [
       { do: "wait", target: `${content}[data-state="closed"][hidden]` },
     ],
     regions: ["#mount", surface],
-    stylesheets: ["FloatingPanel/FloatingPanel.css"],
-    allow: [
-      { attribute: "data-topmost", reason: TOPMOST_SKEW },
-      { attribute: "data-behind", reason: TOPMOST_SKEW },
-    ],
     visibilityMatches: [content],
   },
   {

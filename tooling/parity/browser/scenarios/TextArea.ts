@@ -1,4 +1,4 @@
-import { ARK_ERROR_TEXT_SKEW, staticScenarios, type BrowserScenario } from "./scenario.js";
+import { staticScenarios, type BrowserScenario } from "./scenario.js";
 
 const scenarios: BrowserScenario[] = staticScenarios("TextArea", [
   { name: "default" },
@@ -8,7 +8,6 @@ const scenarios: BrowserScenario[] = staticScenarios("TextArea", [
   {
     name: "error message",
     props: { label: "Bio", error: "Too long" },
-    skip: ARK_ERROR_TEXT_SKEW,
   },
   // data-resize is what the stylesheet turns into a `resize` rule, so all four
   // have to spell it the same way.

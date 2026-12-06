@@ -139,7 +139,8 @@ export class UioFloatingPanelClose extends UioPart {
  * one on the content *and* the header. With one panel that reduces to "open",
  * and both attributes are emitted rather than only the true one, because
  * `dataAttr(!isTopmost)` is what the other three libraries render and the
- * stylesheet is shared.
+ * stylesheet is shared. A closed panel is `data-behind`: zag 1.49 takes it off
+ * the stack on the way out.
  *
  * ── The panel's geometry is not part of the compared contract ───────────────
  *
@@ -281,18 +282,18 @@ export class UioFloatingPanel implements OnInit, OnDestroy {
   protected readonly state = computed(() => (this.open() ? "open" : "closed"));
 
   /**
-   * Whether this is the panel on top, and why it is a latch rather than `open()`.
+   * Whether this is the panel on top.
    *
    * zag keeps a stack of panels so several can overlap, pushes onto it when one
-   * opens, and never recomputes `isTopmost` on the way down — so a panel that has
-   * been opened once keeps `data-topmost` after it closes, and one that never has
-   * carries `data-behind` instead. With a single panel that reduces to "has this
-   * ever been open", which is what this is. Both attributes are emitted rather
-   * than only the true one, because `dataAttr(!isTopmost)` is what the other
-   * three libraries render.
+   * opens and takes it off when it closes, and recomputes `isTopmost` both ways.
+   * With a single panel that reduces to "open as last applied". (zag 1.41 never
+   * recomputed it on the way down, so a panel opened once kept `data-topmost`
+   * after closing; 1.49 does not.) Both attributes are emitted rather than only
+   * the true one, because `dataAttr(!isTopmost)` is what the other three
+   * libraries render.
    */
-  private readonly opened = signal(false);
-  protected readonly topmost = this.opened.asReadonly();
+  private readonly onStack = signal(false);
+  protected readonly topmost = this.onStack.asReadonly();
 
   /** zag's `canDrag` / `canResize`, which the two grab areas report as `data-disabled`. */
   protected readonly canDrag = computed(() => this.draggable() && !this.disabled());
@@ -425,7 +426,7 @@ export class UioFloatingPanel implements OnInit, OnDestroy {
     if (open === this.applied) return;
     const transition = !first;
     this.applied = open;
-    if (open) this.opened.set(true);
+    this.onStack.set(open);
     this.surfaceView?.detectChanges();
     const ref = this.overlayRef;
     if (!ref) return;

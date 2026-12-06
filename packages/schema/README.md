@@ -18,6 +18,9 @@ import { DtcgDocumentSchema } from "@ui-organized/schema";
 const result = DtcgDocumentSchema.safeParse(JSON.parse(rawTokensJson));
 ```
 
+The schemas are Zod 4 schemas (Zod 3 before 4.0.0). When parsing fails,
+`result.error.issues` lists what failed.
+
 ## Deprecated: the legacy theme config
 
 `themeConfigSchema` and `validateConfig` describe the old theme config

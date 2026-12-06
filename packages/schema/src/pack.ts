@@ -1,4 +1,4 @@
-import type { ZodTypeAny } from "zod";
+import type { ZodType } from "zod";
 import type { DtcgGroup } from "./dtcg.js";
 import type { GeneratorRecipe } from "./project.js";
 
@@ -38,7 +38,7 @@ export interface Generator {
   id: string;
   name: string;
   /** Validates this generator's inputs (pack-owned). */
-  inputSchema: ZodTypeAny;
+  inputSchema: ZodType;
   run(inputs: unknown, ctx: GeneratorContext): GeneratorOutput;
 }
 
@@ -46,6 +46,6 @@ export interface GeneratorPack {
   id: string;
   name: string;
   /** Validates the pack-owned opinionated config (`PackInstance.config`). */
-  configSchema: ZodTypeAny;
+  configSchema: ZodType;
   generators: Generator[];
 }

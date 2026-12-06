@@ -24,6 +24,16 @@ describe("CollapsibleTrigger asChild", () => {
     expect(trigger(container, "projected").textContent?.trim()).toBe("Show more");
   });
 
+  /**
+   * The usual Svelte spelling: the element's own class, then the props. The
+   * trigger passed `class: undefined` to Ark when it was given none, so the
+   * spread wiped the class out.
+   */
+  it("keeps the projected element's own class when the props are spread after it", () => {
+    const { container } = render(Fixture);
+    expect([...trigger(container, "spread-after-class").classList]).toEqual(["own-trigger"]);
+  });
+
   it("keeps its own classes when it renders its own button", () => {
     const { container } = render(Fixture);
     expect([...trigger(container, "own").classList]).toEqual([

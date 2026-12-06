@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type ConsoleMessage, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -60,8 +60,23 @@ async function run(page: Page, framework: Framework, scenario: BrowserScenario):
   const errors: Error[] = [];
   const onError = (error: Error) => errors.push(error);
   page.on("pageerror", onError);
+  const logged: string[] = [];
+  const onConsole = (message: ConsoleMessage) => {
+    if (message.type() === "error" || message.type() === "warning")
+      logged.push(`${message.type()}: ${message.text()}`);
+  };
+  page.on("console", onConsole);
 
   await mountScenario(page, framework, scenario);
+
+  for (const { selector, name, value } of scenario.attributes ?? []) {
+    const actual = await page
+      .locator(selector)
+      .first()
+      .getAttribute(name, { timeout: 5_000 })
+      .catch(() => `${selector} not found`);
+    expect.soft(actual, `${framework}: ${selector} [${name}]`).toBe(value);
+  }
 
   for (const selector of scenario.hidden ?? []) {
     await expect
@@ -75,7 +90,10 @@ async function run(page: Page, framework: Framework, scenario: BrowserScenario):
   }
 
   page.off("pageerror", onError);
+  page.off("console", onConsole);
   expect(errors.map(String), `${framework} logged a page error`).toEqual([]);
+  if (scenario.cleanConsole)
+    expect.soft(logged, `${framework} logged to the console`).toEqual([]);
 
   const html = await page.evaluate(() => {
     /**
@@ -129,13 +147,25 @@ async function run(page: Page, framework: Framework, scenario: BrowserScenario):
      * property, so their markup stays empty as the reader types. Serialised as
      * is, PromptInput's typed text is a difference no reader could see, and the
      * value itself is compared nowhere. On a clone, so the page is left alone.
+     *
+     * And a live announcer goes last among its siblings. zag appends its
+     * `[data-live-announcer]` regions to a component's root at runtime, outside
+     * the renderer's knowledge, so where they end up next to an element the
+     * framework inserts later (a combobox's hidden input, say) is the
+     * renderer's habit: React appends after them, Svelte and Vue insert before
+     * an anchor that precedes them. Their presence and attributes are still
+     * compared; only that order is not.
      */
     const serialise = (el: Element) => {
       const live = el.querySelectorAll("textarea");
-      if (live.length === 0) return el.outerHTML;
+      const announcers = el.querySelectorAll("[data-live-announcer]");
+      if (live.length === 0 && announcers.length === 0) return el.outerHTML;
       const copy = el.cloneNode(true) as Element;
       copy.querySelectorAll("textarea").forEach((textarea, i) => {
         textarea.textContent = live[i]?.value ?? "";
+      });
+      copy.querySelectorAll("[data-live-announcer]").forEach((announcer) => {
+        announcer.parentElement?.append(announcer);
       });
       return copy.outerHTML;
     };
@@ -431,5 +461,205 @@ test("rtl: surfaces land where their side says in every library", async ({ page 
     expect(box.bottom, `${framework}: the toast sits in the bottom half`).toBeGreaterThan(
       box.height / 2,
     );
+  }
+});
+
+/**
+ * Where a tour is drawn over a page taller than the window, which no attribute
+ * records: the spotlight over its target, the card beside it on the side it
+ * reports, the target usable through the cutout, and the rest of the window
+ * dimmed, before and after a step scrolls the page.
+ *
+ * Two findings from consumer testing, both invisible to the contract. In React,
+ * Svelte and Vue the backdrop is absolutely positioned with `inset: 0`, which
+ * spans only the first window of the page, so a step that scrolled to a target
+ * further down left the screen undimmed. Angular placed no card at all: every
+ * step was centred, and the spotlight never left the top-left corner.
+ *
+ * Then the last step's default row ends with Done, which closes the tour; it
+ * used to end on a disabled Next.
+ *
+ * Imported nowhere else and filtered by nothing, like the stacking tests, so it
+ * runs on every run.
+ */
+const TOUR_ANCHORED: BrowserScenario = {
+  component: "TourAnchored",
+  name: "anchored",
+  props: {},
+  steps: [
+    { do: "click", target: "#start" },
+    { do: "wait", target: '[data-scope="tour"][data-part="content"][data-step="first"]' },
+  ],
+  regions: [],
+};
+
+interface TourGeometry {
+  side: string | null;
+  target: DOMRect;
+  spotlight: DOMRect | null;
+  card: DOMRect;
+  viewport: { width: number; height: number };
+  /** What a press lands on at the card's centre, the target's, and two window corners. */
+  hits: { card: boolean; target: boolean; corners: boolean[] };
+}
+
+/** Measured in the page; `null` while any of the parts is missing. */
+function tourGeometry(targetId: string): TourGeometry | null {
+  const part = (name: string) =>
+    document.querySelector<HTMLElement>(`[data-scope="tour"][data-part="${name}"]`);
+  const target = document.getElementById(targetId);
+  const content = part("content");
+  const spotlight = part("spotlight");
+  const backdrop = part("backdrop");
+  if (!target || !content || !backdrop || content.hidden) return null;
+  const rect = (el: Element) => el.getBoundingClientRect().toJSON() as DOMRect;
+  const at = (x: number, y: number) => document.elementFromPoint(x, y);
+  const centre = (r: DOMRect) => at(r.x + r.width / 2, r.y + r.height / 2);
+  const card = rect(content);
+  const box = rect(target);
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  return {
+    side: content.getAttribute("data-side"),
+    target: box,
+    spotlight: spotlight && !spotlight.hidden ? rect(spotlight) : null,
+    card,
+    viewport: { width: w, height: h },
+    hits: {
+      card: content.contains(centre(card)),
+      target: target.contains(centre(box)),
+      corners: [at(4, 4), at(w - 4, h - 4)].map((hit) => hit === backdrop),
+    },
+  };
+}
+
+/** Every way `geometry` can be wrong for a step placed on `side`, as messages. */
+function tourProblems(geometry: TourGeometry, side: "top" | "bottom"): string[] {
+  const { target, spotlight, card, viewport, hits } = geometry;
+  const problems: string[] = [];
+  const near = (a: number, b: number) => Math.abs(a - b) <= 1;
+  if (!spotlight) problems.push("no spotlight");
+  else if (
+    !near(spotlight.x, target.x - 10) ||
+    !near(spotlight.y, target.y - 10) ||
+    !near(spotlight.width, target.width + 20) ||
+    !near(spotlight.height, target.height + 20)
+  )
+    problems.push(`spotlight ${JSON.stringify(spotlight)} is not over ${JSON.stringify(target)}`);
+  if (geometry.side !== side) problems.push(`data-side is ${geometry.side}, not ${side}`);
+  if (spotlight) {
+    const gap = side === "bottom" ? card.y - (spotlight.y + spotlight.height) : spotlight.y - (card.y + card.height);
+    if (gap < -1 || gap > 40) problems.push(`the card is ${gap}px from the spotlight's ${side}`);
+    if (card.x >= spotlight.x + spotlight.width || card.x + card.width <= spotlight.x)
+      problems.push("the card is not beside the target");
+  }
+  if (card.y < -1 || card.y + card.height > viewport.height + 1) problems.push("the card is off screen");
+  if (!hits.card) problems.push("the card's centre is covered");
+  if (!hits.target) problems.push("the target cannot be pressed through the cutout");
+  if (!hits.corners.every(Boolean)) problems.push(`the window is not dimmed at its corners: ${hits.corners}`);
+  return problems;
+}
+
+test("a tour follows its target down a long page in every library", async ({ page }) => {
+  const content = page.locator('[data-scope="tour"][data-part="content"]');
+  /**
+   * Re-measured until the geometry is right or time runs out, because zag
+   * places the card a frame after the step shows and Angular after its own
+   * measure; a card still moving on the first read is not a failure.
+   */
+  const settle = async (framework: Framework, targetId: string, side: "top" | "bottom") => {
+    let problems = ["never showed"];
+    const deadline = Date.now() + 5_000;
+    while (Date.now() < deadline) {
+      const geometry = await page.evaluate(tourGeometry, targetId);
+      problems = geometry ? tourProblems(geometry, side) : ["never showed"];
+      if (problems.length === 0) break;
+      await page.waitForTimeout(100);
+    }
+    expect.soft(problems, `${framework}: ${targetId}`).toEqual([]);
+  };
+
+  for (const framework of FRAMEWORKS) {
+    await mountScenario(page, framework, TOUR_ANCHORED);
+    await settle(framework, "tour-first", "bottom");
+
+    await content.getByRole("button", { name: "Next", exact: true }).click();
+    await page.locator('[data-scope="tour"][data-part="content"][data-step="second"]').waitFor();
+    expect
+      .soft(
+        await page.evaluate(() => window.scrollY),
+        `${framework}: stepping to the second target scrolls the page`,
+      )
+      .toBeGreaterThan(1000);
+    await settle(framework, "tour-second", "top");
+
+    const done = content.getByRole("button", { name: "Done", exact: true });
+    await expect.soft(done, `${framework}: the last step ends with Done`).toBeEnabled();
+    if (await done.isVisible()) {
+      await done.click();
+      await expect.soft(content, `${framework}: Done closes the tour`).toBeHidden();
+    }
+  }
+});
+
+/**
+ * Where a sidebar's links go, which the contract cannot see: it compares the
+ * tag and the ARIA and data attributes, not `href`. A NavItem or NavSubItem
+ * given an `href` is an `<a>`, so a reader can open the page in a new tab or
+ * copy its address; disabled, it keeps the tag and loses the `href`. Angular's
+ * sub-items reach the link through data, and its unit test runs under JIT,
+ * which cannot bind the `href` input, so this is where that path is checked.
+ *
+ * Imported nowhere else and filtered by nothing, like the stacking tests, so it
+ * runs on every run.
+ */
+const SIDEBAR_LINKS: BrowserScenario[] = [
+  {
+    component: "Navigation",
+    name: "links",
+    props: {
+      homeProps: { href: "/" },
+      itemProps: { defaultExpanded: true, href: "/reports" },
+      subLinks: true,
+    },
+    steps: [],
+    regions: [],
+  },
+  {
+    component: "Navigation",
+    name: "collapsed item links",
+    props: { defaultCollapsed: true, itemProps: { href: "/reports" } },
+    steps: [],
+    regions: [],
+  },
+  {
+    component: "Navigation",
+    name: "disabled link",
+    props: { homeProps: { href: "/", disabled: true } },
+    steps: [],
+    regions: [],
+  },
+];
+
+function sidebarLinks(): string[] {
+  return [...document.querySelectorAll("#mount .nav-item__trigger, #mount .nav-sub-item")].map(
+    (row) => `${row.tagName.toLowerCase()} ${row.getAttribute("href") ?? "(no href)"}`,
+  );
+}
+
+test("sidebar links carry their href in every library", async ({ page }) => {
+  const expected: Record<string, string[]> = {
+    links: ["a /", "button (no href)", "a /reports/weekly", "a /reports/monthly"],
+    "collapsed item links": ["button (no href)", "a /reports"],
+    // A closed sub-list is still rendered, hidden by its stylesheet.
+    "disabled link": ["a (no href)", "button (no href)", "button (no href)", "button (no href)"],
+  };
+  for (const scenario of SIDEBAR_LINKS) {
+    for (const framework of FRAMEWORKS) {
+      await mountScenario(page, framework, scenario);
+      expect
+        .soft(await page.evaluate(sidebarLinks), `${framework}: ${scenario.name}`)
+        .toEqual(expected[scenario.name]);
+    }
   }
 });

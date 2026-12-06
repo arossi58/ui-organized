@@ -236,6 +236,33 @@ export default [
     },
   },
   {
+    /**
+     * An Angular component draws its own glyphs through `glyph()`. A string on
+     * `uioIcon` is a native icon name, which renders only if the app registered
+     * an icon under exactly that name, and logs a warning otherwise. Clipboard's
+     * copy and check and DateInput's calendar shipped that way, drawing nothing.
+     *
+     * This catches a literal in any template string, a component's `template:`
+     * or a shared one such as `DATE_FIELD_TEMPLATE`: `name="calendar"`, or
+     * `[name]="copied() ? 'check' : 'copy'"` without `glyph(` around it. A
+     * string computed in the class (the table's sort arrow, once) is out of its
+     * reach; the table smoke gate checks that one in a browser.
+     */
+    files: ["packages/angular/src/**/*.ts", "packages/angular-*/src/**/*.ts"],
+    ignores: ["**/*.spec.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "TemplateElement[value.raw=/uioIcon[^>]*(\\sname=\"[a-z]|\\[name\\]=\"(?![^\"]*glyph\\()[^\"]*'[^']+')/]",
+          message:
+            "A component's own icon must be glyph('name'), not a string: Angular reads a string as a native icon name, which draws nothing unless the app registered that exact name. Expose glyph to the template (protected readonly glyph = glyph) and write [name]=\"glyph('…')\".",
+        },
+      ],
+    },
+  },
+  {
     // The adapters never touch Unovis at all: charts-core mounts it for them.
     files: ["packages/react-charts/src/**", "packages/svelte-charts/src/**", "packages/vue-charts/src/**", "packages/angular-charts/src/**"],
     rules: {

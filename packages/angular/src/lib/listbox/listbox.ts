@@ -206,7 +206,8 @@ interface OptionGroup {
         (mousedown)="onItemMouseDown($event)"
         (click)="choose(option, $event)"
       >
-        <div
+        <!-- A <span>, as Ark renders it in the other three libraries. -->
+        <span
           class="listbox__item-text"
           data-scope="listbox"
           data-part="item-text"
@@ -215,7 +216,7 @@ interface OptionGroup {
           [attr.data-disabled]="flag(isDisabled(option))"
         >
           {{ option.label }}
-        </div>
+        </span>
         <div
           class="listbox__item-indicator"
           data-scope="listbox"

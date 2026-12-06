@@ -1,4 +1,4 @@
-import { ARK_ERROR_TEXT_SKEW, part, staticScenarios, type BrowserScenario } from "./scenario.js";
+import { part, staticScenarios, type BrowserScenario } from "./scenario.js";
 
 const SIZES = ["sm", "md", "lg"] as const;
 const INCREMENT = part("number-input", "increment-trigger");
@@ -13,13 +13,11 @@ const scenarios: BrowserScenario[] = [
     {
       name: "error message",
       props: { label: "Quantity", error: "Too low" },
-      skip: ARK_ERROR_TEXT_SKEW,
     },
     { name: "invalid without message", props: { label: "Quantity", error: true } },
     {
       name: "helper hidden by error",
       props: { label: "Q", helperText: "H", error: "Bad" },
-      skip: ARK_ERROR_TEXT_SKEW,
     },
     ...SIZES.map((size) => ({ name: `size/${size}`, props: { size, label: "Q" } })),
     /**

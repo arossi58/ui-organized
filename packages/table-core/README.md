@@ -62,7 +62,8 @@ The three shapes an adapter binds to:
 **In v1:** sorting, client and server filtering, global search, pagination,
 sticky header, pinned columns, toolbar scroll buttons when the columns run off
 the edge, row and range selection including "select N hidden rows", bulk
-actions, row actions, column resize / reorder / visibility, inline editing with
+actions, row actions, column resize / reorder / visibility (`resizable`,
+`reorderable`, `hideableColumns`; each is off by default), inline editing with
 optimistic rollback, a row detail sheet with a dirty guard, card mode below the
 breakpoint, CSV export and TSV clipboard copy, loading / empty / error states,
 and `manual` server mode with infinite scroll.
