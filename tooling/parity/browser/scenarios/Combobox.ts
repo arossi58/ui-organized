@@ -1,4 +1,4 @@
-import { ARK_ERROR_TEXT_SKEW, FRUIT, part, type BrowserScenario } from "./scenario.js";
+import { FRUIT, part, type BrowserScenario } from "./scenario.js";
 
 /**
  * The field chrome, and then the popup.
@@ -18,18 +18,13 @@ import { ARK_ERROR_TEXT_SKEW, FRUIT, part, type BrowserScenario } from "./scenar
  * numbering compares the field on its own terms; the open case below compares
  * the popup properly, once there is one.
  */
-const chrome = (
-  name: string,
-  props: Record<string, unknown>,
-  skip?: { framework: string; reason: string }[],
-): BrowserScenario => ({
+const chrome = (name: string, props: Record<string, unknown>): BrowserScenario => ({
   component: "Combobox",
   name,
   props,
   steps: [],
   regions: ["#mount"],
   exclude: part("combobox", "positioner"),
-  ...(skip ? { skip } : {}),
 });
 
 const scenarios: BrowserScenario[] = [
@@ -38,9 +33,7 @@ const scenarios: BrowserScenario[] = [
   chrome("placeholder", { options: FRUIT, placeholder: "Search" }),
   chrome("required", { options: FRUIT, label: "Fruit", required: true }),
   chrome("helper text", { options: FRUIT, label: "Fruit", helperText: "Type to filter" }),
-  // Compared against React alone: Ark's three Field machines disagree about
-  // which attribute names the error text. See ARK_ERROR_TEXT_SKEW.
-  chrome("error", { options: FRUIT, label: "Fruit", error: "Required" }, ARK_ERROR_TEXT_SKEW),
+  chrome("error", { options: FRUIT, label: "Fruit", error: "Required" }),
   chrome("selected", { options: FRUIT, defaultValue: "b", label: "Fruit" }),
   chrome("disabled", { options: FRUIT, label: "Fruit", disabled: true }),
   ...(["sm", "md", "lg"] as const).map((size) =>

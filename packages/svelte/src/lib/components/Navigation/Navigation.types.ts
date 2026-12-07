@@ -63,6 +63,19 @@ export interface NavItemProps extends Omit<HTMLButtonAttributes, "class" | "chil
   defaultExpanded?: boolean;
   /** Called with the next expanded state whenever the caret is toggled. */
   onExpandedChange?: (expanded: boolean) => void;
+  /**
+   * Render the row as a real `<a href>`, so the page can be opened in a new
+   * tab, bookmarked or copied. Disabled, the link drops its `href` and is
+   * marked `aria-disabled`.
+   *
+   * An item showing its sub-list stays a button, because a click opens the
+   * list. On a collapsed rail, where the list is hidden, it is the link.
+   */
+  href?: string;
+  /** Passed to the anchor when `href` is set. */
+  target?: string;
+  /** Passed to the anchor when `href` is set. */
+  rel?: string;
   class?: string;
 }
 
@@ -78,5 +91,15 @@ export interface NavSubItemProps extends Omit<HTMLButtonAttributes, "class" | "c
    * surrounding `Sidebar` / `NavProvider`; defaults to it.
    */
   collapsed?: boolean;
+  /**
+   * Render the row as a real `<a href>`, so the page can be opened in a new
+   * tab, bookmarked or copied. Disabled, the link drops its `href` and is
+   * marked `aria-disabled`.
+   */
+  href?: string;
+  /** Passed to the anchor when `href` is set. */
+  target?: string;
+  /** Passed to the anchor when `href` is set. */
+  rel?: string;
   class?: string;
 }

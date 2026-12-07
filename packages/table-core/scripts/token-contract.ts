@@ -22,11 +22,13 @@ import { deriveContract } from "../../core/src/contract.js";
 
 const CONTRACT_PATH = "token-contract.json";
 
-const { required } = deriveContract("src");
+const { required, optional } = deriveContract("src");
 const body = {
   $comment:
     "GENERATED — do not edit. Every CSS custom property the ui-organized table stylesheets consume but do not define; a theme must supply all of them. Regenerate with `pnpm --filter @ui-organized/table-core gen:contract`.",
   tokens: required,
+  // Written only when there are some, as core does; see `Contract.optional`.
+  ...(Object.keys(optional).length ? { optional } : {}),
 };
 writeFileSync(CONTRACT_PATH, `${JSON.stringify(body, null, 2)}\n`, "utf8");
 console.log(`✓ ${CONTRACT_PATH} — ${required.length} tokens a theme must supply`);

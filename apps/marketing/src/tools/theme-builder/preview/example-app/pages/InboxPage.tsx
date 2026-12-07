@@ -35,6 +35,7 @@ import {
   Item,
   ItemGroup,
   Kbd,
+  Marker,
   Menu,
   MenuCheckboxItem,
   MenuContent,
@@ -45,6 +46,7 @@ import {
   MenuRadioItem,
   MenuSeparator,
   MenuTrigger,
+  MessageScroller,
   PageHeader,
   Popover,
   PopoverContent,
@@ -652,20 +654,12 @@ function Thread({
   const sent = useRef(0);
   const composerRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const endRef = useRef<HTMLDivElement>(null);
   const timers = useRef(new Set<number>());
 
   useEffect(() => {
     const live = timers.current;
     return () => live.forEach((t) => window.clearInterval(t));
   }, []);
-
-  // The newest message is the one to read: keep the thread scrolled to it.
-  // The viewport is scrolled directly, so nothing outside the pane moves.
-  useEffect(() => {
-    const viewport = endRef.current?.closest<HTMLElement>(".scroll-area__viewport");
-    if (viewport) viewport.scrollTop = viewport.scrollHeight;
-  }, [ticket.entries.length, sending]);
 
   // TextArea is a function component without a forwarded ref, so the field is
   // found inside the composer instead.
@@ -928,13 +922,14 @@ function Thread({
         </div>
       </header>
 
-      <ScrollArea className={styles.messages}>
-        <ol className={styles.entries} aria-label={`Conversation with ${customer.name}`}>
+      <MessageScroller className={styles.messages} label={`Conversation with ${customer.name}`}>
+        <ol className={styles.entries}>
           {ticket.entries.map((entry) =>
             entry.type === "event" ? (
-              <li key={entry.id} className={styles.event}>
-                <span>{entry.text}</span>
-                <time dateTime={entry.at}>{threadTime(entry.at)}</time>
+              <li key={entry.id}>
+                <Marker>
+                  {entry.text} · <time dateTime={entry.at}>{threadTime(entry.at)}</time>
+                </Marker>
               </li>
             ) : (
               <MessageEntry
@@ -975,8 +970,7 @@ function Thread({
             </li>
           )}
         </ol>
-        <div ref={endRef} />
-      </ScrollArea>
+      </MessageScroller>
 
       <div ref={composerRef} className={cx(styles.composer, internal && styles.composerInternal)}>
         <TextArea

@@ -18,15 +18,26 @@ import { writeFileSync } from "node:fs";
 // out `@ui-organized/core/contract` (that resolves to dist). It is the same
 // cross-package reach `core`'s own generator already makes to mirror its
 // contract into `packages/react`.
-import { deriveContract } from "../../core/src/contract.js";
+import { CORE_HOOKS, deriveContract } from "../../core/src/contract.js";
 
 const CONTRACT_PATH = "token-contract.json";
 
-const { required } = deriveContract("src");
+// Optional hooks: the blocks' own (BLOCK_HOOKS), and core's SectionHeader type
+// hooks, which the blocks' heading rules read too. A page may set them, no
+// theme has to. Listed apart from the tokens, so the lint gate's diff shows a
+// new one.
+const { required, hooks, optional } = deriveContract("src", {
+  hooks: new RegExp(`^--block-|${CORE_HOOKS.source}`),
+});
 const body = {
   $comment:
     "GENERATED — do not edit. Every CSS custom property the ui-organized block stylesheets consume but do not define; a theme must supply all of them. Regenerate with `pnpm --filter @ui-organized/blocks-core gen:contract`.",
   tokens: required,
+  hooks,
+  // Written only when there are some, as core does; see `Contract.optional`.
+  ...(Object.keys(optional).length ? { optional } : {}),
 };
 writeFileSync(CONTRACT_PATH, `${JSON.stringify(body, null, 2)}\n`, "utf8");
-console.log(`✓ ${CONTRACT_PATH} — ${required.length} tokens a theme must supply`);
+console.log(
+  `✓ ${CONTRACT_PATH} — ${required.length} tokens a theme must supply, ${hooks.length} optional hooks`,
+);

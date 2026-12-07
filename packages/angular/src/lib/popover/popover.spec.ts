@@ -19,7 +19,7 @@ import {
   template: `
     <button uioPopoverTrigger [popover]="popover">Open</button>
     <uio-popover #popover="uioPopover">
-      <div uioPopoverTitle>Title</div>
+      <h2 uioPopoverTitle>Title</h2>
       <div uioPopoverDescription>Description</div>
       <button uioPopoverClose>Close</button>
     </uio-popover>

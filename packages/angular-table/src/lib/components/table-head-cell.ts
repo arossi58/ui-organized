@@ -9,6 +9,7 @@ import {
   metaOf,
   resizeKeyDown,
   stickyPositionOf,
+  tableDirection,
   type RowData,
   type TableHeaderInstance,
   type TableInstance,
@@ -73,12 +74,11 @@ export class UioTableResizeHandle<T extends RowData> extends UioTablePropsHost {
   }
 
   protected onKeyDown(event: KeyboardEvent): void {
-    const action = resizeKeyDown(this.bounds(), {
-      key: event.key,
-      shift: event.shiftKey,
-      ctrl: event.ctrlKey,
-      meta: event.metaKey,
-    });
+    const action = resizeKeyDown(
+      this.bounds(),
+      { key: event.key, shift: event.shiftKey, ctrl: event.ctrlKey, meta: event.metaKey },
+      tableDirection(this.table.table as unknown as TableInstance<T>),
+    );
     if (action.type === "none") return;
     event.preventDefault();
     event.stopPropagation();
@@ -224,7 +224,7 @@ export class UioTableHeadCell<T extends RowData> extends UioTablePropsHost {
   protected readonly interactive = computed(() => this.table.interactive());
   protected readonly editable = computed(() => Boolean(metaOf<T>(this.column().columnDef)?.edit));
   protected readonly sortIcon = computed(() =>
-    this.sorted() === "desc" ? "sort-desc" : "sort-asc",
+    glyph(this.sorted() === "desc" ? "sort-desc" : "sort-asc"),
   );
 
   private readonly focused = computed(() => {
@@ -295,6 +295,7 @@ export class UioTableHeadCell<T extends RowData> extends UioTablePropsHost {
     const side = dropSideAt(
       event.clientX,
       (event.currentTarget as HTMLElement).getBoundingClientRect(),
+      tableDirection(this.table.table as unknown as TableInstance<T>),
     );
     const id = this.column().id;
     if (drag.target !== id || drag.side !== side) {
@@ -309,6 +310,7 @@ export class UioTableHeadCell<T extends RowData> extends UioTablePropsHost {
     const side = dropSideAt(
       event.clientX,
       (event.currentTarget as HTMLElement).getBoundingClientRect(),
+      tableDirection(this.table.table as unknown as TableInstance<T>),
     );
     this.table.reorder.drop(drag.source, this.column().id, side);
     this.table.reorder.setDrag(null);

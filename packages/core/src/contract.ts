@@ -92,6 +92,9 @@ export const RUNTIME_PROVIDED = new Set([
   // Ours, not zag's: CodeBlock writes the widest line number's digit count on
   // its <pre>, and the line-number gutter is sized from it.
   "--code-block-digits",
+  // Ours: React, Svelte and Vue write the document's scroll height on a
+  // tooltip step's backdrop, so it spans the page zag measures its cutout in.
+  "--tour-document-height",
 ]);
 
 // ─── Reading ─────────────────────────────────────────────────────────────────
@@ -120,16 +123,32 @@ export interface Usage {
   bare: number;
 }
 
-/** `var(--name)` / `var(--name, fallback)` → name → how it is referenced. */
+/**
+ * `var(--name)` / `var(--name, fallback)` → name → how it is referenced.
+ *
+ * A fallback runs to the paren that closes its own `var(`, so it may hold a
+ * `calc()` or another `var()`: `var(--block-gutter, clamp(var(--spacing-space-05), …))`.
+ * A `var()` inside a fallback is a usage too, so scanning resumes inside it
+ * rather than after it.
+ */
 export function usages(css: string): Map<string, Usage> {
   const found = new Map<string, Usage>();
-  // The fallback runs to the matching close paren; no nested var() in this codebase.
-  const re = /var\(\s*(--[\w-]+)\s*(?:,\s*([^)]*))?\)/g;
-  for (const [, name, fallback] of css.matchAll(re)) {
-    const usage = found.get(name!) ?? { fallbacks: new Set<string>(), bare: 0 };
-    if (fallback === undefined) usage.bare += 1;
-    else usage.fallbacks.add(fallback.trim());
-    found.set(name!, usage);
+  const re = /var\(\s*(--[\w-]+)\s*(,)?/g;
+  for (let match = re.exec(css); match; match = re.exec(css)) {
+    const name = match[1]!;
+    const usage = found.get(name) ?? { fallbacks: new Set<string>(), bare: 0 };
+    if (match[2] === undefined) {
+      usage.bare += 1;
+    } else {
+      let depth = 1;
+      let end = re.lastIndex;
+      for (; end < css.length && depth > 0; end++) {
+        if (css[end] === "(") depth += 1;
+        else if (css[end] === ")") depth -= 1;
+      }
+      usage.fallbacks.add(css.slice(re.lastIndex, end - 1).trim());
+    }
+    found.set(name, usage);
   }
   return found;
 }
@@ -167,9 +186,37 @@ export interface Contract {
   declared: Set<string>;
   /** The contract: consumed, not self-declared, not supplied at runtime. */
   required: string[];
+  /** Optional hooks: consumed, matching `hooks`, and always with a fallback. */
+  hooks: string[];
+  /**
+   * Optional tokens, each with the token it falls back to: every use is
+   * `var(--name, var(--other))`, and `--other` is itself required.
+   *
+   * This is how the library adds a token to themes already out there. A theme
+   * written before the token existed doesn't define it, and the component
+   * draws `--other`, the value it always drew. Kept out of `required` because
+   * every tool that checks a theme against this file (react-vite, the CLI, at
+   * whatever version a project has) treats a missing `required` token as a
+   * broken theme and stops.
+   */
+  optional: Record<string, string>;
 }
 
-export function deriveContract(dir: string = SRC_DIR): Contract {
+export interface ContractOptions {
+  /**
+   * The package's own optional hooks, such as `/^--block-/`: custom properties
+   * a page *may* set to adjust the library, which its stylesheets always read
+   * with a fallback and never declare, so they inherit from wherever the page
+   * sets them. No theme has to supply them, so they stay out of the contract.
+   * A hook read bare once is a requirement after all, and lands in `required`.
+   */
+  hooks?: RegExp;
+}
+
+export function deriveContract(
+  dir: string = SRC_DIR,
+  { hooks: hookPattern }: ContractOptions = {},
+): Contract {
   // Comments go first: prose is not usage. The overlay stacking rules explain
   // zag's mechanism by quoting `z-index: var(--z-index)` verbatim, and left in
   // place that sentence enters the contract as a token every theme must ship.
@@ -178,18 +225,51 @@ export function deriveContract(dir: string = SRC_DIR): Contract {
     .join("\n");
   const used = usages(css);
   const declared = declarations(css);
-  const required = [...used.keys()]
+  const consumed = [...used.keys()]
     .filter((name) => !declared.has(name) && !RUNTIME_PROVIDED.has(name))
     .sort();
-  return { css, used, declared, required };
+  const isHook = (name: string) => !!hookPattern?.test(name) && used.get(name)!.bare === 0;
+  const hooks = consumed.filter(isHook);
+  const tokens = consumed.filter((name) => !isHook(name));
+  const fallsBackTo = new Map(
+    tokens.flatMap((name) => {
+      const target = tokenFallback(used.get(name)!);
+      return target && target !== name ? [[name, target] as const] : [];
+    }),
+  );
+  // Only onto a token every theme defines. That target is never optional
+  // itself: the `var()` naming it counts as a bare use.
+  const optional = Object.fromEntries(
+    [...fallsBackTo].filter(([, target]) => tokens.includes(target)),
+  );
+  const required = tokens.filter((name) => !(name in optional));
+  return { css, used, declared, required, hooks, optional };
 }
 
+/**
+ * The one token a name always falls back to, or undefined. Never read bare,
+ * and every fallback is the same plain `var(--other)`.
+ */
+function tokenFallback({ bare, fallbacks }: Usage): string | undefined {
+  if (bare > 0 || fallbacks.size !== 1) return undefined;
+  return /^var\(\s*(--[\w-]+)\s*\)$/.exec([...fallbacks][0]!)?.[1];
+}
+
+/**
+ * Core's own optional hooks: SectionHeader's type (`SECTION_HEADER_HOOKS`). A
+ * page may set them and no theme has to, so they are listed apart from the
+ * tokens, under `hooks`.
+ */
+export const CORE_HOOKS = /^--section-header-/;
+
 export function writeContract(): string[] {
-  const { required } = deriveContract();
+  const { required, hooks, optional } = deriveContract(SRC_DIR, { hooks: CORE_HOOKS });
   const body = {
     $comment:
-      "GENERATED — do not edit. Every CSS custom property the ui-organized component stylesheets consume but do not define; a theme must supply all of them. Regenerate with `pnpm --filter @ui-organized/core gen:contract`.",
+      "GENERATED — do not edit. `tokens`: every CSS custom property the ui-organized component stylesheets consume but do not define; a theme must supply all of them. `optional`: tokens a theme may also supply, each with the token the components draw in its place when it doesn't. Regenerate with `pnpm --filter @ui-organized/core gen:contract`.",
     tokens: required,
+    hooks,
+    optional,
   };
   const json = JSON.stringify(body, null, 2) + "\n";
   for (const path of [CONTRACT_PATH, ...MIRROR_PATHS]) writeFileSync(path, json, "utf8");

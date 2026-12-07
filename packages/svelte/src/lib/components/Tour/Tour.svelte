@@ -7,7 +7,12 @@
   import { Tour as ArkTour, useTour, Portal } from "@ark-ui/svelte";
   import { untrack } from "svelte";
   import { clsx } from "clsx";
-  import { tourStyles } from "@ui-organized/core";
+  import {
+    defaultTourActions,
+    observeDocumentHeight,
+    scrollTourTargetIntoView,
+    tourStyles,
+  } from "@ui-organized/core";
   import Button from "../Button/Button.svelte";
   import Icon from "../Icon/Icon.svelte";
   import type { TourProps } from "./Tour.types.js";
@@ -15,11 +20,6 @@
   import { glyph } from "../../icons/glyph.js";
 
   const CLOSE_ICON_SIZE = 16;
-
-  const DEFAULT_ACTIONS = [
-    { label: "Back", action: "prev" as const },
-    { label: "Next", action: "next" as const },
-  ];
 
   let {
     steps,
@@ -32,12 +32,15 @@
     size,
     variant,
     showProgress = true,
+    doneLabel = "Done",
     class: className,
   }: TourProps = $props();
 
   /* Steps carry render data our card reads back; the machine only needs the
      shape it defines. Defaults are filled in here so a caller who writes only
-     `{ id, title, description }` still gets a working Back/Next row.
+     `{ id, title, description }` still gets a working row: Back and Next, or
+     Back and Done on the last step, so the tour can be finished from its own
+     buttons rather than only by closing it.
 
      The machine fills in neither of the documented defaults below. A step with
      no `target` and no `type` makes it throw ("Step <id> has no target or
@@ -48,7 +51,7 @@
     steps.map((step) => ({
       ...step,
       type: step.type ?? (step.target ? "tooltip" : ("dialog" as const)),
-      actions: (step.actions ?? DEFAULT_ACTIONS).map((a) => ({
+      actions: (step.actions ?? defaultTourActions(steps, step.id, doneLabel)).map((a) => ({
         ...a,
         action: a.action ?? ("next" as const),
       })),
@@ -59,11 +62,10 @@
      return value of `useTour`. Every other component (`ColorPicker.Root`,
      `TreeView.Root`, …) extends its `Use*Props` directly.
 
-     Closing is reported from the status, not the step. zag 1.43, which Ark
-     Svelte bundles, stopped clearing the step when a tour is dismissed or
-     skipped (1.41, in Ark React, still does), so `onStepChange` never heard
-     the `null` that TourProps promises, and a caller's state kept a step the
-     tour was no longer showing. */
+     Closing is reported from the status, not the step. Since zag 1.43 the
+     machine no longer clears the step when a tour is dismissed or skipped, so
+     `onStepChange` never heard the `null` that TourProps promises, and a
+     caller's state kept a step the tour was no longer showing. */
   const tour = useTour(() => ({
     steps: machineSteps,
     stepId,
@@ -75,6 +77,7 @@
     preventInteraction,
     closeOnInteractOutside,
     closeOnEscape,
+    scrollToTargetFn: ({ target }) => scrollTourTargetIntoView(target),
   }));
 
   /* The machine's `stepId` is a bindable seeded from the prop *once*, not a
@@ -107,11 +110,36 @@
       }
     });
   });
+
+  /* A tooltip step's backdrop spans the document, the space zag measures its
+     cutout in; see `.tour__backdrop[data-type="tooltip"]` in Tour.css. Kept
+     current while the tour is open, since the page can grow under it.
+
+     The effect reads `open` through a derived, which tells its readers only
+     when the value changes. `tour()` is a new object on every change to the
+     machine, so an effect that read it directly re-ran on each one: it made a
+     new observer about eight times a step, and a ResizeObserver that starts
+     while the browser is still delivering others raised "ResizeObserver loop
+     completed with undelivered notifications" on window. One per opening, like
+     React's and Vue's. */
+  const isOpen = $derived(tour().open);
+  let documentHeight = $state<number | null>(null);
+  $effect(() => {
+    if (!isOpen) return;
+    return observeDocumentHeight((height) => (documentHeight = height));
+  });
+
+  /* The default Done takes Next's place, and its emphasis with it. A caller's
+     own dismiss action keeps the secondary look it always had. */
+  const defaulted = $derived(steps.find((step) => step.id === tour().step?.id)?.actions == null);
 </script>
 
 <ArkTour.Root {tour}>
   <Portal>
-    <ArkTour.Backdrop class="tour__backdrop" />
+    <ArkTour.Backdrop
+      class="tour__backdrop"
+      style={documentHeight == null ? undefined : `--tour-document-height: ${documentHeight}px`}
+    />
     <ArkTour.Spotlight class="tour__spotlight" />
     <!--
       The positioner class must stay a plain string literal — the
@@ -157,7 +185,9 @@
                     -->
                     {#snippet asChild(props)}
                       <Button
-                        intent={action.action === "next" ? "primary" : "secondary"}
+                        intent={action.action === "next" || (defaulted && action.action === "dismiss")
+                          ? "primary"
+                          : "secondary"}
                         {size}
                         type="button"
                         {...props()}

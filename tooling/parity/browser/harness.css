@@ -47,3 +47,25 @@ svg[data-size] {
   width: attr(data-size px, 16px);
   height: attr(data-size px, 16px);
 }
+
+/**
+ * A MessageScroller fills the height it is given. Its fixtures pass this class
+ * (a class, not a style, because each library spells a style prop its own way)
+ * so a dozen messages overflow it and the jump button has somewhere to go.
+ */
+.parity-tall {
+  height: 120px;
+}
+
+/**
+ * The `TourAnchored` page: two tour targets with a spacer between them taller
+ * than any window, so the second can only be reached by scrolling.
+ */
+.parity-tour-target {
+  width: 160px;
+  height: 40px;
+  margin: 40px;
+}
+.parity-tour-spacer {
+  height: 2000px;
+}

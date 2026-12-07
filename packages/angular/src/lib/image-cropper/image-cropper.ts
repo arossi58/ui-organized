@@ -94,11 +94,9 @@ const HANDLE_STYLES: Record<HandlePosition, string> = {
  * ── `fixedCropArea` disables, it does not remove ────────────────────────────
  *
  * The handles stay in the DOM and take `data-disabled`, so the box keeps its
- * shape and its outline. The selection loses its tab stop and gains
- * `aria-disabled="true"` — which is zag 1.41.2's behaviour, the machine Ark React
- * bundles. Newer zag drops the `aria-disabled` and keeps the tab stop, on the
- * grounds that a fixed crop area is still pannable; Angular follows React here
- * because React is what this library is compared against.
+ * shape and its outline. The selection keeps its tab stop and is not
+ * `aria-disabled`, as in zag 1.49: a fixed crop area is still pannable, and the
+ * arrow keys still zoom it.
  */
 @Component({
   selector: "div[uioImageCropper]",
@@ -144,9 +142,8 @@ const HANDLE_STYLES: Record<HandlePosition, string> = {
         aria-roledescription="2d slider"
         aria-valuemin="0"
         [id]="partId('selection')"
-        [attr.tabindex]="fixedCropArea() ? null : 0"
+        tabindex="0"
         [attr.aria-label]="selectionLabel()"
-        [attr.aria-disabled]="fixedCropArea() ? 'true' : null"
         [attr.aria-valuemax]="valueMax()"
         [attr.aria-valuenow]="rounded().x"
         [attr.aria-valuetext]="valueText()"
@@ -578,10 +575,6 @@ export class UioImageCropper extends UioPart {
   }
 
   protected onSelectionKeydown(event: KeyboardEvent): void {
-    if (this.fixedCropArea()) {
-      event.preventDefault();
-      return;
-    }
     if (event.defaultPrevented) return;
 
     const { key, shiftKey, ctrlKey, metaKey, altKey } = event;
@@ -598,6 +591,13 @@ export class UioImageCropper extends UioPart {
 
     const arrows = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
     if (!arrows.includes(key)) return;
+    if (this.fixedCropArea()) {
+      // zag pans the image here, and ignores Alt (there is no crop to resize).
+      // This port does not pan (the image offset stays 0), so the arrow is only
+      // kept from scrolling the page, as it is in the other three.
+      if (!altKey) event.preventDefault();
+      return;
+    }
     event.preventDefault();
 
     const step = ctrlKey || metaKey ? NUDGE_STEP_CTRL : shiftKey ? NUDGE_STEP_SHIFT : NUDGE_STEP;

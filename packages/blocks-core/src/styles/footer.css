@@ -1,7 +1,7 @@
 /*
  * Footer: the brand, the site's links, and a legal row.
  *
- *   footer.block-section.block-footer.block-footer--{variant}
+ *   footer.block-section.block-footer.block-footer--{simple|columns}
  *     div.block-section__inner
  *       div.block-footer__layout
  *         div.block-footer__top                       (if a brand or links)
@@ -19,6 +19,15 @@
  *           p.block-footer__legal
  *           ul.block-footer__list.block-footer__legal-links
  *           div.block-footer__social                  (a slot)
+ *
+ * `inline` has no rows: the same parts are the layout's own items, on one
+ * line that wraps.
+ *
+ *   footer.block-section.block-footer.block-footer--inline
+ *     div.block-section__inner
+ *       div.block-footer__layout
+ *         div.block-footer__logo, nav.block-footer__nav, p.block-footer__legal,
+ *         ul.block-footer__legal-links, div.block-footer__social
  */
 
 .block-footer__layout {
@@ -132,6 +141,26 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-space-02);
+}
+
+/* ─── inline: everything on one row ────────────────────────────────────── */
+
+/* Spread across the row, and wrapping onto more lines when it runs out of
+   room, at any width: there is no breakpoint, so a narrow footer keeps the
+   order and simply wraps. Two classes deep, so it outweighs the md step
+   below. */
+.block-footer--inline .block-footer__layout {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-space-04) var(--spacing-space-06);
+}
+
+/* The social links' push to the end of the legal row would take the row's
+   free space here, and the items before them would bunch at the start. */
+.block-footer--inline .block-footer__social {
+  margin-inline-start: 0;
 }
 
 /* ─── md: the nav beside the brand, the legal row on one line ──────────── */

@@ -97,13 +97,12 @@ describe("UioFloatingPanel", () => {
   });
 
   /**
-   * The latch. zag pushes a panel onto its stack when it opens and never
-   * recomputes the flag on the way down, so a panel that has been opened once
-   * keeps `data-topmost` after it closes — while one that never has carries
-   * `data-behind`. Both attributes are always emitted, because that is what the
-   * shared stylesheet is written against.
+   * zag pushes a panel onto its stack when it opens and, since 1.49, takes it
+   * off when it closes, so `data-topmost` lasts exactly as long as the panel is
+   * open and a closed one carries `data-behind`. Both attributes are always
+   * emitted, because that is what the shared stylesheet is written against.
    */
-  it("keeps data-topmost once it has been opened, and starts data-behind", () => {
+  it("is data-topmost while open, and data-behind before and after", () => {
     const { fixture, trigger, part } = render();
     const content = () => part("content");
     expect(content().hasAttribute("data-topmost")).toBe(false);
@@ -117,8 +116,8 @@ describe("UioFloatingPanel", () => {
     trigger.click();
     fixture.detectChanges();
     expect(content().getAttribute("data-state")).toBe("closed");
-    expect(content().hasAttribute("data-topmost")).toBe(true);
-    expect(content().hasAttribute("data-behind")).toBe(false);
+    expect(content().hasAttribute("data-topmost")).toBe(false);
+    expect(content().hasAttribute("data-behind")).toBe(true);
   });
 
   /**

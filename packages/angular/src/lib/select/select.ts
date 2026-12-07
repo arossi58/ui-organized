@@ -78,8 +78,8 @@ export interface SelectOption {
  * so the field ends up with no accessible name at all.
  *
  * **The hidden `<select>` is the form control.** It is what carries `name`,
- * `required`, `disabled` and `aria-describedby`, and what a plain HTML form
- * submits. The visible trigger is a `role="combobox"` button.
+ * `required` and `disabled`, and what a plain HTML form submits. The visible
+ * trigger is a `role="combobox"` button; both carry `aria-describedby`.
  *
  * **The listbox keeps focus; the option is only named.** Ark drives the popup
  * with `aria-activedescendant`, so `[data-highlighted]` — which is the whole
@@ -196,6 +196,7 @@ export interface SelectOption {
           [attr.aria-invalid]="invalid() ? 'true' : 'false'"
           [attr.aria-required]="required() ? 'true' : 'false'"
           [attr.aria-labelledby]="label() ? field.partId('label') : null"
+          [attr.aria-describedby]="field.describedBy()"
           [attr.aria-controls]="open() ? partId('content') : null"
           [attr.data-placement]="anchored.placement()"
           [attr.data-side]="anchored.side()"
@@ -237,8 +238,9 @@ export interface SelectOption {
       </ng-template>
       <!--
         The control a form actually submits. Ark calls it HiddenSelect; it takes
-        the name, the validation attributes and the field's description, and the
-        visible trigger takes none of them.
+        the name and the validation attributes, which the visible trigger does
+        not. Both take the field's description: Ark 5.40 gave the trigger one
+        too, so the error or helper text is read where focus actually lands.
       -->
       <select
         aria-hidden="true"

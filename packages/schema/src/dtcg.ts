@@ -67,21 +67,17 @@ const hexValue = z
   );
 
 /** Structured DTCG 2025.10 color object. */
-const colorObject = z
-  .object({
-    colorSpace: z.string(),
-    components: z.array(z.union([z.number(), z.literal("none")])),
-    alpha: z.number().min(0).max(1).optional(),
-    hex: z.string().optional(),
-  })
-  .passthrough();
+const colorObject = z.looseObject({
+  colorSpace: z.string(),
+  components: z.array(z.union([z.number(), z.literal("none")])),
+  alpha: z.number().min(0).max(1).optional(),
+  hex: z.string().optional(),
+});
 
 const colorValue = z.union([referenceOrExpression, hexValue, colorObject]);
 
 /** DTCG 2025.10 dimension is `{ value, unit }` with unit px|rem; strings tolerated. */
-const dimensionObject = z
-  .object({ value: z.number(), unit: z.enum(["px", "rem"]) })
-  .passthrough();
+const dimensionObject = z.looseObject({ value: z.number(), unit: z.enum(["px", "rem"]) });
 const dimensionString = z
   .string()
   .regex(
@@ -121,9 +117,7 @@ const fontWeightValue = z.union([
   z.enum(FONT_WEIGHT_KEYWORDS),
 ]);
 
-const durationObject = z
-  .object({ value: z.number(), unit: z.enum(["ms", "s"]) })
-  .passthrough();
+const durationObject = z.looseObject({ value: z.number(), unit: z.enum(["ms", "s"]) });
 const durationString = z
   .string()
   .regex(/^-?(\d+\.?\d*|\.\d+)(ms|s)$/, "Must be a duration like 200ms or 0.2s");
@@ -142,57 +136,47 @@ const lineHeightValue = z.union([referenceOrExpression, z.number(), dimensionStr
 
 const typographyValue = z.union([
   referenceOrExpression,
-  z
-    .object({
-      fontFamily: fontFamilyValue,
-      fontSize: dimensionValue,
-      fontWeight: fontWeightValue,
-      lineHeight: lineHeightValue,
-      letterSpacing: dimensionValue.optional(),
-    })
-    .passthrough(),
+  z.looseObject({
+    fontFamily: fontFamilyValue,
+    fontSize: dimensionValue,
+    fontWeight: fontWeightValue,
+    lineHeight: lineHeightValue,
+    letterSpacing: dimensionValue.optional(),
+  }),
 ]);
 
-const shadowObject = z
-  .object({
-    color: colorValue,
-    offsetX: dimensionValue,
-    offsetY: dimensionValue,
-    blur: dimensionValue,
-    spread: dimensionValue.optional(),
-    inset: z.boolean().optional(),
-  })
-  .passthrough();
+const shadowObject = z.looseObject({
+  color: colorValue,
+  offsetX: dimensionValue,
+  offsetY: dimensionValue,
+  blur: dimensionValue,
+  spread: dimensionValue.optional(),
+  inset: z.boolean().optional(),
+});
 const shadowValue = z.union([referenceOrExpression, shadowObject, z.array(shadowObject)]);
 
 const borderValue = z.union([
   referenceOrExpression,
-  z
-    .object({
-      color: colorValue,
-      width: dimensionValue,
-      style: z.union([referenceOrExpression, z.string()]),
-    })
-    .passthrough(),
+  z.looseObject({
+    color: colorValue,
+    width: dimensionValue,
+    style: z.union([referenceOrExpression, z.string()]),
+  }),
 ]);
 
 const transitionValue = z.union([
   referenceOrExpression,
-  z
-    .object({
-      duration: durationValue,
-      delay: durationValue.optional(),
-      timingFunction: cubicBezierValue,
-    })
-    .passthrough(),
+  z.looseObject({
+    duration: durationValue,
+    delay: durationValue.optional(),
+    timingFunction: cubicBezierValue,
+  }),
 ]);
 
-const gradientStop = z
-  .object({
-    color: colorValue,
-    position: z.union([referenceOrExpression, z.number().min(0).max(1)]),
-  })
-  .passthrough();
+const gradientStop = z.looseObject({
+  color: colorValue,
+  position: z.union([referenceOrExpression, z.number().min(0).max(1)]),
+});
 const gradientValue = z.union([referenceOrExpression, z.array(gradientStop)]);
 
 const STROKE_STYLE_KEYWORDS = [
@@ -208,16 +192,14 @@ const STROKE_STYLE_KEYWORDS = [
 const strokeStyleValue = z.union([
   referenceOrExpression,
   z.enum(STROKE_STYLE_KEYWORDS),
-  z
-    .object({
-      dashArray: z.array(dimensionValue),
-      lineCap: z.enum(["round", "butt", "square"]),
-    })
-    .passthrough(),
+  z.looseObject({
+    dashArray: z.array(dimensionValue),
+    lineCap: z.enum(["round", "butt", "square"]),
+  }),
 ]);
 
 /** Maps each `$type` to the Zod schema that validates its `$value`. */
-const VALUE_SCHEMAS: Record<DtcgType, z.ZodTypeAny> = {
+const VALUE_SCHEMAS: Record<DtcgType, z.ZodType> = {
   color: colorValue,
   dimension: dimensionValue,
   fontFamily: fontFamilyValue,
@@ -234,7 +216,7 @@ const VALUE_SCHEMAS: Record<DtcgType, z.ZodTypeAny> = {
 };
 
 /** Returns the `$value` schema for a given `$type` (used by the resolver/tests). */
-export function valueSchemaForType(type: DtcgType): z.ZodTypeAny {
+export function valueSchemaForType(type: DtcgType): z.ZodType {
   return VALUE_SCHEMAS[type];
 }
 
@@ -258,19 +240,18 @@ export type DtcgToken = {
 };
 
 export const DtcgTokenSchema = z
-  .object({
-    // z.unknown() is treated as optional by Zod; presence is enforced below so
-    // that groups (which never carry $value) fall through to the group schema.
+  .looseObject({
+    // z.unknown() accepts a missing key; presence is enforced below so that
+    // groups (which never carry $value) fall through to the group schema.
     $value: z.unknown(),
     $type: DtcgTypeSchema.optional(),
     $description: z.string().optional(),
     $extensions: ExtensionsSchema.optional(),
   })
-  .passthrough()
   .superRefine((token, ctx) => {
     if (!("$value" in token)) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: "A token must have a $value",
         path: ["$value"],
       });

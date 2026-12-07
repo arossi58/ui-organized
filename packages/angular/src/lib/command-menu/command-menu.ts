@@ -26,6 +26,7 @@ import {
   orderCommandItems,
   type KbdPlatform,
 } from "@ui-organized/core";
+import { injectDirection } from "../direction.js";
 import { HostPresence } from "../host-presence.js";
 import { nextMachineId } from "../part-ids.js";
 import { stateFlag } from "../part.js";
@@ -84,7 +85,7 @@ export interface CommandMenuItem {
         class="command-menu__item"
         data-scope="listbox"
         data-part="item"
-        dir="ltr"
+        [attr.dir]="direction()"
         role="option"
         aria-selected="false"
         data-layout="list"
@@ -104,7 +105,7 @@ export interface CommandMenuItem {
             ><span uioIcon [name]="icon" [size]="16"></span
           ></span>
         }
-        <div
+        <span
           class="command-menu__item-text"
           data-scope="listbox"
           data-part="item-text"
@@ -113,7 +114,7 @@ export interface CommandMenuItem {
           [attr.data-disabled]="flag(!!item.disabled)"
         >
           {{ item.label }}
-        </div>
+        </span>
         @if (item.shortcut; as keys) {
           <kbd uioKbd size="sm" [keys]="keys" [platform]="platform()"></kbd>
         }
@@ -130,7 +131,7 @@ export interface CommandMenuItem {
         class="command-menu__listbox"
         data-scope="listbox"
         data-part="root"
-        dir="ltr"
+        [attr.dir]="direction()"
         data-orientation="vertical"
         [id]="rootId"
       >
@@ -138,7 +139,7 @@ export interface CommandMenuItem {
           class="command-menu__label"
           data-scope="listbox"
           data-part="label"
-          dir="ltr"
+          [attr.dir]="direction()"
           [id]="partId('label')"
           >{{ label() }}</span
         >
@@ -149,7 +150,7 @@ export interface CommandMenuItem {
             class="command-menu__input"
             data-scope="listbox"
             data-part="input"
-            dir="ltr"
+            [attr.dir]="direction()"
             autocomplete="off"
             autocorrect="off"
             aria-haspopup="listbox"
@@ -171,7 +172,7 @@ export interface CommandMenuItem {
           class="command-menu__list"
           data-scope="listbox"
           data-part="content"
-          dir="ltr"
+          [attr.dir]="direction()"
           role="listbox"
           tabindex="-1"
           data-orientation="vertical"
@@ -197,7 +198,7 @@ export interface CommandMenuItem {
                 data-part="item-group"
                 data-orientation="vertical"
                 role="group"
-                dir="ltr"
+                [attr.dir]="direction()"
                 [id]="partId('item-group:' + g)"
                 [attr.aria-labelledby]="partId('item-group-label:' + g)"
               >
@@ -205,7 +206,7 @@ export interface CommandMenuItem {
                   class="command-menu__group-label"
                   data-scope="listbox"
                   data-part="item-group-label"
-                  dir="ltr"
+                  [attr.dir]="direction()"
                   role="presentation"
                   [id]="partId('item-group-label:' + g)"
                 >
@@ -295,6 +296,8 @@ export class UioCommandMenu implements OnInit, OnDestroy {
 
   private readonly document = inject(DOCUMENT);
   private readonly presence = inject(HostPresence);
+  /** zag stamps the page's direction on every listbox and dialog part, so these do too. */
+  protected readonly direction = injectDirection();
   private readonly onDocumentKeydown = (event: KeyboardEvent) => {
     const hotkey = this.hotkey();
     if (!hotkey || event.defaultPrevented || event.repeat) return;

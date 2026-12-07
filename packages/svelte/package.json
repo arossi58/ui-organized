@@ -51,6 +51,9 @@
   },
   "files": [
     "dist",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.fixture.*",
     "README.md",
     "LICENSE"
   ],
@@ -58,7 +61,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "svelte-package -i src/lib -o dist && node scripts/copy-styles.mjs",
+    "build": "svelte-package -i src/lib -o dist && node ../../scripts/check-svelte-declarations.mjs && node scripts/copy-styles.mjs",
     "dev": "svelte-package -i src/lib -o dist --watch",
     "test": "vitest run",
     "lint": "eslint src/",
@@ -80,7 +83,7 @@
     }
   },
   "dependencies": {
-    "@ark-ui/svelte": "^5.24.0",
+    "@ark-ui/svelte": "^5.25.2",
     "@ui-organized/core": "workspace:*",
     "@ui-organized/utils": "workspace:*",
     "clsx": "^2.1.0"

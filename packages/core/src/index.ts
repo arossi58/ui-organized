@@ -124,8 +124,13 @@ export { buttonStyles } from "./components/Button/Button.styles.js";
 export type { ButtonVariants } from "./components/Button/Button.styles.js";
 export { cardStyles } from "./components/Card/Card.styles.js";
 export type { CardVariants } from "./components/Card/Card.styles.js";
-export { carouselStyles } from "./components/Carousel/Carousel.styles.js";
-export type { CarouselVariants } from "./components/Carousel/Carousel.styles.js";
+export { carouselStyles, keepCarouselOnPage } from "./components/Carousel/Carousel.styles.js";
+export type {
+  CarouselPagePosition,
+  CarouselStrip,
+  CarouselVariants,
+  CarouselWindow,
+} from "./components/Carousel/Carousel.styles.js";
 export { checkboxBaseClass } from "./components/Checkbox/Checkbox.styles.js";
 export { chipStyles, chipSegmentStyles } from "./components/Chip/Chip.styles.js";
 export type { ChipSegmentPart } from "./components/Chip/Chip.styles.js";
@@ -250,8 +255,23 @@ export { toastStyles } from "./components/Toast/Toast.styles.js";
 export type { ToastVariants } from "./components/Toast/Toast.styles.js";
 export { toggleStyles } from "./components/Toggle/Toggle.styles.js";
 export type { ToggleVariants } from "./components/Toggle/Toggle.styles.js";
-export { tourStyles } from "./components/Tour/Tour.styles.js";
-export type { TourVariants } from "./components/Tour/Tour.styles.js";
+export {
+  tourStyles,
+  tourClipPath,
+  growTourRect,
+  observeDocumentHeight,
+  scrollTourTargetIntoView,
+  defaultTourActions,
+  TOUR_SPOTLIGHT_OFFSET,
+  TOUR_GUTTER,
+} from "./components/Tour/Tour.styles.js";
+export type {
+  TourVariants,
+  TourRect,
+  TourDefaultAction,
+  TourDocument,
+  TourTarget,
+} from "./components/Tour/Tour.styles.js";
 export { treeViewStyles } from "./components/TreeView/TreeView.styles.js";
 export type { TreeViewVariants } from "./components/TreeView/TreeView.styles.js";
 export { videoEmbedStyles, videoEmbedKind, VIDEO_EMBED_ALLOW } from "./components/VideoEmbed/VideoEmbed.styles.js";
@@ -262,6 +282,16 @@ export { fitTagCount, measureTagRow, TAG_MORE_WIDTH } from "./tagOverflow.js";
 export type { TagRowLike } from "./tagOverflow.js";
 export { detectPlatform, formatKey, hotkeyKeys, parseHotkey, matchesHotkey, isTextEntry } from "./keys.js";
 export type { KeyPlatform, KeyLabel, Hotkey, KeyEventLike, NavigatorLike } from "./keys.js";
+export {
+  MIRRORED_GLYPHS,
+  ICON_MIRROR_CLASS,
+  isMirroredGlyph,
+  arrowStep,
+  logicalKey,
+  localeDirection,
+  localeForDirection,
+} from "./direction.js";
+export type { Direction } from "./direction.js";
 export { createContains } from "./contains.js";
 export { kbdStyles, kbdLabels } from "./components/Kbd/Kbd.styles.js";
 export type { KbdVariants, KbdPlatform } from "./components/Kbd/Kbd.styles.js";
@@ -278,6 +308,7 @@ export {
   sectionFooterStyles,
   PAGE_HEADER_TEXT_CLASS,
   SECTION_HEADER_TEXT_CLASS,
+  SECTION_HEADER_HOOKS,
   SECTION_FOOTER_TEXT_CLASS,
 } from "./components/PageHeader/PageHeader.styles.js";
 export type {
@@ -285,6 +316,7 @@ export type {
   PageHeaderSize,
   SectionHeaderVariants,
   SectionHeaderSize,
+  SectionHeaderHook,
   SectionFooterVariants,
 } from "./components/PageHeader/PageHeader.styles.js";
 export { descriptionListStyles } from "./components/DescriptionList/DescriptionList.styles.js";
@@ -309,6 +341,52 @@ export {
   type ItemSize,
   type ItemVariant,
 } from "./components/Item/Item.styles.js";
+export {
+  messageStyles,
+  messageGroupStyles,
+  bubbleStyles,
+  MESSAGE_TEXT_CLASS,
+  type MessageAlign,
+  type MessageVariants,
+  type MessageGroupVariants,
+  type BubbleVariant,
+  type BubbleVariants,
+} from "./components/Message/Message.styles.js";
+export {
+  markerStyles,
+  MARKER_TEXT_CLASS,
+  MARKER_ICON_SIZE,
+  type MarkerVariant,
+  type MarkerAlign,
+  type MarkerVariants,
+} from "./components/Marker/Marker.styles.js";
+export {
+  messageScrollerStyles,
+  MESSAGE_SCROLLER_DEFAULTS,
+  type MessageScrollerPosition,
+} from "./components/MessageScroller/MessageScroller.styles.js";
+export {
+  promptInputStyles,
+  PROMPT_INPUT_DEFAULTS,
+  type PromptInputStatus,
+} from "./components/PromptInput/PromptInput.styles.js";
+export {
+  isPromptSubmitKey,
+  isPromptBusy,
+  canSubmitPrompt,
+  pressFocusesPrompt,
+  type PromptKeyEventLike,
+} from "./promptInput.js";
+export {
+  traceStyles,
+  traceStepStyles,
+  TRACE_STEP_STATUS_LABELS,
+  TRACE_TEXT_CLASS,
+  TRACE_ICON_SIZE,
+  type TraceStepStatus,
+  type TraceStepVariants,
+} from "./components/Trace/Trace.styles.js";
+export { traceStepOpen } from "./trace.js";
 export {
   codeBlockStyles,
   codeBlockTheme,

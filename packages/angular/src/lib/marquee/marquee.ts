@@ -16,6 +16,7 @@ import {
 } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { marqueeStyles } from "@ui-organized/core";
+import { injectDirection } from "../direction.js";
 import { UioPart, stateFlag } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
 import { flushNow } from "../overlay/flush.js";
@@ -98,8 +99,7 @@ export function marqueeDuration(options: {
  *
  * zag's `getMarqueeTranslate`. `dir` is a parameter rather than a constant
  * because the sign flips with it for the inline sides and not for the block
- * ones — the library is `ltr` throughout today, and hardcoding that here would
- * put the bug somewhere nobody would look for it.
+ * ones: under rtl, `start` travels right.
  */
 export function marqueeTranslate(
   side: "start" | "end" | "top" | "bottom",
@@ -258,6 +258,7 @@ export class UioMarquee extends UioPart {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly appRef = inject(ApplicationRef);
+  private readonly direction = injectDirection();
 
   protected readonly hostClass = computed(() =>
     marqueeStyles({ orientation: this.orientation() }),
@@ -357,7 +358,7 @@ export class UioMarquee extends UioPart {
       `--marquee-spacing: ${this.spacing()}; ` +
       `--marquee-delay: ${this.delay()}s; ` +
       `--marquee-loop-count: ${loops === 0 ? "infinite" : loops}; ` +
-      `--marquee-translate: ${marqueeTranslate(this.side())};`
+      `--marquee-translate: ${marqueeTranslate(this.side(), this.direction())};`
     );
   }
 

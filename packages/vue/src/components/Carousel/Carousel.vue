@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, useAttrs } from "vue";
+import { computed, ref, useAttrs } from "vue";
 import { Carousel as ArkCarousel } from "@ark-ui/vue";
 import { clsx } from "clsx";
 import { carouselStyles } from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
 import Button from "../Button/Button.vue";
+import CarouselStayOnPage from "./CarouselStayOnPage.vue";
 import type { CarouselProps } from "./Carousel.types.js";
 import "@ui-organized/core/components/Carousel/Carousel.css";
 import { glyph } from "../../icons/glyph.js";
@@ -65,6 +66,9 @@ function onPageChange(details: { page: number }) {
   emit("pageChange", details.page);
 }
 const isString = (v: unknown) => typeof v === "string";
+
+// Ark exposes the rendered element as `$el` rather than forwarding the DOM node.
+const strip = ref<{ $el?: HTMLElement } | null>(null);
 </script>
 
 <!--
@@ -84,7 +88,8 @@ const isString = (v: unknown) => typeof v === "string";
     :orientation="orientation"
     @page-change="onPageChange"
   >
-    <ArkCarousel.ItemGroup class="carousel__items">
+    <CarouselStayOnPage :strip="strip?.$el" :horizontal="orientation !== 'vertical'" />
+    <ArkCarousel.ItemGroup ref="strip" class="carousel__items">
       <ArkCarousel.Item
         v-for="(slide, index) in slides"
         :key="slide.id"

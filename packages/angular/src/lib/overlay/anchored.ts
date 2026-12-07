@@ -1,8 +1,9 @@
+import { Directionality } from "@angular/cdk/bidi";
 import type { FlexibleConnectedPositionStrategy, Overlay, OverlayRef } from "@angular/cdk/overlay";
-import { signal, type WritableSignal } from "@angular/core";
+import { inject, signal, type WritableSignal } from "@angular/core";
 import type { Subscription } from "rxjs";
 import type { AnchoredPosition, OverlayPlacement } from "./anchor.js";
-import { sideOf } from "./anchor.js";
+import { forDirection, sideOf } from "./anchor.js";
 import { createSurface } from "./surface.js";
 
 /**
@@ -44,7 +45,15 @@ export class AnchoredSurface {
   private latest: OverlayPlacement | null = null;
   private positioned = false;
 
-  constructor(private readonly overlay: Overlay) {}
+  /**
+   * Constructed in a field initializer, so the direction is the component's:
+   * the candidates are corrected for it (see `forDirection`) and the overlay is
+   * created with it, which keeps the two agreeing under `provideDirection`.
+   */
+  constructor(
+    private readonly overlay: Overlay,
+    private readonly directionality: Directionality = inject(Directionality),
+  ) {}
 
   get overlayRef(): OverlayRef | undefined {
     return this.ref;
@@ -57,11 +66,11 @@ export class AnchoredSurface {
   }
 
   create(anchor: HTMLElement, candidates: AnchoredPosition[]): OverlayRef {
-    this.candidates = candidates;
+    this.candidates = forDirection(candidates, this.directionality.value);
     this.strategy = this.overlay
       .position()
       .flexibleConnectedTo(anchor)
-      .withPositions(candidates.map((candidate) => candidate.position))
+      .withPositions(this.candidates.map((candidate) => candidate.position))
       /**
        * Push, but do not shrink. `withPush` nudges a surface back inside the
        * viewport, which is floating-ui's `shift()` and what Ark does.
@@ -87,6 +96,7 @@ export class AnchoredSurface {
       // Reposition rather than block: an anchored surface follows its trigger,
       // and the trigger is part of the page the user is still scrolling.
       scrollStrategy: this.overlay.scrollStrategies.reposition(),
+      direction: this.directionality,
     });
     return this.ref;
   }
@@ -106,9 +116,9 @@ export class AnchoredSurface {
 
   /** Called when `side`, `align` or either offset changes. */
   setCandidates(candidates: AnchoredPosition[]): void {
-    this.candidates = candidates;
+    this.candidates = forDirection(candidates, this.directionality.value);
     if (!this.strategy) return;
-    this.strategy.withPositions(candidates.map((candidate) => candidate.position));
+    this.strategy.withPositions(this.candidates.map((candidate) => candidate.position));
     if (this.ref?.hasAttached()) this.ref.updatePosition();
   }
 

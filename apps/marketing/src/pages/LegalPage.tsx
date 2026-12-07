@@ -40,7 +40,14 @@ export function LegalPage({
       {/* Same flat-surface dot lattice the other routes sit on. */}
       <div className="legal-page__dots dot-grid" aria-hidden="true" />
 
-      <Section tone="none" padding="none" render={<main />} id="main" className="legal-page__stage">
+      <Section
+        tone="none"
+        width="sm"
+        padding="sm"
+        render={<main />}
+        id="main"
+        className="legal-page__stage"
+      >
         <article className="legal-prose">
           <SectionHeader
             className="legal-prose__header"

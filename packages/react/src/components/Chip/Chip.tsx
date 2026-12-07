@@ -12,7 +12,7 @@ import { forwardRefNamed } from "../../utils/forwardRefNamed.js";
 const ICON_SIZE = 16;
 
 /** The chip's `disabled`, reaching segments a consumer composed themselves. */
-const ChipDisabledContext = createContext(false);
+const ChipDisabledContext = /* @__PURE__ */ createContext(false);
 
 const present = (node: ReactNode) => node !== undefined && node !== null && node !== false;
 

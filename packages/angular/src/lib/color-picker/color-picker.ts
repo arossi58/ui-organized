@@ -27,11 +27,13 @@ import {
   CONTROL_ICON_SIZE,
   CONTROL_TEXT_CLASS,
   colorPickerStyles,
+  logicalKey,
   type ColorField,
   type ColorNotation,
   type ColorPickerVariants,
   type ControlSize,
 } from "@ui-organized/core";
+import { injectDirection } from "../direction.js";
 import { UioPart, stateFlag } from "../part.js";
 import { UioFieldError } from "../field-error/field-error.js";
 import { UioIcon } from "../icons/icon.js";
@@ -79,9 +81,13 @@ const GRID_STYLE =
   "background-image: conic-gradient(#eeeeee 0 25%, transparent 0 50%, #eeeeee 0 75%, transparent 0); " +
   "background-size: var(--size) var(--size); inset: 0px; z-index: auto; pointer-events: none;";
 
-/** zag's hue rail, which is the same six stops whatever color is selected. */
-const HUE_TRACK =
-  "linear-gradient(to right, rgb(255, 0, 0) 0%, rgb(255, 255, 0) 17%, rgb(0, 255, 0) 33%, " +
+/**
+ * zag's hue rail, which is the same six stops whatever color is selected. It
+ * runs from the inline start, so `side` is `left` under rtl.
+ */
+const hueTrack = (side: "left" | "right"): string =>
+  `linear-gradient(to ${side}, ` +
+  "rgb(255, 0, 0) 0%, rgb(255, 255, 0) 17%, rgb(0, 255, 0) 33%, " +
   "rgb(0, 255, 255) 50%, rgb(0, 0, 255) 67%, rgb(255, 0, 255) 83%, rgb(255, 0, 0) 100%)";
 
 /**
@@ -287,6 +293,7 @@ const HUE_TRACK =
               [attr.aria-label]="areaLabel()"
               [attr.aria-valuenow]="channel(areaChannels()[0])"
               [attr.aria-valuetext]="areaValueText()"
+              [attr.aria-disabled]="disabled() ? 'true' : null"
               [attr.data-disabled]="flag(disabled())"
               [attr.data-readonly]="flag(readOnly())"
               [attr.data-invalid]="flag(invalid())"
@@ -330,7 +337,7 @@ const HUE_TRACK =
                   aria-valuemax="360"
                   [id]="partId('slider-thumb:hue')"
                   [attr.tabindex]="disabled() ? null : 0"
-                  [attr.aria-disabled]="flag(disabled())"
+                  [attr.aria-disabled]="disabled() ? 'true' : null"
                   [attr.aria-valuenow]="channel('hue')"
                   [attr.aria-valuetext]="'hue ' + channel('hue')"
                   [attr.data-disabled]="flag(disabled())"
@@ -395,7 +402,7 @@ const HUE_TRACK =
                 aria-valuemax="1"
                 [id]="partId('slider-thumb:alpha')"
                 [attr.tabindex]="disabled() ? null : 0"
-                [attr.aria-disabled]="flag(disabled())"
+                [attr.aria-disabled]="disabled() ? 'true' : null"
                 [attr.aria-valuenow]="channel('alpha')"
                 [attr.aria-valuetext]="'alpha ' + channel('alpha')"
                 [attr.data-disabled]="flag(disabled())"
@@ -766,12 +773,12 @@ export class UioColorPicker extends UioPart implements OnInit, OnDestroy {
         ? [
             "linear-gradient(to top, hsla(0,0%,0%,1) 0%, hsla(0,0%,0%,0) 50%, " +
               "hsla(0,0%,100%,0) 50%, hsla(0,0%,100%,1) 100%)",
-            "linear-gradient(to right,hsl(0,0%,50%),hsla(0,0%,50%,0))",
+            `linear-gradient(to ${this.inlineEnd()},hsl(0,0%,50%),hsla(0,0%,50%,0))`,
             `hsl(${hue}, 100%, 50%)`,
           ]
         : [
             "linear-gradient(to top,hsl(0,0%,0%),hsla(0,0%,0%,0))",
-            "linear-gradient(to right,hsl(0,0%,100%),hsla(0,0%,100%,0))",
+            `linear-gradient(to ${this.inlineEnd()},hsl(0,0%,100%),hsla(0,0%,100%,0))`,
             `hsl(${hue}, 100%, 50%)`,
           ];
     return `${this.areaStyle} background: ${layers.join(",")};`;
@@ -779,7 +786,7 @@ export class UioColorPicker extends UioPart implements OnInit, OnDestroy {
 
   protected readonly areaThumbStyle = computed(() => {
     const [x, y] = this.areaChannels();
-    const left = channelPercent(this.areaValue(), x!) * 100;
+    const left = this.alongX(channelPercent(this.areaValue(), x!)) * 100;
     const top = (1 - channelPercent(this.areaValue(), y!)) * 100;
     const opaque = colorToString(withChannelValue(this.areaValue(), "alpha", 1), "css");
     return (
@@ -791,14 +798,14 @@ export class UioColorPicker extends UioPart implements OnInit, OnDestroy {
 
   protected trackStyle(channel: "hue" | "alpha"): string {
     const base = "position: relative; forced-color-adjust: none; background-image: ";
-    if (channel === "hue") return `${base}${HUE_TRACK};`;
+    if (channel === "hue") return `${base}${hueTrack(this.inlineEnd())};`;
     const clear = colorToString(withChannelValue(this.areaValue(), "alpha", 0), "css");
     const solid = colorToString(withChannelValue(this.areaValue(), "alpha", 1), "css");
-    return `${base}linear-gradient(to right, ${clear}, ${solid});`;
+    return `${base}linear-gradient(to ${this.inlineEnd()}, ${clear}, ${solid});`;
   }
 
   protected sliderThumbStyle(channel: "hue" | "alpha"): string {
-    const left = channelPercent(this.areaValue(), channel) * 100;
+    const left = this.alongX(channelPercent(this.areaValue(), channel)) * 100;
     return (
       "forced-color-adjust: none; position: absolute; " +
       `background: ${colorToString(this.areaValue(), "rgb")}; left: ${left}%; top: 50%;`
@@ -855,6 +862,17 @@ export class UioColorPicker extends UioPart implements OnInit, OnDestroy {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly document = inject(DOCUMENT);
   private readonly appRef = inject(ApplicationRef);
+  private readonly direction = injectDirection();
+  /**
+   * The x axis runs from the inline start, as zag's does: under rtl the area's
+   * and the sliders' gradients point left, their thumbs sit at `1 - x`, and a
+   * pointer reads `1 - x` back.
+   */
+  private readonly rtl = computed(() => this.direction() === "rtl");
+  private readonly inlineEnd = computed(() => (this.rtl() ? "left" : "right"));
+  private alongX(fraction: number): number {
+    return this.rtl() ? 1 - fraction : fraction;
+  }
 
   private surfaceView?: EmbeddedViewRef<unknown>;
   private applied = false;
@@ -1013,7 +1031,7 @@ export class UioColorPicker extends UioPart implements OnInit, OnDestroy {
     const [x, y] = this.areaChannels();
     const xRange = channelRange(x!);
     const yRange = channelRange(y!);
-    const xPercent = Math.min(Math.max((clientX - box.left) / box.width, 0), 1);
+    const xPercent = this.alongX(Math.min(Math.max((clientX - box.left) / box.width, 0), 1));
     // The vertical axis runs the other way: the top of the square is the
     // *largest* value, which is why the thumb's `top` is `1 - percent`.
     const yPercent = 1 - Math.min(Math.max((clientY - box.top) / box.height, 0), 1);
@@ -1043,7 +1061,7 @@ export class UioColorPicker extends UioPart implements OnInit, OnDestroy {
     const box = slider.getBoundingClientRect();
     if (!box.width) return;
     const { minValue, maxValue, step } = channelRange(channel);
-    const percent = Math.min(Math.max((clientX - box.left) / box.width, 0), 1);
+    const percent = this.alongX(Math.min(Math.max((clientX - box.left) / box.width, 0), 1));
     const raw = minValue + percent * (maxValue - minValue);
     // Snapped to the channel's own step, so a hue lands on a whole degree and an
     // alpha on a hundredth rather than on whatever fraction of a pixel it was.
@@ -1060,7 +1078,7 @@ export class UioColorPicker extends UioPart implements OnInit, OnDestroy {
       ArrowUp: [y!, step],
       ArrowDown: [y!, -step],
     };
-    const delta = move[event.key];
+    const delta = move[logicalKey(event.key, this.direction())];
     if (!delta) return;
     event.preventDefault();
     const [channel, amount] = delta;
@@ -1071,10 +1089,11 @@ export class UioColorPicker extends UioPart implements OnInit, OnDestroy {
     if (!this.interactive()) return;
     const { step } = channelRange(channel);
     const amount = (event.shiftKey ? 10 : 1) * step;
+    const key = logicalKey(event.key, this.direction());
     const delta =
-      event.key === "ArrowLeft" || event.key === "ArrowDown"
+      key === "ArrowLeft" || key === "ArrowDown"
         ? -amount
-        : event.key === "ArrowRight" || event.key === "ArrowUp"
+        : key === "ArrowRight" || key === "ArrowUp"
           ? amount
           : null;
     if (delta === null) return;

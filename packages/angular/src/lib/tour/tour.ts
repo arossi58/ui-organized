@@ -1,4 +1,10 @@
-import { Overlay, type OverlayRef } from "@angular/cdk/overlay";
+import { Directionality } from "@angular/cdk/bidi";
+import {
+  Overlay,
+  type FlexibleConnectedPositionStrategy,
+  type OverlayRef,
+  type PositionStrategy,
+} from "@angular/cdk/overlay";
 import { TemplatePortal } from "@angular/cdk/portal";
 import {
   ApplicationRef,
@@ -20,7 +26,20 @@ import {
   signal,
   untracked,
 } from "@angular/core";
-import { tourStyles, type ControlSize, type TourVariants } from "@ui-organized/core";
+import type { Subscription } from "rxjs";
+import {
+  TOUR_GUTTER,
+  defaultTourActions,
+  growTourRect,
+  logicalKey,
+  scrollTourTargetIntoView,
+  tourClipPath,
+  tourStyles,
+  type ControlSize,
+  type TourRect,
+  type TourVariants,
+} from "@ui-organized/core";
+import { injectDirection } from "../direction.js";
 import { stateFlag } from "../part.js";
 import { HostPresence } from "../host-presence.js";
 import { UioButton } from "../button/button.js";
@@ -28,6 +47,15 @@ import { UioIcon } from "../icons/icon.js";
 import { nextMachineId } from "../part-ids.js";
 import { flushNow } from "../overlay/flush.js";
 import { createSurface, raiseSurface, setSurfaceInteractive } from "../overlay/surface.js";
+import {
+  anchoredPositions,
+  forDirection,
+  sideOf,
+  type AnchoredPosition,
+  type OverlayAlign,
+  type OverlayPlacement,
+  type OverlaySide,
+} from "../overlay/anchor.js";
 import { glyph } from "../icons/glyph.js";
 
 export type TourSize = ControlSize;
@@ -61,10 +89,39 @@ export interface TourStep {
 
 const CLOSE_ICON_SIZE = 16;
 
-const DEFAULT_ACTIONS: TourStepAction[] = [
-  { label: "Back", action: "prev" },
-  { label: "Next", action: "next" },
-];
+/** zag's `overflowPadding`: how close the card may come to the window's edge. */
+const VIEWPORT_MARGIN = 8;
+/** zag's `arrowPadding`: how close the arrow may come to the card's corner. */
+const ARROW_PADDING = 4;
+
+const NO_RECT: TourRect = { x: 0, y: 0, width: 0, height: 0 };
+
+function sameRect(a: TourRect | undefined, b: TourRect): boolean {
+  return !!a && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
+}
+
+const SIDES: readonly OverlaySide[] = ["top", "right", "bottom", "left"];
+
+/** A step's `placement`, split the way the CDK candidates want it. */
+function parsePlacement(placement: string | undefined): { side: OverlaySide; align: OverlayAlign } {
+  const [side, align] = (placement ?? "bottom").split("-");
+  return {
+    side: SIDES.includes(side as OverlaySide) ? (side as OverlaySide) : "bottom",
+    align: align === "start" || align === "end" ? align : "center",
+  };
+}
+
+/** zag's `isTooltipPlacement`: anything but `center` names a side. */
+const isTooltipPlacement = (placement: string | null): placement is string =>
+  placement != null && placement !== "center";
+
+/** Rotates the arrow tip to point back at the target, as zag's popper does. */
+const ARROW_TIP_ROTATION: Record<OverlaySide, string> = {
+  bottom: "rotate(45deg)",
+  left: "rotate(135deg)",
+  top: "rotate(225deg)",
+  right: "rotate(315deg)",
+};
 
 /**
  * Fill in a step's implied fields, exactly as zag's `normalizeStep` does.
@@ -73,9 +130,9 @@ const DEFAULT_ACTIONS: TourStepAction[] = [
  * with `type: "wait"` and **no target** falls into the *dialog* branch, because
  * `target == null` is tested before the type is — so it keeps its own `type` (the
  * spread comes last) while picking up `backdrop: true` from a branch it does not
- * belong to. That is why a waiting step with no target renders an *un*-hidden
- * backdrop, which is the sort of thing no amount of reading the prop types
- * predicts and which the browser cases pin.
+ * belong to. Nothing shows it today, because zag 1.49 keeps the tour closed at
+ * a waiting step with no target (see `open`), but the step's fields are still
+ * what the machine holds, so they are reproduced exactly.
  *
  * Exported so `tour.spec.ts` can hold every branch against the values a running
  * `@ark-ui/react` Tour rendered.
@@ -117,20 +174,14 @@ export function tourProgressText(steps: readonly TourStep[], stepId: string | nu
  * <uio-tour [steps]="steps" [(stepId)]="stepId" />
  * ```
  *
- * ── Opening is a *change* to `stepId`, never its initial value ──────────────
+ * ── A `stepId` opens the tour, the first one included ──────────────────────
  *
- * This is the component's one genuine surprise, it is shared by all four
- * libraries, and it is worth stating rather than smoothing over. zag seeds its
- * `stepId` from the prop and moves the tour into its running state from a
- * **watch** on that value — so a tour rendered with `stepId` already set has
- * nothing to watch, and `start()` sets the id it already holds. It stays closed.
- * The card, the backdrop and the spotlight are all rendered; the card is
- * `hidden` and `data-state="closed"`.
- *
- * Reproduced rather than fixed, because "fixed" here means Angular alone opening
- * a tour on page load where React, Svelte and Vue do not. Open it from an
- * interaction — a click that sets `stepId`, or `start(id)` — which is what the
- * React component's own documentation says.
+ * A tour rendered with `stepId` naming a step opens at it, as the other three
+ * do on zag 1.43 and later, whose START clears the step before setting it so the
+ * machine's watch fires even for the id it was seeded with. (On zag 1.41 that
+ * tour stayed closed, and so did this one.) An id that names no step leaves it
+ * closed. Opening from an interaction is still the safer habit for a tooltip
+ * step, whose target has to be in the page to be measured.
  *
  * ── Where the numbers come from ────────────────────────────────────────────
  *
@@ -139,6 +190,27 @@ export function tourProgressText(steps: readonly TourStep[], stepId: string | nu
  * effective ones. The two disagree for a tour containing a `wait` step, and the
  * disagreement is zag's rather than a slip: a waiting step is a real place in the
  * sequence and not a card to be numbered.
+ *
+ * ── Two surfaces, in viewport coordinates ──────────────────────────────────
+ *
+ * The other three libraries run zag's machine, which measures in *document*
+ * coordinates: an absolutely positioned backdrop as tall as the page, with the
+ * target cut out of it, and a card placed by floating-ui. Angular has no machine
+ * and the CDK shows its overlays in the browser's top layer, where everything is
+ * placed against the window. So this draws the same picture in the window's
+ * coordinates and keeps it current as the page scrolls:
+ *
+ * - the **scrim** — backdrop and spotlight — is one surface, the backdrop fixed
+ *   over the window with the target's rect cut out of it (`tourClipPath`, zag's
+ *   own path), and the spotlight fixed over the same rect;
+ * - the **card** is a second surface, shown after the scrim so it paints over
+ *   it. A tooltip step pins it to the target with the CDK's connected strategy,
+ *   which flips and pushes it the way floating-ui does; any other step centres
+ *   it, through the stylesheet.
+ *
+ * They are two because the connected strategy moves its pane with a
+ * `transform`, and a transformed ancestor would turn the backdrop's `fixed`
+ * into "fixed to the card".
  */
 @Component({
   selector: "uio-tour",
@@ -149,7 +221,7 @@ export function tourProgressText(steps: readonly TourStep[], stepId: string | nu
   template: `
     <!-- See the note in "UioPopover" for why the container is not on the host. -->
     <ng-container #anchor />
-    <ng-template #surface>
+    <ng-template #scrim>
       <div
         class="tour__backdrop"
         data-scope="tour"
@@ -158,6 +230,7 @@ export function tourProgressText(steps: readonly TourStep[], stepId: string | nu
         [attr.hidden]="backdropHidden() ? '' : null"
         [attr.data-state]="state()"
         [attr.data-type]="step()?.type ?? null"
+        [attr.data-instant]="flag(instant())"
         [attr.style]="backdropStyle()"
       ></div>
 
@@ -172,22 +245,28 @@ export function tourProgressText(steps: readonly TourStep[], stepId: string | nu
         data-part="spotlight"
         [attr.hidden]="spotlightHidden() ? '' : null"
         [attr.data-state]="state()"
+        [attr.data-instant]="flag(instant())"
         [attr.style]="spotlightStyle()"
       ></div>
+    </ng-template>
 
+    <ng-template #card>
       <div
         class="tour__positioner"
         data-scope="tour"
         data-part="positioner"
         [id]="partId('positioner')"
         [attr.data-type]="step()?.type ?? null"
-        [attr.style]="positionerStyle"
+        [attr.data-placement]="placement()"
+        [attr.data-side]="side()"
+        [attr.data-instant]="flag(instant())"
+        [attr.style]="positionerStyle()"
       >
         <div
           [class]="contentClass()"
           data-scope="tour"
           data-part="content"
-          role="alertdialog"
+          role="dialog"
           aria-modal="true"
           aria-live="polite"
           aria-atomic="true"
@@ -196,14 +275,32 @@ export function tourProgressText(steps: readonly TourStep[], stepId: string | nu
           [attr.hidden]="open() ? null : ''"
           [attr.data-state]="state()"
           [attr.data-type]="step()?.type ?? null"
+          [attr.data-placement]="placement()"
+          [attr.data-side]="side()"
           [attr.data-step]="step()?.id ?? null"
           [attr.aria-labelledby]="partId('title')"
           [attr.aria-describedby]="partId('desc')"
           (keydown)="onKeydown($event)"
         >
+          <!--
+            Placed along the card's edge by "positionArrow" once the card has
+            been positioned; the size and the offsets are zag's popper styles.
+          -->
           @if (step()?.arrow) {
-            <div class="tour__arrow" data-scope="tour" data-part="arrow" [id]="partId('arrow')">
-              <div class="tour__arrow-tip" data-scope="tour" data-part="arrow-tip"></div>
+            <div
+              class="tour__arrow"
+              data-scope="tour"
+              data-part="arrow"
+              [id]="partId('arrow')"
+              style="position: absolute; width: var(--arrow-size); height: var(--arrow-size); --arrow-size-half: calc(var(--arrow-size) / 2); --arrow-offset: calc(var(--arrow-size-half) * -1);"
+            >
+              <div
+                class="tour__arrow-tip"
+                data-scope="tour"
+                data-part="arrow-tip"
+                style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: inherit; background: var(--arrow-background);"
+                [style.transform]="arrowTipTransform()"
+              ></div>
             </div>
           }
 
@@ -213,19 +310,15 @@ export function tourProgressText(steps: readonly TourStep[], stepId: string | nu
               data-scope="tour"
               data-part="title"
               [id]="partId('title')"
-              [attr.data-placement]="placement()"
+              [attr.data-placement]="labelPlacement()"
+              [attr.data-side]="labelSide()"
               >{{ step()?.title ?? "" }}</h2
             >
-            <!--
-              No "type" attribute, deliberately: zag normalises this part with
-              "normalize.element" rather than "normalize.button", so none of the
-              four libraries renders one. Adding it would be the safer HTML and
-              would put Angular out of step on an element the gate compares.
-            -->
             <button
               class="tour__close"
               data-scope="tour"
               data-part="close-trigger"
+              type="button"
               aria-label="End tour"
               [attr.data-type]="step()?.type ?? null"
               (click)="dismiss()"
@@ -239,7 +332,8 @@ export function tourProgressText(steps: readonly TourStep[], stepId: string | nu
             data-scope="tour"
             data-part="description"
             [id]="partId('desc')"
-            [attr.data-placement]="placement()"
+            [attr.data-placement]="labelPlacement()"
+            [attr.data-side]="labelSide()"
             >{{ step()?.description ?? "" }}</div
           >
 
@@ -256,7 +350,7 @@ export function tourProgressText(steps: readonly TourStep[], stepId: string | nu
                   type="button"
                   data-scope="tour"
                   data-part="action-trigger"
-                  [intent]="kind(action) === 'next' ? 'primary' : 'secondary'"
+                  [intent]="isPrimary(action) ? 'primary' : 'secondary'"
                   [size]="size()"
                   [attr.data-type]="actionType(action)"
                   [attr.aria-label]="action.label"
@@ -278,14 +372,19 @@ export class UioTour implements OnInit, OnDestroy {
   /**
    * The step to show, by id.
    *
-   * Setting it to another id *after mount* opens the tour there — see the class
-   * note for why its initial value does not.
+   * Naming a step opens the tour there, on first render as well as after it;
+   * see the class note.
    */
   readonly stepId = model<string | null>(null);
   readonly stepIdChange = output<string | null>();
   readonly size = input<TourSize>("md");
   readonly variant = input<TourVariant>("default");
   readonly showProgress = input(true, { transform: booleanAttribute });
+  /**
+   * The label of the button that ends the tour on its last step. Steps that
+   * name no actions get Back and Next, and the last of them Back and this.
+   */
+  readonly doneLabel = input("Done");
   /** Corner radius of the spotlight cutout, in pixels. */
   readonly spotlightRadius = input(4);
   /** Blocks interaction with the page behind the tour. */
@@ -308,9 +407,24 @@ export class UioTour implements OnInit, OnDestroy {
     return `tour-${part}-${this.machine}`;
   }
 
+  /** Whether the tour is under way, at a step, whether or not anything shows. */
   private readonly running = signal(false);
-  protected readonly open = this.running.asReadonly();
-  protected readonly state = computed(() => (this.running() ? "open" : "closed"));
+
+  /**
+   * Whether the card is up, which is `running` except at a waiting step.
+   *
+   * zag 1.49 routes a `wait` step with no target to its `running.waiting`
+   * state, which is tagged closed: the card, backdrop and spotlight all stay
+   * hidden while the app does whatever the step waits for, and `next()` still
+   * moves the tour on. A waiting step that does name a target is resolved and
+   * shown like any other.
+   */
+  protected readonly open = computed(() => {
+    if (!this.running()) return false;
+    const step = this.step();
+    return !(step?.type === "wait" && step.target == null);
+  });
+  protected readonly state = computed(() => (this.open() ? "open" : "closed"));
 
   protected readonly step = computed(() => {
     const id = this.stepId();
@@ -331,49 +445,125 @@ export class UioTour implements OnInit, OnDestroy {
     tourProgressText(this.steps(), this.stepId()),
   );
 
-  /** Steps fill in a Back/Next row when they do not name their own. */
-  protected readonly actions = computed(() => this.step()?.actions ?? (this.step() ? DEFAULT_ACTIONS : []));
+  /**
+   * Steps fill in a Back/Next row when they do not name their own, and the last
+   * step a Back/Done one, so the tour can be finished from its own buttons.
+   */
+  protected readonly actions = computed((): TourStepAction[] => {
+    const step = this.step();
+    if (!step) return [];
+    return step.actions ?? defaultTourActions(this.steps(), step.id, this.doneLabel());
+  });
+  /** Whether the row on show is the default one rather than the step's own. */
+  private readonly defaulted = computed(() => this.step() != null && this.step()!.actions == null);
 
   protected readonly contentClass = computed(() =>
     tourStyles({ size: this.size(), variant: this.variant() }),
   );
 
   /**
-   * A step with no target has no side to be on, so it is centred — and it is
-   * centred even before a step exists, which is what the other three render.
+   * The placement the card is showing at, zag's `currentPlacement`.
+   *
+   * `null` until a step has been shown, so a tour that has never opened carries
+   * no `data-placement` in any library. Then the step's own placement — `center`
+   * for a dialog step — and, for a tooltip step, the side the card actually
+   * landed on once the CDK has flipped it for room. Sticky after the tour
+   * closes, as zag's is.
    */
-  protected readonly placement = computed(() => (this.step()?.target?.() ? null : "center"));
+  private readonly currentPlacement = signal<string | null>(null);
+  protected readonly placement = this.currentPlacement.asReadonly();
+  protected readonly side = computed(() => {
+    const placement = this.currentPlacement();
+    return isTooltipPlacement(placement) ? sideOf(placement as OverlayPlacement) : null;
+  });
 
-  /** Hidden by the *step*, not by the tour: a step may ask for no dimming. */
-  protected readonly backdropHidden = computed(() => !this.step()?.backdrop);
+  /**
+   * The title and description read `center` unless the step has a target, in
+   * zag's sense of the word: a `target` function that returns anything other
+   * than `undefined`, `null` included.
+   */
+  private readonly hasTarget = computed(() => typeof this.step()?.target?.() !== "undefined");
+  protected readonly labelPlacement = computed(() =>
+    this.hasTarget() ? this.currentPlacement() : "center",
+  );
+  protected readonly labelSide = computed(() => (this.hasTarget() ? this.side() : null));
+
+  /** Hidden while the tour is closed, and by a step that asks for no dimming. */
+  protected readonly backdropHidden = computed(() => !this.open() || !this.step()?.backdrop);
   protected readonly spotlightHidden = computed(
-    () => !this.running() || !this.step()?.target?.(),
+    () => !this.open() || !this.step()?.target?.(),
   );
 
-  protected readonly backdropStyle = computed(
-    () =>
-      "--tour-layer: 0; " +
-      `position: ${this.step()?.type === "dialog" ? "fixed" : "absolute"}; inset: 0px;`,
+  /**
+   * The target's rect grown by the spotlight's offset, in window coordinates,
+   * and the window's size. Both are measured by `measure`, never derived, so
+   * they are signals the scrim reads rather than computeds.
+   */
+  private readonly targetRect = signal<TourRect>(NO_RECT);
+  private readonly viewport = signal({ width: 0, height: 0 });
+  private readonly cutout = signal(false);
+
+  protected readonly backdropStyle = computed(() => {
+    const base = "--tour-layer: 0; position: fixed; inset: 0px;";
+    if (!this.cutout()) return base;
+    const path = tourClipPath({
+      rootSize: this.viewport(),
+      rect: this.targetRect(),
+      radius: this.spotlightRadius(),
+    });
+    return `${base} clip-path: path("${path}"); will-change: clip-path;`;
+  });
+
+  /**
+   * zag's `suppressSpotlightTransition`: set while the spotlight should jump
+   * rather than glide, which is on opening, on every step that is not a tooltip
+   * and on the first measurement of each tooltip step reached from no other.
+   * Moving from one tooltip step to another is the one case that animates.
+   */
+  protected readonly instant = signal(true);
+  private prevSpotlightStepId: string | undefined;
+  private prevSpotlightRect: TourRect | undefined;
+
+  protected readonly spotlightStyle = computed(() => {
+    const { x, y, width, height } = this.targetRect();
+    const still = this.instant() ? " transition-duration: 0ms; transition-delay: 0ms;" : "";
+    return (
+      `--tour-layer: 1; position: fixed; width: ${width}px; height: ${height}px; ` +
+      `left: ${x}px; top: ${y}px; border-radius: ${this.spotlightRadius()}px; pointer-events: none;` +
+      still
+    );
+  });
+
+  /**
+   * A tooltip step's positioner is the box the arrow is placed in, so it is
+   * positioned; the CDK pane around it does the placing.
+   */
+  protected readonly positionerStyle = computed(() =>
+    this.step()?.type === "tooltip"
+      ? "--tour-layer: 2; position: relative; isolation: isolate;"
+      : "--tour-layer: 2;",
   );
 
-  protected readonly spotlightStyle = computed(
-    () =>
-      "--tour-layer: 1; position: absolute; width: 0px; height: 0px; left: 0px; top: 0px; " +
-      `border-radius: ${this.spotlightRadius()}px; pointer-events: none;`,
-  );
-
-  protected readonly positionerStyle = "--tour-layer: 2;";
+  protected readonly arrowTipTransform = computed(() => {
+    const side = this.side();
+    return side ? ARROW_TIP_ROTATION[side] : null;
+  });
 
   /** What an action does, with the documented default filled in. */
   protected kind(action: TourStepAction): TourActionKind {
     return action.action ?? "next";
   }
 
+  /** Next is the primary action, and the default Done takes its place. */
+  protected isPrimary(action: TourStepAction): boolean {
+    const kind = this.kind(action);
+    return kind === "next" || (kind === "dismiss" && this.defaulted());
+  }
+
+  /** zag's `data-type` for each named action: dismiss is the one renamed. */
   protected actionType(action: TourStepAction): string {
     const kind = this.kind(action);
-    if (kind === "next" || kind === "prev") return kind;
-    if (kind === "dismiss") return "close";
-    return "custom";
+    return kind === "dismiss" ? "close" : kind;
   }
 
   /* An action button's `aria-label` repeats its visible label rather than
@@ -390,22 +580,34 @@ export class UioTour implements OnInit, OnDestroy {
   }
 
   /** See `UioDialog` — decorator queries are the spelling both compilers register. */
-  @ViewChild("surface", { static: true }) private surface!: TemplateRef<unknown>;
+  @ViewChild("scrim", { static: true }) private scrimTemplate!: TemplateRef<unknown>;
+  @ViewChild("card", { static: true }) private cardTemplate!: TemplateRef<unknown>;
   @ViewChild("anchor", { read: ViewContainerRef, static: true }) private anchor!: ViewContainerRef;
 
   private readonly overlay = inject(Overlay);
   private readonly document = inject(DOCUMENT);
   private readonly presence = inject(HostPresence);
   private readonly appRef = inject(ApplicationRef);
+  private readonly directionality = inject(Directionality);
+  private readonly direction = injectDirection();
 
-  private overlayRef?: OverlayRef;
-  private surfaceView?: EmbeddedViewRef<unknown>;
+  private scrimRef?: OverlayRef;
+  private cardRef?: OverlayRef;
+  private scrimView?: EmbeddedViewRef<unknown>;
+  private cardView?: EmbeddedViewRef<unknown>;
   private applied = false;
-  /**
-   * `undefined` until the first pass, which is what makes the initial `stepId` a
-   * seed rather than an instruction. See the class note.
-   */
+  /** The last `stepId` acted on, so a value the tour set itself is not re-applied. */
   private seenStepId: string | null | undefined = undefined;
+
+  /** The step the surfaces were last laid out for, by identity. */
+  private placedStep: TourStep | null = null;
+  /** The element a tooltip step points at, while one is showing. */
+  private target: HTMLElement | null = null;
+  private connected?: FlexibleConnectedPositionStrategy;
+  private candidates: AnchoredPosition[] = [];
+  private positionChanges?: Subscription;
+  private stopTracking?: () => void;
+  private frame = 0;
 
   constructor() {
     effect(() => {
@@ -413,30 +615,42 @@ export class UioTour implements OnInit, OnDestroy {
       untracked(() => this.onStepId(id));
     });
     effect(() => {
-      this.running();
+      this.open();
       this.step();
+      this.doneLabel();
       untracked(() => this.sync());
     });
   }
 
   ngOnInit(): void {
-    this.overlayRef = createSurface(this.overlay, {
-      // The card is centred by `Tour.css` for a dialog step and by the step's
-      // own placement otherwise; the CDK is only asked for a container.
+    // The scrim first, so the card, shown after it, paints over it.
+    this.scrimRef = createSurface(this.overlay, {
       positionStrategy: this.overlay.position().global(),
       scrollStrategy: this.overlay.scrollStrategies.noop(),
     });
-    this.surfaceView = this.overlayRef.attach(
-      new TemplatePortal(this.surface, this.anchor),
+    this.cardRef = createSurface(this.overlay, {
+      positionStrategy: this.overlay.position().global(),
+      scrollStrategy: this.overlay.scrollStrategies.noop(),
+      direction: this.directionality,
+    });
+    this.scrimView = this.scrimRef.attach(
+      new TemplatePortal(this.scrimTemplate, this.anchor),
     ) as EmbeddedViewRef<unknown>;
-    setSurfaceInteractive(this.overlayRef, false);
+    this.cardView = this.cardRef.attach(
+      new TemplatePortal(this.cardTemplate, this.anchor),
+    ) as EmbeddedViewRef<unknown>;
+    setSurfaceInteractive(this.scrimRef, false);
+    setSurfaceInteractive(this.cardRef, false);
     this.presence.hide();
     this.document.addEventListener("pointerdown", this.onDocumentPointerDown, true);
   }
 
   ngOnDestroy(): void {
     this.document.removeEventListener("pointerdown", this.onDocumentPointerDown, true);
-    this.overlayRef?.dispose();
+    this.untrack();
+    this.positionChanges?.unsubscribe();
+    this.cardRef?.dispose();
+    this.scrimRef?.dispose();
   }
 
   /** Open the tour at a step. The imperative half of `stepId`. */
@@ -480,12 +694,6 @@ export class UioTour implements OnInit, OnDestroy {
   }
 
   private onStepId(id: string | null): void {
-    if (this.seenStepId === undefined) {
-      // The seed. zag's `stepId` bindable takes the prop as its default value,
-      // so the machine already holds it and its watch never fires.
-      this.seenStepId = id;
-      return;
-    }
     if (id === this.seenStepId) return;
     this.seenStepId = id;
     if (id != null && this.isValidStep(id)) this.running.set(true);
@@ -493,33 +701,203 @@ export class UioTour implements OnInit, OnDestroy {
 
   private contentElement(): HTMLElement | null {
     return (
-      this.overlayRef?.overlayElement.querySelector<HTMLElement>('[data-part="content"]') ?? null
+      this.cardRef?.overlayElement.querySelector<HTMLElement>('[data-part="content"]') ?? null
     );
   }
 
   private sync(): void {
-    const open = this.running();
-    this.surfaceView?.detectChanges();
-    const ref = this.overlayRef;
-    if (!ref) return;
+    const open = this.open();
+    this.scrimView?.detectChanges();
+    this.cardView?.detectChanges();
+    const scrim = this.scrimRef;
+    const card = this.cardRef;
+    if (!scrim || !card) return;
     /**
-     * The pane takes clicks exactly when the backdrop is painted.
+     * The scrim takes clicks exactly when the backdrop is painted.
      *
      * The other three libraries portal the backdrop straight into `document.body`
      * where it blocks the page on its own; Angular's sits inside a CDK pane, and
      * `.cdk-overlay-pane` is what actually receives the pointer. So the two have
-     * to be kept in step by hand — and the condition is the *backdrop's*, not the
-     * tour's, because a closed tour whose current step asks for dimming still
-     * renders an un-hidden backdrop in every library. That is a finding about the
-     * machine rather than about this port; what matters here is that Angular
-     * blocks the page in exactly the cases React does.
+     * to be kept in step by hand, on the *backdrop's* condition: an open step
+     * that asks for no dimming leaves the page usable. (Before zag 1.49 a closed
+     * tour whose step asked for dimming still painted the backdrop; it no longer
+     * does.) The cutout over a tooltip step's target is clipped out of the
+     * backdrop, so the target still takes clicks through it.
      */
-    setSurfaceInteractive(ref, open || !this.backdropHidden());
+    setSurfaceInteractive(scrim, !this.backdropHidden());
+    setSurfaceInteractive(card, open);
+    this.layout(open ? this.step() : null);
     if (open === this.applied) return;
     this.applied = open;
     if (!open) return;
-    raiseSurface(ref);
+    raiseSurface(scrim);
+    raiseSurface(card);
     this.contentElement()?.focus({ preventScroll: true });
+  }
+
+  /**
+   * Lay the surfaces out for the step on show, or for none.
+   *
+   * A tooltip step scrolls its target into view with room for the spotlight
+   * (what the other three pass zag as `scrollToTargetFn`), pins the card to it
+   * and follows it from then on. Any other step drops the pin, which leaves the
+   * card to the stylesheet.
+   */
+  private layout(step: TourStep | null): void {
+    if (step === this.placedStep) {
+      this.measure();
+      return;
+    }
+    this.placedStep = step;
+    this.untrack();
+    this.positionChanges?.unsubscribe();
+    this.positionChanges = undefined;
+    this.connected = undefined;
+
+    if (step) this.currentPlacement.set(step.placement ?? "bottom");
+    if (step?.type !== "tooltip") {
+      this.prevSpotlightStepId = undefined;
+      this.prevSpotlightRect = undefined;
+      this.instant.set(true);
+    }
+    const target = step?.type === "tooltip" ? (step.target?.() ?? null) : null;
+    this.target = target;
+
+    if (target && step) {
+      scrollTourTargetIntoView(target);
+      this.cardRef?.updatePositionStrategy(this.pinTo(step));
+      this.track(target);
+    } else {
+      this.cardRef?.updatePositionStrategy(this.overlay.position().global());
+    }
+    this.measure();
+  }
+
+  /**
+   * The connected strategy for a tooltip step, which is floating-ui's
+   * placement as zag configures it: the card `gutter` past the spotlight, plus
+   * half the arrow, so the arrow's tip, not the card's edge, sits there.
+   *
+   * Only the step's side and its opposite are candidates, because zag runs
+   * floating-ui's `flip()` with its default fallback, which tries exactly
+   * those two, and then `shift()`, which is the CDK's push. A target near the
+   * window's left edge keeps its card below it, slid right; with the
+   * perpendicular sides on the list the CDK took the first one that fitted
+   * whole and put the card beside it instead.
+   */
+  private pinTo(step: TourStep): PositionStrategy {
+    const { side, align } = parsePlacement(step.placement);
+    const arrow = this.cardRef?.overlayElement.querySelector<HTMLElement>('[data-part="arrow"]');
+    const arrowHalf = (arrow?.clientHeight ?? 0) / 2;
+    this.candidates = forDirection(
+      anchoredPositions(side, align, TOUR_GUTTER + arrowHalf).slice(0, 2),
+      this.directionality.value,
+    );
+    const strategy = this.overlay
+      .position()
+      .flexibleConnectedTo(this.targetRect())
+      .withPositions(this.candidates.map((candidate) => candidate.position))
+      .withFlexibleDimensions(false)
+      .withPush(true)
+      .withViewportMargin(VIEWPORT_MARGIN);
+    this.positionChanges = strategy.positionChanges.subscribe((change) => {
+      const match = this.candidates.find(
+        (candidate) => candidate.position === change.connectionPair,
+      );
+      if (match) this.currentPlacement.set(match.placement);
+    });
+    this.connected = strategy;
+    return strategy;
+  }
+
+  /** Follow the target through scrolling (of any element), resizing and reflow. */
+  private track(target: HTMLElement): void {
+    const view = this.document.defaultView;
+    if (!view) return;
+    const schedule = () => {
+      if (this.frame) return;
+      this.frame = view.requestAnimationFrame(() => {
+        this.frame = 0;
+        this.measure();
+      });
+    };
+    view.addEventListener("scroll", schedule, { capture: true, passive: true });
+    view.addEventListener("resize", schedule);
+    const observer =
+      typeof view.ResizeObserver === "function" ? new view.ResizeObserver(schedule) : null;
+    observer?.observe(target);
+    this.stopTracking = () => {
+      view.removeEventListener("scroll", schedule, { capture: true });
+      view.removeEventListener("resize", schedule);
+      observer?.disconnect();
+      if (this.frame) view.cancelAnimationFrame(this.frame);
+      this.frame = 0;
+    };
+  }
+
+  private untrack(): void {
+    this.stopTracking?.();
+    this.stopTracking = undefined;
+  }
+
+  /**
+   * Read the target's rect and redraw the scrim and the card around it.
+   *
+   * Synchronous from end to end — measure, render the scrim, re-place the card,
+   * then the arrow against where the card landed — so the three never paint a
+   * frame apart.
+   */
+  private measure(): void {
+    const view = this.document.defaultView;
+    const target = this.target;
+    if (!target || !view) {
+      this.cutout.set(false);
+      this.targetRect.set(NO_RECT);
+      this.scrimView?.detectChanges();
+      return;
+    }
+    const box = target.getBoundingClientRect();
+    const rect = growTourRect({ x: box.left, y: box.top, width: box.width, height: box.height });
+    const stepId = this.stepId() ?? undefined;
+    if (!sameRect(this.prevSpotlightRect, rect)) {
+      const prev = this.prevSpotlightStepId;
+      this.instant.set(prev == null || prev === stepId);
+    }
+    this.prevSpotlightStepId = stepId;
+    this.prevSpotlightRect = rect;
+    this.targetRect.set(rect);
+    this.viewport.set({ width: view.innerWidth, height: view.innerHeight });
+    this.cutout.set(true);
+    this.scrimView?.detectChanges();
+    this.connected?.setOrigin(rect);
+    this.cardRef?.updatePosition();
+    this.cardView?.detectChanges();
+    this.positionArrow(rect);
+  }
+
+  /**
+   * Put the arrow on the card's edge nearest the target, centred on the target
+   * and kept clear of the card's corners: floating-ui's `arrow` middleware and
+   * zag's `shiftArrow`, which the other three run.
+   */
+  private positionArrow(rect: TourRect): void {
+    const pane = this.cardRef?.overlayElement;
+    const arrow = pane?.querySelector<HTMLElement>('[data-part="arrow"]');
+    const positioner = pane?.querySelector<HTMLElement>('[data-part="positioner"]');
+    const side = this.side();
+    if (!arrow || !positioner || !side) return;
+    const box = positioner.getBoundingClientRect();
+    const size = arrow.offsetWidth;
+    const clamp = (value: number, max: number) =>
+      Math.min(Math.max(value, ARROW_PADDING), Math.max(ARROW_PADDING, max - size - ARROW_PADDING));
+    const vertical = side === "top" || side === "bottom";
+    Object.assign(arrow.style, {
+      left: vertical ? `${clamp(rect.x + rect.width / 2 - box.left - size / 2, box.width)}px` : "",
+      top: vertical ? "" : `${clamp(rect.y + rect.height / 2 - box.top - size / 2, box.height)}px`,
+      right: "",
+      bottom: "",
+    });
+    arrow.style.setProperty(side, "calc(100% + var(--arrow-offset))");
   }
 
   protected run(action: TourStepAction): void {
@@ -538,20 +916,37 @@ export class UioTour implements OnInit, OnDestroy {
   }
 
   protected onKeydown(event: KeyboardEvent): void {
-    if (event.defaultPrevented || !this.running()) return;
+    if (event.defaultPrevented || !this.open()) return;
     if (event.key === "Escape") {
       if (this.closeOnEscape()) this.dismiss();
       return;
     }
-    if (event.key === "ArrowRight" && this.hasNextStep()) this.next();
-    else if (event.key === "ArrowLeft" && this.hasPrevStep()) this.previous();
+    // Under rtl the steps read right to left, so ArrowLeft is next.
+    const key = logicalKey(event.key, this.direction());
+    if (key === "ArrowRight" && this.hasNextStep()) this.next();
+    else if (key === "ArrowLeft" && this.hasPrevStep()) this.previous();
   }
 
+  /**
+   * A press outside the card ends the tour, except on the step's target or
+   * inside the spotlight around it, which is the part of the page the step is
+   * about. zag excludes both the same way.
+   */
   private readonly onDocumentPointerDown = (event: PointerEvent): void => {
-    if (!this.running() || !this.closeOnInteractOutside()) return;
+    if (!this.open() || !this.closeOnInteractOutside()) return;
     const content = this.contentElement();
     const target = event.target;
     if (!content || (target instanceof Node && content.contains(target))) return;
+    if (target instanceof Node && this.target?.contains(target)) return;
+    if (this.target) {
+      const { x, y, width, height } = this.targetRect();
+      const within =
+        event.clientX >= x &&
+        event.clientX <= x + width &&
+        event.clientY >= y &&
+        event.clientY <= y + height;
+      if (within) return;
+    }
     this.dismiss();
   };
 }

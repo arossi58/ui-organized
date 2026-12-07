@@ -21,10 +21,18 @@ import { SETUP, THEME_NOTE, type IconLibrary } from "./setup.js";
  * icon provider. They used to be React's whatever the project was.
  */
 
+/** The mode a theme was exported with, from its theme.css header. */
+export type DefaultMode = "light" | "dark" | "system";
+
 export interface StepsInput {
   project: Project;
   framework: Framework;
   themeCssPath: string;
+  /**
+   * Which mode the page should pin. Defaults to light, which is what an
+   * unreadable header most likely meant.
+   */
+  defaultMode?: DefaultMode;
   /** Where icons.ts was written. React only. */
   iconsTsPath?: string;
   icons?: IconSettings;
@@ -34,7 +42,7 @@ export interface StepsInput {
 /** One string per step: a sentence, then code indented six spaces. */
 export function nextSteps(input: StepsInput): string[] {
   const { project, framework, icons, fonts } = input;
-  const steps = [stylesheetStep(input)];
+  const steps = [stylesheetStep(input), modeStep(input)];
 
   const pkg = icons ? SETUP[framework].iconPackages[icons.library as IconLibrary] : undefined;
   // No adapter for the theme's set: a warning above says so, and a step here
@@ -106,6 +114,52 @@ function stylesheetStep({ project, framework, themeCssPath }: StepsInput): strin
     code(lines.map(([line, note], i) => `${line!.padEnd(width)}// ${i + 1}. ${note}`)) +
     `\n${ORDER}${tokens}`
   );
+}
+
+/**
+ * Pin the mode on the page's root element.
+ *
+ * The token baseline reads a page with no `data-theme` as dark (see
+ * `:root:not([data-theme])` in @ui-organized/tokens/variables.css), so a light
+ * theme on an unpinned page put inverse sections in the wrong palette:
+ * light-on-light. A theme exported to follow the system setting is the
+ * exception: it styles the unpinned page itself, and pinning would stop it
+ * following.
+ */
+function modeStep({ project, framework, defaultMode = "light" }: StepsInput): string {
+  const page = pageFile(project, framework);
+  if (defaultMode === "system") {
+    return (
+      `Leave data-theme off your page's root element (${page}): this theme follows the
+` +
+      `    reader's system setting, and a pinned mode would stop it. To force a mode at runtime:
+` +
+      code([`document.documentElement.setAttribute('data-theme', 'dark')`])
+    );
+  }
+  const other = defaultMode === "light" ? "dark" : "light";
+  return (
+    `Pin the theme's default mode on your page's root element, in ${page}:
+` +
+    code([`<html lang="en" data-theme="${defaultMode}">`]) +
+    `
+    To switch modes at runtime, use document.documentElement.setAttribute('data-theme', '${other}').`
+  );
+}
+
+/**
+ * The HTML page the root element is in: the Angular CLI's `src/index.html`,
+ * SvelteKit's `src/app.html`, otherwise Vite's `index.html` at the root.
+ */
+function pageFile(project: Project, framework: Framework): string {
+  const candidates =
+    framework === "angular" && project.angularJson
+      ? ["src/index.html"]
+      : project.dependencies["@sveltejs/kit"]
+        ? ["src/app.html"]
+        : ["index.html", "src/index.html", "public/index.html"];
+  const found = candidates.find((file) => existsSync(join(project.root, file)));
+  return found ?? candidates[0]!;
 }
 
 /** The theme's icon settings, as this library's provider takes them. */

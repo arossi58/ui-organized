@@ -37,7 +37,10 @@ export interface TourStep {
   type?: "tooltip" | "dialog" | "wait" | "floating";
   /** Where the card sits relative to its target. */
   placement?: "top" | "bottom" | "left" | "right" | "center";
-  /** Buttons in the card's action row. Defaults to Back and Next. */
+  /**
+   * Buttons in the card's action row. Defaults to Back and Next, and to Back
+   * and Done (`dismiss`) on the last step.
+   */
   actions?: TourStepAction[];
   /** Dims the rest of the page behind this step. Defaults to true. */
   backdrop?: boolean;
@@ -83,5 +86,10 @@ export interface TourProps {
   variant?: "default" | "compact";
   /** Shows the "step N of M" counter. Defaults to true. */
   showProgress?: boolean;
+  /**
+   * The label of the button that finishes the tour on its last step, when that
+   * step names no actions of its own. Defaults to "Done".
+   */
+  doneLabel?: string;
   class?: string;
 }

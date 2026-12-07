@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-03T17:20:46.763Z",
+  "generatedAt": "2026-12-06T02:31:29.512Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -1713,7 +1713,8 @@
         {
           "name": "hideableColumns",
           "type": "boolean",
-          "required": false
+          "required": false,
+          "description": "Adds a Columns button to the toolbar."
         },
         {
           "name": "label",
@@ -6170,6 +6171,53 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "Marker",
+      "codeName": "Marker",
+      "codePath": "packages/vue/src/components/Marker/Marker.types.ts",
+      "framework": "vue",
+      "importStatement": "import { Marker } from '@ui-organized/vue';",
+      "reactName": "Marker",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"center\" | \"end\"",
+          "required": false,
+          "defaultValue": "center",
+          "description": "Where the content sits: `center` for events and dates, `start` or `end` for one side's state, such as \"Jordan is typing\"."
+        },
+        {
+          "name": "icon",
+          "type": "IconName | IconComponent",
+          "required": false,
+          "description": "An icon before the text: the icon's native name in the active library or an icon component."
+        },
+        {
+          "name": "live",
+          "type": "boolean",
+          "required": false,
+          "description": "Announce changes to the text, as `role=\"status\"`."
+        },
+        {
+          "name": "pending",
+          "type": "boolean",
+          "required": false,
+          "description": "Shimmer the text while the state lasts, such as \"Thinking\"."
+        },
+        {
+          "name": "variant",
+          "type": "\"default\" | \"border\" | \"separator\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "`default` is plain text, `border` the text in an outlined pill and `separator` the text between two rules, for a date that splits a log."
+        }
+      ],
+      "usageSnippet": "<Marker>…</Marker>",
+      "propSignatureHash": "sha256:9a788c716ed09496",
+      "lastSyncedAt": "2026-12-04T17:24:08.719Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "Marquee",
       "codeName": "Marquee",
       "codePath": "packages/vue/src/components/Marquee/Marquee.types.ts",
@@ -6540,6 +6588,128 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "Bubble",
+      "codeName": "Bubble",
+      "codePath": "packages/vue/src/components/Message/Message.types.ts",
+      "framework": "vue",
+      "importStatement": "import { Bubble } from '@ui-organized/vue';",
+      "reactName": "Bubble",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "the",
+          "description": "Which way the bubble points."
+        },
+        {
+          "name": "variant",
+          "type": "\"neutral\" | \"brand\" | \"outline\" | \"ghost\" | \"error\"",
+          "required": false,
+          "defaultValue": "neutral",
+          "description": "`neutral` for the other party, `brand` for your own, `outline`, `ghost` (unfilled, full width, for an assistant's long replies) or `error` for a message that failed."
+        }
+      ],
+      "usageSnippet": "<Bubble>…</Bubble>",
+      "propSignatureHash": "sha256:2d237135550ac357",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Message",
+      "codeName": "Message",
+      "codePath": "packages/vue/src/components/Message/Message.types.ts",
+      "framework": "vue",
+      "importStatement": "import { Message } from '@ui-organized/vue';",
+      "reactName": "Message",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "the",
+          "description": "`start` for the other party, `end` for your own messages."
+        }
+      ],
+      "usageSnippet": "<Message>…</Message>",
+      "propSignatureHash": "sha256:1abfe54eedf7fc3b",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "MessageGroup",
+      "codeName": "MessageGroup",
+      "codePath": "packages/vue/src/components/Message/Message.types.ts",
+      "framework": "vue",
+      "importStatement": "import { MessageGroup } from '@ui-organized/vue';",
+      "reactName": "MessageGroup",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "start",
+          "description": "The side every Message in the group sits on."
+        }
+      ],
+      "usageSnippet": "<MessageGroup>…</MessageGroup>",
+      "propSignatureHash": "sha256:9c724d9063a50266",
+      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "MessageScroller",
+      "codeName": "MessageScroller",
+      "codePath": "packages/vue/src/components/MessageScroller/MessageScroller.types.ts",
+      "framework": "vue",
+      "importStatement": "import { MessageScroller } from '@ui-organized/vue';",
+      "reactName": "MessageScroller",
+      "props": [
+        {
+          "name": "autoScroll",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Follow new messages while the reader is at the newest."
+        },
+        {
+          "name": "defaultPosition",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "end",
+          "description": "Where the log opens: at the newest message (`end`) or the oldest (`start`)."
+        },
+        {
+          "name": "jumpLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Jump",
+          "description": "The button back to the newest message."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Messages",
+          "description": "The scrolling region's accessible name."
+        },
+        {
+          "name": "streaming",
+          "type": "boolean",
+          "required": false,
+          "description": "A reply is still arriving."
+        }
+      ],
+      "usageSnippet": "<MessageScroller>…</MessageScroller>",
+      "propSignatureHash": "sha256:deea1217b601b549",
+      "lastSyncedAt": "2026-12-04T17:47:29.996Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "Meter",
       "codeName": "Meter",
       "codePath": "packages/vue/src/components/Meter/Meter.types.ts",
@@ -6648,6 +6818,12 @@
           "description": "Expanded state for controlled usage."
         },
         {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "description": "Render the row as a real `<a href>`, so the page can be opened in a new tab, bookmarked or copied."
+        },
+        {
           "name": "icon",
           "type": "IconName | IconComponent",
           "required": false,
@@ -6660,15 +6836,27 @@
           "description": "Text label for the page."
         },
         {
+          "name": "rel",
+          "type": "string",
+          "required": false,
+          "description": "Passed to the anchor when `href` is set."
+        },
+        {
           "name": "selected",
           "type": "boolean",
           "required": false,
           "description": "Marks this page as the current page — renders the filled, emphasized appearance."
+        },
+        {
+          "name": "target",
+          "type": "string",
+          "required": false,
+          "description": "Passed to the anchor when `href` is set."
         }
       ],
       "usageSnippet": "<NavItem :label=\"/* string | Component */\">…</NavItem>",
-      "propSignatureHash": "sha256:122f764d55d5bc77",
-      "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "propSignatureHash": "sha256:57efe78bc2714e1a",
+      "lastSyncedAt": "2026-12-06T02:31:29.512Z",
       "status": "draft"
     },
     {
@@ -6716,6 +6904,12 @@
           "description": "Disables the button."
         },
         {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "description": "Render the row as a real `<a href>`, so the page can be opened in a new tab, bookmarked or copied."
+        },
+        {
           "name": "icon",
           "type": "IconName | IconComponent",
           "required": false,
@@ -6728,15 +6922,27 @@
           "description": "Text label for the sub-page."
         },
         {
+          "name": "rel",
+          "type": "string",
+          "required": false,
+          "description": "Passed to the anchor when `href` is set."
+        },
+        {
           "name": "selected",
           "type": "boolean",
           "required": false,
           "description": "Marks this sub-page as the current page."
+        },
+        {
+          "name": "target",
+          "type": "string",
+          "required": false,
+          "description": "Passed to the anchor when `href` is set."
         }
       ],
       "usageSnippet": "<NavSubItem :label=\"/* string | Component */\">…</NavSubItem>",
-      "propSignatureHash": "sha256:5a5af5bad3cddc32",
-      "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "propSignatureHash": "sha256:1dbd442427d57183",
+      "lastSyncedAt": "2026-12-06T02:31:29.512Z",
       "status": "draft"
     },
     {
@@ -7616,6 +7822,84 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "PromptInput",
+      "codeName": "PromptInput",
+      "codePath": "packages/vue/src/components/PromptInput/PromptInput.types.ts",
+      "framework": "vue",
+      "importStatement": "import { PromptInput } from '@ui-organized/vue';",
+      "reactName": "PromptInput",
+      "props": [
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "description": "The text to start with, without `v-model`."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Message",
+          "description": "The textarea's accessible name."
+        },
+        {
+          "name": "maxRows",
+          "type": "number",
+          "required": false,
+          "defaultValue": "8",
+          "description": "How many lines the textarea grows to before it scrolls."
+        },
+        {
+          "name": "modelValue",
+          "type": "string",
+          "required": false,
+          "description": "The text, with `v-model`."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "The textarea's `name`, for a form that reads it."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "\"ready\" | \"submitted\" | \"streaming\" | \"error\"",
+          "required": false,
+          "defaultValue": "ready",
+          "description": "Where the conversation is: `ready`, a message `submitted`, a reply `streaming`, or an `error`."
+        },
+        {
+          "name": "stopLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Stop",
+          "description": "The stop button's accessible name."
+        },
+        {
+          "name": "submitLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Send",
+          "description": "The send button's accessible name."
+        }
+      ],
+      "usageSnippet": "<PromptInput>…</PromptInput>",
+      "propSignatureHash": "sha256:cdadd25dd45b331d",
+      "lastSyncedAt": "2026-12-04T18:16:58.242Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "QRCode",
       "codeName": "QRCode",
       "codePath": "packages/vue/src/components/QRCode/QRCode.types.ts",
@@ -8418,9 +8702,9 @@
         },
         {
           "name": "side",
-          "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+          "type": "\"top\" | \"end\" | \"bottom\" | \"start\" | \"right\" | \"left\"",
           "required": false,
-          "defaultValue": "right",
+          "defaultValue": "end",
           "description": "Edge the panel slides in from."
         },
         {
@@ -8432,8 +8716,8 @@
         }
       ],
       "usageSnippet": "<SheetContent>…</SheetContent>",
-      "propSignatureHash": "sha256:cf6025fe88e06c37",
-      "lastSyncedAt": "2026-11-13T15:36:11.261Z",
+      "propSignatureHash": "sha256:0797a47287d12ce5",
+      "lastSyncedAt": "2026-12-04T16:00:31.273Z",
       "status": "draft"
     },
     {
@@ -9082,7 +9366,8 @@
           "name": "removeLabel",
           "type": "string",
           "required": false,
-          "description": "The remove button's accessible name, naming what it removes: \"Remove Design\"."
+          "defaultValue": "Remove",
+          "description": "The remove button's accessible name."
         },
         {
           "name": "shape",
@@ -9106,8 +9391,8 @@
         }
       ],
       "usageSnippet": "<Tag>…</Tag>",
-      "propSignatureHash": "sha256:c4b3dfceb98019e1",
-      "lastSyncedAt": "2026-11-25T16:39:17.646Z",
+      "propSignatureHash": "sha256:23d818bd9ad7549d",
+      "lastSyncedAt": "2026-12-06T02:31:29.512Z",
       "status": "draft"
     },
     {
@@ -9713,6 +9998,13 @@
           "description": "Closes when clicking outside the card."
         },
         {
+          "name": "doneLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Done",
+          "description": "The label of the button that finishes the tour on its last step, when that step names no actions of its own."
+        },
+        {
           "name": "preventInteraction",
           "type": "boolean",
           "required": false,
@@ -9761,13 +10053,86 @@
         }
       ],
       "usageSnippet": "<Tour :stepId=\"/* string | null */\" :steps=\"/* TourStep[] */\">…</Tour>",
-      "propSignatureHash": "sha256:68646ee88f5e95ce",
-      "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "propSignatureHash": "sha256:fb63dc080fd7d459",
+      "lastSyncedAt": "2026-12-06T02:31:29.512Z",
       "status": "draft",
       "referencedTypes": {
         "TourStep": "{ id: string; title: string; description: string; target?: () => HTMLElement | null; type?: \"tooltip\" | \"dialog\" | \"wait\" | \"floating\"; placement?: \"top\" | \"bottom\" | \"left\" | \"right\" | \"center\"; actions?: TourStepAction[]; backdrop?: boolean; arrow?: boolean }",
         "TourStepAction": "{ label: string; action?: \"next\" | \"prev\" | \"dismiss\" | \"skip\" }"
       }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "TraceStep",
+      "codeName": "TraceStep",
+      "codePath": "packages/vue/src/components/Trace/Trace.types.ts",
+      "framework": "vue",
+      "importStatement": "import { TraceStep } from '@ui-organized/vue';",
+      "reactName": "TraceStep",
+      "props": [
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the details start open."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A line under the title: what it found, or why it failed."
+        },
+        {
+          "name": "icon",
+          "type": "IconName | IconComponent",
+          "required": false,
+          "description": "The glyph for a done or pending step, in place of the check or the empty ring: name the tool it used."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the details are open, when you control it."
+        },
+        {
+          "name": "status",
+          "type": "\"pending\" | \"running\" | \"done\" | \"error\"",
+          "required": false,
+          "defaultValue": "done",
+          "description": "Where the step is: `pending`, `running`, `done` or `error`."
+        },
+        {
+          "name": "statusLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Pending",
+          "description": "The status in words, read after the title, since the glyph is decorative."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "What the step does or did, such as \"Looked up order #10471\"."
+        }
+      ],
+      "usageSnippet": "<TraceStep :title=\"/* string */\">…</TraceStep>",
+      "propSignatureHash": "sha256:0dad95b076e3a205",
+      "lastSyncedAt": "2026-12-04T18:46:24.754Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Trace",
+      "codeName": "Trace",
+      "codePath": "packages/vue/src/components/Trace/Trace.vue",
+      "framework": "vue",
+      "importStatement": "import { Trace } from '@ui-organized/vue';",
+      "reactName": "Trace",
+      "props": [],
+      "usageSnippet": "<Trace>…</Trace>",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-04T18:46:24.754Z",
+      "status": "draft"
     },
     {
       "figmaComponentKey": "",
@@ -9926,6 +10291,27 @@
       "usageSnippet": "<VideoEmbed :src=\"/* string */\" :title=\"/* string */\">…</VideoEmbed>",
       "propSignatureHash": "sha256:ce5dc23be5f9ffe5",
       "lastSyncedAt": "2026-11-25T21:47:31.651Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "DirectionProvider",
+      "codeName": "DirectionProvider",
+      "codePath": "packages/vue/src/context/DirectionProvider.types.ts",
+      "framework": "vue",
+      "importStatement": "import { DirectionProvider } from '@ui-organized/vue';",
+      "reactName": "DirectionProvider",
+      "props": [
+        {
+          "name": "dir",
+          "type": "\"ltr\" | \"rtl\"",
+          "required": true,
+          "description": "`\"ltr\"` (left to right) or `\"rtl\"` (right to left)."
+        }
+      ],
+      "usageSnippet": "<DirectionProvider :dir=\"/* \"ltr\" | \"rtl\" */\">…</DirectionProvider>",
+      "propSignatureHash": "sha256:228884865ae625e3",
+      "lastSyncedAt": "2026-12-04T16:00:05.856Z",
       "status": "draft"
     },
     {

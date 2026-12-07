@@ -39,11 +39,16 @@ export const pageHeaderUsage: UsageGuide = {
       dont: "Write a sentence in the eyebrow, so it competes with the title for attention.",
       example: "eyebrow",
     },
+    {
+      do: "Give every SectionHeader a site's own type with the hooks, such as `--section-header-title-font-family` on the page.",
+      dont: "Override each header's title and description classes one by one, so the next header added keeps the default type.",
+    },
   ],
   accessibility: [
     "The title is a real heading, so the outline starts here; set `headingLevel` when the header is not the top of the page.",
     "The header is not a landmark, so the page keeps the one banner its app header provides.",
     "Breadcrumbs bring their own navigation landmark, labelled Breadcrumb.",
+    "A colour set with a `--section-header-*-color` hook is yours to check for contrast. Set it to a colour token, or it keeps the page's colour inside an inverse section.",
   ],
   content: [
     "Name the page with the noun a reader would look for: Billing, not Manage your billing.",

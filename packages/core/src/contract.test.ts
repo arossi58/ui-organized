@@ -1,10 +1,16 @@
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, it, expect } from "vitest";
+import { SECTION_HEADER_HOOKS } from "./components/PageHeader/PageHeader.styles.js";
 import {
   CONTRACT_PATH,
+  CORE_HOOKS,
+  SRC_DIR,
   VARIABLES_CSS,
   deriveContract,
   tokenValues,
+  usages,
 } from "./contract.js";
 
 /**
@@ -17,7 +23,7 @@ import {
  * CSS rather than a hand-maintained list.
  */
 
-const { used, required } = deriveContract();
+const { used, required, hooks, optional } = deriveContract(SRC_DIR, { hooks: CORE_HOOKS });
 const shipped = tokenValues(readFileSync(VARIABLES_CSS, "utf8"));
 
 describe("token contract", () => {
@@ -67,7 +73,89 @@ describe("token contract", () => {
 
   it("matches the checked-in token-contract.json", () => {
     // Regenerate with `pnpm --filter @ui-organized/core gen:contract`.
-    const onDisk = JSON.parse(readFileSync(CONTRACT_PATH, "utf8")) as { tokens: string[] };
+    const onDisk = JSON.parse(readFileSync(CONTRACT_PATH, "utf8")) as {
+      tokens: string[];
+      hooks: string[];
+      optional: Record<string, string>;
+    };
     expect(onDisk.tokens).toEqual(required);
+    expect(onDisk.hooks).toEqual(hooks);
+    expect(onDisk.optional).toEqual(optional);
+  });
+
+  it("asks no theme for the solid caution fill, new in 6.3.0", () => {
+    // A required token is one every older theme lacks, and react-vite and the
+    // CLI, at any version, refuse a theme that lacks one. Tag.css falls back to
+    // caution, so a theme from before keeps the fill it had.
+    expect(optional).toEqual({ "--color-status-caution-solid": "--color-status-caution" });
+    expect(required).toContain("--color-status-caution");
+    expect(required).not.toContain("--color-status-caution-solid");
+  });
+
+  it("reads exactly the hooks SECTION_HEADER_HOOKS documents, each with a fallback", () => {
+    // A hook read bare would land in `required` instead, and every theme would
+    // be asked to define it.
+    expect(hooks).toEqual([...SECTION_HEADER_HOOKS].sort());
+    expect(required.filter((name) => CORE_HOOKS.test(name))).toEqual([]);
+  });
+});
+
+describe("usages", () => {
+  it("reads a fallback to its own closing paren, and the var()s inside it", () => {
+    const found = usages(
+      "a { padding: var(--hook, clamp(var(--space-05), (100% - 45rem) * 10, var(--space-08))); b: var(--bare); }",
+    );
+    expect(found.get("--hook")).toEqual({
+      fallbacks: new Set(["clamp(var(--space-05), (100% - 45rem) * 10, var(--space-08))"]),
+      bare: 0,
+    });
+    expect(found.get("--space-05")?.bare).toBe(1);
+    expect(found.get("--space-08")?.bare).toBe(1);
+    expect(found.get("--bare")?.bare).toBe(1);
+  });
+});
+
+describe("optional", () => {
+  it("lets a theme leave out a token only while every use falls back to a required one", () => {
+    const dir = mkdtempSync(join(tmpdir(), "contract-"));
+    try {
+      writeFileSync(
+        join(dir, "a.css"),
+        [
+          ".a { color: var(--solid, var(--fill)); background: var(--fill); }",
+          // Read bare once: required after all.
+          ".b { color: var(--strong, var(--fill)); } .c { color: var(--strong); }",
+          // Two different fallbacks: no one token to draw in its place.
+          ".d { color: var(--mixed, var(--fill)); } .e { color: var(--mixed, red); }",
+          // Onto a name the library declares itself: not a token at all.
+          ".f { --own: red; color: var(--onto-own, var(--own)); }",
+        ].join("\n"),
+      );
+      const { required, optional } = deriveContract(dir);
+      expect(optional).toEqual({ "--solid": "--fill" });
+      expect(required).toEqual(["--fill", "--mixed", "--onto-own", "--strong"]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("hooks", () => {
+  it("keeps a package's own hooks out of the contract only while every use has a fallback", () => {
+    const dir = mkdtempSync(join(tmpdir(), "contract-"));
+    try {
+      writeFileSync(
+        join(dir, "a.css"),
+        ".a { inline-size: var(--lib-width, var(--space-10)); gap: var(--lib-gap, 1rem); }",
+      );
+      writeFileSync(join(dir, "b.css"), ".b { gap: var(--lib-gap); }");
+      const { required, hooks } = deriveContract(dir, { hooks: /^--lib-/ });
+      // `--lib-gap` is read bare once, so a theme has to supply it after all.
+      expect(hooks).toEqual(["--lib-width"]);
+      expect(required).toEqual(["--lib-gap", "--space-10"]);
+      expect(deriveContract(dir).hooks).toEqual([]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

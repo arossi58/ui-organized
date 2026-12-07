@@ -33,6 +33,31 @@ export const BLOCK_WIDTHS = {
 export type BlockWidth = keyof typeof BLOCK_WIDTHS;
 
 /**
+ * Custom properties a page can set to fit the blocks to its own layout, such
+ * as a site's own column width or a fluid section rhythm. Set them on `:root`,
+ * on a page's wrapper or on one block: the blocks read them, never declare
+ * them, so they inherit from wherever they are set. Each is read with the
+ * blocks' own value as its fallback, so unset they change nothing, and no
+ * theme has to supply them (they are not in the token contract).
+ */
+export const BLOCK_HOOKS = {
+  "--block-width-sm":
+    'What `width="sm"` means, on a Section\'s column and a Container. 40rem unset.',
+  "--block-width-md": 'What `width="md"` means. 60rem unset.',
+  "--block-width-lg": 'What `width="lg"`, the default, means. 72.5rem unset.',
+  "--block-padding-sm":
+    'A Section\'s `padding="sm"` at every width: one value, or two for the start and the end. 32px, then 48px from md, unset.',
+  "--block-padding-md":
+    'A Section\'s `padding="md"`, the default, at every width: one value or two. 48px, then 64px from md, unset.',
+  "--block-padding-lg":
+    'A Section\'s `padding="lg"` at every width: one value or two. 64px, then 96px from md, unset.',
+  "--block-gutter":
+    "The gutter beside a Section's column and a bare Container. 20px, then 32px once the box it sits in is 45rem wide, unset.",
+} as const;
+
+export type BlockHook = keyof typeof BLOCK_HOOKS;
+
+/**
  * A section's surface. `inverse` takes the page's other mode through the
  * `data-tone="inverse"` rules every theme stylesheet carries, so the section
  * and everything in it switch colours without a prop on any child. `none`
@@ -77,10 +102,54 @@ export interface BlockFeatureSpan {
 }
 
 /**
- * How a Footer lays out its links: columns under headings beside the brand
- * (`columns`), or one row of links (`simple`).
+ * How a Metrics block draws its numbers: on the section (`plain`) or each in a
+ * Card (`cards`).
  */
-export type BlockFooterVariant = "simple" | "columns";
+export type BlockMetricsVariant = "plain" | "cards";
+
+/**
+ * How a CallToAction draws its content: on the section (`plain`) or in a
+ * tinted, rounded panel on it (`card`).
+ */
+export type BlockCallToActionVariant = "plain" | "card";
+
+/**
+ * How an FAQ lays out its heading and questions: the heading centred over the
+ * list (`stacked`), or beside it at the start once there is room (`split`).
+ */
+export type BlockFaqLayout = "stacked" | "split";
+
+/**
+ * How a LogoCloud shows its logos: in equal cells that wrap (`grid`), or
+ * scrolling in one row (`marquee`).
+ */
+export type BlockLogoCloudVariant = "grid" | "marquee";
+
+/** The columns a LogoCloud's grid shows at its widest. */
+export type BlockLogoCloudColumns = 2 | 3 | 4 | 5 | 6;
+
+/**
+ * How a Testimonials block shows its quotes: cards in a grid (`grid`), a
+ * slide at a time (`carousel`), cards scrolling in one row (`marquee`), or set
+ * large with no card (`featured`).
+ */
+export type BlockTestimonialsVariant = "grid" | "carousel" | "marquee" | "featured";
+
+/** The columns a Testimonials grid shows at its widest. */
+export type BlockTestimonialsColumns = 2 | 3;
+
+/**
+ * The text size of a Prose block: body-medium (`md`) or body-large (`lg`),
+ * with its headings a step or two above.
+ */
+export type BlockProseSize = "md" | "lg";
+
+/**
+ * How a Footer lays out its links: columns under headings beside the brand
+ * (`columns`), one row of links above a legal row (`simple`), or everything on
+ * one row (`inline`).
+ */
+export type BlockFooterVariant = "simple" | "columns" | "inline";
 
 /**
  * Where a HeaderNav folds its links behind a menu button: below the md (45rem)

@@ -25,7 +25,7 @@ import type {
 import "@ui-organized/core/components/NavigationMenu/NavigationMenu.css";
 
 /** Inside a panel a link is a row, with an icon and a description; in the bar it is a trigger's twin. */
-const InPanelContext = createContext(false);
+const InPanelContext = /* @__PURE__ */ createContext(false);
 
 /**
  * A site's top navigation: triggers that each open a panel of links, and links

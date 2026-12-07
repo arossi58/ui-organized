@@ -6,18 +6,34 @@
       toast.add({ title: "Saved", description: "Your changes are live.", type: "success" });
 -->
 <script setup lang="ts">
-import { Toast, Toaster } from "@ark-ui/vue";
+import { DEFAULT_LOCALE, Toast, Toaster, useLocaleContext } from "@ark-ui/vue";
 import { toastStyles } from "@ui-organized/core";
 import Icon from "../Icon/Icon.vue";
 import { STATUS_ICON, resolveStatus, toaster } from "./toaster.js";
 import "@ui-organized/core/components/Toast/Toast.css";
 import { glyph } from "../../icons/glyph.js";
+
+// zag turns "bottom-end" into a physical corner from the machine's direction,
+// then places it with logical insets, which turn it round a second time under
+// rtl. So the machine always runs left to right, where "end" is the right, and
+// the viewport's CSS direction is the real one: its inset-inline-end is then
+// the right in ltr and the left in rtl. Since Ark 5.40 a Toaster's `dir` feeds
+// the machine (and the viewport's own `dir` attribute), so the real direction
+// travels as a style, and each toast states it again for anything that reads
+// the attribute.
+const outer = useLocaleContext(DEFAULT_LOCALE);
 </script>
 
 <template>
   <slot />
-  <Toaster v-slot="toast" :toaster="toaster" class="toast__viewport">
-    <Toast.Root :class="toastStyles({ status: resolveStatus(toast.type) })">
+  <Toaster
+    v-slot="toast"
+    :toaster="toaster"
+    class="toast__viewport"
+    dir="ltr"
+    :style="{ direction: outer.dir }"
+  >
+    <Toast.Root :class="toastStyles({ status: resolveStatus(toast.type) })" :dir="outer.dir">
       <span class="toast__icon">
         <Icon :name="glyph(STATUS_ICON[resolveStatus(toast.type)])" :size="20" />
       </span>

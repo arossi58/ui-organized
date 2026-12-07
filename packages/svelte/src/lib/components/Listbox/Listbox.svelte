@@ -82,25 +82,7 @@
 {#snippet bucket(items: ListboxOption[])}
   {#each items as item (item.value)}
     <ArkListbox.Item {item} class="listbox__item">
-      <!--
-        ── Why the element is pinned ─────────────────────────────────────────
-
-        `@ark-ui/svelte` is on 5.24 while React is on 5.37, and Ark changed this
-        part's default element in between: a `<span>` here, a `<div>` there. One
-        stylesheet styles all three libraries, so the tag it is written against
-        cannot be whichever Ark version a package happens to install.
-
-        The difference is invisible *today* — `.listbox__item` is a flex row, and
-        a flex item is blockified whatever its display was, so the span's
-        `overflow: hidden` and its ellipsis still work. That is the trap rather
-        than the reassurance: the day the row stops being a flex container the
-        truncation silently stops working in one library only.
-      -->
-      <ArkListbox.ItemText>
-        {#snippet asChild(project)}
-          <div {...project()} class="listbox__item-text">{item.label}</div>
-        {/snippet}
-      </ArkListbox.ItemText>
+      <ArkListbox.ItemText class="listbox__item-text">{item.label}</ArkListbox.ItemText>
       <ArkListbox.ItemIndicator class="listbox__item-indicator">
         <Icon name={glyph("check")} size={iconSize} />
       </ArkListbox.ItemIndicator>

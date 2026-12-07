@@ -12,7 +12,8 @@ import {
   output,
   signal,
 } from "@angular/core";
-import { rangeStyles, type RangeVariants } from "@ui-organized/core";
+import { logicalKey, rangeStyles, type RangeVariants } from "@ui-organized/core";
+import { injectDirection } from "../direction.js";
 import { UioPart, stateFlag } from "../part.js";
 import { UioFieldContext } from "../field/field-context.js";
 import { UioFieldError } from "../field-error/field-error.js";
@@ -185,8 +186,8 @@ function roundToStepPrecision(value: number, step: number): number {
               [attr.data-dragging]="flag(dragging())"
               [attr.data-focus]="flag(focused())"
               [style.position]="'absolute'"
-              [style.left]="'var(--slider-range-start)'"
-              [style.right]="'var(--slider-range-end)'"
+              [style.left]="rtl() ? 'var(--slider-range-end)' : 'var(--slider-range-start)'"
+              [style.right]="rtl() ? 'var(--slider-range-start)' : 'var(--slider-range-end)'"
             ></div>
             <div
               #thumb
@@ -282,6 +283,7 @@ export class UioRange extends UioPart implements AfterViewInit {
 
   protected readonly field = inject(UioFieldContext);
   private readonly appRef = inject(ApplicationRef);
+  private readonly direction = injectDirection();
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -354,6 +356,8 @@ export class UioRange extends UioPart implements AfterViewInit {
   );
   protected readonly ariaLabelAttr = computed(() => (this.label() ? null : (this.ariaLabel() ?? null)));
 
+  protected readonly rtl = computed(() => this.direction() === "rtl");
+
   private readonly percent = computed(() => {
     const min = this.sliderMin();
     const max = this.sliderMax();
@@ -368,6 +372,10 @@ export class UioRange extends UioPart implements AfterViewInit {
    * whole track at every value. The thumb offset subtracts half the thumb's own
    * width so the thumb stays *inside* the track at both ends instead of hanging
    * half-way off, which is why it has to be measured rather than assumed.
+   *
+   * Under rtl the track fills from the right: zag swaps the range's `left` and
+   * `right` and turns the thumb's half-width nudge round. The offset itself is
+   * the same number both ways, because it is measured from the inline start.
    */
   protected readonly rootStyle = computed(() => {
     const size = this.thumbSize();
@@ -375,7 +383,7 @@ export class UioRange extends UioPart implements AfterViewInit {
     const offset = size ? Number((-size.width / 2 + this.percent() * size.width).toFixed(2)) : 0;
     return {
       "--slider-thumb-offset-0": `calc(${percent}% - ${offset}px)`,
-      "--slider-thumb-transform": "translateX(-50%)",
+      "--slider-thumb-transform": this.rtl() ? "translateX(50%)" : "translateX(-50%)",
       "--slider-range-start": "0%",
       "--slider-range-end": `${100 - percent}%`,
       "--slider-thumb-width": size ? `${size.width}px` : "",
@@ -444,7 +452,7 @@ export class UioRange extends UioPart implements AfterViewInit {
     const step = multiplier * this.sliderStep();
     const value = this.sliderValue();
     let next: number | null = null;
-    switch (event.key) {
+    switch (logicalKey(event.key, this.direction())) {
       case "ArrowRight":
       case "ArrowUp":
       case "PageUp":
@@ -520,7 +528,9 @@ export class UioRange extends UioPart implements AfterViewInit {
     if (!control) return this.sliderValue();
     const rect = control.getBoundingClientRect();
     if (rect.width <= 0) return this.sliderValue();
-    const percent = clamp((clientX - rect.left) / rect.width, 0, 1);
+    const across = (clientX - rect.left) / rect.width;
+    // The track runs right to left under rtl, so its start is the right edge.
+    const percent = clamp(this.rtl() ? 1 - across : across, 0, 1);
     const min = this.sliderMin();
     const max = this.sliderMax();
     const step = this.sliderStep();

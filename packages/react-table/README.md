@@ -287,7 +287,27 @@ movable header shows its buttons and can be dragged, and **Done** puts them away
 tables whose headers are busy enough that a stray drag would surprise.
 
 The table's own columns (the checkbox and row actions) and pinned columns never move,
-and card mode has no headers to move. **Reset column order** is in the Columns menu.
+and card mode has no headers to move. The Columns drawer (`hideableColumns`, below)
+moves hidden columns too, and its **Reset** puts the order back.
+
+## Showing and hiding columns
+
+`hideableColumns` adds a **Columns** button to the toolbar. It opens a drawer over the
+table's body listing every column people can show or hide, in on-screen order:
+
+```tsx
+<DataTable hideableColumns … />
+<DataTable hideableColumns reorderable resizable … /> // the drawer moves and sizes them too
+```
+
+Each row has a checkbox to show or hide the column. With `reorderable` it also has a grip
+(a button that ↑ and ↓ move, as well as a drag handle), and with `resizable` a width
+control: −, a typed width, +, and **Auto**. Changes apply as they are made; **Save**
+closes the drawer, and **Reset** puts visibility, order and widths back to the table's
+own. In card mode the drawer is visibility only.
+
+It is off by default. The table's own columns (the checkbox and row actions) are never
+listed; leave another out with `meta: { hideFromViewOptions: true }`.
 
 ## The header
 

@@ -91,7 +91,13 @@ export {
 } from "./columns.js";
 
 // ─── Table configuration ─────────────────────────────────────────────────────
-export { TABLE_FEATURES, TABLE_SORT_FNS, coreTableOptions, globalTextFilter } from "./config.js";
+export {
+  TABLE_FEATURES,
+  TABLE_SORT_FNS,
+  coreTableOptions,
+  globalTextFilter,
+  tableDirection,
+} from "./config.js";
 export type {
   CoreTableConfig,
   SelectionMode,
@@ -127,7 +133,8 @@ export type {
 
 // ─── Behaviours ──────────────────────────────────────────────────────────────
 export { gridKeyDown } from "./keyboard.js";
-export type { GridAction, GridCursor, GridState, KeyEvent } from "./keyboard.js";
+export type { GridAction, GridCursor, GridState, KeyEvent, TableDirection } from "./keyboard.js";
+export { forwardArrow } from "./keyboard.js";
 
 export {
   EMPTY_SELECTION,

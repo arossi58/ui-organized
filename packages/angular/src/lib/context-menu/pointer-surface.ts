@@ -1,8 +1,9 @@
+import { Directionality } from "@angular/cdk/bidi";
 import type { FlexibleConnectedPositionStrategy, Overlay, OverlayRef } from "@angular/cdk/overlay";
-import { signal, type WritableSignal } from "@angular/core";
+import { inject, signal, type WritableSignal } from "@angular/core";
 import type { Subscription } from "rxjs";
 import type { AnchoredPosition, OverlayPlacement } from "../overlay/anchor.js";
-import { sideOf } from "../overlay/anchor.js";
+import { forDirection, sideOf } from "../overlay/anchor.js";
 import { createSurface } from "../overlay/surface.js";
 
 /** Where a right-click landed, in viewport coordinates. */
@@ -61,7 +62,11 @@ export class PointerSurface {
   private latest: OverlayPlacement | null = null;
   private point: AnchorPoint | null = null;
 
-  constructor(private readonly overlay: Overlay) {}
+  /** The component's direction, as in `AnchoredSurface`. */
+  constructor(
+    private readonly overlay: Overlay,
+    private readonly directionality: Directionality = inject(Directionality),
+  ) {}
 
   get overlayRef(): OverlayRef | undefined {
     return this.ref;
@@ -92,13 +97,13 @@ export class PointerSurface {
   }
 
   create(candidates: AnchoredPosition[]): OverlayRef {
-    this.candidates = candidates;
+    this.candidates = forDirection(candidates, this.directionality.value);
     this.strategy = this.overlay
       .position()
       // A zero-size origin: the cursor is a point, and giving it width would
       // offset the menu by half a phantom box. Replaced on every right-click.
       .flexibleConnectedTo({ x: 0, y: 0, width: 0, height: 0 })
-      .withPositions(candidates.map((candidate) => candidate.position))
+      .withPositions(this.candidates.map((candidate) => candidate.position))
       // Push, but do not shrink — see `AnchoredSurface` for why narrowing a
       // menu to fit is the wrong kind of accommodation.
       .withFlexibleDimensions(false)
@@ -117,15 +122,16 @@ export class PointerSurface {
       // Reposition rather than block: the menu belongs to a point in the page,
       // and the page is still the user's to scroll.
       scrollStrategy: this.overlay.scrollStrategies.reposition(),
+      direction: this.directionality,
     });
     return this.ref;
   }
 
   /** Called when `sideOffset` or `alignOffset` changes. */
   setCandidates(candidates: AnchoredPosition[]): void {
-    this.candidates = candidates;
+    this.candidates = forDirection(candidates, this.directionality.value);
     if (!this.strategy) return;
-    this.strategy.withPositions(candidates.map((candidate) => candidate.position));
+    this.strategy.withPositions(this.candidates.map((candidate) => candidate.position));
     if (this.point && this.ref?.hasAttached()) this.ref.updatePosition();
   }
 

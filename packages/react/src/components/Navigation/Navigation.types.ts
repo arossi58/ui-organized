@@ -56,6 +56,21 @@ export interface NavItemProps
   defaultExpanded?: boolean;
   /** Called with the next expanded state whenever the caret is toggled. */
   onExpandedChange?: (expanded: boolean) => void;
+  /**
+   * Render the row as a real `<a href>`, so the page can be opened in a new
+   * tab, bookmarked or copied. Disabled, the link drops its `href` and is
+   * marked `aria-disabled`. With a client-side router, keep the `href` and, in
+   * `onClick`, call `preventDefault()` and navigate for a plain click (one
+   * with no modifier key), so a new tab still opens the page.
+   *
+   * An item showing its sub-list stays a button, because a click opens the
+   * list. On a collapsed rail, where the list is hidden, it is the link.
+   */
+  href?: string;
+  /** Passed to the anchor when `href` is set. */
+  target?: React.HTMLAttributeAnchorTarget;
+  /** Passed to the anchor when `href` is set. */
+  rel?: string;
 }
 
 export interface NavSubItemProps extends React.ComponentPropsWithRef<"button"> {
@@ -70,4 +85,16 @@ export interface NavSubItemProps extends React.ComponentPropsWithRef<"button"> {
    * surrounding `NavProvider`; defaults to the provider's value.
    */
   collapsed?: boolean;
+  /**
+   * Render the row as a real `<a href>`, so the page can be opened in a new
+   * tab, bookmarked or copied. Disabled, the link drops its `href` and is
+   * marked `aria-disabled`. With a client-side router, keep the `href` and, in
+   * `onClick`, call `preventDefault()` and navigate for a plain click (one
+   * with no modifier key), so a new tab still opens the page.
+   */
+  href?: string;
+  /** Passed to the anchor when `href` is set. */
+  target?: React.HTMLAttributeAnchorTarget;
+  /** Passed to the anchor when `href` is set. */
+  rel?: string;
 }

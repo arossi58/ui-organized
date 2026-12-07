@@ -10,7 +10,8 @@ import {
   output,
   signal,
 } from "@angular/core";
-import { angleSliderStyles, type AngleSliderVariants } from "@ui-organized/core";
+import { angleSliderStyles, logicalKey, type AngleSliderVariants } from "@ui-organized/core";
+import { injectDirection } from "../direction.js";
 import { UioPart, stateFlag } from "../part.js";
 import { UioFieldError } from "../field-error/field-error.js";
 import { nextMachineId } from "../part-ids.js";
@@ -55,6 +56,11 @@ export function angleAtPoint(
   const y = point.y - (rect.top + rect.height / 2);
   const degrees = Math.atan2(x, y) * (180 / Math.PI) + 180;
   return 360 - degrees;
+}
+
+/** The same angle turned the other way round the dial: zag's `mirrorAngle`. */
+function mirrorAngle(angle: number): number {
+  return (360 - angle) % 360;
 }
 
 /** Zag's `snapValueToStep` against the dial's own bounds. */
@@ -117,8 +123,9 @@ export function snapAngleToStep(value: number, step: number): number {
     >
       @if (markers().length) {
         <div class="angle-slider__markers" data-scope="angle-slider" data-part="marker-group">
+          <!-- A <span>, as Ark renders it in the other three libraries. -->
           @for (marker of markers(); track $index) {
-            <div
+            <span
               class="angle-slider__marker"
               data-scope="angle-slider"
               data-part="marker"
@@ -126,9 +133,9 @@ export function snapAngleToStep(value: number, step: number): number {
               [attr.data-state]="markerState(marker)"
               [attr.data-disabled]="flag(disabled())"
               [style.--marker-value]="marker"
-              [style.--marker-display-value]="marker"
+              [style.--marker-display-value]="displayAngle(marker)"
               [style.rotate]="'calc(var(--marker-display-value) * 1deg)'"
-            ></div>
+            ></span>
           }
         </div>
       }
@@ -143,7 +150,7 @@ export function snapAngleToStep(value: number, step: number): number {
       @if (showValue() || label()) {
         <div class="angle-slider__readout">
           @if (showValue()) {
-            <div class="angle-slider__value">{{ current() }}°</div>
+            <span class="angle-slider__value">{{ current() }}°</span>
           }
           @if (label(); as text) {
             <label
@@ -190,7 +197,7 @@ export function snapAngleToStep(value: number, step: number): number {
     "[class]": "hostClass()",
     "[id]": "rootId",
     "[style.--value]": "current()",
-    "[style.--angle]": "current() + 'deg'",
+    "[style.--angle]": "displayAngle(current()) + 'deg'",
   },
 })
 export class UioAngleSlider extends UioPart {
@@ -232,6 +239,15 @@ export class UioAngleSlider extends UioPart {
 
   private readonly appRef = inject(ApplicationRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly direction = injectDirection();
+
+  /**
+   * Where an angle is drawn. Under rtl the dial turns the other way, so 90
+   * sits at nine o'clock: zag's `getDisplayAngle`. Values are unchanged.
+   */
+  protected displayAngle(value: number): number {
+    return this.direction() === "rtl" ? mirrorAngle(value) : value;
+  }
 
   protected readonly flag = stateFlag;
   private readonly dragging = signal(false);
@@ -281,7 +297,7 @@ export class UioAngleSlider extends UioPart {
     const multiplier = event.ctrlKey || event.metaKey ? 0.1 : event.shiftKey ? 10 : 1;
     const step = multiplier * this.step();
     let next: number | null = null;
-    switch (event.key) {
+    switch (logicalKey(event.key, this.direction())) {
       case "ArrowLeft":
       case "ArrowUp":
         next = snapAngleToStep(this.current() - step, step);
@@ -333,7 +349,9 @@ export class UioAngleSlider extends UioPart {
   private setFromPoint(clientX: number, clientY: number): void {
     const control = this.host.nativeElement.querySelector<HTMLElement>('[data-part="control"]');
     if (!control) return;
-    const angle = angleAtPoint(control.getBoundingClientRect(), { x: clientX, y: clientY });
+    const point = angleAtPoint(control.getBoundingClientRect(), { x: clientX, y: clientY });
+    // The dial is drawn mirrored under rtl, so the point is read mirrored too.
+    const angle = this.direction() === "rtl" ? mirrorAngle(point) : point;
     this.set(constrainAngle(angle, this.step()));
     flushNow(this.appRef);
   }

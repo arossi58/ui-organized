@@ -50,6 +50,7 @@ import {
   ToolbarGroup,
   useToastManager,
 } from "@ui-organized/react";
+import { Prose } from "@ui-organized/react-blocks";
 import { useHighlighter } from "../../../../../docs/components/useHighlighter";
 import { useBuilderStore } from "../../../state/themeState";
 import { ME, TEAM, customerById, productById, usd, type TeamMember } from "../data";
@@ -420,11 +421,12 @@ function JournalSite({ title, dek, publishAt, coverUrl, allowComments }: SitePro
           />
         </div>
 
-        <div className={styles.body}>
+        {/* Plain elements, set by Prose; the lede, the pull quote and the cards keep their own look. */}
+        <Prose size="lg" className={styles.body}>
           {ARTICLE.map((block, i) => (
             <ArticleBlockView key={i} block={block} />
           ))}
-        </div>
+        </Prose>
       </article>
 
       {/* ── Comments ─────────────────────────────────────────────────────── */}
@@ -518,11 +520,11 @@ function ArticleBlockView({ block }: { block: ArticleBlock }) {
     case "lede":
       return <p className={styles.lede}>{block.text}</p>;
     case "p":
-      return <p className={styles.para}>{block.text}</p>;
+      return <p>{block.text}</p>;
     case "h2":
-      return <h2 className={styles.h2}>{block.text}</h2>;
+      return <h2>{block.text}</h2>;
     case "h3":
-      return <h3 className={styles.h3}>{block.text}</h3>;
+      return <h3>{block.text}</h3>;
     case "quote":
       return (
         <figure className={styles.pullQuote}>
@@ -534,7 +536,7 @@ function ArticleBlockView({ block }: { block: ArticleBlock }) {
       );
     case "ul":
       return (
-        <ul className={styles.list}>
+        <ul>
           {block.items.map((item) => (
             <li key={item}>{item}</li>
           ))}
@@ -542,7 +544,7 @@ function ArticleBlockView({ block }: { block: ArticleBlock }) {
       );
     case "ol":
       return (
-        <ol className={styles.list}>
+        <ol>
           {block.items.map((item) => (
             <li key={item}>{item}</li>
           ))}
@@ -550,7 +552,7 @@ function ArticleBlockView({ block }: { block: ArticleBlock }) {
       );
     case "figure":
       return (
-        <figure className={styles.figure}>
+        <figure>
           <div className={styles.compare} aria-hidden="true">
             <div className={styles.comparePane}>
               <img className={styles.comparePhoto} src={BLOG_PHOTOS.windowsill.src} alt="" loading="lazy" decoding="async" />
@@ -561,7 +563,7 @@ function ArticleBlockView({ block }: { block: ArticleBlock }) {
               <span className={styles.compareLabel}>Pod, 14 h</span>
             </div>
           </div>
-          <figcaption className={styles.caption}>{block.caption}</figcaption>
+          <figcaption>{block.caption}</figcaption>
         </figure>
       );
     case "aside":
@@ -1035,7 +1037,7 @@ function PostEditor(props: EditorProps) {
               </MenuItem>
               <MenuItem
                 icon={icon("code")}
-                onSelect={() => run("insertHTML", `<pre class="${styles.edCode}">{ "plant": "basil" }</pre><p><br></p>`)}
+                onSelect={() => run("insertHTML", `<pre>{ "plant": "basil" }</pre><p><br></p>`)}
               >
                 Code block
               </MenuItem>
@@ -1170,7 +1172,9 @@ function PostEditor(props: EditorProps) {
               value={title}
               onChange={(e) => onTitle(e.target.value)}
             />
-            <div
+            {/* The same Prose as the published article, so the draft reads as it will. */}
+            <Prose
+              size="lg"
               ref={bodyRef}
               className={styles.bodyField}
               contentEditable

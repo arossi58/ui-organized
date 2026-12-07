@@ -23,10 +23,14 @@ export interface TagProps {
   dot?: boolean;
   /**
    * Renders a remove button after the label, which emits `remove`. Give it a
-   * `removeLabel`: the button has no text of its own.
+   * `removeLabel`, since the button has no text of its own.
    */
   removable?: boolean;
-  /** The remove button's accessible name, naming what it removes: "Remove Design". */
+  /**
+   * The remove button's accessible name. Defaults to "Remove", so the button
+   * is never unnamed; name what it removes, such as "Remove Design", so a row
+   * of tags is not a row of identical Remove buttons.
+   */
   removeLabel?: string;
   /** Optional icon — rendered at 16px across every tag size. */
   icon?: IconName | IconComponent;

@@ -216,6 +216,72 @@ storyTest(
 );
 
 storyTest(
+  "components-blocks-section--theme-hooks",
+  "keeps viewport units live inside a section with a fluid gutter",
+  async (page) => {
+    // Chromium froze every `vw` size inside a Section at its first value once
+    // the column's gutter was in vw and its padding came from an @container
+    // rule. Firefox and WebKit never did; the padding is a clamp now.
+    await resize(page, 1280);
+    await page.evaluate(() => {
+      const section = document.querySelector<HTMLElement>('[data-testid="hooks-page"]')!;
+      section.style.setProperty("--block-gutter", "4vw");
+      const probe = document.createElement("span");
+      probe.dataset.testid = "vw-probe";
+      probe.style.fontSize = "5vw";
+      section.querySelector(".block-section__inner")!.append(probe);
+    });
+    const probe = page.locator('[data-testid="vw-probe"]');
+    const size = () => probe.evaluate((el) => getComputedStyle(el).fontSize);
+    expect(await size()).toBe("64px");
+    await resize(page, 600);
+    expect(await size()).toBe("30px");
+    await resize(page, 1000);
+    expect(await size()).toBe("50px");
+  },
+);
+
+storyTest(
+  "components-blocks-section--theme-hooks",
+  "takes the page's hooks at every width, and a section's own over the page's",
+  async (page) => {
+    const boxOf = (selector: string) =>
+      page.locator(selector).evaluate((el) => {
+        const s = getComputedStyle(el);
+        return {
+          top: s.paddingTop,
+          bottom: s.paddingBottom,
+          gutter: s.paddingLeft,
+          content: el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight),
+        };
+      });
+    const inner = (testid: string) => boxOf(`[data-testid="${testid}"] > .block-section__inner`);
+    for (const width of [1280, 390]) {
+      await resize(page, width);
+      // No step at md: a hook holds at every width. The column caps at 50rem.
+      const content = Math.min(800, width - 96);
+      expect(await inner("hooks-page"), `${width}`).toEqual({
+        top: "24px",
+        bottom: "72px",
+        gutter: "48px",
+        content,
+      });
+      expect(await inner("hooks-own"), `${width}`).toEqual({
+        top: "32px",
+        bottom: "32px",
+        gutter: "48px",
+        content,
+      });
+      const container = await boxOf('[data-testid="hooks-container"]');
+      expect({ gutter: container.gutter, content: container.content }, `${width}`).toEqual({
+        gutter: "48px",
+        content,
+      });
+    }
+  },
+);
+
+storyTest(
   "components-blocks-section--container-only",
   "steps a bare Container's gutter with the space it sits in, as a Section's",
   async (page) => {
@@ -226,7 +292,7 @@ storyTest(
       const host = container.parentElement!;
       const sectionHost = document.createElement("div");
       sectionHost.innerHTML =
-        '<section class="block-section"><div class="block-container block-section__inner"></div></section>';
+        '<section class="block-section block-section--padding-md"><div class="block-container block-section__inner"></div></section>';
       host.after(sectionHost);
       const inner = sectionHost.querySelector<HTMLElement>(".block-section__inner")!;
       return [390, 719, 720, 1000].map((width) => {
@@ -235,14 +301,16 @@ storyTest(
           width,
           container: getComputedStyle(container).paddingLeft,
           section: getComputedStyle(inner).paddingLeft,
+          // The section's padding takes the same step, by the same means.
+          padding: getComputedStyle(inner).paddingTop,
         };
       });
     });
     expect(gutters).toEqual([
-      { width: 390, container: "20px", section: "20px" },
-      { width: 719, container: "20px", section: "20px" },
-      { width: 720, container: "32px", section: "32px" },
-      { width: 1000, container: "32px", section: "32px" },
+      { width: 390, container: "20px", section: "20px", padding: "48px" },
+      { width: 719, container: "20px", section: "20px", padding: "48px" },
+      { width: 720, container: "32px", section: "32px", padding: "64px" },
+      { width: 1000, container: "32px", section: "32px", padding: "64px" },
     ]);
   },
 );
@@ -473,6 +541,819 @@ storyTest(
   },
 );
 
+/** How many columns a Metrics list shows right now. */
+const metricColumns = (page: Page, testid: string) =>
+  page
+    .locator(`[data-testid="${testid}"] .block-metrics__list`)
+    .evaluate((ul) => getComputedStyle(ul).gridTemplateColumns.split(" ").filter(Boolean).length);
+
+storyTest(
+  "components-blocks-metrics--default",
+  "goes two across from sm and shows every column from md, a step ahead of Grid",
+  async (page) => {
+    for (const [width, columns] of [
+      // 1160px of content (lg): four.
+      [1280, 4],
+      // 736px (md): already four, where a four-column Grid still shows two.
+      [800, 4],
+      // 560px (sm): two.
+      [600, 2],
+      // 350px: one.
+      [390, 1],
+    ] as const) {
+      await resize(page, width);
+      expect(await metricColumns(page, "metrics-plain"), `${width}px`).toBe(columns);
+    }
+  },
+);
+
+storyTest(
+  "components-blocks-metrics--centered",
+  "gives three numbers three columns from md, and centres each on its cell",
+  async (page) => {
+    await resize(page, 600);
+    expect(await metricColumns(page, "metrics-center")).toBe(2);
+    await resize(page, 800);
+    expect(await metricColumns(page, "metrics-center")).toBe(3);
+    const offsets = await page.locator('[data-testid="metrics-center"] ul').evaluate((ul) =>
+      [...ul.children].flatMap((li) => {
+        const cell = li.getBoundingClientRect();
+        const mid = cell.left + cell.width / 2;
+        return [".stat__label", ".stat__value"].map((part) => {
+          const r = li.querySelector(part)!;
+          const range = document.createRange();
+          range.selectNodeContents(r);
+          const text = range.getBoundingClientRect();
+          return Math.round(Math.abs(text.left + text.width / 2 - mid));
+        });
+      }),
+    );
+    for (const offset of offsets) expect(offset).toBeLessThanOrEqual(1);
+  },
+);
+
+storyTest(
+  "components-blocks-metrics--cards",
+  "gives a row of number cards one height",
+  async (page) => {
+    await resize(page, 1280);
+    const heights = await page
+      .locator('[data-testid="metrics-cards"] ul')
+      .evaluate((ul) =>
+        [...ul.querySelectorAll(".stat.card")].map((card) =>
+          Math.round(card.getBoundingClientRect().height),
+        ),
+      );
+    expect(heights).toHaveLength(3);
+    expect(new Set(heights).size).toBe(1);
+  },
+);
+
+/**
+ * A CallToAction's layout right now: where its aside sits against the heading,
+ * the form's width, and how far the actions sit from the panel's centre and
+ * its end edge.
+ */
+const ctaLayout = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"]`).evaluate((el) => {
+    const panelEl = el.querySelector(".block-cta__panel")!;
+    const panel = panelEl.getBoundingClientRect();
+    const pad = parseFloat(getComputedStyle(panelEl).paddingInlineEnd);
+    const header = el.querySelector(".section-header")!.getBoundingClientRect();
+    const aside = el.querySelector(".block-cta__aside")!.getBoundingClientRect();
+    const actions = el.querySelector(".block-cta__actions");
+    const row = actions ? [...actions.children].map((c) => c.getBoundingClientRect()) : [];
+    const left = Math.min(...row.map((r) => r.left));
+    const right = Math.max(...row.map((r) => r.right));
+    return {
+      aside:
+        aside.top >= header.bottom - 1
+          ? "below"
+          : aside.left >= header.right - 1
+            ? "after"
+            : "overlapping",
+      form: Math.round(el.querySelector(".block-cta__form")?.getBoundingClientRect().width ?? 0),
+      fromCentre: row.length
+        ? Math.round(Math.abs((left + right) / 2 - (panel.left + panel.right) / 2))
+        : null,
+      fromEnd: row.length ? Math.round(panel.right - pad - right) : null,
+      fromStart: Math.round(aside.left - header.left),
+    };
+  });
+
+storyTest(
+  "components-blocks-calltoaction--default",
+  "centres its actions under the heading at every width",
+  async (page) => {
+    for (const width of [1280, 390]) {
+      await resize(page, width);
+      const layout = await ctaLayout(page, "cta-center");
+      expect(layout.aside, `${width}px`).toBe("below");
+      expect(layout.fromCentre, `${width}px`).toBeLessThanOrEqual(1);
+    }
+  },
+);
+
+storyTest(
+  "components-blocks-calltoaction--newsletter",
+  "puts its form beside the heading from 45rem, and under it narrower",
+  async (page) => {
+    // 1160px of content: beside, 24rem wide, at the end of the row.
+    await resize(page, 1280);
+    const wide = await ctaLayout(page, "cta-newsletter");
+    expect(wide.aside).toBe("after");
+    expect(wide.form).toBe(384);
+    // 560px: under the heading, at its start edge, still 24rem.
+    await resize(page, 600);
+    const mid = await ctaLayout(page, "cta-newsletter");
+    expect(mid).toMatchObject({ aside: "below", form: 384, fromStart: 0 });
+    // 350px: the column's full width.
+    await resize(page, 390);
+    expect(await ctaLayout(page, "cta-newsletter")).toMatchObject({ aside: "below", form: 350 });
+  },
+);
+
+storyTest(
+  "components-blocks-calltoaction--card",
+  "sets its content in a tinted panel, with the actions at the end of the row",
+  async (page) => {
+    await resize(page, 1280);
+    const surfaces = await page.locator('[data-testid="cta-card"]').evaluate((el) => {
+      const panel = getComputedStyle(el.querySelector(".block-cta__panel")!);
+      return {
+        section: getComputedStyle(el).backgroundColor,
+        panel: panel.backgroundColor,
+        radius: panel.borderTopLeftRadius,
+        padding: panel.paddingTop,
+      };
+    });
+    expect(surfaces.panel).not.toBe(surfaces.section);
+    expect(surfaces).toMatchObject({ radius: "16px", padding: "48px" });
+    const wide = await ctaLayout(page, "cta-card");
+    expect(wide.aside).toBe("after");
+    expect(wide.fromEnd).toBeLessThanOrEqual(1);
+    // Narrow: the actions under the heading, and a smaller inset.
+    await resize(page, 390);
+    expect((await ctaLayout(page, "cta-card")).aside).toBe("below");
+    expect(
+      await page
+        .locator('[data-testid="cta-card"] .block-cta__panel')
+        .evaluate((el) => getComputedStyle(el).paddingTop),
+    ).toBe("32px");
+  },
+);
+
+/**
+ * An FAQ's layout right now: where the questions sit against the heading,
+ * their width, how far their centre is from the heading's, and their tops.
+ */
+const faqLayout = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"]`).evaluate((el) => {
+    const intro = el.querySelector(".block-faq__intro")!.getBoundingClientRect();
+    const body = el.querySelector(".block-faq__body")!.getBoundingClientRect();
+    return {
+      body:
+        body.top >= intro.bottom - 1
+          ? "below"
+          : body.left >= intro.right - 1
+            ? "after"
+            : "overlapping",
+      intro: Math.round(intro.width),
+      width: Math.round(body.width),
+      fromCentre: Math.round(
+        Math.abs((body.left + body.right) / 2 - (intro.left + intro.right) / 2),
+      ),
+      topsApart: Math.round(Math.abs(body.top - intro.top)),
+    };
+  });
+
+/** Whether each question in an FAQ is open, in order. */
+const faqOpen = (page: Page, testid: string) =>
+  page
+    .locator(`[data-testid="${testid}"] .block-faq__list h3 > button`)
+    .evaluateAll((buttons) => buttons.map((b) => b.getAttribute("aria-expanded") === "true"));
+
+storyTest(
+  "components-blocks-faq--default",
+  "centres its questions under the heading at a reading width, and opens each on a click",
+  async (page) => {
+    // 1160px of content: the questions held to 48rem, on the heading's axis.
+    await resize(page, 1280);
+    expect(await faqLayout(page, "faq-stacked")).toMatchObject({
+      body: "below",
+      width: 768,
+      fromCentre: 0,
+    });
+    // 350px: the column's full width.
+    await resize(page, 390);
+    expect(await faqLayout(page, "faq-stacked")).toMatchObject({ body: "below", width: 350 });
+
+    // Several open at once, each answer shown under its question.
+    expect(await faqOpen(page, "faq-stacked")).toEqual([true, false, false, false, false]);
+    const question = page.getByRole("button", { name: "How do I cancel?" });
+    await question.click();
+    expect(await faqOpen(page, "faq-stacked")).toEqual([true, false, true, false, false]);
+    await expect(page.getByText("Open Settings, then Billing")).toBeVisible();
+    // Each question is a level 3 heading, under the section's level 2.
+    await expect(page.getByRole("heading", { level: 3, name: "How do I cancel?" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Frequently asked questions" })).toBeVisible();
+  },
+);
+
+storyTest(
+  "components-blocks-faq--split",
+  "puts the heading beside its questions from 45rem, one answer open at a time",
+  async (page) => {
+    // 1160px: a third for the heading and two for the questions, tops aligned.
+    await resize(page, 1280);
+    const wide = await faqLayout(page, "faq-split");
+    expect(wide).toMatchObject({ body: "after", topsApart: 0 });
+    expect(wide.width / wide.intro).toBeCloseTo(2, 1);
+    // Between 45 and 60rem: two fifths for the heading, so it still has room.
+    await resize(page, 880);
+    const mid = await faqLayout(page, "faq-split");
+    expect(mid).toMatchObject({ body: "after", topsApart: 0 });
+    expect(mid.width / mid.intro).toBeCloseTo(1.5, 1);
+    // 560px: under the heading, at the column's full width.
+    await resize(page, 600);
+    expect(await faqLayout(page, "faq-split")).toMatchObject({ body: "below", width: 560 });
+
+    // On the subtle band, each question's card is filled, and stands apart.
+    const surfaces = await page.locator('[data-testid="faq-split"]').evaluate((el) => ({
+      section: getComputedStyle(el).backgroundColor,
+      card: getComputedStyle(el.querySelector(".accordion__item")!).backgroundColor,
+    }));
+    expect(surfaces.card).toMatch(/^rgb\(/);
+    expect(surfaces.card).not.toBe(surfaces.section);
+
+    expect(await faqOpen(page, "faq-split")).toEqual([false, true, false, false, false]);
+    await page.getByRole("button", { name: "How do I cancel?" }).click();
+    expect(await faqOpen(page, "faq-split")).toEqual([false, false, true, false, false]);
+  },
+);
+
+/** A LogoCloud's logos right now: how many rows, the most in a row, and how far the rows' centre is from the title's. */
+const logoRows = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"]`).evaluate((el) => {
+    const marks = [...el.querySelectorAll(".block-logo-cloud__item")].map((li) =>
+      li.getBoundingClientRect(),
+    );
+    const rows = new Map<number, DOMRect[]>();
+    for (const r of marks) rows.set(Math.round(r.top), [...(rows.get(Math.round(r.top)) ?? []), r]);
+    const first = [...rows.values()][0]!;
+    const title = el.querySelector(".block-logo-cloud__title")?.getBoundingClientRect();
+    const left = Math.min(...first.map((r) => r.left));
+    const right = Math.max(...first.map((r) => r.right));
+    return {
+      rows: rows.size,
+      perRow: Math.max(...[...rows.values()].map((row) => row.length)),
+      fromCentre: title
+        ? Math.round(Math.abs((left + right) / 2 - (title.left + title.right) / 2))
+        : null,
+      height: Math.round(
+        el.querySelector(".block-logo-cloud__logo svg")!.getBoundingClientRect().height,
+      ),
+    };
+  });
+
+storyTest(
+  "components-blocks-logocloud--default",
+  "sets six logos in a row under the title, then in rows of three and two",
+  async (page) => {
+    await resize(page, 1280);
+    expect(await logoRows(page, "logos-grid")).toEqual({
+      rows: 1,
+      perRow: 6,
+      fromCentre: 0,
+      height: 32,
+    });
+    await resize(page, 600);
+    expect(await logoRows(page, "logos-grid")).toMatchObject({ rows: 2, perRow: 3 });
+    await resize(page, 390);
+    expect(await logoRows(page, "logos-grid")).toMatchObject({ rows: 3, perRow: 2 });
+    // Each logo is a picture named for the reader, and the title names the section.
+    await expect(page.getByRole("img", { name: "Quillworks" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Trusted by 4,000 teams" })).toBeVisible();
+  },
+);
+
+storyTest(
+  "components-blocks-logocloud--marquee",
+  "scrolls its logos beside the title from 45rem, fading into the band, and pauses on hover",
+  async (page) => {
+    const layout = () =>
+      page.locator('[data-testid="logos-marquee"]').evaluate((el) => {
+        const title = el.querySelector(".block-logo-cloud__title")!.getBoundingClientRect();
+        const marquee = el.querySelector(".block-logo-cloud__marquee")!;
+        const box = marquee.getBoundingClientRect();
+        return {
+          marquee:
+            box.top >= title.bottom - 1
+              ? "below"
+              : box.left >= title.right - 1
+                ? "after"
+                : "overlapping",
+          // The custom property resolves to the colour itself; read it back as rgb.
+          edge: (() => {
+            const probe = document.createElement("span");
+            probe.style.color = getComputedStyle(marquee)
+              .getPropertyValue("--marquee-edge-color")
+              .trim();
+            el.append(probe);
+            const rgb = getComputedStyle(probe).color;
+            probe.remove();
+            return rgb;
+          })(),
+          band: getComputedStyle(el).backgroundColor,
+          paused: marquee.hasAttribute("data-paused"),
+        };
+      });
+    await resize(page, 1280);
+    const wide = await layout();
+    expect(wide).toMatchObject({ marquee: "after", paused: false });
+    expect(wide.edge).toBe(wide.band);
+    await resize(page, 600);
+    expect((await layout()).marquee).toBe("below");
+
+    await page.locator('[data-testid="logos-marquee"] .block-logo-cloud__marquee').hover();
+    expect((await layout()).paused).toBe(true);
+    // Nothing in a marquee is a link.
+    await expect(page.locator('[data-testid="logos-marquee"] a')).toHaveCount(0);
+  },
+);
+
+storyTest(
+  "components-blocks-logocloud--linked",
+  "lays eight linked logos out in two rows of four, each named by its logo",
+  async (page) => {
+    await resize(page, 1280);
+    expect(await logoRows(page, "logos-linked")).toMatchObject({ rows: 2, perRow: 4 });
+    const link = page.getByRole("link", { name: "Ottermill" });
+    await expect(link).toHaveAttribute("href", "#ottermill");
+    await expect(page.locator('[data-testid="logos-linked"] a')).toHaveCount(8);
+  },
+);
+
+/** A Testimonials block's cards right now: how many rows, the most in a row, and whether each row shares one height. */
+const quoteRows = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"]`).evaluate((el) => {
+    // The cards in view: inside the section's column, not a slide or a copy off to the side.
+    const inner = el.querySelector(".block-section__inner")!.getBoundingClientRect();
+    const cards = [...el.querySelectorAll(".block-testimonials__card")]
+      .map((card) => card.getBoundingClientRect())
+      .filter((r) => r.width > 0 && r.left >= inner.left - 1 && r.right <= inner.right + 1);
+    const rows = new Map<number, DOMRect[]>();
+    for (const r of cards) rows.set(Math.round(r.top), [...(rows.get(Math.round(r.top)) ?? []), r]);
+    return {
+      rows: rows.size,
+      perRow: Math.max(...[...rows.values()].map((row) => row.length)),
+      evenHeights: [...rows.values()].every(
+        (row) => Math.max(...row.map((r) => r.height)) - Math.min(...row.map((r) => r.height)) < 1,
+      ),
+      pageFits: document.documentElement.scrollWidth <= innerWidth,
+    };
+  });
+
+storyTest(
+  "components-blocks-testimonials--default",
+  "sets six quotes in cards three across, then two, then one, each a figure with its rating in words",
+  async (page) => {
+    await resize(page, 1280);
+    expect(await quoteRows(page, "testimonials-grid")).toEqual({
+      rows: 2,
+      perRow: 3,
+      evenHeights: true,
+      pageFits: true,
+    });
+    await resize(page, 900);
+    expect(await quoteRows(page, "testimonials-grid")).toMatchObject({ rows: 3, perRow: 2 });
+    await resize(page, 600);
+    expect(await quoteRows(page, "testimonials-grid")).toMatchObject({ rows: 6, perRow: 1 });
+
+    const section = page.getByRole("region", { name: "Loved by product teams" });
+    await expect(section).toBeVisible();
+    await expect(section.getByRole("figure")).toHaveCount(6);
+    // The stars are hidden from a screen reader, which hears the rating in words.
+    await expect(section.getByText("Rated 4 out of 5")).toHaveCount(2);
+    await expect(section.locator(".block-testimonial__stars").first()).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+
+    // Who said it wraps at the narrowest, rather than trailing off.
+    await resize(page, 340);
+    const clipped = await section
+      .locator(".block-testimonial__author :is(.avatar-label__name, .avatar-label__description)")
+      .evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth + 1).length);
+    expect(clipped).toBe(0);
+  },
+);
+
+storyTest(
+  "components-blocks-testimonials--carousel",
+  "shows two quotes to a slide side by side, stacked when narrow, and pages to the next two",
+  async (page) => {
+    await resize(page, 1280);
+    expect(await quoteRows(page, "testimonials-carousel")).toEqual({
+      rows: 1,
+      perRow: 2,
+      evenHeights: true,
+      // A slide off to the side, its rating's hidden words included, stays inside the carousel.
+      pageFits: true,
+    });
+    const carousel = page.getByRole("region", { name: "Customer reviews" });
+    await expect(carousel).toBeVisible();
+    await expect(carousel.getByText("Rowan Hale")).toBeInViewport();
+    await carousel.getByRole("button", { name: /next/i }).click();
+    await expect(carousel.getByText("Sam Whitby")).toBeInViewport();
+    await expect(carousel.getByText("Rowan Hale")).not.toBeInViewport();
+
+    await resize(page, 600);
+    expect(await quoteRows(page, "testimonials-carousel")).toMatchObject({
+      perRow: 1,
+      pageFits: true,
+    });
+  },
+);
+
+storyTest(
+  "components-blocks-testimonials--marquee",
+  "scrolls its cards until its button pauses them, fading into the band",
+  async (page) => {
+    const track = page.locator('[data-testid="testimonials-marquee"] .block-testimonials__track');
+    const state = () =>
+      page.locator('[data-testid="testimonials-marquee"]').evaluate((el) => {
+        const marquee = el.querySelector(".block-testimonials__marquee")!;
+        const probe = document.createElement("span");
+        probe.style.color = getComputedStyle(marquee)
+          .getPropertyValue("--marquee-edge-color")
+          .trim();
+        el.append(probe);
+        const edge = getComputedStyle(probe).color;
+        probe.remove();
+        return {
+          playState: getComputedStyle(el.querySelector(".marquee__content")!).animationPlayState,
+          edge,
+          band: getComputedStyle(el).backgroundColor,
+          hoverPaused: marquee.hasAttribute("data-paused"),
+        };
+      });
+    await resize(page, 1280);
+    const moving = await state();
+    expect(moving.playState).toBe("running");
+    expect(moving.edge).toBe(moving.band);
+
+    // From the keyboard: the same button, still focused under its new name.
+    const pause = page.getByRole("button", { name: "Pause testimonials" });
+    await pause.focus();
+    await pause.press("Enter");
+    expect((await state()).playState).toBe("paused");
+    await expect(track).toHaveAttribute("data-paused", "");
+    const play = page.getByRole("button", { name: "Play testimonials" });
+    await expect(play).toBeFocused();
+    await play.press("Space");
+    expect((await state()).playState).toBe("running");
+    // And by pointer.
+    await page.getByRole("button", { name: "Pause testimonials" }).click();
+    expect((await state()).playState).toBe("paused");
+    await page.getByRole("button", { name: "Play testimonials" }).click();
+    expect((await state()).playState).toBe("running");
+
+    await page.locator('[data-testid="testimonials-marquee"] .block-testimonials__marquee').hover();
+    expect((await state()).hoverPaused).toBe(true);
+  },
+);
+
+storyTest(
+  "components-blocks-testimonials--marquee",
+  "wraps the marquee into rows with nothing to pause for readers who prefer less motion",
+  async (page) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await resize(page, 900);
+    await expect(page.getByRole("button", { name: "Pause testimonials" })).toBeHidden();
+    const layout = await page.locator('[data-testid="testimonials-marquee"]').evaluate((el) => {
+      const inner = el.querySelector(".block-section__inner")!.getBoundingClientRect();
+      const cards = [...el.querySelectorAll(".block-testimonials__card")].filter(
+        (card) => getComputedStyle(card).visibility !== "hidden",
+      );
+      return {
+        shown: cards.length,
+        inside: cards.every((card) => {
+          const r = card.getBoundingClientRect();
+          return r.left >= inner.left - 1 && r.right <= inner.right + 1;
+        }),
+      };
+    });
+    // The one set of six, every card inside the column: no copies, nothing cut off.
+    expect(layout).toEqual({ shown: 6, inside: true });
+  },
+);
+
+storyTest(
+  "components-blocks-testimonials--featured",
+  "sets one quote large and centred under its logo and rating, with no card",
+  async (page) => {
+    await resize(page, 1280);
+    const featured = await page.locator('[data-testid="testimonials-featured"]').evaluate((el) => {
+      const inner = el.querySelector(".block-section__inner")!.getBoundingClientRect();
+      const figure = el.querySelector("figure")!;
+      const box = figure.getBoundingClientRect();
+      const order = [...figure.children].map((c) => c.className.split(" ")[0]);
+      return {
+        fromCentre: Math.round(
+          Math.abs((box.left + box.right) / 2 - (inner.left + inner.right) / 2),
+        ),
+        width: Math.round(box.width),
+        cards: el.querySelectorAll(".card").length,
+        quoteSize: parseFloat(getComputedStyle(figure.querySelector("blockquote")!).fontSize),
+        order,
+      };
+    });
+    expect(featured).toMatchObject({ fromCentre: 0, width: 768, cards: 0 });
+    expect(featured.quoteSize).toBeGreaterThan(20);
+    expect(featured.order).toEqual([
+      "block-testimonial__logo",
+      "block-testimonial__rating",
+      "block-testimonial__quote",
+      "block-testimonial__author",
+    ]);
+    await expect(page.getByRole("region", { name: "Testimonial" })).toBeVisible();
+  },
+);
+
+/** A ComparisonTable's scroller and table, measured. */
+const comparisonOf = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"]`).evaluate((section) => {
+    const scroller = section.querySelector<HTMLElement>(".block-comparison__scroller")!;
+    const table = scroller.querySelector("table")!;
+    const box = (el: Element) => el.getBoundingClientRect();
+    const plans = [...table.querySelectorAll('th[scope="col"]')].map((th) => box(th));
+    const buttons = [...table.querySelectorAll(".block-comparison__action a")].map((a) => box(a));
+    const bg = (el: Element) => getComputedStyle(el).backgroundColor;
+    return {
+      scrolls: scroller.scrollWidth > scroller.clientWidth,
+      pageOverflow: document.documentElement.scrollWidth > window.innerWidth,
+      tableWidth: Math.round(box(table).width),
+      scrollerWidth: scroller.clientWidth,
+      planWidths: plans.map((r) => Math.round(r.width)),
+      buttonTops: [...new Set(buttons.map((r) => Math.round(r.top)))],
+      band: bg(section),
+      held: [
+        ...new Set([...table.querySelectorAll(".block-comparison__corner, th[scope=row]")].map(bg)),
+      ],
+      tint: [...new Set([...table.querySelectorAll("[class*='--highlighted']")].map(bg))],
+    };
+  });
+
+storyTest(
+  "components-blocks-comparisontable--default",
+  "fills the column with a plan a column, its buttons level and one column tinted",
+  async (page) => {
+    await resize(page, 1280);
+    const table = await comparisonOf(page, "comparison-default");
+    expect(table).toMatchObject({
+      scrolls: false,
+      pageOverflow: false,
+      buttonTops: [expect.any(Number)],
+    });
+    expect(table.tableWidth).toBe(table.scrollerWidth);
+    // The plans share the width the features leave, evenly.
+    expect(Math.max(...table.planWidths) - Math.min(...table.planWidths)).toBeLessThanOrEqual(1);
+    // The held column paints the band, and the highlighted column one tint.
+    expect(table.held).toEqual([table.band]);
+    expect(table.tint).toHaveLength(1);
+    expect(table.tint[0]).not.toBe(table.band);
+
+    // A table a screen reader can walk: its name, its plans and its features.
+    const grid = page.getByRole("table", { name: "Compare plans" });
+    await expect(grid).toBeVisible();
+    await expect(page.getByRole("group", { name: "Compare plans" })).toBeVisible();
+    await expect(grid.getByRole("columnheader")).toHaveText([/^Starter/, /^Team/, /^Studio/]);
+    await expect(grid.getByRole("rowheader", { name: /^Shared libraries/ })).toBeVisible();
+    await expect(grid.getByRole("cell", { name: "Not included", exact: true })).toHaveCount(6);
+    await expect(grid.getByRole("cell", { name: "Included", exact: true })).toHaveCount(8);
+  },
+);
+
+storyTest(
+  "components-blocks-comparisontable--default",
+  "scrolls sideways when narrow, from the keyboard too, holding the features in view",
+  async (page) => {
+    await resize(page, 390);
+    const narrow = await comparisonOf(page, "comparison-default");
+    expect(narrow).toMatchObject({ scrolls: true, pageOverflow: false });
+
+    // The group is the first stop, and the arrow keys scroll it.
+    const region = page.getByRole("group", { name: "Compare plans" });
+    await page.keyboard.press("Tab");
+    await expect(region).toBeFocused();
+    if (page.context().browser()?.browserType().name() !== "webkit") {
+      // See WEBKIT_FOCUS_VISIBLE.
+      expect(await region.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
+    }
+    // WebKit lets the first press after Tab go by, so press until it moves.
+    await expect
+      .poll(async () => {
+        await page.keyboard.press("ArrowRight");
+        return region.evaluate((el) => el.scrollLeft);
+      })
+      .toBeGreaterThan(0);
+    await region.evaluate((el) => (el.scrollLeft = el.scrollWidth));
+
+    // Scrolled to the end, each feature still starts at the group's edge,
+    // and the values slide under it.
+    const held = await region.evaluate((el) => {
+      const edge = el.getBoundingClientRect().left;
+      const row = el.querySelector("tr.block-comparison__row")!;
+      const feature = row.querySelector("th")!.getBoundingClientRect();
+      const first = row.querySelector("td")!.getBoundingClientRect();
+      return {
+        offset: Math.round(feature.left - edge),
+        under: first.left < feature.right,
+        scrolled: el.scrollLeft > 0,
+      };
+    });
+    expect(held).toEqual({ offset: 0, under: true, scrolled: true });
+  },
+);
+
+storyTest(
+  "components-blocks-comparisontable--subtle",
+  "paints the subtle band under its held column, and the tint as the page's surface",
+  async (page) => {
+    await resize(page, 900);
+    const table = await comparisonOf(page, "comparison-subtle");
+    expect(table.held).toEqual([table.band]);
+    expect(table.tint).toHaveLength(1);
+    expect(table.tint[0]).not.toBe(table.band);
+    await expect(page.getByRole("link", { name: "Questions about billing?" })).toBeVisible();
+  },
+);
+
+storyTest(
+  "components-blocks-comparisontable--inverse",
+  "takes the inverse band's colours, and scrolls four plans when narrow",
+  async (page) => {
+    await resize(page, 1280);
+    const wide = await comparisonOf(page, "comparison-inverse");
+    expect(wide).toMatchObject({ scrolls: false, pageOverflow: false });
+    expect(wide.planWidths).toHaveLength(4);
+    expect(wide.held).toEqual([wide.band]);
+    // No descriptions and no buttons: the names alone make the header.
+    await expect(page.locator('[data-testid="comparison-inverse"] thead tr')).toHaveCount(1);
+    await resize(page, 600);
+    expect(await comparisonOf(page, "comparison-inverse")).toMatchObject({
+      scrolls: true,
+      pageOverflow: false,
+    });
+  },
+);
+
+/** A Prose block measured: each child's size and the space above it, and its inline parts. */
+const proseOf = (page: Page, testid: string) =>
+  page.locator(`[data-testid="${testid}"]`).evaluate((prose) => {
+    const px = (value: string) => parseFloat(value);
+    const kids = [...prose.children].map((el) => {
+      const style = getComputedStyle(el);
+      const box = el.getBoundingClientRect();
+      return {
+        tag: el.tagName.toLowerCase(),
+        size: px(style.fontSize),
+        space: px(style.marginTop),
+        inside:
+          box.left >= prose.getBoundingClientRect().left - 0.5 &&
+          box.right <= prose.getBoundingClientRect().right + 0.5,
+      };
+    });
+    const link = prose.querySelector("p a:not([class])");
+    const code = prose.querySelector("p code");
+    return {
+      tag: prose.tagName.toLowerCase(),
+      // As wide as its column's content box.
+      fills:
+        Math.abs(
+          prose.getBoundingClientRect().width -
+            (prose.parentElement!.clientWidth -
+              px(getComputedStyle(prose.parentElement!).paddingLeft) -
+              px(getComputedStyle(prose.parentElement!).paddingRight)),
+        ) < 1,
+      pageOverflow: document.documentElement.scrollWidth > innerWidth,
+      kids,
+      text: getComputedStyle(prose).color,
+      link: link && {
+        color: getComputedStyle(link).color,
+        underline: getComputedStyle(link).textDecorationLine,
+      },
+      code: code && getComputedStyle(code).backgroundColor,
+    };
+  });
+
+/** The space above the first child of `tag` that follows one of `after`. */
+const spaceOf = (kids: { tag: string; space: number }[], tag: string, after?: string): number => {
+  const i = kids.findIndex(
+    (kid, n) => n > 0 && kid.tag === tag && (!after || kids[n - 1].tag === after),
+  );
+  expect(i, `${after ?? "anything"} + ${tag}`).toBeGreaterThan(0);
+  return kids[i].space;
+};
+
+for (const width of [1280, 390]) {
+  storyTest(
+    "components-blocks-prose--default",
+    `steps its headings above the text and spaces its parts at ${width}`,
+    async (page) => {
+      await resize(page, width);
+      const prose = await proseOf(page, "prose-default");
+      expect(prose).toMatchObject({ tag: "div", fills: true, pageOverflow: false });
+      expect(prose.kids.every((kid) => kid.inside)).toBe(true);
+
+      // The headings step down from h2, each above the text.
+      const size = (tag: string) => prose.kids.find((kid) => kid.tag === tag)!.size;
+      expect(size("h2")).toBeGreaterThan(size("h3"));
+      expect(size("h3")).toBeGreaterThan(size("p"));
+      expect(size("h4")).toBeGreaterThanOrEqual(size("p"));
+
+      // More room before a heading than between paragraphs, and less after one;
+      // more around anything that isn't running text.
+      expect(prose.kids[0].space).toBe(0);
+      const flow = spaceOf(prose.kids, "ul", "p");
+      expect(spaceOf(prose.kids, "h2", "blockquote")).toBeGreaterThan(flow);
+      expect(spaceOf(prose.kids, "p", "h2")).toBeLessThan(flow);
+      for (const tag of ["blockquote", "pre", "figure", "hr"]) {
+        expect(spaceOf(prose.kids, tag), tag).toBeGreaterThan(flow);
+      }
+
+      // A link is underlined and coloured; inline code is tinted.
+      expect(prose.link).toMatchObject({ underline: "underline" });
+      expect(prose.link!.color).not.toBe(prose.text);
+      expect(prose.code).not.toBe("rgba(0, 0, 0, 0)");
+
+      // A link shows a ring when focused.
+      const link = page.getByRole("link", { name: "the upgrade guide" });
+      await link.focus();
+      expect(await link.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
+    },
+  );
+}
+
+storyTest(
+  "components-blocks-prose--large",
+  "is an article in larger type, with more room between its parts",
+  async (page) => {
+    await resize(page, 1280);
+    await expect(page.getByRole("article")).toBeVisible();
+    const large = await proseOf(page, "prose-large");
+    // The same text at md, measured on the same element.
+    await page
+      .locator('[data-testid="prose-large"]')
+      .evaluate((el) => el.classList.replace("block-prose--lg", "block-prose--md"));
+    const medium = await proseOf(page, "prose-large");
+    for (const tag of ["p", "h2", "h3", "h4"]) {
+      const at = (kids: typeof large.kids) => kids.find((kid) => kid.tag === tag)!.size;
+      expect(at(large.kids), tag).toBeGreaterThan(at(medium.kids));
+    }
+    expect(spaceOf(large.kids, "ul", "p")).toBeGreaterThan(spaceOf(medium.kids, "ul", "p"));
+    expect(spaceOf(large.kids, "h2", "blockquote")).toBeGreaterThan(
+      spaceOf(medium.kids, "h2", "blockquote"),
+    );
+  },
+);
+
+storyTest(
+  "components-blocks-prose--with-components",
+  "leaves a component its own look, and gives it room",
+  async (page) => {
+    await resize(page, 1280);
+    const prose = await proseOf(page, "prose-components");
+    // The Alert gets more room than one paragraph leaves the next.
+    const flow = await page
+      .locator('[data-testid="prose-components"]')
+      .evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue("--block-prose-flow")));
+    expect(flow).toBeGreaterThan(0);
+    expect(spaceOf(prose.kids, "div", "p")).toBeGreaterThan(flow);
+    expect(spaceOf(prose.kids, "p", "div")).toBeGreaterThan(flow);
+    // A link Button in a sentence isn't restyled as a link: no underline at rest.
+    const button = page.getByRole("link", { name: "pick one from the list" });
+    expect(await button.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("none");
+  },
+);
+
+storyTest("components-blocks-prose--inverse", "takes the inverse band's colours", async (page) => {
+  await resize(page, 1280);
+  const band = await page
+    .locator('[data-tone="inverse"]')
+    .first()
+    .evaluate((el) => ({
+      text: getComputedStyle(el).color,
+      surface: getComputedStyle(el).backgroundColor,
+    }));
+  const prose = await proseOf(page, "prose-inverse");
+  expect(prose.text).toBe(band.text);
+  expect(prose.link!.color).not.toBe(prose.text);
+  expect(prose.code).not.toBe("rgba(0, 0, 0, 0)");
+  expect(prose.code).not.toBe(band.surface);
+});
+
 /** Each tier's box in a Pricing list, relative to the list. */
 const tierBoxes = (page: Page, testid: string) =>
   page.locator(`[data-testid="${testid}"] .block-pricing__tiers`).evaluate((ul) => {
@@ -689,6 +1570,7 @@ const footerLayout = (page: Page, testid: string) =>
     return {
       brand: box(".block-footer__brand"),
       logo: box(".block-footer__logo"),
+      legalLinks: box(".block-footer__legal-links"),
       nav: box(".block-footer__nav"),
       links: box(".block-footer__links"),
       legal: box(".block-footer__legal"),
@@ -799,6 +1681,35 @@ storyTest(
     const narrow = await footerLayout(page, "footer-simple");
     expect(narrow.nav!.left).toBe(narrow.brand!.left);
     expect(narrow.nav!.top).toBeGreaterThan(narrow.brand!.top);
+  },
+);
+
+storyTest(
+  "components-blocks-footer--inline",
+  "keeps every part on one row spread across it, and wraps in order when narrow",
+  async (page) => {
+    await resize(page, 1280);
+    const wide = await footerLayout(page, "footer-inline");
+    // One row: every part centred on the brand's line, the brand at the start
+    // and the legal links at the end. Both insets are the column's gutter.
+    for (const part of ["links", "legal", "legalLinks"] as const) {
+      expect(Math.abs(wide[part]!.middle - wide.logo!.middle), part).toBeLessThanOrEqual(1);
+    }
+    expect(wide.legalLinks!.right).toBe(wide.logo!.left);
+    expect(wide.nav!.left).toBeGreaterThan(wide.logo!.left);
+    expect(wide.legal!.left).toBeGreaterThan(wide.nav!.left);
+    // No rule between rows: there is no bottom row.
+    await expect(page.locator('[data-testid="footer-inline"] .block-footer__bottom')).toHaveCount(
+      0,
+    );
+
+    // 350px of content: it wraps, keeping the reading order.
+    await resize(page, 390);
+    const narrow = await footerLayout(page, "footer-inline");
+    expect(narrow.legal!.middle).toBeGreaterThan(narrow.logo!.middle);
+    // On the legal line's row or a later one. Parts of different heights share
+    // a row centred, so compare middles, not tops.
+    expect(narrow.legalLinks!.middle).toBeGreaterThanOrEqual(narrow.legal!.middle - 1);
   },
 );
 

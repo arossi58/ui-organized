@@ -82,7 +82,7 @@ describe("UioFileUpload", () => {
     // Decimal, three significant figures — which is what makes 1536 read as
     // 1.54 kB rather than 1.5 KiB.
     expect(formatFileSize(0)).toBe("0 B");
-    expect(formatFileSize(5)).toBe("5 byte");
+    expect(formatFileSize(5)).toBe("5 B");
     expect(formatFileSize(1000)).toBe("1 kB");
     expect(formatFileSize(1536)).toBe("1.54 kB");
     expect(formatFileSize(1_500_000)).toBe("1.5 MB");
@@ -104,7 +104,7 @@ describe("UioFileUpload", () => {
     const { names, host, drop } = render();
     drop([file("notes.txt", "text/plain", 5)]);
     expect(names()).toEqual(["notes.txt"]);
-    expect(host.querySelector('[data-part="item-size-text"]')!.textContent?.trim()).toBe("5 byte");
+    expect(host.querySelector('[data-part="item-size-text"]')!.textContent?.trim()).toBe("5 B");
   });
 
   it("turns away a dropped file the accept list does not cover", () => {

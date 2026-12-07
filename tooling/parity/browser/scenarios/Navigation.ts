@@ -34,6 +34,22 @@ const scenarios: BrowserScenario[] = [
     { name: "expanded item", props: { itemProps: { defaultExpanded: true } } },
     { name: "disabled item", props: { itemProps: { disabled: true } } },
     { name: "nav label", props: { navLabel: "Sections" } },
+    // Links: a plain item, and sub-items, as `<a href>`. The expandable item
+    // keeps its button while it shows its list, whatever its `href`.
+    {
+      name: "links",
+      props: {
+        homeProps: { href: "/" },
+        itemProps: { defaultExpanded: true, href: "/reports" },
+        subLinks: true,
+      },
+    },
+    // On a rail the list is hidden, so the expandable item is the link.
+    {
+      name: "collapsed item links",
+      props: { defaultCollapsed: true, itemProps: { href: "/reports" } },
+    },
+    { name: "disabled link", props: { homeProps: { href: "/", disabled: true } } },
   ]),
   {
     component: "Navigation",

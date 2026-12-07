@@ -9,7 +9,8 @@ import { effectiveTourSteps, normalizeTourStep, tourProgressText, type TourStep 
  * rather than left to the browser cases. The normaliser's branches are tested in
  * the order zag writes them — `target == null` before the type — and the
  * consequence is a `wait` step that picks up `backdrop: true` from the *dialog*
- * branch and renders an un-hidden backdrop. The counter takes both its halves
+ * branch (which nothing paints since zag 1.49, as the tour stays closed at a
+ * waiting step). The counter takes both its halves
  * from the effective steps, so the same step reads "0 of 1" while the Next
  * button beside it is enabled, because the buttons count everything.
  *

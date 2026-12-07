@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { CSSProperties } from "react";
 import { Button, Card, CardBody, Input, SectionHeader, Tag } from "@ui-organized/react";
 import { Container, Grid, Section } from "@ui-organized/react-blocks";
 
@@ -221,6 +222,50 @@ export const GridColumns: Story = {
         </div>
       ))}
     </Section>
+  ),
+};
+
+function Column({ children }: { children: string }) {
+  return (
+    <div style={{ padding: 16, border: "1px dashed var(--color-border-primary)", borderRadius: 8 }}>
+      <code>{children}</code>
+    </div>
+  );
+}
+
+/**
+ * Hooks fit the blocks to a page's own layout, at every width. A site would
+ * set them on `:root`; here a wrapper sets a 50rem column, a 48px gutter and
+ * md padding of 24px at the top and 72px at the bottom, and every section and
+ * Container inside follows. The second section sets its own padding, which
+ * wins inside it. See `BLOCK_HOOKS` in `@ui-organized/blocks-core`.
+ */
+export const ThemeHooks: Story = {
+  name: "Theme hooks",
+  render: () => (
+    <div
+      style={
+        {
+          "--block-width-lg": "50rem",
+          "--block-gutter": "48px",
+          "--block-padding-md": "24px 72px",
+        } as CSSProperties
+      }
+    >
+      <Section tone="subtle" aria-label="Hooks from the page" data-testid="hooks-page">
+        <Column>--block-width-lg: 50rem; --block-gutter: 48px</Column>
+      </Section>
+      <Section
+        aria-label="A section's own hook"
+        data-testid="hooks-own"
+        style={{ "--block-padding-md": "32px" } as CSSProperties}
+      >
+        <Column>--block-padding-md: 32px</Column>
+      </Section>
+      <Container data-testid="hooks-container" style={{ paddingBlock: 24 }}>
+        <Column>A bare Container takes the column and the gutter</Column>
+      </Container>
+    </div>
   ),
 };
 

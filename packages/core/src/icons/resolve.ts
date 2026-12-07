@@ -104,12 +104,20 @@ export function resolveSystemGlyph<TComponent>(
  * `size`/`stroke`, Heroicons `width`/`height`/`strokeWidth` — so the mapping
  * belongs to the adapter. A directly-supplied component has no adapter, and gets
  * the Lucide-shaped props it most likely expects.
+ *
+ * The `<svg>` is always `aria-hidden`. Every library puts an icon's semantics
+ * on its host element instead: hidden when unlabelled, `role="img"` with a
+ * label when not. The Lucide packages hide their own SVG, but `@ng-icons`,
+ * Tabler, Heroicons and a caller's own component need not, and an unhidden SVG
+ * under a labelled icon is a second, unnamed image in the accessibility tree.
  */
 export function resolveIconSvgProps<TComponent>(
   set: IconSet<TComponent> | undefined,
   size: number,
   stroke: number | undefined,
 ): Record<string, unknown> {
-  if (set) return set.svgProps(size, stroke);
-  return { size, ...(stroke !== undefined ? { strokeWidth: stroke } : {}) };
+  if (set) return { ...set.svgProps(size, stroke), [ARIA_HIDDEN]: "true" };
+  return { size, ...(stroke !== undefined ? { strokeWidth: stroke } : {}), [ARIA_HIDDEN]: "true" };
 }
+
+const ARIA_HIDDEN = "aria-hidden";

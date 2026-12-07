@@ -28,8 +28,9 @@ plausible while rendering the wrong thing:
 
 When it's done it prints the rest of the setup for your library: the stylesheet
 imports in order (or, in an Angular CLI project, the `angular.json` `"styles"`
-list), the icon set to install and register, the icon provider with your theme's
-settings, and the font links for your document head.
+list), the `data-theme` attribute that pins your theme's default mode on the
+page's `<html>`, the icon set to install and register, the icon provider with
+your theme's settings, and the font links for your document head.
 
 `icons.ts` is React's `IconProvider` config, so it's only written in a React
 project; Svelte, Vue and Angular get their own provider printed instead. It also

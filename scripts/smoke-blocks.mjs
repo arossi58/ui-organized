@@ -37,16 +37,18 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
  * measured plus about 15%: the tripwire that says the whole component library
  * came along with the few components the app uses. React's was re-measured at
  * 72 KB when Pricing brought the first zag machine (its period switch) and an
- * icon set, so its budget went from 65 to 83; and at 97 KB when HeaderNav
- * brought three more (the NavigationMenu, the Sheet's dialog with its focus
- * trap, and the sheet's Accordion), so it went to 112.
+ * icon set, so its budget went from 65 to 83; at 97 KB when HeaderNav brought
+ * three more (the NavigationMenu, the Sheet's dialog with its focus trap, and
+ * the sheet's Accordion), so it went to 112; at 102 KB when LogoCloud
+ * brought Marquee's, so it went to 117; and at 111 KB when Testimonials
+ * brought Carousel's, so it went to 128.
  */
 const FRAMEWORKS = {
   react: {
     example: "blocks-smoke",
     pkg: "packages/react-blocks",
     adapterDist: "dist/index.mjs",
-    budgetKb: 112,
+    budgetKb: 128,
   },
 };
 
@@ -100,6 +102,13 @@ check(
     ".block-split__layout",
     ".block-hero__title",
     ".block-feature__card",
+    ".block-metrics__list",
+    ".block-cta__panel",
+    ".block-faq__layout",
+    ".block-logo-cloud__layout",
+    ".block-testimonials__layout",
+    ".block-comparison__table",
+    ".block-prose--lg",
     ".block-pricing__card",
     ".block-footer__columns",
     ".block-header-nav__toggle",
@@ -163,6 +172,17 @@ dom.window.ResizeObserver ??= class {
   unobserve() {}
   disconnect() {}
 };
+// Testimonials' carousel is a zag carousel, which watches its slides scroll
+// into view and scrolls its track to the first page as it mounts.
+dom.window.IntersectionObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return [];
+  }
+};
+dom.window.Element.prototype.scrollTo ??= function scrollTo() {};
 const defineGlobal = (key, value) =>
   Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
 defineGlobal("window", dom.window);
@@ -186,17 +206,19 @@ try {
   await new Promise((resolve) => setTimeout(resolve, 100));
   const doc = dom.window.document;
   const sections = [...doc.querySelectorAll("section.block-section")];
-  check("every Section renders as a section", sections.length === 6, `${sections.length} of 6`);
+  check("every Section renders as a section", sections.length === 13, `${sections.length} of 13`);
   check(
     "each around a centred inner column",
     sections.every((s) => s.firstElementChild?.matches(".block-container.block-section__inner")),
   );
   check(
     "the inverse one carries the tokens' attribute, and only it",
-    sections[3]?.getAttribute("data-tone") === "inverse" &&
+    sections[5]?.getAttribute("data-tone") === "inverse" &&
       sections.filter((s) => s.hasAttribute("data-tone")).length === 1,
   );
-  const grid = doc.querySelector("ul.block-grid.block-grid--cols-3:not(.block-feature-grid__list)");
+  const grid = doc.querySelector(
+    "ul.block-grid.block-grid--cols-3:not(.block-feature-grid__list):not(.block-metrics__list)",
+  );
   check("the Grid renders as the list it was given", grid?.querySelectorAll("li").length === 3);
   check(
     "a Container takes its render element",
@@ -204,7 +226,7 @@ try {
   );
   check(
     "the library's components render inside",
-    doc.querySelectorAll(".section-header").length === 5 && !!doc.querySelector("button.btn"),
+    doc.querySelectorAll(".section-header").length === 10 && !!doc.querySelector("button.btn"),
   );
   const hero = doc.querySelector("section.block-hero.block-hero--center");
   const h1 = doc.querySelectorAll("h1");
@@ -221,6 +243,22 @@ try {
       .map((c) => c.className)
       .join() === "block-hero__body,block-hero__media",
   );
+  const logos = doc.querySelector(
+    "section.block-logo-cloud.block-logo-cloud--marquee.block-logo-cloud--align-start",
+  );
+  const marks = [
+    ...(logos?.querySelectorAll(".block-logo-cloud__marquee [role='img']") ?? []),
+  ].filter((mark) => !mark.closest("[aria-hidden='true']"));
+  check(
+    "a LogoCloud scrolls its logos through a Marquee, each a named picture, none a link",
+    marks.map((mark) => mark.getAttribute("aria-label")).join() ===
+      "Ottermill,Quillworks,Tidewell" && !logos.querySelector("a"),
+  );
+  check(
+    "and its title names the section",
+    !!logos &&
+      doc.getElementById(logos.getAttribute("aria-labelledby") ?? "")?.textContent === "Used by",
+  );
   const features = doc.querySelector("section.block-feature-grid.block-feature-grid--cards");
   check(
     "a FeatureGrid lists its features as cards, titled a level under its heading",
@@ -231,6 +269,112 @@ try {
     "with each action a real link",
     features?.querySelector(".block-feature__action a[data-block-link]")?.getAttribute("href") ===
       "/how",
+  );
+  const metrics = doc.querySelector("section.block-metrics.block-metrics--cards");
+  check(
+    "a Metrics block lists its numbers as Stats in cards, a column each",
+    metrics?.querySelectorAll(
+      "ul.block-grid--cols-3.block-metrics__list > li.block-metrics__item > .stat.card",
+    ).length === 3,
+  );
+  check(
+    "with a delta's direction written out",
+    metrics?.querySelector(".stat__delta")?.textContent === "Increase, +18%",
+  );
+  const cta = doc.querySelector("section.block-cta.block-cta--card.block-cta--align-start");
+  const ctaLayout = cta?.querySelector(
+    ".block-section__inner > .block-cta__panel > .block-cta__layout",
+  );
+  check(
+    "a CallToAction sets its heading before its actions, in a panel",
+    ctaLayout?.firstElementChild?.matches(".section-header") === true &&
+      ctaLayout?.lastElementChild?.matches(".block-cta__aside") === true &&
+      ctaLayout.querySelector(".block-cta__actions > button.btn")?.textContent ===
+        "Create an account",
+  );
+  check(
+    "and its title names the section",
+    !!cta &&
+      doc.getElementById(cta.getAttribute("aria-labelledby") ?? "")?.textContent === "Start today",
+  );
+  const faq = doc.querySelector("section.block-faq.block-faq--split");
+  const questions = [...(faq?.querySelectorAll(".block-faq__list h3 > button") ?? [])];
+  check(
+    "an FAQ asks each question as a heading holding its button, the first open",
+    questions.map((q) => q.textContent).join("|") === "Is there a trial?|Can I cancel?" &&
+      questions.map((q) => q.getAttribute("aria-expanded")).join() === "true,false",
+  );
+  check(
+    "and its title names the section",
+    !!faq &&
+      doc.getElementById(faq.getAttribute("aria-labelledby") ?? "")?.textContent === "Questions",
+  );
+  const reviews = doc.querySelector("section.block-testimonials.block-testimonials--carousel");
+  const quotes = [...(reviews?.querySelectorAll("figure.block-testimonial") ?? [])];
+  check(
+    "a Testimonials carousel sets its quotes two to a slide, each a figure captioned by its author",
+    [...(reviews?.querySelectorAll(".block-testimonials__slide--2") ?? [])]
+      .map((slide) => slide.querySelectorAll(".block-testimonials__card").length)
+      .join() === "2,1" &&
+      quotes.length === 3 &&
+      quotes.every(
+        (f) =>
+          f.querySelector(":scope > blockquote") &&
+          f.querySelector(":scope > figcaption .avatar-label"),
+      ),
+  );
+  check(
+    "with each rating in words and its stars hidden",
+    quotes.map((f) => f.querySelector(".block-testimonial__sr")?.textContent).join("|") ===
+      "Rated 5 out of 5|Rated 4 out of 5|Rated 5 out of 5" &&
+      quotes.every(
+        (f) => f.querySelector(".block-testimonial__stars")?.getAttribute("aria-hidden") === "true",
+      ),
+  );
+  check(
+    "and its title names the section, its label the carousel",
+    doc.getElementById(reviews?.getAttribute("aria-labelledby") ?? "")?.textContent ===
+      "What teams say" &&
+      reviews
+        .querySelector(".carousel.block-testimonials__carousel")
+        ?.getAttribute("aria-label") === "Customer reviews",
+  );
+  const compare = doc.querySelector("section.block-comparison.block-comparison--align-center");
+  const scroller = compare?.querySelector(".block-comparison__scroller");
+  const table = scroller?.querySelector("table.block-comparison__table");
+  check(
+    "a ComparisonTable is a table, its plans heading the columns and its features the rows",
+    [...(table?.querySelectorAll('thead th[scope="col"]') ?? [])]
+      .map((th) => th.textContent)
+      .join() === "Free,Pro" &&
+      [...(table?.querySelectorAll('tbody th[scope="row"]') ?? [])]
+        .map((th) => th.textContent)
+        .join() === "Projects,Exports" &&
+      table?.querySelector(".block-comparison__action a[data-block-link]")?.getAttribute("href") ===
+        "/signup?plan=pro",
+  );
+  check(
+    "with its checks and dashes in words, the marks hidden",
+    [...(table?.querySelectorAll("tbody tr:last-child td") ?? [])]
+      .map((td) => td.querySelector(".block-comparison__sr")?.textContent)
+      .join("|") === "Not included|Included" &&
+      [...(table?.querySelectorAll(".block-comparison__mark") ?? [])].every(
+        (m) => m.getAttribute("aria-hidden") === "true",
+      ),
+  );
+  check(
+    "and it scrolls in a focusable group its caption names",
+    scroller?.getAttribute("role") === "group" &&
+      scroller.getAttribute("tabindex") === "0" &&
+      doc.getElementById(scroller.getAttribute("aria-labelledby") ?? "")?.tagName === "CAPTION" &&
+      table?.caption?.textContent === "Compare plans",
+  );
+  const prose = doc.querySelector("section.block-section article.block-prose.block-prose--lg");
+  check(
+    "a Prose renders as the article it was given, its rich text as written",
+    [...(prose?.children ?? [])].map((c) => c.tagName).join() === "H2,P,UL" &&
+      prose?.querySelector("p > a")?.getAttribute("href") === "/guide" &&
+      prose?.querySelectorAll("li").length === 2,
   );
   const split = doc.querySelector("section.block-split.block-split--media-start");
   const layout = split?.querySelector(".block-split__layout");

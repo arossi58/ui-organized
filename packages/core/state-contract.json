@@ -787,7 +787,8 @@
     "Icon": {
       "attributes": {},
       "classes": [
-        "icon"
+        "icon",
+        "icon--mirror"
       ],
       "runtime": []
     },
@@ -898,11 +899,27 @@
       ],
       "runtime": []
     },
+    "Marker": {
+      "attributes": {},
+      "classes": [
+        "marker",
+        "marker--border",
+        "marker--end",
+        "marker--pending",
+        "marker--separator",
+        "marker--start",
+        "marker__content",
+        "marker__icon",
+        "marker__label"
+      ],
+      "runtime": []
+    },
     "Marquee": {
       "attributes": {
         "data-paused": [],
         "data-side": [
-          "end"
+          "end",
+          "start"
         ]
       },
       "classes": [
@@ -962,6 +979,45 @@
       ],
       "runtime": []
     },
+    "Message": {
+      "attributes": {},
+      "classes": [
+        "bubble",
+        "bubble--brand",
+        "bubble--end",
+        "bubble--error",
+        "bubble--ghost",
+        "bubble--neutral",
+        "bubble--outline",
+        "bubble--start",
+        "bubble__content",
+        "bubble__reactions",
+        "message",
+        "message--end",
+        "message-group",
+        "message-group--end",
+        "message-group__body",
+        "message__avatar",
+        "message__body",
+        "message__footer",
+        "message__header"
+      ],
+      "runtime": []
+    },
+    "MessageScroller": {
+      "attributes": {
+        "data-active": [
+          "true"
+        ]
+      },
+      "classes": [
+        "message-scroller",
+        "message-scroller__content",
+        "message-scroller__jump",
+        "message-scroller__viewport"
+      ],
+      "runtime": []
+    },
     "Meter": {
       "attributes": {},
       "classes": [
@@ -981,7 +1037,11 @@
       "runtime": []
     },
     "Navigation": {
-      "attributes": {},
+      "attributes": {
+        "aria-disabled": [
+          "true"
+        ]
+      },
       "classes": [
         "nav-item",
         "nav-item--collapsed",
@@ -1067,6 +1127,8 @@
         "section-header--center",
         "section-header--divided",
         "section-header--lg",
+        "section-header--md",
+        "section-header--sm",
         "section-header__actions",
         "section-header__description",
         "section-header__eyebrow",
@@ -1146,6 +1208,20 @@
         "progress__label",
         "progress__track",
         "progress__value"
+      ],
+      "runtime": []
+    },
+    "PromptInput": {
+      "attributes": {
+        "data-disabled": []
+      },
+      "classes": [
+        "prompt-input",
+        "prompt-input__attachments",
+        "prompt-input__footer",
+        "prompt-input__submit",
+        "prompt-input__textarea",
+        "prompt-input__tools"
       ],
       "runtime": []
     },
@@ -1352,11 +1428,13 @@
         "sheet__footer",
         "sheet__popup",
         "sheet__popup--bottom",
+        "sheet__popup--end",
         "sheet__popup--left",
         "sheet__popup--lg",
         "sheet__popup--md",
         "sheet__popup--right",
         "sheet__popup--sm",
+        "sheet__popup--start",
         "sheet__popup--top",
         "sheet__positioner"
       ],
@@ -1659,7 +1737,8 @@
     "Tour": {
       "attributes": {
         "data-type": [
-          "dialog"
+          "dialog",
+          "tooltip"
         ],
         "hidden": []
       },
@@ -1684,8 +1763,36 @@
         "tour__title"
       ],
       "runtime": [
+        "--tour-document-height",
         "--tour-layer"
       ]
+    },
+    "Trace": {
+      "attributes": {
+        "aria-expanded": [
+          "true"
+        ]
+      },
+      "classes": [
+        "collapsible__content",
+        "trace",
+        "trace-step",
+        "trace-step--done",
+        "trace-step--error",
+        "trace-step--pending",
+        "trace-step--running",
+        "trace-step__body",
+        "trace-step__chevron",
+        "trace-step__description",
+        "trace-step__dot",
+        "trace-step__glyph",
+        "trace-step__header",
+        "trace-step__marker",
+        "trace-step__panel",
+        "trace-step__sr",
+        "trace-step__title"
+      ],
+      "runtime": []
     },
     "TreeView": {
       "attributes": {

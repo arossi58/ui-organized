@@ -2,14 +2,10 @@
   The angle readout, written out rather than projected through
   `AngleSlider.ValueText`.
 
-  Two things differ from Ark React, and writing the element by hand settles
-  both.
+  The element is a <span>, as Ark renders it in every library since Ark React
+  5.40 (a <div> before). What writing it by hand settles is its attributes.
 
-  The element: `@ark-ui/vue` renders a <span> where `@ark-ui/react` renders a
-  <div>, and inline vs block moves the readout inside a header both libraries
-  lay out with one shared stylesheet.
-
-  The attributes: `@ark-ui/react@5.37` never calls `getValueTextProps()` — it
+  The attributes: `@ark-ui/react` (5.40 still) never calls `getValueTextProps()` — it
   renders the caller's props and the degree text and nothing else — so its
   readout carries no `id`, `data-scope` or `data-part` at all. This is the
   wrapper, not the machine: both zag versions expose the getter, and
@@ -40,5 +36,5 @@ const text = computed(() => `${angleSlider.value.value}°`);
 </script>
 
 <template>
-  <div class="angle-slider__value">{{ text }}</div>
+  <span class="angle-slider__value">{{ text }}</span>
 </template>

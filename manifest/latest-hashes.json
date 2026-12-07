@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T20:30:31.317Z",
+  "generatedAt": "2026-12-06T02:31:29.512Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -21,8 +21,10 @@
     "packages/react/src/components/AvatarLabel/AvatarLabel.types.ts::AvatarLabel": "sha256:a19a50ab3cf8d601",
     "packages/react-charts/src/components/BarChart/BarChart.types.ts::BarChart": "sha256:3b86379349606ea3",
     "packages/react/src/components/Breadcrumb/Breadcrumb.types.ts::Breadcrumb": "sha256:9ec3fcb8186f9831",
+    "packages/react/src/components/Message/Message.types.ts::Bubble": "sha256:df6f5269b4986c53",
     "packages/react/src/components/Button/Button.types.ts::Button": "sha256:f004b79877fd0a17",
     "packages/react/src/components/Calendar/Calendar.types.ts::Calendar": "sha256:442a5b39c1f980ce",
+    "packages/react-blocks/src/components/CallToAction/CallToAction.types.ts::CallToAction": "sha256:ac0fc4755cf9f945",
     "packages/react/src/components/Card/Card.types.ts::Card": "sha256:520564c416c01667",
     "packages/react/src/components/Card/Card.types.ts::CardBody": "sha256:8e43c867ebd12f85",
     "packages/react/src/components/Card/Card.types.ts::CardFooter": "sha256:8e43c867ebd12f85",
@@ -40,6 +42,7 @@
     "packages/react/src/components/ColorPicker/ColorPicker.types.ts::ColorPicker": "sha256:986a424f729e6c35",
     "packages/react/src/components/Combobox/Combobox.types.ts::Combobox": "sha256:cc4796c046c537e1",
     "packages/react/src/components/CommandMenu/CommandMenu.types.ts::CommandMenu": "sha256:ee936c7daf517091",
+    "packages/react-blocks/src/components/ComparisonTable/ComparisonTable.types.ts::ComparisonTable": "sha256:424a2c4ca08aace5",
     "packages/react-blocks/src/components/Container/Container.types.ts::Container": "sha256:269a603ea6d2f9b2",
     "packages/react/src/components/ContextMenu/ContextMenu.types.ts::ContextMenu": "sha256:45d508fd30c96523",
     "packages/react/src/components/ContextMenu/ContextMenu.types.ts::ContextMenuCheckboxItem": "sha256:a689780b8ecb2542",
@@ -65,6 +68,7 @@
     "packages/react/src/components/Dialog/Dialog.types.ts::DialogFooter": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Dialog/Dialog.types.ts::DialogTitle": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Dialog/Dialog.types.ts::DialogTrigger": "sha256:36a696a8661c284e",
+    "packages/react/src/context/DirectionContext.tsx::DirectionProvider": "sha256:e70c72cc3fcc0033",
     "packages/react/src/components/Divider/Divider.types.ts::Divider": "sha256:61b596398a2dcd45",
     "packages/react-charts/src/components/DonutChart/DonutChart.types.ts::DonutChart": "sha256:56c7f9e4195fcc88",
     "packages/react/src/components/Drawer/Drawer.types.ts::Drawer": "sha256:8e605567ead9a6fd",
@@ -76,6 +80,7 @@
     "packages/react/src/components/Drawer/Drawer.types.ts::DrawerTrigger": "sha256:36a696a8661c284e",
     "packages/react/src/components/Editable/Editable.types.ts::Editable": "sha256:4acc88909e051c06",
     "packages/react/src/components/EmptyState/EmptyState.types.ts::EmptyState": "sha256:607f0bbac47fb32f",
+    "packages/react-blocks/src/components/FAQ/FAQ.types.ts::FAQ": "sha256:977aca563eeae971",
     "packages/react/src/components/FeaturedIcon/FeaturedIcon.types.ts::FeaturedIcon": "sha256:7e233281cd254757",
     "packages/react-blocks/src/components/FeatureGrid/FeatureGrid.types.ts::FeatureGrid": "sha256:416eb26eb8c0163a",
     "packages/react/src/components/Field/Field.types.ts::Field": "sha256:1381062600517458",
@@ -110,6 +115,8 @@
     "packages/react/src/components/Kbd/Kbd.types.ts::Kbd": "sha256:628ccf7b274eeef5",
     "packages/react-charts/src/components/LineChart/LineChart.types.ts::LineChart": "sha256:c044554575bbf682",
     "packages/react/src/components/Listbox/Listbox.types.ts::Listbox": "sha256:c4aac84c484bb4e8",
+    "packages/react-blocks/src/components/LogoCloud/LogoCloud.types.ts::LogoCloud": "sha256:4256bf8bddfdd0d9",
+    "packages/react/src/components/Marker/Marker.types.ts::Marker": "sha256:c60933c586c0ad7e",
     "packages/react/src/components/Marquee/Marquee.types.ts::Marquee": "sha256:5990e288f07f2275",
     "packages/react/src/components/Menu/Menu.types.ts::Menu": "sha256:45d508fd30c96523",
     "packages/react/src/components/Menubar/Menubar.types.ts::Menubar": "sha256:cb8cd33347e618f0",
@@ -122,13 +129,17 @@
     "packages/react/src/components/Menu/Menu.types.ts::MenuRadioItem": "sha256:b868f7539ba601cd",
     "packages/react/src/components/Menu/Menu.types.ts::MenuSeparator": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Menu/Menu.types.ts::MenuTrigger": "sha256:36a696a8661c284e",
+    "packages/react/src/components/Message/Message.types.ts::Message": "sha256:2ba89de970b5b33e",
+    "packages/react/src/components/Message/Message.types.ts::MessageGroup": "sha256:14ffa96cb66ff303",
+    "packages/react/src/components/MessageScroller/MessageScroller.types.ts::MessageScroller": "sha256:4c402e7882f78f90",
     "packages/react/src/components/Meter/Meter.types.ts::Meter": "sha256:ef09ae151baf0f59",
+    "packages/react-blocks/src/components/Metrics/Metrics.types.ts::Metrics": "sha256:7400fb7dd86c9f95",
     "packages/react/src/components/NavigationMenu/NavigationMenu.types.ts::NavigationMenu": "sha256:2e1ecc0870443d1e",
     "packages/react/src/components/NavigationMenu/NavigationMenu.types.ts::NavigationMenuItem": "sha256:a18df52fc4910fed",
     "packages/react/src/components/NavigationMenu/NavigationMenu.types.ts::NavigationMenuLink": "sha256:7d17b199ac237268",
-    "packages/react/src/components/Navigation/Navigation.types.ts::NavItem": "sha256:6e365b82364e442b",
+    "packages/react/src/components/Navigation/Navigation.types.ts::NavItem": "sha256:2b82cba802e18467",
     "packages/react/src/components/Navigation/NavContext.tsx::NavProvider": "sha256:c3f9c36951922c79",
-    "packages/react/src/components/Navigation/Navigation.types.ts::NavSubItem": "sha256:4eec07fc20eae447",
+    "packages/react/src/components/Navigation/Navigation.types.ts::NavSubItem": "sha256:71a4c5933abab159",
     "packages/react/src/components/NumberField/NumberField.types.ts::NumberField": "sha256:b91cfb22028b086d",
     "packages/react/src/components/PageHeader/PageHeader.types.ts::PageHeader": "sha256:a0a571d42ff635a8",
     "packages/react/src/components/Pagination/Pagination.types.ts::Pagination": "sha256:3db469cd143dd0c1",
@@ -142,6 +153,8 @@
     "packages/react/src/components/Popover/Popover.types.ts::PopoverTrigger": "sha256:36a696a8661c284e",
     "packages/react-blocks/src/components/Pricing/Pricing.types.ts::Pricing": "sha256:0097c7fc74f0b281",
     "packages/react/src/components/Progress/Progress.types.ts::Progress": "sha256:107504ef664f40a5",
+    "packages/react/src/components/PromptInput/PromptInput.types.ts::PromptInput": "sha256:aa72319dd812a7ee",
+    "packages/react-blocks/src/components/Prose/Prose.types.ts::Prose": "sha256:30c7bce1c7fccd62",
     "packages/react/src/components/QRCode/QRCode.types.ts::QRCode": "sha256:651243f891e80bbe",
     "packages/react/src/components/RadioCardGroup/RadioCardGroup.types.ts::RadioCardGroup": "sha256:bb87d95212f5c458",
     "packages/react/src/components/Radio/Radio.types.ts::RadioGroup": "sha256:6b1a92c950305c6c",
@@ -156,7 +169,7 @@
     "packages/react/src/components/Select/Select.types.ts::Select": "sha256:336f1cbad4a05d1c",
     "packages/react/src/components/Sheet/Sheet.types.ts::Sheet": "sha256:8e605567ead9a6fd",
     "packages/react/src/components/Sheet/Sheet.types.ts::SheetClose": "sha256:36a696a8661c284e",
-    "packages/react/src/components/Sheet/Sheet.types.ts::SheetContent": "sha256:e80310927344c2fc",
+    "packages/react/src/components/Sheet/Sheet.types.ts::SheetContent": "sha256:02fe60a7b50369d9",
     "packages/react/src/components/Sheet/Sheet.types.ts::SheetDescription": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Sheet/Sheet.types.ts::SheetFooter": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Sheet/Sheet.types.ts::SheetTitle": "sha256:4f53cda18c2baa0c",
@@ -208,9 +221,10 @@
     "packages/react-table/src/components/TableToolbar/TableToolbar.types.ts::TableViewOptions": "sha256:cfb165bf50cb1789",
     "packages/react-table/src/components/Table/Table.types.ts::TableViewport": "sha256:b002972530fec3c2",
     "packages/react/src/components/Tabs/Tabs.types.ts::Tabs": "sha256:83aef997089ad117",
-    "packages/react/src/components/Tag/Tag.types.ts::Tag": "sha256:6a954f4503203af3",
+    "packages/react/src/components/Tag/Tag.types.ts::Tag": "sha256:810ef15b1427d810",
     "packages/react/src/components/TagGroup/TagGroup.types.ts::TagGroup": "sha256:199676f8d2d2a85f",
     "packages/react/src/components/TagsInput/TagsInput.types.ts::TagsInput": "sha256:552c98b946bd1448",
+    "packages/react-blocks/src/components/Testimonials/Testimonials.types.ts::Testimonials": "sha256:cdbb2fb675a0ebed",
     "packages/react/src/components/TextArea/TextArea.types.ts::TextArea": "sha256:44fdc445b5e5ca23",
     "packages/react/src/components/Timer/Timer.types.ts::Timer": "sha256:d64df2ef063762e0",
     "packages/react/src/components/Toast/Toast.types.ts::ToastProvider": "sha256:8e43c867ebd12f85",
@@ -220,7 +234,9 @@
     "packages/react/src/components/Toolbar/Toolbar.types.ts::ToolbarGroup": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Tooltip/Tooltip.types.ts::Tooltip": "sha256:e424ecc2c0d9e60c",
     "packages/react/src/components/Tooltip/Tooltip.types.ts::TooltipProvider": "sha256:7040e5e67adbe084",
-    "packages/react/src/components/Tour/Tour.types.ts::Tour": "sha256:c9fda0ee4ed41a43",
+    "packages/react/src/components/Tour/Tour.types.ts::Tour": "sha256:ddac531493a6a344",
+    "packages/react/src/components/Trace/Trace.types.ts::Trace": "sha256:8e43c867ebd12f85",
+    "packages/react/src/components/Trace/Trace.types.ts::TraceStep": "sha256:a3caac60c459be1d",
     "packages/react/src/components/TreeView/TreeView.types.ts::TreeView": "sha256:6fa3af288f279d38",
     "packages/react/src/components/VideoEmbed/VideoEmbed.types.ts::VideoEmbed": "sha256:ce5dc23be5f9ffe5"
   },
@@ -1181,6 +1197,33 @@
         "description": "Custom separator between crumbs."
       }
     ],
+    "packages/react/src/components/Message/Message.types.ts::Bubble": [
+      {
+        "name": "align",
+        "type": "\"start\" | \"end\"",
+        "required": false,
+        "defaultValue": "the",
+        "description": "Which way the bubble points."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "reactions",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "Under the bubble, such as a row of emoji counts."
+      },
+      {
+        "name": "variant",
+        "type": "\"neutral\" | \"brand\" | \"outline\" | \"ghost\" | \"error\"",
+        "required": false,
+        "defaultValue": "neutral",
+        "description": "`neutral` for the other party, `brand` for your own, `outline`, `ghost` (unfilled, full width, for an assistant's long replies) or `error` for a message that failed."
+      }
+    ],
     "packages/react/src/components/Button/Button.types.ts::Button": [
       {
         "name": "download",
@@ -1331,6 +1374,86 @@
         "type": "number",
         "required": false,
         "description": "First day of the week: 0 = Sunday (the default), 1 = Monday."
+      }
+    ],
+    "packages/react-blocks/src/components/CallToAction/CallToAction.types.ts::CallToAction": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The buttons or links that do it, such as \"Start for free\": usually one primary, and at most one more beside it."
+      },
+      {
+        "name": "align",
+        "type": "BlockAlign",
+        "required": false,
+        "description": "`center` stacks the heading over the actions on the column's axis."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "eyebrow",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+      },
+      {
+        "name": "form",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A form in place of the actions, or above them: usually an email field and a button."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "The title's heading level."
+      },
+      {
+        "name": "media",
+        "type": "ReactNode",
+        "required": false,
+        "description": "An image, video or component under the heading and the actions."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": true,
+        "description": "What the reader is asked to do, as a heading at `headingLevel`."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "variant",
+        "type": "BlockCallToActionVariant",
+        "required": false,
+        "description": "`plain` sets the content on the section; `card` puts it in a tinted, rounded panel on it."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
       }
     ],
     "packages/react/src/components/Card/Card.types.ts::Card": [
@@ -2216,6 +2339,120 @@
         "description": "DOM element to portal the menu into."
       }
     ],
+    "packages/react-blocks/src/components/ComparisonTable/ComparisonTable.types.ts::ComparisonTable": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons or links beside or under the heading."
+      },
+      {
+        "name": "align",
+        "type": "BlockAlign",
+        "required": false,
+        "description": "Whether the heading centres or starts at the edge."
+      },
+      {
+        "name": "caption",
+        "type": "ReactNode",
+        "required": false,
+        "defaultValue": "the",
+        "description": "The table's name, read before its rows, and the name of the group it scrolls in."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "excludedLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Not",
+        "description": "What a screen reader hears for a dash."
+      },
+      {
+        "name": "eyebrow",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content under the table, such as a note on taxes or a link to every feature."
+      },
+      {
+        "name": "groups",
+        "type": "ComparisonGroup[]",
+        "required": true,
+        "description": "The features, in groups."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "The title's heading level."
+      },
+      {
+        "name": "includedLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Included",
+        "description": "What a screen reader hears for a check."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Plan",
+        "description": "The scrolling group's name when there is no caption or title."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "plans",
+        "type": "ComparisonPlan[]",
+        "required": true,
+        "description": "The plans, in reading order: a column each."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "renderLink",
+        "type": "RenderLink",
+        "required": false,
+        "description": "A fallback for plan actions without a `render`, such as a router `<Link>`."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The section's title."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+      }
+    ],
     "packages/react-blocks/src/components/Container/Container.types.ts::Container": [
       {
         "name": "render",
@@ -2454,7 +2691,8 @@
       {
         "name": "hideableColumns",
         "type": "boolean",
-        "required": false
+        "required": false,
+        "description": "Adds a Columns button to the toolbar."
       },
       {
         "name": "label",
@@ -3034,6 +3272,19 @@
         "description": "Project the trigger onto a custom element."
       }
     ],
+    "packages/react/src/context/DirectionContext.tsx::DirectionProvider": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false
+      },
+      {
+        "name": "dir",
+        "type": "\"ltr\" | \"rtl\"",
+        "required": true,
+        "description": "`\"ltr\"` (left to right) or `\"rtl\"` (right to left)."
+      }
+    ],
     "packages/react/src/components/Divider/Divider.types.ts::Divider": [
       {
         "name": "labelPosition",
@@ -3459,6 +3710,111 @@
         "type": "React.ReactNode",
         "required": true,
         "description": "What is missing, in a few words: \"No results\", \"Nothing here yet\"."
+      }
+    ],
+    "packages/react-blocks/src/components/FAQ/FAQ.types.ts::FAQ": [
+      {
+        "name": "accordionVariant",
+        "type": "\"default\" | \"bordered\" | \"separated\"",
+        "required": false,
+        "description": "The Accordion's look: rules between questions, a bordered box, or a card each."
+      },
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons or links beside or under the heading."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "string[]",
+        "required": false,
+        "description": "The ids of the questions open at first."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "eyebrow",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content under the questions, such as where to ask one that isn't here."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "The title's heading level."
+      },
+      {
+        "name": "items",
+        "type": "FAQItem[]",
+        "required": true,
+        "description": "The questions, in the order a reader would ask them."
+      },
+      {
+        "name": "layout",
+        "type": "BlockFaqLayout",
+        "required": false,
+        "description": "`stacked` centres the heading over the questions."
+      },
+      {
+        "name": "multiple",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Whether several answers can be open at once."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: string[]) => void",
+        "required": false,
+        "description": "Runs with the ids of the open questions whenever one opens or closes."
+      },
+      {
+        "name": "open",
+        "type": "string[]",
+        "required": false,
+        "description": "The ids of the open questions, controlled."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The section's heading."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
       }
     ],
     "packages/react/src/components/FeaturedIcon/FeaturedIcon.types.ts::FeaturedIcon": [
@@ -3982,7 +4338,7 @@
         "name": "links",
         "type": "BlockLink[]",
         "required": false,
-        "description": "The `simple` variant's links, in one row."
+        "description": "The `simple` and `inline` variants' links, in one row."
       },
       {
         "name": "navLabel",
@@ -4037,7 +4393,7 @@
         "name": "variant",
         "type": "BlockFooterVariant",
         "required": false,
-        "description": "How the links are laid out: `columns` of links under headings beside the brand, or one row of `links` (`simple`)."
+        "description": "How the links are laid out: `columns` of links under headings beside the brand, one row of `links` above the legal row (`simple`), or the brand, `links` and legal row all on one row that wraps (`inline`)."
       },
       {
         "name": "width",
@@ -4918,6 +5274,121 @@
         "description": "Visual treatment."
       }
     ],
+    "packages/react-blocks/src/components/LogoCloud/LogoCloud.types.ts::LogoCloud": [
+      {
+        "name": "align",
+        "type": "BlockAlign",
+        "required": false,
+        "description": "`center` centres the title over the logos."
+      },
+      {
+        "name": "columns",
+        "type": "BlockLogoCloudColumns",
+        "required": false,
+        "defaultValue": "one",
+        "description": "The grid's columns at its widest: two across at first, three from sm, and these from md."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "The title's heading level."
+      },
+      {
+        "name": "logos",
+        "type": "LogoCloudItem[]",
+        "required": true,
+        "description": "The logos, in the order to show them."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "renderLink",
+        "type": "RenderLink",
+        "required": false,
+        "description": "Renders a logo's link when the logo has no `render` of its own, such as a router `<Link>`."
+      },
+      {
+        "name": "speed",
+        "type": "number",
+        "required": false,
+        "defaultValue": "Marquee",
+        "description": "A marquee's speed, in pixels a second."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A line saying who the logos are, such as \"Trusted by 4,000 teams\", as a heading at `headingLevel`."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "variant",
+        "type": "BlockLogoCloudVariant",
+        "required": false,
+        "description": "`grid` sets the logos in equal cells that wrap; `marquee` scrolls them in one row, and pauses while hovered or focused."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+      }
+    ],
+    "packages/react/src/components/Marker/Marker.types.ts::Marker": [
+      {
+        "name": "align",
+        "type": "\"start\" | \"center\" | \"end\"",
+        "required": false,
+        "defaultValue": "center",
+        "description": "Where the content sits: `center` for events and dates, `start` or `end` for one side's state, such as \"Jordan is typing\"."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "icon",
+        "type": "IconName | IconComponent",
+        "required": false,
+        "description": "An icon before the text: the icon's native name in the active library or an icon component."
+      },
+      {
+        "name": "live",
+        "type": "boolean",
+        "required": false,
+        "description": "Announce changes to the text, as `role=\"status\"`."
+      },
+      {
+        "name": "pending",
+        "type": "boolean",
+        "required": false,
+        "description": "Shimmer the text while the state lasts, such as \"Thinking\"."
+      },
+      {
+        "name": "variant",
+        "type": "\"default\" | \"border\" | \"separator\"",
+        "required": false,
+        "defaultValue": "default",
+        "description": "`default` is plain text, `border` the text in an outlined pill and `separator` the text between two rules, for a date that splits a log."
+      }
+    ],
     "packages/react/src/components/Marquee/Marquee.types.ts::Marquee": [
       {
         "name": "autoFill",
@@ -5173,6 +5644,114 @@
         "description": "Project the trigger onto a custom element."
       }
     ],
+    "packages/react/src/components/Message/Message.types.ts::Message": [
+      {
+        "name": "align",
+        "type": "\"start\" | \"end\"",
+        "required": false,
+        "defaultValue": "the",
+        "description": "`start` for the other party, `end` for your own messages."
+      },
+      {
+        "name": "avatar",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "The sender's Avatar, drawn beside the last line."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "The message itself, usually one or more Bubbles."
+      },
+      {
+        "name": "footer",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "Below the content: actions such as copy and retry, or a delivery status."
+      },
+      {
+        "name": "header",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "Above the content: the author's name and the time."
+      }
+    ],
+    "packages/react/src/components/Message/Message.types.ts::MessageGroup": [
+      {
+        "name": "align",
+        "type": "\"start\" | \"end\"",
+        "required": false,
+        "defaultValue": "start",
+        "description": "The side every Message in the group sits on."
+      },
+      {
+        "name": "avatar",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "The sender's Avatar, drawn once, beside the last message."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "The Messages, from one sender."
+      },
+      {
+        "name": "header",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "Drawn once, above the first message: the author's name and the time."
+      }
+    ],
+    "packages/react/src/components/MessageScroller/MessageScroller.types.ts::MessageScroller": [
+      {
+        "name": "autoScroll",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Follow new messages while the reader is at the newest."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "The messages: Messages, Markers, anything."
+      },
+      {
+        "name": "defaultPosition",
+        "type": "\"start\" | \"end\"",
+        "required": false,
+        "defaultValue": "end",
+        "description": "Where the log opens: at the newest message (`end`) or the oldest (`start`)."
+      },
+      {
+        "name": "jumpLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Jump",
+        "description": "The button back to the newest message."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Messages",
+        "description": "The scrolling region's accessible name."
+      },
+      {
+        "name": "onAtEndChange",
+        "type": "(atEnd: boolean) => void",
+        "required": false,
+        "description": "Called when the log reaches its newest message, or leaves it."
+      },
+      {
+        "name": "streaming",
+        "type": "boolean",
+        "required": false,
+        "description": "A reply is still arriving."
+      }
+    ],
     "packages/react/src/components/Meter/Meter.types.ts::Meter": [
       {
         "name": "aria-label",
@@ -5237,6 +5816,93 @@
         "required": false,
         "defaultValue": "default",
         "description": "Color variant."
+      }
+    ],
+    "packages/react-blocks/src/components/Metrics/Metrics.types.ts::Metrics": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons or links beside or under the heading."
+      },
+      {
+        "name": "align",
+        "type": "BlockAlign",
+        "required": false,
+        "description": "Whether the heading and the numbers centre or start at the edge."
+      },
+      {
+        "name": "columns",
+        "type": "2 | 3 | 4",
+        "required": false,
+        "defaultValue": "one",
+        "description": "The columns at the section's widest: two side by side from sm, all of them from md."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "eyebrow",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content under the numbers, such as a SectionFooter with a source or a link."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "The title's heading level."
+      },
+      {
+        "name": "items",
+        "type": "MetricItem[]",
+        "required": true,
+        "description": "The numbers, in reading order."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The section's title."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "variant",
+        "type": "BlockMetricsVariant",
+        "required": false,
+        "description": "`plain` sets each number on the section, `cards` puts each in a Card."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
       }
     ],
     "packages/react/src/components/NavigationMenu/NavigationMenu.types.ts::NavigationMenu": [
@@ -5397,6 +6063,12 @@
         "description": "Expanded state for controlled usage."
       },
       {
+        "name": "href",
+        "type": "string",
+        "required": false,
+        "description": "Render the row as a real `<a href>`, so the page can be opened in a new tab, bookmarked or copied."
+      },
+      {
         "name": "icon",
         "type": "IconName | React.ComponentType<Record<string, unknown>>",
         "required": false,
@@ -5415,10 +6087,22 @@
         "description": "Called with the next expanded state whenever the caret is toggled."
       },
       {
+        "name": "rel",
+        "type": "string",
+        "required": false,
+        "description": "Passed to the anchor when `href` is set."
+      },
+      {
         "name": "selected",
         "type": "boolean",
         "required": false,
         "description": "Marks this page as the current page — renders the filled, emphasized appearance."
+      },
+      {
+        "name": "target",
+        "type": "React.HTMLAttributeAnchorTarget",
+        "required": false,
+        "description": "Passed to the anchor when `href` is set."
       }
     ],
     "packages/react/src/components/Navigation/NavContext.tsx::NavProvider": [
@@ -5444,6 +6128,12 @@
         "description": "Render as an icon-only rail (label hidden)."
       },
       {
+        "name": "href",
+        "type": "string",
+        "required": false,
+        "description": "Render the row as a real `<a href>`, so the page can be opened in a new tab, bookmarked or copied."
+      },
+      {
         "name": "icon",
         "type": "IconName | IconComponent",
         "required": false,
@@ -5456,10 +6146,22 @@
         "description": "Text label for the sub-page."
       },
       {
+        "name": "rel",
+        "type": "string",
+        "required": false,
+        "description": "Passed to the anchor when `href` is set."
+      },
+      {
         "name": "selected",
         "type": "boolean",
         "required": false,
         "description": "Marks this sub-page as the current page."
+      },
+      {
+        "name": "target",
+        "type": "React.HTMLAttributeAnchorTarget",
+        "required": false,
+        "description": "Passed to the anchor when `href` is set."
       }
     ],
     "packages/react/src/components/NumberField/NumberField.types.ts::NumberField": [
@@ -6083,6 +6785,115 @@
         "required": false,
         "defaultValue": "default",
         "description": "Color variant."
+      }
+    ],
+    "packages/react/src/components/PromptInput/PromptInput.types.ts::PromptInput": [
+      {
+        "name": "attachments",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "Above the textarea: files waiting to be sent, usually Attachments."
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "required": false,
+        "description": "The text to start with, when you don't."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Message",
+        "description": "The textarea's accessible name."
+      },
+      {
+        "name": "maxRows",
+        "type": "number",
+        "required": false,
+        "defaultValue": "8",
+        "description": "How many lines the textarea grows to before it scrolls."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "The textarea's `name`, for a form that reads it."
+      },
+      {
+        "name": "onStop",
+        "type": "() => void",
+        "required": false,
+        "description": "Called when the reader presses Stop while a reply is on its way."
+      },
+      {
+        "name": "onSubmit",
+        "type": "(value: string) => void",
+        "required": false,
+        "description": "Called with the text when the reader sends it, by Enter or the send button."
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string) => void",
+        "required": false,
+        "description": "Called on every change, and with `''` once a message is sent."
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "status",
+        "type": "\"ready\" | \"submitted\" | \"streaming\" | \"error\"",
+        "required": false,
+        "defaultValue": "ready",
+        "description": "Where the conversation is: `ready`, a message `submitted`, a reply `streaming`, or an `error`."
+      },
+      {
+        "name": "stopLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Stop",
+        "description": "The stop button's accessible name."
+      },
+      {
+        "name": "submitLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Send",
+        "description": "The send button's accessible name."
+      },
+      {
+        "name": "tools",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "Beside the send button, at the start: buttons such as attach or a model picker."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": false,
+        "description": "The text, when you control it."
+      }
+    ],
+    "packages/react-blocks/src/components/Prose/Prose.types.ts::Prose": [
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<div>`, such as `<article />`."
+      },
+      {
+        "name": "size",
+        "type": "BlockProseSize",
+        "required": false,
+        "description": "The text size: body-medium (`md`, the default) for text beside other content, or body-large (`lg`) for an article the page is about."
       }
     ],
     "packages/react/src/components/QRCode/QRCode.types.ts::QRCode": [
@@ -6939,9 +7750,9 @@
       },
       {
         "name": "side",
-        "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+        "type": "\"top\" | \"end\" | \"bottom\" | \"start\" | \"right\" | \"left\"",
         "required": false,
-        "defaultValue": "right",
+        "defaultValue": "end",
         "description": "Edge the panel slides in from."
       },
       {
@@ -8349,7 +9160,8 @@
         "name": "removeLabel",
         "type": "string",
         "required": false,
-        "description": "The remove button's accessible name, naming what it removes: \"Remove Design\"."
+        "defaultValue": "Remove",
+        "description": "The remove button's accessible name."
       },
       {
         "name": "shape",
@@ -8536,6 +9348,142 @@
         "type": "string[]",
         "required": false,
         "description": "Controlled list of tags."
+      }
+    ],
+    "packages/react-blocks/src/components/Testimonials/Testimonials.types.ts::Testimonials": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons or links beside or under the heading."
+      },
+      {
+        "name": "align",
+        "type": "BlockAlign",
+        "required": false,
+        "description": "Whether the heading, and a featured quote, centre or start at the edge."
+      },
+      {
+        "name": "columns",
+        "type": "BlockTestimonialsColumns",
+        "required": false,
+        "defaultValue": "two",
+        "description": "The grid's columns at its widest: one at first, two from md, and three from lg when set."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "eyebrow",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content under the quotes, such as a link to every review."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "The title's heading level."
+      },
+      {
+        "name": "items",
+        "type": "TestimonialItem[]",
+        "required": true,
+        "description": "The quotes, in reading order."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Testimonials",
+        "description": "What a screen reader calls the carousel."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "pauseLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Pause",
+        "description": "The marquee's pause button, while it moves."
+      },
+      {
+        "name": "perSlide",
+        "type": "1 | 2 | 3",
+        "required": false,
+        "defaultValue": "1",
+        "description": "A carousel's quotes to a slide."
+      },
+      {
+        "name": "playLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Play",
+        "description": "The marquee's button, while it is paused."
+      },
+      {
+        "name": "ratingLabel",
+        "type": "(rating: number, max: number) => string",
+        "required": false,
+        "defaultValue": "Rated",
+        "description": "The rating in words, which a screen reader hears in place of the stars."
+      },
+      {
+        "name": "ratingMax",
+        "type": "number",
+        "required": false,
+        "defaultValue": "5",
+        "description": "The most stars a rating has."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "speed",
+        "type": "number",
+        "required": false,
+        "defaultValue": "30",
+        "description": "A marquee's speed, in pixels a second."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The section's title."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "variant",
+        "type": "BlockTestimonialsVariant",
+        "required": false,
+        "description": "`grid` puts each quote in a card, in rows."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
       }
     ],
     "packages/react/src/components/TextArea/TextArea.types.ts::TextArea": [
@@ -8866,6 +9814,13 @@
         "description": "Closes when clicking outside the card."
       },
       {
+        "name": "doneLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Done",
+        "description": "The label of the button that finishes the tour on its last step, when that step names no actions of its own."
+      },
+      {
         "name": "onStepChange",
         "type": "(stepId: string | null) => void",
         "required": false,
@@ -8917,6 +9872,71 @@
         "required": false,
         "defaultValue": "default",
         "description": "Card treatment."
+      }
+    ],
+    "packages/react/src/components/Trace/Trace.types.ts::Trace": [
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "required": false
+      }
+    ],
+    "packages/react/src/components/Trace/Trace.types.ts::TraceStep": [
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "Details the title opens and closes, such as a result or a CodeBlock."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "Whether the details start open."
+      },
+      {
+        "name": "description",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "A line under the title: what it found, or why it failed."
+      },
+      {
+        "name": "icon",
+        "type": "IconName | IconComponent",
+        "required": false,
+        "description": "The glyph for a done or pending step, in place of the check or the empty ring: name the tool it used."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": false,
+        "description": "Called when the reader opens or closes the details."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "Whether the details are open, when you control it."
+      },
+      {
+        "name": "status",
+        "type": "\"pending\" | \"running\" | \"done\" | \"error\"",
+        "required": false,
+        "defaultValue": "done",
+        "description": "Where the step is: `pending`, `running`, `done` or `error`."
+      },
+      {
+        "name": "statusLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Pending",
+        "description": "The status in words, read after the title, since the glyph is decorative."
+      },
+      {
+        "name": "title",
+        "type": "React.ReactNode",
+        "required": true,
+        "description": "What the step does or did, such as \"Looked up order #10471\"."
       }
     ],
     "packages/react/src/components/TreeView/TreeView.types.ts::TreeView": [

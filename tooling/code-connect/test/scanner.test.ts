@@ -59,10 +59,14 @@ describe("type text — named unions spelled out", () => {
   });
 
   it("reads a cva recipe's variants through its VariantProps alias", () => {
-    expect(typeOf(scanned, "SheetContent", "side")).toBe('"top" | "right" | "bottom" | "left"');
+    expect(typeOf(scanned, "SheetContent", "side")).toBe(
+      '"top" | "end" | "bottom" | "start" | "right" | "left"',
+    );
     expect(typeOf(scanned, "AlertDialogContent", "size")).toBe('"sm" | "md" | "lg" | "fullscreen"');
     // Vue spells it `NonNullable<SheetVariants["side"]>`.
-    expect(typeOf(scanLibrary(REPO, LIBRARIES.vue), "SheetContent", "side")).toBe('"top" | "right" | "bottom" | "left"');
+    expect(typeOf(scanLibrary(REPO, LIBRARIES.vue), "SheetContent", "side")).toBe(
+      '"top" | "end" | "bottom" | "start" | "right" | "left"',
+    );
   });
 });
 
@@ -270,7 +274,7 @@ describe("scanLibrary — Svelte and Vue, from their own source", () => {
     const react = new Set(scanned.map((s) => s.codeName));
     // The marketing blocks ship for React first (BLOCKS.md); each block PR adds
     // its components here, and the ports (board card B1) empty the list.
-    const REACT_ONLY = ["Section", "Container", "Grid", "SplitSection", "Hero", "FeatureGrid", "Pricing", "Footer", "HeaderNav"];
+    const REACT_ONLY = ["Section", "Container", "Grid", "SplitSection", "Hero", "FeatureGrid", "Metrics", "CallToAction", "FAQ", "LogoCloud", "Testimonials", "ComparisonTable", "Prose", "Pricing", "Footer", "HeaderNav"];
     for (const list of [svelte, vue]) {
       const missing = [...react].filter((n) => !list.some((s) => s.codeName === n));
       expect(missing.sort()).toEqual(["TableProvider", ...REACT_ONLY].sort());

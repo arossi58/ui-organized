@@ -45,6 +45,8 @@ import { sectionUsage } from "./guides/section.js";
 import { splitSectionUsage } from "./guides/split-section.js";
 import { heroUsage } from "./guides/hero.js";
 import { featureGridUsage } from "./guides/feature-grid.js";
+import { metricsUsage } from "./guides/metrics.js";
+import { callToActionUsage } from "./guides/call-to-action.js";
 import { pricingUsage } from "./guides/pricing.js";
 import { footerUsage } from "./guides/footer.js";
 import { headerNavUsage } from "./guides/header-nav.js";
@@ -83,6 +85,11 @@ import { hoverCardUsage } from "./guides/hover-card.js";
 import { menuUsage } from "./guides/menu.js";
 import { contextMenuUsage } from "./guides/context-menu.js";
 import { menubarUsage } from "./guides/menubar.js";
+import { messageUsage } from "./guides/message.js";
+import { markerUsage } from "./guides/marker.js";
+import { messageScrollerUsage } from "./guides/message-scroller.js";
+import { promptInputUsage } from "./guides/prompt-input.js";
+import { traceUsage } from "./guides/trace.js";
 import { accordionUsage } from "./guides/accordion.js";
 import { collapsibleUsage } from "./guides/collapsible.js";
 import { tabsUsage } from "./guides/tabs.js";
@@ -100,12 +107,17 @@ import { pinInputUsage } from "./guides/pin-input.js";
 import { tagsInputUsage } from "./guides/tags-input.js";
 import { editableUsage } from "./guides/editable.js";
 import { emptyStateUsage } from "./guides/empty-state.js";
+import { faqUsage } from "./guides/faq.js";
 import { featuredIconUsage } from "./guides/featured-icon.js";
 import { ratingGroupUsage } from "./guides/rating-group.js";
 import { angleSliderUsage } from "./guides/angle-slider.js";
 import { colorPickerUsage } from "./guides/color-picker.js";
 import { signaturePadUsage } from "./guides/signature-pad.js";
 import { listboxUsage } from "./guides/listbox.js";
+import { logoCloudUsage } from "./guides/logo-cloud.js";
+import { testimonialsUsage } from "./guides/testimonials.js";
+import { comparisonTableUsage } from "./guides/comparison-table.js";
+import { proseUsage } from "./guides/prose.js";
 import { treeViewUsage } from "./guides/tree-view.js";
 import { dataTableUsage } from "./guides/data-table.js";
 import { stepsUsage } from "./guides/steps.js";
@@ -153,6 +165,8 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   "split-section": splitSectionUsage,
   hero: heroUsage,
   "feature-grid": featureGridUsage,
+  metrics: metricsUsage,
+  "call-to-action": callToActionUsage,
   pricing: pricingUsage,
   footer: footerUsage,
   "header-nav": headerNavUsage,
@@ -191,6 +205,11 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   menu: menuUsage,
   "context-menu": contextMenuUsage,
   menubar: menubarUsage,
+  message: messageUsage,
+  marker: markerUsage,
+  "message-scroller": messageScrollerUsage,
+  "prompt-input": promptInputUsage,
+  trace: traceUsage,
   accordion: accordionUsage,
   collapsible: collapsibleUsage,
   tabs: tabsUsage,
@@ -208,12 +227,17 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   "tags-input": tagsInputUsage,
   editable: editableUsage,
   "empty-state": emptyStateUsage,
+  faq: faqUsage,
   "featured-icon": featuredIconUsage,
   "rating-group": ratingGroupUsage,
   "angle-slider": angleSliderUsage,
   "color-picker": colorPickerUsage,
   "signature-pad": signaturePadUsage,
   listbox: listboxUsage,
+  "logo-cloud": logoCloudUsage,
+  testimonials: testimonialsUsage,
+  "comparison-table": comparisonTableUsage,
+  prose: proseUsage,
   "tree-view": treeViewUsage,
   "data-table": dataTableUsage,
   steps: stepsUsage,

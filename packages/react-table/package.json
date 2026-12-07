@@ -61,7 +61,7 @@
     "test:smoke": "node ../../scripts/smoke-table.mjs react"
   },
   "peerDependencies": {
-    "@ui-organized/react": ">=6.0.0",
+    "@ui-organized/react": ">=6.3.0",
     "react": ">=18",
     "react-dom": ">=18"
   },

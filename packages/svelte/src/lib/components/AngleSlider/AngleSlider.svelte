@@ -51,19 +51,8 @@
     {#if markers && markers.length > 0}
       <ArkAngleSlider.MarkerGroup class="angle-slider__markers">
         {#each markers as marker (marker)}
-          <!--
-            Pinned to a <div>: `@ark-ui/svelte` renders a <span> here while
-            `@ark-ui/react` renders a <div>, and a tick that is inline in one
-            library and block in the other cannot be positioned by one shared
-            rule. The class goes *through* Ark's props function rather than
-            being spread after it, so Ark's own attributes — including the
-            inline rotation the marker is placed by — survive the merge.
-          -->
-          <ArkAngleSlider.Marker value={marker}>
-            {#snippet asChild(props)}
-              <div {...props({ class: "angle-slider__marker" })}></div>
-            {/snippet}
-          </ArkAngleSlider.Marker>
+          <!-- A <span>, Ark's own element here and, since 5.40, Ark React's. -->
+          <ArkAngleSlider.Marker value={marker} class="angle-slider__marker" />
         {/each}
       </ArkAngleSlider.MarkerGroup>
     {/if}
@@ -83,9 +72,9 @@
 
           ── Why the projected props are dropped ───────────────────────────────
 
-          `@ark-ui/react@5.37` never calls `getValueTextProps()` — it renders the
-          caller's props and the degree text and nothing else — so its readout
-          carries no `id`, `data-scope` or `data-part` at all. This is the
+          `@ark-ui/react` (5.40 still) never calls `getValueTextProps()` — it
+          renders the caller's props and the degree text and nothing else — so
+          its readout carries no `id`, `data-scope` or `data-part` at all. This is the
           wrapper, not the machine: both zag versions expose the getter. Ark
           Svelte does call it, so spreading here would give this library three
           attributes React's has none of, and an extra `id` shifts every later
@@ -98,11 +87,11 @@
         {#if showValue}
           <ArkAngleSlider.ValueText>
             {#snippet asChild()}
-              <div class="angle-slider__value">
+              <span class="angle-slider__value">
                 <ArkAngleSlider.Context>
                   {#snippet render(api)}{`${api().value}°`}{/snippet}
                 </ArkAngleSlider.Context>
-              </div>
+              </span>
             {/snippet}
           </ArkAngleSlider.ValueText>
         {/if}

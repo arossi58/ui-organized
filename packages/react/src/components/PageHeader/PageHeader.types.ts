@@ -38,7 +38,9 @@ export interface SectionHeaderProps extends Omit<React.HTMLAttributes<HTMLDivEle
   actions?: React.ReactNode;
   /**
    * `sm` for a card or panel, `md` for a page section, `lg` for a marketing
-   * section, with a display-size title. Defaults to 'md'.
+   * section, with a display-size title. Defaults to 'md'. A page can set each
+   * part's type at every size with the `--section-header-*` hooks
+   * (`SECTION_HEADER_HOOKS` in `@ui-organized/core`).
    */
   size?: "sm" | "md" | "lg";
   /** `center` stacks and centres everything, for a marketing section. Defaults to 'start'. */

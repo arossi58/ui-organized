@@ -38,6 +38,11 @@ const spec: ParitySpec = {
     // The case `||` would get wrong: an explicit `false` has to beat the rail.
     { name: "expanded against the rail", props: { rail: true, collapsed: false } },
     { name: "collapsed and selected", props: { rail: true, selected: true, icon: "check" } },
+    // An `<a>` for `href`. Disabled, it keeps the link role but loses the `href`.
+    { name: "link", props: { href: "/reports/weekly" } },
+    { name: "link, selected", props: { href: "/reports/weekly", selected: true } },
+    { name: "link, disabled", props: { href: "/reports/weekly", disabled: true } },
+    { name: "link on the rail", props: { href: "/reports/weekly", rail: true, icon: "check" } },
   ],
 };
 

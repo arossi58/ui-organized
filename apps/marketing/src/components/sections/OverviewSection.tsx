@@ -52,7 +52,7 @@ export function OverviewSection() {
     setOpenId((current) => (current === id ? null : id));
 
   return (
-    <Section tone="none" padding="none" className="site-section overview" id="overview">
+    <Section tone="none" className="site-section overview" id="overview">
       <Reveal>
         <SectionHeader className="overview__head" title="An open source design system" />
       </Reveal>

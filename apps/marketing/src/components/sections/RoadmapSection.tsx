@@ -19,7 +19,7 @@ export function RoadmapSection() {
   const hasData = roadmap.status === "ready" && roadmap.data && !isRoadmapEmpty(roadmap.data);
 
   return (
-    <Section tone="none" padding="none" className="site-section roadmap-section" id="roadmap">
+    <Section tone="none" className="site-section roadmap-section" id="roadmap">
       <Reveal>
         <SectionHeader
           className="roadmap-section__head"

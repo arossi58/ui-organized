@@ -11,12 +11,18 @@ import type { ComponentType } from "react";
 import { registerIconSet, registerLibraryIcons } from "@ui-organized/react";
 import { makeStubIconSet } from "./stubIconSet.js";
 
-export function ReactStubIcon({ size, strokeWidth }: { size?: number; strokeWidth?: number }) {
-  return <svg data-cut="outline" data-size={size} data-stroke={strokeWidth} />;
+/**
+ * The rest of the props land on the `<svg>`, as a real icon component's do:
+ * `aria-hidden` is one, and every library's Icon passes it.
+ */
+type StubProps = { size?: number; strokeWidth?: number } & Record<string, unknown>;
+
+export function ReactStubIcon({ size, strokeWidth, ...rest }: StubProps) {
+  return <svg {...rest} data-cut="outline" data-size={size} data-stroke={strokeWidth} />;
 }
 
-export function ReactStubSolidIcon({ size, strokeWidth }: { size?: number; strokeWidth?: number }) {
-  return <svg data-cut="solid" data-size={size} data-stroke={strokeWidth} />;
+export function ReactStubSolidIcon({ size, strokeWidth, ...rest }: StubProps) {
+  return <svg {...rest} data-cut="solid" data-size={size} data-stroke={strokeWidth} />;
 }
 
 export const REACT_STUB_SET = makeStubIconSet<ComponentType<any>>(

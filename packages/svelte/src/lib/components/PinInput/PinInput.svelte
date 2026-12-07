@@ -1,7 +1,7 @@
 <script lang="ts">
   import { PinInput as ArkPinInput } from "@ark-ui/svelte";
   import { clsx } from "clsx";
-  import { pinInputStyles } from "@ui-organized/core";
+  import { OMIT_ARIA, pinInputStyles } from "@ui-organized/core";
   import FieldError from "../FieldError/FieldError.svelte";
   import type { PinInputProps } from "./PinInput.types.js";
   // The shared field chrome, ahead of this component's own sheet, which may override it.
@@ -81,7 +81,8 @@
       {#if required}<span class="field__required" aria-hidden="true"></span>{/if}
     </ArkPinInput.Label>
   {/if}
-  <ArkPinInput.Control class="pin-input__control">
+  <!-- zag names the group by the label part whether or not one is rendered. -->
+  <ArkPinInput.Control class="pin-input__control" aria-labelledby={label ? undefined : OMIT_ARIA}>
     {#each cellIndexes as index (index)}
       <ArkPinInput.Input {index} class="pin-input__cell" />
     {/each}

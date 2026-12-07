@@ -548,6 +548,196 @@
         "status": "none"
       }
     },
+    "call-to-action": {
+      "name": "CallToAction",
+      "category": "Blocks",
+      "visual": {
+        "status": "pass",
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "checks": [
+          {
+            "name": "Card",
+            "status": "pass"
+          },
+          {
+            "name": "Default",
+            "status": "pass"
+          },
+          {
+            "name": "Inspect",
+            "status": "pass"
+          },
+          {
+            "name": "Media",
+            "status": "pass"
+          },
+          {
+            "name": "Newsletter",
+            "status": "pass"
+          }
+        ]
+      },
+      "interaction": {
+        "status": "pass",
+        "total": 18,
+        "passed": 16,
+        "failed": 0,
+        "skipped": 2,
+        "checks": [
+          {
+            "name": "centres its actions under the heading at every width",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "hidden parts are not rendered",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "puts its form beside the heading from 45rem, and under it narrower",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "reachable by keyboard",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "sets its content in a tinted panel, with the actions at the end of the row",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "shows a focus indicator",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          }
+        ]
+      },
+      "a11y": {
+        "status": "pass",
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "checks": [
+          {
+            "name": "Card",
+            "status": "pass"
+          },
+          {
+            "name": "Default",
+            "status": "pass"
+          },
+          {
+            "name": "Inspect",
+            "status": "pass"
+          },
+          {
+            "name": "Media",
+            "status": "pass"
+          },
+          {
+            "name": "Newsletter",
+            "status": "pass"
+          }
+        ]
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "pass",
+        "total": 10,
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "browsers": {
+          "firefox": "pass",
+          "webkit": "pass"
+        },
+        "checks": [
+          {
+            "name": "Card",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Default",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Inspect",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Media",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Newsletter",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          }
+        ]
+      }
+    },
     "card": {
       "name": "Card",
       "category": "Layout",
@@ -1052,6 +1242,189 @@
         "status": "none"
       }
     },
+    "comparison-table": {
+      "name": "ComparisonTable",
+      "category": "Blocks",
+      "visual": {
+        "status": "pass",
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "checks": [
+          {
+            "name": "Default",
+            "status": "pass"
+          },
+          {
+            "name": "Inspect",
+            "status": "pass"
+          },
+          {
+            "name": "Inverse",
+            "status": "pass"
+          },
+          {
+            "name": "Subtle",
+            "status": "pass"
+          }
+        ]
+      },
+      "interaction": {
+        "status": "pass",
+        "total": 21,
+        "passed": 19,
+        "failed": 0,
+        "skipped": 2,
+        "checks": [
+          {
+            "name": "fills the column with a plan a column, its buttons level and one column tinted",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "hidden parts are not rendered",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "paints the subtle band under its held column, and the tint as the page's surface",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "reachable by keyboard",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "scrolls sideways when narrow, from the keyboard too, holding the features in view",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "shows a focus indicator",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "takes the inverse band's colours, and scrolls four plans when narrow",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          }
+        ]
+      },
+      "a11y": {
+        "status": "pass",
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "checks": [
+          {
+            "name": "Default",
+            "status": "pass"
+          },
+          {
+            "name": "Inspect",
+            "status": "pass"
+          },
+          {
+            "name": "Inverse",
+            "status": "pass"
+          },
+          {
+            "name": "Subtle",
+            "status": "pass"
+          }
+        ]
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "pass",
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "browsers": {
+          "firefox": "pass",
+          "webkit": "pass"
+        },
+        "checks": [
+          {
+            "name": "Default",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Inspect",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Inverse",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Subtle",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          }
+        ]
+      }
+    },
     "context-menu": {
       "name": "ContextMenu",
       "category": "Overlay",
@@ -1386,6 +1759,171 @@
       },
       "crossBrowser": {
         "status": "none"
+      }
+    },
+    "faq": {
+      "name": "FAQ",
+      "category": "Blocks",
+      "visual": {
+        "status": "pass",
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "checks": [
+          {
+            "name": "Bordered",
+            "status": "pass"
+          },
+          {
+            "name": "Default",
+            "status": "pass"
+          },
+          {
+            "name": "Inspect",
+            "status": "pass"
+          },
+          {
+            "name": "Split",
+            "status": "pass"
+          }
+        ]
+      },
+      "interaction": {
+        "status": "pass",
+        "total": 15,
+        "passed": 13,
+        "failed": 0,
+        "skipped": 2,
+        "checks": [
+          {
+            "name": "centres its questions under the heading at a reading width, and opens each on a click",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "hidden parts are not rendered",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "puts the heading beside its questions from 45rem, one answer open at a time",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "reachable by keyboard",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "shows a focus indicator",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          }
+        ]
+      },
+      "a11y": {
+        "status": "pass",
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "checks": [
+          {
+            "name": "Bordered",
+            "status": "pass"
+          },
+          {
+            "name": "Default",
+            "status": "pass"
+          },
+          {
+            "name": "Inspect",
+            "status": "pass"
+          },
+          {
+            "name": "Split",
+            "status": "pass"
+          }
+        ]
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "pass",
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "browsers": {
+          "firefox": "pass",
+          "webkit": "pass"
+        },
+        "checks": [
+          {
+            "name": "Bordered",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Default",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Inspect",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Split",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          }
+        ]
       }
     },
     "feature-grid": {
@@ -2617,6 +3155,208 @@
         "status": "none"
       }
     },
+    "logo-cloud": {
+      "name": "LogoCloud",
+      "category": "Blocks",
+      "visual": {
+        "status": "pass",
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "checks": [
+          {
+            "name": "Default",
+            "status": "pass"
+          },
+          {
+            "name": "Inspect",
+            "status": "pass"
+          },
+          {
+            "name": "Linked",
+            "status": "pass"
+          },
+          {
+            "name": "Marquee",
+            "status": "pass"
+          }
+        ]
+      },
+      "interaction": {
+        "status": "pass",
+        "total": 18,
+        "passed": 12,
+        "failed": 0,
+        "skipped": 6,
+        "checks": [
+          {
+            "name": "hidden parts are not rendered",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "lays eight linked logos out in two rows of four, each named by its logo",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "reachable by keyboard",
+            "status": "skip",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "scrolls its logos beside the title from 45rem, fading into the band, and pauses on hover",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "sets six logos in a row under the title, then in rows of three and two",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "shows a focus indicator",
+            "status": "skip",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          }
+        ]
+      },
+      "a11y": {
+        "status": "pass",
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "checks": [
+          {
+            "name": "Default",
+            "status": "pass"
+          },
+          {
+            "name": "Inspect",
+            "status": "pass"
+          },
+          {
+            "name": "Linked",
+            "status": "pass"
+          },
+          {
+            "name": "Marquee",
+            "status": "pass"
+          }
+        ]
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "pass",
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "browsers": {
+          "firefox": "pass",
+          "webkit": "pass"
+        },
+        "checks": [
+          {
+            "name": "Default",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Inspect",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Linked",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Marquee",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          }
+        ]
+      }
+    },
+    "marker": {
+      "name": "Marker",
+      "category": "Chat",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
     "marquee": {
       "name": "Marquee",
       "category": "Data Display",
@@ -2701,6 +3441,62 @@
         "status": "none"
       }
     },
+    "message": {
+      "name": "Message",
+      "category": "Chat",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "message-scroller": {
+      "name": "MessageScroller",
+      "category": "Chat",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
     "meter": {
       "name": "Meter",
       "category": "Feedback",
@@ -2727,6 +3523,196 @@
       },
       "crossBrowser": {
         "status": "none"
+      }
+    },
+    "metrics": {
+      "name": "Metrics",
+      "category": "Blocks",
+      "visual": {
+        "status": "pass",
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "checks": [
+          {
+            "name": "Cards",
+            "status": "pass"
+          },
+          {
+            "name": "Centered",
+            "status": "pass"
+          },
+          {
+            "name": "Default",
+            "status": "pass"
+          },
+          {
+            "name": "Inspect",
+            "status": "pass"
+          },
+          {
+            "name": "Inverse",
+            "status": "pass"
+          }
+        ]
+      },
+      "interaction": {
+        "status": "pass",
+        "total": 18,
+        "passed": 12,
+        "failed": 0,
+        "skipped": 6,
+        "checks": [
+          {
+            "name": "gives a row of number cards one height",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "gives three numbers three columns from md, and centres each on its cell",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "goes two across from sm and shows every column from md, a step ahead of Grid",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "hidden parts are not rendered",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "reachable by keyboard",
+            "status": "skip",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "shows a focus indicator",
+            "status": "skip",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          }
+        ]
+      },
+      "a11y": {
+        "status": "pass",
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "checks": [
+          {
+            "name": "Cards",
+            "status": "pass"
+          },
+          {
+            "name": "Centered",
+            "status": "pass"
+          },
+          {
+            "name": "Default",
+            "status": "pass"
+          },
+          {
+            "name": "Inspect",
+            "status": "pass"
+          },
+          {
+            "name": "Inverse",
+            "status": "pass"
+          }
+        ]
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "pass",
+        "total": 10,
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "browsers": {
+          "firefox": "pass",
+          "webkit": "pass"
+        },
+        "checks": [
+          {
+            "name": "Cards",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Centered",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Default",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Inspect",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Inverse",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          }
+        ]
       }
     },
     "navigation": {
@@ -3403,6 +4389,242 @@
       },
       "crossBrowser": {
         "status": "none"
+      }
+    },
+    "prompt-input": {
+      "name": "PromptInput",
+      "category": "Chat",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "prose": {
+      "name": "Prose",
+      "category": "Blocks",
+      "visual": {
+        "status": "pass",
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "checks": [
+          {
+            "name": "Default",
+            "status": "pass"
+          },
+          {
+            "name": "Inspect",
+            "status": "pass"
+          },
+          {
+            "name": "Inverse",
+            "status": "pass"
+          },
+          {
+            "name": "Large",
+            "status": "pass"
+          },
+          {
+            "name": "With Components",
+            "status": "pass"
+          }
+        ]
+      },
+      "interaction": {
+        "status": "pass",
+        "total": 24,
+        "passed": 22,
+        "failed": 0,
+        "skipped": 2,
+        "checks": [
+          {
+            "name": "hidden parts are not rendered",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "is an article in larger type, with more room between its parts",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "leaves a component its own look, and gives it room",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "reachable by keyboard",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "shows a focus indicator",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "steps its headings above the text and spaces its parts at 1280",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "steps its headings above the text and spaces its parts at 390",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "takes the inverse band's colours",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          }
+        ]
+      },
+      "a11y": {
+        "status": "pass",
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "checks": [
+          {
+            "name": "Default",
+            "status": "pass"
+          },
+          {
+            "name": "Inspect",
+            "status": "pass"
+          },
+          {
+            "name": "Inverse",
+            "status": "pass"
+          },
+          {
+            "name": "Large",
+            "status": "pass"
+          },
+          {
+            "name": "With Components",
+            "status": "pass"
+          }
+        ]
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "pass",
+        "total": 10,
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "browsers": {
+          "firefox": "pass",
+          "webkit": "pass"
+        },
+        "checks": [
+          {
+            "name": "Default",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Inspect",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Inverse",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Large",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "With Components",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          }
+        ]
       }
     },
     "qr-code": {
@@ -4526,6 +5748,214 @@
         "status": "none"
       }
     },
+    "testimonials": {
+      "name": "Testimonials",
+      "category": "Blocks",
+      "visual": {
+        "status": "pass",
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "checks": [
+          {
+            "name": "Carousel",
+            "status": "pass"
+          },
+          {
+            "name": "Default",
+            "status": "pass"
+          },
+          {
+            "name": "Featured",
+            "status": "pass"
+          },
+          {
+            "name": "Inspect",
+            "status": "pass"
+          },
+          {
+            "name": "Marquee",
+            "status": "pass"
+          }
+        ]
+      },
+      "interaction": {
+        "status": "pass",
+        "total": 24,
+        "passed": 18,
+        "failed": 0,
+        "skipped": 6,
+        "checks": [
+          {
+            "name": "hidden parts are not rendered",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "reachable by keyboard",
+            "status": "skip",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "scrolls its cards until its button pauses them, fading into the band",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "sets one quote large and centred under its logo and rating, with no card",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "sets six quotes in cards three across, then two, then one, each a figure with its rating in words",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "shows a focus indicator",
+            "status": "skip",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "shows two quotes to a slide side by side, stacked when narrow, and pages to the next two",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "wraps the marquee into rows with nothing to pause for readers who prefer less motion",
+            "status": "pass",
+            "engines": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          }
+        ]
+      },
+      "a11y": {
+        "status": "pass",
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "checks": [
+          {
+            "name": "Carousel",
+            "status": "pass"
+          },
+          {
+            "name": "Default",
+            "status": "pass"
+          },
+          {
+            "name": "Featured",
+            "status": "pass"
+          },
+          {
+            "name": "Inspect",
+            "status": "pass"
+          },
+          {
+            "name": "Marquee",
+            "status": "pass"
+          }
+        ]
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "pass",
+        "total": 10,
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "browsers": {
+          "firefox": "pass",
+          "webkit": "pass"
+        },
+        "checks": [
+          {
+            "name": "Carousel",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Default",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Featured",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Inspect",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          },
+          {
+            "name": "Marquee",
+            "status": "pass",
+            "engines": [
+              "firefox",
+              "webkit"
+            ]
+          }
+        ]
+      }
+    },
     "text-area": {
       "name": "TextArea",
       "category": "Forms",
@@ -4697,6 +6127,34 @@
     "tour": {
       "name": "Tour",
       "category": "Overlay",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "trace": {
+      "name": "Trace",
+      "category": "Chat",
       "visual": {
         "status": "none"
       },

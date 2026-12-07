@@ -28,6 +28,7 @@ import {
   isSameMonth,
   isSameYMD,
   isWithin,
+  logicalKey,
   monthLabel,
   parseISODate,
   startOfMonth,
@@ -38,6 +39,7 @@ import {
   type DatePickerVariants,
   type YMD,
 } from "@ui-organized/core";
+import { injectDirection } from "../direction.js";
 import { UioFieldError } from "../field-error/field-error.js";
 import { UioIcon } from "../icons/icon.js";
 import { AnchoredSurface } from "../overlay/anchored.js";
@@ -273,7 +275,7 @@ function longDate(day: YMD, locale: string | undefined): string {
                 data-part="view-trigger"
                 data-view="day"
                 type="button"
-                aria-label="Switch to year view"
+                aria-description="Switch to month view"
                 [id]="partId('view:day')"
               >
                 <div data-scope="date-picker" data-part="range-text">{{ rangeText() }}</div>
@@ -299,10 +301,10 @@ function longDate(day: YMD, locale: string | undefined): string {
               data-part="table"
               role="grid"
               data-columns="7"
-              aria-roledescription="calendar month"
               data-view="day"
               tabindex="-1"
               [id]="partId('table:day')"
+              [attr.aria-label]="tableLabel()"
               [attr.aria-multiselectable]="multiSelectable()"
               (keydown)="onGridKeydown($event)"
             >
@@ -470,6 +472,14 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy {
     this.selectionMode() === "range" ? [0, 1] : [0],
   );
   /** Ark marks the grid multi-selectable for any mode that takes more than one day. */
+  /**
+   * The grid's name, as zag's `visibleRangeText` gives it: the month on show,
+   * or in range mode the first and last months on show, which here are the
+   * same month.
+   */
+  protected readonly tableLabel = computed(() =>
+    this.selectionMode() === "range" ? `${this.rangeText()} - ${this.rangeText()}` : this.rangeText(),
+  );
   protected readonly multiSelectable = computed(() =>
     this.selectionMode() === "single" ? null : "true",
   );
@@ -523,9 +533,11 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy {
             ? `Starting range from ${text}`
             : rangeEnd
               ? `Range ending at ${text}`
-              : isSelected && mode !== "range"
-                ? `Selected date. ${text}`
-                : `Choose ${text}`;
+              : inRange
+                ? `In range. ${text}`
+                : isSelected && mode !== "range"
+                  ? `Selected date. ${text}`
+                  : `Choose ${text}`;
 
         return {
           ymd: day,
@@ -558,6 +570,7 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly document = inject(DOCUMENT);
   private readonly appRef = inject(ApplicationRef);
+  private readonly direction = injectDirection();
 
   private surfaceView?: EmbeddedViewRef<unknown>;
   private applied = false;
@@ -691,7 +704,7 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy {
       return { year: next.getFullYear(), month: next.getMonth(), day: next.getDate() };
     };
     let next: YMD | null = null;
-    switch (event.key) {
+    switch (logicalKey(event.key, this.direction())) {
       case "ArrowLeft":
         next = shift(-1);
         break;

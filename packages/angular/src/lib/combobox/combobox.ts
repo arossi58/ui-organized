@@ -47,7 +47,11 @@ import { pushLayer, removeLayer, type DismissibleLayer } from "../overlay/dismis
 import { flushNow } from "../overlay/flush.js";
 import { applySurfaceStacking, raiseSurface, setSurfaceInteractive } from "../overlay/surface.js";
 import { glyph } from "../icons/glyph.js";
+import { createLiveRegion, isApplePlatform, type LiveRegion } from "../live-region.js";
 import { trackFocusModality } from "@ui-organized/core/focus-modality";
+
+/** zag's `RESULTS_ANNOUNCEMENT_DELAY`, in milliseconds. */
+const RESULTS_ANNOUNCEMENT_DELAY = 1000;
 
 export type ComboboxSize = ControlSize;
 
@@ -333,7 +337,7 @@ function tagRowExtra(row: HTMLElement): number {
               [id]="optionId(option.value)"
               [attr.data-value]="option.value"
               [attr.data-state]="isChosen(option.value) ? 'checked' : 'unchecked'"
-              [attr.aria-selected]="isChosen(option.value) ? 'true' : null"
+              [attr.aria-selected]="isChosen(option.value) ? 'true' : 'false'"
               [attr.data-highlighted]="flag(highlightedValue() === option.value)"
               [attr.data-disabled]="flag(!!option.disabled)"
               [attr.aria-disabled]="option.disabled ? 'true' : null"
@@ -486,6 +490,13 @@ export class UioCombobox
 
   private surfaceView?: EmbeddedViewRef<unknown>;
   private applied = false;
+  /**
+   * zag's two announcers, alive while the list is open: the highlighted option
+   * (assertive, Apple platforms only) and the result count (polite). See
+   * `live-region.ts`.
+   */
+  private liveRegion?: LiveRegion;
+  private resultsRegion?: LiveRegion;
 
   private readonly layer: DismissibleLayer = {
     surface: () => this.contentElement(),
@@ -544,6 +555,37 @@ export class UioCombobox
       this.open();
       untracked(() => this.sync());
     });
+    /**
+     * zag's `announceHighlightedItem`: on Apple platforms, where VoiceOver does
+     * not reliably read an `aria-activedescendant` change, the option that has
+     * just been highlighted is spoken, with ", selected" when it is chosen.
+     */
+    effect(() => {
+      const value = this.highlightedValue();
+      untracked(() => {
+        if (value == null || !isApplePlatform(this.document.defaultView?.navigator)) return;
+        const option = this.options().find((candidate) => candidate.value === value);
+        if (!option) return;
+        this.liveRegion?.announce(
+          this.isChosen(value) ? `${option.label}, selected` : option.label,
+        );
+      });
+    });
+    /**
+     * zag's `announceResults`: how many options the query left, a second after
+     * the last change to the query or the list, so it is said once typing
+     * pauses rather than on every key.
+     */
+    effect(() => {
+      this.inputValue();
+      const count = this.matches().length;
+      untracked(() =>
+        this.resultsRegion?.announce(
+          count === 0 ? "No results" : count === 1 ? "1 result" : `${count} results`,
+          RESULTS_ANNOUNCEMENT_DELAY,
+        ),
+      );
+    });
     // Re-measure the tag row after the selection changes and whenever it resizes.
     afterRenderEffect(() => {
       this.chosenOptions();
@@ -598,6 +640,7 @@ export class UioCombobox
 
   ngOnDestroy(): void {
     this.tagObserver?.disconnect();
+    this.stopAnnouncing();
     removeLayer(this.layer);
     this.anchored.dispose();
   }
@@ -706,6 +749,9 @@ export class UioCombobox
         this.show();
         return;
       }
+      // Navigating is no longer suggesting, so a pending count is dropped, as
+      // zag drops it on leaving that state.
+      this.resultsRegion?.cancel();
       const next = this.step(options, current, step);
       if (next) this.highlightedValue.set(next.value);
       this.refresh();
@@ -804,6 +850,11 @@ export class UioCombobox
 
   private applyOpen(): void {
     this.applied = true;
+    const root = this.host.nativeElement.querySelector<HTMLElement>('[data-part="root"]');
+    if (root) {
+      this.liveRegion = createLiveRegion(root, "assertive");
+      this.resultsRegion = createLiveRegion(root, "polite");
+    }
     const ref = this.anchored.overlayRef;
     if (!ref) return;
     // Ark opens on the current selection when there is one, and on nothing when
@@ -825,11 +876,19 @@ export class UioCombobox
 
   private applyClose(): void {
     this.applied = false;
+    this.stopAnnouncing();
     removeLayer(this.layer);
     this.highlightedValue.set(null);
     this.surfaceView?.detectChanges();
     const ref = this.anchored.overlayRef;
     if (ref) setSurfaceInteractive(ref, false);
+  }
+
+  private stopAnnouncing(): void {
+    this.liveRegion?.destroy();
+    this.resultsRegion?.destroy();
+    this.liveRegion = undefined;
+    this.resultsRegion = undefined;
   }
 
   /** Re-render the portalled view and re-place it, which filtering both needs. */

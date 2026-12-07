@@ -6,7 +6,14 @@
  * use, and a block has to render the same wherever it lands.
  */
 import { cva, type VariantProps } from "class-variance-authority";
-import type { BlockFeatureSpan, BlockGridColumns, BlockTone } from "./layout.js";
+import type {
+  BlockFeatureSpan,
+  BlockGridColumns,
+  BlockLogoCloudColumns,
+  BlockTestimonialsColumns,
+  BlockTestimonialsVariant,
+  BlockTone,
+} from "./layout.js";
 
 export const blockSectionStyles = cva("block-section", {
   variants: {
@@ -171,14 +178,212 @@ export function pricingColumns(count: number): BlockGridColumns {
 }
 
 /**
+ * A Metrics block's root, on top of the section classes: whether each number
+ * sits on the section or in a Card, and whether the heading and the numbers
+ * centre.
+ */
+export const blockMetricsStyles = cva("block-metrics", {
+  variants: {
+    variant: {
+      plain: "block-metrics--plain",
+      cards: "block-metrics--cards",
+    },
+    align: {
+      start: "block-metrics--align-start",
+      center: "block-metrics--align-center",
+    },
+  },
+  defaultVariants: { variant: "plain", align: "start" },
+});
+
+export type BlockMetricsVariants = VariantProps<typeof blockMetricsStyles>;
+
+/**
+ * The Grid columns for `count` numbers: one per number, from two to four.
+ *
+ * Numbers are narrow, so the stylesheet sets two side by side from sm, a step
+ * ahead of Grid, and all the columns from md.
+ */
+export function metricsColumns(count: number): 2 | 3 | 4 {
+  return Math.min(Math.max(Math.trunc(count) || 2, 2), 4) as 2 | 3 | 4;
+}
+
+/**
+ * A CallToAction's root, on top of the section classes: whether its content
+ * sits on the section or in a panel, and whether it centres or starts at the
+ * edge with the actions beside the heading.
+ */
+export const blockCallToActionStyles = cva("block-cta", {
+  variants: {
+    variant: {
+      plain: "block-cta--plain",
+      card: "block-cta--card",
+    },
+    align: {
+      start: "block-cta--align-start",
+      center: "block-cta--align-center",
+    },
+  },
+  defaultVariants: { variant: "plain", align: "center" },
+});
+
+export type BlockCallToActionVariants = VariantProps<typeof blockCallToActionStyles>;
+
+/**
+ * An FAQ's root, on top of the section classes: the heading centred over the
+ * questions, or beside them.
+ */
+export const blockFaqStyles = cva("block-faq", {
+  variants: {
+    layout: {
+      stacked: "block-faq--stacked",
+      split: "block-faq--split",
+    },
+  },
+  defaultVariants: { layout: "stacked" },
+});
+
+export type BlockFaqVariants = VariantProps<typeof blockFaqStyles>;
+
+/**
+ * A LogoCloud's root, on top of the section classes: the logos in a grid or a
+ * marquee, and the title centred over them or beside them at the start.
+ */
+export const blockLogoCloudStyles = cva("block-logo-cloud", {
+  variants: {
+    variant: {
+      grid: "block-logo-cloud--grid",
+      marquee: "block-logo-cloud--marquee",
+    },
+    align: {
+      center: "block-logo-cloud--align-center",
+      start: "block-logo-cloud--align-start",
+    },
+  },
+  defaultVariants: { variant: "grid", align: "center" },
+});
+
+export type BlockLogoCloudVariants = VariantProps<typeof blockLogoCloudStyles>;
+
+/**
+ * The grid columns for `count` logos at the widest. Up to six, one each, so
+ * they fit in a row; past that, four, five or six, whichever leaves the
+ * fewest gaps in the last row, and the more columns on a tie.
+ */
+export function logoCloudColumns(count: number): BlockLogoCloudColumns {
+  const n = Math.max(Math.trunc(count) || 2, 2);
+  if (n <= 6) return n as BlockLogoCloudColumns;
+  let best: 4 | 5 | 6 = 6;
+  for (const cols of [6, 5, 4] as const) {
+    const gaps = (cols - (n % cols)) % cols;
+    if (gaps < (best - (n % best)) % best) best = cols;
+  }
+  return best;
+}
+
+/**
+ * A Testimonials block's root, on top of the section classes: how the quotes
+ * are shown, and whether the heading (and a featured quote) centres or starts
+ * at the edge.
+ */
+export const blockTestimonialsStyles = cva("block-testimonials", {
+  variants: {
+    variant: {
+      grid: "block-testimonials--grid",
+      carousel: "block-testimonials--carousel",
+      marquee: "block-testimonials--marquee",
+      featured: "block-testimonials--featured",
+    } satisfies Record<BlockTestimonialsVariant, string>,
+    align: {
+      center: "block-testimonials--align-center",
+      start: "block-testimonials--align-start",
+    },
+  },
+  defaultVariants: { variant: "grid", align: "center" },
+});
+
+export type BlockTestimonialsVariants = VariantProps<typeof blockTestimonialsStyles>;
+
+/**
+ * The grid columns for `count` quotes at the widest: two for up to two, or for
+ * four (two rows of two, rather than three and one), and three otherwise.
+ */
+export function testimonialsColumns(count: number): BlockTestimonialsColumns {
+  const n = Math.trunc(count) || 0;
+  return n <= 2 || n === 4 ? 2 : 3;
+}
+
+/**
+ * The stars a rating draws, in order: `true` for a filled one. The rating is
+ * rounded to a whole star and held between none and `max`, so the stars and
+ * the words a screen reader hears (`testimonialRating`) always agree.
+ */
+export function testimonialStars(rating: number, max = 5): boolean[] {
+  const total = Math.max(Math.trunc(max) || 0, 0);
+  const filled = testimonialRating(rating, total);
+  return Array.from({ length: total }, (_, i) => i < filled);
+}
+
+/** A rating as the whole number of stars it draws, from none to `max`. */
+export function testimonialRating(rating: number, max = 5): number {
+  return Math.min(Math.max(Math.round(Number.isFinite(rating) ? rating : 0), 0), max);
+}
+
+/**
+ * A ComparisonTable's root, on top of the section classes: whether the heading
+ * centres or starts at the edge. The table itself always fills the column.
+ */
+export const blockComparisonStyles = cva("block-comparison", {
+  variants: {
+    align: {
+      center: "block-comparison--align-center",
+      start: "block-comparison--align-start",
+    },
+  },
+  defaultVariants: { align: "center" },
+});
+
+export type BlockComparisonVariants = VariantProps<typeof blockComparisonStyles>;
+
+/**
+ * How a ComparisonTable draws one plan's value for a feature: `true` is a
+ * check (`included`); `false`, or no value at all, is a dash (`excluded`); and
+ * anything else, such as "10 GB" or "Unlimited", is shown as it is
+ * (`content`).
+ */
+export function comparisonValue(value: unknown): "included" | "excluded" | "content" {
+  if (value === true) return "included";
+  if (value === false || value == null) return "excluded";
+  return "content";
+}
+
+/**
+ * A Prose block's root: type for the rich text inside it, in body-medium
+ * (`md`) or body-large (`lg`). Not a section, so it carries no section classes.
+ */
+export const blockProseStyles = cva("block-prose", {
+  variants: {
+    size: {
+      md: "block-prose--md",
+      lg: "block-prose--lg",
+    },
+  },
+  defaultVariants: { size: "md" },
+});
+
+export type BlockProseVariants = VariantProps<typeof blockProseStyles>;
+
+/**
  * A Footer's root, on top of the section classes: columns of links under
- * headings beside the brand, or one row of links.
+ * headings beside the brand, one row of links above a legal row, or
+ * everything on one row.
  */
 export const blockFooterStyles = cva("block-footer", {
   variants: {
     variant: {
       simple: "block-footer--simple",
       columns: "block-footer--columns",
+      inline: "block-footer--inline",
     },
   },
   defaultVariants: { variant: "columns" },

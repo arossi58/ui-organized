@@ -46,7 +46,7 @@ const defaultIconConfig: IconConfig = {
   baseStroke: 2,
 };
 
-export const IconContext = createContext<IconConfig>(defaultIconConfig);
+export const IconContext = /* @__PURE__ */ createContext<IconConfig>(defaultIconConfig);
 
 export function useIconConfig(): IconConfig {
   return useContext(IconContext);

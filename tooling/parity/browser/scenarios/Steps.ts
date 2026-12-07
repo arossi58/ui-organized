@@ -1,4 +1,3 @@
-import type { ParityAllowance } from "../../src/cases/spec.js";
 import { part, type BrowserScenario } from "./scenario.js";
 
 /**
@@ -17,32 +16,7 @@ const STEPS = [
 ];
 const trigger = (index: number) => `${part("steps", "trigger")}[id$=":${index}"]`;
 
-/**
- * zag 1.43 — the machine `@ark-ui/svelte` and `@ark-ui/vue` bundle, and the one
- * the Angular port reproduces — puts `type="button"` on the step trigger; zag
- * 1.41, the one `@ark-ui/react` bundles, does not. Note which way round that is:
- * the wrappers trail and the machine leads, so React *gains* the attribute
- * rather than the other three losing it.
- *
- * Kept rather than stripped, because `type="button"` on a `<button>` inside a
- * form is a real guard against a step trigger submitting it, and `Steps.css`
- * selects on nothing derived from `type` — the assertion below fails the moment
- * it starts to. Remove this once Ark React ships the newer machine.
- *
- * The same allowance the SSR gate's `cases/Steps.tsx` carries, for the same
- * reason and with the same expiry.
- */
-const TYPE_SKEW: ParityAllowance = {
-  attribute: "type",
-  reason:
-    'zag 1.43 adds type="button" to the step trigger and zag 1.41, which ' +
-    "@ark-ui/react bundles, does not. Steps.css selects on neither [type] nor " +
-    "the element it sits on, so nothing renders differently, and the Back and " +
-    "Next buttons this also blinds are the library Button, whose own type is " +
-    "gated by cases/Button.tsx.",
-};
-
-/** Every Steps case needs the allowance above, so none of them states it twice. */
+/** Every Steps case compares the whole mount. */
 const steps = (
   name: string,
   props: Record<string, unknown>,
@@ -52,8 +26,6 @@ const steps = (
   name,
   props,
   regions: ["#mount"],
-  stylesheets: ["Steps/Steps.css"],
-  allow: [TYPE_SKEW],
   ...interaction,
 });
 

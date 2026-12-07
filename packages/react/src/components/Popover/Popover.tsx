@@ -23,7 +23,9 @@ type Positioning = NonNullable<React.ComponentProps<typeof ArkPopover.Root>["pos
 // Ark configures placement on the Root (`positioning`), but the facade keeps
 // `side`/`align`/`sideOffset` on <PopoverContent>. Bridge them up: Content sets
 // the positioning via context before the popover is opened.
-const SetPositioningContext = React.createContext<((p: Positioning) => void) | null>(null);
+const SetPositioningContext = /* @__PURE__ */ React.createContext<
+  ((p: Positioning) => void) | null
+>(null);
 
 /** Popover root — controls open state. Wrap a trigger and content. */
 export function Popover({ open, defaultOpen, onOpenChange, modal, children }: PopoverProps) {

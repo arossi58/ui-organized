@@ -8,12 +8,15 @@
  * something if everyone renders it the same way - which means everyone renders
  * it in this container.
  *
- * As things stand the committed set is 334 `-darwin` files and no `-linux` ones,
- * so CI has no oracle for the platform it actually renders on. That is what this
- * script is for: run it once with `--update-snapshots` and commit the `-linux`
- * set. Until then the gate reports those baselines as "not yet recorded" rather
- * than as diffs, which the aggregator distinguishes deliberately - "we have never
- * measured this" and "this changed" are different facts.
+ * CI compares against the `-linux` set this script records. A story with no
+ * baseline is reported as "not yet recorded" rather than as a diff, which the
+ * aggregator distinguishes deliberately - "we have never measured this" and
+ * "this changed" are different facts - so a new story needs its baseline
+ * recorded here and committed, or the docs show its Visual cell as "none".
+ *
+ * It installs and builds inside the container, so it replaces the checkout's
+ * node_modules with Linux ones: run it from a worktree, not your working
+ * checkout, or reinstall afterwards.
  *
  * Regenerate baselines after an intended visual change:
  *   pnpm --filter @ui-organized/storybook run test:visual:docker -- --update-snapshots
@@ -50,6 +53,20 @@ const result = spawnSync(
     "run",
     "--rm",
     "--ipc=host",
+    // CI's runners are x86_64. On an Apple Silicon Mac Docker would pick the
+    // image's arm64 build, whose Chromium rasterises differently, so baselines
+    // recorded there would not be CI's. Rosetta or QEMU runs the x86_64 build.
+    "--platform",
+    "linux/amd64",
+    // A checkout that has been installed on the host already has node_modules
+    // with the host's native bindings (oxc-parser, esbuild, rollup). pnpm sees
+    // the platform differs and asks before reinstalling; with no terminal to
+    // answer it went on without reinstalling, and Storybook's build then failed
+    // on a missing linux-x64 binding. Under CI it reinstalls without asking.
+    // That replaces the host's node_modules with Linux ones, so run this from
+    // a checkout you can reinstall afterwards.
+    "-e",
+    "CI=true",
     "-v",
     `${root}:/work`,
     "-w",
@@ -60,6 +77,10 @@ const result = spawnSync(
     [
       "corepack enable",
       "pnpm install --frozen-lockfile",
+      // What Storybook loads, built as CI's setup action builds it: the
+      // libraries' dist and the inspector addon's, which a checkout without
+      // a build doesn't have.
+      "pnpm turbo run build --filter=@ui-organized/storybook^...",
       "pnpm --filter @ui-organized/storybook exec storybook build --quiet",
       `pnpm --filter @ui-organized/storybook exec playwright test --project=visual ${passthrough}`,
     ].join(" && "),

@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState, type ComponentPropsWithoutRef, type Ref } from "react";
 import { clsx } from "clsx";
 import { Icon } from "../Icon/index.js";
 import { navItemStyles } from "@ui-organized/core";
@@ -11,7 +11,10 @@ import { forwardRefNamed } from "../../utils/forwardRefNamed.js";
 const ICON_SIZE = 18;
 const CARET_SIZE = 20;
 
-/** A sidebar row, optionally expanding a sub-list. `ref` reaches its `<button>`. */
+/**
+ * A sidebar row, optionally expanding a sub-list. `ref` reaches its `<button>`,
+ * or the `<a>` it renders for `href`.
+ */
 export const NavItem = /* @__PURE__ */ forwardRefNamed<HTMLButtonElement, NavItemProps>(
   "NavItem",
   function NavItem(
@@ -27,6 +30,9 @@ export const NavItem = /* @__PURE__ */ forwardRefNamed<HTMLButtonElement, NavIte
       onExpandedChange,
       className,
       onClick,
+      href,
+      target,
+      rel,
       ...rest
     },
     ref,
@@ -42,6 +48,8 @@ export const NavItem = /* @__PURE__ */ forwardRefNamed<HTMLButtonElement, NavIte
     const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
     const isExpanded = isControlled ? expanded : internalExpanded;
     const subListId = useId();
+    // An item showing its sub-list opens it, so it stays a button.
+    const link = href !== undefined && !showSubList;
 
     const handleClick: React.MouseEventHandler<HTMLButtonElement> = (event) => {
       if (showSubList) {
@@ -52,6 +60,27 @@ export const NavItem = /* @__PURE__ */ forwardRefNamed<HTMLButtonElement, NavIte
       onClick?.(event);
     };
 
+    const triggerClass = clsx(
+      "text-default-body-medium",
+      navItemStyles({ selected, expandable: showSubList }),
+    );
+    const title = isCollapsed && typeof label === "string" ? label : undefined;
+    const content = (
+      <>
+        <span className="nav-item__content">
+          {icon && <Icon name={icon} size={ICON_SIZE} className="nav-item__icon" />}
+          <span className="nav-item__label">{label}</span>
+        </span>
+        {showSubList && (
+          <Icon
+            name={glyph(isExpanded ? "chevron-up" : "chevron-down")}
+            size={CARET_SIZE}
+            className="nav-item__caret"
+          />
+        )}
+      </>
+    );
+
     return (
       <div
         className={clsx(
@@ -61,30 +90,39 @@ export const NavItem = /* @__PURE__ */ forwardRefNamed<HTMLButtonElement, NavIte
           className,
         )}
       >
-        <button
-          ref={ref}
-          type="button"
-          className={clsx("text-default-body-medium", navItemStyles({ selected, expandable: showSubList }))}
-          disabled={disabled}
-          aria-current={selected ? "page" : undefined}
-          aria-expanded={showSubList ? isExpanded : undefined}
-          aria-controls={showSubList ? subListId : undefined}
-          title={isCollapsed && typeof label === "string" ? label : undefined}
-          onClick={handleClick}
-          {...rest}
-        >
-          <span className="nav-item__content">
-            {icon && <Icon name={icon} size={ICON_SIZE} className="nav-item__icon" />}
-            <span className="nav-item__label">{label}</span>
-          </span>
-          {showSubList && (
-            <Icon
-              name={glyph(isExpanded ? "chevron-up" : "chevron-down")}
-              size={CARET_SIZE}
-              className="nav-item__caret"
-            />
-          )}
-        </button>
+        {link ? (
+          // Disabled, the link keeps its role but loses its `href`, so it can't
+          // be followed, opened in a new tab or reached with Tab.
+          <a
+            ref={ref as unknown as Ref<HTMLAnchorElement>}
+            className={triggerClass}
+            href={disabled ? undefined : href}
+            target={target}
+            rel={rel}
+            {...(disabled ? { role: "link", "aria-disabled": true } : {})}
+            aria-current={selected ? "page" : undefined}
+            title={title}
+            onClick={onClick as ComponentPropsWithoutRef<"a">["onClick"]}
+            {...(rest as ComponentPropsWithoutRef<"a">)}
+          >
+            {content}
+          </a>
+        ) : (
+          <button
+            ref={ref}
+            type="button"
+            className={triggerClass}
+            disabled={disabled}
+            aria-current={selected ? "page" : undefined}
+            aria-expanded={showSubList ? isExpanded : undefined}
+            aria-controls={showSubList ? subListId : undefined}
+            title={title}
+            onClick={handleClick}
+            {...rest}
+          >
+            {content}
+          </button>
+        )}
         {showSubList && (
           // `role="group"`, not `list`: the sub-items are buttons, and a list may
           // only contain listitems — the mismatch is an ARIA error. What the panel

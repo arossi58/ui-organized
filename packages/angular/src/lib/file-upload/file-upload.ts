@@ -121,12 +121,7 @@ export function acceptsFile(file: File, accept: string | undefined): boolean {
   imports: [NgTemplateOutlet, UioButton, UioIcon, UioFieldError],
   template: `
     @if (label(); as text) {
-      <!--
-        No data-invalid here, deliberately: zag 1.43 adds one and the machine
-        Ark React bundles does not, so Svelte and Vue strip it. One library
-        carrying it is how an invalid rule in FileUpload.css comes to apply to
-        one library in three.
-      -->
+      <!-- data-invalid as zag (1.43 on) stamps it on the label in the other three. -->
       <label
         class="field__label"
         data-scope="file-upload"
@@ -134,6 +129,7 @@ export function acceptsFile(file: File, accept: string | undefined): boolean {
         [id]="partId('label')"
         [attr.for]="partId('input')"
         [attr.data-disabled]="flag(isDisabled())"
+        [attr.data-invalid]="flag(isInvalid())"
         [attr.data-required]="flag(required())"
         >{{ text }}
         @if (required()) {

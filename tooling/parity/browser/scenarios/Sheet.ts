@@ -13,7 +13,7 @@ const scenarios: BrowserScenario[] = [
     // than a Dialog, and both are recipe variants on the portalled panel — so
     // the SSR gate, which compares the trigger only, never sees them.
     name: "open from the left",
-    props: { contentProps: { side: "left", size: "lg" } },
+    props: { contentProps: { side: "start", size: "lg" } },
     steps: openViaTrigger("dialog"),
     regions: [part("dialog", "positioner")],
   },
@@ -31,12 +31,13 @@ const scenarios: BrowserScenario[] = [
   {
     component: "Sheet",
     name: "dismissed with Escape",
-    // Focus is waited on before the keypress, and it is not decoration. Ark
-    // React (zag 1.41) and Ark Vue (zag 1.43) register the dismissable layer on
-    // different ticks, so an Escape sent the instant `data-state` flips can
-    // reach one library's listener and miss the other's — which reports as
-    // "React stayed open" on a loaded machine and passes on an idle one. Focus
-    // landing inside the content is the signal that the layer is live.
+    // Focus is waited on before the keypress, and it is not decoration. The
+    // libraries need not register the dismissable layer on the same tick (Ark
+    // React on zag 1.41 and Ark Vue on 1.43 did not), so an Escape sent the
+    // instant `data-state` flips can reach one library's listener and miss the
+    // other's, which reports as "React stayed open" on a loaded machine and
+    // passes on an idle one. Focus landing inside the content is the signal
+    // that the layer is live.
     steps: [
       ...openViaTrigger("dialog"),
       { do: "awaitFocus", target: part("dialog", "content") },

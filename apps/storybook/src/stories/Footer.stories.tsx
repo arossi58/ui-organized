@@ -74,12 +74,12 @@ const meta: Meta<typeof Footer> = {
     docs: {
       description: {
         component:
-          'The foot of a page: the brand, the site\'s links and a legal row. `columns` puts links under headings beside the brand once there is room; `simple` puts them in one row. The links are a nav named "Footer", and the legal row is ruled off under them.',
+          'The foot of a page: the brand, the site\'s links and a legal row. `columns` puts links under headings beside the brand once there is room; `simple` puts them in one row, with the legal row ruled off under them; `inline` puts the brand, the links and the legal row all on one row that wraps. The links are a nav named "Footer".',
       },
     },
   },
   argTypes: {
-    variant: { control: "inline-radio", options: ["columns", "simple"] },
+    variant: { control: "inline-radio", options: ["columns", "simple", "inline"] },
     tone: { control: "inline-radio", options: ["default", "subtle", "inverse", "none"] },
     padding: { control: "inline-radio", options: ["none", "sm", "md", "lg"] },
     width: { control: "inline-radio", options: ["sm", "md", "lg", "full"] },
@@ -134,6 +134,25 @@ export const Simple: Story = {
         { label: "Features", href: "#features" },
         { label: "Pricing", href: "#pricing", current: true },
         { label: "Documentation", href: "#docs" },
+        { label: "Contact", href: "#contact" },
+      ]}
+      legal="© 2026 UI Organized"
+      legalLinks={LEGAL_LINKS}
+    />
+  ),
+};
+
+/** Everything on one row, spread across it, for a site with a few links: it wraps when narrow. */
+export const Inline: Story = {
+  render: () => (
+    <Footer
+      data-testid="footer-inline"
+      variant="inline"
+      padding="sm"
+      brand={brand}
+      links={[
+        { label: "Documentation", href: "#docs" },
+        { label: "Changelog", href: "#changelog" },
         { label: "Contact", href: "#contact" },
       ]}
       legal="© 2026 UI Organized"

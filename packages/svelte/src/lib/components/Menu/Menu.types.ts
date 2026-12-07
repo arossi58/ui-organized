@@ -76,8 +76,9 @@ interface GroupLike extends ArkForwardable<Omit<HTMLAttributes<HTMLDivElement>, 
   class?: string;
   children?: Snippet;
 }
-export type MenuGroupProps = GroupLike;
-export type MenuGroupLabelProps = GroupLike;
+// Interfaces, not aliases: see CardHeaderProps in ../Card/Card.types.ts.
+export interface MenuGroupProps extends GroupLike {}
+export interface MenuGroupLabelProps extends GroupLike {}
 
 export interface MenuRadioGroupProps {
   value?: string;

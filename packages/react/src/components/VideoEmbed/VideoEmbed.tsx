@@ -83,7 +83,6 @@ export function VideoEmbed({
         src={src}
         title={title}
         allow={VIDEO_EMBED_ALLOW}
-        allowFullScreen
       />
     );
 

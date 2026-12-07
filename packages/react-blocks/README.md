@@ -17,6 +17,28 @@ components through [`@ui-organized/blocks-core`](../blocks-core):
 - **`Pricing`**: a card per plan, with its price, what it includes and a
   button, and a switch between billing periods when there is more than one.
   Amounts arrive formatted: the block only picks which one each plan shows.
+- **`Metrics`**: a heading over a row of figures, each a `Stat` with its
+  label, value and change, as plain text or as cards, and centred if you like.
+- **`CallToAction`**: a band that asks the reader to do one thing, with a
+  heading over its actions or a sign-up form, or beside them on a wide page,
+  on the section or in a panel of its own.
+- **`FAQ`**: a heading over a list of questions, each opening on its answer,
+  centred over the questions or beside them on a wide page. Each question is a
+  level 3 heading holding its button.
+- **`LogoCloud`**: a row of logos under or beside a line that says who they
+  are, in a grid or scrolling through a Marquee. Each logo is a picture named
+  by its `name`, and in the grid it can be a link.
+- **`Testimonials`**: what customers say, each quote a figure captioned by who
+  said it, with their rating in stars and in words. In cards, a slide at a
+  time, scrolling in a row with a button to pause it, or one quote set large.
+- **`ComparisonTable`**: a table of what each plan includes, a column a plan
+  and a row a feature, in named groups. A check or a dash is read as words,
+  one plan's column can be tinted, and when the plans don't fit the table
+  scrolls sideways with the features held at the start.
+- **`Prose`**: type for rich text, such as an article from Markdown or a CMS:
+  its headings, paragraphs, lists, quotes, code, rules, tables and figures,
+  in body-medium (`md`) or body-large (`lg`). Not a section, so it goes inside
+  one; a component placed among the text keeps its own look.
 - **`Footer`**: the foot of a page, with the brand, columns of links under
   headings (or one row of them), a slot for a newsletter form, and a legal row.
 - **`HeaderNav`**: the bar across the top of a page, with the brand, the site's

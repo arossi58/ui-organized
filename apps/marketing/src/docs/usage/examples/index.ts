@@ -30,12 +30,19 @@ import { sectionExamples } from "./section";
 import { splitSectionExamples } from "./split-section";
 import { heroExamples } from "./hero";
 import { featureGridExamples } from "./feature-grid";
+import { metricsExamples } from "./metrics";
+import { callToActionExamples } from "./call-to-action";
 import { pricingExamples } from "./pricing";
 import { footerExamples } from "./footer";
 import { headerNavExamples } from "./header-nav";
 import { descriptionListExamples } from "./description-list";
 import { statExamples } from "./stat";
 import { itemExamples } from "./item";
+import { messageExamples } from "./message";
+import { markerExamples } from "./marker";
+import { messageScrollerExamples } from "./message-scroller";
+import { promptInputExamples } from "./prompt-input";
+import { traceExamples } from "./trace";
 import { codeBlockExamples } from "./code-block";
 import { lineChartExamples } from "./line-chart";
 import { areaChartExamples } from "./area-chart";
@@ -85,12 +92,17 @@ import { pinInputExamples } from "./pin-input";
 import { tagsInputExamples } from "./tags-input";
 import { editableExamples } from "./editable";
 import { emptyStateExamples } from "./empty-state";
+import { faqExamples } from "./faq";
 import { featuredIconExamples } from "./featured-icon";
 import { ratingGroupExamples } from "./rating-group";
 import { angleSliderExamples } from "./angle-slider";
 import { colorPickerExamples } from "./color-picker";
 import { signaturePadExamples } from "./signature-pad";
 import { listboxExamples } from "./listbox";
+import { logoCloudExamples } from "./logo-cloud";
+import { testimonialsExamples } from "./testimonials";
+import { comparisonTableExamples } from "./comparison-table";
+import { proseExamples } from "./prose";
 import { treeViewExamples } from "./tree-view";
 import { dataTableExamples } from "./data-table";
 import { stepsExamples } from "./steps";
@@ -131,12 +143,19 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "split-section": splitSectionExamples,
   hero: heroExamples,
   "feature-grid": featureGridExamples,
+  metrics: metricsExamples,
+  "call-to-action": callToActionExamples,
   pricing: pricingExamples,
   footer: footerExamples,
   "header-nav": headerNavExamples,
   "description-list": descriptionListExamples,
   stat: statExamples,
   item: itemExamples,
+  message: messageExamples,
+  marker: markerExamples,
+  "message-scroller": messageScrollerExamples,
+  "prompt-input": promptInputExamples,
+  trace: traceExamples,
   "code-block": codeBlockExamples,
   "line-chart": lineChartExamples,
   "area-chart": areaChartExamples,
@@ -186,12 +205,17 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "tags-input": tagsInputExamples,
   editable: editableExamples,
   "empty-state": emptyStateExamples,
+  faq: faqExamples,
   "featured-icon": featuredIconExamples,
   "rating-group": ratingGroupExamples,
   "angle-slider": angleSliderExamples,
   "color-picker": colorPickerExamples,
   "signature-pad": signaturePadExamples,
   listbox: listboxExamples,
+  "logo-cloud": logoCloudExamples,
+  testimonials: testimonialsExamples,
+  "comparison-table": comparisonTableExamples,
+  prose: proseExamples,
   "tree-view": treeViewExamples,
   "data-table": dataTableExamples,
   steps: stepsExamples,

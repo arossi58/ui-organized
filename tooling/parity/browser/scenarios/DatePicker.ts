@@ -15,41 +15,32 @@ import { part, type BrowserScenario } from "./scenario.js";
 const p = (name: string) => part("date-picker", name);
 
 /**
- * Everything inside the popup except its two upstream-divergent elements.
+ * Everything inside the popup except the `view` wrapper's own attributes.
  *
- * Ark React 5.37 and Ark Svelte 5.24 / Ark Vue 5.39 disagree about two
- * attributes here, and neither disagreement is a port's doing. Both were checked
- * against the installed packages rather than guessed:
+ * That one difference is wrapper-level and was checked against the installed
+ * packages: zag emits `data-view` from `getViewProps`, but `@ark-ui/react`'s
+ * `DatePickerView` does not call `getViewProps` at all (it spreads the anatomy
+ * attrs and computes `hidden` by hand), where the Svelte and Vue wrappers do.
+ * So React alone renders `<div data-scope="date-picker" data-part="view">`
+ * with no `data-view`. It is invisible either way: nothing in DatePicker.css
+ * selects on it.
  *
- *  - **`data-view` on the `view` part.** Wrapper-level. Both zag versions emit
- *    it from `getViewProps`, but `@ark-ui/react`'s `DatePickerView` does not
- *    call `getViewProps` at all — it spreads the anatomy attrs and computes
- *    `hidden` by hand — where the Svelte and Vue wrappers do. So React alone
- *    renders `<div data-scope="date-picker" data-part="view">` with no
- *    `data-view`.
- *  - **`aria-label` on the `view-trigger`.** Machine-level. zag 1.41.2 asks for
- *    `translations.viewTrigger(view)` and gets "Switch to year view"; 1.43.3
- *    asks `translations.viewTrigger(view, getNextView(...))` and gets "Switch to
- *    month view", which is also the view it now actually switches to.
+ * Rather than allow an attribute across the whole scenario (`allow` is
+ * per-attribute, not per-element), the regions name what *is* compared: the
+ * table whole, the month label, the view trigger and both nav buttons, which
+ * between them are every element in the popup but the wrapper.
  *
- * The version numbers invite the wrong conclusion, so the check matters:
- * `@ark-ui/svelte` 5.24 looks thirteen minors behind `@ark-ui/react` 5.37, but
- * the machine underneath it is 1.43.3 against React's 1.41.2. Svelte and Vue
- * agreeing against React is a newer machine, not a bad port — see
- * `ARK_ERROR_TEXT_SKEW` for the same trap in the Field family. Both differences
- * resolve themselves when Ark React bumps zag; neither needs anything done to a
- * port, and `data-view` is invisible either way (nothing in DatePicker.css
- * selects on it).
- *
- * Rather than allow an attribute across the whole scenario — `allow` is
- * per-attribute, not per-element, so allowing `aria-label` would stop comparing
- * the prev and next triggers' labels too — the regions name what *is* compared.
- * Between them they cover every element in the popup but those two: the table
- * whole, the month label, and both nav buttons. The only thing outside them is
- * the `view` wrapper's own attribute list and the view trigger's, which is
- * exactly the drift.
+ * The view trigger was left out too while the libraries ran different zag
+ * minors (1.41 asked `translations.viewTrigger(view)`, 1.43 added the next
+ * view). They all run one machine now, so it is compared like the rest.
  */
-const POPUP = [p("table"), p("range-text"), p("prev-trigger"), p("next-trigger")];
+const POPUP = [
+  p("table"),
+  p("range-text"),
+  p("view-trigger"),
+  p("prev-trigger"),
+  p("next-trigger"),
+];
 
 const scenarios: BrowserScenario[] = [
   {
@@ -82,38 +73,6 @@ const scenarios: BrowserScenario[] = [
       { do: "wait", target: `${p("content")}[data-state="open"]` },
     ],
     regions: [...POPUP, "#mount"],
-    /**
-     * The one attribute that moved upstream between the two zag versions, and
-     * the only state that shows it.
-     *
-     * `translations.dayCell` gained a branch in 1.43.3:
-     *
-     *     if (state.inRange) return `In range. ${state.valueText}`
-     *
-     * so the six days between the two ends read "In range. Friday, March 8,
-     * 2024" under Svelte and Vue (zag 1.43.3) and "Choose Friday, March 8, 2024"
-     * under React (1.41.2). Machine-level, not wrapper-level — the same trap
-     * `ARK_ERROR_TEXT_SKEW` documents, where Svelte and Vue agreeing against
-     * React means a newer machine rather than two bad ports. React catches up
-     * when Ark React bumps zag, and the newer text is the better one.
-     *
-     * Allowed rather than skipped, because skipping would drop the whole range
-     * grid — every `data-in-range`, `data-range-start` and `data-range-end` on
-     * it, which is the entire reason this case exists — to hide one label. The
-     * allowance is scoped to this scenario: `open`, `month paged` and `bounded`
-     * all compare `aria-label` at full strength, including the weekday headers',
-     * which are ours rather than the machine's.
-     */
-    allow: [
-      {
-        attribute: "aria-label",
-        reason:
-          "zag 1.43.3's translations.dayCell prefixes in-range days with " +
-          '"In range."; zag 1.41.2, which Ark React still bundles, does not. ' +
-          "Upstream drift in the machine — no port did this, and it only shows " +
-          "on the days strictly between a range's two ends.",
-      },
-    ],
     stylesheets: ["DatePicker/DatePicker.css"],
   },
   {

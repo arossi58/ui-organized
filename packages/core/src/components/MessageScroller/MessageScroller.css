@@ -1,0 +1,99 @@
+/* ─── MessageScroller ─────────────────────────────────────────────────────────
+   A chat log that scrolls: a viewport (a named, focusable region) holding the
+   log, and a button back to the newest message that shows once the reader has
+   scrolled away from it. The behaviour is core's createStickToBottom.
+
+   It never grows past its container's height, so in a container with a
+   height the log scrolls instead of pushing out of it. To make it fill that
+   height when the log is short, set `height: 100%` on it, or `flex: 1` in a
+   column with `min-height: 0`. A container whose height is auto (a max-height
+   alone is not a height) bounds nothing, so there give the scroller a height
+   or a max-height of its own.
+
+   The gap between messages and the padding around them are component-local:
+   set `--message-scroller-gap` and `--message-scroller-padding` on it. */
+
+.message-scroller {
+  --message-scroller-gap: var(--spacing-space-03);
+  --message-scroller-padding: var(--spacing-space-03);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 0;
+}
+
+/* A cap, not a fill: `height: 100%` would make a short log's flex basis the
+   whole container and squash a fixed-height header or composer beside it.
+   Zero specificity, so a max-height set on the scroller with one class of the
+   caller's own wins wherever the stylesheets load. */
+:where(.message-scroller) {
+  max-height: 100%;
+}
+
+.message-scroller__viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: inherit;
+  outline: none;
+  scrollbar-color: var(--color-content-tertiary) transparent;
+  scrollbar-width: thin;
+}
+
+/* The viewport is a tab stop, so the keyboard can scroll it. Inset, as on
+   ScrollArea, because an outline on a clipping container is cut off. */
+.message-scroller__viewport:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: -2px;
+}
+
+.message-scroller__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--message-scroller-gap);
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: var(--message-scroller-padding);
+}
+
+/* ─── Jump to latest ──────────────────────────────────────────────────────────
+   Always rendered, so it can fade in. While the log is at its end it is
+   `visibility: hidden`, so it can't be focused, clicked or read; the hiding
+   waits for the fade out. */
+
+.message-scroller__jump {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: var(--spacing-space-03);
+  display: flex;
+  justify-content: center;
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(var(--spacing-space-02));
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease,
+    visibility 0s linear 150ms;
+}
+
+.message-scroller__jump[data-active="true"] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+
+.message-scroller__jump[data-active="true"] > * {
+  pointer-events: auto;
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .message-scroller__jump {
+    transform: none;
+    transition: none;
+  }
+}

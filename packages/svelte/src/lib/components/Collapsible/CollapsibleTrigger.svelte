@@ -25,7 +25,12 @@
 </script>
 
 {#if project}
-  <ArkCollapsible.Trigger class={className} {...rest}>
+  <!--
+    The class is passed only when there is one. Passed as `class: undefined`,
+    it reached the snippet's props, and the usual Svelte spelling,
+    `<button class="mine" {...props()}>`, then lost "mine" to the spread.
+  -->
+  <ArkCollapsible.Trigger {...className ? { class: className } : {}} {...rest}>
     {#snippet asChild(props)}{@render project(props)}{/snippet}
   </ArkCollapsible.Trigger>
 {:else}

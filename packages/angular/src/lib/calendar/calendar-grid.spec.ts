@@ -61,6 +61,13 @@ describe("calendarKeyTarget", () => {
     expect(calendarKeyTarget("a", day, 0)).toBeNull();
   });
 
+  it("reads left and right the other way under rtl, as zag's date picker does", () => {
+    expect(calendarKeyTarget("ArrowLeft", day, 0, "rtl")).toEqual({ year: 2024, month: 2, day: 16 });
+    expect(calendarKeyTarget("ArrowRight", day, 0, "rtl")).toEqual({ year: 2024, month: 2, day: 14 });
+    expect(calendarKeyTarget("ArrowUp", day, 0, "rtl")).toEqual({ year: 2024, month: 2, day: 8 });
+    expect(calendarKeyTarget("Home", day, 0, "rtl")).toEqual({ year: 2024, month: 2, day: 10 });
+  });
+
   it("is clamped into the bounds rather than refused at them", () => {
     // The composition the grid performs. Arrowing past `min` lands *on* it, so
     // focus stops at the edge instead of leaving the selectable window.
@@ -152,6 +159,18 @@ describe("UioCalendarGrid roving focus", () => {
     press("PageDown");
     expect(activeLabel()).toBe(labelFor(addMonths(todayYMD(), 1)));
     expect(days()[activeIndex()]!.textContent?.trim()).toBe("1");
+    fixture.destroy();
+  });
+
+  it("shows the day it is told to, as the tab stop", () => {
+    // How UioCalendar moves to a preset's month, in place of remounting the
+    // grid through a one-item @for (NG0956 in development).
+    const { fixture, days, activeLabel, labelFor } = render();
+    const day = { year: 2020, month: 3, day: 15 };
+    fixture.componentInstance.showDay(day);
+    fixture.detectChanges();
+    expect(activeLabel()).toBe(labelFor(day));
+    expect(days().filter((cell) => cell.getAttribute("tabindex") === "0")).toHaveLength(1);
     fixture.destroy();
   });
 

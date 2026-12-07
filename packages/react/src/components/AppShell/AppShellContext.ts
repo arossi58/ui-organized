@@ -12,4 +12,4 @@ export interface AppShellContextValue {
   hasSidebar: boolean;
 }
 
-export const AppShellContext = createContext<AppShellContextValue | null>(null);
+export const AppShellContext = /* @__PURE__ */ createContext<AppShellContextValue | null>(null);

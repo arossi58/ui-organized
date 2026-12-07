@@ -1,4 +1,4 @@
-import { ApplicationRef, Component, Directive, computed, inject, input, model, output, signal } from "@angular/core";
+import { ApplicationRef, Component, Directive, ViewChild, computed, inject, input, model, output } from "@angular/core";
 import { calendarPanelStyles, parseISODate, toISODate, type CalendarPanelVariants, type YMD, type YMDRange } from "@ui-organized/core";
 import { UioCalendarGrid, type CalendarRange } from "./calendar-grid.js";
 import { UioCalendarPresets, type DatePreset } from "./calendar-presets.js";
@@ -47,25 +47,20 @@ export class UioCalendarFooter {}
       ></div>
     }
     <div class="calendar-panel__body">
-      <!--
-        A preset moves the view to its month. The grid keeps its view as state,
-        so a one-item @for keyed on a counter remounts it rather than tells it.
-      -->
-      @for (key of viewKeys(); track key) {
-        <div
-          uioCalendarGrid
-          [mode]="mode()"
-          [value]="mode() === 'single' ? selected().start : null"
-          [rangeValue]="mode() === 'range' ? selected() : null"
-          [min]="minDay()"
-          [max]="maxDay()"
-          [numMonths]="numMonths()"
-          [weekStartsOn]="weekStartsOn()"
-          (daySelect)="onDay($event)"
-          (rangeChange)="onRange($event)"
-          (rangeComplete)="rangeComplete.emit(range())"
-        ></div>
-      }
+      <!-- A preset moves the view to its month: see "pick". -->
+      <div
+        uioCalendarGrid
+        [mode]="mode()"
+        [value]="mode() === 'single' ? selected().start : null"
+        [rangeValue]="mode() === 'range' ? selected() : null"
+        [min]="minDay()"
+        [max]="maxDay()"
+        [numMonths]="numMonths()"
+        [weekStartsOn]="weekStartsOn()"
+        (daySelect)="onDay($event)"
+        (rangeChange)="onRange($event)"
+        (rangeComplete)="rangeComplete.emit(range())"
+      ></div>
       <ng-content select="[uioCalendarFooter]" />
     </div>
   `,
@@ -94,8 +89,8 @@ export class UioCalendar {
   readonly rangeComplete = output<DateRangeValue>();
 
   private readonly appRef = inject(ApplicationRef);
-  private readonly viewKey = signal(0);
-  protected readonly viewKeys = computed(() => [this.viewKey()]);
+  /** See `UioDialog` — decorator queries are the spelling both compilers register. */
+  @ViewChild(UioCalendarGrid) private grid?: UioCalendarGrid;
   protected readonly minDay = computed(() => parseISODate(this.min()));
   protected readonly maxDay = computed(() => parseISODate(this.max()));
   protected readonly hostClass = computed(() => calendarPanelStyles({ variant: this.variant() }));
@@ -126,7 +121,9 @@ export class UioCalendar {
     } else {
       this.value.set(toISODate(r.start));
     }
-    this.viewKey.update((k) => k + 1);
+    // The grid keeps its view as state, so it is told to move rather than
+    // following the value: a reader who has paged away keeps their page.
+    this.grid?.showDay(r.start);
     flushNow(this.appRef);
   }
 }

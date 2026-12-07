@@ -10,6 +10,6 @@ import { createContext, useContext } from "react";
  *
  * Its own module to keep `Menu` and `Menubar` from importing each other.
  */
-export const MenubarContext = createContext(false);
+export const MenubarContext = /* @__PURE__ */ createContext(false);
 
 export const useInMenubar = () => useContext(MenubarContext);

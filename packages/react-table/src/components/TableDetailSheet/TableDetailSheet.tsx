@@ -58,7 +58,7 @@ export function TableDetailSheet({ size = "md", className }: TableDetailSheetPro
     <>
       <Sheet open={open} onOpenChange={(next) => !next && detail.close()}>
         <SheetContent
-          side="right"
+          side="end"
           size={size as SheetVariants["size"]}
           className={clsx("data-table__detail", className)}
         >

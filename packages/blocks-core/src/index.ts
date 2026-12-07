@@ -8,12 +8,20 @@ import "./styles/split.css";
 import "./styles/hero.css";
 import "./styles/feature-grid.css";
 import "./styles/pricing.css";
+import "./styles/metrics.css";
+import "./styles/call-to-action.css";
+import "./styles/faq.css";
+import "./styles/logo-cloud.css";
+import "./styles/testimonials.css";
+import "./styles/comparison.css";
+import "./styles/prose.css";
 import "./styles/footer.css";
 import "./styles/header-nav.css";
 import "./styles/heading.css";
 
 export {
   BLOCK_BREAKPOINTS,
+  BLOCK_HOOKS,
   BLOCK_WIDTHS,
   type BlockAlign,
   type BlockBreakpoint,
@@ -21,10 +29,19 @@ export {
   type BlockFeatureVariant,
   type BlockFooterVariant,
   type BlockHeaderNavCollapse,
+  type BlockHook,
   type BlockGridColumns,
   type BlockGridGap,
   type BlockMediaPosition,
+  type BlockMetricsVariant,
+  type BlockCallToActionVariant,
+  type BlockFaqLayout,
+  type BlockLogoCloudColumns,
+  type BlockLogoCloudVariant,
+  type BlockTestimonialsColumns,
+  type BlockTestimonialsVariant,
   type BlockPadding,
+  type BlockProseSize,
   type BlockTone,
   type BlockWidth,
 } from "./layout.js";
@@ -40,11 +57,24 @@ export {
   blockGridStyles,
   blockHeaderNavStyles,
   blockHeroStyles,
+  blockMetricsStyles,
+  blockCallToActionStyles,
+  blockFaqStyles,
+  blockLogoCloudStyles,
+  logoCloudColumns,
+  blockTestimonialsStyles,
+  testimonialsColumns,
+  testimonialStars,
+  testimonialRating,
+  blockComparisonStyles,
+  comparisonValue,
+  blockProseStyles,
   blockPricingStyles,
   blockSectionStyles,
   blockSplitStyles,
   blockToneAttributes,
   featureSpanClass,
+  metricsColumns,
   pricingColumns,
   type BlockContainerVariants,
   type BlockFeatureGridVariants,
@@ -52,6 +82,13 @@ export {
   type BlockGridVariants,
   type BlockHeaderNavVariants,
   type BlockHeroVariants,
+  type BlockMetricsVariants,
+  type BlockCallToActionVariants,
+  type BlockFaqVariants,
+  type BlockLogoCloudVariants,
+  type BlockTestimonialsVariants,
+  type BlockComparisonVariants,
+  type BlockProseVariants,
   type BlockPricingVariants,
   type BlockSectionVariants,
   type BlockSplitVariants,

@@ -1,7 +1,7 @@
 import { PinInput as ArkPinInput } from "@ark-ui/react";
 import { clsx } from "clsx";
 import { FieldError } from "../FieldError/index.js";
-import { pinInputStyles } from "@ui-organized/core";
+import { OMIT_ARIA, pinInputStyles } from "@ui-organized/core";
 import type { PinInputProps } from "./PinInput.types.js";
 import "@ui-organized/core/components/PinInput/PinInput.css";
 import { useFocusModality } from "../../utils/useFocusModality.js";
@@ -68,7 +68,12 @@ export function PinInput({
           {required && <span className="field__required" aria-hidden="true" />}
         </ArkPinInput.Label>
       )}
-      <ArkPinInput.Control className="pin-input__control">
+      {/* zag names the group by the label part whether or not one is
+          rendered; with no label that reference dangles. */}
+      <ArkPinInput.Control
+        className="pin-input__control"
+        aria-labelledby={label ? undefined : OMIT_ARIA}
+      >
         {Array.from({ length }, (_, index) => (
           <ArkPinInput.Input key={index} index={index} className="pin-input__cell" />
         ))}

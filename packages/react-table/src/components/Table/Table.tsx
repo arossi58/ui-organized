@@ -19,6 +19,7 @@ import {
   getViewportProps,
   metaOf,
   resizeKeyDown,
+  tableDirection,
   stickyPositionOf,
   type TableInstance,
 } from "@ui-organized/table-core";
@@ -190,7 +191,11 @@ export function TableHeadCell<T extends RowData>({ header, index }: TableHeadCel
           ? (event) => {
               event.preventDefault();
               event.dataTransfer.dropEffect = "move";
-              const side = dropSideAt(event.clientX, event.currentTarget.getBoundingClientRect());
+              const side = dropSideAt(
+                event.clientX,
+                event.currentTarget.getBoundingClientRect(),
+                tableDirection(table),
+              );
               if (drag.target !== column.id || drag.side !== side) {
                 reorder.setDrag({ ...drag, target: column.id, side });
               }
@@ -201,7 +206,11 @@ export function TableHeadCell<T extends RowData>({ header, index }: TableHeadCel
         movable && drag
           ? (event) => {
               event.preventDefault();
-              const side = dropSideAt(event.clientX, event.currentTarget.getBoundingClientRect());
+              const side = dropSideAt(
+                event.clientX,
+                event.currentTarget.getBoundingClientRect(),
+                tableDirection(table),
+              );
               reorder.drop(drag.source, column.id, side);
               reorder.setDrag(null);
             }
@@ -371,12 +380,16 @@ function ResizeHandle<T extends RowData>({ header }: { header: TableHeadCellProp
       }}
       onClick={(event) => event.stopPropagation()}
       onKeyDown={(event) => {
-        const action = resizeKeyDown(bounds, {
-          key: event.key,
-          shift: event.shiftKey,
-          ctrl: event.ctrlKey,
-          meta: event.metaKey,
-        });
+        const action = resizeKeyDown(
+          bounds,
+          {
+            key: event.key,
+            shift: event.shiftKey,
+            ctrl: event.ctrlKey,
+            meta: event.metaKey,
+          },
+          tableDirection(table),
+        );
         if (action.type === "none") return;
         event.preventDefault();
         event.stopPropagation();

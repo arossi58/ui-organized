@@ -14,7 +14,9 @@ type Positioning = NonNullable<React.ComponentProps<typeof ArkHoverCard.Root>["p
 
 // Ark sets placement on the Root; the facade keeps side/align on the content, so
 // bridge positioning up via context (see Popover for the same pattern).
-const SetPositioningContext = React.createContext<((p: Positioning) => void) | null>(null);
+const SetPositioningContext = /* @__PURE__ */ React.createContext<
+  ((p: Positioning) => void) | null
+>(null);
 
 /** HoverCard root — opens a rich preview when the trigger is hovered or focused. */
 export function HoverCard({

@@ -3,12 +3,18 @@
    and a card anchored beside it. The card reuses the `.popover__popup` recipe.
 
    Three portalled layers, one stack. zag tags each with `--tour-layer`
-   (0 backdrop, 1 spotlight, 2 content), so the tiers are expressed as offsets
-   from a base rather than as three unrelated constants. The backdrop and
-   spotlight are a modal scrim and belong on the dialog tier; the card has to
-   paint over them, so it sits on the popover tier — the same tier every other
-   anchored surface uses, and above dialog by design. See the `zIndexTokens` doc
-   comment in @ui-organized/tokens. */
+   (0 backdrop, 1 spotlight, 2 positioner), so the tiers are expressed as
+   offsets from a base rather than as three unrelated constants. The backdrop
+   and spotlight are a modal scrim and belong on the dialog tier; the card has
+   to paint over them, so it sits on the popover tier — the same tier every
+   other anchored surface uses, and above dialog by design. See the
+   `zIndexTokens` doc comment in @ui-organized/tokens.
+
+   Which element carries the popover tier depends on the step. A tooltip step's
+   card is placed by its positioner, which zag positions, so the positioner
+   carries it (see `.tour__positioner` below); the content inside it is not
+   positioned and its own z-index does nothing. A dialog step's content is the
+   fixed box, so the content carries it. */
 
 .tour__backdrop,
 .tour__spotlight {
@@ -19,6 +25,34 @@
 .tour__backdrop {
   inset: 0;
   background-color: var(--color-surface-curtain);
+}
+
+/* A tooltip step's backdrop spans the document, the space zag measures in.
+   zag positions it absolutely (overriding the `fixed` above) and cuts the
+   target out of it with a clip path sized to the document's scroll height, and
+   takes the target's rect in document coordinates. But an absolute box with
+   `inset: 0` spans only the initial containing block, one window tall at the
+   top of the page, so on a page scrolled to a target further down, the screen
+   was not dimmed at all. The libraries set `--tour-document-height` from the
+   document's scroll height. zag's inline `inset: 0` sets `bottom` as well, but
+   with `top`, `height` and `bottom` all set, `bottom` is ignored. Angular draws
+   its tour in viewport coordinates instead (the CDK shows its overlays in the
+   top layer) and sets no height, so this falls back to `auto`. */
+.tour__backdrop[data-type="tooltip"] {
+  height: var(--tour-document-height, auto);
+}
+
+/* A tooltip step's card paints over the backdrop and takes clicks. zag gives
+   the positioner `z-index: var(--z-index)`. From zag 1.43 it sets `--z-index`
+   inline to `calc(var(--tour-layer) + var(--tour-z-index))`, which needs
+   `--tour-z-index`; zag 1.41 (Ark React 5.37) sets no `--z-index` at all.
+   Undefined, either way the z-index fell back to `auto`, and once the backdrop
+   spans the document it would cover the card and swallow its clicks. The first
+   line serves 1.43 and later; the second serves 1.41, and an inline
+   `--z-index` overrides it. */
+.tour__positioner {
+  --tour-z-index: var(--z-index-popover, 1200);
+  --z-index: calc(var(--tour-layer, 2) + var(--tour-z-index));
 }
 
 .tour__content {

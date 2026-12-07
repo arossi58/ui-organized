@@ -1,0 +1,123 @@
+/*
+ * LogoCloud: the names a product is known by, as a row of logos under or
+ * beside a line that says who they are.
+ *
+ *   section.block-section.block-logo-cloud.block-logo-cloud--{variant}.block-logo-cloud--align-{align}
+ *     div.block-section__inner
+ *       div.block-logo-cloud__layout
+ *         h2.block-logo-cloud__title                    (if any)
+ *         ul.block-logo-cloud__list.block-logo-cloud__list--cols-{n}   (grid)
+ *           li.block-logo-cloud__item
+ *             span.block-logo-cloud__logo[role=img]     (in a link, if it has one)
+ *         div.marquee.block-logo-cloud__marquee         (marquee)
+ *
+ * `grid` sets the logos in equal cells that wrap: two across, three from
+ * 30rem, and the block's `columns` from 45rem. The rows centre, so a short last
+ * row sits in the middle. `marquee` scrolls them in one row, through the
+ * library's Marquee, whose edges fade into the band's own surface.
+ *
+ * `center` centres the title over the logos. `start` starts it at the edge
+ * and, once the inner column is 45rem wide, moves it beside them.
+ */
+
+.block-logo-cloud__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-space-06);
+}
+
+.block-logo-cloud__title {
+  margin: 0;
+  color: var(--color-content-secondary);
+}
+
+.block-logo-cloud--align-center .block-logo-cloud__title {
+  text-align: center;
+}
+
+/* ─── grid ─────────────────────────────────────────────────────────────── */
+
+.block-logo-cloud__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spacing-space-08) var(--spacing-space-06);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-logo-cloud--align-start .block-logo-cloud__list {
+  justify-content: flex-start;
+}
+
+/* Each cell is a column's width, so the logos line up across rows. */
+.block-logo-cloud__item {
+  display: flex;
+  flex: 0 0 calc((100% - var(--spacing-space-06)) / 2);
+  justify-content: center;
+  align-items: center;
+  min-inline-size: 0;
+  color: var(--color-content-tertiary);
+}
+
+/* ─── a logo ───────────────────────────────────────────────────────────── */
+
+/* A logo is a picture with a name. Images and SVGs are set to one height and
+   keep their own width; `currentColor` in an SVG takes the muted text colour,
+   or a link's. */
+.block-logo-cloud__logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-inline-size: 100%;
+  min-block-size: var(--spacing-space-08);
+}
+
+.block-logo-cloud__logo :where(img, svg) {
+  display: block;
+  inline-size: auto;
+  max-inline-size: 100%;
+  block-size: var(--spacing-space-08);
+}
+
+/* ─── marquee ──────────────────────────────────────────────────────────── */
+
+.block-logo-cloud__marquee {
+  min-inline-size: 0;
+  color: var(--color-content-tertiary);
+}
+
+/* The edges fade into the band. Marquee's own default is the primary surface,
+   which an inverse band already resolves in its own mode. */
+.block-section--subtle .block-logo-cloud__marquee {
+  --marquee-edge-color: var(--color-surface-secondary);
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 30rem) {
+  .block-logo-cloud__list:not(.block-logo-cloud__list--cols-2) > .block-logo-cloud__item {
+    flex-basis: calc((100% - var(--spacing-space-06) * 2) / 3);
+  }
+}
+
+@container block-content (min-width: 45rem) {
+  .block-logo-cloud--align-start .block-logo-cloud__layout {
+    grid-template-columns: fit-content(16rem) minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--spacing-space-08);
+  }
+
+  .block-logo-cloud__list.block-logo-cloud__list--cols-4 > .block-logo-cloud__item {
+    flex-basis: calc((100% - var(--spacing-space-06) * 3) / 4);
+  }
+
+  .block-logo-cloud__list.block-logo-cloud__list--cols-5 > .block-logo-cloud__item {
+    flex-basis: calc((100% - var(--spacing-space-06) * 4) / 5);
+  }
+
+  .block-logo-cloud__list.block-logo-cloud__list--cols-6 > .block-logo-cloud__item {
+    flex-basis: calc((100% - var(--spacing-space-06) * 5) / 6);
+  }
+}

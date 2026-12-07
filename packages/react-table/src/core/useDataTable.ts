@@ -32,6 +32,7 @@ import {
   type TableState,
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
+import { useDirection } from "@ui-organized/react";
 import {
   CARD_HEIGHT,
   DEFAULT_PAGE_SIZE,
@@ -216,6 +217,9 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
     defaultFilters,
     filterOperators,
   } = options;
+  // The page's direction, from the DirectionProvider: TanStack's pointer
+  // resizing, the arrow keys and the drop sides all turn round under rtl.
+  const dir = useDirection();
 
   // Date columns rewritten once, up front: everything below — filter types,
   // chips, sorting, export — then sees ISO days and the column's own format.
@@ -350,6 +354,7 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
         rowCount,
         filterTypes,
         catalogue,
+        dir,
       }),
     [
       data,
@@ -364,6 +369,7 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
       rowCount,
       filterTypes,
       catalogue,
+      dir,
     ],
   );
 
@@ -793,6 +799,7 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
           selectable: selectionMode !== "none",
           multiSelect: selectionMode === "multiple",
           reorderable: Boolean(column) && effectiveCursor.row < 0 && reorderActive && isMovable(column!.id),
+          dir,
         },
         {
           key: event.key,
@@ -908,6 +915,7 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
       isMovable,
       moveColumnBy,
       reorderActive,
+      dir,
     ],
   );
 

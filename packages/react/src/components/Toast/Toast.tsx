@@ -1,4 +1,4 @@
-import { Toast, Toaster, createToaster } from "@ark-ui/react";
+import { Toast, Toaster, createToaster, useLocaleContext } from "@ark-ui/react";
 import { Icon } from "../Icon/index.js";
 import type { SystemGlyph } from "@ui-organized/core";
 import { toastStyles } from "@ui-organized/core";
@@ -8,7 +8,9 @@ import { glyph } from "../../icons/glyph.js";
 
 // Ark uses a standalone toaster instance (not a React context manager). One
 // module-level instance backs both the rendered region and the imperative API.
-const toaster = createToaster({
+// Annotated pure, so an app that never shows a toast doesn't carry Ark's toast
+// store: unannotated, a bundler has to keep a top-level call it can't see into.
+const toaster = /* @__PURE__ */ createToaster({
   placement: "bottom-end",
   overlap: false,
   gap: 8,
@@ -36,14 +38,23 @@ function resolveStatus(type: string | undefined): ToastStatus {
  * ```
  */
 export function ToastProvider({ children }: ToastProviderProps) {
+  const { dir } = useLocaleContext();
   return (
     <>
       {children}
-      <Toaster toaster={toaster} className="toast__viewport">
+      {/* zag turns "bottom-end" into a physical corner from the machine's
+          direction, then places it with logical insets, which turn it round a
+          second time under rtl. So the machine always runs left to right, where
+          "end" is the right, and the viewport's CSS direction is the real one:
+          its inset-inline-end is then the right in ltr and the left in rtl.
+          Since Ark 5.40 a Toaster's `dir` feeds the machine (and the viewport's
+          own `dir` attribute), so the real direction travels as a style, and
+          each toast states it again for anything that reads the attribute. */}
+      <Toaster toaster={toaster} className="toast__viewport" dir="ltr" style={{ direction: dir }}>
         {(toast) => {
           const status = resolveStatus(toast.type);
           return (
-            <Toast.Root key={toast.id} className={toastStyles({ status })}>
+            <Toast.Root key={toast.id} className={toastStyles({ status })} dir={dir}>
               <span className="toast__icon">
                 <Icon name={glyph(STATUS_ICON[status])} size={20} />
               </span>

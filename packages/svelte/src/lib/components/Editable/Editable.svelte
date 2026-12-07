@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Editable as ArkEditable } from "@ark-ui/svelte";
   import { clsx } from "clsx";
-  import { editableStyles } from "@ui-organized/core";
+  import { OMIT_ARIA, editableStyles } from "@ui-organized/core";
   import Button from "../Button/Button.svelte";
   import FieldError from "../FieldError/FieldError.svelte";
   import type { EditableProps } from "./Editable.types.js";
@@ -68,7 +68,8 @@
   {/if}
   <ArkEditable.Area class="editable__area">
     <ArkEditable.Preview class="editable__preview" />
-    <ArkEditable.Input class="editable__input" />
+    <!-- zag points the input at the label part whether or not one is rendered. -->
+    <ArkEditable.Input class="editable__input" aria-labelledby={label ? undefined : OMIT_ARIA} />
   </ArkEditable.Area>
   <!--
     Ark keeps the edit trigger and the submit/cancel pair mounted in opposite

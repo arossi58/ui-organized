@@ -32,7 +32,7 @@
   color: var(--color-content-primary);
   padding: var(--Button-Medium-vertical) var(--Button-Medium-horizontal);
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   outline: none;
   transition:
     background-color 150ms ease,

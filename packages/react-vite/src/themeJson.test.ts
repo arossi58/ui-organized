@@ -117,6 +117,27 @@ describe("themeJsonToCss", () => {
     expect(root["--z-index-toast"]).toBe("1400");
   });
 
+  it("still covers the contract with an export from before an optional token", () => {
+    // --color-status-caution-solid is new in 6.3.0. The contract lists it as
+    // optional, so a theme exported earlier keeps building, and the solid
+    // caution Tag falls back to the caution colour it always drew.
+    const t = theme();
+    for (const mode of ["light", "dark"]) delete t.color[mode].status["caution-solid"];
+    const declared = new Set(declarations(themeJsonToCss(t)).map(([k]) => k));
+    expect(contract.tokens.filter((name) => !declared.has(name))).toEqual([]);
+    expect(declared.has("--color-status-caution-solid")).toBe(false);
+  });
+
+  it("writes the optional tokens a current export carries", () => {
+    const declared = new Set(declarations(themeJsonToCss(theme())).map(([k]) => k));
+    const optional = Object.keys(contract.optional);
+    expect(optional.length).toBeGreaterThan(0);
+    expect(optional.filter((name) => !declared.has(name))).toEqual([]);
+    const dark = blockVars(themeJsonToCss(theme()), '[data-theme="dark"]');
+    expect(dark["--color-status-caution"]).toBe("#897800");
+    expect(dark["--color-status-caution-solid"]).toBe("#736400");
+  });
+
   it("restores numeric order for keys JSON.parse hoists", () => {
     const names = declarations(themeJsonToCss(theme()))
       .map(([k]) => k)

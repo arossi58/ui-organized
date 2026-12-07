@@ -13,10 +13,12 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import {
   CONTROL_ICON_SIZE,
+  logicalKey,
   ratingGroupStyles,
   type ControlSize,
   type RatingGroupVariants,
 } from "@ui-organized/core";
+import { injectDirection } from "../direction.js";
 import { UioPart, stateFlag } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
 import { UioIcon } from "../icons/icon.js";
@@ -118,13 +120,13 @@ const EMPTY = -1;
           role="radio"
           aria-roledescription="rating"
           [id]="partId('item:' + index)"
-          [attr.aria-label]="index + ' stars'"
+          [attr.aria-label]="(isValueStar(index) ? value() : index) + ' stars'"
           [attr.aria-disabled]="isDisabled()"
           [attr.data-disabled]="flag(isDisabled())"
           [attr.data-readonly]="flag(readOnlyInput())"
           [attr.aria-setsize]="count()"
           [attr.aria-posinset]="index"
-          [attr.aria-checked]="isChecked(index)"
+          [attr.aria-checked]="isValueStar(index)"
           [attr.data-checked]="flag(isChecked(index))"
           [attr.data-highlighted]="flag(isHighlighted(index))"
           [attr.data-half]="flag(halfIndex() === index)"
@@ -216,6 +218,7 @@ export class UioRatingGroup extends UioPart implements ControlValueAccessor {
   protected readonly helperVisible = computed(() => !!this.helperText() && !this.isInvalid());
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly direction = injectDirection();
 
   protected readonly hostClass = computed(() =>
     ratingGroupStyles({ size: this.size(), variant: this.variant() }),
@@ -244,6 +247,16 @@ export class UioRatingGroup extends UioPart implements ControlValueAccessor {
    */
   protected isChecked(index: number): boolean {
     return Math.ceil(this.shownValue()) === index || (this.value() <= 0 && index === 1);
+  }
+  /**
+   * The star the value itself lands on, which is what `aria-checked` and the
+   * star's label report: never the hover preview, and nothing when the rating
+   * is empty. zag split this from `isChecked` (which still drives
+   * `data-checked` and the tab stop), so a screen reader hears the rating that
+   * is set, and a half value is read as itself, "2.5 stars".
+   */
+  protected isValueStar(index: number): boolean {
+    return Math.ceil(this.value()) === index;
   }
   /** Everything up to and including the checked star is filled. */
   protected isHighlighted(index: number): boolean {
@@ -284,11 +297,15 @@ export class UioRatingGroup extends UioPart implements ControlValueAccessor {
 
   // ── Pointer ───────────────────────────────────────────────────────────────
 
-  /** Which half of the star the pointer is in decides half versus whole. */
+  /**
+   * Which half of the star the pointer is in decides half versus whole. The
+   * first half is the one the line starts from: the right half under rtl.
+   */
   protected onItemPointerMove(event: PointerEvent, index: number): void {
     if (!this.interactive || event.pointerType === "touch") return;
     const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    const midway = box.width > 0 && (event.clientX - box.left) / box.width < 0.5;
+    const across = (event.clientX - box.left) / box.width;
+    const midway = box.width > 0 && (this.direction() === "rtl" ? 1 - across : across) < 0.5;
     this.hoveredValue.set(this.allowHalf() && midway ? index - 0.5 : index);
   }
 
@@ -321,7 +338,7 @@ export class UioRatingGroup extends UioPart implements ControlValueAccessor {
     const step = this.allowHalf() ? 0.5 : 1;
     const current = this.value();
 
-    switch (event.key) {
+    switch (logicalKey(event.key, this.direction())) {
       case "ArrowLeft":
       case "ArrowUp":
         event.preventDefault();

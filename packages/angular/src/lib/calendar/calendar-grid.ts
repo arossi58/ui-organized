@@ -39,6 +39,7 @@ import { moveHighlight } from "../overlay/roving.js";
 import { applyOverlayStacking } from "../overlay/stacking.js";
 import { stateFlag } from "../part.js";
 import { calendarKeyTarget } from "./calendar-keys.js";
+import { injectDirection } from "../direction.js";
 import { glyph } from "../icons/glyph.js";
 
 /** The start and end of a range selection; either end may be missing. */
@@ -424,11 +425,13 @@ export class UioCalendarGrid implements OnInit, OnDestroy {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly document = inject(DOCUMENT);
   private readonly appRef = inject(ApplicationRef);
+  private readonly direction = injectDirection();
 
   private readonly today = todayYMD();
 
   /**
-   * Where the calendar opens. Seeded in `ngOnInit` and never again.
+   * Where the calendar opens. Seeded in `ngOnInit`, and moved after that only
+   * by the reader and by `showDay`.
    *
    * `ngOnInit` rather than a field initialiser because that is the first moment
    * the inputs are bound — a signal input read in the constructor answers with
@@ -587,6 +590,31 @@ export class UioCalendarGrid implements OnInit, OnDestroy {
     this.focused.set(anchor);
   }
 
+  /**
+   * Show the month `day` is in, with `day` as the tab stop: what the grid
+   * shows when it opens there.
+   *
+   * `UioCalendar` calls this when a preset is chosen, which is the one time
+   * the view has to follow the value. It used to remount the grid for it with
+   * a one-item `@for` keyed on a counter, which is what React's `key` does and
+   * what Angular warns about (NG0956). So this also resets what a remount
+   * would: the hover, an open year list, and the year triggers' sticky
+   * placement, which Ark clears with the remounted Select.
+   */
+  showDay(day: YMD): void {
+    const open = this.openYear();
+    if (open !== null) {
+      this.openYear.set(null);
+      this.highlightedYear.set(null);
+      removeLayer(this.yearLayer);
+      this.parkYear(open);
+    }
+    this.hover.set(null);
+    this.placed.set(new Set());
+    this.viewMonth.set(startOfMonth(day));
+    this.focused.set(day);
+  }
+
   ngOnDestroy(): void {
     // A calendar torn down with its year list open would otherwise leave a layer
     // on the dismissal stack, and every later Escape would reach it first.
@@ -627,7 +655,12 @@ export class UioCalendarGrid implements OnInit, OnDestroy {
       this.selectDay(this.focused());
       return;
     }
-    const target = calendarKeyTarget(event.key, this.focused(), this.weekStartsOn());
+    const target = calendarKeyTarget(
+      event.key,
+      this.focused(),
+      this.weekStartsOn(),
+      this.direction(),
+    );
     if (!target) return;
     event.preventDefault();
     this.moveFocus(clampYMD(target, this.min(), this.max()));

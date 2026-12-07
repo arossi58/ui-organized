@@ -7,11 +7,24 @@ import {
   blockGridStyles,
   blockHeaderNavStyles,
   blockHeroStyles,
+  blockCallToActionStyles,
+  blockFaqStyles,
+  blockLogoCloudStyles,
+  logoCloudColumns,
+  blockMetricsStyles,
+  blockTestimonialsStyles,
+  testimonialRating,
+  testimonialsColumns,
+  testimonialStars,
+  blockComparisonStyles,
+  comparisonValue,
+  blockProseStyles,
   blockPricingStyles,
   blockSectionStyles,
   blockSplitStyles,
   blockToneAttributes,
   featureSpanClass,
+  metricsColumns,
   pricingColumns,
 } from "./styles.js";
 
@@ -86,9 +99,105 @@ describe("block class contract", () => {
     expect([0, 1, 2, 3, 4, 5, 2.5].map(pricingColumns)).toEqual([1, 1, 2, 3, 4, 4, 2]);
   });
 
+  it("defaults metrics to plain numbers aligned to the start", () => {
+    expect(blockMetricsStyles()).toBe(
+      "block-metrics block-metrics--plain block-metrics--align-start",
+    );
+    expect(blockMetricsStyles({ variant: "cards", align: "center" })).toBe(
+      "block-metrics block-metrics--cards block-metrics--align-center",
+    );
+  });
+
+  it("defaults a call to action to plain and centred", () => {
+    expect(blockCallToActionStyles()).toBe("block-cta block-cta--plain block-cta--align-center");
+    expect(blockCallToActionStyles({ variant: "card", align: "start" })).toBe(
+      "block-cta block-cta--card block-cta--align-start",
+    );
+  });
+
+  it("defaults a LogoCloud to a centred grid", () => {
+    expect(blockLogoCloudStyles()).toBe(
+      "block-logo-cloud block-logo-cloud--grid block-logo-cloud--align-center",
+    );
+    expect(blockLogoCloudStyles({ variant: "marquee", align: "start" })).toBe(
+      "block-logo-cloud block-logo-cloud--marquee block-logo-cloud--align-start",
+    );
+  });
+
+  it("gives a logo grid a column per logo up to six, then the fewest gaps", () => {
+    expect([1, 2, 3, 4, 5, 6].map(logoCloudColumns)).toEqual([2, 2, 3, 4, 5, 6]);
+    // 7 → 4 + 3, 8 → 4 + 4, 9 → 5 + 4, 10 → 5 + 5, 11 → 6 + 5, 12 → 6 + 6.
+    expect([7, 8, 9, 10, 11, 12].map(logoCloudColumns)).toEqual([4, 4, 5, 5, 6, 6]);
+  });
+
+  it("defaults testimonials to a centred grid", () => {
+    expect(blockTestimonialsStyles()).toBe(
+      "block-testimonials block-testimonials--grid block-testimonials--align-center",
+    );
+    expect(blockTestimonialsStyles({ variant: "marquee", align: "start" })).toBe(
+      "block-testimonials block-testimonials--marquee block-testimonials--align-start",
+    );
+  });
+
+  it("gives testimonials two columns for up to two quotes or for four, else three", () => {
+    expect([0, 1, 2, 3, 4, 5, 6, 7, 9].map(testimonialsColumns)).toEqual([
+      2, 2, 2, 3, 2, 3, 3, 3, 3,
+    ]);
+  });
+
+  it("draws a rating as whole stars, held between none and the most", () => {
+    expect(testimonialStars(4)).toEqual([true, true, true, true, false]);
+    expect(testimonialStars(4.5, 5).filter(Boolean)).toHaveLength(5);
+    expect(testimonialStars(4.4, 5).filter(Boolean)).toHaveLength(4);
+    expect(testimonialStars(9, 3)).toEqual([true, true, true]);
+    expect(testimonialStars(-1, 3)).toEqual([false, false, false]);
+    expect(testimonialStars(Number.NaN)).toHaveLength(5);
+    // The words agree with the stars.
+    expect([4.5, 4.4, 9, -1].map((r) => testimonialRating(r, 5))).toEqual([5, 4, 5, 0]);
+  });
+
+  it("defaults a comparison table to a centred heading", () => {
+    expect(blockComparisonStyles()).toBe("block-comparison block-comparison--align-center");
+    expect(blockComparisonStyles({ align: "start" })).toBe(
+      "block-comparison block-comparison--align-start",
+    );
+  });
+
+  it("draws true as a check, false or nothing as a dash, and anything else as it is", () => {
+    expect([true, false, null, undefined].map(comparisonValue)).toEqual([
+      "included",
+      "excluded",
+      "excluded",
+      "excluded",
+    ]);
+    expect(["10 GB", 0, "", { type: "span" }].map(comparisonValue)).toEqual([
+      "content",
+      "content",
+      "content",
+      "content",
+    ]);
+  });
+
+  it("sets prose in body-medium unless asked for body-large", () => {
+    expect(blockProseStyles()).toBe("block-prose block-prose--md");
+    expect(blockProseStyles({ size: "lg" })).toBe("block-prose block-prose--lg");
+  });
+
+  it("defaults an FAQ to the stacked layout", () => {
+    expect(blockFaqStyles()).toBe("block-faq block-faq--stacked");
+    expect(blockFaqStyles({ layout: "split" })).toBe("block-faq block-faq--split");
+  });
+
+  it("gives metrics a column per number, from two to four", () => {
+    expect([0, 1, 2, 3, 4, 5, 3.5, Number.NaN].map(metricsColumns)).toEqual([
+      2, 2, 2, 3, 4, 4, 3, 2,
+    ]);
+  });
+
   it("defaults a footer to columns", () => {
     expect(blockFooterStyles()).toBe("block-footer block-footer--columns");
     expect(blockFooterStyles({ variant: "simple" })).toBe("block-footer block-footer--simple");
+    expect(blockFooterStyles({ variant: "inline" })).toBe("block-footer block-footer--inline");
   });
 
   it("defaults a header nav to collapsing below md, not sticky", () => {

@@ -1,4 +1,4 @@
-import { SIZES, type ParityAllowance } from "../../src/cases/spec.js";
+import { SIZES } from "../../src/cases/spec.js";
 import { part, type BrowserScenario, type Step } from "./scenario.js";
 
 const src = "/photo.png";
@@ -31,41 +31,12 @@ const settled: Step[] = [
   { do: "wait", target: `${part("image-cropper", "selection")}[data-measured]` },
 ];
 
-/**
- * The one attribute the four libraries cannot agree on, and it is upstream.
- *
- * Held to the same standard as every other allowance: `ImageCropper.css` selects
- * on classes and on `[data-axis]`, never on `[aria-disabled]`, and
- * `[data-disabled]` — which every library still emits on the selection, the
- * viewport and all eight handles — is what carries the state. The assertion in
- * the gate re-checks that against the stylesheet on every run, so the day the CSS
- * starts reading `aria-disabled` this stops being allowed.
- */
-const ARIA_DISABLED_SKEW: ParityAllowance = {
-  attribute: "aria-disabled",
-  reason:
-    "zag 1.43.3 — the machine @ark-ui/svelte and @ark-ui/vue bundle — drops " +
-    "aria-disabled from the selection under fixedCropArea and gives it a " +
-    "tabIndex unconditionally; zag 1.41.2, the one @ark-ui/react bundles, marks " +
-    "it disabled and takes it out of the tab order. The wrappers trail and the " +
-    "machine leads, so React loses the attribute rather than the other two " +
-    "failing to emit it — and the change is deliberate, because a fixed crop " +
-    "area is still pannable by keyboard and so is not disabled. Angular follows " +
-    "React, which is what it is compared against. Same allowance as the SSR " +
-    "gate's; remove both once Ark React ships the newer machine.",
-};
-
-const laidOut = (
-  name: string,
-  props: Record<string, unknown>,
-  allow?: ParityAllowance[],
-): BrowserScenario => ({
+const laidOut = (name: string, props: Record<string, unknown>): BrowserScenario => ({
   component: "ImageCropper",
   name,
   props,
   steps: settled,
   regions: ["#mount"],
-  ...(allow ? { allow, stylesheets: ["ImageCropper/ImageCropper.css"] } : {}),
 });
 
 const scenarios: BrowserScenario[] = [
@@ -95,8 +66,8 @@ const scenarios: BrowserScenario[] = [
   // `fixedCropArea` disables the selection and every handle rather than removing
   // them, and changes how the default box is sized — it fills the viewport
   // instead of 80% of it.
-  laidOut("fixed crop area", { src, fixedCropArea: true }, [ARIA_DISABLED_SKEW]),
-  laidOut("fixed circle", { src, fixedCropArea: true, cropShape: "circle" }, [ARIA_DISABLED_SKEW]),
+  laidOut("fixed crop area", { src, fixedCropArea: true }),
+  laidOut("fixed circle", { src, fixedCropArea: true, cropShape: "circle" }),
   laidOut("zoom", { src, zoom: 2 }),
   laidOut("default zoom", { src, defaultZoom: 1.5 }),
   laidOut("zoom bounds", { src, minZoom: 0.5, maxZoom: 6 }),

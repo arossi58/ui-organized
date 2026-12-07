@@ -26,6 +26,8 @@ const MANIFEST = fileURLToPath(new URL("../../../../../../../manifest/components
 /** Families the app does not import itself, and why. */
 const EXEMPT: Record<string, string> = {
   "react/context": "IconProvider wraps the app in PreviewContainer, which drives it from the Icons section.",
+  "react-blocks/Container":
+    "It draws nothing of its own: every Section's inner column carries the same classes (blockContainerStyles), so each block on the landing page lays out, and takes the width and gutter hooks, as a Container does.",
 };
 
 /**
@@ -35,6 +37,7 @@ const EXEMPT: Record<string, string> = {
 const RENDERED_BY: Record<string, { pkg: string; name: string }> = {
   "react/NavigationMenu": { pkg: "@ui-organized/react-blocks", name: "HeaderNav" },
   "react/FeaturedIcon": { pkg: "@ui-organized/react-blocks", name: "FeatureGrid" },
+  "react/Marquee": { pkg: "@ui-organized/react-blocks", name: "LogoCloud" },
 };
 
 const PACKAGES = ["react", "react-charts", "react-blocks"] as const;
