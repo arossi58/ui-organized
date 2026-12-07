@@ -180,12 +180,12 @@ const MIN_READABLE_SIZE = 10;
 function TypeSection() {
   const { sizes, leadings, headingFamily, bodyFamily, headingWeights, bodyWeights } = useBuilderStore(
     useShallow((s) => ({
-      sizes: s.typeScaleSteps,
-      leadings: s.leadingSteps,
-      headingFamily: s.headingFamily,
-      bodyFamily: s.bodyFamily,
-      headingWeights: s.headingWeights,
-      bodyWeights: s.bodyWeights,
+      sizes: s.preview.typeScaleSteps,
+      leadings: s.preview.leadingSteps,
+      headingFamily: s.preview.headingFamily,
+      bodyFamily: s.preview.bodyFamily,
+      headingWeights: s.preview.headingWeights,
+      bodyWeights: s.preview.bodyWeights,
     })),
   );
 
@@ -281,7 +281,7 @@ function TypeSection() {
 // ─── Spacing and radius ───────────────────────────────────────────────────────
 
 function SpacingSection() {
-  const spacing = useBuilderStore((s) => s.spacingScale);
+  const spacing = useBuilderStore((s) => s.preview.spacingScale);
   return (
     <Section
       id="spacing"
@@ -306,7 +306,7 @@ function SpacingSection() {
 }
 
 function RadiusSection() {
-  const radius = useBuilderStore((s) => s.borderRadius);
+  const radius = useBuilderStore((s) => s.preview.borderRadius);
   return (
     <Section
       id="radius"

@@ -21,10 +21,10 @@ export function PreviewContainer({ vision = null }: { vision?: string | null }) 
   const previewStyle = usePreviewProperties();
   const colors = useBuilderStore(
     useShallow((s) => ({
-      brandRamp: s.brandRamp,
-      neutralRamp: s.neutralRamp,
-      brandShade: s.brandShade,
-      mode: s.previewMode,
+      brandRamp: s.preview.brandRamp,
+      neutralRamp: s.preview.neutralRamp,
+      brandShade: s.preview.brandShade,
+      mode: s.preview.scheme,
     })),
   );
   // Inverse sections and data-theme islands inside the preview; see previewInverseCss.

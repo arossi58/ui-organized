@@ -1,5 +1,5 @@
 import JSZip from "jszip";
-import { useBuilderStore, type BuilderState } from "../state/themeState";
+import { baseState, useBuilderStore, type BuilderState } from "../state/themeState";
 import { buildThemeCss, CSS_FILENAME } from "../utils/buildCss";
 import { buildThemeJson, buildIconsModule, buildReadme } from "../utils/buildConfig";
 import { buildFontsModule } from "../utils/buildFonts";
@@ -25,7 +25,8 @@ export const BUILDERS: Record<BundleFileName, (state: BuilderState) => string> =
 };
 
 export function useExport() {
-  const state = useBuilderStore();
+  // The theme's own inputs, whichever mode the panels are editing.
+  const state = baseState(useBuilderStore());
 
   const buildCss = (): string => buildThemeCss(state);
 

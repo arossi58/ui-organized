@@ -10,7 +10,7 @@ import {
   AlertDialogTitle,
   Button,
 } from "@ui-organized/react";
-import { useBuilderStore } from "../state/themeState";
+import { baseState, useBuilderStore } from "../state/themeState";
 import { buildThemeTokens } from "../utils/buildConfig";
 import {
   deleteSavedTheme,
@@ -34,7 +34,7 @@ export function SavedThemes() {
   const [deleting, setDeleting] = useState<SavedTheme | null>(null);
 
   function handleSave() {
-    const result = saveTheme(state.themeName, buildThemeTokens(state));
+    const result = saveTheme(state.themeName, buildThemeTokens(baseState(state)));
     setMessage(
       result.ok
         ? { tone: "ok", text: `${result.replaced ? "Updated" : "Saved"} “${result.theme.name}”.` }
