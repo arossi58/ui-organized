@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { SegmentedControl, Select } from "@ui-organized/react";
 import {
@@ -14,7 +14,6 @@ import { IconsPanel } from "./panels/IconsPanel";
 import { ExportPanel } from "./panels/ExportPanel";
 import { ModesPanel } from "./panels/ModesPanel";
 import { ScopeBar } from "./panels/ScopeBar";
-import { useModesUi } from "./modesUi";
 import { PreviewContainer } from "./preview/PreviewContainer";
 import { VisionFilterDefs, VisionFilterMenu } from "../../docs/a11y/VisionFilters";
 import "./builder.css";
@@ -106,12 +105,6 @@ export default function ThemeBuilder() {
   const activePanel = useBuilderStore((s) => s.activePanel);
   const setActivePanel = useBuilderStore((s) => s.setActivePanel);
   const [vision, setVision] = useState<string | null>(null);
-  const modesUi = useModesUi();
-
-  // Without mode controls there is no Modes section to stay on.
-  useEffect(() => {
-    if (!modesUi && activePanel === "modes") setActivePanel("color");
-  }, [modesUi, activePanel, setActivePanel]);
 
   return (
     <div className={`${styles.layout} theme-builder-tool`}>
@@ -130,7 +123,7 @@ export default function ThemeBuilder() {
           />
         </div>
 
-        {modesUi && <ScopeBar />}
+        <ScopeBar />
 
         <div className={styles.panelContent}>
           <PanelContent active={activePanel} />
@@ -140,7 +133,7 @@ export default function ThemeBuilder() {
             from the sections and stays put while they change. */}
         <div className={styles.controlsFooter}>
           <VisionFilterMenu className={styles.visionMenu} value={vision} onChange={setVision} />
-          {modesUi ? <PreviewModes /> : <PreviewModeSwitch />}
+          <PreviewModes />
         </div>
       </aside>
 

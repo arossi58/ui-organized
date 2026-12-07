@@ -190,10 +190,31 @@ export default {
 // src/main.ts: the import is what puts the theme on the page
 import 'virtual:@ui-organized/theme.css'`;
 
+const MODE_ATTRS = `<!-- One attribute per group: on <html> for the whole page… -->
+<html data-brand="acme" data-density="default" data-theme="light">
+
+<!-- …or on any element, for that part of it -->
+<aside data-brand="globex" data-theme="dark">…</aside>`;
+
+const CLI_MODES = `# Two themes exported separately become the brands of one
+npx @ui-organized/cli theme merge acme-theme.zip globex-theme.zip --group brand
+npx @ui-organized/cli theme ./acme-globex-theme
+
+# Apply fewer modes than a theme has, or start pages in another one
+npx @ui-organized/cli theme ./acme-globex-theme --modes theme:light,dark
+npx @ui-organized/cli theme ./acme-globex-theme --default brand:globex`;
+
+const SET_MODE = `import { initModes, setMode } from '@ui-organized/tokens'
+
+initModes()                 // restore last visit's choices, before first paint
+setMode('brand', 'globex')  // data-brand="globex" on <html>, remembered
+setMode('density', null)    // forget it: the default, or the mode a media query picks`;
+
 const OBSERVER = `const observer = new MutationObserver(readTokens)
 observer.observe(document.documentElement, {
   attributes: true,
-  attributeFilter: ['data-theme'],
+  // data-theme, plus each other group your theme has
+  attributeFilter: ['data-theme', 'data-brand', 'data-density'],
 })`;
 
 /**
@@ -335,7 +356,7 @@ export function ThemingPage() {
               <tbody>
                 <tr>
                   <td><span className={styles.propName}>theme.css</span></td>
-                  <td>The derived web stylesheet: both modes, self-contained.</td>
+                  <td>The derived web stylesheet: every mode, self-contained.</td>
                   <td><code>src/styles/theme.css</code></td>
                 </tr>
                 <tr>
@@ -389,10 +410,11 @@ export function ThemingPage() {
             the raw primitive ramps to reference.
           </p>
           <p>
-            The export panel's <strong>Default mode</strong> control decides which mode lands on
-            bare <code>:root</code>. Both modes always ship. See{" "}
-            <Link to="/docs/get-started">Get started</Link> for why pinning{" "}
-            <code>data-theme</code> in your HTML is still worth doing.
+            For a Light/Dark theme, the export panel's <strong>Default mode</strong> control
+            decides which mode lands on bare <code>:root</code>. A theme with more modes puts
+            each group's default there, chosen in <a href="#more-than-light-and-dark">Modes</a>.
+            Every mode always ships. See <Link to="/docs/get-started">Get started</Link> for why
+            pinning <code>data-theme</code> in your HTML is still worth doing.
           </p>
         </DocsSection>
 
@@ -427,6 +449,12 @@ export function ThemingPage() {
             <code>theme.json</code>, not the CSS, is the file you version. Despite the name,
             nothing in it is React-specific: it works the same with all four libraries, in any
             app Vite builds.
+          </p>
+          <p>
+            A theme with <a href="#more-than-light-and-dark">more modes</a> needs version 3.1.
+            It checks every combination of modes on its own and names the one missing a token,
+            and its <code>defaults</code> option changes which modes land on bare{" "}
+            <code>:root</code>: <code>themePlugin({"{ defaults: { brand: 'globex' } }"})</code>.
           </p>
         </DocsSection>
 
@@ -548,16 +576,106 @@ export function ThemingPage() {
           </div>
         </DocsSection>
 
-        <DocsSection title="Switching modes at runtime">
+        <DocsSection
+          title="More than light and dark"
+          subtitle="Several brands, a roomier layout for touch, and high contrast, from one theme."
+        >
           <p>
-            Modes are an attribute, not a re-import: <code>data-theme="light"</code> or{" "}
-            <code>"dark"</code> on any element. Set it on <code>&lt;html&gt;</code> for the whole
-            page, or on a subtree for a dark island inside a light page.
+            A theme can carry more modes than Light and Dark. Each belongs to a{" "}
+            <strong>group</strong>, and each group has its own attribute:
+          </p>
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th scope="col">Group</th>
+                  <th scope="col">Attribute</th>
+                  <th scope="col">What its modes can change</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Color</td>
+                  <td><span className={styles.propName}>data-theme</span></td>
+                  <td>
+                    Light or dark, at standard or high contrast. High contrast keeps the
+                    surfaces and moves text to at least 7:1 against them, and borders, focus
+                    rings and status fills to 3:1 or 4.5:1.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Brand</td>
+                  <td><span className={styles.propName}>data-brand</span></td>
+                  <td>
+                    Brand and neutral colors, fonts and weights, the type scale and line
+                    heights, radius and spacing.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Density</td>
+                  <td><span className={styles.propName}>data-density</span></td>
+                  <td>Spacing, and the control heights that follow it.</td>
+                </tr>
+                <tr>
+                  <td>Any other</td>
+                  <td><span className={styles.propName}>data-&lt;id&gt;</span></td>
+                  <td>The same as Brand.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Groups combine. Two brands with Light, Dark and High contrast make six
+            combinations, and any element can be in any of them:
+          </p>
+          <CodeBlock code={MODE_ATTRS} language="html" />
+          <p>
+            A group the page gives no attribute takes its default, or a mode whose media query
+            matches: <code>(prefers-color-scheme: dark)</code> for Dark,{" "}
+            <code>(prefers-contrast: more)</code> for High contrast,{" "}
+            <code>(pointer: coarse)</code> for a touch density. A page can follow the OS with no
+            script at all.
+          </p>
+
+          <h3 className={styles.sectionSub}>Making one</h3>
+          <p>
+            In the <Link to="/tools/theme-builder">Theme Builder</Link>, open{" "}
+            <strong>Modes</strong> beside the Editing menu. Add a Brand, Density or Custom group,
+            or high contrast to Color. Pick a mode under <strong>Editing</strong> and the panels
+            change that mode alone; whatever you leave alone, it keeps from the base. The
+            preview has a picker per group. In the Color panel, <strong>Add as a brand</strong>{" "}
+            turns another exported <code>theme.json</code> into a brand of this one.
           </p>
           <p>
-            Setting it is a DOM mutation, so nothing re-renders. Components restyle immediately
+            Already have a theme per brand? The CLI merges the exports, and can apply fewer
+            modes than a theme has:
+          </p>
+          <CodeBlock code={CLI_MODES} language="sh" />
+          <p>
+            A Light/Dark theme exports exactly as it always has. A theme with more modes writes
+            version 2 of <code>theme.json</code>, which <code>@ui-organized/react-vite</code> 3.1
+            and the current Theme Import plugin read. When a token varies by more than one
+            group, its stylesheet needs browsers from 2021 on, for <code>:is()</code> and{" "}
+            <code>:not()</code> with complex selectors.
+          </p>
+        </DocsSection>
+
+        <DocsSection title="Switching modes at runtime">
+          <p>
+            Modes are attributes, not re-imports: <code>data-theme="light"</code> or{" "}
+            <code>"dark"</code>, and <code>data-brand</code>, <code>data-density</code> or any
+            other group your theme has, on any element. Set them on <code>&lt;html&gt;</code>{" "}
+            for the whole page, or on a subtree for a dark island inside a light page.
+          </p>
+          <p>
+            <code>@ui-organized/tokens</code> sets and remembers them for you.{" "}
+            <code>setTheme</code> does the same for color and can follow the OS:
+          </p>
+          <CodeBlock code={SET_MODE} language="ts" />
+          <p>
+            Setting one is a DOM mutation, so nothing re-renders. Components restyle immediately
             because they resolve through CSS; code that reads <em>computed</em> token values
-            must observe the attribute:
+            must observe the attributes:
           </p>
           <CodeBlock code={OBSERVER} language="ts" />
         </DocsSection>
@@ -673,13 +791,21 @@ export function ThemingPage() {
             <a href={LINKS.githubFigmaPlugin} target="_blank" rel="noreferrer">
               Theme Import plugin
             </a>{" "}
-            builds Primitives, Semantic (Light/Dark, aliased to primitives), Scale and
-            Typography collections from it, plus Icons when dynamic stroke scaling is on.
+            builds Primitives, Semantic (a Figma mode per color mode, aliased to primitives),
+            Scale and Typography collections from it, plus Icons when dynamic stroke scaling is
+            on.
+          </p>
+          <p>
+            A theme with more modes gets a Figma mode for every combination a collection varies
+            by: <code>Acme · Light</code>, <code>Globex · Dark</code>. Figma limits the modes a
+            collection can have on some plans, so the plugin imports the default first, says
+            which modes it skipped, and can import only the modes you pick.
           </p>
           <p>
             Exporting from the plugin and loading the file into the builder restores the
             builder's inputs: brand, neutral and tint, primary shade, type scale, line heights,
-            fonts and weights, radius and spacing bases, and icons. The builder re-derives
+            fonts and weights, radius and spacing bases, icons, and the mode groups with what
+            each mode changes. The builder re-derives
             everything else from those inputs, so edits to individual color, spacing, radius or
             component variables made in Figma are not carried back. The builder lists the values
             it replaced when you load the file. Make those changes in the builder, or keep the

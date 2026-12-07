@@ -1,7 +1,6 @@
 import { useId, useRef, useState, type CSSProperties, type ChangeEvent } from "react";
 import { Button, Card, ColorPicker, Range, Select, Tag } from "@ui-organized/react";
 import { useBuilderStore } from "../state/themeState";
-import { useModesUi } from "../modesUi";
 import { OverrideMark } from "./ScopeBar";
 import {
   BRAND_FAMILY_NAMES,
@@ -280,7 +279,6 @@ export function ColorPanel() {
     setPreviewSelection,
     modeGroups,
   } = useBuilderStore();
-  const modesUi = useModesUi();
 
   const [importStatus, setImportStatus] = useState<"idle" | "success" | "error">("idle");
   const [importError, setImportError] = useState("");
@@ -444,25 +442,21 @@ export function ColorPanel() {
           >
             Load theme.json…
           </Button>
-          {modesUi && (
-            <Button
-              intent="secondary"
-              size="sm"
-              onClick={() => {
-                asBrand.current = true;
-                fileRef.current?.click();
-              }}
-            >
-              Add as a brand…
-            </Button>
-          )}
+          <Button
+            intent="secondary"
+            size="sm"
+            onClick={() => {
+              asBrand.current = true;
+              fileRef.current?.click();
+            }}
+          >
+            Add as a brand…
+          </Button>
         </div>
-        {modesUi && (
-          <p className={styles.hint}>
-            <strong>Add as a brand</strong> keeps this theme and adds the file as another
-            brand of it, recording only the settings that differ.
-          </p>
-        )}
+        <p className={styles.hint}>
+          <strong>Add as a brand</strong> keeps this theme and adds the file as another brand
+          of it, recording only the settings that differ.
+        </p>
         {/* Always mounted, so the outcome is announced when it changes. */}
         <div role="status">
           {importStatus === "success" && addedBrand !== null && (
