@@ -1,5 +1,5 @@
 {
-  "$comment": "GENERATED — do not edit. Every CSS custom property the ui-organized component stylesheets consume but do not define; a theme must supply all of them. Regenerate with `pnpm --filter @ui-organized/core gen:contract`.",
+  "$comment": "GENERATED — do not edit. `tokens`: every CSS custom property the ui-organized component stylesheets consume but do not define; a theme must supply all of them. `optional`: tokens a theme may also supply, each with the token the components draw in its place when it doesn't. Regenerate with `pnpm --filter @ui-organized/core gen:contract`.",
   "tokens": [
     "--Button-Large-horizontal",
     "--Button-Large-vertical",
@@ -158,5 +158,8 @@
     "--section-header-title-font-size",
     "--section-header-title-font-weight",
     "--section-header-title-line-height"
-  ]
+  ],
+  "optional": {
+    "--color-status-caution-solid": "--color-status-caution"
+  }
 }

@@ -23,7 +23,7 @@ import {
  * CSS rather than a hand-maintained list.
  */
 
-const { used, required, hooks } = deriveContract(SRC_DIR, { hooks: CORE_HOOKS });
+const { used, required, hooks, optional } = deriveContract(SRC_DIR, { hooks: CORE_HOOKS });
 const shipped = tokenValues(readFileSync(VARIABLES_CSS, "utf8"));
 
 describe("token contract", () => {
@@ -76,9 +76,20 @@ describe("token contract", () => {
     const onDisk = JSON.parse(readFileSync(CONTRACT_PATH, "utf8")) as {
       tokens: string[];
       hooks: string[];
+      optional: Record<string, string>;
     };
     expect(onDisk.tokens).toEqual(required);
     expect(onDisk.hooks).toEqual(hooks);
+    expect(onDisk.optional).toEqual(optional);
+  });
+
+  it("asks no theme for the solid caution fill, new in 6.3.0", () => {
+    // A required token is one every older theme lacks, and react-vite and the
+    // CLI, at any version, refuse a theme that lacks one. Tag.css falls back to
+    // caution, so a theme from before keeps the fill it had.
+    expect(optional).toEqual({ "--color-status-caution-solid": "--color-status-caution" });
+    expect(required).toContain("--color-status-caution");
+    expect(required).not.toContain("--color-status-caution-solid");
   });
 
   it("reads exactly the hooks SECTION_HEADER_HOOKS documents, each with a fallback", () => {
@@ -101,6 +112,31 @@ describe("usages", () => {
     expect(found.get("--space-05")?.bare).toBe(1);
     expect(found.get("--space-08")?.bare).toBe(1);
     expect(found.get("--bare")?.bare).toBe(1);
+  });
+});
+
+describe("optional", () => {
+  it("lets a theme leave out a token only while every use falls back to a required one", () => {
+    const dir = mkdtempSync(join(tmpdir(), "contract-"));
+    try {
+      writeFileSync(
+        join(dir, "a.css"),
+        [
+          ".a { color: var(--solid, var(--fill)); background: var(--fill); }",
+          // Read bare once: required after all.
+          ".b { color: var(--strong, var(--fill)); } .c { color: var(--strong); }",
+          // Two different fallbacks: no one token to draw in its place.
+          ".d { color: var(--mixed, var(--fill)); } .e { color: var(--mixed, red); }",
+          // Onto a name the library declares itself: not a token at all.
+          ".f { --own: red; color: var(--onto-own, var(--own)); }",
+        ].join("\n"),
+      );
+      const { required, optional } = deriveContract(dir);
+      expect(optional).toEqual({ "--solid": "--fill" });
+      expect(required).toEqual(["--fill", "--mixed", "--onto-own", "--strong"]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

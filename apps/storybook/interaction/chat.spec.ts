@@ -12,6 +12,28 @@ function distanceFromEnd(viewport: Locator) {
   return viewport.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop);
 }
 
+/**
+ * Where the viewport comes to rest: the same `scrollTop` on two reads 100ms
+ * apart. WebKit animates a wheel scroll, so a single read can land partway
+ * through it. In CI one read 17 and the next 80, and both scrolls carried on
+ * to the top.
+ */
+async function restingScrollTop(viewport: Locator): Promise<number> {
+  let last = Number.NaN;
+  await expect
+    .poll(
+      async () => {
+        const now = await viewport.evaluate((el) => el.scrollTop);
+        const still = now === last;
+        last = now;
+        return still;
+      },
+      { intervals: [100] },
+    )
+    .toBe(true);
+  return last;
+}
+
 storyTest(
   "components-chat-messagescroller--streaming",
   "follows a streamed reply, lets go when the reader scrolls up, and the button brings it back",
@@ -38,7 +60,7 @@ storyTest(
     await expect(jump).toHaveAttribute("data-active", "true");
     await expect(jump.getByRole("button", { name: "Jump to latest" })).toBeVisible();
     await expect.poll(() => distanceFromEnd(viewport)).toBeGreaterThan(100);
-    const readingAt = await viewport.evaluate((el) => el.scrollTop);
+    const readingAt = await restingScrollTop(viewport);
 
     // More arrives while they read; the log stays where they put it.
     await ask.click();

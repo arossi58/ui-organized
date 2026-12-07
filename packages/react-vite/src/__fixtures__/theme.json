@@ -1080,6 +1080,10 @@
           "$type": "color",
           "$value": "{primitive.color.candlelight.1500}"
         },
+        "caution-solid": {
+          "$type": "color",
+          "$value": "{primitive.color.candlelight.1500}"
+        },
         "caution-bg": {
           "$type": "color",
           "$value": "{primitive.color.candlelight.600}"
@@ -1367,6 +1371,10 @@
         "caution": {
           "$type": "color",
           "$value": "{primitive.color.candlelight.1700}"
+        },
+        "caution-solid": {
+          "$type": "color",
+          "$value": "{primitive.color.candlelight.1800}"
         },
         "caution-bg": {
           "$type": "color",

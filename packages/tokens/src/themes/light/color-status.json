@@ -40,6 +40,10 @@
       "$type": "color",
       "$value": "{candlelight.1500}"
     },
+    "caution-solid": {
+      "$type": "color",
+      "$value": "{candlelight.1500}"
+    },
     "caution-bg": {
       "$type": "color",
       "$value": "{candlelight.600}"

@@ -26,7 +26,7 @@ const CONTRACT_PATH = "token-contract.json";
 // hooks, which the blocks' heading rules read too. A page may set them, no
 // theme has to. Listed apart from the tokens, so the lint gate's diff shows a
 // new one.
-const { required, hooks } = deriveContract("src", {
+const { required, hooks, optional } = deriveContract("src", {
   hooks: new RegExp(`^--block-|${CORE_HOOKS.source}`),
 });
 const body = {
@@ -34,6 +34,8 @@ const body = {
     "GENERATED — do not edit. Every CSS custom property the ui-organized block stylesheets consume but do not define; a theme must supply all of them. Regenerate with `pnpm --filter @ui-organized/blocks-core gen:contract`.",
   tokens: required,
   hooks,
+  // Written only when there are some, as core does; see `Contract.optional`.
+  ...(Object.keys(optional).length ? { optional } : {}),
 };
 writeFileSync(CONTRACT_PATH, `${JSON.stringify(body, null, 2)}\n`, "utf8");
 console.log(
