@@ -8,4 +8,4 @@ The solid caution Tag meets WCAG AA in dark mode. Its label measured 4.31:1 agai
 
 `--color-status-caution` itself is unchanged. It is also drawn straight onto dark surfaces, such as Toast's warning icon and border and Avatar's away dot, and a darker step there would have dropped below the 3:1 those need.
 
-A theme file written before this release, which doesn't define the new token, keeps the Tag's old fill.
+No theme has to define the new token. `token-contract.json` lists it under a new `optional` key, with the token the Tag falls back to, and leaves `tokens` as it was. So a theme exported before this release keeps building with `@ui-organized/react-vite` and keeps passing the CLI's coverage check, at any version of either, and its solid caution Tag keeps the fill it had. Re-export the theme from the Theme Builder to pick up the darker fill.

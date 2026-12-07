@@ -239,6 +239,16 @@ describe("buildThemeCss", () => {
     expect(missing, "tokens the theme export fails to declare").toEqual([]);
   });
 
+  it("declares the optional tokens too", () => {
+    // A theme may leave these out and the components fall back, which is for
+    // themes exported before each existed. A new export carries them: the solid
+    // caution Tag needs its own fill to clear AA in dark mode.
+    const declared = declaredVars(buildThemeCss(state()));
+    const optional = Object.keys(tokenContract.optional);
+    expect(optional.length).toBeGreaterThan(0);
+    expect(optional.filter((name) => !declared.has(name))).toEqual([]);
+  });
+
   it("puts the mode-independent layout constants on :root, not in a mode block", () => {
     const css = buildThemeCss(state());
     const root = css.slice(css.indexOf(":root"), css.indexOf('[data-theme="light"]'));
