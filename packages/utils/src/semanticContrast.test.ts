@@ -22,82 +22,98 @@ import {
   getNeutralRamp,
 } from "./neutralGeneration.js";
 import { BRAND_FAMILY_NAMES, NEUTRAL_FAMILY_NAMES } from "./coreColors.js";
-import { resolveSemanticColors } from "./semanticResolve.js";
+import { resolveSemanticColors, resolveSemanticRefs } from "./semanticResolve.js";
+import { CONTRAST_PAIRS, SURFACE_BEDS } from "./semanticContrastPairs.js";
 
 const MODES = ["light", "dark"] as const;
-const BEDS = ["--color-surface-base", "--color-surface-primary", "--color-surface-secondary"];
 const STRENGTHS = [MIN_NEUTRAL_TINT, DEFAULT_NEUTRAL_TINT, MAX_NEUTRAL_TINT];
 
-/** [foreground, backgrounds, minimum ratio] */
-const PAIRS: Array<[string, string[], number]> = [
-  ["--color-content-primary", BEDS, 4.5],
-  ["--color-content-secondary", BEDS, 4.5],
-  ["--color-content-tertiary", BEDS, 4.5],
-  ["--color-content-placeholder", BEDS, 4.5],
-  // The outline button at rest: label and border in this color on the surface.
-  ["--color-interactive-tertiary-default", BEDS, 4.5],
-  // The outline button on hover and press: these two are FILLS, with
-  // `--color-content-light` drawn on them (Button.css). They used to be checked
-  // as text on the surfaces instead, which is how utils 4.0.0 walked them
-  // lighter in dark mode and left every dark brand failing, down to 1.22:1.
-  [
-    "--color-content-light",
-    ["--color-interactive-tertiary-hover", "--color-interactive-tertiary-active"],
-    4.5,
-  ],
-  // The label on every primary fill: Button, Toggle, Pagination, Chip, the
-  // date pickers, and the selected Navigation item, SegmentedControl pill and
-  // current Steps indicator.
-  [
-    "--color-interactive-contents",
-    [
-      "--color-interactive-primary-default",
-      "--color-interactive-primary-hover",
-      "--color-interactive-primary-active",
-    ],
-    4.5,
-  ],
-  ["--color-interactive-focus", BEDS, 3],
-  // Charts. Slot 1 is every single-series chart's colour, so it holds the 3:1
-  // a graphic needs on its own; slots 2-8 lean on the legend and the table view
-  // for relief (chartPalette.test.ts). "Other" follows the neutral, so it is
-  // checked across every neutral here.
-  ["--color-chart-1", BEDS, 3],
-  ["--color-chart-other", BEDS, 3],
-];
-// `--color-border-primary` is deliberately absent: it draws decorative dividers
-// (cards, tabs, menus) at ~1.3–1.5:1, and WCAG 1.4.11 only requires 3:1 for a
-// boundary that is the sole way to identify a control. Decided 2026-09-25.
+/**
+ * Every pair, with its floor at standard and at high contrast, lives in
+ * `semanticContrastPairs.ts`, which the high-contrast pass walks by too.
+ * `--color-border-primary` has no standard floor on purpose: it draws
+ * decorative dividers (cards, tabs, menus) at ~1.3–1.5:1, and WCAG 1.4.11 only
+ * requires 3:1 for a boundary that is the sole way to identify a control.
+ * Decided 2026-09-25.
+ */
+const floors = (level: "standard" | "high") =>
+  CONTRAST_PAIRS.flatMap((p) => {
+    const min = p[level];
+    return min === null ? [] : [[p.fg, p.bgs, min] as const];
+  });
 
-describe("semantic contrast across every brand × neutral × mode", () => {
-  it("clears every WCAG floor", () => {
-    const failures: string[] = [];
-    let checked = 0;
-    for (const mode of MODES) {
-      for (const brand of BRAND_FAMILY_NAMES) {
-        for (const neutral of NEUTRAL_FAMILY_NAMES) {
-          for (const strength of STRENGTHS) {
-            const vars = resolveSemanticColors(mode, {
-              brandRamp: getCoreFamily(brand),
-              neutralRamp: getNeutralRamp(neutral, strength),
-            });
-            checked++;
-            for (const [fg, bgs, min] of PAIRS) {
-              const ratio = Math.min(...bgs.map((bg) => contrastRatio(vars[fg]!, vars[bg]!)));
-              if (ratio < min) {
-                failures.push(
-                  `${mode} ${brand}/${neutral}@${strength} ${fg} ${ratio.toFixed(2)}:1 < ${min}`,
-                );
-              }
+/**
+ * Pairs high contrast can't reach for a given ramp, with the reason. Empty: a
+ * new entry needs one.
+ */
+const HC_EXEMPT: ReadonlyArray<{ match: RegExp; why: string }> = [];
+
+function failingPairs(level: "standard" | "high"): { failures: string[]; checked: number } {
+  const failures: string[] = [];
+  let checked = 0;
+  for (const mode of MODES) {
+    for (const brand of BRAND_FAMILY_NAMES) {
+      for (const neutral of NEUTRAL_FAMILY_NAMES) {
+        for (const strength of STRENGTHS) {
+          const vars = resolveSemanticColors(mode, {
+            brandRamp: getCoreFamily(brand),
+            neutralRamp: getNeutralRamp(neutral, strength),
+            contrast: level,
+          });
+          checked++;
+          for (const [fg, bgs, min] of floors(level)) {
+            const ratio = Math.min(...bgs.map((bg) => contrastRatio(vars[fg]!, vars[bg]!)));
+            const line = `${mode} ${brand}/${neutral}@${strength} ${fg} on ${bgs.join(" | ")} ${ratio.toFixed(2)}:1 < ${min}`;
+            if (ratio < min && !HC_EXEMPT.some((e) => level === "high" && e.match.test(line))) {
+              failures.push(line);
             }
           }
         }
       }
     }
+  }
+  return { failures, checked };
+}
+
+describe("semantic contrast across every brand × neutral × mode", () => {
+  it("clears every WCAG floor", () => {
+    const { failures, checked } = failingPairs("standard");
     expect(checked).toBe(
       BRAND_FAMILY_NAMES.length * NEUTRAL_FAMILY_NAMES.length * STRENGTHS.length * 2,
     );
     expect(failures, `${failures.length} failing pairs:\n${failures.join("\n")}`).toEqual([]);
+  });
+});
+
+describe("high contrast across every brand × neutral × mode", () => {
+  it("clears every high-contrast floor: 7:1 text, 4.5:1 focus and inputs, 3:1 boundaries", () => {
+    const { failures } = failingPairs("high");
+    expect(failures, `${failures.length} failing pairs:\n${failures.join("\n")}`).toEqual([]);
+  });
+
+  it("never moves the surfaces, the overlays or the curtain", () => {
+    for (const mode of MODES) {
+      const opts = { brandRamp: getCoreFamily("mars"), neutralRamp: getNeutralRamp("flint") };
+      const standard = resolveSemanticColors(mode, opts);
+      const high = resolveSemanticColors(mode, { ...opts, contrast: "high" });
+      for (const name of Object.keys(standard)) {
+        if (/--color-surface-|--color-interactive-(ui|secondary|ghost)-/.test(name)) {
+          expect(high[name], `${mode} ${name}`).toBe(standard[name]);
+        }
+      }
+    }
+  });
+
+  it("leaves standard contrast exactly as it was", () => {
+    for (const mode of MODES) {
+      const opts = { brandRamp: getCoreFamily("lime"), neutralRamp: getNeutralRamp("stone") };
+      expect(resolveSemanticColors(mode, { ...opts, contrast: "standard" })).toEqual(
+        resolveSemanticColors(mode, opts),
+      );
+      expect(resolveSemanticRefs(mode, { ...opts, contrast: "standard" })).toEqual(
+        resolveSemanticRefs(mode, opts),
+      );
+    }
   });
 });
 
@@ -106,40 +122,61 @@ describe("semantic contrast across every brand × neutral × mode", () => {
  *
  * A solid Tag draws `--color-content-light` on its status fill, so each fill
  * holds 4.5:1 under it. (Light mode's success, caution and info-secondary
- * fills are a known gap, recorded in Tag.css.) Caution's solid fill is its own
- * token, a step darker than `--color-status-caution`, because that one is also
- * drawn straight on the surfaces (Toast's warning icon and border, Avatar's
- * away dot), where a graphic needs 3:1 and the darker step would not have it.
+ * fills are a known gap, recorded in Tag.css.) Each solid fill is its own
+ * token, apart from `--color-status-*`, because that one is also drawn
+ * straight on the surfaces (Toast's icon and border, Avatar's dot), where a
+ * graphic needs 3:1. Dark caution already needs the split at standard
+ * contrast; at high contrast every status does, since the status colours
+ * walk lighter for the page while the fills walk darker for the label.
  */
 describe("status fills in dark mode", () => {
-  const SOLID_FILLS = [
-    "--color-status-success",
-    "--color-status-info",
-    "--color-status-info-secondary",
-    "--color-status-caution-solid",
-    "--color-status-error",
-  ];
+  const STATUSES = ["success", "info", "info-secondary", "caution", "error"];
 
-  it("hold 4.5:1 under the solid Tag's label, and caution 3:1 on every surface", () => {
+  it("hold 4.5:1 under the solid Tag's label, and each status 3:1 on every surface", () => {
     const failures: string[] = [];
-    for (const neutral of NEUTRAL_FAMILY_NAMES) {
-      for (const strength of STRENGTHS) {
-        const vars = resolveSemanticColors("dark", {
-          brandRamp: getCoreFamily(BRAND_FAMILY_NAMES[0]!),
-          neutralRamp: getNeutralRamp(neutral, strength),
-        });
-        for (const fill of SOLID_FILLS) {
-          const ratio = contrastRatio(vars["--color-content-light"]!, vars[fill]!);
-          if (!(ratio >= 4.5)) failures.push(`${fill} ${ratio.toFixed(2)}:1 under the label`);
-        }
-        for (const bed of BEDS) {
-          const ratio = contrastRatio(vars["--color-status-caution"]!, vars[bed]!);
-          if (!(ratio >= 3))
-            failures.push(`${neutral}@${strength} caution on ${bed} ${ratio.toFixed(2)}:1`);
+    for (const contrast of ["standard", "high"] as const) {
+      for (const neutral of NEUTRAL_FAMILY_NAMES) {
+        for (const strength of STRENGTHS) {
+          const vars = resolveSemanticColors("dark", {
+            brandRamp: getCoreFamily(BRAND_FAMILY_NAMES[0]!),
+            neutralRamp: getNeutralRamp(neutral, strength),
+            contrast,
+          });
+          const at = `${contrast} ${neutral}@${strength}`;
+          for (const s of STATUSES) {
+            const fill = `--color-status-${s}-solid`;
+            const ratio = contrastRatio(vars["--color-content-light"]!, vars[fill]!);
+            if (!(ratio >= 4.5))
+              failures.push(`${at} ${fill} ${ratio.toFixed(2)}:1 under the label`);
+          }
+          // Caution is the one that fails 3:1 at standard contrast if it moves;
+          // high contrast holds them all to it (CONTRAST_PAIRS).
+          for (const s of contrast === "high" ? STATUSES : ["caution"]) {
+            for (const bed of SURFACE_BEDS) {
+              const ratio = contrastRatio(vars[`--color-status-${s}`]!, vars[bed]!);
+              if (!(ratio >= 3)) failures.push(`${at} ${s} on ${bed} ${ratio.toFixed(2)}:1`);
+            }
+          }
         }
       }
     }
     expect(failures, failures.join("\n")).toEqual([]);
+  });
+
+  it("are their status colours at standard contrast, except caution's", () => {
+    // Nothing a theme sees changes until high contrast moves them apart.
+    for (const mode of ["light", "dark"] as const) {
+      const refs = resolveSemanticRefs(mode, {
+        brandRamp: getCoreFamily("mars"),
+        neutralRamp: getNeutralRamp("flint"),
+      });
+      for (const s of STATUSES) {
+        if (s === "caution" && mode === "dark") continue;
+        expect(refs[`--color-status-${s}-solid`], `${mode} ${s}`).toEqual(
+          refs[`--color-status-${s}`],
+        );
+      }
+    }
   });
 });
 

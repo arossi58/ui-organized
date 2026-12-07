@@ -83,13 +83,20 @@ describe("token contract", () => {
     expect(onDisk.optional).toEqual(optional);
   });
 
-  it("asks no theme for the solid caution fill, new in 6.3.0", () => {
+  it("asks no theme for the solid status fills", () => {
     // A required token is one every older theme lacks, and react-vite and the
     // CLI, at any version, refuse a theme that lacks one. Tag.css falls back to
-    // caution, so a theme from before keeps the fill it had.
-    expect(optional).toEqual({ "--color-status-caution-solid": "--color-status-caution" });
-    expect(required).toContain("--color-status-caution");
-    expect(required).not.toContain("--color-status-caution-solid");
+    // each status colour, so a theme from before keeps the fills it had.
+    const statuses = ["caution", "error", "info-secondary", "info", "success"];
+    expect(optional).toEqual(
+      Object.fromEntries(
+        statuses.map((s) => [`--color-status-${s}-solid`, `--color-status-${s}`]),
+      ),
+    );
+    for (const s of statuses) {
+      expect(required).toContain(`--color-status-${s}`);
+      expect(required).not.toContain(`--color-status-${s}-solid`);
+    }
   });
 
   it("reads exactly the hooks SECTION_HEADER_HOOKS documents, each with a fallback", () => {

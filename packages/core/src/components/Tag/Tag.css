@@ -64,38 +64,44 @@
    steps or a dark label on the light fills — not something to patch in this
    file.
 
-   Dark theme: every fill clears 4.5. Caution needed its own token to do it.
-   `--color-status-caution` (candlelight.1700, #897800) is 4.31 under the label,
-   and it is also drawn on dark surfaces (Toast's warning icon and border,
-   Avatar's away dot), where a darker step would drop under 3:1. So the solid
-   Tag reads `--color-status-caution-solid`, candlelight.1800 (#736400), 5.76.
-   The others: success 5.23, info 7.10, info-secondary 5.36, error 10.57. */
+   Dark theme: every fill clears 4.5.
+
+   Each fill reads its own `--color-status-<status>-solid` token, which falls
+   back to `--color-status-<status>`. The status colour is also drawn straight
+   onto the surface (Toast's icon and border, Avatar's dot, Progress, Meter),
+   where it needs 3:1 against the page, and a fill under a light label needs
+   the opposite: dark enough for the label. One colour can't always do both.
+   Dark caution already can't: `--color-status-caution` (candlelight.1700,
+   #897800) is 4.31 under the label, so its solid token is candlelight.1800
+   (#736400), 5.76. The other solid tokens equal their status colours (success
+   5.23, info 7.10, info-secondary 5.36, error 10.57) until something moves
+   them apart. High contrast does: it lightens a status colour that falls
+   short of 3:1 on the page, and darkens a solid fill to 7:1 under the label.
+   The fallbacks keep a theme written before the tokens existed painting the
+   fills it always did. */
 
 .tag--success {
-  background-color: var(--color-status-success);
+  background-color: var(--color-status-success-solid, var(--color-status-success));
   color: var(--color-content-light);
 }
 
 .tag--info {
-  background-color: var(--color-status-info);
+  background-color: var(--color-status-info-solid, var(--color-status-info));
   color: var(--color-content-light);
 }
 
 .tag--info-secondary {
-  background-color: var(--color-status-info-secondary);
+  background-color: var(--color-status-info-secondary-solid, var(--color-status-info-secondary));
   color: var(--color-content-light);
 }
 
-/* Its own token: dark caution is a step darker here than everywhere else
-   caution is drawn. See above. The fallback keeps a theme file written before
-   the token existed painting the fill it always did. */
 .tag--caution {
   background-color: var(--color-status-caution-solid, var(--color-status-caution));
   color: var(--color-content-light);
 }
 
 .tag--error {
-  background-color: var(--color-status-error);
+  background-color: var(--color-status-error-solid, var(--color-status-error));
   color: var(--color-content-light);
 }
 
