@@ -608,10 +608,26 @@ export class UioTableToolbar {
     this.settingsOpen.set(opening);
     // Guarded: a drawer closed again before the next render keeps its focus
     // where the close put it, on this button.
-    if (opening) {
-      this.afterRender(() => {
-        if (this.settingsOpen()) focusSettings(this.panelElement());
-      });
+    if (opening) this.afterRender(() => this.focusOpenedSettings(3));
+  }
+  /**
+   * Move focus into the drawer that just opened, and check it arrived.
+   *
+   * Once, in CI, the drawer opened and focus stayed on the Columns button: the
+   * one attempt after the render had missed, and nothing tried again. So a
+   * miss tries again on the next frame, a few times. Only while the drawer is
+   * open, and only until focus is inside it, so it never takes focus back from
+   * anywhere the reader has since moved it in the drawer.
+   */
+  private focusOpenedSettings(retries: number): void {
+    if (!this.settingsOpen()) return;
+    const panel = this.panelElement();
+    if (!panel || panel.contains(panel.ownerDocument.activeElement)) return;
+    focusSettings(panel);
+    if (retries > 0 && !panel.contains(panel.ownerDocument.activeElement)) {
+      panel.ownerDocument.defaultView?.requestAnimationFrame(() =>
+        this.focusOpenedSettings(retries - 1),
+      );
     }
   }
   protected closeSettings(): void {
