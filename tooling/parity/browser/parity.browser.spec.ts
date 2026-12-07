@@ -68,6 +68,36 @@ function windowErrors(page: Page): Promise<string[]> {
 }
 
 /**
+ * Wait for every collapsible that has just opened to finish opening.
+ *
+ * zag's collapsible content (Accordion's panels, Collapsible's, TreeView's
+ * branches) says `data-state="open"` only while it opens: a frame after it
+ * shows, zag finds no enter animation and clears it, and the next render drops
+ * the attribute. At rest an open panel has none, in all four libraries. A
+ * scenario's own waits settle on the trigger, which keeps its state, so on a
+ * slow runner the capture could land on either side of that render. CI caught
+ * Svelte's Accordion panel mid-open against React's at rest, and React's
+ * TreeView branch mid-open against Svelte's, once each.
+ *
+ * A content that is still opening is visible and says "open". Closed ones are
+ * hidden, and closing ones say "closed", so neither is waited on.
+ */
+async function collapsiblesOpened(page: Page, framework: Framework): Promise<void> {
+  try {
+    await page.waitForFunction(
+      () =>
+        [...document.querySelectorAll<HTMLElement>("[data-collapsible]")].every(
+          (el) => el.hidden || el.getAttribute("data-state") !== "open",
+        ),
+      undefined,
+      { timeout: 5_000 },
+    );
+  } catch (cause) {
+    throw new Error(`${framework}: a collapsible never finished opening`, { cause });
+  }
+}
+
+/**
  * Mount one scenario in one framework, drive its steps, and hand back the whole
  * document body.
  *
@@ -96,6 +126,7 @@ async function run(page: Page, framework: Framework, scenario: BrowserScenario):
   await recordWindowErrors(page);
 
   await mountScenario(page, framework, scenario);
+  await collapsiblesOpened(page, framework);
 
   for (const { selector, name, value } of scenario.attributes ?? []) {
     const actual = await page
