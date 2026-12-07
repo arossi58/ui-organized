@@ -19,6 +19,15 @@
  *
  * Custom themes built in the builder app export their own `[data-theme="…"]`
  * block; once that CSS is loaded, `setTheme("my-theme")` activates it.
+ *
+ * A theme with mode groups (brands, densities) switches each group the same
+ * way, by its own attribute: `setMode("brand", "globex")` sets
+ * `data-brand="globex"`. The colour group is `theme`, so `setTheme` is
+ * `setMode("theme", …)` plus following the OS.
+ *
+ *   initModes();                         // stored choices for every other group
+ *   setMode("density", "mobile");        // and remember it
+ *   setMode("density", null);            // forget it: the stylesheet decides
  */
 
 /** Built-in themes shipped in variables.css. Custom themes extend this at runtime. */
@@ -40,8 +49,33 @@ export interface InitThemeOptions {
   fallback?: BuiltInTheme;
 }
 
+const COLOR_GROUP = "theme";
 const ATTR = "data-theme";
 const STORAGE_KEY = "ds-theme";
+const MODE_KEY_PREFIX = "ds-mode:";
+const GROUP_ID = /^[a-z][a-z0-9-]*$/;
+
+/** Where a group's choice is remembered: `ds-theme` for colour, as always, else `ds-mode:<group>`. */
+function storageKey(group: string): string {
+  return group === COLOR_GROUP ? STORAGE_KEY : `${MODE_KEY_PREFIX}${group}`;
+}
+
+function checkGroup(group: string): void {
+  if (!GROUP_ID.test(group)) {
+    throw new TypeError(
+      `"${group}" isn't a mode group id: lower-case letters, digits and hyphens, starting with a letter`,
+    );
+  }
+}
+
+function store(key: string, value: string | null): void {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch {
+    /* storage unavailable (private mode / SSR): the attribute is still set */
+  }
+}
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 const LIGHT_QUERY = "(prefers-color-scheme: light)";
 
@@ -103,6 +137,55 @@ export function getTheme(): ThemeName {
   return (rootEl()?.getAttribute(ATTR) as ThemeName) ?? DEFAULT_THEME;
 }
 
+/** The mode a group is set to on <html>, or `null` when the page doesn't set one. */
+export function getMode(group: string): string | null {
+  checkGroup(group);
+  return rootEl()?.getAttribute(`data-${group}`) ?? null;
+}
+
+/**
+ * Set a group's mode on <html> and remember the choice: `data-<group>`.
+ * `null` removes the attribute and forgets the choice, so the stylesheet
+ * decides: its default mode, or the mode a media query picks
+ * (`(pointer: coarse)` for a mobile density), with no script listening. For the
+ * colour group it also stops `setTheme("system")` following the OS.
+ * No-op outside the browser (SSR-safe).
+ */
+export function setMode(group: string, mode: string | null): void {
+  checkGroup(group);
+  const root = rootEl();
+  if (!root) return;
+  if (group === COLOR_GROUP) stopFollowing();
+  if (mode === null) root.removeAttribute(`data-${group}`);
+  else root.setAttribute(`data-${group}`, mode);
+  store(storageKey(group), mode);
+}
+
+/**
+ * Restore every remembered mode choice except colour (which `initTheme`
+ * restores, following the OS when there is none). Returns what it applied,
+ * by group. Call it as early as `initTheme`, to avoid a flash of the default.
+ */
+export function initModes(): Record<string, string> {
+  const applied: Record<string, string> = {};
+  const root = rootEl();
+  if (!root) return applied;
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key?.startsWith(MODE_KEY_PREFIX)) continue;
+      const group = key.slice(MODE_KEY_PREFIX.length);
+      const mode = localStorage.getItem(key);
+      if (!GROUP_ID.test(group) || group === COLOR_GROUP || !mode) continue;
+      root.setAttribute(`data-${group}`, mode);
+      applied[group] = mode;
+    }
+  } catch {
+    /* storage unavailable: nothing to restore */
+  }
+  return applied;
+}
+
 /**
  * Apply a theme and remember the choice. `"system"` forgets any stored choice
  * and follows the OS preference from then on. No-op outside the browser (SSR-safe).
@@ -110,21 +193,11 @@ export function getTheme(): ThemeName {
 export function setTheme(theme: ThemePreference): void {
   if (!rootEl()) return;
   if (theme === "system") {
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      /* storage unavailable — following the OS still works */
-    }
+    store(STORAGE_KEY, null);
     followSystem(lastFallback);
     return;
   }
-  stopFollowing();
-  applyAttr(theme);
-  try {
-    localStorage.setItem(STORAGE_KEY, theme);
-  } catch {
-    /* storage unavailable (private mode / SSR) — attribute is still set */
-  }
+  setMode(COLOR_GROUP, theme);
 }
 
 /** Flip between the two built-in themes. Returns the newly-applied theme. */
