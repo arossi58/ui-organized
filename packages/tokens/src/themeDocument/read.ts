@@ -590,7 +590,20 @@ export function selectGroups(
     const requested = defaults[group.id];
     const def =
       requested ?? (modes.some((m) => m.id === group.default) ? group.default : modes[0]!.id);
-    return { ...group, default: def, modes };
+    // A mode made the default drops its media query: with no attribute set the
+    // page gets it anyway. Kept, it would turn "Light/Dark following the OS,
+    // now defaulting to dark" into a format-2 theme for no change in output.
+    if (requested === undefined || requested === group.default)
+      return { ...group, default: def, modes };
+    return {
+      ...group,
+      default: def,
+      modes: modes.map((m) => {
+        if (m.id !== def || !m.media) return m;
+        const { media: _, ...rest } = m;
+        return rest;
+      }),
+    };
   });
 }
 

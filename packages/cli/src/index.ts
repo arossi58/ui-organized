@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { commit, describeWrite, planApply } from "./apply.js";
 import {
   BundleError,
@@ -20,7 +20,10 @@ import {
   type Finding,
 } from "./checks.js";
 import { commitInit, describePin, InitError, planInit } from "./init.js";
+import { MergeUsageError, runMerge } from "./merge.js";
+import { ModeArgError, prepareTheme, type PreparedTheme } from "./modes.js";
 import { nextSteps } from "./next-steps.js";
+import { bold, dim, report, yellow } from "./output.js";
 import { display, FRAMEWORKS, inspectProject, LABELS, LIBRARIES, type Framework } from "./project.js";
 
 /**
@@ -38,12 +41,20 @@ const USAGE = `uiorg — UI Organized command line
 Usage
   uiorg theme <bundle>          Apply a theme bundle (.zip, or an unzipped folder)
   uiorg theme <bundle> --check  Report only; write nothing
+  uiorg theme merge <a> <b> [<c> …] --group <id>
+                                Merge themes into one, each a mode of a new group
   uiorg init                    Set up AI agents: rules plus the MCP server
   uiorg init --check            Report only; write nothing
 
 Options
   --out <dir>     Where to write, relative to the project. Default: beside an
                   existing theme.css, else src/styles/
+  --modes <list>  (theme) Keep only these modes, as group:mode, comma-separated:
+                  --modes brand:acme,theme:light,dark. A group not named keeps
+                  every mode; a mode id only one group has needs no group:
+  --default <list>
+                  (theme) Each group's default mode, the one a page gets
+                  without the attribute: --default brand:globex,theme:dark
   --dry-run       Alias for --check
   --force         (theme) Apply despite blocking findings or uncommitted
                   changes. Exits 1 anyway when a check blocked
@@ -55,10 +66,22 @@ Options
   -h, --help      Show this
   -v, --version   Show the version
 
+Merge options
+  --group <id>    The new group's id, which names its attribute: brand gives
+                  data-brand. Required
+  --group-name <name>
+                  Its display name. Default: the id, capitalised
+  --names <list>  One name per theme, in order: --names Acme,Globex. Each mode's
+                  id is its name in lower case. Default: each theme's own name
+  --out <dir>     The folder to write. Default: ./<ids>-theme
+  --force         Write into a folder that isn't empty
+
 Examples
   npx @ui-organized/cli theme ~/Downloads/my-theme.zip
   npx @ui-organized/cli theme ./my-theme --dry-run
   npx @ui-organized/cli theme ~/Downloads/my-theme.zip --out src/theme
+  npx @ui-organized/cli theme merge acme-theme.zip globex-theme.zip --group brand
+  npx @ui-organized/cli theme ./acme-globex-theme --default brand:globex
   npx @ui-organized/cli init
 `;
 
@@ -84,6 +107,8 @@ function version(): string {
 interface Options {
   bundle?: string;
   out?: string;
+  modes: string[];
+  defaults: string[];
   check: boolean;
   force: boolean;
   offline: boolean;
@@ -116,6 +141,26 @@ export async function run(argv: string[]): Promise<number> {
     return 2;
   }
 
+  if (rest[0] === "merge") {
+    // A bundle folder that happens to be called merge: without --group, that is
+    // the likelier meaning, and merge would only fail on the missing option.
+    if (existsSync("merge") && !rest.includes("--group")) {
+      process.stderr.write(
+        `"merge" is both a command and a path here. To apply the bundle at ./merge, run:\n` +
+          `  uiorg theme ./merge\n` +
+          `To merge themes, pass --group.\n`,
+      );
+      return 2;
+    }
+    try {
+      return await runMerge(rest.slice(1));
+    } catch (error) {
+      if (!(error instanceof MergeUsageError)) throw error;
+      process.stderr.write(`${error.message}\n\n${USAGE}`);
+      return 2;
+    }
+  }
+
   let options: Options;
   try {
     options = parseOptions(rest);
@@ -140,7 +185,14 @@ function valueAfter(args: string[], i: number, name: string): string {
 }
 
 function parseOptions(args: string[]): Options {
-  const options: Options = { check: false, force: false, offline: false, cwd: process.cwd() };
+  const options: Options = {
+    modes: [],
+    defaults: [],
+    check: false,
+    force: false,
+    offline: false,
+    cwd: process.cwd(),
+  };
 
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!;
@@ -150,6 +202,8 @@ function parseOptions(args: string[]): Options {
     else if (arg === "--force") options.force = true;
     else if (arg === "--offline") options.offline = true;
     else if (arg === "--out") options.out = takeValue("--out");
+    else if (arg === "--modes") options.modes.push(takeValue("--modes"));
+    else if (arg === "--default") options.defaults.push(takeValue("--default"));
     else if (arg === "--cwd") options.cwd = takeValue("--cwd");
     else if (arg === "--framework") options.framework = frameworkOption(takeValue("--framework"));
     else if (arg.startsWith("-")) throw new Error(`Unknown option "${arg}".`);
@@ -219,16 +273,23 @@ function runInit(args: string[]): number {
 }
 
 async function applyTheme(options: Options): Promise<number> {
-  let bundle;
+  let prepared: PreparedTheme;
   try {
-    bundle = loadBundle(options.bundle!);
+    // --modes and --default rebuild theme.css from theme.json before anything
+    // else looks at it, so every check reads the stylesheet that will land.
+    prepared = prepareTheme(loadBundle(options.bundle!), options);
   } catch (error) {
+    if (error instanceof ModeArgError) {
+      process.stderr.write(`${error.message}\n`);
+      return 2;
+    }
     if (error instanceof BundleError) {
       process.stderr.write(`✗ ${error.message}\n`);
       return 1;
     }
     throw error;
   }
+  const { bundle, model } = prepared;
 
   // The bundle is loaded first so detection can be told to ignore it: an
   // unzipped bundle inside the project has a theme.css of its own, and it is
@@ -251,7 +312,8 @@ async function applyTheme(options: Options): Promise<number> {
   // identically — and a failing theme is reported before it lands on disk.
   const findings: Finding[] = [
     ...target.findings,
-    ...checkTokenCoverage(bundle, project, framework),
+    ...prepared.findings,
+    ...checkTokenCoverage(bundle, project, framework, prepared.exact ? model : undefined),
     ...checkInverseTone(bundle),
     ...checkFontsPresent(bundle, fonts),
     ...(await checkFontWeights(fonts, { offline: options.offline })),
@@ -313,40 +375,12 @@ async function applyTheme(options: Options): Promise<number> {
     ...(plan.iconsTsPath ? { iconsTsPath: plan.iconsTsPath } : {}),
     ...(icons ? { icons } : {}),
     fonts,
+    ...(model?.version === 2 ? { modes: model.groups } : {}),
   });
   process.stdout.write(`\n${bold("Next")} ${dim(`(${LABELS[framework]})`)}\n`);
   steps.forEach((step, i) => process.stdout.write(`  ${i + 1}. ${step}\n`));
   process.stdout.write("\n");
   return blocking.length > 0 ? 1 : 0;
-}
-
-// ─── Output ──────────────────────────────────────────────────────────────────
-
-const useColor = process.stdout.isTTY && !process.env.NO_COLOR;
-const bold = (s: string): string => (useColor ? `\u001b[1m${s}\u001b[0m` : s);
-const dim = (s: string): string => (useColor ? `\u001b[2m${s}\u001b[0m` : s);
-const red = (s: string): string => (useColor ? `\u001b[31m${s}\u001b[0m` : s);
-const yellow = (s: string): string => (useColor ? `\u001b[33m${s}\u001b[0m` : s);
-const green = (s: string): string => (useColor ? `\u001b[32m${s}\u001b[0m` : s);
-
-const MARKS: Record<Finding["severity"], string> = {
-  error: red("✗"),
-  warning: yellow("!"),
-  pass: green("✓"),
-  // Context, not a result: only a check that ran and passed wears a tick.
-  info: dim("·"),
-};
-
-function report(findings: Finding[]): void {
-  for (const finding of findings) {
-    process.stdout.write(`${MARKS[finding.severity]} ${finding.title}\n`);
-    if (finding.detail) {
-      for (const line of finding.detail.split("\n")) {
-        process.stdout.write(line ? `    ${dim(line)}\n` : "\n");
-      }
-    }
-  }
-  if (findings.length > 0) process.stdout.write("\n");
 }
 
 /**

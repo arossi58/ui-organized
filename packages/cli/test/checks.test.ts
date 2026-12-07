@@ -20,6 +20,7 @@ import {
 } from "../src/checks.js";
 import { normaliseIcons, planApply } from "../src/apply.js";
 import { inspectProject } from "../src/project.js";
+import type { ThemeModel } from "@ui-organized/tokens/theme-document";
 
 /**
  * The checks are the reason the command exists, so they are tested against the
@@ -150,6 +151,44 @@ describe("token coverage", () => {
     withContract(["--color-surface-primary"]);
     const bundle = loadBundle(bundleDir({ "theme.css": THEME }));
     expect(checkTokenCoverage(bundle, inspectProject(dir))[0]!.severity).toBe("pass");
+  });
+
+  it("names the combinations a theme's modes leave a token out of", () => {
+    // The theme.json reader refuses a ragged document, so this is built by hand:
+    // the check must stay right if a reader ever lets one through.
+    withContract(["--color-surface-primary", "--space-01"]);
+    const bundle = loadBundle(bundleDir({ "theme.css": THEME }));
+    const groups: ThemeModel["groups"] = [
+      {
+        id: "theme",
+        name: "Color",
+        kind: "color",
+        default: "light",
+        modes: [
+          { id: "light", name: "Light", scheme: "light" },
+          { id: "dark", name: "Dark", scheme: "dark" },
+        ],
+      },
+    ];
+    const none = { "": {} };
+    const model: ThemeModel = {
+      name: "Ragged",
+      version: 1,
+      groups,
+      deps: { color: ["theme"], type: [], spacing: [], "border-radius": [], component: [], dimension: [] },
+      vars: {
+        color: { light: { "--color-surface-primary": "#fff" }, dark: {} },
+        type: none,
+        spacing: { "": { "--space-01": "4px" } },
+        "border-radius": none,
+        component: none,
+        dimension: none,
+      },
+    };
+    const [finding] = checkTokenCoverage(bundle, inspectProject(dir), "react", model);
+    expect(finding!.severity).toBe("error");
+    expect(finding!.title).toContain("in 1 of its 2 mode combinations");
+    expect(finding!.detail).toContain("Dark: --color-surface-primary");
   });
 
   it("says so rather than passing when the library isn't installed", () => {

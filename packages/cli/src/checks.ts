@@ -1,5 +1,12 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
+import {
+  combinationCount,
+  combinations,
+  comboName,
+  missingPerCombination,
+  type ThemeModel,
+} from "@ui-organized/tokens/theme-document";
 import { declaredTokens, namedFontFamilies, type Bundle, type BundleFont, type IconSettings } from "./bundle.js";
 import {
   display,
@@ -138,7 +145,12 @@ export function checkIconAdapter(framework: Framework, icons: IconSettings | und
  * report had a sidebar silently collapse and every portalled overlay lose its
  * stacking order.
  */
-export function checkTokenCoverage(bundle: Bundle, project: Project, framework: Framework = "react"): Finding[] {
+export function checkTokenCoverage(
+  bundle: Bundle,
+  project: Project,
+  framework: Framework = "react",
+  model?: ThemeModel,
+): Finding[] {
   const contract = readContract(project, framework);
   if (!contract) {
     return [
@@ -152,6 +164,8 @@ export function checkTokenCoverage(bundle: Bundle, project: Project, framework: 
     ];
   }
 
+  if (model) return coveragePerCombination(model, contract.tokens);
+
   const declared = declaredTokens(bundle.files.get("theme.css")!);
   const missing = contract.tokens.filter((token) => !declared.has(token));
   if (missing.length === 0) {
@@ -163,15 +177,49 @@ export function checkTokenCoverage(bundle: Bundle, project: Project, framework: 
       },
     ];
   }
+  return [missingFinding(missing)];
+}
 
+const MISSING_ADVICE =
+  "Components reference these, so they will fall back to whatever the cascade provides — " +
+  "usually nothing. Re-export the theme from a current Theme Builder, or add them by hand.";
+
+function missingFinding(missing: string[]): Finding {
+  return {
+    severity: "error",
+    title: `Theme is missing ${missing.length} custom ${missing.length === 1 ? "property" : "properties"} the components read`,
+    detail: `${missing.join(", ")}\n\n${MISSING_ADVICE}`,
+  };
+}
+
+/**
+ * Coverage for each combination of modes, read from theme.json.
+ *
+ * Checking theme.css as a whole passes a theme whose dark mode lacks a token
+ * its light mode declares, and that token then renders in light on a dark
+ * page. Only used when theme.css is exactly what theme.json describes.
+ */
+function coveragePerCombination(model: ThemeModel, tokens: string[]): Finding[] {
+  const count = combinationCount(model);
+  const gaps = missingPerCombination(model, tokens);
+  if (gaps.length === 0) {
+    const ids = model.groups.map((g) => g.id);
+    const names = combinations(model.groups).map((s) => comboName(model.groups, ids, s));
+    const where =
+      count === 1 ? "" : count === 2 ? ` in both ${names[0]} and ${names[1]}` : ` in all ${count} mode combinations`;
+    return [{ severity: "pass", title: `Theme covers all ${tokens.length} required tokens${where}`, detail: "" }];
+  }
+
+  // Missing the same everywhere: say it once, as for a theme without modes.
+  const first = gaps[0]!.missing.join("|");
+  if (gaps.length === count && gaps.every((g) => g.missing.join("|") === first)) {
+    return [missingFinding(gaps[0]!.missing)];
+  }
   return [
     {
       severity: "error",
-      title: `Theme is missing ${missing.length} custom ${missing.length === 1 ? "property" : "properties"} the components read`,
-      detail:
-        `${missing.join(", ")}\n\n` +
-        "Components reference these, so they will fall back to whatever the cascade provides — " +
-        "usually nothing. Re-export the theme from a current Theme Builder, or add them by hand.",
+      title: `Theme is missing custom properties the components read in ${gaps.length} of its ${count} mode combinations`,
+      detail: `${gaps.map((g) => `${g.name}: ${g.missing.join(", ")}`).join("\n")}\n\n${MISSING_ADVICE}`,
     },
   ];
 }
@@ -202,8 +250,8 @@ function readContract(project: Project, framework: Framework): Contract | undefi
 // ─── 1b. Inverse sections ────────────────────────────────────────────────────
 
 /**
- * Written out rather than imported: the CLI doesn't depend on
- * `@ui-organized/tokens`, where `INVERSE_TONE` lives.
+ * Written out rather than imported: `INVERSE_TONE` is in `@ui-organized/tokens`'
+ * main entry, and only its DOM-free `theme-document` entry is bundled in.
  */
 const INVERSE_TONE = '[data-tone="inverse"]';
 
@@ -252,7 +300,7 @@ export function checkFontsPresent(bundle: Bundle, fonts: BundleFont[]): Finding[
     return [
       {
         severity: "pass",
-        title: `Fonts declared for ${named.join(" and ")}`,
+        title: `Fonts declared for ${listed(named)}`,
         detail: "",
       },
     ];
@@ -268,6 +316,11 @@ export function checkFontsPresent(bundle: Bundle, fonts: BundleFont[]): Finding[
         "Re-export from a current Theme Builder to get fonts.ts.",
     },
   ];
+}
+
+/** `a`, `a and b`, `a, b and c`. */
+function listed(items: string[]): string {
+  return items.length < 3 ? items.join(" and ") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 }
 
 // ─── 3. Weights a family doesn't actually ship ───────────────────────────────

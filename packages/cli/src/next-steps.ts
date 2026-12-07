@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { modeSwitchSnippet, type ModeGroup } from "@ui-organized/tokens/theme-document";
 import type { BundleFont, IconSettings } from "./bundle.js";
 import {
   display,
@@ -37,12 +38,28 @@ export interface StepsInput {
   iconsTsPath?: string;
   icons?: IconSettings;
   fonts: BundleFont[];
+  /**
+   * The theme's mode groups, when it has more than Light and Dark. A
+   * Light/Dark theme gets `modeStep`'s data-theme pin instead.
+   */
+  modes?: readonly ModeGroup[];
 }
 
 /** One string per step: a sentence, then code indented six spaces. */
 export function nextSteps(input: StepsInput): string[] {
-  const { project, framework, icons, fonts } = input;
-  const steps = [stylesheetStep(input), modeStep(input)];
+  const { project, framework, icons, fonts, modes } = input;
+  // A theme with mode groups gets one attribute per group below, data-theme
+  // (the colour group) among them, in place of the Light/Dark pin.
+  const steps = [stylesheetStep(input), ...(modes ? [] : [modeStep(input)])];
+
+  if (modes) {
+    const { html, js } = modeSwitchSnippet(modes);
+    steps.push(
+      `Pick the modes with one attribute per group, on <html> or on any element for that part of the page.\n` +
+        `    Without one, a group takes its default:\n` +
+        code([...html.split("\n").slice(1), "", ...js.split("\n")]),
+    );
+  }
 
   const pkg = icons ? SETUP[framework].iconPackages[icons.library as IconLibrary] : undefined;
   // No adapter for the theme's set: a warning above says so, and a step here
