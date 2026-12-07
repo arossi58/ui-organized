@@ -4,6 +4,10 @@
       "$type": "color",
       "$value": "{lima.1700}"
     },
+    "success-solid": {
+      "$type": "color",
+      "$value": "{lima.1700}"
+    },
     "success-bg": {
       "$type": "color",
       "$value": "{lima.2000}"
@@ -16,6 +20,10 @@
       "$type": "color",
       "$value": "{cerulean.1400}"
     },
+    "info-solid": {
+      "$type": "color",
+      "$value": "{cerulean.1400}"
+    },
     "info-bg": {
       "$type": "color",
       "$value": "{cerulean.2000}"
@@ -25,6 +33,10 @@
       "$value": "{cerulean.300}"
     },
     "info-secondary": {
+      "$type": "color",
+      "$value": "{caribbean.1700}"
+    },
+    "info-secondary-solid": {
       "$type": "color",
       "$value": "{caribbean.1700}"
     },
@@ -65,6 +77,10 @@
       "$value": "{cerise.500}"
     },
     "error": {
+      "$type": "color",
+      "$value": "{crimson.1700}"
+    },
+    "error-solid": {
       "$type": "color",
       "$value": "{crimson.1700}"
     },

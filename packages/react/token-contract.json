@@ -160,6 +160,10 @@
     "--section-header-title-line-height"
   ],
   "optional": {
-    "--color-status-caution-solid": "--color-status-caution"
+    "--color-status-caution-solid": "--color-status-caution",
+    "--color-status-error-solid": "--color-status-error",
+    "--color-status-info-secondary-solid": "--color-status-info-secondary",
+    "--color-status-info-solid": "--color-status-info",
+    "--color-status-success-solid": "--color-status-success"
   }
 }

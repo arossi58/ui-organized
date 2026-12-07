@@ -122,40 +122,61 @@ describe("high contrast across every brand × neutral × mode", () => {
  *
  * A solid Tag draws `--color-content-light` on its status fill, so each fill
  * holds 4.5:1 under it. (Light mode's success, caution and info-secondary
- * fills are a known gap, recorded in Tag.css.) Caution's solid fill is its own
- * token, a step darker than `--color-status-caution`, because that one is also
- * drawn straight on the surfaces (Toast's warning icon and border, Avatar's
- * away dot), where a graphic needs 3:1 and the darker step would not have it.
+ * fills are a known gap, recorded in Tag.css.) Each solid fill is its own
+ * token, apart from `--color-status-*`, because that one is also drawn
+ * straight on the surfaces (Toast's icon and border, Avatar's dot), where a
+ * graphic needs 3:1. Dark caution already needs the split at standard
+ * contrast; at high contrast every status does, since the status colours
+ * walk lighter for the page while the fills walk darker for the label.
  */
 describe("status fills in dark mode", () => {
-  const SOLID_FILLS = [
-    "--color-status-success",
-    "--color-status-info",
-    "--color-status-info-secondary",
-    "--color-status-caution-solid",
-    "--color-status-error",
-  ];
+  const STATUSES = ["success", "info", "info-secondary", "caution", "error"];
 
-  it("hold 4.5:1 under the solid Tag's label, and caution 3:1 on every surface", () => {
+  it("hold 4.5:1 under the solid Tag's label, and each status 3:1 on every surface", () => {
     const failures: string[] = [];
-    for (const neutral of NEUTRAL_FAMILY_NAMES) {
-      for (const strength of STRENGTHS) {
-        const vars = resolveSemanticColors("dark", {
-          brandRamp: getCoreFamily(BRAND_FAMILY_NAMES[0]!),
-          neutralRamp: getNeutralRamp(neutral, strength),
-        });
-        for (const fill of SOLID_FILLS) {
-          const ratio = contrastRatio(vars["--color-content-light"]!, vars[fill]!);
-          if (!(ratio >= 4.5)) failures.push(`${fill} ${ratio.toFixed(2)}:1 under the label`);
-        }
-        for (const bed of SURFACE_BEDS) {
-          const ratio = contrastRatio(vars["--color-status-caution"]!, vars[bed]!);
-          if (!(ratio >= 3))
-            failures.push(`${neutral}@${strength} caution on ${bed} ${ratio.toFixed(2)}:1`);
+    for (const contrast of ["standard", "high"] as const) {
+      for (const neutral of NEUTRAL_FAMILY_NAMES) {
+        for (const strength of STRENGTHS) {
+          const vars = resolveSemanticColors("dark", {
+            brandRamp: getCoreFamily(BRAND_FAMILY_NAMES[0]!),
+            neutralRamp: getNeutralRamp(neutral, strength),
+            contrast,
+          });
+          const at = `${contrast} ${neutral}@${strength}`;
+          for (const s of STATUSES) {
+            const fill = `--color-status-${s}-solid`;
+            const ratio = contrastRatio(vars["--color-content-light"]!, vars[fill]!);
+            if (!(ratio >= 4.5))
+              failures.push(`${at} ${fill} ${ratio.toFixed(2)}:1 under the label`);
+          }
+          // Caution is the one that fails 3:1 at standard contrast if it moves;
+          // high contrast holds them all to it (CONTRAST_PAIRS).
+          for (const s of contrast === "high" ? STATUSES : ["caution"]) {
+            for (const bed of SURFACE_BEDS) {
+              const ratio = contrastRatio(vars[`--color-status-${s}`]!, vars[bed]!);
+              if (!(ratio >= 3)) failures.push(`${at} ${s} on ${bed} ${ratio.toFixed(2)}:1`);
+            }
+          }
         }
       }
     }
     expect(failures, failures.join("\n")).toEqual([]);
+  });
+
+  it("are their status colours at standard contrast, except caution's", () => {
+    // Nothing a theme sees changes until high contrast moves them apart.
+    for (const mode of ["light", "dark"] as const) {
+      const refs = resolveSemanticRefs(mode, {
+        brandRamp: getCoreFamily("mars"),
+        neutralRamp: getNeutralRamp("flint"),
+      });
+      for (const s of STATUSES) {
+        if (s === "caution" && mode === "dark") continue;
+        expect(refs[`--color-status-${s}-solid`], `${mode} ${s}`).toEqual(
+          refs[`--color-status-${s}`],
+        );
+      }
+    }
   });
 });
 

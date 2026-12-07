@@ -40,6 +40,8 @@ const AAA = 7;
 const NON_TEXT = 3;
 
 const status = ["success", "info", "info-secondary", "caution", "warning", "error"] as const;
+/** The statuses a solid Tag comes in; warning has none. */
+const solid = ["success", "info", "info-secondary", "caution", "error"] as const;
 
 export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   // Body text, on the hardest of the three surfaces: `surface-secondary` in both
@@ -120,6 +122,22 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
       standard: null,
       high: AAA,
       walk: "fg",
+    }),
+  ),
+  // The solid status fills under a solid Tag's light label (Tag.css). Each is
+  // its own token because the status colour beside it walks the other way: on
+  // a dark page high contrast lightens `--color-status-*` for its 3:1 below,
+  // and the label on it fell to 4.07:1. Standard contrast leaves these to the
+  // design: light mode's success, caution and info-secondary fills are a known
+  // gap there (Tag.css), and dark mode's are held to 4.5:1 in
+  // semanticContrast.test.ts.
+  ...solid.map(
+    (s): ContrastPair => ({
+      fg: "--color-content-light",
+      bgs: [`--color-status-${s}-solid`],
+      standard: null,
+      high: AAA,
+      walk: "bg",
     }),
   ),
   // Boundaries. `--color-border-primary` draws decorative dividers (cards, tabs,

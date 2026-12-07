@@ -2488,6 +2488,10 @@
           "$type": "color",
           "$value": "{primitive.color.lima.1500}"
         },
+        "success-solid": {
+          "$type": "color",
+          "$value": "{primitive.color.lima.1500}"
+        },
         "success-bg": {
           "$type": "color",
           "$value": "{primitive.color.lima.600}"
@@ -2500,6 +2504,10 @@
           "$type": "color",
           "$value": "{primitive.color.cerulean.1500}"
         },
+        "info-solid": {
+          "$type": "color",
+          "$value": "{primitive.color.cerulean.1500}"
+        },
         "info-bg": {
           "$type": "color",
           "$value": "{primitive.color.cerulean.600}"
@@ -2509,6 +2517,10 @@
           "$value": "{primitive.color.cerulean.2100}"
         },
         "info-secondary": {
+          "$type": "color",
+          "$value": "{primitive.color.caribbean.1500}"
+        },
+        "info-secondary-solid": {
           "$type": "color",
           "$value": "{primitive.color.caribbean.1500}"
         },
@@ -2549,6 +2561,10 @@
           "$value": "{primitive.color.cerise.2100}"
         },
         "error": {
+          "$type": "color",
+          "$value": "{primitive.color.crimson.1500}"
+        },
+        "error-solid": {
           "$type": "color",
           "$value": "{primitive.color.crimson.1500}"
         },
@@ -2854,6 +2870,10 @@
           "$type": "color",
           "$value": "{primitive.color.lima.1700}"
         },
+        "success-solid": {
+          "$type": "color",
+          "$value": "{primitive.color.lima.1700}"
+        },
         "success-bg": {
           "$type": "color",
           "$value": "{primitive.color.lima.2000}"
@@ -2866,6 +2886,10 @@
           "$type": "color",
           "$value": "{primitive.color.cerulean.1400}"
         },
+        "info-solid": {
+          "$type": "color",
+          "$value": "{primitive.color.cerulean.1400}"
+        },
         "info-bg": {
           "$type": "color",
           "$value": "{primitive.color.cerulean.2000}"
@@ -2875,6 +2899,10 @@
           "$value": "{primitive.color.cerulean.300}"
         },
         "info-secondary": {
+          "$type": "color",
+          "$value": "{primitive.color.caribbean.1700}"
+        },
+        "info-secondary-solid": {
           "$type": "color",
           "$value": "{primitive.color.caribbean.1700}"
         },
@@ -2915,6 +2943,10 @@
           "$value": "{primitive.color.cerise.500}"
         },
         "error": {
+          "$type": "color",
+          "$value": "{primitive.color.crimson.1700}"
+        },
+        "error-solid": {
           "$type": "color",
           "$value": "{primitive.color.crimson.1700}"
         },
