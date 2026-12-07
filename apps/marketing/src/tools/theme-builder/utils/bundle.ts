@@ -11,7 +11,15 @@
  * `bundleFileName`, so importing it here would make a cycle.
  */
 
-import { CSS_FILENAME } from "./buildCss";
+/**
+ * The stylesheet's name inside the zip.
+ *
+ * Deliberately fixed rather than slugified from the theme name: every snippet in
+ * the bundle README, the export panel and the docs says `theme.css`, and a file
+ * that arrives called `kitchen-sink-teal.css` makes all of them wrong. The zip
+ * itself still carries the theme's name.
+ */
+export const CSS_FILENAME = "theme.css";
 
 export const BUNDLE_FILES = [
   { name: "theme.json", description: "DTCG design tokens, the canonical config (code and Figma)." },
