@@ -1,12 +1,20 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
-import { SegmentedControl } from "@ui-organized/react";
+import { SegmentedControl, Select } from "@ui-organized/react";
+import {
+  COLOR_GROUP_ID,
+  canonicalGroups,
+  type ModeGroup,
+} from "@ui-organized/tokens/theme-document";
 import { useBuilderStore, type ActivePanel } from "./state/themeState";
 import { ColorPanel } from "./panels/ColorPanel";
 import { TypographyPanel } from "./panels/TypographyPanel";
 import { SizingPanel } from "./panels/SizingPanel";
 import { IconsPanel } from "./panels/IconsPanel";
 import { ExportPanel } from "./panels/ExportPanel";
+import { ModesPanel } from "./panels/ModesPanel";
+import { ScopeBar } from "./panels/ScopeBar";
+import { useModesUi } from "./modesUi";
 import { PreviewContainer } from "./preview/PreviewContainer";
 import { VisionFilterDefs, VisionFilterMenu } from "../../docs/a11y/VisionFilters";
 import "./builder.css";
@@ -27,6 +35,7 @@ function PanelContent({ active }: { active: ActivePanel }) {
     case "sizing":     return <SizingPanel />;
     case "icons":      return <IconsPanel />;
     case "export":     return <ExportPanel />;
+    case "modes":      return <ModesPanel />;
   }
 }
 
@@ -51,10 +60,58 @@ function PreviewModeSwitch() {
   );
 }
 
+/** Whether a colour group is just Light and Dark, which the Sun/Moon switch covers. */
+function isLightDarkGroup(group: ModeGroup): boolean {
+  return (
+    group.modes.length === 2 &&
+    group.modes.every((m) => (m.contrast ?? "standard") === "standard") &&
+    group.modes.some((m) => m.scheme === "light") &&
+    group.modes.some((m) => m.scheme === "dark")
+  );
+}
+
+/**
+ * The combination the preview shows: a picker per group. Light and Dark keep
+ * their Sun/Moon switch; any other set of modes gets a menu.
+ */
+function PreviewModes() {
+  const modeGroups = useBuilderStore((s) => s.modeGroups);
+  const previewSelection = useBuilderStore((s) => s.previewSelection);
+  const setPreviewSelection = useBuilderStore((s) => s.setPreviewSelection);
+  const [portalEl, setPortalEl] = useState<HTMLDivElement | null>(null);
+
+  return (
+    <div className={styles.previewModes} ref={setPortalEl}>
+      {canonicalGroups(modeGroups).map((group) =>
+        group.id === COLOR_GROUP_ID && isLightDarkGroup(group) ? (
+          <PreviewModeSwitch key={group.id} />
+        ) : (
+          <Select
+            key={group.id}
+            size="sm"
+            variant="ghost"
+            label={`Preview ${group.name}`}
+            value={previewSelection[group.id] ?? group.default}
+            options={group.modes.map((m) => ({ value: m.id, label: m.name }))}
+            portalContainer={portalEl}
+            onValueChange={(v) => setPreviewSelection({ [group.id]: v })}
+          />
+        ),
+      )}
+    </div>
+  );
+}
+
 export default function ThemeBuilder() {
   const activePanel = useBuilderStore((s) => s.activePanel);
   const setActivePanel = useBuilderStore((s) => s.setActivePanel);
   const [vision, setVision] = useState<string | null>(null);
+  const modesUi = useModesUi();
+
+  // Without mode controls there is no Modes section to stay on.
+  useEffect(() => {
+    if (!modesUi && activePanel === "modes") setActivePanel("color");
+  }, [modesUi, activePanel, setActivePanel]);
 
   return (
     <div className={`${styles.layout} theme-builder-tool`}>
@@ -73,6 +130,8 @@ export default function ThemeBuilder() {
           />
         </div>
 
+        {modesUi && <ScopeBar />}
+
         <div className={styles.panelContent}>
           <PanelContent active={activePanel} />
         </div>
@@ -80,8 +139,8 @@ export default function ThemeBuilder() {
         {/* How the preview is drawn, not what the theme is, so it sits apart
             from the sections and stays put while they change. */}
         <div className={styles.controlsFooter}>
-          <VisionFilterMenu value={vision} onChange={setVision} />
-          <PreviewModeSwitch />
+          <VisionFilterMenu className={styles.visionMenu} value={vision} onChange={setVision} />
+          {modesUi ? <PreviewModes /> : <PreviewModeSwitch />}
         </div>
       </aside>
 

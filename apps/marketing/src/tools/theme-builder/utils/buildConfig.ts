@@ -30,6 +30,24 @@ import {
   type SemanticRef,
   type ColorRamp,
 } from "@ui-organized/utils";
+import {
+  COLOR_GROUP_ID,
+  canonicalGroups,
+  colorGroup,
+  comboKey,
+  combinations,
+  defaultSelection,
+  findMode,
+  isV1Expressible,
+  modeSwitchSnippet,
+  nestByDeps,
+  staticDeps,
+  withModes,
+  type ModeGroup,
+  type Selection,
+  type TokenCategory,
+} from "@ui-organized/tokens/theme-document";
+import { deriveTheme, scopeInputs, type DerivedTheme } from "../state/deriveTheme";
 import type { BuilderState, IconLibrary } from "../state/themeState";
 
 // ─── DTCG token primitives ──────────────────────────────────────────────────────
@@ -128,7 +146,7 @@ function buildPrimitiveColors(
 
 // ─── Typography ─────────────────────────────────────────────────────────────────
 
-function typographyTokens(state: BuilderState): DtcgGroup {
+function typographyTokens(state: DerivedTheme): DtcgGroup {
   // Reuse the exact same computation the CSS export uses, so JSON ↔ CSS agree.
   const vars = computeTypographyVars(
     state.headingFamily,
@@ -189,7 +207,7 @@ function dimensionTokensFromMap(map: CSSVarMap, stripPrefix: string): DtcgGroup 
  * `control-height` keeps the word "height" so the Figma importer scopes the
  * variable to WIDTH_HEIGHT.
  */
-function componentTokens(state: BuilderState): DtcgGroup {
+function componentTokens(state: DerivedTheme): DtcgGroup {
   const vars = {
     ...computeComponentTokenVars(state.borderRadius, state.spacingScale),
     ...computeControlHeightVars(state.leadingSteps, state.spacingScale),
@@ -213,7 +231,27 @@ function componentTokens(state: BuilderState): DtcgGroup {
 
 // ─── Theme JSON (DTCG document) ─────────────────────────────────────────────────
 
+/** The theme's mode groups; a state from before mode groups has the implicit Light/Dark. */
+function groupsOf(state: BuilderState): ModeGroup[] {
+  return canonicalGroups(state.modeGroups);
+}
+
+/** Whether the theme is one Light/Dark colour group: written exactly as before mode groups. */
+export function isLightDark(state: BuilderState): boolean {
+  const groups = groupsOf(state);
+  return isV1Expressible(groups, staticDeps(groups));
+}
+
+/**
+ * The theme as DTCG tokens: the `theme.json` in the bundle. A Light/Dark theme
+ * is written as it always was; a theme with other modes nests each category
+ * by the groups it varies by (see `modeTokens`).
+ */
 export function buildThemeTokens(state: BuilderState): Record<string, unknown> {
+  return isLightDark(state) ? lightDarkTokens(state) : modeTokens(state);
+}
+
+function lightDarkTokens(state: BuilderState): Record<string, unknown> {
   const colorOpts = {
     brandRamp: state.brandRamp,
     neutralRamp: state.neutralRamp,
@@ -335,6 +373,217 @@ export function buildThemeJson(state: BuilderState): string {
   return JSON.stringify(buildThemeTokens(state), null, 2) + "\n";
 }
 
+// ─── Themes with mode groups ────────────────────────────────────────────────────
+
+/** The inputs that pick each swappable ramp. */
+const RAMP_INPUTS = {
+  brand: ["brandMode", "brandFamily", "brandHex"],
+  neutral: ["neutralMode", "neutralFamily", "neutralHex", "neutralTint"],
+} as const;
+
+/** What a ramp is, by the inputs that pick it: two combinations with the same key share it. */
+const rampKey = {
+  brand: (t: DerivedTheme) =>
+    t.brandMode === "custom" ? `custom:${t.brandHex}` : `family:${t.brandFamily}`,
+  neutral: (t: DerivedTheme) =>
+    t.neutralMode === "custom"
+      ? `custom:${t.neutralHex}:${t.neutralTint}`
+      : `family:${t.neutralFamily}:${t.neutralTint}`,
+};
+
+/**
+ * A primitive group per distinct brand (or neutral) ramp. The base's keeps the
+ * role's name, `brand`; another is named for the mode that picks it,
+ * `brand-globex`, or `brand-<group>-<mode>` if that is taken: the names
+ * `uiorg theme merge` gives, so a merged theme and the builder's own export of
+ * it line up.
+ */
+function rampNames(
+  role: "brand" | "neutral",
+  base: DerivedTheme,
+  groups: readonly ModeGroup[],
+  combos: ReadonlyArray<{ selection: Selection; theme: DerivedTheme }>,
+): { nameFor: (t: DerivedTheme) => string; ramps: Map<string, ColorRamp> } {
+  const key = rampKey[role];
+  const inputs: readonly string[] = RAMP_INPUTS[role];
+  const rampOf = (t: DerivedTheme) => (role === "brand" ? t.brandRamp : t.neutralRamp);
+  const names = new Map<string, string>([[key(base), role]]);
+  const ramps = new Map<string, ColorRamp>([[role, rampOf(base)]]);
+  for (const { selection, theme } of combos) {
+    if (names.has(key(theme))) continue;
+    // The last group whose mode sets one of the inputs: its value is the one in force.
+    let picker: { group: string; mode: string } | undefined;
+    for (const group of groups) {
+      const mode = findMode(group, selection[group.id] ?? group.default);
+      if (mode && Object.keys(mode.overrides ?? {}).some((k) => inputs.includes(k))) {
+        picker = { group: group.id, mode: mode.id };
+      }
+    }
+    const taken = new Set(ramps.keys());
+    const first = picker ? `${role}-${picker.mode}` : `${role}-2`;
+    let name = first;
+    if (taken.has(name) && picker) name = `${role}-${picker.group}-${picker.mode}`;
+    for (let n = 2; taken.has(name); n++) name = `${first}-${n}`;
+    names.set(key(theme), name);
+    ramps.set(name, rampOf(theme));
+  }
+  return { nameFor: (t) => names.get(key(t))!, ramps };
+}
+
+/**
+ * A theme with mode groups: every combination derived from the base and its
+ * modes' overrides, each category nested by the groups that move it
+ * (`staticDeps`), and the groups recorded in the builder extension.
+ *
+ * A colour mode resolves its semantic map from its scheme and contrast; each
+ * distinct brand or neutral ramp gets a primitive group of its own, which that
+ * combination's colours alias.
+ */
+function modeTokens(state: BuilderState): Record<string, unknown> {
+  const groups = groupsOf(state);
+  const deps = staticDeps(groups);
+  const ids = groups.map((g) => g.id);
+  const defaults = defaultSelection(groups);
+  const base = deriveTheme(state.base);
+
+  const themes = new Map<string, DerivedTheme>();
+  const themeFor = (selection: Selection): DerivedTheme => {
+    const full = { ...defaults, ...selection };
+    const key = comboKey(ids, full);
+    let theme = themes.get(key);
+    if (!theme) {
+      theme = deriveTheme(scopeInputs(state.base, groups, full).inputs);
+      themes.set(key, theme);
+    }
+    return theme;
+  };
+  const combos = combinations(groups).map((selection) => ({ selection, theme: themeFor(selection) }));
+  const brand = rampNames("brand", base, groups, combos);
+  const neutral = rampNames("neutral", base, groups, combos);
+
+  const color = colorGroup(groups);
+  const refs = new Map<string, Record<string, SemanticRef>>();
+  const refsFor = (selection: Selection): Record<string, SemanticRef> => {
+    const full = { ...defaults, ...selection };
+    const key = comboKey(deps.color, full);
+    const cached = refs.get(key);
+    if (cached) return cached;
+    const theme = themeFor(full);
+    const mode = findMode(color, full[COLOR_GROUP_ID]!)!;
+    const renamed: Record<string, string> = {
+      brand: brand.nameFor(theme),
+      neutral: neutral.nameFor(theme),
+    };
+    const resolved = resolveSemanticRefs(mode.scheme ?? "light", {
+      brandRamp: theme.brandRamp,
+      neutralRamp: theme.neutralRamp,
+      brandShade: theme.brandShade,
+      contrast: mode.contrast ?? "standard",
+    });
+    const out = Object.fromEntries(
+      Object.entries(resolved).map(([cssVar, ref]) => [
+        cssVar,
+        ref.kind === "alias" && renamed[ref.group] ? { ...ref, group: renamed[ref.group]! } : ref,
+      ]),
+    );
+    refs.set(key, out);
+    return out;
+  };
+  const rampFor = (group: string): ColorRamp | undefined =>
+    brand.ramps.get(group) ?? neutral.ramps.get(group) ?? getAuthoredFamily(group);
+
+  const nested = (category: TokenCategory, tree: (theme: DerivedTheme) => DtcgGroup) =>
+    nestByDeps(groups, deps[category], (selection) => tree(themeFor(selection)));
+
+  // The base's document supplies the description, the extension's inputs and
+  // the layout constants; every category that can vary is rebuilt.
+  const doc: Record<string, unknown> = {
+    ...lightDarkTokens({ ...state, ...base }),
+    primitive: buildPrimitiveColors(combinations(groups, deps.color).map(refsFor), rampFor),
+    color: nestByDeps(groups, deps.color, (selection) => colorTokensFromRefs(refsFor(selection))),
+    type: nested("type", typographyTokens),
+    spacing: nested("spacing", (t) =>
+      dimensionTokensFromMap(computeSpacingVars(t.spacingScale), "spacing-"),
+    ),
+    "border-radius": nested("border-radius", (t) =>
+      dimensionTokensFromMap(computeRadiusVars(t.borderRadius), "border-radius-"),
+    ),
+    component: nested("component", componentTokens),
+  };
+  return withModes(doc, groups, deps);
+}
+
+/** The groups each Figma collection varies by, as the Theme Import plugin builds them. */
+const FIGMA_COLLECTIONS: Array<[string, TokenCategory[]]> = [
+  ["Semantic", ["color"]],
+  ["Scale", ["spacing", "border-radius", "component", "dimension"]],
+  ["Typography", ["type"]],
+];
+
+/**
+ * The modes each Figma collection gets from the Theme Import plugin: one per
+ * combination of the groups that vary its categories.
+ */
+export function figmaCollectionModes(
+  groups: readonly ModeGroup[],
+): Array<{ name: string; groups: string[]; count: number }> {
+  const deps = staticDeps(groups);
+  return FIGMA_COLLECTIONS.map(([name, categories]) => {
+    const varying = canonicalGroups(groups).filter((g) =>
+      categories.some((c) => deps[c].includes(g.id)),
+    );
+    return {
+      name,
+      groups: varying.map((g) => g.name),
+      count: varying.reduce((n, g) => n * g.modes.length, 1),
+    };
+  });
+}
+
+/** "Semantic: Brand × Color, 6 modes" per collection. */
+function figmaModeSummary(groups: readonly ModeGroup[]): string[] {
+  return figmaCollectionModes(groups).map(({ name, groups: varying, count }) =>
+    varying.length
+      ? `**${name}**: ${varying.join(" × ")}, ${count} mode${count === 1 ? "" : "s"}`
+      : `**${name}**: one mode`,
+  );
+}
+
+/** The README's account of the theme's modes, for a theme with mode groups. */
+function modesReadme(state: BuilderState): string {
+  const groups = groupsOf(state);
+  const { html, js } = modeSwitchSnippet(groups);
+  const rows = groups.map((g) => {
+    const modes = g.modes.map((m) => {
+      const extra = [m.id === g.default ? "default" : "", m.media ? `follows \`${m.media}\`` : ""]
+        .filter(Boolean)
+        .join(", ");
+      return `\`${m.id}\` (${m.name}${extra ? `, ${extra}` : ""})`;
+    });
+    return `- **${g.name}**, \`data-${g.id}\`: ${modes.join(", ")}`;
+  });
+  return `Each mode group has its own attribute, and they combine: any mode of one
+group with any mode of another. A mode with a media query is the one a page gets
+when it sets no attribute for that group and the query matches.
+
+${rows.join("\n")}
+
+Pin the defaults in your HTML so the first frame paints correctly, before any
+JavaScript runs, and switch a group by its attribute; there is nothing to
+re-import. An attribute on any element switches that part of the page:
+
+\`\`\`html
+${html}
+\`\`\`
+
+\`\`\`ts
+${js}
+\`\`\`
+
+Setting an attribute is a DOM mutation, so nothing re-renders on its own. Code
+that reads resolved token values needs a \`MutationObserver\` on the attributes.`;
+}
+
 // ─── icons.ts (IconProvider snippet) ────────────────────────────────────────────
 
 export function buildIconsModule(state: BuilderState): string {
@@ -408,6 +657,7 @@ export function buildReadme(state: BuilderState): string {
     },
   ].filter((f) => f.missing.length > 0);
 
+  const lightDark = isLightDark(state);
   const mode = state.exportDefaultMode;
   const rootMode = mode === "system" ? "light" : mode;
   const defaultLine =
@@ -439,13 +689,23 @@ token pair crosses a WCAG threshold.
 
 ## Files
 
-- **theme.json**: DTCG design tokens (the canonical config). \`primitive.color\`
+${
+    lightDark
+      ? `- **theme.json**: DTCG design tokens (the canonical config). \`primitive.color\`
   holds the full ramps of every color family this theme uses; \`color.light\` /
   \`color.dark\` are the semantic tokens, each **referencing** a primitive
   (\`{primitive.color.…}\`) or carrying a raw literal. Typography, spacing, radius,
   dimension and component aliases are theme-independent. Icon settings live under
-  \`$extensions["com.ui-organized.theme-builder"].icons\`.
-- **theme.css**: derived web stylesheet (CSS custom properties for both modes).
+  \`$extensions["com.ui-organized.theme-builder"].icons\`.`
+      : `- **theme.json**: DTCG design tokens (the canonical config). \`primitive.color\`
+  holds the full ramps of every color family this theme uses, one group per brand
+  or neutral ramp its modes pick. Each category is nested by the mode groups that
+  change it (\`color.<brand>.<color mode>\`, say), and the groups themselves are
+  listed under \`$extensions["com.ui-organized.theme-builder"].modeGroups\`. Semantic
+  colors **reference** a primitive (\`{primitive.color.…}\`) or carry a raw
+  literal. Icon settings live under the same extension's \`icons\`.`
+  }
+- **theme.css**: derived web stylesheet (CSS custom properties for ${lightDark ? "both modes" : "every combination of modes"}).
   Use this if you just want to drop the theme into a web app.
 - **icons.ts**: \`IconProvider\` config. Icons are React context, not a CSS or
   Figma variable, so they are applied in code rather than through the tokens.
@@ -493,7 +753,9 @@ styles need, so \`@ui-organized/tokens/variables.css\` is optional. Add it *befo
 
 ### Modes
 
-${defaultLine} Switch modes by attribute; there is nothing to re-import:
+${
+  lightDark
+    ? `${defaultLine} Switch modes by attribute; there is nothing to re-import:
 
 \`\`\`ts
 document.documentElement.setAttribute('data-theme', 'light')  // or 'dark'
@@ -507,7 +769,9 @@ JavaScript runs:
 \`\`\`
 
 Setting \`data-theme\` is a DOM mutation, so nothing re-renders on its own. Code
-that reads resolved token values needs a \`MutationObserver\` on the attribute.
+that reads resolved token values needs a \`MutationObserver\` on the attribute.`
+    : modesReadme(state)
+}
 
 ## Use the fonts (web)
 
@@ -575,8 +839,11 @@ Import **theme.json** with the **UI Organized - Theme Import** plugin. It create
 stroke scaling is on:
 
 - **Primitives**: the used global colors from \`primitive.color\`.
-- **Semantic**: \`color.light\` / \`color.dark\` as the collection's Light/Dark
-  modes; each color is a Figma **alias** pointing at a Primitive, so re-skinning
+- **Semantic**: ${
+    lightDark
+      ? "\`color.light\` / \`color.dark\` as the collection's Light/Dark\n  modes"
+      : "one Figma mode per combination of the modes the colors vary by"
+  }; each color is a Figma **alias** pointing at a Primitive, so re-skinning
   the brand/neutral re-flows everything.
 - **Scale**: spacing, radius, fixed dimensions and component dimensions,
   including the shared \`control-height\` (sm/md/lg) that keeps buttons, inputs and
@@ -586,7 +853,21 @@ stroke scaling is on:
   stroke weight (Figma can't compute strokes the way the \`<Icon>\` component
   does at runtime, so the plugin materialises them).
 
-Re-running the import overwrites existing variables in place and adds new ones.
+${
+  lightDark
+    ? ""
+    : `With this theme's modes, the collections get:
+
+${figmaModeSummary(groupsOf(state))
+  .map((line) => `- ${line}`)
+  .join("\n")}
+
+A Figma plan that allows fewer modes per collection imports the default
+combination first and lists the modes it skipped; the plugin can also import
+just the modes you pick.
+
+`
+}Re-running the import overwrites existing variables in place and adds new ones.
 Icon library/style settings are otherwise metadata; apply them in code via
 \`icons.ts\`.
 

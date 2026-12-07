@@ -139,7 +139,7 @@ export const THEME_INPUT_KEYS = [
 ] as const satisfies ReadonlyArray<keyof ThemeInputs>;
 
 /** The inputs that move the type steps: overriding one recomputes them. */
-const TYPE_STEP_INPUTS: ReadonlySet<BuilderInputKey> = new Set([
+export const TYPE_STEP_INPUTS: ReadonlySet<BuilderInputKey> = new Set([
   "typeScaleBase",
   "typeScaleRatio",
   "typeScaleMode",

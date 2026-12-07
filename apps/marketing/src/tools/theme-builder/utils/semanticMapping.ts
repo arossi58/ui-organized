@@ -25,15 +25,17 @@ export type CSSVarMap = Record<string, string>;
 
 /**
  * Resolve all semantic color custom properties for the chosen brand/neutral
- * families and mode. `brandShade` re-anchors the primary interactive color.
+ * families and mode. `brandShade` re-anchors the primary interactive color;
+ * `contrast: "high"` resolves a high-contrast colour mode.
  */
 export function computeColorVars(
   brandRamp: ColorRamp,
   neutralRamp: ColorRamp,
   brandShade: string,
   mode: "light" | "dark",
+  contrast: "standard" | "high" = "standard",
 ): CSSVarMap {
-  return resolveSemanticColors(mode, { brandRamp, neutralRamp, brandShade });
+  return resolveSemanticColors(mode, { brandRamp, neutralRamp, brandShade, contrast });
 }
 
 // ─── Typography vars ──────────────────────────────────────────────────────────
@@ -191,6 +193,7 @@ export function computeAllPreviewVars(params: {
   spacingScale: Record<string, number>;
   borderRadius: Record<string, number>;
   mode: "light" | "dark";
+  contrast?: "standard" | "high";
 }): CSSVarMap {
   return {
     ...computeColorVars(
@@ -198,6 +201,7 @@ export function computeAllPreviewVars(params: {
       params.neutralRamp,
       params.brandShade,
       params.mode,
+      params.contrast,
     ),
     ...computeTypographyVars(
       params.headingFamily,

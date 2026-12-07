@@ -84,28 +84,42 @@ describe("the store's modes", () => {
   it("exports the base whichever mode the panels are editing", () => {
     s().setEditScope({ group: "theme", mode: "dark" });
     s().setSpacingBase(6);
+    // Dark's spacing now differs, so spacing varies by colour mode.
     const tokens = buildThemeTokens(baseState(s())) as {
-      spacing: Record<string, { $value: string }>;
+      spacing: Record<string, Record<string, { $value: string }>>;
     };
-    expect(tokens.spacing["space-01"]!.$value).toBe("4px");
+    expect(tokens.spacing.light!["space-01"]!.$value).toBe("4px");
+    expect(tokens.spacing.dark!["space-01"]!.$value).toBe("6px");
+    expect(buildThemeTokens(baseState(s()))).toEqual(buildThemeTokens({ ...s(), editScope: null }));
     expect(baseState({ ...s(), editScope: null })).toEqual({ ...s(), editScope: null });
   });
 
   it("starts a loaded theme on the base with the file's colour default", () => {
     s().setSpacingBase(6);
     s().setExportDefaultMode("system");
+    const lightDark = buildThemeTokens(baseState(s()));
     s().setEditScope({ group: "theme", mode: "dark" });
     s().setRadiusBase(9);
     const exported = buildThemeTokens(baseState(s()));
+    const groups = s().modeGroups;
+
     useBuilderStore.setState(initial, true);
     s().setPreviewMode("dark");
-    s().loadFromThemeJson(exported);
-    expect(s().editScope).toBeNull();
+    expect(s().loadFromThemeJson(lightDark)).toEqual([]);
     expect(s().modeGroups).toEqual(implicitV1Groups("system"));
+    expect(s().exportDefaultMode).toBe("system");
+
+    useBuilderStore.setState(initial, true);
+    s().setPreviewMode("dark");
+    expect(s().loadFromThemeJson(exported)).toEqual([]);
+    expect(s().editScope).toBeNull();
+    expect(s().modeGroups).toEqual(groups);
+    expect(s().exportDefaultMode).toBe("system");
     expect(s().previewSelection).toEqual({ theme: "dark" });
     expect(s().base.spacingBaseUnit).toBe(6);
-    // A mode's overrides aren't in a Light/Dark export: that comes with format 2.
+    // Dark's override comes back as an override, not as the base.
     expect(s().base.radiusBase).toBe(4);
+    expect(s().preview.radiusBase).toBe(9);
   });
 
   it("keeps derived values' identity across edits that don't touch them", () => {

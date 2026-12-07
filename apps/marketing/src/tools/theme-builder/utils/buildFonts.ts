@@ -32,11 +32,17 @@
  */
 
 import {
+  canonicalGroups,
+  combinations,
   fontLinkTags,
   fontsModuleSource,
+  isV1Expressible,
+  staticDeps,
   themeFontsFromRoles,
+  type FontRole,
   type ThemeFont,
 } from "@ui-organized/tokens/theme-document";
+import { scopeInputs } from "../state/deriveTheme";
 import type { BuilderState } from "../state/themeState";
 
 export { fontLinkTags, type ThemeFont };
@@ -55,10 +61,23 @@ export { fontLinkTags, type ThemeFont };
  * others down with it.
  */
 export function resolveThemeFonts(state: BuilderState): ThemeFont[] {
-  return themeFontsFromRoles([
-    { family: state.headingFamily, weights: state.headingWeights },
-    { family: state.bodyFamily, weights: state.bodyWeights },
-  ]);
+  const groups = canonicalGroups(state.modeGroups);
+  if (isV1Expressible(groups, staticDeps(groups))) {
+    return themeFontsFromRoles([
+      { family: state.headingFamily, weights: state.headingWeights },
+      { family: state.bodyFamily, weights: state.bodyWeights },
+    ]);
+  }
+  // With modes, every family any combination sets: a brand with its own
+  // heading font needs that font loaded too.
+  const roles: FontRole[] = combinations(groups).flatMap((selection) => {
+    const t = scopeInputs(state.base, groups, selection).inputs;
+    return [
+      { family: t.headingFamily, weights: t.headingWeights },
+      { family: t.bodyFamily, weights: t.bodyWeights },
+    ];
+  });
+  return themeFontsFromRoles(roles);
 }
 
 // ─── fonts.ts (the exported module) ──────────────────────────────────────────
