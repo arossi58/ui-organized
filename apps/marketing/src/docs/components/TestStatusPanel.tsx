@@ -46,7 +46,7 @@ const OVERALL_LABEL: Record<GateStatus, string> = {
   warn: "Passing with known issues",
   fail: "Checks failing",
   none: "Not covered",
-  skip: "Not covered",
+  skip: "Not applicable",
   "not-run": "Not run",
 };
 
@@ -56,6 +56,7 @@ const OVERALL_LABEL: Record<GateStatus, string> = {
  */
 function detail(gate: GateKey, result: GateResult): string {
   if (result.status === "not-run") return "gate did not run";
+  if (result.status === "skip") return result.note ?? "doesn't apply";
   if (result.status === "none") {
     return gate === "interaction" ? "no interaction tests yet" : "no results";
   }

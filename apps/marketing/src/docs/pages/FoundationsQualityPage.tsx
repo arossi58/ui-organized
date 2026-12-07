@@ -118,6 +118,7 @@ function GateDetail({ gate, result }: { gate: GateKey; result: GateResult }) {
 /** A plain-language line saying what this gate did for this component. */
 function summarise(gate: GateKey, result: GateResult): string {
   if (result.status === "not-run") return "This gate did not run.";
+  if (result.status === "skip") return result.note ?? "This gate doesn't apply to this component.";
   if (result.status === "none") {
     return gate === "interaction"
       ? "No interaction tests have been written for this component yet."

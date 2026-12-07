@@ -20,7 +20,8 @@ import statusJson from "../../../../manifest/test-status.json";
  *   warn     ran, found something that does not block a merge
  *   fail     ran, found something that does
  *   none     no tests exist for this component in this gate
- *   skip     tests exist but did not apply here
+ *   skip     does not apply here: tests exist but didn't run for it, or (the
+ *            Svelte/Vue/Angular gates) no other library has the component
  *   not-run  the gate did not run at all in this session
  *
  * Collapsing any of these into "pass" would answer "is this covered?" with a
@@ -176,11 +177,19 @@ export function gateSummaries(): [GateKey, GateSummary][] {
   return GATE_ORDER.map((key) => [key, status.gates[key]]);
 }
 
-/** The worst status across a component's gates — what the header chip shows. */
+/**
+ * The worst status across a component's gates — what the header chip shows.
+ *
+ * A gate that doesn't apply has nothing to say about the component, so it
+ * can't pull the chip down: a React-only block whose every other gate passes
+ * is passing. Only when no gate applies at all is the chip "skip".
+ */
 export function overallStatus(component: ComponentTestStatus): GateStatus {
-  const order: GateStatus[] = ["fail", "warn", "not-run", "none", "skip", "pass"];
+  const order: GateStatus[] = ["fail", "warn", "not-run", "none", "pass"];
+  const applies = GATE_ORDER.filter((gate) => component[gate].status !== "skip");
+  if (applies.length === 0) return "skip";
   for (const candidate of order) {
-    if (GATE_ORDER.some((gate) => component[gate].status === candidate)) return candidate;
+    if (applies.some((gate) => component[gate].status === candidate)) return candidate;
   }
   return "pass";
 }

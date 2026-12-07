@@ -15,7 +15,7 @@
  *
  *   node scripts/quality/aggregate.mjs
  */
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -58,8 +58,47 @@ const git = (...args) => {
   }
 };
 
+/**
+ * Components no other library has a version of yet, so the Svelte, Vue and
+ * Angular gates cannot apply to them.
+ *
+ * Derived from the packages, never listed by hand: the component's directory
+ * is in a React package (`react-blocks/src/components/Hero/`), and none of
+ * that package's ports (`svelte-blocks`, `vue-blocks`, `angular-blocks`)
+ * exists. A family with even one port is excluded whole, so a component that
+ * port hasn't reached stays "none", a real gap. The day `svelte-blocks`
+ * lands, the blocks go back to "none" until the parity harness covers them.
+ */
+function reactOnlyComponents() {
+  const out = new Set();
+  const packages = resolve(root, "packages");
+  for (const dir of readdirSync(packages)) {
+    const family = /^react-(.+)$/.exec(dir)?.[1];
+    if (!family) continue;
+    const ported = ["svelte", "vue", "angular"].some((lib) =>
+      existsSync(resolve(packages, `${lib}-${family}`)),
+    );
+    if (ported) continue;
+    const src = resolve(packages, dir, "src/components");
+    if (!existsSync(src)) continue;
+    for (const entry of readdirSync(src, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const slug = slugForFilePath(`packages/${dir}/src/components/${entry.name}/index.ts`);
+      if (slug) out.add(slug);
+    }
+  }
+  return out;
+}
+
+/** What a Svelte, Vue or Angular gate says about a React-only component. */
+const REACT_ONLY = {
+  status: "skip",
+  note: "React only: Svelte, Vue and Angular have no version of this component yet.",
+};
+
 // ── Collect ──────────────────────────────────────────────────────────────────
 const components = knownComponents();
+const reactOnly = reactOnlyComponents();
 const byGate = {};
 const blank = () => ({ visual: [], interaction: [], a11y: [], crossBrowser: [] });
 const perComponent = new Map([...components.keys()].map((slug) => [slug, blank()]));
@@ -321,8 +360,12 @@ for (const [slug, meta] of [...components].sort(([a], [b]) => a.localeCompare(b)
   const keyboardRows = (byGate.frameworkInteraction ?? []).filter(
     (row) => kebab(row.title.split(" / ")[0] ?? "") === slug,
   );
-  const frameworkInteraction =
-    byGate.frameworkInteraction === null
+  // Not applicable, whether or not the gate ran, only while nothing covers
+  // it: a row for the component means a port exists after all, and counts.
+  const notApplicable = (rowCount) => rowCount === 0 && reactOnly.has(slug);
+  const frameworkInteraction = notApplicable(keyboardRows.length)
+    ? REACT_ONLY
+    : byGate.frameworkInteraction === null
       ? { status: "not-run" }
       : keyboardRows.length === 0
         ? { status: "none" }
@@ -336,8 +379,9 @@ for (const [slug, meta] of [...components].sort(([a], [b]) => a.localeCompare(b)
   const visualRows = (byGate.frameworkVisual ?? []).filter(
     (row) => kebab(row.title.split(" / ")[0] ?? "") === slug,
   );
-  const frameworkVisual =
-    byGate.frameworkVisual === null
+  const frameworkVisual = notApplicable(visualRows.length)
+    ? REACT_ONLY
+    : byGate.frameworkVisual === null
       ? { status: "not-run" }
       : visualRows.length === 0
         ? { status: "none" }
@@ -348,7 +392,9 @@ for (const [slug, meta] of [...components].sort(([a], [b]) => a.localeCompare(b)
             failed: visualRows.filter((row) => row.status === "fail").length,
           };
   const frameworkA11yCell = !found
-    ? { status: byGate.frameworkA11y === null ? "not-run" : "none" }
+    ? notApplicable(0)
+      ? REACT_ONLY
+      : { status: byGate.frameworkA11y === null ? "not-run" : "none" }
     : {
         status: Object.values(found.frameworks).some((f) => f.status === "fail")
           ? "fail"
