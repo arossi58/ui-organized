@@ -1,4 +1,3 @@
-import { forwardRef } from "react";
 import { FloatingPanel as ArkFloatingPanel, Portal } from "@ark-ui/react";
 import { clsx } from "clsx";
 import { Icon } from "../Icon/index.js";
@@ -16,6 +15,7 @@ import type {
 import "@ui-organized/core/components/FloatingPanel/FloatingPanel.css";
 import { useOverlayPortal } from "../../preview/useOverlayPortal.js";
 import { glyph } from "../../icons/glyph.js";
+import { forwardRefNamed } from "../../utils/forwardRefNamed.js";
 
 /** Header affordances stay a fixed small edge — they mark the chrome rather
  *  than scaling with the panel's body text. */
@@ -62,23 +62,23 @@ export function FloatingPanel({
  * `<button>` inside a `<button>`: invalid HTML, and axe's `nested-interactive`
  * flagged it because a screen reader cannot say which of the two it is on.
  */
-export const FloatingPanelTrigger = forwardRef<HTMLButtonElement, FloatingPanelTriggerProps>(
-  function FloatingPanelTrigger({ render, children, ...props }, ref) {
-    if (render) {
-      return (
-        <ArkFloatingPanel.Trigger ref={ref} asChild {...props}>
-          {projectRender(render, children, "FloatingPanelTrigger")}
-        </ArkFloatingPanel.Trigger>
-      );
-    }
+export const FloatingPanelTrigger = /* @__PURE__ */ forwardRefNamed<
+  HTMLButtonElement,
+  FloatingPanelTriggerProps
+>("FloatingPanelTrigger", function FloatingPanelTrigger({ render, children, ...props }, ref) {
+  if (render) {
     return (
-      <ArkFloatingPanel.Trigger ref={ref} {...props}>
-        {children}
+      <ArkFloatingPanel.Trigger ref={ref} asChild {...props}>
+        {projectRender(render, children, "FloatingPanelTrigger")}
       </ArkFloatingPanel.Trigger>
     );
-  },
-);
-FloatingPanelTrigger.displayName = "FloatingPanelTrigger";
+  }
+  return (
+    <ArkFloatingPanel.Trigger ref={ref} {...props}>
+      {children}
+    </ArkFloatingPanel.Trigger>
+  );
+});
 
 /**
  * The panel surface itself, portalled and positioned.
@@ -127,64 +127,64 @@ export function FloatingPanelContent({
  * header is what moves the panel — which is why the title and close button go
  * inside this part rather than straight into the content.
  */
-export const FloatingPanelHeader = forwardRef<HTMLDivElement, FloatingPanelHeaderProps>(
-  function FloatingPanelHeader({ className, children, ...props }, ref) {
-    return (
-      <ArkFloatingPanel.Header
-        ref={ref}
-        className={clsx("floating-panel__header", className)}
-        {...props}
-      >
-        <ArkFloatingPanel.DragTrigger className="floating-panel__drag">
-          {children}
-        </ArkFloatingPanel.DragTrigger>
-      </ArkFloatingPanel.Header>
-    );
-  },
-);
-FloatingPanelHeader.displayName = "FloatingPanelHeader";
+export const FloatingPanelHeader = /* @__PURE__ */ forwardRefNamed<
+  HTMLDivElement,
+  FloatingPanelHeaderProps
+>("FloatingPanelHeader", function FloatingPanelHeader({ className, children, ...props }, ref) {
+  return (
+    <ArkFloatingPanel.Header
+      ref={ref}
+      className={clsx("floating-panel__header", className)}
+      {...props}
+    >
+      <ArkFloatingPanel.DragTrigger className="floating-panel__drag">
+        {children}
+      </ArkFloatingPanel.DragTrigger>
+    </ArkFloatingPanel.Header>
+  );
+});
 
 /** Heading for the panel, and the thing that names it. */
-export const FloatingPanelTitle = forwardRef<HTMLHeadingElement, FloatingPanelTitleProps>(
-  function FloatingPanelTitle({ className, ...props }, ref) {
-    return (
-      <ArkFloatingPanel.Title
-        ref={ref}
-        className={clsx("floating-panel__title", "text-strong-body-large", className)}
-        {...props}
-      />
-    );
-  },
-);
-FloatingPanelTitle.displayName = "FloatingPanelTitle";
+export const FloatingPanelTitle = /* @__PURE__ */ forwardRefNamed<
+  HTMLHeadingElement,
+  FloatingPanelTitleProps
+>("FloatingPanelTitle", function FloatingPanelTitle({ className, ...props }, ref) {
+  return (
+    <ArkFloatingPanel.Title
+      ref={ref}
+      className={clsx("floating-panel__title", "text-strong-body-large", className)}
+      {...props}
+    />
+  );
+});
 
 /** Scrollable body below the header. */
-export const FloatingPanelBody = forwardRef<HTMLDivElement, FloatingPanelBodyProps>(
-  function FloatingPanelBody({ className, ...props }, ref) {
-    return (
-      <ArkFloatingPanel.Body
-        ref={ref}
-        className={clsx("floating-panel__body", "text-default-body-medium", className)}
-        {...props}
-      />
-    );
-  },
-);
-FloatingPanelBody.displayName = "FloatingPanelBody";
+export const FloatingPanelBody = /* @__PURE__ */ forwardRefNamed<
+  HTMLDivElement,
+  FloatingPanelBodyProps
+>("FloatingPanelBody", function FloatingPanelBody({ className, ...props }, ref) {
+  return (
+    <ArkFloatingPanel.Body
+      ref={ref}
+      className={clsx("floating-panel__body", "text-default-body-medium", className)}
+      {...props}
+    />
+  );
+});
 
 /** Closes the panel when activated. */
-export const FloatingPanelClose = forwardRef<HTMLButtonElement, FloatingPanelCloseProps>(
-  function FloatingPanelClose({ children, className, ...props }, ref) {
-    return (
-      <ArkFloatingPanel.CloseTrigger
-        ref={ref}
-        className={clsx("floating-panel__close", className)}
-        aria-label="Close panel"
-        {...props}
-      >
-        {children ?? <Icon name={glyph("close")} size={HEADER_ICON_SIZE} />}
-      </ArkFloatingPanel.CloseTrigger>
-    );
-  },
-);
-FloatingPanelClose.displayName = "FloatingPanelClose";
+export const FloatingPanelClose = /* @__PURE__ */ forwardRefNamed<
+  HTMLButtonElement,
+  FloatingPanelCloseProps
+>("FloatingPanelClose", function FloatingPanelClose({ children, className, ...props }, ref) {
+  return (
+    <ArkFloatingPanel.CloseTrigger
+      ref={ref}
+      className={clsx("floating-panel__close", className)}
+      aria-label="Close panel"
+      {...props}
+    >
+      {children ?? <Icon name={glyph("close")} size={HEADER_ICON_SIZE} />}
+    </ArkFloatingPanel.CloseTrigger>
+  );
+});

@@ -20,7 +20,7 @@ import { glyph } from "../../icons/glyph.js";
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Built once: the collator is the expensive part of a comparison. */
-const contains = createContains();
+const contains = /* @__PURE__ */ createContains();
 
 const ITEM_ICON_SIZE = 16;
 const SEARCH_ICON_SIZE = 20;

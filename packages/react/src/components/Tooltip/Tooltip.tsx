@@ -9,9 +9,10 @@ import { useContainedPositioning, useOverlayPortal } from "../../preview/useOver
  * props), so the facade preserves that contract with a small React context that
  * supplies default open/close delays to descendant tooltips.
  */
-const TooltipDelayContext = React.createContext<{ delay?: number; closeDelay?: number }>(
-  {},
-);
+const TooltipDelayContext = /* @__PURE__ */ React.createContext<{
+  delay?: number;
+  closeDelay?: number;
+}>({});
 
 /** Shares hover/close delays across the tooltips it wraps. Optional, app-level. */
 export function TooltipProvider({ children, delay, closeDelay }: TooltipProviderProps) {

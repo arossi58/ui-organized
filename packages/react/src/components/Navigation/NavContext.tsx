@@ -6,7 +6,7 @@ export interface NavContextValue {
   collapsed: boolean;
 }
 
-const NavContext = createContext<NavContextValue>({ collapsed: false });
+const NavContext = /* @__PURE__ */ createContext<NavContextValue>({ collapsed: false });
 
 export function useNavContext(): NavContextValue {
   return useContext(NavContext);
@@ -52,4 +52,4 @@ export interface SidebarHostValue {
   onNavigate?: () => void;
 }
 
-export const SidebarHostContext = createContext<SidebarHostValue | null>(null);
+export const SidebarHostContext = /* @__PURE__ */ createContext<SidebarHostValue | null>(null);

@@ -309,4 +309,6 @@ describe("forwardRef components", () => {
       .map(([name]) => name);
     expect(unnamed).toEqual([]);
   });
+
+  // Each is defined in one pure `forwardRefNamed` call: see treeShaking.test.ts.
 });
