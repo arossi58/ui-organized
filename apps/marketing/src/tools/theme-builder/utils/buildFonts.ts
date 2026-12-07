@@ -31,16 +31,15 @@
  * mount rather than being forced into the stylesheet.
  */
 
-import { googleFontsHref, normalizeWeights } from "../hooks/useGoogleFonts";
+import {
+  fontLinkTags,
+  fontsModuleSource,
+  themeFontsFromRoles,
+  type ThemeFont,
+} from "@ui-organized/tokens/theme-document";
 import type { BuilderState } from "../state/themeState";
 
-export interface ThemeFont {
-  family: string;
-  /** Ascending, deduplicated — the order the `css2` endpoint requires. */
-  weights: number[];
-  /** The `css2` stylesheet URL for exactly this family and these weights. */
-  href: string;
-}
+export { fontLinkTags, type ThemeFont };
 
 /**
  * The theme's typefaces as one entry per family.
@@ -56,85 +55,19 @@ export interface ThemeFont {
  * others down with it.
  */
 export function resolveThemeFonts(state: BuilderState): ThemeFont[] {
-  const roles: Array<{ family: string; weights: Record<string, number> }> = [
+  return themeFontsFromRoles([
     { family: state.headingFamily, weights: state.headingWeights },
     { family: state.bodyFamily, weights: state.bodyWeights },
-  ];
-
-  const byFamily = new Map<string, Set<number>>();
-  for (const { family, weights } of roles) {
-    if (!family) continue;
-    const set = byFamily.get(family) ?? new Set<number>();
-    for (const weight of Object.values(weights)) {
-      if (Number.isFinite(weight)) set.add(weight);
-    }
-    byFamily.set(family, set);
-  }
-
-  return [...byFamily.entries()].map(([family, weights]) => {
-    const list = normalizeWeights([...weights]);
-    return { family, weights: list, href: googleFontsHref(family, list) };
-  });
-}
-
-/** The `<link>` block for the document head — used by the README and the docs. */
-export function fontLinkTags(fonts: ThemeFont[]): string {
-  return [
-    '<link rel="preconnect" href="https://fonts.googleapis.com">',
-    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
-    ...fonts.map((f) => `<link rel="stylesheet" href="${f.href}">`),
-  ].join("\n");
+  ]);
 }
 
 // ─── fonts.ts (the exported module) ──────────────────────────────────────────
 
 /**
- * Emit `fonts.ts` — data only, so a build step can generate the tags without
- * regex-parsing the CSS for family names.
- *
- * No imports: an unused one is a hard error under `noUnusedLocals`, which is the
- * default in the Vite React template the docs assume.
+ * Emit `fonts.ts`: data only, so a build step can generate the tags without
+ * regex-parsing the CSS for family names. The text lives in the tokens package
+ * (`fontsModuleSource`), which `uiorg theme merge` writes too.
  */
 export function buildFontsModule(state: BuilderState): string {
-  const fonts = resolveThemeFonts(state);
-  const entries = fonts
-    .map(
-      (f) =>
-        `  {\n` +
-        `    family: ${JSON.stringify(f.family)},\n` +
-        `    weights: [${f.weights.join(", ")}],\n` +
-        `    href: ${JSON.stringify(f.href)},\n` +
-        `  },`,
-    )
-    .join("\n");
-
-  return `/**
- * Font configuration exported from the UI Organized Theme Builder.
- *
- * theme.css names these families but cannot load them. A stylesheet @import
- * would sit behind an extra round trip (it's invisible to the browser's preload
- * scanner) and would hard-code a CDN into your tokens. Add the tags below to
- * your document head instead, use \`themeFonts\` to generate them at build
- * time, or ignore both and self-host the files.
- *
-${fontLinkTags(fonts)
-  .split("\n")
-  .map((line) => ` *   ${line}`)
-  .join("\n")}
- *
- * One entry per family, one request each: the Google Fonts endpoint drops an
- * unknown family from a multi-family request silently, answering 200 with that
- * font missing.
- */
-export interface ThemeFont {
-  family: string;
-  /** Ascending and deduplicated, as the css2 endpoint requires. */
-  weights: readonly number[];
-  href: string;
-}
-
-export const themeFonts: readonly ThemeFont[] = [
-${entries}
-];
-`;
+  return fontsModuleSource(resolveThemeFonts(state));
 }

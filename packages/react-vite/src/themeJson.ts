@@ -19,13 +19,11 @@
 import {
   THEME_BUILDER_URL,
   ThemeDocumentError,
-  combinations,
   defaultHeader,
   describeColorDefault,
   isLegacyConfig,
   readThemeDocument,
   themeModelToCss,
-  varsForSelection,
   type ThemeModel,
 } from "@ui-organized/tokens/theme-document";
 
@@ -38,6 +36,8 @@ export interface ThemeJsonToCssOptions {
    * builder's Default mode control), else `"light"`.
    */
   defaultMode?: ThemeMode;
+  /** The default mode of each group, by id, for a theme with mode groups. */
+  defaults?: Record<string, string>;
 }
 
 /** The mode blocks plus everything mode-independent, as `--name → value` maps. */
@@ -67,21 +67,15 @@ export function themeJsonToModel(input: unknown, options: ThemeJsonToCssOptions 
     );
   }
   try {
-    return readThemeDocument(input, { defaultMode: options.defaultMode });
+    return readThemeDocument(input, {
+      defaultMode: options.defaultMode,
+      defaults: options.defaults,
+    });
   } catch (err) {
     // Plain errors, as before: callers match on the message, not the class.
     if (err instanceof ThemeDocumentError) throw new Error(err.message);
     throw err;
   }
-}
-
-/** Every custom property the theme declares, in any mode. */
-export function declaredVars(model: ThemeModel): string[] {
-  const names = new Set<string>();
-  for (const selection of combinations(model.groups)) {
-    for (const name of Object.keys(varsForSelection(model, selection))) names.add(name);
-  }
-  return [...names];
 }
 
 /** The stylesheet, under react-vite's header. */
@@ -93,10 +87,18 @@ export function themeModelCss(model: ThemeModel): string {
 
 /**
  * A Light/Dark theme's two colour maps and its shared tokens. Kept for tests
- * and callers that predate modes; `themeJsonToModel` reads any theme.
+ * and callers that predate modes; `themeJsonToModel` reads any theme, and this
+ * throws for one that isn't Light/Dark.
+ *
+ * @deprecated Use `themeJsonToModel` and `varsForSelection`.
  */
 export function themeJsonToVars(input: unknown, options: ThemeJsonToCssOptions = {}): ThemeVars {
   const model = themeJsonToModel(input, options);
+  if (model.version !== 1) {
+    throw new Error(
+      "themeJsonToVars reads Light/Dark themes only; this theme has mode groups. Use themeJsonToModel.",
+    );
+  }
   const { color, ...rest } = model.vars;
   const shared: Record<string, string> = {};
   for (const vars of Object.values(rest)) Object.assign(shared, vars[""]);
@@ -110,11 +112,14 @@ export function themeJsonToVars(input: unknown, options: ThemeJsonToCssOptions =
 }
 
 /**
- * Build the theme stylesheet from a Theme Builder `theme.json` (parsed).
+ * Build the theme stylesheet from a Theme Builder `theme.json` (parsed): a
+ * Light/Dark theme, or one with mode groups (brands, densities, high
+ * contrast).
  *
- * Throws on a legacy react-vite 2.x config, a document without both color
- * modes, or tokens whose values can't be written as CSS (an unresolvable
- * `{reference}`, an unsupported value shape). It does not check the result
+ * Throws on a legacy react-vite 2.x config, a Light/Dark document without
+ * both colour modes, mode groups that don't validate, or tokens whose values
+ * can't be written as CSS (an unresolvable `{reference}`, an unsupported value
+ * shape). It does not check the result
  * against the token contract; the plugin does, with the contract of the
  * library you have installed.
  */

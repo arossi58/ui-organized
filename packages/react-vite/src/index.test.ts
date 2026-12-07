@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { build, createServer, type ViteDevServer } from "vite";
 import contract from "@ui-organized/core/token-contract.json" with { type: "json" };
+import { mergeThemeDocuments } from "@ui-organized/tokens/theme-document";
 import { themePlugin, themeJsonToCss } from "./index.js";
 
 const FIXTURE = new URL("./__fixtures__/theme.json", import.meta.url);
@@ -84,6 +85,42 @@ describe("themePlugin in dev", () => {
     expect(error?.message).toMatch(/theme\.json is missing \d+ of the \d+ tokens/);
     expect(error?.message).toContain("--spacing-space-04");
     expect(error?.message).toContain("--Button-Large-vertical");
+  });
+
+  it("checks each mode on its own, naming the one that leaves a token out", async () => {
+    const doc = fixtureDoc();
+    delete doc.color.dark.surface.base;
+    writeTheme(doc);
+    const s = await devServer();
+    const error = await loadCss(s).then(
+      () => undefined,
+      (err: Error) => err,
+    );
+    expect(error?.message).toMatch(
+      /theme\.json is missing tokens .* in 1 of its 2 mode combinations/,
+    );
+    expect(error?.message).toContain("  Dark: --color-surface-base\n");
+  });
+
+  it("builds a theme with mode groups, with a default per group", async () => {
+    const globex = fixtureDoc();
+    globex.$extensions["com.ui-organized.theme-builder"].themeName = "Globex";
+    for (const step of Object.values(globex.primitive.color.brand) as Array<{ $value: string }>) {
+      step.$value = "#0069c2";
+    }
+    const { doc } = mergeThemeDocuments(
+      [
+        { doc: fixtureDoc(), modeId: "acme", name: "Acme" },
+        { doc: globex, modeId: "globex" },
+      ],
+      { group: { id: "brand" } },
+    );
+    writeTheme(doc);
+    const s = await devServer({ defaults: { brand: "globex" } });
+    const css = await loadCss(s);
+    expect(css).toContain("data-brand  acme, globex*");
+    expect(css).toContain('[data-brand="globex"][data-theme="dark"],');
+    expect(css).toBe(themeJsonToCss(doc, { defaults: { brand: "globex" } }));
   });
 
   it("explains a legacy config instead of failing schema validation", async () => {

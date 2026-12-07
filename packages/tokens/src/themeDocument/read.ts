@@ -2,6 +2,16 @@
  * Theme Builder `theme.json` → `ThemeModel`.
  *
  * Reads token values, not the builder's parametric inputs: see `dtcg.ts`.
+ *
+ * Two shapes:
+ *
+ * - **Light/Dark** (no `version`, or `version: 1`): `color.light` and
+ *   `color.dark`, every other category flat. Every reader understands it, and a
+ *   theme that fits it is always written in it.
+ * - **Mode groups** (`version: 2`): `$extensions[…].modeGroups` declares the
+ *   groups and their modes, and `tokenModes` says which groups each category
+ *   varies by. A category nests one level per group it varies by, in that
+ *   order: `color.globex.dark.surface.base`.
  */
 
 import {
@@ -15,9 +25,34 @@ import {
   typeVars,
   type Group,
 } from "./dtcg.js";
-import { BUILDER_EXTENSION, COLOR_GROUP_ID, implicitV1Groups, type ThemeModel } from "./model.js";
+import { effectiveInputs, readBaseInputs, staticDeps, type BuilderInputs } from "./inputs.js";
+import {
+  BUILDER_EXTENSION,
+  COLOR_GROUP_ID,
+  TOKEN_CATEGORIES,
+  canonicalGroups,
+  comboKey,
+  combinations,
+  defaultSelection,
+  findGroup,
+  findMode,
+  implicitV1Groups,
+  type ContrastLevel,
+  type Mode,
+  type ModeFilter,
+  type ModeGroup,
+  type ModeGroupKind,
+  type Selection,
+  type ThemeModel,
+  type TokenCategory,
+  type VarMap,
+} from "./model.js";
+import { nestingPath, subtreeAt } from "./tree.js";
 
 export const THEME_BUILDER_URL = "https://uiorganized.com/tools/theme-builder";
+
+/** The newest format this package reads and writes. */
+export const THEME_DOCUMENT_VERSION = 2;
 
 /** Every problem a document has, in one error. */
 export class ThemeDocumentError extends Error {
@@ -34,14 +69,27 @@ export type DefaultColorMode = "light" | "dark" | "system";
 
 export interface ReadThemeOptions {
   /**
-   * Which colour mode lands on bare `:root`: `light`, `dark`, or `system`
-   * (light, switching to dark with the OS). Defaults to the document's own
-   * `exportDefaultMode`, else `light`.
+   * The Light/Dark default, as react-vite and the CLI have always taken it:
+   * `light` or `dark` puts that mode on bare `:root` and stops following the
+   * OS colour scheme; `system` puts light there and switches to dark with
+   * `prefers-color-scheme`. Defaults to the document's own choice.
    */
   defaultMode?: DefaultColorMode;
+  /** A default mode per group, by id: `{ brand: "globex", theme: "dark" }`. Applied after `defaultMode`. */
+  defaults?: Selection;
+  /**
+   * The modes to keep, per group; groups it doesn't name keep every mode. A
+   * group other than the colour group left with one mode is folded away: its
+   * values become the theme's. A group whose default is dropped takes its first
+   * remaining mode, unless `defaults` names another.
+   */
+  filter?: ModeFilter;
 }
 
 const DEFAULT_MODES: readonly DefaultColorMode[] = ["light", "dark", "system"];
+const KINDS: readonly ModeGroupKind[] = ["color", "brand", "density", "custom"];
+const SLUG = /^[a-z][a-z0-9-]*$/;
+const MEDIA_FEATURE = "(prefers-color-scheme: dark)";
 
 /** The Theme Builder's `$extensions` block, or `{}`. */
 export function builderExtension(doc: Group): Group {
@@ -58,7 +106,7 @@ function themeName(ext: Group): string {
   return typeof ext.themeName === "string" && ext.themeName.trim() ? ext.themeName.trim() : "Theme";
 }
 
-function throwIfProblems(problems: Problems): void {
+function throwTokenProblems(problems: Problems): void {
   if (!problems.list.length) return;
   const n = problems.list.length;
   throw new ThemeDocumentError(
@@ -68,9 +116,361 @@ function throwIfProblems(problems: Problems): void {
   );
 }
 
+function throwModeProblems(problems: Problems, what = "its modes"): void {
+  if (!problems.list.length) return;
+  const n = problems.list.length;
+  throw new ThemeDocumentError(
+    `theme.json has ${n} problem${n === 1 ? "" : "s"} with ${what}:\n` +
+      problems.list.map((p) => `  • ${p}`).join("\n"),
+    problems.list,
+  );
+}
+
+// ─── Mode groups ─────────────────────────────────────────────────────────────
+
+/** A document's mode groups and how its categories nest. */
+export interface DocumentModes {
+  /** 1 for a document without `modeGroups`; 2 for one with them. */
+  version: 1 | 2;
+  /** Canonical order: the colour group last. */
+  groups: ModeGroup[];
+  /** The groups each category nests by, in the document's own nesting order. */
+  tokenModes: Record<TokenCategory, string[]>;
+}
+
+const emptyDeps = (): Record<TokenCategory, string[]> =>
+  Object.fromEntries(TOKEN_CATEGORIES.map((c) => [c, [] as string[]])) as Record<
+    TokenCategory,
+    string[]
+  >;
+
 /**
- * Read a theme.json into CSS custom properties per mode. Throws one
- * `ThemeDocumentError` listing every problem it found.
+ * A media condition this stylesheet can wrap and combine: parenthesized, with
+ * balanced parentheses, and nothing that could end the rule or the comment it
+ * is quoted in.
+ */
+export function isMediaCondition(media: string): boolean {
+  if (!/^\(.*\)$/s.test(media.trim()) || /[{};@]|\/\*|\*\//.test(media)) return false;
+  let depth = 0;
+  for (const ch of media) {
+    if (ch === "(") depth++;
+    if (ch === ")" && --depth < 0) return false;
+  }
+  return depth === 0;
+}
+
+function readMode(
+  raw: unknown,
+  at: string,
+  isColor: boolean,
+  problems: Problems,
+): Mode | undefined {
+  if (!isGroup(raw)) return problems.add(`${at}: a mode must be an object`);
+  const id = raw.id;
+  if (typeof id !== "string" || !SLUG.test(id)) {
+    return problems.add(
+      `${at}.id: ${JSON.stringify(id)} isn't a valid mode id (lower-case letters, digits and hyphens, starting with a letter)`,
+    );
+  }
+  const mode: Mode = {
+    id,
+    name: typeof raw.name === "string" && raw.name.trim() ? raw.name.trim() : id,
+  };
+  if (isColor) {
+    if (raw.scheme !== "light" && raw.scheme !== "dark") {
+      problems.add(`${at}.scheme: a colour mode needs "light" or "dark"`);
+    } else {
+      mode.scheme = raw.scheme;
+    }
+    const contrast = raw.contrast ?? "standard";
+    if (contrast !== "standard" && contrast !== "high") {
+      problems.add(`${at}.contrast: ${JSON.stringify(contrast)} isn't "standard" or "high"`);
+    } else {
+      mode.contrast = contrast as ContrastLevel;
+    }
+  }
+  if (raw.media !== undefined) {
+    if (typeof raw.media !== "string" || !isMediaCondition(raw.media)) {
+      problems.add(
+        `${at}.media: ${JSON.stringify(raw.media)} isn't a parenthesized media condition, e.g. "(prefers-color-scheme: dark)"`,
+      );
+    } else {
+      mode.media = raw.media.trim();
+    }
+  }
+  if (raw.overrides !== undefined) {
+    if (!isGroup(raw.overrides)) problems.add(`${at}.overrides: must be an object`);
+    else if (Object.keys(raw.overrides).length) mode.overrides = { ...raw.overrides };
+  }
+  return mode;
+}
+
+function readGroup(raw: unknown, at: string, problems: Problems): ModeGroup | undefined {
+  if (!isGroup(raw)) return problems.add(`${at}: a mode group must be an object`);
+  const id = raw.id;
+  if (typeof id !== "string" || !SLUG.test(id)) {
+    return problems.add(
+      `${at}.id: ${JSON.stringify(id)} isn't a valid group id (lower-case letters, digits and hyphens, starting with a letter)`,
+    );
+  }
+  const where = `modeGroups "${id}"`;
+  const kind = raw.kind ?? (id === COLOR_GROUP_ID ? "color" : "custom");
+  if (!KINDS.includes(kind as ModeGroupKind)) {
+    problems.add(`${where}: kind ${JSON.stringify(kind)} isn't one of ${KINDS.join(", ")}`);
+  }
+  if ((kind === "color") !== (id === COLOR_GROUP_ID)) {
+    problems.add(
+      `${where}: the colour group is the one with id "${COLOR_GROUP_ID}" and kind "color"; a theme has exactly one`,
+    );
+  }
+  if (!Array.isArray(raw.modes) || !raw.modes.length) {
+    return problems.add(`${where}: needs at least one mode`);
+  }
+  const modes: Mode[] = [];
+  raw.modes.forEach((m, i) => {
+    const mode = readMode(m, `${where} modes[${i}]`, id === COLOR_GROUP_ID, problems);
+    if (!mode) return;
+    if (modes.some((other) => other.id === mode.id)) {
+      problems.add(`${where}: mode id "${mode.id}" is used twice`);
+    } else {
+      modes.push(mode);
+    }
+  });
+  if (!modes.length) return undefined;
+  const fallback = modes[0]!.id;
+  const def = raw.default ?? fallback;
+  if (typeof def !== "string" || !modes.some((m) => m.id === def)) {
+    problems.add(`${where}: default ${JSON.stringify(def)} isn't one of its modes`);
+  }
+  return {
+    id,
+    name: typeof raw.name === "string" && raw.name.trim() ? raw.name.trim() : id,
+    kind: kind as ModeGroupKind,
+    default: typeof def === "string" && modes.some((m) => m.id === def) ? def : fallback,
+    modes,
+  };
+}
+
+function readTokenModes(
+  raw: unknown,
+  groups: readonly ModeGroup[],
+  problems: Problems,
+): Record<TokenCategory, string[]> {
+  if (raw === undefined) return staticDeps(groups);
+  const out = emptyDeps();
+  if (!isGroup(raw)) {
+    problems.add("tokenModes: must map each token category to the group ids it varies by");
+    return out;
+  }
+  for (const [category, ids] of Object.entries(raw)) {
+    const at = `tokenModes.${category}`;
+    if (!(TOKEN_CATEGORIES as readonly string[]).includes(category)) {
+      problems.add(`${at}: "${category}" isn't a token category (${TOKEN_CATEGORIES.join(", ")})`);
+      continue;
+    }
+    if (!Array.isArray(ids) || !ids.every((id): id is string => typeof id === "string")) {
+      problems.add(`${at}: must be a list of group ids`);
+      continue;
+    }
+    const seen = new Set<string>();
+    for (const id of ids) {
+      if (!findGroup(groups, id)) problems.add(`${at}: no mode group "${id}"`);
+      else if (seen.has(id)) problems.add(`${at}: lists "${id}" twice`);
+      seen.add(id);
+    }
+    if (category === "dimension" && ids.length) {
+      problems.add(`${at}: the layout constants can't vary by mode`);
+      continue;
+    }
+    out[category as TokenCategory] = ids;
+  }
+  if (!out.color.includes(COLOR_GROUP_ID)) {
+    problems.add(`tokenModes.color: must include "${COLOR_GROUP_ID}", the colour group`);
+  }
+  return out;
+}
+
+function requestedDefault(ext: Group, options: ReadThemeOptions): DefaultColorMode {
+  const requested = options.defaultMode ?? ext.exportDefaultMode;
+  return DEFAULT_MODES.includes(requested as DefaultColorMode)
+    ? (requested as DefaultColorMode)
+    : "light";
+}
+
+/**
+ * A document's mode groups, validated, and how its categories nest. A
+ * document without `modeGroups` has the implicit Light/Dark colour group.
+ * Throws a `ThemeDocumentError` listing every problem.
+ */
+export function readDocumentModes(doc: Group, options: ReadThemeOptions = {}): DocumentModes {
+  const ext = builderExtension(doc);
+  if (ext.version !== undefined && ext.version !== 1 && ext.version !== THEME_DOCUMENT_VERSION) {
+    throw new ThemeDocumentError(
+      `theme.json is format version ${JSON.stringify(ext.version)}, which this version of ` +
+        "@ui-organized/tokens can't read. Update @ui-organized/tokens (and the tool that reads it).",
+    );
+  }
+  if (ext.modeGroups === undefined) {
+    if (ext.version === THEME_DOCUMENT_VERSION) {
+      throw new ThemeDocumentError("theme.json is format version 2 but has no modeGroups.");
+    }
+    return {
+      version: 1,
+      groups: implicitV1Groups(requestedDefault(ext, options)),
+      tokenModes: { ...emptyDeps(), color: [COLOR_GROUP_ID] },
+    };
+  }
+
+  const problems = new Problems();
+  if (!Array.isArray(ext.modeGroups) || !ext.modeGroups.length) {
+    throw new ThemeDocumentError("theme.json: modeGroups must be a non-empty list of mode groups.");
+  }
+  const groups: ModeGroup[] = [];
+  ext.modeGroups.forEach((raw, i) => {
+    const group = readGroup(raw, `modeGroups[${i}]`, problems);
+    if (!group) return;
+    if (groups.some((g) => g.id === group.id)) {
+      problems.add(`modeGroups: group id "${group.id}" is used twice`);
+    } else {
+      groups.push(group);
+    }
+  });
+  if (!groups.some((g) => g.id === COLOR_GROUP_ID)) {
+    problems.add(`modeGroups: needs a colour group, with id "${COLOR_GROUP_ID}" and kind "color"`);
+  }
+  throwModeProblems(problems);
+  const tokenModes = readTokenModes(ext.tokenModes, groups, problems);
+  throwModeProblems(problems);
+
+  const ordered = canonicalGroups(groups);
+  return {
+    version: 2,
+    groups: options.defaultMode ? applyDefaultMode(ordered, options.defaultMode) : ordered,
+    tokenModes,
+  };
+}
+
+/** The colour mode `defaultMode` names: the mode with that id, else the first of that scheme. */
+function schemeMode(group: ModeGroup, scheme: "light" | "dark"): Mode | undefined {
+  const byId = findMode(group, scheme);
+  if (byId?.scheme === scheme) return byId;
+  const ofScheme = group.modes.filter((m) => m.scheme === scheme);
+  return ofScheme.find((m) => (m.contrast ?? "standard") === "standard") ?? ofScheme[0];
+}
+
+/** The legacy `defaultMode` option, on a theme with mode groups. */
+function applyDefaultMode(groups: ModeGroup[], defaultMode: DefaultColorMode): ModeGroup[] {
+  return groups.map((group) => {
+    if (group.id !== COLOR_GROUP_ID) return group;
+    const target = schemeMode(group, defaultMode === "dark" ? "dark" : "light");
+    if (!target) {
+      throw new ThemeDocumentError(
+        `defaultMode "${defaultMode}" needs a ${defaultMode === "dark" ? "dark" : "light"} colour mode, and this theme has none.`,
+      );
+    }
+    const dark = defaultMode === "system" ? schemeMode(group, "dark") : undefined;
+    return {
+      ...group,
+      default: target.id,
+      modes: group.modes.map((m) => {
+        const { media, ...rest } = m;
+        if (m === dark) return { ...rest, media: MEDIA_FEATURE };
+        // `light` and `dark` pin the mode: the colour group stops following the
+        // OS colour scheme. Other media (prefers-contrast) stay.
+        return media && !media.includes("prefers-color-scheme") ? { ...rest, media } : rest;
+      }),
+    };
+  });
+}
+
+// ─── Token values ────────────────────────────────────────────────────────────
+
+type CategoryReader = (doc: Group, group: unknown, root: string, problems: Problems) => VarMap;
+
+const READERS: Record<Exclude<TokenCategory, "dimension">, CategoryReader> = {
+  color: colorVars,
+  type: typeVars,
+  spacing: spacingVars,
+  "border-radius": borderRadiusVars,
+  component: componentVars,
+};
+
+/** `a, b, c and N more`, for long lists of names in a message. */
+function someOf(names: readonly string[], max = 5): string {
+  const shown = names.slice(0, max).join(", ");
+  return names.length > max ? `${shown} and ${names.length - max} more` : shown;
+}
+
+/**
+ * One category of a mode-group document: a subtree per combination of the
+ * groups it nests by, each declaring the same custom properties.
+ */
+function readNestedCategory(
+  doc: Group,
+  category: Exclude<TokenCategory, "dimension">,
+  nesting: readonly string[],
+  groups: readonly ModeGroup[],
+  problems: Problems,
+  strict: boolean,
+): Record<string, VarMap> {
+  const read = READERS[category];
+  const root = doc[category];
+  if (!nesting.length) return { "": read(doc, root, category, problems) };
+
+  // Keys at each nesting level must be that group's modes.
+  const checkLevel = (node: unknown, depth: number, path: string[]): void => {
+    if (depth === nesting.length || !isGroup(node)) return;
+    const group = findGroup(groups, nesting[depth]!)!;
+    for (const key of Object.keys(node)) {
+      if (key.startsWith("$")) continue;
+      if (!findMode(group, key)) {
+        problems.add(
+          `${[...path, key].join(".")}: "${key}" isn't a mode of ${group.name} (tokenModes.${category} nests it by ${nesting.join(", ")})`,
+        );
+      } else {
+        checkLevel(node[key], depth + 1, [...path, key]);
+      }
+    }
+  };
+  // A Light/Dark document is read as it always was: extra keys beside
+  // `light` and `dark` are ignored, and the two needn't match.
+  if (strict) checkLevel(root, 0, [category]);
+
+  const canonical = canonicalGroups(groups)
+    .map((g) => g.id)
+    .filter((id) => nesting.includes(id));
+  const out: Record<string, VarMap> = {};
+  let first: { path: string; names: Set<string> } | undefined;
+  for (const selection of combinations(groups, nesting)) {
+    const path = [category, ...nestingPath(nesting, selection)].join(".");
+    const node = subtreeAt(root, nestingPath(nesting, selection));
+    if (!isGroup(node)) {
+      problems.add(`${path}: missing (tokenModes.${category} nests it by ${nesting.join(", ")})`);
+      continue;
+    }
+    const vars = read(doc, node, path, problems);
+    out[comboKey(canonical, selection)] = vars;
+    // A property one combination lacks would quietly fall back to whatever an
+    // enclosing element set, so every combination has to declare the same ones.
+    const names = new Set(Object.keys(vars));
+    if (!strict) continue;
+    if (!first) {
+      first = { path, names };
+      continue;
+    }
+    const missing = [...first.names].filter((n) => !names.has(n));
+    const extra = [...names].filter((n) => !first!.names.has(n));
+    if (missing.length)
+      problems.add(`${path}: missing ${someOf(missing)}, which ${first.path} declares`);
+    if (extra.length)
+      problems.add(`${path}: declares ${someOf(extra)}, which ${first.path} doesn't`);
+  }
+  return out;
+}
+
+/**
+ * Read a theme.json into CSS custom properties per combination of modes.
+ * Throws one `ThemeDocumentError` listing every problem it found.
  */
 export function readThemeDocument(input: unknown, options: ReadThemeOptions = {}): ThemeModel {
   if (!isGroup(input)) {
@@ -85,59 +485,190 @@ export function readThemeDocument(input: unknown, options: ReadThemeOptions = {}
   }
 
   const ext = builderExtension(doc);
-  if (ext.version !== undefined && ext.version !== 1) {
-    throw new ThemeDocumentError(
-      `theme.json is format version ${JSON.stringify(ext.version)}, which this version of ` +
-        "@ui-organized/tokens can't read. Update @ui-organized/tokens (and the tool that reads it).",
-    );
-  }
-  return readV1(doc, ext, options);
-}
-
-/** A document with `color.light` and `color.dark` and every other category flat. */
-function readV1(doc: Group, ext: Group, options: ReadThemeOptions): ThemeModel {
-  const requested = options.defaultMode ?? ext.exportDefaultMode;
-  const defaultMode = DEFAULT_MODES.includes(requested as DefaultColorMode)
-    ? (requested as DefaultColorMode)
-    : "light";
-
-  const color = isGroup(doc.color) ? doc.color : undefined;
-  const missing = (["light", "dark"] as const).filter((m) => !isGroup(color?.[m]));
-  if (missing.length) {
-    throw new ThemeDocumentError(
-      `theme.json has no ${missing.map((m) => `color.${m}`).join(" or ")} group. ` +
-        "Export it from the Theme Builder, or from Figma with the Theme Import plugin, " +
-        "both of which write a light and a dark mode.",
-    );
+  const modes = readDocumentModes(doc, options);
+  if (modes.version === 1) {
+    const color = isGroup(doc.color) ? doc.color : undefined;
+    const missing = (["light", "dark"] as const).filter((m) => !isGroup(color?.[m]));
+    if (missing.length) {
+      throw new ThemeDocumentError(
+        `theme.json has no ${missing.map((m) => `color.${m}`).join(" or ")} group. ` +
+          "Export it from the Theme Builder, or from Figma with the Theme Import plugin, " +
+          "both of which write a light and a dark mode.",
+      );
+    }
   }
 
   const problems = new Problems();
-  const model: ThemeModel = {
+  const vars = {} as ThemeModel["vars"];
+  const deps = emptyDeps();
+  for (const category of TOKEN_CATEGORIES) {
+    if (category === "dimension") {
+      vars.dimension = { "": constantVars(doc, problems) };
+      continue;
+    }
+    const nesting = modes.tokenModes[category];
+    deps[category] = canonicalGroups(modes.groups)
+      .map((g) => g.id)
+      .filter((id) => nesting.includes(id));
+    vars[category] = readNestedCategory(
+      doc,
+      category,
+      nesting,
+      modes.groups,
+      problems,
+      modes.version === 2,
+    );
+  }
+  throwTokenProblems(problems);
+
+  let model: ThemeModel = {
     name: themeName(ext),
-    version: 1,
-    groups: implicitV1Groups(defaultMode),
-    deps: {
-      color: [COLOR_GROUP_ID],
-      type: [],
-      spacing: [],
-      "border-radius": [],
-      component: [],
-      dimension: [],
-    },
-    vars: {
-      color: {
-        light: colorVars(doc, color!.light, "color.light", problems),
-        dark: colorVars(doc, color!.dark, "color.dark", problems),
-      },
-      type: { "": typeVars(doc, doc.type, "type", problems) },
-      spacing: { "": spacingVars(doc, doc.spacing, "spacing", problems) },
-      "border-radius": {
-        "": borderRadiusVars(doc, doc["border-radius"], "border-radius", problems),
-      },
-      component: { "": componentVars(doc, doc.component, "component", problems) },
-      dimension: { "": constantVars(doc, problems) },
-    },
+    version: modes.version,
+    groups: modes.groups,
+    deps,
+    vars,
   };
-  throwIfProblems(problems);
-  return model;
+  if (options.defaults || options.filter) model = selectModes(model, options);
+  return { ...model, version: isV1Expressible(model.groups, model.deps) ? 1 : 2 };
+}
+
+// ─── Choosing modes ──────────────────────────────────────────────────────────
+
+/**
+ * Check a filter and defaults against a theme's groups, and return the groups
+ * they leave, before folding. Throws one `ThemeDocumentError` for every problem.
+ */
+export function selectGroups(
+  groups: readonly ModeGroup[],
+  options: Pick<ReadThemeOptions, "defaults" | "filter">,
+): ModeGroup[] {
+  const problems = new Problems();
+  const { filter = {}, defaults = {} } = options;
+  for (const [id, keep] of Object.entries(filter)) {
+    const group = findGroup(groups, id);
+    if (!group) {
+      problems.add(`no mode group "${id}" (this theme has ${groups.map((g) => g.id).join(", ")})`);
+      continue;
+    }
+    if (!keep.length) problems.add(`${group.name}: keep at least one mode`);
+    for (const modeId of keep) {
+      if (!findMode(group, modeId)) {
+        problems.add(
+          `${group.name} has no mode "${modeId}" (it has ${group.modes.map((m) => m.id).join(", ")})`,
+        );
+      }
+    }
+  }
+  for (const [id, modeId] of Object.entries(defaults)) {
+    const group = findGroup(groups, id);
+    if (!group) {
+      problems.add(`no mode group "${id}" (this theme has ${groups.map((g) => g.id).join(", ")})`);
+    } else if (!findMode(group, modeId)) {
+      problems.add(
+        `${group.name} has no mode "${modeId}" (it has ${group.modes.map((m) => m.id).join(", ")})`,
+      );
+    } else if (filter[id] && !filter[id]!.includes(modeId)) {
+      problems.add(`${group.name}: the default "${modeId}" isn't one of the modes kept`);
+    }
+  }
+  throwModeProblems(problems, "the modes asked for");
+
+  return groups.map((group) => {
+    const keep = filter[group.id];
+    const modes = keep ? group.modes.filter((m) => keep.includes(m.id)) : group.modes;
+    const requested = defaults[group.id];
+    const def =
+      requested ?? (modes.some((m) => m.id === group.default) ? group.default : modes[0]!.id);
+    return { ...group, default: def, modes };
+  });
+}
+
+/** Groups other than the colour group that a selection left with a single mode. */
+export function foldedGroups(groups: readonly ModeGroup[]): ModeGroup[] {
+  return groups.filter((g) => g.id !== COLOR_GROUP_ID && g.modes.length === 1);
+}
+
+/** A model with only the modes `options` keeps, and single-mode groups folded away. */
+export function selectModes(
+  model: ThemeModel,
+  options: Pick<ReadThemeOptions, "defaults" | "filter">,
+): ThemeModel {
+  const selected = selectGroups(model.groups, options);
+  const folded = new Set(foldedGroups(selected).map((g) => g.id));
+  const groups = selected.filter((g) => !folded.has(g.id));
+  const deps = {} as ThemeModel["deps"];
+  const vars = {} as ThemeModel["vars"];
+  for (const category of TOKEN_CATEGORIES) {
+    const before = model.deps[category];
+    deps[category] = before.filter((id) => !folded.has(id));
+    vars[category] = {};
+    for (const selection of combinations(selected, before)) {
+      const value = model.vars[category][comboKey(before, selection)];
+      if (value) vars[category][comboKey(deps[category], selection)] = value;
+    }
+  }
+  return { ...model, groups, deps, vars };
+}
+
+// ─── Format ──────────────────────────────────────────────────────────────────
+
+/** Groups in a fixed key order, for comparing them structurally. */
+function shape(groups: readonly ModeGroup[]): string {
+  return JSON.stringify(
+    groups.map((g) => ({
+      id: g.id,
+      name: g.name,
+      kind: g.kind,
+      default: g.default,
+      modes: g.modes.map((m) => ({
+        id: m.id,
+        name: m.name,
+        scheme: m.scheme,
+        contrast: m.contrast ?? (m.scheme ? "standard" : undefined),
+        media: m.media,
+        overrides: m.overrides && Object.keys(m.overrides).length ? m.overrides : undefined,
+      })),
+    })),
+  );
+}
+
+/**
+ * The Light/Dark default a theme's groups amount to, when the theme fits the
+ * Light/Dark format: one colour group with exactly the implicit Light and Dark
+ * modes, and every category but colour constant. `undefined` when it doesn't.
+ */
+export function v1DefaultMode(
+  groups: readonly ModeGroup[],
+  deps?: Record<TokenCategory, readonly string[]>,
+): DefaultColorMode | undefined {
+  if (deps) {
+    for (const category of TOKEN_CATEGORIES) {
+      const expected = category === "color" ? [COLOR_GROUP_ID] : [];
+      if (deps[category].join("|") !== expected.join("|")) return undefined;
+    }
+  }
+  return DEFAULT_MODES.find((mode) => shape(groups) === shape(implicitV1Groups(mode)));
+}
+
+/** Whether a theme can be written in the Light/Dark format every reader understands. */
+export function isV1Expressible(
+  groups: readonly ModeGroup[],
+  deps?: Record<TokenCategory, readonly string[]>,
+): boolean {
+  return v1DefaultMode(groups, deps) !== undefined;
+}
+
+// ─── Builder inputs ──────────────────────────────────────────────────────────
+
+/**
+ * The Theme Builder inputs a document records: its base, or with `selection`,
+ * the inputs in force for that combination of modes.
+ */
+export function readBuilderInputs(input: unknown, selection?: Selection): BuilderInputs {
+  if (!isGroup(input)) return {};
+  const modes = readDocumentModes(input);
+  const defaults = defaultSelection(modes.groups);
+  const defaultType = subtreeAt(input.type, nestingPath(modes.tokenModes.type, defaults));
+  const base = readBaseInputs(builderExtension(input), defaultType);
+  return selection ? effectiveInputs(base, modes.groups, { ...defaults, ...selection }) : base;
 }

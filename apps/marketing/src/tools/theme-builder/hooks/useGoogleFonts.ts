@@ -1,3 +1,5 @@
+import { googleFontsHref, normalizeWeights } from "@ui-organized/tokens/theme-document";
+
 export interface GoogleFont {
   family: string;
   variants: string[];  // e.g. ["regular", "500", "600", "700", "italic"]
@@ -22,32 +24,15 @@ export function getAvailableWeights(font: GoogleFont): number[] {
   return [...new Set(weights)].sort((a, b) => a - b);
 }
 
-/** Ascending, deduplicated — the order `css2` requires in its `wght@` list. */
-export function normalizeWeights(weights: number[]): number[] {
-  return [...new Set(weights)].sort((a, b) => a - b);
-}
-
 /**
- * The Google Fonts `css2` stylesheet URL for one family and its weights.
- *
- * Exported and shared, because both the live preview and the exported `fonts.ts`
- * need this URL and two implementations would drift. Three things the endpoint
- * cares about, all of them silent failures if you get them wrong:
- *
- * - **One family per request.** An unknown family is dropped from a multi-family
- *   request without an error, so a typo takes that font down and still answers 200.
- * - **Weights ascending.** `wght@700;400` is rejected outright.
- * - **Family name percent-encoded** — `Playfair Display` → `Playfair%20Display`.
- *
- * Note it does *not* validate that the family ships these weights: asking for a
- * weight a family doesn't have is also a 200 with the face quietly omitted, and
- * the browser then synthesises it. That check needs the family's variant list —
- * see `unservableWeights`.
+ * `normalizeWeights` and `googleFontsHref` live in the tokens package, shared
+ * with every tool that writes a theme bundle, so the live preview and the
+ * exported `fonts.ts` can't drift apart. `googleFontsHref` does *not* check
+ * that the family ships the weights: asking for one it doesn't have is a 200
+ * with the face quietly omitted, and the browser synthesises it. That check
+ * needs the family's variant list; see `unservableWeights`.
  */
-export function googleFontsHref(family: string, weights: number[]): string {
-  const wght = normalizeWeights(weights).join(";");
-  return `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family)}:wght@${wght}&display=swap`;
-}
+export { googleFontsHref, normalizeWeights };
 
 /**
  * Which of `declared` the family cannot actually serve.
