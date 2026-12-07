@@ -1,42 +1,23 @@
 /**
- * Imports a theme.json into Figma Variables across four collections, plus a
- * fifth, Icons, when the theme has dynamic stroke scaling on:
+ * Imports a theme.json into Figma Variables: Primitives (the palette),
+ * Semantic (colours, aliasing Primitives), Scale (spacing, radius, layout and
+ * component sizes), Typography, and Icons when the theme scales icon strokes.
  *
- *   Primitives  (1 mode "Value")          the used global color steps
- *   Semantic    (modes "Light" / "Dark")  one variable per semantic token,
- *                                          aliasing a Primitive (or a raw color)
- *   Scale       (1 mode "Value")          spacing / radius / component dimensions
- *   Typography  (1 mode "Value")          font families, weights, sizes, leading
- *   Icons       (1 mode "Value")          per icon size, its size and its
- *                                          optically-corrected stroke (only with
- *                                          stroke scaling on outline icons)
+ * What goes where is `importModel`'s, and which existing mode becomes which
+ * is `reconcileModes`'s; this applies the two. Collections and variables are
+ * matched by name: existing ones are updated in place and missing ones
+ * created, Primitives first so the semantic aliases resolve.
  *
- * Collections and variables are matched by name: existing ones are updated in
- * place (the user's "override if present" requirement) and missing ones are
- * created. Primitives are imported first so the semantic aliases can resolve.
+ * A Figma plan caps how many modes a collection has. When adding one fails,
+ * the collection gets no more, its remaining modes are reported as skipped,
+ * and nothing is written for them: the default combination, first in every
+ * collection, always lands. (This used to write Dark's values into Light.)
  */
 
-import { adjustStrokeWidth, shouldAdjustStroke } from "@ui-organized/utils";
-import { parseColor, toFloat, type RGBA } from "./color";
-import { flattenTokens, type DtcgNode, type DtcgToken, type ThemeDoc } from "./types";
-
-const PRIMITIVES = "Primitives";
-const SEMANTIC = "Semantic";
-const SCALE = "Scale";
-const TYPOGRAPHY = "Typography";
-const ICONS = "Icons";
-
-/**
- * Icon sizes materialised in the Icons collection — the canonical set the
- * stroke-scaling algorithm documents. For each, we emit the size and its
- * optically-corrected stroke weight.
- */
-const ICON_SIZES = [12, 16, 20, 24, 32, 40, 48, 64];
-
-/** A primitive alias reference: `{primitive.color.<group>.<step>}`. */
-const ALIAS_RE = /^\{primitive\.color\.([^.]+)\.([^.}]+)\}$/;
-/** Figma's placeholder name for a brand-new collection's only mode. */
-const DEFAULT_MODE_RE = /^Mode( 1)?$/;
+import type { ModeFilter } from "@ui-organized/tokens/theme-document";
+import { ICONS, importModel, PRIMITIVES, type ValueSpec } from "./collections";
+import { META_KEY } from "./exportTheme";
+import { MODES_KEY, parseStoredModes, reconcileModes, storedModes } from "./reconcileModes";
 
 /**
  * Infer Figma variable scopes from the collection + variable name the importer
@@ -126,6 +107,14 @@ export interface CollectionReport {
   name: string;
   created: number;
   updated: number;
+  /** The modes written, in the theme's order. */
+  modes: string[];
+  /** Modes the plan's limit left out: nothing was written for them. */
+  skipped: string[];
+  /** Existing modes renamed to keep their ids, as [from, to]. */
+  renamed: Array<[string, string]>;
+  /** Existing modes the theme has no place for, left as they were. */
+  extra: string[];
 }
 
 export interface ImportReport {
@@ -134,9 +123,15 @@ export interface ImportReport {
   variableCount: number;
 }
 
-export async function importTheme(theme: ThemeDoc): Promise<ImportReport> {
-  const warnings: string[] = [];
-  const report = new Map<string, CollectionReport>();
+const plural = (n: number, one: string, many = `${one}s`) => (n === 1 ? one : many);
+
+export async function importTheme(
+  theme: unknown,
+  options: { filter?: ModeFilter } = {},
+): Promise<ImportReport> {
+  const model = importModel(theme, options);
+  const warnings = [...model.warnings];
+  const reports: CollectionReport[] = [];
 
   // Index existing collections + variables once, up front.
   const collectionsByName = new Map<string, VariableCollection>();
@@ -160,29 +155,7 @@ export async function importTheme(theme: ThemeDoc): Promise<ImportReport> {
       collectionsByName.set(name, c);
       varsByCollection.set(c.id, new Map());
     }
-    if (!report.has(name)) report.set(name, { name, created: 0, updated: 0 });
     return c;
-  }
-
-  function ensureMode(c: VariableCollection, name: string): string {
-    const found = c.modes.find((m) => m.name === name);
-    if (found) return found.modeId;
-    // Claim the unnamed default mode for the first requested mode.
-    const first = c.modes[0];
-    if (c.modes.length === 1 && first && DEFAULT_MODE_RE.test(first.name)) {
-      c.renameMode(first.modeId, name);
-      return first.modeId;
-    }
-    try {
-      return c.addMode(name);
-    } catch {
-      // Free/Starter files are limited to a single mode — degrade gracefully.
-      warnings.push(
-        `Couldn't add mode "${name}" to ${c.name} (this Figma plan limits modes); ` +
-          `writing to "${first?.name ?? "default"}" instead.`,
-      );
-      return first?.modeId ?? c.defaultModeId;
-    }
   }
 
   /** Reuse an existing same-named variable (update) or create a new one. */
@@ -190,187 +163,158 @@ export async function importTheme(theme: ThemeDoc): Promise<ImportReport> {
     c: VariableCollection,
     name: string,
     type: VariableResolvedDataType,
+    report: CollectionReport,
   ): Variable | null {
     const m = varsByCollection.get(c.id)!;
     const existing = m.get(name);
     if (existing) {
       if (existing.resolvedType !== type) {
-        warnings.push(
-          `Skipped "${c.name} / ${name}": exists as ${existing.resolvedType}, expected ${type}.`,
-        );
+        warnings.push(`Skipped "${c.name} / ${name}": exists as ${existing.resolvedType}, expected ${type}.`);
         return null;
       }
       existing.scopes = scopesFor(c.name, name, type);
-      report.get(c.name)!.updated++;
+      report.updated++;
       return existing;
     }
     const v = figma.variables.createVariable(name, c, type);
     v.scopes = scopesFor(c.name, name, type);
     m.set(name, v);
-    report.get(c.name)!.created++;
+    report.created++;
     return v;
   }
-
-  // ─── 1. Primitives ────────────────────────────────────────────────────────
-  const primCol = ensureCollection(PRIMITIVES);
-  const primMode = ensureMode(primCol, "Value");
-  const primIndex = new Map<string, Variable>(); // "group.step" → Variable
-  const primValue = new Map<string, RGBA>(); // "group.step" → resolved color (alias fallback)
-
-  for (const [group, steps] of Object.entries(theme.primitive?.color ?? {})) {
-    for (const [step, token] of Object.entries(steps)) {
-      const rgba = parseColor(String(token.$value));
-      if (!rgba) {
-        warnings.push(`Bad primitive color ${group}.${step}: "${token.$value}".`);
-        continue;
-      }
-      const v = ensureVariable(primCol, `${group}/${step}`, "COLOR");
-      if (!v) continue;
-      v.setValueForMode(primMode, rgba);
-      primIndex.set(`${group}.${step}`, v);
-      primValue.set(`${group}.${step}`, rgba);
-    }
-  }
-
-  // ─── 2. Semantic (Light / Dark, aliasing Primitives) ────────────────────────
-  const semCol = ensureCollection(SEMANTIC);
-  const lightMode = ensureMode(semCol, "Light");
-  const darkMode = ensureMode(semCol, "Dark");
-
-  // Union the leaf tokens of both modes so each variable is created once.
-  const merged = new Map<string, { light?: DtcgToken; dark?: DtcgToken }>();
-  const collect = (node: Record<string, DtcgNode> | undefined, mode: "light" | "dark") => {
-    for (const { path, token } of flattenTokens(node)) {
-      let e = merged.get(path);
-      if (!e) {
-        e = {};
-        merged.set(path, e);
-      }
-      e[mode] = token;
-    }
-  };
-  collect(theme.color?.light, "light");
-  collect(theme.color?.dark, "dark");
-
-  const setSemantic = (v: Variable, modeId: string, token: DtcgToken | undefined, path: string) => {
-    if (!token) return;
-    const raw = String(token.$value);
-    const alias = ALIAS_RE.exec(raw);
-    if (alias) {
-      const refKey = `${alias[1]}.${alias[2]}`;
-      const target = primIndex.get(refKey);
-      // Official alias helper — a raw `{ type: "VARIABLE_ALIAS", id }` literal
-      // isn't reliably honoured by setValueForMode.
-      if (target) {
-        v.setValueForMode(modeId, figma.variables.createVariableAlias(target));
-        return;
-      }
-      // Never leave a semantic blank — fall back to the primitive's resolved color.
-      const fallback = primValue.get(refKey);
-      if (fallback) v.setValueForMode(modeId, fallback);
-      else warnings.push(`Unresolved alias "${raw}" for ${path}.`);
-      return;
-    }
-    const rgba = parseColor(raw);
-    if (rgba) v.setValueForMode(modeId, rgba);
-    else warnings.push(`Unparseable color "${raw}" for ${path}.`);
-  };
-
-  for (const [path, { light, dark }] of merged) {
-    const v = ensureVariable(semCol, path, "COLOR");
-    if (!v) continue;
-    setSemantic(v, lightMode, light, path);
-    setSemantic(v, darkMode, dark, path);
-  }
-
-  // ─── 3. Scale (spacing / radius / component dimensions) ──────────────────────
-  const scaleCol = ensureCollection(SCALE);
-  const scaleMode = ensureMode(scaleCol, "Value");
-  const importDimensions = (node: Record<string, DtcgNode> | undefined, prefix: string) => {
-    for (const { path, token } of flattenTokens(node)) {
-      const num = toFloat(token.$value);
-      if (num === null) {
-        warnings.push(`Bad dimension ${prefix}${path}: "${token.$value}".`);
-        continue;
-      }
-      const v = ensureVariable(scaleCol, `${prefix}${path}`, "FLOAT");
-      if (v) v.setValueForMode(scaleMode, num);
-    }
-  };
-  importDimensions(theme.spacing, "spacing/");
-  importDimensions(theme["border-radius"], "radius/");
-  importDimensions(theme.component, "component/");
-
-  // ─── 4. Typography ──────────────────────────────────────────────────────────
-  const typoCol = ensureCollection(TYPOGRAPHY);
-  const typoMode = ensureMode(typoCol, "Value");
 
   // A FONT_FAMILY-scoped string variable makes Figma validate the family on
   // setValueForMode, which requires the font's styles to be loaded first. Fetch
   // the file's available fonts once, then load (or, if the family isn't
   // installed, relax the scope) before assigning each font value.
-  const availableFonts = await figma.listAvailableFontsAsync();
-  const setFontFamily = async (v: Variable, family: string, path: string) => {
+  let availableFonts: Font[] | undefined;
+  const setFontFamily = async (v: Variable, modeId: string, family: string, path: string) => {
+    availableFonts ??= await figma.listAvailableFontsAsync();
     try {
       await Promise.all(
-        availableFonts
-          .filter((f) => f.fontName.family === family)
-          .map((f) => figma.loadFontAsync(f.fontName)),
+        availableFonts.filter((f) => f.fontName.family === family).map((f) => figma.loadFontAsync(f.fontName)),
       );
-      v.setValueForMode(typoMode, family);
+      v.setValueForMode(modeId, family);
       return;
     } catch {
       // Font isn't available in this file — fall through and relax the scope.
     }
     try {
       v.scopes = ["ALL_SCOPES"];
-      v.setValueForMode(typoMode, family);
-      warnings.push(
-        `Font "${family}" isn't available in this file; imported ${path} without a font-family scope.`,
-      );
+      v.setValueForMode(modeId, family);
+      warnings.push(`Font "${family}" isn't available in this file; imported ${path} without a font-family scope.`);
     } catch {
       warnings.push(`Couldn't set font "${family}" for ${path}.`);
     }
   };
 
-  for (const { path, token } of flattenTokens(theme.type)) {
-    if (token.$type === "fontFamily") {
-      const v = ensureVariable(typoCol, path, "STRING");
-      if (v) await setFontFamily(v, String(token.$value), path);
-      continue;
+  const setValue = async (v: Variable, modeId: string, value: ValueSpec, path: string) => {
+    switch (value.kind) {
+      case "alias": {
+        const primitives = collectionsByName.get(PRIMITIVES);
+        const target = primitives && varsByCollection.get(primitives.id)?.get(value.target);
+        // The official helper: a raw `{ type: "VARIABLE_ALIAS", id }` literal
+        // isn't reliably honoured by setValueForMode. Never leave a semantic
+        // blank: without the primitive, its colour.
+        v.setValueForMode(modeId, target ? figma.variables.createVariableAlias(target) : value.fallback);
+        return;
+      }
+      case "color":
+        v.setValueForMode(modeId, value.value);
+        return;
+      case "float":
+        v.setValueForMode(modeId, value.value);
+        return;
+      case "string":
+        if (v.scopes.includes("FONT_FAMILY")) await setFontFamily(v, modeId, value.value, path);
+        else v.setValueForMode(modeId, value.value);
+        return;
     }
-    // fontWeight + dimensions (size/leading) are all numeric floats in Figma.
-    const num = toFloat(token.$value);
-    if (num === null) {
-      warnings.push(`Bad typography value ${path}: "${token.$value}".`);
-      continue;
+  };
+
+  for (const spec of model.collections) {
+    const c = ensureCollection(spec.name);
+    const report: CollectionReport = {
+      name: spec.name,
+      created: 0,
+      updated: 0,
+      modes: [],
+      skipped: [],
+      renamed: [],
+      extra: [],
+    };
+    reports.push(report);
+
+    // Modes first: which existing one is which, then the renames and adds.
+    const { actions, extra } = reconcileModes(
+      c.modes.map((m) => ({ modeId: m.modeId, name: m.name })),
+      parseStoredModes(c.getPluginData(MODES_KEY)),
+      spec.modes,
+      model.groups,
+      spec.deps,
+    );
+    const modeIds = new Map<string, string>(); // mode key → Figma mode id
+    let limited = false;
+    for (const action of actions) {
+      if (action.kind === "keep") {
+        modeIds.set(action.spec.key, action.modeId);
+      } else if (action.kind === "rename") {
+        c.renameMode(action.modeId, action.spec.name);
+        report.renamed.push([action.from, action.spec.name]);
+        modeIds.set(action.spec.key, action.modeId);
+      } else if (!limited) {
+        try {
+          modeIds.set(action.spec.key, c.addMode(action.spec.name));
+        } catch {
+          limited = true;
+          report.skipped.push(action.spec.name);
+        }
+      } else {
+        report.skipped.push(action.spec.name);
+      }
     }
-    const v = ensureVariable(typoCol, path, "FLOAT");
-    if (v) v.setValueForMode(typoMode, num);
+    report.modes = spec.modes.filter((m) => modeIds.has(m.key)).map((m) => m.name);
+    report.extra = extra.map((m) => m.name);
+    if (report.skipped.length) {
+      warnings.push(
+        `${c.name}: ${report.modes.length} of ${spec.modes.length} modes. This Figma plan limits how many modes ` +
+          `a collection can have, so ${report.skipped.join(", ")} ${report.skipped.length === 1 ? "wasn't" : "weren't"} added ` +
+          `and nothing was written for ${plural(report.skipped.length, "it", "them")}. ` +
+          `Import fewer modes, or upgrade the plan.`,
+      );
+    }
+    if (report.extra.length) {
+      warnings.push(
+        `${c.name} keeps ${plural(report.extra.length, "a mode", "modes")} the theme doesn't have: ` +
+          `${report.extra.join(", ")}. Delete ${plural(report.extra.length, "it", "them")} in Figma if you no longer need ` +
+          `${plural(report.extra.length, "it", "them")}.`,
+      );
+    }
+
+    for (const variable of spec.variables) {
+      const v = ensureVariable(c, variable.name, variable.type, report);
+      if (!v) continue;
+      for (const mode of spec.modes) {
+        const modeId = modeIds.get(mode.key);
+        const value = variable.values[mode.key];
+        if (modeId && value) await setValue(v, modeId, value, variable.name);
+      }
+    }
+
+    c.setPluginData(
+      MODES_KEY,
+      JSON.stringify(storedModes(spec.deps, [...modeIds].map(([key, modeId]) => ({ key, modeId })))),
+    );
   }
 
-  // ─── 5. Icons (Figma-only; dynamic stroke scaling) ──────────────────────────
-  // Strokes scale with size in code, so the design system has no static stroke
-  // tokens. Figma can't compute, so when adjustment is on we materialise the
-  // size→stroke pairs here using the same algorithm the <Icon> component uses.
-  const icons = theme.$extensions?.["com.ui-organized.theme-builder"]?.icons;
-  if (icons && shouldAdjustStroke(!!icons.strokeAdjustment, icons.style ?? "outline")) {
-    const baseSize = icons.baseSize ?? 24;
-    const baseStroke = icons.baseStroke ?? 2;
-    const iconCol = ensureCollection(ICONS);
-    const iconMode = ensureMode(iconCol, "Value");
-    for (const size of ICON_SIZES) {
-      const sizeVar = ensureVariable(iconCol, `${size}px/size`, "FLOAT");
-      if (sizeVar) sizeVar.setValueForMode(iconMode, size);
-      const strokeVar = ensureVariable(iconCol, `${size}px/stroke`, "FLOAT");
-      if (strokeVar) strokeVar.setValueForMode(iconMode, adjustStrokeWidth(size, baseStroke, baseSize));
-    }
-  }
+  // What the variables can't hold (builder inputs, icons, the mode groups), so
+  // a later export round-trips it.
+  const { $description, $extensions } = model.doc as { $description?: unknown; $extensions?: unknown };
+  if ($extensions) figma.root.setPluginData(META_KEY, JSON.stringify({ $description, $extensions }));
 
-  const collections = [...report.values()];
   return {
-    collections,
+    collections: reports.filter((r) => r.name !== ICONS || r.created + r.updated > 0),
     warnings,
-    variableCount: collections.reduce((sum, c) => sum + c.created + c.updated, 0),
+    variableCount: reports.reduce((sum, c) => sum + c.created + c.updated, 0),
   };
 }

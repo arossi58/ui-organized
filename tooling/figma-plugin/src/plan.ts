@@ -16,7 +16,7 @@ export type ChangeStatus =
 
 /** The value of one variable in one mode, in display form. */
 export interface PlanCell {
-  /** Mode label: "Value" for single-mode collections, "Light" / "Dark" for Semantic. */
+  /** Mode name: "Value" for a collection nothing varies, else the Figma mode's ("Light", "Acme · Dark"). */
   mode: string;
   /** Primary text: the token name when `token` is set, else a hex/rgba string, a number, a font family, or "—". */
   display: string;
@@ -38,10 +38,24 @@ export interface PlanRow {
   after: PlanCell[];
 }
 
+/** What an import does to one collection's modes. */
+export interface PlanCollection {
+  name: string;
+  /** Its modes after the import, in the theme's order: the preview's columns. */
+  modes: string[];
+  /** Modes it adds. A plan's mode limit can stop these: Figma only says so on import. */
+  added: string[];
+  /** Existing modes renamed to keep their ids, as [from, to]. */
+  renamed: Array<[string, string]>;
+  /** Existing modes the theme has no place for, left as they are. */
+  extra: string[];
+}
+
 export interface ImportPlan {
   rows: PlanRow[];
   warnings: string[];
   counts: { add: number; update: number; unchanged: number; total: number };
+  collections: PlanCollection[];
 }
 
 /** How variable names are rendered in an inserted table. */

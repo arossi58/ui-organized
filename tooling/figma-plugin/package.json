@@ -2,11 +2,12 @@
   "name": "@ui-organized/figma-plugin",
   "version": "0.1.12",
   "private": true,
-  "description": "Figma plugin that imports a UI Organized theme.json into Figma Variables — Primitives, Semantic (Light/Dark, aliasing Primitives), Scale and Typography collections.",
+  "description": "Figma plugin that imports a UI Organized theme.json into Figma Variables (Primitives, Semantic, Scale, Typography and Icons collections, one Figma mode per combination of the theme's modes) and exports the variables back.",
   "scripts": {
     "build": "node build.mjs",
     "dev": "node build.mjs --watch",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "clean": "rm -rf dist"
   },
   "dependencies": {
@@ -25,6 +26,7 @@
     "@types/react": "^18.0.0",
     "@types/react-dom": "^18.0.0",
     "esbuild": "^0.24.0",
-    "typescript": "^5.4.0"
+    "typescript": "^5.4.0",
+    "vitest": "^2.0.0"
   }
 }
