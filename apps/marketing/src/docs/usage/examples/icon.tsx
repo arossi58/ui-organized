@@ -37,10 +37,10 @@ export const iconExamples: UsageExampleSet = {
     Do: () => (
       <div style={row}>
         <span style={item}>
-          <Icon name="pencil" size={16} /> Edit
+          <Icon name="pencil" size={14} /> Edit
         </span>
         <span style={item}>
-          <Icon name="settings" size={16} /> Settings
+          <Icon name="settings" size={14} /> Settings
         </span>
       </div>
     ),
@@ -48,10 +48,10 @@ export const iconExamples: UsageExampleSet = {
     Dont: () => (
       <div style={row}>
         <span style={item}>
-          <Icon name="settings" size={16} /> Edit
+          <Icon name="settings" size={14} /> Edit
         </span>
         <span style={item}>
-          <Icon name="settings" size={16} /> Settings
+          <Icon name="settings" size={14} /> Settings
         </span>
       </div>
     ),
