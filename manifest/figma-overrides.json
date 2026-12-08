@@ -1,9 +1,18 @@
 {
   "components": {
-    "Drawer": "DrawerContent"
+    "Drawer": "DrawerContent",
+    "Floating Panel": "FloatingPanelContent",
+    "FloatingPanel": "FloatingPanelContent",
+    "Sheet": "SheetContent"
   },
   "figmaOnly": [
-    "Toast"
+    "Toast",
+    "ipad-mockup",
+    "iphone-13-mockup",
+    "macbook-mockup"
+  ],
+  "figmaOnlyPrefixes": [
+    "lucide/"
   ],
   "ignoreProperties": {
     "Tag": [

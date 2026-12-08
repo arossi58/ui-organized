@@ -17,7 +17,8 @@ export interface FigmaPaint {
 }
 
 export interface FigmaComponentProperty {
-  type: "VARIANT" | "BOOLEAN" | "TEXT" | "INSTANCE_SWAP";
+  /** `SLOT` holds content a designer composes in place: the component's children. */
+  type: "VARIANT" | "BOOLEAN" | "TEXT" | "INSTANCE_SWAP" | "SLOT";
   value: string | boolean;
 }
 

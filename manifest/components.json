@@ -3,7 +3,7 @@
   "generatedAt": "2026-12-06T02:31:29.512Z",
   "components": [
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "ea7e3d225fbee5d9eaaaa3e1807f6a03da31e693",
       "figmaComponentName": "CallToAction",
       "codeName": "CallToAction",
       "codePath": "packages/react-blocks/src/components/CallToAction/CallToAction.types.ts",
@@ -14,13 +14,15 @@
           "name": "actions",
           "type": "ReactNode",
           "required": false,
-          "description": "The buttons or links that do it, such as \"Start for free\": usually one primary, and at most one more beside it."
+          "description": "The buttons or links that do it, such as \"Start for free\": usually one primary, and at most one more beside it.",
+          "figmaVariantMapping": "actions"
         },
         {
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "`center` stacks the heading over the actions on the column's axis."
+          "description": "`center` stacks the heading over the actions on the column's axis.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "description",
@@ -38,7 +40,8 @@
           "name": "form",
           "type": "ReactNode",
           "required": false,
-          "description": "A form in place of the actions, or above them: usually an email field and a button."
+          "description": "A form in place of the actions, or above them: usually an email field and a button.",
+          "figmaVariantMapping": "form"
         },
         {
           "name": "headingLevel",
@@ -50,7 +53,8 @@
           "name": "media",
           "type": "ReactNode",
           "required": false,
-          "description": "An image, video or component under the heading and the actions."
+          "description": "An image, video or component under the heading and the actions.",
+          "figmaVariantMapping": "media"
         },
         {
           "name": "padding",
@@ -74,13 +78,15 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "variant",
           "type": "BlockCallToActionVariant",
           "required": false,
-          "description": "`plain` sets the content on the section; `card` puts it in a tinted, rounded panel on it."
+          "description": "`plain` sets the content on the section; `card` puts it in a tinted, rounded panel on it.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "width",
@@ -92,10 +98,10 @@
       "usageSnippet": "<CallToAction title={/* ReactNode */} />",
       "propSignatureHash": "sha256:ac0fc4755cf9f945",
       "lastSyncedAt": "2026-12-05T21:04:36.544Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "5e469760bb4e8cc00f0dec4b8a67ba8e0bf2c2e0",
       "figmaComponentName": "ComparisonTable",
       "codeName": "ComparisonTable",
       "codePath": "packages/react-blocks/src/components/ComparisonTable/ComparisonTable.types.ts",
@@ -106,13 +112,15 @@
           "name": "actions",
           "type": "ReactNode",
           "required": false,
-          "description": "Buttons or links beside or under the heading."
+          "description": "Buttons or links beside or under the heading.",
+          "figmaVariantMapping": "actions"
         },
         {
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "Whether the heading centres or starts at the edge."
+          "description": "Whether the heading centres or starts at the edge.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "caption",
@@ -144,7 +152,8 @@
           "name": "footer",
           "type": "ReactNode",
           "required": false,
-          "description": "Content under the table, such as a note on taxes or a link to every feature."
+          "description": "Content under the table, such as a note on taxes or a link to every feature.",
+          "figmaVariantMapping": "footer"
         },
         {
           "name": "groups",
@@ -200,13 +209,15 @@
           "name": "title",
           "type": "ReactNode",
           "required": false,
-          "description": "The section's title."
+          "description": "The section's title.",
+          "figmaVariantMapping": "title"
         },
         {
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "width",
@@ -218,7 +229,7 @@
       "usageSnippet": "<ComparisonTable groups={/* ComparisonGroup[] */} plans={/* ComparisonPlan[] */} />",
       "propSignatureHash": "sha256:424a2c4ca08aace5",
       "lastSyncedAt": "2026-12-05T21:12:49.483Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "ComparisonGroup": "{ id: string; title?: ReactNode; features: ComparisonFeature[] }",
         "ComparisonPlan": "{ id: string; name: ReactNode; description?: ReactNode; badge?: ReactNode; action?: ComparisonAction; highlighted?: boolean }",
@@ -255,7 +266,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "a2bb41327abb120ff67ffe54e665a793c17bb81f",
       "figmaComponentName": "FAQ",
       "codeName": "FAQ",
       "codePath": "packages/react-blocks/src/components/FAQ/FAQ.types.ts",
@@ -272,7 +283,8 @@
           "name": "actions",
           "type": "ReactNode",
           "required": false,
-          "description": "Buttons or links beside or under the heading."
+          "description": "Buttons or links beside or under the heading.",
+          "figmaVariantMapping": "actions"
         },
         {
           "name": "defaultOpen",
@@ -296,7 +308,8 @@
           "name": "footer",
           "type": "ReactNode",
           "required": false,
-          "description": "Content under the questions, such as where to ask one that isn't here."
+          "description": "Content under the questions, such as where to ask one that isn't here.",
+          "figmaVariantMapping": "footer"
         },
         {
           "name": "headingLevel",
@@ -314,7 +327,8 @@
           "name": "layout",
           "type": "BlockFaqLayout",
           "required": false,
-          "description": "`stacked` centres the heading over the questions."
+          "description": "`stacked` centres the heading over the questions.",
+          "figmaVariantMapping": "layout"
         },
         {
           "name": "multiple",
@@ -357,7 +371,8 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "width",
@@ -369,13 +384,13 @@
       "usageSnippet": "<FAQ items={/* FAQItem[] */} title={/* ReactNode */} />",
       "propSignatureHash": "sha256:977aca563eeae971",
       "lastSyncedAt": "2026-12-05T21:06:27.025Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "FAQItem": "{ id: string; question: ReactNode; answer: ReactNode; disabled?: boolean }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "b746731d17ead564a0252a5e5cddbd3ba4ea76d1",
       "figmaComponentName": "FeatureGrid",
       "codeName": "FeatureGrid",
       "codePath": "packages/react-blocks/src/components/FeatureGrid/FeatureGrid.types.ts",
@@ -392,7 +407,8 @@
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "Whether the heading and the features centre or start at the edge."
+          "description": "Whether the heading and the features centre or start at the edge.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "columns",
@@ -459,13 +475,15 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "variant",
           "type": "BlockFeatureVariant",
           "required": false,
-          "description": "`plain` sets each feature on the section, `cards` puts each in a Card, and `bento` puts them in Cards that can span columns and rows."
+          "description": "`plain` sets each feature on the section, `cards` puts each in a Card, and `bento` puts them in Cards that can span columns and rows.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "width",
@@ -477,14 +495,14 @@
       "usageSnippet": "<FeatureGrid items={/* FeatureItem[] */} />",
       "propSignatureHash": "sha256:416eb26eb8c0163a",
       "lastSyncedAt": "2026-12-03T19:06:34.678Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "FeatureItem": "{ id?: string; title: ReactNode; description?: ReactNode; icon?: IconName | IconComponent; media?: ReactNode; action?: BlockLink; span?: BlockFeatureSpan }",
         "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "d66eaef90647d4c5038d8fcf06bdc91f4a97a4e5",
       "figmaComponentName": "Footer",
       "codeName": "Footer",
       "codePath": "packages/react-blocks/src/components/Footer/Footer.types.ts",
@@ -514,13 +532,15 @@
           "name": "legal",
           "type": "ReactNode",
           "required": false,
-          "description": "The copyright line, at the start of the legal row."
+          "description": "The copyright line, at the start of the legal row.",
+          "figmaVariantMapping": "legal-text"
         },
         {
           "name": "legalLinks",
           "type": "BlockLink[]",
           "required": false,
-          "description": "Links beside the copyright line, such as \"Privacy\" and \"Terms\"."
+          "description": "Links beside the copyright line, such as \"Privacy\" and \"Terms\".",
+          "figmaVariantMapping": "legal-links"
         },
         {
           "name": "links",
@@ -539,7 +559,8 @@
           "name": "newsletter",
           "type": "ReactNode",
           "required": false,
-          "description": "A sign-up form under the tagline, such as a Field, an Input and a Button."
+          "description": "A sign-up form under the tagline, such as a Field, an Input and a Button.",
+          "figmaVariantMapping": "newsletter"
         },
         {
           "name": "padding",
@@ -563,25 +584,29 @@
           "name": "social",
           "type": "ReactNode",
           "required": false,
-          "description": "Links to the site elsewhere, such as icon buttons, at the end of the legal row."
+          "description": "Links to the site elsewhere, such as icon buttons, at the end of the legal row.",
+          "figmaVariantMapping": "social"
         },
         {
           "name": "tagline",
           "type": "ReactNode",
           "required": false,
-          "description": "A sentence under the brand on what the site is."
+          "description": "A sentence under the brand on what the site is.",
+          "figmaVariantMapping": "tagline"
         },
         {
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "variant",
           "type": "BlockFooterVariant",
           "required": false,
-          "description": "How the links are laid out: `columns` of links under headings beside the brand, one row of `links` above the legal row (`simple`), or the brand, `links` and legal row all on one row that wraps (`inline`)."
+          "description": "How the links are laid out: `columns` of links under headings beside the brand, one row of `links` above the legal row (`simple`), or the brand, `links` and legal row all on one row that wraps (`inline`).",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "width",
@@ -593,7 +618,7 @@
       "usageSnippet": "<Footer />",
       "propSignatureHash": "sha256:5dc2e599787b541d",
       "lastSyncedAt": "2026-12-03T19:53:23.856Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "FooterColumn": "{ id?: string; title: ReactNode; links: BlockLink[] }",
         "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }"
@@ -633,7 +658,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "b6547a041c233f6d99f7ad7021ba0d2bf4a89c6f",
       "figmaComponentName": "HeaderNav",
       "codeName": "HeaderNav",
       "codePath": "packages/react-blocks/src/components/HeaderNav/HeaderNav.types.ts",
@@ -644,7 +669,8 @@
           "name": "actions",
           "type": "ReactNode",
           "required": false,
-          "description": "Buttons at the end, such as Sign in."
+          "description": "Buttons at the end, such as Sign in.",
+          "figmaVariantMapping": "actions"
         },
         {
           "name": "brand",
@@ -727,7 +753,8 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "width",
@@ -739,7 +766,7 @@
       "usageSnippet": "<HeaderNav />",
       "propSignatureHash": "sha256:ef65995d512c4ae0",
       "lastSyncedAt": "2026-12-03T20:30:31.317Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "HeaderNavItem": "HeaderNavLink | HeaderNavGroup",
         "HeaderNavLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement>; description?: ReactNode; icon?: IconName | IconComponent }",
@@ -747,7 +774,7 @@
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "99bd51cf2da12301b5af075fa85aed8cf6c100e5",
       "figmaComponentName": "Hero",
       "codeName": "Hero",
       "codePath": "packages/react-blocks/src/components/Hero/Hero.types.ts",
@@ -758,19 +785,22 @@
           "name": "actions",
           "type": "ReactNode",
           "required": false,
-          "description": "Buttons or links in a row under the description, such as \"Get started\"."
+          "description": "Buttons or links in a row under the description, such as \"Get started\".",
+          "figmaVariantMapping": "actions"
         },
         {
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "`center` centres the text and puts the media under it at every width."
+          "description": "`center` centres the text and puts the media under it at every width.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "badge",
           "type": "ReactNode",
           "required": false,
-          "description": "A short label above the title, usually a `TagGroup` (\"New\", and a line on what's new) or a `Tag`."
+          "description": "A short label above the title, usually a `TagGroup` (\"New\", and a line on what's new) or a `Tag`.",
+          "figmaVariantMapping": "badge"
         },
         {
           "name": "children",
@@ -819,7 +849,8 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "width",
@@ -831,10 +862,10 @@
       "usageSnippet": "<Hero title={/* ReactNode */}>…</Hero>",
       "propSignatureHash": "sha256:6ec08d911c1d6dbb",
       "lastSyncedAt": "2026-12-03T18:54:16.911Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "157f6d0d3eb2a5e4ba1713fbcdf373df7b14919f",
       "figmaComponentName": "LogoCloud",
       "codeName": "LogoCloud",
       "codePath": "packages/react-blocks/src/components/LogoCloud/LogoCloud.types.ts",
@@ -845,7 +876,8 @@
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "`center` centres the title over the logos."
+          "description": "`center` centres the title over the logos.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "columns",
@@ -895,19 +927,22 @@
           "name": "title",
           "type": "ReactNode",
           "required": false,
-          "description": "A line saying who the logos are, such as \"Trusted by 4,000 teams\", as a heading at `headingLevel`."
+          "description": "A line saying who the logos are, such as \"Trusted by 4,000 teams\", as a heading at `headingLevel`.",
+          "figmaVariantMapping": "title"
         },
         {
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "variant",
           "type": "BlockLogoCloudVariant",
           "required": false,
-          "description": "`grid` sets the logos in equal cells that wrap; `marquee` scrolls them in one row, and pauses while hovered or focused."
+          "description": "`grid` sets the logos in equal cells that wrap; `marquee` scrolls them in one row, and pauses while hovered or focused.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "width",
@@ -919,14 +954,14 @@
       "usageSnippet": "<LogoCloud logos={/* LogoCloudItem[] */} />",
       "propSignatureHash": "sha256:4256bf8bddfdd0d9",
       "lastSyncedAt": "2026-12-05T21:07:37.869Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "LogoCloudItem": "Pick<BlockLink, \"id\" | \"href\" | \"render\" | \"onClick\"> & { name: string; logo: ReactNode }",
         "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "aadd8043c7adaddd81b5d26124ebda7bd0be888e",
       "figmaComponentName": "Metrics",
       "codeName": "Metrics",
       "codePath": "packages/react-blocks/src/components/Metrics/Metrics.types.ts",
@@ -943,7 +978,8 @@
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "Whether the heading and the numbers centre or start at the edge."
+          "description": "Whether the heading and the numbers centre or start at the edge.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "columns",
@@ -968,7 +1004,8 @@
           "name": "footer",
           "type": "ReactNode",
           "required": false,
-          "description": "Content under the numbers, such as a SectionFooter with a source or a link."
+          "description": "Content under the numbers, such as a SectionFooter with a source or a link.",
+          "figmaVariantMapping": "footer"
         },
         {
           "name": "headingLevel",
@@ -1004,13 +1041,15 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "variant",
           "type": "BlockMetricsVariant",
           "required": false,
-          "description": "`plain` sets each number on the section, `cards` puts each in a Card."
+          "description": "`plain` sets each number on the section, `cards` puts each in a Card.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "width",
@@ -1022,13 +1061,13 @@
       "usageSnippet": "<Metrics items={/* MetricItem[] */} />",
       "propSignatureHash": "sha256:7400fb7dd86c9f95",
       "lastSyncedAt": "2026-12-05T20:56:33.086Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "MetricItem": "{ id?: string; label: ReactNode; value: ReactNode; delta?: ReactNode; trend?: \"up\" | \"down\" | \"flat\"; sentiment?: \"positive\" | \"negative\" | \"neutral\"; trendLabel?: string; description?: ReactNode }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "806c4cbf7c390137fa50061d78c23e1088165045",
       "figmaComponentName": "Pricing",
       "codeName": "Pricing",
       "codePath": "packages/react-blocks/src/components/Pricing/Pricing.types.ts",
@@ -1045,7 +1084,8 @@
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "Whether the heading and the switch centre or start at the edge."
+          "description": "Whether the heading and the switch centre or start at the edge.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "defaultPeriod",
@@ -1113,7 +1153,8 @@
           "name": "periods",
           "type": "PricingPeriod[]",
           "required": false,
-          "description": "The billing periods."
+          "description": "The billing periods.",
+          "figmaVariantMapping": "periods"
         },
         {
           "name": "render",
@@ -1143,7 +1184,8 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "width",
@@ -1155,7 +1197,7 @@
       "usageSnippet": "<Pricing tiers={/* PricingTier[] */} />",
       "propSignatureHash": "sha256:0097c7fc74f0b281",
       "lastSyncedAt": "2026-12-03T19:30:36.882Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "PricingPeriod": "{ id: string; label: ReactNode; badge?: ReactNode }",
         "PricingTier": "{ id: string; name: ReactNode; description?: ReactNode; price: PricingPrice | Record<string, PricingPrice>; features?: ReactNode[]; action: PricingAction; highlighted?: boolean; badge?: ReactNode }",
@@ -1166,7 +1208,7 @@
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "0ff137e73a018bd83bc05b57b2de0919739abf42",
       "figmaComponentName": "Prose",
       "codeName": "Prose",
       "codePath": "packages/react-blocks/src/components/Prose/Prose.types.ts",
@@ -1183,16 +1225,17 @@
           "name": "size",
           "type": "BlockProseSize",
           "required": false,
-          "description": "The text size: body-medium (`md`, the default) for text beside other content, or body-large (`lg`) for an article the page is about."
+          "description": "The text size: body-medium (`md`, the default) for text beside other content, or body-large (`lg`) for an article the page is about.",
+          "figmaVariantMapping": "size"
         }
       ],
       "usageSnippet": "<Prose />",
       "propSignatureHash": "sha256:30c7bce1c7fccd62",
       "lastSyncedAt": "2026-12-05T21:14:08.412Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "70b9ee04426d48ee6f69a2878b917d15471eed2a",
       "figmaComponentName": "Section",
       "codeName": "Section",
       "codePath": "packages/react-blocks/src/components/Section/Section.types.ts",
@@ -1208,7 +1251,8 @@
           "name": "padding",
           "type": "BlockPadding",
           "required": false,
-          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+          "description": "Vertical padding; each step grows when the section is 45rem or wider.",
+          "figmaVariantMapping": "padding"
         },
         {
           "name": "render",
@@ -1220,7 +1264,8 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "width",
@@ -1232,10 +1277,10 @@
       "usageSnippet": "<Section>…</Section>",
       "propSignatureHash": "sha256:888ad1c9fb86ba5f",
       "lastSyncedAt": "2026-12-03T18:14:34.810Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "10b91fa4c063962fee884776a27f96a093e49151",
       "figmaComponentName": "SplitSection",
       "codeName": "SplitSection",
       "codePath": "packages/react-blocks/src/components/SplitSection/SplitSection.types.ts",
@@ -1246,7 +1291,8 @@
           "name": "actions",
           "type": "ReactNode",
           "required": false,
-          "description": "Buttons or links in a row under the description, such as \"Get started\"."
+          "description": "Buttons or links in a row under the description, such as \"Get started\".",
+          "figmaVariantMapping": "actions"
         },
         {
           "name": "align",
@@ -1288,7 +1334,8 @@
           "name": "mediaPosition",
           "type": "BlockMediaPosition",
           "required": false,
-          "description": "Where the media sits: after the text (`end`) or before it (`start`) once the section is 45rem wide, or above it at every width (`top`)."
+          "description": "Where the media sits: after the text (`end`) or before it (`start`) once the section is 45rem wide, or above it at every width (`top`).",
+          "figmaVariantMapping": "mediaPosition"
         },
         {
           "name": "padding",
@@ -1312,7 +1359,8 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "width",
@@ -1324,10 +1372,10 @@
       "usageSnippet": "<SplitSection media={/* ReactNode */} title={/* ReactNode */}>…</SplitSection>",
       "propSignatureHash": "sha256:aa0412de2184bb35",
       "lastSyncedAt": "2026-12-03T18:41:12.275Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "5df5e2c70b961d7d31b13ea9fac01836ad23409b",
       "figmaComponentName": "Testimonials",
       "codeName": "Testimonials",
       "codePath": "packages/react-blocks/src/components/Testimonials/Testimonials.types.ts",
@@ -1344,7 +1392,8 @@
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "Whether the heading, and a featured quote, centre or start at the edge."
+          "description": "Whether the heading, and a featured quote, centre or start at the edge.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "columns",
@@ -1369,7 +1418,8 @@
           "name": "footer",
           "type": "ReactNode",
           "required": false,
-          "description": "Content under the quotes, such as a link to every review."
+          "description": "Content under the quotes, such as a link to every review.",
+          "figmaVariantMapping": "footer"
         },
         {
           "name": "headingLevel",
@@ -1448,19 +1498,22 @@
           "name": "title",
           "type": "ReactNode",
           "required": false,
-          "description": "The section's title."
+          "description": "The section's title.",
+          "figmaVariantMapping": "title"
         },
         {
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "variant",
           "type": "BlockTestimonialsVariant",
           "required": false,
-          "description": "`grid` puts each quote in a card, in rows."
+          "description": "`grid` puts each quote in a card, in rows.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "width",
@@ -1472,14 +1525,14 @@
       "usageSnippet": "<Testimonials items={/* TestimonialItem[] */} />",
       "propSignatureHash": "sha256:cdbb2fb675a0ebed",
       "lastSyncedAt": "2026-12-05T21:11:32.267Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "TestimonialItem": "{ id?: string; quote: ReactNode; author: TestimonialAuthor; rating?: number; logo?: ReactNode }",
         "TestimonialAuthor": "{ name: string; description?: ReactNode; avatar?: string }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "472a1453154a30da26089e48e5d79a86caad540d",
       "figmaComponentName": "AreaChart",
       "codeName": "AreaChart",
       "codePath": "packages/react-charts/src/components/AreaChart/AreaChart.types.ts",
@@ -1490,13 +1543,15 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "curve",
           "type": "ChartCurve",
           "required": false,
-          "description": "How points join: `monotone` (the default), `linear` or `step`."
+          "description": "How points join: `monotone` (the default), `linear` or `step`.",
+          "figmaVariantMapping": "curve"
         },
         {
           "name": "data",
@@ -1517,7 +1572,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -1529,7 +1585,8 @@
           "name": "grid",
           "type": "boolean",
           "required": false,
-          "description": "Gridlines across the value axis."
+          "description": "Gridlines across the value axis.",
+          "figmaVariantMapping": "grid"
         },
         {
           "name": "height",
@@ -1565,13 +1622,15 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "legend",
           "type": "boolean | \"auto\"",
           "required": false,
-          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "figmaVariantMapping": "legend"
         },
         {
           "name": "legendLabel",
@@ -1611,7 +1670,8 @@
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -1623,7 +1683,8 @@
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "valueFormat",
@@ -1647,10 +1708,10 @@
       "usageSnippet": "<AreaChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
       "propSignatureHash": "sha256:c044554575bbf682",
       "lastSyncedAt": "2026-11-30T21:50:01.660Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "e412626b240ddb9fc67315e74b6a251e428bca55",
       "figmaComponentName": "BarChart",
       "codeName": "BarChart",
       "codePath": "packages/react-charts/src/components/BarChart/BarChart.types.ts",
@@ -1661,7 +1722,8 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "data",
@@ -1682,7 +1744,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -1694,7 +1757,8 @@
           "name": "grid",
           "type": "boolean",
           "required": false,
-          "description": "Gridlines across the value axis."
+          "description": "Gridlines across the value axis.",
+          "figmaVariantMapping": "grid"
         },
         {
           "name": "height",
@@ -1730,19 +1794,22 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "layout",
           "type": "ChartBarLayout",
           "required": false,
-          "description": "`grouped` (the default) puts series side by side; `stacked` adds them into one bar."
+          "description": "`grouped` (the default) puts series side by side; `stacked` adds them into one bar.",
+          "figmaVariantMapping": "layout"
         },
         {
           "name": "legend",
           "type": "boolean | \"auto\"",
           "required": false,
-          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "figmaVariantMapping": "legend"
         },
         {
           "name": "legendLabel",
@@ -1776,7 +1843,8 @@
           "name": "orientation",
           "type": "ChartOrientation",
           "required": false,
-          "description": "`vertical` (the default) draws columns; `horizontal` draws bars, for long category names."
+          "description": "`vertical` (the default) draws columns; `horizontal` draws bars, for long category names.",
+          "figmaVariantMapping": "orientation"
         },
         {
           "name": "series",
@@ -1788,7 +1856,8 @@
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -1800,7 +1869,8 @@
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "valueFormat",
@@ -1824,10 +1894,10 @@
       "usageSnippet": "<BarChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
       "propSignatureHash": "sha256:3b86379349606ea3",
       "lastSyncedAt": "2026-11-30T21:50:01.660Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "f0ae1d23f3fc8a60c1e41b34588627a7233845dd",
       "figmaComponentName": "DonutChart",
       "codeName": "DonutChart",
       "codePath": "packages/react-charts/src/components/DonutChart/DonutChart.types.ts",
@@ -1838,18 +1908,21 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "centerLabel",
           "type": "string",
           "required": false,
-          "description": "Text in the hole: a short label, and the figure it names."
+          "description": "Text in the hole: a short label, and the figure it names.",
+          "figmaVariantMapping": "centerLabel"
         },
         {
           "name": "centerValue",
           "type": "string",
-          "required": false
+          "required": false,
+          "figmaVariantMapping": "centerValue"
         },
         {
           "name": "data",
@@ -1871,7 +1944,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -1907,13 +1981,15 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "legend",
           "type": "boolean | \"auto\"",
           "required": false,
-          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "figmaVariantMapping": "legend"
         },
         {
           "name": "legendLabel",
@@ -1953,7 +2029,8 @@
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -1965,7 +2042,8 @@
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "value",
@@ -1995,10 +2073,10 @@
       "usageSnippet": "<DonutChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:56c7f9e4195fcc88",
       "lastSyncedAt": "2026-11-30T21:50:01.660Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "5106e53a14d651f6830970c81a62fd54bbfc8976",
       "figmaComponentName": "LineChart",
       "codeName": "LineChart",
       "codePath": "packages/react-charts/src/components/LineChart/LineChart.types.ts",
@@ -2009,13 +2087,15 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "curve",
           "type": "ChartCurve",
           "required": false,
-          "description": "How points join: `monotone` (the default) curves without overshooting, `linear` is straight, `step` holds each value."
+          "description": "How points join: `monotone` (the default) curves without overshooting, `linear` is straight, `step` holds each value.",
+          "figmaVariantMapping": "curve"
         },
         {
           "name": "data",
@@ -2036,7 +2116,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -2048,7 +2129,8 @@
           "name": "grid",
           "type": "boolean",
           "required": false,
-          "description": "Gridlines across the value axis."
+          "description": "Gridlines across the value axis.",
+          "figmaVariantMapping": "grid"
         },
         {
           "name": "height",
@@ -2084,13 +2166,15 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "legend",
           "type": "boolean | \"auto\"",
           "required": false,
-          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "figmaVariantMapping": "legend"
         },
         {
           "name": "legendLabel",
@@ -2130,7 +2214,8 @@
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -2142,7 +2227,8 @@
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "valueFormat",
@@ -2166,10 +2252,10 @@
       "usageSnippet": "<LineChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
       "propSignatureHash": "sha256:c044554575bbf682",
       "lastSyncedAt": "2026-11-30T21:50:01.660Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "f3c4725a1bb5a470dba513c658c7f4b8ec05aa31",
       "figmaComponentName": "Sparkline",
       "codeName": "Sparkline",
       "codePath": "packages/react-charts/src/components/Sparkline/Sparkline.types.ts",
@@ -2231,13 +2317,14 @@
           "name": "variant",
           "type": "ChartSparklineVariant",
           "required": false,
-          "description": "`line` (the default), or `area` for a wash under the line."
+          "description": "`line` (the default), or `area` for a wash under the line.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<Sparkline data={/* readonly ChartDatum[] */} label={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:991a9be70a4e55df",
       "lastSyncedAt": "2026-12-01T01:52:29.680Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "",
@@ -2757,7 +2844,7 @@
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "fc18bed4e9d2b78fd78b4280f6ca5a7181248e26",
       "figmaComponentName": "TableFilters",
       "codeName": "TableFilters",
       "codePath": "packages/react-table/src/components/TableFilters/TableFilters.types.ts",
@@ -2773,7 +2860,7 @@
       "usageSnippet": "<TableFilters />",
       "propSignatureHash": "sha256:1d83a9eaf1f23632",
       "lastSyncedAt": "2026-08-26T21:20:14.917Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "",
@@ -3386,7 +3473,7 @@
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "41217408be1e186577f28c9707f5ecb571e3c19b",
       "figmaComponentName": "DataTable",
       "codeName": "DataTable",
       "codePath": "packages/react-table/src/DataTable/DataTable.types.ts",
@@ -3397,7 +3484,8 @@
           "name": "actions",
           "type": "TableAction[]",
           "required": false,
-          "description": "The table's own actions, rendered in the header row."
+          "description": "The table's own actions, rendered in the header row.",
+          "figmaVariantMapping": "actions"
         },
         {
           "name": "bulkActions",
@@ -3408,7 +3496,8 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption instead of hiding it visually."
+          "description": "Show the caption instead of hiding it visually.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "className",
@@ -3418,7 +3507,8 @@
         {
           "name": "columns",
           "type": "readonly TableColumn<T>[]",
-          "required": true
+          "required": true,
+          "figmaVariantMapping": "columns"
         },
         {
           "name": "data",
@@ -3460,12 +3550,14 @@
           "name": "exportable",
           "type": "boolean",
           "required": false,
-          "description": "Offer CSV download and clipboard copy in the toolbar."
+          "description": "Offer CSV download and clipboard copy in the toolbar.",
+          "figmaVariantMapping": "exportable"
         },
         {
           "name": "filterable",
           "type": "boolean",
-          "required": false
+          "required": false,
+          "figmaVariantMapping": "filterable"
         },
         {
           "name": "filterOperators",
@@ -3483,7 +3575,8 @@
           "name": "hideableColumns",
           "type": "boolean",
           "required": false,
-          "description": "Adds a Columns button to the toolbar."
+          "description": "Adds a Columns button to the toolbar.",
+          "figmaVariantMapping": "hideableColumns"
         },
         {
           "name": "label",
@@ -3537,7 +3630,8 @@
         {
           "name": "paginated",
           "type": "boolean",
-          "required": false
+          "required": false,
+          "figmaVariantMapping": "paginated"
         },
         {
           "name": "reorderable",
@@ -3558,7 +3652,8 @@
         {
           "name": "rowActions",
           "type": "RowAction<T>[]",
-          "required": false
+          "required": false,
+          "figmaVariantMapping": "rowActions"
         },
         {
           "name": "rowCount",
@@ -3569,17 +3664,20 @@
         {
           "name": "searchable",
           "type": "boolean",
-          "required": false
+          "required": false,
+          "figmaVariantMapping": "searchable"
         },
         {
           "name": "selection",
           "type": "SelectionMode",
-          "required": false
+          "required": false,
+          "figmaVariantMapping": "selection"
         },
         {
           "name": "size",
           "type": "TableSize",
-          "required": false
+          "required": false,
+          "figmaVariantMapping": "size"
         },
         {
           "name": "sortable",
@@ -3590,12 +3688,14 @@
           "name": "sortMenu",
           "type": "boolean",
           "required": false,
-          "description": "The header's sort button."
+          "description": "The header's sort button.",
+          "figmaVariantMapping": "sortMenu"
         },
         {
           "name": "variant",
           "type": "TableVariant",
-          "required": false
+          "required": false,
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "virtual",
@@ -3607,7 +3707,7 @@
       "usageSnippet": "<DataTable />",
       "propSignatureHash": "sha256:a769880d950878d9",
       "lastSyncedAt": "2026-11-12T07:22:07.538Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "TableAction": "{ id: string; label: string; icon?: IconName | IconComponent; intent?: \"primary\" | \"secondary\" | \"tertiary\" | \"ghost\" | \"destructive\" | \"destructive-ghost\" | \"link\" | \"link-neutral\"; iconOnly?: boolean; disabled?: boolean; onRun: () => void | Promise<void> }",
         "BulkAction": "{ id: string; label: string; icon?: IconName | IconComponent; destructive?: boolean; confirm?: { title?: string; description?: string; confirmLabel?: string }; onRun: (rows: T[], selection: BulkSelection) => void | Promise<void> }",
@@ -3638,7 +3738,7 @@
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "92389ad1ffa2f6c6ae772b5f0124079ad01d50ae",
       "figmaComponentName": "Accordion",
       "codeName": "Accordion",
       "codePath": "packages/react/src/components/Accordion/Accordion.types.ts",
@@ -3686,7 +3786,8 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Sizing of triggers and panels."
+          "description": "Sizing of triggers and panels.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "value",
@@ -3699,19 +3800,20 @@
           "type": "\"default\" | \"bordered\" | \"separated\"",
           "required": false,
           "defaultValue": "default",
-          "description": "Visual variant."
+          "description": "Visual variant.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<Accordion items={/* AccordionItem[] */} />",
       "propSignatureHash": "sha256:582b648bb447e7b5",
       "lastSyncedAt": "2026-07-03T01:18:35.349Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "AccordionItem": "{ value: string | number; title: React.ReactNode; content: React.ReactNode; disabled?: boolean }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "2a8654aa19d283a2825f5d6744310932cd3dbee1",
       "figmaComponentName": "Alert",
       "codeName": "Alert",
       "codePath": "packages/react/src/components/Alert/Alert.types.ts",
@@ -3722,7 +3824,8 @@
           "name": "children",
           "type": "React.ReactNode",
           "required": true,
-          "description": "The alert message content."
+          "description": "The alert message content.",
+          "figmaVariantMapping": "children"
         },
         {
           "name": "className",
@@ -3739,23 +3842,25 @@
           "name": "title",
           "type": "string",
           "required": false,
-          "description": "Optional title text rendered above the message."
+          "description": "Optional title text rendered above the message.",
+          "figmaVariantMapping": "title"
         },
         {
           "name": "variant",
           "type": "\"info\" | \"success\" | \"warning\" | \"error\"",
           "required": false,
           "defaultValue": "info",
-          "description": "Semantic variant driving icon and color."
+          "description": "Semantic variant driving icon and color.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<Alert>…</Alert>",
       "propSignatureHash": "sha256:1fc8f05b3ef24ee4",
       "lastSyncedAt": "2026-07-03T01:18:35.349Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "f89a00ea52fe08bfeaa9c98df81c3b4bd444b3fc",
       "figmaComponentName": "AlertDialog",
       "codeName": "AlertDialog",
       "codePath": "packages/react/src/components/AlertDialog/AlertDialog.types.ts",
@@ -3789,7 +3894,7 @@
       "usageSnippet": "<AlertDialog>…</AlertDialog>",
       "propSignatureHash": "sha256:45d508fd30c96523",
       "lastSyncedAt": "2026-07-03T01:18:35.349Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "",
@@ -3920,7 +4025,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "4c2c7fab96dc06be88c74ce5ae93b8e7507afaac",
       "figmaComponentName": "AngleSlider",
       "codeName": "AngleSlider",
       "codePath": "packages/react/src/components/AngleSlider/AngleSlider.types.ts",
@@ -4004,7 +4109,8 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "step",
@@ -4023,10 +4129,10 @@
       "usageSnippet": "<AngleSlider />",
       "propSignatureHash": "sha256:ef1fcefb10a0ea3f",
       "lastSyncedAt": "2026-08-16T16:58:42.070Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "9e58a4e2a0c30a6874e79c6991a4ac61e5481c54",
       "figmaComponentName": "AppHeader",
       "codeName": "AppHeader",
       "codePath": "packages/react/src/components/AppShell/AppShell.types.ts",
@@ -4037,13 +4143,15 @@
           "name": "actions",
           "type": "React.ReactNode",
           "required": false,
-          "description": "Controls at the end, such as search or an account menu."
+          "description": "Controls at the end, such as search or an account menu.",
+          "figmaVariantMapping": "actions"
         },
         {
           "name": "logo",
           "type": "React.ReactNode",
           "required": false,
-          "description": "The product's mark, at the start."
+          "description": "The product's mark, at the start.",
+          "figmaVariantMapping": "logo"
         },
         {
           "name": "menuLabel",
@@ -4056,16 +4164,17 @@
           "name": "nav",
           "type": "React.ReactNode",
           "required": false,
-          "description": "Navigation across the header, such as a `NavigationMenu`."
+          "description": "Navigation across the header, such as a `NavigationMenu`.",
+          "figmaVariantMapping": "nav"
         }
       ],
       "usageSnippet": "<AppHeader />",
       "propSignatureHash": "sha256:198971d5fe03e80a",
       "lastSyncedAt": "2026-11-26T22:51:58.536Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "cd0160f0c038ae220400f59f1532d38f49aa9208",
       "figmaComponentName": "AppShell",
       "codeName": "AppShell",
       "codePath": "packages/react/src/components/AppShell/AppShell.types.ts",
@@ -4102,7 +4211,8 @@
           "name": "layout",
           "type": "\"auto\" | \"rail\" | \"sheet\"",
           "required": false,
-          "description": "`auto` (the default) shows the sidebar as a rail beside the page, and in a sheet below `breakpoint`."
+          "description": "`auto` (the default) shows the sidebar as a rail beside the page, and in a sheet below `breakpoint`.",
+          "figmaVariantMapping": "layout"
         },
         {
           "name": "mainId",
@@ -4114,7 +4224,8 @@
           "name": "navOpen",
           "type": "boolean",
           "required": false,
-          "description": "Whether the sheet is open, in the sheet layout."
+          "description": "Whether the sheet is open, in the sheet layout.",
+          "figmaVariantMapping": "navOpen"
         },
         {
           "name": "navTitle",
@@ -4164,13 +4275,13 @@
       "usageSnippet": "<AppShell>…</AppShell>",
       "propSignatureHash": "sha256:7f9152a514815127",
       "lastSyncedAt": "2026-11-26T22:51:58.536Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "AppShellResolvedLayout": "\"rail\" | \"sheet\""
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "53e0944d2ca8329cc4a1b64e181909acb82aee06",
       "figmaComponentName": "Attachment",
       "codeName": "Attachment",
       "codePath": "packages/react/src/components/Attachment/Attachment.types.ts",
@@ -4194,7 +4305,8 @@
           "name": "name",
           "type": "string",
           "required": true,
-          "description": "The file's name."
+          "description": "The file's name.",
+          "figmaVariantMapping": "name"
         },
         {
           "name": "onRemove",
@@ -4245,22 +4357,24 @@
           "name": "status",
           "type": "\"uploading\" | \"done\" | \"error\"",
           "required": false,
-          "description": "`uploading` shows progress, `error` the message and a retry."
+          "description": "`uploading` shows progress, `error` the message and a retry.",
+          "figmaVariantMapping": "status"
         },
         {
           "name": "variant",
           "type": "\"row\" | \"chip\"",
           "required": false,
-          "description": "`row` (the default) for lists; `chip` for a compact token beside a message."
+          "description": "`row` (the default) for lists; `chip` for a compact token beside a message.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<Attachment name={/* string */} />",
       "propSignatureHash": "sha256:b3d681e3d3ab6771",
       "lastSyncedAt": "2026-11-25T22:45:03.731Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "0b3baeb034404270dee6513bd11de9e4dbe5e034",
       "figmaComponentName": "Avatar",
       "codeName": "Avatar",
       "codePath": "packages/react/src/components/Avatar/Avatar.types.ts",
@@ -4290,14 +4404,16 @@
           "type": "\"circle\" | \"rounded\" | \"square\"",
           "required": false,
           "defaultValue": "circle",
-          "description": "Shape."
+          "description": "Shape.",
+          "figmaVariantMapping": "shape"
         },
         {
           "name": "size",
           "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size."
+          "description": "Size.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "src",
@@ -4309,7 +4425,8 @@
           "name": "status",
           "type": "\"online\" | \"away\" | \"busy\" | \"offline\"",
           "required": false,
-          "description": "A presence dot at the bottom corner: green, amber, red or grey."
+          "description": "A presence dot at the bottom corner: green, amber, red or grey.",
+          "figmaVariantMapping": "status"
         },
         {
           "name": "statusLabel",
@@ -4322,7 +4439,8 @@
           "name": "verified",
           "type": "boolean",
           "required": false,
-          "description": "A check badge in the brand colour, for a verified account."
+          "description": "A check badge in the brand colour, for a verified account.",
+          "figmaVariantMapping": "verified"
         },
         {
           "name": "verifiedLabel",
@@ -4335,10 +4453,10 @@
       "usageSnippet": "<Avatar />",
       "propSignatureHash": "sha256:e833306dff1f0246",
       "lastSyncedAt": "2026-11-25T17:07:25.357Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "12e3550189c6ee27108ef6694ddb2eefa416aea9",
       "figmaComponentName": "AvatarGroup",
       "codeName": "AvatarGroup",
       "codePath": "packages/react/src/components/AvatarGroup/AvatarGroup.types.ts",
@@ -4382,19 +4500,20 @@
           "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size of every avatar."
+          "description": "Size of every avatar.",
+          "figmaVariantMapping": "size"
         }
       ],
       "usageSnippet": "<AvatarGroup items={/* AvatarGroupItem[] */} />",
       "propSignatureHash": "sha256:f97ac24b509c3966",
       "lastSyncedAt": "2026-11-25T17:07:25.357Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "AvatarGroupItem": "{ src?: string; name?: string; alt?: string; fallback?: string }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "42b3e0f559f3b342bdadec351a0fce14618cf2ff",
       "figmaComponentName": "AvatarLabel",
       "codeName": "AvatarLabel",
       "codePath": "packages/react/src/components/AvatarLabel/AvatarLabel.types.ts",
@@ -4405,7 +4524,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A line of supporting text: an email, a role, a handle."
+          "description": "A line of supporting text: an email, a role, a handle.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "fallback",
@@ -4417,7 +4537,8 @@
           "name": "name",
           "type": "string",
           "required": true,
-          "description": "The person or entity's name, shown beside the avatar and used for its initials."
+          "description": "The person or entity's name, shown beside the avatar and used for its initials.",
+          "figmaVariantMapping": "name"
         },
         {
           "name": "shape",
@@ -4431,7 +4552,8 @@
           "type": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
           "required": false,
           "defaultValue": "md",
-          "description": "`sm`, `md`, `lg` or `xl`: the avatar's size step, with type to match."
+          "description": "`sm`, `md`, `lg` or `xl`: the avatar's size step, with type to match.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "src",
@@ -4465,10 +4587,10 @@
       "usageSnippet": "<AvatarLabel name={/* string */} />",
       "propSignatureHash": "sha256:a19a50ab3cf8d601",
       "lastSyncedAt": "2026-11-25T17:07:25.357Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "5529d7af5c668c28c42c19c2f5881dd8d917de14",
       "figmaComponentName": "Breadcrumb",
       "codeName": "Breadcrumb",
       "codePath": "packages/react/src/components/Breadcrumb/Breadcrumb.types.ts",
@@ -4492,13 +4614,13 @@
       "usageSnippet": "<Breadcrumb items={/* BreadcrumbItem[] */} />",
       "propSignatureHash": "sha256:9ec3fcb8186f9831",
       "lastSyncedAt": "2026-07-03T01:18:35.349Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "BreadcrumbItem": "{ label: React.ReactNode; href?: string; icon?: IconName | IconComponent }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "c47838cda6b3173d6261491e5a03cae551c697bd",
       "figmaComponentName": "Button",
       "codeName": "Button",
       "codePath": "packages/react/src/components/Button/Button.types.ts",
@@ -4521,7 +4643,8 @@
           "name": "icon",
           "type": "IconName | IconComponent",
           "required": false,
-          "description": "Optional icon to render inside the button."
+          "description": "Optional icon to render inside the button.",
+          "figmaVariantMapping": "icon"
         },
         {
           "name": "iconPosition",
@@ -4535,13 +4658,15 @@
           "type": "\"primary\" | \"secondary\" | \"tertiary\" | \"ghost\" | \"destructive\" | \"destructive-ghost\" | \"link\" | \"link-neutral\"",
           "required": false,
           "defaultValue": "primary",
-          "description": "Visual style intent."
+          "description": "Visual style intent.",
+          "figmaVariantMapping": "intent"
         },
         {
           "name": "loading",
           "type": "boolean",
           "required": false,
-          "description": "Show a spinner and stop responding while an action runs."
+          "description": "Show a spinner and stop responding while an action runs.",
+          "figmaVariantMapping": "loading"
         },
         {
           "name": "rel",
@@ -4560,7 +4685,8 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "target",
@@ -4572,10 +4698,10 @@
       "usageSnippet": "<Button />",
       "propSignatureHash": "sha256:f004b79877fd0a17",
       "lastSyncedAt": "2026-11-25T15:14:02.128Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "650c29f22784c8b67b8333be7c51de23d89be497",
       "figmaComponentName": "Calendar",
       "codeName": "Calendar",
       "codePath": "packages/react/src/components/Calendar/Calendar.types.ts",
@@ -4597,7 +4723,8 @@
           "name": "footer",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A row under the grid, for actions such as Cancel and Apply."
+          "description": "A row under the grid, for actions such as Cancel and Apply.",
+          "figmaVariantMapping": "footer"
         },
         {
           "name": "max",
@@ -4640,7 +4767,8 @@
           "name": "presets",
           "type": "DatePreset[]",
           "required": false,
-          "description": "Shortcuts in a column before the grid."
+          "description": "Shortcuts in a column before the grid.",
+          "figmaVariantMapping": "presets"
         },
         {
           "name": "presetsLabel",
@@ -4659,7 +4787,8 @@
           "name": "variant",
           "type": "\"plain\" | \"card\"",
           "required": false,
-          "description": "`card` puts the calendar on a bordered surface."
+          "description": "`card` puts the calendar on a bordered surface.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "weekStartsOn",
@@ -4671,7 +4800,7 @@
       "usageSnippet": "<Calendar />",
       "propSignatureHash": "sha256:442a5b39c1f980ce",
       "lastSyncedAt": "2026-11-25T23:35:27.095Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "DateRangeValue": "{ start: string; end: string }",
         "DatePreset": "{ label: string; value: DatePresetValue; disabled?: boolean }",
@@ -4680,7 +4809,7 @@
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "b718f10c1e070536f93bb0313cac0eda23334603",
       "figmaComponentName": "Card",
       "codeName": "Card",
       "codePath": "packages/react/src/components/Card/Card.types.ts",
@@ -4697,20 +4826,22 @@
           "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Padding size."
+          "description": "Padding size.",
+          "figmaVariantMapping": "padding"
         },
         {
           "name": "variant",
           "type": "\"default\" | \"elevated\"",
           "required": false,
           "defaultValue": "default",
-          "description": "Visual style variant."
+          "description": "Visual style variant.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<Card>…</Card>",
       "propSignatureHash": "sha256:520564c416c01667",
       "lastSyncedAt": "2026-07-13T02:53:17.317Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "",
@@ -4770,7 +4901,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "a397f09c4e90e3b5a1a7f6532e9dac3dbe06efb3",
       "figmaComponentName": "Carousel",
       "codeName": "Carousel",
       "codePath": "packages/react/src/components/Carousel/Carousel.types.ts",
@@ -4819,7 +4950,8 @@
           "type": "\"horizontal\" | \"vertical\"",
           "required": false,
           "defaultValue": "horizontal",
-          "description": "Scroll direction."
+          "description": "Scroll direction.",
+          "figmaVariantMapping": "orientation"
         },
         {
           "name": "page",
@@ -4832,14 +4964,16 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "true",
-          "description": "Shows the dot indicators below the slides."
+          "description": "Shows the dot indicators below the slides.",
+          "figmaVariantMapping": "showIndicators"
         },
         {
           "name": "size",
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant, driving control and indicator scale."
+          "description": "Size variant, driving control and indicator scale.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "slides",
@@ -4866,19 +5000,20 @@
           "type": "\"default\" | \"minimal\"",
           "required": false,
           "defaultValue": "default",
-          "description": "Visual treatment."
+          "description": "Visual treatment.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<Carousel slides={/* CarouselSlide[] */} />",
       "propSignatureHash": "sha256:3d523f34e49c29cb",
       "lastSyncedAt": "2026-08-02T17:47:27.946Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "CarouselSlide": "{ id: string; content: React.ReactNode }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "fac3224728ba4463342a8fafc7f4600e37d2f9c9",
       "figmaComponentName": "Checkbox",
       "codeName": "Checkbox",
       "codePath": "packages/react/src/components/Checkbox/Checkbox.types.ts",
@@ -4895,7 +5030,8 @@
           "name": "checked",
           "type": "boolean",
           "required": false,
-          "description": "Whether the checkbox is currently checked (controlled)."
+          "description": "Whether the checkbox is currently checked (controlled).",
+          "figmaVariantMapping": "checked"
         },
         {
           "name": "className",
@@ -4930,7 +5066,8 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Label text rendered beside the checkbox."
+          "description": "Label text rendered beside the checkbox.",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "name",
@@ -4954,10 +5091,10 @@
       "usageSnippet": "<Checkbox />",
       "propSignatureHash": "sha256:cf4b0e586ed96657",
       "lastSyncedAt": "2026-08-02T14:46:46.619Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "b953941a7a1cf0e74730e72ea1f5f5435a3986ca",
       "figmaComponentName": "CheckboxCardGroup",
       "codeName": "CheckboxCardGroup",
       "codePath": "packages/react/src/components/CheckboxCardGroup/CheckboxCardGroup.types.ts",
@@ -4980,7 +5117,8 @@
           "type": "1 | 2 | 3 | 4",
           "required": false,
           "defaultValue": "1",
-          "description": "Cards per row, 1 to 4."
+          "description": "Cards per row, 1 to 4.",
+          "figmaVariantMapping": "columns"
         },
         {
           "name": "defaultValue",
@@ -4998,7 +5136,8 @@
           "name": "error",
           "type": "string | boolean",
           "required": false,
-          "description": "A string shows an error message under the cards; `true` marks the group invalid without one."
+          "description": "A string shows an error message under the cards; `true` marks the group invalid without one.",
+          "figmaVariantMapping": "error"
         },
         {
           "name": "indicator",
@@ -5011,7 +5150,8 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Group label rendered above the cards."
+          "description": "Group label rendered above the cards.",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "name",
@@ -5036,7 +5176,8 @@
           "type": "\"sm\" | \"md\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Card padding and type scale."
+          "description": "Card padding and type scale.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "value",
@@ -5048,13 +5189,13 @@
       "usageSnippet": "<CheckboxCardGroup options={/* SelectionCardOption[] */} />",
       "propSignatureHash": "sha256:6a9954707d408789",
       "lastSyncedAt": "2026-11-25T21:19:16.621Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "SelectionCardOption": "{ value: string; label: string; description?: string; icon?: IconName | IconComponent; disabled?: boolean }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "4f4a76377e0fc2120cbe52b8b1ebf5c7cdf8ba6e",
       "figmaComponentName": "Chip",
       "codeName": "Chip",
       "codePath": "packages/react/src/components/Chip/Chip.types.ts",
@@ -5077,13 +5218,15 @@
           "name": "incomplete",
           "type": "boolean",
           "required": false,
-          "description": "The chip exists but does not yet stand for anything — a filter with no value chosen."
+          "description": "The chip exists but does not yet stand for anything — a filter with no value chosen.",
+          "figmaVariantMapping": "incomplete"
         },
         {
           "name": "label",
           "type": "React.ReactNode",
           "required": false,
-          "description": "Shorthand for a static label segment — what the chip is *about*."
+          "description": "Shorthand for a static label segment — what the chip is *about*.",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "onRemove",
@@ -5095,7 +5238,8 @@
           "name": "operator",
           "type": "React.ReactNode",
           "required": false,
-          "description": "Shorthand for a static operator segment — the grammar between label and value: \"is any of\", \"is before\", \"is greater than\"."
+          "description": "Shorthand for a static operator segment — the grammar between label and value: \"is any of\", \"is before\", \"is greater than\".",
+          "figmaVariantMapping": "operator"
         },
         {
           "name": "removeLabel",
@@ -5107,7 +5251,8 @@
           "name": "selected",
           "type": "boolean",
           "required": false,
-          "description": "One of its menus is open, or it is toggled on."
+          "description": "One of its menus is open, or it is toggled on.",
+          "figmaVariantMapping": "selected"
         },
         {
           "name": "value",
@@ -5119,10 +5264,10 @@
       "usageSnippet": "<Chip>…</Chip>",
       "propSignatureHash": "sha256:4cd111a1f868c3b9",
       "lastSyncedAt": "2026-11-05T02:51:10.385Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "a29c945ffee7ba69db73c7ab0181965a189f8f7e",
       "figmaComponentName": "ChipSegment",
       "codeName": "ChipSegment",
       "codePath": "packages/react/src/components/Chip/Chip.types.ts",
@@ -5133,13 +5278,14 @@
           "name": "part",
           "type": "\"label\" | \"operator\" | \"value\"",
           "required": false,
-          "description": "Which part of the chip's sentence this is."
+          "description": "Which part of the chip's sentence this is.",
+          "figmaVariantMapping": "part"
         }
       ],
       "usageSnippet": "<ChipSegment />",
       "propSignatureHash": "sha256:9ccd14beb2c04af9",
       "lastSyncedAt": "2026-11-13T15:36:11.261Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "",
@@ -5220,7 +5366,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "8590cf223a84136aec907800e7a13734e527fce3",
       "figmaComponentName": "CodeBlock",
       "codeName": "CodeBlock",
       "codePath": "packages/react/src/components/CodeBlock/CodeBlock.types.ts",
@@ -5245,7 +5391,8 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "true",
-          "description": "Show a copy button in the header."
+          "description": "Show a copy button in the header.",
+          "figmaVariantMapping": "copyable"
         },
         {
           "name": "copyLabel",
@@ -5277,14 +5424,16 @@
           "name": "language",
           "type": "string",
           "required": false,
-          "description": "The language: passed to `highlight`, and shown in the header."
+          "description": "The language: passed to `highlight`, and shown in the header.",
+          "figmaVariantMapping": "language"
         },
         {
           "name": "lineNumbers",
           "type": "boolean",
           "required": false,
           "defaultValue": "false",
-          "description": "Number the lines."
+          "description": "Number the lines.",
+          "figmaVariantMapping": "lineNumbers"
         },
         {
           "name": "maxHeight",
@@ -5296,14 +5445,16 @@
           "name": "title",
           "type": "React.ReactNode",
           "required": false,
-          "description": "What the code is for, such as a file name."
+          "description": "What the code is for, such as a file name.",
+          "figmaVariantMapping": "title"
         },
         {
           "name": "variant",
           "type": "\"default\" | \"terminal\"",
           "required": false,
           "defaultValue": "default",
-          "description": "`terminal` is dark on any page, for shell commands."
+          "description": "`terminal` is dark on any page, for shell commands.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "wrap",
@@ -5316,7 +5467,7 @@
       "usageSnippet": "<CodeBlock code={/* string */} />",
       "propSignatureHash": "sha256:41f8e66f42dc6965",
       "lastSyncedAt": "2026-11-26T13:45:39.535Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "CodeHighlighter": "(code: string, language?: string) => string",
         "CodeLineSpec": "readonly number[] | string"
@@ -5401,7 +5552,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "a36d0399a513a242063e8061051744ddbb2adca2",
       "figmaComponentName": "ColorPicker",
       "codeName": "ColorPicker",
       "codePath": "packages/react/src/components/ColorPicker/ColorPicker.types.ts",
@@ -5455,7 +5606,8 @@
           "name": "helperText",
           "type": "string",
           "required": false,
-          "description": "Helper text rendered below the trigger."
+          "description": "Helper text rendered below the trigger.",
+          "figmaVariantMapping": "helper"
         },
         {
           "name": "label",
@@ -5524,7 +5676,8 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "swatches",
@@ -5536,23 +5689,25 @@
           "name": "value",
           "type": "string",
           "required": false,
-          "description": "Controlled color, as a CSS color string — `#2563eb`, `rgb(37 99 235)`, `hsl(221 83% 53%)`."
+          "description": "Controlled color, as a CSS color string — `#2563eb`, `rgb(37 99 235)`, `hsl(221 83% 53%)`.",
+          "figmaVariantMapping": "value"
         },
         {
           "name": "variant",
           "type": "\"default\" | \"swatch-only\"",
           "required": false,
           "defaultValue": "default",
-          "description": "Trigger treatment."
+          "description": "Trigger treatment.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<ColorPicker />",
       "propSignatureHash": "sha256:986a424f729e6c35",
       "lastSyncedAt": "2026-08-17T16:57:11.422Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "80c235b47ea082d00831dbf13bde7fa72a8688b5",
       "figmaComponentName": "Combobox",
       "codeName": "Combobox",
       "codePath": "packages/react/src/components/Combobox/Combobox.types.ts",
@@ -5605,19 +5760,22 @@
           "name": "helperText",
           "type": "string",
           "required": false,
-          "description": "Helper text rendered below the control."
+          "description": "Helper text rendered below the control.",
+          "figmaVariantMapping": "helper-text"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible label rendered above the control."
+          "description": "Accessible label rendered above the control.",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "multiple",
           "type": "boolean",
           "required": false,
-          "description": "Any number of choices, as tags before the text box."
+          "description": "Any number of choices, as tags before the text box.",
+          "figmaVariantMapping": "multiple"
         },
         {
           "name": "name",
@@ -5672,25 +5830,27 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "value",
           "type": "string | string[]",
           "required": false,
-          "description": "Controlled selected value; with `multiple`, the selected values."
+          "description": "Controlled selected value; with `multiple`, the selected values.",
+          "figmaVariantMapping": "value"
         }
       ],
       "usageSnippet": "<Combobox options={/* ComboboxOption[] */} />",
       "propSignatureHash": "sha256:cc4796c046c537e1",
       "lastSyncedAt": "2026-11-25T23:35:27.095Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "ComboboxOption": "{ value: string; label: string; disabled?: boolean }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "af53513998f0a814e5f00f8b2e0112013a044080",
       "figmaComponentName": "CommandMenu",
       "codeName": "CommandMenu",
       "codePath": "packages/react/src/components/CommandMenu/CommandMenu.types.ts",
@@ -5777,7 +5937,7 @@
       "usageSnippet": "<CommandMenu items={/* CommandMenuItem[] */} />",
       "propSignatureHash": "sha256:ee936c7daf517091",
       "lastSyncedAt": "2026-11-26T00:43:14.997Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "CommandMenuItem": "{ value: string; label: string; group?: string; icon?: IconName | IconComponent; shortcut?: string[]; keywords?: string[]; disabled?: boolean }",
         "KbdPlatform": "KeyPlatform | \"auto\"",
@@ -6039,7 +6199,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "67a8901c0752145ee1cd24d949f59ae00253cf97",
       "figmaComponentName": "DateInput",
       "codeName": "DateInput",
       "codePath": "packages/react/src/components/DateInput/DateInput.types.ts",
@@ -6056,13 +6216,15 @@
           "name": "helperText",
           "type": "string",
           "required": false,
-          "description": "Helper text rendered below the control."
+          "description": "Helper text rendered below the control.",
+          "figmaVariantMapping": "helper-text"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible label text rendered above the control."
+          "description": "Accessible label text rendered above the control.",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "portalContainer",
@@ -6075,13 +6237,14 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         }
       ],
       "usageSnippet": "<DateInput />",
       "propSignatureHash": "sha256:be543467ad5a668c",
       "lastSyncedAt": "2026-08-26T18:21:11.562Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "",
@@ -6234,7 +6397,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "dfe3fb6afc7b78df202f5882842fc3af16a76c28",
       "figmaComponentName": "DateRangeInput",
       "codeName": "DateRangeInput",
       "codePath": "packages/react/src/components/DateRangeInput/DateRangeInput.types.ts",
@@ -6282,7 +6445,8 @@
           "name": "helperText",
           "type": "string",
           "required": false,
-          "description": "Helper text rendered below the controls."
+          "description": "Helper text rendered below the controls.",
+          "figmaVariantMapping": "helper-text"
         },
         {
           "name": "id",
@@ -6294,7 +6458,8 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible label rendered above the pair of controls."
+          "description": "Accessible label rendered above the pair of controls.",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "max",
@@ -6351,7 +6516,8 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "startLabel",
@@ -6370,13 +6536,14 @@
           "name": "value",
           "type": "DateRangeValue",
           "required": false,
-          "description": "Controlled value."
+          "description": "Controlled value.",
+          "figmaVariantMapping": "value"
         }
       ],
       "usageSnippet": "<DateRangeInput />",
       "propSignatureHash": "sha256:1cb7da49ba7e06a9",
       "lastSyncedAt": "2026-11-25T22:15:58.332Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "DateRangeValue": "{ start: string; end: string }",
         "DatePreset": "{ label: string; value: DatePresetValue; disabled?: boolean }",
@@ -6385,7 +6552,7 @@
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "c5d5a1cc3445fa659019484aefba3658894bbc24",
       "figmaComponentName": "DateTimeInput",
       "codeName": "DateTimeInput",
       "codePath": "packages/react/src/components/DateTimeInput/DateTimeInput.types.ts",
@@ -6402,13 +6569,15 @@
           "name": "helperText",
           "type": "string",
           "required": false,
-          "description": "Helper text rendered below the control."
+          "description": "Helper text rendered below the control.",
+          "figmaVariantMapping": "helper-text"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible label text rendered above the control."
+          "description": "Accessible label text rendered above the control.",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "portalContainer",
@@ -6421,16 +6590,17 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         }
       ],
       "usageSnippet": "<DateTimeInput />",
       "propSignatureHash": "sha256:be543467ad5a668c",
       "lastSyncedAt": "2026-08-26T18:21:11.562Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "46ebd134f4b03a64fc1dd81915ac6a6c7717a8b2",
       "figmaComponentName": "DescriptionList",
       "codeName": "DescriptionList",
       "codePath": "packages/react/src/components/DescriptionList/DescriptionList.types.ts",
@@ -6447,7 +6617,8 @@
           "name": "divided",
           "type": "boolean",
           "required": false,
-          "description": "A rule between rows."
+          "description": "A rule between rows.",
+          "figmaVariantMapping": "divided"
         },
         {
           "name": "items",
@@ -6460,20 +6631,22 @@
           "type": "\"inline\" | \"stacked\"",
           "required": false,
           "defaultValue": "inline",
-          "description": "`inline` puts each term beside its details; `stacked` puts them under it."
+          "description": "`inline` puts each term beside its details; `stacked` puts them under it.",
+          "figmaVariantMapping": "layout"
         },
         {
           "name": "size",
           "type": "\"sm\" | \"md\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Defaults to 'md'."
+          "description": "Defaults to 'md'.",
+          "figmaVariantMapping": "size"
         }
       ],
       "usageSnippet": "<DescriptionList>…</DescriptionList>",
       "propSignatureHash": "sha256:c8c205713828c286",
       "lastSyncedAt": "2026-11-26T03:51:46.814Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "DescriptionListEntry": "{ term: React.ReactNode; details: React.ReactNode }"
       }
@@ -6505,7 +6678,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "0697d6d499a075a900197de48a88ff6c1652d131",
       "figmaComponentName": "Dialog",
       "codeName": "Dialog",
       "codePath": "packages/react/src/components/Dialog/Dialog.types.ts",
@@ -6546,7 +6719,7 @@
       "usageSnippet": "<Dialog>…</Dialog>",
       "propSignatureHash": "sha256:8e605567ead9a6fd",
       "lastSyncedAt": "2026-07-03T01:18:35.349Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "",
@@ -6663,7 +6836,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "8c7c1d4006771b653f657584f716acfc70a33e0b",
       "figmaComponentName": "Divider",
       "codeName": "Divider",
       "codePath": "packages/react/src/components/Divider/Divider.types.ts",
@@ -6675,14 +6848,16 @@
           "type": "\"start\" | \"center\" | \"end\"",
           "required": false,
           "defaultValue": "center",
-          "description": "Where a label sits when the divider has children: text such as \"or\", or a control such as a \"Show more\" button."
+          "description": "Where a label sits when the divider has children: text such as \"or\", or a control such as a \"Show more\" button.",
+          "figmaVariantMapping": "labelPosition"
         },
         {
           "name": "orientation",
           "type": "\"horizontal\" | \"vertical\"",
           "required": false,
           "defaultValue": "horizontal",
-          "description": "Orientation of the rule."
+          "description": "Orientation of the rule.",
+          "figmaVariantMapping": "orientation"
         },
         {
           "name": "spacing",
@@ -6695,7 +6870,7 @@
       "usageSnippet": "<Divider />",
       "propSignatureHash": "sha256:61b596398a2dcd45",
       "lastSyncedAt": "2026-11-25T20:10:02.442Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "",
@@ -6762,8 +6937,8 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
-      "figmaComponentName": "DrawerContent",
+      "figmaComponentKey": "2cf25ba3a6f033f76143d467ab7366064338e615",
+      "figmaComponentName": "Drawer",
       "codeName": "DrawerContent",
       "codePath": "packages/react/src/components/Drawer/Drawer.types.ts",
       "framework": "react",
@@ -6788,20 +6963,22 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "true",
-          "description": "A close (×) button in the top-right corner."
+          "description": "A close (×) button in the top-right corner.",
+          "figmaVariantMapping": "showClose"
         },
         {
           "name": "showGrabber",
           "type": "boolean",
           "required": false,
           "defaultValue": "true",
-          "description": "The handle along the top edge, which always drags."
+          "description": "The handle along the top edge, which always drags.",
+          "figmaVariantMapping": "showGrabber"
         }
       ],
       "usageSnippet": "<DrawerContent />",
       "propSignatureHash": "sha256:35db4ed976096d5a",
       "lastSyncedAt": "2026-11-26T15:10:27.777Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "",
@@ -6863,7 +7040,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "248ad056a937cf4746f655f583c79f7ededa7085",
       "figmaComponentName": "Editable",
       "codeName": "Editable",
       "codePath": "packages/react/src/components/Editable/Editable.types.ts",
@@ -6910,13 +7087,15 @@
           "name": "helperText",
           "type": "string",
           "required": false,
-          "description": "Helper text rendered below the value."
+          "description": "Helper text rendered below the value.",
+          "figmaVariantMapping": "helper-text"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible label text rendered above the value."
+          "description": "Accessible label text rendered above the value.",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "maxLength",
@@ -6958,21 +7137,24 @@
           "name": "required",
           "type": "boolean",
           "required": false,
-          "description": "Marks the field required and shows the required indicator."
+          "description": "Marks the field required and shows the required indicator.",
+          "figmaVariantMapping": "required"
         },
         {
           "name": "showControls",
           "type": "boolean",
           "required": false,
           "defaultValue": "false",
-          "description": "Shows explicit edit / submit / cancel buttons."
+          "description": "Shows explicit edit / submit / cancel buttons.",
+          "figmaVariantMapping": "showControls"
         },
         {
           "name": "size",
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "submitMode",
@@ -6985,16 +7167,17 @@
           "name": "value",
           "type": "string",
           "required": false,
-          "description": "Controlled value."
+          "description": "Controlled value.",
+          "figmaVariantMapping": "value"
         }
       ],
       "usageSnippet": "<Editable />",
       "propSignatureHash": "sha256:4acc88909e051c06",
       "lastSyncedAt": "2026-08-02T14:46:46.619Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "ec1253e7f561a00bbc02586733e39263984f8805",
       "figmaComponentName": "EmptyState",
       "codeName": "EmptyState",
       "codePath": "packages/react/src/components/EmptyState/EmptyState.types.ts",
@@ -7005,13 +7188,15 @@
           "name": "actions",
           "type": "React.ReactNode",
           "required": false,
-          "description": "The way out: one primary action, and at most one secondary."
+          "description": "The way out: one primary action, and at most one secondary.",
+          "figmaVariantMapping": "actions"
         },
         {
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "One sentence on why, or what would fill it."
+          "description": "One sentence on why, or what would fill it.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "headingLevel",
@@ -7029,29 +7214,32 @@
           "name": "media",
           "type": "React.ReactNode",
           "required": false,
-          "description": "Anything else in the media slot, such as an illustration."
+          "description": "Anything else in the media slot, such as an illustration.",
+          "figmaVariantMapping": "media"
         },
         {
           "name": "size",
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "`sm` for a table cell or a card, `md` for a panel, `lg` for a page."
+          "description": "`sm` for a table cell or a card, `md` for a panel, `lg` for a page.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "title",
           "type": "React.ReactNode",
           "required": true,
-          "description": "What is missing, in a few words: \"No results\", \"Nothing here yet\"."
+          "description": "What is missing, in a few words: \"No results\", \"Nothing here yet\".",
+          "figmaVariantMapping": "title"
         }
       ],
       "usageSnippet": "<EmptyState title={/* React.ReactNode */} />",
       "propSignatureHash": "sha256:607f0bbac47fb32f",
       "lastSyncedAt": "2026-11-25T16:11:31.744Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "7524f6138af23ce8d57cf7e694ecc6e99085e08f",
       "figmaComponentName": "FeaturedIcon",
       "codeName": "FeaturedIcon",
       "codePath": "packages/react/src/components/FeaturedIcon/FeaturedIcon.types.ts",
@@ -7063,13 +7251,15 @@
           "type": "\"subtle\" | \"solid\" | \"outline\"",
           "required": false,
           "defaultValue": "subtle",
-          "description": "`subtle` is a tint with the colour's content tone, `solid` the full colour, `outline` no fill and two faded rings."
+          "description": "`subtle` is a tint with the colour's content tone, `solid` the full colour, `outline` no fill and two faded rings.",
+          "figmaVariantMapping": "appearance"
         },
         {
           "name": "icon",
           "type": "IconName | IconComponent",
           "required": true,
-          "description": "The icon: its native name in the active library (registered with `registerIcons`), or a library icon component supplied directly."
+          "description": "The icon: its native name in the active library (registered with `registerIcons`), or a library icon component supplied directly.",
+          "figmaVariantMapping": "icon"
         },
         {
           "name": "label",
@@ -7082,27 +7272,30 @@
           "type": "\"circle\" | \"square\"",
           "required": false,
           "defaultValue": "circle",
-          "description": "Defaults to 'circle'."
+          "description": "Defaults to 'circle'.",
+          "figmaVariantMapping": "shape"
         },
         {
           "name": "size",
           "type": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
           "required": false,
           "defaultValue": "md",
-          "description": "32, 40, 48 or 56 px, holding a 16, 20, 24 or 28 px icon."
+          "description": "32, 40, 48 or 56 px, holding a 16, 20, 24 or 28 px icon.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "variant",
           "type": "\"brand\" | \"neutral\" | \"success\" | \"info\" | \"caution\" | \"error\"",
           "required": false,
           "defaultValue": "brand",
-          "description": "Colour."
+          "description": "Colour.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<FeaturedIcon icon={/* IconName | IconComponent */} />",
       "propSignatureHash": "sha256:7e233281cd254757",
       "lastSyncedAt": "2026-11-25T15:43:56.216Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "",
@@ -7228,7 +7421,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "02b9fdc33bddbe011f84cfe9e8535a5b59a5bbcc",
       "figmaComponentName": "FieldError",
       "codeName": "FieldError",
       "codePath": "packages/react/src/components/FieldError/FieldError.types.ts",
@@ -7245,10 +7438,10 @@
       "usageSnippet": "<FieldError>…</FieldError>",
       "propSignatureHash": "sha256:8e43c867ebd12f85",
       "lastSyncedAt": "2026-07-03T01:18:35.349Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "f4ca8e0b53791b507461360264da6f61987ac708",
       "figmaComponentName": "FileUpload",
       "codeName": "FileUpload",
       "codePath": "packages/react/src/components/FileUpload/FileUpload.types.ts",
@@ -7320,13 +7513,15 @@
           "name": "helperText",
           "type": "string",
           "required": false,
-          "description": "Helper text rendered below the control."
+          "description": "Helper text rendered below the control.",
+          "figmaVariantMapping": "helper-text"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible label rendered above the control."
+          "description": "Accessible label rendered above the control.",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "maxFiles",
@@ -7382,7 +7577,8 @@
           "name": "required",
           "type": "boolean",
           "required": false,
-          "description": "Marks the field required and shows the required indicator."
+          "description": "Marks the field required and shows the required indicator.",
+          "figmaVariantMapping": "required"
         },
         {
           "name": "showPreview",
@@ -7396,7 +7592,8 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "triggerLabel",
@@ -7410,13 +7607,14 @@
           "type": "\"dropzone\" | \"button\" | \"compact\"",
           "required": false,
           "defaultValue": "dropzone",
-          "description": "Layout."
+          "description": "Layout.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<FileUpload />",
       "propSignatureHash": "sha256:851bcd4a869bf79a",
       "lastSyncedAt": "2026-11-25T22:45:03.731Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "FileUploadStatus": "{ progress?: number; error?: string }"
       }
@@ -7542,8 +7740,8 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
-      "figmaComponentName": "FloatingPanelContent",
+      "figmaComponentKey": "e43e7081e381a2790db4ffff7d2c99c021c030fe",
+      "figmaComponentName": "Floating Panel",
       "codeName": "FloatingPanelContent",
       "codePath": "packages/react/src/components/FloatingPanel/FloatingPanel.types.ts",
       "framework": "react",
@@ -7571,20 +7769,22 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant, driving the panel's default width."
+          "description": "Size variant, driving the panel's default width.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "variant",
           "type": "\"default\" | \"elevated\"",
           "required": false,
           "defaultValue": "default",
-          "description": "Surface treatment."
+          "description": "Surface treatment.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<FloatingPanelContent>…</FloatingPanelContent>",
       "propSignatureHash": "sha256:fe34e6848f3af1a5",
       "lastSyncedAt": "2026-08-02T18:17:38.357Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "",
@@ -7806,7 +8006,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "691a47c9137121d81334f2f78b9c2ee848a8c33f",
       "figmaComponentName": "ImageCropper",
       "codeName": "ImageCropper",
       "codePath": "packages/react/src/components/ImageCropper/ImageCropper.types.ts",
@@ -7835,7 +8035,8 @@
           "type": "\"rectangle\" | \"circle\"",
           "required": false,
           "defaultValue": "rectangle",
-          "description": "Shape of the crop box."
+          "description": "Shape of the crop box.",
+          "figmaVariantMapping": "cropShape"
         },
         {
           "name": "defaultZoom",
@@ -7926,13 +8127,13 @@
       "usageSnippet": "<ImageCropper src={/* string */} />",
       "propSignatureHash": "sha256:3487396be4c6ffc5",
       "lastSyncedAt": "2026-08-02T18:39:22.446Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "CropRect": "{ x: number; y: number; width: number; height: number }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "de7e616e5f8724ddbf929689137166e0707e129c",
       "figmaComponentName": "Input",
       "codeName": "Input",
       "codePath": "packages/react/src/components/Input/Input.types.ts",
@@ -7943,13 +8144,15 @@
           "name": "endAddon",
           "type": "React.ReactNode",
           "required": false,
-          "description": "An add-on after the control: text such as `.com`, or a control of its own."
+          "description": "An add-on after the control: text such as `.com`, or a control of its own.",
+          "figmaVariantMapping": "endAddon"
         },
         {
           "name": "endIcon",
           "type": "IconName | IconComponent",
           "required": false,
-          "description": "An icon inside the control, after the text."
+          "description": "An icon inside the control, after the text.",
+          "figmaVariantMapping": "endIcon"
         },
         {
           "name": "error",
@@ -7961,41 +8164,46 @@
           "name": "helperText",
           "type": "string",
           "required": false,
-          "description": "Helper text rendered below the control."
+          "description": "Helper text rendered below the control.",
+          "figmaVariantMapping": "helper-text"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible label text rendered above the control."
+          "description": "Accessible label text rendered above the control.",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "size",
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "startAddon",
           "type": "React.ReactNode",
           "required": false,
-          "description": "An add-on before the control, inside its border: text such as `https://`, or a control of its own, such as a ghost `Select` or a `Button`."
+          "description": "An add-on before the control, inside its border: text such as `https://`, or a control of its own, such as a ghost `Select` or a `Button`.",
+          "figmaVariantMapping": "startAddon"
         },
         {
           "name": "startIcon",
           "type": "IconName | IconComponent",
           "required": false,
-          "description": "An icon inside the control, before the text: a search glass, an at sign."
+          "description": "An icon inside the control, before the text: a search glass, an at sign.",
+          "figmaVariantMapping": "startIcon"
         }
       ],
       "usageSnippet": "<Input />",
       "propSignatureHash": "sha256:1a73cceef72037d9",
       "lastSyncedAt": "2026-11-25T17:37:01.086Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "fa582be8d42f84d3cc7daf6951163fa963d94b9a",
       "figmaComponentName": "Item",
       "codeName": "Item",
       "codePath": "packages/react/src/components/Item/Item.types.ts",
@@ -8006,13 +8214,15 @@
           "name": "actions",
           "type": "React.ReactNode",
           "required": false,
-          "description": "Controls at the end, such as a Switch or a Button."
+          "description": "Controls at the end, such as a Switch or a Button.",
+          "figmaVariantMapping": "actions"
         },
         {
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "One line under the title."
+          "description": "One line under the title.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "descriptionId",
@@ -8036,7 +8246,8 @@
           "name": "icon",
           "type": "IconName | IconComponent",
           "required": false,
-          "description": "An icon, drawn in a tile."
+          "description": "An icon, drawn in a tile.",
+          "figmaVariantMapping": "icon"
         },
         {
           "name": "linkRender",
@@ -8048,7 +8259,8 @@
           "name": "media",
           "type": "React.ReactNode",
           "required": false,
-          "description": "Anything else at the start, such as an Avatar or an image."
+          "description": "Anything else at the start, such as an Avatar or an image.",
+          "figmaVariantMapping": "media"
         },
         {
           "name": "rel",
@@ -8061,7 +8273,8 @@
           "type": "\"sm\" | \"md\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Defaults to 'md'."
+          "description": "Defaults to 'md'.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "target",
@@ -8073,7 +8286,8 @@
           "name": "title",
           "type": "React.ReactNode",
           "required": true,
-          "description": "What the row is, in a few words."
+          "description": "What the row is, in a few words.",
+          "figmaVariantMapping": "title"
         },
         {
           "name": "titleId",
@@ -8086,16 +8300,17 @@
           "type": "\"plain\" | \"outline\" | \"muted\"",
           "required": false,
           "defaultValue": "plain",
-          "description": "`plain` with no frame, `outline` with a border, `muted` on a filled surface."
+          "description": "`plain` with no frame, `outline` with a border, `muted` on a filled surface.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<Item title={/* React.ReactNode */} />",
       "propSignatureHash": "sha256:361166fd44b90e6a",
       "lastSyncedAt": "2026-11-26T04:49:23.327Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "3ef92bf7569b33510c57fdc4dd65a229d1a9bd87",
       "figmaComponentName": "ItemGroup",
       "codeName": "ItemGroup",
       "codePath": "packages/react/src/components/Item/Item.types.ts",
@@ -8112,23 +8327,25 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "true",
-          "description": "A rule between rows."
+          "description": "A rule between rows.",
+          "figmaVariantMapping": "divided"
         },
         {
           "name": "variant",
           "type": "\"plain\" | \"outline\"",
           "required": false,
           "defaultValue": "plain",
-          "description": "`plain`, or `outline` to put the whole group in one frame."
+          "description": "`plain`, or `outline` to put the whole group in one frame.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<ItemGroup>…</ItemGroup>",
       "propSignatureHash": "sha256:a3d721ccef08a163",
       "lastSyncedAt": "2026-11-26T04:49:23.327Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "6ec33d48748a4a43a5544bf5ba22f6d02f1e8e9f",
       "figmaComponentName": "Kbd",
       "codeName": "Kbd",
       "codePath": "packages/react/src/components/Kbd/Kbd.types.ts",
@@ -8145,7 +8362,8 @@
           "name": "keys",
           "type": "string[]",
           "required": false,
-          "description": "The keys of a shortcut, pressed together: `[\"mod\", \"k\"]`."
+          "description": "The keys of a shortcut, pressed together: `[\"mod\", \"k\"]`.",
+          "figmaVariantMapping": "keys"
         },
         {
           "name": "platform",
@@ -8157,20 +8375,21 @@
           "name": "size",
           "type": "\"sm\" | \"md\"",
           "required": false,
-          "description": "Size."
+          "description": "Size.",
+          "figmaVariantMapping": "size"
         }
       ],
       "usageSnippet": "<Kbd>…</Kbd>",
       "propSignatureHash": "sha256:628ccf7b274eeef5",
       "lastSyncedAt": "2026-11-26T00:43:14.997Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "KbdPlatform": "KeyPlatform | \"auto\"",
         "KeyPlatform": "\"mac\" | \"other\""
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "e608226c36fa4e85faf1d2fef872d6d974e3c2c2",
       "figmaComponentName": "Listbox",
       "codeName": "Listbox",
       "codePath": "packages/react/src/components/Listbox/Listbox.types.ts",
@@ -8249,13 +8468,13 @@
       "usageSnippet": "<Listbox options={/* ListboxOption[] */} />",
       "propSignatureHash": "sha256:c4aac84c484bb4e8",
       "lastSyncedAt": "2026-08-02T17:47:27.946Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "ListboxOption": "{ value: string; label: string; disabled?: boolean; group?: string }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "d2ce31914af6bb2a43f05a98c295a03dcab0d934",
       "figmaComponentName": "Marker",
       "codeName": "Marker",
       "codePath": "packages/react/src/components/Marker/Marker.types.ts",
@@ -8267,7 +8486,8 @@
           "type": "\"start\" | \"center\" | \"end\"",
           "required": false,
           "defaultValue": "center",
-          "description": "Where the content sits: `center` for events and dates, `start` or `end` for one side's state, such as \"Jordan is typing\"."
+          "description": "Where the content sits: `center` for events and dates, `start` or `end` for one side's state, such as \"Jordan is typing\".",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "children",
@@ -8278,7 +8498,8 @@
           "name": "icon",
           "type": "IconName | IconComponent",
           "required": false,
-          "description": "An icon before the text: the icon's native name in the active library or an icon component."
+          "description": "An icon before the text: the icon's native name in the active library or an icon component.",
+          "figmaVariantMapping": "icon"
         },
         {
           "name": "live",
@@ -8297,13 +8518,14 @@
           "type": "\"default\" | \"border\" | \"separator\"",
           "required": false,
           "defaultValue": "default",
-          "description": "`default` is plain text, `border` the text in an outlined pill and `separator` the text between two rules, for a date that splits a log."
+          "description": "`default` is plain text, `border` the text in an outlined pill and `separator` the text between two rules, for a date that splits a log.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<Marker>…</Marker>",
       "propSignatureHash": "sha256:c60933c586c0ad7e",
       "lastSyncedAt": "2026-12-04T17:24:08.719Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "",
@@ -8404,7 +8626,7 @@
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "d8ec7b155dead83cc74d6952c7e310c7ad426833",
       "figmaComponentName": "Menu",
       "codeName": "Menu",
       "codePath": "packages/react/src/components/Menu/Menu.types.ts",
@@ -8438,7 +8660,7 @@
       "usageSnippet": "<Menu>…</Menu>",
       "propSignatureHash": "sha256:45d508fd30c96523",
       "lastSyncedAt": "2026-07-03T01:18:35.349Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "",
@@ -8540,7 +8762,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "8037dfa4af1ee5871e8bd0a0e2117c6dde93eec6",
       "figmaComponentName": "MenuGroupLabel",
       "codeName": "MenuGroupLabel",
       "codePath": "packages/react/src/components/Menu/Menu.types.ts",
@@ -8550,10 +8772,10 @@
       "usageSnippet": "<MenuGroupLabel />",
       "propSignatureHash": "sha256:4f53cda18c2baa0c",
       "lastSyncedAt": "2026-07-03T01:18:35.349Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "8db4eec4a0bfe4b537ac7fe3bb61a01a546e6dd1",
       "figmaComponentName": "MenuItem",
       "codeName": "MenuItem",
       "codePath": "packages/react/src/components/Menu/Menu.types.ts",
@@ -8564,7 +8786,8 @@
           "name": "destructive",
           "type": "boolean",
           "required": false,
-          "description": "Render with destructive (danger) styling."
+          "description": "Render with destructive (danger) styling.",
+          "figmaVariantMapping": "destructive"
         },
         {
           "name": "disabled",
@@ -8576,7 +8799,8 @@
           "name": "icon",
           "type": "IconName | IconComponent",
           "required": false,
-          "description": "Leading icon."
+          "description": "Leading icon.",
+          "figmaVariantMapping": "icon"
         },
         {
           "name": "onSelect",
@@ -8595,7 +8819,7 @@
       "usageSnippet": "<MenuItem />",
       "propSignatureHash": "sha256:84938aebaed54770",
       "lastSyncedAt": "2026-11-05T02:51:10.385Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "",
@@ -8687,7 +8911,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "500e09c2be3028cc395bf71e1726e7c1ceca9b1c",
       "figmaComponentName": "Menubar",
       "codeName": "Menubar",
       "codePath": "packages/react/src/components/Menubar/Menubar.types.ts",
@@ -8705,10 +8929,10 @@
       "usageSnippet": "<Menubar />",
       "propSignatureHash": "sha256:cb8cd33347e618f0",
       "lastSyncedAt": "2026-07-03T01:18:35.349Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "b0eed59a09827fa69f4e8e8eab3d49589eed2618",
       "figmaComponentName": "Bubble",
       "codeName": "Bubble",
       "codePath": "packages/react/src/components/Message/Message.types.ts",
@@ -8720,7 +8944,8 @@
           "type": "\"start\" | \"end\"",
           "required": false,
           "defaultValue": "the",
-          "description": "Which way the bubble points."
+          "description": "Which way the bubble points.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "children",
@@ -8731,23 +8956,25 @@
           "name": "reactions",
           "type": "React.ReactNode",
           "required": false,
-          "description": "Under the bubble, such as a row of emoji counts."
+          "description": "Under the bubble, such as a row of emoji counts.",
+          "figmaVariantMapping": "reactions"
         },
         {
           "name": "variant",
           "type": "\"neutral\" | \"brand\" | \"outline\" | \"ghost\" | \"error\"",
           "required": false,
           "defaultValue": "neutral",
-          "description": "`neutral` for the other party, `brand` for your own, `outline`, `ghost` (unfilled, full width, for an assistant's long replies) or `error` for a message that failed."
+          "description": "`neutral` for the other party, `brand` for your own, `outline`, `ghost` (unfilled, full width, for an assistant's long replies) or `error` for a message that failed.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<Bubble>…</Bubble>",
       "propSignatureHash": "sha256:df6f5269b4986c53",
       "lastSyncedAt": "2026-12-04T17:02:27.299Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "12850e410b2ee7620e6d7509229b588592b64bf8",
       "figmaComponentName": "Message",
       "codeName": "Message",
       "codePath": "packages/react/src/components/Message/Message.types.ts",
@@ -8759,13 +8986,15 @@
           "type": "\"start\" | \"end\"",
           "required": false,
           "defaultValue": "the",
-          "description": "`start` for the other party, `end` for your own messages."
+          "description": "`start` for the other party, `end` for your own messages.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "avatar",
           "type": "React.ReactNode",
           "required": false,
-          "description": "The sender's Avatar, drawn beside the last line."
+          "description": "The sender's Avatar, drawn beside the last line.",
+          "figmaVariantMapping": "avatar"
         },
         {
           "name": "children",
@@ -8777,22 +9006,24 @@
           "name": "footer",
           "type": "React.ReactNode",
           "required": false,
-          "description": "Below the content: actions such as copy and retry, or a delivery status."
+          "description": "Below the content: actions such as copy and retry, or a delivery status.",
+          "figmaVariantMapping": "footer"
         },
         {
           "name": "header",
           "type": "React.ReactNode",
           "required": false,
-          "description": "Above the content: the author's name and the time."
+          "description": "Above the content: the author's name and the time.",
+          "figmaVariantMapping": "header"
         }
       ],
       "usageSnippet": "<Message>…</Message>",
       "propSignatureHash": "sha256:2ba89de970b5b33e",
       "lastSyncedAt": "2026-12-04T17:02:27.299Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "aa2f12329b7f4d4eb5d90e2a5406e9f65c901f7f",
       "figmaComponentName": "MessageGroup",
       "codeName": "MessageGroup",
       "codePath": "packages/react/src/components/Message/Message.types.ts",
@@ -8804,13 +9035,15 @@
           "type": "\"start\" | \"end\"",
           "required": false,
           "defaultValue": "start",
-          "description": "The side every Message in the group sits on."
+          "description": "The side every Message in the group sits on.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "avatar",
           "type": "React.ReactNode",
           "required": false,
-          "description": "The sender's Avatar, drawn once, beside the last message."
+          "description": "The sender's Avatar, drawn once, beside the last message.",
+          "figmaVariantMapping": "avatar"
         },
         {
           "name": "children",
@@ -8822,16 +9055,17 @@
           "name": "header",
           "type": "React.ReactNode",
           "required": false,
-          "description": "Drawn once, above the first message: the author's name and the time."
+          "description": "Drawn once, above the first message: the author's name and the time.",
+          "figmaVariantMapping": "header"
         }
       ],
       "usageSnippet": "<MessageGroup>…</MessageGroup>",
       "propSignatureHash": "sha256:14ffa96cb66ff303",
       "lastSyncedAt": "2026-12-04T17:02:27.299Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "e42f561676fe5d7b6d3e95e7c9435ceeeb25cf3c",
       "figmaComponentName": "MessageScroller",
       "codeName": "MessageScroller",
       "codePath": "packages/react/src/components/MessageScroller/MessageScroller.types.ts",
@@ -8888,10 +9122,10 @@
       "usageSnippet": "<MessageScroller>…</MessageScroller>",
       "propSignatureHash": "sha256:4c402e7882f78f90",
       "lastSyncedAt": "2026-12-04T17:47:29.996Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "c46fb09f9fed664421630da86514d2a261e03d7b",
       "figmaComponentName": "Meter",
       "codeName": "Meter",
       "codePath": "packages/react/src/components/Meter/Meter.types.ts",
@@ -8919,7 +9153,8 @@
           "name": "label",
           "type": "React.ReactNode",
           "required": false,
-          "description": "Optional label rendered above the track."
+          "description": "Optional label rendered above the track.",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "max",
@@ -8940,33 +9175,37 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "false",
-          "description": "Whether to show the formatted value beside the label."
+          "description": "Whether to show the formatted value beside the label.",
+          "figmaVariantMapping": "showValue"
         },
         {
           "name": "size",
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Track thickness."
+          "description": "Track thickness.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "value",
           "type": "number",
           "required": true,
-          "description": "The current value."
+          "description": "The current value.",
+          "figmaVariantMapping": "value"
         },
         {
           "name": "variant",
           "type": "\"default\" | \"success\" | \"warning\" | \"error\"",
           "required": false,
           "defaultValue": "default",
-          "description": "Color variant."
+          "description": "Color variant.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<Meter value={/* number */} />",
       "propSignatureHash": "sha256:ef09ae151baf0f59",
       "lastSyncedAt": "2026-08-02T14:46:46.619Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "",
@@ -8995,7 +9234,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "be2143b1da2331ab177ebcc43708e7912dd8cee0",
       "figmaComponentName": "NavItem",
       "codeName": "NavItem",
       "codePath": "packages/react/src/components/Navigation/Navigation.types.ts",
@@ -9013,7 +9252,8 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "the",
-          "description": "Render as an icon-only rail (label hidden, sub-list suppressed)."
+          "description": "Render as an icon-only rail (label hidden, sub-list suppressed).",
+          "figmaVariantMapping": "collapsed"
         },
         {
           "name": "defaultExpanded",
@@ -9038,7 +9278,8 @@
           "name": "icon",
           "type": "IconName | React.ComponentType<Record<string, unknown>>",
           "required": false,
-          "description": "Optional leading icon, rendered via the Icon component — either the icon's native name in the active library or a library icon component supplied directly (e.g. from lucide-react)."
+          "description": "Optional leading icon, rendered via the Icon component — either the icon's native name in the active library or a library icon component supplied directly (e.g. from lucide-react).",
+          "figmaVariantMapping": "icon"
         },
         {
           "name": "label",
@@ -9074,10 +9315,10 @@
       "usageSnippet": "<NavItem label={/* React.ReactNode */}>…</NavItem>",
       "propSignatureHash": "sha256:2b82cba802e18467",
       "lastSyncedAt": "2026-12-06T02:31:29.512Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "5dee76c9ab7a90688ca04f2faa1ed4920284b976",
       "figmaComponentName": "NavSubItem",
       "codeName": "NavSubItem",
       "codePath": "packages/react/src/components/Navigation/Navigation.types.ts",
@@ -9101,7 +9342,8 @@
           "name": "icon",
           "type": "IconName | IconComponent",
           "required": false,
-          "description": "Optional leading icon, rendered via the Icon component."
+          "description": "Optional leading icon, rendered via the Icon component.",
+          "figmaVariantMapping": "icon"
         },
         {
           "name": "label",
@@ -9131,10 +9373,10 @@
       "usageSnippet": "<NavSubItem label={/* React.ReactNode */} />",
       "propSignatureHash": "sha256:71a4c5933abab159",
       "lastSyncedAt": "2026-12-06T02:31:29.512Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "8739f7c2301f536a1ac65249e5c5fcaed030efc2",
       "figmaComponentName": "Sidebar",
       "codeName": "Sidebar",
       "codePath": "packages/react/src/components/Navigation/Navigation.types.ts",
@@ -9151,7 +9393,8 @@
           "name": "collapsed",
           "type": "boolean",
           "required": false,
-          "description": "Collapsed state for controlled usage."
+          "description": "Collapsed state for controlled usage.",
+          "figmaVariantMapping": "collapsed"
         },
         {
           "name": "collapsible",
@@ -9170,7 +9413,8 @@
           "name": "footer",
           "type": "React.ReactNode",
           "required": false,
-          "description": "Footer region pinned to the bottom, above the auto collapse toggle."
+          "description": "Footer region pinned to the bottom, above the auto collapse toggle.",
+          "figmaVariantMapping": "footer"
         },
         {
           "name": "logo",
@@ -9201,10 +9445,10 @@
       "usageSnippet": "<Sidebar>…</Sidebar>",
       "propSignatureHash": "sha256:0341f1edb917c622",
       "lastSyncedAt": "2026-07-03T01:18:35.349Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "99426cc96e0ad3005f4792a0f9b4e9f49295d97d",
       "figmaComponentName": "NavigationMenu",
       "codeName": "NavigationMenu",
       "codePath": "packages/react/src/components/NavigationMenu/NavigationMenu.types.ts",
@@ -9254,7 +9498,7 @@
       "usageSnippet": "<NavigationMenu>…</NavigationMenu>",
       "propSignatureHash": "sha256:2e1ecc0870443d1e",
       "lastSyncedAt": "2026-11-26T22:09:52.929Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "",
@@ -9314,7 +9558,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "221dff82131111f5e9818ed1f2e1cd072ecfe3ca",
       "figmaComponentName": "NavigationMenuLink",
       "codeName": "NavigationMenuLink",
       "codePath": "packages/react/src/components/NavigationMenu/NavigationMenu.types.ts",
@@ -9338,13 +9582,15 @@
           "name": "current",
           "type": "boolean",
           "required": false,
-          "description": "This link is the current page."
+          "description": "This link is the current page.",
+          "figmaVariantMapping": "current"
         },
         {
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "In a panel: a line under the title."
+          "description": "In a panel: a line under the title.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "href",
@@ -9355,7 +9601,8 @@
           "name": "icon",
           "type": "IconName | IconComponent",
           "required": false,
-          "description": "In a panel: an icon before the title."
+          "description": "In a panel: an icon before the title.",
+          "figmaVariantMapping": "icon"
         },
         {
           "name": "render",
@@ -9367,10 +9614,10 @@
       "usageSnippet": "<NavigationMenuLink>…</NavigationMenuLink>",
       "propSignatureHash": "sha256:7d17b199ac237268",
       "lastSyncedAt": "2026-11-26T22:09:52.929Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "0872c11f6de87f0cc369af4544043c45a74255a3",
       "figmaComponentName": "NumberField",
       "codeName": "NumberField",
       "codePath": "packages/react/src/components/NumberField/NumberField.types.ts",
@@ -9410,7 +9657,8 @@
           "name": "helperText",
           "type": "string",
           "required": false,
-          "description": "Helper text rendered below the control."
+          "description": "Helper text rendered below the control.",
+          "figmaVariantMapping": "helper-text"
         },
         {
           "name": "id",
@@ -9422,7 +9670,8 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible label rendered above the control."
+          "description": "Accessible label rendered above the control.",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "max",
@@ -9464,14 +9713,16 @@
           "name": "required",
           "type": "boolean",
           "required": false,
-          "description": "Whether a value is required for form submission."
+          "description": "Whether a value is required for form submission.",
+          "figmaVariantMapping": "required"
         },
         {
           "name": "size",
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "step",
@@ -9484,16 +9735,17 @@
           "name": "value",
           "type": "number | null",
           "required": false,
-          "description": "Controlled numeric value."
+          "description": "Controlled numeric value.",
+          "figmaVariantMapping": "value"
         }
       ],
       "usageSnippet": "<NumberField />",
       "propSignatureHash": "sha256:b91cfb22028b086d",
       "lastSyncedAt": "2026-07-03T01:18:35.349Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "6021ce570a441ca4d8d45ed8a3792a95c53408a2",
       "figmaComponentName": "PageHeader",
       "codeName": "PageHeader",
       "codePath": "packages/react/src/components/PageHeader/PageHeader.types.ts",
@@ -9504,25 +9756,29 @@
           "name": "actions",
           "type": "React.ReactNode",
           "required": false,
-          "description": "The page's actions, beside the title; they wrap below it when the page is narrow."
+          "description": "The page's actions, beside the title; they wrap below it when the page is narrow.",
+          "figmaVariantMapping": "actions"
         },
         {
           "name": "breadcrumbs",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A Breadcrumb trail above the title."
+          "description": "A Breadcrumb trail above the title.",
+          "figmaVariantMapping": "breadcrumbs"
         },
         {
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "One sentence on what the page is for."
+          "description": "One sentence on what the page is for.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "divided",
           "type": "boolean",
           "required": false,
-          "description": "A rule under the header."
+          "description": "A rule under the header.",
+          "figmaVariantMapping": "divided"
         },
         {
           "name": "headingLevel",
@@ -9536,28 +9792,31 @@
           "type": "\"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "`md` for an app page, `lg` for a docs or landing page."
+          "description": "`md` for an app page, `lg` for a docs or landing page.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "tabs",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A row of Tabs under the title."
+          "description": "A row of Tabs under the title.",
+          "figmaVariantMapping": "tabs"
         },
         {
           "name": "title",
           "type": "React.ReactNode",
           "required": true,
-          "description": "The page's name."
+          "description": "The page's name.",
+          "figmaVariantMapping": "title"
         }
       ],
       "usageSnippet": "<PageHeader title={/* React.ReactNode */} />",
       "propSignatureHash": "sha256:a0a571d42ff635a8",
       "lastSyncedAt": "2026-11-26T03:25:31.318Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "fae62fbd7bd0ba1ae08cb2276b4c5d5dd665e9d2",
       "figmaComponentName": "SectionFooter",
       "codeName": "SectionFooter",
       "codePath": "packages/react/src/components/PageHeader/PageHeader.types.ts",
@@ -9568,7 +9827,8 @@
           "name": "actions",
           "type": "React.ReactNode",
           "required": false,
-          "description": "The section's closing actions, at the end."
+          "description": "The section's closing actions, at the end.",
+          "figmaVariantMapping": "actions"
         },
         {
           "name": "children",
@@ -9580,16 +9840,17 @@
           "name": "divided",
           "type": "boolean",
           "required": false,
-          "description": "A rule above the footer."
+          "description": "A rule above the footer.",
+          "figmaVariantMapping": "divided"
         }
       ],
       "usageSnippet": "<SectionFooter>…</SectionFooter>",
       "propSignatureHash": "sha256:719420a4aa03f91f",
       "lastSyncedAt": "2026-11-26T03:25:31.318Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "a030dedfbcc6f6cd5eeb31e66bd4f8f6941f3067",
       "figmaComponentName": "SectionHeader",
       "codeName": "SectionHeader",
       "codePath": "packages/react/src/components/PageHeader/PageHeader.types.ts",
@@ -9600,32 +9861,37 @@
           "name": "actions",
           "type": "React.ReactNode",
           "required": false,
-          "description": "The section's actions, beside the title."
+          "description": "The section's actions, beside the title.",
+          "figmaVariantMapping": "actions"
         },
         {
           "name": "align",
           "type": "\"start\" | \"center\"",
           "required": false,
           "defaultValue": "start",
-          "description": "`center` stacks and centres everything, for a marketing section."
+          "description": "`center` stacks and centres everything, for a marketing section.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "One sentence on what the section holds."
+          "description": "One sentence on what the section holds.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "divided",
           "type": "boolean",
           "required": false,
-          "description": "A rule under the header."
+          "description": "A rule under the header.",
+          "figmaVariantMapping": "divided"
         },
         {
           "name": "eyebrow",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\".",
+          "figmaVariantMapping": "eyebrow"
         },
         {
           "name": "headingLevel",
@@ -9639,22 +9905,24 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "`sm` for a card or panel, `md` for a page section, `lg` for a marketing section, with a display-size title."
+          "description": "`sm` for a card or panel, `md` for a page section, `lg` for a marketing section, with a display-size title.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "title",
           "type": "React.ReactNode",
           "required": true,
-          "description": "The section's name."
+          "description": "The section's name.",
+          "figmaVariantMapping": "title"
         }
       ],
       "usageSnippet": "<SectionHeader title={/* React.ReactNode */} />",
       "propSignatureHash": "sha256:6916fb16c43aee38",
       "lastSyncedAt": "2026-12-03T17:20:46.763Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "48a022a57ec112cabe1af55807703f11d8ecee0f",
       "figmaComponentName": "Pagination",
       "codeName": "Pagination",
       "codePath": "packages/react/src/components/Pagination/Pagination.types.ts",
@@ -9704,10 +9972,10 @@
       "usageSnippet": "<Pagination count={/* number */} page={/* number */} />",
       "propSignatureHash": "sha256:3db469cd143dd0c1",
       "lastSyncedAt": "2026-07-03T01:18:35.349Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "7ec27b499e33b8b523536beaf6dd783a479bc4d8",
       "figmaComponentName": "PasswordInput",
       "codeName": "PasswordInput",
       "codePath": "packages/react/src/components/PasswordInput/PasswordInput.types.ts",
@@ -9724,13 +9992,15 @@
           "name": "helperText",
           "type": "string",
           "required": false,
-          "description": "Helper text rendered below the control."
+          "description": "Helper text rendered below the control.",
+          "figmaVariantMapping": "helper-text"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible label text rendered above the control."
+          "description": "Accessible label text rendered above the control.",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "showToggle",
@@ -9743,16 +10013,17 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         }
       ],
       "usageSnippet": "<PasswordInput />",
       "propSignatureHash": "sha256:c14424eb19ef5d89",
       "lastSyncedAt": "2026-07-03T01:18:35.349Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "b812872c4256d9670743f529d6c0251a0b60b6fe",
       "figmaComponentName": "PinInput",
       "codeName": "PinInput",
       "codePath": "packages/react/src/components/PinInput/PinInput.types.ts",
@@ -9793,7 +10064,8 @@
           "name": "helperText",
           "type": "string",
           "required": false,
-          "description": "Helper text rendered below the cells."
+          "description": "Helper text rendered below the cells.",
+          "figmaVariantMapping": "helper"
         },
         {
           "name": "label",
@@ -9856,14 +10128,16 @@
           "name": "required",
           "type": "boolean",
           "required": false,
-          "description": "Marks the field required and shows the required indicator."
+          "description": "Marks the field required and shows the required indicator.",
+          "figmaVariantMapping": "required"
         },
         {
           "name": "size",
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "type",
@@ -9883,16 +10157,17 @@
           "type": "\"default\" | \"underline\"",
           "required": false,
           "defaultValue": "default",
-          "description": "Visual treatment of each cell."
+          "description": "Visual treatment of each cell.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<PinInput />",
       "propSignatureHash": "sha256:7bb9543b95a35aa0",
       "lastSyncedAt": "2026-08-02T14:46:46.619Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "2ea4aa25c0fb52f144a54741b7936197ed42b248",
       "figmaComponentName": "Popover",
       "codeName": "Popover",
       "codePath": "packages/react/src/components/Popover/Popover.types.ts",
@@ -9932,7 +10207,7 @@
       "usageSnippet": "<Popover>…</Popover>",
       "propSignatureHash": "sha256:a93ae00228c7bad7",
       "lastSyncedAt": "2026-07-03T01:18:35.349Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "",
@@ -10049,7 +10324,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "4f7c3b214186917468de1497f93a9d98b12ee2ee",
       "figmaComponentName": "Progress",
       "codeName": "Progress",
       "codePath": "packages/react/src/components/Progress/Progress.types.ts",
@@ -10065,7 +10340,8 @@
           "name": "label",
           "type": "React.ReactNode",
           "required": false,
-          "description": "Optional label rendered above the track."
+          "description": "Optional label rendered above the track.",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "max",
@@ -10086,37 +10362,41 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "false",
-          "description": "Whether to show the formatted value beside the label."
+          "description": "Whether to show the formatted value beside the label.",
+          "figmaVariantMapping": "showValue"
         },
         {
           "name": "size",
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Track thickness."
+          "description": "Track thickness.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "value",
           "type": "number | null",
           "required": false,
           "defaultValue": "null",
-          "description": "Current value."
+          "description": "Current value.",
+          "figmaVariantMapping": "value"
         },
         {
           "name": "variant",
           "type": "\"default\" | \"success\" | \"warning\" | \"error\"",
           "required": false,
           "defaultValue": "default",
-          "description": "Color variant."
+          "description": "Color variant.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<Progress />",
       "propSignatureHash": "sha256:107504ef664f40a5",
       "lastSyncedAt": "2026-08-02T14:46:46.619Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "495986b7a433e12d181e2dfd516fccf3e7755fa6",
       "figmaComponentName": "PromptInput",
       "codeName": "PromptInput",
       "codePath": "packages/react/src/components/PromptInput/PromptInput.types.ts",
@@ -10127,7 +10407,8 @@
           "name": "attachments",
           "type": "React.ReactNode",
           "required": false,
-          "description": "Above the textarea: files waiting to be sent, usually Attachments."
+          "description": "Above the textarea: files waiting to be sent, usually Attachments.",
+          "figmaVariantMapping": "attachments"
         },
         {
           "name": "defaultValue",
@@ -10188,7 +10469,8 @@
           "type": "\"ready\" | \"submitted\" | \"streaming\" | \"error\"",
           "required": false,
           "defaultValue": "ready",
-          "description": "Where the conversation is: `ready`, a message `submitted`, a reply `streaming`, or an `error`."
+          "description": "Where the conversation is: `ready`, a message `submitted`, a reply `streaming`, or an `error`.",
+          "figmaVariantMapping": "status"
         },
         {
           "name": "stopLabel",
@@ -10208,7 +10490,8 @@
           "name": "tools",
           "type": "React.ReactNode",
           "required": false,
-          "description": "Beside the send button, at the start: buttons such as attach or a model picker."
+          "description": "Beside the send button, at the start: buttons such as attach or a model picker.",
+          "figmaVariantMapping": "tools"
         },
         {
           "name": "value",
@@ -10220,7 +10503,7 @@
       "usageSnippet": "<PromptInput />",
       "propSignatureHash": "sha256:aa72319dd812a7ee",
       "lastSyncedAt": "2026-12-04T18:16:58.242Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "",
@@ -10310,7 +10593,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "e6d72473f2bd968e5c7bfc0e1b1ef3980ebeb4f1",
       "figmaComponentName": "RadioGroup",
       "codeName": "RadioGroup",
       "codePath": "packages/react/src/components/Radio/Radio.types.ts",
@@ -10369,7 +10652,8 @@
           "type": "\"horizontal\" | \"vertical\"",
           "required": false,
           "defaultValue": "vertical",
-          "description": "Layout direction of the radio items."
+          "description": "Layout direction of the radio items.",
+          "figmaVariantMapping": "orientation"
         },
         {
           "name": "value",
@@ -10381,13 +10665,13 @@
       "usageSnippet": "<RadioGroup options={/* RadioOption[] */} />",
       "propSignatureHash": "sha256:6b1a92c950305c6c",
       "lastSyncedAt": "2026-08-02T14:46:46.619Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "RadioOption": "{ value: string; label: string; disabled?: boolean; error?: string }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "7c34171896da3376513f490a61542b80fa5d8b02",
       "figmaComponentName": "RadioCardGroup",
       "codeName": "RadioCardGroup",
       "codePath": "packages/react/src/components/RadioCardGroup/RadioCardGroup.types.ts",
@@ -10410,7 +10694,8 @@
           "type": "1 | 2 | 3 | 4",
           "required": false,
           "defaultValue": "1",
-          "description": "Cards per row, 1 to 4."
+          "description": "Cards per row, 1 to 4.",
+          "figmaVariantMapping": "columns"
         },
         {
           "name": "defaultValue",
@@ -10428,7 +10713,8 @@
           "name": "error",
           "type": "string | boolean",
           "required": false,
-          "description": "A string shows an error message under the cards; `true` marks the group invalid without one."
+          "description": "A string shows an error message under the cards; `true` marks the group invalid without one.",
+          "figmaVariantMapping": "error"
         },
         {
           "name": "indicator",
@@ -10441,7 +10727,8 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Group label rendered above the cards."
+          "description": "Group label rendered above the cards.",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "name",
@@ -10466,7 +10753,8 @@
           "type": "\"sm\" | \"md\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Card padding and type scale."
+          "description": "Card padding and type scale.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "value",
@@ -10478,13 +10766,13 @@
       "usageSnippet": "<RadioCardGroup options={/* SelectionCardOption[] */} />",
       "propSignatureHash": "sha256:bb87d95212f5c458",
       "lastSyncedAt": "2026-11-25T21:19:16.621Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "SelectionCardOption": "{ value: string; label: string; description?: string; icon?: IconName | IconComponent; disabled?: boolean }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "46362ed60ca8b2f6a82041e2015c5f9b1ac6cf5b",
       "figmaComponentName": "Range",
       "codeName": "Range",
       "codePath": "packages/react/src/components/Range/Range.types.ts",
@@ -10549,7 +10837,8 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible label rendered above the track, beside the value readout."
+          "description": "Accessible label rendered above the track, beside the value readout.",
+          "figmaVariantMapping": "label-text"
         },
         {
           "name": "max",
@@ -10587,14 +10876,16 @@
           "name": "rangeLabels",
           "type": "boolean",
           "required": false,
-          "description": "Show the start/end value labels at each end of the track."
+          "description": "Show the start/end value labels at each end of the track.",
+          "figmaVariantMapping": "rangeLabels"
         },
         {
           "name": "size",
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "snapValues",
@@ -10620,16 +10911,17 @@
           "name": "value",
           "type": "number",
           "required": false,
-          "description": "Controlled value."
+          "description": "Controlled value.",
+          "figmaVariantMapping": "value"
         }
       ],
       "usageSnippet": "<Range />",
       "propSignatureHash": "sha256:0ffbd394cc54fdad",
       "lastSyncedAt": "2026-08-02T14:46:46.619Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "239ec21c383d5100eed9ce1bc98633b41095c253",
       "figmaComponentName": "RatingGroup",
       "codeName": "RatingGroup",
       "codePath": "packages/react/src/components/RatingGroup/RatingGroup.types.ts",
@@ -10677,13 +10969,15 @@
           "name": "helperText",
           "type": "string",
           "required": false,
-          "description": "Helper text rendered below the stars."
+          "description": "Helper text rendered below the stars.",
+          "figmaVariantMapping": "helper"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible label text rendered above the stars."
+          "description": "Accessible label text rendered above the stars.",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "name",
@@ -10714,7 +11008,8 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "value",
@@ -10727,16 +11022,17 @@
           "type": "\"default\" | \"warning\"",
           "required": false,
           "defaultValue": "default",
-          "description": "Color of the filled stars."
+          "description": "Color of the filled stars.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<RatingGroup />",
       "propSignatureHash": "sha256:f91adc6c16e05917",
       "lastSyncedAt": "2026-08-02T14:46:46.619Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "c22ccc2d024f792b7a21dbd30fa9a9be299f4361",
       "figmaComponentName": "ScrollArea",
       "codeName": "ScrollArea",
       "codePath": "packages/react/src/components/ScrollArea/ScrollArea.types.ts",
@@ -10759,7 +11055,8 @@
           "type": "\"vertical\" | \"horizontal\" | \"both\"",
           "required": false,
           "defaultValue": "vertical",
-          "description": "Which scrollbars to render."
+          "description": "Which scrollbars to render.",
+          "figmaVariantMapping": "orientation"
         },
         {
           "name": "style",
@@ -10771,10 +11068,10 @@
       "usageSnippet": "<ScrollArea>…</ScrollArea>",
       "propSignatureHash": "sha256:206685e02d9d0872",
       "lastSyncedAt": "2026-07-03T01:18:35.349Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "4f5e7493aab7f028b285a8a16b726d5849688bca",
       "figmaComponentName": "SearchInput",
       "codeName": "SearchInput",
       "codePath": "packages/react/src/components/SearchInput/SearchInput.types.ts",
@@ -10785,7 +11082,8 @@
           "name": "clearable",
           "type": "boolean",
           "required": false,
-          "description": "Show the clear (×) button while the field has a value."
+          "description": "Show the clear (×) button while the field has a value.",
+          "figmaVariantMapping": "clearable"
         },
         {
           "name": "error",
@@ -10797,13 +11095,15 @@
           "name": "helperText",
           "type": "string",
           "required": false,
-          "description": "Helper text rendered below the control."
+          "description": "Helper text rendered below the control.",
+          "figmaVariantMapping": "helper-text"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible label text rendered above the control."
+          "description": "Accessible label text rendered above the control.",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "onClear",
@@ -10816,16 +11116,17 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         }
       ],
       "usageSnippet": "<SearchInput />",
       "propSignatureHash": "sha256:102ee6860f02c5fa",
       "lastSyncedAt": "2026-07-03T01:18:35.349Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "6c10850634859c8e9e946be42757b2a82a1de035",
       "figmaComponentName": "SegmentedControl",
       "codeName": "SegmentedControl",
       "codePath": "packages/react/src/components/SegmentedControl/SegmentedControl.types.ts",
@@ -10879,7 +11180,8 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size."
+          "description": "Size.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "value",
@@ -10891,13 +11193,13 @@
       "usageSnippet": "<SegmentedControl items={/* SegmentedControlItem[] */} />",
       "propSignatureHash": "sha256:f727abc048f7e838",
       "lastSyncedAt": "2026-07-13T02:53:17.317Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "SegmentedControlItem": "{ value: string; label: React.ReactNode; icon?: IconName | IconComponent; disabled?: boolean }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "b13a829d81ee1791f2f94c0cd60eca8c590baf9d",
       "figmaComponentName": "Select",
       "codeName": "Select",
       "codePath": "packages/react/src/components/Select/Select.types.ts",
@@ -10944,19 +11246,22 @@
           "name": "helperText",
           "type": "string",
           "required": false,
-          "description": "Helper text rendered below the trigger."
+          "description": "Helper text rendered below the trigger.",
+          "figmaVariantMapping": "helper-text"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible label rendered above the trigger."
+          "description": "Accessible label rendered above the trigger.",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "multiple",
           "type": "boolean",
           "required": false,
-          "description": "Any number of choices, as tags on one line."
+          "description": "Any number of choices, as tags on one line.",
+          "figmaVariantMapping": "multiple"
         },
         {
           "name": "name",
@@ -11011,26 +11316,29 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "value",
           "type": "string | string[]",
           "required": false,
-          "description": "Controlled selected value; with `multiple`, the selected values."
+          "description": "Controlled selected value; with `multiple`, the selected values.",
+          "figmaVariantMapping": "value"
         },
         {
           "name": "variant",
           "type": "\"default\" | \"ghost\"",
           "required": false,
           "defaultValue": "default",
-          "description": "Visual variant."
+          "description": "Visual variant.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<Select options={/* SelectOption[] */} />",
       "propSignatureHash": "sha256:336f1cbad4a05d1c",
       "lastSyncedAt": "2026-11-25T23:35:27.095Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "SelectOption": "{ value: string; label: string; disabled?: boolean }"
       }
@@ -11100,8 +11408,8 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
-      "figmaComponentName": "SheetContent",
+      "figmaComponentKey": "2b77fb7aab07c1c8a2bf2ea00ca2725c5a424872",
+      "figmaComponentName": "Sheet",
       "codeName": "SheetContent",
       "codePath": "packages/react/src/components/Sheet/Sheet.types.ts",
       "framework": "react",
@@ -11119,14 +11427,16 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "true",
-          "description": "Render a close (×) button in the top-right corner."
+          "description": "Render a close (×) button in the top-right corner.",
+          "figmaVariantMapping": "show-close"
         },
         {
           "name": "side",
           "type": "\"top\" | \"end\" | \"bottom\" | \"start\" | \"right\" | \"left\"",
           "required": false,
           "defaultValue": "end",
-          "description": "Edge the panel slides in from."
+          "description": "Edge the panel slides in from.",
+          "figmaVariantMapping": "side"
         },
         {
           "name": "size",
@@ -11139,7 +11449,7 @@
       "usageSnippet": "<SheetContent />",
       "propSignatureHash": "sha256:02fe60a7b50369d9",
       "lastSyncedAt": "2026-12-04T16:00:31.273Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "",
@@ -11201,7 +11511,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "41579dcd4f30fa82228c9e5d4b5d7fb21b8a0bed",
       "figmaComponentName": "SignaturePad",
       "codeName": "SignaturePad",
       "codePath": "packages/react/src/components/SignaturePad/SignaturePad.types.ts",
@@ -11242,13 +11552,15 @@
           "name": "helperText",
           "type": "string",
           "required": false,
-          "description": "Helper text rendered below the pad."
+          "description": "Helper text rendered below the pad.",
+          "figmaVariantMapping": "helper-text"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible label rendered above the pad."
+          "description": "Accessible label rendered above the pad.",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "name",
@@ -11284,7 +11596,8 @@
           "name": "required",
           "type": "boolean",
           "required": false,
-          "description": "Marks the field required and shows the required indicator."
+          "description": "Marks the field required and shows the required indicator.",
+          "figmaVariantMapping": "required"
         },
         {
           "name": "showClear",
@@ -11305,7 +11618,8 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant, driving the pad's height."
+          "description": "Size variant, driving the pad's height.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "strokeWidth",
@@ -11325,10 +11639,10 @@
       "usageSnippet": "<SignaturePad />",
       "propSignatureHash": "sha256:b7fbad87145c2b47",
       "lastSyncedAt": "2026-08-26T18:19:46.173Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "4b3e31668019c95833d4748a735e055b9d661a3b",
       "figmaComponentName": "Skeleton",
       "codeName": "Skeleton",
       "codePath": "packages/react/src/components/Skeleton/Skeleton.types.ts",
@@ -11360,7 +11674,8 @@
           "type": "\"text\" | \"circle\" | \"rect\" | \"rounded\"",
           "required": false,
           "defaultValue": "text",
-          "description": "Shape of the placeholder."
+          "description": "Shape of the placeholder.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "width",
@@ -11372,10 +11687,10 @@
       "usageSnippet": "<Skeleton />",
       "propSignatureHash": "sha256:fb1f7adb5e58b02b",
       "lastSyncedAt": "2026-07-03T01:18:35.349Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "5a09e585ee90658c66ccaaf2278b13553ded4839",
       "figmaComponentName": "Spinner",
       "codeName": "Spinner",
       "codePath": "packages/react/src/components/Spinner/Spinner.types.ts",
@@ -11400,16 +11715,17 @@
           "type": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Edge length."
+          "description": "Edge length.",
+          "figmaVariantMapping": "size"
         }
       ],
       "usageSnippet": "<Spinner />",
       "propSignatureHash": "sha256:f0d7d188b4f34b49",
       "lastSyncedAt": "2026-11-25T15:14:02.128Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "c00e542b2f6c4d1f45cc12464dc38cddab3222cd",
       "figmaComponentName": "Splitter",
       "codeName": "Splitter",
       "codePath": "packages/react/src/components/Splitter/Splitter.types.ts",
@@ -11445,7 +11761,8 @@
           "type": "\"horizontal\" | \"vertical\"",
           "required": false,
           "defaultValue": "horizontal",
-          "description": "Split direction."
+          "description": "Split direction.",
+          "figmaVariantMapping": "orientation"
         },
         {
           "name": "panels",
@@ -11464,19 +11781,20 @@
           "type": "\"default\" | \"subtle\"",
           "required": false,
           "defaultValue": "default",
-          "description": "Handle treatment."
+          "description": "Handle treatment.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<Splitter panels={/* SplitterPanelDef[] */} />",
       "propSignatureHash": "sha256:333d3414459f7252",
       "lastSyncedAt": "2026-08-02T17:47:27.946Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "SplitterPanelDef": "{ id: string; label?: string; content?: React.ReactNode; minSize?: number; maxSize?: number; collapsible?: boolean; collapsedSize?: number }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "57401faf775b0345b154ecef3b5520a8c4dc1195",
       "figmaComponentName": "Stat",
       "codeName": "Stat",
       "codePath": "packages/react/src/components/Stat/Stat.types.ts",
@@ -11487,25 +11805,29 @@
           "name": "chart",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A small chart under the numbers, such as a sparkline or a Meter."
+          "description": "A small chart under the numbers, such as a sparkline or a Meter.",
+          "figmaVariantMapping": "chart"
         },
         {
           "name": "delta",
           "type": "React.ReactNode",
           "required": false,
-          "description": "How it has moved, already formatted: \"+12.4%\", \"-3\"."
+          "description": "How it has moved, already formatted: \"+12.4%\", \"-3\".",
+          "figmaVariantMapping": "delta"
         },
         {
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "What the change is measured against: \"vs last month\"."
+          "description": "What the change is measured against: \"vs last month\".",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "label",
           "type": "React.ReactNode",
           "required": true,
-          "description": "What the number measures: \"Revenue\", \"Active users\"."
+          "description": "What the number measures: \"Revenue\", \"Active users\".",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "sentiment",
@@ -11518,7 +11840,8 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Defaults to 'md'."
+          "description": "Defaults to 'md'.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "trend",
@@ -11537,23 +11860,25 @@
           "name": "value",
           "type": "React.ReactNode",
           "required": true,
-          "description": "The number, already formatted for the reader: \"$48,260\", \"1.2k\"."
+          "description": "The number, already formatted for the reader: \"$48,260\", \"1.2k\".",
+          "figmaVariantMapping": "value"
         },
         {
           "name": "variant",
           "type": "\"card\" | \"plain\"",
           "required": false,
           "defaultValue": "card",
-          "description": "`card` on a Card's surface, `plain` with no frame."
+          "description": "`card` on a Card's surface, `plain` with no frame.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<Stat label={/* React.ReactNode */} value={/* React.ReactNode */} />",
       "propSignatureHash": "sha256:e89222de7ac9455f",
       "lastSyncedAt": "2026-11-26T04:21:31.703Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "db16afbe59c3eb89546c138fb2384e91f21f615c",
       "figmaComponentName": "Steps",
       "codeName": "Steps",
       "codePath": "packages/react/src/components/Steps/Steps.types.ts",
@@ -11602,7 +11927,8 @@
           "type": "\"horizontal\" | \"vertical\"",
           "required": false,
           "defaultValue": "horizontal",
-          "description": "Layout direction."
+          "description": "Layout direction.",
+          "figmaVariantMapping": "orientation"
         },
         {
           "name": "showContent",
@@ -11616,7 +11942,8 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "step",
@@ -11635,19 +11962,20 @@
           "type": "\"numbered\" | \"dotted\"",
           "required": false,
           "defaultValue": "numbered",
-          "description": "Indicator style."
+          "description": "Indicator style.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<Steps steps={/* StepItem[] */} />",
       "propSignatureHash": "sha256:ba967994bcab4048",
       "lastSyncedAt": "2026-08-02T17:47:27.946Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "StepItem": "{ title: string; description?: string; content?: React.ReactNode }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "d0312aa8740920a6f10222099c400bc092e66fa6",
       "figmaComponentName": "Switch",
       "codeName": "Switch",
       "codePath": "packages/react/src/components/Switch/Switch.types.ts",
@@ -11664,7 +11992,8 @@
           "name": "checked",
           "type": "boolean",
           "required": false,
-          "description": "Whether the switch is currently on (controlled)."
+          "description": "Whether the switch is currently on (controlled).",
+          "figmaVariantMapping": "checked"
         },
         {
           "name": "className",
@@ -11693,7 +12022,8 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Label text rendered beside the switch."
+          "description": "Label text rendered beside the switch.",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "name",
@@ -11717,10 +12047,10 @@
       "usageSnippet": "<Switch />",
       "propSignatureHash": "sha256:42ffb8903433d9dc",
       "lastSyncedAt": "2026-08-02T14:46:46.619Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "a05db8b01232965dfc4ac798b63ca54cacf6948f",
       "figmaComponentName": "Tabs",
       "codeName": "Tabs",
       "codePath": "packages/react/src/components/Tabs/Tabs.types.ts",
@@ -11750,14 +12080,16 @@
           "type": "\"horizontal\" | \"vertical\"",
           "required": false,
           "defaultValue": "horizontal",
-          "description": "Whether tabs render horizontally or vertically."
+          "description": "Whether tabs render horizontally or vertically.",
+          "figmaVariantMapping": "orientation"
         },
         {
           "name": "size",
           "type": "\"default\" | \"small\"",
           "required": false,
           "defaultValue": "default",
-          "description": "Tab sizing."
+          "description": "Tab sizing.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "tabs",
@@ -11775,19 +12107,20 @@
           "name": "variant",
           "type": "\"underline\" | \"pill\" | \"bordered\"",
           "required": false,
-          "description": "The look."
+          "description": "The look.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<Tabs tabs={/* TabItem[] */} />",
       "propSignatureHash": "sha256:83aef997089ad117",
       "lastSyncedAt": "2026-11-25T20:10:02.442Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "TabItem": "{ value: string | number; label: React.ReactNode; content: React.ReactNode; disabled?: boolean; count?: number }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "929dd17476ddb10aca2e6c844bda087519fd387e",
       "figmaComponentName": "Tag",
       "codeName": "Tag",
       "codePath": "packages/react/src/components/Tag/Tag.types.ts",
@@ -11798,7 +12131,8 @@
           "name": "appearance",
           "type": "\"solid\" | \"subtle\" | \"outline\"",
           "required": false,
-          "description": "`solid` (the default) is the full colour with a label that reads on it, `subtle` a tint with the colour's content tone, `outline` the tint with a ring."
+          "description": "`solid` (the default) is the full colour with a label that reads on it, `subtle` a tint with the colour's content tone, `outline` the tint with a ring.",
+          "figmaVariantMapping": "appearance"
         },
         {
           "name": "children",
@@ -11809,7 +12143,8 @@
           "name": "dot",
           "type": "boolean",
           "required": false,
-          "description": "A leading dot in the label's colour, for a status read at a glance."
+          "description": "A leading dot in the label's colour, for a status read at a glance.",
+          "figmaVariantMapping": "dot"
         },
         {
           "name": "emphasized",
@@ -11847,30 +12182,33 @@
           "name": "shape",
           "type": "\"square\" | \"pill\"",
           "required": false,
-          "description": "`square` (the default, a 4px radius) or `pill`."
+          "description": "`square` (the default, a 4px radius) or `pill`.",
+          "figmaVariantMapping": "shape"
         },
         {
           "name": "size",
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "variant",
           "type": "\"success\" | \"info\" | \"info-secondary\" | \"caution\" | \"error\" | \"brand\" | \"neutral\"",
           "required": false,
           "defaultValue": "success",
-          "description": "Colour: a status, or `brand` (follows the theme) or `neutral`."
+          "description": "Colour: a status, or `brand` (follows the theme) or `neutral`.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<Tag>…</Tag>",
       "propSignatureHash": "sha256:810ef15b1427d810",
       "lastSyncedAt": "2026-12-06T02:31:29.512Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "9aba345ddc3ba8053983c74fd8d9732243df2956",
       "figmaComponentName": "TagGroup",
       "codeName": "TagGroup",
       "codePath": "packages/react/src/components/TagGroup/TagGroup.types.ts",
@@ -11887,7 +12225,8 @@
           "name": "href",
           "type": "string",
           "required": false,
-          "description": "Renders the whole pill as a real `<a>`, with a trailing chevron."
+          "description": "Renders the whole pill as a real `<a>`, with a trailing chevron.",
+          "figmaVariantMapping": "href"
         },
         {
           "name": "icon",
@@ -11907,7 +12246,8 @@
           "type": "\"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "`md` (12px text) or `lg` (14px)."
+          "description": "`md` (12px text) or `lg` (14px).",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "tag",
@@ -11920,7 +12260,8 @@
           "type": "\"leading\" | \"trailing\"",
           "required": false,
           "defaultValue": "leading",
-          "description": "Whether the tag comes before the message or after it."
+          "description": "Whether the tag comes before the message or after it.",
+          "figmaVariantMapping": "tagPosition"
         },
         {
           "name": "target",
@@ -11933,16 +12274,17 @@
           "type": "\"brand\" | \"neutral\" | \"success\" | \"info\" | \"info-secondary\" | \"caution\" | \"error\"",
           "required": false,
           "defaultValue": "brand",
-          "description": "Colour of the pill and its tag."
+          "description": "Colour of the pill and its tag.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<TagGroup tag={/* React.ReactNode */}>…</TagGroup>",
       "propSignatureHash": "sha256:199676f8d2d2a85f",
       "lastSyncedAt": "2026-11-25T16:39:17.646Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "43cc58943c4be0b19c4cab84f56d99dd76329524",
       "figmaComponentName": "TagsInput",
       "codeName": "TagsInput",
       "codePath": "packages/react/src/components/TagsInput/TagsInput.types.ts",
@@ -11996,13 +12338,15 @@
           "name": "helperText",
           "type": "string",
           "required": false,
-          "description": "Helper text rendered below the control."
+          "description": "Helper text rendered below the control.",
+          "figmaVariantMapping": "helper-text"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible label text rendered above the control."
+          "description": "Accessible label text rendered above the control.",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "max",
@@ -12038,29 +12382,32 @@
           "name": "required",
           "type": "boolean",
           "required": false,
-          "description": "Marks the field required and shows the required indicator."
+          "description": "Marks the field required and shows the required indicator.",
+          "figmaVariantMapping": "required"
         },
         {
           "name": "size",
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "value",
           "type": "string[]",
           "required": false,
-          "description": "Controlled list of tags."
+          "description": "Controlled list of tags.",
+          "figmaVariantMapping": "value"
         }
       ],
       "usageSnippet": "<TagsInput />",
       "propSignatureHash": "sha256:552c98b946bd1448",
       "lastSyncedAt": "2026-08-02T14:46:46.619Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "d8b7d851b802c494e6c59a4645f6963b686fbbfe",
       "figmaComponentName": "TextArea",
       "codeName": "TextArea",
       "codePath": "packages/react/src/components/TextArea/TextArea.types.ts",
@@ -12077,13 +12424,15 @@
           "name": "helperText",
           "type": "string",
           "required": false,
-          "description": "Helper text rendered below the control."
+          "description": "Helper text rendered below the control.",
+          "figmaVariantMapping": "helper-text"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible label text rendered above the control."
+          "description": "Accessible label text rendered above the control.",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "resize",
@@ -12097,16 +12446,17 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         }
       ],
       "usageSnippet": "<TextArea />",
       "propSignatureHash": "sha256:44fdc445b5e5ca23",
       "lastSyncedAt": "2026-07-03T01:18:35.349Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "1d09ba401fb77036a82a4234acd3f225fd85c896",
       "figmaComponentName": "Timer",
       "codeName": "Timer",
       "codePath": "packages/react/src/components/Timer/Timer.types.ts",
@@ -12170,7 +12520,8 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "startMs",
@@ -12189,13 +12540,14 @@
           "type": "\"default\" | \"boxed\"",
           "required": false,
           "defaultValue": "default",
-          "description": "Visual treatment."
+          "description": "Visual treatment.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<Timer />",
       "propSignatureHash": "sha256:d64df2ef063762e0",
       "lastSyncedAt": "2026-08-02T17:47:27.946Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "TimerPart": "\"days\" | \"hours\" | \"minutes\" | \"seconds\" | \"milliseconds\""
       }
@@ -12220,7 +12572,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "63694b3ff80197856cd246bee42d9f1f3b4da68e",
       "figmaComponentName": "Toggle",
       "codeName": "Toggle",
       "codePath": "packages/react/src/components/Toggle/Toggle.types.ts",
@@ -12237,7 +12589,8 @@
           "name": "icon",
           "type": "IconName | IconComponent",
           "required": false,
-          "description": "Optional leading icon."
+          "description": "Optional leading icon.",
+          "figmaVariantMapping": "icon"
         },
         {
           "name": "onPressedChange",
@@ -12249,14 +12602,16 @@
           "name": "pressed",
           "type": "boolean",
           "required": false,
-          "description": "Controlled pressed state (standalone usage)."
+          "description": "Controlled pressed state (standalone usage).",
+          "figmaVariantMapping": "pressed"
         },
         {
           "name": "size",
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "value",
@@ -12268,10 +12623,10 @@
       "usageSnippet": "<Toggle />",
       "propSignatureHash": "sha256:273e05dfa3c353d7",
       "lastSyncedAt": "2026-11-13T15:36:11.261Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "79fff7d35f26da2ae4bfbd45848bd618934aa140",
       "figmaComponentName": "ToggleGroup",
       "codeName": "ToggleGroup",
       "codePath": "packages/react/src/components/Toggle/Toggle.types.ts",
@@ -12308,7 +12663,8 @@
           "type": "\"horizontal\" | \"vertical\"",
           "required": false,
           "defaultValue": "horizontal",
-          "description": "Layout orientation."
+          "description": "Layout orientation.",
+          "figmaVariantMapping": "orientation"
         },
         {
           "name": "value",
@@ -12320,10 +12676,10 @@
       "usageSnippet": "<ToggleGroup />",
       "propSignatureHash": "sha256:4800110f711f816e",
       "lastSyncedAt": "2026-07-03T01:18:35.349Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "6590cf453ef7e5183f0fd9e291785a0179f9bf11",
       "figmaComponentName": "Toolbar",
       "codeName": "Toolbar",
       "codePath": "packages/react/src/components/Toolbar/Toolbar.types.ts",
@@ -12335,13 +12691,14 @@
           "type": "\"horizontal\" | \"vertical\"",
           "required": false,
           "defaultValue": "horizontal",
-          "description": "Layout orientation."
+          "description": "Layout orientation.",
+          "figmaVariantMapping": "orientation"
         }
       ],
       "usageSnippet": "<Toolbar />",
       "propSignatureHash": "sha256:cb8cd33347e618f0",
       "lastSyncedAt": "2026-07-03T01:18:35.349Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "",
@@ -12357,7 +12714,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "fa92712e823470e99880990e48cd1904f8b5fa32",
       "figmaComponentName": "Tooltip",
       "codeName": "Tooltip",
       "codePath": "packages/react/src/components/Tooltip/Tooltip.types.ts",
@@ -12444,7 +12801,7 @@
       "usageSnippet": "<Tooltip content={/* React.ReactNode */}>…</Tooltip>",
       "propSignatureHash": "sha256:e424ecc2c0d9e60c",
       "lastSyncedAt": "2026-11-13T15:36:11.261Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "",
@@ -12478,7 +12835,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "c0f464db854b90b45d878dbf0f2a50ef6403c33b",
       "figmaComponentName": "Tour",
       "codeName": "Tour",
       "codePath": "packages/react/src/components/Tour/Tour.types.ts",
@@ -12529,14 +12886,16 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "true",
-          "description": "Shows the \"step N of M\" counter."
+          "description": "Shows the \"step N of M\" counter.",
+          "figmaVariantMapping": "show-progress"
         },
         {
           "name": "size",
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "spotlightRadius",
@@ -12562,13 +12921,14 @@
           "type": "\"default\" | \"compact\"",
           "required": false,
           "defaultValue": "default",
-          "description": "Card treatment."
+          "description": "Card treatment.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<Tour stepId={/* string | null */} steps={/* TourStep[] */} />",
       "propSignatureHash": "sha256:ddac531493a6a344",
       "lastSyncedAt": "2026-12-06T02:31:29.512Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "TourStep": "{ id: string; title: React.ReactNode; description: React.ReactNode; target?: () => HTMLElement | null; type?: \"tooltip\" | \"dialog\" | \"wait\" | \"floating\"; placement?: \"top\" | \"bottom\" | \"left\" | \"right\" | \"center\"; actions?: TourStepAction[]; backdrop?: boolean; arrow?: boolean }",
         "TourStepAction": "{ label: string; action?: \"next\" | \"prev\" | \"dismiss\" | \"skip\" }"
@@ -12594,7 +12954,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "667cda71bba7bfc855f57afdb0870c98077a9235",
       "figmaComponentName": "TraceStep",
       "codeName": "TraceStep",
       "codePath": "packages/react/src/components/Trace/Trace.types.ts",
@@ -12617,7 +12977,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A line under the title: what it found, or why it failed."
+          "description": "A line under the title: what it found, or why it failed.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "icon",
@@ -12642,7 +13003,8 @@
           "type": "\"pending\" | \"running\" | \"done\" | \"error\"",
           "required": false,
           "defaultValue": "done",
-          "description": "Where the step is: `pending`, `running`, `done` or `error`."
+          "description": "Where the step is: `pending`, `running`, `done` or `error`.",
+          "figmaVariantMapping": "status"
         },
         {
           "name": "statusLabel",
@@ -12655,16 +13017,17 @@
           "name": "title",
           "type": "React.ReactNode",
           "required": true,
-          "description": "What the step does or did, such as \"Looked up order #10471\"."
+          "description": "What the step does or did, such as \"Looked up order #10471\".",
+          "figmaVariantMapping": "title"
         }
       ],
       "usageSnippet": "<TraceStep title={/* React.ReactNode */}>…</TraceStep>",
       "propSignatureHash": "sha256:a3caac60c459be1d",
       "lastSyncedAt": "2026-12-04T18:46:24.754Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "299d33bf01c2155930b317934e8a54c4f0a5b6fe",
       "figmaComponentName": "TreeView",
       "codeName": "TreeView",
       "codePath": "packages/react/src/components/TreeView/TreeView.types.ts",
@@ -12704,7 +13067,8 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible label rendered above the tree."
+          "description": "Accessible label rendered above the tree.",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "onExpandedChange",
@@ -12736,33 +13100,36 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "true",
-          "description": "Shows the vertical rules that connect a branch to its children."
+          "description": "Shows the vertical rules that connect a branch to its children.",
+          "figmaVariantMapping": "showIndentGuides"
         },
         {
           "name": "size",
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant."
+          "description": "Size variant.",
+          "figmaVariantMapping": "size"
         },
         {
           "name": "variant",
           "type": "\"default\" | \"bordered\"",
           "required": false,
           "defaultValue": "default",
-          "description": "Visual treatment."
+          "description": "Visual treatment.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<TreeView items={/* TreeViewNode[] */} />",
       "propSignatureHash": "sha256:6fa3af288f279d38",
       "lastSyncedAt": "2026-08-02T17:47:27.946Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "TreeViewNode": "{ id: string; label: string; children?: TreeViewNode[]; icon?: IconName | IconComponent; disabled?: boolean }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "fada116b0eee2d519a5d15500a75d3c2d4061d49",
       "figmaComponentName": "VideoEmbed",
       "codeName": "VideoEmbed",
       "codePath": "packages/react/src/components/VideoEmbed/VideoEmbed.types.ts",
@@ -12779,7 +13146,8 @@
           "name": "background",
           "type": "boolean",
           "required": false,
-          "description": "A muted, looping, decorative video with no controls and no poster button."
+          "description": "A muted, looping, decorative video with no controls and no poster button.",
+          "figmaVariantMapping": "background"
         },
         {
           "name": "captions",
@@ -12811,7 +13179,8 @@
           "name": "poster",
           "type": "string",
           "required": false,
-          "description": "An image shown until the video plays."
+          "description": "An image shown until the video plays.",
+          "figmaVariantMapping": "poster"
         },
         {
           "name": "src",
@@ -12835,7 +13204,7 @@
       "usageSnippet": "<VideoEmbed src={/* string */} title={/* string */} />",
       "propSignatureHash": "sha256:ce5dc23be5f9ffe5",
       "lastSyncedAt": "2026-11-25T21:47:31.651Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "",

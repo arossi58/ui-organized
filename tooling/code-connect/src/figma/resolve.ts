@@ -16,7 +16,7 @@ import { parseEnumValues } from "../controls-core.js";
 import { frameworkUsage, importStatement, type DocFramework, type FrameworkTarget } from "../frameworks.js";
 import { buildAnnotation } from "../flagging/annotation.js";
 import { entryId } from "../schema.js";
-import type { ComponentManifestEntry, LatestHashes } from "../schema.js";
+import type { ComponentManifestEntry, LatestHashes, PropDefinition } from "../schema.js";
 import { computeStalenessCore } from "../staleness-core.js";
 import type { FigmaAlias, FigmaComponentProperty, FigmaDocument, FigmaNode, FigmaPaint, FigmaVariableNames } from "./types.js";
 
@@ -85,25 +85,105 @@ function jsxAnnotation(annotation: string): string {
 export interface ResolvedProps {
   attrs: string[];
   /** The same props as values, for rendering in a library other than React. */
-  args: Record<string, string | boolean>;
+  args: Record<string, string | boolean | number>;
   /** Text for the element's children. */
   content?: string;
   warnings: string[];
 }
 
-/** Figma properties → valid props for one entry. Anything invalid is dropped and reported. */
+const camel = (name: string): string => name.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase());
+
+/**
+ * The prop a Figma property sets, by the conventions FIGMA-PARITY §2 and §5 record: the
+ * name itself, then its camelCase (`show-close` → `showClose`), then that plus `Text`
+ * (`helper` → `helperText`). A property named `<x>-text` fills prop `<x>` by the same
+ * steps (`label-text` → `label`, `helper-text` → `helperText`). Exact transforms only:
+ * nothing is matched by similarity, so a name that fits none of them maps to nothing.
+ */
+export function propForProperty(
+  props: ReadonlyMap<string, PropDefinition>,
+  name: string,
+): PropDefinition | undefined {
+  const base = name.endsWith("-text") ? name.slice(0, -"-text".length) : name;
+  for (const candidate of [base, camel(base), `${camel(base)}Text`]) {
+    const prop = props.get(candidate);
+    if (prop) return prop;
+  }
+  return undefined;
+}
+
+const acceptsBoolean = (prop: PropDefinition): boolean => /\bboolean\b/.test(prop.type);
+
+const typeParts = (prop: PropDefinition): string[] => prop.type.split("|").map((part) => part.trim());
+
+/** `number`, `number | null` or `1 | 2 | 3 | 4`: Figma's string becomes `{2}`. */
+const isNumeric = (prop: PropDefinition): boolean =>
+  typeParts(prop).every((part) => /^(number|null|undefined|-?\d+(\.\d+)?)$/.test(part));
+
+/**
+ * A named type such as `BlockTone` or `DateRangeValue`: whether it takes a string can't
+ * be read from its name. A VARIANT's value is still written, since those aliases are
+ * mostly string unions; a TEXT value is free text, so it is reported instead.
+ */
+const isOpaque = (prop: PropDefinition): boolean =>
+  !/\b(string|boolean|number)\b|ReactNode|ReactElement/.test(prop.type) && !parseEnumValues(prop.type);
+
+/** A BOOLEAN ending in a number (`show-4`) sets how many repeated items show: array data, not a prop (§2). */
+const isCountToggle = (name: string, value: FigmaComponentProperty["value"]): boolean =>
+  typeof value === "boolean" && /-\d+$/.test(name);
+
+/**
+ * Figma properties → valid props for one entry. Anything invalid is dropped and reported.
+ *
+ * A BOOLEAN that maps to a prop which isn't a boolean, or which a text property also
+ * fills, is that prop's presence (§5: `label` BOOLEAN + `label-text` TEXT is the `label`
+ * prop). Off, the prop is left out; on, its value comes from the text property, and
+ * without one the caller is told to supply it. It is never written as a bare attribute.
+ *
+ * A value is written in the prop's own type. Figma's variants are strings, so `"false"`
+ * on a boolean prop is `false`, never the truthy string, and `"2"` on `1 | 2 | 3` is `{2}`.
+ *
+ * `types`, Figma's type for each property where the caller has it (a frame does; a
+ * caller passing values alone doesn't), leaves out SLOT content, which the frame
+ * reports as text, and keeps free TEXT out of a prop whose named type may not be a string.
+ */
 export function resolveProps(
   entry: ComponentManifestEntry,
   properties: Record<string, FigmaComponentProperty["value"]>,
   iconNameOf: (value: string) => string | undefined = () => undefined,
+  types: Record<string, FigmaComponentProperty["type"]> = {},
 ): ResolvedProps {
   const attrs = new Map<string, string>();
-  const args: Record<string, string | boolean> = {};
+  const args: Record<string, string | boolean | number> = {};
   const warnings: string[] = [];
   let content: string | undefined;
   const props = new Map(entry.props.map((prop) => [prop.name, prop]));
+  const fields = Object.entries(properties).filter(([raw]) => types[raw] !== "SLOT");
 
-  for (const [raw, value] of Object.entries(properties)) {
+  /** Writes a boolean prop, leaving it out where it equals the default. */
+  const setBoolean = (prop: PropDefinition, on: boolean): void => {
+    if (on === (prop.defaultValue === "true")) return;
+    attrs.set(prop.name, on ? prop.name : `${prop.name}={false}`);
+    args[prop.name] = on;
+  };
+  const booleanText = (prop: PropDefinition, value: string): boolean =>
+    acceptsBoolean(prop) && (value === "true" || value === "false");
+
+  // Which props a string property fills, and which BOOLEANs only show or hide one.
+  const filled = new Set<string>();
+  const shown = new Map<string, boolean>();
+  for (const [raw, value] of fields) {
+    const prop = propForProperty(props, propertyName(raw));
+    if (prop && typeof value === "string" && !booleanText(prop, value)) filled.add(prop.name);
+  }
+  for (const [raw, value] of fields) {
+    const prop = propForProperty(props, propertyName(raw));
+    if (prop && typeof value === "boolean" && (filled.has(prop.name) || !acceptsBoolean(prop))) {
+      shown.set(prop.name, value);
+    }
+  }
+
+  for (const [raw, value] of fields) {
     const name = propertyName(raw);
 
     if (name === STATE_AXIS) {
@@ -126,38 +206,70 @@ export function resolveProps(
     }
     if (name === "icon-leading" && props.has("iconPosition")) continue;
 
-    const prop = props.get(name);
-
     if (typeof value === "string" && name === "children") {
       content = value;
       continue;
     }
+    const prop = propForProperty(props, name);
     if (!prop) {
-      warnings.push(`${entry.codeName}: Figma property "${name}" has no prop, so it was left out.`);
-      continue;
-    }
-    if (typeof value === "boolean") {
-      if (value) {
-        attrs.set(name, name);
-        args[name] = true;
+      if (!isCountToggle(name, value)) {
+        warnings.push(`${entry.codeName}: Figma property "${name}" has no prop, so it was left out.`);
       }
       continue;
     }
-    if (name === "icon" || /Icon|ReactNode|ComponentType/.test(prop.type)) {
+    if (typeof value === "boolean") {
+      if (shown.has(prop.name)) {
+        if (value && !filled.has(prop.name)) {
+          warnings.push(`${entry.codeName}: "${name}" is on in Figma; supply "${prop.name}" yourself.`);
+        }
+      } else {
+        setBoolean(prop, value);
+      }
+      continue;
+    }
+    if (shown.get(prop.name) === false) continue; // hidden in the design
+    // An INSTANCE_SWAP's value is a node id, never text. A TEXT value is the design's
+    // words, which a `ReactNode` prop takes as they are.
+    const swapped = /^I?\d+:\d+/.test(value);
+    if (prop.name === "icon" || /Icon|ComponentType/.test(prop.type) || (swapped && /ReactNode/.test(prop.type))) {
       const icon = iconNameOf(value);
-      warnings.push(`${entry.codeName}: choose the "${name}" value yourself${icon ? `; Figma uses "${icon}"` : ""}.`);
+      warnings.push(`${entry.codeName}: choose the "${prop.name}" value yourself${icon ? `; Figma uses "${icon}"` : ""}.`);
+      continue;
+    }
+    const invalid = (valid: string): void => {
+      warnings.push(`${entry.codeName}: "${value}" isn't valid for "${prop.name}" (${valid}), so it was left out.`);
+    };
+    if (booleanText(prop, value)) {
+      setBoolean(prop, value === "true");
+      continue;
+    }
+    if (prop.type.trim() === "boolean") {
+      invalid("boolean");
+      continue;
+    }
+    if (isNumeric(prop)) {
+      const literals = typeParts(prop).filter((part) => /^-?\d/.test(part));
+      if (!/^-?\d+(\.\d+)?$/.test(value) || (literals.length && !literals.includes(value))) {
+        invalid(prop.type);
+        continue;
+      }
+      if (prop.defaultValue !== undefined && Number(prop.defaultValue) === Number(value)) continue;
+      attrs.set(prop.name, `${prop.name}={${Number(value)}}`);
+      args[prop.name] = Number(value);
       continue;
     }
     const allowed = parseEnumValues(prop.type);
     if (allowed && !allowed.includes(value)) {
-      warnings.push(
-        `${entry.codeName}: "${value}" isn't valid for "${name}" (${allowed.join(", ")}), so it was left out.`,
-      );
+      invalid(allowed.join(", "));
+      continue;
+    }
+    if (types[raw] === "TEXT" && isOpaque(prop)) {
+      warnings.push(`${entry.codeName}: Figma shows "${value}" for "${prop.name}", which takes ${prop.type}; supply it yourself.`);
       continue;
     }
     if (prop.defaultValue === value) continue;
-    attrs.set(name, `${name}=${quoted(value)}`);
-    args[name] = value;
+    attrs.set(prop.name, `${prop.name}=${quoted(value)}`);
+    args[prop.name] = value;
   }
 
   return { attrs: [...attrs.values()].sort(), args, ...(content !== undefined ? { content } : {}), warnings };
@@ -290,7 +402,7 @@ export function resolveFrame(doc: FigmaDocument, ctx: ResolveContext): Skeleton 
 
   /** Another library's element for a React export, split into open and close tags. */
   const SENTINEL = "\u0000";
-  const tagsFor = (target: FrameworkTarget, args: Record<string, string | boolean>): [string, string] => {
+  const tagsFor = (target: FrameworkTarget, args: Record<string, string | boolean | number>): [string, string] => {
     const html = frameworkUsage(target, { ...args, children: SENTINEL });
     const at = html.indexOf(SENTINEL);
     return [html.slice(0, at).trim(), html.slice(at + 1).trim()];
@@ -335,11 +447,16 @@ export function resolveFrame(doc: FigmaDocument, ctx: ResolveContext): Skeleton 
     }
     if (target) recordTarget(target);
     else imports.add(entry.codeName);
-    const properties = Object.fromEntries(
-      Object.entries(node.componentProperties ?? {}).map(([name, property]) => [name, property.value]),
-    );
-    const iconName = (value: string): string | undefined => doc.components?.[value]?.name;
-    const resolved = resolveProps(entry, properties, iconName);
+    const fields = Object.entries(node.componentProperties ?? {});
+    const properties = Object.fromEntries(fields.map(([name, property]) => [name, property.value]));
+    const types = Object.fromEntries(fields.map(([name, property]) => [name, property.type]));
+    // A swapped-in icon is one variant of a set (`size=16`); the set's name is the icon's.
+    const iconName = (value: string): string | undefined => {
+      const meta = doc.components?.[value];
+      const set = meta?.componentSetId ? doc.componentSets?.[meta.componentSetId] : undefined;
+      return set?.name ?? meta?.name;
+    };
+    const resolved = resolveProps(entry, properties, iconName, types);
     resolved.warnings.forEach((warning) => warnings.add(warning));
 
     const lines: string[] = [];

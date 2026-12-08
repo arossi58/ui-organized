@@ -10,7 +10,7 @@
 
 import { parseEnumValues } from "../controls-core.js";
 import type { ComponentManifest, ComponentManifestEntry } from "../schema.js";
-import { propertyName } from "./resolve.js";
+import { propertyName, propForProperty } from "./resolve.js";
 import type { FigmaNode, FigmaPropertyDefinition } from "./types.js";
 
 export interface FigmaLibraryComponent {
@@ -24,6 +24,11 @@ export interface FigmaOverrides {
   components?: Record<string, string>;
   /** Figma names with no code component on purpose (`Toast`, §7.1). */
   figmaOnly?: string[];
+  /**
+   * Name prefixes of Figma-only sets, for families too large to list: the icon sets
+   * (`lucide/`), which code draws through `Icon` by name rather than as components.
+   */
+  figmaOnlyPrefixes?: string[];
   /** Figma-only properties on one component, by code name. */
   ignoreProperties?: Record<string, string[]>;
 }
@@ -74,6 +79,7 @@ export function planSync(
 
   for (const component of library) {
     if (overrides.figmaOnly?.includes(component.name)) continue;
+    if (overrides.figmaOnlyPrefixes?.some((prefix) => component.name.startsWith(prefix))) continue;
     const codeName = overrides.components?.[component.name] ?? component.name;
     if (!live.has(codeName)) {
       report.figmaOnly.push(component.name);
@@ -98,7 +104,13 @@ export function planSync(
     }
     report.drift.push(...driftOf(entry, link, overrides.ignoreProperties?.[entry.codeName] ?? []));
 
-    const properties = new Set(Object.keys(link.properties).map(propertyName));
+    // Each prop's Figma property: the one named exactly like it, else the first that maps to it.
+    const propsByName = new Map(entry.props.map((prop) => [prop.name, prop]));
+    const figmaNameOf = new Map<string, string>();
+    for (const name of Object.keys(link.properties).map(propertyName)) {
+      const prop = propForProperty(propsByName, name);
+      if (prop && (name === prop.name || !figmaNameOf.has(prop.name))) figmaNameOf.set(prop.name, name);
+    }
     return {
       ...entry,
       figmaComponentKey: link.key,
@@ -107,7 +119,8 @@ export function planSync(
       status: "active",
       props: entry.props.map((prop) => {
         const { figmaVariantMapping: _old, ...rest } = prop;
-        return properties.has(prop.name) ? { ...rest, figmaVariantMapping: prop.name } : rest;
+        const figmaName = figmaNameOf.get(prop.name);
+        return figmaName ? { ...rest, figmaVariantMapping: figmaName } : rest;
       }),
     };
   });
@@ -123,10 +136,14 @@ function driftOf(entry: ComponentManifestEntry, link: FigmaLibraryComponent, ign
   for (const [raw, definition] of Object.entries(link.properties)) {
     const name = propertyName(raw);
     if (FOLDED_PROPERTIES.has(name) || ignored.includes(name)) continue;
-    const prop = props.get(name);
-    // Inherited attributes like `children` aren't in `props`, and TEXT is how Figma carries them.
+    const prop = propForProperty(props, name);
     if (!prop) {
-      if (definition.type !== "TEXT") drift.push(`${entry.codeName}: Figma property "${name}" has no prop`);
+      // Content, not a prop: inherited attributes like `children` aren't in `props`, and
+      // TEXT and SLOT are how Figma carries content. A BOOLEAN ending in a number
+      // (`show-4`, `chip-2`) sets how many repeated items show, which is array data (§2).
+      const content = definition.type === "TEXT" || definition.type === "SLOT";
+      const count = definition.type === "BOOLEAN" && /-\d+$/.test(name);
+      if (!content && !count) drift.push(`${entry.codeName}: Figma property "${name}" has no prop`);
       continue;
     }
     const allowed = parseEnumValues(prop.type);
