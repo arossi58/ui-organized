@@ -27,6 +27,7 @@ import {
   weekdayLabels,
   ymdToDate,
   selectFieldStyles,
+  CONTROL_ICON_SIZE,
   type YMD,
 } from "@ui-organized/core";
 import { UioButton } from "../button/button.js";
@@ -124,7 +125,7 @@ function orderedPair(a: YMD, b: YMD): [YMD, YMD] {
 const flagged = (on: boolean): "true" | null => (on ? "true" : null);
 
 /** Icons in the header follow the small control size, as the ghost Select does. */
-const HEADER_ICON_SIZE = 16;
+const HEADER_ICON_SIZE = CONTROL_ICON_SIZE.sm;
 
 /** The gap Ark's Select leaves between its trigger and its popup. */
 const YEAR_POPUP_GUTTER = 4;
