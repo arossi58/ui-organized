@@ -43,17 +43,17 @@ export interface CalendarEvent {
   series?: string;
 }
 
-const EVERYONE = ["riley", "jordan", "priya", "mateo", "hana", "sam"];
+const EVERYONE = ["vinny", "carmela", "adriana", "christopher", "meadow", "silvio"];
 
 /** Nine weeks of the support rota, Monday 2 November to Sunday 3 January. */
 function rota(): CalendarEvent[] {
-  const weekday = ["priya", "hana", "mateo", "priya", "jordan", "hana", "priya", "jordan", "mateo"];
-  const weekend = ["jordan", "priya", "jordan", "hana", "hana", "jordan", "mateo", "hana", "priya"];
+  const weekday = ["adriana", "meadow", "christopher", "adriana", "carmela", "meadow", "adriana", "carmela", "christopher"];
+  const weekend = ["carmela", "adriana", "carmela", "meadow", "meadow", "carmela", "christopher", "meadow", "adriana"];
   const names: Record<string, string> = {
-    jordan: "Jordan Okafor",
-    priya: "Priya Raman",
-    hana: "Hana Kobayashi",
-    mateo: "Mateo Alvarez",
+    carmela: "Carmela Soprano",
+    adriana: "Adriana La Cerva",
+    meadow: "Meadow Soprano",
+    christopher: "Christopher Moltisanti",
   };
   const out: CalendarEvent[] = [];
   for (let w = 0; w < 9; w++) {
@@ -94,7 +94,7 @@ export const EVENTS: CalendarEvent[] = [
     end: "15:00",
     location: "Studio, first floor",
     notes: "Final check of stock, the store page and the press kit. The launch goes ahead unless something here says otherwise.",
-    attendees: ["riley", "mateo", "priya", "hana", "sam"],
+    attendees: ["vinny", "christopher", "adriana", "meadow", "silvio"],
   },
   {
     id: "support-briefing",
@@ -104,8 +104,8 @@ export const EVENTS: CalendarEvent[] = [
     start: "11:00",
     end: "11:30",
     location: "Video call",
-    notes: "Hana walks the support team through setup, the new taller arm and the questions we expect on day one.",
-    attendees: ["jordan", "priya", "hana"],
+    notes: "Meadow walks the support team through setup, the new taller arm and the questions we expect on day one.",
+    attendees: ["carmela", "adriana", "meadow"],
   },
   {
     id: "press-briefing",
@@ -116,7 +116,7 @@ export const EVENTS: CalendarEvent[] = [
     end: "11:45",
     location: "Video call",
     notes: "Embargoed briefing with three home and tech editors. Their review units arrived last week.",
-    attendees: ["mateo", "riley"],
+    attendees: ["christopher", "vinny"],
   },
   {
     id: "run-club",
@@ -126,7 +126,7 @@ export const EVENTS: CalendarEvent[] = [
     start: "07:30",
     end: "08:15",
     location: "Roundhay Park",
-    attendees: ["riley"],
+    attendees: ["vinny"],
   },
   {
     id: "dentist",
@@ -136,7 +136,7 @@ export const EVENTS: CalendarEvent[] = [
     start: "16:30",
     end: "17:15",
     location: "Oakwood Dental",
-    attendees: ["riley"],
+    attendees: ["vinny"],
   },
   {
     id: "run-through",
@@ -147,7 +147,7 @@ export const EVENTS: CalendarEvent[] = [
     end: "14:45",
     location: "Kitchen studio",
     notes: "Camera check, the sowing demo and the five questions we always get.",
-    attendees: ["mateo", "jordan", "sam"],
+    attendees: ["christopher", "carmela", "silvio"],
   },
   {
     id: "store-sign-off",
@@ -157,7 +157,7 @@ export const EVENTS: CalendarEvent[] = [
     start: "16:00",
     end: "16:30",
     notes: "Last look at the Pod Max page, photography and copy, before it goes public.",
-    attendees: ["sam", "mateo", "riley"],
+    attendees: ["silvio", "christopher", "vinny"],
   },
   {
     id: "basil-live",
@@ -168,7 +168,7 @@ export const EVENTS: CalendarEvent[] = [
     end: "19:00",
     location: "Livestream from the kitchen studio",
     notes: "Free live session for customers: sowing, light schedules and the first harvest. 214 people have registered.",
-    attendees: ["mateo", "jordan"],
+    attendees: ["christopher", "carmela"],
   },
   {
     id: "launch-cover",
@@ -179,7 +179,7 @@ export const EVENTS: CalendarEvent[] = [
     end: "12:00",
     location: "Support room",
     notes: "Three of us on the inbox and chat for the first morning. Pre-written answers are in Saved replies.",
-    attendees: ["jordan", "priya", "sam"],
+    attendees: ["carmela", "adriana", "silvio"],
   },
   {
     id: "launch",
@@ -189,7 +189,7 @@ export const EVENTS: CalendarEvent[] = [
     start: "09:00",
     end: "10:00",
     location: "Launch room and #pod-max",
-    notes: "Pod Max goes live on the Store at 09:00. Mateo sends the newsletter at 09:05 and Jordan watches the inbox.",
+    notes: "Pod Max goes live on the Store at 09:00. Christopher sends the newsletter at 09:05 and Carmela watches the inbox.",
     attendees: EVERYONE,
   },
   {
@@ -200,18 +200,18 @@ export const EVENTS: CalendarEvent[] = [
     start: "19:00",
     end: "21:00",
     location: "The Greenhouse, Chapel Allerton",
-    notes: "Table for six at seven. Riley's treat.",
+    notes: "Table for six at seven. Vinny's treat.",
     attendees: EVERYONE,
   },
   {
-    id: "lunch-sam",
-    title: "Lunch with Sam",
+    id: "lunch-silvio",
+    title: "Lunch with Silvio",
     calendar: "personal",
     date: "2026-12-04",
     start: "12:30",
     end: "13:30",
     location: "Café Lento",
-    attendees: ["riley", "sam"],
+    attendees: ["vinny", "silvio"],
   },
   {
     id: "retro",
@@ -233,7 +233,7 @@ export const EVENTS: CalendarEvent[] = [
     end: "11:30",
     location: "Leeds Central Library",
     notes: "Hands-on session for ages 6 to 11. Every child takes home a pot of chives.",
-    attendees: ["hana", "sam"],
+    attendees: ["meadow", "silvio"],
   },
   {
     id: "parkrun",
@@ -243,7 +243,7 @@ export const EVENTS: CalendarEvent[] = [
     start: "09:00",
     end: "09:45",
     location: "Roundhay Park",
-    attendees: ["riley"],
+    attendees: ["vinny"],
   },
 
   // ── The rest of November and December ──────────────────────────────────────
@@ -255,7 +255,7 @@ export const EVENTS: CalendarEvent[] = [
     start: "10:00",
     end: "16:00",
     location: "Kitchen studio",
-    attendees: ["sam", "mateo"],
+    attendees: ["silvio", "christopher"],
   },
   {
     id: "salad-live",
@@ -265,7 +265,7 @@ export const EVENTS: CalendarEvent[] = [
     start: "18:00",
     end: "19:00",
     location: "Livestream",
-    attendees: ["mateo", "hana"],
+    attendees: ["christopher", "meadow"],
   },
   {
     id: "black-friday",
@@ -274,7 +274,7 @@ export const EVENTS: CalendarEvent[] = [
     date: "2026-11-27",
     until: "2026-11-29",
     notes: "20% off seed pods and the Grow Light Bar.",
-    attendees: ["mateo", "priya"],
+    attendees: ["christopher", "adriana"],
   },
   {
     id: "microgreens-live",
@@ -284,7 +284,7 @@ export const EVENTS: CalendarEvent[] = [
     start: "18:00",
     end: "19:00",
     location: "Livestream",
-    attendees: ["mateo", "jordan"],
+    attendees: ["christopher", "carmela"],
   },
   {
     id: "winter-pods",
@@ -293,7 +293,7 @@ export const EVENTS: CalendarEvent[] = [
     date: "2026-12-10",
     start: "10:00",
     end: "11:00",
-    attendees: ["riley", "mateo", "sam", "priya"],
+    attendees: ["vinny", "christopher", "silvio", "adriana"],
   },
   {
     id: "gift-guide",
@@ -302,7 +302,7 @@ export const EVENTS: CalendarEvent[] = [
     date: "2026-12-15",
     start: "09:00",
     end: "09:30",
-    attendees: ["mateo"],
+    attendees: ["christopher"],
   },
   {
     id: "chili-live",
@@ -312,7 +312,7 @@ export const EVENTS: CalendarEvent[] = [
     start: "18:00",
     end: "19:00",
     location: "Livestream",
-    attendees: ["mateo", "hana"],
+    attendees: ["christopher", "meadow"],
   },
   {
     id: "school-play",
@@ -321,6 +321,6 @@ export const EVENTS: CalendarEvent[] = [
     date: "2026-12-17",
     start: "14:00",
     end: "15:00",
-    attendees: ["riley"],
+    attendees: ["vinny"],
   },
 ];

@@ -571,7 +571,7 @@ function CartDrawer({
 
 // ─── Support chat ─────────────────────────────────────────────────────────────
 
-const AGENT = TEAM.find((t) => t.id === "jordan") ?? TEAM[0]!;
+const AGENT = TEAM.find((t) => t.id === "carmela") ?? TEAM[0]!;
 
 interface ChatFile {
   id: string;

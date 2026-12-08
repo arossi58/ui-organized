@@ -462,7 +462,7 @@ function DangerSection() {
               <AlertDialogTitle>Delete your account?</AlertDialogTitle>
               <AlertDialogDescription>
                 You'll be signed out everywhere, and your profile is erased after 14 days. As the
-                workspace owner, ownership passes to Jordan Okafor. This can't be undone.
+                workspace owner, ownership passes to Carmela Soprano. This can't be undone.
               </AlertDialogDescription>
               <AlertDialogFooter>
                 <AlertDialogCancel>Keep my account</AlertDialogCancel>

@@ -39,12 +39,12 @@ const ACCESS_LABEL: Record<Access, string> = {
 };
 
 const INITIAL_ACCESS: Record<string, Access> = {
-  riley: "owner",
-  jordan: "admin",
-  priya: "admin",
-  mateo: "member",
-  hana: "member",
-  sam: "member",
+  vinny: "owner",
+  carmela: "admin",
+  adriana: "admin",
+  christopher: "member",
+  meadow: "member",
+  silvio: "member",
 };
 
 const STATUS_LABEL = { online: "Online", away: "Away", busy: "Busy", offline: "Offline" } as const;
