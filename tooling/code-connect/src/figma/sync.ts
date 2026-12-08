@@ -10,7 +10,7 @@
 
 import { parseEnumValues } from "../controls-core.js";
 import type { ComponentManifest, ComponentManifestEntry } from "../schema.js";
-import { propertyName } from "./resolve.js";
+import { propertyName, propForProperty } from "./resolve.js";
 import type { FigmaNode, FigmaPropertyDefinition } from "./types.js";
 
 export interface FigmaLibraryComponent {
@@ -24,8 +24,31 @@ export interface FigmaOverrides {
   components?: Record<string, string>;
   /** Figma names with no code component on purpose (`Toast`, §7.1). */
   figmaOnly?: string[];
-  /** Figma-only properties on one component, by code name. */
+  /**
+   * Name prefixes of Figma-only sets, for families too large to list: the icon sets
+   * (`lucide/`), which code draws through `Icon` by name rather than as components.
+   */
+  figmaOnlyPrefixes?: string[];
+  /**
+   * Figma properties no single prop answers to, by code name: state the code derives
+   * (`DataTable`'s `body`), counts of array items (`Metrics`' `fourth`), a compound part's
+   * presence (`SheetContent`'s `footer`) and Figma-only conveniences. FIGMA-PARITY names
+   * each one's mapping.
+   */
   ignoreProperties?: Record<string, string[]>;
+  /**
+   * Figma property → the prop it sets, by code name, where FIGMA-PARITY names the two
+   * differently: `FAQ`'s `list` is `accordionVariant`, `Alert`'s `dismissible` is
+   * `onDismiss`'s presence. It is checked as that prop and recorded as the prop's
+   * `figmaVariantMapping`, which is how `get_figma_frame` finds it. An alias to a prop
+   * that doesn't exist is drift.
+   */
+  propertyAliases?: Record<string, Record<string, string>>;
+  /**
+   * Variant values one side has and the other draws another way, by code name and prop:
+   * `SheetContent.side`'s `start` and `end` are drawn as `left` and `right` (§7.1).
+   */
+  ignoreValues?: Record<string, Record<string, string[]>>;
 }
 
 /** Axes §7.1 folds across every component, handled by the resolver. */
@@ -74,6 +97,7 @@ export function planSync(
 
   for (const component of library) {
     if (overrides.figmaOnly?.includes(component.name)) continue;
+    if (overrides.figmaOnlyPrefixes?.some((prefix) => component.name.startsWith(prefix))) continue;
     const codeName = overrides.components?.[component.name] ?? component.name;
     if (!live.has(codeName)) {
       report.figmaOnly.push(component.name);
@@ -96,9 +120,21 @@ export function planSync(
     if (entry.figmaComponentKey !== link.key || entry.figmaComponentName !== link.name) {
       report.changed.push(entry.codeName);
     }
-    report.drift.push(...driftOf(entry, link, overrides.ignoreProperties?.[entry.codeName] ?? []));
+    report.drift.push(...driftOf(entry, link, overrides));
 
-    const properties = new Set(Object.keys(link.properties).map(propertyName));
+    // Each prop's Figma property: an alias the overrides declare, else the one named exactly
+    // like it, else the first that maps to it by convention.
+    const aliases = overrides.propertyAliases?.[entry.codeName] ?? {};
+    const propsByName = new Map(entry.props.map((prop) => [prop.name, prop]));
+    const figmaNameOf = new Map<string, string>();
+    const declared = new Set<string>();
+    for (const name of Object.keys(link.properties).map(propertyName)) {
+      const alias = aliases[name];
+      const prop = alias ? propsByName.get(alias) : propForProperty(propsByName, name);
+      if (!prop || declared.has(prop.name)) continue;
+      if (alias) declared.add(prop.name);
+      if (alias || name === prop.name || !figmaNameOf.has(prop.name)) figmaNameOf.set(prop.name, name);
+    }
     return {
       ...entry,
       figmaComponentKey: link.key,
@@ -107,7 +143,8 @@ export function planSync(
       status: "active",
       props: entry.props.map((prop) => {
         const { figmaVariantMapping: _old, ...rest } = prop;
-        return properties.has(prop.name) ? { ...rest, figmaVariantMapping: prop.name } : rest;
+        const figmaName = figmaNameOf.get(prop.name);
+        return figmaName ? { ...rest, figmaVariantMapping: figmaName } : rest;
       }),
     };
   });
@@ -116,26 +153,40 @@ export function planSync(
   return { manifest: { ...manifest, components }, report };
 }
 
-function driftOf(entry: ComponentManifestEntry, link: FigmaLibraryComponent, ignored: string[]): string[] {
+function driftOf(entry: ComponentManifestEntry, link: FigmaLibraryComponent, overrides: FigmaOverrides): string[] {
   const props = new Map(entry.props.map((prop) => [prop.name, prop]));
+  const ignored = overrides.ignoreProperties?.[entry.codeName] ?? [];
+  const aliases = overrides.propertyAliases?.[entry.codeName] ?? {};
   const drift: string[] = [];
 
   for (const [raw, definition] of Object.entries(link.properties)) {
     const name = propertyName(raw);
     if (FOLDED_PROPERTIES.has(name) || ignored.includes(name)) continue;
-    const prop = props.get(name);
-    // Inherited attributes like `children` aren't in `props`, and TEXT is how Figma carries them.
+    const alias = aliases[name];
+    if (alias && !props.has(alias)) {
+      drift.push(`${entry.codeName}: Figma property "${name}" is aliased to "${alias}", which isn't a prop`);
+      continue;
+    }
+    const prop = alias ? props.get(alias) : propForProperty(props, name);
     if (!prop) {
-      if (definition.type !== "TEXT") drift.push(`${entry.codeName}: Figma property "${name}" has no prop`);
+      // Content, not a prop: inherited attributes like `children` aren't in `props`, and
+      // TEXT and SLOT are how Figma carries content. A BOOLEAN ending in a number
+      // (`show-4`, `chip-2`) sets how many repeated items show, which is array data (§2).
+      const content = definition.type === "TEXT" || definition.type === "SLOT";
+      const count = definition.type === "BOOLEAN" && /-\d+$/.test(name);
+      if (!content && !count) drift.push(`${entry.codeName}: Figma property "${name}" has no prop`);
       continue;
     }
     const allowed = parseEnumValues(prop.type);
     if (!allowed || definition.type !== "VARIANT") continue;
+    const otherwise = overrides.ignoreValues?.[entry.codeName]?.[prop.name] ?? [];
     for (const option of definition.variantOptions ?? []) {
-      if (!allowed.includes(option)) drift.push(`${entry.codeName}.${name}: Figma value "${option}" isn't in the code`);
+      if (!allowed.includes(option) && !otherwise.includes(option)) {
+        drift.push(`${entry.codeName}.${name}: Figma value "${option}" isn't in the code`);
+      }
     }
     for (const value of allowed) {
-      if (!definition.variantOptions?.includes(value)) {
+      if (!definition.variantOptions?.includes(value) && !otherwise.includes(value)) {
         drift.push(`${entry.codeName}.${name}: code value "${value}" isn't in Figma`);
       }
     }

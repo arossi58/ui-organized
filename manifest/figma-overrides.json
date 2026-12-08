@@ -1,16 +1,22 @@
 {
   "components": {
-    "Drawer": "DrawerContent"
+    "Drawer": "DrawerContent",
+    "Floating Panel": "FloatingPanelContent",
+    "FloatingPanel": "FloatingPanelContent",
+    "Sheet": "SheetContent"
   },
   "figmaOnly": [
-    "Toast"
+    "Toast",
+    "ipad-mockup",
+    "iphone-13-mockup",
+    "macbook-mockup"
+  ],
+  "figmaOnlyPrefixes": [
+    "lucide/"
   ],
   "ignoreProperties": {
-    "Tag": [
-      "removable"
-    ],
-    "TagGroup": [
-      "href"
+    "AppHeader": [
+      "layout"
     ],
     "Avatar": [
       "image",
@@ -19,29 +25,178 @@
     "AvatarGroup": [
       "overflow"
     ],
-    "Input": [
-      "addons"
+    "Button": [
+      "icon-only"
     ],
-    "Divider": [
-      "label"
+    "CallToAction": [
+      "secondary"
     ],
-    "Kbd": [
-      "keys"
+    "ChipSegment": [
+      "selected"
     ],
     "CommandMenu": [
       "content"
     ],
-    "SectionFooter": [
-      "content"
+    "ComparisonTable": [
+      "descriptions"
+    ],
+    "DataTable": [
+      "body",
+      "filters",
+      "mode",
+      "pinFirstColumn",
+      "pinLastColumn",
+      "selection-bar",
+      "settingsOpen"
+    ],
+    "Divider": [
+      "label"
+    ],
+    "FileUpload": [
+      "show-controls"
+    ],
+    "FloatingPanelContent": [
+      "close"
+    ],
+    "HeaderNav": [
+      "layout"
+    ],
+    "Input": [
+      "addons",
+      "required"
     ],
     "Item": [
       "state"
     ],
+    "Kbd": [
+      "keys"
+    ],
+    "Menubar": [
+      "size"
+    ],
+    "Metrics": [
+      "fourth"
+    ],
     "NavigationMenuLink": [
       "state"
     ],
-    "AppHeader": [
-      "layout"
+    "NavItem": [
+      "expandable"
+    ],
+    "PasswordInput": [
+      "required",
+      "revealed"
+    ],
+    "Pricing": [
+      "period-badge"
+    ],
+    "SearchInput": [
+      "required"
+    ],
+    "SectionFooter": [
+      "content"
+    ],
+    "SegmentedControl": [
+      "tabs"
+    ],
+    "SheetContent": [
+      "footer"
+    ],
+    "TagGroup": [
+      "href"
+    ],
+    "TextArea": [
+      "required",
+      "resize-handle"
+    ],
+    "Toggle": [
+      "icon-only"
+    ],
+    "ToggleGroup": [
+      "size"
+    ],
+    "Toolbar": [
+      "size"
+    ],
+    "Tour": [
+      "arrow",
+      "back"
+    ],
+    "TraceStep": [
+      "connector",
+      "details"
     ]
+  },
+  "propertyAliases": {
+    "Alert": {
+      "dismissible": "onDismiss",
+      "show-children": "children"
+    },
+    "Attachment": {
+      "remove": "onRemove",
+      "retry": "onRetry"
+    },
+    "Chip": {
+      "removable": "onRemove"
+    },
+    "FAQ": {
+      "list": "accordionVariant"
+    },
+    "Hero": {
+      "content": "children"
+    },
+    "Marker": {
+      "icon-glyph": "icon"
+    },
+    "MenuItem": {
+      "show-icon": "icon"
+    },
+    "MessageScroller": {
+      "position": "defaultPosition"
+    },
+    "NavigationMenuLink": {
+      "glyph": "icon"
+    },
+    "NavSubItem": {
+      "show-icon": "icon"
+    },
+    "PinInput": {
+      "invalid": "error"
+    },
+    "SplitSection": {
+      "content": "children"
+    },
+    "Tag": {
+      "removable": "onRemove",
+      "icon-left": "icon",
+      "icon-right": "icon"
+    },
+    "TraceStep": {
+      "icon-glyph": "icon"
+    }
+  },
+  "ignoreValues": {
+    "AppShell": {
+      "layout": [
+        "auto"
+      ]
+    },
+    "Divider": {
+      "labelPosition": [
+        "none"
+      ]
+    },
+    "PromptInput": {
+      "status": [
+        "submitted",
+        "error"
+      ]
+    },
+    "SheetContent": {
+      "side": [
+        "start",
+        "end"
+      ]
+    }
   }
 }

@@ -165,6 +165,30 @@ describe("resolveFrame", () => {
     };
     expect(resolveFrame(doc(frame), ctx).code).not.toContain("Secret");
   });
+
+  it("names a swapped icon by its set, and passes over SLOT content", () => {
+    const node: FigmaNode = {
+      id: "i",
+      name: "Button",
+      type: "INSTANCE",
+      componentId: "1:1",
+      componentProperties: {
+        "icon#1:2": { type: "INSTANCE_SWAP", value: "7:1" },
+        ".button__slot#1:3": { type: "SLOT", value: "" },
+      },
+    };
+    const base = doc(node);
+    const out = resolveFrame(
+      {
+        ...base,
+        components: { ...base.components, "7:1": { key: "icon-variant", name: "size=16", componentSetId: "7:0" } },
+        componentSets: { ...base.componentSets, "7:0": { key: "icon-set", name: "lucide/trash" } },
+      },
+      ctx,
+    );
+    expect(out.warnings).toContain('Button: choose the "icon" value yourself; Figma uses "lucide/trash".');
+    expect(out.warnings.join()).not.toContain("button__slot");
+  });
 });
 
 describe("resolveProps", () => {
@@ -185,9 +209,125 @@ describe("resolveProps", () => {
     expect(out.warnings.join()).toContain('Figma uses "trash"');
   });
 
+  describe("a property figma:sync recorded under another name", () => {
+    const faq = entry("FAQ", "k", [
+      { name: "accordionVariant", type: '"default" | "bordered"', required: false, figmaVariantMapping: "list" },
+    ]);
+    const alert = entry("Alert", "k", [
+      { name: "onDismiss", type: "() => void", required: false, figmaVariantMapping: "dismissible" },
+    ]);
+
+    it("sets the prop it was recorded for", () => {
+      expect(resolveProps(faq, { list: "bordered" }).attrs).toEqual(['accordionVariant="bordered"']);
+    });
+
+    it("reads a BOOLEAN as the presence of a prop it can't write", () => {
+      expect(resolveProps(alert, { "dismissible#1:0": true })).toMatchObject({
+        attrs: [],
+        warnings: ['Alert: "dismissible" is on in Figma; supply "onDismiss" yourself.'],
+      });
+      expect(resolveProps(alert, { "dismissible#1:0": false })).toEqual({ attrs: [], args: {}, warnings: [] });
+    });
+  });
+
   it("escapes values that would break an attribute", () => {
     const entryWithTitle = entry("X", "k", [{ name: "title", type: "string", required: false }]);
     expect(resolveProps(entryWithTitle, { title: 'a "b"' }).attrs).toEqual(['title={"a \\"b\\""}']);
+  });
+
+  describe("§5's BOOLEAN + `-text` pairs", () => {
+    const input = entry("Input", "k", [
+      { name: "label", type: "ReactNode", required: false },
+      { name: "helperText", type: "ReactNode", required: false },
+      { name: "startIcon", type: "IconName | IconComponent", required: false },
+    ]);
+
+    it("fills the prop from its text when the BOOLEAN shows it", () => {
+      const out = resolveProps(input, {
+        "label#347:0": true,
+        "label-text#111:85": "Email",
+        "helper#111:159": true,
+        "helper-text#111:122": "We never share it",
+      });
+      expect(out.attrs).toEqual(['helperText="We never share it"', 'label="Email"']);
+      expect(out.warnings).toEqual([]);
+    });
+
+    it("leaves the prop out when the BOOLEAN hides it, never writing a bare attribute", () => {
+      const out = resolveProps(input, { "label#347:0": false, "label-text#111:85": "Email", "helper#111:159": false });
+      expect(out.attrs).toEqual([]);
+    });
+
+    it("asks for content a BOOLEAN shows but no text carries", () => {
+      const header = entry("PageHeader", "k", [{ name: "actions", type: "ReactNode", required: false }]);
+      const out = resolveProps(header, { "actions#2647:12": true });
+      expect(out.attrs).toEqual([]);
+      expect(out.warnings).toEqual(['PageHeader: "actions" is on in Figma; supply "actions" yourself.']);
+    });
+
+    it("never writes an instance swap's node id as text", () => {
+      const media = entry("X", "k", [{ name: "media", type: "ReactNode", required: false }]);
+      expect(resolveProps(media, { "media#1:2": "12:34" }).attrs).toEqual([]);
+    });
+
+    it("maps a kebab-case property to its camelCase prop", () => {
+      const sheet = entry("SheetContent", "k", [{ name: "showClose", type: "boolean", required: false }]);
+      expect(resolveProps(sheet, { "show-close#2246:27": true }).attrs).toEqual(["showClose"]);
+    });
+  });
+
+  describe("values in the prop's own type", () => {
+    const control = entry("Control", "k", [
+      { name: "checked", type: "boolean", required: false },
+      { name: "showValue", type: "boolean", required: false, defaultValue: "true" },
+      { name: "columns", type: "1 | 2 | 3 | 4", required: false },
+      { name: "value", type: "number", required: false },
+      { name: "range", type: "DateRangeValue", required: false },
+      { name: "tone", type: "BlockTone", required: false },
+    ]);
+
+    it("writes a true/false variant as a boolean, never the truthy string", () => {
+      expect(resolveProps(control, { checked: "true" }).attrs).toEqual(["checked"]);
+      expect(resolveProps(control, { checked: "false" }).attrs).toEqual([]);
+    });
+
+    it("writes false where the prop defaults to true, and leaves the default out", () => {
+      expect(resolveProps(control, { "show-value#1:1": false }).attrs).toEqual(["showValue={false}"]);
+      expect(resolveProps(control, { "show-value#1:1": true }).attrs).toEqual([]);
+    });
+
+    it("drops a value a boolean prop can't take", () => {
+      const out = resolveProps(control, { checked: "indeterminate" });
+      expect(out.attrs).toEqual([]);
+      expect(out.warnings).toEqual([`Control: "indeterminate" isn't valid for "checked" (boolean), so it was left out.`]);
+    });
+
+    it("writes numbers as numbers, inside a numeric union only", () => {
+      expect(resolveProps(control, { columns: "2", value: "00" }).attrs).toEqual(["columns={2}", "value={0}"]);
+      expect(resolveProps(control, { columns: "5" }).attrs).toEqual([]);
+    });
+
+    it("passes the same typed values to the other libraries", () => {
+      expect(resolveProps(control, { checked: "true", columns: "3" }).args).toEqual({ checked: true, columns: 3 });
+    });
+
+    it("keeps free text out of a named type, but still writes a variant's value", () => {
+      const out = resolveProps(control, { "range#1:1": "mm/dd/yyyy", tone: "muted" }, undefined, {
+        "range#1:1": "TEXT",
+        tone: "VARIANT",
+      });
+      expect(out.attrs).toEqual(['tone="muted"']);
+      expect(out.warnings).toEqual([
+        'Control: Figma shows "mm/dd/yyyy" for "range", which takes DateRangeValue; supply it yourself.',
+      ]);
+    });
+
+    it("says nothing about content: SLOTs and item-count toggles", () => {
+      const out = resolveProps(control, { ".control__body#1:2": "", "show-4#1:3": false }, undefined, {
+        ".control__body#1:2": "SLOT",
+      });
+      expect(out).toEqual({ attrs: [], args: {}, warnings: [] });
+    });
   });
 });
 
@@ -253,6 +393,62 @@ describe("planSync", () => {
       'Button: Figma property "mystery" has no prop',
     ]);
     expect(next.components[0]!.props[0]!.figmaVariantMapping).toBe("size");
+  });
+
+  it("counts slots, item counts and text pairs as content, not drift", () => {
+    const code = entry("Input", "", [{ name: "helperText", type: "ReactNode", required: false }]);
+    const { manifest: next, report } = planSync(manifest([code]), [
+      set("Input", "k", {
+        "Slot#1:0": { type: "SLOT" },
+        "show-4#1:1": { type: "BOOLEAN" },
+        "helper#1:2": { type: "BOOLEAN" },
+        "helper-text#1:3": { type: "TEXT" },
+        "resize-handle#1:4": { type: "BOOLEAN" },
+      }),
+    ]);
+    expect(report.drift).toEqual(['Input: Figma property "resize-handle" has no prop']);
+    expect(next.components[0]!.props[0]!.figmaVariantMapping).toBe("helper");
+  });
+
+  it("checks an aliased property as its prop, and records the alias over an exact name", () => {
+    const code = entry("Marker", "", [
+      { name: "icon", type: "IconName | IconComponent", required: false },
+      { name: "accordionVariant", type: '"default" | "bordered"', required: false },
+    ]);
+    const { manifest: next, report } = planSync(
+      manifest([code]),
+      [
+        set("Marker", "k", {
+          "icon#1:0": { type: "BOOLEAN" },
+          "icon-glyph#1:1": { type: "INSTANCE_SWAP" },
+          list: { type: "VARIANT", variantOptions: ["default", "bordered", "boxed"] },
+          "remove#1:2": { type: "BOOLEAN" },
+        }),
+      ],
+      { propertyAliases: { Marker: { "icon-glyph": "icon", list: "accordionVariant", remove: "onRemove" } } },
+    );
+    expect(report.drift).toEqual([
+      'Marker.list: Figma value "boxed" isn\'t in the code',
+      'Marker: Figma property "remove" is aliased to "onRemove", which isn\'t a prop',
+    ]);
+    expect(next.components[0]!.props.map((p) => p.figmaVariantMapping)).toEqual(["icon-glyph", "list"]);
+  });
+
+  it("skips values the overrides say one side draws another way", () => {
+    const code = entry("SheetContent", "", [{ name: "side", type: '"left" | "right" | "start" | "end"', required: false }]);
+    const { report } = planSync(
+      manifest([code]),
+      [set("SheetContent", "k", { side: { type: "VARIANT", variantOptions: ["left", "right", "none"] } })],
+      { ignoreValues: { SheetContent: { side: ["start", "end", "none"] } } },
+    );
+    expect(report.drift).toEqual([]);
+  });
+
+  it("skips Figma-only families by prefix", () => {
+    const { report } = planSync(manifest([]), [set("lucide/search"), set("lucide/x"), set("Promo")], {
+      figmaOnlyPrefixes: ["lucide/"],
+    });
+    expect(report.figmaOnly).toEqual(["Promo"]);
   });
 });
 

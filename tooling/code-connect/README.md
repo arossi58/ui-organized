@@ -19,10 +19,11 @@ What's here:
 | Flagging layers: annotations, the warnings log, the `verify` CLI | [`src/flagging/`](src/flagging/), [`scripts/verify.ts`](scripts/verify.ts) |
 | Deployment: Docker + Cloudflare Tunnel | [`deploy/`](deploy/) |
 
-The Figma plugin that was to link components by hand is paused (on disk, but
-gitignored). `figma:sync` is the only writer of Figma keys, and it hasn't been run
-against the library file yet, so every `figmaComponentKey` is still empty and the
-Figma tools answer `found:false`.
+`figma:sync` is the only writer of Figma keys. It has linked 118 of the library's
+119 component sets (`Toast` is Figma-only by design) and named 183 of its variables,
+so `get_component_context`, `resolve_figma_components` and `get_figma_frame` answer
+with real components. The Figma plugin that was to link components by hand stays
+paused (on disk, but gitignored).
 
 ## The manifest (source of truth)
 
@@ -47,7 +48,12 @@ exported symbol); one `.types.ts` file can back several entries.
 # Re-scan the libraries and rewrite the manifest (commit the result; the lint gate fails if it's stale)
 pnpm --filter @ui-organized/code-connect scan
 
-# Link the manifest to the Figma library file (from the repo root)
+# Link the manifest to the Figma library from a plugin export (from the repo root).
+# The UI Organized library has to go this way; see "Linking Figma" below.
+pnpm figma:sync --from library-export.json
+# Report without writing; fails on drift
+pnpm figma:sync --from library-export.json --check
+# …or over REST, for a library small enough to download whole
 FIGMA_TOKEN=… FIGMA_FILE_KEY=… pnpm figma:sync
 
 # Run the MCP server over stdio (local / individual use)
@@ -60,6 +66,46 @@ pnpm --filter @ui-organized/code-connect mcp:http
 pnpm --filter @ui-organized/code-connect test
 pnpm --filter @ui-organized/code-connect typecheck
 ```
+
+## Linking Figma
+
+`figma:sync` matches a Figma component set to the code export of the same name and
+writes its key, its name and, per prop, the Figma property that drives it
+(`figmaVariantMapping`). Linked entries become `active`. A name that matches nothing
+is reported, never guessed: legitimate differences go in
+[`manifest/figma-overrides.json`](../../manifest/figma-overrides.json):
+
+| Key | For |
+| --- | --- |
+| `components` | Figma name → code name (`Sheet` → `SheetContent`, whose props the set draws) |
+| `figmaOnly`, `figmaOnlyPrefixes` | Sets with no code component: `Toast`, device mockups, the `lucide/` icons |
+| `propertyAliases` | A Figma property → the prop it sets, where FIGMA-PARITY names them differently (`FAQ`'s `list` → `accordionVariant`, `Alert`'s `dismissible` → `onDismiss`) |
+| `ignoreProperties` | Figma properties no single prop answers to: derived state (`DataTable`'s `body`), item counts (`Metrics`' `fourth`), a part's presence (`SheetContent`'s `footer`), Figma-only conveniences |
+| `ignoreValues` | Variant values one side draws another way, by prop (`SheetContent.side`'s `start` and `end` are drawn as `left` and `right`) |
+
+Properties pair with props the way FIGMA-PARITY §5 names them: `helper-text` fills
+`helperText`, a BOOLEAN `helper` shows or hides it, `show-close` is `showClose`.
+TEXT and SLOT properties are content, and a BOOLEAN ending in a number (`show-4`)
+counts repeated items, so neither is reported as drift. What is reported is real:
+a variant value one side lacks, or a property no prop answers to. Each override
+records a mapping FIGMA-PARITY's property tables already give, so settle new drift
+in Figma or in code first, and add an override only for what the spec defines that
+way. An alias is also written as the prop's `figmaVariantMapping`, which is how
+`get_figma_frame` turns `list=bordered` into `accordionVariant="bordered"`.
+`figma:sync --check` reports none today.
+
+For the UI Organized library, the export is the only route. Over REST the file comes
+back as one JSON document larger than the 512 MB string Node can hold, so the plain
+`figma:sync` stops with an error pointing here. A smaller library can use REST, but
+Figma's REST variables endpoint needs an Enterprise plan, so without one its variables
+still come from the export.
+
+To export, use the dev plugin in [`figma-export/`](figma-export/): in the Figma desktop
+app, Plugins → Development → Import plugin from manifest…, pick
+`figma-export/manifest.json`, run it in the library file and download
+`library-export.json`. `--from` reads it in place of both REST calls, so no token is
+needed for the sync itself. `get_figma_frame` still needs `FIGMA_TOKEN` at runtime,
+since it reads the frame you point it at over REST.
 
 ## MCP tools
 
@@ -184,4 +230,5 @@ src/
     create-server.ts     # registers all nine, once, for both transports
     server.ts            # stdio MCP wiring
 scripts/scan.ts          # the `scan` CLI
+figma-export/            # dev plugin: the library export figma:sync --from reads
 ```
