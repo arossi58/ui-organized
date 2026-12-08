@@ -269,7 +269,7 @@ export function importModel(input: unknown, options: { filter?: ModeFilter } = {
 }
 
 /** Icon sizes materialised in the Icons collection: the set the stroke-scaling algorithm documents. */
-export const ICON_SIZES = [12, 16, 20, 24, 32, 40, 48, 64];
+export const ICON_SIZES = [12, 14, 16, 18, 20, 24, 32, 40, 48, 64];
 
 function iconsConfig(doc: Record<string, unknown>): IconsConfig | undefined {
   const ext = (doc.$extensions as Record<string, { icons?: IconsConfig }> | undefined)?.[

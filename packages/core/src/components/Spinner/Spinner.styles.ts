@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 
 /**
- * sm, md and lg are 16, 20 and 24 px: the same edges as `CONTROL_ICON_SIZE`, so
+ * sm, md and lg are 14, 16 and 18 px: the same edges as `CONTROL_ICON_SIZE`, so
  * a spinner can take a control's icon slot without the control changing size.
  * xl (40 px) is for a region or a page that is loading on its own.
  */

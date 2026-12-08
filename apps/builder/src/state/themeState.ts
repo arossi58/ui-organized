@@ -7,6 +7,7 @@ import {
   generateSpacingScale,
   type ColorRamp,
 } from "@ui-organized/utils";
+import { typeWeightTokens } from "@ui-organized/tokens";
 
 export const DEFAULT_LINE_HEIGHT_SCALE = 1.0;
 
@@ -22,7 +23,6 @@ const DEFAULT_TYPE_RATIO = 1.25;
 const DEFAULT_SPACING_BASE = 4;
 const DEFAULT_RADIUS_BASE = 4;
 
-const DEFAULT_WEIGHTS = { default: 400, emphasis: 500, strong: 600, heavy: 700 };
 
 // ─── Radius scale ─────────────────────────────────────────────────────────────
 
@@ -143,9 +143,9 @@ export const useBuilderStore = create<BuilderState>((set) => ({
 
   // Typography
   headingFamily: DEFAULT_HEADING_FAMILY,
-  headingWeights: { ...DEFAULT_WEIGHTS },
+  headingWeights: { ...typeWeightTokens.heading },
   bodyFamily: DEFAULT_BODY_FAMILY,
-  bodyWeights: { ...DEFAULT_WEIGHTS },
+  bodyWeights: { ...typeWeightTokens.body },
   typeScaleBase: DEFAULT_TYPE_BASE,
   typeScaleRatio: DEFAULT_TYPE_RATIO,
   typeScaleSteps: calculateTypeScale(DEFAULT_TYPE_BASE, DEFAULT_TYPE_RATIO),

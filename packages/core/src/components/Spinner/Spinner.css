@@ -6,7 +6,7 @@
    no glyph, so it is the same markup in all four libraries and needs no icon
    library registered. */
 .spinner {
-  --spinner-size: 20px;
+  --spinner-size: 16px;
   --spinner-thickness: 2px;
 
   position: relative;
@@ -61,7 +61,7 @@
 
 /* ─── Sizes ───────────────────────────────────────────────────────────────── */
 
-.spinner--sm { --spinner-size: 16px; }
-.spinner--md { --spinner-size: 20px; }
-.spinner--lg { --spinner-size: 24px; }
+.spinner--sm { --spinner-size: 14px; }
+.spinner--md { --spinner-size: 16px; }
+.spinner--lg { --spinner-size: 18px; }
 .spinner--xl { --spinner-size: 40px; --spinner-thickness: 3px; }

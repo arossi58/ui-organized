@@ -104,10 +104,10 @@
   --type-weight-heading-emphasis: 400;
   --type-weight-heading-strong: 600;
   --type-weight-heading-heavy: 700;
-  --type-weight-body-default: 400;
-  --type-weight-body-emphasis: 500;
-  --type-weight-body-strong: 600;
-  --type-weight-body-heavy: 700;
+  --type-weight-body-default: 500;
+  --type-weight-body-emphasis: 600;
+  --type-weight-body-strong: 700;
+  --type-weight-body-heavy: 800;
   --type-size-display-xlarge: 76px;
   --type-leading-display-xlarge: 114px;
   --type-size-display-large: 56px;

@@ -8564,7 +8564,7 @@
           "type": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
           "required": false,
           "defaultValue": "md",
-          "description": "sm, md and lg are 16, 20 and 24 px, a control's icon size; xl is 40 px."
+          "description": "sm, md and lg are 14, 16 and 18 px, a control's icon size; xl is 40 px."
         }
       ],
       "usageSnippet": "<!-- [uioSpinner] -->",

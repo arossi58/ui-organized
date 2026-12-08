@@ -27,7 +27,7 @@ export type SpinnerSize = NonNullable<SpinnerVariants["size"]>;
   },
 })
 export class UioSpinner {
-  /** sm, md and lg are 16, 20 and 24 px, a control's icon size; xl is 40 px. */
+  /** sm, md and lg are 14, 16 and 18 px, a control's icon size; xl is 40 px. */
   readonly size = input<SpinnerSize>("md");
   /** What is loading, announced by assistive technology. */
   readonly label = input("Loading");

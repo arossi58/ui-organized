@@ -6,12 +6,14 @@
 //
 // The @font-face family names Fontsource declares ("Inter", "EB Garamond") match
 // the design-system type tokens exactly (var(--font-body) / var(--font-heading)),
-// so nothing else has to change. The weights mirror the set the old Google Fonts
-// URL requested: Inter 400/500/600/700/900, EB Garamond 400/500/600/700.
+// so nothing else has to change. Inter carries 500 to 800, the four weight
+// tokens (default, emphasis, strong, heavy), plus 400 and 900 for the site's
+// own type; EB Garamond is 400/500/600/700.
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
 import "@fontsource/inter/700.css";
+import "@fontsource/inter/800.css";
 import "@fontsource/inter/900.css";
 import "@fontsource/eb-garamond/400.css";
 import "@fontsource/eb-garamond/500.css";
