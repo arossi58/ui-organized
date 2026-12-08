@@ -1,0 +1,79 @@
+/* The sidebar's header (Figma 558:33461) and the Themes page's (558:41530).
+   Both stay put while the panel below scrolls. */
+
+.header {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 20px 0;
+}
+
+/* What the preview shows on the left, the way to the Themes page on the right. */
+.row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing-space-02);
+}
+
+/* The colour menu, any other group's, then the high-contrast toggle. They
+   wrap rather than squeeze when names run long. */
+.pickers {
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02);
+  min-width: 0;
+}
+
+/* A menu's trigger is its icon, the mode's name and a chevron: no box. */
+.picker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-space-01);
+  max-width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-interactive);
+  background: none;
+  color: var(--color-content-primary);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.picker:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
+}
+
+.pickerName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The control is a grid of equal columns, so spanning the sidebar gives five
+   equal segments. */
+.sections {
+  width: 100%;
+}
+
+/* ── The Themes page ──────────────────────────────────────────────────────── */
+
+/* Back and the title. The page below continues 8px under it (Figma 558:41530). */
+.pageHeader {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 20px 0;
+}
+
+.pageTitle {
+  margin: 0;
+  color: var(--color-content-secondary);
+}

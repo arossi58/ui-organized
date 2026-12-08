@@ -1,5 +1,5 @@
 /**
- * Mode groups in the builder: the actions the Modes panel calls, and the
+ * Mode groups in the builder: the actions the Themes page calls, and the
  * theme.json, stylesheet and fonts a theme with groups exports.
  */
 
@@ -36,8 +36,10 @@ beforeEach(() => useBuilderStore.setState(initial, true));
 function twoBrands() {
   s().setThemeName("Acme");
   const brand = s().addModeGroup("brand");
-  s().renameMode(brand, "brand-2", "Globex");
-  s().setModeId(brand, "brand-2", "globex");
+  s().renameMode(brand, "default", "Acme");
+  s().setModeId(brand, "default", "acme");
+  s().renameMode(brand, "brand-1", "Globex");
+  s().setModeId(brand, "brand-1", "globex");
   s().setEditScope({ group: brand, mode: "globex" });
   s().setBrandFamily("cerise");
   s().setHeadingFont("Fraunces", { default: 400, emphasis: 500, strong: 600, heavy: 700 });
@@ -61,10 +63,20 @@ describe("a Brand group", () => {
     s().setThemeName("Acme");
     const id = s().addModeGroup("brand");
     const group = s().modeGroups.find((g) => g.id === id)!;
-    expect(group).toMatchObject({ id: "brand", kind: "brand", default: "acme" });
-    expect(group.modes.map((m) => m.name)).toEqual(["Acme", "Brand 2"]);
+    expect(group).toMatchObject({ id: "brand", kind: "brand", default: "default" });
+    expect(group.modes.map((m) => m.name)).toEqual(["Default", "Brand 1"]);
     // Before the colour group, which stays last.
     expect(s().modeGroups.map((g) => g.id)).toEqual(["brand", "theme"]);
+  });
+
+  it("numbers new brands without repeating a name", () => {
+    s().addBrand();
+    s().addBrand();
+    const names = () => s().modeGroups.find((g) => g.id === "brand")!.modes.map((m) => m.name);
+    expect(names()).toEqual(["Default", "Brand 1", "Brand 2"]);
+    s().deleteMode("brand", "brand-1");
+    s().addBrand();
+    expect(names()).toEqual(["Default", "Brand 2", "Brand 3"]);
   });
 
   it("writes an edit in a brand's scope to its overrides", () => {
@@ -256,7 +268,7 @@ describe("another theme as a mode", () => {
     expect(brand).toBe("brand");
     expect(id).toBe("kitchen-sink-teal");
     const group = s().modeGroups.find((g) => g.id === "brand")!;
-    expect(group.modes.map((m) => m.name)).toEqual(["My Theme", "Kitchen Sink Teal"]);
+    expect(group.modes.map((m) => m.name)).toEqual(["Default", "Kitchen Sink Teal"]);
     expect(group.modes[1]!.overrides).toMatchObject({
       brandMode: "custom",
       brandHex: "#0f8f87",

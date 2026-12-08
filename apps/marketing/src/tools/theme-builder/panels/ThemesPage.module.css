@@ -1,0 +1,84 @@
+/* The Themes page (Figma 558:41530): section heads and cards, 8px apart. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+}
+
+/* ── Section heads ───────────────────────────────────────────────────────── */
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-02);
+  margin: 0;
+  color: var(--color-content-primary);
+}
+
+/* ── Cards ───────────────────────────────────────────────────────────────── */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+  padding: 11px var(--spacing-space-03);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--border-radius-04);
+  background: var(--color-surface-primary);
+}
+
+/* The title, its pencil right beside it, and delete at the far end. */
+.cardHead {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+}
+
+.cardTitle {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-content-primary);
+}
+
+.rename {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.delete {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* A colour mode's switch: its name on the left, in the strong weight, and the
+   switch on the right. The whole row is the switch's label. */
+.switchRow {
+  width: 100%;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+}
+
+.switchRow :global(.switch__label) {
+  font-weight: var(--type-weight-body-strong);
+}
+
+/* A mode's name and attribute value, side by side. */
+.fields {
+  display: flex;
+  gap: var(--spacing-space-04);
+}
+
+.fields > * {
+  flex: 1 1 0;
+  min-width: 0;
+}

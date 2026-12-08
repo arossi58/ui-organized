@@ -30,23 +30,16 @@
   overflow: hidden;
 }
 
-.controlsHeader {
-  flex-shrink: 0;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--builder-border);
-}
-
-/* The control is a grid of equal columns, so spanning the sidebar gives five
-   equal segments. */
-.sectionSwitch {
-  width: 100%;
-}
-
 .panelContent {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   padding: 20px;
+}
+
+/* The Themes page runs on 8px below its header, as one column (Figma 558:41530). */
+.themesContent {
+  padding-top: var(--spacing-space-02);
 }
 
 .controlsFooter {
@@ -59,21 +52,10 @@
   border-top: 1px solid var(--builder-border);
 }
 
-/* Its label stays on one line; the mode pickers beside it wrap instead. */
+/* Its label stays on one line. */
 .visionMenu {
   flex-shrink: 0;
   white-space: nowrap;
-}
-
-/* One picker per mode group; they wrap rather than squeeze. */
-.previewModes {
-  flex: 1 1 auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px 8px;
-  min-width: 0;
 }
 
 /* ── Preview (right) ─────────────────────────────────────────────────────── */
