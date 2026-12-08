@@ -6,8 +6,9 @@
  * never shipped or miss one that did.
  *
  * One tab per component library plus `@ui-organized/tokens`, which themes
- * them and versions independently (see `getChangelogs` for which packages, and
- * why the tables and core aren't among them). Anchors are namespaced by package (`#react-5-0-1`) because
+ * them and versions independently. A library's tab folds in its data table,
+ * charts and blocks, and the cores under them (`getChangelogs`), so it lists
+ * everything that changed in what its users install. Anchors are namespaced by package (`#react-5-0-1`) because
  * both have shipped a `3.0.0` — which also means the hash alone says which tab
  * a link belongs to, so no query parameter is needed to make one shareable.
  */
@@ -51,7 +52,8 @@ export function FoundationsChangelogPage() {
         title="Changelog"
         lede={
           <>
-            Every release, newest first, straight from the packages' own changelogs. Under{" "}
+            Every release, newest first, straight from the packages' own changelogs. A library's tab
+            includes its data table, charts and blocks. Under{" "}
             <a href="https://semver.org">semver</a>: major asks something of your code, minor adds
             to the API, patch does neither.
           </>

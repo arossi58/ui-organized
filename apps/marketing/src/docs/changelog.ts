@@ -17,27 +17,67 @@ import reactMarkdown from "../../../../packages/react/CHANGELOG.md?raw";
 import tokensMarkdown from "../../../../packages/tokens/CHANGELOG.md?raw";
 import releaseDates from "../../../../manifest/release-dates.json";
 
-// The other three libraries, globbed rather than imported: a package has no
-// CHANGELOG.md until `changeset version` writes its first release, and a static
-// import of a missing file fails the build. Each tab appears on its own once the
-// file exists.
-const libraryMarkdown = {
-  svelte: import.meta.glob<string>("../../../../packages/svelte/CHANGELOG.md", {
-    query: "?raw",
-    import: "default",
-    eager: true,
-  }),
-  vue: import.meta.glob<string>("../../../../packages/vue/CHANGELOG.md", {
-    query: "?raw",
-    import: "default",
-    eager: true,
-  }),
-  angular: import.meta.glob<string>("../../../../packages/angular/CHANGELOG.md", {
-    query: "?raw",
-    import: "default",
-    eager: true,
-  }),
-};
+// Everything else, globbed rather than imported: a package has no CHANGELOG.md
+// until `changeset version` writes its first release (charts and blocks had none
+// before 6.3.0), and a static import of a missing file fails the build. A library
+// tab appears once its file exists; an add-on joins its tab the same way.
+const globbedMarkdown = import.meta.glob<string>(
+  [
+    "../../../../packages/svelte/CHANGELOG.md",
+    "../../../../packages/vue/CHANGELOG.md",
+    "../../../../packages/angular/CHANGELOG.md",
+    "../../../../packages/react-table/CHANGELOG.md",
+    "../../../../packages/svelte-table/CHANGELOG.md",
+    "../../../../packages/vue-table/CHANGELOG.md",
+    "../../../../packages/angular-table/CHANGELOG.md",
+    "../../../../packages/react-charts/CHANGELOG.md",
+    "../../../../packages/svelte-charts/CHANGELOG.md",
+    "../../../../packages/vue-charts/CHANGELOG.md",
+    "../../../../packages/angular-charts/CHANGELOG.md",
+    "../../../../packages/react-blocks/CHANGELOG.md",
+    "../../../../packages/core/CHANGELOG.md",
+    "../../../../packages/table-core/CHANGELOG.md",
+    "../../../../packages/charts-core/CHANGELOG.md",
+    "../../../../packages/blocks-core/CHANGELOG.md",
+  ],
+  { query: "?raw", import: "default", eager: true },
+);
+
+function markdownOf(dir: string): string | undefined {
+  return dir === "react"
+    ? reactMarkdown
+    : globbedMarkdown[`../../../../packages/${dir}/CHANGELOG.md`];
+}
+
+/**
+ * What each library's tab is made of, by package directory: the library, its
+ * add-ons, then the framework-free cores they render. All of them version in
+ * lockstep, so a release of the library is a release of every one, and a reader
+ * finds everything that changed in what they install under one version. Blocks
+ * are React's alone, so `blocks-core` joins only React's tab.
+ */
+const LIBRARY_TABS = [
+  {
+    library: "react",
+    addOns: ["react-table", "react-charts", "react-blocks"],
+    cores: ["core", "table-core", "charts-core", "blocks-core"],
+  },
+  {
+    library: "svelte",
+    addOns: ["svelte-table", "svelte-charts"],
+    cores: ["core", "table-core", "charts-core"],
+  },
+  {
+    library: "vue",
+    addOns: ["vue-table", "vue-charts"],
+    cores: ["core", "table-core", "charts-core"],
+  },
+  {
+    library: "angular",
+    addOns: ["angular-table", "angular-charts"],
+    cores: ["core", "table-core", "charts-core"],
+  },
+] as const;
 
 export type BumpLevel = "major" | "minor" | "patch";
 
@@ -83,6 +123,8 @@ const HEADING_3 = /^### (Major|Minor|Patch) Changes\s*$/;
 const ENTRY_HASH = /^([0-9a-f]{7,40}): /;
 /** A bullet in an `Updated dependencies` body: `- @ui-organized/schema@3.1.0`. */
 const DEPENDENCY = /^-\s+(\S+@\d[^\s]*)\s*$/;
+/** An entry that is nothing but a package and version: `@ui-organized/core@6.1.0`. */
+const BARE_DEPENDENCY = /^(\S+@\d[^\s]*)$/;
 
 /**
  * Continuation lines are indented two spaces by Changesets; stripping exactly
@@ -157,10 +199,28 @@ export function parseChangelog(
     }
 
     const hashed = ENTRY_HASH.exec(body);
-    (group?.entries ?? []).push({
-      hash: hashed?.[1],
-      body: hashed ? body.slice(hashed[0].length) : body,
-    });
+    const text = hashed ? body.slice(hashed[0].length) : body;
+
+    // A dependency bump with no changeset of its own (a lockstep sibling moving)
+    // comes out without its `Updated dependencies` line: as a bullet of its own
+    // (`- @ui-organized/core@6.1.0`), or nested under the entry before it. Both
+    // are dependencies, not prose.
+    const bare = BARE_DEPENDENCY.exec(text);
+    if (bare) {
+      release.dependencies.push(bare[1]);
+      return;
+    }
+    const lines = text.split("\n");
+    const trailing: string[] = [];
+    while (lines.length > 1) {
+      const match = DEPENDENCY.exec(lines[lines.length - 1].trim());
+      if (!match) break;
+      trailing.unshift(match[1]);
+      lines.pop();
+    }
+    release.dependencies.push(...trailing);
+
+    (group?.entries ?? []).push({ hash: hashed?.[1], body: lines.join("\n").replace(/\s+$/, "") });
   };
 
   for (const line of markdown.split("\n")) {
@@ -226,24 +286,131 @@ export function parseChangelog(
   return { name, slug, releases };
 }
 
+const LEVELS: BumpLevel[] = ["major", "minor", "patch"];
+
+/**
+ * A changeset reads the same in every package it names, so its text is what
+ * identifies it. Not its hash: that is the commit that added the changeset, and
+ * one commit often adds several (`nav-menu-button-links` and `table-wheel-scroll`
+ * share theirs), so keying on it dropped all but the first.
+ */
+const keyOf = (entry: ChangelogEntry) => entry.body;
+
+/** The name of a `@scope/pkg@1.2.3` dependency, without its version. */
+const dependencyName = (dependency: string) => dependency.slice(0, dependency.lastIndexOf("@"));
+
+/**
+ * One library's tab: its own releases, with the same versions of its add-ons and
+ * of the cores folded into each.
+ *
+ * A changeset that names several of these packages appears in each of their
+ * changelogs, so entries are kept once, first seen wins, the library's own first.
+ * A core's entry joins only when no framework package carries it: an entry that
+ * names React's or Svelte's package but not this library's is a change this
+ * library didn't get (Carousel's fix in 6.3.0 names core, React, Svelte and Vue,
+ * not Angular), while one that names a core alone is CSS every library renders.
+ *
+ * Only the library's own versions are listed. Dependencies on the folded packages
+ * are dropped, since their changes are now on the card itself.
+ */
+export function foldChangelogs(
+  library: PackageChangelog,
+  addOns: PackageChangelog[],
+  cores: PackageChangelog[],
+  /** The other libraries' packages and add-ons, which decide whose a core entry is. */
+  elsewhere: PackageChangelog[],
+): PackageChangelog {
+  const folded = new Set([library, ...addOns, ...cores].map((pkg) => pkg.name));
+  const releaseOf = (pkg: PackageChangelog, version: string) =>
+    pkg.releases.find((release) => release.version === version);
+
+  const releases = library.releases.map((own): ChangelogRelease => {
+    const othersCarry = new Set(
+      elsewhere.flatMap(
+        (pkg) =>
+          releaseOf(pkg, own.version)?.groups.flatMap((group) => group.entries.map(keyOf)) ?? [],
+      ),
+    );
+    const seen = new Set<string>();
+    const byLevel = new Map<BumpLevel, ChangelogEntry[]>(LEVELS.map((level) => [level, []]));
+    const dependencies: string[] = [];
+
+    const take = (pkg: PackageChangelog, isCore: boolean) => {
+      const release = pkg === library ? own : releaseOf(pkg, own.version);
+      if (!release) return;
+      for (const group of release.groups) {
+        for (const entry of group.entries) {
+          const key = keyOf(entry);
+          if (seen.has(key) || (isCore && othersCarry.has(key))) continue;
+          seen.add(key);
+          byLevel.get(group.level)?.push(entry);
+        }
+      }
+      for (const dependency of release.dependencies) {
+        if (!folded.has(dependencyName(dependency)) && !dependencies.includes(dependency)) {
+          dependencies.push(dependency);
+        }
+      }
+    };
+    take(library, false);
+    for (const pkg of addOns) take(pkg, false);
+    for (const pkg of cores) take(pkg, true);
+
+    return {
+      ...own,
+      groups: LEVELS.flatMap((level) => {
+        const entries = byLevel.get(level) ?? [];
+        return entries.length > 0 ? [{ level, entries }] : [];
+      }),
+      dependencies,
+    };
+  });
+
+  return { ...library, releases };
+}
+
 const dates = releaseDates as Record<string, Record<string, string>>;
+
+const parsed = new Map<string, PackageChangelog | undefined>();
+
+/**
+ * A package's parsed changelog by directory, or nothing before its first release.
+ * Parsed once: every tab reads the cores, and the other libraries' packages.
+ */
+function changelogOf(dir: string): PackageChangelog | undefined {
+  if (!parsed.has(dir)) {
+    const markdown = markdownOf(dir);
+    parsed.set(
+      dir,
+      markdown === undefined
+        ? undefined
+        : parseChangelog(markdown, dates[`@ui-organized/${dir}`] ?? {}),
+    );
+  }
+  return parsed.get(dir);
+}
 
 let cache: PackageChangelog[] | null = null;
 
 /**
  * The packages the page documents, in tab order: the four component libraries,
- * then the tokens that theme them. The table packages and core are left out on
- * purpose. They version in lockstep with the libraries, so their entries would
- * repeat the same release four more times.
+ * each with its add-ons and the cores folded in (`LIBRARY_TABS`), then the
+ * tokens that theme them.
  */
 export function getChangelogs(): PackageChangelog[] {
   cache ??= [
-    parseChangelog(reactMarkdown, dates["@ui-organized/react"] ?? {}),
-    ...(["svelte", "vue", "angular"] as const).flatMap((lib) =>
-      Object.values(libraryMarkdown[lib]).map((markdown) =>
-        parseChangelog(markdown, dates[`@ui-organized/${lib}`] ?? {}),
-      ),
-    ),
+    ...LIBRARY_TABS.flatMap((tab) => {
+      const library = changelogOf(tab.library);
+      if (!library) return [];
+      const present = (dirs: readonly string[]) => dirs.flatMap((dir) => changelogOf(dir) ?? []);
+      const elsewhere = present(
+        LIBRARY_TABS.filter((other) => other !== tab).flatMap((other) => [
+          other.library,
+          ...other.addOns,
+        ]),
+      );
+      return [foldChangelogs(library, present(tab.addOns), present(tab.cores), elsewhere)];
+    }),
     parseChangelog(tokensMarkdown, dates["@ui-organized/tokens"] ?? {}),
   ];
   return cache;
