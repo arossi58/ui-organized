@@ -1,7 +1,8 @@
 /**
  * The example app's photographs: CC0 and public-domain stock found through
- * Openverse, cropped and encoded as WebP. `images/CREDITS.md` lists where each
- * one came from. Imported, not referenced by path, so Vite fingerprints them
+ * Openverse, cropped and encoded as WebP, and Vinny, the signed-in founder, who
+ * is the project owner's cat. `images/CREDITS.md` lists where each one came
+ * from. Imported, not referenced by path, so Vite fingerprints them
  * and a page's photos load with that page's chunk.
  *
  * Photos do not re-theme, which is the point: the theme shows on everything
@@ -35,13 +36,13 @@ import postPesto from "./images/blog/post-pesto.webp";
 import postLeds from "./images/blog/post-leds.webp";
 import postHoliday from "./images/blog/post-holiday.webp";
 import postChives from "./images/blog/post-chives.webp";
-import riley from "./images/avatars/riley.webp";
-import rileyLarge from "./images/avatars/riley-large.webp";
-import jordan from "./images/avatars/jordan.webp";
-import priya from "./images/avatars/priya.webp";
-import mateo from "./images/avatars/mateo.webp";
-import hana from "./images/avatars/hana.webp";
-import sam from "./images/avatars/sam.webp";
+import vinny from "./images/avatars/vinny.webp";
+import vinnyLarge from "./images/avatars/vinny-large.webp";
+import carmela from "./images/avatars/carmela.webp";
+import adriana from "./images/avatars/adriana.webp";
+import christopher from "./images/avatars/christopher.webp";
+import meadow from "./images/avatars/meadow.webp";
+import silvio from "./images/avatars/silvio.webp";
 import c03 from "./images/avatars/c03.webp";
 import c05 from "./images/avatars/c05.webp";
 import c06 from "./images/avatars/c06.webp";
@@ -119,12 +120,12 @@ export const POST_PHOTOS: Record<string, Photo> = {
 // and the rest fall back to their initials.
 
 const BY_ID: Record<string, string> = {
-  riley,
-  jordan,
-  priya,
-  mateo,
-  hana,
-  sam,
+  vinny,
+  carmela,
+  adriana,
+  christopher,
+  meadow,
+  silvio,
   c03,
   c05,
   c06,
@@ -138,10 +139,10 @@ const BY_ID: Record<string, string> = {
  * shows an image at its natural size, so this is cut to its viewport's shape
  * with the face in the middle.
  */
-export const ME_PHOTO_LARGE = rileyLarge;
+export const ME_PHOTO_LARGE = vinnyLarge;
 
 /**
- * A person's photo by their id (`"hana"`, `"c03"`) or their name as written in
+ * A person's photo by their id (`"meadow"`, `"c03"`) or their name as written in
  * `data.ts`, or undefined, so `<Avatar src>` falls back to initials.
  */
 export function personPhoto(idOrName: string | undefined): string | undefined {

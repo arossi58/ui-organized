@@ -1,7 +1,8 @@
-import { useRef, type RefObject } from "react";
+import { Fragment, useRef, type RefObject } from "react";
 import { ChevronDown, ChevronLeft, Palette, Pencil, ScanEye } from "lucide-react";
 import {
   Button,
+  Divider,
   Icon,
   Menu,
   MenuContent,
@@ -142,9 +143,10 @@ function ContrastToggle() {
 }
 
 /**
- * The sidebar's header: what the preview shows and the panels edit (a brand
- * in a colour mode, a density), high contrast, the way to the Themes page,
- * then the section switch.
+ * The sidebar's header (Figma 608:83340): what the preview shows and the
+ * panels edit, a brand in a colour mode over any other group's mode (a
+ * density, say), with high contrast and the way to the Themes page beside
+ * them, then the section switch.
  */
 export function ThemeHeader() {
   const activePanel = useBuilderStore((s) => s.activePanel);
@@ -161,17 +163,22 @@ export function ThemeHeader() {
         <div className={styles.pickers}>
           <ColorMenu container={portal} />
           {others.map((group) => (
-            <GroupMenu key={group.id} group={group} container={portal} />
+            <Fragment key={group.id}>
+              <Divider />
+              <GroupMenu group={group} container={portal} />
+            </Fragment>
           ))}
-          <ContrastToggle />
         </div>
-        <Button
-          size="sm"
-          intent="ghost"
-          icon={Pencil}
-          aria-label="Edit themes"
-          onClick={() => setActivePanel("modes")}
-        />
+        <div className={styles.actions}>
+          <ContrastToggle />
+          <Button
+            size="sm"
+            intent="ghost"
+            icon={Pencil}
+            aria-label="Edit themes"
+            onClick={() => setActivePanel("modes")}
+          />
+        </div>
       </div>
       <SegmentedControl
         className={styles.sections}
@@ -185,12 +192,12 @@ export function ThemeHeader() {
   );
 }
 
-/** The Themes page's header: back to the section it came from. */
+/** The Themes page's header (Figma 558:41565): back to the section it came from. */
 export function ThemesPageHeader({ onBack }: { onBack: () => void }) {
   return (
     <div className={styles.pageHeader}>
-      <Button size="sm" intent="ghost" icon={ChevronLeft} aria-label="Back" onClick={onBack} />
-      <h2 className={`${styles.pageTitle} text-strong-body-medium`}>Themes</h2>
+      <Button intent="ghost" icon={ChevronLeft} aria-label="Back" onClick={onBack} />
+      <h2 className={`${styles.pageTitle} text-strong-heading-small`}>Themes</h2>
     </div>
   );
 }

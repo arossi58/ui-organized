@@ -228,7 +228,7 @@ export function ProfileSettings() {
 
   const saveProfile = () => {
     if (!/^\S+@\S+\.\S+$/.test(profile.email.trim())) {
-      setEmailError("Enter an email address, like riley@mossway.co.");
+      setEmailError("Enter an email address, like vinny@mossway.co.");
       return;
     }
     if (usernameError) return;
@@ -324,7 +324,7 @@ export function ProfileSettings() {
             value={profile.name}
             onChange={(e) => edit({ name: e.target.value })}
             autoComplete="name"
-            placeholder="Riley Park"
+            placeholder="Vinny Rossi"
           />
           <Input
             label="Email"
@@ -346,7 +346,7 @@ export function ProfileSettings() {
           <FieldControl
             value={profile.username}
             onChange={(e) => edit({ username: e.target.value })}
-            placeholder="riley"
+            placeholder="vinny"
             autoComplete="username"
             spellCheck={false}
           />

@@ -1,4 +1,4 @@
-/* The sidebar's header (Figma 558:33461) and the Themes page's (558:41530).
+/* The sidebar's header (Figma 608:83340) and the Themes page's (558:41565).
    Both stay put while the panel below scrolls. */
 
 .header {
@@ -9,23 +9,31 @@
   padding: 20px 20px 0;
 }
 
-/* What the preview shows on the left, the way to the Themes page on the right. */
+/* What the preview shows on the left, high contrast and the way to the Themes
+   page on the right, centred on the stack. */
 .row {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--spacing-space-02);
+  gap: 10px;
 }
 
-/* The colour menu, any other group's, then the high-contrast toggle. They
-   wrap rather than squeeze when names run long. */
+/* The colour menu over any other group's, a rule between each. The column is
+   200px wide where it fits, so the rules run that far whatever the names. */
 .pickers {
-  flex: 1 1 auto;
+  flex: 0 1 200px;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-space-02);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-01);
   min-width: 0;
+}
+
+.actions {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-01);
 }
 
 /* A menu's trigger is its icon, the mode's name and a chevron: no box. */

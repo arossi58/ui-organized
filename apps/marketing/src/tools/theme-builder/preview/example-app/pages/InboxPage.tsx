@@ -158,7 +158,7 @@ function nowStamp(offset: number): string {
 
 const lastActivity = (t: Ticket) => t.entries[t.entries.length - 1]?.at ?? "";
 
-/** The latest message, as one line for the list: "Hana: Hi Isabel, thanks for…". */
+/** The latest message, as one line for the list: "Meadow: Hi Charmaine, thanks for…". */
 function previewOf(ticket: Ticket, customer: Customer): string {
   const messages = ticket.entries.filter((e): e is TicketMessage => e.type === "message");
   const last = messages[messages.length - 1];
@@ -589,7 +589,7 @@ function ListEmpty({
     },
     mine: {
       title: "Nothing assigned to you",
-      description: "Pick up an unassigned ticket, or ask Jordan to pass one over.",
+      description: "Pick up an unassigned ticket, or ask Carmela to pass one over.",
       action: ["View unassigned", "unassigned"],
     },
     unassigned: {

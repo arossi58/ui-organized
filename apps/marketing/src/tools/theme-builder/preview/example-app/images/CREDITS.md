@@ -1,11 +1,17 @@
 # Example app photos
 
-Every photo here is released under CC0 or marked public domain, found through
-[Openverse](https://openverse.org) and cropped and re-encoded as WebP for the
-example app. None of them requires attribution; the credits are kept anyway.
+Every photo here but Vinny's is released under CC0 or marked public domain,
+found through [Openverse](https://openverse.org) and cropped and re-encoded as
+WebP for the example app. None of them requires attribution; the credits are
+kept anyway.
 
-People in these photos are not Mossway's staff or customers; the names beside
-them are fictional.
+Vinny Rossi, the signed-in founder, is the project owner's cat, and the photo
+is the owner's, used with permission. It is not CC0: don't reuse it outside
+this project.
+
+People in the other photos are not Mossway's staff or customers. The names
+beside them are characters from The Sopranos, the same cast the home page's
+sample data uses.
 
 | File | Photo | By | Source | License |
 | --- | --- | --- | --- | --- |
@@ -37,16 +43,16 @@ them are fictional.
 | `blog/post-leds.webp` | [Macbook Laptop](https://stocksnap.io/photo/macbook-laptop-KVPHMICALY) | Toni Cuenca | StockSnap | CC0 1.0 |
 | `blog/post-holiday.webp` | [Coffee Cup](https://stocksnap.io/photo/coffee-cup-F2BUVE4HG3) | Lia Leslie | StockSnap | CC0 1.0 |
 | `blog/post-chives.webp` | [Chives Blossom](https://stocksnap.io/photo/chives-blossom-PMJLVDI011) | Tarren Bailey | StockSnap | CC0 1.0 |
-| `avatars/riley.webp` | [Beautiful Bright](https://stocksnap.io/photo/beautiful-bright-RQV7KR0AAW) | Jonas Svidras | StockSnap | CC0 1.0 |
-| `avatars/jordan.webp` | [Smiling Woman](https://stocksnap.io/photo/smiling-woman-W6GFOSFAXA) | Matt Moloney | StockSnap | CC0 1.0 |
-| `avatars/priya.webp` | [Beautiful Bright](https://stocksnap.io/photo/beautiful-bright-0QND9YJPHK) | Jonas Svidras | StockSnap | CC0 1.0 |
-| `avatars/mateo.webp` | [Business Man](https://stocksnap.io/photo/business-man-IVZBYWKEFM) | Direct Media | StockSnap | CC0 1.0 |
-| `avatars/hana.webp` | [Woman Smartphone](https://stocksnap.io/photo/woman-smartphone-MLEPUKHYUU) | Icons8 team | StockSnap | CC0 1.0 |
-| `avatars/sam.webp` | [Man Smiling](https://stocksnap.io/photo/man-smiling-MKVSGM8TO9) | Burst | StockSnap | CC0 1.0 |
+| `avatars/vinny.webp` | Vinny | Supplied by the project's owner | Owner | Used with permission |
+| `avatars/carmela.webp` | [Smiling Woman](https://stocksnap.io/photo/smiling-woman-W6GFOSFAXA) | Matt Moloney | StockSnap | CC0 1.0 |
+| `avatars/adriana.webp` | [Beautiful Bright](https://stocksnap.io/photo/beautiful-bright-0QND9YJPHK) | Jonas Svidras | StockSnap | CC0 1.0 |
+| `avatars/christopher.webp` | [Business Man](https://stocksnap.io/photo/business-man-IVZBYWKEFM) | Direct Media | StockSnap | CC0 1.0 |
+| `avatars/meadow.webp` | [Woman Smartphone](https://stocksnap.io/photo/woman-smartphone-MLEPUKHYUU) | Icons8 team | StockSnap | CC0 1.0 |
+| `avatars/silvio.webp` | [Man Smiling](https://stocksnap.io/photo/man-smiling-MKVSGM8TO9) | Burst | StockSnap | CC0 1.0 |
 | `avatars/c03.webp` | [Beautiful Beauty](https://stocksnap.io/photo/beautiful-beauty-OGBFDCHPEZ) | Jonas Svidras | StockSnap | CC0 1.0 |
 | `avatars/c05.webp` | [Business Woman](https://stocksnap.io/photo/business-woman-FPQIEQBMPA) | Direct Media | StockSnap | CC0 1.0 |
 | `avatars/c06.webp` | [Business Man](https://stocksnap.io/photo/business-man-7BQNRHB6EX) | Direct Media | StockSnap | CC0 1.0 |
 | `avatars/c09.webp` | [Laptop Electronic](https://stocksnap.io/photo/laptop-electronic-ZXOBOKAJEQ) | Brooke Cagle | StockSnap | CC0 1.0 |
 | `avatars/c10.webp` | [Man Smiling](https://stocksnap.io/photo/man-smiling-M56YIGPICM) | Bruce Mars | StockSnap | CC0 1.0 |
 | `avatars/c12.webp` | [Senior Business](https://stocksnap.io/photo/senior-business-UTEZRDTKPP) | Direct Media | StockSnap | CC0 1.0 |
-| `avatars/riley-large.webp` | [Beautiful Bright](https://stocksnap.io/photo/beautiful-bright-RQV7KR0AAW) | Jonas Svidras | StockSnap | CC0 1.0 |
+| `avatars/vinny-large.webp` | Vinny | Supplied by the project's owner | Owner | Used with permission |

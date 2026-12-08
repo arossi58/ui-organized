@@ -25,12 +25,12 @@ export interface TeamMember {
 }
 
 export const TEAM: TeamMember[] = [
-  { id: "riley", name: "Riley Park", role: "Founder", email: "riley@mossway.co", status: "online" },
-  { id: "jordan", name: "Jordan Okafor", role: "Support lead", email: "jordan@mossway.co", status: "online" },
-  { id: "priya", name: "Priya Raman", role: "Operations", email: "priya@mossway.co", status: "away" },
-  { id: "mateo", name: "Mateo Alvarez", role: "Marketing", email: "mateo@mossway.co", status: "busy" },
-  { id: "hana", name: "Hana Kobayashi", role: "Firmware engineer", email: "hana@mossway.co", status: "online" },
-  { id: "sam", name: "Sam Whitfield", role: "Product designer", email: "sam@mossway.co", status: "offline" },
+  { id: "vinny", name: "Vinny Rossi", role: "Founder", email: "vinny@mossway.co", status: "online" },
+  { id: "carmela", name: "Carmela Soprano", role: "Support lead", email: "carmela@mossway.co", status: "online" },
+  { id: "adriana", name: "Adriana La Cerva", role: "Operations", email: "adriana@mossway.co", status: "away" },
+  { id: "christopher", name: "Christopher Moltisanti", role: "Marketing", email: "christopher@mossway.co", status: "busy" },
+  { id: "meadow", name: "Meadow Soprano", role: "Firmware engineer", email: "meadow@mossway.co", status: "online" },
+  { id: "silvio", name: "Silvio Dante", role: "Product designer", email: "silvio@mossway.co", status: "offline" },
 ];
 
 /** The signed-in person. */
@@ -49,18 +49,18 @@ export interface Customer {
 }
 
 export const CUSTOMERS: Customer[] = [
-  { id: "c01", name: "Amara Nwosu", email: "amara.nwosu@example.com", city: "Leeds", country: "UK", orders: 4, since: "2024-03-02" },
-  { id: "c02", name: "Lucas Moreau", email: "lucas.m@example.com", city: "Lyon", country: "France", orders: 2, since: "2025-01-19" },
-  { id: "c03", name: "Grace Liu", email: "grace.liu@example.com", city: "Toronto", country: "Canada", orders: 7, since: "2023-11-08" },
-  { id: "c04", name: "Daniel Fischer", email: "d.fischer@example.com", city: "Munich", country: "Germany", orders: 1, since: "2026-10-27" },
-  { id: "c05", name: "Sofia Rossi", email: "sofia.rossi@example.com", city: "Bologna", country: "Italy", orders: 3, since: "2025-06-14" },
-  { id: "c06", name: "Ethan Brooks", email: "ethan.b@example.com", city: "Portland", country: "US", orders: 5, since: "2024-08-30" },
-  { id: "c07", name: "Maya Patel", email: "maya.patel@example.com", city: "Austin", country: "US", orders: 2, since: "2026-02-11" },
-  { id: "c08", name: "Oliver Hansen", email: "oliver.h@example.com", city: "Aarhus", country: "Denmark", orders: 1, since: "2026-11-03" },
-  { id: "c09", name: "Chloe Martin", email: "chloe.martin@example.com", city: "Melbourne", country: "Australia", orders: 6, since: "2023-09-21" },
-  { id: "c10", name: "Noah Kim", email: "noah.kim@example.com", city: "Seattle", country: "US", orders: 3, since: "2025-04-05" },
-  { id: "c11", name: "Isabel Ortega", email: "isabel.o@example.com", city: "Valencia", country: "Spain", orders: 2, since: "2025-12-01" },
-  { id: "c12", name: "Felix Wagner", email: "felix.w@example.com", city: "Vienna", country: "Austria", orders: 4, since: "2024-05-17" },
+  { id: "c01", name: "Livia Soprano", email: "livia.soprano@example.com", city: "Leeds", country: "UK", orders: 4, since: "2024-03-02" },
+  { id: "c02", name: "Furio Giunta", email: "furio.giunta@example.com", city: "Lyon", country: "France", orders: 2, since: "2025-01-19" },
+  { id: "c03", name: "Irina Peltsin", email: "irina.peltsin@example.com", city: "Toronto", country: "Canada", orders: 7, since: "2023-11-08" },
+  { id: "c04", name: "Bobby Baccalieri", email: "bobby.baccalieri@example.com", city: "Munich", country: "Germany", orders: 1, since: "2026-10-27" },
+  { id: "c05", name: "Rosalie Aprile", email: "rosalie.aprile@example.com", city: "Bologna", country: "Italy", orders: 3, since: "2025-06-14" },
+  { id: "c06", name: "Tony Soprano", email: "tony.soprano@example.com", city: "Portland", country: "US", orders: 5, since: "2024-08-30" },
+  { id: "c07", name: "Janice Soprano", email: "janice.soprano@example.com", city: "Austin", country: "US", orders: 2, since: "2026-02-11" },
+  { id: "c08", name: "Artie Bucco", email: "artie.bucco@example.com", city: "Aarhus", country: "Denmark", orders: 1, since: "2026-11-03" },
+  { id: "c09", name: "Jennifer Melfi", email: "jennifer.melfi@example.com", city: "Melbourne", country: "Australia", orders: 6, since: "2023-09-21" },
+  { id: "c10", name: "Paulie Gualtieri", email: "paulie.gualtieri@example.com", city: "Seattle", country: "US", orders: 3, since: "2025-04-05" },
+  { id: "c11", name: "Charmaine Bucco", email: "charmaine.bucco@example.com", city: "Valencia", country: "Spain", orders: 2, since: "2025-12-01" },
+  { id: "c12", name: "Corrado Soprano", email: "corrado.soprano@example.com", city: "Vienna", country: "Austria", orders: 4, since: "2024-05-17" },
 ];
 
 // ─── Products ─────────────────────────────────────────────────────────────────
