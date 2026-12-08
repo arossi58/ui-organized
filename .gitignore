@@ -1,4 +1,7 @@
 node_modules
+# The pnpm store test:visual:docker's container installs into, inside the mounted
+# checkout (1.4 GB).
+.pnpm-store/
 .turbo
 dist
 packages/tokens/output
