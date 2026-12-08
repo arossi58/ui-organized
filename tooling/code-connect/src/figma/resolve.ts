@@ -159,6 +159,10 @@ export function resolveProps(
   let content: string | undefined;
   const props = new Map(entry.props.map((prop) => [prop.name, prop]));
   const fields = Object.entries(properties).filter(([raw]) => types[raw] !== "SLOT");
+  // By convention first; then the prop figma:sync recorded this property for, which is
+  // how an alias in figma-overrides.json (`list` → `accordionVariant`) reaches a frame.
+  const lookup = (name: string): PropDefinition | undefined =>
+    propForProperty(props, name) ?? entry.props.find((prop) => prop.figmaVariantMapping === name);
 
   /** Writes a boolean prop, leaving it out where it equals the default. */
   const setBoolean = (prop: PropDefinition, on: boolean): void => {
@@ -173,11 +177,11 @@ export function resolveProps(
   const filled = new Set<string>();
   const shown = new Map<string, boolean>();
   for (const [raw, value] of fields) {
-    const prop = propForProperty(props, propertyName(raw));
+    const prop = lookup(propertyName(raw));
     if (prop && typeof value === "string" && !booleanText(prop, value)) filled.add(prop.name);
   }
   for (const [raw, value] of fields) {
-    const prop = propForProperty(props, propertyName(raw));
+    const prop = lookup(propertyName(raw));
     if (prop && typeof value === "boolean" && (filled.has(prop.name) || !acceptsBoolean(prop))) {
       shown.set(prop.name, value);
     }
@@ -210,7 +214,7 @@ export function resolveProps(
       content = value;
       continue;
     }
-    const prop = propForProperty(props, name);
+    const prop = lookup(name);
     if (!prop) {
       if (!isCountToggle(name, value)) {
         warnings.push(`${entry.codeName}: Figma property "${name}" has no prop, so it was left out.`);

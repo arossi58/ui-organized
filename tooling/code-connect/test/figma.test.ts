@@ -209,6 +209,27 @@ describe("resolveProps", () => {
     expect(out.warnings.join()).toContain('Figma uses "trash"');
   });
 
+  describe("a property figma:sync recorded under another name", () => {
+    const faq = entry("FAQ", "k", [
+      { name: "accordionVariant", type: '"default" | "bordered"', required: false, figmaVariantMapping: "list" },
+    ]);
+    const alert = entry("Alert", "k", [
+      { name: "onDismiss", type: "() => void", required: false, figmaVariantMapping: "dismissible" },
+    ]);
+
+    it("sets the prop it was recorded for", () => {
+      expect(resolveProps(faq, { list: "bordered" }).attrs).toEqual(['accordionVariant="bordered"']);
+    });
+
+    it("reads a BOOLEAN as the presence of a prop it can't write", () => {
+      expect(resolveProps(alert, { "dismissible#1:0": true })).toMatchObject({
+        attrs: [],
+        warnings: ['Alert: "dismissible" is on in Figma; supply "onDismiss" yourself.'],
+      });
+      expect(resolveProps(alert, { "dismissible#1:0": false })).toEqual({ attrs: [], args: {}, warnings: [] });
+    });
+  });
+
   it("escapes values that would break an attribute", () => {
     const entryWithTitle = entry("X", "k", [{ name: "title", type: "string", required: false }]);
     expect(resolveProps(entryWithTitle, { title: 'a "b"' }).attrs).toEqual(['title={"a \\"b\\""}']);
@@ -387,6 +408,40 @@ describe("planSync", () => {
     ]);
     expect(report.drift).toEqual(['Input: Figma property "resize-handle" has no prop']);
     expect(next.components[0]!.props[0]!.figmaVariantMapping).toBe("helper");
+  });
+
+  it("checks an aliased property as its prop, and records the alias over an exact name", () => {
+    const code = entry("Marker", "", [
+      { name: "icon", type: "IconName | IconComponent", required: false },
+      { name: "accordionVariant", type: '"default" | "bordered"', required: false },
+    ]);
+    const { manifest: next, report } = planSync(
+      manifest([code]),
+      [
+        set("Marker", "k", {
+          "icon#1:0": { type: "BOOLEAN" },
+          "icon-glyph#1:1": { type: "INSTANCE_SWAP" },
+          list: { type: "VARIANT", variantOptions: ["default", "bordered", "boxed"] },
+          "remove#1:2": { type: "BOOLEAN" },
+        }),
+      ],
+      { propertyAliases: { Marker: { "icon-glyph": "icon", list: "accordionVariant", remove: "onRemove" } } },
+    );
+    expect(report.drift).toEqual([
+      'Marker.list: Figma value "boxed" isn\'t in the code',
+      'Marker: Figma property "remove" is aliased to "onRemove", which isn\'t a prop',
+    ]);
+    expect(next.components[0]!.props.map((p) => p.figmaVariantMapping)).toEqual(["icon-glyph", "list"]);
+  });
+
+  it("skips values the overrides say one side draws another way", () => {
+    const code = entry("SheetContent", "", [{ name: "side", type: '"left" | "right" | "start" | "end"', required: false }]);
+    const { report } = planSync(
+      manifest([code]),
+      [set("SheetContent", "k", { side: { type: "VARIANT", variantOptions: ["left", "right", "none"] } })],
+      { ignoreValues: { SheetContent: { side: ["start", "end", "none"] } } },
+    );
+    expect(report.drift).toEqual([]);
   });
 
   it("skips Figma-only families by prefix", () => {

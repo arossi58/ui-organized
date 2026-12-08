@@ -277,7 +277,8 @@
           "name": "accordionVariant",
           "type": "\"default\" | \"bordered\" | \"separated\"",
           "required": false,
-          "description": "The Accordion's look: rules between questions, a bordered box, or a card each."
+          "description": "The Accordion's look: rules between questions, a bordered box, or a card each.",
+          "figmaVariantMapping": "list"
         },
         {
           "name": "actions",
@@ -806,7 +807,8 @@
           "name": "children",
           "type": "ReactNode",
           "required": false,
-          "description": "Content under the actions, such as a line of proof: logos, avatars or a rating."
+          "description": "Content under the actions, such as a line of proof: logos, avatars or a rating.",
+          "figmaVariantMapping": "content"
         },
         {
           "name": "description",
@@ -1304,7 +1306,8 @@
           "name": "children",
           "type": "ReactNode",
           "required": false,
-          "description": "Content under the heading and actions, such as a checklist, an Accordion or a form."
+          "description": "Content under the heading and actions, such as a checklist, an Accordion or a form.",
+          "figmaVariantMapping": "content"
         },
         {
           "name": "description",
@@ -3825,7 +3828,7 @@
           "type": "React.ReactNode",
           "required": true,
           "description": "The alert message content.",
-          "figmaVariantMapping": "children"
+          "figmaVariantMapping": "show-children"
         },
         {
           "name": "className",
@@ -3836,7 +3839,8 @@
           "name": "onDismiss",
           "type": "() => void",
           "required": false,
-          "description": "Callback fired when the dismiss button is clicked."
+          "description": "Callback fired when the dismiss button is clicked.",
+          "figmaVariantMapping": "dismissible"
         },
         {
           "name": "title",
@@ -4312,13 +4316,15 @@
           "name": "onRemove",
           "type": "() => void",
           "required": false,
-          "description": "Adds a remove button."
+          "description": "Adds a remove button.",
+          "figmaVariantMapping": "remove"
         },
         {
           "name": "onRetry",
           "type": "() => void",
           "required": false,
-          "description": "Adds a retry button while `status` is `error`."
+          "description": "Adds a retry button while `status` is `error`.",
+          "figmaVariantMapping": "retry"
         },
         {
           "name": "progress",
@@ -5232,7 +5238,8 @@
           "name": "onRemove",
           "type": "(event: React.MouseEvent<HTMLButtonElement>) => void",
           "required": false,
-          "description": "Renders a dismiss button as the chip's last segment — a **sibling** of the others, never nested: a button inside a button is invalid HTML and an axe `nested-interactive` violation."
+          "description": "Renders a dismiss button as the chip's last segment — a **sibling** of the others, never nested: a button inside a button is invalid HTML and an axe `nested-interactive` violation.",
+          "figmaVariantMapping": "removable"
         },
         {
           "name": "operator",
@@ -8499,7 +8506,7 @@
           "type": "IconName | IconComponent",
           "required": false,
           "description": "An icon before the text: the icon's native name in the active library or an icon component.",
-          "figmaVariantMapping": "icon"
+          "figmaVariantMapping": "icon-glyph"
         },
         {
           "name": "live",
@@ -8800,7 +8807,7 @@
           "type": "IconName | IconComponent",
           "required": false,
           "description": "Leading icon.",
-          "figmaVariantMapping": "icon"
+          "figmaVariantMapping": "show-icon"
         },
         {
           "name": "onSelect",
@@ -9090,7 +9097,8 @@
           "type": "\"start\" | \"end\"",
           "required": false,
           "defaultValue": "end",
-          "description": "Where the log opens: at the newest message (`end`) or the oldest (`start`)."
+          "description": "Where the log opens: at the newest message (`end`) or the oldest (`start`).",
+          "figmaVariantMapping": "position"
         },
         {
           "name": "jumpLabel",
@@ -9343,7 +9351,7 @@
           "type": "IconName | IconComponent",
           "required": false,
           "description": "Optional leading icon, rendered via the Icon component.",
-          "figmaVariantMapping": "icon"
+          "figmaVariantMapping": "show-icon"
         },
         {
           "name": "label",
@@ -9602,7 +9610,7 @@
           "type": "IconName | IconComponent",
           "required": false,
           "description": "In a panel: an icon before the title.",
-          "figmaVariantMapping": "icon"
+          "figmaVariantMapping": "glyph"
         },
         {
           "name": "render",
@@ -10058,7 +10066,8 @@
           "name": "error",
           "type": "string | boolean",
           "required": false,
-          "description": "Error state."
+          "description": "Error state.",
+          "figmaVariantMapping": "invalid"
         },
         {
           "name": "helperText",
@@ -12156,7 +12165,8 @@
           "name": "icon",
           "type": "IconName | IconComponent",
           "required": false,
-          "description": "Optional icon rendered inside the tag — the icon's native name in the active library or an icon component."
+          "description": "Optional icon rendered inside the tag — the icon's native name in the active library or an icon component.",
+          "figmaVariantMapping": "icon-right"
         },
         {
           "name": "iconPosition",
@@ -12169,7 +12179,8 @@
           "name": "onRemove",
           "type": "(event: React.MouseEvent<HTMLButtonElement>) => void",
           "required": false,
-          "description": "Renders a remove button after the label and calls this when it is pressed."
+          "description": "Renders a remove button after the label and calls this when it is pressed.",
+          "figmaVariantMapping": "removable"
         },
         {
           "name": "removeLabel",
@@ -12513,7 +12524,8 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "false",
-          "description": "Shows the unit name under each value."
+          "description": "Shows the unit name under each value.",
+          "figmaVariantMapping": "showLabels"
         },
         {
           "name": "size",
@@ -12984,7 +12996,8 @@
           "name": "icon",
           "type": "IconName | IconComponent",
           "required": false,
-          "description": "The glyph for a done or pending step, in place of the check or the empty ring: name the tool it used."
+          "description": "The glyph for a done or pending step, in place of the check or the empty ring: name the tool it used.",
+          "figmaVariantMapping": "icon-glyph"
         },
         {
           "name": "onOpenChange",

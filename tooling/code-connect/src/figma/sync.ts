@@ -29,8 +29,26 @@ export interface FigmaOverrides {
    * (`lucide/`), which code draws through `Icon` by name rather than as components.
    */
   figmaOnlyPrefixes?: string[];
-  /** Figma-only properties on one component, by code name. */
+  /**
+   * Figma properties no single prop answers to, by code name: state the code derives
+   * (`DataTable`'s `body`), counts of array items (`Metrics`' `fourth`), a compound part's
+   * presence (`SheetContent`'s `footer`) and Figma-only conveniences. FIGMA-PARITY names
+   * each one's mapping.
+   */
   ignoreProperties?: Record<string, string[]>;
+  /**
+   * Figma property → the prop it sets, by code name, where FIGMA-PARITY names the two
+   * differently: `FAQ`'s `list` is `accordionVariant`, `Alert`'s `dismissible` is
+   * `onDismiss`'s presence. It is checked as that prop and recorded as the prop's
+   * `figmaVariantMapping`, which is how `get_figma_frame` finds it. An alias to a prop
+   * that doesn't exist is drift.
+   */
+  propertyAliases?: Record<string, Record<string, string>>;
+  /**
+   * Variant values one side has and the other draws another way, by code name and prop:
+   * `SheetContent.side`'s `start` and `end` are drawn as `left` and `right` (§7.1).
+   */
+  ignoreValues?: Record<string, Record<string, string[]>>;
 }
 
 /** Axes §7.1 folds across every component, handled by the resolver. */
@@ -102,14 +120,20 @@ export function planSync(
     if (entry.figmaComponentKey !== link.key || entry.figmaComponentName !== link.name) {
       report.changed.push(entry.codeName);
     }
-    report.drift.push(...driftOf(entry, link, overrides.ignoreProperties?.[entry.codeName] ?? []));
+    report.drift.push(...driftOf(entry, link, overrides));
 
-    // Each prop's Figma property: the one named exactly like it, else the first that maps to it.
+    // Each prop's Figma property: an alias the overrides declare, else the one named exactly
+    // like it, else the first that maps to it by convention.
+    const aliases = overrides.propertyAliases?.[entry.codeName] ?? {};
     const propsByName = new Map(entry.props.map((prop) => [prop.name, prop]));
     const figmaNameOf = new Map<string, string>();
+    const declared = new Set<string>();
     for (const name of Object.keys(link.properties).map(propertyName)) {
-      const prop = propForProperty(propsByName, name);
-      if (prop && (name === prop.name || !figmaNameOf.has(prop.name))) figmaNameOf.set(prop.name, name);
+      const alias = aliases[name];
+      const prop = alias ? propsByName.get(alias) : propForProperty(propsByName, name);
+      if (!prop || declared.has(prop.name)) continue;
+      if (alias) declared.add(prop.name);
+      if (alias || name === prop.name || !figmaNameOf.has(prop.name)) figmaNameOf.set(prop.name, name);
     }
     return {
       ...entry,
@@ -129,14 +153,21 @@ export function planSync(
   return { manifest: { ...manifest, components }, report };
 }
 
-function driftOf(entry: ComponentManifestEntry, link: FigmaLibraryComponent, ignored: string[]): string[] {
+function driftOf(entry: ComponentManifestEntry, link: FigmaLibraryComponent, overrides: FigmaOverrides): string[] {
   const props = new Map(entry.props.map((prop) => [prop.name, prop]));
+  const ignored = overrides.ignoreProperties?.[entry.codeName] ?? [];
+  const aliases = overrides.propertyAliases?.[entry.codeName] ?? {};
   const drift: string[] = [];
 
   for (const [raw, definition] of Object.entries(link.properties)) {
     const name = propertyName(raw);
     if (FOLDED_PROPERTIES.has(name) || ignored.includes(name)) continue;
-    const prop = propForProperty(props, name);
+    const alias = aliases[name];
+    if (alias && !props.has(alias)) {
+      drift.push(`${entry.codeName}: Figma property "${name}" is aliased to "${alias}", which isn't a prop`);
+      continue;
+    }
+    const prop = alias ? props.get(alias) : propForProperty(props, name);
     if (!prop) {
       // Content, not a prop: inherited attributes like `children` aren't in `props`, and
       // TEXT and SLOT are how Figma carries content. A BOOLEAN ending in a number
@@ -148,11 +179,14 @@ function driftOf(entry: ComponentManifestEntry, link: FigmaLibraryComponent, ign
     }
     const allowed = parseEnumValues(prop.type);
     if (!allowed || definition.type !== "VARIANT") continue;
+    const otherwise = overrides.ignoreValues?.[entry.codeName]?.[prop.name] ?? [];
     for (const option of definition.variantOptions ?? []) {
-      if (!allowed.includes(option)) drift.push(`${entry.codeName}.${name}: Figma value "${option}" isn't in the code`);
+      if (!allowed.includes(option) && !otherwise.includes(option)) {
+        drift.push(`${entry.codeName}.${name}: Figma value "${option}" isn't in the code`);
+      }
     }
     for (const value of allowed) {
-      if (!definition.variantOptions?.includes(value)) {
+      if (!definition.variantOptions?.includes(value) && !otherwise.includes(value)) {
         drift.push(`${entry.codeName}.${name}: code value "${value}" isn't in Figma`);
       }
     }

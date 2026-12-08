@@ -79,13 +79,20 @@ is reported, never guessed: legitimate differences go in
 | --- | --- |
 | `components` | Figma name → code name (`Sheet` → `SheetContent`, whose props the set draws) |
 | `figmaOnly`, `figmaOnlyPrefixes` | Sets with no code component: `Toast`, device mockups, the `lucide/` icons |
-| `ignoreProperties` | Figma-only properties on one component, by code name |
+| `propertyAliases` | A Figma property → the prop it sets, where FIGMA-PARITY names them differently (`FAQ`'s `list` → `accordionVariant`, `Alert`'s `dismissible` → `onDismiss`) |
+| `ignoreProperties` | Figma properties no single prop answers to: derived state (`DataTable`'s `body`), item counts (`Metrics`' `fourth`), a part's presence (`SheetContent`'s `footer`), Figma-only conveniences |
+| `ignoreValues` | Variant values one side draws another way, by prop (`SheetContent.side`'s `start` and `end` are drawn as `left` and `right`) |
 
 Properties pair with props the way FIGMA-PARITY §5 names them: `helper-text` fills
 `helperText`, a BOOLEAN `helper` shows or hides it, `show-close` is `showClose`.
 TEXT and SLOT properties are content, and a BOOLEAN ending in a number (`show-4`)
 counts repeated items, so neither is reported as drift. What is reported is real:
-a variant value one side lacks, or a property no prop answers to.
+a variant value one side lacks, or a property no prop answers to. Each override
+records a mapping FIGMA-PARITY's property tables already give, so settle new drift
+in Figma or in code first, and add an override only for what the spec defines that
+way. An alias is also written as the prop's `figmaVariantMapping`, which is how
+`get_figma_frame` turns `list=bordered` into `accordionVariant="bordered"`.
+`figma:sync --check` reports none today.
 
 For the UI Organized library, the export is the only route. Over REST the file comes
 back as one JSON document larger than the 512 MB string Node can hold, so the plain
