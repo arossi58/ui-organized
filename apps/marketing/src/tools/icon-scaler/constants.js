@@ -1,6 +1,6 @@
 import iconLists from "./icon-lists.json";
 
-export const PRESET_SIZES = [12, 16, 20, 24, 32, 40, 48, 64];
+export const PRESET_SIZES = [12, 14, 16, 18, 20, 24, 32, 40, 48, 64];
 
 export const ICON_LIBRARIES = {
   lucide: {

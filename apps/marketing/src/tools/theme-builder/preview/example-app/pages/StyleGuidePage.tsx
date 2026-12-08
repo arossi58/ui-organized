@@ -357,7 +357,7 @@ function useGlyphs() {
   return all.filter((g, i) => all.findIndex((o) => o.component === g.component) === i);
 }
 
-const SIZE_STEPS = [12, 16, 20, 24, 32, 48];
+const SIZE_STEPS = [12, 14, 16, 18, 20, 24, 32, 48];
 
 function IconsSection() {
   const glyphs = useGlyphs();
