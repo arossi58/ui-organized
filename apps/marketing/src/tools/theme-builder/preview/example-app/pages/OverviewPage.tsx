@@ -480,7 +480,7 @@ export function OverviewPage() {
 
       {bannerOpen && (
         <Alert variant="info" title="Pod Max ships Tuesday, December 8" onDismiss={() => setBannerOpen(false)}>
-          214 pre-orders are waiting to go out. Priya needs final pick counts from the warehouse by Friday, December 4.
+          214 pre-orders are waiting to go out. Adriana needs final pick counts from the warehouse by Friday, December 4.
         </Alert>
       )}
 

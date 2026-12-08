@@ -177,7 +177,7 @@ function AppSidebar({ collapsed, onCollapsedChange }: { collapsed: boolean; onCo
 
 const NOTIFICATIONS = [
   { id: "n1", title: "Order #10482 is ready to ship", time: "4 min ago", icon: "orders" as const },
-  { id: "n2", title: "Amara Nwosu replied to ticket MW-2291", time: "22 min ago", icon: "chat" as const },
+  { id: "n2", title: "Livia Soprano replied to ticket MW-2291", time: "22 min ago", icon: "chat" as const },
   { id: "n3", title: "Soil Sensor is out of stock", time: "1 hr ago", icon: "warning" as const },
 ];
 

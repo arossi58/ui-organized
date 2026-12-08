@@ -49,7 +49,7 @@ export interface TicketMessage {
   format?: { bold?: boolean; italic?: boolean; list?: boolean };
 }
 
-/** A line in the thread for something the team did: "Jordan set priority to High". */
+/** A line in the thread for something the team did: "Carmela set priority to High". */
 export interface TicketEvent {
   type: "event";
   id: string;
@@ -84,7 +84,7 @@ export const TICKETS: Ticket[] = [
     channel: "Email",
     status: "open",
     priority: "high",
-    assignee: "jordan",
+    assignee: "carmela",
     labels: ["Pod 2", "Grow light"],
     unread: true,
     entries: [
@@ -97,25 +97,25 @@ export const TICKETS: Ticket[] = [
           "Hi there,",
           "My Pod 2's grow light stopped coming on yesterday evening. The pump still runs and the app says the light is scheduled from 06:00 to 22:00, but the arm stays dark. I've unplugged it for a few minutes and plugged it back in, with no luck.",
           "Photo attached. The basil is starting to lean towards the window!",
-          "Amara",
+          "Livia",
         ],
         attachments: [{ name: "pod2-dark-arm.jpg", size: 2_418_000 }],
       },
-      { type: "event", id: "e1", at: "2026-11-30T08:41", text: "Jordan Okafor set priority to High" },
+      { type: "event", id: "e1", at: "2026-11-30T08:41", text: "Carmela Soprano set priority to High" },
       {
         type: "message",
         id: "m2",
-        author: "jordan",
+        author: "carmela",
         at: "2026-11-30T08:52",
         body: [
-          "Hi Amara, sorry to hear the garden's gone dark, and thanks for the photo.",
+          "Hi Livia, sorry to hear the garden's gone dark, and thanks for the photo.",
           "Could you try a light reset for me? Hold the light button on the arm for ten seconds, until the ring blinks twice, then let go. If it still stays off, send me the serial number from the sticker under the base. It starts with MW2.",
         ],
       },
       {
         type: "message",
         id: "m3",
-        author: "hana",
+        author: "meadow",
         at: "2026-11-30T09:30",
         internal: true,
         body: [
@@ -143,7 +143,7 @@ export const TICKETS: Ticket[] = [
     channel: "Chat",
     status: "open",
     priority: "normal",
-    assignee: "hana",
+    assignee: "meadow",
     labels: ["Soil Sensor", "Bluetooth"],
     unread: true,
     entries: [
@@ -159,10 +159,10 @@ export const TICKETS: Ticket[] = [
       {
         type: "message",
         id: "m2",
-        author: "hana",
+        author: "meadow",
         at: "2026-11-30T10:06",
         body: [
-          "Hi Isabel, thanks for the detail, that helps. Since firmware 2.3 the sensor needs the app to have the Nearby devices permission on Android.",
+          "Hi Charmaine, thanks for the detail, that helps. Since firmware 2.3 the sensor needs the app to have the Nearby devices permission on Android.",
           "Could you open Settings, then Apps, Mossway, Permissions, and allow Nearby devices? Then pull down to refresh on the Devices tab.",
         ],
       },
@@ -199,7 +199,7 @@ export const TICKETS: Ticket[] = [
           "Hi Mossway,",
           "My Ceramic Planter was delivered this afternoon and the glaze is cracked right through on one side. The box looked fine from the outside, so I think it happened before it was packed.",
           "I've attached photos of the crack and the box. Could you send a replacement? I'd rather not post the broken one back.",
-          "Thanks, Grace",
+          "Thanks, Irina",
         ],
         attachments: [
           { name: "planter-crack-front.jpg", size: 3_204_000 },
@@ -217,7 +217,7 @@ export const TICKETS: Ticket[] = [
     channel: "Email",
     status: "pending",
     priority: "normal",
-    assignee: "riley",
+    assignee: "vinny",
     labels: ["Shipping"],
     unread: false,
     entries: [
@@ -233,14 +233,14 @@ export const TICKETS: Ticket[] = [
       {
         type: "message",
         id: "m2",
-        author: "riley",
+        author: "vinny",
         at: "2026-11-28T14:20",
         body: [
-          "Hi Maya, thanks for your patience. I've checked with the carrier and your parcel was held at the Austin depot over the holiday weekend. It's booked to go out for delivery on Tuesday 1 December, well before your parents arrive.",
+          "Hi Janice, thanks for your patience. I've checked with the carrier and your parcel was held at the Austin depot over the holiday weekend. It's booked to go out for delivery on Tuesday 1 December, well before your parents arrive.",
           "I'll keep this ticket open until it's with you.",
         ],
       },
-      { type: "event", id: "e1", at: "2026-11-28T14:21", text: "Riley Park set status to Pending" },
+      { type: "event", id: "e1", at: "2026-11-28T14:21", text: "Vinny Rossi set status to Pending" },
     ],
   },
   {
@@ -251,7 +251,7 @@ export const TICKETS: Ticket[] = [
     channel: "Email",
     status: "open",
     priority: "urgent",
-    assignee: "riley",
+    assignee: "vinny",
     labels: ["Billing"],
     unread: false,
     entries: [
@@ -268,14 +268,14 @@ export const TICKETS: Ticket[] = [
       {
         type: "message",
         id: "m2",
-        author: "riley",
+        author: "vinny",
         at: "2026-11-30T09:12",
         internal: true,
         body: [
-          "The first authorisation failed and the retry went through a minute later, so he's only been charged once. The order never picked up the second attempt. Priya, can you fix the payment status on #10473?",
+          "The first authorisation failed and the retry went through a minute later, so he's only been charged once. The order never picked up the second attempt. Adriana, can you fix the payment status on #10473?",
         ],
       },
-      { type: "event", id: "e1", at: "2026-11-30T09:13", text: "Riley Park set priority to Urgent" },
+      { type: "event", id: "e1", at: "2026-11-30T09:13", text: "Vinny Rossi set priority to Urgent" },
     ],
   },
   {
@@ -286,7 +286,7 @@ export const TICKETS: Ticket[] = [
     channel: "Chat",
     status: "open",
     priority: "normal",
-    assignee: "hana",
+    assignee: "meadow",
     labels: ["Grow Light Bar", "Firmware"],
     unread: false,
     entries: [
@@ -302,10 +302,10 @@ export const TICKETS: Ticket[] = [
       {
         type: "message",
         id: "m2",
-        author: "hana",
+        author: "meadow",
         at: "2026-11-27T18:30",
         body: [
-          "Hi Felix, that's a known issue with firmware 1.8 on the Light Bar, and 1.9 fixes it. It's rolling out this week, and you can install it now from the app: Devices, Grow Light Bar, then Check for updates.",
+          "Hi Corrado, that's a known issue with firmware 1.8 on the Light Bar, and 1.9 fixes it. It's rolling out this week, and you can install it now from the app: Devices, Grow Light Bar, then Check for updates.",
         ],
       },
       {
@@ -336,7 +336,7 @@ export const TICKETS: Ticket[] = [
         at: "2026-11-29T08:20",
         body: [
           "Hi, I'm moving house on Friday. Could you send order #10462 to my new address instead? It's 14 Brunswick Street, Fitzroy VIC 3065. I don't think it has shipped yet.",
-          "Thanks so much, Chloe",
+          "Thanks so much, Jennifer",
         ],
       },
     ],
@@ -348,7 +348,7 @@ export const TICKETS: Ticket[] = [
     channel: "Chat",
     status: "pending",
     priority: "low",
-    assignee: "jordan",
+    assignee: "carmela",
     labels: ["Seed pods"],
     unread: false,
     entries: [
@@ -364,10 +364,10 @@ export const TICKETS: Ticket[] = [
       {
         type: "message",
         id: "m2",
-        author: "jordan",
+        author: "carmela",
         at: "2026-11-26T14:02",
         body: [
-          "Hi Oliver, good question. The Pod 2 light is all the plants need, so the window doesn't matter. Basil, mint and chives are the easiest start: leave the light on the Herbs schedule, 16 hours a day, and you should see sprouts within a week.",
+          "Hi Artie, good question. The Pod 2 light is all the plants need, so the window doesn't matter. Basil, mint and chives are the easiest start: leave the light on the Herbs schedule, 16 hours a day, and you should see sprouts within a week.",
           "Let me know how they get on!",
         ],
       },
@@ -381,7 +381,7 @@ export const TICKETS: Ticket[] = [
     channel: "Email",
     status: "solved",
     priority: "normal",
-    assignee: "priya",
+    assignee: "adriana",
     labels: ["Billing", "Wholesale"],
     unread: false,
     entries: [
@@ -397,10 +397,10 @@ export const TICKETS: Ticket[] = [
       {
         type: "message",
         id: "m2",
-        author: "priya",
+        author: "adriana",
         at: "2026-11-28T11:45",
         body: [
-          "Buongiorno Sofia, here's the invoice for order #10478 with your VAT number on it. Enjoy the Pods, and do send us a photo of them in the café!",
+          "Buongiorno Rosalie, here's the invoice for order #10478 with your VAT number on it. Enjoy the Pods, and do send us a photo of them in the café!",
         ],
         attachments: [{ name: "invoice-10478.pdf", size: 184_000 }],
       },
@@ -411,7 +411,7 @@ export const TICKETS: Ticket[] = [
         at: "2026-11-28T12:02",
         body: ["Perfetto, grazie mille!"],
       },
-      { type: "event", id: "e1", at: "2026-11-28T12:10", text: "Priya Raman set status to Solved" },
+      { type: "event", id: "e1", at: "2026-11-28T12:10", text: "Adriana La Cerva set status to Solved" },
     ],
   },
   {
@@ -422,7 +422,7 @@ export const TICKETS: Ticket[] = [
     channel: "Email",
     status: "solved",
     priority: "low",
-    assignee: "jordan",
+    assignee: "carmela",
     labels: ["Accessories"],
     unread: false,
     entries: [
@@ -438,13 +438,13 @@ export const TICKETS: Ticket[] = [
       {
         type: "message",
         id: "m2",
-        author: "jordan",
+        author: "carmela",
         at: "2026-11-28T08:30",
         body: [
-          "Sorry about that, Ethan. A pack of screws goes in the post today and should be with you by Wednesday. They're standard 5 × 50 mm wood screws, if you'd rather not wait.",
+          "Sorry about that, Tony. A pack of screws goes in the post today and should be with you by Wednesday. They're standard 5 × 50 mm wood screws, if you'd rather not wait.",
         ],
       },
-      { type: "event", id: "e1", at: "2026-11-28T08:31", text: "Jordan Okafor set status to Solved" },
+      { type: "event", id: "e1", at: "2026-11-28T08:31", text: "Carmela Soprano set status to Solved" },
     ],
   },
   {
@@ -455,7 +455,7 @@ export const TICKETS: Ticket[] = [
     channel: "Email",
     status: "solved",
     priority: "normal",
-    assignee: "priya",
+    assignee: "adriana",
     labels: ["Refund", "Pod 2"],
     unread: false,
     entries: [
@@ -471,13 +471,13 @@ export const TICKETS: Ticket[] = [
       {
         type: "message",
         id: "m2",
-        author: "priya",
+        author: "adriana",
         at: "2026-11-30T09:05",
         body: [
-          "Hi Daniel, the parcel had already left our warehouse, so I've asked the carrier to bring it back to us and refunded the full $378 to your card today. Banks usually take three to five working days to show it.",
+          "Hi Bobby, the parcel had already left our warehouse, so I've asked the carrier to bring it back to us and refunded the full $378 to your card today. Banks usually take three to five working days to show it.",
         ],
       },
-      { type: "event", id: "e1", at: "2026-11-30T09:06", text: "Priya Raman set status to Solved" },
+      { type: "event", id: "e1", at: "2026-11-30T09:06", text: "Adriana La Cerva set status to Solved" },
     ],
   },
 ];
