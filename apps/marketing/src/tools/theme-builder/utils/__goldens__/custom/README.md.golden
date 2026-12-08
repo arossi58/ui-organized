@@ -93,7 +93,7 @@ not load them**. Add these to your document `<head>`:
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;600;700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap">
 ```
 
 Without them the theme's sizes, weights and leading render in whatever fallback
@@ -106,7 +106,7 @@ self-hosting a matter of editing generated output after every re-export.
 `fonts.ts` carries the same list as data if you'd rather generate the tags at
 build time, or self-host the files and ignore these entirely.
 
-> **Note:** Oswald does not ship weight 300. The browser will synthesise that rather than load a real face, which usually reads heavier and looser than the genuine cut.
+> **Note:** Oswald does not ship weights 300 and 400. The browser will synthesise that rather than load a real face, which usually reads heavier and looser than the genuine cut.
 
 > **Watch the cascade:** any `--type-font-*` declaration in a stylesheet imported
 > *after* `theme.css` silently overrides these families. Loading the font does not

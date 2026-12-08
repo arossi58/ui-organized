@@ -32,7 +32,7 @@ describe("canonical typography exports", () => {
   it("exposes fonts and weights", () => {
     expect(typeFontTokens.heading).toBe("Inter");
     expect(typeFontTokens.body).toBe("Inter");
-    expect(typeWeightTokens.body).toEqual({ default: 400, emphasis: 500, strong: 600, heavy: 700 });
-    expect(typeWeightTokens.heading).toEqual({ default: 400, emphasis: 500, strong: 600, heavy: 700 });
+    expect(typeWeightTokens.body).toEqual({ default: 500, emphasis: 600, strong: 700, heavy: 800 });
+    expect(typeWeightTokens.heading).toEqual({ default: 500, emphasis: 600, strong: 700, heavy: 800 });
   });
 });

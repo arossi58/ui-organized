@@ -50,25 +50,25 @@
             700
           ],
           "available": [
-            400,
             500,
             600,
-            700
+            700,
+            800
           ]
         },
         "body": {
           "family": "Inter",
           "weights": [
-            400,
             500,
             600,
-            700
+            700,
+            800
           ],
           "available": [
-            400,
             500,
             600,
-            700
+            700,
+            800
           ]
         }
       }
@@ -3030,19 +3030,19 @@
       },
       "body-default": {
         "$type": "fontWeight",
-        "$value": 400
+        "$value": 500
       },
       "body-emphasis": {
         "$type": "fontWeight",
-        "$value": 500
+        "$value": 600
       },
       "body-strong": {
         "$type": "fontWeight",
-        "$value": 600
+        "$value": 700
       },
       "body-heavy": {
         "$type": "fontWeight",
-        "$value": 700
+        "$value": 800
       }
     },
     "size": {

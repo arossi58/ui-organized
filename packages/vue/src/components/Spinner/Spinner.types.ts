@@ -1,6 +1,6 @@
 export interface SpinnerProps {
   /**
-   * Edge length. sm, md and lg are 16, 20 and 24 px, the same as a control's
+   * Edge length. sm, md and lg are 14, 16 and 18 px, the same as a control's
    * icon at that size; xl is 40 px, for a region loading on its own.
    * Defaults to 'md'.
    */
