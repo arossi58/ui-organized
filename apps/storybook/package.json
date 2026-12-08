@@ -10,7 +10,7 @@
     "test:interaction": "PLAYWRIGHT_JSON_OUTPUT_NAME=../../.quality/interaction.json playwright test --project=interaction-chromium --project=interaction-firefox --project=interaction-webkit --reporter=json,list ${QUALITY_COMPONENTS:+--pass-with-no-tests}",
     "test:a11y": "PLAYWRIGHT_JSON_OUTPUT_NAME=../../.quality/a11y.json playwright test --project=a11y-chromium --project=a11y-firefox --project=a11y-webkit --reporter=json,list ${QUALITY_COMPONENTS:+--pass-with-no-tests}",
     "test:browsers": "PLAYWRIGHT_JSON_OUTPUT_NAME=../../.quality/browsers.json playwright test --project=smoke-firefox --project=smoke-webkit --reporter=json,list ${QUALITY_COMPONENTS:+--pass-with-no-tests}",
-    "test:visual:update": "playwright test --project=visual --update-snapshots",
+    "test:visual:update": "playwright test --project=visual --update-snapshots=all",
     "test:visual:docker": "node ../../scripts/quality/visual-docker.mjs"
   },
   "dependencies": {
