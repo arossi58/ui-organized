@@ -87,7 +87,7 @@ export const Sizes: Story = {
     docs: {
       source: {
         code: `
-{[12, 16, 20, 24, 32, 40, 48].map((size) => (
+{[12, 14, 16, 18, 20, 24, 32, 40, 48].map((size) => (
   <Icon key={size} name="star" size={size} />
 ))}
 `.trim(),
@@ -96,7 +96,7 @@ export const Sizes: Story = {
   },
   render: () => (
     <div style={{ display: "flex", alignItems: "center", gap: "24px" }}>
-      {[12, 16, 20, 24, 32, 40, 48].map((size) => (
+      {[12, 14, 16, 18, 20, 24, 32, 40, 48].map((size) => (
         <div key={size} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
           <Icon name="star" size={size} />
           <span style={{ fontSize: "11px", color: "var(--color-content-tertiary)" }}>{size}px</span>

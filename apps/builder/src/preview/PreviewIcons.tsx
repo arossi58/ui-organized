@@ -38,7 +38,7 @@ function nativeLabel(library: IconLibrary, component: ComponentType<any>): strin
   return exportName ? toNativeName(library, exportName) : "";
 }
 
-const SIZE_STEPS = [12, 16, 20, 24, 32, 40, 48, 64];
+const SIZE_STEPS = [12, 14, 16, 18, 20, 24, 32, 40, 48, 64];
 
 export function PreviewIcons() {
   const glyphs = useGlyphs();
