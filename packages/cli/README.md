@@ -73,7 +73,9 @@ by its own attribute, on `<html>` or on any element for that part of the page:
 ```
 
 A group without the attribute takes its default, or follows a media query such as
-`(prefers-color-scheme: dark)` when the theme gives one. `uiorg theme` lists a
+`(prefers-color-scheme: dark)` when the theme gives one. A brand can come in only
+some colour modes; asked for one it lacks, it shows its nearest, so Globex in
+Light only answers `data-theme="dark"` with its Light. `uiorg theme` lists a
 theme's modes as it applies it, and prints the attributes in its next steps.
 
 ### Choosing modes
@@ -86,7 +88,8 @@ uiorg theme acme-globex-theme --default brand:globex,theme:dark
 
 `--modes` keeps the modes it names. A group it doesn't name keeps all of them, and
 a group left with one mode is folded away: its values become the theme's, so
-`--modes brand:acme` gives a plain Light/Dark theme. `--default` chooses the mode a
+`--modes brand:acme` gives a plain Light/Dark theme, and `--modes brand:globex`
+for a brand in Light only gives a Light theme. `--default` chooses the mode a
 page gets without the attribute. A mode id only one group has needs no `group:`;
 one two groups share has to say which.
 

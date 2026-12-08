@@ -86,7 +86,8 @@ part of the page:
 
 The plugin builds them all into one stylesheet. `:root` gets every group's
 default mode, and a mode with a media query, such as `(prefers-contrast: more)`,
-applies when the page sets no attribute for its group. To start pages in other
+applies when the page sets no attribute for its group. A brand that comes in
+only some colour modes answers the others with its nearest one. To start pages in other
 modes, name them:
 
 ```ts

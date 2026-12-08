@@ -43,7 +43,7 @@ export function missingPerCombination(
   return gaps;
 }
 
-/** How many combinations of modes the theme has. */
+/** How many combinations of modes the theme has: those its brands don't come in aren't counted. */
 export function combinationCount(model: ThemeModel): number {
-  return model.groups.reduce((n, g) => n * g.modes.length, 1);
+  return combinations(model.groups).length;
 }

@@ -27,6 +27,7 @@ import {
   nestByDeps,
   readDocumentModes,
   readThemeDocument,
+  restrictingGroups,
   withModes,
   type ModeGroup,
   type Selection,
@@ -142,6 +143,74 @@ function metaGroups(meta: Snapshot["meta"], warnings: string[]) {
     );
     return { $description, $extensions, groups: implicitV1Groups("light"), tokenModes: undefined };
   }
+}
+
+/**
+ * Each mode's colour modes, as the file has them. Figma lists only the
+ * combinations a brand has, so a collection that varies by colour mode says
+ * which colour modes each mode of its other groups comes in: a brand with no
+ * Dark there comes in Light only, and one a designer gave a Dark comes in Dark
+ * too. A mode keeps what every such collection agrees on. Modes
+ * no such collection covers keep the theme's lists. The default mode keeps the
+ * default colour mode, so the default combination stays one; a gap there is
+ * the completeness check's to report.
+ */
+function withColorModesFromFile(
+  groups: readonly ModeGroup[],
+  present: ReadonlyMap<string, string[]>,
+  collections: Iterable<{ deps: string[]; modes: Map<string, string> }>,
+  warnings: string[],
+): ModeGroup[] {
+  const colorIds = present.get(COLOR_GROUP_ID) ?? [];
+  const color = groups.find((g) => g.id === COLOR_GROUP_ID);
+  if (!color || !colorIds.length) return [...groups];
+  const colorDefault = colorIds.includes(color.default) ? color.default : colorIds[0]!;
+  const seen = new Map<string, Set<string>>(); // `${group}\u0000${mode}` → colour modes
+  for (const m of collections) {
+    const ci = m.deps.indexOf(COLOR_GROUP_ID);
+    if (ci < 0) continue;
+    // A mode comes in each colour mode it has in any combination here: Globex
+    // with a Dark beside Mobile but not beside Default still comes in Dark.
+    const here = new Map<string, Set<string>>();
+    for (const key of m.modes.keys()) {
+      const parts = key.split("|");
+      m.deps.forEach((other, oi) => {
+        if (oi === ci) return;
+        const k = `${other}\u0000${parts[oi]}`;
+        if (!here.has(k)) here.set(k, new Set());
+        here.get(k)!.add(parts[ci]!);
+      });
+    }
+    for (const [k, set] of here) {
+      const before = seen.get(k);
+      seen.set(k, before ? new Set([...before].filter((c) => set.has(c))) : set);
+    }
+  }
+  const name = (id: string) => color.modes.find((m) => m.id === id)?.name ?? id;
+  return groups.map((g) => {
+    if (g.id === COLOR_GROUP_ID) return g;
+    return {
+      ...g,
+      modes: g.modes.map((mode) => {
+        const had = colorIds.filter((c) => !mode.colorModes || mode.colorModes.includes(c));
+        const inFile = seen.get(`${g.id}\u0000${mode.id}`);
+        let list = inFile ? colorIds.filter((c) => inFile.has(c)) : had;
+        // None left: the completeness check below drops the mode, and says so.
+        if (!list.length) list = had;
+        if (mode.id === g.default && !list.includes(colorDefault)) {
+          list = colorIds.filter((c) => c === colorDefault || list.includes(c));
+        }
+        const lost = had.filter((c) => !list.includes(c));
+        if (lost.length && present.get(g.id)?.includes(mode.id)) {
+          warnings.push(
+            `${mode.name} has no ${lost.map(name).join(" or ")} mode in Figma, so it's exported without ${lost.length === 1 ? "it" : "them"}.`,
+          );
+        }
+        const { colorModes: _, ...rest } = mode;
+        return list.length < colorIds.length ? { ...rest, colorModes: list } : rest;
+      }),
+    };
+  });
 }
 
 export function exportModel(snapshot: Snapshot): ExportModel {
@@ -305,6 +374,7 @@ export function exportModel(snapshot: Snapshot): ExportModel {
     for (const mode of group.modes) if (!modes.includes(mode.id)) notEverywhere(group, mode.id);
     present.set(group.id, modes);
   }
+  groups = withColorModesFromFile(groups, present, mapped.values(), warnings);
   const missing = (m: Mapped) =>
     combinations(
       groups.map((g) => ({
@@ -336,9 +406,18 @@ export function exportModel(snapshot: Snapshot): ExportModel {
     }
     if (!dropped) break;
   }
+  const keptColor = present.get(COLOR_GROUP_ID) ?? [];
   groups = groups.map((g) => {
     const keep = present.get(g.id)!;
-    const modes = g.modes.filter((m) => keep.includes(m.id));
+    const modes = g.modes
+      .filter((m) => keep.includes(m.id))
+      .map((m) => {
+        // A colour mode dropped above leaves the lists that named it.
+        if (!m.colorModes) return m;
+        const { colorModes, ...rest } = m;
+        const left = keptColor.filter((id) => colorModes.includes(id));
+        return left.length && left.length < keptColor.length ? { ...rest, colorModes: left } : rest;
+      });
     if (!modes.length) return g;
     if (!keep.includes(g.default)) {
       warnings.push(
@@ -457,6 +536,13 @@ export function exportModel(snapshot: Snapshot): ExportModel {
       });
     let deps = m.deps.filter((id) => varies(id) || meta.tokenModes?.[category]?.includes(id));
     if (category === "color" && !deps.includes(COLOR_GROUP_ID)) deps = [...deps, COLOR_GROUP_ID];
+    // A category that varies by colour mode varies by a brand that lacks one,
+    // even from a collection that doesn't: `keyFor` reads only the
+    // collection's own groups, so each brand repeats the same values.
+    if (deps.includes(COLOR_GROUP_ID)) {
+      const restricting = restrictingGroups(groups).map((g) => g.id);
+      deps = [...deps, ...restricting.filter((id) => !deps.includes(id))];
+    }
     if (category === "dimension" && deps.length) {
       warnings.push(
         "The layout constants (dimension/…) can't vary by mode; exported the default mode's.",

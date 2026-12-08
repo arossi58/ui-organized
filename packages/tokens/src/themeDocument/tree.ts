@@ -14,7 +14,7 @@
  */
 
 import { isGroup, type Group } from "./dtcg.js";
-import { findGroup, type ModeGroup, type Selection } from "./model.js";
+import { findGroup, isAvailable, type ModeGroup, type Selection } from "./model.js";
 
 /** The node at `path` under `root`, or `undefined`. */
 export function subtreeAt(root: unknown, path: readonly string[]): unknown {
@@ -30,23 +30,27 @@ export function nestingPath(groupIds: readonly string[], selection: Selection): 
 
 /**
  * Build a tree nested by `groupIds`, in mode order, from one subtree per
- * combination. With no groups it is the single subtree itself.
+ * combination. With no groups it is the single subtree itself. A combination
+ * a mode doesn't come in (see `Mode.colorModes`) gets no subtree.
  */
 export function nestByDeps(
   groups: readonly ModeGroup[],
   groupIds: readonly string[],
   subtreeFor: (selection: Selection) => Group,
 ): Group {
-  const build = (depth: number, selection: Selection): Group => {
-    if (depth === groupIds.length) return subtreeFor(selection);
+  const build = (depth: number, selection: Selection): Group | undefined => {
+    if (depth === groupIds.length) {
+      return isAvailable(groups, selection) ? subtreeFor(selection) : undefined;
+    }
     const id = groupIds[depth]!;
     const group = findGroup(groups, id);
     if (!group) throw new Error(`unknown mode group "${id}"`);
     const out: Group = {};
     for (const mode of group.modes) {
-      out[mode.id] = build(depth + 1, { ...selection, [id]: mode.id });
+      const node = build(depth + 1, { ...selection, [id]: mode.id });
+      if (node) out[mode.id] = node;
     }
-    return out;
+    return depth && !Object.keys(out).length ? undefined : out;
   };
-  return build(0, {});
+  return build(0, {}) ?? {};
 }

@@ -630,6 +630,11 @@ export function ThemingPage() {
           </p>
           <CodeBlock code={MODE_ATTRS} language="html" />
           <p>
+            A brand needn&rsquo;t come in every color mode. One made for Light alone has no Dark
+            combination in <code>theme.json</code> or in Figma, and a page that asks for it
+            anyway gets that brand&rsquo;s Light, so nothing on the page breaks.
+          </p>
+          <p>
             A group the page gives no attribute takes its default, or a mode whose media query
             matches: <code>(prefers-color-scheme: dark)</code> for Dark,{" "}
             <code>(prefers-contrast: more)</code> for High contrast,{" "}
@@ -639,12 +644,16 @@ export function ThemingPage() {
 
           <h3 className={styles.sectionSub}>Making one</h3>
           <p>
-            In the <Link to="/tools/theme-builder">Theme Builder</Link>, open{" "}
-            <strong>Modes</strong> beside the Editing menu. Add a Brand, Density or Custom group,
-            or high contrast to Color. Pick a mode under <strong>Editing</strong> and the panels
-            change that mode alone; whatever you leave alone, it keeps from the base. The
-            preview has a picker per group. In the Color panel, <strong>Add as a brand</strong>{" "}
-            turns another exported <code>theme.json</code> into a brand of this one.
+            In the <Link to="/tools/theme-builder">Theme Builder</Link>, the top of the sidebar
+            shows the brand and color mode you are looking at, the density if your theme has
+            one, and an eye that switches to high contrast where the brand has it. Pick another
+            brand and the panels change that brand alone; whatever you leave alone, it keeps from
+            the base. The pencil opens the <strong>Themes</strong> page. There the plus beside
+            Color adds a brand, and each brand has switches for Light, Dark and high contrast;
+            the plus beside Density adds a density mode with its own attribute value. Any mode
+            but a default can follow a media query. In the Color panel,{" "}
+            <strong>Add as a brand</strong> turns another exported <code>theme.json</code> into a
+            brand of this one.
           </p>
           <p>
             Already have a theme per brand? The CLI merges the exports, and can apply fewer
@@ -797,7 +806,9 @@ export function ThemingPage() {
           </p>
           <p>
             A theme with more modes gets a Figma mode for every combination a collection varies
-            by: <code>Acme · Light</code>, <code>Globex · Dark</code>. Figma limits the modes a
+            by: <code>Acme · Light</code>, <code>Globex · Dark</code>. A brand made for Light
+            alone gets no <code>Globex · Dark</code>, and deleting a brand&rsquo;s Dark mode in
+            Figma exports that brand in Light only. Figma limits the modes a
             collection can have on some plans, so the plugin imports the default first, says
             which modes it skipped, and can import only the modes you pick.
           </p>

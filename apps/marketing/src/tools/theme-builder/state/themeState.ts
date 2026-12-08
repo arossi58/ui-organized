@@ -19,6 +19,7 @@ import {
   BUILDER_INPUT_KEYS,
   COLOR_GROUP_ID,
   TOKEN_CATEGORIES,
+  canonicalGroups,
   colorModeForScheme,
   defaultSelection,
   diffInputs,
@@ -30,6 +31,7 @@ import {
   readDocumentModes,
   readThemeDocument,
   rebaseModes,
+  resolveSelection,
   subtreeAt,
   withColorDefault,
   type BuilderInputKey,
@@ -42,6 +44,15 @@ import {
 import { pickAccessibleShade } from "../utils/accessibleShades";
 import { buildThemeTokens } from "../utils/buildConfig";
 import { diffThemeTokens, type ReplacedValue } from "../utils/themeDiff";
+import { editScopeFor } from "./themes";
+import {
+  brandColorModes,
+  brandGroup,
+  normalizeModes,
+  withBrandColors,
+  withColorMedia,
+  type BrandColors,
+} from "./colorModes";
 import {
   THEME_INPUT_KEYS,
   TYPE_STEP_INPUTS,
@@ -143,7 +154,7 @@ export interface EditScope {
   mode: string;
 }
 
-/** The kinds of group the Modes panel adds; the colour group is always there. */
+/** The kinds of group a preset adds; the colour group is always there. */
 export type ModeGroupPreset = "brand" | "density" | "custom";
 
 /** A mode to add: a colour mode needs its scheme, and may ask for high contrast. */
@@ -300,6 +311,38 @@ export interface BuilderState {
   preview: PreviewTheme;
   setEditScope: (scope: EditScope | null) => void;
   setPreviewSelection: (selection: Selection) => void;
+  /**
+   * Show some modes, and edit what they are made of: the header's menus. A
+   * mode picked outside the colour group becomes what the panels edit (its
+   * group's default, the base); a colour mode alone only changes the preview.
+   * A combination a brand doesn't come in shows its nearest.
+   */
+  switchTheme: (selection: Selection) => void;
+  /**
+   * Add a brand, making the Brand group if there is none, and switch to it.
+   * Returns where it went.
+   */
+  addBrand: () => EditScope;
+  /**
+   * Add a density mode, making the Density group if there is none. Returns
+   * where it went.
+   */
+  addDensity: () => EditScope;
+  /**
+   * Set which colour modes a brand comes in: a mode of the brand group, or
+   * the theme itself when there is none. A brand keeps Light or Dark.
+   */
+  setBrandColors: (brand: string | undefined, colors: BrandColors) => void;
+  /**
+   * Rename a brand. Its attribute value follows the name (`data-brand="globex"`
+   * for Globex); the default brand keeps its own.
+   */
+  renameBrand: (brand: string, name: string) => void;
+  /**
+   * Remove a mode that isn't its group's default. A group left with one mode
+   * goes, its default staying as the base.
+   */
+  deleteMode: (group: string, mode: string) => void;
   /** Add a group from a preset, before the colour group. Returns its id. */
   addModeGroup: (preset: ModeGroupPreset) => string;
   /** Remove a group and its modes' overrides. The colour group stays. */
@@ -469,6 +512,19 @@ export function modeSlug(name: string, taken: readonly string[], fallback = "mod
 }
 
 /**
+ * A new mode's name when it isn't given one: "Brand 1", "Density 3". It counts
+ * the group's modes (a brand group's default is the theme itself, so brands
+ * start at 1) and skips any number a mode is already called, so deleting
+ * Brand 1 and adding a brand doesn't make a second "Brand 3".
+ */
+function nextModeName(group: ModeGroup): string {
+  const taken = new Set(group.modes.map((m) => m.name.trim()));
+  let n = group.kind === "brand" ? group.modes.length : group.modes.length + 1;
+  while (taken.has(`${group.name} ${n}`)) n++;
+  return `${group.name} ${n}`;
+}
+
+/**
  * The Light/Dark/System setting a colour group amounts to, for the Light/Dark
  * export and the stylesheet header: its default's scheme, or System when a
  * light default has a dark mode that follows the OS.
@@ -505,17 +561,21 @@ function mapGroup(
  */
 function regroup(
   state: BuilderState,
-  modeGroups: ModeGroup[],
+  changed: ModeGroup[],
   base: ThemeInputs = state.base,
 ): Partial<BuilderState> {
+  const modeGroups = normalizeModes(changed);
   const scope = state.editScope;
   const group = scope && findGroup(modeGroups, scope.group);
   const editScope = scope && group && findMode(group, scope.mode) ? scope : null;
-  const previewSelection = Object.fromEntries(
-    modeGroups.map((g) => {
-      const picked = state.previewSelection[g.id];
-      return [g.id, picked && findMode(g, picked) ? picked : g.default];
-    }),
+  const previewSelection = resolveSelection(
+    modeGroups,
+    Object.fromEntries(
+      modeGroups.map((g) => {
+        const picked = state.previewSelection[g.id];
+        return [g.id, picked && findMode(g, picked) ? picked : g.default];
+      }),
+    ),
   );
   return {
     exportDefaultMode: exportDefaultFor(modeGroups, state.exportDefaultMode),
@@ -782,10 +842,20 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
   setThemeName: (name) => set(() => ({ themeName: name })),
 
   setExportDefaultMode: (mode) =>
-    set((state) => ({
-      exportDefaultMode: mode,
-      ...withModeFields(state, { modeGroups: withColorDefault(state.modeGroups, mode) }),
-    })),
+    set((state) => {
+      // The default brand has to come in the scheme a page starts in.
+      const scheme = mode === "dark" ? "dark" : "light";
+      if (!brandColorModes(state.modeGroups).some((m) => m.scheme === scheme)) return {};
+      return {
+        exportDefaultMode: mode,
+        ...withModeFields(state, {
+          modeGroups: withColorMedia(
+            withColorDefault(state.modeGroups, mode),
+            mode === "system",
+          ),
+        }),
+      };
+    }),
   setPreviewMode: (mode) =>
     set((state) =>
       withModeFields(state, {
@@ -804,19 +874,79 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
     set((state) =>
       withModeFields(state, { previewSelection: { ...state.previewSelection, ...selection } }),
     ),
+  switchTheme: (selection) =>
+    set((state) => {
+      const previewSelection = resolveSelection(state.modeGroups, {
+        ...state.previewSelection,
+        ...selection,
+      });
+      // The group just picked from, if any outside the colour group.
+      const focus = canonicalGroups(state.modeGroups).find(
+        (g) => g.id !== COLOR_GROUP_ID && g.id in selection,
+      );
+      let editScope = state.editScope;
+      if (focus) {
+        const mode = previewSelection[focus.id];
+        editScope =
+          mode && mode !== focus.default
+            ? { group: focus.id, mode }
+            : editScopeFor(state.modeGroups, previewSelection);
+      }
+      return withModeFields(state, { previewSelection, editScope });
+    }),
+  addBrand: () => {
+    const brands = get().modeGroups.find((g) => g.kind === "brand");
+    let scope: EditScope;
+    if (brands) {
+      scope = { group: brands.id, mode: get().addMode(brands.id) };
+    } else {
+      // The preset makes the theme itself the first brand and a second to change.
+      const group = get().addModeGroup("brand");
+      const added = findGroup(get().modeGroups, group)!;
+      scope = { group, mode: added.modes.find((m) => m.id !== added.default)!.id };
+    }
+    get().switchTheme({ [scope.group]: scope.mode });
+    return scope;
+  },
+
+  addDensity: () => {
+    const density = get().modeGroups.find((g) => g.kind === "density");
+    if (density) return { group: density.id, mode: get().addMode(density.id) };
+    const group = get().addModeGroup("density");
+    const added = findGroup(get().modeGroups, group)!;
+    return { group, mode: added.modes.find((m) => m.id !== added.default)!.id };
+  },
+
+  setBrandColors: (brand, colors) =>
+    set((state) =>
+      regroup(
+        state,
+        withBrandColors(state.modeGroups, brand, colors, state.exportDefaultMode === "system"),
+      ),
+    ),
+
+  renameBrand: (brand, name) => {
+    const brands = brandGroup(get().modeGroups);
+    if (!brands || !findMode(brands, brand)) return;
+    get().renameMode(brands.id, brand, name);
+    if (brand === brands.default || !name.trim()) return;
+    const taken = brands.modes.filter((m) => m.id !== brand).map((m) => m.id);
+    get().setModeId(brands.id, brand, modeSlug(name, taken, "brand"));
+  },
+
+  deleteMode: (group, mode) => get().removeMode(group, mode),
 
   addModeGroup: (preset) => {
     const state = get();
     const taken = state.modeGroups.map((g) => g.id);
-    const themeName = state.themeName.trim() || "My Theme";
     const spec: Record<ModeGroupPreset, { name: string; kind: ModeGroupKind; modes: Mode[] }> = {
-      // The theme as it is, and a second brand to make different.
+      // The theme as it is, and a brand to make different.
       brand: {
         name: "Brand",
         kind: "brand",
         modes: [
-          { id: modeSlug(themeName, [], "default"), name: themeName },
-          { id: "brand-2", name: "Brand 2" },
+          { id: "default", name: "Default" },
+          { id: "brand-1", name: "Brand 1" },
         ],
       },
       // Roomier spacing where the pointer is a finger.
@@ -867,7 +997,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
     const color = group === COLOR_GROUP_ID;
     const fallback = color
       ? `${mode.scheme === "dark" ? "Dark" : "Light"}${mode.contrast === "high" ? " high contrast" : ""}`
-      : `${target.name} ${target.modes.length + 1}`;
+      : nextModeName(target);
     const name = mode.name?.trim() || fallback;
     const id = modeSlug(name, target.modes.map((m) => m.id));
     const next: Mode = {
@@ -1014,7 +1144,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       }));
     }
     const group = findGroup(modeGroups, groupId)!;
-    const name = target.name?.trim() || fileName || `${group.name} ${group.modes.length + 1}`;
+    const name = target.name?.trim() || fileName || nextModeName(group);
     const id = modeSlug(name, group.modes.map((m) => m.id));
     const mode = withOverrides({ id, name }, overrides);
     set((s) => regroup(s, mapGroup(modeGroups, groupId, (g) => ({ ...g, modes: [...g.modes, mode] }))));

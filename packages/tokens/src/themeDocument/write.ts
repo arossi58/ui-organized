@@ -28,6 +28,7 @@ export function serializeGroup(group: ModeGroup): Group {
       ...(m.scheme ? { scheme: m.scheme } : {}),
       ...(m.scheme ? { contrast: m.contrast ?? "standard" } : {}),
       ...(m.media ? { media: m.media } : {}),
+      ...(m.colorModes ? { colorModes: [...m.colorModes] } : {}),
       ...(m.overrides && Object.keys(m.overrides).length ? { overrides: m.overrides } : {}),
     })),
   };

@@ -68,6 +68,21 @@ nothing leaves the document (`networkAccess: none`).
   result loads back into the theme builder via its *Import Theme* control.
 - **Error handling** → invalid JSON and non-theme JSON both show the failure
   banner, not a crash.
+- **A theme with modes**: make one in the theme builder. On its Themes page, + in
+  Color adds Brand 1; give the Default card "Include high contrast", turn Brand 1's
+  Dark off and give it its own brand colour; + in Density adds Mobile. Export it.
+  - The import picker lists each group's modes, with the Figma modes each
+    collection would get; unticking a mode lowers the counts.
+  - Semantic gets a mode per combination the theme has (`Default · Light`,
+    `Brand 1 · Light`, the high-contrast ones) and **no `Brand 1 · Dark`**. Scale
+    gets Default and Mobile.
+  - Re-import: no duplicate modes, and a frame pinned to a mode stays pinned.
+  - Export → load the result in the builder's *Import Theme*: the same brands,
+    switches (Brand 1 Light only) and Mobile.
+  - Delete a brand's Dark mode in Semantic and export: a warning says the brand
+    exports without Dark, and the theme.json reads back in the builder.
+  - On a plan with a mode limit, the import adds modes up to it, default first,
+    and lists what it skipped.
 - Third-party notices: see [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
 
 ## 7. Submit 🖐

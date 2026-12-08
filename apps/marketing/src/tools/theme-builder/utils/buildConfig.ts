@@ -535,7 +535,11 @@ export function figmaCollectionModes(
     return {
       name,
       groups: varying.map((g) => g.name),
-      count: varying.reduce((n, g) => n * g.modes.length, 1),
+      // A brand in only some colour modes has no Figma mode for the others.
+      count: combinations(
+        groups,
+        varying.map((g) => g.id),
+      ).length,
     };
   });
 }
@@ -555,16 +559,26 @@ function modesReadme(state: BuilderState): string {
   const { html, js } = modeSwitchSnippet(groups);
   const rows = groups.map((g) => {
     const modes = g.modes.map((m) => {
-      const extra = [m.id === g.default ? "default" : "", m.media ? `follows \`${m.media}\`` : ""]
+      const extra = [
+        m.id === g.default ? "default" : "",
+        m.media ? `follows \`${m.media}\`` : "",
+        m.colorModes ? `only in ${m.colorModes.map((id) => `\`${id}\``).join(", ")}` : "",
+      ]
         .filter(Boolean)
         .join(", ");
       return `\`${m.id}\` (${m.name}${extra ? `, ${extra}` : ""})`;
     });
     return `- **${g.name}**, \`data-${g.id}\`: ${modes.join(", ")}`;
   });
+  const sparse = groups.some((g) => g.modes.some((m) => m.colorModes));
   return `Each mode group has its own attribute, and they combine: any mode of one
 group with any mode of another. A mode with a media query is the one a page gets
-when it sets no attribute for that group and the query matches.
+when it sets no attribute for that group and the query matches.${
+    sparse
+      ? ` A mode marked "only in" comes in those colour modes alone; asked for in
+another, a page shows its nearest one, so Dark on a light-only brand shows Light.`
+      : ""
+  }
 
 ${rows.join("\n")}
 

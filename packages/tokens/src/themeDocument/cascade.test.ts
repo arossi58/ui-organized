@@ -404,6 +404,27 @@ describe("the multi-group cascade", () => {
     check(model, 120, 3);
   });
 
+  it("gives a brand asked for in a colour mode it lacks its nearest, wherever it's set", () => {
+    const restricted = (g: ModeGroup, id: string, colorModes: string[]): ModeGroup => ({
+      ...g,
+      modes: g.modes.map((m) => (m.id === id ? { ...m, colorModes } : m)),
+    });
+    const model = probeModel(
+      [
+        restricted(brand("(min-width: 1000px)"), "globex", ["dark", "hc"]),
+        restricted(density, "mobile", ["light", "dark"]),
+        color(true),
+      ],
+      {
+        color: ["brand", "density", "theme"],
+        spacing: ["density"],
+        component: ["brand", "density", "theme"],
+      },
+    );
+    expect(Object.keys(model.vars.color)).not.toContain("globex|default|light");
+    check(model, 160, 4);
+  });
+
   it("matches no block for an element that sets none of a set's attributes", () => {
     const model = probeModel([brand(), color(false)], { color: ["brand", "theme"] });
     const rules = themeCssRules(model);

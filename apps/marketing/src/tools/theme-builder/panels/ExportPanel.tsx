@@ -8,6 +8,7 @@ import {
   modeSwitchSnippet,
 } from "@ui-organized/tokens/theme-document";
 import { useBuilderStore, type ExportDefaultMode } from "../state/themeState";
+import { brandColorModes } from "../state/colorModes";
 import { useExport } from "../hooks/useExport";
 import { isLightDark } from "../utils/buildConfig";
 import { BUNDLE_FILES } from "../utils/bundle";
@@ -27,7 +28,6 @@ const DEFAULT_MODES: Array<{ value: ExportDefaultMode; label: string }> = [
  */
 function ModesSummary() {
   const modeGroups = useBuilderStore((s) => s.modeGroups);
-  const setActivePanel = useBuilderStore((s) => s.setActivePanel);
   const groups = canonicalGroups(modeGroups);
   const { html, js } = modeSwitchSnippet(groups);
   return (
@@ -48,12 +48,8 @@ function ModesSummary() {
         })}
       </ul>
       <p className={styles.hint}>
-        A page starts in each group&rsquo;s default.{" "}
-        <button type="button" className={styles.inlineLink} onClick={() => setActivePanel("modes")}>
-          Change the defaults in Modes
-        </button>
-        . To switch, set an attribute on <code>&lt;html&gt;</code>, or on any element for that
-        part of the page:
+        A page starts in each group&rsquo;s default. To switch, set an attribute on{" "}
+        <code>&lt;html&gt;</code>, or on any element for that part of the page:
       </p>
       <pre className={styles.codeBlock}>{`${html}\n\n${js}`}</pre>
     </section>
@@ -64,6 +60,13 @@ export function ExportPanel() {
   const { themeName, setThemeName, exportDefaultMode, setExportDefaultMode } =
     useBuilderStore();
   const lightDark = useBuilderStore(isLightDark);
+  // A page can start only in a scheme the default brand comes in.
+  const modeGroups = useBuilderStore((s) => s.modeGroups);
+  const schemes = brandColorModes(modeGroups).map((m) => m.scheme);
+  const defaultModes = DEFAULT_MODES.map((item) => ({
+    ...item,
+    disabled: !schemes.includes(item.value === "dark" ? "dark" : "light"),
+  }));
   const { exportBundle } = useExport();
   const [status, setStatus] = useState<"idle" | "busy" | "success" | "error">("idle");
   const [errors, setErrors] = useState<string[]>([]);
@@ -107,24 +110,22 @@ export function ExportPanel() {
         />
       </section>
 
-      {lightDark ? (
-        <section className={styles.section}>
-          {/* SegmentedControl takes no visible label, so this one names it for
-              sighted readers and `aria-label` does the same for assistive tech. */}
-          <span className="field__label" aria-hidden="true">
-            Default mode
-          </span>
-          <SegmentedControl
-            size="sm"
-            aria-label="Default mode"
-            items={DEFAULT_MODES}
-            value={exportDefaultMode}
-            onValueChange={(v) => setExportDefaultMode(v as ExportDefaultMode)}
-          />
-        </section>
-      ) : (
-        <ModesSummary />
-      )}
+      <section className={styles.section}>
+        {/* SegmentedControl takes no visible label, so this one names it for
+            sighted readers and `aria-label` does the same for assistive tech. */}
+        <span className="field__label" aria-hidden="true">
+          Default mode
+        </span>
+        <SegmentedControl
+          size="sm"
+          aria-label="Default mode"
+          items={defaultModes}
+          value={exportDefaultMode}
+          onValueChange={(v) => setExportDefaultMode(v as ExportDefaultMode)}
+        />
+      </section>
+
+      {!lightDark && <ModesSummary />}
 
       <button
         className={styles.downloadBtn}

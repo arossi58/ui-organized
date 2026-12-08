@@ -1,7 +1,6 @@
 import { useId, useRef, useState, type CSSProperties, type ChangeEvent } from "react";
 import { Button, Card, ColorPicker, Range, Select, Tag } from "@ui-organized/react";
 import { useBuilderStore } from "../state/themeState";
-import { OverrideMark } from "./ScopeBar";
 import {
   BRAND_FAMILY_NAMES,
   NEUTRAL_FAMILY_NAMES,
@@ -338,10 +337,6 @@ export function ColorPanel() {
       {/* ── Brand Color ─────────────────────────────────────────────────── */}
       <section className={styles.section}>
         <h3 className={styles.sectionTitle}>Brand color</h3>
-        <OverrideMark
-          keys={["brandMode", "brandFamily", "brandHex", "brandShade"]}
-          what="brand color"
-        />
         <FamilySelect
           label="Brand family"
           options={BRAND_OPTIONS}
@@ -373,10 +368,6 @@ export function ColorPanel() {
       {/* ── Neutral & Surface Tint ──────────────────────────────────────── */}
       <section className={styles.section}>
         <h3 className={styles.sectionTitle}>Neutral &amp; surface tint</h3>
-        <OverrideMark
-          keys={["neutralMode", "neutralFamily", "neutralHex", "neutralTint"]}
-          what="neutral and tint"
-        />
         <FamilySelect
           label="Neutral family"
           options={NEUTRAL_OPTIONS}

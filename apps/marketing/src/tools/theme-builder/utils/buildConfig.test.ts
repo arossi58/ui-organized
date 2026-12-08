@@ -387,6 +387,19 @@ describe("buildReadme", () => {
     state().setExportDefaultMode("light");
     expect(buildReadme(state())).toContain('data-theme="light"');
   });
+
+  it("says which colour modes a brand that lacks some comes in", () => {
+    const groups = state().modeGroups;
+    try {
+      const { mode } = state().addBrand();
+      state().setBrandColors(mode, { light: true, dark: false, highContrast: false });
+      const readme = buildReadme(state());
+      expect(readme).toContain("`brand-1` (Brand 1, only in `light`)");
+      expect(readme).toMatch(/Dark on a light-only brand shows Light/);
+    } finally {
+      useBuilderStore.setState({ modeGroups: groups });
+    }
+  });
 });
 
 describe("theme.json → CSS parity with @ui-organized/react-vite", () => {

@@ -20,9 +20,11 @@ import {
   comboName,
   defaultSelection,
   filterDocument,
+  foldedGroups,
   nestingPath,
   readDocumentModes,
   readThemeDocument,
+  selectGroups,
   subtreeAt,
   type ModeFilter,
   type ModeGroup,
@@ -149,13 +151,15 @@ export function modeSpecs(groups: readonly ModeGroup[], deps: readonly string[])
  */
 export function modeCounts(input: unknown, filter: ModeFilter = {}): Record<string, number> {
   const { groups, tokenModes } = readDocumentModes(input as Record<string, unknown>);
-  const kept = (g: ModeGroup) =>
-    filter[g.id] ? g.modes.filter((m) => filter[g.id]!.includes(m.id)).length : g.modes.length;
+  // As the import reads it: a brand in only some colour modes has no mode for
+  // the others. Throws a `ThemeDocumentError` for a filter that leaves a mode
+  // with no colour mode.
+  const selected = selectGroups(groups, { filter });
+  const folded = new Set(foldedGroups(selected).map((g) => g.id));
   const out: Record<string, number> = {};
   for (const collection of [SEMANTIC, SCALE, TYPOGRAPHY]) {
-    out[collection] = collectionDeps(groups, tokenModes, collection)
-      .map((id) => groups.find((g) => g.id === id)!)
-      .reduce((n, g) => n * Math.max(1, kept(g)), 1);
+    const deps = collectionDeps(groups, tokenModes, collection).filter((id) => !folded.has(id));
+    out[collection] = combinations(selected, deps).length;
   }
   return out;
 }

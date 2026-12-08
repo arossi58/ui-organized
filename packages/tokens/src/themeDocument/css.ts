@@ -42,6 +42,10 @@
  * combinations so they win the tie with Z; conjunctions come after their parts.
  * `<html>` itself, which sets none of the attributes, gets its own selector.
  *
+ * A combination a brand doesn't come in (`Mode.colorModes`) still gets its
+ * blocks, with the values of the nearest one it does (`resolveSelection`):
+ * Brand 1, which has only Light, answers `data-theme="dark"` with its Light.
+ *
  * Limits, documented in the theming guide: two wrappers below <html> that set
  * the same group differently resolve by source order, not nearness; and this
  * layout needs complex `:is()`/`:not()` (browsers from 2021 on). A theme whose
@@ -54,12 +58,13 @@ import {
   COLOR_GROUP_ID,
   attributeFor,
   comboKey,
-  combinations,
   defaultSelection,
   describeColorDefault,
+  everyCombination,
   findGroup,
   findMode,
   inverseMode,
+  resolveSelection,
   varsForSelection,
   type Mode,
   type ModeGroup,
@@ -109,15 +114,17 @@ function dependencySets(model: ThemeModel): DependencySet[] {
   });
 }
 
+/** A set's values for `selection`, or for the nearest combination there is. */
 function setVars(
   model: ThemeModel,
   categories: readonly TokenCategory[],
   groupIds: readonly string[],
   selection: Selection,
 ): VarMap {
+  const resolved = resolveSelection(model.groups, selection);
   const out: VarMap = {};
   for (const category of categories) {
-    Object.assign(out, model.vars[category][comboKey(groupIds, selection)] ?? {});
+    Object.assign(out, model.vars[category][comboKey(groupIds, resolved)] ?? {});
   }
   return out;
 }
@@ -165,8 +172,11 @@ function inverseBlock(
   selection: Selection,
 ): Array<[string, string]> {
   const vars = declarations(setVars(model, set.categories, set.groupIds, selection));
+  // A brand without the target mode shows its nearest, in that one's scheme.
+  const color = findGroup(model.groups, COLOR_GROUP_ID)!;
+  const shown = findMode(color, resolveSelection(model.groups, selection)[COLOR_GROUP_ID]!);
   return set.categories.includes("color")
-    ? [["color-scheme", target.scheme ?? "normal"], ...vars]
+    ? [["color-scheme", (shown ?? target).scheme ?? "normal"], ...vars]
     : vars;
 }
 
@@ -310,7 +320,7 @@ function mediaVariants(groups: readonly ModeGroup[], includeEmpty: boolean): Med
 
 /** Combinations of `groups`' modes, and whether each is every group's default. */
 function restCombinations(model: ThemeModel, groups: readonly ModeGroup[]) {
-  return combinations(
+  return everyCombination(
     model.groups,
     groups.map((g) => g.id),
   ).map((selection) => ({
@@ -325,7 +335,7 @@ function multiGroupRules(model: ThemeModel, set: DependencySet): CssRule[] {
   const vars = (selection: Selection) =>
     declarations(setVars(model, set.categories, set.groupIds, selection));
 
-  const rules: CssRule[] = combinations(model.groups, set.groupIds).map((selection) => ({
+  const rules: CssRule[] = everyCombination(model.groups, set.groupIds).map((selection) => ({
     selectors: formSelectors(groups, selection, true),
     declarations: vars(selection),
   }));
@@ -461,8 +471,9 @@ export function defaultHeader(model: ThemeModel, tool = "theme.json"): string {
   const width = Math.max(...model.groups.map((g) => attributeFor(g.id).length));
   const lines = model.groups.map((g) => {
     const modes = g.modes.map((m) => {
-      if (m.id === g.default) return `${m.id}*`;
-      return m.media ? `${m.id} ${m.media}` : m.id;
+      const only = m.colorModes ? ` (${m.colorModes.join(", ")} only)` : "";
+      if (m.id === g.default) return `${m.id}*${only}`;
+      return (m.media ? `${m.id} ${m.media}` : m.id) + only;
     });
     return `     ${attributeFor(g.id).padEnd(width)}  ${modes.join(", ")}`;
   });
@@ -470,6 +481,9 @@ export function defaultHeader(model: ThemeModel, tool = "theme.json"): string {
     title +
     "   Modes: set the attribute on <html>, or on any element for that part of the page.\n" +
     "   * marks the default; a media query picks its mode when no attribute is set.\n" +
+    (model.groups.some((g) => g.modes.some((m) => m.colorModes))
+      ? "   A mode asked for in a colour mode it lacks shows its nearest.\n"
+      : "") +
     `${lines.join("\n")} */\n`
   );
 }
