@@ -109,6 +109,11 @@
   box-sizing: border-box;
   margin: 0;
   overflow: auto;
+  /* The bar is styled like `scroll-area__scrollbar` (same thumb color, thin,
+     transparent track), as the data table's viewport is, so a code block's
+     scrollbar reads as the system's rather than the browser's. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-content-tertiary) transparent;
   padding-block: var(--spacing-space-04);
   font-family: var(--code-font);
   font-size: var(--type-size-body-medium);

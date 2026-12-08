@@ -77,6 +77,12 @@ const render = computed(
   -->
   <div v-else-if="render" :class="clsx('data-table__toolbar', $props.class)">
     <TableSearch v-if="searchable" />
+    <!--
+      Beside the search, and only while the viewport is actually hiding columns.
+      Before the spacer, so it is the spacer that gives up the room: the
+      controls on the right stay where they are as it comes and goes.
+    -->
+    <TableScrollButtons />
     <div class="data-table__toolbar-spacer" />
 
     <template v-if="selecting">
@@ -116,7 +122,5 @@ const render = computed(
       <TableViewOptions v-if="hideable" />
       <TableReorderToggle />
     </template>
-    <!-- Last, and only while the viewport is actually hiding columns. -->
-    <TableScrollButtons />
   </div>
 </template>

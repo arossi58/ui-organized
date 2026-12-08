@@ -44,7 +44,16 @@ export {
 
 export { getCoreFamily } from "./families.js";
 
-export { contrastRatio, relativeLuminance } from "./contrast.js";
+export {
+  apcaContrast,
+  apcaLuminance,
+  contrastRatio,
+  relativeLuminance,
+  textContrast,
+  TEXT_CONTRAST_HIGH,
+  TEXT_CONTRAST_MIN,
+  type ContrastStandard,
+} from "./contrast.js";
 
 export { semanticColorMap, type SemanticRefMap } from "./semanticColorMap.js";
 

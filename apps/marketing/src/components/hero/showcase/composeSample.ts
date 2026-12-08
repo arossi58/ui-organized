@@ -75,11 +75,24 @@ export function bind(key: string): string {
 
 const BINDING = /([\w:-]+)="@@bind:(\w+)@@"/g;
 
-const TABLE_PACKAGES = new Set(["DataTable"]);
+/** The React surface is read from the manifest, which doesn't say which
+ * package ships a component, so its add-on packages are named here. The other
+ * three surfaces read each add-on's barrel, and their targets carry it. */
+const ADD_ON_PACKAGES: Record<string, string> = {
+  DataTable: "table",
+  LineChart: "charts",
+  AreaChart: "charts",
+  BarChart: "charts",
+  DonutChart: "charts",
+  Sparkline: "charts",
+};
 
 function packageFor(framework: DocFramework, component: string): string {
+  const target = targetFor(framework, component);
+  if (target?.packageName) return target.packageName;
   const base = FRAMEWORK_INFO[framework].packageName;
-  return TABLE_PACKAGES.has(component) ? `${base}-table` : base;
+  const addOn = ADD_ON_PACKAGES[component];
+  return addOn ? `${base}-${addOn}` : base;
 }
 
 function indent(text: string, pad: string): string {

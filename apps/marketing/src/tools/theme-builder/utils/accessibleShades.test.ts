@@ -11,6 +11,7 @@ import {
   pickAccessibleShade,
   primaryLabelFor,
   PRIMARY_MIN_STEP,
+  readContrast,
 } from "./accessibleShades";
 
 describe("getAccessibleShades", () => {
@@ -79,5 +80,60 @@ describe("pickAccessibleShade", () => {
       const picked = pickAccessibleShade(ramp, "1400");
       expect(isAccessiblePrimary(ramp[picked]?.hex)).toBe(true);
     }
+  });
+});
+
+describe("under APCA", () => {
+  const grey = getCoreFamily("grey");
+
+  it("offers only shades whose label clears Lc 60, and that label is the one the resolver emits", () => {
+    for (const name of BRAND_FAMILY_NAMES) {
+      const brandRamp = getCoreFamily(name);
+      for (const step of getAccessibleShades(brandRamp, grey, "apca")) {
+        const label = primaryLabelFor(brandRamp[step]!.hex, grey, "apca");
+        expect(Math.abs(label.lc), `${name} ${step}`).toBeGreaterThanOrEqual(60);
+        const vars = resolveSemanticColors("light", {
+          brandRamp,
+          neutralRamp: grey,
+          brandShade: step,
+          contrastStandard: "apca",
+        });
+        expect(label.hex, `${name} ${step}`).toBe(vars["--color-interactive-contents"]);
+      }
+    }
+  });
+
+  // The two standards disagree on mid-tones in both directions, which is why
+  // the picker's band has to follow the switch.
+  it("offers shades WCAG rejects, and rejects shades WCAG offers", () => {
+    const passion = getCoreFamily("passion");
+    expect(getAccessibleShades(passion, grey, "wcag")).not.toContain("1200");
+    expect(getAccessibleShades(passion, grey, "apca")).toContain("1200");
+
+    const lime = getCoreFamily("lime");
+    expect(getAccessibleShades(lime, grey, "wcag")).toContain("1400");
+    expect(getAccessibleShades(lime, grey, "apca")).not.toContain("1400");
+  });
+});
+
+describe("readContrast", () => {
+  const mars = getCoreFamily("mars")["1400"]!.hex;
+
+  it("writes WCAG as a ratio and APCA as Lc", () => {
+    expect(readContrast(primaryLabelFor(mars), "wcag").display).toMatch(/^\d+\.\d{2}:1$/);
+    expect(readContrast(primaryLabelFor(mars, undefined, "apca"), "apca").display).toMatch(/^Lc \d+$/);
+  });
+
+  // Rounding to nearest wrote lime 1400's Lc 59.6 as "Lc 60 (below Lc 60)".
+  it("rounds down, so a failing figure never reads as the threshold", () => {
+    const label = { ...primaryLabelFor(mars), lc: -59.6, ratio: 4.497 };
+    expect(readContrast(label, "apca")).toMatchObject({ display: "Lc 59", grade: null });
+    expect(readContrast(label, "wcag")).toMatchObject({ display: "4.49:1", grade: null });
+  });
+
+  it("grades a light label by the magnitude of its negative Lc", () => {
+    const label = primaryLabelFor(mars, undefined, "apca");
+    expect(label.lc).toBeLessThan(0); // near-white on the fill: reverse polarity
+    expect(readContrast(label, "apca").grade).not.toBeNull();
   });
 });

@@ -5,7 +5,7 @@
  * piece that lands is pixel-for-pixel the component it is replaced by.
  */
 
-import type { ComponentType } from "react";
+import { lazy, Suspense, type ComponentType } from "react";
 import { LassoSelect, LayoutDashboard, Table2 } from "lucide-react";
 import {
   Avatar,
@@ -25,6 +25,7 @@ import {
   SegmentedControl,
   Select,
   Sidebar,
+  Skeleton,
   Switch,
   TextArea,
   Toolbar,
@@ -49,8 +50,10 @@ export const PAGES: Record<ShowcasePage, { nav: string; title: string; icon: Com
   table: { nav: "Table", title: "Table", icon: Table2 },
 };
 
+/** The first card is the documented component count rounded down to ten;
+ * parts.test.ts fails when the docs registry outgrows it. */
 export const STATS = [
-  { value: "60+", label: "Components" },
+  { value: "110+", label: "Components" },
   { value: "2", label: "Figma Plugins" },
   { value: "Fully", label: "Themeable" },
   { value: "$0", label: "Open Source" },
@@ -255,6 +258,29 @@ export function DashboardControl({ id, onDialog, onSheet }: { id: ControlId } & 
   }
 }
 
+// ─── Dashboard charts ────────────────────────────────────────────────────────
+
+/** In grid order: beside the panel, then the row under it (showcase-mockup.css). */
+export const CHART_PART_IDS = ["chart-tokens", "chart-installs", "chart-usage"] as const;
+
+export type ChartPartId = (typeof CHART_PART_IDS)[number];
+
+const ShowcaseChart = lazy(() => import("./ShowcaseChart"));
+
+/**
+ * A dashboard chart's card. The chart inside loads as its own chunk, so the
+ * charts package and its renderer stay out of the page's first download.
+ */
+export function ChartPart({ id }: { id: ChartPartId }) {
+  return (
+    <div className="showcase-chart">
+      <Suspense fallback={<Skeleton className="showcase-chart__loading" />}>
+        <ShowcaseChart id={id} />
+      </Suspense>
+    </div>
+  );
+}
+
 // ─── The piece set ───────────────────────────────────────────────────────────
 
 /**
@@ -317,7 +343,8 @@ const MIRROR_SPECS: PieceSpec[] = [
   },
 ];
 
-/** The dashboard's parts, in assembly order: stats, then the panel top-down. */
+/** The dashboard's parts, in assembly order: stats, then the panel top-down,
+ * then the charts. */
 export const DASHBOARD_PART_IDS = [
   "stat-0",
   "stat-1",
@@ -337,6 +364,7 @@ export const DASHBOARD_PART_IDS = [
   "btn-primary",
   "btn-dialog",
   "btn-sheet",
+  ...CHART_PART_IDS,
 ] as const;
 
 export const TABLE_PART_IDS = ["table"] as const;
@@ -349,10 +377,11 @@ const part = (id: string): PieceSpec => ({ id, kind: "part", shape: "rect" });
 
 const TABLE_SCOPE = '[data-piece="table"]';
 
-/** Most body rows that fall. More than the viewport ever shows at once; a row
- * that isn't on screen when the mockup comes apart measures empty and sits
- * the fall out. */
-export const TABLE_ROW_PIECES = 12;
+/** Most body rows that fall: a whole page at the table's default page size,
+ * since on a big screen the mockup grows tall enough to show ~20 of them. A
+ * row that isn't on screen when the mockup comes apart measures empty and
+ * sits the fall out, so the native-size window still drops only its ~10. */
+export const TABLE_ROW_PIECES = 25;
 
 /**
  * The Table page breaks up the way the dashboard does: toolbar, filter bar,

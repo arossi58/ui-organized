@@ -8,6 +8,7 @@ import type { BuilderInputKey, Mode } from "@ui-organized/tokens/theme-document"
 export const MODE_SETTINGS: ReadonlyArray<readonly [string, readonly BuilderInputKey[]]> = [
   ["brand color", ["brandMode", "brandFamily", "brandHex", "brandShade"]],
   ["neutral", ["neutralMode", "neutralFamily", "neutralHex", "neutralTint"]],
+  ["contrast standard", ["contrastStandard"]],
   ["heading font", ["headingFamily", "headingWeights", "headingFontAvailable"]],
   ["body font", ["bodyFamily", "bodyWeights", "bodyFontAvailable"]],
   ["type scale", ["typeScaleMode", "typeScaleBase", "typeScaleRatio"]],

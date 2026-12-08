@@ -59,10 +59,14 @@
    toolbar itself so the pair reads as one control with two ends, rather than as
    two more unrelated buttons at the end of the row.
 
+   It sits beside the search, before the spacer, so the spacer is what gives up
+   its room and the controls on the right stay put.
+
    Always rendered, and `hidden` while nothing is off the edge, so the pair can
-   leave as smoothly as it arrives. It sits at the end of the row, so its width
-   is what every control to its left moves by: animating that width slides them
-   aside instead of jumping them. The width is exact, not `auto` — two square
+   leave as smoothly as it arrives. Animating its width makes it open out of
+   the search box's edge rather than pop in, and on a toolbar too full for the
+   spacer to give, slides the controls after it aside instead of jumping them.
+   The width is exact, not `auto` — two square
    icon buttons and the gap between them — because `auto` does not interpolate.
    Closed, a negative start margin cancels the toolbar's gap as well, so the
    pair's footprint is zero before `display: none` lands and the last frame

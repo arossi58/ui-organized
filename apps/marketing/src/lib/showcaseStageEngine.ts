@@ -48,6 +48,12 @@ export interface Slot {
   y: number;
   w: number;
   h: number;
+  /** Set when the slot is only the visible part of the piece (a part the
+   * dashboard has scrolled partly out of view): the piece's whole box, in the
+   * same coordinates. The piece tumbles whole, and as it assembles its shell
+   * closes in on the visible part, so it lands showing exactly what the
+   * window will. */
+  full?: { x: number; y: number; w: number; h: number };
 }
 
 export interface ShowcaseLayout {
@@ -133,20 +139,51 @@ export function createShowcaseEngine(options: ShowcaseEngineOptions): ShowcaseEn
     };
   }
 
-  /** Size the piece shell to its slot; the component inside renders at native
-   * size in `__fit` and is scaled down with the mockup. */
+  /** The whole piece: its slot, or the part a partly visible slot shows a
+   * piece of. Bodies and shells are this size while the pieces tumble. */
+  function whole(slot: Slot) {
+    return slot.full ?? slot;
+  }
+
+  /** Size the piece shell to the whole piece; the component inside renders at
+   * native size in `__fit` and is scaled down with the mockup. */
   function applySize(p: PieceRuntime) {
     if (!p.el) return;
     // An empty slot (a part this layout hides, a table row that isn't on
     // screen) has nowhere to land: the piece sits the whole fall out.
     p.el.style.display = p.slot.w === 0 || p.slot.h === 0 ? "none" : "";
-    p.el.style.width = `${p.w}px`;
-    p.el.style.height = `${p.h}px`;
     p.el.style.setProperty("--piece-scale", `${layout.scale}`);
+    p.el.classList.toggle("is-clipped", Boolean(p.slot.full));
     if (p.fit) {
-      p.fit.style.width = `${p.slot.w}px`;
-      p.fit.style.height = `${p.slot.h}px`;
+      p.fit.style.width = `${whole(p.slot).w}px`;
+      p.fit.style.height = `${whole(p.slot).h}px`;
     }
+    clipTo(p, 0);
+  }
+
+  /**
+   * A partly visible piece's shell, `e` of the way from its whole self (0) to
+   * the part of it the window shows (1), with the component kept in place
+   * inside as the shell closes in. Assembly runs `e` with the move into the
+   * slot, so the cut edge arrives at the window's edge just as the piece
+   * does. Returns the shell's screen size; a whole piece's never changes.
+   */
+  function clipTo(p: PieceRuntime, e: number): { w: number; h: number } {
+    const { full } = p.slot;
+    const s = layout.scale;
+    const w = full ? p.w + (p.slot.w * s - p.w) * e : p.w;
+    const h = full ? p.h + (p.slot.h * s - p.h) * e : p.h;
+    if (p.el) {
+      p.el.style.width = `${w}px`;
+      p.el.style.height = `${h}px`;
+    }
+    if (p.fit) {
+      // `translate` applies before the fit's scale(S), so it's in screen px.
+      p.fit.style.translate = full
+        ? `${(full.x - p.slot.x) * s * e}px ${(full.y - p.slot.y) * s * e}px`
+        : "";
+    }
+    return { w, h };
   }
 
   function setPose(el: HTMLElement, x: number, y: number, a: number, w: number, h: number) {
@@ -159,8 +196,8 @@ export function createShowcaseEngine(options: ShowcaseEngineOptions): ShowcaseEn
     const count = pieceEls.length;
     runtime = pieceEls.map((el, i) => {
       const slot = layout.slots[i] ?? { x: 0, y: 0, w: 120, h: 40 };
-      const w = Math.max(slot.w * layout.scale, 8);
-      const h = Math.max(slot.h * layout.scale, 8);
+      const w = Math.max(whole(slot).w * layout.scale, 8);
+      const h = Math.max(whole(slot).h * layout.scale, 8);
       // Bouncy, low drag: under the reduced gravity the pieces float and
       // rebound off the walls and ceiling rather than dropping dead.
       const opts: Matter.IBodyDefinition = {
@@ -293,6 +330,8 @@ export function createShowcaseEngine(options: ShowcaseEngineOptions): ShowcaseEn
       Body.setAngle(p.body, pose.a);
       Body.setVelocity(p.body, { x: (Math.random() - 0.5) * 2, y: 1 + Math.random() * 2 });
       Body.setAngularVelocity(p.body, (Math.random() - 0.5) * 0.08);
+      // Whole again for the tumble, however far it had closed in.
+      clipTo(p, 0);
     });
   }
 
@@ -335,7 +374,8 @@ export function createShowcaseEngine(options: ShowcaseEngineOptions): ShowcaseEn
       runtime.forEach((p) => {
         if (!p.el) return;
         const pose = lerpPose(p);
-        setPose(p.el, pose.x, pose.y, pose.a, p.w, p.h);
+        const { w, h } = clipTo(p, assembly(p));
+        setPose(p.el, pose.x, pose.y, pose.a, w, h);
       });
     }
 
@@ -349,8 +389,8 @@ export function createShowcaseEngine(options: ShowcaseEngineOptions): ShowcaseEn
     buildWalls();
     runtime.forEach((p, i) => {
       p.slot = layout.slots[i] ?? p.slot;
-      const w = Math.max(p.slot.w * layout.scale, 8);
-      const h = Math.max(p.slot.h * layout.scale, 8);
+      const w = Math.max(whole(p.slot).w * layout.scale, 8);
+      const h = Math.max(whole(p.slot).h * layout.scale, 8);
       if (Math.abs(w / p.w - 1) > 0.001 || Math.abs(h / p.h - 1) > 0.001) {
         Body.scale(p.body, w / p.w, h / p.h);
       }

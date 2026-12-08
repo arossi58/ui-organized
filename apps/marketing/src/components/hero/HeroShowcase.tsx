@@ -74,6 +74,38 @@ function offsetWithin(el: HTMLElement, root: HTMLElement): Slot {
 
 const EMPTY_SLOT: Slot = { x: 0, y: 0, w: 0, h: 0 };
 
+const SCROLLS = /auto|scroll/;
+
+/**
+ * The part of a slot (from `offsetWithin`) that every scrolling container
+ * between `el` and `root` shows. Wholly visible, the slot itself; scrolled
+ * partly out of view (the dashboard is taller than a native-size window), the
+ * visible part, carrying the whole box as `full`: the piece tumbles whole and
+ * is cut down to what will be on screen as it lands; scrolled out of view,
+ * empty, and it sits the fall out like a table row off the grid.
+ */
+function visibleSlot(el: HTMLElement, root: HTMLElement, slot: Slot): Slot {
+  let { x, y } = slot;
+  let x1 = slot.x + slot.w;
+  let y1 = slot.y + slot.h;
+  for (let parent = el.parentElement; parent && parent !== root; parent = parent.parentElement) {
+    const { overflowX, overflowY } = getComputedStyle(parent);
+    if (!SCROLLS.test(overflowX) && !SCROLLS.test(overflowY)) continue;
+    const box = offsetWithin(parent, root);
+    const left = box.x + parent.clientLeft;
+    const top = box.y + parent.clientTop;
+    x = Math.max(x, left);
+    y = Math.max(y, top);
+    x1 = Math.min(x1, left + parent.clientWidth);
+    y1 = Math.min(y1, top + parent.clientHeight);
+  }
+  if (x1 - x < 1 || y1 - y < 1) return EMPTY_SLOT;
+  // Within a pixel of whole: rounding, not scrolling.
+  if (slot.w - (x1 - x) < 1 && slot.h - (y1 - y) < 1) return slot;
+  const { x: fx, y: fy, w: fw, h: fh } = slot;
+  return { x, y, w: x1 - x, h: y1 - y, full: { x: fx, y: fy, w: fw, h: fh } };
+}
+
 interface SnapshotSlot {
   slot: Slot;
   clip?: SnapshotClip;
@@ -228,14 +260,24 @@ function HeroStage() {
       const available = Math.max(sticky.clientHeight - stage.offsetTop - SHADOW_ROOM, 320);
       if (width <= NARROW) {
         stage.style.setProperty("--showcase-scale", "1");
+        stage.style.removeProperty("--showcase-w");
+        stage.style.removeProperty("--showcase-h");
         stage.style.width = `${width - 2 * 16}px`;
         stage.style.height = `${available}px`;
         return;
       }
-      const scale = Math.min(1, (width - 2 * GUTTER) / MOCKUP_W, available / MOCKUP_H);
+      // Short of room, the native window is scaled down to fit. With room to
+      // spare it is never magnified: its box grows instead, at 1×, and the
+      // dashboard and table reflow into the extra space like a real app would.
+      const fitScale = Math.min((width - 2 * GUTTER) / MOCKUP_W, available / MOCKUP_H);
+      const scale = Math.min(1, fitScale);
+      const boxW = Math.floor(MOCKUP_W * Math.max(1, fitScale));
+      const boxH = Math.floor(MOCKUP_H * Math.max(1, fitScale));
       stage.style.setProperty("--showcase-scale", String(scale));
-      stage.style.width = `${MOCKUP_W * scale}px`;
-      stage.style.height = `${MOCKUP_H * scale}px`;
+      stage.style.setProperty("--showcase-w", `${boxW}px`);
+      stage.style.setProperty("--showcase-h", `${boxH}px`);
+      stage.style.width = `${boxW * scale}px`;
+      stage.style.height = `${boxH * scale}px`;
     };
 
     fit();
@@ -395,7 +437,8 @@ function HeroStage() {
             : (host.node(spec.id).firstElementChild as HTMLElement | null);
         // Not rendered right now (the Code view is open): the engine keeps the
         // slot it measured last.
-        return el && mockup.contains(el) ? offsetWithin(el, mockup) : null;
+        if (!el || !mockup.contains(el)) return null;
+        return visibleSlot(el, mockup, offsetWithin(el, mockup));
       });
       if (!wasDocked) host.undock(partIds);
       return { scale, originX: stage.offsetLeft, originY: stage.offsetTop, slots };

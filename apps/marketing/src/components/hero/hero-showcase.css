@@ -169,3 +169,9 @@
 .showcase-pieces .physics-piece__fit > .showcase-sidebar {
   height: 100%;
 }
+
+/* A chart card's height comes from its slot, not its content, so in flight
+   it fills the shell the same way. */
+.showcase-pieces .physics-piece__fit > .showcase-part:has(> .showcase-chart) {
+  height: 100%;
+}

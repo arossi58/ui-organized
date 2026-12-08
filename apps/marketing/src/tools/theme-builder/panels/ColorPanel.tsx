@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type CSSProperties, type ChangeEvent } from "react";
-import { Button, Card, ColorPicker, Range, Select, Tag } from "@ui-organized/react";
+import { Button, Card, ColorPicker, Range, SegmentedControl, Select, Tag } from "@ui-organized/react";
 import { useBuilderStore } from "../state/themeState";
 import {
   BRAND_FAMILY_NAMES,
@@ -10,8 +10,9 @@ import {
   MIN_NEUTRAL_TINT,
   semanticColorMap,
   type ColorRamp,
+  type ContrastStandard,
 } from "@ui-organized/utils";
-import { contrastLevel, getAccessibleShades, primaryLabelFor } from "../utils/accessibleShades";
+import { getAccessibleShades, primaryLabelFor, readContrast } from "../utils/accessibleShades";
 import { describeReplaced, type ReplacedValue } from "../utils/themeDiff";
 import styles from "./ColorPanel.module.css";
 
@@ -115,34 +116,78 @@ function surfaceSwatch(ramp: ColorRamp, mode: "light" | "dark", token: string) {
 
 // ─── Primary shade selector (only accessible shades) ──────────────────────────
 
+const STANDARD_NAME: Record<ContrastStandard, string> = { wcag: "WCAG 2.x", apca: "APCA" };
+
+const STANDARD_OPTIONS = (["wcag", "apca"] as const).map((value) => ({
+  value,
+  label: STANDARD_NAME[value],
+}));
+
+/** What a passing grade means, in words: WCAG's grades name themselves, APCA's are uses. */
+const GRADE_SUMMARY: Record<string, string> = {
+  AAA: "WCAG AAA",
+  AA: "WCAG AA",
+  "Lc 75": "APCA, readable as body text",
+  "Lc 60": "APCA, readable as a label",
+};
+
+const APCA_VS_WCAG_URL =
+  "https://www.iterates.be/en/apca-3-0-vs-wcag-2-0-the-ideal-option-for-accessibility/";
+
+const FAIL_SUMMARY: Record<ContrastStandard, string> = {
+  wcag: "Fails WCAG AA (4.5:1 min)",
+  apca: "Fails APCA (Lc 60 min)",
+};
+
 function PrimaryShadeSelector({
   ramp,
   neutralRamp,
   selectedShade,
+  standard,
   onSelect,
+  onStandardChange,
 }: {
   ramp: ColorRamp;
   neutralRamp: ColorRamp;
   selectedShade: string;
+  standard: ContrastStandard;
   onSelect: (shade: string) => void;
+  onStandardChange: (standard: ContrastStandard) => void;
 }) {
-  // Offer only shades whose button label — near-white or near-black, whichever
-  // the resolver picks — clears 4.5:1, without the fill turning near-black or
-  // near-white. Same rule the store uses to auto-select a shade on brand change.
-  const validSteps = getAccessibleShades(ramp, neutralRamp);
+  // Offer only shades whose button label (near-white or near-black, whichever
+  // the resolver picks under this standard) clears its floor, 4.5:1 or Lc 60,
+  // without the fill turning near-black or near-white. Same rule the store uses
+  // to auto-select a shade on brand or standard change.
+  const validSteps = getAccessibleShades(ramp, neutralRamp, standard);
 
   const selectedHex = ramp[selectedShade]?.hex ?? "#000000";
-  const label = primaryLabelFor(selectedHex, neutralRamp);
-  const contrastRatio = label.ratio;
-  const level = contrastLevel(contrastRatio);
-  const passes = level !== "fail";
+  const label = primaryLabelFor(selectedHex, neutralRamp, standard);
+  const reading = readContrast(label, standard);
+  const other: ContrastStandard = standard === "apca" ? "wcag" : "apca";
+  const otherReading = readContrast(label, other);
+  const passes = reading.grade !== null;
 
   return (
     <div className={styles.shadeSelector}>
+      <div className={styles.standardField}>
+        {/* SegmentedControl takes no visible label, so this one names it for
+            sighted readers and `aria-label` does the same for assistive tech. */}
+        <span className="field__label" aria-hidden="true">
+          Contrast standard
+        </span>
+        <SegmentedControl
+          size="sm"
+          aria-label="Contrast standard"
+          items={STANDARD_OPTIONS}
+          value={standard}
+          onValueChange={(v) => onStandardChange(v as ContrastStandard)}
+        />
+      </div>
       <div className={styles.shadePalette}>
         {validSteps.map((s) => {
           const hex = ramp[s]?.hex ?? "#000000";
           const isSelected = selectedShade === s;
+          const cell = readContrast(primaryLabelFor(hex, neutralRamp, standard), standard);
           return (
             <button
               key={s}
@@ -150,7 +195,7 @@ function PrimaryShadeSelector({
               onClick={() => onSelect(s)}
               className={`${styles.shadeCell} ${isSelected ? styles.shadeCellSelected : ""}`}
               style={{ backgroundColor: hex }}
-              title={`${s} · ${primaryLabelFor(hex, neutralRamp).ratio.toFixed(1)}:1`}
+              title={`${s} · ${cell.display}`}
             >
               {isSelected && <span className={styles.shadeCellCheck}>✓</span>}
             </button>
@@ -167,9 +212,13 @@ function PrimaryShadeSelector({
             </span>
           </div>
           <div className={styles.contrastInfo}>
-            <span className={styles.contrastRatio}>{contrastRatio.toFixed(2)}:1</span>
+            <span className={styles.contrastRatio}>{reading.display}</span>
             <span className={styles.contrastLabel}>
-              {passes ? `WCAG ${level}` : "Fails WCAG AA (4.5:1 min)"}
+              {reading.grade ? GRADE_SUMMARY[reading.grade] : FAIL_SUMMARY[standard]}
+            </span>
+            <span className={styles.contrastOther}>
+              {STANDARD_NAME[other]}: {otherReading.display}
+              {otherReading.grade ? "" : ` (below ${other === "apca" ? "Lc 60" : "AA"})`}
             </span>
           </div>
           {/* Subdued, not emphasized: the emphasized status fills are a known AA gap. */}
@@ -179,10 +228,19 @@ function PrimaryShadeSelector({
             size="sm"
             className={styles.contrastBadge}
           >
-            {level === "fail" ? "Fail" : level}
+            {reading.grade ?? "Fail"}
           </Tag>
         </div>
       </Card>
+
+      {/* A new tab, so following it never costs the theme being built here. */}
+      <p className={styles.hint}>
+        <a href={APCA_VS_WCAG_URL} target="_blank" rel="noopener noreferrer">
+          How APCA and WCAG 2.x compare
+          <span aria-hidden="true"> ↗</span>
+          <span className={styles.srOnly}> (opens in a new tab)</span>
+        </a>
+      </p>
     </div>
   );
 }
@@ -262,6 +320,7 @@ export function ColorPanel() {
     brandHex,
     brandRamp,
     brandShade,
+    contrastStandard,
     neutralMode,
     neutralFamily,
     neutralHex,
@@ -270,6 +329,7 @@ export function ColorPanel() {
     setBrandFamily,
     setBrandColor,
     setBrandShade,
+    setContrastStandard,
     setNeutralFamily,
     setNeutralColor,
     setNeutralTint,
@@ -361,7 +421,9 @@ export function ColorPanel() {
           ramp={brandRamp}
           neutralRamp={neutralRamp}
           selectedShade={brandShade}
+          standard={contrastStandard}
           onSelect={setBrandShade}
+          onStandardChange={setContrastStandard}
         />
       </section>
 

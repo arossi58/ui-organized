@@ -256,6 +256,7 @@ function lightDarkTokens(state: BuilderState): Record<string, unknown> {
     brandRamp: state.brandRamp,
     neutralRamp: state.neutralRamp,
     brandShade: state.brandShade,
+    contrastStandard: state.contrastStandard,
   };
 
   // Reference-preserving semantic colors per mode — `alias` tokens keep their
@@ -284,6 +285,10 @@ function lightDarkTokens(state: BuilderState): Record<string, unknown> {
           state.brandMode === "custom"
             ? { mode: "custom", hex: state.brandHex, primaryShade: state.brandShade }
             : { mode: "family", family: state.brandFamily, primaryShade: state.brandShade },
+        // The standard the label and contrast-derived roles were resolved
+        // under; a load needs it to re-derive the same colors. Written only for
+        // APCA: a file without it means WCAG 2.x, as every older export does.
+        ...(state.contrastStandard === "apca" ? { contrastStandard: "apca" } : {}),
         neutral:
           state.neutralMode === "custom"
             ? {
@@ -479,6 +484,7 @@ function modeTokens(state: BuilderState): Record<string, unknown> {
       neutralRamp: theme.neutralRamp,
       brandShade: theme.brandShade,
       contrast: mode.contrast ?? "standard",
+      contrastStandard: theme.contrastStandard,
     });
     const out = Object.fromEntries(
       Object.entries(resolved).map(([cssVar, ref]) => [
@@ -690,6 +696,15 @@ export function buildReadme(state: BuilderState): string {
       ? `${neutralBase}, tinted at a peak chroma of ${state.neutralTint.toFixed(3)}`
       : `${neutralBase}, untinted`;
 
+  const contrastSummary =
+    state.contrastStandard === "apca"
+      ? `The button label, primary fill states, link color and outline-button fills
+were chosen to clear APCA Lc 60. APCA is the candidate contrast method for WCAG 3
+and reads mid-tones differently from WCAG 2.x, so some of these pairs may fall
+below WCAG 2.x AA (4.5:1). Check them if you need to conform to WCAG 2.x.`
+      : `The button label, primary fill states, link color and outline-button fills
+were chosen to clear WCAG 2.x AA (4.5:1).`;
+
   return `# ${name}
 
 Exported from the UI Organized Theme Builder. The DTCG tokens are the source of
@@ -700,6 +715,8 @@ drives every surface, border and content color, is ${neutralSummary}. Tinted
 neutrals hold the untinted ramp's per-step lightness, giving up at most 0.02 at
 the lightest steps where sRGB is too narrow to hold the tint otherwise, so no
 token pair crosses a WCAG threshold.
+
+${contrastSummary}
 
 ## Files
 

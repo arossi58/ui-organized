@@ -13,7 +13,15 @@
 import { semanticColorMap } from "./semanticColorMap.js";
 import { getAuthoredFamily, CORE_STEPS } from "./coreColors.js";
 import type { ColorRamp } from "./colorGeneration.js";
-import { contrastRatio, relativeLuminance } from "./contrast.js";
+import {
+  apcaContrast,
+  contrastRatio,
+  relativeLuminance,
+  textContrast,
+  TEXT_CONTRAST_HIGH,
+  TEXT_CONTRAST_MIN,
+  type ContrastStandard,
+} from "./contrast.js";
 import { CONTRAST_PAIRS, SURFACE_BEDS } from "./semanticContrastPairs.js";
 
 const FAMILY_REF = /^([a-z]+)\.(\d+)$/;
@@ -89,6 +97,15 @@ export interface ResolveOptions {
    * every boundary. Surfaces and overlays stay put. Defaults to `standard`.
    */
   contrast?: "standard" | "high";
+  /**
+   * Which contrast model the contrast-derived roles are held to: WCAG 2.x
+   * (4.5:1, the default) or APCA (Lc 60). The two disagree most on mid-tone
+   * fills, so the standard can change the button label and the steps the
+   * hover, press, link and outline-fill roles walk to. At high contrast those
+   * roles aim for the standard's stricter grade, 7:1 or Lc 75; the rest of the
+   * high-contrast pass stays on WCAG ratios.
+   */
+  contrastStandard?: ContrastStandard;
 }
 
 /** The ramp a "family.step" reference walks: the chosen brand or neutral, else its core family. */
@@ -128,11 +145,10 @@ function missingStep(ref: string, family: string, ramp: ColorRamp, cssVar: strin
 // A fixed step can't hold contrast for every brand: the families diverge by
 // tens of L* mid-ramp, so the step that passes depends on a paired token (the
 // fill under a label, the surface under a link) the map can't see. These roles
-// start at their mapped step and walk the brand ramp until they clear AA.
-// Anything that already passes stays on its mapped step.
-
-const AA_TEXT = 4.5;
-const AAA_TEXT = 7;
+// start at their mapped step and walk the brand ramp until they clear the text
+// floor of the chosen standard (`TEXT_CONTRAST_MIN`: 4.5:1, or Lc 60), or its
+// stricter grade at high contrast (`TEXT_CONTRAST_HIGH`). Anything that already
+// passes stays on its mapped step.
 
 const PRIMARY_FILLS = [
   "--color-interactive-primary-default",
@@ -163,29 +179,34 @@ export interface PrimaryLabel {
   ref: (typeof LABEL_REFS)[number];
   /** Resolved label color. */
   hex: string;
-  /** WCAG contrast of the label on the fill. */
+  /** WCAG 2.x ratio of the label on the fill, whichever standard chose it. */
   ratio: number;
+  /** APCA Lc of the label on the fill: negative for the light label. */
+  lc: number;
 }
 
 /**
  * The filled-button label (`--color-interactive-contents`) the resolver chooses
- * for a primary fill: near-white when it clears `target` (4.5:1, preferred),
- * else near-black when that does, else whichever reads better. Exported so
+ * for a primary fill: near-white when it clears `target` under `standard`
+ * (preferred), else near-black when that does, else whichever reads better.
+ * `target` defaults to the standard's text floor, 4.5:1 or Lc 60. Exported so
  * shade pickers can judge a fill by the label it will actually get.
  */
 export function pickPrimaryLabel(
   fillHex: string,
   neutralRamp: ColorRamp,
-  target: number = AA_TEXT,
+  standard: ContrastStandard = "wcag",
+  target: number = TEXT_CONTRAST_MIN[standard],
 ): PrimaryLabel {
   const scored = LABEL_REFS.map((ref) => {
     const hex = neutralRamp[FAMILY_REF.exec(ref)![2]!]?.hex;
     if (!hex) throw missingStep(ref, "grey", neutralRamp, "--color-interactive-contents");
-    return { ref, hex, ratio: contrastRatio(hex, fillHex) };
+    const label = { ref, hex, ratio: contrastRatio(hex, fillHex), lc: apcaContrast(hex, fillHex) };
+    return { label, score: textContrast(hex, fillHex, standard) };
   });
-  return (
-    scored.find((c) => c.ratio >= target) ?? scored.reduce((a, b) => (b.ratio > a.ratio ? b : a))
-  );
+  const pick =
+    scored.find((c) => c.score >= target) ?? scored.reduce((a, b) => (b.score > a.score ? b : a));
+  return pick.label;
 }
 
 function brandStep(ref: string | undefined): string | undefined {
@@ -195,30 +216,40 @@ function brandStep(ref: string | undefined): string | undefined {
 
 /**
  * From `start`, walk the ramp one step at a time in `dir` (+1 darker, −1
- * lighter) and return the first step not in `avoid` whose worst ratio against
- * `beds` clears `target`. If the ramp runs out, return the best-scoring
- * candidate seen, so a hopeless ramp degrades rather than throws.
+ * lighter) and return the first step not in `avoid` whose `rate` clears
+ * `target`. If the ramp runs out, return the best-scoring candidate seen, so a
+ * hopeless ramp degrades rather than throws.
+ *
+ * `rate` scores a candidate step's color, and says which side of the pairing
+ * the candidate is on: APCA reads text-on-fill differently from fill-under-text,
+ * so the caller has to put the text color first.
  */
 function pickStep(
   ramp: ColorRamp,
   start: string,
   dir: 1 | -1,
-  beds: string[],
+  rate: (hex: string) => number,
   target: number,
   avoid: ReadonlySet<string> = new Set(),
 ): string {
   let best = start;
-  let bestRatio = -1;
+  let bestScore = -1;
   for (let i = CORE_STEPS.indexOf(start); i >= 0 && i < CORE_STEPS.length; i += dir) {
     const step = CORE_STEPS[i]!;
     const hex = ramp[step]?.hex;
     if (!hex || avoid.has(step)) continue;
-    const ratio = Math.min(...beds.map((b) => contrastRatio(hex, b)));
-    if (ratio >= target) return step;
-    if (ratio > bestRatio) [best, bestRatio] = [step, ratio];
+    const score = rate(hex);
+    if (score >= target) return step;
+    if (score > bestScore) [best, bestScore] = [step, score];
   }
   return best;
 }
+
+/** A WCAG `rate` for `pickStep`: the candidate's worst ratio against `beds`. */
+const worstRatio =
+  (beds: string[]) =>
+  (hex: string): number =>
+    Math.min(...beds.map((b) => contrastRatio(hex, b)));
 
 /**
  * The map for a mode after the primary-shade override and the contrast-derived
@@ -229,8 +260,12 @@ function effectiveRefs(mode: "light" | "dark", opts: ResolveOptions): Record<str
   const refs: Record<string, string> = { ...semanticColorMap[mode] };
   const hex = (cssVar: string): string => resolveRef(refs[cssVar]!, opts, cssVar);
   const high = opts.contrast === "high";
-  // The floor the contrast-derived roles walk to: AA, or AAA at high contrast.
-  const target = high ? AAA_TEXT : AA_TEXT;
+  const standard = opts.contrastStandard ?? "wcag";
+  // The floor the contrast-derived roles walk to: the standard's text floor
+  // (4.5:1 or Lc 60), or its stricter grade at high contrast (7:1 or Lc 75).
+  const target = (high ? TEXT_CONTRAST_HIGH : TEXT_CONTRAST_MIN)[standard];
+  /** How well `text` reads on `bg` under the chosen standard. */
+  const reads = (text: string, bg: string): number => textContrast(text, bg, standard);
 
   // Optional primary-shade override (the builder's primary-color tool).
   if (opts.brandShade) {
@@ -253,6 +288,7 @@ function effectiveRefs(mode: "light" | "dark", opts: ResolveOptions): Record<str
     const pick = pickPrimaryLabel(
       hex("--color-interactive-primary-default"),
       opts.neutralRamp,
+      standard,
       target,
     );
     refs["--color-interactive-contents"] = pick.ref;
@@ -260,23 +296,25 @@ function effectiveRefs(mode: "light" | "dark", opts: ResolveOptions): Record<str
     const away: 1 | -1 = pick.ref === LABEL_REFS[0] ? 1 : -1;
     // At standard contrast the resting fill is the brand's own and never moves:
     // the label is chosen for it. At high contrast, when neither label reaches
-    // 7:1 on it, the fill walks away from the label until one does, and the
-    // selected state follows it.
-    if (high && pick.ratio < target) {
-      restStep = pickStep(opts.brandRamp, restStep, away, [pick.hex], target);
+    // the high-contrast grade on it, the fill walks away from the label until
+    // one does, and the selected state follows it.
+    if (high && reads(pick.hex, hex("--color-interactive-primary-default")) < target) {
+      const onFill = (fill: string) => reads(pick.hex, fill);
+      restStep = pickStep(opts.brandRamp, restStep, away, onFill, target);
       refs["--color-interactive-primary-default"] = `brand.${restStep}`;
       refs["--color-interactive-primary-selected"] = `brand.${restStep}`;
     }
     const used = new Set([restStep]);
     for (const cssVar of PRIMARY_FILLS.slice(1)) {
       const step = brandStep(refs[cssVar]);
-      if (!step || contrastRatio(pick.hex, hex(cssVar)) >= target) {
+      if (!step || reads(pick.hex, hex(cssVar)) >= target) {
         if (step) used.add(step);
         continue;
       }
       // Selected mirrors the resting fill, so it may share its step.
       const avoid = cssVar.endsWith("-selected") ? new Set<string>() : used;
-      const next = pickStep(opts.brandRamp, step, away, [pick.hex], target, avoid);
+      const onFill = (fill: string) => reads(pick.hex, fill);
+      const next = pickStep(opts.brandRamp, step, away, onFill, target, avoid);
       refs[cssVar] = `brand.${next}`;
       used.add(next);
     }
@@ -292,12 +330,13 @@ function effectiveRefs(mode: "light" | "dark", opts: ResolveOptions): Record<str
       ? SURFACE_BEDS.map(hex)
       : [hex("--color-surface-primary"), hex("--color-surface-secondary")];
     const toward: 1 | -1 = mode === "dark" ? -1 : 1;
-    refs[LINK_STATE] = `brand.${pickStep(opts.brandRamp, linkStep, toward, beds, target)}`;
+    const worst = (link: string) => Math.min(...beds.map((bed) => reads(link, bed)));
+    refs[LINK_STATE] = `brand.${pickStep(opts.brandRamp, linkStep, toward, worst, target)}`;
   }
 
   // Outline-button fills: on hover and press the button fills solid with
   // `--color-content-light` on top, so each fill walks away from that label
-  // (darker, since it is near-white in both modes) until the label clears AA.
+  // (darker, since it is near-white in both modes) until the label reads.
   // Each state also starts at least a step darker than the one before it, as
   // the map has them (dark 1100 → 1400 → 1500, light 1500 → 1600 → 1700), so
   // the button deepens on hover and again on press. Without that floor, a
@@ -317,7 +356,7 @@ function effectiveRefs(mode: "light" | "dark", opts: ResolveOptions): Record<str
     if (!step) continue;
     const from =
       prev && CORE_STEPS.indexOf(step) <= CORE_STEPS.indexOf(prev) ? offsetStep(prev, +1) : step;
-    prev = pickStep(opts.brandRamp, from, 1, [label], target);
+    prev = pickStep(opts.brandRamp, from, 1, (fill) => reads(label, fill), target);
     refs[cssVar] = `brand.${prev}`;
   }
 
@@ -343,7 +382,8 @@ function raiseContrast(
     const m = FAMILY_REF.exec(refs[cssVar] ?? "");
     if (!m) return;
     const [, family, step] = m;
-    refs[cssVar] = `${family}.${pickStep(rampFor(family!, opts), step!, dir, beds, target)}`;
+    refs[cssVar] =
+      `${family}.${pickStep(rampFor(family!, opts), step!, dir, worstRatio(beds), target)}`;
   };
   const worst = (fg: string, bgs: string[]): number =>
     Math.min(...bgs.map((bg) => contrastRatio(fg, bg)));
@@ -382,8 +422,9 @@ function raiseContrast(
  *
  * The filled-button label (`--color-interactive-contents`), the primary fill
  * states, the link color and the outline button's hover/press fills are chosen
- * by contrast against what they are paired with, so they hold WCAG AA for any
- * brand. Throws if a ref's step is missing from the supplied ramp.
+ * by contrast against what they are paired with, so they hold WCAG AA (or APCA
+ * Lc 60, with `contrastStandard: "apca"`) for any brand. Throws if a ref's step
+ * is missing from the supplied ramp.
  */
 export function resolveSemanticColors(
   mode: "light" | "dark",

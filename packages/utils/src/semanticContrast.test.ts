@@ -13,7 +13,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { contrastRatio, relativeLuminance } from "./contrast.js";
+import { contrastRatio, relativeLuminance, textContrast } from "./contrast.js";
 import { getCoreFamily } from "./families.js";
 import {
   DEFAULT_NEUTRAL_TINT,
@@ -21,8 +21,8 @@ import {
   MIN_NEUTRAL_TINT,
   getNeutralRamp,
 } from "./neutralGeneration.js";
-import { BRAND_FAMILY_NAMES, NEUTRAL_FAMILY_NAMES } from "./coreColors.js";
-import { resolveSemanticColors, resolveSemanticRefs } from "./semanticResolve.js";
+import { BRAND_FAMILY_NAMES, CORE_STEPS, NEUTRAL_FAMILY_NAMES } from "./coreColors.js";
+import { pickPrimaryLabel, resolveSemanticColors, resolveSemanticRefs } from "./semanticResolve.js";
 import { CONTRAST_PAIRS, SURFACE_BEDS } from "./semanticContrastPairs.js";
 
 const MODES = ["light", "dark"] as const;
@@ -234,5 +234,116 @@ describe("surface ladder", () => {
       }
     }
     expect(failures, failures.join("\n")).toEqual([]);
+  });
+});
+
+/**
+ * The same roles under `contrastStandard: "apca"`, held to Lc 60.
+ *
+ * Only the roles the resolver derives are switched: the filled-button label and
+ * the fill states under it, the link, and the outline button's hover and press
+ * fills. Under APCA, a resting primary has to be one the builder's picker
+ * offers, because mid-tone fills read below Lc 60 under both near-white and
+ * near-black, so each case starts at every step from 1000 whose label clears it.
+ */
+describe("semantic contrast under APCA", () => {
+  const APCA_MIN = 60;
+  const APCA_PAIRS: Array<[string, string[]]> = [
+    ["--color-interactive-tertiary-default", [...SURFACE_BEDS]],
+    [
+      "--color-content-light",
+      ["--color-interactive-tertiary-hover", "--color-interactive-tertiary-active"],
+    ],
+    [
+      "--color-interactive-contents",
+      [
+        "--color-interactive-primary-default",
+        "--color-interactive-primary-hover",
+        "--color-interactive-primary-active",
+      ],
+    ],
+  ];
+
+  it("clears Lc 60 on every derived role, for every primary shade with a readable label", () => {
+    const failures: string[] = [];
+    let checked = 0;
+    for (const mode of MODES) {
+      for (const brand of BRAND_FAMILY_NAMES) {
+        const brandRamp = getCoreFamily(brand);
+        for (const neutral of NEUTRAL_FAMILY_NAMES) {
+          const neutralRamp = getNeutralRamp(neutral, DEFAULT_NEUTRAL_TINT);
+          const shades = CORE_STEPS.slice(CORE_STEPS.indexOf("1000")).filter(
+            (s) =>
+              Math.abs(pickPrimaryLabel(brandRamp[s]!.hex, neutralRamp, "apca").lc) >= APCA_MIN,
+          );
+          for (const brandShade of shades) {
+            const vars = resolveSemanticColors(mode, {
+              brandRamp,
+              neutralRamp,
+              brandShade,
+              contrastStandard: "apca",
+            });
+            checked++;
+            for (const [fg, bgs] of APCA_PAIRS) {
+              const lc = Math.min(...bgs.map((bg) => textContrast(vars[fg]!, vars[bg]!, "apca")));
+              if (lc < APCA_MIN) {
+                failures.push(
+                  `${mode} ${brand}@${brandShade}/${neutral} ${fg} Lc ${lc.toFixed(1)}`,
+                );
+              }
+            }
+          }
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(BRAND_FAMILY_NAMES.length * NEUTRAL_FAMILY_NAMES.length * 2);
+    expect(failures, `${failures.length} failing pairs:\n${failures.join("\n")}`).toEqual([]);
+  });
+
+  // High contrast holds the same derived roles to APCA's stricter grade, the
+  // way it holds them to 7:1 under WCAG. The resting fill may walk here, so
+  // every brand is checked at its default shade.
+  it("clears Lc 75 on every derived role at high contrast", () => {
+    const failures: string[] = [];
+    for (const mode of MODES) {
+      for (const brand of BRAND_FAMILY_NAMES) {
+        for (const neutral of NEUTRAL_FAMILY_NAMES) {
+          const vars = resolveSemanticColors(mode, {
+            brandRamp: getCoreFamily(brand),
+            neutralRamp: getNeutralRamp(neutral, DEFAULT_NEUTRAL_TINT),
+            contrast: "high",
+            contrastStandard: "apca",
+          });
+          for (const [fg, bgs] of APCA_PAIRS) {
+            const lc = Math.min(...bgs.map((bg) => textContrast(vars[fg]!, vars[bg]!, "apca")));
+            if (lc < 75) failures.push(`${mode} ${brand}/${neutral} ${fg} Lc ${lc.toFixed(1)}`);
+          }
+        }
+      }
+    }
+    expect(failures, `${failures.length} failing pairs:\n${failures.join("\n")}`).toEqual([]);
+  });
+
+  it("is opt-in: leaving the standard out resolves exactly as WCAG", () => {
+    for (const mode of MODES) {
+      const opts = { brandRamp: getCoreFamily("mars"), neutralRamp: getCoreFamily("grey") };
+      expect(resolveSemanticColors(mode, opts)).toEqual(
+        resolveSemanticColors(mode, { ...opts, contrastStandard: "wcag" }),
+      );
+    }
+  });
+
+  // Mars 1300 is a mid-tone: WCAG 2.x puts the near-black label on it, APCA the
+  // near-white one. If the option stopped reaching the label pick, the two
+  // standards would resolve the same.
+  it("lets APCA choose a different label than WCAG", () => {
+    const opts = {
+      brandRamp: getCoreFamily("mars"),
+      neutralRamp: getCoreFamily("grey"),
+      brandShade: "1300",
+    };
+    const wcag = resolveSemanticColors("light", opts);
+    const apca = resolveSemanticColors("light", { ...opts, contrastStandard: "apca" });
+    expect(apca["--color-interactive-contents"]).not.toBe(wcag["--color-interactive-contents"]);
   });
 });
