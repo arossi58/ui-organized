@@ -3,6 +3,7 @@
 "@ui-organized/react": patch
 "@ui-organized/svelte": patch
 "@ui-organized/vue": patch
+"@ui-organized/angular": patch
 ---
 
 Collapsible: a trigger projected onto your own element keeps its label and its look.

@@ -3,6 +3,7 @@
 "@ui-organized/react": patch
 "@ui-organized/svelte": patch
 "@ui-organized/vue": patch
+"@ui-organized/angular": patch
 ---
 
 File sizes under a kilobyte read "70 B", not "70 byte".
