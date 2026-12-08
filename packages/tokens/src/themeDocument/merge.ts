@@ -66,7 +66,11 @@ function themeNameOf(doc: Group): string | undefined {
 
 /** A group's structure: what has to match across inputs for their modes to line up. */
 const structure = (g: ModeGroup) =>
-  json({ id: g.id, kind: g.kind, modes: g.modes.map((m) => [m.id, m.scheme, m.contrast ?? null]) });
+  json({
+    id: g.id,
+    kind: g.kind,
+    modes: g.modes.map((m) => [m.id, m.scheme, m.contrast ?? null, m.colorModes ?? null]),
+  });
 /** What may differ, with a warning: names, the default, media, overrides. */
 const details = (g: ModeGroup) =>
   json({

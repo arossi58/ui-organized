@@ -279,3 +279,120 @@ describe("a mode a designer adds", () => {
     expect(() => readThemeDocument(doc)).not.toThrow();
   });
 });
+
+/** Teal and Violet, with Violet in Light only. */
+function lightOnlyViolet(): Doc {
+  const doc = brands();
+  const ext = doc.$extensions["com.ui-organized.theme-builder"];
+  ext.modeGroups.find((g: { id: string }) => g.id === "brand").modes[1].colorModes = ["light"];
+  delete doc.color.violet.dark;
+  return doc;
+}
+
+/** A theme whose colours vary by a Density group too: Brand × Density × Color. */
+function byDensity(doc: Doc): Doc {
+  const ext = doc.$extensions["com.ui-organized.theme-builder"];
+  const at = ext.modeGroups.findIndex((g: { id: string }) => g.id === "theme");
+  ext.modeGroups.splice(at, 0, {
+    id: "density",
+    name: "Density",
+    kind: "density",
+    default: "default",
+    modes: [
+      { id: "default", name: "Default" },
+      { id: "mobile", name: "Mobile" },
+    ],
+  });
+  ext.tokenModes.color = ["brand", "density", "theme"];
+  for (const brand of Object.keys(doc.color)) {
+    doc.color[brand] = { default: doc.color[brand], mobile: clone(doc.color[brand]) };
+  }
+  return doc;
+}
+
+describe("a brand in only some colour modes", () => {
+  it("imports only the combinations it has", async () => {
+    await importTheme(lightOnlyViolet());
+    expect(figma.modeNames("Semantic")).toEqual(["Teal · Light", "Teal · Dark", "Violet · Light"]);
+    expect(figma.modeNames("Typography")).toEqual(["Teal", "Violet"]);
+    expect(modeCounts(lightOnlyViolet())).toEqual({ Semantic: 3, Scale: 2, Typography: 2 });
+    expect(modeCounts(lightOnlyViolet(), { brand: ["violet"] })).toEqual({
+      Semantic: 1,
+      Scale: 1,
+      Typography: 1,
+    });
+  });
+
+  it("exports the theme it imported", async () => {
+    const theme = lightOnlyViolet();
+    await importTheme(theme);
+    const { doc, warnings } = await exported();
+    expect(warnings).toEqual([]);
+    expect(doc).toEqual(theme);
+  });
+
+  it("exports a brand whose Dark a designer deleted in Light only", async () => {
+    await importTheme(brands());
+    const semantic = figma.collection("Semantic")!;
+    semantic.removeMode(semantic.modes.find((m) => m.name === "Violet · Dark")!.modeId);
+    const { doc, warnings } = await exported();
+    const violet = readDocumentModes(doc).groups[0]!.modes[1]!;
+    expect(violet).toMatchObject({ id: "violet", colorModes: ["light"] });
+    expect(doc.color.violet.dark).toBeUndefined();
+    expect(warnings).toEqual(["Violet has no Dark mode in Figma, so it's exported without it."]);
+    expect(() => readThemeDocument(doc)).not.toThrow();
+  });
+
+  it("reads a brand's colour modes from a collection that varies by density too", async () => {
+    const theme = byDensity(lightOnlyViolet());
+    await importTheme(theme);
+    expect(figma.modeNames("Semantic")).toHaveLength(6);
+    const { doc, warnings } = await exported();
+    expect(warnings).toEqual([]);
+    expect(doc).toEqual(theme);
+
+    await importTheme(byDensity(brands()));
+    const semantic = figma.collection("Semantic")!;
+    for (const m of semantic.modes.filter((x) => /Violet.*Dark/.test(x.name))) {
+      semantic.removeMode(m.modeId);
+    }
+    const after = await exported();
+    expect(after.warnings).toEqual([
+      "Violet has no Dark mode in Figma, so it's exported without it.",
+    ]);
+    expect(readDocumentModes(after.doc).groups[0]!.modes[1]!.colorModes).toEqual(["light"]);
+  });
+
+  it("makes a category that varies by colour mode vary by the brand too", async () => {
+    // Type varies by Light and Dark alone, then Violet loses its Dark.
+    const theme = brands();
+    theme.$extensions["com.ui-organized.theme-builder"].tokenModes.type = ["theme"];
+    const type = theme.type.teal;
+    theme.type = { light: type, dark: clone(type) };
+    theme.type.dark.font.heading.$value = "Fraunces";
+    await importTheme(theme);
+    expect(figma.modeNames("Typography")).toEqual(["Light", "Dark"]);
+    const semantic = figma.collection("Semantic")!;
+    semantic.removeMode(semantic.modes.find((m) => m.name === "Violet · Dark")!.modeId);
+    const { doc, warnings } = await exported();
+    expect(warnings).toEqual(["Violet has no Dark mode in Figma, so it's exported without it."]);
+    const tokenModes = doc.$extensions["com.ui-organized.theme-builder"].tokenModes;
+    expect(tokenModes.type).toEqual(["brand", "theme"]);
+    expect(doc.type.violet.dark).toBeUndefined();
+    expect(doc.type.violet.light).toEqual(type);
+  });
+
+  it("exports a brand a designer gave a Dark in every colour mode", async () => {
+    await importTheme(lightOnlyViolet());
+    const semantic = figma.collection("Semantic")!;
+    const dark = semantic.addMode("Violet · Dark");
+    for (const v of figma.variables.filter((x) => x.variableCollectionId === semantic.id)) {
+      const value = figma.value("Semantic", v.name, "Teal · Dark");
+      if (value !== undefined) v.setValueForMode(dark, value as never);
+    }
+    const { doc, warnings } = await exported();
+    expect(warnings).toEqual([]);
+    expect(readDocumentModes(doc).groups[0]!.modes[1]!.colorModes).toBeUndefined();
+    expect(doc.color.violet.dark).toEqual(brands().color.teal.dark);
+  });
+});

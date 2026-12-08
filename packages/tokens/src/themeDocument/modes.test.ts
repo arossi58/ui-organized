@@ -2,11 +2,15 @@ import { describe, expect, it } from "vitest";
 import {
   BUILDER_EXTENSION,
   ThemeDocumentError,
+  combinationCount,
   combinations,
   defaultHeader,
+  defaultSelection,
+  everyCombination,
   effectiveInputs,
   filterDocument as filterDocumentTyped,
   fontsModuleSource,
+  isAvailable,
   isMediaCondition,
   mergeThemeDocuments,
   missingPerCombination,
@@ -15,6 +19,7 @@ import {
   readBuilderInputs,
   readDocumentModes,
   readThemeDocument,
+  resolveSelection,
   staticDeps,
   themeCssRules,
   themeDocumentToCss,
@@ -647,5 +652,199 @@ describe("coverage, fonts and the switch snippet", () => {
       "globex/light",
       "globex/dark",
     ]);
+  });
+});
+
+// ─── Brands in only some colour modes ────────────────────────────────────────
+
+/** The merged theme with Globex in only `colorModes`. */
+function sparse(colorModes: string[] = ["light"]): Doc {
+  const doc = structuredClone(merged().doc);
+  doc.$extensions[BUILDER_EXTENSION].modeGroups[0].modes[1].colorModes = colorModes;
+  for (const mode of ["light", "dark"]) {
+    if (!colorModes.includes(mode)) delete doc.color.globex[mode];
+  }
+  return doc;
+}
+
+const problemsOf = (fn: () => unknown): readonly string[] => {
+  try {
+    fn();
+  } catch (err) {
+    if (err instanceof ThemeDocumentError) return err.problems;
+    throw err;
+  }
+  return [];
+};
+
+describe("a brand in only some colour modes", () => {
+  it("has no combination, values or subtree for the modes it lacks", () => {
+    const model = readThemeDocument(sparse());
+    expect(Object.keys(model.vars.color)).toEqual(["acme|light", "acme|dark", "globex|light"]);
+    expect(combinations(model.groups).map((s) => `${s.brand}·${s.theme}`)).toEqual([
+      "acme·light",
+      "acme·dark",
+      "globex·light",
+    ]);
+    expect(everyCombination(model.groups)).toHaveLength(4);
+    expect(combinationCount(model)).toBe(3);
+  });
+
+  it("gives a page asking for one it lacks the nearest it has", () => {
+    const model = readThemeDocument(sparse());
+    expect(resolveSelection(model.groups, { brand: "globex", theme: "dark" })).toEqual({
+      brand: "globex",
+      theme: "light",
+    });
+    expect(varsForSelection(model, { brand: "globex", theme: "dark" })).toEqual(
+      varsForSelection(model, { brand: "globex", theme: "light" }),
+    );
+  });
+
+  it("prefers the same scheme, then the same contrast, then the default", () => {
+    const color: ModeGroup = {
+      id: "theme",
+      name: "Color",
+      kind: "color",
+      default: "light",
+      modes: [
+        { id: "light", name: "Light", scheme: "light", contrast: "standard" },
+        { id: "dark", name: "Dark", scheme: "dark", contrast: "standard" },
+        { id: "hc", name: "HC", scheme: "light", contrast: "high" },
+        { id: "dark-hc", name: "Dark HC", scheme: "dark", contrast: "high" },
+      ],
+    };
+    const brand = (colorModes: string[]): ModeGroup[] => [
+      {
+        id: "brand",
+        name: "Brand",
+        kind: "brand",
+        default: "b",
+        modes: [{ id: "b", name: "B", colorModes }],
+      },
+      color,
+    ];
+    const pick = (colorModes: string[], theme: string) =>
+      resolveSelection(brand(colorModes), { brand: "b", theme }).theme;
+    expect(pick(["light", "dark"], "dark-hc")).toBe("dark");
+    expect(pick(["light", "dark"], "hc")).toBe("light");
+    expect(pick(["light", "hc"], "dark-hc")).toBe("hc");
+    expect(pick(["light", "hc"], "dark")).toBe("light");
+    expect(pick(["dark", "dark-hc"], "light")).toBe("dark");
+  });
+
+  it("answers the combinations it lacks in the stylesheet, with the nearest one's values", () => {
+    const model = readThemeDocument(sparse());
+    const rules = themeCssRules(model);
+    const block = (selector: string) =>
+      rules.find((r) => !r.media && r.selectors[0] === selector)!.declarations;
+    expect(block('[data-brand="globex"][data-theme="dark"]')).toEqual(
+      block('[data-brand="globex"][data-theme="light"]'),
+    );
+    // An inverse section in Globex shows Globex's Light, and says so.
+    const inverse = rules.find(
+      (r) =>
+        !r.media &&
+        r.selectors[0]!.includes('[data-tone="inverse"]') &&
+        r.selectors[0]!.includes('[data-brand="globex"]') &&
+        r.declarations.some(([k]) => k === "color-scheme"),
+    )!;
+    expect(inverse.declarations).toContainEqual(["color-scheme", "light"]);
+  });
+
+  it("writes the list back, and marks it in the header", () => {
+    const doc = sparse();
+    const same = filterDocument(doc, { filter: { brand: ["acme", "globex"] } });
+    expect(same.$extensions[BUILDER_EXTENSION].modeGroups[0].modes[1].colorModes).toEqual([
+      "light",
+    ]);
+    expect(same.color.globex).toEqual(doc.color.globex);
+    expect(defaultHeader(readThemeDocument(doc))).toContain(
+      "data-brand  acme*, globex (light only)",
+    );
+  });
+
+  it("drops a list naming every colour mode, and orders one by the colour group", () => {
+    const all = readDocumentModes(sparse(["dark", "light"]));
+    expect(all.groups[0]!.modes[1]!.colorModes).toBeUndefined();
+    const doc = merged().doc;
+    doc.$extensions[BUILDER_EXTENSION].modeGroups[0].modes[1].colorModes = ["dark", "light"];
+    expect(readThemeDocument(doc).version).toBe(2);
+  });
+
+  it("refuses a list that doesn't fit the theme", () => {
+    const withList = (list: unknown, mode = 1, group = 0) => {
+      const doc = merged().doc;
+      doc.$extensions[BUILDER_EXTENSION].modeGroups[group].modes[mode].colorModes = list;
+      return () => readThemeDocument(doc);
+    };
+    expect(problemsOf(withList(["dusk"]))).toEqual([
+      'modeGroups "brand" mode "globex" colorModes: "dusk" isn\'t a colour mode (light, dark)',
+    ]);
+    expect(problemsOf(withList(["light", "light"]))).toEqual([
+      'modeGroups "brand" mode "globex" colorModes: lists "light" twice',
+    ]);
+    expect(problemsOf(withList([]))[0]).toMatch(/must be a non-empty list/);
+    expect(problemsOf(withList(["light"], 0, 1))[0]).toMatch(/only a mode of another group/);
+    // The default combination, Acme · Light, has to be one.
+    expect(problemsOf(withList(["dark"], 0))[0]).toMatch(/the default combination, Acme · Light/);
+  });
+
+  it("refuses values for a combination it lacks, and a category that can't follow it", () => {
+    const extra = sparse();
+    extra.color.globex.dark = structuredClone(extra.color.acme.dark);
+    expect(problemsOf(() => readThemeDocument(extra))).toEqual([
+      "color.globex.dark: Globex · Dark isn't a combination this theme has (a mode's colorModes leave it out)",
+    ]);
+
+    const flat = sparse();
+    flat.$extensions[BUILDER_EXTENSION].tokenModes.color = ["theme"];
+    expect(problemsOf(() => readThemeDocument(flat))[0]).toMatch(
+      /tokenModes.color: varies by colour mode, so it has to vary by "brand" too/,
+    );
+  });
+
+  it("filters: folding the brand narrows the colour group, and a brand left with none is refused", () => {
+    const doc = sparse();
+    const globexOnly = readThemeDocument(doc, { filter: { brand: ["globex"] } });
+    expect(globexOnly.groups.map((g) => [g.id, g.modes.map((m) => m.id)])).toEqual([
+      ["theme", ["light"]],
+    ]);
+    expect(problemsOf(() => readThemeDocument(doc, { filter: { theme: ["dark"] } }))).toEqual([
+      "Brand: Globex comes in none of the colour modes kept",
+    ]);
+    for (const options of <FilterOptions[]>[
+      { filter: { brand: ["globex"] } },
+      { filter: { brand: ["acme"] } },
+      { filter: { theme: ["light"] } },
+      { defaults: { brand: "globex" } },
+    ]) {
+      expect(themeDocumentToCss(filterDocument(doc, options))).toBe(
+        themeDocumentToCss(doc, options),
+      );
+    }
+  });
+
+  it("refuses a default colour mode the default brand doesn't come in", () => {
+    const doc = merged().doc;
+    doc.$extensions[BUILDER_EXTENSION].modeGroups[0].modes[0].colorModes = ["light"];
+    delete doc.color.acme.dark;
+    expect(problemsOf(() => readThemeDocument(doc, { defaultMode: "dark" }))).toEqual([
+      'defaultMode "dark" needs a dark colour mode, and the default Brand, Acme, doesn\'t come in one.',
+    ]);
+    // Light and system start where Acme has a mode, so they read.
+    for (const defaultMode of ["light", "system"] as const) {
+      const model = readThemeDocument(doc, { defaultMode });
+      expect(isAvailable(model.groups, defaultSelection(model.groups))).toBe(true);
+    }
+  });
+
+  it("moves the colour default to one the default brand comes in, unless one was asked for", () => {
+    const doc = sparse(["dark"]);
+    const model = readThemeDocument(doc, { defaults: { brand: "globex" } });
+    expect(model.groups.find((g) => g.id === "theme")!.default).toBe("dark");
+    expect(
+      problemsOf(() => readThemeDocument(doc, { defaults: { brand: "globex", theme: "light" } })),
+    ).toEqual(["Globex · Light isn't a combination this theme has, so it can't be the default"]);
   });
 });

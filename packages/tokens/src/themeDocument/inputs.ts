@@ -92,7 +92,9 @@ export function isBuilderInputKey(key: string): key is BuilderInputKey {
 /**
  * The groups each token category varies by, in canonical order: the colour
  * group for colours, and any group with a mode that overrides an input the
- * category reads. The layout constants never vary.
+ * category reads. A group with a mode that comes in only some colour modes
+ * joins every category that varies by colour mode (see
+ * `restrictingGroupsMissing`). The layout constants never vary.
  */
 export function staticDeps(groups: readonly ModeGroup[]): Record<TokenCategory, string[]> {
   const ordered = canonicalGroups(groups);
@@ -111,7 +113,33 @@ export function staticDeps(groups: readonly ModeGroup[]): Record<TokenCategory, 
       if (category !== "dimension" && reached.has(category)) deps[category].push(group.id);
     }
   }
-  return deps;
+  return withRestrictingGroups(ordered, deps);
+}
+
+/** The groups with a mode that comes in only some colour modes. */
+export function restrictingGroups(groups: readonly ModeGroup[]): ModeGroup[] {
+  return groups.filter((g) => g.id !== COLOR_GROUP_ID && g.modes.some((m) => m.colorModes));
+}
+
+/**
+ * `deps` with every restricting group added to each category that varies by
+ * colour mode, in canonical order. A category varying by colour mode but not
+ * by the brand that lacks Dark couldn't give that brand its Light in Dark.
+ */
+export function withRestrictingGroups(
+  groups: readonly ModeGroup[],
+  deps: Record<TokenCategory, string[]>,
+): Record<TokenCategory, string[]> {
+  const restricting = restrictingGroups(groups).map((g) => g.id);
+  if (!restricting.length) return deps;
+  const order = canonicalGroups(groups).map((g) => g.id);
+  return Object.fromEntries(
+    TOKEN_CATEGORIES.map((c) => {
+      const ids = deps[c];
+      if (!ids.includes(COLOR_GROUP_ID)) return [c, ids];
+      return [c, order.filter((id) => ids.includes(id) || restricting.includes(id))];
+    }),
+  ) as Record<TokenCategory, string[]>;
 }
 
 const num = (v: unknown): number | undefined =>
@@ -338,9 +366,7 @@ export function rebaseModes(
           mode.overrides
             ? withOverrides(
                 mode,
-                Object.fromEntries(
-                  Object.entries(mode.overrides).filter(([key]) => !(key in own)),
-                ),
+                Object.fromEntries(Object.entries(mode.overrides).filter(([key]) => !(key in own))),
               )
             : mode,
         ),

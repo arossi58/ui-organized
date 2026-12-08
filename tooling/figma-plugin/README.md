@@ -45,6 +45,10 @@ combination of the modes it varies by, and no more:
 | Brand (Acme, Globex) × Color | `Acme · Light`, `Acme · Dark`, `Globex · Light`, `Globex · Dark` | `Acme`, `Globex` if the brands' radius or spacing differ | `Acme`, `Globex` if their type differs |
 | + Density (Default, Mobile) | as above | `Acme · Default`, `Acme · Mobile`, … | as above |
 
+A brand that comes in only some colour modes (`colorModes` in theme.json) gets
+modes for those alone: Globex in Light only makes `Acme · Light`, `Acme · Dark`,
+`Globex · Light`.
+
 Pin a frame to a mode as usual. The default combination is always the first mode.
 
 **Choosing modes.** For a theme with mode groups, the Import tab lists every group's
@@ -78,6 +82,8 @@ valid token tree, with default `$extensions`.)
 Modes export too. Each Figma mode maps back to its combination by the plugin's
 record, else by its name, and the theme's mode groups are rewritten to the modes
 the file actually has: a file that only had room for Light exports a Light theme.
+A brand whose Dark mode you delete in Semantic exports in Light only, and one
+you give a `Globex · Dark` mode exports in Dark too.
 A mode you add yourself to a collection that varies by one group, such as `High
 contrast` beside `Light` and `Dark` in Semantic, exports as a new mode of that
 group. The Theme Builder can't derive such a mode from its inputs, so it will

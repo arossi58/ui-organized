@@ -25,18 +25,29 @@ import {
   typeVars,
   type Group,
 } from "./dtcg.js";
-import { effectiveInputs, readBaseInputs, staticDeps, type BuilderInputs } from "./inputs.js";
+import {
+  effectiveInputs,
+  readBaseInputs,
+  restrictingGroups,
+  staticDeps,
+  type BuilderInputs,
+} from "./inputs.js";
 import {
   BUILDER_EXTENSION,
   COLOR_GROUP_ID,
   TOKEN_CATEGORIES,
+  availableColorModes,
   canonicalGroups,
   comboKey,
+  comboName,
   combinations,
   defaultSelection,
+  everyCombination,
   findGroup,
   findMode,
   implicitV1Groups,
+  isAvailable,
+  resolveSelection,
   type ContrastLevel,
   type Mode,
   type ModeFilter,
@@ -198,11 +209,78 @@ function readMode(
       mode.media = raw.media.trim();
     }
   }
+  if (raw.colorModes !== undefined) {
+    if (isColor) {
+      problems.add(
+        `${at}.colorModes: only a mode of another group can list the colour modes it comes in`,
+      );
+    } else if (
+      !Array.isArray(raw.colorModes) ||
+      !raw.colorModes.length ||
+      !raw.colorModes.every((id): id is string => typeof id === "string")
+    ) {
+      problems.add(`${at}.colorModes: must be a non-empty list of colour mode ids`);
+    } else {
+      mode.colorModes = [...raw.colorModes];
+    }
+  }
   if (raw.overrides !== undefined) {
     if (!isGroup(raw.overrides)) problems.add(`${at}.overrides: must be an object`);
     else if (Object.keys(raw.overrides).length) mode.overrides = { ...raw.overrides };
   }
   return mode;
+}
+
+/**
+ * Check every `colorModes` list against the colour group, and put each in the
+ * colour group's order; a list naming every colour mode is dropped, as the
+ * same as none. Every combination of the other groups has to leave a colour
+ * mode, and the default combination has to exist.
+ */
+function readColorModes(groups: readonly ModeGroup[], problems: Problems): ModeGroup[] {
+  const color = findGroup(groups, COLOR_GROUP_ID);
+  if (!color) return [...groups];
+  const out = groups.map((group) => {
+    if (group.id === COLOR_GROUP_ID) return group;
+    return {
+      ...group,
+      modes: group.modes.map((mode) => {
+        if (!mode.colorModes) return mode;
+        const at = `modeGroups "${group.id}" mode "${mode.id}" colorModes`;
+        for (const [i, id] of mode.colorModes.entries()) {
+          if (!findMode(color, id)) {
+            problems.add(
+              `${at}: "${id}" isn't a colour mode (${color.modes.map((m) => m.id).join(", ")})`,
+            );
+          } else if (mode.colorModes.indexOf(id) !== i) {
+            problems.add(`${at}: lists "${id}" twice`);
+          }
+        }
+        const { colorModes, ...rest } = mode;
+        const ordered = color.modes.map((m) => m.id).filter((id) => colorModes.includes(id));
+        return ordered.length === color.modes.length ? rest : { ...rest, colorModes: ordered };
+      }),
+    };
+  });
+  if (problems.list.length) return out;
+
+  const others = out.filter((g) => g.id !== COLOR_GROUP_ID);
+  for (const selection of combinations(others)) {
+    if (!availableColorModes(out, selection).length) {
+      problems.add(
+        `${comboName(out, Object.keys(selection), selection)} share no colour mode: ` +
+          "every combination needs at least one",
+      );
+    }
+  }
+  const defaults = defaultSelection(out);
+  if (!isAvailable(out, defaults)) {
+    problems.add(
+      `the default combination, ${comboName(out, Object.keys(defaults), defaults)}, isn't one: ` +
+        `the default colour mode has to be one the default modes come in`,
+    );
+  }
+  return out;
 }
 
 function readGroup(raw: unknown, at: string, problems: Problems): ModeGroup | undefined {
@@ -287,6 +365,16 @@ function readTokenModes(
   if (!out.color.includes(COLOR_GROUP_ID)) {
     problems.add(`tokenModes.color: must include "${COLOR_GROUP_ID}", the colour group`);
   }
+  for (const group of restrictingGroups(groups)) {
+    for (const category of TOKEN_CATEGORIES) {
+      const ids = out[category];
+      if (!ids.includes(COLOR_GROUP_ID) || ids.includes(group.id)) continue;
+      problems.add(
+        `tokenModes.${category}: varies by colour mode, so it has to vary by "${group.id}" too: ` +
+          `a mode of ${group.name} comes in only some colour modes`,
+      );
+    }
+  }
   return out;
 }
 
@@ -339,10 +427,12 @@ export function readDocumentModes(doc: Group, options: ReadThemeOptions = {}): D
     problems.add(`modeGroups: needs a colour group, with id "${COLOR_GROUP_ID}" and kind "color"`);
   }
   throwModeProblems(problems);
-  const tokenModes = readTokenModes(ext.tokenModes, groups, problems);
+  const checked = readColorModes(groups, problems);
+  throwModeProblems(problems);
+  const tokenModes = readTokenModes(ext.tokenModes, checked, problems);
   throwModeProblems(problems);
 
-  const ordered = canonicalGroups(groups);
+  const ordered = canonicalGroups(checked);
   return {
     version: 2,
     groups: options.defaultMode ? withColorDefault(ordered, options.defaultMode) : ordered,
@@ -365,18 +455,34 @@ export function colorModeForScheme(group: ModeGroup, scheme: "light" | "dark"): 
  * Groups with a Light/Dark default applied to the colour group: `light` or
  * `dark` makes that scheme's mode the default and stops following the OS
  * colour scheme; `system` makes light the default and has dark follow it.
- * Throws a `ThemeDocumentError` when the group has no mode of that scheme.
+ * Throws a `ThemeDocumentError` when the group has no mode of that scheme, or
+ * when the other groups' defaults don't come in it: a theme whose default
+ * brand is Light only can't start in Dark.
  */
 export function withColorDefault(
   groups: readonly ModeGroup[],
   defaultMode: DefaultColorMode,
 ): ModeGroup[] {
+  const scheme = defaultMode === "dark" ? "dark" : "light";
+  const defaults = defaultSelection(groups);
+  const offered = new Set(availableColorModes(groups, defaults).map((m) => m.id));
   return groups.map((group) => {
     if (group.id !== COLOR_GROUP_ID) return group;
-    const target = colorModeForScheme(group, defaultMode === "dark" ? "dark" : "light");
+    const target = colorModeForScheme(
+      { ...group, modes: group.modes.filter((m) => offered.has(m.id)) },
+      scheme,
+    );
     if (!target) {
+      const lacking = colorModeForScheme(group, scheme)
+        ? groups.flatMap((g) => {
+            const mode = g.id === COLOR_GROUP_ID ? undefined : findMode(g, defaults[g.id]!);
+            return mode?.colorModes ? [`the default ${g.name}, ${mode.name},`] : [];
+          })
+        : [];
       throw new ThemeDocumentError(
-        `defaultMode "${defaultMode}" needs a ${defaultMode === "dark" ? "dark" : "light"} colour mode, and this theme has none.`,
+        lacking.length
+          ? `defaultMode "${defaultMode}" needs a ${scheme} colour mode, and ${lacking.join(" and ")} ${lacking.length > 1 ? "don't" : "doesn't"} come in one.`
+          : `defaultMode "${defaultMode}" needs a ${scheme} colour mode, and this theme has none.`,
       );
     }
     const dark = defaultMode === "system" ? colorModeForScheme(group, "dark") : undefined;
@@ -445,7 +551,20 @@ function readNestedCategory(
   };
   // A Light/Dark document is read as it always was: extra keys beside
   // `light` and `dark` are ignored, and the two needn't match.
-  if (strict) checkLevel(root, 0, [category]);
+  if (strict) {
+    checkLevel(root, 0, [category]);
+    // A combination a mode doesn't come in has no values, rather than values
+    // nothing would ever show.
+    for (const selection of everyCombination(groups, nesting)) {
+      if (isAvailable(groups, selection)) continue;
+      const path = nestingPath(nesting, selection);
+      if (subtreeAt(root, path) === undefined) continue;
+      problems.add(
+        `${[category, ...path].join(".")}: ${comboName(groups, nesting, selection)} isn't a combination ` +
+          "this theme has (a mode's colorModes leave it out)",
+      );
+    }
+  }
 
   const canonical = canonicalGroups(groups)
     .map((g) => g.id)
@@ -584,27 +703,104 @@ export function selectGroups(
   }
   throwModeProblems(problems, "the modes asked for");
 
-  return groups.map((group) => {
+  const kept = groups.map((group) => {
     const keep = filter[group.id];
     const modes = keep ? group.modes.filter((m) => keep.includes(m.id)) : group.modes;
+    return { ...group, modes };
+  });
+  const narrowed = narrowColorModes(kept, problems);
+  throwModeProblems(problems, "the modes asked for");
+
+  const chosen = narrowed.map((group) => {
     const requested = defaults[group.id];
     const def =
-      requested ?? (modes.some((m) => m.id === group.default) ? group.default : modes[0]!.id);
+      requested ??
+      (group.modes.some((m) => m.id === group.default) ? group.default : group.modes[0]!.id);
+    return { ...group, default: def };
+  });
+  // The default combination has to exist: unless one was asked for, the
+  // colour default moves to the nearest colour mode the default modes come in.
+  const defaultsNow = defaultSelection(chosen);
+  const moved = !isAvailable(chosen, defaultsNow);
+  if (moved) {
+    if (defaults[COLOR_GROUP_ID] !== undefined) {
+      problems.add(
+        `${comboName(chosen, Object.keys(defaultsNow), defaultsNow)} isn't a combination this theme has, so it can't be the default`,
+      );
+      throwModeProblems(problems, "the modes asked for");
+    }
+    const color = resolveSelection(chosen, defaultsNow)[COLOR_GROUP_ID]!;
+    chosen.forEach((g, i) => {
+      if (g.id === COLOR_GROUP_ID) chosen[i] = { ...g, default: color };
+    });
+  }
+
+  return chosen.map((group) => {
+    const requested = defaults[group.id];
     // A mode made the default drops its media query: with no attribute set the
     // page gets it anyway. Kept, it would turn "Light/Dark following the OS,
     // now defaulting to dark" into a format-2 theme for no change in output.
-    if (requested === undefined || requested === group.default)
-      return { ...group, default: def, modes };
+    const made =
+      (requested !== undefined && requested !== findGroup(groups, group.id)!.default) ||
+      (moved && group.id === COLOR_GROUP_ID);
+    if (!made) return group;
     return {
       ...group,
-      default: def,
-      modes: modes.map((m) => {
-        if (m.id !== def || !m.media) return m;
+      modes: group.modes.map((m) => {
+        if (m.id !== group.default || !m.media) return m;
         const { media: _, ...rest } = m;
         return rest;
       }),
     };
   });
+}
+
+/**
+ * Groups with some modes filtered out, their `colorModes` brought in line: a
+ * group left with one mode is about to be folded away, so the colour group
+ * keeps only the colour modes that mode comes in; every other list loses the
+ * colour modes no longer there, and a list naming all that are left is
+ * dropped. Adds a problem for a mode left with none, or a combination of
+ * modes left with none in common.
+ */
+function narrowColorModes(groups: readonly ModeGroup[], problems: Problems): ModeGroup[] {
+  const color = findGroup(groups, COLOR_GROUP_ID);
+  if (!color) return [...groups];
+  let colorModes = color.modes;
+  for (const group of groups) {
+    const only = group.id !== COLOR_GROUP_ID && group.modes.length === 1 ? group.modes[0]! : null;
+    if (!only?.colorModes) continue;
+    colorModes = colorModes.filter((m) => only.colorModes!.includes(m.id));
+    if (!colorModes.length) {
+      problems.add(`${group.name}: ${only.name} comes in none of the colour modes kept`);
+      return [...groups];
+    }
+  }
+  const ids = colorModes.map((m) => m.id);
+  const out = groups.map((group) => {
+    if (group.id === COLOR_GROUP_ID) return { ...group, modes: colorModes };
+    return {
+      ...group,
+      modes: group.modes.map((mode) => {
+        if (!mode.colorModes) return mode;
+        const { colorModes: list, ...rest } = mode;
+        const left = ids.filter((id) => list.includes(id));
+        if (!left.length)
+          problems.add(`${group.name}: ${mode.name} comes in none of the colour modes kept`);
+        return left.length === ids.length ? rest : { ...rest, colorModes: left };
+      }),
+    };
+  });
+  if (problems.list.length) return out;
+  const others = out.filter((g) => g.id !== COLOR_GROUP_ID);
+  for (const selection of combinations(others)) {
+    if (!availableColorModes(out, selection).length) {
+      problems.add(
+        `${comboName(out, Object.keys(selection), selection)} share none of the colour modes kept`,
+      );
+    }
+  }
+  return out;
 }
 
 /** Groups other than the colour group that a selection left with a single mode. */

@@ -61,6 +61,13 @@ export interface Mode {
    */
   media?: string;
   /**
+   * Modes of other groups only: the colour modes this one comes in, by id, in
+   * the colour group's order. Omitted, it comes in every one. A brand with
+   * only Light has no Dark combination in theme.json or Figma; a page asking
+   * for it gets the brand's nearest colour mode instead (`resolveSelection`).
+   */
+  colorModes?: string[];
+  /**
    * Theme Builder inputs this mode changes from the base, by input name
    * (`brandFamily`, `spacingBaseUnit`, …). A group's default mode has none: it
    * is the base.
@@ -152,11 +159,68 @@ export function defaultSelection(groups: readonly ModeGroup[]): Selection {
 }
 
 /**
+ * The colour modes every mode `selection` picks outside the colour group comes
+ * in, in the colour group's order. Every colour mode when none restricts them.
+ */
+export function availableColorModes(groups: readonly ModeGroup[], selection: Selection): Mode[] {
+  const color = findGroup(groups, COLOR_GROUP_ID);
+  if (!color) return [];
+  return color.modes.filter((c) =>
+    groups.every((g) => {
+      if (g.id === COLOR_GROUP_ID || selection[g.id] === undefined) return true;
+      const allowed = findMode(g, selection[g.id]!)?.colorModes;
+      return !allowed || allowed.includes(c.id);
+    }),
+  );
+}
+
+/**
+ * Whether a combination exists: every mode it picks comes in its colour mode.
+ * A selection without a colour mode always does.
+ */
+export function isAvailable(groups: readonly ModeGroup[], selection: Selection): boolean {
+  const colorId = selection[COLOR_GROUP_ID];
+  if (colorId === undefined) return true;
+  return availableColorModes(groups, selection).some((m) => m.id === colorId);
+}
+
+/**
+ * The combination a page asking for `selection` gets: `selection` itself when
+ * it exists, else the same modes in the nearest colour mode they come in. The
+ * same scheme and contrast first, then the same scheme, then the same
+ * contrast, then the colour group's default, then the first.
+ */
+export function resolveSelection(groups: readonly ModeGroup[], selection: Selection): Selection {
+  if (isAvailable(groups, selection)) return selection;
+  const color = findGroup(groups, COLOR_GROUP_ID)!;
+  const asked = findMode(color, selection[COLOR_GROUP_ID]!);
+  const options = availableColorModes(groups, selection);
+  const contrast = (m: Mode | undefined) => m?.contrast ?? "standard";
+  const pick =
+    options.find((m) => m.scheme === asked?.scheme && contrast(m) === contrast(asked)) ??
+    options.find((m) => m.scheme === asked?.scheme && contrast(m) === "standard") ??
+    options.find((m) => m.scheme === asked?.scheme) ??
+    options.find((m) => contrast(m) === contrast(asked)) ??
+    options.find((m) => m.id === color.default) ??
+    options[0];
+  return pick ? { ...selection, [COLOR_GROUP_ID]: pick.id } : selection;
+}
+
+/**
  * Every combination of the modes of `groupIds` (all groups when omitted), in
  * mode order with the first group varying slowest. One empty selection when
- * there are no groups.
+ * there are no groups. Combinations a mode doesn't come in (see `colorModes`)
+ * are left out; `everyCombination` keeps them.
  */
 export function combinations(
+  groups: readonly ModeGroup[],
+  groupIds?: readonly string[],
+): Selection[] {
+  return everyCombination(groups, groupIds).filter((s) => isAvailable(groups, s));
+}
+
+/** `combinations`, the ones no mode comes in included: what a page can ask for. */
+export function everyCombination(
   groups: readonly ModeGroup[],
   groupIds?: readonly string[],
 ): Selection[] {
@@ -239,11 +303,16 @@ export function describeColorDefault(groups: readonly ModeGroup[]): string {
     : group.default;
 }
 
-/** One combination's values, every category merged in `:root` order. */
+/**
+ * One combination's values, every category merged in `:root` order: what a
+ * page asking for `selection` gets, so a combination a brand doesn't come in
+ * gives its nearest one's (`resolveSelection`).
+ */
 export function varsForSelection(model: ThemeModel, selection: Selection): VarMap {
+  const resolved = resolveSelection(model.groups, selection);
   const out: VarMap = {};
   for (const category of TOKEN_CATEGORIES) {
-    Object.assign(out, model.vars[category][comboKey(model.deps[category], selection)] ?? {});
+    Object.assign(out, model.vars[category][comboKey(model.deps[category], resolved)] ?? {});
   }
   return out;
 }
