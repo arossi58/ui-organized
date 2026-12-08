@@ -25,6 +25,14 @@ describe("hero showcase code samples", () => {
     );
   });
 
+  it("imports the charts from each framework's charts package", () => {
+    for (const framework of DOC_FRAMEWORKS) {
+      expect(composeSample(DASHBOARD_SPEC, framework).code).toContain(
+        `from "@ui-organized/${framework}-charts"`,
+      );
+    }
+  });
+
   it("binds script values in each framework's own syntax", () => {
     expect(composeSample(TABLE_SPEC, "react").code).toContain("columns={COLUMNS}");
     expect(composeSample(TABLE_SPEC, "svelte").code).toContain("columns={COLUMNS}");

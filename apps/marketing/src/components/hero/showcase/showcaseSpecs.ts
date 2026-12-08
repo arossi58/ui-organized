@@ -3,8 +3,9 @@
  * describes — change one, change the other.
  */
 
-import { bind, type CodeNode, type PageSpec } from "./composeSample";
-import { EXPORT_FORMATS, RADIOS, SEGMENTS } from "./parts";
+import { bind, type Binding, type CodeNode, type PageSpec } from "./composeSample";
+import { INSTALLS, INSTALL_SERIES, TOKENS, TOKEN_TOTAL, USAGE, USAGE_SERIES } from "./chartData";
+import { EXPORT_FORMATS, RADIOS, SEGMENTS, STATS } from "./parts";
 
 const el = (element: string, className: string, children: (CodeNode | string)[]): CodeNode => ({
   element,
@@ -58,15 +59,48 @@ const menu = (label: string, icon: string | undefined, items: string[]): CodeNod
 const stat = (value: string, label: string) =>
   el("div", "stat", [`<strong>${value}</strong>`, `<span>${label}</span>`]);
 
+/** One data row as a TypeScript object literal, keys unquoted. */
+const row = (data: Record<string, string | number>) =>
+  `{ ${Object.entries(data)
+    .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
+    .join(", ")} }`;
+
+/** A `const` holding rows; past `limit` the rest are elided, as in TABLE_SCRIPT. */
+const rows = (name: string, data: Record<string, string | number>[], limit = data.length) =>
+  [
+    `const ${name} = [`,
+    ...data.slice(0, limit).map((r) => `  ${row(r)},`),
+    ...(limit < data.length ? ["  // …"] : []),
+    "];",
+  ].join("\n");
+
+const DASHBOARD_SCRIPT = [
+  rows("INSTALLS", INSTALLS, 2),
+  rows("TOKENS", TOKENS),
+  rows("USAGE", USAGE),
+].join("\n\n");
+
+/** A chart's data, bound to its const in the script block. */
+const data = (name: string): Binding => ({
+  expr: name,
+  field: name.toLowerCase(),
+  angularInit: name,
+});
+
 export const DASHBOARD_SPEC: PageSpec = {
   name: "Dashboard",
+  script: DASHBOARD_SCRIPT,
+  bindings: {
+    installs: data("INSTALLS"),
+    tokens: data("TOKENS"),
+    usage: data("USAGE"),
+  },
   root: el("main", "dashboard", [
-    el("section", "stats", [
-      stat("60+", "Components"),
-      stat("2", "Figma Plugins"),
-      stat("Fully", "Themeable"),
-      stat("$0", "Open Source"),
-    ]),
+    el(
+      "section",
+      "stats",
+      STATS.map(({ value, label }) => stat(value, label)),
+    ),
     el("section", "panel", [
       el("div", "column", [
         c("SegmentedControl", { items: SEGMENTS, defaultValue: "week" }),
@@ -115,6 +149,31 @@ export const DASHBOARD_SPEC: PageSpec = {
           c("Button", { intent: "tertiary" }, ["Sheet"]),
         ]),
       ]),
+    ]),
+    el("section", "charts", [
+      c("DonutChart", {
+        label: "Tokens by type",
+        description: "Acme Design System",
+        data: bind("tokens"),
+        index: "type",
+        value: "count",
+        centerLabel: "Tokens",
+        centerValue: TOKEN_TOTAL,
+      }),
+      c("AreaChart", {
+        label: "Installs",
+        description: "By framework, last 12 months",
+        data: bind("installs"),
+        index: "month",
+        series: INSTALL_SERIES,
+      }),
+      c("BarChart", {
+        label: "Most used components",
+        description: "Across every app on the system",
+        data: bind("usage"),
+        index: "component",
+        series: USAGE_SERIES,
+      }),
     ]),
   ]),
 };

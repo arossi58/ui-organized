@@ -39,6 +39,14 @@
   cursor: grab;
   touch-action: none;
 }
+/* A part the dashboard has scrolled partly out of view. Whole while it
+ * tumbles; as it assembles the engine closes the shell in on the visible part,
+ * keeping the part in place inside. Square, so the cut edge reads as the
+ * window's edge it lands against. */
+.physics-piece.is-clipped {
+  overflow: hidden;
+  border-radius: 0;
+}
 .physics-piece.is-arranging {
   cursor: grabbing;
   z-index: 20;

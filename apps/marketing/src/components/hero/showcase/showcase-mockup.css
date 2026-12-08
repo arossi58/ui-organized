@@ -1,15 +1,18 @@
 /**
  * The hero's app window (Figma 2472:22351). Laid out at the design's native
- * 1422×832; the hero scales it with `--showcase-scale`. Library components
- * bring their own styling, so this file is only the page layout around them.
+ * 1422×832 or larger: the hero scales it down with `--showcase-scale` where
+ * the viewport is short of room, and on big screens grows its box instead
+ * (`--showcase-w` / `--showcase-h`), which everything inside reflows into.
+ * Library components bring their own styling, so this file is only the page
+ * layout around them.
  */
 
 .showcase-mockup {
   /* The offset parent the hero engine measures piece slots against. */
   position: relative;
   display: flex;
-  width: 1422px;
-  height: 832px;
+  width: var(--showcase-w, 1422px);
+  height: var(--showcase-h, 832px);
   overflow: hidden;
   background: var(--color-surface-base);
   border-radius: var(--border-radius-05);
@@ -85,17 +88,60 @@
   display: none;
 }
 
-/* ── Dashboard ───────────────────────────────────────────────────────────── */
+/* ── Dashboard ───────────────────────────────────────────────────────────
+   Stat cards, the controls panel at its natural height, and three charts. The
+   charts' row fills whatever height the window has and never drops below a
+   readable chart, so a window short of room (the design's native size)
+   scrolls the dashboard instead of squashing anything, and a big one
+   (HeroShowcase grows it rather than scaling it up) gives the charts all the
+   room it gained.
 
-.showcase-dashboard {
+   The panel's two columns need ~430px each (the equal-width button row and
+   the toolbar), so it takes the full width with the charts in a row under it,
+   until the dashboard is wide enough to put the donut beside it. */
+
+.showcase-view {
+  container: showcase-view / inline-size;
+}
+
+/* The dashboard scrolls in the library's ScrollArea, so its scrollbar is the
+   design system's. The area reaches out over the body's right padding so the
+   bar runs in that gutter rather than across the cards' edges; the content
+   pads itself back in by as much, which leaves the grid's width unchanged. */
+.showcase-scroll {
   flex: 1 1 0;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
+  margin-inline-end: calc(-1 * var(--spacing-space-04));
+}
+
+.showcase-scroll > .scroll-area__viewport {
+  /* At either end a wheel goes on to the page, which drives the hero.
+     ScrollArea contains it by default. */
+  overscroll-behavior: auto;
+}
+
+/* At least as tall as the viewport, and a grid, so the dashboard stretches to
+   fill it and its last row takes whatever room the window has. */
+.showcase-scroll > .scroll-area__viewport > .scroll-area__content {
+  box-sizing: border-box;
+  display: grid;
+  min-height: 100%;
+  padding-inline-end: var(--spacing-space-04);
+}
+
+.showcase-dashboard {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto auto minmax(320px, 1fr);
+  grid-template-areas:
+    "stats stats stats"
+    "panel panel panel"
+    "installs tokens usage";
   gap: var(--spacing-space-04);
 }
 
 .showcase-stats {
+  grid-area: stats;
   display: flex;
   gap: var(--spacing-space-04);
 }
@@ -127,14 +173,13 @@
   font-weight: var(--type-weight-body-strong);
 }
 
+/* The components: compact, so the charts get the room. */
 .showcase-panel {
-  flex: 1 1 0;
-  min-height: 0;
+  grid-area: panel;
   display: flex;
   align-items: stretch;
-  gap: var(--spacing-space-08);
+  gap: var(--spacing-space-06);
   padding: var(--spacing-space-04);
-  overflow: auto;
   background: var(--color-surface-primary);
   border: 1px solid var(--color-border-primary);
   border-radius: var(--border-radius-05);
@@ -145,10 +190,84 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-space-04);
+  gap: var(--spacing-space-03);
 }
 
-/* Full-width controls, as in the design. */
+@container showcase-view (min-width: 1400px) {
+  .showcase-dashboard {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-areas:
+      "stats stats"
+      "panel tokens"
+      "installs usage";
+  }
+}
+
+/* ── Charts ──────────────────────────────────────────────────────────────── */
+
+/* Sized by the grid, never by the chart in it: the card measures itself to
+   size the plot (ShowcaseChart.tsx), and a chart that could grow its own row
+   would chase that measurement. */
+.showcase-dashboard > .showcase-piece--chart {
+  contain: size;
+}
+
+.showcase-dashboard > [data-piece="chart-tokens"] {
+  grid-area: tokens;
+}
+
+.showcase-dashboard > [data-piece="chart-installs"] {
+  grid-area: installs;
+}
+
+.showcase-dashboard > [data-piece="chart-usage"] {
+  grid-area: usage;
+}
+
+.showcase-piece--chart > .showcase-part,
+.showcase-part > .showcase-chart {
+  height: 100%;
+}
+
+/* A card like the panel's, which the chart's plot is sized to fill. */
+.showcase-chart {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: var(--spacing-space-04);
+  background: var(--color-surface-primary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--border-radius-05);
+}
+
+/* Never a scroller in the chart view. The chart sizes its plot from this box
+   (ShowcaseChart.tsx), so a scrollbar here feeds back into it: a pixel of
+   overflow brings a bar in, the bar narrows the chart, its legend rewraps,
+   the plot is resized, the bar goes, and round again every frame — the chart
+   flickers between two heights. The plot is sized to fit, so it has nothing
+   to scroll anyway. */
+.showcase-chart__fill {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The table view can run longer than the plot it stands in for, and it isn't
+   measured (the chart keeps the height it had). A native scroller, since the
+   chart measures this box, styled like ScrollArea's bar the way the data
+   table's viewport is. */
+.showcase-chart__fill:has(> [data-view="table"]) {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-content-tertiary) transparent;
+}
+
+.showcase-chart__loading {
+  flex: 1 1 0;
+  min-height: 0;
+  border-radius: var(--border-radius-04);
+}
+
 /* ── Piece slots ─────────────────────────────────────────────────────────
    A part (parts.tsx) docks into a `.showcase-piece` slot as a `.showcase-part`
    node that PartHost moves in and out. The hero measures the part's own
@@ -229,7 +348,7 @@
 }
 
 .showcase-textarea .field__control {
-  min-height: 136px;
+  min-height: 72px;
 }
 
 .showcase-toolbar {
@@ -341,15 +460,21 @@
     line-height: var(--type-leading-heading-large);
   }
 
+  /* One column: stats, controls, then each chart at a fixed height. */
   .showcase-dashboard {
-    overflow: auto;
+    display: flex;
+    flex-direction: column;
   }
 
   .showcase-panel {
     flex: none;
     flex-direction: column;
     gap: var(--spacing-space-04);
-    overflow: visible;
+  }
+
+  .showcase-dashboard > .showcase-piece--chart {
+    flex: none;
+    height: 340px;
   }
 
   .showcase-panel > .divider {

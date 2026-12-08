@@ -20,6 +20,7 @@ import { DashboardPage, MirrorSlot } from "./DashboardPage";
 import { TableContent, TablePage } from "./TablePage";
 import {
   ALL_PART_IDS,
+  ChartPart,
   CodeSwitch,
   DashboardControl,
   FRAMEWORKS,
@@ -27,6 +28,7 @@ import {
   MockupSidebar,
   PAGES,
   StatCard,
+  type ChartPartId,
   type ControlId,
   type ControlHandlers,
   type PartId,
@@ -41,6 +43,7 @@ const ShowcaseCode = lazy(() => import("./ShowcaseCode"));
 function PartContent({ id, ...handlers }: { id: PartId } & ControlHandlers) {
   if (id === "table") return <TableContent />;
   if (id.startsWith("stat-")) return <StatCard index={Number(id.slice("stat-".length))} />;
+  if (id.startsWith("chart-")) return <ChartPart id={id as ChartPartId} />;
   return <DashboardControl id={id as ControlId} {...handlers} />;
 }
 
@@ -68,7 +71,9 @@ function PageBody() {
  * the library. The sidebar switches between the Dashboard and Table pages; the
  * Code switch swaps the page for its source, under tabs that pick which
  * framework the source is shown in. Laid out at the design's native
- * 1422×832 and scaled to fit by the hero (`--showcase-scale`).
+ * 1422×832 and scaled down to fit by the hero (`--showcase-scale`); on a big
+ * screen it is never scaled up, but grows, and the dashboard's charts take
+ * the room.
  *
  * Every part (parts.tsx) is mounted here exactly once, through a portal into
  * the node `PartHost` gives it, whatever page or view is showing. The host
