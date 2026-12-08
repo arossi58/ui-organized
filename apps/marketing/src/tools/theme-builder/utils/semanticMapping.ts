@@ -14,6 +14,7 @@
 import {
   resolveSemanticColors,
   type ColorRamp,
+  type ContrastStandard,
 } from "@ui-organized/utils";
 import { globalConstantVars } from "@ui-organized/tokens";
 
@@ -26,7 +27,8 @@ export type CSSVarMap = Record<string, string>;
 /**
  * Resolve all semantic color custom properties for the chosen brand/neutral
  * families and mode. `brandShade` re-anchors the primary interactive color;
- * `contrast: "high"` resolves a high-contrast colour mode.
+ * `contrast: "high"` resolves a high-contrast colour mode, and
+ * `contrastStandard` decides what the contrast-derived roles are held to.
  */
 export function computeColorVars(
   brandRamp: ColorRamp,
@@ -34,8 +36,15 @@ export function computeColorVars(
   brandShade: string,
   mode: "light" | "dark",
   contrast: "standard" | "high" = "standard",
+  contrastStandard: ContrastStandard = "wcag",
 ): CSSVarMap {
-  return resolveSemanticColors(mode, { brandRamp, neutralRamp, brandShade, contrast });
+  return resolveSemanticColors(mode, {
+    brandRamp,
+    neutralRamp,
+    brandShade,
+    contrast,
+    contrastStandard,
+  });
 }
 
 // ─── Typography vars ──────────────────────────────────────────────────────────
@@ -184,6 +193,7 @@ export function computeAllPreviewVars(params: {
   brandRamp: ColorRamp;
   neutralRamp: ColorRamp;
   brandShade: string;
+  contrastStandard: ContrastStandard;
   headingFamily: string;
   bodyFamily: string;
   headingWeights: Record<string, number>;
@@ -202,6 +212,7 @@ export function computeAllPreviewVars(params: {
       params.brandShade,
       params.mode,
       params.contrast,
+      params.contrastStandard,
     ),
     ...computeTypographyVars(
       params.headingFamily,

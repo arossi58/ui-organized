@@ -35,6 +35,12 @@ export interface BuilderInputs {
   neutralFamily?: string;
   neutralHex?: string;
   neutralTint?: number;
+  /**
+   * The contrast model the button label and the other contrast-derived colour
+   * roles were resolved under. Absent means WCAG 2.x, which every theme written
+   * before the builder offered APCA was resolved under.
+   */
+  contrastStandard?: "wcag" | "apca";
   headingFamily?: string;
   headingWeights?: Record<string, number>;
   headingFontAvailable?: number[];
@@ -67,6 +73,7 @@ export const INPUT_CATEGORIES: Record<BuilderInputKey, readonly TokenCategory[]>
   neutralFamily: ["color"],
   neutralHex: ["color"],
   neutralTint: ["color"],
+  contrastStandard: ["color"],
   headingFamily: ["type"],
   headingWeights: ["type"],
   headingFontAvailable: ["type"],
@@ -198,6 +205,7 @@ export function readBaseInputs(ext: Group, defaultType: unknown): BuilderInputs 
     neutralFamily: str(neutral.family),
     neutralHex: str(neutral.hex),
     neutralTint: num(neutral.tint),
+    contrastStandard: oneOf(ext.contrastStandard, ["wcag", "apca"] as const),
     headingFamily: fontFamily(defaultType, "heading") ?? str(heading.family),
     headingWeights: roleWeights(defaultType, "heading"),
     headingFontAvailable: nums(heading.available),
@@ -238,6 +246,10 @@ export function writeBaseInputs(ext: Group, inputs: BuilderInputs): Group {
         }
       : { mode: "family", family: inputs.neutralFamily, tint: inputs.neutralTint },
   );
+  // WCAG 2.x is what a file without the field means, so only APCA is written:
+  // a WCAG theme's extension stays as it was before APCA existed.
+  if (inputs.contrastStandard === "apca") out.contrastStandard = "apca";
+  else delete out.contrastStandard;
   out.typeScale = stripUndefined({
     base: inputs.typeScaleBase,
     ratio: inputs.typeScaleRatio,

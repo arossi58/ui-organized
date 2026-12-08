@@ -389,7 +389,9 @@ describe("buildReadme", () => {
   });
 
   it("says which colour modes a brand that lacks some comes in", () => {
-    const groups = state().modeGroups;
+    // addBrand also moves the edit scope to the new brand, so restore it all:
+    // a scope left on a mode that no longer exists swallows every later setter.
+    const initial = useBuilderStore.getState();
     try {
       const { mode } = state().addBrand();
       state().setBrandColors(mode, { light: true, dark: false, highContrast: false });
@@ -397,7 +399,7 @@ describe("buildReadme", () => {
       expect(readme).toContain("`brand-1` (Brand 1, only in `light`)");
       expect(readme).toMatch(/Dark on a light-only brand shows Light/);
     } finally {
-      useBuilderStore.setState({ modeGroups: groups });
+      useBuilderStore.setState(initial, true);
     }
   });
 });
@@ -434,6 +436,23 @@ describe("theme.json → CSS parity with @ui-organized/react-vite", () => {
         state().setExportDefaultMode(mode);
         expect(body(fromJson()), mode).toBe(body(buildThemeCss(state())));
       }
+    } finally {
+      useBuilderStore.setState(initial, true);
+    }
+  });
+
+  // Mars 1300 takes a dark label under WCAG and a light one under APCA, so the
+  // JSON only matches the stylesheet if both were resolved under APCA.
+  it("holds under APCA, where the labels differ from WCAG's", () => {
+    const initial = useBuilderStore.getState();
+    try {
+      state().setBrandFamily("mars");
+      state().setBrandShade("1300");
+      const wcagCss = buildThemeCss(state());
+      state().setContrastStandard("apca");
+      expect(body(buildThemeCss(state()))).not.toBe(body(wcagCss));
+      expect(body(fromJson())).toBe(body(buildThemeCss(state())));
+      expect(buildThemeCss(state())).toContain("Contrast: APCA (Lc 60)");
     } finally {
       useBuilderStore.setState(initial, true);
     }

@@ -8,6 +8,7 @@ import {
   calculateTypeScale,
   generateSpacingScale,
   type ColorRamp,
+  type ContrastStandard,
 } from "@ui-organized/utils";
 import {
   typeSizeTokens,
@@ -183,6 +184,12 @@ export interface BuilderState {
   brandRamp: ColorRamp;
   /** Which step of the brand ramp is the primary interactive color. Default "1400". */
   brandShade: string;
+  /**
+   * Which contrast model judges the primary shade and the roles the resolver
+   * derives from it (button label, fill states, link, outline fills). WCAG 2.x
+   * is the default because it is the one accessibility law cites.
+   */
+  contrastStandard: ContrastStandard;
   /** "family" = neutral hue from a named core family; "custom" = from neutralHex. */
   neutralMode: "family" | "custom";
   /** Selected neutral core family name when neutralMode === "family". */
@@ -260,6 +267,8 @@ export interface BuilderState {
   setBrandFamily: (name: string) => void;
   setBrandColor: (hex: string) => void;
   setBrandShade: (shade: string) => void;
+  /** Switch the contrast standard, snapping the primary into its accessible band. */
+  setContrastStandard: (standard: ContrastStandard) => void;
   setNeutralFamily: (name: string) => void;
   setNeutralColor: (hex: string) => void;
   setNeutralTint: (strength: number) => void;
@@ -605,6 +614,7 @@ const INITIAL_INPUTS: ThemeInputs = {
   neutralFamily: DEFAULT_NEUTRAL,
   neutralHex: DEFAULT_NEUTRAL_HEX,
   neutralTint: DEFAULT_NEUTRAL_TINT,
+  contrastStandard: "wcag",
   headingFamily: DEFAULT_HEADING_FAMILY,
   headingWeights: { ...DEFAULT_HEADING_WEIGHTS },
   bodyFamily: DEFAULT_BODY_FAMILY,
@@ -679,7 +689,12 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
         brandRamp: ramp,
         brandHex: ramp["1400"]?.hex ?? DEFAULT_BRAND_HEX,
         // Keep the chosen primary accessible for the new ramp (snap if it isn't).
-        brandShade: pickAccessibleShade(ramp, state.brandShade, state.neutralRamp),
+        brandShade: pickAccessibleShade(
+          ramp,
+          state.brandShade,
+          state.neutralRamp,
+          state.contrastStandard,
+        ),
       });
     }),
 
@@ -692,11 +707,38 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
         brandRamp: ramp,
         // A custom hue may push the current shade out of the accessible band —
         // snap to the nearest shade whose button label still reads.
-        brandShade: pickAccessibleShade(ramp, state.brandShade, state.neutralRamp),
+        brandShade: pickAccessibleShade(
+          ramp,
+          state.brandShade,
+          state.neutralRamp,
+          state.contrastStandard,
+        ),
       });
     }),
 
   setBrandShade: (shade: string) => set((state) => commitInputs(state, { brandShade: shade })),
+
+  // The picker only offers shades that pass the active standard, so the
+  // selection has to be one of them. APCA rejects some mid-tones WCAG accepts
+  // (1400 on several greens and yellows), so switching can move
+  // the primary to the nearest shade that passes.
+  // The shade is written only when it moves, so a brand that switches standard
+  // records that alone and its summary doesn't claim a brand colour change.
+  setContrastStandard: (standard: ContrastStandard) =>
+    set((state) => {
+      const shade = pickAccessibleShade(
+        state.brandRamp,
+        state.brandShade,
+        state.neutralRamp,
+        standard,
+      );
+      return commitInputs(
+        state,
+        shade === state.brandShade
+          ? { contrastStandard: standard }
+          : { contrastStandard: standard, brandShade: shade },
+      );
+    }),
 
   setNeutralFamily: (name: string) =>
     set((state) => {
@@ -1251,13 +1293,6 @@ function buildStateFromTheme(theme: unknown, state: BuilderState): Partial<Build
       brandHex: ramp["1400"]?.hex ?? state.brandHex,
     };
   }
-  // Clamp the imported primary to the accessible band for the resolved ramp.
-  const brandRamp = brand.brandRamp ?? state.brandRamp;
-  const brandShade: string = pickAccessibleShade(
-    brandRamp,
-    ext.brand?.primaryShade ?? state.brandShade,
-  );
-
   // Neutral — family preset or custom tint hex, plus the tint strength. A
   // theme.json written before tinting existed carries only `neutral.family`, so
   // it loads as an untinted family at the default strength.
@@ -1274,6 +1309,21 @@ function buildStateFromTheme(theme: unknown, state: BuilderState): Partial<Build
   // so the color input never shows a value unrelated to what is on screen.
   const neutralHex: string =
     neutralMode === "custom" ? importedHex : (neutralRamp[NEUTRAL_HEX_STEP]?.hex ?? importedHex);
+
+  // The contrast standard the file was derived under. Every theme.json written
+  // before the builder offered APCA was derived under WCAG 2.x, so a file with
+  // no standard is one; reading it as anything else would re-derive its labels.
+  const contrastStandard: ContrastStandard = ext.contrastStandard === "apca" ? "apca" : "wcag";
+
+  // Clamp the imported primary to the accessible band for the resolved ramp,
+  // judged by the label the imported neutral and standard will give it.
+  const brandRamp = brand.brandRamp ?? state.brandRamp;
+  const brandShade: string = pickAccessibleShade(
+    brandRamp,
+    ext.brand?.primaryShade ?? state.brandShade,
+    neutralRamp,
+    contrastStandard,
+  );
 
   // Type scale. Prefer the resolved `type.size` tree (authoritative, and present
   // even for hand-built Figma themes); fall back to the canonical tokens. The
@@ -1369,6 +1419,7 @@ function buildStateFromTheme(theme: unknown, state: BuilderState): Partial<Build
   return {
     ...brand,
     brandShade,
+    contrastStandard,
     neutralMode,
     neutralFamily,
     neutralHex,

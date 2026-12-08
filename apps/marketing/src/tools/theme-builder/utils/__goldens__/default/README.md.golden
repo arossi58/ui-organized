@@ -9,6 +9,9 @@ neutrals hold the untinted ramp's per-step lightness, giving up at most 0.02 at
 the lightest steps where sRGB is too narrow to hold the tint otherwise, so no
 token pair crosses a WCAG threshold.
 
+The button label, primary fill states, link color and outline-button fills
+were chosen to clear WCAG 2.x AA (4.5:1).
+
 ## Files
 
 - **theme.json**: DTCG design tokens (the canonical config). `primitive.color`

@@ -13,6 +13,7 @@ import {
 } from "@ui-organized/utils";
 import { useBuilderStore } from "./themeState";
 import { buildThemeTokens } from "../utils/buildConfig";
+import { getAccessibleShades } from "../utils/accessibleShades";
 import { describeReplaced } from "../utils/themeDiff";
 
 const s = () => useBuilderStore.getState();
@@ -350,5 +351,59 @@ describe("loadFromThemeJson reports the values it replaced", () => {
     delete theme.primitive;
     expect(s().loadFromThemeJson(theme)).toEqual([]);
     expect(s().loadFromThemeJson({ type: {}, spacing: {} })).toEqual([]);
+  });
+});
+
+describe("contrast standard", () => {
+  const offered = () => getAccessibleShades(s().brandRamp, s().neutralRamp, s().contrastStandard);
+  const exported = () => JSON.parse(JSON.stringify(buildThemeTokens(s()))) as Record<string, any>;
+
+  beforeEach(() => {
+    s().setContrastStandard("wcag");
+    s().setNeutralFamily("grey");
+    s().setNeutralTint(DEFAULT_NEUTRAL_TINT);
+    s().setBrandFamily("mars");
+    s().setBrandShade("1400");
+  });
+
+  it("moves the primary into APCA's band when the current one fails it", () => {
+    s().setBrandFamily("lime");
+    s().setBrandShade("1400"); // a mid-tone: WCAG accepts it, APCA reads it below Lc 60 either way
+    expect(getAccessibleShades(s().brandRamp, s().neutralRamp, "apca")).not.toContain("1400");
+
+    s().setContrastStandard("apca");
+    expect(s().contrastStandard).toBe("apca");
+    expect(offered()).toContain(s().brandShade);
+  });
+
+  it("keeps a primary both standards accept", () => {
+    s().setContrastStandard("apca");
+    expect(s().brandShade).toBe("1400");
+  });
+
+  it("snaps a brand change into the active standard's band", () => {
+    s().setContrastStandard("apca");
+    s().setBrandFamily("lime");
+    expect(offered()).toContain(s().brandShade);
+  });
+
+  it("round-trips an APCA theme with nothing replaced", () => {
+    s().setBrandShade("1300"); // where the two standards pick different labels
+    s().setContrastStandard("apca");
+    const theme = exported();
+    s().setContrastStandard("wcag"); // dirty the state
+
+    expect(s().loadFromThemeJson(theme)).toEqual([]);
+    expect(s().contrastStandard).toBe("apca");
+    expect(s().brandShade).toBe("1300");
+  });
+
+  it("reads a theme.json with no standard as WCAG, which every older export was", () => {
+    const theme = exported();
+    delete theme.$extensions["com.ui-organized.theme-builder"].contrastStandard;
+    s().setContrastStandard("apca");
+
+    expect(s().loadFromThemeJson(theme)).toEqual([]);
+    expect(s().contrastStandard).toBe("wcag");
   });
 });

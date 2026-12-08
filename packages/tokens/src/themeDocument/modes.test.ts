@@ -603,6 +603,24 @@ describe("builder inputs", () => {
     const inputs = readBaseInputs(ext, doc.type);
     expect(writeBaseInputs(ext, inputs)).toEqual(ext);
   });
+
+  // No standard means WCAG 2.x, so only APCA is written: a WCAG theme's
+  // extension stays exactly what it was before the builder offered APCA.
+  it("reads the contrast standard, and writes it only for APCA", () => {
+    const doc = acme();
+    const ext = doc.$extensions[BUILDER_EXTENSION];
+    expect(readBaseInputs(ext, doc.type).contrastStandard).toBeUndefined();
+    expect(readBaseInputs({ ...ext, contrastStandard: "aaa" }, doc.type)).not.toHaveProperty(
+      "contrastStandard",
+    );
+
+    const apca = readBaseInputs({ ...ext, contrastStandard: "apca" }, doc.type);
+    expect(apca.contrastStandard).toBe("apca");
+    expect(writeBaseInputs(ext, apca).contrastStandard).toBe("apca");
+    expect(
+      writeBaseInputs({ ...ext, contrastStandard: "apca" }, { ...apca, contrastStandard: "wcag" }),
+    ).not.toHaveProperty("contrastStandard");
+  });
 });
 
 describe("coverage, fonts and the switch snippet", () => {

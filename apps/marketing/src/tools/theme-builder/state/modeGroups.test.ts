@@ -188,6 +188,30 @@ describe("a Brand group", () => {
     expect(s().brandFamily).toBe(s().base.brandFamily);
   });
 
+  // Mars 1300 takes a dark label under WCAG and a light one under APCA, so the
+  // standard is visible in the exported label as well as in the overrides.
+  it("lets one brand hold its colours to APCA while the base stays on WCAG", () => {
+    s().setBrandFamily("mars");
+    s().setBrandShade("1300");
+    const brand = s().addModeGroup("brand");
+    s().setModeId(brand, "default", "acme");
+    s().setModeId(brand, "brand-1", "globex");
+    s().setEditScope({ group: brand, mode: "globex" });
+    s().setContrastStandard("apca");
+    s().setEditScope(null);
+
+    expect(s().base.contrastStandard).toBe("wcag");
+    const globex = s().modeGroups.find((g) => g.id === brand)!.modes[1]!;
+    expect(globex.overrides).toEqual({ contrastStandard: "apca" });
+    expect(describeChanges(globex)).toBe("contrast standard");
+
+    const doc = exported();
+    const label = (mode: string) => doc.color[mode].light.interactive.contents.$value;
+    expect(label("acme")).not.toBe(label("globex"));
+    s().setPreviewSelection({ brand: "globex" });
+    expect(s().preview.contrastStandard).toBe("apca");
+  });
+
   it("previews any brand in any colour mode", () => {
     twoBrands();
     s().setPreviewSelection({ brand: "globex" });
