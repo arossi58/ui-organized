@@ -111,6 +111,11 @@ export function TableToolbar({ children, className }: TableToolbarProps) {
   return (
     <div className={clsx("data-table__toolbar", className)}>
       {searchable && <TableSearch />}
+      {/* Beside the search, and only while the viewport is actually hiding
+          columns. Before the spacer, so it is the spacer that gives up the
+          room: the controls on the right stay where they are as it comes and
+          goes. */}
+      <TableScrollButtons />
       <div className="data-table__toolbar-spacer" />
 
       {selecting ? (
@@ -150,8 +155,6 @@ export function TableToolbar({ children, className }: TableToolbarProps) {
           <TableReorderToggle />
         </>
       )}
-      {/* Last, and only while the viewport is actually hiding columns. */}
-      <TableScrollButtons />
     </div>
   );
 }

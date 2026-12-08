@@ -120,6 +120,38 @@ import type { IconName } from "@ui-organized/angular";
         (valueChange)="table.setSearch($event)"
       ></div>
     }
+
+    <!--
+      Left and right, for a table wider than its viewport. The scrollbar is the
+      primary affordance; this is the *visible* one. Hidden rather than disabled
+      when everything fits: a pair of permanently dead buttons in every toolbar
+      is worse noise than no buttons at all. Always rendered and hidden, rather
+      than removed, so it can animate out as well as in (toolbar.css).
+
+      Beside the search, before the spacer, so it is the spacer that gives up
+      the room: the controls on the right stay where they are as it comes and
+      goes.
+    -->
+    <div class="data-table__scroll-buttons" [hidden]="!scroll().overflowing">
+      <button
+        uioButton
+        intent="secondary"
+        [size]="table.size()"
+        [icon]="glyph('chevron-left')"
+        aria-label="Scroll left"
+        [disabled]="!scroll().canScrollLeft"
+        (click)="table.scroll.by(-1)"
+      ></button>
+      <button
+        uioButton
+        intent="secondary"
+        [size]="table.size()"
+        [icon]="glyph('chevron-right')"
+        aria-label="Scroll right"
+        [disabled]="!scroll().canScrollRight"
+        (click)="table.scroll.by(1)"
+      ></button>
+    </div>
     <div class="data-table__toolbar-spacer"></div>
 
     <!--
@@ -440,34 +472,6 @@ import type { IconName } from "@ui-organized/angular";
         </button>
       }
     }
-
-    <!--
-      Left and right, for a table wider than its viewport. The scrollbar is the
-      primary affordance; this is the *visible* one. Hidden rather than disabled
-      when everything fits: a pair of permanently dead buttons in every toolbar
-      is worse noise than no buttons at all. Always rendered and hidden, rather
-      than removed, so it can animate out as well as in (toolbar.css).
-    -->
-    <div class="data-table__scroll-buttons" [hidden]="!scroll().overflowing">
-      <button
-        uioButton
-        intent="secondary"
-        [size]="table.size()"
-        [icon]="glyph('chevron-left')"
-        aria-label="Scroll left"
-        [disabled]="!scroll().canScrollLeft"
-        (click)="table.scroll.by(-1)"
-      ></button>
-      <button
-        uioButton
-        intent="secondary"
-        [size]="table.size()"
-        [icon]="glyph('chevron-right')"
-        aria-label="Scroll right"
-        [disabled]="!scroll().canScrollRight"
-        (click)="table.scroll.by(1)"
-      ></button>
-    </div>
 
     <!--
       Rendered from both branches above: while rows are selected the export
