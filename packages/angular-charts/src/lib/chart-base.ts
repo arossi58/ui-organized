@@ -21,9 +21,10 @@ import {
   chartKeyClass,
   chartRootClass,
   mountChart,
+  type ChartFrameKind,
   type ChartLegendItem,
   type ChartModel,
-  type ChartSpec,
+  type ChartRenderer,
   type ChartValueFormat,
   type ChartView,
   type MountedChart,
@@ -144,9 +145,11 @@ export abstract class UioChartBase {
   readonly hiddenSeries = model<readonly string[] | undefined>(undefined);
   readonly defaultHiddenSeries = input<readonly string[]>([]);
 
-  protected abstract readonly kind: "line" | "area" | "bar" | "donut";
+  protected abstract readonly kind: ChartFrameKind;
   /** charts-core's model for this kind, built from the inputs and `hidden()`. */
-  protected abstract readonly model: Signal<ChartModel<ChartSpec>>;
+  protected abstract readonly model: Signal<ChartModel<unknown>>;
+  /** charts-core's renderer for this kind, which draws the model's spec. */
+  protected abstract readonly renderer: ChartRenderer<unknown>;
 
   protected readonly hidden = computed(() => this.hiddenSeries() ?? this.defaultHiddenSeries());
   protected readonly spec = computed(() => this.model().spec);
@@ -163,7 +166,13 @@ export abstract class UioChartBase {
   private readonly plot = viewChild.required<ElementRef<HTMLElement>>("plot");
 
   constructor() {
-    mountPlot(this.plot, () => this.spec());
+    // A subclass's fields are set after this constructor returns, so the
+    // renderer is read when the plot mounts, not here.
+    mountPlot(
+      this.plot,
+      () => this.spec(),
+      () => this.renderer,
+    );
   }
 
   protected onLegend(item: ChartLegendItem): void {
@@ -180,12 +189,17 @@ export abstract class UioChartBase {
 /**
  * Hand the plot box to charts-core after the first render, and every new spec
  * after that. `afterNextRender` never runs on the server, so a server render
- * leaves the box empty at its height, as the other three libraries do.
+ * leaves the box empty at its height, as the other three libraries do. The
+ * renderer is read once, at mount: a component draws one kind all its life.
  */
-export function mountPlot(plot: Signal<ElementRef<HTMLElement>>, spec: () => ChartSpec): void {
-  let chart: MountedChart | null = null;
+export function mountPlot<S>(
+  plot: Signal<ElementRef<HTMLElement>>,
+  spec: () => S,
+  renderer: () => ChartRenderer<S>,
+): void {
+  let chart: MountedChart<S> | null = null;
   afterNextRender(() => {
-    chart = mountChart(plot().nativeElement, untracked(spec));
+    chart = mountChart(plot().nativeElement, untracked(spec), renderer());
   });
   effect(() => {
     const next = spec();

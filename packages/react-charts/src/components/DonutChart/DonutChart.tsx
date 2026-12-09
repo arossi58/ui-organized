@@ -1,4 +1,9 @@
-import { CHART_HEIGHT, OTHER_LABEL, donutChartModel } from "@ui-organized/charts-core";
+import {
+  CHART_HEIGHT,
+  OTHER_LABEL,
+  donutChartModel,
+  donutRenderer,
+} from "@ui-organized/charts-core";
 import { Chart } from "../../internal/Chart.js";
 import type { DonutChartProps } from "./DonutChart.types.js";
 
@@ -28,6 +33,7 @@ export function DonutChart({
       {...rest}
       kind="donut"
       build={donutChartModel}
+      renderer={donutRenderer}
       input={{
         data,
         index,

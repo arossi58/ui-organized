@@ -8,16 +8,18 @@
     CHART_TEXT,
     chartKeyClass,
     chartRootClass,
+    type ChartFrameKind,
     type ChartLegendItem,
-    type ChartSpec,
+    type ChartRenderer,
     type ChartTableModel,
     type ChartView,
   } from "@ui-organized/charts-core";
   import { plot } from "./plot.js";
 
   interface Props {
-    kind: "line" | "area" | "bar" | "donut";
-    spec: ChartSpec;
+    kind: ChartFrameKind;
+    spec: unknown;
+    renderer: ChartRenderer<unknown>;
     label: string;
     description?: string | Snippet;
     captionVisible?: boolean;
@@ -40,6 +42,7 @@
   let {
     kind,
     spec,
+    renderer,
     label,
     description,
     captionVisible = true,
@@ -117,7 +120,7 @@
       {#if empty}{@render empty()}{:else}<EmptyState size="sm" title="No data" />{/if}
     </div>
   {/if}
-  <div class={CHART_CLASS.plot} aria-hidden="true" use:plot={spec}></div>
+  <div class={CHART_CLASS.plot} aria-hidden="true" use:plot={{ spec, renderer }}></div>
   <div class={CHART_CLASS.tableWrap}>
     <table class={CHART_CLASS.table}>
       <caption class={CHART_CLASS.srOnly}>{label}</caption>

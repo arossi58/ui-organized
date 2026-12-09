@@ -1,13 +1,14 @@
 <!-- Every framed chart: the state it holds (hidden series, chart or table view), its model and its frame. React's internal Chart is the twin. -->
-<script lang="ts" generics="I, S extends ChartSpec">
+<script lang="ts" generics="I, S">
   import { untrack } from "svelte";
-  import type { ChartSpec, ChartView } from "@ui-organized/charts-core";
+  import type { ChartView } from "@ui-organized/charts-core";
   import type { ChartProps } from "./chart-props.js";
   import ChartFrame from "./ChartFrame.svelte";
 
   let {
     kind,
     build,
+    renderer,
     input,
     hiddenSeries = $bindable(),
     defaultHiddenSeries = [],
@@ -43,6 +44,7 @@
   {...frame}
   {kind}
   spec={model.spec}
+  {renderer}
   height={model.height}
   view={shownView}
   onViewChange={setView}

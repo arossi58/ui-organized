@@ -1,5 +1,10 @@
 import * as React from "react";
-import type { ChartModelBuilder, ChartSpec, ChartView } from "@ui-organized/charts-core";
+import type {
+  ChartFrameKind,
+  ChartModelBuilder,
+  ChartRenderer,
+  ChartView,
+} from "@ui-organized/charts-core";
 import type { ChartFrameProps } from "../types.js";
 import { ChartFrame } from "./ChartFrame.js";
 import { useControlled } from "./useControlled.js";
@@ -22,9 +27,11 @@ type FramePassThrough = Omit<
 >;
 
 export interface ChartProps<I, S> extends FramePassThrough {
-  kind: "line" | "area" | "bar" | "donut";
+  kind: ChartFrameKind;
   /** charts-core's model for this kind. */
   build: ChartModelBuilder<I, S>;
+  /** charts-core's renderer for this kind, which draws the model's spec. */
+  renderer: ChartRenderer<S>;
   /** The props the model reads, named as the component names them. */
   input: I;
   hiddenSeries?: readonly string[];
@@ -37,12 +44,13 @@ export interface ChartProps<I, S> extends FramePassThrough {
 
 /**
  * Every framed chart: the state it holds (hidden series, chart or table view),
- * its model, its plot and its frame. A component names its kind and model and
- * passes its props; charts-core works out what to show.
+ * its model, its plot and its frame. A component names its kind, model and
+ * renderer and passes its props; charts-core works out what to show and draws it.
  */
-export function Chart<I extends object, S extends ChartSpec>({
+export function Chart<I extends object, S>({
   kind,
   build,
+  renderer,
   input,
   hiddenSeries,
   defaultHiddenSeries = NO_KEYS,
@@ -60,7 +68,7 @@ export function Chart<I extends object, S extends ChartSpec>({
   const [view, setView] = useControlled<ChartView>(viewProp, defaultView, onViewChange);
   const stableInput = useStable(input);
   const model = React.useMemo(() => build(stableInput, hidden), [build, stableInput, hidden]);
-  const plotRef = usePlot(model.spec);
+  const plotRef = usePlot(model.spec, renderer);
 
   return (
     <ChartFrame

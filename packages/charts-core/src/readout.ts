@@ -12,13 +12,16 @@
  *
  * Values lead and names follow: the reader already knows the series and is
  * looking for the number, so the value is the strong element. Rows are keyed
- * with a short line for lines and a square for bars, mirroring the marks.
+ * as the legend keys them, a short line for lines, a square for bars and a dot
+ * for points, mirroring the marks.
  */
+import type { ChartLegendShape } from "./types.js";
+
 export interface ReadoutRow {
   label: string;
   value: string;
   colorVar: string;
-  shape: "line" | "rect";
+  shape: ChartLegendShape;
 }
 
 export function readoutElement(

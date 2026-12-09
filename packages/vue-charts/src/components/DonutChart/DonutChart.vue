@@ -4,6 +4,7 @@ import { computed } from "vue";
 import {
   OTHER_LABEL,
   donutChartModel,
+  donutRenderer,
   type ChartView,
   type DonutChartInput,
 } from "@ui-organized/charts-core";
@@ -44,6 +45,7 @@ const input = computed<DonutChartInput>(() => ({
   <Chart
     kind="donut"
     :build="donutChartModel"
+    :renderer="donutRenderer"
     :input="input"
     :label="props.label"
     :description="props.description"

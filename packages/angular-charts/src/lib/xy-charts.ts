@@ -2,6 +2,7 @@ import { Component, Directive, computed, input } from "@angular/core";
 import { UioEmptyState, UioSkeleton } from "@ui-organized/angular";
 import {
   xyChartModel,
+  xyRenderer,
   type ChartBarLayout,
   type ChartCurve,
   type ChartDatum,
@@ -31,6 +32,7 @@ export abstract class UioXYChart extends UioChartBase {
 
   protected abstract override readonly kind: XYChartSpec["kind"];
   protected abstract readonly marks: () => Pick<XYChartSpec, "curve" | "layout" | "orientation">;
+  protected readonly renderer = xyRenderer;
 
   protected readonly model = computed(() =>
     xyChartModel(

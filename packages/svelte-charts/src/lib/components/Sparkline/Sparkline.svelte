@@ -1,7 +1,7 @@
 <!-- A trend at a glance, for a Stat's chart slot. Named with its trend, since the line itself is not read. React's Sparkline renders the same markup. -->
 <script lang="ts">
   import { clsx } from "clsx";
-  import { CHART_CLASS, SPARKLINE_HEIGHT, sparklineModel } from "@ui-organized/charts-core";
+  import { CHART_CLASS, SPARKLINE_HEIGHT, sparklineModel, sparklineRenderer } from "@ui-organized/charts-core";
   import { plot } from "../../internal/plot.js";
   import type { SparklineProps } from "../../types.js";
 
@@ -32,5 +32,5 @@
   aria-label={model.name}
   style="--chart-height: {height}px"
 >
-  <div class={CHART_CLASS.sparklinePlot} aria-hidden="true" use:plot={model.spec}></div>
+  <div class={CHART_CLASS.sparklinePlot} aria-hidden="true" use:plot={{ spec: model.spec, renderer: sparklineRenderer }}></div>
 </div>

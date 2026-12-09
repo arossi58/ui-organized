@@ -1,15 +1,17 @@
 import {
   CHART_HEIGHT,
   xyChartModel,
+  xyRenderer,
   type ChartBarLayout,
   type ChartCurve,
   type ChartOrientation,
+  type XYChartSpec,
 } from "@ui-organized/charts-core";
 import type { XYChartProps } from "../types.js";
 import { Chart } from "./Chart.js";
 
 export interface XYChartInternalProps extends XYChartProps {
-  kind: "line" | "area" | "bar";
+  kind: XYChartSpec["kind"];
   curve?: ChartCurve;
   layout?: ChartBarLayout;
   orientation?: ChartOrientation;
@@ -40,6 +42,7 @@ export function XYChart({
       {...rest}
       kind={kind}
       build={xyChartModel}
+      renderer={xyRenderer}
       input={{
         kind,
         data,

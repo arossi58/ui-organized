@@ -33,12 +33,16 @@ there charts-core owns everything Unovis draws, so the plot is the same DOM in
 every library by construction. `frame.ts` documents the frame's class contract.
 
 What draws each kind is its **renderer**, one module per kind under
-`src/renderers/` (`{ structureOf(spec), create(element, spec) }`). The
-two-argument `mountChart` picks the renderer for line, area, bar, donut and
-sparkline itself; any other kind is drawn with `mountChart(element, spec,
-renderer)`, so its code is reached only from the component that uses it and a
-page with one line chart never ships the rest. The smoke gate's budgets hold
-that line.
+`src/renderers/` (`{ structureOf(spec), create(element, spec) }`). Every
+component passes its own to `mountChart(element, spec, renderer)`, so a
+kind's code is reached only from the component that uses it and a page with
+one line chart never ships the rest. The smoke gate's budgets hold that line.
+The two-argument `mountChart(element, spec)`, which picks the renderer for line,
+area, bar, donut and sparkline itself, stays for callers outside the adapters.
+
+A new kind joins `ChartKind` in `types.ts`, and with it `ChartFrameKind`, the
+kinds every adapter's frame takes; `legendItems` keys it with a line unless
+`legend.ts` maps it to a square or a point.
 
 What a framed chart shows is its **model**, one pure function per kind under
 `src/models/` (`xyChartModel`, `donutChartModel`, `sparklineModel`). Given the

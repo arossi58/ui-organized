@@ -9,9 +9,10 @@ What it holds:
 - **`mountChart(element, spec)`**: the one [Unovis](https://unovis.dev) mount
   every adapter shares. It returns `{ update(spec), destroy() }`, and reaches
   Unovis through deep entry points only, so no map or graph code reaches a
-  consumer's bundle. Line, area, bar, donut and sparkline are drawn without
-  being asked; any other kind passes its renderer as a third argument
-  (`ChartRenderer`), so a bundle carries only the kinds its charts use.
+  consumer's bundle. Each kind has a renderer (`xyRenderer`, `donutRenderer`,
+  `sparklineRenderer`, or your own `ChartRenderer`), passed as a third argument
+  so that a bundle carries only the kinds its charts use. Without one,
+  `mountChart` picks among line, area, bar, donut and sparkline itself.
 - **The chart models** (`xyChartModel`, `donutChartModel`, `sparklineModel`):
   from a component's props and its hidden series, everything the frame shows,
   which is the spec, the table, the legend and the empty state. Every adapter

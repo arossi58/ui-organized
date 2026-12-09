@@ -1,5 +1,10 @@
 import * as React from "react";
-import { CHART_CLASS, SPARKLINE_HEIGHT, sparklineModel } from "@ui-organized/charts-core";
+import {
+  CHART_CLASS,
+  SPARKLINE_HEIGHT,
+  sparklineModel,
+  sparklineRenderer,
+} from "@ui-organized/charts-core";
 import { usePlot } from "../../internal/usePlot.js";
 import { useStable } from "../../internal/useStable.js";
 import type { SparklineProps } from "./Sparkline.types.js";
@@ -37,7 +42,7 @@ export function Sparkline({
     locale,
   });
   const model = React.useMemo(() => sparklineModel(input), [input]);
-  const plotRef = usePlot(model.spec);
+  const plotRef = usePlot(model.spec, sparklineRenderer);
   return (
     <div
       {...rest}

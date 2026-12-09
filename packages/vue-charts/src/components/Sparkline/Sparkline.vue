@@ -1,7 +1,12 @@
 <!-- A trend at a glance, for a Stat's chart slot, named with its trend. React's Sparkline renders the same markup. -->
 <script setup lang="ts">
 import { computed } from "vue";
-import { CHART_CLASS, SPARKLINE_HEIGHT, sparklineModel } from "@ui-organized/charts-core";
+import {
+  CHART_CLASS,
+  SPARKLINE_HEIGHT,
+  sparklineModel,
+  sparklineRenderer,
+} from "@ui-organized/charts-core";
 import { usePlot } from "../../internal/usePlot.js";
 import type { SparklineProps } from "../../types.js";
 
@@ -20,7 +25,10 @@ const model = computed(() =>
     locale: props.locale,
   }),
 );
-const plotEl = usePlot(computed(() => model.value.spec));
+const plotEl = usePlot(
+  computed(() => model.value.spec),
+  sparklineRenderer,
+);
 </script>
 
 <template>

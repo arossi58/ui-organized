@@ -48,7 +48,8 @@
   color: var(--color-content-secondary);
 }
 
-/* The key mirrors the mark: a short line for lines, a square for bars and slices. */
+/* The key mirrors the mark: a short line for lines, a square for bars and slices,
+   a dot for points. */
 .chart__key {
   /* Each key's slot colour arrives inline from the adapter; this default only
      covers a key rendered without one. */
@@ -68,6 +69,12 @@
   width: 10px;
   height: 10px;
   border-radius: 2px;
+}
+
+.chart__key--point {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
 }
 
 /* Hidden: the key becomes an outline and the name is struck through, so the

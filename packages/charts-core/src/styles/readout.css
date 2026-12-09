@@ -50,6 +50,12 @@
   border-radius: 2px;
 }
 
+.chart-readout__key--point {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
 .chart-readout__value {
   font-weight: var(--type-weight-body-strong);
   font-variant-numeric: tabular-nums;

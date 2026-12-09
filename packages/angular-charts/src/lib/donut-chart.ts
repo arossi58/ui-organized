@@ -1,6 +1,11 @@
 import { Component, computed, input } from "@angular/core";
 import { UioEmptyState, UioSkeleton } from "@ui-organized/angular";
-import { OTHER_LABEL, donutChartModel, type ChartDatum } from "@ui-organized/charts-core";
+import {
+  OTHER_LABEL,
+  donutChartModel,
+  donutRenderer,
+  type ChartDatum,
+} from "@ui-organized/charts-core";
 import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioChartBase } from "./chart-base.js";
 
 /**
@@ -16,6 +21,7 @@ import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioChartBase } from "./chart-ba
 })
 export class UioDonutChart extends UioChartBase {
   protected readonly kind = "donut" as const;
+  protected readonly renderer = donutRenderer;
   readonly data = input.required<readonly ChartDatum[]>();
   /** The field naming each slice. */
   readonly index = input.required<string>();
