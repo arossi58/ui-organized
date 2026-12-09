@@ -66,8 +66,12 @@ run produces `-darwin`. To regenerate after an intended design change:
 pnpm --filter @ui-organized/storybook run test:visual:update
 
 # the same container CI uses (Linux baselines) — needs Docker
-pnpm --filter @ui-organized/storybook run test:visual:docker -- --update-snapshots
+pnpm --filter @ui-organized/storybook run test:visual:docker -- --update-snapshots=all
 ```
+
+Both rewrite every baseline (`=all`). The bare `--update-snapshots` rewrites only those past
+the gate's thresholds, so a change smaller than that, a spinner two pixels smaller or a
+background a few levels lighter, stays in the old image and the baseline is quietly stale.
 
 Without Docker, run **Actions → CI → Run workflow** with _update-visual-baselines_ checked
 and commit the `visual-baselines` artifact it uploads.

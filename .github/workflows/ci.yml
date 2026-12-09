@@ -302,7 +302,7 @@ jobs:
           #
           # Bootstrap them with the `update-visual-baselines` dispatch input, or
           # locally through the same container with
-          # `pnpm --filter @ui-organized/storybook run test:visual:docker -- --update-snapshots`.
+          # `pnpm --filter @ui-organized/storybook run test:visual:docker -- --update-snapshots=all`.
           - name: visual
             label: Visual regression
             run: pnpm quality:visual
@@ -411,7 +411,7 @@ jobs:
           HOME: /root
         run: >
           pnpm --filter @ui-organized/storybook exec playwright test
-          --project=visual --update-snapshots --reporter=list
+          --project=visual --update-snapshots=all --reporter=list
 
       # The advisory gates deliberately do not fail the job. Surface them in the
       # run summary so "green with a warning" is still visible at a glance.

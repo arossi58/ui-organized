@@ -19,7 +19,12 @@
  * checkout, or reinstall afterwards.
  *
  * Regenerate baselines after an intended visual change:
- *   pnpm --filter @ui-organized/storybook run test:visual:docker -- --update-snapshots
+ *   pnpm --filter @ui-organized/storybook run test:visual:docker -- --update-snapshots=all
+ *
+ * `=all`, not the bare flag: that rewrites only baselines past the gate's
+ * threshold (`maxDiffPixelRatio` 0.01, and Playwright's per-pixel colour
+ * threshold), so a change smaller than that stays in the old image. On macOS
+ * #121's smaller spinners did, and the Nov 30 surface retune did in 567 of 580.
  */
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -46,7 +51,13 @@ if (spawnSync("docker", ["info"], { stdio: "ignore" }).status !== 0) {
   process.exit(1);
 }
 
-const passthrough = process.argv.slice(2).join(" ");
+// `pnpm run test:visual:docker -- --update-snapshots=all`, the form documented above
+// and in ci.yml, hands this script a literal `--` first. Passed on, it ends
+// Playwright's options, so `--update-snapshots` arrived as a positional argument,
+// not the option: all 581 stories ran, compared and failed against the stale
+// baselines, and nothing was written.
+const args = process.argv.slice(2);
+const passthrough = (args[0] === "--" ? args.slice(1) : args).join(" ");
 const result = spawnSync(
   "docker",
   [
