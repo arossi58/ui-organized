@@ -84,6 +84,7 @@ export function Chart<I extends object, S>({
       }}
       table={model.table}
       isEmpty={model.isEmpty}
+      readouts={model.readouts}
       plotRef={plotRef}
     />
   );

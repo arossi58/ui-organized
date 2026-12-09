@@ -24,6 +24,8 @@ interface FrameProps extends Omit<
   onLegendToggle: (key: string) => void;
   table: ChartTableModel;
   isEmpty: boolean;
+  /** The plot has readouts the keyboard can step through. */
+  readouts: boolean;
   plotRef: React.Ref<HTMLDivElement>;
 }
 
@@ -43,18 +45,22 @@ export function ChartFrame({
   onViewChange,
   tableToggle = true,
   tableToggleLabel = CHART_TEXT.tableToggleLabel,
+  keyboard = true,
+  keyboardHint = CHART_TEXT.keyboardHint,
   loading,
   empty,
   legendItems,
   onLegendToggle,
   table,
   isEmpty,
+  readouts,
   plotRef,
   className,
   style,
   legend: _legend,
   ...rest
 }: FrameProps) {
+  const hintId = `${React.useId()}hint`;
   // A reload keeps the chart already drawn, dimmed by the stylesheet; only a
   // first load, with no data yet, shows a skeleton in the plot's place.
   const status =
@@ -124,7 +130,29 @@ export function ChartFrame({
         </div>
       ) : null}
       {status}
-      <div className={CHART_CLASS.plot} aria-hidden="true" ref={plotRef} />
+      <div className={CHART_CLASS.stage}>
+        <div className={CHART_CLASS.plot} aria-hidden="true" ref={plotRef} />
+        {keyboard && readouts ? (
+          <>
+            <div
+              className={CHART_CLASS.focus}
+              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- an application takes its own keys; charts-core binds them (interaction/steps.ts)
+              tabIndex={0}
+              role="application"
+              aria-label={label}
+              aria-describedby={hintId}
+            />
+            <span id={hintId} hidden>
+              {keyboardHint}
+            </span>
+            <div
+              className={`${CHART_CLASS.live} ${CHART_CLASS.srOnly}`}
+              aria-live="polite"
+              aria-atomic="true"
+            />
+          </>
+        ) : null}
+      </div>
       <div className={CHART_CLASS.tableWrap}>
         <table className={CHART_CLASS.table}>
           <caption className={CHART_CLASS.srOnly}>{label}</caption>

@@ -2,9 +2,9 @@ import type { UsageGuide } from "../types.js";
 
 /** The four accessibility notes every framed chart shares. */
 export const CHART_ACCESSIBILITY = [
-  "The figure is named by its label, and screen readers get a real table of the same data instead of the drawing.",
-  "The table toggle shows that table on screen, for anyone who would rather read numbers than marks.",
+  "The figure is named by its label; screen readers get a real table of the same data, and the table toggle shows it on screen.",
   "Each legend entry is a toggle button that says whether its series is shown.",
+  "The plot is one tab stop: the arrow keys, Home and End step through its readouts, each step is announced, Enter pins one and Escape clears it.",
   "Colour never carries meaning alone: every series is named in the legend, the hover readout and the table.",
 ];
 

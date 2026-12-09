@@ -14,9 +14,17 @@
  * the stable part (`[class*="-linePath"]`).
  */
 
+/** Every framed chart with readouts is one tab stop, for the keyboard. */
+const FOCUS = {
+  name: "the keyboard can step through its readouts",
+  selector: '.chart__focus[tabindex="0"][role="application"]',
+  count: 1,
+};
+
 const LINE = {
   label: "Revenue by month",
   checks: [
+    FOCUS,
     { name: "its legend lists its series", selector: ".chart__legend-item", count: 3 },
     { name: "its table has a row per month", selector: ".chart__table tbody tr", count: 6 },
     { name: "and a column per series", selector: ".chart__table thead th", count: 4 },
@@ -31,6 +39,7 @@ const LINE = {
 const AREA = {
   label: "Revenue and costs, month by month",
   checks: [
+    FOCUS,
     {
       name: "Unovis drew an area per series",
       selector: '.chart__plot [class*="-area-component"]',
@@ -42,6 +51,7 @@ const AREA = {
 const BAR = {
   label: "Revenue and costs",
   checks: [
+    FOCUS,
     {
       name: "Unovis drew a stacked bar per series per month",
       selector: '.chart__plot path[class*="-bar"]',
@@ -53,6 +63,7 @@ const BAR = {
 const DONUT = {
   label: "Visits by channel",
   checks: [
+    FOCUS,
     {
       name: "Unovis drew a slice per channel",
       selector: '.chart__plot path[class*="-segment"]',

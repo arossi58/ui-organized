@@ -31,6 +31,9 @@ const spec: ParitySpec = {
     { name: "reloading", props: { ...XY, loading: true } },
     { name: "first load", props: { ...XY, data: [], loading: true } },
     { name: "empty", props: { ...XY, data: [] } },
+    { name: "no keyboard", props: { ...XY, keyboard: false } },
+    { name: "no readouts, so no focus", props: { ...XY, tooltip: false } },
+    { name: "keyboard hint", props: { ...XY, keyboardHint: "Pfeiltasten wählen einen Wert." } },
   ],
 };
 

@@ -14,7 +14,32 @@
  */
 import { clearTextMeasurementCache } from "@unovis/ts/utils/text-measure";
 
+import { bindSteps } from "./interaction/steps.js";
 import { watchChartTheme } from "./theme.js";
+
+/**
+ * What the keyboard and a click can do with a drawn chart: show the readout a
+ * pointer would, one step at a time, and hold it there.
+ *
+ * A step is a row of the chart's table that the plot draws, in the table's
+ * order: a month on a line chart, a slice on a donut. The driver in
+ * `interaction/steps.ts` decides which step is shown and whether it is pinned;
+ * a renderer only draws it.
+ */
+export interface ChartInteraction {
+  /** How many steps there are. */
+  readonly count: number;
+  /**
+   * Show step `i`'s readout, and mark it, as if the pointer were on it. It
+   * stays, whatever the pointer does, until `clear`. Returns the readout as a
+   * line of text, for the live region.
+   */
+  show(i: number): string;
+  /** The step a click on `target` picked, or undefined when it picked none. */
+  stepAt(target: EventTarget | null): number | undefined;
+  /** Hide what `show` drew, and give the plot back to the pointer. */
+  clear(): void;
+}
 
 /** One drawn chart, as a renderer made it. */
 export interface ChartInstance<S> {
@@ -23,6 +48,8 @@ export interface ChartInstance<S> {
   /** Redraw in place with a spec of the same structure. */
   update(spec: S): void;
   destroy(): void;
+  /** Present when the plot has readouts the keyboard can step through. */
+  readonly interaction?: ChartInteraction;
 }
 
 /** How one kind of chart is drawn. */
@@ -58,6 +85,8 @@ export function mountRenderer<S>(
   let current: ChartInstance<S> | null = null;
   let latest = spec;
   let destroyed = false;
+  // Reads the instance each time: a new structure or theme replaces it.
+  const steps = bindSteps(element, () => current?.interaction);
   const start = () => {
     if (!destroyed && !current) current = renderer.create(element, latest);
   };
@@ -75,6 +104,7 @@ export function mountRenderer<S>(
       clearTextMeasurementCache();
       current.destroy();
       current = renderer.create(element, latest);
+      steps.refresh();
     };
     const pending = fontsToLoad(element);
     if (pending) void pending.then(redraw);
@@ -94,9 +124,11 @@ export function mountRenderer<S>(
       } else {
         current.update(next);
       }
+      steps.refresh();
     },
     destroy() {
       destroyed = true;
+      steps.destroy();
       stopWatching();
       current?.destroy();
       current = null;

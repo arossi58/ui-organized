@@ -25,6 +25,12 @@ export interface ChartModel<S> {
   /** No rows: the frame shows its empty state, or a skeleton while loading. */
   isEmpty: boolean;
   /**
+   * The plot shows readouts, so the keyboard can step through them: hover
+   * readouts are on and there is something drawn. The frame puts its focus
+   * surface over the plot when this and its `keyboard` prop are both true.
+   */
+  readouts: boolean;
+  /**
    * The hidden keys after a click on `key`'s legend entry, or null when the
    * click changes nothing: the last entry still shown stays shown.
    */

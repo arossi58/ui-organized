@@ -29,12 +29,15 @@
     onViewChange: (view: ChartView) => void;
     tableToggle?: boolean;
     tableToggleLabel?: string;
+    keyboard?: boolean;
+    keyboardHint?: string;
     loading?: boolean;
     empty?: Snippet;
     legendItems: ChartLegendItem[] | null;
     onLegendToggle: (key: string) => void;
     table: ChartTableModel;
     isEmpty: boolean;
+    readouts: boolean;
     class?: string;
     [key: string]: unknown;
   }
@@ -52,15 +55,22 @@
     onViewChange,
     tableToggle = true,
     tableToggleLabel = CHART_TEXT.tableToggleLabel,
+    keyboard = true,
+    keyboardHint = CHART_TEXT.keyboardHint,
     loading = false,
     empty,
     legendItems,
     onLegendToggle,
     table,
     isEmpty,
+    readouts,
     class: className,
     ...rest
   }: Props = $props();
+
+  // React uses useId() here; this is Svelte's equivalent.
+  const uid = $props.id();
+  const hintId = `${uid}hint`;
 </script>
 
 <figure
@@ -120,7 +130,20 @@
       {#if empty}{@render empty()}{:else}<EmptyState size="sm" title="No data" />{/if}
     </div>
   {/if}
-  <div class={CHART_CLASS.plot} aria-hidden="true" use:plot={{ spec, renderer }}></div>
+  <div class={CHART_CLASS.stage}>
+    <div class={CHART_CLASS.plot} aria-hidden="true" use:plot={{ spec, renderer }}></div>
+    {#if keyboard && readouts}
+      <div
+        class={CHART_CLASS.focus}
+        tabindex="0"
+        role="application"
+        aria-label={label}
+        aria-describedby={hintId}
+      ></div>
+      <span id={hintId} hidden>{keyboardHint}</span>
+      <div class="{CHART_CLASS.live} {CHART_CLASS.srOnly}" aria-live="polite" aria-atomic="true"></div>
+    {/if}
+  </div>
   <div class={CHART_CLASS.tableWrap}>
     <table class={CHART_CLASS.table}>
       <caption class={CHART_CLASS.srOnly}>{label}</caption>

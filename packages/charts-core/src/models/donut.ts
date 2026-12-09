@@ -46,6 +46,7 @@ export function donutChartModel(
       ? legendItems(categories, "donut")
       : null,
     isEmpty: data.length === 0,
+    readouts: input.tooltip !== false && data.length > 0,
     nextHidden(key) {
       if (hidden.includes(key)) return hidden.filter((k) => k !== key);
       return categories.filter((c) => !c.hidden).length > 1 ? [...hidden, key] : null;

@@ -130,3 +130,20 @@
   stroke-linejoin: round;
   stroke-linecap: round;
 }
+
+/* A step the keyboard or a pin picked out on a bar chart or a donut: the
+   other bar groups and slices step back, so the readout's mark is plain to
+   see. Fill opacity, because Unovis sets each bar group's opacity inline. */
+.chart__plot:has(.chart__mark--active)
+  :is([class*="-barGroup"], [class*="-segment"]):not(.chart__mark--active),
+.chart__plot:has(.chart__mark--active) [class*="-barGroup"]:not(.chart__mark--active) path {
+  fill-opacity: 0.35;
+}
+
+/* A pinned readout stays put, so it takes the pointer and its text can be
+   selected and copied. */
+.chart__plot[data-pinned] .chart-readout {
+  pointer-events: auto;
+  user-select: text;
+  cursor: text;
+}

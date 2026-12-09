@@ -37,6 +37,9 @@ const spec: ParitySpec = {
     },
     { name: "table view", props: { ...DONUT, defaultView: "table" } },
     { name: "empty", props: { ...DONUT, data: [] } },
+    { name: "no keyboard", props: { ...DONUT, keyboard: false } },
+    { name: "no readouts, so no focus", props: { ...DONUT, tooltip: false } },
+    { name: "keyboard hint", props: { ...DONUT, keyboardHint: "Pfeiltasten wählen einen Wert." } },
   ],
 };
 

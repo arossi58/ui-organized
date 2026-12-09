@@ -9,7 +9,6 @@ import { GroupedBar } from "@unovis/ts/components/grouped-bar";
 import { StackedBar } from "@unovis/ts/components/stacked-bar";
 import { Axis } from "@unovis/ts/components/axis";
 import { Crosshair } from "@unovis/ts/components/crosshair";
-import { Tooltip } from "@unovis/ts/components/tooltip";
 import type { Orientation } from "@unovis/ts/types/position";
 
 import {
@@ -23,7 +22,7 @@ import {
 } from "../format.js";
 import { CHART_MARKS } from "../marks.js";
 import { readChartTheme } from "../theme.js";
-import { readoutElement, type ReadoutRow } from "../readout.js";
+import { readoutElement, readoutText, type ReadoutRow } from "../readout.js";
 import {
   chartColorVar,
   resolveSeries,
@@ -31,7 +30,7 @@ import {
   visibleSeries,
   type ResolvedSeries,
 } from "../series.js";
-import type { ChartInstance, ChartRenderer } from "../renderer.js";
+import type { ChartInstance, ChartInteraction, ChartRenderer } from "../renderer.js";
 import type {
   ChartBarLayout,
   ChartCurve,
@@ -51,6 +50,7 @@ import {
   type ChartSpecBase,
   type UnovisPart,
 } from "./shared.js";
+import { boundDatum, HeldTooltip, markActive } from "./held-tooltip.js";
 
 export interface XYChartSpec extends ChartSpecBase {
   kind: "line" | "area" | "bar";
@@ -85,6 +85,13 @@ export const xyRenderer: ChartRenderer<XYChartSpec> = {
 interface XYBuild {
   structure: string;
   data: ChartDatum[];
+  /** Where a row sits on the index axis, in the axis' own units. */
+  x: (d: ChartDatum) => number;
+  /** A row's readout: its index, and its series' values. */
+  title: (d: ChartDatum) => string;
+  rows: (d: ChartDatum) => ReadoutRow[];
+  /** The class on each bar group, which holds a row's bars. */
+  barGroup?: string;
   container: Record<string, unknown>;
   marks: Array<{ make: (config: never) => UnovisPart; config: Record<string, unknown> }>;
   xAxis: Record<string, unknown>;
@@ -209,6 +216,7 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
 
   let crosshair: XYBuild["crosshair"];
   let tooltip: XYBuild["tooltip"];
+  const barGroup = stacked ? StackedBar.selectors.barGroup : GroupedBar.selectors.barGroup;
   if (showTooltip && spec.kind !== "bar") {
     // The crosshair finds the x; the readout lists every series there, so the
     // pointer never has to land on a 2px line to read a value.
@@ -240,6 +248,10 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
   return {
     structure: xyStructure(spec),
     data,
+    x,
+    title: (d) => indexText(d[spec.index]),
+    rows: (d) => readoutRows(d),
+    barGroup: spec.kind === "bar" ? barGroup : undefined,
     container: {
       height: spec.height,
       duration: duration(),
@@ -279,12 +291,33 @@ function seriesIndexOf(bar: Element | undefined): number {
 }
 
 function createXY(element: HTMLElement, first: XYChartSpec): ChartInstance<XYChartSpec> {
+  const doc = element.ownerDocument;
   let build = buildXY(element, first);
   const marks = build.marks.map((m) => m.make(build_(m.config)));
   const xAxis = part(new Axis(build.xAxis as never));
   const yAxis = part(new Axis(build.yAxis as never));
-  let crosshair = build.crosshair ? part(new Crosshair(build.crosshair as never)) : undefined;
-  let tooltip = build.tooltip ? part(new Tooltip(build.tooltip as never)) : undefined;
+
+  // The step the keyboard or a pin is showing, and the row the pointer is on.
+  let shown: number | undefined;
+  let hovered: number | undefined;
+  // A crosshair held at a step is told where with `forceShowAt`: it then
+  // ignores the pointer's position, keeps its line and readout when the pointer
+  // leaves, and comes back at the pointer once the option is gone.
+  const crosshairConfig = () =>
+    build.crosshair && {
+      ...build.crosshair,
+      onCrosshairMove: (x: unknown, _d: unknown, i: number | undefined) => {
+        hovered = x === undefined ? undefined : i;
+      },
+      forceShowAt: shown === undefined ? undefined : build.x(build.data[shown]!),
+    };
+  const makeCrosshair = () => {
+    const config = crosshairConfig();
+    return config ? part(new Crosshair(config as never)) : undefined;
+  };
+  const makeTooltip = () => (build.tooltip ? new HeldTooltip(build.tooltip as never) : undefined);
+  let crosshair = makeCrosshair();
+  let tooltip = makeTooltip();
   const container = holder(
     new XYContainer<ChartDatum>(
       element,
@@ -300,19 +333,65 @@ function createXY(element: HTMLElement, first: XYChartSpec): ChartInstance<XYCha
       build.data,
     ),
   );
+
+  /** A row's bar group: the `<g>` d3 bound to that row. */
+  const groupOf = (row: ChartDatum) =>
+    build.barGroup
+      ? [...element.querySelectorAll(`.${build.barGroup}`)].find((g) => boundDatum(g) === row)
+      : undefined;
+
+  const interaction: ChartInteraction = {
+    get count() {
+      return build.crosshair || build.tooltip ? build.data.length : 0;
+    },
+    show(i) {
+      const row = build.data[i]!;
+      shown = i;
+      if (crosshair) {
+        crosshair.setConfig(crosshairConfig() as never);
+        crosshair.render(0);
+      } else if (tooltip) {
+        const group = groupOf(row);
+        if (group) tooltip.hold(readoutElement(doc, build.title(row), build.rows(row)), group);
+        markActive(element, group ?? null);
+      }
+      return readoutText(build.title(row), build.rows(row));
+    },
+    stepAt(target) {
+      if (build.crosshair) return hovered;
+      const group =
+        build.barGroup && target instanceof Element ? target.closest(`.${build.barGroup}`) : null;
+      const i = group ? build.data.indexOf(boundDatum(group) as ChartDatum) : -1;
+      return i < 0 ? undefined : i;
+    },
+    clear() {
+      shown = undefined;
+      if (crosshair) {
+        crosshair.setConfig(crosshairConfig() as never);
+        crosshair.render(0);
+      }
+      tooltip?.release();
+      markActive(element, null);
+    },
+  };
+
   return {
     structure: build.structure,
+    interaction,
     update(spec) {
       build = buildXY(element, spec);
       build.marks.forEach((m, i) => marks[i]!.setConfig(build_(m.config)));
       xAxis.setConfig(build.xAxis as never);
       yAxis.setConfig(build.yAxis as never);
       // The crosshair and tooltip come and go with `tooltip`, so they are
-      // rebuilt rather than reconfigured; both are cheap and stateless.
+      // rebuilt rather than reconfigured; both are cheap and stateless. A step
+      // shown before is shown again by the driver once this returns.
+      shown = undefined;
+      hovered = undefined;
       crosshair?.destroy();
       tooltip?.destroy();
-      crosshair = build.crosshair ? part(new Crosshair(build.crosshair as never)) : undefined;
-      tooltip = build.tooltip ? part(new Tooltip(build.tooltip as never)) : undefined;
+      crosshair = makeCrosshair();
+      tooltip = makeTooltip();
       container.updateContainer(
         { ...build.container, components: marks, xAxis, yAxis, crosshair, tooltip } as never,
         true,

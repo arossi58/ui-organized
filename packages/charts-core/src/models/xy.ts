@@ -46,6 +46,7 @@ export function xyChartModel(
       ? legendItems(resolved, kind)
       : null,
     isEmpty: data.length === 0,
+    readouts: input.tooltip !== false && data.length > 0,
     nextHidden(key) {
       const next = toggleHidden(series, hidden, key);
       return next.length === hidden.length ? null : next;

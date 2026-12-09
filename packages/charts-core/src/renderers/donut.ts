@@ -1,14 +1,14 @@
 /** Donut charts: one SingleContainer holding a Donut, with slice-by-slice readouts. */
 import { SingleContainer } from "@unovis/ts/containers/single-container";
 import { Donut } from "@unovis/ts/components/donut";
-import { Tooltip } from "@unovis/ts/components/tooltip";
 
 import { formatValue } from "../format.js";
 import { CHART_MARKS } from "../marks.js";
 import { readChartTheme } from "../theme.js";
-import { readoutElement } from "../readout.js";
+import { readoutElement, readoutText, type ReadoutRow } from "../readout.js";
 import { donutCategories, type DonutCategory } from "../series.js";
-import type { ChartInstance, ChartRenderer } from "../renderer.js";
+import type { ChartInstance, ChartInteraction, ChartRenderer } from "../renderer.js";
+import { boundDatum, HeldTooltip, markActive } from "./held-tooltip.js";
 import { duration, FIRST_FRAME, holder, part, type ChartSpecBase } from "./shared.js";
 
 export interface DonutChartSpec extends ChartSpecBase {
@@ -54,32 +54,32 @@ function buildDonut(element: HTMLElement, spec: DonutChartSpec) {
     centralLabel: spec.centerValue,
     centralSubLabel: spec.centerLabel,
   };
+  const row = (c: DonutCategory): ReadoutRow => ({
+    label: total ? `${c.label}, ${share.format(c.value / total)}` : c.label,
+    value: formatValue(c.value, spec.valueFormat, spec.locale),
+    colorVar: c.colorVar,
+    shape: "rect",
+  });
   const tooltip =
     (spec.tooltip ?? true)
       ? {
           triggers: {
-            [Donut.selectors.segment]: (d: { data: DonutCategory }) => {
-              const c = d.data;
-              const value = formatValue(c.value, spec.valueFormat, spec.locale);
-              return readoutElement(doc, null, [
-                {
-                  label: total ? `${c.label}, ${share.format(c.value / total)}` : c.label,
-                  value,
-                  colorVar: c.colorVar,
-                  shape: "rect",
-                },
-              ]);
-            },
+            [Donut.selectors.segment]: (d: { data: DonutCategory }) =>
+              readoutElement(doc, null, [row(d.data)]),
           },
         }
       : undefined;
-  return { categories, donut, tooltip };
+  // The keyboard steps through the slices drawn, in the table's order.
+  const steps = categories.filter((c) => !c.hidden);
+  return { categories, donut, tooltip, steps, row };
 }
 
 function createDonut(element: HTMLElement, first: DonutChartSpec): ChartInstance<DonutChartSpec> {
+  const doc = element.ownerDocument;
   let built = buildDonut(element, first);
   const donut = part(new Donut<DonutCategory>(built.donut as never));
-  let tooltip = built.tooltip ? part(new Tooltip(built.tooltip as never)) : undefined;
+  const makeTooltip = () => (built.tooltip ? new HeldTooltip(built.tooltip as never) : undefined);
+  let tooltip = makeTooltip();
   const container = holder(
     new SingleContainer<DonutCategory[]>(
       element,
@@ -87,13 +87,45 @@ function createDonut(element: HTMLElement, first: DonutChartSpec): ChartInstance
       built.categories,
     ),
   );
+
+  /** A slice's path: the one d3 bound to that category. */
+  const sliceOf = (key: string) =>
+    [...element.querySelectorAll(`.${Donut.selectors.segment}`)].find(
+      (el) => (boundDatum(el) as { data?: DonutCategory } | undefined)?.data?.key === key,
+    );
+
+  const interaction: ChartInteraction = {
+    get count() {
+      return tooltip ? built.steps.length : 0;
+    },
+    show(i) {
+      const category = built.steps[i]!;
+      const slice = sliceOf(category.key);
+      if (slice) tooltip?.hold(readoutElement(doc, null, [built.row(category)]), slice);
+      markActive(element, slice ?? null);
+      return readoutText(null, [built.row(category)]);
+    },
+    stepAt(target) {
+      const slice =
+        target instanceof Element ? target.closest(`.${Donut.selectors.segment}`) : null;
+      const key = slice && (boundDatum(slice) as { data?: DonutCategory } | undefined)?.data?.key;
+      const i = key ? built.steps.findIndex((c) => c.key === key) : -1;
+      return i < 0 ? undefined : i;
+    },
+    clear() {
+      tooltip?.release();
+      markActive(element, null);
+    },
+  };
+
   return {
     structure: "donut",
+    interaction,
     update(spec) {
       built = buildDonut(element, spec);
       donut.setConfig(built.donut as never);
       tooltip?.destroy();
-      tooltip = built.tooltip ? part(new Tooltip(built.tooltip as never)) : undefined;
+      tooltip = makeTooltip();
       container.updateContainer(
         { height: spec.height, duration: duration(), component: donut, tooltip } as never,
         true,

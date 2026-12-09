@@ -76,6 +76,41 @@ manifest scans read the declarations; code-connect's
   reduced motion they don't. A reload (`loading` with data) keeps the drawn
   chart, dimmed; only a first load shows a skeleton.
 
+### The keyboard and pinned readouts
+
+Every framed chart with readouts is one tab stop. A focus surface lies over the
+plot (`.chart__focus`, a sibling of the `aria-hidden` plot, never inside it) and
+lets the pointer through to the marks. With focus on it:
+
+- the arrow keys step through the readouts in the table's row order, right and
+  down to the next, left and up to the one before; Home and End jump to the
+  ends;
+- Enter pins the readout shown, and Enter again unpins it;
+- Escape clears it, and is left to a dialog around the chart when nothing shows.
+
+Each step is said in a polite live region, as one line ("Mar. Revenue: $1,200,
+Costs: $800") built from the same rows as the readout. A click on a mark pins
+its readout too and moves focus to the surface, so the keys carry on from
+there. A pinned readout stays when the pointer leaves, and takes the pointer so
+its text can be selected; a click on the plot, Escape, or a press outside the
+chart lets it go. An unpinned one gives way to the pointer.
+
+The surface is an `application`, because it handles every key it takes: in a
+screen reader's browse mode a `group` would never see the arrow keys. Its hint
+is `hidden` and referenced by `aria-describedby`, so browse mode does not read
+it twice, and the table stays what a screen reader reads by default.
+
+`keyboard={false}` drops the tab stop, and `tooltip={false}` drops it with the
+readouts it would step through. `keyboardHint` translates the hint.
+
+How each kind shows a step is its renderer's `interaction`
+(`{ count, show(i), stepAt(target), clear() }`); `interaction/steps.ts` owns
+the keys, the pin and the live region for every kind, and finds the surface
+from the plot box, so no adapter wires a key. Lines and areas hold the
+crosshair at the step with `forceShowAt`; bars and donuts render the step's
+readout in a tooltip that ignores hover while it is held, and set the other
+bar groups or slices back.
+
 ## Content Security Policy
 
 Unovis styles its marks at runtime: the first chart adds one `<style>` element

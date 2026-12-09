@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-06T02:31:29.512Z",
+  "generatedAt": "2026-12-09T22:10:41.841Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -74,6 +74,18 @@
           "required": false
         },
         {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
           "name": "label",
           "type": "string",
           "required": true,
@@ -136,8 +148,8 @@
         }
       ],
       "usageSnippet": "<AreaChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</AreaChart>",
-      "propSignatureHash": "sha256:d9a25e58dd43b677",
-      "lastSyncedAt": "2026-11-30T23:15:56.171Z",
+      "propSignatureHash": "sha256:dc8cdb3b95245d18",
+      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
       "status": "draft"
     },
     {
@@ -205,6 +217,18 @@
           "name": "indexLabel",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
         },
         {
           "name": "label",
@@ -279,8 +303,8 @@
         }
       ],
       "usageSnippet": "<BarChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</BarChart>",
-      "propSignatureHash": "sha256:8b1f2d98951fadd4",
-      "lastSyncedAt": "2026-11-30T23:15:56.171Z",
+      "propSignatureHash": "sha256:a15d6a39bdf1afc9",
+      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
       "status": "draft"
     },
     {
@@ -351,6 +375,18 @@
           "required": false
         },
         {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
           "name": "label",
           "type": "string",
           "required": true,
@@ -419,8 +455,8 @@
         }
       ],
       "usageSnippet": "<DonutChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</DonutChart>",
-      "propSignatureHash": "sha256:bf6e8f3e8331a5fb",
-      "lastSyncedAt": "2026-11-30T23:15:56.171Z",
+      "propSignatureHash": "sha256:5f7c2815c0b2e04f",
+      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
       "status": "draft"
     },
     {
@@ -495,6 +531,18 @@
           "required": false
         },
         {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
           "name": "label",
           "type": "string",
           "required": true,
@@ -557,8 +605,8 @@
         }
       ],
       "usageSnippet": "<LineChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</LineChart>",
-      "propSignatureHash": "sha256:d9a25e58dd43b677",
-      "lastSyncedAt": "2026-11-30T23:15:56.171Z",
+      "propSignatureHash": "sha256:dc8cdb3b95245d18",
+      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
       "status": "draft"
     },
     {

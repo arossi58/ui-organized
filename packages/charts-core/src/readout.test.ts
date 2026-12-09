@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { readoutElement } from "./readout.js";
+import { readoutElement, readoutText } from "./readout.js";
 
 describe("readoutElement", () => {
   it("writes every label as text, so a series name is never markup", () => {
@@ -27,5 +27,20 @@ describe("readoutElement", () => {
       "var(--color-chart-2)",
     );
     expect(el.querySelector(".chart-readout__title")).toBeNull();
+  });
+});
+
+describe("readoutText", () => {
+  const rows = [
+    { label: "Revenue", value: "$1,200", colorVar: "", shape: "line" as const },
+    { label: "Costs", value: "$800", colorVar: "", shape: "line" as const },
+  ];
+
+  it("says the title, then each value with its name", () => {
+    expect(readoutText("Mar", rows)).toBe("Mar. Revenue: $1,200, Costs: $800");
+  });
+
+  it("says the values alone when there is no title", () => {
+    expect(readoutText(null, rows.slice(0, 1))).toBe("Revenue: $1,200");
   });
 });

@@ -23,6 +23,11 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [defaultView]="p['defaultView'] ?? 'chart'"
       [tableToggle]="p['tableToggle'] ?? true"
       [tableToggleLabel]="p['tableToggleLabel'] ?? 'Table'"
+      [keyboard]="p['keyboard'] ?? true"
+      [keyboardHint]="
+        p['keyboardHint'] ??
+        'Use the arrow keys to step through the values. Enter pins one, Escape clears it.'
+      "
       [loading]="p['loading'] ?? false"
       [locale]="p['locale']"
       [tooltip]="p['tooltip']"

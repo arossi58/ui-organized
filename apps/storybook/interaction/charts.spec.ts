@@ -7,6 +7,8 @@ import { storyTest } from "../shared/interaction";
  * - A legend click hides a series and leaves every other series its colour.
  * - The hover readout lists the values at the pointer.
  * - The table toggle swaps the plot for the same data.
+ * - The keyboard steps through the readouts and says each one; a click pins
+ *   one, and a pinned readout stays when the pointer leaves.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -160,6 +162,70 @@ storyTest(
     await page.mouse.move(point.x, point.y);
     await expect(page.locator(".chart-readout")).toBeVisible();
     await expect(page.locator(".chart-readout__value")).toHaveText("4,820");
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--default",
+  "steps through the months from the keyboard and says each one",
+  async (page) => {
+    await expect(page.locator(LINES)).toHaveCount(3);
+    const live = page.locator(".chart__live");
+    const readout = page.locator(".chart-readout");
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText(
+      "Jan. Subscriptions: $18,000, Services: $10,500, Refunds: $1,600",
+    );
+    await expect(readout).toBeVisible();
+    await expect(readout.locator(".chart-readout__title")).toHaveText("Jan");
+    await page.keyboard.press("End");
+    await expect(readout.locator(".chart-readout__title")).toHaveText("Dec");
+    await expect(live).toHaveText(/^Dec\. Subscriptions: \$/);
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+    await expect(live).toHaveText("");
+  },
+);
+
+storyTest(
+  "components-charts-bar-chart--grouped",
+  "pins a clicked bar's readout, which stays when the pointer leaves",
+  async (page) => {
+    await expect(page.locator(BARS)).toHaveCount(8);
+    const readout = page.locator(".chart-readout");
+    const point = await pointInside(page, BARS, 1);
+    await page.mouse.click(point.x, point.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    // A pin reads the whole group, as a step from the keyboard does.
+    await expect(readout.locator(".chart-readout__title")).toHaveText("North America");
+    await expect(readout.locator(".chart-readout__row")).toHaveCount(2);
+    await expect(page.locator(".chart__focus")).toBeFocused();
+    await page.mouse.move(0, 0);
+    // Longer than the readout's 300ms fade: a hover readout would be gone by now.
+    await page.waitForTimeout(500);
+    await expect(readout).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await expect(readout.locator(".chart-readout__title")).toHaveText("Europe");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+    await expect(plot(page)).not.toHaveAttribute("data-pinned", "");
+  },
+);
+
+storyTest(
+  "components-charts-donut-chart--default",
+  "picks out a slice from the keyboard and sets the others back",
+  async (page) => {
+    await expect(page.locator(SLICES)).toHaveCount(4);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator(".chart__mark--active")).toHaveCount(1);
+    await expect(page.locator(".chart-readout__value")).toHaveText("4,820");
+    const opacities = await page
+      .locator(SLICES)
+      .evaluateAll((slices) => slices.map((s) => getComputedStyle(s).fillOpacity));
+    expect(opacities).toEqual(["1", "0.35", "0.35", "0.35"]);
   },
 );
 

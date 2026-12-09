@@ -57,3 +57,12 @@ export function readoutElement(
   root.appendChild(list);
   return root;
 }
+
+/**
+ * A readout as one line, for the live region: what a step from the keyboard
+ * says. The same title and rows the readout shows, so the two never disagree.
+ */
+export function readoutText(title: string | null, rows: readonly ReadoutRow[]): string {
+  const values = rows.map((row) => `${row.label}: ${row.value}`).join(", ");
+  return title ? `${title}. ${values}` : values;
+}

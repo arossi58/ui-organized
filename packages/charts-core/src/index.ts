@@ -50,7 +50,7 @@ export {
 export { chartTable, donutTable, type ChartTableModel, type ChartTableOptions } from "./table.js";
 export { legendItems, showLegend, type ChartLegendItem } from "./legend.js";
 export { describeTrend } from "./a11y.js";
-export { readoutElement, type ReadoutRow } from "./readout.js";
+export { readoutElement, readoutText, type ReadoutRow } from "./readout.js";
 export { CHART_HEIGHT, CHART_MARKS, SPARKLINE_HEIGHT } from "./marks.js";
 export { prefersReducedMotion } from "./motion.js";
 export {
@@ -68,7 +68,7 @@ export {
   type SparklineSpec,
   type XYChartSpec,
 } from "./mount.js";
-export { type ChartInstance, type ChartRenderer } from "./renderer.js";
+export { type ChartInstance, type ChartInteraction, type ChartRenderer } from "./renderer.js";
 export { donutRenderer } from "./renderers/donut.js";
 export { sparklineRenderer } from "./renderers/sparkline.js";
 export { xyRenderer } from "./renderers/xy.js";

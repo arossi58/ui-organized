@@ -50,6 +50,16 @@ export interface ChartFrameProps extends Omit<
   locale?: string;
   /** Hover readouts. They only ever repeat what the table holds. Default true. */
   tooltip?: boolean;
+  /**
+   * Make the plot a tab stop whose readouts the keyboard steps through: the
+   * arrow keys move from one to the next, Home and End jump to the ends, Enter
+   * pins one and Escape clears it, and each step is announced. Off, or with
+   * `tooltip` off, the plot takes no focus; the table holds every value either
+   * way. Default true.
+   */
+  keyboard?: boolean;
+  /** What a screen reader says the keys do when the plot takes focus. Default: an English sentence. */
+  keyboardHint?: string;
 }
 
 /** Charts plotted against an index: line, area and bar. */

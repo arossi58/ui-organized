@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-06T02:31:29.512Z",
+  "generatedAt": "2026-12-09T22:10:41.841Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -88,6 +88,18 @@
           "required": false
         },
         {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
           "name": "label",
           "type": "string",
           "required": true,
@@ -168,8 +180,8 @@
         }
       ],
       "usageSnippet": "<AreaChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:a5ebb74ecbf40f04",
-      "lastSyncedAt": "2026-11-30T23:15:56.171Z",
+      "propSignatureHash": "sha256:137cf50c1b9dd935",
+      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
       "status": "draft"
     },
     {
@@ -251,6 +263,18 @@
           "name": "indexLabel",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
         },
         {
           "name": "label",
@@ -343,8 +367,8 @@
         }
       ],
       "usageSnippet": "<BarChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:cdb7ee2cab6e2317",
-      "lastSyncedAt": "2026-11-30T23:15:56.171Z",
+      "propSignatureHash": "sha256:059818cea4947c7a",
+      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
       "status": "draft"
     },
     {
@@ -428,6 +452,18 @@
           "name": "indexLabel",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
         },
         {
           "name": "label",
@@ -517,8 +553,8 @@
         }
       ],
       "usageSnippet": "<DonutChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:495c61f5d81c82d5",
-      "lastSyncedAt": "2026-11-30T23:15:56.171Z",
+      "propSignatureHash": "sha256:4358632a76dc74fe",
+      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
       "status": "draft"
     },
     {
@@ -607,6 +643,18 @@
           "required": false
         },
         {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
           "name": "label",
           "type": "string",
           "required": true,
@@ -687,8 +735,8 @@
         }
       ],
       "usageSnippet": "<LineChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:a5ebb74ecbf40f04",
-      "lastSyncedAt": "2026-11-30T23:15:56.171Z",
+      "propSignatureHash": "sha256:137cf50c1b9dd935",
+      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
       "status": "draft"
     },
     {

@@ -48,6 +48,14 @@ export interface ChartFrameProps extends Omit<HTMLAttributes<HTMLElement>, "titl
   locale?: string;
   /** Hover readouts. Default true. */
   tooltip?: boolean;
+  /**
+   * Make the plot a tab stop whose readouts the keyboard steps through: arrows,
+   * Home and End move, Enter pins, Escape clears, and each step is announced.
+   * Off, or with `tooltip` off, the plot takes no focus. Default true.
+   */
+  keyboard?: boolean;
+  /** What a screen reader says the keys do when the plot takes focus. Default: an English sentence. */
+  keyboardHint?: string;
   class?: string;
 }
 
