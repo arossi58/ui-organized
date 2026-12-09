@@ -1,6 +1,6 @@
 {
   "name": "@ui-organized/charts-core",
-  "version": "6.2.0",
+  "version": "6.3.0",
   "description": "Framework-neutral charts for the ui-organized design system: one Unovis mount every adapter shares, the series and colour model, formatters, the table view, and the entire stylesheet.",
   "keywords": [
     "design-system",

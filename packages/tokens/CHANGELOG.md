@@ -1,5 +1,94 @@
 # @ui-organized/tokens
 
+## 3.6.0
+
+### Minor Changes
+
+- eac425a: APCA as a second contrast standard. `resolveSemanticColors` and `resolveSemanticRefs` take `contrastStandard: "apca"` to hold the colours they derive by contrast (the filled-button label, the primary fill states, the link, and the outline button's hover and press fills) to APCA Lc 60 instead of WCAG 2.x's 4.5:1. At high contrast those roles go to Lc 75 instead of 7:1. WCAG 2.x stays the default and resolves exactly as before. New exports: `apcaContrast`, `apcaLuminance`, `textContrast`, `TEXT_CONTRAST_MIN`, `TEXT_CONTRAST_HIGH` and the `ContrastStandard` type. `pickPrimaryLabel` takes the standard as its third argument and reports the label's APCA `lc` beside its WCAG `ratio`.
+
+  theme.json records the standard in the builder's extension, as `contrastStandard: "apca"`. It is a colour input like the brand shade, so a mode can override it, and `readBaseInputs` and `writeBaseInputs` carry it. A file without the field means WCAG 2.x, and a WCAG theme is written exactly as before.
+
+- dd85153: A brand can come in only some colour modes. A mode of any group but Color can list the colour modes it comes in (`colorModes: ["light"]` in theme.json), and a combination it leaves out has no values in theme.json and no mode in Figma, rather than a copy nobody designed.
+  - **The stylesheet never breaks.** A page that asks for a combination a brand lacks gets that brand's nearest colour mode: the same scheme first, then the same contrast. Globex in Light only answers `data-brand="globex" data-theme="dark"` with its Light, inverse sections included.
+  - **`@ui-organized/tokens/theme-document`** adds `availableColorModes`, `isAvailable`, `resolveSelection` and `everyCombination`. `combinations`, `combinationCount`, `nestByDeps` and the per-combination coverage check skip combinations a brand lacks, so the CLI's and `@ui-organized/react-vite`'s checks only ask for the combinations a theme has.
+  - **The reader checks the lists:** every id has to be a colour mode, the default combination has to be one, every combination of the other groups has to share a colour mode, and a category that varies by colour mode has to vary by the brand group too. Values for a combination a brand lacks are an error.
+  - **Choosing modes** (`filter`, `uiorg theme --modes`) narrows the colour modes to those a folded-away brand comes in, and refuses a choice that leaves a brand with none.
+
+- 8d35c6a: Chart colour tokens, for the chart packages to come and for anything else that draws data.
+  - `--color-chart-1` to `--color-chart-14`: fourteen series colours in a fixed order, in light and dark, the last few including two tinted neutrals. They were chosen so every pair a chart puts side by side stays apart for colour-blind readers and no two slots look alike, and they avoid the status hues and the default brand. Assign them in order and never cycle them.
+  - `--color-chart-other`: the grey for series folded into "Other" past the fourteenth.
+  - `--color-chart-brand`: a sparkline in the brand colour, at the step a primary button uses, so it follows the brand chosen in the Theme Builder.
+  - `--color-chart-grid` and `--color-chart-axis`: gridlines and axis rules.
+  - The grey tokens follow the neutral chosen in the Theme Builder, and its exports include all eighteen. `semanticColorMap` carries them, and a new palette test holds the series hues to the checks they were chosen by. CHARTS.md explains the palette.
+
+- b50eb13: Text is a step heavier. Each weight token moves up one step, for headings and body alike:
+
+  | Token                      | Was | Now |
+  | -------------------------- | --- | --- |
+  | `--type-weight-*-default`  | 400 | 500 |
+  | `--type-weight-*-emphasis` | 500 | 600 |
+  | `--type-weight-*-strong`   | 600 | 700 |
+  | `--type-weight-*-heavy`    | 700 | 800 |
+
+  `typeWeightTokens` changes with them, so the Theme Builder's starting theme and its exports (`theme.css`, `theme.json`, `fonts.ts`) carry the new values, and the Google Fonts link they print asks for Inter at `500;600;700;800`. If you load Inter yourself, add weight 800 and drop 400 unless you use it elsewhere; a weight the page doesn't load is synthesised by the browser. A theme exported from the builder keeps the weights it was exported with.
+
+- 7766c5f: Inverse sections: `data-tone="inverse"` gives an element the opposite of the page's mode, such as a dark band on a light page, with no JavaScript.
+  - **Every theme stylesheet carries the rules.** `variables.css`, the Theme Builder's `theme.css`, the `@ui-organized/react-vite` plugin and `@ui-organized/export`'s CSS each add one block per mode after their mode blocks. It holds `color-scheme` and that mode's full colour map, under `:where(:root[data-theme="<other>"]) [data-tone="inverse"]`. The blocks weigh the same as `[data-theme]`, so a theme loaded after the tokens overrides their inverse rules by order, as it overrides their modes. A `system` theme adds a last block for a dark OS preference.
+  - **The mode blocks themselves are unchanged**, so tools that look them up by selector still find them.
+  - **Tone resolves against `<html>`'s `data-theme`** and doesn't nest. An element that sets `data-theme` itself keeps that mode inside an inverse section.
+  - **`@ui-organized/tokens` exports the selector helpers:** `INVERSE_TONE`, `inverseToneSelector`, `inverseToneBlock`, `inverseToneBlocks`, `modeOverrideSelector` and `oppositeMode`. `modeOverrideSelector` is for a stylesheet that overrides a few colours per mode on top of a theme, such as a live brand.
+  - **`@ui-organized/export`** adds the inverse blocks only when the document has both modes.
+  - **The CLI warns** when a two-mode `theme.css` has no inverse rules, which means it was exported before them. Re-export it from the Theme Builder.
+
+- 67a26fb: `setMode(group, mode)`, `getMode(group)` and `initModes()`: switch a theme's mode groups at runtime, one attribute per group on `<html>`.
+  - `setMode("brand", "globex")` sets `data-brand="globex"` and remembers the choice (`localStorage` key `ds-mode:brand`); `initModes()` restores every remembered group on the next visit.
+  - `setMode("density", null)` removes the attribute and forgets the choice, so the stylesheet decides: its default, or the mode a media query picks, with no script listening.
+  - The colour group is `theme`: `setMode("theme", "dark")` is `setTheme("dark")`, and its choice is still stored as `ds-theme`. `initTheme` and `setTheme("system")` keep following the OS as before.
+
+- f6b3af2: Every solid Tag has its own fill token, as caution's does: `--color-status-success-solid`, `--color-status-info-solid`, `--color-status-info-secondary-solid` and `--color-status-error-solid`. At standard contrast each equals its status colour, so nothing a theme shows changes.
+
+  They exist for high contrast. A status colour is also drawn straight onto the page, as Toast's icon and Avatar's dot, and high contrast lightens it in dark mode so it holds 3:1 there. The Tag's light label on that same colour then fell to 4.07:1. Now high contrast darkens the solid fills instead, to 7:1 under the label, in both modes. That also closes the light-mode gap for success, caution and info-secondary Tags, at high contrast only.
+
+  No theme has to define the new tokens. They are listed under `optional` in `token-contract.json`, and a Tag in a theme without them draws its status colour as before.
+
+- 7eba10e: Surfaces retuned to shadcn/ui's contrast, and correct for every neutral.
+  - Dark mode: `--color-surface-base` moves from `grey.2400` to `grey.2300`, so the page sits 1.10:1 under the cards (was 1.17:1). `--color-surface-secondary` moves from `grey.2300` to `grey.2100`, one step lighter than the cards, like shadcn's `muted`. Code blocks, table headers and Kbd now lift off a card rather than sinking into it.
+  - Light mode: `--color-surface-base` moves from `grey.400` to `grey.200`, a faint page under white cards. Primary and secondary are unchanged.
+  - Secondary is now one step toward the text colour from primary in both modes. Every text, focus and chart pair still clears its WCAG floor on all three surfaces, for every brand, neutral and tint strength.
+  - Tinted neutrals hold grey's lightness exactly. `generateNeutralRamp` used to darken the light steps by up to 0.02 to fit more chroma, which made a tinted light theme darker than a grey one. It now clamps chroma to the gamut instead, so every neutral produces the same surface contrast. `MAX_LIGHTNESS_GIVE` is now 0 and deprecated.
+  - `MIN_NEUTRAL_TINT` drops from 20% to 10% of `MAX_NEUTRAL_TINT` (0.009 to 0.0045), so the Theme Builder's tint strength goes down to 10%, about as quiet as shadcn's zinc and stone.
+  - CodeBlock's header rule uses a new `--code-divider` property, a translucent wash, so it stays visible on the new dark secondary.
+
+- b5607b0: The solid caution Tag meets WCAG AA in dark mode. Its label measured 4.31:1 against the caution fill, under the 4.5:1 a 12px label needs. It now sits on a new token, `--color-status-caution-solid`, which is `candlelight.1800` in dark mode (5.76:1) and the same as `--color-status-caution` in light mode.
+
+  `--color-status-caution` itself is unchanged. It is also drawn straight onto dark surfaces, such as Toast's warning icon and border and Avatar's away dot, and a darker step there would have dropped below the 3:1 those need.
+
+  No theme has to define the new token. `token-contract.json` lists it under a new `optional` key, with the token the Tag falls back to, and leaves `tokens` as it was. So a theme exported before this release keeps building with `@ui-organized/react-vite` and keeps passing the CLI's coverage check, at any version of either, and its solid caution Tag keeps the fill it had. Re-export the theme from the Theme Builder to pick up the darker fill.
+
+- 61d98cd: `@ui-organized/tokens/theme-document`: one reader for a Theme Builder `theme.json` and one writer for its stylesheet.
+  - `readThemeDocument(json)` reads a theme into its modes and the CSS custom properties each one declares. `themeModelToCss(model)` and `themeDocumentToCss(json)` write the stylesheet: `:root`, the `[data-theme]` blocks, the system-preference fallback and the inverse-section rules.
+  - The Theme Builder's `theme.css` export and `@ui-organized/react-vite` now both write their stylesheet with it, so the two can no longer disagree. Neither output changes: a theme exports and builds byte for byte as before.
+  - The subpath is pure and DOM-free, so the CLI and the Figma plugin can read themes the same way. It is the groundwork for themes with more than two modes.
+
+- f4c4b2d: Themes with mode groups: one theme.json can now carry several brands, densities and colour modes (high contrast included), and every route from it to CSS reads them.
+  - **Mode groups.** A theme declares independent groups, such as Brand (Acme, Globex), Density (Default, Mobile) and Color (Light, Dark, High contrast), each switched by its own attribute: `data-brand`, `data-density`, `data-theme`. Set them on `<html>`, or on any element for that part of the page. A mode can also follow a media query, such as `(prefers-contrast: more)` or `(pointer: coarse)`, when the page sets no attribute.
+  - **theme.json format 2.** `$extensions["com.ui-organized.theme-builder"]` gains `version: 2`, `modeGroups` and `tokenModes`, and a category that varies by groups nests one level per group (`color.globex.dark.surface.base`). A theme with only Light and Dark is still written, and read, exactly as before.
+  - **`@ui-organized/tokens/theme-document`** reads format 2 (`readThemeDocument(json, { defaults, filter })`), writes its stylesheet, and adds `filterDocument` (keep some modes), `mergeThemeDocuments` (several themes become modes of one), `missingPerCombination`, `themeFontsFromDocument`, `modeSwitchSnippet` and `rebaseModes` (make another mode a group's default, every combination's values unchanged).
+  - **The stylesheet** puts the default combination on `:root`. A category that varies by one group keeps the Light/Dark layout. One that varies by several gets a block per combination, whose selectors find the right combination for any element that sets one of the attributes, however the others are set; this needs browsers from 2021 on (complex `:is()` and `:not()`). Inverse sections (`data-tone="inverse"`) keep working inside any brand.
+  - **`@ui-organized/react-vite`** builds themes with mode groups, takes a `defaults` option (`themePlugin({ defaults: { brand: "globex" } })`), and checks the token contract for each combination of modes rather than for all of them together. A theme whose dark mode lacks a token its light mode declares now fails the build and names the mode, where before it built and rendered that token in light.
+
+### Patch Changes
+
+- Updated dependencies [eac425a]
+- Updated dependencies [8d35c6a]
+- Updated dependencies [2b047ba]
+- Updated dependencies [f6b3af2]
+- Updated dependencies [7eba10e]
+- Updated dependencies [b5607b0]
+- Updated dependencies [87addec]
+  - @ui-organized/utils@4.1.0
+  - @ui-organized/schema@4.0.0
+
 ## 3.5.1
 
 ### Patch Changes

@@ -1,5 +1,36 @@
 # @ui-organized/export
 
+## 0.3.0
+
+### Minor Changes
+
+- 7766c5f: Inverse sections: `data-tone="inverse"` gives an element the opposite of the page's mode, such as a dark band on a light page, with no JavaScript.
+  - **Every theme stylesheet carries the rules.** `variables.css`, the Theme Builder's `theme.css`, the `@ui-organized/react-vite` plugin and `@ui-organized/export`'s CSS each add one block per mode after their mode blocks. It holds `color-scheme` and that mode's full colour map, under `:where(:root[data-theme="<other>"]) [data-tone="inverse"]`. The blocks weigh the same as `[data-theme]`, so a theme loaded after the tokens overrides their inverse rules by order, as it overrides their modes. A `system` theme adds a last block for a dark OS preference.
+  - **The mode blocks themselves are unchanged**, so tools that look them up by selector still find them.
+  - **Tone resolves against `<html>`'s `data-theme`** and doesn't nest. An element that sets `data-theme` itself keeps that mode inside an inverse section.
+  - **`@ui-organized/tokens` exports the selector helpers:** `INVERSE_TONE`, `inverseToneSelector`, `inverseToneBlock`, `inverseToneBlocks`, `modeOverrideSelector` and `oppositeMode`. `modeOverrideSelector` is for a stylesheet that overrides a few colours per mode on top of a theme, such as a live brand.
+  - **`@ui-organized/export`** adds the inverse blocks only when the document has both modes.
+  - **The CLI warns** when a two-mode `theme.css` has no inverse rules, which means it was exported before them. Re-export it from the Theme Builder.
+
+### Patch Changes
+
+- Updated dependencies [eac425a]
+- Updated dependencies [dd85153]
+- Updated dependencies [8d35c6a]
+- Updated dependencies [b50eb13]
+- Updated dependencies [7766c5f]
+- Updated dependencies [67a26fb]
+- Updated dependencies [f6b3af2]
+- Updated dependencies [7eba10e]
+- Updated dependencies [b5607b0]
+- Updated dependencies [61d98cd]
+- Updated dependencies [f4c4b2d]
+- Updated dependencies [87addec]
+  - @ui-organized/tokens@3.6.0
+  - @ui-organized/schema@4.0.0
+  - @ui-organized/resolver@0.1.7
+  - @ui-organized/token-io@0.1.7
+
 ## 0.2.3
 
 ### Patch Changes

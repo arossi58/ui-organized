@@ -1,5 +1,23 @@
 # @ui-organized/pack-ui-organized
 
+## 0.2.0
+
+### Minor Changes
+
+- 87addec: The pack's config and generator input schemas are Zod 4 schemas, to match `@ui-organized/schema` 4. This clears the high-severity zod advisory (GHSA-mrhx-c7xc-m3w5) from installs. `UiOrganizedConfigSchema` still fills in every default from just `brand` and `neutral`.
+
+### Patch Changes
+
+- Updated dependencies [eac425a]
+- Updated dependencies [8d35c6a]
+- Updated dependencies [2b047ba]
+- Updated dependencies [f6b3af2]
+- Updated dependencies [7eba10e]
+- Updated dependencies [b5607b0]
+- Updated dependencies [87addec]
+  - @ui-organized/utils@4.1.0
+  - @ui-organized/schema@4.0.0
+
 ## 0.1.6
 
 ### Patch Changes

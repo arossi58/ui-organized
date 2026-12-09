@@ -1,5 +1,14 @@
 # @ui-organized/figma-token-plugin
 
+## 0.1.7
+
+### Patch Changes
+
+- Updated dependencies [87addec]
+  - @ui-organized/schema@4.0.0
+  - @ui-organized/resolver@0.1.7
+  - @ui-organized/token-io@0.1.7
+
 ## 0.1.6
 
 ### Patch Changes

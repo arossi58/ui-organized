@@ -1,5 +1,46 @@
 # @ui-organized/utils
 
+## 4.1.0
+
+### Minor Changes
+
+- eac425a: APCA as a second contrast standard. `resolveSemanticColors` and `resolveSemanticRefs` take `contrastStandard: "apca"` to hold the colours they derive by contrast (the filled-button label, the primary fill states, the link, and the outline button's hover and press fills) to APCA Lc 60 instead of WCAG 2.x's 4.5:1. At high contrast those roles go to Lc 75 instead of 7:1. WCAG 2.x stays the default and resolves exactly as before. New exports: `apcaContrast`, `apcaLuminance`, `textContrast`, `TEXT_CONTRAST_MIN`, `TEXT_CONTRAST_HIGH` and the `ContrastStandard` type. `pickPrimaryLabel` takes the standard as its third argument and reports the label's APCA `lc` beside its WCAG `ratio`.
+
+  theme.json records the standard in the builder's extension, as `contrastStandard: "apca"`. It is a colour input like the brand shade, so a mode can override it, and `readBaseInputs` and `writeBaseInputs` carry it. A file without the field means WCAG 2.x, and a WCAG theme is written exactly as before.
+
+- 8d35c6a: Chart colour tokens, for the chart packages to come and for anything else that draws data.
+  - `--color-chart-1` to `--color-chart-14`: fourteen series colours in a fixed order, in light and dark, the last few including two tinted neutrals. They were chosen so every pair a chart puts side by side stays apart for colour-blind readers and no two slots look alike, and they avoid the status hues and the default brand. Assign them in order and never cycle them.
+  - `--color-chart-other`: the grey for series folded into "Other" past the fourteenth.
+  - `--color-chart-brand`: a sparkline in the brand colour, at the step a primary button uses, so it follows the brand chosen in the Theme Builder.
+  - `--color-chart-grid` and `--color-chart-axis`: gridlines and axis rules.
+  - The grey tokens follow the neutral chosen in the Theme Builder, and its exports include all eighteen. `semanticColorMap` carries them, and a new palette test holds the series hues to the checks they were chosen by. CHARTS.md explains the palette.
+
+- 2b047ba: High-contrast colours: `resolveSemanticColors(scheme, { …, contrast: "high" })`, and the same option on `resolveSemanticRefs`.
+  - Text, links and status text reach 7:1 on every surface; the labels on primary, outline and destructive fills reach 7:1 on their fills; focus rings, input borders and chart lines reach 4.5:1; every other boundary (dividers, gridlines, status indicators) reaches 3:1.
+  - Each colour walks its own ramp from where the standard map puts it, so a high-contrast mode follows the brand and neutral you pick. Surfaces, overlays and the curtain don't move.
+  - `CONTRAST_PAIRS` lists every pair and its floor at both levels. The resolver walks by it, and the contrast test checks both levels across every brand, neutral and tint strength.
+  - Standard contrast is unchanged: leaving `contrast` out, or passing `"standard"`, resolves exactly as before.
+
+- f6b3af2: Every solid Tag has its own fill token, as caution's does: `--color-status-success-solid`, `--color-status-info-solid`, `--color-status-info-secondary-solid` and `--color-status-error-solid`. At standard contrast each equals its status colour, so nothing a theme shows changes.
+
+  They exist for high contrast. A status colour is also drawn straight onto the page, as Toast's icon and Avatar's dot, and high contrast lightens it in dark mode so it holds 3:1 there. The Tag's light label on that same colour then fell to 4.07:1. Now high contrast darkens the solid fills instead, to 7:1 under the label, in both modes. That also closes the light-mode gap for success, caution and info-secondary Tags, at high contrast only.
+
+  No theme has to define the new tokens. They are listed under `optional` in `token-contract.json`, and a Tag in a theme without them draws its status colour as before.
+
+- 7eba10e: Surfaces retuned to shadcn/ui's contrast, and correct for every neutral.
+  - Dark mode: `--color-surface-base` moves from `grey.2400` to `grey.2300`, so the page sits 1.10:1 under the cards (was 1.17:1). `--color-surface-secondary` moves from `grey.2300` to `grey.2100`, one step lighter than the cards, like shadcn's `muted`. Code blocks, table headers and Kbd now lift off a card rather than sinking into it.
+  - Light mode: `--color-surface-base` moves from `grey.400` to `grey.200`, a faint page under white cards. Primary and secondary are unchanged.
+  - Secondary is now one step toward the text colour from primary in both modes. Every text, focus and chart pair still clears its WCAG floor on all three surfaces, for every brand, neutral and tint strength.
+  - Tinted neutrals hold grey's lightness exactly. `generateNeutralRamp` used to darken the light steps by up to 0.02 to fit more chroma, which made a tinted light theme darker than a grey one. It now clamps chroma to the gamut instead, so every neutral produces the same surface contrast. `MAX_LIGHTNESS_GIVE` is now 0 and deprecated.
+  - `MIN_NEUTRAL_TINT` drops from 20% to 10% of `MAX_NEUTRAL_TINT` (0.009 to 0.0045), so the Theme Builder's tint strength goes down to 10%, about as quiet as shadcn's zinc and stone.
+  - CodeBlock's header rule uses a new `--code-divider` property, a translucent wash, so it stays visible on the new dark secondary.
+
+- b5607b0: The solid caution Tag meets WCAG AA in dark mode. Its label measured 4.31:1 against the caution fill, under the 4.5:1 a 12px label needs. It now sits on a new token, `--color-status-caution-solid`, which is `candlelight.1800` in dark mode (5.76:1) and the same as `--color-status-caution` in light mode.
+
+  `--color-status-caution` itself is unchanged. It is also drawn straight onto dark surfaces, such as Toast's warning icon and border and Avatar's away dot, and a darker step there would have dropped below the 3:1 those need.
+
+  No theme has to define the new token. `token-contract.json` lists it under a new `optional` key, with the token the Tag falls back to, and leaves `tokens` as it was. So a theme exported before this release keeps building with `@ui-organized/react-vite` and keeps passing the CLI's coverage check, at any version of either, and its solid caution Tag keeps the fill it had. Re-export the theme from the Theme Builder to pick up the darker fill.
+
 ## 4.0.1
 
 ### Patch Changes

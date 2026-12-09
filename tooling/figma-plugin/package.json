@@ -1,6 +1,6 @@
 {
   "name": "@ui-organized/figma-plugin",
-  "version": "0.1.12",
+  "version": "0.2.0",
   "private": true,
   "description": "Figma plugin that imports a UI Organized theme.json into Figma Variables (Primitives, Semantic, Scale, Typography and Icons collections, one Figma mode per combination of the theme's modes) and exports the variables back.",
   "scripts": {
