@@ -1,6 +1,6 @@
 {
   "name": "@ui-organized/vue-charts",
-  "version": "6.2.0",
+  "version": "6.3.0",
   "description": "Vue charts for the ui-organized design system: line, area, bar, donut and sparkline, drawn by Unovis through @ui-organized/charts-core.",
   "keywords": [
     "design-system",

@@ -1,5 +1,473 @@
 # @ui-organized/react
 
+## 6.3.0
+
+### Minor Changes
+
+- 92e258a: AppShell and AppHeader: an application's frame, with a header across the top, a sidebar down the side, and the page in a `<main>` beside them.
+  - **`AppShell`:** `header`, `sidebar` and the page as children (Svelte snippets, Vue slots, Angular `[uioAppHeader]` content and an `ng-template[uioAppShellSidebar]`).
+    - `layout`: `auto` (the default) shows the sidebar as a rail, and below `breakpoint` (900px) moves it into a sheet from the left. `rail` and `sheet` force one. `onLayoutChange` (Vue `layoutChange`, Angular `resolvedLayoutChange`) reports the layout in use.
+    - The sheet: `navOpen` / `defaultNavOpen` / `onNavOpenChange` (Vue `v-model:nav-open`, Angular `[(navOpen)]`), `navTitle` ("Menu") and `portalContainer`. A click in it that goes to a page closes it, and so does crossing back to the rail.
+    - `scroll`: `page` (the default), where the document scrolls under a sticky header and the rail sticks beside it, or `main`, where only the main area scrolls inside a parent of fixed height.
+    - A skip link to the main area comes first (`skipLinkLabel`, `mainId`).
+  - **`AppHeader`:** `logo`, `nav` and `actions` (Angular `[uioAppHeaderLogo]`, `[uioAppHeaderNav]`, `[uioAppHeaderActions]`) and `menuLabel` ("Open navigation"). In the sheet layout it leads with the menu button and leaves `nav` out.
+  - **Server rendering:** `auto` renders a rail on the server and on the first client render, then switches once it has measured the viewport, so a hydrating page matches its markup. A stylesheet guard hides the rail on a narrow screen until then.
+  - **Sidebar:** inside an AppShell's sheet it is always expanded and has no collapse toggle. Outside one nothing changes. Core exports `isSidebarNavigation`, the check for a click that goes to a page.
+  - **Angular `UioSheet`** gains `panelClass`, a class for the panel itself.
+
+- cd991ea: Attachment, and upload state on FileUpload.
+  - **Attachment** shows a file as a row or a chip.
+    - **Content:** its name and size (formatted, such as 4.2 kB).
+    - **While uploading:** a progress bar named for the file.
+    - **On failure:** the error, plus a retry button.
+    - **`href`** makes the name a download link.
+    - **Actions:** remove and retry are `onRemove` and `onRetry` in React, Svelte and Vue (Vue binds `@remove` and `@retry`). In Angular they are `removable` + `(remove)` and `retryable` + `(retry)`, as on Tag.
+  - **FileUpload** takes `fileStatus(file)`, which returns `{ progress, error }`. The caller does the uploading.
+    - While a file uploads, its row shows the progress bar.
+    - A failed row shows the error and a retry: `onRetry` in React, Svelte and Vue, or `retryable` + `(retry)` in Angular.
+    - Without `fileStatus`, rows render exactly as before.
+  - **Core** exports `formatFileSize` and `clampProgress`.
+
+- 00c722e: Avatar gains a status dot and a verified badge. AvatarGroup and AvatarLabel are new.
+  - **Avatar**
+    - `status` (`online`, `away`, `busy` or `offline`) draws a presence dot in green, amber, red or grey.
+    - `verified` draws a check badge in the brand colour.
+    - Each is an image named by `statusLabel` (default "Online" and so on) or `verifiedLabel` (default "Verified").
+    - An avatar without either renders exactly as before. Only one with an indicator lets its overflow show, so the dot can sit on its edge.
+    - `--avatar-ring` sets the ring around an indicator for a different surface.
+  - **AvatarGroup** (`div[uioAvatarGroup]` in Angular) shows overlapping avatars from an `items` array, with a `+N` once `max` is reached.
+    - `max` counts the `+N` as one of its slots.
+    - The group is named by `label`, and the count by `moreLabel`.
+  - **AvatarLabel** (`div[uioAvatarLabel]`) shows an avatar with a name and a line of supporting text.
+    - The avatar is hidden from assistive technology, because the name sits beside it.
+    - Its status or verified badge is announced after the name instead.
+
+- 91e5fce: Calendar is exported, with presets; DateRangeInput takes presets too.
+  - **`Calendar`.** A month grid on its own.
+    - **Values:** ISO `YYYY-MM-DD` strings, as on DateInput and DateRangeInput. `mode` is `single` (the default) or `range` (a `DateRangeValue`).
+    - **Props:** `min`, `max`, `numMonths`, `weekStartsOn`, `variant` (`plain` or `card`) and a `footer` for actions such as Cancel and Apply.
+    - **Angular:** `div[uioCalendar]`, with separate `value` and `range` models and a `[uioCalendarFooter]` row.
+  - **`presets`.** A column of shortcuts before the grid.
+    - **Values:** a fixed date, a fixed range, or a name resolved against today: `today`, `yesterday`, `last7Days`, `last30Days`, `thisWeek`, `lastWeek`, `thisMonth`, `lastMonth`, `thisQuarter`, `lastQuarter`, `thisYear`, `lastYear` and the other `last…Days`.
+    - **Behaviour:** each preset is a toggle button, pressed while the selection is exactly its range. A preset outside `min`/`max` is disabled. Picking one moves the view to its month.
+  - **DateRangeInput.** It takes the same `presets`. Picking one fills both ends and closes the popover.
+  - **Core.** `resolveDatePreset`, `presetWithin`, `startOfWeek` and `endOfMonth` are exported.
+  - **Internal rename.** The day grid DateInput, DateTimeInput and DateRangeInput are built on is now `CalendarGrid`. It is still internal, and its DOM is unchanged.
+
+- c983572: Marker, a line in a conversation that isn't a message: a date that splits the log, an event such as a status change, or a state such as someone typing.
+  - `variant` is `default` (plain text), `border` (the text in an outlined pill) or `separator` (the text between two rules, for a date). A separator is not `role="separator"`, so its text is read.
+  - `align` is `center` (the default) for events and dates, or `start` or `end` for one side's state.
+  - `icon` goes before the text. It's decorative.
+  - `live` makes it `role="status"`, to announce changes to its text. Leave it off inside a `role="log"`, which already announces what's added.
+  - `pending` shimmers the text in the reading direction while the state lasts. With reduced motion it's plain text.
+  - Angular: `<div uioMarker>`.
+
+- 952ca8b: MessageScroller, a chat log that keeps to the newest message while the reader is there.
+  - New messages, a streamed reply or an image loading scroll the log down with them, but only while the reader is at the newest message.
+  - Scrolling up by any means (the wheel, a touch, PageUp or Home, the scrollbar) lets go, and the log stays where the reader put it. A "Jump to latest" button appears; it, or scrolling back down, takes the log back to the end. The button returns focus to the log.
+  - It's a named, focusable region (`label`, "Messages" by default) holding a `role="log"`. `streaming` makes the log `aria-busy`, so a screen reader reads a streamed reply once it's whole.
+  - `autoScroll` (true by default) turns following off. `defaultPosition` is `end` (the default) or `start`, for a transcript read from the top. `jumpLabel` names the button. `onAtEndChange` reports when the log reaches its end or leaves it (Vue `atEndChange`, Angular `(atEndChange)`).
+  - It never grows past a container that has a height: the log scrolls inside it instead. To fill that height while the log is short, give it `height: 100%` (or `flex: 1` in a column); in a container with no height, give it a height or a max-height of its own. `--message-scroller-gap` and `--message-scroller-padding` set the spacing.
+  - Angular: `<div uioMessageScroller>`.
+  - Core: the behaviour is `createStickToBottom` from the new `@ui-organized/core/chat` entry, which all four libraries share.
+
+- 2d5567e: Message, MessageGroup and Bubble, the first of the chat components: a turn in a conversation, a run of turns from one sender, and the text in a shape that points at whoever said it.
+  - **Message:** an `avatar` beside a `header` (the author and the time), the content and a `footer` (actions, or a delivery status). `align` is `start` for the other party and `end` for your own messages. It follows the reading direction, so under `rtl` `end` is on the left.
+  - **MessageGroup:** consecutive messages from one sender. The avatar is drawn once, beside the last message, and the header once, above the first. The Messages inside take the group's `align`.
+  - **Bubble:**
+    - `variant` is `neutral` (the default), `brand` for your own messages, `outline`, `ghost` or `error`. `ghost` is unfilled and runs the full width, for an assistant's long replies.
+    - It takes its side from the Message, and its tighter corner points at the avatar.
+    - `reactions` sits under it.
+    - It's at most 80% of the message's column. To change that, set `--bubble-max-width` on the bubble.
+  - **Angular:**
+    - `<div uioMessage>`, `<div uioMessageGroup>` and `<div uioBubble>`;
+    - slots `[uioMessageAvatar]`, `[uioMessageHeader]`, `[uioMessageFooter]` and `[uioBubbleReactions]`.
+
+- 6571dc8: PromptInput, a composer for a chat.
+  - The text field starts one line tall and grows with what's typed, up to `maxRows` lines (8 by default), then scrolls.
+  - Enter sends and Shift+Enter adds a line. The Enter that ends an IME composition (Japanese, Chinese, Korean input) never sends, and neither does blank text. Once sent, the field clears itself.
+  - `status` takes the AI SDK's `useChat` statuses: `ready`, `submitted`, `streaming` and `error`. While a message is submitted or a reply streams, the send button is Stop (`onStop`) and Enter does nothing; `error` sends again.
+  - The send button keeps focus when it turns into Stop and back. With nothing to send it is `aria-disabled`, not `disabled`, so a keyboard user on Stop isn't dropped to the document when the reply ends.
+  - `attachments` sit above the text and `tools` at the start of the row beside the button. A press on the composer's own surface moves focus to the field.
+  - `value`/`defaultValue`/`onValueChange` (Svelte `bind:value`, Vue `v-model`, Angular `[(value)]`), `onSubmit` (Vue `@submit`, Angular `(submitted)`), `label` ("Message" by default), `placeholder`, `name`, `submitLabel`, `stopLabel` and `disabled`. React's `ref` reaches the textarea.
+  - Angular: `<form uioPromptInput>`, with `uioPromptInputAttachments` and `uioPromptInputTools` for the slots.
+  - Core: `autosize` joins `createStickToBottom` in `@ui-organized/core/chat`, and `isPromptSubmitKey`, `isPromptBusy`, `canSubmitPrompt` and `pressFocusesPrompt` are in the main entry.
+
+- 3c85868: Trace and TraceStep, the steps an assistant took on its way to a reply.
+  - `Trace` is an ordered list. Each `TraceStep` has a `title`, an optional `description`, and a `status`: `pending` (an empty ring), `running` (a spinner, with the title shimmering), `done` (a check) or `error` (the error glyph). `icon` names the tool a done or pending step used.
+  - The glyph is decorative: the status is read after the title in words, `statusLabel` to translate it ("Pending", "Running", "Done" and "Failed" by default).
+  - A step with children is a Collapsible: its title is the trigger and the children are the panel. A running step opens on its own and closes again when it's done, until the reader opens or closes it themselves, after which their choice holds. `open`/`onOpenChange` (Svelte `bind:open`, Vue `v-model:open`, Angular `[(open)]`) control it, and `defaultOpen` starts it open.
+  - Angular: `<ol uioTrace>` and `<li uioTraceStep>`, with the details in an `<ng-template uioTraceStepDetails>`.
+  - Core: `traceStyles`, `traceStepStyles`, `TRACE_STEP_STATUS_LABELS` and `traceStepOpen`, the open-state rule all four libraries share.
+
+- 55d26ed: CodeBlock: code to read and copy, with a header holding a title, the language and a copy button (the library's Clipboard).
+  - **Highlighting is yours:** pass `highlight(code, language)` returning HTML. Shiki's `codeToHtml` output works as is, and its css-variables theme takes the block's colours, which are component-local `--code-*` properties defaulting to semantic tokens. Without a highlighter the code is plain text. The HTML is inserted as is in every library, so pass only a highlighter that escapes the code.
+  - **Props:** `lineNumbers` (drawn by a CSS counter, so never copied), `highlightLines` (`"1,3-5"` or an array), `diff` (lines starting `+` or `-`), `wrap`, `maxHeight`, `variant` (`default`, or `terminal`, dark on any page), `copyable`, `copyLabel` and `copiedLabel`.
+  - **Layout:** a long line scrolls inside the block and never widens what holds it.
+  - **Angular:** `<div uioCodeBlock [code] [highlight]>`. Its highlighted lines are set through the renderer rather than `[innerHTML]`, whose sanitizer would strip the colours.
+  - **Core:** the pure line helpers (`buildCodeLines`, `splitHighlightedLines`, `parseLineSpec`, `diffKindOf`) are exported.
+
+- 721d19e: CommandMenu, and Kbd.
+  - **CommandMenu** is a search box over a list of commands, in a dialog near the top of the screen.
+    - **Behaviour:** typing narrows the list by label or `keywords` and highlights the first match. The arrows move through it, wrapping at the ends; Enter or a click runs a command.
+    - **Commands:** `group` lists a command under a heading, `icon` and `shortcut` draw beside it, and `disabled` keeps it listed but unable to run.
+    - **Props:** `onSelect` is called with the command's `value`. `closeOnSelect` (on by default) closes the menu afterwards. The query resets each time it closes.
+    - **`hotkey`**, such as `"mod+k"`, toggles it from anywhere on the page. It is off unless set. A shortcut with no modifier never fires while someone is typing in a field.
+    - **Focus** stays in the search box, a combobox whose active descendant is the highlighted command. Escape closes the menu and returns focus.
+    - **Per library:** React and Svelte take `open` / `onOpenChange` / `onSelect`. Vue uses `v-model:open` and `@select`. Angular is `<uio-command-menu [(open)] (select)>`.
+  - **Kbd** draws a key, or a shortcut as a row of keys: `keys={["mod", "k"]}`, or one key as children. `mod` is ⌘ on a Mac and Ctrl elsewhere, and a key drawn as a symbol carries its spoken name. `platform` is `auto` by default: `other` on the server and first render, then the reader's own. Angular is `<kbd uioKbd>`.
+  - **Angular's UioDialog** takes `label` (an accessible name for a dialog with no title) and `contentClass`.
+  - **Core** exports `detectPlatform`, `formatKey`, `parseHotkey`, `hotkeyKeys`, `matchesHotkey`, `isTextEntry`, `createContains` (the locale-aware filter Combobox and CommandMenu share), and the CommandMenu helpers `filterCommandItems`, `groupCommandItems`, `orderCommandItems` and `firstCommand`.
+
+- b50eb13: Control icons are smaller: `CONTROL_ICON_SIZE` is now 14, 16 and 18 px for `sm`, `md` and `lg` (was 16, 20 and 24). The icon now follows the label rather than the control's height, which puts it in line with shadcn/ui at the heights the two share. At `lg` the old 24 px icon stood half again as tall as its 16 px label. Every component that reads the map changes with it: Button, Toggle, Input, Select, Combobox, SearchInput, PasswordInput, NumberField, DateField, DatePicker, DateRangeInput, ColorPicker, FileUpload, Listbox, RatingGroup, TreeView and Clipboard, plus the month and year menus in Calendar's header. Icons with a fixed size of their own, such as the clear and remove crosses and TreeView's branch chevron, are unchanged.
+
+  Spinner's `sm`, `md` and `lg` follow the same edges (14, 16 and 18 px), so a loading button's spinner still fills the icon's slot exactly. The ring stays 2 px thick. `xl` is unchanged at 40 px.
+
+- bca0cda: DescriptionList and DescriptionListItem: terms and their details, such as a record's fields.
+  - **Content:** pass `items` (`{ term, details }[]`) for plain data, or `DescriptionListItem` children (a `term` plus details as content) for details that need markup. Items render before any children.
+  - **Columns:** every term lines up in one column, through CSS subgrid, however long its neighbours are. The column's width is the component-local `--description-list-term-width` (default `max-content`).
+  - **Props:** `layout` is `inline` or `stacked`, `size` is `sm` or `md`, and `divided` draws a rule between rows.
+  - **Angular:** `<dl uioDescriptionList [items]>` and `<div uioDescriptionListItem term>`.
+
+- 5d101f4: Drawer: a panel along the bottom edge, dismissed by swiping it down, by Escape, by the backdrop or by its close button.
+  - **Parts:** `Drawer`, `DrawerTrigger`, `DrawerContent`, `DrawerTitle`, `DrawerDescription`, `DrawerFooter` and `DrawerClose`, mirroring Sheet. The title, description, footer and close button use the Dialog's chrome.
+  - **Swipe:** drag the grabber, or the content once the pointer moves clearly downward (never from a text field, and not while the content is scrolled down). On release it closes past halfway, or with a downward fling, and otherwise springs back. The backdrop fades with the drag, and a fling shortens the exit.
+  - **`DrawerContent`:** `showGrabber` and `showClose` (both on by default), `draggable` (whether the content as well as the grabber drags) and `container`.
+  - **Motion:** slides in and out on keyframes; under reduced motion it fades instead.
+  - **React, Svelte and Vue** are built on Ark's drawer. **Angular** (`<uio-drawer>`, with `uioDrawerTrigger`, `uioDrawerTitle`, `uioDrawerDescription`, `uioDrawerFooter` and `uioDrawerClose`) runs the same swipe arithmetic, which core exports as `drawerShouldDismiss`, `drawerReleaseVelocity` and friends, ported from zag. Its close waits for the exit animation, as Ark's presence does.
+  - v1 opens from the bottom only, with one resting position.
+
+- 8d3f6cb: EmptyState, in all four libraries. It shows what to put where content would be but isn't: an icon or illustration, a title, a sentence on why, and the actions that fill the space.
+  - `icon` draws a neutral FeaturedIcon sized to the empty state. The `media` slot overrides it, for an illustration.
+  - `actions` is a slot. In Angular it is `div[uioEmptyStateActions]`, and media is `div[uioEmptyStateMedia]`.
+  - `size` is `sm` for a table cell or card, `md` for a panel, or `lg` for a page.
+  - The title is a paragraph unless you set `headingLevel` (1 to 6), so the default never breaks a page's heading outline.
+
+  The tables' empty state is now this component at the small size, so all four `TableEmpty`s look the same as an EmptyState elsewhere. `TableEmpty` and the `empty` table option both gain an `icon`.
+
+- fe36c60: FeaturedIcon: an icon in a tinted circle or square, in all four libraries (`UioFeaturedIcon` on a `<span>` in Angular). It is the anchor for empty states, dialog headers, feature grids and metric cards.
+  - `variant` is the colour: `brand`, `neutral`, `success`, `info`, `caution` or `error`.
+  - `appearance` is the treatment: `subtle` (a tint, the default), `solid` or `outline` (no fill, two faded rings).
+  - `shape` is `circle` or `square`, and `size` is `sm`, `md`, `lg` or `xl` (32 to 56 px, holding a 16 to 28 px icon).
+  - It is decorative by default. A `label` makes it an image with that name.
+
+  The brand colour adds no theme tokens, so a theme exported before this release keeps working and `@ui-organized/react-vite` has nothing new to ask for. Its tint is the brand fill at 12% over the surface, and its icon colour is that fill mixed halfway toward the primary text colour. That pair holds at least 6:1 for every brand colour the Theme Builder offers, in both modes.
+
+- 1c30557: Input takes icons and add-ons.
+  - **`startIcon` and `endIcon`** draw an icon inside the control, as SearchInput's search glass does.
+  - **`startAddon` and `endAddon`** sit beside the control inside one border.
+    - Either can be text, such as `https://` or `.com`.
+    - Either can be a control of its own, such as a ghost `Select` or a `Button`.
+    - Slots by library: React takes any node; Svelte takes a string or a snippet; Vue takes a string prop or the `#start-addon` and `#end-addon` slots; Angular takes a string input or a projected `[uioInputStartAddon]` / `[uioInputEndAddon]`, where the element is the slot itself.
+  - **The shell takes the control's states.** That covers its border, background, height, hover, focus ring (including the quieter pointer-focus border), invalid and disabled.
+    - The control's own surface is dropped inside it.
+    - A focused Select or Button in an add-on draws its own ring.
+  - **Text add-ons describe the control.** A screen reader reads `https://` and `.com` with the field. They are joined to the helper and error text Ark already describes it by, not put in their place.
+  - An Input without add-ons renders as before. SearchInput, PasswordInput and NumberField are unchanged.
+
+- 77cc282: Item and ItemGroup: a row with media, a title and a line of description, and actions at the end, such as a settings list or a list of people.
+  - **Content:** `title`, `description`, an `icon` (drawn in a tile) or any `media` (such as an Avatar), and `actions` (such as a Switch or a Button).
+  - **Links:** `href` (with `target` and `rel`) makes the whole row follow the link. It is a stretched link in the title, never an `<a>` around the row, so the actions stay their own controls above it. For a router link, React takes `linkRender` (cloned with the title), Vue `linkAs` and `linkProps`, and Angular a projected `<a uioItemLink>`.
+  - **Props:** `variant` is `plain`, `outline` or `muted`; `size` is `sm` or `md`; `headingLevel` renders the title as a heading; `titleId` and `descriptionId` let a control be named or described by the row.
+  - **ItemGroup:** a list (`role="list"`, each Item a list item), `divided` by default, and `variant="outline"` to put the rows in one frame.
+  - **Angular:** `<div uioItem>` with `[uioItemMedia]`, `[uioItemActions]` and `a[uioItemLink]`, inside `<div uioItemGroup>`.
+
+- e8e642b: `multiple` on Select and Combobox.
+  - **What it shows:** the chosen values as removable tags on one line. Those that do not fit fold into a "+N" tag, and a clear button removes them all. The field keeps its height.
+  - **Select:** the list stays open while choosing. The trigger still reads out every chosen value, and the tags are hidden from screen readers so nothing is announced twice. A ghost Select is single only.
+  - **Combobox:** picking toggles a value, clears the query and keeps the list open. Backspace in an empty box removes the last value.
+    - The values are submitted as one hidden input each under `name`, because the text box holds the query.
+    - A multiple Combobox cannot be `required`.
+  - **Values per library:**
+    - React takes `string[]` on `value`, `defaultValue` and `onValueChange` when `multiple` is set.
+    - Svelte's Select and Combobox are now generic over `multiple`, so `bind:value` is a `string[]` when it is set.
+    - Vue keeps `v-model` a `string` and carries the values on `v-model:values` (with `defaultValues` and `@values-change`), so existing typed `@value-change` handlers are unaffected.
+    - Angular has a separate `values` model, as on Calendar's `range`, and its form control reads and writes `string[]`.
+  - **`clearLabel`** names the clear button. It defaults to "Clear all".
+  - **Core** exports `fitTagCount`, `measureTagRow` and `TAG_MORE_WIDTH`, the overflow maths all four share.
+
+- 8f00213: NavItem and NavSubItem take an `href`, and render a real `<a>` for it, so a sidebar's pages can be opened in a new tab, bookmarked or copied. `target` and `rel` pass through to the link.
+  - Disabled, the link drops its `href` and is marked `aria-disabled`, so it can't be followed or reached with Tab.
+  - An item showing its sub-list stays a button, because a click opens the list. On a collapsed rail, where the list is hidden, the item is the link.
+  - With a client-side router, keep the `href` and, in the click handler, call `preventDefault()` and navigate for a plain click (one with no modifier key), so a new tab still opens the page. SvelteKit follows the link on its own.
+  - Angular: `<div uioNavItem [href]>`, `<a uioNavSubItem [href]>`, or `href` on a `NavSubItem` in `subItems`. Set the sub-item's link with `href` rather than `routerLink`, which writes `href` too.
+  - An AppShell's sheet already closes when a link in it is followed.
+  - Core: link rows get the same look as button rows, and a disabled link the disabled look.
+
+- dcfc002: NavigationMenu: a site's top navigation, with triggers that each open a panel of links and links that go straight to a page.
+  - **Parts:** `NavigationMenu` (`value`, `defaultValue`, `onValueChange`, `openDelay` 200, `closeDelay` 300), `NavigationMenuItem` and `NavigationMenuLink`.
+  - **`NavigationMenuItem`:** `value` (required, as it ends up in ids) and `label`. With `href` (and `current`) the item is a link in the bar; otherwise a trigger whose panel holds the item's children, laid out in `columns` (1 to 3). With no `label`, its only content is a `NavigationMenuLink`, which is how a router link sits in the bar.
+  - **`NavigationMenuLink`:** `href`, `current`, `closeOnClick`, and in a panel an optional `icon` and `description`. Router links: React `render`, Vue `as`, Angular `a[uioNavigationMenuLink]` (the host is the anchor, so `routerLink` goes on it).
+  - **Behaviour (zag's):** a mouse hover opens a panel after `openDelay`, or at once when another is open, and leaving closes it after `closeDelay`; a click toggles it. Left, Right, Home and End move along the bar without wrapping, ArrowDown enters an open panel, and Escape, a press outside or focus leaving the menu closes it, returning focus to the trigger when it was inside the panel. Following a link closes it.
+  - **Panels** render inline under their item and are `hidden` while closed, so their links are server-rendered.
+  - **React, Svelte and Vue** are built on Ark's navigation menu. Svelte and Vue import it from its subpath (`@ark-ui/svelte/navigation-menu`, `@ark-ui/vue/navigation-menu`), as neither Ark build lists it in its main entry. React renders a panel from the menu's own props rather than through Ark's `Content` part, which reads `document` while it renders and so cannot render on the server. **Angular** (`nav[uioNavigationMenu]`, `div[uioNavigationMenuItem]`, `a[uioNavigationMenuLink]`) runs the same machine by hand.
+  - v1 has no viewport, indicator or arrow, opens horizontally only, and does not collapse on a narrow screen.
+
+- 480a80a: PageHeader, SectionHeader and SectionFooter.
+  - **PageHeader** is the top of a page.
+    - **Content:** a breadcrumb trail, the title and description, the page's actions, and an optional row of tabs whose panels hold the page body.
+    - **Layout:** the actions sit beside the title and wrap below it in a narrow container, without a media query.
+    - **Props:** `size` is `md` (app pages) or `lg` (docs and landing pages). `headingLevel` defaults to 1. `divided` draws a rule under the header.
+    - **Not a landmark:** the root is a plain block, so a page keeps the one banner its app header provides.
+  - **SectionHeader** does the same one level down: title, description and actions, with `size` (`sm` | `md`), `align` (`start` | `center`), `headingLevel` (default 2) and `divided`.
+  - **SectionFooter** closes a section, with a status line at the start and actions at the end.
+  - **Slots per library:** React takes props; Svelte, snippets; Vue, slots. Angular uses `div[uioPageHeader]` with `[uioPageHeaderBreadcrumbs]`, `[uioPageHeaderActions]` and `[uioPageHeaderTabs]`, and likewise for the other two.
+
+- 2301365: Right-to-left layout: every component stylesheet is now written in logical properties, so a page with `dir="rtl"` gets a mirrored layout, and a new `DirectionProvider` carries the direction into the interactive components. Nothing changes in a left-to-right page.
+  - **Logical CSS:** core and table-core use `padding-inline-*`, `inset-inline-*`, `border-inline-*` and `text-align: start|end` where they used physical sides. That covers the Switch thumb, Input icons and add-ons, the Dialog close button, the vertical Tabs rail, the sidebar, the Select and Accordion triggers, the Combobox input's corners, the toast corner, and the table's headers, pinned edges, resize handles and column tools.
+    - Effects that travel sideways run the other way under `dir="rtl"`: the Skeleton shimmer, the indeterminate Progress, the Marquee's edge fades, the Calendar's range band, the table's settings drawer and selection bar, and the Sheet's slide.
+    - A stylelint rule now rejects physical sides in the published stylesheets. A deliberately physical rule, such as a compass-point resize handle, says why behind a disable comment.
+  - **Mirrored glyphs:** the components' "previous" and "next" chevrons, breadcrumb separators, undo and list glyphs face the other way under `dir="rtl"`. `Icon` adds `icon--mirror` to them, and `Icon.css` flips that class; add it to your own icon for the same. TreeView's open chevron turns the matching way.
+  - **Sheet `side`** gains `start` and `end`, which follow the direction, and `end` is the new default. In a left-to-right page `end` is the right edge, exactly as before. `left` and `right` are unchanged and stay physical. AppShell's sidebar sheet opens from `start`, and the tables' row-detail sheets and HeaderNav's menu from `end`.
+  - **`DirectionProvider`** (React, Svelte and Vue) tells the interactive components the direction, so the parts they stamp with `dir` and the corners they place things in follow it. Wrap the app in `<DirectionProvider dir="rtl">` beside `<html dir="rtl">`; `useDirection()` reads it. Ark reads direction from its locale, so the provider passes Ark's locale on in a script of that direction (`en-US` becomes `en-Arab-US`), which formats dates and numbers as before. The toast still lands in the `bottom-end` corner under `rtl`, where zag would have put it bottom-right.
+  - **Core** exports `MIRRORED_GLYPHS`, `isMirroredGlyph`, `ICON_MIRROR_CLASS`, `arrowStep(key, dir, orientation)`, `localeDirection(locale)` and `localeForDirection(locale, dir)`, plus the `Direction` type.
+
+- 9c526b5: Right-to-left keyboard and positioning: arrow keys, pointer maths and overlay sides now follow `dir="rtl"` in the components that handle them themselves, which brings Angular level with the Ark-based libraries.
+  - **Angular direction.** `provideDirection(dir)` sets the direction for an app (or a signal, to switch it at runtime), and `injectDirection()` reads it as a signal. Both sit on the CDK's `Directionality`, which already reads `<html dir>`, so a page that sets `dir="rtl"` needs nothing more.
+  - **Angular arrow keys** follow the direction wherever zag's do: Tabs, Calendar, DatePicker, Menubar, NavigationMenu, RatingGroup, AngleSlider, Splitter, Carousel, TagsInput, PinInput, TreeView, Tour, Range and ColorPicker. ToggleGroup keeps ArrowLeft as previous, as zag's does.
+    - Pointer maths turn round with the layout: Range, AngleSlider, ColorPicker, RatingGroup's half stars and Splitter's drag. Range fills from the right, AngleSlider and ColorPicker draw mirrored, and Marquee's `start` travels right.
+    - Anchored overlays keep `side="left"` and `"right"` physical under `rtl`, as floating-ui does, where the CDK would have swapped them. They also take the component's direction rather than only the root's.
+    - Command menu's parts carry the page's `dir` instead of a fixed `ltr`.
+  - **Menubar and Calendar** (React, Svelte and Vue), which handle their own arrows, read the direction from `DirectionProvider`: ArrowLeft is the next trigger and the next day.
+  - **Data table.** table-core takes `dir` in `CoreTableOptions`, and the four adapters pass the library's direction in. ArrowLeft moves to the next cell, a resize handle widens with ArrowLeft, a drop lands on the side the pointer is on, and pinned columns use `inset-inline-*`. New exports: `TableDirection`, `forwardArrow(dir)` and `tableDirection(table)`.
+    - The adapters now need `@ui-organized/react`, `svelte`, `vue` or `angular` 6.3.0 or later.
+  - **`useDirection()`** (Svelte and Vue) reads `"ltr"` outside a component instead of throwing, so `createDataTable` and `useDataTable` still work outside one.
+  - **Core** exports `logicalKey(key, dir)`, zag's `getEventKey`: the key a press stands for in a left-to-right page.
+  - **Docs:** a new Foundations page, Right-to-left.
+
+- 42a6fbb: SectionHeader takes an `eyebrow` and a marketing size.
+  - **`eyebrow`**: a word or two above the title naming the section's topic, such as "Pricing". It renders as `p.section-header__eyebrow` before the heading, in the link colour.
+  - **`size="lg"`**: for marketing sections. The title is display-medium and balances its lines, the description is body-large and up to 40rem wide, and the eyebrow is body-large.
+  - All four libraries take `eyebrow` the way they take `description`: a prop in React, Svelte and Vue, and the `[eyebrow]` input on Angular's `div[uioSectionHeader]`.
+
+- d8cdd55: SectionHeader: type hooks. Each part reads `--section-header-{eyebrow,title,description}-{font-family,font-size,font-weight,line-height,color}`, so a page can give every header its own type, at every size, without overriding the parts' classes. They are CSS only, so all four libraries have them. Nothing declares them: set them on `:root`, a page wrapper or one header, and they reach every header inside. Unset, each part keeps its size's text class exactly. core exports the list as `SECTION_HEADER_HOOKS`, and its `token-contract.json` lists them under `hooks`, apart from the tokens a theme must supply. The blocks' heading rules read the title's size and line height too, so a page's title size holds inside a block.
+- de72082: RadioCardGroup and CheckboxCardGroup: radio and checkbox choices as cards.
+  - **What each card is:** a title, an optional description and an optional icon. The card is the control's `<label>`, so the whole card is the target.
+  - **Props:**
+    - `options` (`{ value, label, description?, icon?, disabled? }`)
+    - `label`, and `columns` (1 to 4)
+    - `size` (`sm` or `md`)
+    - `indicator`, which puts the radio or check box at the `start` or `end`
+    - `disabled`, `name`, and `error` (a message, or `true`)
+  - **Values:** RadioCardGroup takes one `value`. CheckboxCardGroup takes `value: string[]` and is built on Ark's checkbox group.
+  - **Accessibility:** each input is named by its title alone and described by its description. An error message describes the whole group.
+  - **Angular:** `div[uioRadioCardGroup]` and `div[uioCheckboxCardGroup]`, both form controls.
+  - **Selective CI:** the card styles are shared in `SelectionCard/SelectionCard.css`, and a change to that file selects both card groups in CI.
+
+- 112678d: Spinner, and a Button that can load, link and sit in text.
+  - **Spinner** is new in all four libraries (`UioSpinner` in Angular). It's a ring in the current text colour, in four sizes: sm, md and lg match a control's icon (16, 20 and 24 px), and xl (40 px) is for a region loading on its own. Standalone it is a `status` region named by `label`; mark it `decorative` when something nearby already announces the work. Under a reduced-motion preference it turns slowly rather than stopping.
+  - **Button `loading`** shows a spinner in the icon's place, or at the leading edge when there is no icon. The button keeps its focus and its label, is marked `aria-busy` and `aria-disabled` rather than `disabled`, and ignores clicks, so a submit button can't submit twice.
+  - **Button `href`** (React, Svelte, Vue) renders a real `<a>` with the button's appearance, passing `target`, `rel` and `download` through. Disabled or loading, the anchor drops its `href` and is marked `aria-disabled`. In Angular, write `<a uioButton href>` as before; `loading` works on it too.
+  - **Two new intents**, `link` and `link-neutral`: brand-coloured and secondary-text actions with no box, padding or fixed height, underlined on hover, for an action inside a sentence, a card footer or a row of metadata.
+
+- b7a3c26: Stat: one number and what it means, such as a dashboard's headline figures.
+  - **Content:** `label`, `value` (already formatted), and optionally `delta`, `description` and a `chart` slot for a small chart under the numbers, such as a Meter.
+  - **Change:** `trend` (`up`, `down` or `flat`) draws the arrow in the delta, and `sentiment` (`positive`, `negative` or `neutral`) sets its colour. Sentiment defaults from the trend, up positive and down negative, so set it for a figure where up is bad news.
+  - **Accessibility:** the arrow is decoration; the direction is also written out, visually hidden, before the delta. `trendLabel` replaces the default "Increase", "Decrease" or "No change".
+  - **Props:** `variant` is `card` (on a Card's surface) or `plain`, and `size` is `sm`, `md` or `lg`.
+  - **Angular:** `<div uioStat label value>`, with the chart projected as `<div uioStatChart>`.
+
+- 7eba10e: Surfaces retuned to shadcn/ui's contrast, and correct for every neutral.
+  - Dark mode: `--color-surface-base` moves from `grey.2400` to `grey.2300`, so the page sits 1.10:1 under the cards (was 1.17:1). `--color-surface-secondary` moves from `grey.2300` to `grey.2100`, one step lighter than the cards, like shadcn's `muted`. Code blocks, table headers and Kbd now lift off a card rather than sinking into it.
+  - Light mode: `--color-surface-base` moves from `grey.400` to `grey.200`, a faint page under white cards. Primary and secondary are unchanged.
+  - Secondary is now one step toward the text colour from primary in both modes. Every text, focus and chart pair still clears its WCAG floor on all three surfaces, for every brand, neutral and tint strength.
+  - Tinted neutrals hold grey's lightness exactly. `generateNeutralRamp` used to darken the light steps by up to 0.02 to fit more chroma, which made a tinted light theme darker than a grey one. It now clamps chroma to the gamut instead, so every neutral produces the same surface contrast. `MAX_LIGHTNESS_GIVE` is now 0 and deprecated.
+  - `MIN_NEUTRAL_TINT` drops from 20% to 10% of `MAX_NEUTRAL_TINT` (0.009 to 0.0045), so the Theme Builder's tint strength goes down to 10%, about as quiet as shadcn's zinc and stone.
+  - CodeBlock's header rule uses a new `--code-divider` property, a translucent wash, so it stays visible on the new dark secondary.
+
+- 59254b0: Tabs take a look and counts; Divider takes a label.
+  - **Tabs `variant`:**
+    - `underline` is the default and today's look.
+    - `pill` fills the selected tab with the brand tint.
+    - `bordered` sits the tabs in a track with the selected one raised.
+    - All three work in both orientations.
+  - **Tabs `count` on an item** renders a small pill after the label. It is visible text, so it is read as part of the tab's name.
+  - **Divider label:**
+    - **How you give it one:** children in React, Svelte and Vue; content plus the `labelled` attribute in Angular, since a directive can't see its content.
+    - **What it does:** makes a divider that holds text or a control between two rules, with `labelPosition` set to `start`, `center` or `end`. A labelled divider is horizontal.
+    - **Why it isn't a separator:** a separator's children are presentational, so the label would not be read.
+
+- 69ded75: Tag gains colours, an appearance, a pill shape, a dot and a remove button. TagGroup is new.
+
+  **Tag**
+  - `variant` gains `brand`, which follows the theme, and `neutral`. Brand's subtle colours are derived from tokens every theme already has, so no theme needs re-exporting.
+  - `appearance` is `solid` (the default), `subtle` or `outline`.
+    - `emphasized` is deprecated: `true` maps to solid and `false` to subtle, and `appearance` wins when both are given.
+    - Existing Tags render the same DOM as before.
+  - `shape` is `square` (the default) or `pill`.
+  - `dot` adds a leading status dot.
+  - A remove button now follows the label. It is spelled as on Chip in each library: React `onRemove`, Svelte `onremove`, Vue `removable` with `@remove`, Angular `removable` with `(remove)`. Each takes a `removeLabel`.
+
+  **TagGroup** (new in all four libraries; `a[uioTagGroup]` or `span[uioTagGroup]` in Angular) is the announcement pill. It holds a short tag and a message, such as "New ▸ We've shipped dark mode".
+  - `variant`, `size` (`md` or `lg`) and `tagPosition` (`leading` or `trailing`).
+  - With `href`, the whole pill is one link with a trailing chevron.
+  - It is one pill, not a list of tags.
+
+- 55aba20: Tour ends with a Done button.
+
+  A step that names no `actions` gets Back and Next. The last step used to show Back and a disabled Next, so the only way to finish was the close button. It now shows Back and Done. Done is the primary button and ends the tour, reported as a step change to `null` like any dismissal.
+
+  Rename it with the new `doneLabel` prop (default `"Done"`):
+
+  ```tsx
+  <Tour steps={steps} stepId={stepId} onStepChange={setStepId} doneLabel="Start building" />
+  ```
+
+  A step that sets its own `actions` is unchanged. `@ui-organized/core` exports the default row as `defaultTourActions(steps, stepId, doneLabel)`.
+
+- 7bb55ed: VideoEmbed: a video behind its poster.
+  - **How it loads.** Nothing loads until the reader presses play. The poster button then swaps in a `<video controls>` for a file, or an `<iframe>` for a player page. The type is inferred from `src` (`.mp4`, `.webm`, `.ogg` and `.mov` play in `<video>`), or set with `type`.
+  - **Lightbox.** `lightbox` plays it in a full-screen Dialog instead.
+  - **Background.** `background` is a muted, looping, decorative video. It is hidden from assistive tech and stays on its first frame under reduced motion.
+  - **Other props.**
+    - `poster`
+    - `aspectRatio` (default `16 / 9`)
+    - `playLabel` (default "Play {title}")
+    - `captions` (a WebVTT file) with `captionsLang`
+  - **Play button.** It is drawn in CSS on the brand colour, so it needs no icon set.
+  - **Angular.** It is `div[uioVideoEmbed]`. It writes an iframe's `src` only for an http(s) or relative URL, rather than adding a peer dependency on the platform sanitizer.
+
+### Patch Changes
+
+- 3336b5f: Tested against the Ark UI a fresh install gets, and requires it: `@ark-ui/react` and `@ark-ui/vue` ^5.40.1, `@ark-ui/svelte` ^5.25.2 (zag 1.49). The gates had been running 5.37, 5.39 and 5.24, older than what users install, and the newer machines change several things a page shows. Every library now renders what zag 1.49 renders:
+  - **Toast:** in a right-to-left app the toasts sit bottom-left again in React, Svelte and Vue. Ark 5.40 began passing the Toaster's `dir` to its machine, which put them bottom-right.
+  - **Tour:** closing a React tour with its close button, Escape or a Done action reports `onStepChange(null)` again. A tour rendered with a `stepId` that names a step now opens at it in every library (it used to stay closed until the id changed). A `wait` step with no target keeps the card, backdrop and spotlight hidden until the tour moves on. A `skip` action is the machine's own (`data-type="skip"`). The card is a `role="dialog"`, its close button is `type="button"`, and the backdrop, spotlight and positioner carry `data-instant` while the spotlight should jump rather than glide. In Vue the backdrop is rendered, hidden, when there is no step or the step asks for none, as in the other three.
+  - **Editable** and **PinInput** no longer point `aria-labelledby` at a label that isn't rendered. PinInput's cells sit in a `role="group"` named by the label.
+  - **Popover:** the title is an `<h2>` in every library. Angular examples use `<h2 uioPopoverTitle>`.
+  - **AngleSlider** markers and value, and **Listbox** and **CommandMenu** item text, are `<span>`s in every library. The stylesheet lays them out the same either way.
+  - **FileUpload:** the label carries `data-invalid` when the field is invalid.
+  - **QRCode:** the downloaded PNG includes the overlay's logo, drawn over the code where it sits on screen. The other three got this from zag 1.49; Angular's download now does the same.
+  - **ImageCropper:** with `fixedCropArea` the crop box stays a tab stop, is not `aria-disabled`, and zooms with + and −.
+  - **Select** in Svelte: the hidden native `<select>` is described by the helper or error text, as in React.
+  - **Angular**, to match the other three:
+    - Select's trigger is described by the helper or error text.
+    - Combobox options carry `aria-selected="false"` until chosen. While the list is open, the number of results is announced, and on Apple platforms so is the highlighted option.
+    - DatePicker's grid is named by the month on show, days inside a chosen range read "In range. …", and the month heading's "Switch to month view" is a description rather than its name.
+    - RatingGroup's `aria-checked` and star label follow the value that is set (not the hover preview), so a half value reads "2.5 stars".
+    - Steps items carry `data-complete`, `data-current` and `data-incomplete`, and the current step's trigger has `aria-current="step"`.
+    - A Splitter's resize handle has the orientation of the bar, not of the split: `vertical` between side-by-side panels.
+    - A closed FloatingPanel is `data-behind`, not `data-topmost`.
+    - A disabled Collapsible's trigger is natively `disabled`, and a disabled ColorPicker's thumbs say `aria-disabled="true"`.
+    - A modal Dialog, AlertDialog, Drawer or Sheet leaves readable whatever a control inside it has opened, such as a Select's list, and never hides a live region. When dialogs stack, only the topmost hides the page.
+
+- 65969f9: **Carousel:** a carousel resized while it slides to a page (a phone rotated, a window resized just after Next) comes to rest on that page again, instead of stopped between two slides with neither whole in view. zag 1.49, which Ark 5.40 brings, stopped re-aligning the strip after a resize that lands mid-scroll; React, Svelte and Vue now do it themselves once the scroll ends, through `keepCarouselOnPage` from `@ui-organized/core`. Angular's carousel already re-aligned on every resize.
+- 2d06d12: Collapsible: a trigger projected onto your own element keeps its label and its look.
+  - **React: `CollapsibleTrigger` and `CollapsibleContent` keep their children with `render`.** Both discarded them, so `<CollapsibleTrigger render={<Button />}>Show more</CollapsibleTrigger>` drew an empty button. They now project the children into the element, as the Popover, Menu and Dialog triggers do.
+  - **A projected trigger keeps its own look** in React (`render`), Svelte (`asChild`) and Vue (`as-child`). The trigger stamped its own classes on the element: `collapsible__trigger` stripped a Button's background, border and padding, and `text-emphasis-body-large` outranked the Button's text size. The element now gets the trigger's behaviour and ARIA and the class you pass, not the trigger's classes. A projected panel still gets `collapsible__panel`, because its open and close animation depends on it.
+  - **A trigger styled with other classes keeps them.** The trigger's own rules now have no specificity, so `className="btn btn--ghost"` (or `class="btn …"` on Angular's `uioCollapsibleTrigger`) wins wherever the stylesheets load. Before, it depended on load order.
+
+- 7538cc7: File sizes under a kilobyte read "70 B", not "70 byte".
+
+  The short unit name `Intl` gives for bytes is "byte" in English, whatever the number, so Attachment and FileUpload showed a 70-byte file as "70 byte" beside "1.54 kB" for a larger one. `formatFileSize` now writes the number and `B` below 1,000 bytes, and React's, Svelte's and Vue's FileUpload rows use it instead of Ark's own size text, which said the same. Angular already used `formatFileSize`.
+
+- 3d49df0: `ref` reaches the element on every component whose props accept one. Sixteen components typed `ref` but were plain function components, so under React 18 React dropped it with a warning and the ref stayed null: a composer could not focus its TextArea, a `/` shortcut could not focus a SearchInput, and nothing could measure a Button.
+  - **Fields:** `Input`, `TextArea`, `SearchInput`, `PasswordInput`, `DateInput` and `DateTimeInput` pass `ref` to their native `<input>` or `<textarea>`. SearchInput's clear button and the date fields' calendar still write through their own refs beside yours.
+  - **Button** passes it to the element it renders: its `<button>`, the `<a>` it renders for `href`, or your `render` element, whose own ref is kept too.
+  - **Navigation:** `Breadcrumb` and `Pagination` pass it to their `<nav>`, and `NavItem` and `NavSubItem` to their `<button>`.
+  - **FloatingPanel:** `FloatingPanelTrigger`, `FloatingPanelHeader`, `FloatingPanelTitle`, `FloatingPanelBody` and `FloatingPanelClose` pass it to their element.
+
+  Each of these, and `ChipSegment`, now has a `displayName`, so it is named in React DevTools in a minified build.
+
+- 8952a22: An app no longer carries Ark's toast store unless it shows a toast. The shared toaster was created by a call at the top of its module, which a bundler can't drop, so every app that imported anything from the package bundled the store: about 2.5 KB gzip, with the package's contexts, in an app that renders only a `Kbd`. That call and every other one at the top of a module are now annotated `/* @__PURE__ */`, so an app carries the components it imports and what they use.
+- 075b3d8: Skeleton follows the surface it sits on. The fill and the shimmer are now the theme's content colour at low alpha instead of fixed ramp steps, so a skeleton is a faint tint of its background and the sweep stays visible on every surface, in both modes. The shimmer is slower (2s) and rests between passes instead of sweeping continuously.
+- 952eab2: The table's settings button opens a Columns drawer inside the table, and the horizontal scroll arrows animate in and out.
+  - **Columns drawer** (`hideableColumns`): the settings button opens a 320px panel over the table's body (the scroll viewport, or the card list in card mode). It sits flush with the table's right edge, always matches the body's top and height, and nothing underneath moves. Its shadow falls on the left edge only. The list scrolls between the title and the footer. It is a non-modal dialog. Focus moves to the first column's checkbox when it opens, and Escape, its close button or the settings button closes it and hands focus back. It replaces the Columns menu. `TableViewOptions` keeps its name and its `label` prop, and `className` now goes on the drawer.
+  - **Show and hide**: one checkbox per column, in on-screen order, labelled with the column's name. Pinned columns are listed in place and marked "Pinned".
+  - **Reorder** (`reorderable`): drag a row's grip to move its column, or focus the grip and press Up or Down. Hidden columns can be moved too. It works whatever the reorder mode, `"toggle"` included, and with pointer events, so touch works. A screen reader hears "Email, position 3 of 6".
+  - **Widths** (`resizable`): each column has −, a width field, + and Auto. − and + step it by 24px within its `minSize` and `maxSize`. The field takes a typed width (`240` or `240px`), applied on Enter or when focus leaves, clamped to the bounds, and puts the current width back for anything that isn't a number. Auto fits the column to its header and the rows on screen (the current page, or the virtualizer's window).
+  - **Reset and Save**: every change applies as it is made. Save closes the drawer. Reset puts visibility back to `defaultColumnVisibility` (not to "everything shown"), column order to definition order, and every width to the column's own, and the drawer stays open. Pinning is untouched. These replace "Reset order" and "Reset widths".
+  - **Card mode**: the drawer only shows and hides columns, with no grips or widths, because cards follow `meta.priority` and have no column widths.
+  - **Scroll arrows**: the pair slides in and out instead of mounting and unmounting, so the toolbar controls beside it move smoothly instead of jumping. With reduced motion it fades. It stays in the DOM with `hidden` while nothing overflows.
+  - **table-core**: `.data-table` is now `position: relative` (the drawer's containing block). New exports: `columnSettingsItems`, `settingsMovable`, `settingsWidthStep`, `settingsFitWidth`, `parseSettingsWidth`, `resetColumnSettings`, the drawer's label and announcement helpers (`SETTINGS_RESET_ANNOUNCEMENT` among them), `SETTINGS_WIDTH_STEP`, `dropSideAtY`, and the DOM helpers `trackSettingsInset`, `startSettingsDrag`, `measureColumnFit`, `focusSettings`, `focusSettingsGrip` and `settingsTriggerOf`. The token contract adds `--color-surface-overlay-tertiary`, `--type-font-heading`, `--type-leading-heading-small` and `--type-weight-heading-strong`.
+  - **Icons**: a `grip` system glyph for the drawer's drag handles: lucide and tabler `grip-vertical`, and heroicons `arrows-up-down`, since Heroicons has no grip.
+
+- a3e4212: Tag's remove button is named "Remove" when you give it no `removeLabel`.
+
+  The button has an icon and no text, so without a `removeLabel` it had no accessible name: axe flagged it and a screen reader announced only "button". Naming what it removes, such as "Remove Design", is still better, so that a row of tags is not a row of identical Remove buttons.
+
+- c45c0f6: Tour: action buttons do what their docs say, and are named by what they say.
+  - **An action with no `action` is a Next**, as `TourStepAction` documents. React, Svelte and Vue passed it to zag as given, and zag treats a missing action as a custom one with no function, so `{ label: "Start" }` drew a button that did nothing. It now moves the tour on, and is primary like any Next. Angular already did this.
+  - **Action buttons are named by their visible label.** zag labels next, previous and dismiss buttons "next step", "previous step" and "close tour", and that label won over the button's text, so a Start or Done button was announced as something it does not say and voice control could not find it by its label (WCAG 2.5.3). All four libraries now use the button's own label.
+  - **Svelte and Vue: a step with no `target` and no `type` opens**, as a centred step, as documented. The machine rejected it ("has no target or type") and the tour never opened. React already inferred the type.
+  - **Svelte and Vue: closing a tour reports `null`** through `onStepChange` (`stepChange` in Vue), as documented. The zag version these two bundle stopped clearing the step on dismiss, so the callback never heard it and the caller's state kept the last step.
+  - **Svelte: `stepId` is followed only when it changes.** The sync also re-ran on the tour's own updates, so a Next was undone if the prop had not caught up. React had the same race.
+
+- 55aba20: Tour dims the whole window and points at its target on long pages.
+  - **All four libraries:** a step whose target was further down the page scrolled to it and left the window undimmed. The backdrop covered only the first screen of the page. It now covers the whole document, and the card paints above it.
+  - **Angular:** every step's card was centred on the window and the spotlight never moved. A tooltip step now scrolls its target into view, spotlights it, cuts it out of the backdrop so it can still be clicked, and places the card beside it on the step's side, with the arrow pointing at it. The card flips to the other side when there is no room, and the spotlight and card follow the target as the page scrolls or resizes. Clicking the target no longer ends the tour.
+
+  `@ui-organized/core` adds the geometry the libraries share: `tourClipPath`, `growTourRect`, `observeDocumentHeight`, `TOUR_SPOTLIGHT_OFFSET` and `TOUR_GUTTER`.
+
+- 62a52d0: Tour: closing a tour keeps it closed. Its close button, a `dismiss` action and Escape all closed it for an instant and then started it again on the same step, so a React tour could never be ended. The sync from `stepId` now acts only when the prop changes, not on the tour's own updates. A `skip` action also works now: it was passed to zag as a string its buttons do not handle, so it did nothing.
+- 5316c79: Tour leaves room for the spotlight when a step scrolls to its target. The scroll used to stop at the target's edge, so the outer 10px of the spotlight fell outside the window. Now the whole spotlight stays in view, whichever way the page scrolls.
+
+  `@ui-organized/core` adds `scrollTourTargetIntoView`, which the four libraries share.
+
+- 54ca8be: VideoEmbed plays embed URLs cleanly.
+  - **Angular:** pressing play on an embed URL (a player page, not a video file) no longer throws NG0910 and shows no player. Angular refuses to bind an iframe's `allow`, so the template now writes it out.
+  - **All four:** the iframe no longer sets `allowfullscreen` beside `allow`. `fullscreen` in `allow` already grants it, and Chrome logged a warning about the pair on every play.
+
+- Updated dependencies [eac425a]
+- Updated dependencies [92e258a]
+- Updated dependencies [cd991ea]
+- Updated dependencies [00c722e]
+- Updated dependencies [07e769a]
+- Updated dependencies [dd85153]
+- Updated dependencies [91e5fce]
+- Updated dependencies [65969f9]
+- Updated dependencies [8d35c6a]
+- Updated dependencies [c983572]
+- Updated dependencies [952ca8b]
+- Updated dependencies [2d5567e]
+- Updated dependencies [6571dc8]
+- Updated dependencies [3c85868]
+- Updated dependencies [e08d7c0]
+- Updated dependencies [55d26ed]
+- Updated dependencies [2d06d12]
+- Updated dependencies [721d19e]
+- Updated dependencies [b50eb13]
+- Updated dependencies [bca0cda]
+- Updated dependencies [5d101f4]
+- Updated dependencies [8d3f6cb]
+- Updated dependencies [fe36c60]
+- Updated dependencies [7538cc7]
+- Updated dependencies [b50eb13]
+- Updated dependencies [2b047ba]
+- Updated dependencies [a4cfa9d]
+- Updated dependencies [1c30557]
+- Updated dependencies [7766c5f]
+- Updated dependencies [77cc282]
+- Updated dependencies [e8e642b]
+- Updated dependencies [8f00213]
+- Updated dependencies [62a52d0]
+- Updated dependencies [dcfc002]
+- Updated dependencies [480a80a]
+- Updated dependencies [2301365]
+- Updated dependencies [9c526b5]
+- Updated dependencies [42a6fbb]
+- Updated dependencies [d8cdd55]
+- Updated dependencies [de72082]
+- Updated dependencies [67a26fb]
+- Updated dependencies [7eba10e]
+- Updated dependencies [075b3d8]
+- Updated dependencies [112678d]
+- Updated dependencies [b7a3c26]
+- Updated dependencies [f6b3af2]
+- Updated dependencies [7eba10e]
+- Updated dependencies [952eab2]
+- Updated dependencies [59254b0]
+- Updated dependencies [b5607b0]
+- Updated dependencies [69ded75]
+- Updated dependencies [61d98cd]
+- Updated dependencies [f4c4b2d]
+- Updated dependencies [55aba20]
+- Updated dependencies [55aba20]
+- Updated dependencies [5316c79]
+- Updated dependencies [7bb55ed]
+  - @ui-organized/utils@4.1.0
+  - @ui-organized/tokens@3.6.0
+  - @ui-organized/core@6.3.0
+
 ## 6.2.0
 
 ### Patch Changes

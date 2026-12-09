@@ -1,5 +1,24 @@
 # @ui-organized/storybook-inspector
 
+## 0.0.9
+
+### Patch Changes
+
+- Updated dependencies [eac425a]
+- Updated dependencies [dd85153]
+- Updated dependencies [8d35c6a]
+- Updated dependencies [b50eb13]
+- Updated dependencies [2b047ba]
+- Updated dependencies [7766c5f]
+- Updated dependencies [67a26fb]
+- Updated dependencies [f6b3af2]
+- Updated dependencies [7eba10e]
+- Updated dependencies [b5607b0]
+- Updated dependencies [61d98cd]
+- Updated dependencies [f4c4b2d]
+  - @ui-organized/utils@4.1.0
+  - @ui-organized/tokens@3.6.0
+
 ## 0.0.8
 
 ### Patch Changes

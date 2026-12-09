@@ -1,6 +1,6 @@
 {
   "name": "@ui-organized/example-charts-smoke",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "private": true,
   "type": "module",
   "description": "The smallest app that uses the documented charts setup. Built and rendered by the charts smoke gate, which also fails if Unovis' map, graph or 3D code reaches the bundle.",

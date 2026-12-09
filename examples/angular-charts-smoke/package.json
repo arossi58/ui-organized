@@ -1,6 +1,6 @@
 {
   "name": "@ui-organized/example-angular-charts-smoke",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "private": true,
   "type": "module",
   "description": "The smallest Angular app that uses the documented charts setup, built with `ng build`: the path where Unovis' map, graph and 3D code would land as lazy chunks if anything reached its barrels. Built and rendered by the charts smoke gate.",

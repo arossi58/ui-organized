@@ -1,6 +1,6 @@
 {
   "name": "@ui-organized/example-blocks-smoke",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "private": true,
   "type": "module",
   "description": "The smallest app that uses the documented blocks setup. Built and rendered by the blocks smoke gate, which also fails if the block stylesheet or the inverse rules go missing from a production build.",
