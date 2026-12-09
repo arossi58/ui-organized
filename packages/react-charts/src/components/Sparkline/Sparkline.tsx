@@ -1,11 +1,7 @@
 import * as React from "react";
-import {
-  CHART_CLASS,
-  SPARKLINE_HEIGHT,
-  describeTrend,
-  type SparklineSpec,
-} from "@ui-organized/charts-core";
+import { CHART_CLASS, SPARKLINE_HEIGHT, sparklineModel } from "@ui-organized/charts-core";
 import { usePlot } from "../../internal/usePlot.js";
+import { useStable } from "../../internal/useStable.js";
 import type { SparklineProps } from "./Sparkline.types.js";
 
 /**
@@ -28,20 +24,26 @@ export function Sparkline({
   style,
   ...rest
 }: SparklineProps) {
-  const spec = React.useMemo<SparklineSpec>(
-    () => ({ kind: "sparkline", data, value, index, variant, color, height, valueFormat, locale }),
-    [data, value, index, variant, color, height, valueFormat, locale],
-  );
-  const plotRef = usePlot(spec);
-  const name = trendLabel
-    ? `${label}, ${trendLabel}`
-    : describeTrend(label, data, value, { valueFormat, locale });
+  const input = useStable({
+    label,
+    data,
+    value,
+    index,
+    variant,
+    color,
+    height,
+    trendLabel,
+    valueFormat,
+    locale,
+  });
+  const model = React.useMemo(() => sparklineModel(input), [input]);
+  const plotRef = usePlot(model.spec);
   return (
     <div
       {...rest}
       className={[CHART_CLASS.sparkline, className].filter(Boolean).join(" ")}
       role="img"
-      aria-label={name}
+      aria-label={model.name}
       style={{ ...style, "--chart-height": `${height}px` } as React.CSSProperties}
     >
       <div className={CHART_CLASS.sparklinePlot} aria-hidden="true" ref={plotRef} />

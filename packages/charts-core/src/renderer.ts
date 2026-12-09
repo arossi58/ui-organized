@@ -82,6 +82,10 @@ export function mountRenderer<S>(
   });
   return {
     update(next) {
+      // A model is rebuilt when any prop it reads changes, including the ones
+      // only the table or legend use, so an equal spec is common and redrawing
+      // it would only replay the transition to where the marks already are.
+      if (sameSpec(next, latest)) return;
       latest = next;
       if (!current) return;
       if (renderer.structureOf(next) !== current.structure) {
@@ -98,6 +102,17 @@ export function mountRenderer<S>(
       current = null;
     },
   };
+}
+
+/** The same keys holding the same values: nothing the plot reads has changed. */
+function sameSpec<S>(a: S, b: S): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== "object" || typeof b !== "object" || !a || !b) return false;
+  const keys = Object.keys(a);
+  if (keys.length !== Object.keys(b).length) return false;
+  return keys.every((key) =>
+    Object.is((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]),
+  );
 }
 
 /**

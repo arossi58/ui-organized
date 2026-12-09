@@ -1,12 +1,11 @@
 import { Component, ElementRef, computed, input, numberAttribute, viewChild } from "@angular/core";
 import {
   SPARKLINE_HEIGHT,
-  describeTrend,
+  sparklineModel,
   type ChartDatum,
   type ChartSparklineVariant,
   type ChartValueFormat,
   type SparklineColor,
-  type SparklineSpec,
 } from "@ui-organized/charts-core";
 import { mountPlot } from "./chart-base.js";
 
@@ -40,29 +39,24 @@ export class UioSparkline {
   readonly valueFormat = input<ChartValueFormat | undefined>(undefined);
   readonly locale = input<string | undefined>(undefined);
 
-  protected readonly name = computed(() => {
-    const trend = this.trendLabel();
-    return trend
-      ? `${this.label()}, ${trend}`
-      : describeTrend(this.label(), this.data(), this.value(), {
-          valueFormat: this.valueFormat(),
-          locale: this.locale(),
-        });
-  });
+  private readonly model = computed(() =>
+    sparklineModel({
+      label: this.label(),
+      data: this.data(),
+      value: this.value(),
+      index: this.index(),
+      variant: this.variant(),
+      color: this.color(),
+      height: this.height(),
+      trendLabel: this.trendLabel(),
+      valueFormat: this.valueFormat(),
+      locale: this.locale(),
+    }),
+  );
+  protected readonly name = computed(() => this.model().name);
   private readonly plot = viewChild.required<ElementRef<HTMLElement>>("plot");
-  private readonly spec = computed<SparklineSpec>(() => ({
-    kind: "sparkline",
-    data: this.data(),
-    value: this.value(),
-    index: this.index(),
-    variant: this.variant(),
-    color: this.color(),
-    height: this.height(),
-    valueFormat: this.valueFormat(),
-    locale: this.locale(),
-  }));
 
   constructor() {
-    mountPlot(this.plot, () => this.spec());
+    mountPlot(this.plot, () => this.model().spec);
   }
 }

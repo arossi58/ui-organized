@@ -62,6 +62,17 @@ describe("mountChart with a renderer", () => {
     ]);
   });
 
+  it("skips an update whose spec holds the same values", () => {
+    const el = document.body.appendChild(document.createElement("div"));
+    const { renderer, log } = fakeRenderer();
+    const chart = mountChart(el, { shape: "ring", value: 1 }, renderer);
+    chart.update({ shape: "ring", value: 1 });
+    chart.update({ shape: "ring", value: 2 });
+    chart.update({ shape: "ring", value: 2 });
+    expect(log).toEqual(["create ring 1", "update 2"]);
+    chart.destroy();
+  });
+
   it("draws nothing once destroyed", () => {
     const el = document.body.appendChild(document.createElement("div"));
     const { renderer, log } = fakeRenderer();

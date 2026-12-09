@@ -1,7 +1,7 @@
 <!-- A trend at a glance, for a Stat's chart slot. Named with its trend, since the line itself is not read. React's Sparkline renders the same markup. -->
 <script lang="ts">
   import { clsx } from "clsx";
-  import { CHART_CLASS, SPARKLINE_HEIGHT, describeTrend, type SparklineSpec } from "@ui-organized/charts-core";
+  import { CHART_CLASS, SPARKLINE_HEIGHT, sparklineModel } from "@ui-organized/charts-core";
   import { plot } from "../../internal/plot.js";
   import type { SparklineProps } from "../../types.js";
 
@@ -20,16 +20,17 @@
     ...rest
   }: SparklineProps = $props();
 
-  const spec = $derived<SparklineSpec>({ kind: "sparkline", data, value, index, variant, color, height, valueFormat, locale });
-  const name = $derived(trendLabel ? `${label}, ${trendLabel}` : describeTrend(label, data, value, { valueFormat, locale }));
+  const model = $derived(
+    sparklineModel({ label, data, value, index, variant, color, height, trendLabel, valueFormat, locale }),
+  );
 </script>
 
 <div
   {...rest}
   class={clsx(CHART_CLASS.sparkline, className)}
   role="img"
-  aria-label={name}
+  aria-label={model.name}
   style="--chart-height: {height}px"
 >
-  <div class={CHART_CLASS.sparklinePlot} aria-hidden="true" use:plot={spec}></div>
+  <div class={CHART_CLASS.sparklinePlot} aria-hidden="true" use:plot={model.spec}></div>
 </div>

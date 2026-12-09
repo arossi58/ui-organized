@@ -22,8 +22,8 @@ import {
   chartRootClass,
   mountChart,
   type ChartLegendItem,
+  type ChartModel,
   type ChartSpec,
-  type ChartTableModel,
   type ChartValueFormat,
   type ChartView,
   type MountedChart,
@@ -116,7 +116,7 @@ export const CHART_FRAME_HOST = {
   "[class]": "rootClass()",
   "[attr.data-view]": "shownView()",
   "[attr.aria-busy]": "loading() ? 'true' : null",
-  "[style.--chart-height]": "height() + 'px'",
+  "[style.--chart-height]": "model().height + 'px'",
 };
 
 /**
@@ -145,14 +145,14 @@ export abstract class UioChartBase {
   readonly defaultHiddenSeries = input<readonly string[]>([]);
 
   protected abstract readonly kind: "line" | "area" | "bar" | "donut";
-  protected abstract readonly spec: Signal<ChartSpec>;
-  protected abstract readonly legendItems: Signal<ChartLegendItem[] | null>;
-  protected abstract readonly table: Signal<ChartTableModel>;
-  protected abstract readonly isEmpty: Signal<boolean>;
-  /** The hidden list after a click on `key`, or null to leave it. */
-  protected abstract nextHidden(key: string): string[] | null;
+  /** charts-core's model for this kind, built from the inputs and `hidden()`. */
+  protected abstract readonly model: Signal<ChartModel<ChartSpec>>;
 
   protected readonly hidden = computed(() => this.hiddenSeries() ?? this.defaultHiddenSeries());
+  protected readonly spec = computed(() => this.model().spec);
+  protected readonly legendItems = computed(() => this.model().legendItems);
+  protected readonly table = computed(() => this.model().table);
+  protected readonly isEmpty = computed(() => this.model().isEmpty);
   protected readonly shownView = computed(() => this.view() ?? this.defaultView());
   protected readonly rootClass = computed(() => chartRootClass(this.kind));
   protected readonly captionClass = computed(() =>
@@ -168,7 +168,7 @@ export abstract class UioChartBase {
 
   protected onLegend(item: ChartLegendItem): void {
     if (item.locked) return;
-    const next = this.nextHidden(item.key);
+    const next = this.model().nextHidden(item.key);
     if (next) this.hiddenSeries.set(next);
   }
 

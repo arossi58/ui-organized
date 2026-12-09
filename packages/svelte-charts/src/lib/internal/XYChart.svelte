@@ -1,21 +1,14 @@
 <!-- Line, area and bar share everything but the marks; this is that everything. React's XYChart is the twin. -->
 <script lang="ts">
-  import { untrack } from "svelte";
   import {
     CHART_HEIGHT,
-    chartTable,
-    legendItems as toLegendItems,
-    resolveSeries,
-    showLegend,
-    toggleHidden,
+    xyChartModel,
     type ChartBarLayout,
     type ChartCurve,
     type ChartOrientation,
-    type ChartView,
-    type XYChartSpec,
   } from "@ui-organized/charts-core";
   import type { XYChartProps } from "../types.js";
-  import ChartFrame from "./ChartFrame.svelte";
+  import Chart from "./Chart.svelte";
 
   interface Props extends XYChartProps {
     kind: "line" | "area" | "bar";
@@ -31,8 +24,7 @@
     indexLabel,
     series,
     hiddenSeries = $bindable(),
-    defaultHiddenSeries = [],
-    onHiddenSeriesChange,
+    view = $bindable(),
     indexFormat,
     yDomain,
     grid,
@@ -40,67 +32,31 @@
     layout,
     orientation,
     legend = "auto",
-    view = $bindable(),
-    defaultView = "chart",
-    onViewChange,
     valueFormat,
     locale,
     tooltip,
     height = CHART_HEIGHT,
-    ...frame
+    ...rest
   }: Props = $props();
 
-  // Held here until a parent binds or passes the value; then the parent's wins.
-  // `default*` are initial values by definition: read once, on purpose.
-  let ownHidden = $state<readonly string[]>(untrack(() => defaultHiddenSeries));
-  let ownView = $state<ChartView>(untrack(() => defaultView));
-  const hidden = $derived(hiddenSeries ?? ownHidden);
-  const shownView = $derived(view ?? ownView);
-
-  function setHidden(next: string[]) {
-    if (hiddenSeries === undefined) ownHidden = next;
-    else hiddenSeries = next;
-    onHiddenSeriesChange?.(next);
-  }
-  function setView(next: ChartView) {
-    if (view === undefined) ownView = next;
-    else view = next;
-    onViewChange?.(next);
-  }
-
-  const resolved = $derived(resolveSeries(series, hidden));
-  const spec = $derived<XYChartSpec>({
+  const input = $derived({
     kind,
     data,
     index,
+    indexLabel,
     series,
-    hidden,
-    height,
     indexFormat,
-    valueFormat,
-    locale,
-    tooltip,
+    yDomain,
+    grid,
     curve,
     layout,
     orientation,
-    yDomain,
-    grid,
+    legend,
+    valueFormat,
+    locale,
+    tooltip,
+    height,
   });
-  const table = $derived(
-    chartTable(data, index, resolved, { indexLabel: indexLabel ?? index, valueFormat, indexFormat, locale }),
-  );
-  const items = $derived(showLegend(legend, series.length) ? toLegendItems(resolved, kind) : null);
 </script>
 
-<ChartFrame
-  {...frame}
-  {kind}
-  {spec}
-  {height}
-  view={shownView}
-  onViewChange={setView}
-  legendItems={items}
-  onLegendToggle={(key) => setHidden(toggleHidden(series, hidden, key))}
-  {table}
-  isEmpty={data.length === 0}
-/>
+<Chart {...rest} bind:hiddenSeries bind:view {kind} build={xyChartModel} {input} />
