@@ -50,7 +50,8 @@
     "test": "vitest run",
     "lint": "eslint src/",
     "typecheck": "vue-tsc --noEmit",
-    "test:smoke": "node ../../scripts/smoke-charts.mjs vue"
+    "test:smoke": "node ../../scripts/smoke-charts.mjs vue",
+    "test:smoke:all": "node ../../scripts/smoke-charts.mjs vue all"
   },
   "peerDependencies": {
     "@ui-organized/vue": ">=6.0.0",

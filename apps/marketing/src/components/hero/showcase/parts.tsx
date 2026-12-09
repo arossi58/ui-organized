@@ -7,6 +7,7 @@
 
 import { lazy, Suspense, type ComponentType } from "react";
 import { LassoSelect, LayoutDashboard, Table2 } from "lucide-react";
+import { COMPONENT_SLUGS } from "@ui-organized/code-connect/slugs";
 import {
   Avatar,
   Button,
@@ -50,10 +51,14 @@ export const PAGES: Record<ShowcasePage, { nav: string; title: string; icon: Com
   table: { nav: "Table", title: "Table", icon: Table2 },
 };
 
-/** The first card is the documented component count rounded down to ten;
- * parts.test.ts fails when the docs registry outgrows it. */
+/**
+ * The first card is the documented component count, rounded down to ten. It is
+ * counted from code-connect's slug list, which `usage.test.ts` holds equal to
+ * the docs registry, rather than from the registry itself: that globs every
+ * story module, and the hero is on the home page.
+ */
 export const STATS = [
-  { value: "110+", label: "Components" },
+  { value: `${Math.floor(COMPONENT_SLUGS.length / 10) * 10}+`, label: "Components" },
   { value: "2", label: "Figma Plugins" },
   { value: "Fully", label: "Themeable" },
   { value: "$0", label: "Open Source" },

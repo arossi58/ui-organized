@@ -1,0 +1,43 @@
+import { Component } from "@angular/core";
+import { UioBarChart } from "@ui-organized/angular-charts";
+import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
+
+/**
+ * The bar chart, bound prop by prop. A bound `undefined` replaces an Angular
+ * input's default (and `booleanAttribute` turns it into `false`), so every
+ * input the scenarios may leave out is given React's default here.
+ */
+@Component({
+  selector: ANGULAR_ROOT,
+  standalone: true,
+  imports: [UioBarChart],
+  template: `
+    <figure
+      uioBarChart
+      [label]="p['label']"
+      [description]="p['description']"
+      [captionVisible]="p['captionVisible'] ?? true"
+      [height]="p['height'] ?? 240"
+      [legend]="p['legend'] ?? 'auto'"
+      [legendLabel]="p['legendLabel'] ?? 'Series'"
+      [defaultView]="p['defaultView'] ?? 'chart'"
+      [tableToggle]="p['tableToggle'] ?? true"
+      [tableToggleLabel]="p['tableToggleLabel'] ?? 'Table'"
+      [loading]="p['loading'] ?? false"
+      [locale]="p['locale']"
+      [tooltip]="p['tooltip']"
+      [defaultHiddenSeries]="p['defaultHiddenSeries'] ?? []"
+      [data]="p['data']"
+      [index]="p['index']"
+      [indexLabel]="p['indexLabel']"
+      [series]="p['series']"
+      [yDomain]="p['yDomain']"
+      [grid]="p['grid']"
+      [layout]="p['layout']"
+      [orientation]="p['orientation']"
+    ></figure>
+  `,
+})
+export class BarChartFixture {
+  protected readonly p = parityProps();
+}

@@ -101,11 +101,14 @@ describe("specs never send another library's reader to React", () => {
     const text = spec("vue", "Button");
     expect(text).toContain("https://uiorganized.com/llms-vue.txt");
     expect(text).not.toContain("https://uiorganized.com/llms.txt");
-    // One per docs page, as Copy for AI says, not the manifest's 174 entries.
-    expect(COMPONENT_SLUGS).toHaveLength(112);
-    expect(text).toContain("112 components — https://uiorganized.com/llms-vue.txt");
+    // One per docs page, as Copy for AI says, not one per manifest entry.
+    // Counted, so a new component needs no edit here.
+    const pages = COMPONENT_SLUGS.length;
+    expect(pages).toBeLessThan(manifest.components.length);
+    expect(text).toContain(`${pages} components — https://uiorganized.com/llms-vue.txt`);
+    expect(text).not.toContain(`${manifest.components.length} components`);
     expect(buildComponentSpec(entry("Button"), manifest, latest, "0.0.0")).toContain(
-      "112 components — https://uiorganized.com/llms.txt",
+      `${pages} components — https://uiorganized.com/llms.txt`,
     );
   });
 

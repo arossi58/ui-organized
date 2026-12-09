@@ -6,6 +6,7 @@
   "description": "The smallest app that uses the documented charts setup. Built and rendered by the charts smoke gate, which also fails if Unovis' map, graph or 3D code reaches the bundle.",
   "scripts": {
     "build": "vite build",
+    "build:all": "vite build --config vite.all.config.js",
     "preview": "vite preview"
   },
   "dependencies": {

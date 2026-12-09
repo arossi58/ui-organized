@@ -57,7 +57,8 @@
     "test": "vitest run",
     "lint": "eslint src/",
     "typecheck": "tsc --noEmit",
-    "test:smoke": "node ../../scripts/smoke-charts.mjs react"
+    "test:smoke": "node ../../scripts/smoke-charts.mjs react",
+    "test:smoke:all": "node ../../scripts/smoke-charts.mjs react all"
   },
   "peerDependencies": {
     "@ui-organized/react": ">=6.0.0",

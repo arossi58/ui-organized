@@ -1,0 +1,75 @@
+/**
+ * What the charts smoke apps must draw, for `scripts/smoke-charts.mjs`.
+ *
+ * The four libraries' apps render the same charts from the same data, so one
+ * list checks all four. There are two apps per library:
+ *
+ * - `core`, the documented setup with a few charts. Its bundle size is the
+ *   tree-shaking tripwire: it never grows when a chart is added elsewhere.
+ * - `all`, which renders every chart. A new chart adds its figure here and its
+ *   component to the four `all/` apps.
+ *
+ * A figure is found by its label, and each check counts what a selector
+ * matches inside it. Unovis' class names carry a hash, so marks are matched by
+ * the stable part (`[class*="-linePath"]`).
+ */
+
+const LINE = {
+  label: "Revenue by month",
+  checks: [
+    { name: "its legend lists its series", selector: ".chart__legend-item", count: 3 },
+    { name: "its table has a row per month", selector: ".chart__table tbody tr", count: 6 },
+    { name: "and a column per series", selector: ".chart__table thead th", count: 4 },
+    {
+      name: "Unovis drew one line per series",
+      selector: '.chart__plot path[class*="-linePath"]',
+      count: 3,
+    },
+  ],
+};
+
+const AREA = {
+  label: "Revenue and costs, month by month",
+  checks: [
+    {
+      name: "Unovis drew an area per series",
+      selector: '.chart__plot [class*="-area-component"]',
+      count: 2,
+    },
+  ],
+};
+
+const BAR = {
+  label: "Revenue and costs",
+  checks: [
+    {
+      name: "Unovis drew a stacked bar per series per month",
+      selector: '.chart__plot path[class*="-bar"]',
+      count: 12,
+    },
+  ],
+};
+
+const DONUT = {
+  label: "Visits by channel",
+  checks: [
+    {
+      name: "Unovis drew a slice per channel",
+      selector: '.chart__plot path[class*="-segment"]',
+      count: 3,
+    },
+  ],
+};
+
+/** Charts with no frame, checked by the name they are read by. */
+const SPARKLINE = {
+  name: "the sparkline in the Stat is named with its trend",
+  selector: ".sparkline",
+  attribute: "aria-label",
+  matches: /^Revenue, last 6 months, rising from 120 to 190 over 6 points$/,
+};
+
+export const EXPECT = {
+  core: { figures: [LINE, BAR, DONUT], images: [SPARKLINE] },
+  all: { figures: [LINE, AREA, BAR, DONUT], images: [SPARKLINE] },
+};

@@ -459,7 +459,7 @@ jobs:
           retention-days: 7
 
   # The release smoke, against bugs that only exist in the published/production
-  # artifact, which unit tests cannot reach. `pnpm smoke` runs eighteen suites
+  # artifact, which unit tests cannot reach. `pnpm smoke` runs twenty-two suites
   # of six kinds; the CLI and icon ones have each already caught a shipped
   # regression. `pnpm release` runs them too, so a manual publish is gated the
   # same way.
@@ -489,11 +489,13 @@ jobs:
   #    Get Started's snippets verbatim, so they also check what the page
   #    promises past the table.
   #
-  #  · Charts, one per library — builds examples/<framework>-charts-smoke for
+  #  · Charts, two per library — builds examples/<framework>-charts-smoke for
   #    production (Angular's with `ng build`), checks the stylesheet themes
   #    Unovis from the tokens, that none of Unovis' map, 3D or graph-layout code
   #    (nor its 485 KB orphan worker, nor lazy chunks) reached the bundle, and
-  #    that the charts drew in jsdom.
+  #    that the charts drew in jsdom. Once for the documented setup, whose
+  #    frozen budget is the tree-shaking tripwire, and once for its `all/` app,
+  #    which renders every chart (scripts/smoke-charts.expect.mjs).
   #
   #  · Blocks, React — builds examples/blocks-smoke for production and checks
   #    the block rules and their named container queries survived minification,

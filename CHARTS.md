@@ -36,7 +36,10 @@ What draws each kind is its **renderer**, one module per kind under
 `src/renderers/` (`{ structureOf(spec), create(element, spec) }`). Every
 component passes its own to `mountChart(element, spec, renderer)`, so a
 kind's code is reached only from the component that uses it and a page with
-one line chart never ships the rest. The smoke gate's budgets hold that line.
+one line chart never ships the rest. The smoke gate's budgets hold that line:
+each library's smoke app with a few charts has a frozen budget, and a second
+app beside it (`all/`) renders every chart, so a new chart is added there and
+to `scripts/smoke-charts.expect.mjs`.
 The two-argument `mountChart(element, spec)`, which picks the renderer for line,
 area, bar, donut and sparkline itself, stays for callers outside the adapters.
 

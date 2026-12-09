@@ -1,7 +1,7 @@
 /**
  * Gate 4 — linting and token validation.
  *
- * Nine checks, run as one gate. They are orchestrated here rather than chained
+ * Ten checks, run as one gate. They are orchestrated here rather than chained
  * with `&&` in package.json for two reasons: every check runs even when an
  * earlier one fails (so one broken thing doesn't hide five others), and the
  * results are written as structured JSON that the aggregator attributes back to
@@ -15,7 +15,8 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, globSync } from "no
 import { resolve, dirname } from "node:path";
 import { builtinModules } from "node:module";
 import { fileURLToPath } from "node:url";
-import { slugForFilePath } from "./slug.mjs";
+import { chartStories } from "./chart-slugs.mjs";
+import { kebab, slugForFilePath } from "./slug.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const QUALITY = resolve(root, ".quality");
@@ -410,6 +411,28 @@ if (!fixedGroups || !workspaceVersions) {
     "fixed-versions",
     drift.length === 0,
     `${drift.join("; ")} — version the group with \`changeset version\`, never by hand`,
+  );
+}
+
+// ── 10. Chart pages ──────────────────────────────────────────────────────────
+// CI narrows the browser gates to the chart pages a change can reach, and reads
+// which pages those are from the story files (chart-slugs.mjs). A chart that no
+// story file of its own imports is on no page, so a change to it would narrow
+// the gates to nothing and pass. Every chart react-charts exports must be.
+{
+  const exported = [
+    ...readFileSync(resolve(root, "packages/react-charts/src/index.ts"), "utf8").matchAll(
+      /export\s*\{[^}]*\}\s*from\s*"\.\/components\/(\w+)\//g,
+    ),
+  ].map((m) => m[1]);
+  const pages = chartStories();
+  const missing = exported.filter((name) => !pages.get(kebab(name))?.has(name));
+  record(
+    "chart-pages",
+    exported.length > 0 && missing.length === 0,
+    exported.length
+      ? `no ${missing.map((n) => `${n}.stories.tsx`).join(", ")} importing ${missing.join(", ")} from @ui-organized/react-charts`
+      : "found no components exported from packages/react-charts/src/index.ts",
   );
 }
 

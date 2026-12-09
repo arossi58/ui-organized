@@ -3,8 +3,18 @@
  * Release gate for the charts: does a chart survive a **production** build, with
  * its stylesheet, and without Unovis' map, graph and 3D code coming along?
  *
- * Usage: `node scripts/smoke-charts.mjs <framework>`: one entry per adapter in
- * FRAMEWORKS.
+ * Usage: `node scripts/smoke-charts.mjs <framework> [core|all]`: one entry per
+ * adapter in FRAMEWORKS, and which of its two apps to build.
+ *
+ * - `core` (the default) is the documented setup with a few charts. Its budget
+ *   is frozen: it is the tripwire that says a chart added elsewhere, or a heavy
+ *   dependency, reached a page that does not use it.
+ * - `all` renders every chart, so it is where each new chart is checked. Its
+ *   budget grows with the charts, set each time from the measured size plus
+ *   about 15%.
+ *
+ * What each app must draw is in `smoke-charts.expect.mjs`, one list for all
+ * four libraries.
  *
  * ── What only a build can break ─────────────────────────────────────────────
  *
@@ -31,56 +41,83 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
+import { EXPECT } from "./smoke-charts.expect.mjs";
 
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 
 /**
- * `budgetKb` is the gzip size of all emitted JS, framework runtime included,
- * measured when the gate was written plus about 15%. It is not a target: it is
- * the tripwire that says a heavy dependency came back.
+ * Each app is built by its own script into its own directory. `budgetKb` is
+ * the gzip size of all emitted JS, framework runtime included, plus about 15%.
+ * It is not a target: it is the tripwire that says a heavy dependency came
+ * back. The core budgets were measured when the gate was written and stay as
+ * they are. The `all` budgets were 124, 101, 107 and 138 KB with C1's five
+ * charts; a chart that grows one past its budget sets it again in its own PR.
  */
 const FRAMEWORKS = {
   react: {
     example: "charts-smoke",
     pkg: "packages/react-charts",
     adapterDist: "dist/index.mjs",
-    budgetKb: 144,
+    builds: {
+      core: { script: "build", dist: "dist", budgetKb: 144 },
+      all: { script: "build:all", dist: "dist/all", budgetKb: 143 },
+    },
   },
   svelte: {
     example: "svelte-charts-smoke",
     pkg: "packages/svelte-charts",
     adapterDist: "dist/index.js",
-    budgetKb: 114,
+    builds: {
+      core: { script: "build", dist: "dist", budgetKb: 114 },
+      all: { script: "build:all", dist: "dist/all", budgetKb: 116 },
+    },
   },
   vue: {
     example: "vue-charts-smoke",
     pkg: "packages/vue-charts",
     adapterDist: "dist/index.js",
-    budgetKb: 121,
+    builds: {
+      core: { script: "build", dist: "dist", budgetKb: 121 },
+      all: { script: "build:all", dist: "dist/all", budgetKb: 123 },
+    },
   },
   angular: {
     example: "angular-charts-smoke",
     pkg: "packages/angular-charts",
     adapterDist: "dist/fesm2022/ui-organized-angular-charts.mjs",
     // `ng build` (the application builder) writes the browser bundle under
-    // dist/<project>/browser and keeps its JS and CSS beside index.html.
-    dist: "dist/angular-charts-smoke/browser",
-    assets: ".",
-    budgetKb: 155,
+    // <outputPath>/browser and keeps its JS and CSS beside index.html.
+    builds: {
+      core: {
+        script: "build",
+        dist: "dist/angular-charts-smoke/browser",
+        assets: ".",
+        budgetKb: 155,
+      },
+      all: {
+        script: "build:all",
+        dist: "dist/angular-charts-smoke-all/browser",
+        assets: ".",
+        budgetKb: 159,
+      },
+    },
   },
 };
 
 const framework = process.argv[2];
+const mode = process.argv[3] ?? "core";
 const config = FRAMEWORKS[framework];
-if (!config) {
+const build = config?.builds[mode];
+if (!config || !build) {
   process.stderr.write(
-    `\n✗ Usage: node scripts/smoke-charts.mjs <${Object.keys(FRAMEWORKS).join("|")}>\n\n`,
+    `\n✗ Usage: node scripts/smoke-charts.mjs <${Object.keys(FRAMEWORKS).join("|")}> [core|all]\n\n`,
   );
   process.exit(1);
 }
+const expected = EXPECT[mode];
 const exampleDir = join(repoRoot, "examples", config.example);
-const distDir = join(exampleDir, config.dist ?? "dist");
-const assetsDir = join(distDir, config.assets ?? "assets");
+const distDir = join(exampleDir, build.dist);
+const assetsDir = join(distDir, build.assets ?? "assets");
 
 let failures = 0;
 const check = (name, ok, detail = "") => {
@@ -88,13 +125,20 @@ const check = (name, ok, detail = "") => {
   if (!ok) failures++;
 };
 
-process.stdout.write(`\nBuilding examples/${config.example} and everything it depends on…\n`);
+process.stdout.write(
+  `\nBuilding examples/${config.example} (${mode}) and everything it depends on…\n`,
+);
 try {
-  execFileSync("pnpm", ["--filter", `@ui-organized/example-${config.example}...`, "build"], {
-    cwd: repoRoot,
-    stdio: ["ignore", "pipe", "pipe"],
-    encoding: "utf8",
-  });
+  // Its dependencies first (`^...` leaves the app itself out), then the app
+  // with this mode's own script.
+  const pnpm = (args) =>
+    execFileSync("pnpm", args, {
+      cwd: repoRoot,
+      stdio: ["ignore", "pipe", "pipe"],
+      encoding: "utf8",
+    });
+  pnpm(["--filter", `@ui-organized/example-${config.example}^...`, "build"]);
+  pnpm(["--filter", `@ui-organized/example-${config.example}`, build.script]);
 } catch (error) {
   process.stderr.write(
     `\n✗ Could not build the example app or its dependencies.\n\n${error.stderr || error.stdout || error.message}\n`,
@@ -139,15 +183,11 @@ check("no orphan worker asset is emitted", workers.length === 0, workers.join(",
 // a dynamic import: how `@unovis/angular` ships its map and graph code.
 check("and no lazy chunks", jsFiles.length === 1, jsFiles.join(", "));
 const gzipKb = Math.round(js.reduce((sum, source) => sum + gzipSync(source).length, 0) / 1024);
-if (config.budgetKb) {
-  check(
-    `the bundle stays inside its budget`,
-    gzipKb <= config.budgetKb,
-    `${gzipKb} KB gzip of ${config.budgetKb} KB`,
-  );
-} else {
-  process.stdout.write(`  · bundle: ${gzipKb} KB gzip (no budget set)\n`);
-}
+check(
+  `the bundle stays inside its budget`,
+  gzipKb <= build.budgetKb,
+  `${gzipKb} KB gzip of ${build.budgetKb} KB`,
+);
 
 // ── The markup ───────────────────────────────────────────────────────────────
 const html = readFileSync(join(distDir, "index.html"), "utf8");
@@ -194,37 +234,27 @@ try {
   await new Promise((resolve) => setTimeout(resolve, 200));
   const doc = dom.window.document;
   const figures = [...doc.querySelectorAll("figure.chart")];
+  const labelOf = (figure) => figure.querySelector("figcaption .chart__label")?.textContent?.trim();
   check(
     "every chart renders as a named figure",
-    figures.length === 3 &&
-      figures.every((f) => f.querySelector("figcaption .chart__label")?.textContent?.trim()),
-    `${figures.length} of 3`,
+    figures.length === expected.figures.length && figures.every(labelOf),
+    `${figures.length} of ${expected.figures.length}`,
   );
-  check(
-    "the line chart's legend lists its series",
-    figures[0]?.querySelectorAll(".chart__legend-item").length === 3,
-  );
-  check(
-    "and its table holds the same data",
-    figures[0]?.querySelectorAll(".chart__table tbody tr").length === 6 &&
-      figures[0]?.querySelectorAll(".chart__table thead th").length === 4,
-  );
-  const lines = figures[0]?.querySelectorAll('.chart__plot path[class*="-linePath"]').length ?? 0;
-  check("Unovis drew one line per series", lines === 3, `${lines} of 3`);
-  const bars = figures[1]?.querySelectorAll('.chart__plot path[class*="-bar"]').length ?? 0;
-  check("and a stacked bar per series per month", bars === 12, `${bars} of 12`);
-  check(
-    "and a donut slice per channel",
-    (figures[2]?.querySelectorAll('.chart__plot path[class*="-segment"]').length ?? 0) === 3,
-  );
-  const spark = doc.querySelector(".sparkline");
-  check(
-    "the sparkline in the Stat is named with its trend",
-    /^Revenue, last 6 months, rising from 120 to 190 over 6 points$/.test(
-      spark?.getAttribute("aria-label") ?? "",
-    ),
-    spark?.getAttribute("aria-label") ?? "no sparkline",
-  );
+  for (const want of expected.figures) {
+    const figure = figures.find((f) => labelOf(f) === want.label);
+    if (!figure) {
+      check(`"${want.label}" renders`, false, "no figure has that label");
+      continue;
+    }
+    for (const { name, selector, count } of want.checks) {
+      const found = figure.querySelectorAll(selector).length;
+      check(`${want.label}: ${name}`, found === count, `${found} of ${count}`);
+    }
+  }
+  for (const { name, selector, attribute, matches } of expected.images) {
+    const value = doc.querySelector(selector)?.getAttribute(attribute) ?? "";
+    check(name, matches.test(value), value || `no ${selector}`);
+  }
 } catch (error) {
   console.warn = realWarn;
   console.error = realError;

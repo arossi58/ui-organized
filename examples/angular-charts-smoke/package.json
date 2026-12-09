@@ -6,6 +6,7 @@
   "description": "The smallest Angular app that uses the documented charts setup, built with `ng build`: the path where Unovis' map, graph and 3D code would land as lazy chunks if anything reached its barrels. Built and rendered by the charts smoke gate.",
   "scripts": {
     "build": "ng build",
+    "build:all": "ng build --configuration production,all",
     "start": "ng serve"
   },
   "dependencies": {

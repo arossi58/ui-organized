@@ -42,6 +42,10 @@
               ],
               "outputHashing": "all"
             },
+            "all": {
+              "browser": "src/main.all.ts",
+              "outputPath": "dist/angular-charts-smoke-all"
+            },
             "development": {
               "optimization": false,
               "extractLicenses": false,
