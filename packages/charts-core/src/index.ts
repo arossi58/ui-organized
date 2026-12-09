@@ -66,3 +66,7 @@ export {
   type SparklineSpec,
   type XYChartSpec,
 } from "./mount.js";
+export { type ChartInstance, type ChartRenderer } from "./renderer.js";
+export { donutRenderer } from "./renderers/donut.js";
+export { sparklineRenderer } from "./renderers/sparkline.js";
+export { xyRenderer } from "./renderers/xy.js";

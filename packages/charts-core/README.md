@@ -9,7 +9,9 @@ What it holds:
 - **`mountChart(element, spec)`**: the one [Unovis](https://unovis.dev) mount
   every adapter shares. It returns `{ update(spec), destroy() }`, and reaches
   Unovis through deep entry points only, so no map or graph code reaches a
-  consumer's bundle.
+  consumer's bundle. Line, area, bar, donut and sparkline are drawn without
+  being asked; any other kind passes its renderer as a third argument
+  (`ChartRenderer`), so a bundle carries only the kinds its charts use.
 - **The models**: series colour slots (`resolveSeries`, `toggleHidden`,
   `donutCategories`), the table view (`chartTable`, `donutTable`), the legend
   (`legendItems`, `showLegend`), the hover readout (`readoutElement`) and the
