@@ -1,0 +1,69 @@
+// Every chart, built the way the core app is. The charts smoke checks each
+// one drew (scripts/smoke-charts.expect.mjs); a new chart is added here and in
+// the other three libraries' `all/` apps.
+import { createRoot } from "react-dom/client";
+import { Stat } from "@ui-organized/react";
+import { AreaChart, BarChart, DonutChart, LineChart, Sparkline } from "@ui-organized/react-charts";
+import "@ui-organized/tokens/variables.css";
+import "@ui-organized/react/styles";
+import "@ui-organized/react-charts/styles";
+
+const MONTHS = [
+  { month: "Jan", revenue: 120, costs: 80, refunds: 9 },
+  { month: "Feb", revenue: 140, costs: 85, refunds: 12 },
+  { month: "Mar", revenue: 135, costs: 90, refunds: 8 },
+  { month: "Apr", revenue: 160, costs: 95, refunds: 11 },
+  { month: "May", revenue: 175, costs: 99, refunds: 10 },
+  { month: "Jun", revenue: 190, costs: 104, refunds: 14 },
+];
+const SERIES = [
+  { key: "revenue", label: "Revenue" },
+  { key: "costs", label: "Costs" },
+  { key: "refunds", label: "Refunds" },
+];
+const CHANNELS = [
+  { channel: "Search", visits: 52 },
+  { channel: "Direct", visits: 27 },
+  { channel: "Referral", visits: 21 },
+];
+
+createRoot(document.getElementById("root")).render(
+  <main>
+    <LineChart
+      label="Revenue by month"
+      data={MONTHS}
+      index="month"
+      series={SERIES}
+      locale="en-US"
+    />
+    <AreaChart
+      label="Revenue and costs, month by month"
+      data={MONTHS}
+      index="month"
+      series={SERIES.slice(0, 2)}
+      locale="en-US"
+    />
+    <BarChart
+      label="Revenue and costs"
+      data={MONTHS}
+      index="month"
+      series={SERIES.slice(0, 2)}
+      layout="stacked"
+      locale="en-US"
+    />
+    <DonutChart
+      label="Visits by channel"
+      data={CHANNELS}
+      index="channel"
+      value="visits"
+      locale="en-US"
+    />
+    <Stat
+      label="Revenue"
+      value="$190K"
+      chart={
+        <Sparkline label="Revenue, last 6 months" data={MONTHS} value="revenue" locale="en-US" />
+      }
+    />
+  </main>,
+);

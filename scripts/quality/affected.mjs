@@ -60,6 +60,7 @@
  */
 import { spawnSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
+import { chartSlugsFor } from "./chart-slugs.mjs";
 import { kebab } from "./slug.mjs";
 
 function git(args) {
@@ -160,18 +161,18 @@ const COMPONENT = [
 const TABLE = /^packages\/(table-core|react-table|svelte-table|vue-table|angular-table)\//;
 
 /**
- * The charts are five packages too (CHARTS.md), behind five components, and
- * charts-core draws every one of them: a change anywhere in the family can
- * reach any chart. Stat is in the set because its stories put a Sparkline in
- * its chart slot. The stories' shared sample data lives beside storyIcons.ts,
- * outside `stories/`, so it is named here rather than read as "the Storybook
- * harness", which would run everything.
+ * The charts are five packages too (CHARTS.md), and charts-core draws every
+ * chart, so most of the family reaches every chart page. Which pages those are
+ * is read from the story files, and a file that belongs to one kind of chart
+ * reaches only the pages that show it: see chart-slugs.mjs. The stories'
+ * shared sample data lives beside storyIcons.ts, outside `stories/`, so it is
+ * named here rather than read as "the Storybook harness", which would run
+ * everything.
  */
 const CHARTS = [
   /^packages\/(charts-core|react-charts|svelte-charts|vue-charts|angular-charts)\//,
   /^apps\/storybook\/src\/chartData\.ts$/,
 ];
-const CHART_SLUGS = ["line-chart", "area-chart", "bar-chart", "donut-chart", "sparkline", "stat"];
 
 /**
  * The marketing blocks are two packages (BLOCKS.md). blocks-core styles every
@@ -204,7 +205,10 @@ const BLOCK_SLUGS = [
  * names every component that reads it.
  */
 const SHARED_STYLES = [
-  [/^packages\/core\/src\/components\/SelectionCard\//, ["radio-card-group", "checkbox-card-group"]],
+  [
+    /^packages\/core\/src\/components\/SelectionCard\//,
+    ["radio-card-group", "checkbox-card-group"],
+  ],
 ];
 
 /**
@@ -230,7 +234,7 @@ function classify(files) {
     }
 
     if (CHARTS.some((re) => re.test(file))) {
-      for (const slug of CHART_SLUGS) components.add(slug);
+      for (const slug of chartSlugsFor(file)) components.add(slug);
       continue;
     }
 

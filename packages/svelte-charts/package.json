@@ -53,7 +53,8 @@
     "test": "vitest run",
     "lint": "eslint src/",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json",
-    "test:smoke": "node ../../scripts/smoke-charts.mjs svelte"
+    "test:smoke": "node ../../scripts/smoke-charts.mjs svelte",
+    "test:smoke:all": "node ../../scripts/smoke-charts.mjs svelte all"
   },
   "peerDependencies": {
     "@ui-organized/svelte": ">=6.0.0",

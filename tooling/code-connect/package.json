@@ -11,6 +11,7 @@
     "./browser": "./src/browser.ts",
     "./schema": "./src/schema.ts",
     "./usage": "./src/usage/index.ts",
+    "./slugs": "./src/usage/slugs.ts",
     "./rules": "./src/ai-context-rules.ts",
     "./read-tools": "./src/mcp/read-tools.ts",
     "./manifest-loader": "./src/mcp/manifest-loader.ts",

@@ -48,16 +48,18 @@ import { VideoEmbedFixture } from "./video-embed.fixture.js";
 import { CalendarFixture } from "./calendar.fixture.js";
 import { AttachmentFixture } from "./attachment.fixture.js";
 import { KbdFixture } from "./kbd.fixture.js";
-import { PageHeaderFixture, SectionHeaderFixture, SectionFooterFixture } from "./page-header.fixture.js";
+import {
+  PageHeaderFixture,
+  SectionHeaderFixture,
+  SectionFooterFixture,
+} from "./page-header.fixture.js";
 import { DescriptionListFixture } from "./description-list.fixture.js";
 import { StatFixture } from "./stat.fixture.js";
-import {
-  AreaChartFixture,
-  BarChartFixture,
-  DonutChartFixture,
-  LineChartFixture,
-  SparklineFixture,
-} from "./charts.fixture.js";
+import { AreaChartFixture } from "./area-chart.fixture.js";
+import { BarChartFixture } from "./bar-chart.fixture.js";
+import { DonutChartFixture } from "./donut-chart.fixture.js";
+import { LineChartFixture } from "./line-chart.fixture.js";
+import { SparklineFixture } from "./sparkline.fixture.js";
 import { ItemFixture, ItemGroupFixture } from "./item.fixture.js";
 import { BubbleFixture, MessageFixture, MessageGroupFixture } from "./message.fixture.js";
 import { MarkerFixture } from "./marker.fixture.js";
