@@ -25,9 +25,16 @@
  * falls out of step. Read from pnpm rather than from `packages/` alone, because
  * `packs/ui-organized` publishes too.
  *
- * A version the registry does not have yet is asked about again for two
- * minutes before it counts as missing: a publish can take a moment to become
- * visible.
+ * A version the registry does not have yet is asked about again for ten
+ * minutes before it counts as missing. `changeset publish` reports success
+ * when npm accepts the upload, not when the version is visible, and npm now
+ * does the rest in the background. In 6.3.0 npm's own publish times
+ * trailed changesets' "published successfully" by one to four minutes
+ * (tokens@3.6.0 by four). Brand-new packages lagged further, presumably
+ * behind the 404 changesets cached when it checked for them just before
+ * publishing: angular-charts was timestamped at 17:36:25 and still missing
+ * at 17:39. With a two-minute window, that release failed here with all 27
+ * packages published, which skipped the production deploy.
  *
  *   node scripts/check-published.mjs          # or: pnpm check:published
  */
@@ -39,8 +46,9 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 
-const ATTEMPTS = 7;
-const WAIT_MS = 20_000;
+// 20 waits of 30s: ten minutes, about two and a half times 6.3.0's slowest.
+const ATTEMPTS = 21;
+const WAIT_MS = 30_000;
 
 function publishablePackages() {
   const result = spawnSync("pnpm", ["list", "--recursive", "--depth", "-1", "--json"], {
