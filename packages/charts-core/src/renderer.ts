@@ -1,0 +1,131 @@
+/**
+ * The mount every chart shares, whatever draws it.
+ *
+ * React, Svelte, Vue and Angular each render the chart's frame (caption,
+ * legend, table view) as their own markup, then hand the empty plot box to a
+ * mount once they are in the browser. From there charts-core owns everything
+ * drawn in it, so the plot is the same DOM in every library by construction,
+ * not by four mappings kept in step.
+ *
+ * What draws a kind is its renderer, one module per kind under `renderers/`.
+ * Nothing here names one: a page pays only for the renderers its charts pass
+ * in, so a page with one line chart never ships a Sankey. The smoke gate's
+ * core budgets hold that line.
+ */
+import { clearTextMeasurementCache } from "@unovis/ts/utils/text-measure";
+
+import { watchChartTheme } from "./theme.js";
+
+/** One drawn chart, as a renderer made it. */
+export interface ChartInstance<S> {
+  /** The structure it was built for: see `ChartRenderer.structureOf`. */
+  readonly structure: string;
+  /** Redraw in place with a spec of the same structure. */
+  update(spec: S): void;
+  destroy(): void;
+}
+
+/** How one kind of chart is drawn. */
+export interface ChartRenderer<S> {
+  /**
+   * The parts of a spec that decide which drawn components exist. A spec with
+   * the same structure updates in place, so data and colour changes animate; a
+   * new structure is drawn from scratch.
+   */
+  structureOf(spec: S): string;
+  create(element: HTMLElement, spec: S): ChartInstance<S>;
+}
+
+export interface MountedChart<S> {
+  /** Redraw with new props. Animates unless motion is reduced. */
+  update(spec: S): void;
+  destroy(): void;
+}
+
+/**
+ * Draw `spec` into `element`, which should be the frame's plot box, with
+ * `renderer`.
+ *
+ * Call it in the browser only: once a component has mounted, never during a
+ * server render. Unovis imports safely in Node, but it measures and draws
+ * against a real document.
+ */
+export function mountRenderer<S>(
+  element: HTMLElement,
+  spec: S,
+  renderer: ChartRenderer<S>,
+): MountedChart<S> {
+  let current: ChartInstance<S> | null = null;
+  let latest = spec;
+  let destroyed = false;
+  const start = () => {
+    if (!destroyed && !current) current = renderer.create(element, latest);
+  };
+  const faces = fontsToLoad(element);
+  if (faces) void faces.then(start);
+  else start();
+  // A theme that changes spacing, radius or type redraws the plot from scratch:
+  // its radii and paddings are numbers in Unovis' config, and its label widths
+  // were measured in the old type. Unovis' measurement cache is keyed by the
+  // classes inside the plot, not by the theme around it, so it is cleared
+  // first. A new font family is loaded before the redraw, as at mount.
+  const stopWatching = watchChartTheme(element, () => {
+    const redraw = () => {
+      if (destroyed || !current) return;
+      clearTextMeasurementCache();
+      current.destroy();
+      current = renderer.create(element, latest);
+    };
+    const pending = fontsToLoad(element);
+    if (pending) void pending.then(redraw);
+    else redraw();
+  });
+  return {
+    update(next) {
+      latest = next;
+      if (!current) return;
+      if (renderer.structureOf(next) !== current.structure) {
+        current.destroy();
+        current = renderer.create(element, next);
+      } else {
+        current.update(next);
+      }
+    },
+    destroy() {
+      destroyed = true;
+      stopWatching();
+      current?.destroy();
+      current = null;
+    },
+  };
+}
+
+/**
+ * The webfont faces a chart's text is drawn in, loaded before the first draw.
+ *
+ * Unovis sizes the axes' margins from label widths it measures, and caches the
+ * measurements. A webfont loads lazily, when text first asks for it, so at mount
+ * `document.fonts` can report everything loaded while the chart's own face has
+ * never been requested: the labels are measured in the fallback face, the real
+ * one arrives a moment later and draws wider, and the margin stays as measured.
+ * That shifted a stacked bar chart's plot by 6px from one run to the next.
+ * Asking for the faces first makes the measurement the real face's every time.
+ *
+ * Returns null when there is nothing to wait for: no font API (jsdom, old
+ * browsers) or every face already loaded, so a chart on a warm page draws in
+ * the same tick it mounts.
+ */
+function fontsToLoad(element: HTMLElement): Promise<unknown> | null {
+  const fonts = element.ownerDocument.fonts as FontFaceSet | undefined;
+  const view = element.ownerDocument.defaultView;
+  if (!fonts?.load || !view) return null;
+  const family = view.getComputedStyle(element).fontFamily;
+  if (!family) return null;
+  // The weights chart text uses: tick and legend labels, the readout's values,
+  // the donut's centre figure. The size only selects the face; any will do.
+  const wanted = ["400", "500", "600"].map((weight) => `${weight} 12px ${family}`);
+  if (fonts.status !== "loading" && wanted.every((font) => fonts.check(font))) return null;
+  return Promise.all(wanted.map((font) => fonts.load(font).catch(() => []))).then(
+    () => fonts.ready,
+  );
+}

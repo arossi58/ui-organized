@@ -32,6 +32,14 @@ After mount, the adapter hands the plot box to charts-core's
 there charts-core owns everything Unovis draws, so the plot is the same DOM in
 every library by construction. `frame.ts` documents the frame's class contract.
 
+What draws each kind is its **renderer**, one module per kind under
+`src/renderers/` (`{ structureOf(spec), create(element, spec) }`). The
+two-argument `mountChart` picks the renderer for line, area, bar, donut and
+sparkline itself; any other kind is drawn with `mountChart(element, spec,
+renderer)`, so its code is reached only from the component that uses it and a
+page with one line chart never ships the rest. The smoke gate's budgets hold
+that line.
+
 - **Colour follows the series, never its rank.** `resolveSeries` gives each
   series the slot of its position (or an explicit `color`); hiding one never
   repaints the others. Past fourteen series, the rest take `--color-chart-other`;
@@ -134,8 +142,8 @@ Other findings that shaped the code:
 
 - **Unovis' types don't resolve under `nodenext`**: its declaration files import
   their siblings without extensions, so its classes reach TypeScript without
-  inherited members. `mount.ts` describes the methods it calls in two small
-  local interfaces; nothing Unovis-typed is exported.
+  inherited members. `renderers/shared.ts` describes the methods the
+  renderers call in two small local interfaces; nothing Unovis-typed is exported.
 - **Dark mode**: Unovis switches palettes only on `html`/`body` markers. Our
   themes are `[data-theme]` blocks with a dark `:root`, so `vis.css` sets every
   `--vis-*` variable and its `--vis-dark-*` twin from semantic tokens on the
