@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-06T02:31:29.512Z",
+  "generatedAt": "2026-12-09T22:10:41.841Z",
   "components": [
     {
       "figmaComponentKey": "ea7e3d225fbee5d9eaaaa3e1807f6a03da31e693",
@@ -1622,6 +1622,18 @@
           "description": "The index column's header in the table view."
         },
         {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: the arrow keys move from one to the next, Home and End jump to the ends, Enter pins one and Escape clears it, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
           "name": "label",
           "type": "string",
           "required": true,
@@ -1709,8 +1721,8 @@
         }
       ],
       "usageSnippet": "<AreaChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:c044554575bbf682",
-      "lastSyncedAt": "2026-11-30T21:50:01.660Z",
+      "propSignatureHash": "sha256:69a278295d1ec29c",
+      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
       "status": "active"
     },
     {
@@ -1792,6 +1804,18 @@
           "type": "string",
           "required": false,
           "description": "The index column's header in the table view."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: the arrow keys move from one to the next, Home and End jump to the ends, Enter pins one and Escape clears it, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
         },
         {
           "name": "label",
@@ -1895,8 +1919,8 @@
         }
       ],
       "usageSnippet": "<BarChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:3b86379349606ea3",
-      "lastSyncedAt": "2026-11-30T21:50:01.660Z",
+      "propSignatureHash": "sha256:976bab65ec6104ea",
+      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
       "status": "active"
     },
     {
@@ -1979,6 +2003,18 @@
           "type": "string",
           "required": false,
           "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: the arrow keys move from one to the next, Home and End jump to the ends, Enter pins one and Escape clears it, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
         },
         {
           "name": "label",
@@ -2074,8 +2110,8 @@
         }
       ],
       "usageSnippet": "<DonutChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:56c7f9e4195fcc88",
-      "lastSyncedAt": "2026-11-30T21:50:01.660Z",
+      "propSignatureHash": "sha256:513ca7d58d37674a",
+      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
       "status": "active"
     },
     {
@@ -2166,6 +2202,18 @@
           "description": "The index column's header in the table view."
         },
         {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: the arrow keys move from one to the next, Home and End jump to the ends, Enter pins one and Escape clears it, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
           "name": "label",
           "type": "string",
           "required": true,
@@ -2253,8 +2301,8 @@
         }
       ],
       "usageSnippet": "<LineChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:c044554575bbf682",
-      "lastSyncedAt": "2026-11-30T21:50:01.660Z",
+      "propSignatureHash": "sha256:69a278295d1ec29c",
+      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
       "status": "active"
     },
     {

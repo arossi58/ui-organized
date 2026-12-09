@@ -55,4 +55,5 @@
   }}
   table={model.table}
   isEmpty={model.isEmpty}
+  readouts={model.readouts}
 />

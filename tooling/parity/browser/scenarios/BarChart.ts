@@ -37,6 +37,24 @@ const scenarios: BrowserScenario[] = [
     steps: [DRAWN],
     regions: ["#mount"],
   },
+  // A step from the keyboard draws at once, but the readout's place depends
+  // on layout, so the frame is compared, with the live region saying the step,
+  // and the readout only has to show wherever React's does.
+  {
+    component: "BarChart",
+    name: "the keyboard pins the last month",
+    props: XY,
+    steps: [
+      DRAWN,
+      { do: "focus", target: ".chart__focus" },
+      { do: "press", key: "End" },
+      { do: "press", key: "Enter" },
+      { do: "wait", target: ".chart__plot[data-pinned]" },
+    ],
+    regions: ["#mount"],
+    exclude: ".chart__plot",
+    visibilityMatches: [".chart-readout", ".chart__mark--active"],
+  },
 ];
 
 export default scenarios;

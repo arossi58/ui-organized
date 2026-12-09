@@ -21,7 +21,13 @@ import type { ChartFrameKind, ChartLegendShape, ChartView } from "./types.js";
  *     </ul>
  *     <button class="chart__view-toggle" aria-pressed="false">Table</button>
  *   </div>
- *   <div class="chart__plot" aria-hidden="true"></div>   ← mountChart draws here
+ *   <div class="chart__stage">
+ *     <div class="chart__plot" aria-hidden="true"></div>   ← mountChart draws here
+ *     <div class="chart__focus" tabindex="0" role="application"
+ *          aria-label="…" aria-describedby="…hint"></div>
+ *     <span id="…hint" hidden>Use the arrow keys…</span>
+ *     <div class="chart__live chart__sr" aria-live="polite" aria-atomic="true"></div>
+ *   </div>
  *   <div class="chart__table-wrap"><table class="chart__table">…</table></div>
  * </figure>
  * ```
@@ -29,6 +35,17 @@ import type { ChartFrameKind, ChartLegendShape, ChartView } from "./types.js";
  * The plot is `aria-hidden` and empty until mount. The caption names the
  * figure; the table, visually hidden until the toggle shows it, is what a
  * screen reader reads.
+ *
+ * The focus surface, its hint and the live region are there when the keyboard
+ * can step through the plot: `keyboard` is on (the default) and the plot has
+ * readouts to show. The surface lies over the plot without taking the pointer,
+ * so hovering still reaches the marks. It is a sibling of the plot, never
+ * inside it, because nothing focusable may sit in an `aria-hidden` subtree.
+ * It is an `application` because it takes every key it handles itself: a
+ * screen reader in browse mode would otherwise keep the arrow keys for reading
+ * the page. The hint is `hidden` and read only as the surface's description,
+ * so browse mode never reads it twice. mountChart finds all three from the
+ * plot box (`interaction/steps.ts`), so no adapter wires a key.
  */
 export const CHART_CLASS = {
   caption: "chart__caption",
@@ -41,7 +58,15 @@ export const CHART_CLASS = {
   legendItem: "chart__legend-item",
   legendLabel: "chart__legend-label",
   viewToggle: "chart__view-toggle",
+  /** Holds the plot and what lies over it: the focus surface and the live region. */
+  stage: "chart__stage",
   plot: "chart__plot",
+  /** Takes focus over the plot, so the keyboard can step through its readouts. */
+  focus: "chart__focus",
+  /** Says each step the keyboard takes, politely. Rendered empty. */
+  live: "chart__live",
+  /** On the bar group or slice a step picked out; set by charts-core. */
+  activeMark: "chart__mark--active",
   status: "chart__status",
   tableWrap: "chart__table-wrap",
   table: "chart__table",
@@ -61,6 +86,7 @@ export function chartKeyClass(shape: ChartLegendShape): string {
 export const CHART_TEXT = {
   legendLabel: "Series",
   tableToggleLabel: "Table",
+  keyboardHint: "Use the arrow keys to step through the values. Enter pins one, Escape clears it.",
 } as const;
 
 /** The root's `data-view`, which the stylesheet reads to show the plot or the table. */

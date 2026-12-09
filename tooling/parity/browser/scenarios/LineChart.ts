@@ -47,6 +47,24 @@ const scenarios: BrowserScenario[] = [
     regions: ["#mount"],
     exclude: ".chart__plot",
   },
+  // A step from the keyboard draws at once, but the readout's place depends
+  // on layout, so the frame is compared, with the live region saying the step,
+  // and the readout only has to show wherever React's does.
+  {
+    component: "LineChart",
+    name: "the keyboard steps to a month",
+    props: XY,
+    steps: [
+      DRAWN,
+      { do: "focus", target: ".chart__focus" },
+      { do: "press", key: "ArrowRight" },
+      { do: "press", key: "ArrowRight" },
+      { do: "wait", target: ".chart__plot[data-active]" },
+    ],
+    regions: ["#mount"],
+    exclude: ".chart__plot",
+    visibilityMatches: [".chart-readout"],
+  },
 ];
 
 export default scenarios;

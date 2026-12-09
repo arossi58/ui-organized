@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-06T02:31:29.512Z",
+  "generatedAt": "2026-12-09T22:10:41.841Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -88,6 +88,20 @@
           "required": false
         },
         {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.keyboardHint",
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
           "name": "label",
           "type": "string",
           "required": true,
@@ -163,8 +177,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioDonutChart] -->",
-      "propSignatureHash": "sha256:47658a54f6f84d49",
-      "lastSyncedAt": "2026-11-30T23:54:48.773Z",
+      "propSignatureHash": "sha256:3c6aa26b019f3c86",
+      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -319,6 +333,20 @@
           "required": false
         },
         {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.keyboardHint",
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
           "name": "label",
           "type": "string",
           "required": true,
@@ -388,8 +416,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioAreaChart] -->",
-      "propSignatureHash": "sha256:6b1df9d6a931aa55",
-      "lastSyncedAt": "2026-11-30T23:54:48.773Z",
+      "propSignatureHash": "sha256:be7e738755983ca9",
+      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -466,6 +494,20 @@
           "name": "indexLabel",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.keyboardHint",
+          "description": "What a screen reader says the keys do when the plot takes focus."
         },
         {
           "name": "label",
@@ -547,8 +589,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioBarChart] -->",
-      "propSignatureHash": "sha256:7f44822890b05441",
-      "lastSyncedAt": "2026-11-30T23:54:48.773Z",
+      "propSignatureHash": "sha256:4b0c65db5f07f2c9",
+      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -632,6 +674,20 @@
           "required": false
         },
         {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.keyboardHint",
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
           "name": "label",
           "type": "string",
           "required": true,
@@ -701,8 +757,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioLineChart] -->",
-      "propSignatureHash": "sha256:6b1df9d6a931aa55",
-      "lastSyncedAt": "2026-11-30T23:54:48.773Z",
+      "propSignatureHash": "sha256:be7e738755983ca9",
+      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",

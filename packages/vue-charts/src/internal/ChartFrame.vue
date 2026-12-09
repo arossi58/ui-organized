@@ -1,6 +1,6 @@
 <!-- The frame every chart shares, the same tree React's ChartFrame renders (charts-core's frame.ts documents it). The parity gate holds the two to it. -->
 <script setup lang="ts">
-import { toRef } from "vue";
+import { toRef, useId } from "vue";
 import { EmptyState, Skeleton } from "@ui-organized/vue";
 import {
   CHART_CLASS,
@@ -28,10 +28,13 @@ const props = withDefaults(
     view: ChartView;
     tableToggle?: boolean;
     tableToggleLabel?: string;
+    keyboard?: boolean;
+    keyboardHint?: string;
     loading?: boolean;
     legendItems: ChartLegendItem[] | null;
     table: ChartTableModel;
     isEmpty: boolean;
+    readouts: boolean;
   }>(),
   {
     description: undefined,
@@ -39,6 +42,8 @@ const props = withDefaults(
     legendLabel: CHART_TEXT.legendLabel,
     tableToggle: true,
     tableToggleLabel: CHART_TEXT.tableToggleLabel,
+    keyboard: true,
+    keyboardHint: CHART_TEXT.keyboardHint,
     loading: false,
   },
 );
@@ -47,6 +52,8 @@ defineSlots<{ description?: () => unknown; empty?: () => unknown }>();
 
 // Bound to the plot box below by name; charts-core draws into it after mount.
 const plotEl = usePlot(toRef(props, "spec"), props.renderer);
+// React uses useId(); this is Vue's equivalent.
+const hintId = `${useId()}hint`;
 </script>
 
 <template>
@@ -102,7 +109,24 @@ const plotEl = usePlot(toRef(props, "spec"), props.renderer);
     <div v-else-if="props.isEmpty" :class="CHART_CLASS.status">
       <slot name="empty"><EmptyState size="sm" title="No data" /></slot>
     </div>
-    <div ref="plotEl" :class="CHART_CLASS.plot" aria-hidden="true" />
+    <div :class="CHART_CLASS.stage">
+      <div ref="plotEl" :class="CHART_CLASS.plot" aria-hidden="true" />
+      <template v-if="props.keyboard && props.readouts">
+        <div
+          :class="CHART_CLASS.focus"
+          tabindex="0"
+          role="application"
+          :aria-label="props.label"
+          :aria-describedby="hintId"
+        />
+        <span :id="hintId" hidden>{{ props.keyboardHint }}</span>
+        <div
+          :class="`${CHART_CLASS.live} ${CHART_CLASS.srOnly}`"
+          aria-live="polite"
+          aria-atomic="true"
+        />
+      </template>
+    </div>
     <div :class="CHART_CLASS.tableWrap">
       <table :class="CHART_CLASS.table">
         <caption :class="CHART_CLASS.srOnly">

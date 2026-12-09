@@ -1,0 +1,164 @@
+/**
+ * Stepping through a chart from the keyboard, and pinning a readout.
+ *
+ * The frame puts a focus surface over the plot (frame.ts). Once it has focus:
+ *
+ * - the arrow keys step through the plot's readouts in table order, right and
+ *   down to the next, left and up to the one before; Home and End jump to the
+ *   ends. The first arrow starts at whichever end it points from;
+ * - Enter pins the readout shown, or the first one, and Enter again unpins it;
+ * - Escape clears whatever is shown.
+ *
+ * Each step is said in the frame's live region. A click on a mark pins its
+ * readout too, and moves focus to the surface so the keys carry on from there.
+ *
+ * A pinned readout holds whatever the pointer does: it stays when the pointer
+ * leaves, so its text can be selected, and a click on the plot, Escape or a
+ * press anywhere outside the chart lets it go. An unpinned one gives way to
+ * the pointer: moving over the plot hands it back to hover. Leaving the
+ * surface clears an unpinned readout and keeps a pinned one.
+ *
+ * Everything is found from the plot box: the stage around it, the surface and
+ * the live region inside the stage. Events are delegated to the stage, so a
+ * surface an adapter adds or drops later, when `keyboard` changes, needs no
+ * wiring. A plot with no stage around it (a sparkline) is left alone.
+ */
+import { CHART_CLASS } from "../frame.js";
+import type { ChartInteraction } from "../renderer.js";
+
+export interface ChartSteps {
+  /** Show again what was shown, after the plot redrew for a new spec or theme. */
+  refresh(): void;
+  destroy(): void;
+}
+
+const NEXT = new Set(["ArrowRight", "ArrowDown"]);
+const PREVIOUS = new Set(["ArrowLeft", "ArrowUp"]);
+const NONE: ChartSteps = { refresh() {}, destroy() {} };
+
+export function bindSteps(
+  plot: HTMLElement,
+  interaction: () => ChartInteraction | undefined,
+): ChartSteps {
+  const stage = plot.closest<HTMLElement>(`.${CHART_CLASS.stage}`);
+  if (!stage) return NONE;
+  const doc = plot.ownerDocument;
+  let active: number | undefined;
+  let pinned = false;
+
+  const isSurface = (target: EventTarget | null) =>
+    target instanceof Element && target.classList.contains(CHART_CLASS.focus);
+
+  const announce = (text: string) => {
+    const live = stage.querySelector(`.${CHART_CLASS.live}`);
+    if (live) live.textContent = text;
+  };
+
+  // The plot says what it shows, for the stylesheet: a pinned readout takes
+  // the pointer, so its text can be selected.
+  const reflect = () => {
+    plot.toggleAttribute("data-active", active !== undefined);
+    plot.toggleAttribute("data-pinned", pinned);
+  };
+
+  const show = (i: number, say: boolean) => {
+    const target = interaction();
+    if (!target?.count) return release();
+    active = Math.max(0, Math.min(i, target.count - 1));
+    const text = target.show(active);
+    if (say) announce(text);
+    reflect();
+  };
+
+  const pin = (on: boolean) => {
+    if (pinned === on) return;
+    pinned = on;
+    if (on) {
+      doc.addEventListener("pointerdown", onOutside, true);
+      doc.addEventListener("keydown", onEscape);
+    } else {
+      doc.removeEventListener("pointerdown", onOutside, true);
+      doc.removeEventListener("keydown", onEscape);
+    }
+    reflect();
+  };
+
+  function release() {
+    if (active !== undefined) interaction()?.clear();
+    active = undefined;
+    announce("");
+    pin(false);
+    reflect();
+  }
+
+  function onOutside(event: Event) {
+    if (!stage!.contains(event.target as Node)) release();
+  }
+
+  function onEscape(event: KeyboardEvent) {
+    // The surface handles its own Escape; this one is for a pin made by a click
+    // while focus was elsewhere.
+    if (event.key === "Escape" && !isSurface(event.target)) release();
+  }
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (!isSurface(event.target)) return;
+    const target = interaction();
+    if (!target?.count) return;
+    const last = target.count - 1;
+    if (NEXT.has(event.key)) show(active === undefined ? 0 : active + 1, true);
+    else if (PREVIOUS.has(event.key)) show(active === undefined ? last : active - 1, true);
+    else if (event.key === "Home") show(0, true);
+    else if (event.key === "End") show(last, true);
+    else if (event.key === "Enter") {
+      if (active === undefined) show(0, true);
+      pin(!pinned);
+    } else if (event.key === "Escape") {
+      // Nothing shown: the key is not ours, and a dialog around the chart may want it.
+      if (active === undefined) return;
+      release();
+      event.stopPropagation();
+    } else return;
+    event.preventDefault();
+  };
+
+  const onFocusOut = (event: FocusEvent) => {
+    if (isSurface(event.target) && !pinned) release();
+  };
+
+  const onPointerMove = () => {
+    if (active !== undefined && !pinned) release();
+  };
+
+  const onClick = (event: MouseEvent) => {
+    // Inside a pinned readout, a click is selecting its text.
+    if (event.target instanceof Element && event.target.closest(".chart-readout")) return;
+    if (pinned) return release();
+    const step = interaction()?.stepAt(event.target);
+    if (step === undefined) return;
+    show(step, false);
+    pin(true);
+    stage.querySelector<HTMLElement>(`.${CHART_CLASS.focus}`)?.focus({ preventScroll: true });
+  };
+
+  stage.addEventListener("keydown", onKeyDown);
+  stage.addEventListener("focusout", onFocusOut);
+  plot.addEventListener("pointermove", onPointerMove);
+  plot.addEventListener("click", onClick);
+
+  return {
+    refresh() {
+      if (active === undefined) return;
+      const target = interaction();
+      if (!target || active >= target.count) return release();
+      target.show(active);
+    },
+    destroy() {
+      pin(false);
+      stage.removeEventListener("keydown", onKeyDown);
+      stage.removeEventListener("focusout", onFocusOut);
+      plot.removeEventListener("pointermove", onPointerMove);
+      plot.removeEventListener("click", onClick);
+    },
+  };
+}

@@ -62,6 +62,8 @@ const input = computed<XYChartInput>(() => ({
     :default-view="props.defaultView"
     :table-toggle="props.tableToggle"
     :table-toggle-label="props.tableToggleLabel"
+    :keyboard="props.keyboard"
+    :keyboard-hint="props.keyboardHint"
     :loading="props.loading"
     :hidden-series="props.hiddenSeries"
     :default-hidden-series="props.defaultHiddenSeries"

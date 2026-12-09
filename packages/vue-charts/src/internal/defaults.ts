@@ -16,6 +16,7 @@ export const FRAME_DEFAULTS = {
   view: undefined,
   defaultView: "chart",
   tableToggle: true,
+  keyboard: true,
   loading: false,
   tooltip: undefined,
   height: CHART_HEIGHT,

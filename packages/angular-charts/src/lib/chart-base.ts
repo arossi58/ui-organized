@@ -29,6 +29,7 @@ import {
   type ChartView,
   type MountedChart,
 } from "@ui-organized/charts-core";
+import { nextMachineId } from "@ui-organized/angular";
 
 /** Marks the content shown in the plot's place when `data` is empty. */
 @Directive({ selector: "[uioChartEmpty]", standalone: true })
@@ -86,7 +87,20 @@ export const CHART_FRAME_TEMPLATE = `
       <ng-content select="[uioChartEmpty]"><div uioEmptyState size="sm" [title]="'No data'"></div></ng-content>
     </div>
   }
-  <div #plot class="chart__plot" aria-hidden="true"></div>
+  <div class="chart__stage">
+    <div #plot class="chart__plot" aria-hidden="true"></div>
+    @if (focusable()) {
+      <div
+        class="chart__focus"
+        tabindex="0"
+        role="application"
+        [attr.aria-label]="label()"
+        [attr.aria-describedby]="hintId"
+      ></div>
+      <span [id]="hintId" hidden>{{ keyboardHint() }}</span>
+      <div class="chart__live chart__sr" aria-live="polite" aria-atomic="true"></div>
+    }
+  </div>
   <div class="chart__table-wrap">
     <table class="chart__table">
       <caption class="chart__sr">{{ label() }}</caption>
@@ -138,6 +152,14 @@ export abstract class UioChartBase {
   readonly defaultView = input<ChartView>("chart");
   readonly tableToggle = input(true, { transform: booleanAttribute });
   readonly tableToggleLabel = input<string>(CHART_TEXT.tableToggleLabel);
+  /**
+   * Make the plot a tab stop whose readouts the keyboard steps through: arrows,
+   * Home and End move, Enter pins, Escape clears, and each step is announced.
+   * Off, or with `tooltip` off, the plot takes no focus. Default true.
+   */
+  readonly keyboard = input(true, { transform: booleanAttribute });
+  /** What a screen reader says the keys do when the plot takes focus. Default: an English sentence. */
+  readonly keyboardHint = input<string>(CHART_TEXT.keyboardHint);
   readonly loading = input(false, { transform: booleanAttribute });
   readonly valueFormat = input<ChartValueFormat | undefined>(undefined);
   readonly locale = input<string | undefined>(undefined);
@@ -156,6 +178,9 @@ export abstract class UioChartBase {
   protected readonly legendItems = computed(() => this.model().legendItems);
   protected readonly table = computed(() => this.model().table);
   protected readonly isEmpty = computed(() => this.model().isEmpty);
+  protected readonly focusable = computed(() => this.keyboard() && this.model().readouts);
+  // React uses useId() here; this is Angular's equivalent.
+  protected readonly hintId = `chart:${nextMachineId()}:hint`;
   protected readonly shownView = computed(() => this.view() ?? this.defaultView());
   protected readonly rootClass = computed(() => chartRootClass(this.kind));
   protected readonly captionClass = computed(() =>

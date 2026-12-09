@@ -32,6 +32,8 @@ export interface ChartSpecBase {
  */
 export interface UnovisPart {
   setConfig(config: never): void;
+  /** Draw again with the scales the container last gave it. */
+  render(duration?: number): void;
   destroy(): void;
 }
 export interface UnovisContainer {

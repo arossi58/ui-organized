@@ -50,6 +50,12 @@
   justify-content: flex-end;
 }
 
+/* The plot and what lies over it: the focus surface and the live region. */
+.chart__stage {
+  position: relative;
+  min-width: 0;
+}
+
 /* The box Unovis draws into. It has its height before mount, so the page does
    not move when the chart appears. */
 .chart__plot {
@@ -58,10 +64,28 @@
   height: var(--chart-height);
 }
 
-.chart[data-view="table"] .chart__plot,
+.chart[data-view="table"] .chart__stage,
 .chart[data-view="table"] .chart__status,
-.chart:has(> .chart__status) .chart__plot {
+.chart:has(> .chart__status) .chart__stage {
   display: none;
+}
+
+/* Lies over the plot for the keyboard and lets the pointer through to the
+   marks. It shows only its focus ring. */
+.chart__focus {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--border-radius-02);
+  pointer-events: none;
+}
+
+.chart__focus:focus {
+  outline: none;
+}
+
+.chart__focus:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
 }
 
 /* Reloading keeps the frame: the chart already drawn stays, dimmed, while new

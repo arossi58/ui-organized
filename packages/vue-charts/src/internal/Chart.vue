@@ -28,6 +28,8 @@ const props = withDefaults(
     defaultView?: ChartView;
     tableToggle?: boolean;
     tableToggleLabel?: string;
+    keyboard?: boolean;
+    keyboardHint?: string;
     loading?: boolean;
     hiddenSeries?: readonly string[];
     defaultHiddenSeries?: readonly string[];
@@ -40,6 +42,8 @@ const props = withDefaults(
     defaultView: "chart",
     tableToggle: true,
     tableToggleLabel: CHART_TEXT.tableToggleLabel,
+    keyboard: true,
+    keyboardHint: CHART_TEXT.keyboardHint,
     loading: false,
     hiddenSeries: undefined,
     defaultHiddenSeries: () => [],
@@ -83,10 +87,13 @@ function toggle(key: string) {
     :view="view"
     :table-toggle="props.tableToggle"
     :table-toggle-label="props.tableToggleLabel"
+    :keyboard="props.keyboard"
+    :keyboard-hint="props.keyboardHint"
     :loading="props.loading"
     :legend-items="model.legendItems"
     :table="model.table"
     :is-empty="model.isEmpty"
+    :readouts="model.readouts"
     @view-change="setView"
     @legend-toggle="toggle"
   >
