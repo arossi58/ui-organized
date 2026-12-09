@@ -100,8 +100,7 @@ const meta: Meta<typeof Prose> = {
     layout: "fullscreen",
     docs: {
       description: {
-        component:
-          "Type for rich text, such as an article's body from Markdown or a CMS: headings, paragraphs, lists, quotes, code, rules, tables and figures. It isn't a section: put it in one, ideally of width `sm`, so lines stay short enough to read. It styles only those elements as its direct children, so a component placed among them keeps its own look, and only links, code and images with no class of their own. `md` sets the text in body-medium and `lg` in body-large.",
+        component: "Styles rich text, such as an article body from Markdown or a CMS.",
       },
     },
   },

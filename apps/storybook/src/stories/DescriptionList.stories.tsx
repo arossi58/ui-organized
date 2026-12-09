@@ -16,8 +16,7 @@ const meta: Meta<typeof DescriptionList> = {
     layout: "padded",
     docs: {
       description: {
-        component:
-          "Terms and their details, such as a record's fields. Every term lines up in one column, however long its neighbours are.",
+        component: "Terms and their details, such as a record's fields.",
       },
     },
   },

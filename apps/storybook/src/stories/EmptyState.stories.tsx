@@ -10,8 +10,7 @@ const meta: Meta<typeof EmptyState> = {
     layout: "padded",
     docs: {
       description: {
-        component:
-          "What to show where content would be but isn't: a title, a sentence on why, and the action that fills it.",
+        component: "What to show where there's no content yet, with the action that adds it.",
       },
     },
   },

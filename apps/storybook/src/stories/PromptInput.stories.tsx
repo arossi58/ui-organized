@@ -19,8 +19,7 @@ const meta: Meta<typeof PromptInput> = {
     layout: "padded",
     docs: {
       description: {
-        component:
-          "A composer for a chat. The text field grows with what's typed, up to `maxRows` lines; Enter sends and Shift+Enter adds a line. While a reply is on its way (`status` `submitted` or `streaming`) the send button is Stop. Attachments sit above the text and tools beside the button.",
+        component: "The box for writing and sending a chat message.",
       },
     },
   },

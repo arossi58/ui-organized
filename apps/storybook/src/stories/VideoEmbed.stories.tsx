@@ -16,8 +16,7 @@ const meta: Meta<typeof VideoEmbed> = {
     layout: "padded",
     docs: {
       description: {
-        component:
-          "A video behind a poster. Nothing loads until play is pressed; `lightbox` plays it in a dialog, and `background` is a muted decorative loop.",
+        component: "A video behind a poster image that loads only when played.",
       },
     },
   },

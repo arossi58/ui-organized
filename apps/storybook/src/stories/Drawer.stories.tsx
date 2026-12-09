@@ -17,8 +17,7 @@ const meta: Meta<typeof Drawer> = {
     layout: "centered",
     docs: {
       description: {
-        component:
-          "A panel along the bottom edge, dismissed by swiping it down, by Escape, by the backdrop or by its close button. Drag the grabber, or the content once it moves clearly downward.",
+        component: "A panel that slides up from the bottom of the screen and swipes down to close.",
       },
     },
   },

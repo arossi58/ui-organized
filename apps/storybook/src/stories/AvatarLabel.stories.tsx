@@ -9,7 +9,7 @@ const meta: Meta<typeof AvatarLabel> = {
     layout: "padded",
     docs: {
       description: {
-        component: "An avatar with a name and a line of supporting text beside it.",
+        component: "An avatar with a name and a line of supporting text.",
       },
     },
   },

@@ -62,8 +62,7 @@ const meta: Meta<typeof LogoCloud> = {
     layout: "fullscreen",
     docs: {
       description: {
-        component:
-          "The names a product is known by: a row of logos under, or beside, a line that says who they are. `grid` sets them in equal cells that wrap; `marquee` scrolls them in one row and pauses on hover or focus. Each logo is a picture named by its `name`, and in a grid a logo with an `href` is a link.",
+        component: "The logos of a product's customers or partners, in a grid or a scrolling row.",
       },
     },
   },

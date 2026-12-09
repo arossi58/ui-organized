@@ -89,8 +89,7 @@ const meta: Meta<typeof HeaderNav> = {
     layout: "fullscreen",
     docs: {
       description: {
-        component:
-          "The bar across the top of a page: the brand, the site's links and the actions. Where the bar is wide enough the links are a NavigationMenu, each group a panel of links; where it isn't, they fold behind a menu button into a Sheet, each group an accordion section. Both are a nav named \"Main\", and only one is shown at a time.",
+        component: "The bar across the top of a site, with the brand, the links and the actions.",
       },
     },
   },

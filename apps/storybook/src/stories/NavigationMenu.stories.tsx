@@ -9,8 +9,7 @@ const meta: Meta<typeof NavigationMenu> = {
     layout: "padded",
     docs: {
       description: {
-        component:
-          "A site's top navigation: triggers that each open a panel of links, and links that go straight to a page. A panel opens on hover or on a click; arrow keys move along the bar and down into an open panel.",
+        component: "A site's top navigation, with links and menus that open panels of links.",
       },
     },
   },

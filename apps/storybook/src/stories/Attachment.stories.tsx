@@ -9,8 +9,7 @@ const meta: Meta<typeof Attachment> = {
     layout: "padded",
     docs: {
       description: {
-        component:
-          "A file as a row or a chip: its name and size, a progress bar while it uploads, and its error with a retry once it fails.",
+        component: "A file as a row or a chip, with its size, upload progress and any error.",
       },
     },
   },

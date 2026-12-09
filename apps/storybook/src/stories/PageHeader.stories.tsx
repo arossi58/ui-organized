@@ -22,7 +22,7 @@ const meta: Meta<typeof PageHeader> = {
     docs: {
       description: {
         component:
-          "The top of a page: a breadcrumb trail, the title and description, the page's actions, and an optional row of tabs. SectionHeader and SectionFooter are the same pattern one level down.",
+          "The top of an app page, with its title, actions and optional breadcrumbs and tabs.",
       },
     },
   },

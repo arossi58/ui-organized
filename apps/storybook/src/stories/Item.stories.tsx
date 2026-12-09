@@ -10,8 +10,7 @@ const meta: Meta<typeof Item> = {
     layout: "padded",
     docs: {
       description: {
-        component:
-          "A row: media, a title with a line of description, and actions at the end. With a link, the whole row follows it and the actions stay their own controls. `ItemGroup` lists rows together.",
+        component: "A row with media, a title, a description and actions.",
       },
     },
   },

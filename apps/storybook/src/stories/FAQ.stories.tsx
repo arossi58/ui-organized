@@ -42,8 +42,7 @@ const meta: Meta<typeof FAQ> = {
     layout: "fullscreen",
     docs: {
       description: {
-        component:
-          "A heading over a list of questions, each opening on its answer. `stacked` centres the heading over the questions at a reading width; `split` puts the heading, and any actions, beside them once the section is 45rem wide. Each question is a level 3 heading under the section's level 2.",
+        component: "A list of questions that each open to show their answer.",
       },
     },
   },

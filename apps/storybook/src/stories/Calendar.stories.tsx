@@ -24,8 +24,7 @@ const meta: Meta<typeof Calendar> = {
     layout: "padded",
     docs: {
       description: {
-        component:
-          "A month grid on its own, for one day or a range, with optional presets and a footer. Values are ISO `YYYY-MM-DD` strings.",
+        component: "A month grid on its own, for picking a day or a range.",
       },
     },
   },
