@@ -5,6 +5,7 @@ import {
   CHART_TEXT,
   chartKeyClass,
   chartRootClass,
+  type ChartFrameKind,
   type ChartLegendItem,
   type ChartTableModel,
   type ChartView,
@@ -15,7 +16,7 @@ interface FrameProps extends Omit<
   ChartFrameProps,
   "defaultView" | "onViewChange" | "valueFormat" | "locale" | "tooltip"
 > {
-  kind: "line" | "area" | "bar" | "donut";
+  kind: ChartFrameKind;
   view: ChartView;
   onViewChange: (view: ChartView) => void;
   /** Legend entries, or null for no legend. */

@@ -1,16 +1,16 @@
 import type { DonutCategory, ResolvedSeries } from "./series.js";
-import type { ChartKind } from "./types.js";
+import type { ChartKind, ChartLegendShape } from "./types.js";
 
 /**
  * One legend entry. The key mirrors the mark: a short line for a line or an
- * area's edge, a square for a bar or a donut slice, so the legend reads as the
- * chart does.
+ * area's edge, a square for a bar or a donut slice, a dot for a point, so the
+ * legend reads as the chart does.
  */
 export interface ChartLegendItem {
   key: string;
   label: string;
   colorVar: string;
-  shape: "line" | "rect";
+  shape: ChartLegendShape;
   hidden: boolean;
   /** True for the one visible entry left, which a click will not hide. */
   locked: boolean;
@@ -28,11 +28,17 @@ export function showLegend(legend: boolean | "auto" | undefined, count: number):
   return count >= 2;
 }
 
+/** Each kind's legend key. A kind not listed here is keyed with a line. */
+const KEY_SHAPE: Partial<Record<ChartKind, ChartLegendShape>> = {
+  bar: "rect",
+  donut: "rect",
+};
+
 export function legendItems(
   entries: readonly (ResolvedSeries | DonutCategory)[],
   kind: ChartKind,
 ): ChartLegendItem[] {
-  const shape = kind === "bar" || kind === "donut" ? "rect" : "line";
+  const shape = KEY_SHAPE[kind] ?? "line";
   const visible = entries.filter((e) => !e.hidden).length;
   return entries.map((e) => ({
     key: e.key,

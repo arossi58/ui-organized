@@ -3,15 +3,17 @@
   import {
     CHART_HEIGHT,
     xyChartModel,
+    xyRenderer,
     type ChartBarLayout,
     type ChartCurve,
     type ChartOrientation,
+    type XYChartSpec,
   } from "@ui-organized/charts-core";
   import type { XYChartProps } from "../types.js";
   import Chart from "./Chart.svelte";
 
   interface Props extends XYChartProps {
-    kind: "line" | "area" | "bar";
+    kind: XYChartSpec["kind"];
     curve?: ChartCurve;
     layout?: ChartBarLayout;
     orientation?: ChartOrientation;
@@ -59,4 +61,4 @@
   });
 </script>
 
-<Chart {...rest} bind:hiddenSeries bind:view {kind} build={xyChartModel} {input} />
+<Chart {...rest} bind:hiddenSeries bind:view {kind} build={xyChartModel} renderer={xyRenderer} {input} />

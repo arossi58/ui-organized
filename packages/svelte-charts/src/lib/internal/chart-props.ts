@@ -1,4 +1,9 @@
-import type { ChartModelBuilder, ChartView } from "@ui-organized/charts-core";
+import type {
+  ChartFrameKind,
+  ChartModelBuilder,
+  ChartRenderer,
+  ChartView,
+} from "@ui-organized/charts-core";
 import type { ChartFrameProps } from "../types.js";
 
 /**
@@ -17,9 +22,11 @@ export interface ChartProps<I, S> extends Omit<
   | "defaultView"
   | "onViewChange"
 > {
-  kind: "line" | "area" | "bar" | "donut";
+  kind: ChartFrameKind;
   /** charts-core's model for this kind. */
   build: ChartModelBuilder<I, S>;
+  /** charts-core's renderer for this kind, which draws the model's spec. */
+  renderer: ChartRenderer<S>;
   /** The props the model reads, named as the component names them. */
   input: I;
   hiddenSeries?: readonly string[];

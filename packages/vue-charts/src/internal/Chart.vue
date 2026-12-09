@@ -1,10 +1,11 @@
 <!-- Every framed chart: the state it holds (hidden series, chart or table view), its model and its frame. React's internal Chart is the twin. -->
-<script setup lang="ts" generic="I, S extends ChartSpec">
+<script setup lang="ts" generic="I, S">
 import { computed } from "vue";
 import {
   CHART_TEXT,
+  type ChartFrameKind,
   type ChartModelBuilder,
-  type ChartSpec,
+  type ChartRenderer,
   type ChartView,
 } from "@ui-organized/charts-core";
 import ChartFrame from "./ChartFrame.vue";
@@ -12,9 +13,11 @@ import { useControlled } from "./useControlled.js";
 
 const props = withDefaults(
   defineProps<{
-    kind: "line" | "area" | "bar" | "donut";
+    kind: ChartFrameKind;
     /** charts-core's model for this kind. */
     build: ChartModelBuilder<I, S>;
+    /** charts-core's renderer for this kind, which draws the model's spec. */
+    renderer: ChartRenderer<S>;
     /** The props the model reads, named as the component names them. */
     input: I;
     label: string;
@@ -71,6 +74,7 @@ function toggle(key: string) {
   <ChartFrame
     :kind="props.kind"
     :spec="model.spec"
+    :renderer="props.renderer"
     :label="props.label"
     :description="props.description"
     :caption-visible="props.captionVisible"

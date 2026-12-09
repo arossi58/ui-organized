@@ -3,18 +3,20 @@
 import { computed } from "vue";
 import {
   xyChartModel,
+  xyRenderer,
   type ChartBarLayout,
   type ChartCurve,
   type ChartOrientation,
   type ChartView,
   type XYChartInput,
+  type XYChartSpec,
 } from "@ui-organized/charts-core";
 import type { XYChartProps } from "../types.js";
 import Chart from "./Chart.vue";
 import { XY_DEFAULTS } from "./defaults.js";
 
 interface Props extends XYChartProps {
-  kind: "line" | "area" | "bar";
+  kind: XYChartSpec["kind"];
   curve?: ChartCurve;
   layout?: ChartBarLayout;
   orientation?: ChartOrientation;
@@ -50,6 +52,7 @@ const input = computed<XYChartInput>(() => ({
   <Chart
     :kind="props.kind"
     :build="xyChartModel"
+    :renderer="xyRenderer"
     :input="input"
     :label="props.label"
     :description="props.description"

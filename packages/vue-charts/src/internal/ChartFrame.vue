@@ -7,8 +7,9 @@ import {
   CHART_TEXT,
   chartKeyClass,
   chartRootClass,
+  type ChartFrameKind,
   type ChartLegendItem,
-  type ChartSpec,
+  type ChartRenderer,
   type ChartTableModel,
   type ChartView,
 } from "@ui-organized/charts-core";
@@ -16,8 +17,9 @@ import { usePlot } from "./usePlot.js";
 
 const props = withDefaults(
   defineProps<{
-    kind: "line" | "area" | "bar" | "donut";
-    spec: ChartSpec;
+    kind: ChartFrameKind;
+    spec: unknown;
+    renderer: ChartRenderer<unknown>;
     label: string;
     description?: string;
     captionVisible?: boolean;
@@ -44,7 +46,7 @@ const emit = defineEmits<{ viewChange: [view: ChartView]; legendToggle: [key: st
 defineSlots<{ description?: () => unknown; empty?: () => unknown }>();
 
 // Bound to the plot box below by name; charts-core draws into it after mount.
-const plotEl = usePlot(toRef(props, "spec"));
+const plotEl = usePlot(toRef(props, "spec"), props.renderer);
 </script>
 
 <template>

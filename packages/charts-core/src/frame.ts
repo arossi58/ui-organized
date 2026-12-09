@@ -1,4 +1,4 @@
-import type { ChartKind, ChartView } from "./types.js";
+import type { ChartFrameKind, ChartLegendShape, ChartView } from "./types.js";
 
 /**
  * The frame every chart renders around its plot, as a class contract.
@@ -49,11 +49,11 @@ export const CHART_CLASS = {
   sparklinePlot: "sparkline__plot",
 } as const;
 
-export function chartRootClass(kind: Exclude<ChartKind, "sparkline">): string {
+export function chartRootClass(kind: ChartFrameKind): string {
   return `chart chart--${kind}`;
 }
 
-export function chartKeyClass(shape: "line" | "rect"): string {
+export function chartKeyClass(shape: ChartLegendShape): string {
   return `chart__key chart__key--${shape}`;
 }
 

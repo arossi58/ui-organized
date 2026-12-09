@@ -54,6 +54,14 @@ export interface ChartSeries {
 export type ChartIndexType = "category" | "number" | "date";
 
 export type ChartKind = "line" | "area" | "bar" | "donut" | "sparkline";
+/**
+ * The kinds drawn inside a frame (caption, legend, table view): every kind but
+ * the sparkline, which is an image on its own. A new kind joins `ChartKind`
+ * and every adapter's frame takes it.
+ */
+export type ChartFrameKind = Exclude<ChartKind, "sparkline">;
+/** A legend key's shape, mirroring the mark: a line, a square, or a dot for point marks. */
+export type ChartLegendShape = "line" | "rect" | "point";
 export type ChartView = "chart" | "table";
 export type ChartCurve = "linear" | "monotone" | "step";
 export type ChartBarLayout = "grouped" | "stacked";

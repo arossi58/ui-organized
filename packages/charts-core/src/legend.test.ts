@@ -26,5 +26,7 @@ describe("legendItems", () => {
       ["line", true, false],
     ]);
     expect(legendItems(series, "bar")[0]!.shape).toBe("rect");
+    expect(legendItems(series, "donut")[0]!.shape).toBe("rect");
+    expect(legendItems(series, "area")[0]!.shape).toBe("line");
   });
 });

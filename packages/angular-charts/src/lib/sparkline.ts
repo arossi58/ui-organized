@@ -2,6 +2,7 @@ import { Component, ElementRef, computed, input, numberAttribute, viewChild } fr
 import {
   SPARKLINE_HEIGHT,
   sparklineModel,
+  sparklineRenderer,
   type ChartDatum,
   type ChartSparklineVariant,
   type ChartValueFormat,
@@ -57,6 +58,10 @@ export class UioSparkline {
   private readonly plot = viewChild.required<ElementRef<HTMLElement>>("plot");
 
   constructor() {
-    mountPlot(this.plot, () => this.model().spec);
+    mountPlot(
+      this.plot,
+      () => this.model().spec,
+      () => sparklineRenderer,
+    );
   }
 }
