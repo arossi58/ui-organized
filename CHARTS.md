@@ -40,6 +40,17 @@ renderer)`, so its code is reached only from the component that uses it and a
 page with one line chart never ships the rest. The smoke gate's budgets hold
 that line.
 
+What a framed chart shows is its **model**, one pure function per kind under
+`src/models/` (`xyChartModel`, `donutChartModel`, `sparklineModel`). Given the
+component's props and the hidden series, it returns the spec, the table, the
+legend entries, the empty state and what a legend click hides next. Each
+adapter's internal `Chart` holds the state (hidden series, chart or table
+view), calls the model when a prop it reads changes, and renders the frame from
+the result, so the four libraries cannot work out a table or a legend
+differently. They still declare their own props, because the docs and the
+manifest scans read the declarations; code-connect's
+`chart-props-parity.test.ts` holds the four to the same names.
+
 - **Colour follows the series, never its rank.** `resolveSeries` gives each
   series the slot of its position (or an explicit `color`); hiding one never
   repaints the others. Past fourteen series, the rest take `--color-chart-other`;

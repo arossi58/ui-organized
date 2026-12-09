@@ -1,0 +1,102 @@
+/**
+ * The chart models, which every adapter renders from.
+ *
+ * Each adapter's own suite checks that its frame shows what a model holds;
+ * these check what the models hold, once for all four.
+ */
+import { describe, expect, it } from "vitest";
+import { donutChartModel } from "./donut.js";
+import { sparklineModel } from "./sparkline.js";
+import { xyChartModel, type XYChartInput } from "./xy.js";
+
+const DATA = [
+  { month: "Jan", revenue: 12, refunds: 3 },
+  { month: "Feb", revenue: 15, refunds: 2 },
+];
+const SERIES = [
+  { key: "revenue", label: "Revenue" },
+  { key: "refunds", label: "Refunds" },
+];
+const LINE: XYChartInput = {
+  kind: "line",
+  data: DATA,
+  index: "month",
+  series: SERIES,
+  height: 240,
+};
+
+describe("xyChartModel", () => {
+  it("builds the spec the plot draws, with the hidden keys in it", () => {
+    const { spec } = xyChartModel({ ...LINE, curve: "step", indexLabel: "Month" }, ["refunds"]);
+    expect(spec).toMatchObject({
+      kind: "line",
+      index: "month",
+      curve: "step",
+      hidden: ["refunds"],
+    });
+    // Table and legend options are the frame's, not the plot's.
+    expect(spec).not.toHaveProperty("indexLabel");
+    expect(spec).not.toHaveProperty("legend");
+  });
+
+  it("drops a hidden series from the table and marks it in the legend", () => {
+    const model = xyChartModel({ ...LINE, indexLabel: "Month" }, ["refunds"]);
+    expect(model.table.indexLabel).toBe("Month");
+    expect(model.table.columns.map((c) => c.key)).toEqual(["revenue"]);
+    expect(model.legendItems?.map((i) => [i.key, i.hidden, i.locked])).toEqual([
+      ["revenue", false, true],
+      ["refunds", true, false],
+    ]);
+  });
+
+  it("shows a legend for two series by default, and none for one", () => {
+    expect(xyChartModel(LINE, []).legendItems).toHaveLength(2);
+    expect(xyChartModel({ ...LINE, series: SERIES.slice(0, 1) }, []).legendItems).toBeNull();
+    expect(xyChartModel({ ...LINE, legend: false }, []).legendItems).toBeNull();
+  });
+
+  it("toggles a series, but never hides the last one shown", () => {
+    expect(xyChartModel(LINE, []).nextHidden("refunds")).toEqual(["refunds"]);
+    expect(xyChartModel(LINE, ["refunds"]).nextHidden("refunds")).toEqual([]);
+    expect(xyChartModel(LINE, ["refunds"]).nextHidden("revenue")).toBeNull();
+  });
+
+  it("is empty with no rows, and keeps its height", () => {
+    const model = xyChartModel({ ...LINE, data: [], height: 180 }, []);
+    expect(model.isEmpty).toBe(true);
+    expect(model.height).toBe(180);
+  });
+});
+
+describe("donutChartModel", () => {
+  const CHANNELS = [
+    { channel: "Direct", visits: 30 },
+    { channel: "Search", visits: 50 },
+  ];
+  const DONUT = { data: CHANNELS, index: "channel", value: "visits", height: 240 };
+
+  it("builds a donut spec with the default Other label", () => {
+    expect(donutChartModel(DONUT, []).spec).toMatchObject({ kind: "donut", otherLabel: "Other" });
+  });
+
+  it("labels the table's columns from the fields unless told otherwise", () => {
+    const table = donutChartModel({ ...DONUT, valueLabel: "Visits" }, []).table;
+    expect(table.indexLabel).toBe("channel");
+    expect(table.columns[0]?.label).toBe("Visits");
+  });
+
+  it("never hides the last slice shown", () => {
+    expect(donutChartModel(DONUT, []).nextHidden("Search")).toEqual(["Search"]);
+    expect(donutChartModel(DONUT, ["Search"]).nextHidden("Direct")).toBeNull();
+    expect(donutChartModel(DONUT, ["Search"]).nextHidden("Search")).toEqual([]);
+  });
+});
+
+describe("sparklineModel", () => {
+  it("names the line with its trend, or with the trend it is given", () => {
+    const input = { label: "Revenue", data: DATA, value: "revenue", height: 32 };
+    expect(sparklineModel(input).name).toMatch(/^Revenue, rising from 12 to 15/);
+    expect(sparklineModel({ ...input, trendLabel: "up 25%" }).name).toBe("Revenue, up 25%");
+    expect(sparklineModel(input).spec).toMatchObject({ kind: "sparkline", value: "revenue" });
+  });
+});

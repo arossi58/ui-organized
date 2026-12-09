@@ -1,11 +1,7 @@
 import { Component, Directive, computed, input } from "@angular/core";
 import { UioEmptyState, UioSkeleton } from "@ui-organized/angular";
 import {
-  chartTable,
-  legendItems as toLegendItems,
-  resolveSeries,
-  showLegend,
-  toggleHidden,
+  xyChartModel,
   type ChartBarLayout,
   type ChartCurve,
   type ChartDatum,
@@ -33,42 +29,30 @@ export abstract class UioXYChart extends UioChartBase {
   readonly yDomain = input<[number | undefined, number | undefined] | undefined>(undefined);
   readonly grid = input<boolean | undefined>(undefined);
 
+  protected abstract override readonly kind: XYChartSpec["kind"];
   protected abstract readonly marks: () => Pick<XYChartSpec, "curve" | "layout" | "orientation">;
 
-  private readonly resolved = computed(() => resolveSeries(this.series(), this.hidden()));
-  protected readonly spec = computed<XYChartSpec>(() => ({
-    kind: this.kind as XYChartSpec["kind"],
-    data: this.data(),
-    index: this.index(),
-    series: this.series(),
-    hidden: this.hidden(),
-    height: this.height(),
-    indexFormat: this.indexFormat(),
-    valueFormat: this.valueFormat(),
-    locale: this.locale(),
-    tooltip: this.tooltip(),
-    yDomain: this.yDomain(),
-    grid: this.grid(),
-    ...this.marks(),
-  }));
-  protected readonly table = computed(() =>
-    chartTable(this.data(), this.index(), this.resolved(), {
-      indexLabel: this.indexLabel() ?? this.index(),
-      valueFormat: this.valueFormat(),
-      indexFormat: this.indexFormat(),
-      locale: this.locale(),
-    }),
+  protected readonly model = computed(() =>
+    xyChartModel(
+      {
+        kind: this.kind,
+        data: this.data(),
+        index: this.index(),
+        indexLabel: this.indexLabel(),
+        series: this.series(),
+        indexFormat: this.indexFormat(),
+        yDomain: this.yDomain(),
+        grid: this.grid(),
+        legend: this.legend(),
+        valueFormat: this.valueFormat(),
+        locale: this.locale(),
+        tooltip: this.tooltip(),
+        height: this.height(),
+        ...this.marks(),
+      },
+      this.hidden(),
+    ),
   );
-  protected readonly legendItems = computed(() =>
-    showLegend(this.legend(), this.series().length)
-      ? toLegendItems(this.resolved(), this.kind)
-      : null,
-  );
-  protected readonly isEmpty = computed(() => this.data().length === 0);
-
-  protected nextHidden(key: string): string[] {
-    return toggleHidden(this.series(), this.hidden(), key);
-  }
 }
 
 /**

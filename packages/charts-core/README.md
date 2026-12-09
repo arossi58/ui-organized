@@ -12,10 +12,14 @@ What it holds:
   consumer's bundle. Line, area, bar, donut and sparkline are drawn without
   being asked; any other kind passes its renderer as a third argument
   (`ChartRenderer`), so a bundle carries only the kinds its charts use.
-- **The models**: series colour slots (`resolveSeries`, `toggleHidden`,
-  `donutCategories`), the table view (`chartTable`, `donutTable`), the legend
-  (`legendItems`, `showLegend`), the hover readout (`readoutElement`) and the
-  sparkline's accessible name (`describeTrend`).
+- **The chart models** (`xyChartModel`, `donutChartModel`, `sparklineModel`):
+  from a component's props and its hidden series, everything the frame shows,
+  which is the spec, the table, the legend and the empty state. Every adapter
+  renders from them.
+- **What the models are built from**: series colour slots (`resolveSeries`,
+  `toggleHidden`, `donutCategories`), the table view (`chartTable`,
+  `donutTable`), the legend (`legendItems`, `showLegend`), the hover readout
+  (`readoutElement`) and the sparkline's accessible name (`describeTrend`).
 - **The stylesheet**, as `@ui-organized/charts-core/styles`, with Unovis themed
   from the design tokens.
 - **`@ui-organized/charts-core/testing`**: `installChartTestDom()`, the

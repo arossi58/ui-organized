@@ -70,3 +70,7 @@ export { type ChartInstance, type ChartRenderer } from "./renderer.js";
 export { donutRenderer } from "./renderers/donut.js";
 export { sparklineRenderer } from "./renderers/sparkline.js";
 export { xyRenderer } from "./renderers/xy.js";
+export { type ChartModel, type ChartModelBuilder } from "./models/model.js";
+export { xyChartModel, type XYChartInput } from "./models/xy.js";
+export { donutChartModel, type DonutChartInput } from "./models/donut.js";
+export { sparklineModel, type SparklineInput, type SparklineModel } from "./models/sparkline.js";
