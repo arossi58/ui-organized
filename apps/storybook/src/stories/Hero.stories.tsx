@@ -55,7 +55,7 @@ const meta: Meta<typeof Hero> = {
     docs: {
       description: {
         component:
-          "The top of a page: its title, with a badge, a sentence or two, the main actions and a picture of the product. The title steps up a size as the section widens. Centred, the media sits under the text; aligned to the start, it moves beside the text once the section is 45rem wide.",
+          "The opening section of a page, with its title, main actions and a product image.",
       },
     },
   },

@@ -9,8 +9,7 @@ const meta: Meta<typeof Message> = {
     layout: "padded",
     docs: {
       description: {
-        component:
-          'One turn in a conversation: an avatar beside a header, the content and a footer. `Bubble` holds the text and points at its sender; `MessageGroup` draws the avatar and header once for several messages from one sender. `align="end"` is for your own messages, and follows the reading direction.',
+        component: "One message in a conversation, with the sender's avatar and name.",
       },
     },
   },

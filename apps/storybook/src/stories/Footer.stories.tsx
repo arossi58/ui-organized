@@ -73,8 +73,7 @@ const meta: Meta<typeof Footer> = {
     layout: "fullscreen",
     docs: {
       description: {
-        component:
-          'The foot of a page: the brand, the site\'s links and a legal row. `columns` puts links under headings beside the brand once there is room; `simple` puts them in one row, with the legal row ruled off under them; `inline` puts the brand, the links and the legal row all on one row that wraps. The links are a nav named "Footer".',
+        component: "The bottom of a page, with the brand, the site's links and a legal row.",
       },
     },
   },

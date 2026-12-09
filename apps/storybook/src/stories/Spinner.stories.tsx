@@ -9,8 +9,7 @@ const meta: Meta<typeof Spinner> = {
     layout: "padded",
     docs: {
       description: {
-        component:
-          "An indeterminate loading indicator in the current text colour, for a wait whose length and shape are unknown.",
+        component: "A spinning indicator for a wait of unknown length.",
       },
     },
   },

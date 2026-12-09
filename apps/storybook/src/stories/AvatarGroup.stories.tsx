@@ -18,7 +18,7 @@ const meta: Meta<typeof AvatarGroup> = {
     layout: "padded",
     docs: {
       description: {
-        component: "Overlapping avatars for the people on something, with a +N for the rest.",
+        component: "Overlapping avatars, with a +N for the rest.",
       },
     },
   },

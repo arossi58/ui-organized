@@ -91,8 +91,7 @@ const meta: Meta<typeof FeatureGrid> = {
     layout: "fullscreen",
     docs: {
       description: {
-        component:
-          "A heading over a grid of features. `plain` sets each feature on the section, `cards` puts each in a Card, and `bento` uses Cards that span columns and rows. The columns step down as the section narrows, to one on a phone.",
+        component: "A grid of a product's features under a heading.",
       },
     },
   },

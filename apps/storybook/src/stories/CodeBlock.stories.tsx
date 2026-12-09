@@ -49,8 +49,7 @@ const meta: Meta<typeof CodeBlock> = {
     layout: "padded",
     docs: {
       description: {
-        component:
-          "Code to read and copy. Highlighting is yours: pass `highlight` (Shiki's `codeToHtml` works as is), or the code shows as plain text.",
+        component: "A block of code to read and copy, with optional syntax highlighting.",
       },
     },
   },

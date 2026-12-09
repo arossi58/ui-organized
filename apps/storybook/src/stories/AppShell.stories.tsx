@@ -25,8 +25,7 @@ const meta: Meta<typeof AppShell> = {
     layout: "fullscreen",
     docs: {
       description: {
-        component:
-          "An application's frame: a header across the top, a sidebar down the side, and the page beside it. Below the breakpoint the sidebar moves into a sheet that the header's menu button opens.",
+        component: "The frame of an app: a header, a sidebar and the page.",
       },
     },
   },

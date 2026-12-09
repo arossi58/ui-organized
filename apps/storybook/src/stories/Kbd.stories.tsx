@@ -14,7 +14,7 @@ const meta: Meta<typeof Kbd> = {
     layout: "centered",
     docs: {
       description: {
-        component: "A key, or a shortcut as a row of keys. `mod` is ⌘ on a Mac and Ctrl elsewhere.",
+        component: "A keyboard key, or a shortcut as a row of keys.",
       },
     },
   },

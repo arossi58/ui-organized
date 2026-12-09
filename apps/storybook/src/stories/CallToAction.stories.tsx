@@ -45,8 +45,7 @@ const meta: Meta<typeof CallToAction> = {
     layout: "fullscreen",
     docs: {
       description: {
-        component:
-          "A band that asks the reader to do one thing: a heading, and the actions or the form that do it, usually the last section before the footer. Centred, the actions sit under the heading; aligned to the start, they move beside it once the section is 45rem wide. `card` sets it all in a tinted, rounded panel on the section.",
+        component: "A section that asks the reader to take one action.",
       },
     },
   },

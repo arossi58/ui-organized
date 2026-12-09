@@ -11,8 +11,7 @@ const meta: Meta<typeof LineChart> = {
     layout: "padded",
     docs: {
       description: {
-        component:
-          "Values over an ordered index, usually time. One 2px line per series, a crosshair that reads every series at once, a legend that hides series without repainting the rest, and a table view of the same data.",
+        component: "Lines that show how values change over time.",
       },
     },
   },

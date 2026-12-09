@@ -11,8 +11,7 @@ const meta: Meta<typeof Stat> = {
     layout: "padded",
     docs: {
       description: {
-        component:
-          "One number and what it means: a label, the value, and how it has moved. The delta's colour follows the trend unless `sentiment` says otherwise.",
+        component: "One number with its label and how it has changed.",
       },
     },
   },

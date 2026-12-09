@@ -30,8 +30,7 @@ const meta: Meta<typeof CommandMenu> = {
     layout: "centered",
     docs: {
       description: {
-        component:
-          "A search box over a list of commands, in a dialog near the top of the screen. Type to filter, arrows to move, Enter to run.",
+        component: "A dialog for finding and running commands by typing.",
       },
     },
   },

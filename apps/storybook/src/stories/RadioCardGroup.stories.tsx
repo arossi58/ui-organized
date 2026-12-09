@@ -15,8 +15,7 @@ const meta: Meta<typeof RadioCardGroup> = {
     layout: "padded",
     docs: {
       description: {
-        component:
-          "A single choice from a set of cards, each with a title, an optional description and icon. The whole card is the target.",
+        component: "A set of cards for choosing one option.",
       },
     },
   },

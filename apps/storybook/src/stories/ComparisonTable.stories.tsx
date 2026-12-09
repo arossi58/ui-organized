@@ -98,8 +98,7 @@ const meta: Meta<typeof ComparisonTable> = {
     layout: "fullscreen",
     docs: {
       description: {
-        component:
-          "A heading over a table of what each plan includes: a column a plan, a row a feature, and the features in named groups. `true` draws a check and `false` a dash, each named in words for a screen reader; any other value is shown as it is. One plan can be `highlighted`, which tints its column and makes its button primary. When the column is too narrow for every plan, the table scrolls sideways in a focusable group, with the features held at the start.",
+        component: "A table that compares what each plan includes, feature by feature.",
       },
     },
   },

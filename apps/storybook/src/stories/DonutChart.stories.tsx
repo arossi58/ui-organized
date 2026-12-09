@@ -11,8 +11,7 @@ const meta: Meta<typeof DonutChart> = {
     layout: "padded",
     docs: {
       description: {
-        component:
-          "Parts of one whole, as slices of a ring. Keep it to a few slices that differ clearly; past eight, the smallest fold into Other. To compare close values, use a bar chart.",
+        component: "Parts of one whole, shown as slices of a ring.",
       },
     },
   },

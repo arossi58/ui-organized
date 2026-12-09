@@ -11,8 +11,7 @@ const meta: Meta<typeof BarChart> = {
     layout: "padded",
     docs: {
       description: {
-        component:
-          "Amounts compared across categories or periods. Bars are at most 24px thick, rounded only at the data end, and separated by a gap of surface rather than a border. Hover a bar to read it.",
+        component: "Bars that compare amounts across categories or periods.",
       },
     },
   },

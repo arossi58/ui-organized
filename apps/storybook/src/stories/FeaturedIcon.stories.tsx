@@ -14,8 +14,7 @@ const meta: Meta<typeof FeaturedIcon> = {
     layout: "padded",
     docs: {
       description: {
-        component:
-          "An icon in a tinted shape: the piece empty states, modal headers, feature grids and metric cards are built around.",
+        component: "An icon in a tinted shape, for empty states, headers and cards.",
       },
     },
   },

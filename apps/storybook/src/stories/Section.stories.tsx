@@ -42,8 +42,7 @@ const meta: Meta<typeof Section> = {
     layout: "fullscreen",
     docs: {
       description: {
-        component:
-          "A full-width band with a surface and a centred column: the layout every marketing block is built on. Container is the column on its own and Grid lays out equal columns inside either. All three respond to their container's width, not the window's, so a section in a narrow frame takes its narrow layout.",
+        component: "A full-width band with a centred column, the base of every marketing block.",
       },
     },
   },

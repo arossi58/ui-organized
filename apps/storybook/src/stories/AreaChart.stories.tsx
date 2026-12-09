@@ -11,8 +11,7 @@ const meta: Meta<typeof AreaChart> = {
     layout: "padded",
     docs: {
       description: {
-        component:
-          "A line chart with a light wash under each line, for a volume over time. The washes overlap rather than stack, so each series still reads from zero.",
+        component: "A line chart with a shaded area under each line, for volumes over time.",
       },
     },
   },

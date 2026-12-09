@@ -47,8 +47,7 @@ const meta: Meta<typeof Metrics> = {
     layout: "fullscreen",
     docs: {
       description: {
-        component:
-          "A heading over a row of numbers, each a Stat: a label, the number and how it has moved. `plain` sets each number on the section and `cards` puts each in a Card. The row is two across from 30rem and shows all its columns from 45rem; narrower, it is one column.",
+        component: "A row of key numbers under a heading.",
       },
     },
   },

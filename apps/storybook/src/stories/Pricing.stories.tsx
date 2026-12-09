@@ -57,8 +57,7 @@ const meta: Meta<typeof Pricing> = {
     layout: "fullscreen",
     docs: {
       description: {
-        component:
-          "A heading over a card per plan. With two or more `periods`, a switch above the plans changes every price at once. Amounts arrive formatted: the block does no currency maths. The plans sit side by side once they all fit, and stack before that.",
+        component: "A card for each plan, with an optional switch between billing periods.",
       },
     },
   },

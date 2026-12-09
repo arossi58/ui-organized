@@ -10,7 +10,7 @@ const meta: Meta<typeof Marker> = {
     docs: {
       description: {
         component:
-          "A line in a conversation that isn't a message: a date that splits the log, an event such as a status change, or a state such as someone typing. `pending` shimmers the text while the state lasts.",
+          "A line in a conversation that isn't a message, such as a date or a typing indicator.",
       },
     },
   },

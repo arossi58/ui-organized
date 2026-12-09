@@ -11,8 +11,7 @@ const meta: Meta<typeof TagGroup> = {
     layout: "padded",
     docs: {
       description: {
-        component:
-          "The announcement pill: a short tag and a message in one pill. One pill, not a list of tags.",
+        component: "An announcement pill: a short tag and a message, not a list of tags.",
       },
     },
   },

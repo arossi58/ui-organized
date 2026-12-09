@@ -19,8 +19,7 @@ const meta: Meta<typeof TraceStep> = {
     layout: "padded",
     docs: {
       description: {
-        component:
-          "The steps an assistant took on its way to a reply: what it looked up, what it ran, what failed. Each TraceStep shows its status with a glyph and in words for a screen reader. A step with children opens and closes them from its title, and a running step opens on its own until the reader takes over.",
+        component: "The steps an assistant took to reach a reply, such as searches and tool calls.",
       },
     },
   },

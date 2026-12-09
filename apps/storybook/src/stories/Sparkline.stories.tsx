@@ -10,8 +10,7 @@ const meta: Meta<typeof Sparkline> = {
     layout: "padded",
     docs: {
       description: {
-        component:
-          "A trend at a glance, with no axes or legend, made for a Stat's chart slot. Its accessible name says what it shows and where it went.",
+        component: "A small trend line with no axes, sized for a Stat.",
       },
     },
   },

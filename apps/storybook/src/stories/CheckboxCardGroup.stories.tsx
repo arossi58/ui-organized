@@ -15,8 +15,7 @@ const meta: Meta<typeof CheckboxCardGroup> = {
     layout: "padded",
     docs: {
       description: {
-        component:
-          "Any number of choices from a set of cards, each with a title, an optional description and icon. The whole card is the target.",
+        component: "A set of cards for choosing any number of options.",
       },
     },
   },

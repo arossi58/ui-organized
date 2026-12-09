@@ -58,8 +58,7 @@ const meta: Meta<typeof SplitSection> = {
     layout: "fullscreen",
     docs: {
       description: {
-        component:
-          "A heading and its content beside a piece of media. The two sit side by side once the section is 45rem wide and stack, text first, below that. The media can sit after the text, before it, or above it, and anything under the heading (a checklist, an Accordion, a form) goes in as children.",
+        component: "A heading and its content beside an image or a video.",
       },
     },
   },

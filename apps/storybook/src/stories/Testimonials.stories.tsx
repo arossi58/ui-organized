@@ -63,8 +63,7 @@ const meta: Meta<typeof Testimonials> = {
     layout: "fullscreen",
     docs: {
       description: {
-        component:
-          "What customers say, each quote with who said it and their rating. `grid` sets the quotes in cards, `carousel` a slide at a time, `marquee` in a scrolling row with a pause button, and `featured` large with no card. Each quote is a figure: a blockquote captioned by its author.",
+        component: "Customer quotes with who said them, in a grid, a carousel or a scrolling row.",
       },
     },
   },
