@@ -78,6 +78,33 @@ manifest scans read the declarations; code-connect's
   reduced motion they don't. A reload (`loading` with data) keeps the drawn
   chart, dimmed; only a first load shows a skeleton.
 
+### Marks Unovis doesn't have
+
+Unovis has no radar, so charts-core draws one. It does that as a Unovis
+component of its own, not a second SVG system beside Unovis. `Radar`
+(`src/custom/radar.ts`) subclasses `ComponentCore`, the base every Unovis
+component extends, and draws into the group the base gives it. A
+SingleContainer sizes and resizes it, the Tooltip finds its sectors by class,
+and destroying the container destroys it, exactly as with a Donut.
+`radarRenderer` drives it the way the donut's renderer drives a Donut, through
+the same `HeldTooltip`, `markActive` and `muteAllBut`. So the keyboard, pinned
+readouts and the legend's isolate need nothing radar-specific in the frame. Its
+classes are ours and unhashed, styled by name in `styles/custom.css` from the
+same tokens `vis.css` gives Unovis.
+
+The radar was the spike for every mark charts-core will draw itself: polar,
+tree, network and map components on `ComponentCore`, and XY marks (candles,
+hexagons, violins) on `XYComponentCore`. What it showed:
+
+- It draws, reads out, steps and isolates in jsdom (`renderers/radar.test.ts`),
+  and a theme change redraws it like any other chart.
+- Unused, it costs nothing: each library's core smoke bundle was byte-identical
+  with and without the export.
+- Used, it costs about 1.8 KB gzip, measured in Angular's every-chart app,
+  which also builds it for production with a quiet console.
+- Subclassing reaches Unovis internals (`_render`, `g`, `_width`, `_height`,
+  `datamodel`), one more reason Unovis is pinned to exactly 1.8.1.
+
 ### The keyboard and pinned readouts
 
 Every framed chart with readouts is one tab stop. A focus surface lies over the
@@ -275,8 +302,9 @@ Other findings that shaped the code:
 
 - **Unovis' types don't resolve under `nodenext`**: its declaration files import
   their siblings without extensions, so its classes reach TypeScript without
-  inherited members. `renderers/shared.ts` describes the methods the
-  renderers call in two small local interfaces; nothing Unovis-typed is exported.
+  inherited members. charts-core therefore compiles with bundler resolution,
+  which follows them, as its own components must; nothing Unovis-typed is
+  exported, so a consumer on `nodenext` never meets the gap.
 - **Dark mode**: Unovis switches palettes only on `html`/`body` markers. Our
   themes are `[data-theme]` blocks with a dark `:root`, so `vis.css` sets every
   `--vis-*` variable and its `--vis-dark-*` twin from semantic tokens on the

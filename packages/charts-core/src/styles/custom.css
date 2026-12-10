@@ -1,0 +1,74 @@
+/*
+ * The marks charts-core draws itself, as Unovis components of its own
+ * (src/custom/). Their classes are ours and unhashed, so they are styled here
+ * by name, from the same tokens as vis.css gives Unovis.
+ */
+
+/* ── Radar ─────────────────────────────────────────────────────────────── */
+
+/* The grid: hairline rings and spokes in the gridline grey. */
+.chart__radar-ring,
+.chart__radar-spoke {
+  fill: none;
+  stroke: var(--color-chart-grid);
+  stroke-width: 1px;
+}
+
+/* Ring values and spoke names, as an axis labels its ticks. */
+.chart__radar-tick,
+.chart__radar-label {
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body-emphasis);
+  fill: var(--color-content-secondary);
+}
+
+/* Ring values lie over the polygons; a halo in the surface colour breaks a
+   line or a wash round the text, as a reference label's does. */
+.chart__radar-tick {
+  paint-order: stroke;
+  stroke: var(--chart-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/* A series: a 2px line over a wash, as an area chart draws it
+   (CHART_MARKS.lineWidth and areaOpacity). */
+.chart__radar-area {
+  fill-opacity: 0.1;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+
+/* The sectors take the pointer for the polygons beneath them. */
+.chart__radar-hit {
+  fill: transparent;
+}
+
+/* A sector's points show while it is under the pointer or picked out by a
+   step, ringed in the surface colour like the crosshair's markers. */
+.chart__radar-point {
+  stroke: var(--chart-surface);
+  stroke-width: 2px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chart__radar-sector:hover .chart__radar-point,
+.chart__radar-sector.chart__mark--active .chart__radar-point {
+  opacity: 1;
+}
+
+/* While a step holds a readout, the pointer elsewhere shows no other points. */
+.chart__plot:has(.chart__mark--active)
+  .chart__radar-sector:not(.chart__mark--active):hover
+  .chart__radar-point {
+  opacity: 0;
+}
+
+/* A series set back by the legend keeps its wash in proportion: the generic
+   rule's fill opacity would make the wash stronger, not weaker. */
+.chart__plot .chart__radar-area.chart__mark--muted {
+  fill-opacity: 0.1;
+  opacity: 0.35;
+}
