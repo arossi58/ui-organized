@@ -36,7 +36,11 @@ const spec: ParitySpec = {
     { name: "keyboard hint", props: { ...XY, keyboardHint: "Pfeiltasten wählen einen Wert." } },
     { name: "references, as table footnotes", props: { ...XY, references: REFERENCES } },
     { name: "stacked", props: { ...XY, layout: "stacked" } },
+    { name: "expanded", props: { ...XY, layout: "expanded" } },
+    // Its legend keys come from the diverging scale, not the series' slots.
+    { name: "diverging", props: { ...XY, layout: "diverging" } },
     { name: "horizontal", props: { ...XY, orientation: "horizontal" } },
+    { name: "value labels", props: { ...XY, valueLabels: true } },
   ],
 };
 

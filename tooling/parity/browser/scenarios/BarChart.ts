@@ -40,6 +40,27 @@ const scenarios: BrowserScenario[] = [
   },
   {
     component: "BarChart",
+    name: "value labels, drawn",
+    props: { ...XY, valueLabels: true },
+    steps: [DRAWN, { do: "wait", target: ".chart__value-label" }],
+    regions: ["#mount"],
+  },
+  {
+    component: "BarChart",
+    name: "expanded, drawn",
+    props: { ...XY, layout: "expanded" },
+    steps: [DRAWN],
+    regions: ["#mount"],
+  },
+  {
+    component: "BarChart",
+    name: "diverging, drawn",
+    props: { ...XY, series: SERIES, layout: "diverging", orientation: "horizontal" },
+    steps: [DRAWN],
+    regions: ["#mount"],
+  },
+  {
+    component: "BarChart",
     name: "horizontal, drawn",
     props: { ...XY, series: SERIES.slice(0, 1), orientation: "horizontal" },
     steps: [DRAWN],

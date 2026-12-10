@@ -34,11 +34,15 @@ const KEY_SHAPE: Partial<Record<ChartKind, ChartLegendShape>> = {
   donut: "rect",
 };
 
+/**
+ * The legend's entries, keyed as `kind` draws its marks, or with `shape` where
+ * a layout draws them otherwise (a stacked area is a solid band, so a square).
+ */
 export function legendItems(
   entries: readonly (ResolvedSeries | DonutCategory)[],
   kind: ChartKind,
+  shape: ChartLegendShape = KEY_SHAPE[kind] ?? "line",
 ): ChartLegendItem[] {
-  const shape = KEY_SHAPE[kind] ?? "line";
   const visible = entries.filter((e) => !e.hidden).length;
   return entries.map((e) => ({
     key: e.key,

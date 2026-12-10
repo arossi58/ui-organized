@@ -53,3 +53,37 @@ export const PROFIT = MONTHS.slice(0, 6).map((month, i) => ({
   product: [12, 9, 14, 6, 11, 15][i]!,
   ads: [3, -2, 4, -4, 2, 5][i]!,
 }));
+
+/** Visits a month by where they came from: four sources whose mix shifts through the year. */
+export const TRAFFIC = MONTHS.map((month, i) => ({
+  month,
+  search: Math.round(5_200 + i * 120 + Math.sin(i / 2) * 600),
+  social: Math.round(1_400 + Math.max(0, 6 - Math.abs(i - 6)) * 520),
+  email: Math.round(2_100 + Math.cos(i / 1.8) * 700),
+  referral: Math.round(900 + i * 210),
+}));
+
+export const TRAFFIC_SERIES = [
+  { key: "search", label: "Search" },
+  { key: "social", label: "Social" },
+  { key: "email", label: "Email" },
+  { key: "referral", label: "Referral" },
+];
+
+/** Survey answers, as shares of each question's respondents, from one end of the scale to the other. */
+export const SURVEY = [
+  { question: "Setup was easy", sd: 0.04, d: 0.09, n: 0.14, a: 0.41, sa: 0.32 },
+  { question: "The docs answered my questions", sd: 0.06, d: 0.15, n: 0.22, a: 0.38, sa: 0.19 },
+  { question: "Theming fit our brand", sd: 0.03, d: 0.07, n: 0.18, a: 0.36, sa: 0.36 },
+  { question: "Upgrades went smoothly", sd: 0.11, d: 0.21, n: 0.25, a: 0.3, sa: 0.13 },
+];
+
+export const SURVEY_SERIES = [
+  { key: "sd", label: "Strongly disagree" },
+  { key: "d", label: "Disagree" },
+  { key: "n", label: "Neutral" },
+  { key: "a", label: "Agree" },
+  { key: "sa", label: "Strongly agree" },
+];
+
+export const SHARE = { style: "percent" } as const;

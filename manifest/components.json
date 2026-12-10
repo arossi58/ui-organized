@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-10T00:06:48.279Z",
+  "generatedAt": "2026-12-10T16:04:10.856Z",
   "components": [
     {
       "figmaComponentKey": "ea7e3d225fbee5d9eaaaa3e1807f6a03da31e693",
@@ -1641,6 +1641,12 @@
           "figmaVariantMapping": "label"
         },
         {
+          "name": "layout",
+          "type": "ChartAreaLayout",
+          "required": false,
+          "description": "How series share the plot: `overlap` (the default) a light wash under each line, from zero; `stacked` solid bands, one on another, for parts of a total; `expanded` stacked to 100%, for shares; `stream` stacked around a moving centre line, for how a mix changes, with no value axis."
+        },
+        {
           "name": "legend",
           "type": "boolean | \"auto\"",
           "required": false,
@@ -1727,8 +1733,8 @@
         }
       ],
       "usageSnippet": "<AreaChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:bc77a2a50176c7d7",
-      "lastSyncedAt": "2026-12-10T00:06:48.279Z",
+      "propSignatureHash": "sha256:a4a335036b0d7261",
+      "lastSyncedAt": "2026-12-10T16:04:10.856Z",
       "status": "active"
     },
     {
@@ -1834,7 +1840,7 @@
           "name": "layout",
           "type": "ChartBarLayout",
           "required": false,
-          "description": "`grouped` (the default) puts series side by side; `stacked` adds them into one bar.",
+          "description": "How series share a row: `grouped` (the default) side by side; `stacked` added into one bar; `expanded` stacked to 100%, for shares; `diverging` either side of zero, for answers on a scale, the first half of the series below and the rest above, coloured from the diverging scale.",
           "figmaVariantMapping": "layout"
         },
         {
@@ -1918,6 +1924,12 @@
           "description": "How values are written: Intl number options, or a function."
         },
         {
+          "name": "valueLabels",
+          "type": "boolean",
+          "required": false,
+          "description": "Name each bar's value at its end; stacked, each stack's total."
+        },
+        {
           "name": "view",
           "type": "ChartView",
           "required": false,
@@ -1931,8 +1943,8 @@
         }
       ],
       "usageSnippet": "<BarChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:127a52ebdc5cacac",
-      "lastSyncedAt": "2026-12-10T00:06:48.279Z",
+      "propSignatureHash": "sha256:5d468b0ced3898fa",
+      "lastSyncedAt": "2026-12-10T16:04:10.856Z",
       "status": "active"
     },
     {

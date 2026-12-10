@@ -5,11 +5,13 @@ export const barChartUsage: UsageGuide = {
   slug: "bar-chart",
   codeName: "BarChart",
   summary:
-    "Amounts compared across categories or periods, as bars grown from one baseline. Group series side by side or stack them into one bar, lay bars horizontally for long names, and read any bar by hovering it.",
+    "Amounts compared across categories or periods, as bars grown from one baseline. Group series side by side, stack them into one bar or to 100%, or split answers on a scale either side of zero. Lay bars horizontally for long names, name values at the bars' ends, and read any bar by hovering it.",
   useWhen: [
     "Amounts are compared across categories, such as regions or plans.",
     "Parts that add up to a whole are compared across a few periods.",
     "Category names are long, which horizontal bars leave room for.",
+    "Shares of a whole are compared across periods, with each bar expanded to 100%.",
+    "Answers on a scale, from disagree to agree, are compared across questions, with the diverging layout.",
   ],
   avoid: [
     {
@@ -31,6 +33,11 @@ export const barChartUsage: UsageGuide = {
       do: "Turn bars horizontal when category names are long.",
       dont: "Squeeze long names under narrow columns, where they collide or hide.",
       example: "orientation",
+    },
+    {
+      do: "Name values at the bars' ends when the exact amounts matter and the bars are few.",
+      dont: "Label many thin bars, where the labels crowd and the ones that would overlap are left out.",
+      example: "labels",
     },
     {
       do: "Order categories so the comparison reads, such as largest first or by time.",

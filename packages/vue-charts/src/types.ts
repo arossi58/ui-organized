@@ -1,4 +1,5 @@
 import type {
+  ChartAreaLayout,
   ChartBarLayout,
   ChartColor,
   ChartCurve,
@@ -69,10 +70,29 @@ export interface LineChartProps extends XYChartProps {
 }
 export interface AreaChartProps extends XYChartProps {
   curve?: ChartCurve;
+  /**
+   * How series share the plot: `overlap` (the default) a light wash under each
+   * line, from zero; `stacked` solid bands, one on another, for parts of a
+   * total; `expanded` stacked to 100%, for shares; `stream` stacked around a
+   * moving centre line, for how a mix changes, with no value axis.
+   */
+  layout?: ChartAreaLayout;
 }
 export interface BarChartProps extends XYChartProps {
+  /**
+   * How series share a row: `grouped` (the default) side by side; `stacked`
+   * added into one bar; `expanded` stacked to 100%, for shares; `diverging`
+   * either side of zero, for answers on a scale, the first half of the series
+   * below and the rest above, coloured from the diverging scale.
+   */
   layout?: ChartBarLayout;
   orientation?: ChartOrientation;
+  /**
+   * Name each bar's value at its end; stacked, each stack's total. Labels that
+   * would overlap are left out; the readout and table have every value. Not on
+   * the `expanded` or `diverging` layouts.
+   */
+  valueLabels?: boolean;
 }
 
 export interface DonutChartProps extends ChartFrameProps {

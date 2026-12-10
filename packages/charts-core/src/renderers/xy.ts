@@ -20,10 +20,19 @@ import {
   formatValue,
   inferIndexType,
   maxAbsValue,
+  niceDomain,
   niceValueDomain,
+  tickPrecision,
   VALUE_TICKS,
   valueTicks,
 } from "../format.js";
+import {
+  LabelledGroupedBar,
+  LabelledStackedBar,
+  type BarValueLabels,
+} from "../custom/bar-labels.js";
+import { divergingSeries } from "../scales.js";
+import { stackSeries } from "../stats/stack.js";
 import { CHART_CLASS } from "../frame.js";
 import { CHART_MARKS } from "../marks.js";
 import { readChartTheme } from "../theme.js";
@@ -38,6 +47,7 @@ import {
 } from "../series.js";
 import type { ChartInstance, ChartInteraction, ChartRenderer } from "../renderer.js";
 import type {
+  ChartAreaLayout,
   ChartBarLayout,
   ChartCurve,
   ChartDatum,
@@ -45,6 +55,7 @@ import type {
   ChartOrientation,
   ChartReference,
   ChartSeries,
+  ChartValueFormat,
 } from "../types.js";
 import {
   build_,
@@ -67,8 +78,11 @@ export interface XYChartSpec extends ChartSpecBase {
   hidden?: readonly string[];
   indexFormat?: ChartIndexFormat;
   curve?: ChartCurve;
-  layout?: ChartBarLayout;
+  /** A bar chart's layout, or an area chart's (`ChartBarLayout`, `ChartAreaLayout`). */
+  layout?: ChartBarLayout | ChartAreaLayout;
   orientation?: ChartOrientation;
+  /** A bar chart names each bar's value at its end, or each stack's total at the stack's. */
+  valueLabels?: boolean;
   /** Fix either end of the value axis; `undefined` leaves that end to the data, rounded out to a tick. */
   yDomain?: [number | undefined, number | undefined];
   /** Gridlines across the value axis. On by default. */
@@ -79,10 +93,16 @@ export interface XYChartSpec extends ChartSpecBase {
 
 function xyStructure(spec: XYChartSpec): string {
   const visible = visibleSeries(resolveSeries(spec.series, spec.hidden)).length;
+  const layout = layoutOf(spec);
   const shape =
-    spec.kind === "bar" ? `${spec.layout ?? "grouped"}:${spec.orientation ?? "vertical"}` : "";
-  // Area draws one wash per visible series, so the count is structure there.
-  const count = spec.kind === "area" ? `:${visible}` : "";
+    spec.kind === "bar"
+      ? `${layout}:${spec.orientation ?? "vertical"}`
+      : spec.kind === "area"
+        ? layout
+        : "";
+  // Overlapping areas draw one wash per visible series, so the count is
+  // structure there; stacked ones are one component whatever the count.
+  const count = layout === "overlap" ? `:${visible}` : "";
   // Each reference is a component of its own; moving one is an update, adding
   // one a new structure.
   const refs = spec.references?.length
@@ -116,22 +136,164 @@ interface XYBuild {
    */
   components: Array<{ make: (config: never) => UnovisPart; config: Record<string, unknown> }>;
   xAxis: Record<string, unknown>;
-  yAxis: Record<string, unknown>;
+  /** None on a stream, whose baseline moves: its values read only from the readout. */
+  yAxis?: Record<string, unknown>;
   crosshair?: Record<string, unknown>;
   tooltip?: Record<string, unknown>;
+}
+
+/** A layout, settled for its kind: bars and areas take their default, a line has none. */
+type XYLayout = ChartBarLayout | ChartAreaLayout | "none";
+
+function layoutOf(spec: XYChartSpec): XYLayout {
+  const { layout } = spec;
+  if (spec.kind === "bar") {
+    return layout === "stacked" || layout === "expanded" || layout === "diverging"
+      ? layout
+      : "grouped";
+  }
+  if (spec.kind === "area") {
+    return layout === "stacked" || layout === "expanded" || layout === "stream"
+      ? layout
+      : "overlap";
+  }
+  return "none";
+}
+
+/** The layouts that stack one series on another. */
+const stacks = (layout: XYLayout) =>
+  layout === "stacked" || layout === "expanded" || layout === "diverging" || layout === "stream";
+
+type Accessor = (d: ChartDatum, i: number) => number | undefined;
+
+/**
+ * Where a stacking layout puts each series: the accessors Unovis stacks, in
+ * stacking order (bottom first), the baseline the stack starts from, and the
+ * extent the stacks reach. Unovis stacks positive values up from the baseline
+ * and negative ones down, so each layout is only what it hands Unovis:
+ *
+ * - `stacked`: the values, from 0.
+ * - `expanded`: each value as its share of the row's total (of the values'
+ *   sizes, so a negative value takes its share below 0).
+ * - `diverging`: the values, from a baseline that puts the first half of the
+ *   series below 0, a middle series half on each side. Where each series
+ *   sits is by its place among all of them, hidden ones too, so hiding one
+ *   never moves the others across 0.
+ * - `stream`: d3's wiggle offset, which moves the baseline to keep the bands
+ *   flat, with the series that peak earliest in the middle.
+ */
+interface Stack {
+  order: ResolvedSeries[];
+  y: Accessor[];
+  baseline?: Accessor;
+  extent: readonly [number, number] | null;
+  /** A value's share of its row, for the expanded layout's readout. */
+  share?: (d: ChartDatum, value: number) => number;
+}
+
+function stackOf(
+  layout: XYLayout,
+  data: readonly ChartDatum[],
+  series: readonly ResolvedSeries[],
+  all: readonly ResolvedSeries[],
+): Stack {
+  const value = (d: ChartDatum, s: ChartSeries) => toNumber(d[s.key]);
+  const raw =
+    (s: ChartSeries): Accessor =>
+    (d) =>
+      value(d, s) ?? undefined;
+  /** Each row's lowest and highest point, up from `base` and down from it. */
+  const extentFrom = (sizes: (d: ChartDatum, s: ChartSeries) => number | null, base: Accessor) => {
+    let min = Infinity;
+    let max = -Infinity;
+    data.forEach((d, i) => {
+      let up = 0;
+      let down = 0;
+      for (const s of series) {
+        const v = sizes(d, s);
+        if (v === null) continue;
+        if (v >= 0) up += v;
+        else down += v;
+      }
+      const b = base(d, i) ?? 0;
+      min = Math.min(min, b + down);
+      max = Math.max(max, b + up);
+    });
+    return Number.isFinite(min) ? ([min, max] as const) : null;
+  };
+
+  if (layout === "stream") {
+    const layout = stackSeries(
+      data,
+      series.map((s) => s.key),
+      { offset: "wiggle", order: "insideOut" },
+    );
+    const order = layout.order.map((key) => series.find((s) => s.key === key)!);
+    const bottom = layout.layers.find((l) => l.key === layout.order[0]);
+    return {
+      order,
+      y: order.map(raw),
+      baseline: (_, i) => bottom?.bands[i]?.[0] ?? 0,
+      extent: layout.extent,
+    };
+  }
+  if (layout === "expanded") {
+    const totals = new Map(
+      data.map((d) => [d, series.reduce((t, s) => t + Math.abs(value(d, s) ?? 0), 0)]),
+    );
+    const share = (d: ChartDatum, v: number) => {
+      const total = totals.get(d) ?? 0;
+      return total ? v / total : 0;
+    };
+    const shareOf = (d: ChartDatum, s: ChartSeries) => {
+      const v = value(d, s);
+      return v === null ? null : share(d, v);
+    };
+    return {
+      order: [...series],
+      y: series.map((s) => (d) => shareOf(d, s) ?? undefined),
+      extent: extentFrom(shareOf, () => 0),
+      share,
+    };
+  }
+  if (layout === "diverging") {
+    const middle = (all.length - 1) / 2;
+    const below = (d: ChartDatum) =>
+      all.reduce(
+        (t, s, i) =>
+          s.hidden || i > middle ? t : t + (i === middle ? 0.5 : 1) * (value(d, s) ?? 0),
+        0,
+      );
+    const baseline: Accessor = (d) => -below(d);
+    return {
+      order: [...series],
+      y: series.map(raw),
+      baseline,
+      extent: extentFrom(value, baseline),
+    };
+  }
+  return { order: [...series], y: series.map(raw), extent: null };
 }
 
 function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
   const doc = element.ownerDocument;
   const theme = readChartTheme(element);
   const data = [...spec.data];
-  const series = visibleSeries(resolveSeries(spec.series, spec.hidden));
+  const layout = layoutOf(spec);
+  const resolved = resolveSeries(spec.series, spec.hidden);
+  const all = layout === "diverging" ? divergingSeries(resolved) : resolved;
+  const series = visibleSeries(all);
+  const keys = series.map((s) => s.key);
   const type = inferIndexType(data, spec.index);
   const x = indexAccessor(type, spec.index, data);
   const ys = series.map((s) => (d: ChartDatum) => toNumber(d[s.key]) ?? undefined);
   const color = (_: unknown, i: number) => series[i]?.colorVar ?? chartColorVar("other");
   const horizontal = spec.kind === "bar" && spec.orientation === "horizontal";
-  const stacked = spec.kind === "bar" && spec.layout === "stacked";
+  const stack = stacks(layout) ? stackOf(layout, data, series, all) : undefined;
+  /** Solid bands, a square in the legend and the readout: bars, and stacked areas. */
+  const solid = spec.kind === "bar" || (spec.kind === "area" && stack !== undefined);
+  const family = doc.defaultView?.getComputedStyle(element).fontFamily ?? "sans-serif";
+  const labelFont = `600 ${theme.captionSize}px ${family}`;
 
   const indexText = (value: unknown) => formatIndex(value, type, spec.indexFormat, spec.locale);
   const indexTick =
@@ -140,15 +302,52 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
       : type === "date"
         ? (v: number) => indexText(new Date(v))
         : (v: number) => indexText(v);
-  const valueTick = axisValueFormatter(
-    maxAbsValue(
+
+  const placed = placeReferences(spec.references, data, spec.index, type);
+  // The value axis' domain. Bars and area washes grow from zero, so zero is in
+  // their domain; a line's need not be. A reference on the value axis is in it
+  // too, so a target above every mark is still drawn. A stream has no value
+  // axis, and fills the plot; a diverging stack is even either side of zero, so
+  // the two sides compare at a glance.
+  let valueDomain: [number, number] | null;
+  if (layout === "stream") {
+    valueDomain = stack?.extent && stack.extent[1] > stack.extent[0] ? [...stack.extent] : null;
+  } else if (layout === "expanded" || layout === "diverging") {
+    let [min, max] = stack?.extent ?? [0, 0];
+    for (const v of referenceValues(placed)) {
+      min = Math.min(min, v);
+      max = Math.max(max, v);
+    }
+    if (layout === "diverging") max = -(min = -Math.max(Math.abs(min), Math.abs(max)));
+    valueDomain = niceDomain(Math.min(min, 0), Math.max(max, 0), spec.yDomain);
+  } else {
+    valueDomain = niceValueDomain(
       data,
-      series.map((s) => s.key),
-      stacked,
-    ),
-    spec.valueFormat,
+      keys,
+      {
+        stacked: layout === "stacked",
+        zero: spec.kind !== "line",
+        include: referenceValues(placed),
+      },
+      spec.yDomain,
+    );
+  }
+  // The ticks the domain was rounded to, given outright, so the gridlines are
+  // the labelled ticks and nothing between them; and written with as many
+  // digits as it takes to tell them apart. Shares are written as percentages,
+  // and a diverging axis counts away from zero both ways.
+  const ticks = valueDomain ? valueTicks(valueDomain) : undefined;
+  const tickFormat: ChartValueFormat | undefined =
+    layout === "expanded" ? { style: "percent" } : spec.valueFormat;
+  const writeTick = axisValueFormatter(
+    layout === "expanded" || layout === "diverging"
+      ? Math.max(...(valueDomain ?? [0]).map(Math.abs))
+      : maxAbsValue(data, keys, layout === "stacked"),
+    ticks ? tickPrecision(ticks, tickFormat) : tickFormat,
     spec.locale,
   );
+  const valueTick = layout === "diverging" ? (v: number) => writeTick(Math.abs(v)) : writeTick;
+
   const indexAxis = {
     tickFormat: indexTick,
     // Without a width Unovis caps a y axis' labels at a fifth of the chart's
@@ -165,29 +364,48 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
     domainLine: true,
     tickTextHideOverlapping: true,
   };
-  const valueAxis = {
-    tickFormat: valueTick,
-    numTicks: VALUE_TICKS,
-    gridLine: spec.grid ?? true,
-    tickLine: false,
-    domainLine: false,
-  };
+  const valueAxis =
+    layout === "stream"
+      ? undefined
+      : {
+          tickFormat: valueTick,
+          numTicks: VALUE_TICKS,
+          gridLine: spec.grid ?? true,
+          tickLine: false,
+          domainLine: false,
+          ...(ticks ? { tickValues: ticks } : {}),
+        };
 
   const marks: XYBuild["components"] = [];
   // Keyed by series, so a series shown again comes back as itself, not by
   // taking over its neighbour's line, and each mark carries its series' key
   // (`unovis-series-key`), which the legend's highlight reads.
-  const colorKeys = series.map((s) => s.key);
-  const line = {
-    x,
-    y: ys,
-    color,
-    colorKeys,
-    lineWidth: CHART_MARKS.lineWidth,
-    curveType: CURVES[spec.curve ?? "monotone"],
-  };
+  const colorKeys = keys;
+  const curveType = CURVES[spec.curve ?? "monotone"];
+  const line = { x, y: ys, color, colorKeys, lineWidth: CHART_MARKS.lineWidth, curveType };
   if (spec.kind === "line") {
     marks.push({ make: (c) => part(new Line(c)), config: line });
+  } else if (spec.kind === "area" && stack) {
+    // One Area holding every series, which Unovis stacks: solid bands with a
+    // 2px gap in the surface colour between them (vis.css), as stacked bars
+    // have. A wash would mix each band with the one behind it, and the
+    // bands' edges are their own, so there is no line over them.
+    marks.push({
+      make: (c) => {
+        const area = new Area(c) as unknown as { element: Element };
+        area.element.classList.add(CHART_CLASS.solidArea);
+        return part(area);
+      },
+      config: {
+        x,
+        y: stack.y,
+        baseline: stack.baseline,
+        color: (_: unknown, i: number) => stack.order[i]?.colorVar,
+        colorKeys: stack.order.map((s) => s.key),
+        opacity: 1,
+        curveType,
+      },
+    });
   } else if (spec.kind === "area") {
     // One wash per series, each from the baseline, so they overlap rather than
     // stack: Unovis' Area stacks when given several accessors. The lines draw
@@ -201,25 +419,40 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
           color: () => s.colorVar,
           colorKeys: [s.key],
           opacity: CHART_MARKS.areaOpacity,
-          curveType: CURVES[spec.curve ?? "monotone"],
+          curveType,
         },
       });
     });
     marks.push({ make: (c) => part(new Line(c)), config: line });
   } else {
+    const valueLabels: BarValueLabels | undefined =
+      spec.valueLabels && (layout === "grouped" || layout === "stacked")
+        ? {
+            text: (v, i) => formatValue(v, series[i]?.format ?? spec.valueFormat, spec.locale),
+            font: labelFont,
+            size: theme.captionSize,
+            gap: theme.space1,
+            keys: layout === "grouped" ? keys : undefined,
+          }
+        : undefined;
     const bar = {
       x,
-      y: ys,
+      y: stack ? stack.y : ys,
       color,
       colorKeys,
       barMaxWidth: CHART_MARKS.barMaxWidth,
       roundedCorners: theme.barRadius,
       orientation: (horizontal ? "horizontal" : "vertical") as `${Orientation}`,
+      valueLabels,
     };
-    if (stacked) marks.push({ make: (c) => part(new StackedBar(c)), config: bar });
+    if (stack)
+      marks.push({
+        make: (c) => part(new LabelledStackedBar(c)),
+        config: { ...bar, baseline: stack.baseline },
+      });
     else
       marks.push({
-        make: (c) => part(new GroupedBar(c)),
+        make: (c) => part(new LabelledGroupedBar(c)),
         config: {
           ...bar,
           groupPadding: CHART_MARKS.groupPadding,
@@ -233,58 +466,76 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
       });
   }
 
+  // The room value labels take past the bars' ends, on the positive side and
+  // the negative one: a line of text upright, the widest label sideways.
+  const room = { up: 0, down: 0 };
+  if (spec.kind === "bar" && spec.valueLabels && (layout === "grouped" || layout === "stacked")) {
+    const values = data.flatMap((d) => {
+      const vs = series.map((s) => toNumber(d[s.key])).filter((v): v is number => v !== null);
+      if (layout === "grouped") return vs.map((v, i) => [v, i] as const);
+      return vs.length ? [[vs.reduce((t, v) => t + v, 0), -1] as const] : [];
+    });
+    for (const [v, i] of values) {
+      const text = formatValue(v, series[i]?.format ?? spec.valueFormat, spec.locale);
+      const size = horizontal ? measureTextWidth(text, labelFont) : theme.captionSize;
+      const side = v < 0 ? "down" : "up";
+      room[side] = Math.max(room[side], Math.ceil(size) + theme.space1);
+    }
+  }
+
   const showTooltip = spec.tooltip ?? true;
   const readoutRows = (d: ChartDatum, only?: ResolvedSeries): ReadoutRow[] =>
-    (only ? [only] : series).map((s) => ({
-      label: s.label,
-      value: formatValue(toNumber(d[s.key]), s.format ?? spec.valueFormat, spec.locale),
-      colorVar: s.colorVar,
-      shape: spec.kind === "bar" ? "rect" : "line",
-    }));
+    (only ? [only] : series).map((s) => {
+      const v = toNumber(d[s.key]);
+      const text = formatValue(v, s.format ?? spec.valueFormat, spec.locale);
+      const share =
+        stack?.share && v !== null
+          ? formatValue(stack.share(d, v), { style: "percent" }, spec.locale)
+          : "";
+      return {
+        label: s.label,
+        value: share ? `${text} (${share})` : text,
+        colorVar: s.colorVar,
+        shape: solid ? "rect" : "line",
+      };
+    });
 
   let crosshair: XYBuild["crosshair"];
   let tooltip: XYBuild["tooltip"];
-  const barGroup = stacked ? StackedBar.selectors.barGroup : GroupedBar.selectors.barGroup;
+  const grouped = layout === "grouped";
+  const barGroup = grouped ? GroupedBar.selectors.barGroup : StackedBar.selectors.barGroup;
   if (showTooltip && spec.kind !== "bar") {
     // The crosshair finds the x; the readout lists every series there, so the
-    // pointer never has to land on a 2px line to read a value.
+    // pointer never has to land on a 2px line to read a value. Its own
+    // accessors, so it reads the series and nothing else: given none, it takes
+    // every component's, the references' and each area's wash too, and draws a
+    // marker for each. On stacked bands, a marker sits on each band's top.
     crosshair = {
       template: (d: ChartDatum) => readoutElement(doc, indexText(d[spec.index]), readoutRows(d)),
-      // Its own accessors, so it reads the series and nothing else: given none,
-      // it takes every component's, the references' and each area's wash too,
-      // and draws a marker for each.
       x,
-      y: ys,
-      color,
+      ...(stack
+        ? {
+            yStacked: stack.y,
+            baseline: stack.baseline,
+            color: (_: unknown, i: number) => stack.order[i]?.colorVar,
+          }
+        : { y: ys, color }),
       snapToData: true,
     };
   } else if (showTooltip) {
-    const barClass = stacked ? StackedBar.selectors.bar : GroupedBar.selectors.bar;
+    const barClass = grouped ? GroupedBar.selectors.bar : StackedBar.selectors.bar;
     tooltip = {
       triggers: {
-        [barClass]: (d: ChartDatum, i: number, els: Element[]) => {
+        [barClass]: (d: ChartDatum | StackedBarRecord, i: number, els: Element[]) => {
+          // A stacked bar is bound to a record of its own, holding its row.
+          const row = grouped ? (d as ChartDatum) : (d as StackedBarRecord).datum;
           const s = seriesOf(els[i], series);
-          return s ? readoutElement(doc, indexText(d[spec.index]), readoutRows(d, s)) : null;
+          return s ? readoutElement(doc, indexText(row[spec.index]), readoutRows(row, s)) : null;
         },
       },
     };
   }
 
-  const placed = placeReferences(spec.references, data, spec.index, type);
-  // Bars and area washes grow from zero, so zero is in their domain; a line's
-  // need not be. A reference on the value axis is in it too, so a target above
-  // every mark is still drawn. A horizontal bar chart's value axis is x.
-  const valueDomain = niceValueDomain(
-    data,
-    series.map((s) => s.key),
-    { stacked, zero: spec.kind !== "line", include: referenceValues(placed) },
-    spec.yDomain,
-  );
-  // The ticks the domain was rounded to, given outright, so the gridlines are
-  // the labelled ticks and nothing between them.
-  const valueAxisWithTicks = valueDomain
-    ? { ...valueAxis, tickValues: valueTicks(valueDomain) }
-    : valueAxis;
   const valueAxisName = horizontal ? "x" : "y";
   const indexAxisName = horizontal ? "y" : "x";
   // References sit in the plot, but their labels never sit on the data: a
@@ -292,7 +543,6 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
   // one's in a row above the plot, both padding Unovis' scales leave empty.
   // Each is there only when a reference needs it.
   const axisOf = (r: PlacedReference) => (r.axis === "value" ? valueAxisName : indexAxisName);
-  const family = doc.defaultView?.getComputedStyle(element).fontFamily ?? "sans-serif";
   const widest = Math.max(
     0,
     ...placed
@@ -376,7 +626,8 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
       x,
       excludeFromDomainCalculation: true,
       axis: valueAxisName,
-      value: valueDomain && valueDomain[0] < 0 && valueDomain[1] >= 0 ? 0 : null,
+      value:
+        layout !== "stream" && valueDomain && valueDomain[0] < 0 && valueDomain[1] >= 0 ? 0 : null,
       color: "var(--color-chart-axis)",
       lineWidth: 1,
       lineStyle: "solid",
@@ -397,17 +648,18 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
       // index labels, centred on points at the very ends, and the top value
       // label, centred on the top gridline. Without it they are cut in half.
       // A reference label's gutter and row add to it.
+      // Value labels take room past the bars' ends.
       padding: horizontal
         ? {
             top: Math.max(theme.space1, labelRow),
-            right: Math.max(theme.space4, gutter),
+            right: Math.max(theme.space4, gutter, room.up),
             bottom: theme.space1,
-            left: 0,
+            left: room.down,
           }
         : {
-            top: Math.max(theme.space2, labelRow),
+            top: Math.max(theme.space2, labelRow, room.up),
             right: Math.max(theme.space4, gutter),
-            bottom: 0,
+            bottom: room.down,
             left: theme.space4,
           },
       // Beside the labels Unovis measured, which it sets flush against the
@@ -423,11 +675,17 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
       ...(valueDomain ? { [horizontal ? "xDomain" : "yDomain"]: valueDomain } : {}),
     },
     components: [...marks, ...bands, zero, ...lines],
-    xAxis: horizontal ? valueAxisWithTicks : indexAxis,
-    yAxis: horizontal ? indexAxis : valueAxisWithTicks,
+    xAxis: horizontal ? valueAxis! : indexAxis,
+    yAxis: horizontal ? indexAxis : valueAxis,
     crosshair,
     tooltip,
   };
+}
+
+/** What Unovis binds each stacked bar to: its row, and where it sits in the stack. */
+interface StackedBarRecord {
+  datum: ChartDatum;
+  stackIndex: number;
 }
 
 /** Which series a hovered bar belongs to, by the key Unovis put on it (`colorKeys`). */
@@ -444,7 +702,7 @@ function createXY(element: HTMLElement, first: XYChartSpec): ChartInstance<XYCha
   let build = buildXY(element, first);
   const marks = build.components.map((m) => m.make(build_(m.config)));
   const xAxis = part(new Axis(build.xAxis as never));
-  const yAxis = part(new Axis(build.yAxis as never));
+  const yAxis = build.yAxis ? part(new Axis(build.yAxis as never)) : undefined;
 
   // The step the keyboard or a pin is showing, and the row the pointer is on.
   let shown: number | undefined;
@@ -534,7 +792,7 @@ function createXY(element: HTMLElement, first: XYChartSpec): ChartInstance<XYCha
       build = buildXY(element, spec);
       build.components.forEach((m, i) => marks[i]!.setConfig(build_(m.config)));
       xAxis.setConfig(build.xAxis as never);
-      yAxis.setConfig(build.yAxis as never);
+      if (build.yAxis) yAxis?.setConfig(build.yAxis as never);
       // The crosshair and tooltip come and go with `tooltip`, so they are
       // rebuilt rather than reconfigured; both are cheap and stateless. A step
       // shown before is shown again by the driver once this returns.

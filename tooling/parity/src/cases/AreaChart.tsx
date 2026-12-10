@@ -35,6 +35,9 @@ const spec: ParitySpec = {
     { name: "no readouts, so no focus", props: { ...XY, tooltip: false } },
     { name: "keyboard hint", props: { ...XY, keyboardHint: "Pfeiltasten wählen einen Wert." } },
     { name: "references, as table footnotes", props: { ...XY, references: REFERENCES } },
+    // Solid bands: keyed with a square.
+    { name: "stacked", props: { ...XY, layout: "stacked" } },
+    { name: "stream", props: { ...XY, layout: "stream" } },
   ],
 };
 

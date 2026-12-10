@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-10T00:06:48.279Z",
+  "generatedAt": "2026-12-10T16:04:10.856Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -106,6 +106,12 @@
           "description": "What the chart shows (\"Revenue by month\")."
         },
         {
+          "name": "layout",
+          "type": "ChartAreaLayout",
+          "required": false,
+          "description": "How series share the plot: `overlap` (the default) a light wash under each line, from zero; `stacked` solid bands, one on another, for parts of a total; `expanded` stacked to 100%, for shares; `stream` stacked around a moving centre line, for how a mix changes, with no value axis."
+        },
+        {
           "name": "legend",
           "type": "boolean | \"auto\"",
           "required": false,
@@ -186,8 +192,8 @@
         }
       ],
       "usageSnippet": "<AreaChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:f6e47786e3b2c4be",
-      "lastSyncedAt": "2026-12-10T00:06:48.279Z",
+      "propSignatureHash": "sha256:4da6596527438289",
+      "lastSyncedAt": "2026-12-10T16:04:10.856Z",
       "status": "draft"
     },
     {
@@ -291,7 +297,8 @@
         {
           "name": "layout",
           "type": "ChartBarLayout",
-          "required": false
+          "required": false,
+          "description": "How series share a row: `grouped` (the default) side by side; `stacked` added into one bar; `expanded` stacked to 100%, for shares; `diverging` either side of zero, for answers on a scale, the first half of the series below and the rest above, coloured from the diverging scale."
         },
         {
           "name": "legend",
@@ -366,6 +373,12 @@
           "required": false
         },
         {
+          "name": "valueLabels",
+          "type": "boolean",
+          "required": false,
+          "description": "Name each bar's value at its end; stacked, each stack's total."
+        },
+        {
           "name": "view",
           "type": "ChartView",
           "required": false,
@@ -379,8 +392,8 @@
         }
       ],
       "usageSnippet": "<BarChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:f0d8e6c8470cbe52",
-      "lastSyncedAt": "2026-12-10T00:06:48.279Z",
+      "propSignatureHash": "sha256:3c4128e70eba23e5",
+      "lastSyncedAt": "2026-12-10T16:04:10.856Z",
       "status": "draft"
     },
     {
