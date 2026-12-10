@@ -158,6 +158,38 @@ axis colour marks 0, so negative values read as falling below a baseline. It
 comes and goes with the data, and is not a reference: the table does not list
 it.
 
+### Statistics
+
+What a statistical or stacked chart works out before anything is drawn lives
+in `src/stats/`, one pure module per job:
+
+- bins (`binValues`);
+- kernel density (`kernelDensity`);
+- box summaries (`boxSummary`);
+- the ECDF;
+- stacking (`stackSeries`), with every offset from stacked to 100%, stream and
+  diverging;
+- waterfall running totals;
+- the beeswarm (`dodge`);
+- hex bins;
+- a second value axis whose ticks fall on the first one's gridlines
+  (`alignedAxis`).
+
+A model calls them through `cached`, which keeps each result against the
+data array it came from, so a prop change that leaves the data alone works
+nothing out again.
+
+- **Binning, quartiles and stacking are d3's** (`d3-array` and `d3-shape`, the
+  versions Unovis already brings), so a reader gets the same numbers as from
+  the same data elsewhere. Quartiles interpolate between values (type 7). Bins
+  fall at round edges, and when the highest value lands on an edge the last bin
+  is widened, never left narrow.
+- **Every layout comes out the same way every time.** The density is read on
+  a fixed grid. The beeswarm places dots in order along the axis, ties in the
+  order given. Hexagons and their order depend on the points alone.
+- **Not exported.** Each chart's model reads them; a module joins the public
+  API when there is a reason to call it directly.
+
 ## Content Security Policy
 
 Unovis styles its marks at runtime: the first chart adds one `<style>` element

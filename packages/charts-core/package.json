@@ -68,9 +68,13 @@
   },
   "dependencies": {
     "@ui-organized/tokens": "workspace:*",
-    "@unovis/ts": "1.8.1"
+    "@unovis/ts": "1.8.1",
+    "d3-array": "~3",
+    "d3-shape": "~3"
   },
   "devDependencies": {
+    "@types/d3-array": "^3",
+    "@types/d3-shape": "^3",
     "@types/node": "^20.0.0",
     "@ui-organized/tsconfig": "workspace:*",
     "jsdom": "^29.1.1",

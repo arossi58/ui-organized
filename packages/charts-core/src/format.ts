@@ -197,4 +197,4 @@ function tickStep(start: number, stop: number, count: number): number {
 }
 
 /** Drops the float noise a step below 1 leaves (0.30000000000000004). */
-const round = (value: number) => Number(value.toPrecision(12));
+export const round = (value: number) => Number(value.toPrecision(12));
