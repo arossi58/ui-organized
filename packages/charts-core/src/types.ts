@@ -81,6 +81,23 @@ export interface ChartReferenceBand {
   to: ChartReferenceValue;
 }
 
+/**
+ * A range around one series' line, read from two fields of each row: a
+ * forecast's interval, a measurement's error. It is drawn as a tint of the
+ * series' colour under its line, hidden with it, and given its own column in
+ * the table and its own row in the readout. A row missing either bound has no
+ * band, so a band can cover the forecast and leave the history bare.
+ */
+export interface ChartSeriesBand {
+  /** The key of the series it surrounds. */
+  series: string;
+  /** The fields holding each row's lower and upper bound. */
+  lower: string;
+  upper: string;
+  /** What it is, in the readout and the table ("80% interval"). Default: "<series label> range". */
+  label?: string;
+}
+
 /** What a chart's index holds, decided from the data (`inferIndexType`). */
 export type ChartIndexType = "category" | "number" | "date";
 

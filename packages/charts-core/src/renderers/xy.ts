@@ -17,6 +17,7 @@ import type { Orientation } from "@unovis/ts/types/position";
 import {
   axisValueFormatter,
   formatIndex,
+  formatRange,
   formatValue,
   inferIndexType,
   maxAbsValue,
@@ -31,6 +32,7 @@ import {
   LabelledStackedBar,
   type BarValueLabels,
 } from "../custom/bar-labels.js";
+import { MarkedLine, type LineBand, type LineMarks } from "../custom/line-marks.js";
 import { divergingSeries } from "../scales.js";
 import { stackSeries } from "../stats/stack.js";
 import { CHART_CLASS } from "../frame.js";
@@ -39,10 +41,13 @@ import { readChartTheme } from "../theme.js";
 import { readoutElement, readoutText, type ReadoutRow } from "../readout.js";
 import { placeReferences, referenceValues, type PlacedReference } from "../references.js";
 import {
+  bandsBySeries,
   chartColorVar,
   resolveSeries,
+  seriesBandLabel,
   toNumber,
   visibleSeries,
+  windowRows,
   type ResolvedSeries,
 } from "../series.js";
 import type { ChartInstance, ChartInteraction, ChartRenderer } from "../renderer.js";
@@ -55,6 +60,7 @@ import type {
   ChartOrientation,
   ChartReference,
   ChartSeries,
+  ChartSeriesBand,
   ChartValueFormat,
 } from "../types.js";
 import {
@@ -89,6 +95,16 @@ export interface XYChartSpec extends ChartSpecBase {
   grid?: boolean;
   /** Lines and bands to read the data against, each named on the plot and under the table. */
   references?: readonly ChartReference[];
+  /** A line chart marks every value with a dot. */
+  points?: boolean;
+  /** A line chart names each series, with its last value, beside its last point. */
+  endLabels?: boolean;
+  /** Runs the value axis downwards, so the least is at the top: a rank, 1 first. Not on horizontal bars. */
+  yReverse?: boolean;
+  /** Draws only the last `window` rows, so a live chart keeps a fixed span as rows arrive. */
+  window?: number;
+  /** A line chart's ranges around its lines, each a tint of its series' colour (`ChartSeriesBand`). */
+  bands?: readonly ChartSeriesBand[];
 }
 
 function xyStructure(spec: XYChartSpec): string {
@@ -278,7 +294,7 @@ function stackOf(
 function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
   const doc = element.ownerDocument;
   const theme = readChartTheme(element);
-  const data = [...spec.data];
+  const data = [...windowRows(spec.data, spec.window)];
   const layout = layoutOf(spec);
   const resolved = resolveSeries(spec.series, spec.hidden);
   const all = layout === "diverging" ? divergingSeries(resolved) : resolved;
@@ -294,6 +310,14 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
   const solid = spec.kind === "bar" || (spec.kind === "area" && stack !== undefined);
   const family = doc.defaultView?.getComputedStyle(element).fontFamily ?? "sans-serif";
   const labelFont = `600 ${theme.captionSize}px ${family}`;
+  // A line's ranges, one per series at most, shown and hidden with it.
+  const bandOf = bandsBySeries(spec.kind === "line" ? spec.bands : undefined);
+  const seriesBands = series.map((s) => bandOf.get(s.key));
+  const bandBounds = (d: ChartDatum, band: ChartSeriesBand) =>
+    [toNumber(d[band.lower]), toNumber(d[band.upper])] as const;
+  const bandValues = seriesBands.flatMap((band) =>
+    band ? data.flatMap((d) => bandBounds(d, band).filter((v): v is number => v !== null)) : [],
+  );
 
   const indexText = (value: unknown) => formatIndex(value, type, spec.indexFormat, spec.locale);
   const indexTick =
@@ -327,7 +351,7 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
       {
         stacked: layout === "stacked",
         zero: spec.kind !== "line",
-        include: referenceValues(placed),
+        include: [...referenceValues(placed), ...bandValues],
       },
       spec.yDomain,
     );
@@ -384,7 +408,27 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
   const curveType = CURVES[spec.curve ?? "monotone"];
   const line = { x, y: ys, color, colorKeys, lineWidth: CHART_MARKS.lineWidth, curveType };
   if (spec.kind === "line") {
-    marks.push({ make: (c) => part(new Line(c)), config: line });
+    const lineMarks: LineMarks = {
+      keys,
+      colors: series.map((s) => s.colorVar),
+      points: spec.points,
+      endLabels: spec.endLabels
+        ? {
+            name: (j) => series[j]?.label ?? "",
+            value: (v, j) => formatValue(v, series[j]?.format ?? spec.valueFormat, spec.locale),
+            gap: theme.space1,
+            spacing: Math.ceil(theme.captionSize * 1.4),
+          }
+        : undefined,
+      bands: seriesBands.map(
+        (band): LineBand | undefined =>
+          band && {
+            lower: (d) => toNumber(d[band.lower]),
+            upper: (d) => toNumber(d[band.upper]),
+          },
+      ),
+    };
+    marks.push({ make: (c) => part(new MarkedLine(c)), config: { ...line, marks: lineMarks } });
   } else if (spec.kind === "area" && stack) {
     // One Area holding every series, which Unovis stacks: solid bands with a
     // 2px gap in the surface colour between them (vis.css), as stacked bars
@@ -482,22 +526,57 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
       room[side] = Math.max(room[side], Math.ceil(size) + theme.space1);
     }
   }
+  // The room end labels take right of the lines: the dot, a gap, the widest
+  // name and value, and the halo. A reference named in the gutter moves past
+  // them.
+  let endRoom = 0;
+  // A dot, or a label centred on a value at either end of the axis, reaches
+  // past the plot's edge by half its height; the plot leaves that much room.
+  const edge =
+    spec.kind !== "line"
+      ? 0
+      : spec.endLabels
+        ? Math.ceil(theme.captionSize * 0.7)
+        : spec.points
+          ? CHART_MARKS.pointRadius + 1
+          : 0;
+  if (spec.kind === "line" && spec.endLabels) {
+    const nameFont = `${theme.captionSize}px ${family}`;
+    for (const s of series) {
+      let last: number | null = null;
+      for (let i = data.length - 1; i >= 0 && last === null; i--) last = toNumber(data[i]![s.key]);
+      if (last === null) continue;
+      const value = formatValue(last, s.format ?? spec.valueFormat, spec.locale);
+      const text =
+        measureTextWidth(s.label, nameFont) + theme.space1 + measureTextWidth(value, labelFont);
+      endRoom = Math.max(
+        endRoom,
+        Math.ceil(CHART_MARKS.pointRadius + theme.space1 + text + theme.space1),
+      );
+    }
+  }
 
   const showTooltip = spec.tooltip ?? true;
   const readoutRows = (d: ChartDatum, only?: ResolvedSeries): ReadoutRow[] =>
-    (only ? [only] : series).map((s) => {
+    (only ? [only] : series).flatMap((s) => {
       const v = toNumber(d[s.key]);
       const text = formatValue(v, s.format ?? spec.valueFormat, spec.locale);
       const share =
         stack?.share && v !== null
           ? formatValue(stack.share(d, v), { style: "percent" }, spec.locale)
           : "";
-      return {
+      const row: ReadoutRow = {
         label: s.label,
         value: share ? `${text} (${share})` : text,
         colorVar: s.colorVar,
         shape: solid ? "rect" : "line",
       };
+      // A series' range follows it, where the row has one: keyed as a span.
+      const band = bandOf.get(s.key);
+      const [lower, upper] = band ? bandBounds(d, band) : [null, null];
+      if (!band || lower === null || upper === null) return [row];
+      const span = formatRange(lower, upper, s.format ?? spec.valueFormat, spec.locale);
+      return [row, { ...row, label: seriesBandLabel(band, s), value: span, shape: "rect" }];
     });
 
   let crosshair: XYBuild["crosshair"];
@@ -609,7 +688,7 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
               // where the line does. Beside an upright line's top, in the row
               // above the plot.
               labelPosition: axisOf(r) === "y" ? "right" : "top-right",
-              ...(axisOf(r) === "y" ? { labelOffsetX: 0 } : {}),
+              ...(axisOf(r) === "y" ? { labelOffsetX: endRoom } : {}),
             },
           },
         ]
@@ -657,9 +736,9 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
             left: room.down,
           }
         : {
-            top: Math.max(theme.space2, labelRow, room.up),
-            right: Math.max(theme.space4, gutter),
-            bottom: room.down,
+            top: Math.max(theme.space2, labelRow, room.up, edge),
+            right: Math.max(theme.space4, gutter + endRoom),
+            bottom: Math.max(room.down, edge),
             left: theme.space4,
           },
       // Beside the labels Unovis measured, which it sets flush against the
@@ -670,8 +749,10 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
       // letting labels overflow rather than clipping them (vis.css), a label
       // up to the 160px wrap width stays whole. CHARTS.md lists it.
       margin: { top: 0, right: 0, bottom: 0, left: horizontal ? theme.space4 : theme.space1 },
-      // Horizontal bars read top to bottom in data order, like a list.
-      ...(horizontal ? { yDirection: "south" } : {}),
+      // Horizontal bars read top to bottom in data order, like a list, and a
+      // reversed value axis puts its least at the top. Always given, so
+      // turning `yReverse` off turns it back.
+      yDirection: horizontal || spec.yReverse ? "south" : "north",
       ...(valueDomain ? { [horizontal ? "xDomain" : "yDomain"]: valueDomain } : {}),
     },
     components: [...marks, ...bands, zero, ...lines],

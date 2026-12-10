@@ -189,6 +189,43 @@
   pointer-events: none;
 }
 
+/* A line's points and end dots: 8px in the series' colour, inside a 2px ring
+   in the surface colour, so a dot stays whole where lines cross. Neither
+   takes the pointer: the crosshair reads the whole row. */
+.chart__point,
+.chart__end-dot {
+  stroke: var(--chart-surface);
+  stroke-width: 2px;
+  pointer-events: none;
+}
+
+/* A line's range (`bands`), a tint of its series under the line
+   (line-marks.ts sets the colour and opacity). */
+.chart__series-band {
+  stroke: none;
+  pointer-events: none;
+}
+
+/* A line's end label: the series' name in the secondary text colour, its
+   last value in the primary one, never in the series' colour; the dot
+   beside it says which line it is. A halo keeps it whole over a gridline. */
+.chart__end-label text {
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-caption);
+  font-variant-numeric: tabular-nums;
+  fill: var(--color-content-secondary);
+  paint-order: stroke;
+  stroke: var(--chart-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.chart__end-label-value {
+  font-weight: var(--type-weight-body-emphasis);
+  fill: var(--color-content-primary);
+}
+
 /* References lie over the marks, so they let the pointer through to them. */
 .chart__reference {
   pointer-events: none;

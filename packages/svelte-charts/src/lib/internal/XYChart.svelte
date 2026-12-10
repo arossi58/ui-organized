@@ -8,6 +8,7 @@
     type ChartBarLayout,
     type ChartCurve,
     type ChartOrientation,
+    type ChartSeriesBand,
     type XYChartSpec,
   } from "@ui-organized/charts-core";
   import type { XYChartProps } from "../types.js";
@@ -19,6 +20,11 @@
     layout?: ChartBarLayout | ChartAreaLayout;
     orientation?: ChartOrientation;
     valueLabels?: boolean;
+    points?: boolean;
+    endLabels?: boolean;
+    yReverse?: boolean;
+    window?: number;
+    bands?: readonly ChartSeriesBand[];
   }
 
   let {
@@ -37,6 +43,11 @@
     layout,
     orientation,
     valueLabels,
+    points,
+    endLabels,
+    yReverse,
+    window,
+    bands,
     legend = "auto",
     valueFormat,
     locale,
@@ -59,6 +70,11 @@
     layout,
     orientation,
     valueLabels,
+    points,
+    endLabels,
+    yReverse,
+    window,
+    bands,
     legend,
     valueFormat,
     locale,

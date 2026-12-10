@@ -12,11 +12,13 @@ export const lineChartUsage: UsageGuide = {
   slug: "line-chart",
   codeName: "LineChart",
   summary:
-    "Values over an ordered index, usually time, drawn as one thin line per series. Hovering reads every series at that point, the legend hides and shows series, and a table view holds the same numbers.",
+    "Values over an ordered index, usually time, drawn as one thin line per series. Points and end labels make it a slope or a rank chart, and a band shows a forecast's range. Hovering reads every series at that point, and a table view holds the same numbers.",
   useWhen: [
     "The reader needs to see how values change over time or another ordered index.",
     "A few series are compared across the same periods.",
     "The shape of the trend matters more than any single value.",
+    "Several series change between two points, or swap ranks over time: a slope or a bump chart, each line named at its end.",
+    "A forecast or an estimate is shown with the range it may fall in.",
   ],
   avoid: [
     {
@@ -29,6 +31,9 @@ export const lineChartUsage: UsageGuide = {
     },
     {
       text: "For more than fourteen series, which run out of distinct colours; split them across several charts.",
+    },
+    {
+      text: "For values that update on their own, unless a control beside the chart pauses them; keep a live chart to its latest rows.",
     },
   ],
   guidance: [
@@ -52,6 +57,11 @@ export const lineChartUsage: UsageGuide = {
       dont: "Draw a target as another series, which takes a colour and a legend entry as if it were data.",
       example: "reference",
     },
+    {
+      do: "Draw a forecast's range as a band around its line, named for what it holds.",
+      dont: "Draw the range's bounds as two more series, which take colours and legend entries as if they were data.",
+      example: "range",
+    },
   ],
   accessibility: CHART_ACCESSIBILITY,
   content: [
@@ -59,6 +69,7 @@ export const lineChartUsage: UsageGuide = {
     "Put the unit or the period in the description, such as 2026, in US dollars.",
     "Name series the way readers know them, not by their field names.",
     "Name a reference for what it marks, such as Target, since the axis already says its value.",
+    "Name a band for what it holds, such as 80% interval: the readout and the table list it by that name.",
   ],
   related: [
     { slug: "area-chart", when: "the volume under the line matters as much as its shape." },

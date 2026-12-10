@@ -2,7 +2,7 @@ import type { ComponentType } from "react";
 import { LineChart as RLineChart } from "@ui-organized/react-charts";
 import { LineChart as SLineChart } from "@ui-organized/svelte-charts";
 import { LineChart as VLineChart } from "@ui-organized/vue-charts";
-import { REFERENCES, SERIES, XY } from "../fixtures/chartFixture.js";
+import { BANDED, BANDS, REFERENCES, SERIES, XY } from "../fixtures/chartFixture.js";
 import type { ParitySpec } from "./spec.js";
 
 const spec: ParitySpec = {
@@ -35,6 +35,13 @@ const spec: ParitySpec = {
     { name: "no readouts, so no focus", props: { ...XY, tooltip: false } },
     { name: "keyboard hint", props: { ...XY, keyboardHint: "Pfeiltasten wählen einen Wert." } },
     { name: "references, as table footnotes", props: { ...XY, references: REFERENCES } },
+    // Drawn in the plot, so the server render is the same frame and table.
+    { name: "points and end labels", props: { ...XY, points: true, endLabels: true } },
+    { name: "a reversed value axis", props: { ...XY, yReverse: true } },
+    // The table keeps to the window: the last two months.
+    { name: "a window", props: { ...XY, window: 2 } },
+    // A column after revenue's, "–" where January has no range.
+    { name: "a band, as a table column", props: { ...XY, data: BANDED, bands: BANDS } },
   ],
 };
 

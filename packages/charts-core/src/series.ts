@@ -1,4 +1,4 @@
-import type { ChartColor, ChartDatum, ChartSeries } from "./types.js";
+import type { ChartColor, ChartDatum, ChartSeries, ChartSeriesBand } from "./types.js";
 
 /** How many categorical slots the palette has. A fifteenth series folds into "other". */
 export const CHART_SLOTS = 14;
@@ -58,6 +58,31 @@ export function resolveSeries(
 
 export function visibleSeries(resolved: readonly ResolvedSeries[]): ResolvedSeries[] {
   return resolved.filter((s) => !s.hidden);
+}
+
+/** Each series' band, by its key: the first given for it. */
+export function bandsBySeries(
+  bands: readonly ChartSeriesBand[] | undefined,
+): Map<string, ChartSeriesBand> {
+  const out = new Map<string, ChartSeriesBand>();
+  for (const band of bands ?? []) if (!out.has(band.series)) out.set(band.series, band);
+  return out;
+}
+
+/** A band's name in the readout and the table: its own label, or "<series> range". */
+export function seriesBandLabel(band: ChartSeriesBand, series: ChartSeries): string {
+  return band.label ?? `${series.label} range`;
+}
+
+/**
+ * The rows a chart with a `window` draws: the last `window` of them, so a
+ * live chart keeps a fixed span as rows arrive. Every row without one, or with
+ * one that is not a positive whole number.
+ */
+export function windowRows(data: readonly ChartDatum[], window?: number): readonly ChartDatum[] {
+  return window !== undefined && Number.isInteger(window) && window > 0 && data.length > window
+    ? data.slice(-window)
+    : data;
 }
 
 /**

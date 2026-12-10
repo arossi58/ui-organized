@@ -4,6 +4,16 @@ import type { UsageExampleSet } from "./types";
 
 const USD_K = { style: "currency", currency: "USD", maximumFractionDigits: 0 } as const;
 
+/** Revenue to 2025, then a forecast from 2025's actual whose range widens. */
+const OUTLOOK = [
+  { year: "2022", actual: 610, forecast: null, low: null, high: null },
+  { year: "2023", actual: 702, forecast: null, low: null, high: null },
+  { year: "2024", actual: 768, forecast: null, low: null, high: null },
+  { year: "2025", actual: 886, forecast: 886, low: 886, high: 886 },
+  { year: "2026", actual: null, forecast: 960, low: 905, high: 1015 },
+  { year: "2027", actual: null, forecast: 1040, low: 925, high: 1155 },
+];
+
 export const lineChartExamples: UsageExampleSet = {
   label: {
     layout: "padded",
@@ -116,6 +126,42 @@ export const lineChartExamples: UsageExampleSet = {
         series={[
           { key: "revenue", label: "Revenue" },
           { key: "target", label: "Target" },
+        ]}
+        height={160}
+        locale="en-US"
+      />
+    ),
+  },
+
+  range: {
+    layout: "padded",
+    Do: () => (
+      <LineChart
+        label="Revenue and forecast"
+        description="Thousands of US dollars"
+        data={OUTLOOK}
+        index="year"
+        series={[
+          { key: "actual", label: "Actual" },
+          { key: "forecast", label: "Forecast" },
+        ]}
+        bands={[{ series: "forecast", lower: "low", upper: "high", label: "80% interval" }]}
+        height={160}
+        locale="en-US"
+      />
+    ),
+    // The bounds drawn as data: two more colours, legend entries and readout rows.
+    Dont: () => (
+      <LineChart
+        label="Revenue and forecast"
+        description="Thousands of US dollars"
+        data={OUTLOOK}
+        index="year"
+        series={[
+          { key: "actual", label: "Actual" },
+          { key: "forecast", label: "Forecast" },
+          { key: "low", label: "Low" },
+          { key: "high", label: "High" },
         ]}
         height={160}
         locale="en-US"

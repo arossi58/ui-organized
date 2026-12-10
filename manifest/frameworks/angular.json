@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-10T16:04:10.856Z",
+  "generatedAt": "2026-12-10T16:42:02.335Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -602,6 +602,7 @@
           "name": "valueLabels",
           "type": "boolean",
           "required": false,
+          "defaultValue": "false",
           "description": "Name each bar's value at its end; stacked, each stack's total."
         },
         {
@@ -617,8 +618,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioBarChart] -->",
-      "propSignatureHash": "sha256:6f65345a2f17c9f8",
-      "lastSyncedAt": "2026-12-10T16:04:10.856Z",
+      "propSignatureHash": "sha256:ac5a9062ce554da9",
+      "lastSyncedAt": "2026-12-10T16:42:02.335Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -638,6 +639,12 @@
       "selector": "figure[uioLineChart]",
       "reactName": "LineChart",
       "props": [
+        {
+          "name": "bands",
+          "type": "readonly ChartSeriesBand[]",
+          "required": false,
+          "description": "A range around a series' line, such as a forecast's interval, read from two fields of each row and drawn as a tint of the series' colour."
+        },
         {
           "name": "captionVisible",
           "type": "boolean",
@@ -670,6 +677,13 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "endLabels",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Name each series, with its last value, beside its line's last point."
         },
         {
           "name": "grid",
@@ -748,6 +762,13 @@
           "required": false
         },
         {
+          "name": "points",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Mark every value with a dot, for few rows whose values matter one by one: a slope or a rank."
+        },
+        {
           "name": "references",
           "type": "readonly ChartReference[]",
           "required": false,
@@ -788,19 +809,33 @@
           "description": "Two-way: bind with [(view)]."
         },
         {
+          "name": "window",
+          "type": "undefined",
+          "required": false,
+          "description": "Draw only the last `window` rows, so a live chart keeps a fixed span as rows arrive; the table holds the same rows."
+        },
+        {
           "name": "yDomain",
           "type": "[number | undefined, number | undefined]",
           "required": false
+        },
+        {
+          "name": "yReverse",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Run the value axis downwards, so the least value is at the top: a rank, first place highest."
         }
       ],
       "usageSnippet": "<!-- figure[uioLineChart] -->",
-      "propSignatureHash": "sha256:53c63768179701d8",
-      "lastSyncedAt": "2026-12-10T00:06:48.279Z",
+      "propSignatureHash": "sha256:30f60d92642f4acf",
+      "lastSyncedAt": "2026-12-10T16:42:02.335Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
         "ChartSeries": "{ key: string; label: string; color?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | \"other\"; format?: NumberFormatOptions | (value: number) => string }",
         "ChartReference": "ChartReferenceLine | ChartReferenceBand",
+        "ChartSeriesBand": "{ series: string; lower: string; upper: string; label?: string }",
         "ChartReferenceLine": "{ label: string; axis?: \"value\" | \"index\"; value: string | number | Date }",
         "ChartReferenceBand": "{ label: string; axis?: \"value\" | \"index\"; from: string | number | Date; to: string | number | Date }"
       }

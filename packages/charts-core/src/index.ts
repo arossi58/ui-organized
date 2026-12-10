@@ -26,6 +26,7 @@ export type {
   ChartReferenceLine,
   ChartReferenceValue,
   ChartSeries,
+  ChartSeriesBand,
   ChartSparklineVariant,
   ChartTopology,
   ChartValueFormat,

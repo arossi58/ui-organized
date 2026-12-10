@@ -87,3 +87,67 @@ export const SURVEY_SERIES = [
 ];
 
 export const SHARE = { style: "percent" } as const;
+
+/** Each region's revenue in two quarters: a slope chart's two columns. Millions of US dollars. */
+export const SLOPE = [
+  { quarter: "Q3", na: 42, eu: 35, apac: 28, latam: 12 },
+  { quarter: "Q4", na: 51, eu: 38, apac: 36, latam: 15 },
+];
+
+export const SLOPE_SERIES = [
+  { key: "na", label: "North America" },
+  { key: "eu", label: "Europe" },
+  { key: "apac", label: "Asia Pacific" },
+  { key: "latam", label: "Latin America" },
+];
+
+/** Five templates' rank by installs, month by month: each month's ranks run 1 to 5. */
+export const RANKS = MONTHS.slice(0, 6).map((month, i) => ({
+  month,
+  dashboard: [1, 1, 2, 2, 3, 3][i]!,
+  storefront: [2, 3, 1, 1, 1, 2][i]!,
+  blog: [3, 2, 3, 4, 2, 1][i]!,
+  docs: [4, 5, 5, 3, 4, 4][i]!,
+  portfolio: [5, 4, 4, 5, 5, 5][i]!,
+}));
+
+export const RANK_SERIES = [
+  { key: "dashboard", label: "Dashboard" },
+  { key: "storefront", label: "Storefront" },
+  { key: "blog", label: "Blog" },
+  { key: "docs", label: "Docs" },
+  { key: "portfolio", label: "Portfolio" },
+];
+
+/** A rank, written as one: "#1". */
+export const RANK = (value: number) => `#${value}`;
+
+/**
+ * Subscription revenue: actual to August, then a forecast to December whose
+ * 80% interval widens as it reaches further. The forecast starts at August's
+ * actual, so the two lines meet.
+ */
+export const FORECAST = MONTHS.map((month, i) => {
+  const actual = REVENUE[i]!.subscriptions;
+  const ahead = i - 7;
+  const forecast = ahead >= 0 ? Math.round(REVENUE[7]!.subscriptions + ahead * 1_500) : null;
+  const spread = ahead * 1_400;
+  return {
+    month,
+    actual: ahead <= 0 ? actual : null,
+    forecast,
+    low: forecast === null ? null : forecast - spread,
+    high: forecast === null ? null : forecast + spread,
+  };
+});
+
+export const FORECAST_SERIES = [
+  { key: "actual", label: "Actual" },
+  { key: "forecast", label: "Forecast" },
+];
+
+/** Requests a second at second `t` of a fixed morning, the same every run. */
+export const requestsAt = (t: number) => ({
+  time: new Date(Date.UTC(2026, 0, 12, 9, 0, t)),
+  requests: Math.round(240 + Math.sin(t / 4) * 60 + Math.sin(t / 1.3) * 18 + (t % 7) * 4),
+});

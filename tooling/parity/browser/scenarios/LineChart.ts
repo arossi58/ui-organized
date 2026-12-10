@@ -1,5 +1,5 @@
 import type { BrowserScenario } from "./scenario.js";
-import { MONTHS, REFERENCES, SERIES } from "../../src/fixtures/chartFixture.js";
+import { BANDED, BANDS, MONTHS, REFERENCES, SERIES } from "../../src/fixtures/chartFixture.js";
 
 /**
  * Line chart scenarios.
@@ -30,6 +30,29 @@ const scenarios: BrowserScenario[] = [
     name: "references, drawn",
     props: { ...XY, references: REFERENCES },
     steps: [DRAWN, { do: "wait", target: ".chart__reference text" }],
+    regions: ["#mount"],
+  },
+  // Dots on every value, and each series named at its end, spread apart.
+  {
+    component: "LineChart",
+    name: "points and end labels, drawn",
+    props: { ...XY, points: true, endLabels: true },
+    steps: [DRAWN, { do: "wait", target: ".chart__end-label text" }],
+    regions: ["#mount"],
+  },
+  // A range under revenue's line, from February.
+  {
+    component: "LineChart",
+    name: "a band, drawn",
+    props: { ...XY, data: BANDED, bands: BANDS },
+    steps: [DRAWN, { do: "wait", target: ".chart__series-band" }],
+    regions: ["#mount"],
+  },
+  {
+    component: "LineChart",
+    name: "a reversed axis in a window, drawn",
+    props: { ...XY, yReverse: true, window: 3 },
+    steps: [DRAWN],
     regions: ["#mount"],
   },
   {
