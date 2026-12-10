@@ -84,7 +84,15 @@ export interface ChartReferenceBand {
 /** What a chart's index holds, decided from the data (`inferIndexType`). */
 export type ChartIndexType = "category" | "number" | "date";
 
-export type ChartKind = "line" | "area" | "bar" | "composed" | "donut" | "radar" | "sparkline";
+export type ChartKind =
+  | "line"
+  | "area"
+  | "bar"
+  | "composed"
+  | "donut"
+  | "map"
+  | "radar"
+  | "sparkline";
 /**
  * The kinds drawn inside a frame (caption, legend, table view): every kind but
  * the sparkline, which is an image on its own. A new kind joins `ChartKind`
@@ -106,3 +114,17 @@ export type ChartSparklineVariant = "line" | "area";
  * beside a palette colour the brand might resemble.
  */
 export type SparklineColor = ChartColor | "brand";
+
+/**
+ * A set of shapes as TopoJSON, as world-atlas and us-atlas ship them. Only
+ * what charts-core reads is typed, so a file imported as JSON fits without a
+ * cast, and no TopoJSON types package reaches a consumer's types.
+ */
+export interface ChartTopology {
+  type: string;
+  /** The topology's shape collections, by name: `countries`, `states`. */
+  objects: Record<string, { type: string }>;
+  arcs: readonly unknown[];
+  transform?: { scale: readonly number[]; translate: readonly number[] };
+  bbox?: readonly number[];
+}

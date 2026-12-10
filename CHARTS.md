@@ -133,6 +133,72 @@ it leaves to that component:
 - **Which axis a series is read against** shows only in its units; the legend
   doesn't say.
 
+### Maps
+
+Maps are drawn by `Geo` (`src/custom/geo.ts`), a `ComponentCore` like the
+radar, not by Unovis' TopoJSONMap. TopoJSONMap brings zoom, point clusters,
+flow particles and point donuts, with d3-zoom and d3-hierarchy behind them. A
+map that shows a value per area uses none of that. `Geo` draws each area
+through a d3-geo projection fitted to the size its SingleContainer gives it,
+with the globe's outline and a 10° graticule wherever the projection shows the
+whole sphere.
+
+- **Projections:** `equalEarth` (the default, each area at its true size),
+  `mercator`, `albersUsa` (Alaska and Hawaii inset) and `orthographic` (a globe,
+  turned by `rotate`). Equal Earth and the globe are fitted to the sphere, so
+  the world sits the same way whatever the data covers. Mercator and Albers
+  are fitted to the shapes, because a Mercator world fitted to its poles would
+  be infinitely tall.
+- **Colour:** an area's value picks one of the seven steps of the sequential
+  scale (`--color-chart-seq-1..7`). The steps are equal, from the lowest value
+  drawn to the highest; one value throughout takes the middle step. A theme
+  without the scale tokens falls back to slot 1 mixed into the surface by step.
+  An area the data doesn't name keeps the grid's grey, so the map stays whole.
+- **Rows and shapes:** each row names its area by the shape's `id`, or by a
+  property (`match: "name"`). A row that names no shape is left off the map and
+  out of the scale, so a typo can't wash out every other area. The table still
+  lists it.
+- **Readouts:** the Tooltip follows the pointer, since an area can be a
+  continent. The keyboard steps through the areas with values in the rows'
+  order, as the table lists them.
+
+`mapRenderer` takes the shapes as TopoJSON in a required `topology`, so no map
+data reaches a bundle that doesn't import any. `ChartTopology` types only what
+charts-core reads, so a file imported as JSON fits without a cast, and no
+TopoJSON types reach a consumer.
+
+What the spike measured:
+
+|                                        | Gzip over a bare SingleContainer |
+| -------------------------------------- | -------------------------------- |
+| Unovis' TopoJSONMap                    | 50.0 KB                          |
+| `Geo` with topojson-client's `feature` | 13.1 KB                          |
+
+The whole map renderer adds 12.2 KB to the chart driver, which already carries
+the Tooltip and readout. Unused, it costs nothing: each library's core smoke
+bundle was byte-identical with and without it.
+
+**Where the shapes come from.** Unovis ships map files under its own
+Apache-2.0 licence but doesn't say where they came from. The world files'
+properties are GeoNames' country fields word for word (capital, languages,
+neighbours, currency, area), and GeoNames' data is CC BY 4.0, which needs
+attribution that Unovis doesn't give. world-atlas (Natural Earth, public
+domain) and us-atlas (the US Census Bureau's boundaries, public domain), both
+ISC, have a documented source:
+
+| File                              | Gzip    |
+| --------------------------------- | ------- |
+| world-atlas `countries-110m.json` | 37.5 KB |
+| world-atlas `land-110m.json`      | 20.2 KB |
+| us-atlas `states-10m.json`        | 35.4 KB |
+
+world-atlas' ids are ISO 3166 numeric codes (`"840"`) and us-atlas' are FIPS
+codes, so `match: "name"` reads rows that name the country or state.
+
+Not yet: dragging or arrow keys to turn the globe, bubble, route and vector
+variants, a `.chart__scale` legend for the steps, and the shapes'
+`@ui-organized/charts-core/maps` entry. MapChart adds those.
+
 ### The keyboard and pinned readouts
 
 Every framed chart with readouts is one tab stop. A focus surface lies over the

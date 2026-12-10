@@ -72,3 +72,38 @@
   fill-opacity: 0.1;
   opacity: 0.35;
 }
+
+/* ── Map ───────────────────────────────────────────────────────────────── */
+
+/* Every area starts in the no-data fill; one with a value takes its step of
+   the sequential scale inline. A hairline in the surface colour parts
+   neighbours, as the 2px gap parts bars. */
+.chart__map-area {
+  fill: var(--color-chart-grid);
+  stroke: var(--chart-surface);
+  stroke-width: 0.5px;
+  stroke-linejoin: round;
+}
+
+/* The area under the pointer or picked out by a step, outlined in the axis
+   colour. */
+.chart__map-area:hover,
+.chart__map-area.chart__mark--active {
+  stroke: var(--color-chart-axis);
+  stroke-width: 1.5px;
+}
+
+/* The globe's edge and its graticule, in the gridline grey. */
+.chart__map-sphere,
+.chart__map-graticule {
+  fill: none;
+  stroke: var(--color-chart-grid);
+}
+
+.chart__map-sphere {
+  stroke-width: 1px;
+}
+
+.chart__map-graticule {
+  stroke-width: 0.5px;
+}
