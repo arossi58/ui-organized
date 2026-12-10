@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T16:04:10.856Z",
+  "generatedAt": "2026-12-10T16:38:00.411Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -113,7 +113,7 @@
     "packages/react/src/components/Item/Item.types.ts::Item": "sha256:361166fd44b90e6a",
     "packages/react/src/components/Item/Item.types.ts::ItemGroup": "sha256:a3d721ccef08a163",
     "packages/react/src/components/Kbd/Kbd.types.ts::Kbd": "sha256:628ccf7b274eeef5",
-    "packages/react-charts/src/components/LineChart/LineChart.types.ts::LineChart": "sha256:bc77a2a50176c7d7",
+    "packages/react-charts/src/components/LineChart/LineChart.types.ts::LineChart": "sha256:8ffdf97be27289cf",
     "packages/react/src/components/Listbox/Listbox.types.ts::Listbox": "sha256:c4aac84c484bb4e8",
     "packages/react-blocks/src/components/LogoCloud/LogoCloud.types.ts::LogoCloud": "sha256:4256bf8bddfdd0d9",
     "packages/react/src/components/Marker/Marker.types.ts::Marker": "sha256:c60933c586c0ad7e",
@@ -5107,6 +5107,12 @@
     ],
     "packages/react-charts/src/components/LineChart/LineChart.types.ts::LineChart": [
       {
+        "name": "bands",
+        "type": "readonly ChartSeriesBand[]",
+        "required": false,
+        "description": "A range around a series' line, such as a forecast's interval, read from two fields of each row and drawn as a tint of the series' colour."
+      },
+      {
         "name": "captionVisible",
         "type": "boolean",
         "required": false,
@@ -5144,6 +5150,12 @@
         "type": "React.ReactNode",
         "required": false,
         "description": "Shown in the plot's place when `data` is empty."
+      },
+      {
+        "name": "endLabels",
+        "type": "boolean",
+        "required": false,
+        "description": "Name each series, with its last value, beside its line's last point."
       },
       {
         "name": "grid",
@@ -5234,6 +5246,12 @@
         "required": false
       },
       {
+        "name": "points",
+        "type": "boolean",
+        "required": false,
+        "description": "Mark every value with a dot, for few rows whose values matter one by one: a slope or a rank."
+      },
+      {
         "name": "references",
         "type": "readonly ChartReference[]",
         "required": false,
@@ -5276,10 +5294,22 @@
         "description": "`\"chart\"` draws the plot; `\"table\"` shows the same data as a table in its place."
       },
       {
+        "name": "window",
+        "type": "number",
+        "required": false,
+        "description": "Draw only the last `window` rows, so a live chart keeps a fixed span as rows arrive; the table holds the same rows."
+      },
+      {
         "name": "yDomain",
         "type": "[number | undefined, number | undefined]",
         "required": false,
         "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
+      },
+      {
+        "name": "yReverse",
+        "type": "boolean",
+        "required": false,
+        "description": "Run the value axis downwards, so the least value is at the top: a rank, first place highest."
       }
     ],
     "packages/react/src/components/Listbox/Listbox.types.ts::Listbox": [

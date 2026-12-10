@@ -2,7 +2,7 @@
 import { legendItems, showLegend } from "../legend.js";
 import type { XYChartSpec } from "../renderers/xy.js";
 import { divergingSeries } from "../scales.js";
-import { resolveSeries, toggleHidden } from "../series.js";
+import { resolveSeries, toggleHidden, windowRows } from "../series.js";
 import { chartTable } from "../table.js";
 import type { ChartModel } from "./model.js";
 
@@ -44,14 +44,21 @@ export function xyChartModel(
       yDomain: input.yDomain,
       grid: input.grid,
       references: input.references,
+      points: input.points,
+      endLabels: input.endLabels,
+      yReverse: input.yReverse,
+      window: input.window,
+      bands: input.bands,
     },
     height: input.height,
-    table: chartTable(data, index, resolved, {
+    // The rows the plot draws: a windowed chart's table keeps to its window.
+    table: chartTable(windowRows(data, input.window), index, resolved, {
       indexLabel: input.indexLabel ?? index,
       valueFormat,
       indexFormat,
       locale,
       references: input.references,
+      bands: kind === "line" ? input.bands : undefined,
     }),
     legendItems: showLegend(input.legend ?? "auto", series.length)
       ? legendItems(resolved, kind, solidArea ? "rect" : undefined)

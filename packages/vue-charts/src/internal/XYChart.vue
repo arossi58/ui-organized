@@ -8,6 +8,7 @@ import {
   type ChartBarLayout,
   type ChartCurve,
   type ChartOrientation,
+  type ChartSeriesBand,
   type ChartView,
   type XYChartInput,
   type XYChartSpec,
@@ -22,6 +23,11 @@ interface Props extends XYChartProps {
   layout?: ChartBarLayout | ChartAreaLayout;
   orientation?: ChartOrientation;
   valueLabels?: boolean;
+  points?: boolean;
+  endLabels?: boolean;
+  yReverse?: boolean;
+  window?: number;
+  bands?: readonly ChartSeriesBand[];
 }
 const props = withDefaults(defineProps<Props>(), XY_DEFAULTS);
 const emit = defineEmits<{
@@ -44,6 +50,11 @@ const input = computed<XYChartInput>(() => ({
   layout: props.layout,
   orientation: props.orientation,
   valueLabels: props.valueLabels,
+  points: props.points,
+  endLabels: props.endLabels,
+  yReverse: props.yReverse,
+  window: props.window,
+  bands: props.bands,
   legend: props.legend,
   valueFormat: props.valueFormat,
   locale: props.locale,

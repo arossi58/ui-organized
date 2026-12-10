@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-10T16:04:10.856Z",
+  "generatedAt": "2026-12-10T16:38:00.411Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -494,6 +494,12 @@
       "reactName": "LineChart",
       "props": [
         {
+          "name": "bands",
+          "type": "readonly ChartSeriesBand[]",
+          "required": false,
+          "description": "A range around a series' line, such as a forecast's interval, read from two fields of each row and drawn as a tint of the series' colour."
+        },
+        {
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
@@ -523,6 +529,12 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "endLabels",
+          "type": "boolean",
+          "required": false,
+          "description": "Name each series, with its last value, beside its line's last point."
         },
         {
           "name": "grid",
@@ -594,6 +606,12 @@
           "required": false
         },
         {
+          "name": "points",
+          "type": "boolean",
+          "required": false,
+          "description": "Mark every value with a dot, for few rows whose values matter one by one: a slope or a rank."
+        },
+        {
           "name": "references",
           "type": "readonly ChartReference[]",
           "required": false,
@@ -630,14 +648,26 @@
           "required": false
         },
         {
+          "name": "window",
+          "type": "number",
+          "required": false,
+          "description": "Draw only the last `window` rows, so a live chart keeps a fixed span as rows arrive; the table holds the same rows."
+        },
+        {
           "name": "yDomain",
           "type": "[number | undefined, number | undefined]",
           "required": false
+        },
+        {
+          "name": "yReverse",
+          "type": "boolean",
+          "required": false,
+          "description": "Run the value axis downwards, so the least value is at the top: a rank, first place highest."
         }
       ],
       "usageSnippet": "<LineChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</LineChart>",
-      "propSignatureHash": "sha256:4f927d5f2bb0fdc0",
-      "lastSyncedAt": "2026-12-10T00:06:48.279Z",
+      "propSignatureHash": "sha256:a496516b94234219",
+      "lastSyncedAt": "2026-12-10T16:38:00.411Z",
       "status": "draft"
     },
     {

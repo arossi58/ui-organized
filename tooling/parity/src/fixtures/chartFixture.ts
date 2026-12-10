@@ -45,3 +45,13 @@ export const REFERENCES = [
   { label: "Normal costs", from: 80, to: 95 },
   { label: "Launch", axis: "index", value: "Mar" },
 ];
+
+/** The months, with a range around revenue from February on: January has none. */
+export const BANDED = MONTHS.map((m, i) => ({
+  ...m,
+  low: i === 0 ? null : m.revenue - 10 * i,
+  high: i === 0 ? null : m.revenue + 10 * i,
+}));
+
+/** A range around revenue, named, read from `BANDED`. */
+export const BANDS = [{ series: "revenue", lower: "low", upper: "high", label: "80% interval" }];

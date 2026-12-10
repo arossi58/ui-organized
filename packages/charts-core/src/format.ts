@@ -28,6 +28,17 @@ export function formatValue(
   return new Intl.NumberFormat(locale, format).format(value);
 }
 
+/** A span as text, "12–18", each end in `format`; "–" where either end is missing. */
+export function formatRange(
+  lower: number | null | undefined,
+  upper: number | null | undefined,
+  format?: ChartValueFormat,
+  locale?: string,
+): string {
+  if (!Number.isFinite(lower) || !Number.isFinite(upper)) return "–";
+  return `${formatValue(lower, format, locale)}–${formatValue(upper, format, locale)}`;
+}
+
 /** An index value as text: a tick, a table row header, a readout title. */
 export function formatIndex(
   value: unknown,

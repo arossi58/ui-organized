@@ -6,6 +6,7 @@ import {
   type ChartBarLayout,
   type ChartCurve,
   type ChartOrientation,
+  type ChartSeriesBand,
   type XYChartSpec,
 } from "@ui-organized/charts-core";
 import type { XYChartProps } from "../types.js";
@@ -17,6 +18,11 @@ export interface XYChartInternalProps extends XYChartProps {
   layout?: ChartBarLayout | ChartAreaLayout;
   orientation?: ChartOrientation;
   valueLabels?: boolean;
+  points?: boolean;
+  endLabels?: boolean;
+  yReverse?: boolean;
+  window?: number;
+  bands?: readonly ChartSeriesBand[];
 }
 
 /** Line, area and bar share everything but the marks; this is that everything. */
@@ -34,6 +40,11 @@ export function XYChart({
   layout,
   orientation,
   valueLabels,
+  points,
+  endLabels,
+  yReverse,
+  window,
+  bands,
   legend = "auto",
   valueFormat,
   locale,
@@ -61,6 +72,11 @@ export function XYChart({
         layout,
         orientation,
         valueLabels,
+        points,
+        endLabels,
+        yReverse,
+        window,
+        bands,
         legend,
         valueFormat,
         locale,

@@ -13,6 +13,9 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  *   other series back.
  * - References are drawn on the plot and listed under the table; a plot that
  *   crosses 0 draws its zero line.
+ * - A line's end labels stay whole and apart, a reversed axis puts first
+ *   place at the top, a band reads as a range, and a live line keeps its
+ *   window and pauses.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -482,6 +485,163 @@ storyTest(
     const box = (await plot(page).boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await expect(page.locator(".chart-readout__row")).toHaveCount(4);
+  },
+);
+
+/**
+ * The box a mark is clipped to, in viewport pixels. Unovis clips each
+ * component's group to the plot area, so a mark drawn past it is cut off
+ * whatever its own box says: the line's end labels are drawn in its group.
+ */
+const clipBox = (page: Page, selector: string) =>
+  page
+    .locator(selector)
+    .first()
+    .evaluate((el) => {
+      let group: Element | null = el;
+      while (group && !(group as SVGElement).style.clipPath) group = group.parentElement;
+      if (!group) throw new Error("the mark is not clipped");
+      const id = /#([^")]+)/.exec((group as SVGElement).style.clipPath)![1]!;
+      const rect = document.getElementById(id)!.querySelector("rect")!;
+      const matrix = (group as SVGGraphicsElement).getScreenCTM()!;
+      const at = (name: string) => Number(rect.getAttribute(name));
+      const a = new DOMPoint(at("x"), at("y")).matrixTransform(matrix);
+      const b = new DOMPoint(at("x") + at("width"), at("y") + at("height")).matrixTransform(matrix);
+      return { left: a.x, top: a.y, right: b.x, bottom: b.y };
+    });
+
+/** Every end label lies whole inside the plot's clip, and no two overlap. */
+async function expectEndLabelsWholeAndApart(page: Page) {
+  const clip = await clipBox(page, ".chart__end-label");
+  const labels = await boxes(page, ".chart__end-label text");
+  for (const label of labels) {
+    expect(label.top).toBeGreaterThanOrEqual(clip.top - 0.5);
+    expect(label.bottom).toBeLessThanOrEqual(clip.bottom + 0.5);
+    expect(label.right).toBeLessThanOrEqual(clip.right + 0.5);
+  }
+  const byTop = [...labels].sort((a, b) => a.top - b.top);
+  for (let i = 1; i < byTop.length; i++) {
+    expect(byTop[i]!.top).toBeGreaterThanOrEqual(byTop[i - 1]!.bottom - 0.5);
+  }
+}
+
+storyTest(
+  "components-charts-line-chart--slope",
+  "names each line at its end with its last value, whole and apart",
+  async (page) => {
+    await expect(page.locator(LINES)).toHaveCount(4);
+    await expect(page.locator(".chart__point")).toHaveCount(8);
+    await expect(page.locator(".chart__end-label-name")).toHaveText([
+      "North America",
+      "Europe",
+      "Asia Pacific",
+      "Latin America",
+    ]);
+    await expect(page.locator(".chart__end-label-value")).toHaveText(["51", "38", "36", "15"]);
+    // Europe ends at 38 and Asia Pacific at 36: drawn at their values, their
+    // labels would overlap.
+    await expectEndLabelsWholeAndApart(page);
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--bump",
+  "puts first place at the top, and names June's ranks in order",
+  async (page) => {
+    await expect(page.locator(LINES)).toHaveCount(5);
+    const ticks = await page
+      .locator('.chart__plot [class*="-tick"] text')
+      .evaluateAll((texts) =>
+        texts
+          .filter((t) => (t.textContent ?? "").startsWith("#"))
+          .map((t) => ({ text: t.textContent, top: t.getBoundingClientRect().top })),
+      );
+    expect(ticks.sort((a, b) => a.top - b.top).map((t) => t.text)).toEqual([
+      "#1",
+      "#2",
+      "#3",
+      "#4",
+      "#5",
+    ]);
+    const june = await page.locator(".chart__end-label").evaluateAll((groups) =>
+      groups
+        .map((g) => ({
+          name: g.querySelector(".chart__end-label-name")!.textContent,
+          top: g.querySelector("text")!.getBoundingClientRect().top,
+        }))
+        .sort((a, b) => a.top - b.top)
+        .map((g) => g.name),
+    );
+    expect(june).toEqual(["Blog", "Storefront", "Dashboard", "Docs", "Portfolio"]);
+    // Last place sits on the plot's foot; its label is still whole.
+    await expectEndLabelsWholeAndApart(page);
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--uncertainty",
+  "draws the forecast's range under its line, and reads it",
+  async (page) => {
+    await expect(page.locator(LINES)).toHaveCount(2);
+    const band = page.locator(".chart__series-band");
+    await expect(band).toHaveCount(1);
+    const paint = await band.evaluate((b) => {
+      const forecast = document.querySelectorAll('path[class*="-linePath"]')[1]!;
+      return {
+        tint: getComputedStyle(b).fill === getComputedStyle(forecast).stroke,
+        opacity: getComputedStyle(b).opacity,
+        under: !!(b.compareDocumentPosition(forecast) & Node.DOCUMENT_POSITION_FOLLOWING),
+      };
+    });
+    expect(paint).toEqual({ tint: true, opacity: "0.16", under: true });
+    // The range starts where the forecast does, in August.
+    const [range] = await boxes(page, ".chart__series-band");
+    const [, forecast] = await boxes(page, LINES);
+    expect(Math.abs(range!.left - forecast!.left)).toBeLessThan(1);
+
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("End");
+    const readout = page.locator(".chart-readout");
+    await expect(readout.locator(".chart-readout__title")).toHaveText("Dec");
+    const interval = readout.locator(".chart-readout__row").filter({ hasText: "80% interval" });
+    await expect(interval.locator(".chart-readout__value")).toHaveText(
+      /^\$\d{1,3}(,\d{3})*–\$\d{1,3}(,\d{3})*$/,
+    );
+    await expect(page.locator(".chart__live")).toHaveText(
+      /^Dec\. .*80% interval: \$[\d,]+–\$[\d,]+/,
+    );
+    await expect(page.locator(".chart__table thead th")).toHaveText([
+      "Month",
+      "Actual",
+      "Forecast",
+      "80% interval",
+    ]);
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--live",
+  "starts paused, keeps the last 30 seconds as rows arrive, and pauses again",
+  async (page) => {
+    await expect(page.locator(LINES)).toHaveCount(1);
+    const rows = page.locator(".chart__table tbody tr");
+    await expect(rows).toHaveCount(30);
+    const latest = () => rows.last().locator("th").textContent();
+    expect(await latest()).toBe("09:00:29");
+    await page.waitForTimeout(1_500);
+    expect(await latest()).toBe("09:00:29");
+
+    await page.getByRole("button", { name: "Start updates" }).click();
+    await expect.poll(latest, { timeout: 5_000 }).not.toBe("09:00:29");
+    await expect(rows).toHaveCount(30);
+    await expect(page.locator(LINES)).toHaveCount(1);
+
+    await page.getByRole("button", { name: "Pause updates" }).click();
+    await expect(page.getByRole("button", { name: "Start updates" })).toBeVisible();
+    const paused = await latest();
+    await page.waitForTimeout(1_500);
+    expect(await latest()).toBe(paused);
+    await expect(rows).toHaveCount(30);
   },
 );
 

@@ -18,6 +18,10 @@ export const CHART_MARKS = {
   lineWidth: 2,
   /** The area under a line, as a fraction of the series colour. */
   areaOpacity: 0.1,
+  /** A line's range (`bands`): a tint of the series a step stronger than the wash, so it reads as a span, not a fill. */
+  bandOpacity: 0.16,
+  /** A point on a line, and a line's end dot: 8px across, inside a 2px ring in the surface colour (vis.css). */
+  pointRadius: 4,
   /** Donut ring thickness, and the gap between slices in radians. */
   donutArcWidth: 24,
   donutPadAngle: 0.02,

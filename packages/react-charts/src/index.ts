@@ -14,6 +14,7 @@ export type {
   ChartIndexFormat,
   ChartReference,
   ChartSeries,
+  ChartSeriesBand,
   ChartValueFormat,
   ChartView,
   SparklineColor,

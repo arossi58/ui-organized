@@ -1,7 +1,19 @@
-import { formatIndex, formatValue, inferIndexType } from "./format.js";
+import { formatIndex, formatRange, formatValue, inferIndexType } from "./format.js";
 import { referenceFootnotes, type ChartFootnote } from "./references.js";
-import { toNumber, type DonutCategory, type ResolvedSeries } from "./series.js";
-import type { ChartDatum, ChartIndexFormat, ChartReference, ChartValueFormat } from "./types.js";
+import {
+  bandsBySeries,
+  seriesBandLabel,
+  toNumber,
+  type DonutCategory,
+  type ResolvedSeries,
+} from "./series.js";
+import type {
+  ChartDatum,
+  ChartIndexFormat,
+  ChartReference,
+  ChartSeriesBand,
+  ChartValueFormat,
+} from "./types.js";
 
 /**
  * The table view: the same data as the plot, as a real `<table>`.
@@ -34,9 +46,15 @@ export interface ChartTableOptions {
   locale?: string;
   /** The chart's references, listed as footnotes. */
   references?: readonly ChartReference[];
+  /** Ranges around series, each a column after its series' ("80% interval": "12–18"). */
+  bands?: readonly ChartSeriesBand[];
 }
 
-/** One row per datum, one column per visible series. Hidden series leave the table as they leave the plot. */
+/**
+ * One row per datum, one column per visible series, and one after a series
+ * for its band. Hidden series leave the table as they leave the plot, their
+ * bands with them.
+ */
 export function chartTable(
   data: readonly ChartDatum[],
   index: string,
@@ -45,15 +63,30 @@ export function chartTable(
 ): ChartTableModel {
   const type = inferIndexType(data, index);
   const shown = series.filter((s) => !s.hidden);
+  const bands = bandsBySeries(options.bands);
   return {
     indexLabel: options.indexLabel,
-    columns: shown.map((s) => ({ key: s.key, label: s.label })),
+    columns: shown.flatMap((s) => {
+      const band = bands.get(s.key);
+      const column = { key: s.key, label: s.label };
+      return band ? [column, { key: `${s.key}:band`, label: seriesBandLabel(band, s) }] : [column];
+    }),
     rows: data.map((row, i) => ({
       key: `${i}`,
       header: formatIndex(row[index], type, options.indexFormat, options.locale),
-      cells: shown.map((s) =>
-        formatValue(toNumber(row[s.key]), s.format ?? options.valueFormat, options.locale),
-      ),
+      cells: shown.flatMap((s) => {
+        const format = s.format ?? options.valueFormat;
+        const cell = formatValue(toNumber(row[s.key]), format, options.locale);
+        const band = bands.get(s.key);
+        if (!band) return [cell];
+        const span = formatRange(
+          toNumber(row[band.lower]),
+          toNumber(row[band.upper]),
+          format,
+          options.locale,
+        );
+        return [cell, span];
+      }),
     })),
     footnotes: referenceFootnotes(options.references, { ...options, type }),
   };

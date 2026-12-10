@@ -408,6 +408,51 @@ Unovis hands a StackedBar's tooltip the stacked record (`{ datum, … }`), not t
 row, so the bar trigger reads the row from `datum`; a grouped bar gets the row
 itself.
 
+### Line options
+
+Five props turn a line chart into the gallery's other line types.
+
+| Prop        | Draws                                                     | Type        |
+| ----------- | --------------------------------------------------------- | ----------- |
+| `points`    | A dot at every value                                      | Slope, Bump |
+| `endLabels` | Each series named, with its last value, at its line's end | Slope, Bump |
+| `yReverse`  | The value axis run downwards, least value at the top      | Bump        |
+| `window`    | Only the last `window` rows                               | Live line   |
+| `bands`     | A range around a series' line, as a tint of its colour    | Uncertainty |
+
+- **Points, end labels and bands are drawn by the line itself.** `MarkedLine`
+  (`custom/line-marks.ts`) is Unovis' Line with a `_render` that draws them
+  after the lines, from the line's own scales, accessors and curve, so they
+  move with its transitions and a hidden series takes them with it. Each
+  carries its series' key, so the legend's highlight sets them back with their
+  line.
+- **Points** are 8px dots in the series' colour inside a 2px ring in the
+  surface colour, as the crosshair's markers are. Neither points nor end labels
+  take the pointer: the crosshair reads the whole row.
+- **End labels** name a series in the secondary text colour and its last value
+  in the primary one at emphasis weight, never in the series' colour: the dot
+  beside the label says which line it is. Labels that would overlap are moved
+  apart around where they want to be (`spreadLabels`), never left out, since
+  each names a whole line; the legend stays. The plot's right margin makes room
+  for the widest label, and its top and bottom for half a label, so a series
+  ending on the plot's edge keeps its label whole: Unovis clips each component
+  to the plot area. A value-axis reference's label moves out past the end
+  labels.
+- **`yReverse`** sets Unovis' `yDirection` to `south`. With `yDomain` set to the
+  ranks' ends, and `valueFormat` writing them as ranks, it draws a bump chart
+  with first place at the top.
+- **`window`** keeps the last rows (`windowRows`), in the plot, the readout,
+  the keyboard's steps and the table alike, so a live chart keeps a fixed span
+  as rows arrive. A chart that updates on its own needs a control beside it to
+  pause the updates (WCAG 2.2.2); the Live story starts paused.
+- **`bands`** reads each band's bounds from two fields of each row
+  (`ChartSeriesBand`: `series`, `lower`, `upper`, `label`). Each is drawn under
+  every line at 16% of its series' colour, with d3's `area().defined()`, so a
+  row missing a bound leaves a gap; Unovis' Area has no `defined` and would draw
+  it down to 0. The value axis takes in the bounds. The readout lists a band
+  as a row after its series' ("80% interval", "$26,178–$31,778"), and the table
+  gives it a column after its series'. Only line charts draw bands.
+
 ### Statistics
 
 What a statistical or stacked chart works out before anything is drawn lives

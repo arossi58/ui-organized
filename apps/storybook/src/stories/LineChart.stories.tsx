@@ -1,7 +1,21 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Card } from "@ui-organized/react";
+import { useEffect, useMemo, useState } from "react";
+import { Button, Card } from "@ui-organized/react";
 import { LineChart } from "@ui-organized/react-charts";
-import { DAILY, REVENUE, REVENUE_SERIES, USD } from "../chartData";
+import {
+  DAILY,
+  FORECAST,
+  FORECAST_SERIES,
+  RANK,
+  RANK_SERIES,
+  RANKS,
+  REVENUE,
+  REVENUE_SERIES,
+  requestsAt,
+  SLOPE,
+  SLOPE_SERIES,
+  USD,
+} from "../chartData";
 
 const meta: Meta<typeof LineChart> = {
   title: "Components/Charts/Line Chart",
@@ -37,6 +51,9 @@ export const Inspect: Story = {
     valueFormat: USD,
     locale: "en-US",
     curve: "monotone",
+    points: false,
+    endLabels: false,
+    yReverse: false,
   },
   render: (args) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
@@ -167,4 +184,119 @@ export const Empty: Story = {
       <LineChart label="Revenue by month" data={[]} index="month" series={REVENUE_SERIES} />
     </Card>
   ),
+};
+
+/** Two columns, each region's first and last value joined: a slope chart, where the angle is the change. */
+export const Slope: Story = {
+  render: () => (
+    <Card padding="md" style={{ maxWidth: 480 }}>
+      <LineChart
+        label="Revenue by region, Q3 to Q4"
+        description="Millions of US dollars"
+        data={SLOPE}
+        index="quarter"
+        series={SLOPE_SERIES}
+        curve="linear"
+        points
+        endLabels
+        locale="en-US"
+      />
+    </Card>
+  ),
+};
+
+/** Ranks over time, first place at the top: a bump chart, which shows who overtook whom. */
+export const Bump: Story = {
+  render: () => (
+    <Card padding="md" style={{ maxWidth: 720 }}>
+      <LineChart
+        label="Templates ranked by installs"
+        description="First half of 2026"
+        data={RANKS}
+        index="month"
+        indexLabel="Month"
+        series={RANK_SERIES}
+        valueFormat={RANK}
+        yDomain={[1, 5]}
+        yReverse
+        points
+        endLabels
+        locale="en-US"
+      />
+    </Card>
+  ),
+};
+
+/** A forecast with its range: the band is the interval the forecast expects to fall in, widening as it looks further ahead. */
+export const Uncertainty: Story = {
+  render: () => (
+    <Card padding="md" style={{ maxWidth: 720 }}>
+      <LineChart
+        label="Subscription revenue and forecast"
+        description="2026, in US dollars"
+        data={FORECAST}
+        index="month"
+        indexLabel="Month"
+        series={FORECAST_SERIES}
+        bands={[{ series: "forecast", lower: "low", upper: "high", label: "80% interval" }]}
+        valueFormat={USD}
+        locale="en-US"
+      />
+    </Card>
+  ),
+};
+
+/** The span a live line keeps: its last 30 rows. */
+const LIVE_SPAN = 30;
+
+function LiveLine() {
+  // Seconds of data so far; the chart draws the last 30 of them.
+  const [seconds, setSeconds] = useState(LIVE_SPAN);
+  // Paused until asked: a chart that updates on its own needs a way to stop it.
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setInterval(() => setSeconds((n) => n + 1), 1_000);
+    return () => clearInterval(timer);
+  }, [playing]);
+  const data = useMemo(
+    () =>
+      Array.from({ length: Math.min(seconds, 120) }, (_, i) =>
+        requestsAt(seconds - Math.min(seconds, 120) + i),
+      ),
+    [seconds],
+  );
+  return (
+    <Card padding="md" style={{ maxWidth: 720, display: "grid", gap: 12, justifyItems: "start" }}>
+      <LineChart
+        label="Requests per second"
+        description="The last 30 seconds"
+        data={data}
+        index="time"
+        indexLabel="Time"
+        indexFormat={{
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hourCycle: "h23",
+          timeZone: "UTC",
+        }}
+        series={[{ key: "requests", label: "Requests" }]}
+        window={LIVE_SPAN}
+        locale="en-US"
+        style={{ justifySelf: "stretch" }}
+      />
+      <Button intent="secondary" size="sm" onClick={() => setPlaying((p) => !p)}>
+        {playing ? "Pause updates" : "Start updates"}
+      </Button>
+    </Card>
+  );
+}
+
+/**
+ * A live line: rows arrive once a second and `window` keeps the last 30. It
+ * starts paused, and the button pauses it again.
+ */
+export const Live: Story = {
+  render: () => <LiveLine />,
 };
