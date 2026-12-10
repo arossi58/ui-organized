@@ -32,6 +32,11 @@ export class UioSparkline {
   readonly data = input.required<readonly ChartDatum[]>();
   readonly value = input.required<string>();
   readonly index = input<string | undefined>(undefined);
+  /**
+   * `line` (the default); `area` for a wash under the line; `bar` for a
+   * column per value from zero, for counts in separate periods, such as a
+   * day's orders, where a line would suggest values between them.
+   */
   readonly variant = input<ChartSparklineVariant | undefined>(undefined);
   /** A palette slot, or `"brand"` for the theme's brand colour. Default 1. */
   readonly color = input<SparklineColor | undefined>(undefined);

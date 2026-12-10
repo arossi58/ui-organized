@@ -19,7 +19,9 @@ export interface ExamplePage {
 
 /** Every page of the example app, in sidebar order. */
 export const PAGES: ExamplePage[] = [
-  { id: "overview", label: "Overview", icon: "overview", group: "workspace", keywords: ["dashboard", "analytics"] },
+  { id: "overview", label: "Overview", icon: "overview", group: "workspace", keywords: ["dashboard", "home"] },
+  { id: "analytics", label: "Analytics", icon: "analytics", group: "workspace", keywords: ["traffic", "customers", "charts"] },
+  { id: "reports", label: "Reports", icon: "reports", group: "workspace", keywords: ["finance", "forecast", "charts"] },
   { id: "orders", label: "Orders", icon: "orders", group: "workspace", keywords: ["table", "fulfilment"] },
   { id: "inbox", label: "Inbox", icon: "inbox", group: "workspace", keywords: ["support", "tickets"], fill: true },
   { id: "schedule", label: "Schedule", icon: "schedule", group: "workspace", keywords: ["calendar", "events"] },

@@ -31,6 +31,8 @@ export function donutChartModel(
       centerLabel: input.centerLabel,
       centerValue: input.centerValue,
       otherLabel,
+      shape: input.shape,
+      angle: input.angle,
       valueFormat,
       locale,
       tooltip: input.tooltip,

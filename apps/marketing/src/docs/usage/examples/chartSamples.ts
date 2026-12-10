@@ -11,6 +11,12 @@ export const WEEKS = Array.from({ length: 12 }, (_, i) => ({
   visits: Math.round(1_200 + i * 40 + Math.sin(i / 1.6) * 120),
 }));
 
+/** Orders a day over two weeks, lower at the weekends: counts in separate days. */
+export const DAYS = [42, 38, 51, 47, 55, 31, 28, 49, 53, 58, 50, 61, 36, 33].map((orders, i) => ({
+  day: `D${i + 1}`,
+  orders,
+}));
+
 export const PLANS = [
   { plan: "Enterprise", seats: 4_200 },
   { plan: "Team", seats: 2_900 },

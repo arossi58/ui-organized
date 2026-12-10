@@ -60,6 +60,8 @@ const named = <K extends string>(load: () => Promise<Record<K, ComponentType>>, 
 
 const PAGE_COMPONENTS: Record<ExampleId, ComponentType> = {
   overview: named(() => import("./pages/OverviewPage"), "OverviewPage"),
+  analytics: named(() => import("./pages/AnalyticsPage"), "AnalyticsPage"),
+  reports: named(() => import("./pages/ReportsPage"), "ReportsPage"),
   orders: named(() => import("./pages/OrdersPage"), "OrdersPage"),
   inbox: named(() => import("./pages/InboxPage"), "InboxPage"),
   schedule: named(() => import("./pages/SchedulePage"), "SchedulePage"),

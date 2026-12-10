@@ -1,4 +1,4 @@
-<!-- Parts of one whole, as slices of a ring. React's DonutChart renders the same markup. -->
+<!-- Parts of one whole, as slices of a ring, or of a pie (`shape`), whole or the top half (`angle`). React's DonutChart renders the same markup. -->
 <script setup lang="ts">
 import { computed } from "vue";
 import {
@@ -32,6 +32,8 @@ const input = computed<DonutChartInput>(() => ({
   valueLabel: props.valueLabel,
   centerLabel: props.centerLabel,
   centerValue: props.centerValue,
+  shape: props.shape,
+  angle: props.angle,
   otherLabel: props.otherLabel,
   legend: props.legend,
   valueFormat: props.valueFormat,

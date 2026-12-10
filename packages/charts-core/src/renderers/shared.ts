@@ -46,7 +46,37 @@ export interface UnovisContainer {
   destroy(): void;
 }
 export const part = (instance: unknown) => instance as UnovisPart;
-export const holder = (instance: unknown) => instance as UnovisContainer;
+/**
+ * A Unovis container that never draws while its plot is out of the document.
+ *
+ * React removes a page's DOM before it runs the effects that destroy its
+ * charts. A resize Unovis noticed as the plot left schedules a draw for the
+ * next frame, and if that frame comes before the effects, it draws into the
+ * detached plot, where nothing has a computed style: every tick label measures
+ * 0px and is written `dy="NaNem"`, which the browser logs as an error. The
+ * draw is skipped; the destroy follows. A plot put back into the document is
+ * resized, so Unovis draws it again then.
+ *
+ * `_preRender` and `_render` are what the container's scheduled frame calls
+ * (Unovis 1.8.1, pinned exactly).
+ */
+export function holder(instance: unknown): UnovisContainer {
+  const container = instance as UnovisContainer & {
+    svg: { node(): Element | null };
+    _preRender(): void;
+    _render(duration?: number): void;
+  };
+  const preRender = container._preRender.bind(container);
+  const render = container._render.bind(container);
+  const attached = () => container.svg.node()?.isConnected === true;
+  container._preRender = () => {
+    if (attached()) preRender();
+  };
+  container._render = (duration) => {
+    if (attached()) render(duration);
+  };
+  return container;
+}
 
 /** Unovis' constructor and `setConfig` take the same object; this only narrows the type. */
 export const build_ = (config: Record<string, unknown>) => config as never;

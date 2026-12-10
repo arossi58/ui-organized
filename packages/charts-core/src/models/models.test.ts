@@ -119,6 +119,12 @@ describe("donutChartModel", () => {
     expect(donutChartModel(DONUT, []).spec).toMatchObject({ kind: "donut", otherLabel: "Other" });
   });
 
+  it("hands a pie's or a half donut's shape to the plot, and keeps the same table", () => {
+    const pie = donutChartModel({ ...DONUT, shape: "pie", angle: "half" }, []);
+    expect(pie.spec).toMatchObject({ shape: "pie", angle: "half" });
+    expect(pie.table).toEqual(donutChartModel(DONUT, []).table);
+  });
+
   it("labels the table's columns from the fields unless told otherwise", () => {
     const table = donutChartModel({ ...DONUT, valueLabel: "Visits" }, []).table;
     expect(table.indexLabel).toBe("channel");

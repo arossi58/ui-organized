@@ -4,6 +4,8 @@ import type {
   ChartColor,
   ChartCurve,
   ChartDatum,
+  ChartDonutAngle,
+  ChartDonutShape,
   ChartIndexFormat,
   ChartOrientation,
   ChartReference,
@@ -130,6 +132,18 @@ export interface DonutChartProps extends ChartFrameProps {
   centerLabel?: string;
   centerValue?: string;
   otherLabel?: string;
+  /**
+   * `donut` (the default) is a ring, its hole free for the total; `pie` is
+   * wedges with no hole, and no centre text. A pie reads a share against the
+   * whole best with two or three slices.
+   */
+  shape?: ChartDonutShape;
+  /**
+   * `full` (the default) is a circle; `half` the top half, flat side down,
+   * which fits a wide, short space. Slices keep their order and their share
+   * of the sweep.
+   */
+  angle?: ChartDonutAngle;
   hiddenSeries?: readonly string[];
   defaultHiddenSeries?: readonly string[];
 }
@@ -139,6 +153,11 @@ export interface SparklineProps {
   data: readonly ChartDatum[];
   value: string;
   index?: string;
+  /**
+   * `line` (the default); `area` for a wash under the line; `bar` for a
+   * column per value from zero, for counts in separate periods, such as a
+   * day's orders, where a line would suggest values between them.
+   */
   variant?: ChartSparklineVariant;
   /** A palette slot, or `"brand"` for the theme's brand colour. Default 1. */
   color?: SparklineColor;
@@ -151,6 +170,8 @@ export interface SparklineProps {
 export type {
   ChartColor,
   ChartDatum,
+  ChartDonutAngle,
+  ChartDonutShape,
   ChartIndexFormat,
   ChartReference,
   ChartSeries,

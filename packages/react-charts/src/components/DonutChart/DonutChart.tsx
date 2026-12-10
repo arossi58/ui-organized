@@ -10,7 +10,8 @@ import type { DonutChartProps } from "./DonutChart.types.js";
 /**
  * Parts of one whole, as slices of a ring. Keep it to a few slices that differ
  * clearly; to compare close values, or the same parts over time, use a
- * BarChart. Past eight slices the smallest fold into "Other".
+ * BarChart. Past eight slices the smallest fold into "Other". `shape="pie"`
+ * draws wedges with no hole, and `angle="half"` the top half alone.
  */
 export function DonutChart({
   data,
@@ -20,6 +21,8 @@ export function DonutChart({
   valueLabel,
   centerLabel,
   centerValue,
+  shape,
+  angle,
   otherLabel = OTHER_LABEL,
   legend = "auto",
   valueFormat,
@@ -42,6 +45,8 @@ export function DonutChart({
         valueLabel,
         centerLabel,
         centerValue,
+        shape,
+        angle,
         otherLabel,
         legend,
         valueFormat,

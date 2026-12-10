@@ -40,6 +40,9 @@ const spec: ParitySpec = {
     { name: "no keyboard", props: { ...DONUT, keyboard: false } },
     { name: "no readouts, so no focus", props: { ...DONUT, tooltip: false } },
     { name: "keyboard hint", props: { ...DONUT, keyboardHint: "Pfeiltasten wählen einen Wert." } },
+    // Drawn in the plot, so the server render is the same frame and table.
+    { name: "a pie", props: { ...DONUT, shape: "pie", centerValue: "100", centerLabel: "Visits" } },
+    { name: "a half donut", props: { ...DONUT, angle: "half" } },
   ],
 };
 

@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-10T16:38:00.411Z",
+  "generatedAt": "2026-12-10T17:47:37.023Z",
   "components": [
     {
       "figmaComponentKey": "ea7e3d225fbee5d9eaaaa3e1807f6a03da31e693",
@@ -1956,6 +1956,12 @@
       "importStatement": "import { DonutChart } from '@ui-organized/react-charts';",
       "props": [
         {
+          "name": "angle",
+          "type": "ChartDonutAngle",
+          "required": false,
+          "description": "`full` (the default) is a circle; `half` the top half, flat side down, which fits a wide, short space."
+        },
+        {
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
@@ -2089,6 +2095,12 @@
           "description": "The slice that collects everything past the seventh, when there are more than eight."
         },
         {
+          "name": "shape",
+          "type": "ChartDonutShape",
+          "required": false,
+          "description": "`donut` (the default) is a ring, its hole free for the total; `pie` is wedges with no hole, and no centre text."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -2134,8 +2146,8 @@
         }
       ],
       "usageSnippet": "<DonutChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:513ca7d58d37674a",
-      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
+      "propSignatureHash": "sha256:1c7290f77a384b89",
+      "lastSyncedAt": "2026-12-10T17:47:37.023Z",
       "status": "active"
     },
     {
@@ -2428,7 +2440,7 @@
           "name": "variant",
           "type": "ChartSparklineVariant",
           "required": false,
-          "description": "`line` (the default), or `area` for a wash under the line.",
+          "description": "`line` (the default); `area` for a wash under the line; `bar` for a column per value from zero, for counts in separate periods, such as a day's orders, where a line would suggest values between them.",
           "figmaVariantMapping": "variant"
         }
       ],

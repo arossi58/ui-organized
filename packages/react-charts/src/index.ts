@@ -10,6 +10,8 @@ export { Sparkline, type SparklineProps } from "./components/Sparkline/index.js"
 export type {
   ChartColor,
   ChartDatum,
+  ChartDonutAngle,
+  ChartDonutShape,
   ChartFrameProps,
   ChartIndexFormat,
   ChartReference,

@@ -16,6 +16,8 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  * - A line's end labels stay whole and apart, a reversed axis puts first
  *   place at the top, a band reads as a range, and a live line keeps its
  *   window and pauses.
+ * - A pie's wedges meet at the centre, a half donut stands on the plot's
+ *   foot, and a bar sparkline's columns share one floor.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -261,6 +263,87 @@ storyTest(
       .locator(SLICES)
       .evaluateAll((slices) => slices.map((s) => getComputedStyle(s).fillOpacity));
     expect(opacities).toEqual(["1", "0.35", "0.35", "0.35"]);
+  },
+);
+
+/**
+ * The donut's centre text: the value it names, then its label. Unovis gives
+ * both the class label `central-label`, in that order.
+ */
+const centreText = (page: Page) =>
+  page
+    .locator(".chart__plot")
+    .first()
+    .evaluate((el) =>
+      [...el.querySelectorAll('[class*="-central-label"]')].map((t) => t.textContent ?? ""),
+    );
+
+storyTest(
+  "components-charts-donut-chart--pie",
+  "draws wedges that meet at the centre, with no text where a hole would be",
+  async (page) => {
+    await expect(page.locator(SLICES)).toHaveCount(3);
+    // Every slice covers some point close in to the centre, which a ring's
+    // hole leaves empty. A slice's path is drawn about the centre, so its
+    // own origin is the centre.
+    const reachCentre = await page.locator(SLICES).evaluateAll((slices) => {
+      const radius = Math.max(...slices.map((s) => (s as SVGGraphicsElement).getBBox().width)) / 2;
+      return slices.map((s) => {
+        const shape = s as SVGGeometryElement;
+        for (let deg = 0; deg < 360; deg++) {
+          const a = (deg * Math.PI) / 180;
+          const r = radius * 0.12;
+          if (shape.isPointInFill(new DOMPoint(Math.sin(a) * r, -Math.cos(a) * r))) return true;
+        }
+        return false;
+      });
+    });
+    expect(reachCentre).toEqual([true, true, true]);
+    expect((await centreText(page)).join("")).toBe("");
+    const point = await pointInside(page, SLICES, 1);
+    await page.mouse.move(point.x, point.y);
+    await expect(page.locator(".chart-readout__value")).toHaveText("3,960");
+  },
+);
+
+storyTest(
+  "components-charts-donut-chart--half-donut",
+  "draws the top half, its flat side on the plot's foot, read like a donut",
+  async (page) => {
+    await expect(page.locator(SLICES)).toHaveCount(4);
+    const [ring, svg] = await page.evaluate((selector) => {
+      const boxes = [...document.querySelectorAll(selector)].map((s) => s.getBoundingClientRect());
+      const plotBox = document.querySelector(".chart__plot svg")!.getBoundingClientRect();
+      return [
+        {
+          left: Math.min(...boxes.map((b) => b.left)),
+          right: Math.max(...boxes.map((b) => b.right)),
+          top: Math.min(...boxes.map((b) => b.top)),
+          bottom: Math.max(...boxes.map((b) => b.bottom)),
+        },
+        { top: plotBox.top, bottom: plotBox.bottom, height: plotBox.height },
+      ];
+    }, SLICES);
+    // The whole height is the radius: twice as wide as it is tall, top to foot.
+    // Unovis pads both ends of every slice, the half's two outer ends too, so
+    // they sit half a pad (about 3px here) above the foot the centre is on.
+    expect(svg.bottom - ring.bottom).toBeGreaterThanOrEqual(0);
+    expect(svg.bottom - ring.bottom).toBeLessThan(4);
+    expect(Math.abs(ring.top - svg.top)).toBeLessThan(1);
+    expect((ring.right - ring.left) / (ring.bottom - ring.top)).toBeCloseTo(2, 1);
+    expect(await centreText(page)).toEqual(["10,550", "Visits"]);
+
+    const point = await pointInside(page, SLICES, 1);
+    await page.mouse.move(point.x, point.y);
+    await expect(page.locator(".chart-readout__value")).toHaveText("3,140");
+    await page.mouse.move(0, 0);
+
+    const live = page.locator(".chart__live");
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText("Organic search, 45.7%: 4,820");
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Social, 9.3%: 980");
   },
 );
 
@@ -695,6 +778,36 @@ storyTest(
     expect(await tickSize()).toBe("10px");
     await setToken("--type-size-caption", "14px");
     await expect.poll(tickSize).toBe("14px");
+  },
+);
+
+storyTest(
+  "components-charts-sparkline--bar",
+  "draws a column a day from zero, in the first slot, with no line",
+  async (page) => {
+    const spark = page.locator(".sparkline");
+    await expect(spark.locator(BARS)).toHaveCount(14);
+    await expect(spark.locator(LINES)).toHaveCount(0);
+    await expect(spark).toHaveAttribute("aria-label", /^Orders a day, falling from 42 to 33 /);
+    const [columns, slot] = await spark.evaluate((el, selector) => {
+      const probe = document.createElement("span");
+      probe.style.color = "var(--color-chart-1)";
+      el.appendChild(probe);
+      const colour = getComputedStyle(probe).color;
+      probe.remove();
+      const bars = [...el.querySelectorAll(selector)].map((b) => {
+        const box = b.getBoundingClientRect();
+        return { bottom: box.bottom, height: box.height, fill: getComputedStyle(b).fill };
+      });
+      return [bars, colour];
+    }, BARS);
+    // Every column stands on the same floor, and its height is its value's
+    // share of the tallest (61 orders), so 28 orders is a column, not a dot.
+    const floor = columns[0]!.bottom;
+    const tallest = Math.max(...columns.map((c) => c.height));
+    for (const c of columns) expect(c.bottom).toBeCloseTo(floor, 0);
+    expect(columns[6]!.height / tallest).toBeCloseTo(28 / 61, 1);
+    expect(new Set(columns.map((c) => c.fill))).toEqual(new Set([slot]));
   },
 );
 

@@ -453,6 +453,35 @@ Five props turn a line chart into the gallery's other line types.
   as a row after its series' ("80% interval", "$26,178–$31,778"), and the table
   gives it a column after its series'. Only line charts draw bands.
 
+### Donut shapes and bar sparklines
+
+A donut chart takes two props, and a sparkline one more variant.
+
+| Prop                      | Draws                                                  | Type       |
+| ------------------------- | ------------------------------------------------------ | ---------- |
+| DonutChart `shape="pie"`  | Wedges that meet at the centre, with no text in it     | Pie        |
+| DonutChart `angle="half"` | The top half of the ring or pie, flat side on the foot | Half donut |
+| Sparkline `variant="bar"` | A column per value, from 0                             | Sparkline  |
+
+- **A shape is only what it hands Unovis' Donut.** A pie is `arcWidth: 0`, and
+  `centerValue`/`centerLabel` are dropped, since there is no hole to hold them.
+  A half is Unovis' own `DONUT_HALF_ANGLE_RANGE_TOP`: Donut lays out a half
+  only when `angleRange` is exactly one of its half ranges, and then takes
+  the plot's whole height as the radius, so a half donut is twice the size of a
+  full ring of the same height, with its centre on the plot's foot. Shape and
+  angle are config, not structure, so changing either redraws the same mount.
+- **The readout, the keyboard, the table and the legend are the donut's.** A
+  slice's share is still of the whole, and the keyboard still steps through
+  the slices in table order, whichever shape draws them.
+- **A bar sparkline is a GroupedBar,** in the sparkline's container: grown
+  from 0, where a line's scale would set the least value on the floor, capped
+  at a bar's width with a bar chart's gap between columns, and rounded at the
+  top by the theme's bar radius, which Unovis clamps to half a thin column's
+  width. The 2px surface-coloured stroke that parts touching bars is off for
+  sparklines (`vis.css`): one series never touches, and on a thin column the
+  stroke would eat its colour. Switching between a line and columns remounts,
+  since the marks differ.
+
 ### Statistics
 
 What a statistical or stacked chart works out before anything is drawn lives

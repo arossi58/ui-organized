@@ -39,6 +39,8 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [valueLabel]="p['valueLabel']"
       [centerLabel]="p['centerLabel']"
       [centerValue]="p['centerValue']"
+      [shape]="p['shape']"
+      [angle]="p['angle']"
       [otherLabel]="p['otherLabel'] ?? 'Other'"
     ></figure>
   `,

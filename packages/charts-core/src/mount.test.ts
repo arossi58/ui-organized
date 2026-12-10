@@ -5,7 +5,8 @@
  * jsdom has no layout, so these assert what was drawn and in which colour,
  * never where: geometry is the browser gates' job. What they guard is the
  * contract every adapter relies on: one call draws, `update` changes in place,
- * a hidden series keeps the others' colours, and `destroy` leaves nothing.
+ * a hidden series keeps the others' colours, `destroy` leaves nothing, and a
+ * plot out of the document is never drawn into.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import { installChartTestDom } from "./testing.js";
@@ -212,6 +213,29 @@ describe("mountChart", () => {
     await settle();
     expect(lineColours(el)).toEqual(["var(--color-chart-2)"]);
     expect(el.querySelector('[class*="-axis"]')).toBeNull();
+    chart.destroy();
+  });
+
+  it("draws nothing into a plot that has left the document, and draws it once it is back", async () => {
+    // React takes a page out of the document before the effects that destroy
+    // its charts run, and a frame Unovis scheduled can fall in between.
+    const el = box();
+    const spec: ChartSpec = {
+      kind: "line",
+      data: DATA,
+      index: "month",
+      series: SERIES,
+      height: 200,
+    };
+    const chart = mountChart(el, spec);
+    el.remove();
+    await settle();
+    expect(lineColours(el)).toEqual([]);
+    expect(el.querySelector('[class*="-axis"] text')).toBeNull();
+    document.body.appendChild(el);
+    chart.update({ ...spec, data: DATA.slice(0, 2) });
+    await settle();
+    expect(lineColours(el)).toHaveLength(3);
     chart.destroy();
   });
 });

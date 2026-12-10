@@ -1,6 +1,11 @@
-/** Donut charts: one SingleContainer holding a Donut, with slice-by-slice readouts. */
+/**
+ * Donut charts: one SingleContainer holding a Donut, with slice-by-slice
+ * readouts. A pie is the same Donut with no hole (`arcWidth: 0`), and a half
+ * donut the same with half the sweep, which Unovis lays out in half the height.
+ */
 import { SingleContainer } from "@unovis/ts/containers/single-container";
 import { Donut } from "@unovis/ts/components/donut";
+import { DONUT_HALF_ANGLE_RANGE_TOP } from "@unovis/ts/components/donut/constants";
 
 import { formatValue } from "../format.js";
 import { CHART_MARKS } from "../marks.js";
@@ -8,6 +13,7 @@ import { readChartTheme } from "../theme.js";
 import { readoutElement, readoutText, type ReadoutRow } from "../readout.js";
 import { donutCategories, type DonutCategory } from "../series.js";
 import type { ChartInstance, ChartInteraction, ChartRenderer } from "../renderer.js";
+import type { ChartDonutAngle, ChartDonutShape } from "../types.js";
 import { HeldTooltip } from "./held-tooltip.js";
 import { boundDatum, markActive, muteOthers } from "./mark-state.js";
 import { duration, FIRST_FRAME, holder, part, type ChartSpecBase } from "./shared.js";
@@ -19,11 +25,18 @@ export interface DonutChartSpec extends ChartSpecBase {
   /** The field holding each slice's size. */
   value: string;
   hidden?: readonly string[];
-  /** Text in the hole: a label, and the value it names. */
+  /** Text in the hole: a label, and the value it names. A pie has no hole, so none. */
   centerLabel?: string;
   centerValue?: string;
   otherLabel?: string;
+  /** `donut` (the default), a ring; or `pie`, wedges with no hole. */
+  shape?: ChartDonutShape;
+  /** `full` (the default), a circle; or `half`, the top half, flat side down. */
+  angle?: ChartDonutAngle;
 }
+
+/** A whole turn, from twelve o'clock. */
+const FULL_TURN: [number, number] = [0, 2 * Math.PI];
 
 /** Draws `donut` specs. */
 export const donutRenderer: ChartRenderer<DonutChartSpec> = {
@@ -42,18 +55,22 @@ function buildDonut(element: HTMLElement, spec: DonutChartSpec) {
   );
   const total = categories.filter((c) => !c.hidden).reduce((sum, c) => sum + c.value, 0);
   const share = new Intl.NumberFormat(spec.locale, { style: "percent", maximumFractionDigits: 1 });
+  const pie = spec.shape === "pie";
   const donut = {
     // A hidden slice is drawn at zero rather than dropped, so every other
     // slice keeps its datum, and therefore its colour.
     value: (c: DonutCategory) => (c.hidden ? 0 : c.value),
     color: (c: DonutCategory) => c.colorVar,
     id: (c: DonutCategory) => c.key,
-    arcWidth: CHART_MARKS.donutArcWidth,
+    arcWidth: pie ? 0 : CHART_MARKS.donutArcWidth,
+    // Unovis lays a half donut out in half the height, flat side on the
+    // plot's foot, only when the range is one of its own: so it is its own.
+    angleRange: spec.angle === "half" ? DONUT_HALF_ANGLE_RANGE_TOP : FULL_TURN,
     padAngle: CHART_MARKS.donutPadAngle,
     cornerRadius: readChartTheme(element).donutRadius,
     showEmptySegments: false,
-    centralLabel: spec.centerValue,
-    centralSubLabel: spec.centerLabel,
+    centralLabel: pie ? undefined : spec.centerValue,
+    centralSubLabel: pie ? undefined : spec.centerLabel,
   };
   const row = (c: DonutCategory): ReadoutRow => ({
     label: total ? `${c.label}, ${share.format(c.value / total)}` : c.label,

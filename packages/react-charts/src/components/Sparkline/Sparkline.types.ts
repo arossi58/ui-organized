@@ -17,7 +17,11 @@ export interface SparklineProps extends Omit<
   value: string;
   /** A numeric or `Date` field to space points by. Without it they are evenly spaced. */
   index?: string;
-  /** `line` (the default), or `area` for a wash under the line. */
+  /**
+   * `line` (the default); `area` for a wash under the line; `bar` for a
+   * column per value from zero, for counts in separate periods, such as a
+   * day's orders, where a line would suggest values between them.
+   */
   variant?: ChartSparklineVariant;
   /** A palette slot, or `"brand"` for the theme's brand colour. Default 1. */
   color?: SparklineColor;

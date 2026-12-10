@@ -1,0 +1,165 @@
+import { Button, Card, PageHeader, useToastManager } from "@ui-organized/react";
+import { AreaChart, BarChart, DonutChart, LineChart } from "@ui-organized/react-charts";
+import { ME } from "../data";
+import { useAppIcon } from "../icons";
+import {
+  CHANNEL_MIX,
+  CHANNEL_SERIES,
+  COSTS,
+  COST_SERIES,
+  FORECAST,
+  LINES_YEAR_ON_YEAR,
+  LINE_SERIES,
+  QUARTER_CHANNELS,
+  QUARTER_TOTAL,
+  TOP_PRODUCTS,
+} from "./ReportsPage.data";
+import styles from "./ReportsPage.module.css";
+
+/**
+ * Mossway's month-end pack for its board: the quarter so far, the forecast to
+ * March, and where revenue and costs come from. Every chart reads a month or
+ * a quarter, never a day.
+ */
+
+const USD_WHOLE = { style: "currency", currency: "USD", maximumFractionDigits: 0 } as const;
+const USD_COMPACT = {
+  style: "currency",
+  currency: "USD",
+  notation: "compact",
+  maximumFractionDigits: 1,
+} as const;
+const compactUsd = new Intl.NumberFormat("en-US", USD_COMPACT);
+
+function DownloadButton() {
+  const icon = useAppIcon();
+  const toast = useToastManager();
+  return (
+    <Button
+      intent="secondary"
+      size="sm"
+      icon={icon("download")}
+      onClick={() =>
+        toast.add({
+          title: "Preparing the November pack",
+          description: `A PDF of every report on this page, emailed to ${ME.email} in a minute or two.`,
+          type: "success",
+        })
+      }
+    >
+      Download PDF
+    </Button>
+  );
+}
+
+export function ReportsPage() {
+  return (
+    <div className={styles.root}>
+      <PageHeader
+        title="Reports"
+        description="November's month-end pack: the quarter so far, the forecast to March, and where revenue and costs come from."
+        actions={<DownloadButton />}
+      />
+
+      <div className={styles.grid}>
+        <Card padding="lg" className={styles.forecast}>
+          <LineChart
+            label="Revenue and forecast"
+            description="By month, actual to November, then the forecast to March"
+            data={FORECAST}
+            index="month"
+            indexLabel="Month"
+            series={[
+              { key: "actual", label: "Actual" },
+              { key: "forecast", label: "Forecast" },
+            ]}
+            bands={[{ series: "forecast", lower: "low", upper: "high", label: "80% interval" }]}
+            valueFormat={USD_COMPACT}
+            locale="en-US"
+            height={240}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.quarter}>
+          <DonutChart
+            label="Q4 revenue by channel"
+            description="October 1 to November 30"
+            data={QUARTER_CHANNELS}
+            index="channel"
+            value="revenue"
+            indexLabel="Channel"
+            valueLabel="Revenue"
+            angle="half"
+            centerValue={compactUsd.format(QUARTER_TOTAL)}
+            centerLabel="Q4 so far"
+            valueFormat={USD_WHOLE}
+            locale="en-US"
+            height={160}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.mix}>
+          <BarChart
+            label="Revenue mix by channel"
+            description="Each month's revenue, as shares"
+            data={CHANNEL_MIX}
+            index="month"
+            indexLabel="Month"
+            series={CHANNEL_SERIES}
+            layout="expanded"
+            valueFormat={USD_WHOLE}
+            locale="en-US"
+            height={220}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.costs}>
+          <AreaChart
+            label="Costs by type"
+            description="By month since June"
+            data={COSTS}
+            index="month"
+            indexLabel="Month"
+            series={COST_SERIES}
+            layout="stacked"
+            valueFormat={USD_COMPACT}
+            locale="en-US"
+            height={220}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.lines}>
+          <LineChart
+            label="Revenue by product line"
+            description="November, a year apart"
+            data={LINES_YEAR_ON_YEAR}
+            index="month"
+            indexLabel="Month"
+            series={LINE_SERIES}
+            curve="linear"
+            points
+            endLabels
+            valueFormat={USD_COMPACT}
+            locale="en-US"
+            height={240}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.products}>
+          <BarChart
+            label="Best sellers"
+            description="Units sold this quarter"
+            data={TOP_PRODUCTS}
+            index="product"
+            indexLabel="Product"
+            series={[{ key: "units", label: "Units" }]}
+            orientation="horizontal"
+            valueLabels
+            locale="en-US"
+            height={240}
+          />
+        </Card>
+      </div>
+    </div>
+  );
+}
