@@ -108,13 +108,18 @@ export const VALUE_TICKS = 5;
  * ticks. Unovis sets the domain to the raw extent, so the tallest mark rose past
  * the top gridline and the top of the scale went unlabelled. The ends are
  * multiples of the step d3 picks for `VALUE_TICKS` ticks, so both are ticks the
- * axis draws. An end in `fixed` is kept exactly; null when there is nothing to
- * plot, which leaves the domain to Unovis.
+ * axis draws. `include` adds values the axis must reach though no mark does, a
+ * reference line's target. An end in `fixed` is kept exactly; null when there is
+ * nothing to plot, which leaves the domain to Unovis.
  */
 export function niceValueDomain(
   data: readonly ChartDatum[],
   keys: readonly string[],
-  { stacked = false, zero = false }: { stacked?: boolean; zero?: boolean } = {},
+  {
+    stacked = false,
+    zero = false,
+    include = [],
+  }: { stacked?: boolean; zero?: boolean; include?: readonly number[] } = {},
   fixed: readonly [number | undefined, number | undefined] = [undefined, undefined],
 ): [number, number] | null {
   let min = Infinity;
@@ -142,6 +147,10 @@ export function niceValueDomain(
     }
   }
   if (!Number.isFinite(min)) return null;
+  for (const v of include) {
+    min = Math.min(min, v);
+    max = Math.max(max, v);
+  }
   if (zero) {
     min = Math.min(min, 0);
     max = Math.max(max, 0);
@@ -160,6 +169,21 @@ export function niceValueDomain(
     previous = step;
   }
   return [start, stop];
+}
+
+/**
+ * The value axis' ticks across a domain from `niceValueDomain`: every multiple
+ * of its step, so each gridline has its label. Unovis otherwise draws its grid
+ * at twice the labels' tick count, which on some domains (-5 to 20) put
+ * unlabelled lines between the labelled ones and none at the top end.
+ */
+export function valueTicks([start, stop]: readonly [number, number]): number[] {
+  const step = tickStep(start, stop, VALUE_TICKS);
+  const ticks: number[] = [];
+  for (let i = Math.ceil(start / step); i * step <= stop + step * 1e-9; i++) {
+    ticks.push(round(i * step));
+  }
+  return ticks;
 }
 
 /** d3's tick increment: 1, 2 or 5 times a power of ten, nearest `count` steps. */

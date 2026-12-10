@@ -91,4 +91,35 @@ export const lineChartExamples: UsageExampleSet = {
       />
     ),
   },
+
+  reference: {
+    layout: "padded",
+    Do: () => (
+      <LineChart
+        label="Revenue by quarter"
+        description="2026, thousands of US dollars"
+        data={QUARTERS}
+        index="quarter"
+        series={[{ key: "revenue", label: "Revenue" }]}
+        references={[{ label: "Target", value: 250 }]}
+        height={160}
+        locale="en-US"
+      />
+    ),
+    // The target drawn as data: a second colour, a legend entry and a readout row for a flat line.
+    Dont: () => (
+      <LineChart
+        label="Revenue by quarter"
+        description="2026, thousands of US dollars"
+        data={QUARTERS.map((q) => ({ ...q, target: 250 }))}
+        index="quarter"
+        series={[
+          { key: "revenue", label: "Revenue" },
+          { key: "target", label: "Target" },
+        ]}
+        height={160}
+        locale="en-US"
+      />
+    ),
+  },
 };

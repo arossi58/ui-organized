@@ -9,6 +9,9 @@ import { GroupedBar } from "@unovis/ts/components/grouped-bar";
 import { StackedBar } from "@unovis/ts/components/stacked-bar";
 import { Axis } from "@unovis/ts/components/axis";
 import { Crosshair } from "@unovis/ts/components/crosshair";
+import { Plotband } from "@unovis/ts/components/plotband";
+import { Plotline } from "@unovis/ts/components/plotline";
+import { measureTextWidth } from "@unovis/ts/utils/text-measure";
 import type { Orientation } from "@unovis/ts/types/position";
 
 import {
@@ -19,10 +22,13 @@ import {
   maxAbsValue,
   niceValueDomain,
   VALUE_TICKS,
+  valueTicks,
 } from "../format.js";
+import { CHART_CLASS } from "../frame.js";
 import { CHART_MARKS } from "../marks.js";
 import { readChartTheme } from "../theme.js";
 import { readoutElement, readoutText, type ReadoutRow } from "../readout.js";
+import { placeReferences, referenceValues, type PlacedReference } from "../references.js";
 import {
   chartColorVar,
   resolveSeries,
@@ -37,6 +43,7 @@ import type {
   ChartDatum,
   ChartIndexFormat,
   ChartOrientation,
+  ChartReference,
   ChartSeries,
 } from "../types.js";
 import {
@@ -50,7 +57,8 @@ import {
   type ChartSpecBase,
   type UnovisPart,
 } from "./shared.js";
-import { boundDatum, HeldTooltip, markActive } from "./held-tooltip.js";
+import { HeldTooltip } from "./held-tooltip.js";
+import { boundDatum, markActive, muteAllBut, SERIES_KEY_ATTR } from "./mark-state.js";
 
 export interface XYChartSpec extends ChartSpecBase {
   kind: "line" | "area" | "bar";
@@ -65,6 +73,8 @@ export interface XYChartSpec extends ChartSpecBase {
   yDomain?: [number | undefined, number | undefined];
   /** Gridlines across the value axis. On by default. */
   grid?: boolean;
+  /** Lines and bands to read the data against, each named on the plot and under the table. */
+  references?: readonly ChartReference[];
 }
 
 function xyStructure(spec: XYChartSpec): string {
@@ -73,7 +83,12 @@ function xyStructure(spec: XYChartSpec): string {
     spec.kind === "bar" ? `${spec.layout ?? "grouped"}:${spec.orientation ?? "vertical"}` : "";
   // Area draws one wash per visible series, so the count is structure there.
   const count = spec.kind === "area" ? `:${visible}` : "";
-  return `${spec.kind}:${shape}:${inferIndexType(spec.data, spec.index)}${count}`;
+  // Each reference is a component of its own; moving one is an update, adding
+  // one a new structure.
+  const refs = spec.references?.length
+    ? `:refs${spec.references.map((r) => ("from" in r ? "b" : "l")).join("")}`
+    : "";
+  return `${spec.kind}:${shape}:${inferIndexType(spec.data, spec.index)}${count}${refs}`;
 }
 
 /** Draws `line`, `area` and `bar` specs. */
@@ -92,8 +107,14 @@ interface XYBuild {
   rows: (d: ChartDatum) => ReadoutRow[];
   /** The class on each bar group, which holds a row's bars. */
   barGroup?: string;
+  /** The series drawn, by key. */
+  shown: ReadonlySet<string>;
   container: Record<string, unknown>;
-  marks: Array<{ make: (config: never) => UnovisPart; config: Record<string, unknown> }>;
+  /**
+   * Every component inside the plot, in drawing order: the marks, then over
+   * them the reference bands' tint, the zero line and the reference lines.
+   */
+  components: Array<{ make: (config: never) => UnovisPart; config: Record<string, unknown> }>;
   xAxis: Record<string, unknown>;
   yAxis: Record<string, unknown>;
   crosshair?: Record<string, unknown>;
@@ -152,11 +173,16 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
     domainLine: false,
   };
 
-  const marks: XYBuild["marks"] = [];
+  const marks: XYBuild["components"] = [];
+  // Keyed by series, so a series shown again comes back as itself, not by
+  // taking over its neighbour's line, and each mark carries its series' key
+  // (`unovis-series-key`), which the legend's highlight reads.
+  const colorKeys = series.map((s) => s.key);
   const line = {
     x,
     y: ys,
     color,
+    colorKeys,
     lineWidth: CHART_MARKS.lineWidth,
     curveType: CURVES[spec.curve ?? "monotone"],
   };
@@ -173,6 +199,7 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
           x,
           y: ys[i],
           color: () => s.colorVar,
+          colorKeys: [s.key],
           opacity: CHART_MARKS.areaOpacity,
           curveType: CURVES[spec.curve ?? "monotone"],
         },
@@ -184,6 +211,7 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
       x,
       y: ys,
       color,
+      colorKeys,
       barMaxWidth: CHART_MARKS.barMaxWidth,
       roundedCorners: theme.barRadius,
       orientation: (horizontal ? "horizontal" : "vertical") as `${Orientation}`,
@@ -222,6 +250,11 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
     // pointer never has to land on a 2px line to read a value.
     crosshair = {
       template: (d: ChartDatum) => readoutElement(doc, indexText(d[spec.index]), readoutRows(d)),
+      // Its own accessors, so it reads the series and nothing else: given none,
+      // it takes every component's, the references' and each area's wash too,
+      // and draws a marker for each.
+      x,
+      y: ys,
       color,
       snapToData: true,
     };
@@ -230,21 +263,125 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
     tooltip = {
       triggers: {
         [barClass]: (d: ChartDatum, i: number, els: Element[]) => {
-          const s = series[seriesIndexOf(els[i])];
+          const s = seriesOf(els[i], series);
           return s ? readoutElement(doc, indexText(d[spec.index]), readoutRows(d, s)) : null;
         },
       },
     };
   }
 
+  const placed = placeReferences(spec.references, data, spec.index, type);
   // Bars and area washes grow from zero, so zero is in their domain; a line's
-  // need not be. A horizontal bar chart's value axis is x.
+  // need not be. A reference on the value axis is in it too, so a target above
+  // every mark is still drawn. A horizontal bar chart's value axis is x.
   const valueDomain = niceValueDomain(
     data,
     series.map((s) => s.key),
-    { stacked, zero: spec.kind !== "line" },
+    { stacked, zero: spec.kind !== "line", include: referenceValues(placed) },
     spec.yDomain,
   );
+  // The ticks the domain was rounded to, given outright, so the gridlines are
+  // the labelled ticks and nothing between them.
+  const valueAxisWithTicks = valueDomain
+    ? { ...valueAxis, tickValues: valueTicks(valueDomain) }
+    : valueAxis;
+  const valueAxisName = horizontal ? "x" : "y";
+  const indexAxisName = horizontal ? "y" : "x";
+  // References sit in the plot, but their labels never sit on the data: a
+  // level line's or band's label goes in a gutter on the right, an upright
+  // one's in a row above the plot, both padding Unovis' scales leave empty.
+  // Each is there only when a reference needs it.
+  const axisOf = (r: PlacedReference) => (r.axis === "value" ? valueAxisName : indexAxisName);
+  const family = doc.defaultView?.getComputedStyle(element).fontFamily ?? "sans-serif";
+  const widest = Math.max(
+    0,
+    ...placed
+      .filter((r) => axisOf(r) === "y")
+      .map((r) => measureTextWidth(r.label, `${theme.captionSize}px ${family}`)),
+  );
+  const gutter = widest ? Math.ceil(widest) + theme.space2 : 0;
+  const labelRow = placed.some((r) => axisOf(r) === "x")
+    ? Math.ceil(theme.captionSize * 1.25) + theme.space1 + theme.space2
+    : 0;
+  const reference = {
+    x,
+    excludeFromDomainCalculation: true,
+    labelSize: theme.captionSize,
+    labelColor: "var(--color-content-secondary)",
+    labelOffsetX: theme.space1,
+    labelOffsetY: theme.space1,
+  };
+  /** A reference's component, marked so the stylesheet can style it (vis.css). */
+  const referencePart = (Kind: typeof Plotline | typeof Plotband) => (config: never) => {
+    const component = new Kind(config) as unknown as { element: Element };
+    component.element.classList.add(CHART_CLASS.reference);
+    return part(component);
+  };
+  // A band on categories covers its rows' bars whole: half a step either side
+  // of the first and last. A line or an area's point sits on the row itself.
+  const widen = spec.kind === "bar" && type === "category" ? 0.5 : 0;
+  // Drawn over the marks as a faint tint of the text colour, not under them in
+  // a grey: the 2px surface-coloured gap between bars would otherwise outline
+  // every bar inside the band. Over the marks, the gaps take the same tint.
+  const bands = placed.flatMap((r) =>
+    r.kind === "band"
+      ? [
+          {
+            make: referencePart(Plotband),
+            config: {
+              ...reference,
+              axis: axisOf(r),
+              from: r.axis === "index" ? r.from - widen : r.from,
+              to: r.axis === "index" ? r.to + widen : r.to,
+              color: "var(--chart-band)",
+              labelText: r.label,
+              labelPosition: axisOf(r) === "y" ? "right-inside" : "top-left-inside",
+            },
+          },
+        ]
+      : [],
+  );
+  const lines = placed.flatMap((r) =>
+    r.kind === "line"
+      ? [
+          {
+            make: referencePart(Plotline),
+            config: {
+              ...reference,
+              axis: axisOf(r),
+              value: r.at,
+              color: "var(--color-chart-axis)",
+              lineWidth: 1,
+              lineStyle: [4, 4],
+              labelText: r.label,
+              // At a level line's end, in the gutter, over the line itself: the
+              // label's halo (vis.css) breaks the dashes behind it, and it ends
+              // where the line does. Beside an upright line's top, in the row
+              // above the plot.
+              labelPosition: axisOf(r) === "y" ? "right" : "top-right",
+              ...(axisOf(r) === "y" ? { labelOffsetX: 0 } : {}),
+            },
+          },
+        ]
+      : [],
+  );
+  // The zero line: where the value axis runs from negative to positive, zero
+  // is a solid line in the axis colour, a step stronger than the gridlines, so
+  // what is above it and what is below read apart. Always a component, null
+  // when the domain does not cross zero, so data that starts or stops going
+  // negative moves it without a new structure.
+  const zero = {
+    make: (c: never) => part(new Plotline(c)),
+    config: {
+      x,
+      excludeFromDomainCalculation: true,
+      axis: valueAxisName,
+      value: valueDomain && valueDomain[0] < 0 && valueDomain[1] >= 0 ? 0 : null,
+      color: "var(--color-chart-axis)",
+      lineWidth: 1,
+      lineStyle: "solid",
+    },
+  };
   return {
     structure: xyStructure(spec),
     data,
@@ -252,15 +389,27 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
     title: (d) => indexText(d[spec.index]),
     rows: (d) => readoutRows(d),
     barGroup: spec.kind === "bar" ? barGroup : undefined,
+    shown: new Set(series.map((s) => s.key)),
     container: {
       height: spec.height,
       duration: duration(),
       // Room inside the plot for what hangs off its edges: the first and last
       // index labels, centred on points at the very ends, and the top value
       // label, centred on the top gridline. Without it they are cut in half.
+      // A reference label's gutter and row add to it.
       padding: horizontal
-        ? { top: theme.space1, right: theme.space4, bottom: theme.space1, left: 0 }
-        : { top: theme.space2, right: theme.space4, bottom: 0, left: theme.space4 },
+        ? {
+            top: Math.max(theme.space1, labelRow),
+            right: Math.max(theme.space4, gutter),
+            bottom: theme.space1,
+            left: 0,
+          }
+        : {
+            top: Math.max(theme.space2, labelRow),
+            right: Math.max(theme.space4, gutter),
+            bottom: 0,
+            left: theme.space4,
+          },
       // Beside the labels Unovis measured, which it sets flush against the
       // plot's edge; this margin adds to its own. Horizontal bars get more:
       // Unovis' margin pass under-measures long category labels there by
@@ -273,27 +422,27 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
       ...(horizontal ? { yDirection: "south" } : {}),
       ...(valueDomain ? { [horizontal ? "xDomain" : "yDomain"]: valueDomain } : {}),
     },
-    marks,
-    xAxis: horizontal ? valueAxis : indexAxis,
-    yAxis: horizontal ? indexAxis : valueAxis,
+    components: [...marks, ...bands, zero, ...lines],
+    xAxis: horizontal ? valueAxisWithTicks : indexAxis,
+    yAxis: horizontal ? indexAxis : valueAxisWithTicks,
     crosshair,
     tooltip,
   };
 }
 
-/** Which series a hovered bar belongs to: its place among its group's bars, which Unovis draws in series order. */
-function seriesIndexOf(bar: Element | undefined): number {
-  if (!bar?.parentElement) return 0;
-  const siblings = Array.from(bar.parentElement.children).filter(
-    (el) => el.tagName === bar.tagName,
-  );
-  return Math.max(0, siblings.indexOf(bar));
+/** Which series a hovered bar belongs to, by the key Unovis put on it (`colorKeys`). */
+function seriesOf(
+  bar: Element | undefined,
+  series: readonly ResolvedSeries[],
+): ResolvedSeries | undefined {
+  const key = bar?.getAttribute(SERIES_KEY_ATTR)?.replace(/^key:/, "");
+  return series.find((s) => s.key === key);
 }
 
 function createXY(element: HTMLElement, first: XYChartSpec): ChartInstance<XYChartSpec> {
   const doc = element.ownerDocument;
   let build = buildXY(element, first);
-  const marks = build.marks.map((m) => m.make(build_(m.config)));
+  const marks = build.components.map((m) => m.make(build_(m.config)));
   const xAxis = part(new Axis(build.xAxis as never));
   const yAxis = part(new Axis(build.yAxis as never));
 
@@ -378,9 +527,12 @@ function createXY(element: HTMLElement, first: XYChartSpec): ChartInstance<XYCha
   return {
     structure: build.structure,
     interaction,
+    highlight(key) {
+      muteAllBut(element, key !== null && build.shown.has(key) ? key : null);
+    },
     update(spec) {
       build = buildXY(element, spec);
-      build.marks.forEach((m, i) => marks[i]!.setConfig(build_(m.config)));
+      build.components.forEach((m, i) => marks[i]!.setConfig(build_(m.config)));
       xAxis.setConfig(build.xAxis as never);
       yAxis.setConfig(build.yAxis as never);
       // The crosshair and tooltip come and go with `tooltip`, so they are

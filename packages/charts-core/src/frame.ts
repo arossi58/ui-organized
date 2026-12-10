@@ -14,7 +14,7 @@ import type { ChartFrameKind, ChartLegendShape, ChartView } from "./types.js";
  *   </figcaption>
  *   <div class="chart__controls">
  *     <ul class="chart__legend" aria-label="Series">
- *       <li><button class="chart__legend-item" aria-pressed="true">
+ *       <li><button class="chart__legend-item" aria-pressed="true" data-series="revenue">
  *         <span class="chart__key chart__key--line"></span>
  *         <span class="chart__legend-label">Revenue</span>
  *       </button></li>
@@ -28,7 +28,12 @@ import type { ChartFrameKind, ChartLegendShape, ChartView } from "./types.js";
  *     <span id="…hint" hidden>Use the arrow keys…</span>
  *     <div class="chart__live chart__sr" aria-live="polite" aria-atomic="true"></div>
  *   </div>
- *   <div class="chart__table-wrap"><table class="chart__table">…</table></div>
+ *   <div class="chart__table-wrap">
+ *     <table class="chart__table">
+ *       <caption>…</caption><thead>…</thead><tbody>…</tbody>
+ *       <tfoot><tr><th scope="row">Target</th><td colspan="…">150</td></tr></tfoot>
+ *     </table>
+ *   </div>
  * </figure>
  * ```
  *
@@ -46,6 +51,11 @@ import type { ChartFrameKind, ChartLegendShape, ChartView } from "./types.js";
  * the page. The hint is `hidden` and read only as the surface's description,
  * so browse mode never reads it twice. mountChart finds all three from the
  * plot box (`interaction/steps.ts`), so no adapter wires a key.
+ *
+ * Each legend button carries its series' key in `data-series`: a legend entry
+ * under the pointer or keyboard focus sets the other series back
+ * (`interaction/legend.ts`). The table's `<tfoot>` lists the chart's
+ * references, one row each, and is left out when there are none.
  */
 export const CHART_CLASS = {
   caption: "chart__caption",
@@ -67,6 +77,10 @@ export const CHART_CLASS = {
   live: "chart__live",
   /** On the bar group or slice a step picked out; set by charts-core. */
   activeMark: "chart__mark--active",
+  /** On every series but the one whose legend entry the pointer or focus is on; set by charts-core. */
+  mutedMark: "chart__mark--muted",
+  /** On each reference line drawn in the plot; set by charts-core. */
+  reference: "chart__reference",
   status: "chart__status",
   tableWrap: "chart__table-wrap",
   table: "chart__table",

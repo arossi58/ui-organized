@@ -44,9 +44,21 @@
   font-weight: var(--type-weight-body-default);
 }
 
+/* A reference under the rows: its label, then where it sits, in the
+   secondary colour so it reads as a note on the data, not a row of it. */
+.chart__table tfoot th,
+.chart__table tfoot td {
+  color: var(--color-content-secondary);
+  font-weight: var(--type-weight-body-default);
+}
+
 /* Numbers line up by their digits. */
 .chart__table td,
 .chart__table thead th:not(:first-child) {
   text-align: end;
   font-variant-numeric: tabular-nums;
+}
+
+.chart__table tfoot td {
+  text-align: start;
 }

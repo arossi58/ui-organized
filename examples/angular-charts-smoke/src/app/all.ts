@@ -36,6 +36,7 @@ import {
         [data]="months"
         index="month"
         [series]="series.slice(0, 2)"
+        [references]="references"
         locale="en-US"
       ></figure>
       <figure
@@ -82,6 +83,12 @@ export class AllCharts {
     { key: "revenue", label: "Revenue" },
     { key: "costs", label: "Costs" },
     { key: "refunds", label: "Refunds" },
+  ];
+  /** A line, a band and an index line: every kind of reference. */
+  protected readonly references = [
+    { label: "Target", value: 200 },
+    { label: "Normal costs", from: 80, to: 100 },
+    { label: "Launch", axis: "index" as const, value: "Apr" },
   ];
   protected readonly channels = [
     { channel: "Search", visits: 52 },

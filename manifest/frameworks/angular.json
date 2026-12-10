@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-09T22:10:41.841Z",
+  "generatedAt": "2026-12-10T00:06:48.279Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -376,6 +376,12 @@
           "required": false
         },
         {
+          "name": "references",
+          "type": "readonly ChartReference[]",
+          "required": false,
+          "description": "Lines and bands to read the data against: a target, a threshold, a launch."
+        },
+        {
           "name": "series",
           "type": "readonly ChartSeries[]",
           "required": true,
@@ -416,12 +422,15 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioAreaChart] -->",
-      "propSignatureHash": "sha256:be7e738755983ca9",
-      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
+      "propSignatureHash": "sha256:53c63768179701d8",
+      "lastSyncedAt": "2026-12-10T00:06:48.279Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
-        "ChartSeries": "{ key: string; label: string; color?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | \"other\"; format?: NumberFormatOptions | (value: number) => string }"
+        "ChartSeries": "{ key: string; label: string; color?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | \"other\"; format?: NumberFormatOptions | (value: number) => string }",
+        "ChartReference": "ChartReferenceLine | ChartReferenceBand",
+        "ChartReferenceLine": "{ label: string; axis?: \"value\" | \"index\"; value: string | number | Date }",
+        "ChartReferenceBand": "{ label: string; axis?: \"value\" | \"index\"; from: string | number | Date; to: string | number | Date }"
       }
     },
     {
@@ -549,6 +558,12 @@
           "required": false
         },
         {
+          "name": "references",
+          "type": "readonly ChartReference[]",
+          "required": false,
+          "description": "Lines and bands to read the data against: a target, a threshold, a launch."
+        },
+        {
           "name": "series",
           "type": "readonly ChartSeries[]",
           "required": true,
@@ -589,12 +604,15 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioBarChart] -->",
-      "propSignatureHash": "sha256:4b0c65db5f07f2c9",
-      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
+      "propSignatureHash": "sha256:c721ccc47dd47c73",
+      "lastSyncedAt": "2026-12-10T00:06:48.279Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
-        "ChartSeries": "{ key: string; label: string; color?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | \"other\"; format?: NumberFormatOptions | (value: number) => string }"
+        "ChartSeries": "{ key: string; label: string; color?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | \"other\"; format?: NumberFormatOptions | (value: number) => string }",
+        "ChartReference": "ChartReferenceLine | ChartReferenceBand",
+        "ChartReferenceLine": "{ label: string; axis?: \"value\" | \"index\"; value: string | number | Date }",
+        "ChartReferenceBand": "{ label: string; axis?: \"value\" | \"index\"; from: string | number | Date; to: string | number | Date }"
       }
     },
     {
@@ -717,6 +735,12 @@
           "required": false
         },
         {
+          "name": "references",
+          "type": "readonly ChartReference[]",
+          "required": false,
+          "description": "Lines and bands to read the data against: a target, a threshold, a launch."
+        },
+        {
           "name": "series",
           "type": "readonly ChartSeries[]",
           "required": true,
@@ -757,12 +781,15 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioLineChart] -->",
-      "propSignatureHash": "sha256:be7e738755983ca9",
-      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
+      "propSignatureHash": "sha256:53c63768179701d8",
+      "lastSyncedAt": "2026-12-10T00:06:48.279Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
-        "ChartSeries": "{ key: string; label: string; color?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | \"other\"; format?: NumberFormatOptions | (value: number) => string }"
+        "ChartSeries": "{ key: string; label: string; color?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | \"other\"; format?: NumberFormatOptions | (value: number) => string }",
+        "ChartReference": "ChartReferenceLine | ChartReferenceBand",
+        "ChartReferenceLine": "{ label: string; axis?: \"value\" | \"index\"; value: string | number | Date }",
+        "ChartReferenceBand": "{ label: string; axis?: \"value\" | \"index\"; from: string | number | Date; to: string | number | Date }"
       }
     },
     {

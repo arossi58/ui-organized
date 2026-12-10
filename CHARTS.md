@@ -70,8 +70,10 @@ manifest scans read the declarations; code-connect's
 - **The value axis ends on a tick.** Unovis sets the domain to the data's
   extent, so the tallest mark rose past the top gridline and the top of the
   scale went unlabelled. `niceValueDomain` widens it to whole steps of the axis'
-  own ticks, with zero in it for bars and areas. A `yDomain` end you fix is kept
-  as given.
+  own ticks, with zero in it for bars and areas, and stretches it to reach every
+  value-axis reference. A `yDomain` end you fix is kept as given. The gridlines
+  are those labelled ticks (`valueTicks`): left to itself, Unovis draws a
+  gridline at every half step, so every other one went unlabelled.
 - **The first frame draws without animation**; only updates move, and with
   reduced motion they don't. A reload (`loading` with data) keeps the drawn
   chart, dimmed; only a first load shows a skeleton.
@@ -110,6 +112,51 @@ from the plot box, so no adapter wires a key. Lines and areas hold the
 crosshair at the step with `forceShowAt`; bars and donuts render the step's
 readout in a tooltip that ignores hover while it is held, and set the other
 bar groups or slices back.
+
+### Picking out a series
+
+While the pointer or keyboard focus is on a legend entry, every other series
+steps back to 35% opacity, the same as a keyboard step does on bars and donuts,
+so one line among several can be followed. Focus counts only when it shows
+(`:focus-visible`): a click focuses the button in most browsers, and a series
+still picked out after the pointer left would read as a stuck hover. A click
+still toggles the entry, and the entry of a hidden series picks nothing out.
+
+`interaction/legend.ts` binds it for every kind, found from the plot box as
+the keys are, and listens on the figure, so nothing is bound to the legend's
+buttons; each carries its series' key in `data-series`. The renderer's
+`highlight(key)` sets the other marks back (`.chart__mark--muted`); Unovis'
+`colorKeys` tags each series' marks with its key, and keys its joins by series
+so a hidden series never hands its marks to the next one.
+
+### References and the zero line
+
+`references` on a line, area or bar chart marks values to read the data
+against: a line at one value (`{ label: "Target", value: 150 }`) or a band
+between two (`{ label: "Normal range", from: 80, to: 120 }`). They sit on the
+value axis, unless `axis: "index"` puts them at index values, written as the
+rows hold them: a category, a date or a number.
+
+- **Lines are dashed, gridlines solid**, so a reference reads as a threshold
+  and a gridline as the scale: 1px in the axis colour, dashed 4/4. A band is a
+  6% tint of the content colour (`--chart-band`), drawn over the marks: drawn
+  under bars, the 2px surface gaps between them showed through as outlines.
+  Neither takes the pointer, so a hover still reaches the marks under them.
+- **Labels never sit on the data.** A value-axis reference is named in a gutter
+  right of the plot, as wide as its longest label; an index one in a row above
+  the plot. Each is reserved only when a reference needs it. A label has a
+  halo in the surface colour, for a band's label inside its tint.
+- **Every value-axis reference is on the plot**: the axis stretches to reach a
+  target above the data. An index reference with no row to sit on (a category
+  no row has) is left off the plot.
+- **The table lists them.** Each is a row of the table's `<tfoot>`, its label
+  as the row header and its place written as the axis writes it ("$32,000",
+  "Jun–Aug"), so the table still holds everything the plot shows.
+
+When the value axis runs from below 0 to 0 or above, a solid 1px line in the
+axis colour marks 0, so negative values read as falling below a baseline. It
+comes and goes with the data, and is not a reference: the table does not list
+it.
 
 ## Content Security Policy
 
@@ -215,7 +262,6 @@ Other findings that shaped the code:
 - **Horizontal bar labels**: Unovis' margin pass under-measures long category
   labels on the y axis by around 15%. charts-core adds 16px of margin and lets
   the plot's SVG overflow, so labels up to the 160px wrap width stay whole.
-- **No zero line** is drawn for negative values beyond the gridline at zero.
 - **Overlapping area washes** mix to a grey under the lower line, which is why
   the guide keeps AreaChart to one or two series.
 - **Stacked areas** are not in this release.

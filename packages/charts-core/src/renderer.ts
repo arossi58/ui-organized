@@ -14,6 +14,7 @@
  */
 import { clearTextMeasurementCache } from "@unovis/ts/utils/text-measure";
 
+import { bindLegend } from "./interaction/legend.js";
 import { bindSteps } from "./interaction/steps.js";
 import { watchChartTheme } from "./theme.js";
 
@@ -50,6 +51,12 @@ export interface ChartInstance<S> {
   destroy(): void;
   /** Present when the plot has readouts the keyboard can step through. */
   readonly interaction?: ChartInteraction;
+  /**
+   * Set back every series but `key`'s, or none for null: the legend entry the
+   * pointer or focus is on (`interaction/legend.ts`). A key not drawn, a
+   * hidden series, sets none back.
+   */
+  highlight?(key: string | null): void;
 }
 
 /** How one kind of chart is drawn. */
@@ -85,8 +92,13 @@ export function mountRenderer<S>(
   let current: ChartInstance<S> | null = null;
   let latest = spec;
   let destroyed = false;
-  // Reads the instance each time: a new structure or theme replaces it.
+  // Each reads the instance each time: a new structure or theme replaces it.
   const steps = bindSteps(element, () => current?.interaction);
+  const legend = bindLegend(element, (key) => current?.highlight?.(key));
+  const refresh = () => {
+    steps.refresh();
+    legend.refresh();
+  };
   const start = () => {
     if (!destroyed && !current) current = renderer.create(element, latest);
   };
@@ -104,7 +116,7 @@ export function mountRenderer<S>(
       clearTextMeasurementCache();
       current.destroy();
       current = renderer.create(element, latest);
-      steps.refresh();
+      refresh();
     };
     const pending = fontsToLoad(element);
     if (pending) void pending.then(redraw);
@@ -124,11 +136,12 @@ export function mountRenderer<S>(
       } else {
         current.update(next);
       }
-      steps.refresh();
+      refresh();
     },
     destroy() {
       destroyed = true;
       steps.destroy();
+      legend.destroy();
       stopWatching();
       current?.destroy();
       current = null;

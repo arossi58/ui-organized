@@ -21,6 +21,14 @@ const XY = {
 };
 const DRAWN = { do: "wait", target: '.chart__plot path[class*="-bar"]' } as const;
 
+/** Month-on-month change: values either side of 0, so the plot draws its zero line. */
+const CHANGE = [
+  { month: "Jan", change: 12 },
+  { month: "Feb", change: -8 },
+  { month: "Mar", change: 5 },
+  { month: "Apr", change: -14 },
+];
+
 const scenarios: BrowserScenario[] = [
   { component: "BarChart", name: "grouped, drawn", props: XY, steps: [DRAWN], regions: ["#mount"] },
   {
@@ -34,6 +42,18 @@ const scenarios: BrowserScenario[] = [
     component: "BarChart",
     name: "horizontal, drawn",
     props: { ...XY, series: SERIES.slice(0, 1), orientation: "horizontal" },
+    steps: [DRAWN],
+    regions: ["#mount"],
+  },
+  {
+    component: "BarChart",
+    name: "negative values, drawn with a zero line",
+    props: {
+      ...XY,
+      label: "Change by month",
+      data: CHANGE,
+      series: [{ key: "change", label: "Change" }],
+    },
     steps: [DRAWN],
     regions: ["#mount"],
   },

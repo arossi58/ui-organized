@@ -1,5 +1,5 @@
 import type { BrowserScenario } from "./scenario.js";
-import { MONTHS, SERIES } from "../../src/fixtures/chartFixture.js";
+import { MONTHS, REFERENCES, SERIES } from "../../src/fixtures/chartFixture.js";
 
 /**
  * Line chart scenarios.
@@ -23,6 +23,15 @@ const DRAWN = { do: "wait", target: '.chart__plot path[class*="-linePath"]' } as
 
 const scenarios: BrowserScenario[] = [
   { component: "LineChart", name: "drawn", props: XY, steps: [DRAWN], regions: ["#mount"] },
+  // A line, a band and an index line, each labelled in the gutter or the row
+  // above the plot, and listed under the table.
+  {
+    component: "LineChart",
+    name: "references, drawn",
+    props: { ...XY, references: REFERENCES },
+    steps: [DRAWN, { do: "wait", target: ".chart__reference text" }],
+    regions: ["#mount"],
+  },
   {
     component: "LineChart",
     name: "a legend click hides a series",

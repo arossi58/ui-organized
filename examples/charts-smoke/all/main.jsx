@@ -21,6 +21,12 @@ const SERIES = [
   { key: "costs", label: "Costs" },
   { key: "refunds", label: "Refunds" },
 ];
+/** A line, a band and an index line: every kind of reference. */
+const REFERENCES = [
+  { label: "Target", value: 200 },
+  { label: "Normal costs", from: 80, to: 100 },
+  { label: "Launch", axis: "index", value: "Apr" },
+];
 const CHANNELS = [
   { channel: "Search", visits: 52 },
   { channel: "Direct", visits: 27 },
@@ -41,6 +47,7 @@ createRoot(document.getElementById("root")).render(
       data={MONTHS}
       index="month"
       series={SERIES.slice(0, 2)}
+      references={REFERENCES}
       locale="en-US"
     />
     <BarChart

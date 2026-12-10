@@ -8,7 +8,8 @@ import { readChartTheme } from "../theme.js";
 import { readoutElement, readoutText, type ReadoutRow } from "../readout.js";
 import { donutCategories, type DonutCategory } from "../series.js";
 import type { ChartInstance, ChartInteraction, ChartRenderer } from "../renderer.js";
-import { boundDatum, HeldTooltip, markActive } from "./held-tooltip.js";
+import { HeldTooltip } from "./held-tooltip.js";
+import { boundDatum, markActive, muteOthers } from "./mark-state.js";
 import { duration, FIRST_FRAME, holder, part, type ChartSpecBase } from "./shared.js";
 
 export interface DonutChartSpec extends ChartSpecBase {
@@ -121,6 +122,13 @@ function createDonut(element: HTMLElement, first: DonutChartSpec): ChartInstance
   return {
     structure: "donut",
     interaction,
+    highlight(key) {
+      const shown = key !== null && built.steps.some((c) => c.key === key);
+      muteOthers(
+        element.querySelectorAll(`.${Donut.selectors.segment}`),
+        shown ? (sliceOf(key) ?? null) : null,
+      );
+    },
     update(spec) {
       built = buildDonut(element, spec);
       donut.setConfig(built.donut as never);

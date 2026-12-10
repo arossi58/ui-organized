@@ -176,6 +176,16 @@ export function ChartFrame({
               </tr>
             ))}
           </tbody>
+          {table.footnotes?.length ? (
+            <tfoot>
+              {table.footnotes.map((note) => (
+                <tr key={note.key}>
+                  <th scope="row">{note.header}</th>
+                  <td colSpan={table.columns.length}>{note.text}</td>
+                </tr>
+              ))}
+            </tfoot>
+          ) : null}
         </table>
       </div>
     </figure>

@@ -50,6 +50,37 @@ export interface ChartSeries {
   format?: ChartValueFormat;
 }
 
+/**
+ * A value to read the data against: a target, a threshold, a launch, a
+ * season. It is drawn on the plot with its label, and listed under the table,
+ * so the table still holds everything the plot shows.
+ *
+ * A line marks one value, a band the span between two. On the value axis (the
+ * default) they are numbers in the data's own units. With `axis: "index"` they
+ * are index values, as the rows hold them: a category, a date or a number.
+ */
+export type ChartReference = ChartReferenceLine | ChartReferenceBand;
+
+/** Where a reference sits: a number on the value axis, or an index value. */
+export type ChartReferenceValue = number | string | Date;
+
+export interface ChartReferenceLine {
+  /** What it marks, on the plot and in the table ("Target"). */
+  label: string;
+  /** Which axis `value` is on. Default `"value"`. */
+  axis?: "value" | "index";
+  value: ChartReferenceValue;
+}
+
+export interface ChartReferenceBand {
+  /** What it marks, on the plot and in the table ("Normal range"). */
+  label: string;
+  /** Which axis `from` and `to` are on. Default `"value"`. */
+  axis?: "value" | "index";
+  from: ChartReferenceValue;
+  to: ChartReferenceValue;
+}
+
 /** What a chart's index holds, decided from the data (`inferIndexType`). */
 export type ChartIndexType = "category" | "number" | "date";
 

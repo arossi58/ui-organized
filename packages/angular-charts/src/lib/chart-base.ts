@@ -122,6 +122,18 @@ export const CHART_FRAME_TEMPLATE = `
           </tr>
         }
       </tbody>
+      @if (table().footnotes; as notes) {
+        @if (notes.length) {
+          <tfoot>
+            @for (note of notes; track note.key) {
+              <tr>
+                <th scope="row">{{ note.header }}</th>
+                <td [attr.colspan]="table().columns.length">{{ note.text }}</td>
+              </tr>
+            }
+          </tfoot>
+        }
+      }
     </table>
   </div>
 `;

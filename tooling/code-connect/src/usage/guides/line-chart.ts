@@ -47,12 +47,18 @@ export const lineChartUsage: UsageGuide = {
       dont: "Show bare numbers that leave the reader to guess the unit.",
       example: "format",
     },
+    {
+      do: "Mark a target or a normal range as a reference, named for what it marks.",
+      dont: "Draw a target as another series, which takes a colour and a legend entry as if it were data.",
+      example: "reference",
+    },
   ],
   accessibility: CHART_ACCESSIBILITY,
   content: [
     "Write the label in sentence case, without a trailing colon.",
     "Put the unit or the period in the description, such as 2026, in US dollars.",
     "Name series the way readers know them, not by their field names.",
+    "Name a reference for what it marks, such as Target, since the axis already says its value.",
   ],
   related: [
     { slug: "area-chart", when: "the volume under the line matters as much as its shape." },

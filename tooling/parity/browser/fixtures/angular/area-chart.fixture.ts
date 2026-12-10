@@ -38,6 +38,7 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [series]="p['series']"
       [yDomain]="p['yDomain']"
       [grid]="p['grid']"
+      [references]="p['references']"
       [curve]="p['curve']"
     ></figure>
   `,

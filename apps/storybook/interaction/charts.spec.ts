@@ -1,5 +1,5 @@
-import { expect, type Page } from "@playwright/test";
-import { storyTest } from "../shared/interaction";
+import { expect, test, type Page } from "@playwright/test";
+import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
 
 /**
  * Charts: what a static screenshot cannot show.
@@ -9,6 +9,10 @@ import { storyTest } from "../shared/interaction";
  * - The table toggle swaps the plot for the same data.
  * - The keyboard steps through the readouts and says each one; a click pins
  *   one, and a pinned readout stays when the pointer leaves.
+ * - A legend entry under the pointer, or under keyboard focus, sets every
+ *   other series back.
+ * - References are drawn on the plot and listed under the table; a plot that
+ *   crosses 0 draws its zero line.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -23,6 +27,34 @@ const lineColours = (page: Page) =>
   page.locator(LINES).evaluateAll((paths) => paths.map((p) => getComputedStyle(p).stroke));
 
 const plot = (page: Page) => page.locator(".chart__plot").first();
+
+/** Each line's stroke opacity, in series order: 0.35 is set back, 1 is not. */
+const lineOpacities = (page: Page) =>
+  page.locator(LINES).evaluateAll((paths) => paths.map((p) => getComputedStyle(p).strokeOpacity));
+
+/** Each bar's series and fill opacity. */
+const barOpacities = (page: Page) =>
+  page
+    .locator(BARS)
+    .evaluateAll((bars) =>
+      bars.map((b) => [b.getAttribute("unovis-series-key"), getComputedStyle(b).fillOpacity]),
+    );
+
+/**
+ * Every plotline the plot shows that is not a reference: the zero line. Unovis
+ * hides a plotline with no value by `display: none` on its group, which leaves
+ * it in the DOM, so count only the ones with a box.
+ */
+const zeroLines = (page: Page) =>
+  page.locator('.chart__plot line[class*="-plotline"]').evaluateAll((lines) =>
+    lines
+      .filter((line) => !line.closest(".chart__reference"))
+      .filter((line) => line.getBoundingClientRect().width > 0)
+      .map((line) => ({
+        horizontal: line.getAttribute("y1") === line.getAttribute("y2"),
+        dashed: getComputedStyle(line).strokeDasharray !== "none",
+      })),
+  );
 
 /**
  * A viewport point inside a mark's fill. A ring slice's bounding box centre is
@@ -226,6 +258,109 @@ storyTest(
       .locator(SLICES)
       .evaluateAll((slices) => slices.map((s) => getComputedStyle(s).fillOpacity));
     expect(opacities).toEqual(["1", "0.35", "0.35", "0.35"]);
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--default",
+  "sets the other lines back while the pointer is on a legend entry",
+  async (page) => {
+    await expect(page.locator(LINES)).toHaveCount(3);
+    expect(await lineOpacities(page)).toEqual(["1", "1", "1"]);
+    await page.locator('.chart__legend-item[data-series="services"]').hover();
+    await expect.poll(() => lineOpacities(page)).toEqual(["0.35", "1", "0.35"]);
+    await page.mouse.move(0, 0);
+    await expect.poll(() => lineOpacities(page)).toEqual(["1", "1", "1"]);
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--default",
+  "sets the other lines back while keyboard focus is on a legend entry",
+  async (page) => {
+    test.skip(page.context().browser()?.browserType().name() === "webkit", WEBKIT_TAB_ORDER);
+    await expect(page.locator(LINES)).toHaveCount(3);
+    // Back from the plot: past the table toggle, onto the last legend entry.
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.locator('.chart__legend-item[data-series="refunds"]')).toBeFocused();
+    await expect.poll(() => lineOpacities(page)).toEqual(["0.35", "0.35", "1"]);
+    await page.keyboard.press("Shift+Tab");
+    await expect.poll(() => lineOpacities(page)).toEqual(["0.35", "1", "0.35"]);
+    await page.keyboard.press("Shift+Tab");
+    await expect.poll(() => lineOpacities(page)).toEqual(["1", "0.35", "0.35"]);
+  },
+);
+
+// A click focuses the button in most engines, but that focus does not show, so
+// a series picked out by the pointer is let go when the pointer leaves.
+storyTest(
+  "components-charts-line-chart--default",
+  "lets a clicked legend entry go once the pointer leaves",
+  async (page) => {
+    await expect(page.locator(LINES)).toHaveCount(3);
+    const services = page.locator('.chart__legend-item[data-series="services"]');
+    await services.click();
+    await expect(page.locator(LINES)).toHaveCount(2);
+    await services.click();
+    await expect(page.locator(LINES)).toHaveCount(3);
+    await expect.poll(() => lineOpacities(page)).toEqual(["0.35", "1", "0.35"]);
+    await page.mouse.move(0, 0);
+    await expect.poll(() => lineOpacities(page)).toEqual(["1", "1", "1"]);
+  },
+);
+
+storyTest(
+  "components-charts-bar-chart--grouped",
+  "sets the other series' bars back while the pointer is on a legend entry",
+  async (page) => {
+    await expect(page.locator(BARS)).toHaveCount(8);
+    await page.locator('.chart__legend-item[data-series="q3"]').hover();
+    await expect
+      .poll(async () => new Set((await barOpacities(page)).map(([key, o]) => `${key} ${o}`)))
+      .toEqual(new Set(["key:q3 1", "key:q4 0.35"]));
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--references",
+  "draws each reference with its label and lists it under the table",
+  async (page) => {
+    await expect(page.locator(LINES)).toHaveCount(1);
+    const references = page.locator(".chart__plot .chart__reference");
+    await expect(references).toHaveCount(2);
+    await expect(references.locator("text")).toHaveText(["Summer promotion", "Target"]);
+    const target = references.locator('line[class*="-plotline"]');
+    expect(await target.evaluate((line) => getComputedStyle(line).strokeDasharray)).not.toBe(
+      "none",
+    );
+    const footnotes = page.locator(".chart__table tfoot tr");
+    await expect(footnotes.locator("th")).toHaveText(["Target", "Summer promotion"]);
+    await expect(footnotes.locator("td")).toHaveText(["$32,000", "Jun–Aug"]);
+    // A reference never takes the pointer: the readout still reads the month.
+    const box = (await plot(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.6, box.y + box.height / 2);
+    await expect(page.locator(".chart-readout")).toBeVisible();
+    await expect(page.locator(".chart-readout__row")).toHaveCount(1);
+  },
+);
+
+storyTest(
+  "components-charts-bar-chart--negative",
+  "draws a solid zero line where the values cross 0",
+  async (page) => {
+    await expect(page.locator(BARS).first()).toBeVisible();
+    expect(await zeroLines(page)).toEqual([{ horizontal: true, dashed: false }]);
+  },
+);
+
+storyTest(
+  "components-charts-bar-chart--grouped",
+  "draws no zero line when every value is above 0",
+  async (page) => {
+    await expect(page.locator(BARS)).toHaveCount(8);
+    expect(await zeroLines(page)).toEqual([]);
   },
 );
 

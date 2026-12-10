@@ -8,6 +8,10 @@
      ring round crosshair markers, are drawn in this colour so they read as
      space. Set it on a chart that sits on a different surface. */
   --chart-surface: var(--color-surface-primary);
+  /* A reference band's fill, laid over the marks: a faint tint of the text
+     colour, which darkens a light surface and lightens a dark one, and tints
+     the marks and the gaps between them alike. */
+  --chart-band: color-mix(in srgb, var(--color-content-primary) 6%, transparent);
   --chart-height: 240px;
 
   display: flex;

@@ -1,6 +1,7 @@
 import { formatIndex, formatValue, inferIndexType } from "./format.js";
+import { referenceFootnotes, type ChartFootnote } from "./references.js";
 import { toNumber, type DonutCategory, type ResolvedSeries } from "./series.js";
-import type { ChartDatum, ChartIndexFormat, ChartValueFormat } from "./types.js";
+import type { ChartDatum, ChartIndexFormat, ChartReference, ChartValueFormat } from "./types.js";
 
 /**
  * The table view: the same data as the plot, as a real `<table>`.
@@ -19,6 +20,11 @@ export interface ChartTableModel {
   indexLabel: string;
   columns: Array<{ key: string; label: string }>;
   rows: Array<{ key: string; header: string; cells: string[] }>;
+  /**
+   * Lines under the rows, in a `<tfoot>`: each reference the plot draws, as its
+   * label and where it sits ("Target", "150"). Absent or empty, no `<tfoot>`.
+   */
+  footnotes?: ChartFootnote[];
 }
 
 export interface ChartTableOptions {
@@ -26,6 +32,8 @@ export interface ChartTableOptions {
   valueFormat?: ChartValueFormat;
   indexFormat?: ChartIndexFormat;
   locale?: string;
+  /** The chart's references, listed as footnotes. */
+  references?: readonly ChartReference[];
 }
 
 /** One row per datum, one column per visible series. Hidden series leave the table as they leave the plot. */
@@ -47,6 +55,7 @@ export function chartTable(
         formatValue(toNumber(row[s.key]), s.format ?? options.valueFormat, options.locale),
       ),
     })),
+    footnotes: referenceFootnotes(options.references, { ...options, type }),
   };
 }
 

@@ -5,6 +5,7 @@ import type {
   ChartDatum,
   ChartIndexFormat,
   ChartOrientation,
+  ChartReference,
   ChartSeries,
   ChartSparklineVariant,
   ChartValueFormat,
@@ -55,6 +56,12 @@ export interface XYChartProps extends ChartFrameProps {
   indexFormat?: ChartIndexFormat;
   yDomain?: [number | undefined, number | undefined];
   grid?: boolean;
+  /**
+   * Lines and bands to read the data against: a target, a threshold, a launch.
+   * Each is drawn with its label and listed under the table. On the value axis
+   * by default; `axis: "index"` places one at an index value instead.
+   */
+  references?: readonly ChartReference[];
 }
 
 export interface LineChartProps extends XYChartProps {
@@ -99,6 +106,7 @@ export type {
   ChartColor,
   ChartDatum,
   ChartIndexFormat,
+  ChartReference,
   ChartSeries,
   ChartValueFormat,
   ChartView,

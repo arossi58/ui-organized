@@ -150,6 +150,12 @@ const hintId = `${useId()}hint`;
             </td>
           </tr>
         </tbody>
+        <tfoot v-if="props.table.footnotes?.length">
+          <tr v-for="note in props.table.footnotes" :key="note.key">
+            <th scope="row">{{ note.header }}</th>
+            <td :colspan="props.table.columns.length">{{ note.text }}</td>
+          </tr>
+        </tfoot>
       </table>
     </div>
   </figure>

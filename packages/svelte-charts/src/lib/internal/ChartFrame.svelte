@@ -133,6 +133,8 @@
   <div class={CHART_CLASS.stage}>
     <div class={CHART_CLASS.plot} aria-hidden="true" use:plot={{ spec, renderer }}></div>
     {#if keyboard && readouts}
+      <!-- The surface takes the arrow keys itself (interaction/steps.ts), so it is an application with a tab stop. -->
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <div
         class={CHART_CLASS.focus}
         tabindex="0"
@@ -165,6 +167,16 @@
           </tr>
         {/each}
       </tbody>
+      {#if table.footnotes?.length}
+        <tfoot>
+          {#each table.footnotes as note (note.key)}
+            <tr>
+              <th scope="row">{note.header}</th>
+              <td colspan={table.columns.length}>{note.text}</td>
+            </tr>
+          {/each}
+        </tfoot>
+      {/if}
     </table>
   </div>
 </figure>
