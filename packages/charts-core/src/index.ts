@@ -7,6 +7,7 @@ import "./styles/table.css";
 import "./styles/readout.css";
 import "./styles/sparkline.css";
 import "./styles/vis.css";
+import "./styles/custom.css";
 
 export type {
   ChartBarLayout,
@@ -81,6 +82,7 @@ export {
 export { type ChartInstance, type ChartInteraction, type ChartRenderer } from "./renderer.js";
 export { donutRenderer } from "./renderers/donut.js";
 export { sparklineRenderer } from "./renderers/sparkline.js";
+export { radarRenderer, type RadarChartSpec } from "./renderers/radar.js";
 export { xyRenderer } from "./renderers/xy.js";
 export { type ChartModel, type ChartModelBuilder } from "./models/model.js";
 export { xyChartModel, type XYChartInput } from "./models/xy.js";

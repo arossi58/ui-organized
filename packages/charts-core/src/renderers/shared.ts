@@ -25,10 +25,13 @@ export interface ChartSpecBase {
  * The slice of Unovis' API the renderers call, written out.
  *
  * Unovis 1.8.1's declaration files import their own siblings without file
- * extensions, which `moduleResolution: "nodenext"` (this repo's, and many
- * consumers') cannot follow, so its classes reach TypeScript without the
- * members they inherit: no `setConfig`, no `destroy`. Nothing here is exported,
- * so the gap never reaches a consumer's types.
+ * extensions, which `moduleResolution: "nodenext"` (this repo's default, and
+ * many consumers') cannot follow, so there its classes reach TypeScript
+ * without the members they inherit: no `setConfig`, no `destroy`. charts-core
+ * itself now compiles with bundler resolution, which follows them, because
+ * its own components (src/custom/) subclass those classes. These narrow types
+ * predate that and still hold. Nothing here is exported, so none of it reaches
+ * a consumer's types.
  */
 export interface UnovisPart {
   setConfig(config: never): void;

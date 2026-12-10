@@ -6,7 +6,14 @@
     // the one Unovis mount every adapter shares, which is DOM code. What it
     // must never reach is a framework.
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "rootDir": "src"
+    "rootDir": "src",
+    // Bundler resolution, not the base's NodeNext. Unovis' declaration files
+    // import their siblings without extensions, which NodeNext cannot follow,
+    // so its classes would arrive without what they inherit; src/custom/
+    // subclasses them and needs all of it typed. No Unovis type is exported,
+    // so consumers on NodeNext see none of this.
+    "module": "Preserve",
+    "moduleResolution": "Bundler"
   },
   // `scripts/` is outside the program, as in table-core: the token-contract
   // generator reaches into core's source by relative path.
