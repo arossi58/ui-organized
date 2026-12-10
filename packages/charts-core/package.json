@@ -70,12 +70,16 @@
     "@ui-organized/tokens": "workspace:*",
     "@unovis/ts": "1.8.1",
     "d3-array": "~3",
-    "d3-shape": "~3"
+    "d3-geo": "~3",
+    "d3-shape": "~3",
+    "topojson-client": "^3.1.0"
   },
   "devDependencies": {
     "@types/d3-array": "^3",
+    "@types/d3-geo": "~3.1.0",
     "@types/d3-shape": "^3",
     "@types/node": "^20.0.0",
+    "@types/topojson-client": "^3.0.0",
     "@ui-organized/tsconfig": "workspace:*",
     "jsdom": "^29.1.1",
     "tsup": "^8.0.0",

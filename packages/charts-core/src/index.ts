@@ -26,6 +26,7 @@ export type {
   ChartReferenceValue,
   ChartSeries,
   ChartSparklineVariant,
+  ChartTopology,
   ChartValueFormat,
   ChartView,
   SparklineColor,
@@ -83,6 +84,8 @@ export { type ChartInstance, type ChartInteraction, type ChartRenderer } from ".
 export { donutRenderer } from "./renderers/donut.js";
 export { sparklineRenderer } from "./renderers/sparkline.js";
 export { radarRenderer, type RadarChartSpec } from "./renderers/radar.js";
+export { mapRenderer, type MapChartSpec } from "./renderers/map.js";
+export type { GeoProjectionName as ChartMapProjection } from "./custom/geo.js";
 export {
   composedRenderer,
   type ChartComposedMark,
