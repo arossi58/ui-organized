@@ -2,6 +2,8 @@ import type * as React from "react";
 import type {
   ChartColor,
   ChartDatum,
+  ChartDonutAngle,
+  ChartDonutShape,
   ChartIndexFormat,
   ChartReference,
   ChartSeries,
@@ -94,6 +96,8 @@ export interface XYChartProps extends ChartFrameProps {
 export type {
   ChartColor,
   ChartDatum,
+  ChartDonutAngle,
+  ChartDonutShape,
   ChartIndexFormat,
   ChartReference,
   ChartSeries,

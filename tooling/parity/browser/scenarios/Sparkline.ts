@@ -27,6 +27,13 @@ const scenarios: BrowserScenario[] = [
     steps: [{ do: "wait", target: '.sparkline__plot [class*="-area-component"] path' }],
     regions: ["#mount"],
   },
+  {
+    component: "Sparkline",
+    name: "bar, drawn",
+    props: { label: "Revenue", data: MONTHS, value: "revenue", variant: "bar", locale: "en-US" },
+    steps: [{ do: "wait", target: '.sparkline__plot path[class*="-bar"]' }],
+    regions: ["#mount"],
+  },
 ];
 
 export default scenarios;

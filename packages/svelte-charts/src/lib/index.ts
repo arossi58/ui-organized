@@ -10,6 +10,8 @@ export type {
   BarChartProps,
   ChartColor,
   ChartDatum,
+  ChartDonutAngle,
+  ChartDonutShape,
   ChartFrameProps,
   ChartIndexFormat,
   ChartReference,

@@ -1,0 +1,143 @@
+import { Card, PageHeader, Stat } from "@ui-organized/react";
+import { AreaChart, BarChart, DonutChart, LineChart, Sparkline } from "@ui-organized/react-charts";
+import {
+  BETA_SURVEY,
+  DEVICES,
+  FIGURES,
+  FORTNIGHT,
+  POD_RANKS,
+  POD_SERIES,
+  SOURCES,
+  SOURCE_WEEKS,
+  SURVEY_SCALE,
+  type FortnightDay,
+} from "./AnalyticsPage.data";
+import styles from "./AnalyticsPage.module.css";
+
+/**
+ * Mossway's analytics: where shoppers come from and what they buy on, and how
+ * gardeners use their Pods once they have them. Every chart here is one the
+ * Overview's period would not suit: counts by day, shares, ranks and answers.
+ */
+
+const count = new Intl.NumberFormat("en-US");
+const DAY_AXIS = { month: "short", day: "numeric" } as const;
+const SHARE = { style: "percent" } as const;
+const rank = (value: number) => `#${value}`;
+
+type Trend = "up" | "down" | "flat";
+
+function change(now: number, before: number): { delta: string; trend: Trend } {
+  const pct = before ? ((now - before) / before) * 100 : 0;
+  if (Math.abs(pct) < 0.05) return { delta: "0.0%", trend: "flat" };
+  return {
+    delta: `${pct > 0 ? "+" : "-"}${Math.abs(pct).toFixed(1)}%`,
+    trend: pct > 0 ? "up" : "down",
+  };
+}
+
+const METRICS: { key: keyof typeof FIGURES & keyof FortnightDay; label: string }[] = [
+  { key: "sessions", label: "Store sessions" },
+  { key: "orders", label: "Online orders" },
+  { key: "signups", label: "New gardeners" },
+  { key: "reorders", label: "Seed pod reorders" },
+];
+
+export function AnalyticsPage() {
+  return (
+    <div className={styles.root}>
+      <PageHeader
+        title="Analytics"
+        description="Where Mossway's shoppers come from, what they buy on, and how gardeners use their Pods."
+      />
+
+      <section className={styles.stats} aria-label="The last 14 days">
+        {METRICS.map(({ key, label }) => (
+          <Stat
+            key={key}
+            label={label}
+            value={count.format(FIGURES[key].now)}
+            {...change(FIGURES[key].now, FIGURES[key].before)}
+            description="last 14 days, vs the 14 before"
+            chart={
+              <Sparkline
+                label={`${label} a day, last 14 days`}
+                data={FORTNIGHT}
+                value={key}
+                variant="bar"
+                locale="en-US"
+              />
+            }
+          />
+        ))}
+      </section>
+
+      <div className={styles.grid}>
+        <Card padding="lg" className={styles.sources}>
+          <AreaChart
+            label="Store sessions by source"
+            description="The last 13 weeks, by week"
+            data={SOURCE_WEEKS}
+            index="date"
+            indexLabel="Week of"
+            indexFormat={DAY_AXIS}
+            series={SOURCES}
+            layout="stream"
+            valueFormat={{ maximumFractionDigits: 0 }}
+            locale="en-US"
+            height={240}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.devices}>
+          <DonutChart
+            label="Online orders by device"
+            description="The last 30 days"
+            data={DEVICES}
+            index="device"
+            value="orders"
+            indexLabel="Device"
+            valueLabel="Orders"
+            shape="pie"
+            locale="en-US"
+            height={200}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.pods}>
+          <LineChart
+            label="Most-planted seed pods"
+            description="Each pod's place by pods planted in the month, from the app"
+            data={POD_RANKS}
+            index="month"
+            indexLabel="Month"
+            series={POD_SERIES}
+            valueFormat={rank}
+            yDomain={[1, 5]}
+            yReverse
+            points
+            endLabels
+            locale="en-US"
+            height={240}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.survey}>
+          <BarChart
+            label="How beta testers rated Pod Max"
+            description="Share of the 212 answers to each statement"
+            data={BETA_SURVEY}
+            index="statement"
+            indexLabel="Statement"
+            series={SURVEY_SCALE}
+            layout="diverging"
+            orientation="horizontal"
+            valueFormat={SHARE}
+            locale="en-US"
+            height={240}
+          />
+        </Card>
+      </div>
+    </div>
+  );
+}

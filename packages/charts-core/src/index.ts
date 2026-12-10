@@ -15,6 +15,8 @@ export type {
   ChartColor,
   ChartCurve,
   ChartDatum,
+  ChartDonutAngle,
+  ChartDonutShape,
   ChartFrameKind,
   ChartIndexFormat,
   ChartIndexType,

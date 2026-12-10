@@ -1,0 +1,132 @@
+/**
+ * The Analytics page's numbers: where shoppers come from, what they buy on, and
+ * how gardeners use their Pods. Sessions and orders come from the Overview's
+ * daily model, so the two pages agree; the rest is fixed here.
+ */
+import { TODAY, addDays, daysIn, totals, type Day } from "./OverviewPage.data";
+
+// ─── The last fortnight ───────────────────────────────────────────────────────
+
+/** App sign-ups a day over the fortnight, Black Friday (the 11th day) and on. */
+const SIGNUPS = [38, 41, 36, 44, 47, 52, 49, 43, 46, 61, 118, 96, 84, 102];
+/** Seed pod reorders a day over the same days. */
+const REORDERS = [64, 58, 61, 66, 72, 85, 90, 63, 60, 67, 142, 121, 110, 131];
+/** The fortnight before, for the change each figure shows. */
+const SIGNUPS_BEFORE = 604;
+const REORDERS_BEFORE = 951;
+
+const onlineOrders = (d: Day) => d.desktopOrders + d.mobileOrders;
+
+/** A type, not an interface, so it satisfies the charts' `Record<string, unknown>` rows. */
+export type FortnightDay = {
+  date: Date;
+  sessions: number;
+  orders: number;
+  signups: number;
+  reorders: number;
+};
+
+export const FORTNIGHT: FortnightDay[] = daysIn(addDays(TODAY, -13), TODAY).map((d, i) => ({
+  date: d.date,
+  sessions: d.desktopSessions + d.mobileSessions,
+  orders: onlineOrders(d),
+  signups: SIGNUPS[i]!,
+  reorders: REORDERS[i]!,
+}));
+
+const previous = totals(daysIn(addDays(TODAY, -27), addDays(TODAY, -14)));
+
+const sum = (key: keyof Omit<FortnightDay, "date">) => FORTNIGHT.reduce((n, d) => n + d[key], 0);
+
+/** Each figure over the fortnight, and over the fortnight before. */
+export const FIGURES = {
+  sessions: { now: sum("sessions"), before: previous.sessions },
+  orders: { now: sum("orders"), before: previous.onlineOrders },
+  signups: { now: sum("signups"), before: SIGNUPS_BEFORE },
+  reorders: { now: sum("reorders"), before: REORDERS_BEFORE },
+};
+
+// ─── Sessions by source, by week ──────────────────────────────────────────────
+
+export const SOURCES = [
+  { key: "search", label: "Search" },
+  { key: "social", label: "Social" },
+  { key: "email", label: "Email" },
+  { key: "referral", label: "Referral" },
+  { key: "direct", label: "Direct" },
+];
+
+/**
+ * Thirteen weeks of store sessions to today, split by where they came from.
+ * Social grows into the holidays, and the Black Friday emails lift the last
+ * week; direct visits are what is left.
+ */
+export const SOURCE_WEEKS = (() => {
+  const days = daysIn(addDays(TODAY, -90), TODAY);
+  const weeks: Day[][] = [];
+  for (let end = days.length; end > 0; end -= 7)
+    weeks.unshift(days.slice(Math.max(0, end - 7), end));
+  return weeks.map((week, w) => {
+    const total = totals(week).sessions;
+    const last = w === weeks.length - 1;
+    const search = Math.round(total * (0.38 - 0.008 * w));
+    const social = Math.round(total * (0.14 + 0.012 * w));
+    const email = Math.round(total * (last ? 0.2 : 0.1));
+    const referral = Math.round(total * 0.09);
+    return {
+      date: week[0]!.date,
+      search,
+      social,
+      email,
+      referral,
+      direct: total - search - social - email - referral,
+    };
+  });
+})();
+
+// ─── Online orders by device ──────────────────────────────────────────────────
+
+const month = totals(daysIn(addDays(TODAY, -29), TODAY));
+
+export const DEVICES = [
+  { device: "Mobile", orders: month.mobileOrders },
+  { device: "Desktop", orders: month.desktopOrders },
+];
+
+// ─── Most-planted pods ────────────────────────────────────────────────────────
+
+/** Each pod's place among the most planted, by month, read from the app. */
+export const POD_RANKS = ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"].map((month, i) => ({
+  month,
+  basil: [1, 1, 1, 2, 1, 1][i]!,
+  rocket: [2, 3, 4, 5, 5, 5][i]!,
+  mint: [3, 2, 3, 3, 4, 3][i]!,
+  chives: [4, 5, 5, 4, 3, 2][i]!,
+  padron: [5, 4, 2, 1, 2, 4][i]!,
+}));
+
+export const POD_SERIES = [
+  { key: "basil", label: "Basil" },
+  { key: "rocket", label: "Rocket" },
+  { key: "mint", label: "Mint" },
+  { key: "chives", label: "Chives" },
+  { key: "padron", label: "Padrón peppers" },
+];
+
+// ─── The Pod Max beta survey ──────────────────────────────────────────────────
+
+/** Shares of the 212 beta testers who answered, by statement. Each row sums to 1. */
+export const BETA_SURVEY = [
+  { statement: "Setup took under ten minutes", sd: 0.03, d: 0.07, n: 0.12, a: 0.44, sa: 0.34 },
+  { statement: "The app said what to do next", sd: 0.05, d: 0.12, n: 0.2, a: 0.41, sa: 0.22 },
+  { statement: "Plants grew as fast as promised", sd: 0.08, d: 0.17, n: 0.25, a: 0.33, sa: 0.17 },
+  { statement: "The light suits a kitchen at night", sd: 0.12, d: 0.22, n: 0.2, a: 0.3, sa: 0.16 },
+];
+
+export const SURVEY_SCALE = [
+  { key: "sd", label: "Strongly disagree" },
+  { key: "d", label: "Disagree" },
+  { key: "n", label: "Neutral" },
+  { key: "a", label: "Agree" },
+  { key: "sa", label: "Strongly agree" },
+];

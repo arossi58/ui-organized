@@ -5,10 +5,11 @@ export const donutChartUsage: UsageGuide = {
   slug: "donut-chart",
   codeName: "DonutChart",
   summary:
-    "Parts of one whole, as slices of a ring, with an optional total in the middle. Past eight slices the smallest fold into Other, and the table lists every slice with its value and share.",
+    "Parts of one whole, as slices of a ring or wedges of a pie, round a full turn or across the top half. Past eight slices the smallest fold into Other, and the table lists every slice with its value and share.",
   useWhen: [
     "One total splits into a few parts of clearly different sizes.",
     "The share of the whole matters more than the exact amounts.",
+    'A short, wide space such as a dashboard row, where a half donut (`angle="half"`) draws twice as large as a full ring.',
   ],
   avoid: [
     {
@@ -30,6 +31,16 @@ export const donutChartUsage: UsageGuide = {
       do: "Put the total in the middle, with a short label.",
       dont: "Leave the reader to add the slices up.",
       example: "center",
+    },
+    {
+      do: 'Choose a pie (`shape="pie"`) for two or three parts, where one part against the rest is the story.',
+      dont: "Choose a pie for many parts, whose wedges narrow to the centre until the small ones are slivers.",
+      example: "pie",
+    },
+    {
+      do: "Draw the top half in a short row, where the ring can take the row's full height as its radius.",
+      dont: "Squeeze a full ring into a short row, where it shrinks to a small circle with room to spare.",
+      example: "half",
     },
   ],
   accessibility: CHART_ACCESSIBILITY,

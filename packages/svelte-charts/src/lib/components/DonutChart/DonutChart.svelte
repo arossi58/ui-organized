@@ -1,4 +1,4 @@
-<!-- Parts of one whole, as slices of a ring. React's DonutChart renders the same markup. -->
+<!-- Parts of one whole, as slices of a ring, or of a pie (`shape`), whole or the top half (`angle`). React's DonutChart renders the same markup. -->
 <script lang="ts">
   import { CHART_HEIGHT, OTHER_LABEL, donutChartModel, donutRenderer } from "@ui-organized/charts-core";
   import Chart from "../../internal/Chart.svelte";
@@ -12,6 +12,8 @@
     valueLabel,
     centerLabel,
     centerValue,
+    shape,
+    angle,
     otherLabel = OTHER_LABEL,
     hiddenSeries = $bindable(),
     defaultHiddenSeries = [],
@@ -33,6 +35,8 @@
     valueLabel,
     centerLabel,
     centerValue,
+    shape,
+    angle,
     otherLabel,
     legend,
     valueFormat,

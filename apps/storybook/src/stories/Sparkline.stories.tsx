@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Sparkline } from "@ui-organized/react-charts";
-import { DAILY } from "../chartData";
+import { DAILY, DAILY_ORDERS } from "../chartData";
 
 const meta: Meta<typeof Sparkline> = {
   title: "Components/Charts/Sparkline",
@@ -15,7 +15,7 @@ const meta: Meta<typeof Sparkline> = {
     },
   },
   argTypes: {
-    variant: { control: "inline-radio", options: ["line", "area"] },
+    variant: { control: "inline-radio", options: ["line", "area", "bar"] },
     color: {
       control: "select",
       options: [...Array.from({ length: 14 }, (_, i) => i + 1), "other", "brand"],
@@ -48,6 +48,21 @@ export const Area: Story = {
   render: () => (
     <div style={{ maxWidth: 240 }}>
       <Sparkline label="Visits" data={DAILY} value="visits" variant="area" locale="en-US" />
+    </div>
+  ),
+};
+
+/** `variant="bar"`: a column per day from zero, for counts in separate periods, where a line would suggest values between them. */
+export const Bar: Story = {
+  render: () => (
+    <div style={{ maxWidth: 240 }}>
+      <Sparkline
+        label="Orders a day"
+        data={DAILY_ORDERS}
+        value="orders"
+        variant="bar"
+        locale="en-US"
+      />
     </div>
   ),
 };

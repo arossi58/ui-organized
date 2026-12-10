@@ -5,12 +5,15 @@ import {
   donutChartModel,
   donutRenderer,
   type ChartDatum,
+  type ChartDonutAngle,
+  type ChartDonutShape,
 } from "@ui-organized/charts-core";
 import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioChartBase } from "./chart-base.js";
 
 /**
  * Parts of one whole, as slices of a ring. Past eight slices the smallest fold
- * into Other. `<figure uioDonutChart …>`.
+ * into Other. `shape="pie"` draws wedges with no hole, and `angle="half"` the
+ * top half alone. `<figure uioDonutChart …>`.
  */
 @Component({
   selector: "figure[uioDonutChart]",
@@ -32,6 +35,18 @@ export class UioDonutChart extends UioChartBase {
   readonly centerLabel = input<string | undefined>(undefined);
   readonly centerValue = input<string | undefined>(undefined);
   readonly otherLabel = input<string>(OTHER_LABEL);
+  /**
+   * `donut` (the default) is a ring, its hole free for the total; `pie` is
+   * wedges with no hole, and no centre text. A pie reads a share against the
+   * whole best with two or three slices.
+   */
+  readonly shape = input<ChartDonutShape | undefined>(undefined);
+  /**
+   * `full` (the default) is a circle; `half` the top half, flat side down,
+   * which fits a wide, short space. Slices keep their order and their share
+   * of the sweep.
+   */
+  readonly angle = input<ChartDonutAngle | undefined>(undefined);
 
   protected readonly model = computed(() =>
     donutChartModel(
@@ -43,6 +58,8 @@ export class UioDonutChart extends UioChartBase {
         valueLabel: this.valueLabel(),
         centerLabel: this.centerLabel(),
         centerValue: this.centerValue(),
+        shape: this.shape(),
+        angle: this.angle(),
         otherLabel: this.otherLabel(),
         legend: this.legend(),
         valueFormat: this.valueFormat(),

@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-10T16:38:00.411Z",
+  "generatedAt": "2026-12-10T17:47:37.023Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -406,6 +406,12 @@
       "reactName": "DonutChart",
       "props": [
         {
+          "name": "angle",
+          "type": "ChartDonutAngle",
+          "required": false,
+          "description": "`full` (the default) is a circle; `half` the top half, flat side down, which fits a wide, short space."
+        },
+        {
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
@@ -537,6 +543,12 @@
           "defaultValue": "OTHER_LABEL"
         },
         {
+          "name": "shape",
+          "type": "ChartDonutShape",
+          "required": false,
+          "description": "`donut` (the default) is a ring, its hole free for the total; `pie` is wedges with no hole, and no centre text."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -578,8 +590,8 @@
         }
       ],
       "usageSnippet": "<DonutChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:4358632a76dc74fe",
-      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
+      "propSignatureHash": "sha256:f69f18aa0612c204",
+      "lastSyncedAt": "2026-12-10T17:47:37.023Z",
       "status": "draft"
     },
     {
@@ -864,7 +876,8 @@
         {
           "name": "variant",
           "type": "ChartSparklineVariant",
-          "required": false
+          "required": false,
+          "description": "`line` (the default); `area` for a wash under the line; `bar` for a column per value from zero, for counts in separate periods, such as a day's orders, where a line would suggest values between them."
         }
       ],
       "usageSnippet": "<Sparkline data={/* readonly ChartDatum[] */} label={/* string */} value={/* string */} />",

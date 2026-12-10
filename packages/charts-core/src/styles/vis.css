@@ -129,6 +129,14 @@
   --vis-donut-segment-stroke-width: 0;
 }
 
+/* A sparkline's columns (`variant="bar"`) never touch: one series, with a gap
+   between each. The surface-coloured stroke that parts touching bars would
+   only eat a thin column's colour. */
+.sparkline {
+  --vis-grouped-bar-stroke-width: 0;
+  --vis-grouped-bar-hover-stroke-width: 0;
+}
+
 /* Axis labels that Unovis under-measures overflow the plot's box instead of
    being cut off at its edge (mount.ts, the margin). */
 .chart__plot > svg {

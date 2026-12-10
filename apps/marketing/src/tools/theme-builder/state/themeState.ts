@@ -129,6 +129,8 @@ export type ActivePanel = "color" | "typography" | "sizing" | "icons" | "modes" 
  */
 export type ExampleId =
   | "overview"
+  | "analytics"
+  | "reports"
   | "orders"
   | "inbox"
   | "schedule"

@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-10T16:42:02.335Z",
+  "generatedAt": "2026-12-10T18:08:47.556Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -26,6 +26,12 @@
       "selector": "figure[uioDonutChart]",
       "reactName": "DonutChart",
       "props": [
+        {
+          "name": "angle",
+          "type": "\"full\" | \"half\"",
+          "required": false,
+          "description": "`full` (the default) is a circle; `half` the top half, flat side down, which fits a wide, short space."
+        },
         {
           "name": "captionVisible",
           "type": "boolean",
@@ -137,6 +143,12 @@
           "defaultValue": "OTHER_LABEL"
         },
         {
+          "name": "shape",
+          "type": "\"donut\" | \"pie\"",
+          "required": false,
+          "description": "`donut` (the default) is a ring, its hole free for the total; `pie` is wedges with no hole, and no centre text."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -177,8 +189,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioDonutChart] -->",
-      "propSignatureHash": "sha256:3c6aa26b019f3c86",
-      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
+      "propSignatureHash": "sha256:7d61d568fc4d87ee",
+      "lastSyncedAt": "2026-12-10T17:47:37.023Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -244,13 +256,14 @@
         },
         {
           "name": "variant",
-          "type": "\"line\" | \"area\"",
-          "required": false
+          "type": "\"line\" | \"area\" | \"bar\"",
+          "required": false,
+          "description": "`line` (the default); `area` for a wash under the line; `bar` for a column per value from zero, for counts in separate periods, such as a day's orders, where a line would suggest values between them."
         }
       ],
       "usageSnippet": "<!-- div[uioSparkline] -->",
-      "propSignatureHash": "sha256:abbcb2959827571c",
-      "lastSyncedAt": "2026-12-01T01:52:29.680Z",
+      "propSignatureHash": "sha256:4eb1ebd8502cbf78",
+      "lastSyncedAt": "2026-12-10T17:47:37.023Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -907,7 +920,7 @@
       ],
       "usageSnippet": "<!-- div[uioTableDetailSheet] -->",
       "propSignatureHash": "sha256:c323b808dc05e8bc",
-      "lastSyncedAt": "2026-11-12T07:22:07.538Z",
+      "lastSyncedAt": "2026-12-10T18:08:47.556Z",
       "status": "draft"
     },
     {
@@ -1369,7 +1382,7 @@
       ],
       "usageSnippet": "<!-- tr[uioTableEmpty] -->",
       "propSignatureHash": "sha256:1fdb5e176ff8aa83",
-      "lastSyncedAt": "2026-11-25T16:11:31.744Z",
+      "lastSyncedAt": "2026-12-10T18:08:47.556Z",
       "status": "draft"
     },
     {

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { DonutChart } from "@ui-organized/react-charts";
-import { CHANNELS } from "../chartData";
+import { CHANNELS, DEVICES } from "../chartData";
 
 const meta: Meta<typeof DonutChart> = {
   title: "Components/Charts/Donut Chart",
@@ -14,6 +14,10 @@ const meta: Meta<typeof DonutChart> = {
         component: "Parts of one whole, shown as slices of a ring.",
       },
     },
+  },
+  argTypes: {
+    shape: { control: "inline-radio", options: ["donut", "pie"] },
+    angle: { control: "inline-radio", options: ["full", "half"] },
   },
 };
 
@@ -32,6 +36,8 @@ export const Inspect: Story = {
     valueLabel: "Visits",
     centerValue: "10,550",
     centerLabel: "Visits",
+    shape: "donut",
+    angle: "full",
     locale: "en-US",
   },
   render: (args) => (
@@ -78,6 +84,45 @@ export const ManySlices: Story = {
         ]}
         index="country"
         value="visits"
+        locale="en-US"
+      />
+    </Card>
+  ),
+};
+
+/** `shape="pie"`: wedges with no hole, for a share against the whole with two or three slices. */
+export const Pie: Story = {
+  render: () => (
+    <Card padding="md" style={{ maxWidth: 480 }}>
+      <DonutChart
+        label="Sessions by device"
+        description="Last 30 days"
+        data={DEVICES}
+        index="device"
+        value="sessions"
+        indexLabel="Device"
+        valueLabel="Sessions"
+        shape="pie"
+        locale="en-US"
+      />
+    </Card>
+  ),
+};
+
+/** `angle="half"`: the top half, flat side down, with the total above it: a ring for a wide, short space. */
+export const HalfDonut: Story = {
+  render: () => (
+    <Card padding="md" style={{ maxWidth: 480 }}>
+      <DonutChart
+        label="Visits by channel"
+        description="Last 30 days"
+        data={CHANNELS}
+        index="channel"
+        value="visits"
+        centerValue="10,550"
+        centerLabel="Visits"
+        angle="half"
+        height={200}
         locale="en-US"
       />
     </Card>

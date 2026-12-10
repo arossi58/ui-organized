@@ -41,6 +41,18 @@ export const CHANNELS = [
   { channel: "Social", visits: 980 },
 ];
 
+/** Sessions by device: three parts of one whole, one of them most of it, which a pie shows plainly. */
+export const DEVICES = [
+  { device: "Desktop", sessions: 5_820 },
+  { device: "Mobile", sessions: 3_960 },
+  { device: "Tablet", sessions: 640 },
+];
+
+/** Orders a day over two weeks, lower at the weekends: counts in separate days, drawn as columns. */
+export const DAILY_ORDERS = [42, 38, 51, 47, 55, 31, 28, 49, 53, 58, 50, 61, 36, 33].map(
+  (orders, i) => ({ day: new Date(Date.UTC(2026, 10, 17 + i)), orders }),
+);
+
 export const REGIONS = [
   { region: "North America", q3: 42, q4: 51 },
   { region: "Europe", q3: 35, q4: 38 },

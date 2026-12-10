@@ -43,6 +43,7 @@ import {
   EllipsisVertical,
   ExternalLink,
   Eye,
+  FileBarChart,
   FileText,
   Filter,
   Flag,
@@ -60,6 +61,7 @@ import {
   LayoutDashboard,
   LayoutGrid,
   LifeBuoy,
+  LineChart,
   Link,
   List,
   Lock,
@@ -140,6 +142,7 @@ import {
   IconCalendar,
   IconCalendarFilled,
   IconChartBar,
+  IconChartLine,
   IconCheck,
   IconCheckFilled,
   IconChevronDown,
@@ -241,6 +244,8 @@ import {
   IconReceipt,
   IconReceiptFilled,
   IconRefresh,
+  IconReportAnalytics,
+  IconReportAnalyticsFilled,
   IconRocket,
   IconRotateClockwise,
   IconSearch,
@@ -327,6 +332,7 @@ import {
   CpuChipIcon,
   CreditCardIcon,
   DevicePhoneMobileIcon,
+  DocumentChartBarIcon,
   DocumentDuplicateIcon,
   DocumentTextIcon,
   EllipsisHorizontalIcon,
@@ -365,6 +371,7 @@ import {
   PhotoIcon,
   PlayIcon,
   PlusIcon,
+  PresentationChartLineIcon,
   PrinterIcon,
   ReceiptPercentIcon,
   RocketLaunchIcon,
@@ -427,6 +434,7 @@ import {
   CpuChipIcon as CpuChipSolidIcon,
   CreditCardIcon as CreditCardSolidIcon,
   DevicePhoneMobileIcon as DevicePhoneMobileSolidIcon,
+  DocumentChartBarIcon as DocumentChartBarSolidIcon,
   DocumentDuplicateIcon as DocumentDuplicateSolidIcon,
   DocumentTextIcon as DocumentTextSolidIcon,
   EllipsisHorizontalIcon as EllipsisHorizontalSolidIcon,
@@ -465,6 +473,7 @@ import {
   PhotoIcon as PhotoSolidIcon,
   PlayIcon as PlaySolidIcon,
   PlusIcon as PlusSolidIcon,
+  PresentationChartLineIcon as PresentationChartLineSolidIcon,
   PrinterIcon as PrinterSolidIcon,
   ReceiptPercentIcon as ReceiptPercentSolidIcon,
   RocketLaunchIcon as RocketLaunchSolidIcon,
@@ -496,6 +505,8 @@ import { registerIcons as registerHeroicons } from "@ui-organized/react/icons/he
 /** Each concept's native name in each library. */
 const NAMES = {
   overview: { lucide: "layout-dashboard", tabler: "layout-dashboard", heroicons: "squares-2x2" },
+  analytics: { lucide: "line-chart", tabler: "chart-line", heroicons: "presentation-chart-line" },
+  reports: { lucide: "file-bar-chart", tabler: "report-analytics", heroicons: "document-chart-bar" },
   orders: { lucide: "package", tabler: "package", heroicons: "archive-box" },
   inbox: { lucide: "inbox", tabler: "inbox", heroicons: "inbox" },
   schedule: { lucide: "calendar-days", tabler: "calendar", heroicons: "calendar-days" },
@@ -607,6 +618,8 @@ const dedupe = <T,>(entries: [string, T][]) => Object.fromEntries(entries);
 registerLucide(
   dedupe([
     ["layout-dashboard", LayoutDashboard],
+    ["line-chart", LineChart],
+    ["file-bar-chart", FileBarChart],
     ["package", Package],
     ["inbox", Inbox],
     ["calendar-days", CalendarDays],
@@ -714,6 +727,8 @@ registerLucide(
 registerTabler(
   dedupe([
     ["layout-dashboard", IconLayoutDashboard],
+    ["chart-line", IconChartLine],
+    ["report-analytics", IconReportAnalytics],
     ["package", IconPackage],
     ["inbox", IconInbox],
     ["calendar", IconCalendar],
@@ -823,6 +838,7 @@ registerTabler(
 registerTabler(
   dedupe([
     ["layout-dashboard", IconLayoutDashboardFilled],
+    ["report-analytics", IconReportAnalyticsFilled],
     ["calendar", IconCalendarFilled],
     ["world", IconWorldFilled],
     ["book", IconBookFilled],
@@ -896,6 +912,8 @@ registerTabler(
 registerHeroicons(
   dedupe([
     ["squares-2x2", Squares2X2Icon],
+    ["presentation-chart-line", PresentationChartLineIcon],
+    ["document-chart-bar", DocumentChartBarIcon],
     ["archive-box", ArchiveBoxIcon],
     ["inbox", InboxIcon],
     ["calendar-days", CalendarDaysIcon],
@@ -1003,6 +1021,8 @@ registerHeroicons(
 registerHeroicons(
   dedupe([
     ["squares-2x2", Squares2X2SolidIcon],
+    ["presentation-chart-line", PresentationChartLineSolidIcon],
+    ["document-chart-bar", DocumentChartBarSolidIcon],
     ["archive-box", ArchiveBoxSolidIcon],
     ["inbox", InboxSolidIcon],
     ["calendar-days", CalendarDaysSolidIcon],

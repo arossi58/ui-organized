@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T16:38:00.411Z",
+  "generatedAt": "2026-12-10T17:47:37.023Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -70,7 +70,7 @@
     "packages/react/src/components/Dialog/Dialog.types.ts::DialogTrigger": "sha256:36a696a8661c284e",
     "packages/react/src/context/DirectionContext.tsx::DirectionProvider": "sha256:e70c72cc3fcc0033",
     "packages/react/src/components/Divider/Divider.types.ts::Divider": "sha256:61b596398a2dcd45",
-    "packages/react-charts/src/components/DonutChart/DonutChart.types.ts::DonutChart": "sha256:513ca7d58d37674a",
+    "packages/react-charts/src/components/DonutChart/DonutChart.types.ts::DonutChart": "sha256:1c7290f77a384b89",
     "packages/react/src/components/Drawer/Drawer.types.ts::Drawer": "sha256:8e605567ead9a6fd",
     "packages/react/src/components/Drawer/Drawer.types.ts::DrawerClose": "sha256:36a696a8661c284e",
     "packages/react/src/components/Drawer/Drawer.types.ts::DrawerContent": "sha256:35db4ed976096d5a",
@@ -3358,6 +3358,12 @@
     ],
     "packages/react-charts/src/components/DonutChart/DonutChart.types.ts::DonutChart": [
       {
+        "name": "angle",
+        "type": "ChartDonutAngle",
+        "required": false,
+        "description": "`full` (the default) is a circle; `half` the top half, flat side down, which fits a wide, short space."
+      },
+      {
         "name": "captionVisible",
         "type": "boolean",
         "required": false,
@@ -3483,6 +3489,12 @@
         "type": "string",
         "required": false,
         "description": "The slice that collects everything past the seventh, when there are more than eight."
+      },
+      {
+        "name": "shape",
+        "type": "ChartDonutShape",
+        "required": false,
+        "description": "`donut` (the default) is a ring, its hole free for the total; `pie` is wedges with no hole, and no centre text."
       },
       {
         "name": "tableToggle",
@@ -8146,7 +8158,7 @@
         "name": "variant",
         "type": "ChartSparklineVariant",
         "required": false,
-        "description": "`line` (the default), or `area` for a wash under the line."
+        "description": "`line` (the default); `area` for a wash under the line; `bar` for a column per value from zero, for counts in separate periods, such as a day's orders, where a line would suggest values between them."
       }
     ],
     "packages/react/src/components/Spinner/Spinner.types.ts::Spinner": [

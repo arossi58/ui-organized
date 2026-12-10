@@ -4,10 +4,11 @@ export const sparklineUsage: UsageGuide = {
   slug: "sparkline",
   codeName: "Sparkline",
   summary:
-    "A small trend line with no axes or legend, made to sit beside a number, such as in a stat. Its accessible name describes the trend, so a screen reader hears where the line went.",
+    "A small trend with no axes or legend, as a line, a line over a wash or a column per value, made to sit beside a number, such as in a stat. Its accessible name describes the trend, so a screen reader hears where it went.",
   useWhen: [
     "A number on a dashboard needs the trend behind it.",
     "Many small trends sit side by side, such as in a list of metrics.",
+    'Counts in separate periods, such as orders a day, which read as columns with `variant="bar"`.',
   ],
   avoid: [
     {
@@ -34,6 +35,11 @@ export const sparklineUsage: UsageGuide = {
       do: "Give the brand colour to the one sparkline that stands for the headline number.",
       dont: "Give every sparkline in a row the brand colour, so none of them stands out.",
       example: "brand",
+    },
+    {
+      do: "Draw counts in separate periods, such as orders a day, as a column per period.",
+      dont: "Join separate daily counts with a line, which suggests there were values between the days.",
+      example: "bar",
     },
   ],
   accessibility: [

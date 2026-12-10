@@ -1,0 +1,66 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-06);
+  padding: var(--spacing-space-08);
+  padding-bottom: var(--spacing-space-12);
+}
+
+/* ── Key figures ───────────────────────────────────────────────────────── */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--spacing-space-04);
+}
+
+/* ── Cards ─────────────────────────────────────────────────────────────── */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--spacing-space-04);
+  align-items: start;
+}
+
+.sources {
+  grid-column: span 4;
+}
+
+.devices {
+  grid-column: span 2;
+  align-self: stretch;
+}
+
+.pods,
+.survey {
+  grid-column: span 3;
+  align-self: stretch;
+}
+
+/* ── Reflow ────────────────────────────────────────────────────────────── */
+
+@container page (max-width: 1120px) {
+  .pods,
+  .survey {
+    grid-column: span 6;
+  }
+}
+
+@container page (max-width: 900px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container page (max-width: 760px) {
+  .root {
+    padding: var(--spacing-space-06);
+    padding-bottom: var(--spacing-space-10);
+  }
+
+  .sources,
+  .devices {
+    grid-column: span 6;
+  }
+}

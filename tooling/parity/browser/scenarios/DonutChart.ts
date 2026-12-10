@@ -29,6 +29,22 @@ const scenarios: BrowserScenario[] = [
     steps: [DRAWN],
     regions: ["#mount"],
   },
+  // Wedges to the centre, and no centre text though some is given.
+  {
+    component: "DonutChart",
+    name: "a pie, drawn",
+    props: { ...DONUT, shape: "pie", centerValue: "100", centerLabel: "Visits" },
+    steps: [DRAWN],
+    regions: ["#mount"],
+  },
+  // The top half, flat side on the plot's foot, the total above it.
+  {
+    component: "DonutChart",
+    name: "a half donut, drawn",
+    props: { ...DONUT, angle: "half", centerValue: "100", centerLabel: "Visits" },
+    steps: [DRAWN],
+    regions: ["#mount"],
+  },
   {
     component: "DonutChart",
     name: "a legend click hides a slice",

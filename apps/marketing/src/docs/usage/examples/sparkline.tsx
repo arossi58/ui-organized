@@ -1,6 +1,6 @@
 import { Stat } from "@ui-organized/react";
 import { Sparkline } from "@ui-organized/react-charts";
-import { WEEKS } from "./chartSamples";
+import { DAYS, WEEKS } from "./chartSamples";
 import type { UsageExampleSet } from "./types";
 
 export const sparklineExamples: UsageExampleSet = {
@@ -98,6 +98,46 @@ export const sparklineExamples: UsageExampleSet = {
             }
           />
         ))}
+      </div>
+    ),
+  },
+
+  bar: {
+    layout: "padded",
+    Do: () => (
+      <div style={{ maxWidth: 240 }}>
+        <Stat
+          label="Orders"
+          value="33"
+          description="today"
+          chart={
+            <Sparkline
+              label="Orders a day, last 14 days"
+              data={DAYS}
+              value="orders"
+              variant="bar"
+              locale="en-US"
+            />
+          }
+        />
+      </div>
+    ),
+    // A line through daily counts draws orders between the days that never happened.
+    Dont: () => (
+      <div style={{ maxWidth: 240 }}>
+        <Stat
+          label="Orders"
+          value="33"
+          description="today"
+          chart={
+            <Sparkline
+              label="Orders a day, last 14 days"
+              data={DAYS}
+              value="orders"
+              locale="en-US"
+            />
+          }
+        />
       </div>
     ),
   },

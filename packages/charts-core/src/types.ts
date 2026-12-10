@@ -143,7 +143,29 @@ export type ChartBarLayout = "grouped" | "stacked" | "expanded" | "diverging";
  */
 export type ChartAreaLayout = "overlap" | "stacked" | "expanded" | "stream";
 export type ChartOrientation = "vertical" | "horizontal";
-export type ChartSparklineVariant = "line" | "area";
+/**
+ * How a sparkline draws its values.
+ *
+ * - `line`: a 2px line, for a trend.
+ * - `area`: the line over a wash, for a volume.
+ * - `bar`: a column per value from zero, for counts in separate periods, such
+ *   as a day's orders, where a line would suggest values between them.
+ */
+export type ChartSparklineVariant = "line" | "area" | "bar";
+/**
+ * A donut chart's slices.
+ *
+ * - `donut`: a ring, its hole free for the total (`centerValue`).
+ * - `pie`: full wedges with no hole, so no centre text.
+ */
+export type ChartDonutShape = "donut" | "pie";
+/**
+ * How far a donut chart's slices go round.
+ *
+ * - `full`: a whole circle.
+ * - `half`: the top half, flat side down, in half the height.
+ */
+export type ChartDonutAngle = "full" | "half";
 
 /**
  * A sparkline's colour: a palette slot, or `"brand"` for the theme's brand
