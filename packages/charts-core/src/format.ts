@@ -71,6 +71,34 @@ export function axisValueFormatter(
   return (value) => nf.format(value);
 }
 
+/**
+ * A value format that writes every tick apart from its neighbours.
+ *
+ * The axis' default keeps two fraction digits, so ticks a step of 0.005 or
+ * 0.0025 apart would round to the same label ("0.02" twice). This raises the
+ * digits to as many as the ticks need, in the units the format writes them
+ * (a percentage's are a hundredfold). A function, or options that set the
+ * digits themselves, are kept as given.
+ */
+export function tickPrecision(
+  ticks: readonly number[],
+  format?: ChartValueFormat,
+): ChartValueFormat | undefined {
+  if (typeof format === "function" || format?.maximumFractionDigits !== undefined) return format;
+  const scale = format?.style === "percent" ? 100 : 1;
+  const digits = Math.max(0, ...ticks.map((t) => fractionDigits(t * scale)));
+  return digits > 2 ? { ...format, maximumFractionDigits: Math.min(digits, 20) } : format;
+}
+
+/** How many fraction digits it takes to write `value` exactly, up to 20. */
+function fractionDigits(value: number): number {
+  for (let digits = 0; digits < 20; digits++) {
+    const scaled = round(value * 10 ** digits);
+    if (Math.abs(scaled - Math.round(scaled)) < 1e-9) return digits;
+  }
+  return 20;
+}
+
 /** The largest absolute value any visible series reaches, for choosing the axis style. */
 export function maxAbsValue(
   data: readonly ChartDatum[],
