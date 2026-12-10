@@ -38,3 +38,10 @@ export const XY = {
   series: SERIES,
   locale: "en-US",
 };
+
+/** A target, a band and a launch month: every kind of reference, each a footnote under the table. */
+export const REFERENCES = [
+  { label: "Target", value: 150 },
+  { label: "Normal costs", from: 80, to: 95 },
+  { label: "Launch", axis: "index", value: "Mar" },
+];

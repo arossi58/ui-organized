@@ -12,8 +12,6 @@
  */
 import { Tooltip } from "@unovis/ts/components/tooltip";
 
-import { CHART_CLASS } from "../frame.js";
-
 type Content = string | HTMLElement | null | void;
 
 export class HeldTooltip extends Tooltip {
@@ -48,24 +46,4 @@ export class HeldTooltip extends Tooltip {
   override hide(): void {
     if (!this.held) super.hide();
   }
-}
-
-/**
- * Mark the bar group or slice a step picked out, and only that one, so the
- * stylesheet can set the others back (vis.css). `null` clears the mark.
- */
-export function markActive(plot: HTMLElement, mark: Element | null): void {
-  for (const el of plot.querySelectorAll(`.${CHART_CLASS.activeMark}`)) {
-    if (el !== mark) el.classList.remove(CHART_CLASS.activeMark);
-  }
-  mark?.classList.add(CHART_CLASS.activeMark);
-}
-
-/**
- * The datum d3 bound to a drawn element. d3-selection keeps it on the
- * element's `__data__` property, as its documentation describes; reading it
- * here finds a step's mark by its row, whatever order Unovis drew them in.
- */
-export function boundDatum(el: Element): unknown {
-  return (el as Element & { __data__?: unknown }).__data__;
 }

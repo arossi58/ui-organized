@@ -80,6 +80,28 @@ export const SingleSeries: Story = {
   ),
 };
 
+/** A target line and a band to read the data against, each named on the plot and listed under the table. */
+export const References: Story = {
+  render: () => (
+    <Card padding="md" style={{ maxWidth: 720 }}>
+      <LineChart
+        label="Subscription revenue by month"
+        description="2026, in US dollars"
+        data={REVENUE}
+        index="month"
+        indexLabel="Month"
+        series={[REVENUE_SERIES[0]!]}
+        references={[
+          { label: "Target", value: 32_000 },
+          { label: "Summer promotion", axis: "index", from: "Jun", to: "Aug" },
+        ]}
+        valueFormat={USD}
+        locale="en-US"
+      />
+    </Card>
+  ),
+};
+
 /** A hidden series leaves the legend struck through; the others keep their colours. */
 export const HiddenSeries: Story = {
   render: () => (

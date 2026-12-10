@@ -8,6 +8,7 @@ import {
   type ChartDatum,
   type ChartIndexFormat,
   type ChartOrientation,
+  type ChartReference,
   type ChartSeries,
   type XYChartSpec,
 } from "@ui-organized/charts-core";
@@ -29,6 +30,12 @@ export abstract class UioXYChart extends UioChartBase {
   readonly indexFormat = input<ChartIndexFormat | undefined>(undefined);
   readonly yDomain = input<[number | undefined, number | undefined] | undefined>(undefined);
   readonly grid = input<boolean | undefined>(undefined);
+  /**
+   * Lines and bands to read the data against: a target, a threshold, a launch.
+   * Each is drawn with its label and listed under the table. On the value axis
+   * by default; `axis: "index"` places one at an index value instead.
+   */
+  readonly references = input<readonly ChartReference[] | undefined>(undefined);
 
   protected abstract override readonly kind: XYChartSpec["kind"];
   protected abstract readonly marks: () => Pick<XYChartSpec, "curve" | "layout" | "orientation">;
@@ -45,6 +52,7 @@ export abstract class UioXYChart extends UioChartBase {
         indexFormat: this.indexFormat(),
         yDomain: this.yDomain(),
         grid: this.grid(),
+        references: this.references(),
         legend: this.legend(),
         valueFormat: this.valueFormat(),
         locale: this.locale(),

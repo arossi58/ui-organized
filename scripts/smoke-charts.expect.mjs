@@ -36,10 +36,14 @@ const LINE = {
   ],
 };
 
+/** The area chart carries a line, a band and an index line: every kind of reference. */
 const AREA = {
   label: "Revenue and costs, month by month",
   checks: [
     FOCUS,
+    { name: "each reference is drawn", selector: ".chart__plot .chart__reference", count: 3 },
+    { name: "and labelled", selector: ".chart__plot .chart__reference text", count: 3 },
+    { name: "and listed under the table", selector: ".chart__table tfoot tr", count: 3 },
     {
       name: "Unovis drew an area per series",
       selector: '.chart__plot [class*="-area-component"]',

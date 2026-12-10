@@ -99,6 +99,17 @@
   --vis-stacked-bar-stroke-width: 2px;
   --vis-stacked-bar-hover-stroke-color: var(--chart-surface);
 
+  /* References: a dashed hairline in the axis colour, a band in a thinned
+     grid grey, and labels in the tick labels' colour. charts-core passes the
+     same values as config, so these only cover what Unovis reads itself. */
+  --vis-plotline-color: var(--color-chart-axis);
+  --vis-plotline-width: 1px;
+  --vis-plotline-label-color: var(--color-content-secondary);
+  --vis-plotline-label-font-size: var(--type-size-caption);
+  --vis-plotband-color: var(--chart-band);
+  --vis-plotband-label-color: var(--color-content-secondary);
+  --vis-plotband-label-font-size: var(--type-size-caption);
+
   /* An area is a wash under its line, which draws the edge. */
   --vis-area-stroke-width: 0;
 
@@ -138,6 +149,34 @@
   :is([class*="-barGroup"], [class*="-segment"]):not(.chart__mark--active),
 .chart__plot:has(.chart__mark--active) [class*="-barGroup"]:not(.chart__mark--active) path {
   fill-opacity: 0.35;
+}
+
+/* A legend entry the pointer or focus is on: every other series steps back,
+   its lines, washes, bars and slices alike (mark-state.ts marks them). Fill
+   and stroke opacity, because Unovis sets a bar's opacity inline and a line's
+   stroke opacity on its path. A bar's stroke is the surface-coloured gap, so
+   it stays whole. */
+.chart__plot .chart__mark--muted {
+  fill-opacity: 0.35;
+}
+
+.chart__plot g.chart__mark--muted path {
+  stroke-opacity: 0.35;
+}
+
+/* References lie over the marks, so they let the pointer through to them. */
+.chart__reference {
+  pointer-events: none;
+}
+
+/* A reference's label sits in a gutter or a row of its own, where the
+   reference line and the gridlines still pass under it; a halo in the
+   surface colour breaks them around the text. */
+.chart__reference text {
+  paint-order: stroke;
+  stroke: var(--chart-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
 }
 
 /* A pinned readout stays put, so it takes the pointer and its text can be

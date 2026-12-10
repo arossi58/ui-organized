@@ -37,6 +37,7 @@ const input = computed<XYChartInput>(() => ({
   indexFormat: props.indexFormat,
   yDomain: props.yDomain,
   grid: props.grid,
+  references: props.references,
   curve: props.curve,
   layout: props.layout,
   orientation: props.orientation,

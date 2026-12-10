@@ -26,6 +26,14 @@ const LINE: XYChartInput = {
 };
 
 describe("xyChartModel", () => {
+  it("lists the references under the table and hands them to the plot", () => {
+    const references = [{ label: "Target", value: 14 }];
+    const model = xyChartModel({ ...LINE, references }, []);
+    expect(model.spec.references).toBe(references);
+    expect(model.table.footnotes).toEqual([{ key: "0", header: "Target", text: "14" }]);
+    expect(xyChartModel(LINE, []).table.footnotes).toEqual([]);
+  });
+
   it("builds the spec the plot draws, with the hidden keys in it", () => {
     const { spec } = xyChartModel({ ...LINE, curve: "step", indexLabel: "Month" }, ["refunds"]);
     expect(spec).toMatchObject({

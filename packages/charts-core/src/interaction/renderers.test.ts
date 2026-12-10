@@ -7,6 +7,8 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { installChartTestDom } from "../testing.js";
 import { mountChart, type ChartSpec } from "../mount.js";
+import { Plotband } from "@unovis/ts/components/plotband";
+import { Plotline } from "@unovis/ts/components/plotline";
 
 beforeAll(() => installChartTestDom(window));
 afterEach(() => document.body.replaceChildren());
@@ -21,9 +23,16 @@ const SERIES = [
   { key: "refunds", label: "Refunds" },
 ];
 
-/** The frame's stage, as an adapter renders it. */
-function stage() {
-  const root = document.body.appendChild(document.createElement("div"));
+/** The frame's stage, as an adapter renders it, in a figure with a legend of `keys`. */
+function stage(keys: readonly string[] = SERIES.map((s) => s.key)) {
+  const figure = document.body.appendChild(document.createElement("figure"));
+  const legend = figure.appendChild(document.createElement("ul"));
+  for (const key of keys) {
+    const button = legend.appendChild(document.createElement("button"));
+    button.className = "chart__legend-item";
+    button.dataset.series = key;
+  }
+  const root = figure.appendChild(document.createElement("div"));
   root.className = "chart__stage";
   const plot = root.appendChild(document.createElement("div"));
   plot.className = "chart__plot";
@@ -35,11 +44,28 @@ function stage() {
   live.className = "chart__live";
   const press = (key: string) =>
     surface.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
-  return { plot, live, press };
+  const hover = (key: string | null) =>
+    (key === null ? root : figure.querySelector(`[data-series="${key}"]`)!).dispatchEvent(
+      new Event("pointerover", { bubbles: true }),
+    );
+  return { plot, live, press, hover };
 }
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
 const active = (plot: HTMLElement) => plot.querySelectorAll(".chart__mark--active");
+/** The series keys whose marks are set back. */
+const muted = (plot: HTMLElement) => [
+  ...new Set(
+    [...plot.querySelectorAll(".chart__mark--muted")].map(
+      (el) => el.getAttribute("unovis-series-key") ?? "slice",
+    ),
+  ),
+];
+/** The reference lines drawn: Unovis hides a Plotline's group when it has no value. */
+const shownLines = (plot: HTMLElement) =>
+  [...plot.querySelectorAll<SVGLineElement>(`.${Plotline.selectors.plotline}`)].filter(
+    (line) => (line.parentNode as SVGGElement).style.display !== "none",
+  );
 
 describe("stepping through a drawn chart", () => {
   it("says every series at each month of a line chart", async () => {
@@ -139,6 +165,144 @@ describe("stepping through a drawn chart", () => {
     press("ArrowRight");
     expect(live.textContent).toBe("");
     expect(active(plot)).toHaveLength(0);
+    chart.destroy();
+  });
+});
+
+describe("the legend picks a series out", () => {
+  it("sets back every other line while the pointer is on an entry", async () => {
+    const { plot, hover } = stage();
+    const chart = mountChart(plot, {
+      kind: "line",
+      data: DATA,
+      index: "month",
+      series: SERIES,
+      height: 200,
+    } satisfies ChartSpec);
+    await settle();
+    hover("revenue");
+    expect(muted(plot)).toEqual(["key:refunds"]);
+    hover(null);
+    expect(muted(plot)).toEqual([]);
+    chart.destroy();
+  });
+
+  it("sets back the other series' bars in every group, and keeps it through a redraw", async () => {
+    const { plot, hover } = stage();
+    const spec: ChartSpec = {
+      kind: "bar",
+      data: DATA,
+      index: "month",
+      series: SERIES,
+      height: 200,
+    };
+    const chart = mountChart(plot, spec);
+    await settle();
+    hover("refunds");
+    expect(plot.querySelectorAll(".chart__mark--muted")).toHaveLength(DATA.length);
+    expect(muted(plot)).toEqual(["key:revenue"]);
+    chart.update({ ...spec, data: DATA.map((d) => ({ ...d, revenue: d.revenue + 1 })) });
+    await settle();
+    expect(muted(plot)).toEqual(["key:revenue"]);
+    chart.destroy();
+  });
+
+  it("sets back nothing for a hidden series", async () => {
+    const { plot, hover } = stage();
+    const chart = mountChart(plot, {
+      kind: "area",
+      data: DATA,
+      index: "month",
+      series: SERIES,
+      hidden: ["refunds"],
+      height: 200,
+    } satisfies ChartSpec);
+    await settle();
+    hover("refunds");
+    expect(muted(plot)).toEqual([]);
+    chart.destroy();
+  });
+
+  it("sets back every other slice of a donut", async () => {
+    const { plot, hover } = stage(["Search", "Social", "Email"]);
+    const chart = mountChart(plot, {
+      kind: "donut",
+      data: [
+        { channel: "Search", visits: 60 },
+        { channel: "Social", visits: 30 },
+        { channel: "Email", visits: 10 },
+      ],
+      index: "channel",
+      value: "visits",
+      height: 200,
+    } satisfies ChartSpec);
+    await settle();
+    hover("Social");
+    expect(plot.querySelectorAll(".chart__mark--muted")).toHaveLength(2);
+    chart.destroy();
+  });
+});
+
+describe("references and the zero line", () => {
+  it("draws a zero line where the value axis crosses zero, and takes it away when it stops", async () => {
+    const { plot } = stage();
+    const spec: ChartSpec = {
+      kind: "bar",
+      data: [
+        { month: "Jan", revenue: 12, refunds: -3 },
+        { month: "Feb", revenue: 15, refunds: -2 },
+      ],
+      index: "month",
+      series: SERIES,
+      height: 200,
+    };
+    const chart = mountChart(plot, spec);
+    await settle();
+    const [zero] = shownLines(plot);
+    expect(zero).toBeDefined();
+    // Horizontal, at the value axis' zero: the plot runs from -5 to 15 here.
+    expect(zero!.getAttribute("y1")).toBe(zero!.getAttribute("y2"));
+    chart.update({ ...spec, data: DATA });
+    await settle();
+    expect(shownLines(plot)).toHaveLength(0);
+    chart.destroy();
+  });
+
+  it("draws each reference with its label, and stretches the axis to a target past the marks", async () => {
+    const { plot } = stage();
+    const chart = mountChart(plot, {
+      kind: "line",
+      data: DATA,
+      index: "month",
+      series: SERIES,
+      height: 200,
+      references: [
+        { label: "Target", value: 40 },
+        { label: "Normal", from: 5, to: 10 },
+        { label: "Launch", axis: "index", value: "Feb" },
+      ],
+    } satisfies ChartSpec);
+    await settle();
+    expect(shownLines(plot)).toHaveLength(2);
+    expect(plot.querySelectorAll(`.${Plotband.selectors.plotband}`)).toHaveLength(1);
+    const labels = [...plot.querySelectorAll("text")].map((t) => t.textContent);
+    expect(labels).toEqual(expect.arrayContaining(["Target", "Normal", "Launch", "40"]));
+    chart.destroy();
+  });
+
+  it("still reads every series in the readout, and nothing from the references", async () => {
+    const { plot, live, press } = stage();
+    const chart = mountChart(plot, {
+      kind: "line",
+      data: DATA,
+      index: "month",
+      series: SERIES,
+      height: 200,
+      references: [{ label: "Target", value: 40 }],
+    } satisfies ChartSpec);
+    await settle();
+    press("ArrowRight");
+    expect(live.textContent).toBe("Jan. Revenue: 12, Refunds: 3");
     chart.destroy();
   });
 });

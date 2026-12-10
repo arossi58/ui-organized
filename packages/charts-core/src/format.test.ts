@@ -6,6 +6,7 @@ import {
   inferIndexType,
   maxAbsValue,
   niceValueDomain,
+  valueTicks,
 } from "./format.js";
 
 describe("inferIndexType", () => {
@@ -80,6 +81,15 @@ describe("niceValueDomain", () => {
     ]);
   });
 
+  it("reaches values no mark does, such as a reference line's target", () => {
+    expect(niceValueDomain(rows([31, 48]), ["v"], { zero: true, include: [72] })).toEqual([0, 80]);
+    expect(niceValueDomain(rows([31, 48]), ["v"], { include: [-12] })).toEqual([-20, 50]);
+  });
+
+  it("leaves an empty chart's domain to Unovis, references or not", () => {
+    expect(niceValueDomain([], ["v"], { include: [100] })).toBeNull();
+  });
+
   it("rounds both ends out past negatives", () => {
     expect(niceValueDomain(rows([-1_200, 3_400]), ["v"], { zero: true })).toEqual([-2_000, 4_000]);
   });
@@ -105,5 +115,17 @@ describe("niceValueDomain", () => {
     // One value left once the gaps are skipped: a zero-width extent.
     expect(niceValueDomain([{ v: null }, { v: 42 }, { v: "" }], ["v"])).toBeNull();
     expect(niceValueDomain([], ["v"])).toBeNull();
+  });
+});
+
+describe("valueTicks", () => {
+  it("is every multiple of the domain's step, both ends included", () => {
+    expect(valueTicks([-5, 20])).toEqual([-5, 0, 5, 10, 15, 20]);
+    expect(valueTicks([15_000, 35_000])).toEqual([15_000, 20_000, 25_000, 30_000, 35_000]);
+    expect(valueTicks([0, 0.6])).toEqual([0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6]);
+  });
+
+  it("stops inside an end fixed off the step", () => {
+    expect(valueTicks([0, 37])).toEqual([0, 10, 20, 30]);
   });
 });

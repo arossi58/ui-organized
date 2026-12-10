@@ -3,6 +3,7 @@ import type {
   ChartColor,
   ChartDatum,
   ChartIndexFormat,
+  ChartReference,
   ChartSeries,
   ChartValueFormat,
   ChartView,
@@ -81,12 +82,19 @@ export interface XYChartProps extends ChartFrameProps {
   yDomain?: [number | undefined, number | undefined];
   /** Gridlines across the value axis. Default true. */
   grid?: boolean;
+  /**
+   * Lines and bands to read the data against: a target, a threshold, a launch.
+   * Each is drawn with its label and listed under the table. On the value axis
+   * by default; `axis: "index"` places one at an index value instead.
+   */
+  references?: readonly ChartReference[];
 }
 
 export type {
   ChartColor,
   ChartDatum,
   ChartIndexFormat,
+  ChartReference,
   ChartSeries,
   ChartValueFormat,
   ChartView,

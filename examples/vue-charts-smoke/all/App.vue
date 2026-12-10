@@ -15,6 +15,12 @@ const SERIES = [
   { key: "costs", label: "Costs" },
   { key: "refunds", label: "Refunds" },
 ];
+/** A line, a band and an index line: every kind of reference. */
+const REFERENCES = [
+  { label: "Target", value: 200 },
+  { label: "Normal costs", from: 80, to: 100 },
+  { label: "Launch", axis: "index", value: "Apr" },
+];
 const CHANNELS = [
   { channel: "Search", visits: 52 },
   { channel: "Direct", visits: 27 },
@@ -25,7 +31,7 @@ const CHANNELS = [
 <template>
   <main>
     <LineChart label="Revenue by month" :data="MONTHS" index="month" :series="SERIES" locale="en-US" />
-    <AreaChart label="Revenue and costs, month by month" :data="MONTHS" index="month" :series="SERIES.slice(0, 2)" locale="en-US" />
+    <AreaChart label="Revenue and costs, month by month" :data="MONTHS" index="month" :series="SERIES.slice(0, 2)" :references="REFERENCES" locale="en-US" />
     <BarChart label="Revenue and costs" :data="MONTHS" index="month" :series="SERIES.slice(0, 2)" layout="stacked" locale="en-US" />
     <DonutChart label="Visits by channel" :data="CHANNELS" index="channel" value="visits" locale="en-US" />
     <Stat label="Revenue" value="$190K">

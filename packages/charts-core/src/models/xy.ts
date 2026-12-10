@@ -34,6 +34,7 @@ export function xyChartModel(
       orientation: input.orientation,
       yDomain: input.yDomain,
       grid: input.grid,
+      references: input.references,
     },
     height: input.height,
     table: chartTable(data, index, resolved, {
@@ -41,6 +42,7 @@ export function xyChartModel(
       valueFormat,
       indexFormat,
       locale,
+      references: input.references,
     }),
     legendItems: showLegend(input.legend ?? "auto", series.length)
       ? legendItems(resolved, kind)

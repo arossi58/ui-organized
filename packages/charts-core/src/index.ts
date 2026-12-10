@@ -19,6 +19,10 @@ export type {
   ChartKind,
   ChartLegendShape,
   ChartOrientation,
+  ChartReference,
+  ChartReferenceBand,
+  ChartReferenceLine,
+  ChartReferenceValue,
   ChartSeries,
   ChartSparklineVariant,
   ChartValueFormat,
@@ -48,6 +52,12 @@ export {
   niceValueDomain,
 } from "./format.js";
 export { chartTable, donutTable, type ChartTableModel, type ChartTableOptions } from "./table.js";
+export {
+  placeReferences,
+  referenceFootnotes,
+  type ChartFootnote,
+  type PlacedReference,
+} from "./references.js";
 export { legendItems, showLegend, type ChartLegendItem } from "./legend.js";
 export { describeTrend } from "./a11y.js";
 export { readoutElement, readoutText, type ReadoutRow } from "./readout.js";

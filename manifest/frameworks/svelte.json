@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-09T22:10:41.841Z",
+  "generatedAt": "2026-12-10T00:06:48.279Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -139,6 +139,12 @@
           "required": false
         },
         {
+          "name": "references",
+          "type": "readonly ChartReference[]",
+          "required": false,
+          "description": "Lines and bands to read the data against: a target, a threshold, a launch."
+        },
+        {
           "name": "series",
           "type": "readonly ChartSeries[]",
           "required": true
@@ -180,8 +186,8 @@
         }
       ],
       "usageSnippet": "<AreaChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:137cf50c1b9dd935",
-      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
+      "propSignatureHash": "sha256:f6e47786e3b2c4be",
+      "lastSyncedAt": "2026-12-10T00:06:48.279Z",
       "status": "draft"
     },
     {
@@ -326,6 +332,12 @@
           "required": false
         },
         {
+          "name": "references",
+          "type": "readonly ChartReference[]",
+          "required": false,
+          "description": "Lines and bands to read the data against: a target, a threshold, a launch."
+        },
+        {
           "name": "series",
           "type": "readonly ChartSeries[]",
           "required": true
@@ -367,8 +379,8 @@
         }
       ],
       "usageSnippet": "<BarChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:059818cea4947c7a",
-      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
+      "propSignatureHash": "sha256:f0d8e6c8470cbe52",
+      "lastSyncedAt": "2026-12-10T00:06:48.279Z",
       "status": "draft"
     },
     {
@@ -694,6 +706,12 @@
           "required": false
         },
         {
+          "name": "references",
+          "type": "readonly ChartReference[]",
+          "required": false,
+          "description": "Lines and bands to read the data against: a target, a threshold, a launch."
+        },
+        {
           "name": "series",
           "type": "readonly ChartSeries[]",
           "required": true
@@ -735,8 +753,8 @@
         }
       ],
       "usageSnippet": "<LineChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:137cf50c1b9dd935",
-      "lastSyncedAt": "2026-12-09T22:10:41.841Z",
+      "propSignatureHash": "sha256:f6e47786e3b2c4be",
+      "lastSyncedAt": "2026-12-10T00:06:48.279Z",
       "status": "draft"
     },
     {

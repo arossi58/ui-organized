@@ -12,6 +12,7 @@ export type {
   ChartDatum,
   ChartFrameProps,
   ChartIndexFormat,
+  ChartReference,
   ChartSeries,
   ChartValueFormat,
   ChartView,
