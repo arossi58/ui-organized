@@ -199,6 +199,84 @@ Not yet: dragging or arrow keys to turn the globe, bubble, route and vector
 variants, a `.chart__scale` legend for the steps, and the shapes'
 `@ui-organized/charts-core/maps` entry. MapChart adds those.
 
+### The plot as a file, and in Figma
+
+`serializeChartSvg(root, { tokens })` (`src/interaction/export.ts`) writes a
+drawn plot out as an SVG of its own. The plot on the page leans on the page:
+Unovis' hashed classes, `vis.css`, the theme's tokens, webfonts, and text
+placed by baselines and anchors the browser works out. A copy of its markup
+carries none of that, so the serializer writes it all down:
+
+- every shape's fill and stroke as the browser computed them, in sRGB hex with
+  an opacity, and its dashes, caps and joins;
+- every line of text as a `<text>` of its own, at the point the browser drew
+  it, in the font, size and weight it was drawn in. Unovis shifts its tick
+  labels with `dominant-baseline` on a `tspan`, which the start position a
+  browser reports leaves out, so each line is moved onto the box it was drawn
+  in;
+- nothing hidden, see-through or unpainted (Unovis' hover targets), and no
+  class, style or data attribute;
+- the definitions (the plot's clip path) under ids of its own, so a copy put on
+  the page beside the chart never reaches for the chart's;
+- a canvas grown to hold whatever the plot draws past its box (the y axis'
+  labels), and geometry to a hundredth of a pixel.
+
+The chart on the page is never touched: everything is read from a copy laid
+out beside it, offscreen, under the same stylesheets.
+
+**Tokens.** With `tokens: true`, each element is named in its `id` by the
+tokens its paint and type came from:
+`fill:--color-chart-1 stroke:--color-surface-primary`, or for a tick label
+`fill:--color-content-secondary font-size:--type-size-caption font-weight:--type-weight-body-emphasis`.
+A browser says what colour a paint is, never which token it came from, and two
+tokens can share a colour. So each colour token is changed on the copy in turn,
+and every paint that changes with it came from it. A paint that isn't one
+token's own colour (a mix) keeps its colour and gets no name. Type is named by
+value instead: Unovis sets an axis' font from numbers charts-core reads out of
+the theme, so no stylesheet links it to a token, but the type tokens' values
+all differ. Text always names its weight, as a number where no token has it.
+
+What it measured, on the five charts the docs show, in light and dark:
+
+|                                  |                                                     |
+| -------------------------------- | --------------------------------------------------- |
+| Pixels that differ from the page | Chromium 0.04% at most, Firefox 0.006%, WebKit none |
+| Time                             | 6–23 ms a chart (Chromium)                          |
+| Size                             | 1.5–8.3 KB                                          |
+| Unused                           | each library's core smoke bundle byte-identical     |
+
+**Into Figma.** Figma's `createNodeFromSvg` names each layer by its element's
+id, whatever the characters and however often one repeats. It places text by
+its baseline and anchor exactly, keeps dashes, caps and opacity, and turns a
+clip path into a mask. It gets weights wrong (600 comes in bold, 500 regular),
+which is why text always names its weight. Binding the import is a short
+`use_figma` script:
+
+- each named paint is bound to the variable whose web code syntax is
+  `var(<token>)`, or failing that by name (`--color-content-secondary` is
+  `content/secondary`);
+- each text takes the file's style `<weight>/<size>` (`emphasis/caption`), or
+  Inter at its weight where no style fits, and keeps its anchor and centre
+  line as its box changes;
+- the frame is filled with `surface/primary`.
+
+A line, a bar and a donut chart serialized in light mode came through with
+every paint bound (73, none left over). 32 of the 33 labels took a text
+style; the donut's 20px total, which no style has, took Inter at its weight.
+Set to Dark, each repainted from the variables. Laid over the browser's own
+rendering, 0.4–0.6% of pixels differed, nearly all in text anti-aliasing. The
+Figma components each wave adds are built this way (`tooling/figma-charts`,
+with the first of them).
+
+Its limits:
+
+- A `use_figma` script is at most 50 KB. A line chart is 8.3 KB, but a map's
+  paths alone are 132 KB (world-atlas' 110m countries) and 183 KB (us-atlas'
+  states), so a map goes in in parts.
+- Only the tokens charts-core paints with are tried (the palette, the scales,
+  `--color-surface-primary` and the three content colours). A chart whose
+  `--chart-surface` is set to another surface keeps that colour unbound.
+
 ### The keyboard and pinned readouts
 
 Every framed chart with readouts is one tab stop. A focus surface lies over the
