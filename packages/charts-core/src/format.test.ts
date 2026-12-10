@@ -6,6 +6,7 @@ import {
   inferIndexType,
   maxAbsValue,
   niceValueDomain,
+  tickPrecision,
   valueTicks,
 } from "./format.js";
 
@@ -127,5 +128,32 @@ describe("valueTicks", () => {
 
   it("stops inside an end fixed off the step", () => {
     expect(valueTicks([0, 37])).toEqual([0, 10, 20, 30]);
+  });
+});
+
+describe("tickPrecision", () => {
+  it("raises the digits to tell ticks of a fine step apart", () => {
+    expect(tickPrecision([0.025, 0.03, 0.035])).toEqual({ maximumFractionDigits: 3 });
+    const nf = new Intl.NumberFormat("en-US", tickPrecision([0.0025]) as Intl.NumberFormatOptions);
+    expect(nf.format(0.0025)).toBe("0.0025");
+  });
+
+  it("counts a percentage's digits after the hundredfold", () => {
+    // 2.5% needs one digit, within the default two.
+    expect(tickPrecision([0.025, 0.03], { style: "percent" })).toEqual({ style: "percent" });
+    expect(tickPrecision([0.00125], { style: "percent" })).toEqual({
+      style: "percent",
+      maximumFractionDigits: 3,
+    });
+  });
+
+  it("keeps the default when two digits do, and a format that sets its own", () => {
+    expect(tickPrecision([0, 0.5, 1, 1.5])).toBeUndefined();
+    expect(tickPrecision([0, 2500, 5000])).toBeUndefined();
+    expect(tickPrecision([0.025], { maximumFractionDigits: 1 })).toEqual({
+      maximumFractionDigits: 1,
+    });
+    const own = (v: number) => `${v}`;
+    expect(tickPrecision([0.025], own)).toBe(own);
   });
 });

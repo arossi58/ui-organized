@@ -84,7 +84,7 @@ export interface ChartReferenceBand {
 /** What a chart's index holds, decided from the data (`inferIndexType`). */
 export type ChartIndexType = "category" | "number" | "date";
 
-export type ChartKind = "line" | "area" | "bar" | "donut" | "radar" | "sparkline";
+export type ChartKind = "line" | "area" | "bar" | "composed" | "donut" | "radar" | "sparkline";
 /**
  * The kinds drawn inside a frame (caption, legend, table view): every kind but
  * the sparkline, which is an image on its own. A new kind joins `ChartKind`

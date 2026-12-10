@@ -83,6 +83,12 @@ export { type ChartInstance, type ChartInteraction, type ChartRenderer } from ".
 export { donutRenderer } from "./renderers/donut.js";
 export { sparklineRenderer } from "./renderers/sparkline.js";
 export { radarRenderer, type RadarChartSpec } from "./renderers/radar.js";
+export {
+  composedRenderer,
+  type ChartComposedMark,
+  type ChartComposedSeries,
+  type ComposedChartSpec,
+} from "./renderers/composed.js";
 export { xyRenderer } from "./renderers/xy.js";
 export { type ChartModel, type ChartModelBuilder } from "./models/model.js";
 export { xyChartModel, type XYChartInput } from "./models/xy.js";

@@ -105,6 +105,34 @@ hexagons, violins) on `XYComponentCore`. What it showed:
 - Subclassing reaches Unovis internals (`_render`, `g`, `_width`, `_height`,
   `datamodel`), one more reason Unovis is pinned to exactly 1.8.1.
 
+### A second value axis
+
+Two value axes are easy to misread, so the second one never gets gridlines of
+its own. `alignedAxis` (`stats/aligned.ts`) picks its ticks to fall on the
+first axis' gridlines: as many steps, each 1, 2, 2.5 or 5 times a power of
+ten, with both zeros on one gridline when the marks on both axes grow from
+zero. A series on the second axis is drawn by mapping its values into the
+first axis' units, and `RightAxis` (`src/custom/right-axis.ts`) labels the
+first axis' ticks back in the second axis' units. The readout and the table
+give every value as the data has it.
+
+XYContainer lays out only its own x and y axes, so `RightAxis` rides in
+`components` with the marks. It is never clipped. It places itself at the
+plot's right edge by the offset Unovis gives its own axes, and the renderer
+reserves its margin by measuring its labels. Its steps can be 2.5 times a
+power of ten, so its labels take as many fraction digits as they need
+(`tickPrecision`): 0.025 is not written "0.03".
+
+`composedRenderer` is the first chart to use it: bars, lines and areas over
+one index, each series on either axis. ComposedChart builds on it. Two cases
+it leaves to that component:
+
+- **Bars or areas below zero on the second axis** while the first starts at
+  zero: the zeros can't share a gridline, and the bars would grow from the
+  first axis' zero. The first axis has to widen below zero so they can.
+- **Which axis a series is read against** shows only in its units; the legend
+  doesn't say.
+
 ### The keyboard and pinned readouts
 
 Every framed chart with readouts is one tab stop. A focus surface lies over the
