@@ -2321,6 +2321,70 @@
         "axis": {
           "$type": "color",
           "$value": "{primitive.color.neutral.1100}"
+        },
+        "seq-1": {
+          "$type": "color",
+          "$value": "{primitive.color.aqua.300}"
+        },
+        "seq-2": {
+          "$type": "color",
+          "$value": "{primitive.color.aqua.600}"
+        },
+        "seq-3": {
+          "$type": "color",
+          "$value": "{primitive.color.aqua.900}"
+        },
+        "seq-4": {
+          "$type": "color",
+          "$value": "{primitive.color.aqua.1200}"
+        },
+        "seq-5": {
+          "$type": "color",
+          "$value": "{primitive.color.aqua.1500}"
+        },
+        "seq-6": {
+          "$type": "color",
+          "$value": "{primitive.color.aqua.1700}"
+        },
+        "seq-7": {
+          "$type": "color",
+          "$value": "{primitive.color.aqua.1900}"
+        },
+        "div-1": {
+          "$type": "color",
+          "$value": "{primitive.color.cinnabar.1800}"
+        },
+        "div-2": {
+          "$type": "color",
+          "$value": "{primitive.color.cinnabar.1400}"
+        },
+        "div-3": {
+          "$type": "color",
+          "$value": "{primitive.color.cinnabar.1000}"
+        },
+        "div-4": {
+          "$type": "color",
+          "$value": "{primitive.color.cinnabar.600}"
+        },
+        "div-5": {
+          "$type": "color",
+          "$value": "{primitive.color.neutral.400}"
+        },
+        "div-6": {
+          "$type": "color",
+          "$value": "{primitive.color.aqua.600}"
+        },
+        "div-7": {
+          "$type": "color",
+          "$value": "{primitive.color.aqua.1000}"
+        },
+        "div-8": {
+          "$type": "color",
+          "$value": "{primitive.color.aqua.1400}"
+        },
+        "div-9": {
+          "$type": "color",
+          "$value": "{primitive.color.aqua.1800}"
         }
       },
       "interactive": {
@@ -2703,6 +2767,70 @@
         "axis": {
           "$type": "color",
           "$value": "{primitive.color.neutral.1900}"
+        },
+        "seq-1": {
+          "$type": "color",
+          "$value": "{primitive.color.aqua.2000}"
+        },
+        "seq-2": {
+          "$type": "color",
+          "$value": "{primitive.color.aqua.1800}"
+        },
+        "seq-3": {
+          "$type": "color",
+          "$value": "{primitive.color.aqua.1600}"
+        },
+        "seq-4": {
+          "$type": "color",
+          "$value": "{primitive.color.aqua.1400}"
+        },
+        "seq-5": {
+          "$type": "color",
+          "$value": "{primitive.color.aqua.1200}"
+        },
+        "seq-6": {
+          "$type": "color",
+          "$value": "{primitive.color.aqua.900}"
+        },
+        "seq-7": {
+          "$type": "color",
+          "$value": "{primitive.color.aqua.700}"
+        },
+        "div-1": {
+          "$type": "color",
+          "$value": "{primitive.color.cinnabar.700}"
+        },
+        "div-2": {
+          "$type": "color",
+          "$value": "{primitive.color.cinnabar.1100}"
+        },
+        "div-3": {
+          "$type": "color",
+          "$value": "{primitive.color.cinnabar.1500}"
+        },
+        "div-4": {
+          "$type": "color",
+          "$value": "{primitive.color.cinnabar.1800}"
+        },
+        "div-5": {
+          "$type": "color",
+          "$value": "{primitive.color.neutral.2100}"
+        },
+        "div-6": {
+          "$type": "color",
+          "$value": "{primitive.color.aqua.1800}"
+        },
+        "div-7": {
+          "$type": "color",
+          "$value": "{primitive.color.aqua.1500}"
+        },
+        "div-8": {
+          "$type": "color",
+          "$value": "{primitive.color.aqua.1100}"
+        },
+        "div-9": {
+          "$type": "color",
+          "$value": "{primitive.color.aqua.700}"
         }
       },
       "interactive": {

@@ -10,12 +10,27 @@
  * Reordering the slots, or moving one a step, can quietly break a colour-blind
  * reader's ability to tell two series apart, which no screenshot shows.
  *
+ * The scales, `--color-chart-seq-1..7` and `--color-chart-div-1..9`, came out
+ * of the same kind of search with its own gates ("Scales" below). They carry
+ * magnitude rather than identity, so what they must keep is order: every step
+ * further from the surface than the last, each step apart from the next, and
+ * a diverging scale's two arms apart from each other at every distance from
+ * its midpoint.
+ *
  * The maths: OKLab distance ×100 ("ΔE"), under protanopia and deuteranopia as
  * simulated by Machado, Oliveira and Fernandes (2009) at full severity, applied
  * in linear sRGB. The thresholds are calibrated to that model.
  */
 import { describe, expect, it } from "vitest";
+import type { ColorRamp } from "./colorGeneration.js";
+import { NEUTRAL_FAMILY_NAMES } from "./coreColors.js";
 import { getCoreFamily } from "./families.js";
+import {
+  DEFAULT_NEUTRAL_TINT,
+  MAX_NEUTRAL_TINT,
+  MIN_NEUTRAL_TINT,
+  getNeutralRamp,
+} from "./neutralGeneration.js";
 import { resolveSemanticColors } from "./semanticResolve.js";
 import { semanticColorMap } from "./semanticColorMap.js";
 import { contrastRatio } from "./contrast.js";
@@ -215,4 +230,187 @@ describe("chart palette", () => {
       });
     });
   }
+});
+
+/* ── Scales ──────────────────────────────────────────────────────────────── */
+
+const SEQ = Array.from({ length: 7 }, (_, i) => `--color-chart-seq-${i + 1}`);
+const DIV = Array.from({ length: 9 }, (_, i) => `--color-chart-div-${i + 1}`);
+/** Index of the diverging midpoint in DIV. */
+const MID = 4;
+/** The scales' hues. Sequential is slot 1's; diverging runs red (low) to blue (high). */
+const SEQ_FAMILY = "aqua";
+const DIV_FAMILIES = { low: "cinnabar", mid: "grey", high: "aqua" } as const;
+const STRENGTHS = [MIN_NEUTRAL_TINT, DEFAULT_NEUTRAL_TINT, MAX_NEUTRAL_TINT];
+
+/** The gates the search held each scale to, in both modes. */
+const SCALE = {
+  adjacent: 8, // ΔE, full colour, between neighbouring sequential steps
+  adjacentCvd: 7, // ΔE, worst of protan and deutan, the same
+  leastFromSurface: 5, // ΔE between the palest step and the chart surface
+  strongContrast: 3, // the strongest step, or a diverging extreme, on the surface
+  strongChroma: 0.09, // the strongest sequential step still carries its hue
+  paleChroma: 0.02, // the palest is a tint, not a grey
+  divAdjacent: 7, // ΔE between neighbouring diverging steps, midpoint included
+  symmetry: 0.03, // OKLCH L between the arms' steps at the same distance from the midpoint
+  armsCvd: 8, // ΔE under CVD between those steps
+  innerArmsCvd: 5, // the same, for the two steps beside the midpoint
+  midChroma: 0.02, // the midpoint, with the grey neutral
+  midFromSurface: [3, 12], // ΔE: the midpoint recedes toward the surface but still shows
+  outerChroma: 0.1, // the extremes read as their hue, not as black or white
+} as const;
+
+function scales(mode: (typeof MODES)[number], neutralRamp: ColorRamp = getCoreFamily("grey")) {
+  const vars = resolveSemanticColors(mode, { brandRamp: getCoreFamily("mars"), neutralRamp });
+  const div = DIV.map((name) => vars[name]!);
+  return {
+    seq: SEQ.map((name) => vars[name]!),
+    div,
+    // Each arm from the midpoint outward.
+    low: div.slice(0, MID).reverse(),
+    high: div.slice(MID + 1),
+    mid: div[MID]!,
+    surface: vars["--color-surface-primary"]!,
+  };
+}
+
+/** Lightness only falls (light mode) or only rises (dark mode) along `hexes`. */
+function outward(hexes: string[], mode: (typeof MODES)[number]): boolean {
+  const L = hexes.map((hex) => lch(hex).L);
+  return L.every((l, i) => i === 0 || (mode === "light" ? l < L[i - 1]! : l > L[i - 1]!));
+}
+
+describe("chart scales", () => {
+  it("draws the sequential scale in one hue, and the diverging scale in two around a neutral", () => {
+    for (const mode of MODES) {
+      const family = (name: string) => semanticColorMap[mode][name]!.split(".")[0];
+      expect(SEQ.map(family), mode).toEqual(SEQ.map(() => SEQ_FAMILY));
+      expect(DIV.map(family), mode).toEqual(
+        DIV.map((_, i) =>
+          i < MID ? DIV_FAMILIES.low : i === MID ? DIV_FAMILIES.mid : DIV_FAMILIES.high,
+        ),
+      );
+    }
+  });
+
+  it("never borrows a status hue or the default brand", () => {
+    for (const family of [SEQ_FAMILY, DIV_FAMILIES.low, DIV_FAMILIES.high]) {
+      expect(STATUS_FAMILIES, family).not.toContain(family);
+      expect(family).not.toBe("mars");
+    }
+  });
+
+  for (const mode of MODES) {
+    describe(mode, () => {
+      const { seq, low, high, mid, div, surface } = scales(mode);
+
+      it("orders the sequential steps away from the surface", () => {
+        // Light to dark on a light surface, dark to light on a dark one, and the
+        // palest step never darker than a dark card, where it would read as a hole.
+        expect(outward([surface, ...seq], mode), seq.join(" ")).toBe(true);
+      });
+
+      it("keeps each sequential step apart from the next, for colour-blind and full-colour readers", () => {
+        for (let i = 1; i < seq.length; i++) {
+          const pair = `seq ${i}↔${i + 1} (${seq[i - 1]}, ${seq[i]})`;
+          expect(deltaE(seq[i - 1]!, seq[i]!), pair).toBeGreaterThanOrEqual(SCALE.adjacent);
+          expect(cvd(seq[i - 1]!, seq[i]!), `${pair} under CVD`).toBeGreaterThanOrEqual(
+            SCALE.adjacentCvd,
+          );
+        }
+      });
+
+      it("shows its palest step on the surface, draws its strongest at 3:1, and stays a hue", () => {
+        expect(deltaE(seq[0]!, surface)).toBeGreaterThanOrEqual(SCALE.leastFromSurface);
+        expect(contrastRatio(seq.at(-1)!, surface)).toBeGreaterThanOrEqual(SCALE.strongContrast);
+        expect(lch(seq[0]!).C, "palest").toBeGreaterThanOrEqual(SCALE.paleChroma);
+        expect(lch(seq.at(-1)!).C, "strongest").toBeGreaterThanOrEqual(SCALE.strongChroma);
+      });
+
+      it("grows both diverging arms away from a midpoint that sits between them and the surface", () => {
+        expect(outward([surface, mid, ...low], mode), `low arm ${low.join(" ")}`).toBe(true);
+        expect(outward([surface, mid, ...high], mode), `high arm ${high.join(" ")}`).toBe(true);
+      });
+
+      it("mirrors the arms in lightness, and keeps them apart for colour-blind readers", () => {
+        low.forEach((a, k) => {
+          const b = high[k]!;
+          const pair = `div ${MID - k}↔${MID + k + 2} (${a}, ${b})`;
+          expect(Math.abs(lch(a).L - lch(b).L), pair).toBeLessThanOrEqual(SCALE.symmetry);
+          expect(cvd(a, b), `${pair} under CVD`).toBeGreaterThanOrEqual(
+            k === 0 ? SCALE.innerArmsCvd : SCALE.armsCvd,
+          );
+        });
+      });
+
+      it("keeps each diverging step apart from the next, the midpoint included", () => {
+        for (let i = 1; i < div.length; i++) {
+          expect(deltaE(div[i - 1]!, div[i]!), `div ${i}↔${i + 1}`).toBeGreaterThanOrEqual(
+            SCALE.divAdjacent,
+          );
+        }
+      });
+
+      it("sets the midpoint back toward the surface, as a grey", () => {
+        expect(lch(mid).C).toBeLessThanOrEqual(SCALE.midChroma);
+        const fromSurface = deltaE(mid, surface);
+        expect(fromSurface).toBeGreaterThanOrEqual(SCALE.midFromSurface[0]);
+        expect(fromSurface).toBeLessThanOrEqual(SCALE.midFromSurface[1]);
+      });
+
+      it("draws both diverging extremes at 3:1, still in their hues", () => {
+        for (const end of [div[0]!, div.at(-1)!]) {
+          expect(contrastRatio(end, surface), end).toBeGreaterThanOrEqual(SCALE.strongContrast);
+          expect(lch(end).C, end).toBeGreaterThanOrEqual(SCALE.outerChroma);
+        }
+      });
+    });
+  }
+
+  it("holds the surface-relative gates under every neutral and tint strength", () => {
+    // The midpoint and the surface are both `grey.*`, so they follow the neutral
+    // chosen in the Theme Builder while the arms don't. A tinted midpoint can't
+    // stay under the grey's chroma gate, so here it need only stay well under
+    // the arms' chroma: it must still read as no side.
+    const failures: string[] = [];
+    for (const mode of MODES) {
+      for (const neutral of NEUTRAL_FAMILY_NAMES) {
+        for (const strength of STRENGTHS) {
+          const { seq, low, high, mid, div, surface } = scales(
+            mode,
+            getNeutralRamp(neutral, strength),
+          );
+          const at = `${mode} ${neutral}@${strength}`;
+          const check = (ok: boolean, what: string) => ok || failures.push(`${at}: ${what}`);
+          check(outward([surface, ...seq], mode), "sequential steps not ordered from the surface");
+          check(
+            deltaE(seq[0]!, surface) >= SCALE.leastFromSurface,
+            "palest step lost on the surface",
+          );
+          check(outward([surface, mid, low[0]!], mode), "midpoint not between surface and low arm");
+          check(
+            outward([surface, mid, high[0]!], mode),
+            "midpoint not between surface and high arm",
+          );
+          const fromSurface = deltaE(mid, surface);
+          check(
+            fromSurface >= SCALE.midFromSurface[0] && fromSurface <= SCALE.midFromSurface[1],
+            `midpoint ${fromSurface.toFixed(1)} ΔE from the surface`,
+          );
+          check(
+            Math.min(deltaE(mid, low[0]!), deltaE(mid, high[0]!)) >= SCALE.divAdjacent,
+            "midpoint too close to an inner step",
+          );
+          check(
+            lch(mid).C <= Math.min(lch(low[0]!).C, lch(high[0]!).C) / 2,
+            `midpoint chroma ${lch(mid).C.toFixed(3)}`,
+          );
+          for (const end of [seq.at(-1)!, div[0]!, div.at(-1)!]) {
+            check(contrastRatio(end, surface) >= SCALE.strongContrast, `${end} under 3:1`);
+          }
+        }
+      }
+    }
+    expect(failures).toEqual([]);
+  });
 });
