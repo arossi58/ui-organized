@@ -49,7 +49,7 @@ const CATEGORIES: Array<{ key: string; label: string; blurb: string }> = [
     key: "chart",
     label: "Chart",
     blurb:
-      "Data colors — fourteen series colors in a fixed order, a gray for folded series, and the grid and axis lines.",
+      "Data colors — fourteen series colors in a fixed order, a gray for folded series, the grid and axis lines, and two scales for coloring by value.",
   },
 ];
 
@@ -98,6 +98,10 @@ const GROUP_ROLES: Record<string, string> = {
   "chart-brand": "A sparkline set to the brand color; follows the brand you pick.",
   "chart-grid": "Gridlines behind the data.",
   "chart-axis": "Axis and baseline rules.",
+  "chart-seq":
+    "Sequential scale: amounts, from least (1) to most (7), one hue away from the surface.",
+  "chart-div": "Diverging scale: below the midpoint (1–4, red) and above it (6–9, blue).",
+  "chart-div-5": "The diverging scale's midpoint, a gray that follows the neutral you pick.",
 };
 
 /** Refinement appended for a recognised state / variant suffix. */

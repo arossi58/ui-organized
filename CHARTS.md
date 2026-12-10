@@ -218,9 +218,10 @@ palette's, whatever the theme.
 
 What does not follow it, on purpose:
 
-- **Series colours.** They are fixed families, chosen as a set (below). Grid,
-  axis and Other are greys, so they follow the theme's neutral; nothing follows
-  the brand except a sparkline set to `color="brand"`.
+- **Series colours and scales.** They are fixed families, chosen as sets
+  (below). Grid, axis, Other and the diverging scale's midpoint are greys, so
+  they follow the theme's neutral; nothing follows the brand except a sparkline
+  set to `color="brand"`.
 - **The mark specs:** bars at most 24px thick, 2px lines, a 24px donut ring and
   a 10% area wash. They are how much ink the data gets, not spacing.
 
@@ -300,19 +301,22 @@ Other findings that shaped the code:
 
 ## The palette
 
-Charts draw from eighteen semantic tokens, in both themes:
+Charts draw from thirty-four semantic tokens, in both themes:
 
-| Token                                  | What it colours                                                                             |
-| -------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `--color-chart-1` … `--color-chart-14` | Series, assigned in this order, never cycled                                                |
-| `--color-chart-other`                  | Every series past the fourteenth, and a donut's slices past the eighth, folded into "Other" |
-| `--color-chart-brand`                  | A sparkline with `color="brand"`: the brand step a primary button uses                      |
-| `--color-chart-grid`                   | Gridlines behind the data                                                                   |
-| `--color-chart-axis`                   | Axis and baseline rules                                                                     |
+| Token                                         | What it colours                                                                             |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `--color-chart-1` … `--color-chart-14`        | Series, assigned in this order, never cycled                                                |
+| `--color-chart-other`                         | Every series past the fourteenth, and a donut's slices past the eighth, folded into "Other" |
+| `--color-chart-brand`                         | A sparkline with `color="brand"`: the brand step a primary button uses                      |
+| `--color-chart-grid`                          | Gridlines behind the data                                                                   |
+| `--color-chart-axis`                          | Axis and baseline rules                                                                     |
+| `--color-chart-seq-1` … `--color-chart-seq-7` | Amounts, least to most, where a chart colours by value (the sequential scale)               |
+| `--color-chart-div-1` … `--color-chart-div-9` | Values either side of a midpoint, low to high (the diverging scale)                         |
 
-`--color-chart-grid`, `--color-chart-axis` and `--color-chart-other` are `grey.*`
-steps, so they follow the neutral chosen in the Theme Builder. The fourteen
-series colours are fixed core families and do not follow the brand.
+`--color-chart-grid`, `--color-chart-axis`, `--color-chart-other` and
+`--color-chart-div-5` are `grey.*` steps, so they follow the neutral chosen in
+the Theme Builder. The series colours and the scales' hues are fixed core
+families and do not follow the brand.
 
 A donut keeps eight slices (`DONUT_SLOTS`) and folds the rest into Other, though
 the palette has fourteen: a ring of many thin slices is hard to compare, and
@@ -368,3 +372,69 @@ came out alike. Past fourteen series, use small multiples.
 semantic map. To change a slot, keep its family, try the neighbouring steps, and
 re-run that test. Swapping families or reordering slots needs the whole set
 re-validated, not just the slot you touched.
+
+### The scales
+
+The series colours tell series apart. A chart that colours by value, such as a
+heatmap or a choropleth map, needs colours that put values in order instead.
+There are two scales for that, and they never stand in for series colours, nor
+series colours for them.
+
+- **Sequential,** `--color-chart-seq-1` (least) to `--color-chart-seq-7`
+  (most), for amounts that start from nothing: counts, rates, density. It is one
+  hue, aqua, running away from the surface: pale to dark in light mode and dark
+  to light in dark mode, so more always stands out more.
+- **Diverging,** `--color-chart-div-1` to `--color-chart-div-9`, for values
+  with a meaningful middle: change, a gap to a target, a balance. Four steps of
+  red (cinnabar) run below a grey midpoint, `--color-chart-div-5`, and four of
+  blue (aqua) above it, the usual reading for loss and gain. Put the middle
+  value, such as 0 or the target, at the midpoint.
+
+| Tokens            | Light                                      | Dark                                        |
+| ----------------- | ------------------------------------------ | ------------------------------------------- |
+| `seq-1` … `seq-7` | aqua 300, 600, 900, 1200, 1500, 1700, 1900 | aqua 2000, 1800, 1600, 1400, 1200, 900, 700 |
+| `div-1` … `div-4` | cinnabar 1800, 1400, 1000, 600             | cinnabar 700, 1100, 1500, 1800              |
+| `div-5`           | grey 400                                   | grey 2100                                   |
+| `div-6` … `div-9` | aqua 600, 1000, 1400, 1800                 | aqua 1800, 1500, 1100, 700                  |
+
+A search over the core families chose them with these checks as hard gates, in
+the same ΔE as the palette:
+
+- **Every step lies further from the surface than the one before,** in
+  lightness. In dark mode that keeps the palest step lighter than the card, where
+  a darker one would read as a hole. Each diverging arm grows away from the
+  midpoint the same way, and the midpoint sits between the surface and the arms.
+- **Each step stays apart from the next:** sequential steps by at least 8 with
+  full colour vision and 7 under colour-blind simulation (the weakest are 8.7
+  and 8.5 in light mode, 8.2 and 7.3 in dark), and diverging steps, the
+  midpoint included, by at least 7 (the weakest is 15.4 in light mode and 13.2
+  in dark).
+- **The palest sequential step shows** against the chart surface: at least 5
+  under every neutral and tint strength the Theme Builder offers (7.9 at worst
+  in light mode, 7.4 in dark). This is why dark mode starts at aqua 2000: aqua
+  2100 came within 3.9 of a strongly tinted flint card.
+- **The strong ends keep their hue and clear 3:1** on the surface. The darkest
+  sequential step has a chroma of at least 0.09, and each diverging end at least
+  0.10, so neither reads as black or white. The lowest of their contrasts is
+  8.1:1.
+- **The arms mirror each other.** At each distance from the midpoint, the two
+  steps are within 0.03 of each other in OKLCH lightness (0.009 at most), so
+  neither side looks heavier, and at least 8 apart under colour-blind
+  simulation, or 5 for the two beside the midpoint (the weakest is 14.1).
+- **The midpoint is a grey that recedes:** a chroma of 0.02 or less, and between
+  3 and 12 from the surface (5.7 in light mode, 5.9 in dark). As a `grey.*` step
+  it follows a tinted neutral, and there it stays under half the arms' chroma,
+  so it still reads as neither side.
+- **Reserved hues stay out,** as in the palette.
+
+Malachite scored higher than aqua in the sequential search, with a weakest step
+of 11.8. Aqua was chosen anyway: it is slot 1's hue and the diverging scale's
+high end, so more looks the same in every chart, and it clears every gate.
+
+Nothing draws with the scales yet. They are for the charts that colour by
+value, which will show the steps and their values in a scale legend. Once one
+does, the tokens join charts-core's token contract as optional, each with a
+fallback, so a theme made before them still passes.
+
+`chartPalette.test.ts` holds the scales to these gates too, and the ones that
+depend on the surface under every neutral and tint strength.
