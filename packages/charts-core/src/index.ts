@@ -10,6 +10,7 @@ import "./styles/vis.css";
 import "./styles/custom.css";
 
 export type {
+  ChartAreaLayout,
   ChartBarLayout,
   ChartColor,
   ChartCurve,

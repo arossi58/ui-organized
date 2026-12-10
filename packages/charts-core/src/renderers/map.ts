@@ -15,6 +15,7 @@ import { formatValue } from "../format.js";
 import { readoutElement, readoutText, type ReadoutRow } from "../readout.js";
 import type { ChartInstance, ChartInteraction, ChartRenderer } from "../renderer.js";
 import { toNumber } from "../series.js";
+import { SEQ_STEPS, seqColorVar } from "../scales.js";
 import { cached } from "../stats/memo.js";
 import type { ChartTopology } from "../types.js";
 import { HeldTooltip } from "./held-tooltip.js";
@@ -44,18 +45,6 @@ export interface MapChartSpec extends ChartSpecBase {
 
 /** topojson-client's own idea of a topology, which `ChartTopology` stands in for publicly. */
 type Topology = Parameters<typeof feature>[0];
-
-/**
- * The sequential scale's steps (`--color-chart-seq-1..7`). The scale tokens
- * are optional in a theme, so each falls back to slot 1's colour mixed into
- * the surface by its step: lightest to strongest on a light surface, and the
- * other way about on a dark one, as the tokens themselves run.
- */
-const SEQ_STEPS = 7;
-const seqVar = (step: number) =>
-  `var(--color-chart-seq-${step}, color-mix(in oklab, var(--color-chart-1) ${Math.round(
-    (step / SEQ_STEPS) * 100,
-  )}%, var(--chart-surface)))`;
 
 /** Draws `map` specs. */
 export const mapRenderer: ChartRenderer<MapChartSpec> = {
@@ -106,7 +95,7 @@ function buildMap(element: HTMLElement, spec: MapChartSpec) {
       label: String(shape.properties?.name ?? key),
       feature: shape,
       value,
-      colorVar: value === null ? undefined : seqVar(step(value)),
+      colorVar: value === null ? undefined : seqColorVar(step(value)),
     };
   });
   // The steps a reader moves through: every area with a value, in the rows' order.

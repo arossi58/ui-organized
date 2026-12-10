@@ -26,6 +26,38 @@ const LINE: XYChartInput = {
 };
 
 describe("xyChartModel", () => {
+  it("keys a diverging bar chart's legend from the diverging scale, hidden series included", () => {
+    const five = ["sd", "d", "n", "a", "sa"].map((key) => ({ key, label: key }));
+    const model = xyChartModel({ ...LINE, kind: "bar", series: five, layout: "diverging" }, ["sd"]);
+    expect(model.legendItems?.map((i) => /--color-chart-div-(\d)/.exec(i.colorVar)?.[1])).toEqual([
+      "1",
+      "3",
+      "5",
+      "7",
+      "9",
+    ]);
+    expect(model.legendItems?.[0]?.hidden).toBe(true);
+    // Any other layout keeps the series' slots.
+    expect(
+      xyChartModel({ ...LINE, kind: "bar", series: five }, []).legendItems?.[0]?.colorVar,
+    ).toBe("var(--color-chart-1)");
+  });
+
+  it("keys stacked areas with a square, as solid bands, and overlapping ones with a line", () => {
+    for (const layout of ["stacked", "expanded", "stream"] as const) {
+      const model = xyChartModel({ ...LINE, kind: "area", layout }, []);
+      expect(model.legendItems?.map((i) => i.shape)).toEqual(["rect", "rect"]);
+      expect(model.spec.layout).toBe(layout);
+    }
+    expect(xyChartModel({ ...LINE, kind: "area" }, []).legendItems?.[0]?.shape).toBe("line");
+  });
+
+  it("hands value labels to the plot", () => {
+    expect(xyChartModel({ ...LINE, kind: "bar", valueLabels: true }, []).spec.valueLabels).toBe(
+      true,
+    );
+  });
+
   it("lists the references under the table and hands them to the plot", () => {
     const references = [{ label: "Target", value: 14 }];
     const model = xyChartModel({ ...LINE, references }, []);

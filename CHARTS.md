@@ -357,6 +357,57 @@ axis colour marks 0, so negative values read as falling below a baseline. It
 comes and goes with the data, and is not a reference: the table does not list
 it.
 
+### Bar and area layouts
+
+`layout` says how a bar or area chart's series share a row.
+
+| Chart | `layout`            | Draws                                                  |
+| ----- | ------------------- | ------------------------------------------------------ |
+| Bar   | `grouped` (default) | Side by side                                           |
+| Bar   | `stacked`           | Added into one bar, rounded only at the stack's end    |
+| Bar   | `expanded`          | Stacked to 100%, on a percent axis                     |
+| Bar   | `diverging`         | Either side of 0, for answers on a scale               |
+| Area  | `overlap` (default) | A light wash under each line, from 0                   |
+| Area  | `stacked`           | Solid bands, one on another                            |
+| Area  | `expanded`          | Solid bands stacked to 100%                            |
+| Area  | `stream`            | Solid bands around a moving centre line, no value axis |
+
+- **A layout is only what it hands Unovis.** StackedBar and Area stack
+  positive values up from a `baseline` and negative ones down, so `stackOf`
+  (`renderers/xy.ts`) decides the accessors and the baseline and nothing else:
+  shares for `expanded` (of the values' sizes, so a negative value takes its
+  share below 0), a baseline below 0 for `diverging`, and d3's wiggle offset
+  for `stream` (`stackSeries`, with the series that peak earliest in the
+  middle). The crosshair gets the same accessors and baseline, so its dots sit
+  on each band's top.
+- **A stacked area is solid.** The overlapping layout's 10% wash, stacked,
+  mixed each band into the one under it as grey, so stacked areas fill at full
+  opacity with a 2px gap in the surface colour between bands, as stacked bars
+  have (`.chart__solid-area`), and the legend keys them with squares.
+- **Diverging bars take the diverging scale.** The first half of the series sit
+  below 0 and the rest above; with an odd count, the middle series straddles 0,
+  half each side. Their colours are `--color-chart-div-*` steps spread by place
+  (five series take 1, 3, 5, 7 and 9), so the middle answer is the grey
+  midpoint. A series' side and colour come from its place among all the series,
+  hidden ones too, so hiding one never moves another across 0. The axis is
+  symmetric and counts away from 0 both ways: "50% 0% 50%".
+- **Expanded charts read as shares.** The axis is in percent, the readout gives
+  each value with its share ("6,005 (43%)"), and the table keeps the values.
+- **A stream has no value axis.** Its baseline moves, so a band's height has
+  no fixed 0 to be read against; the readout and the table have the values.
+- **`valueLabels` on a bar chart** names each bar's value 4px past its end, in
+  the caption type at emphasis weight with a surface-colour halo; stacked, each
+  stack's total. Labels that would overlap are left out, the first one kept,
+  and the value axis makes room for the rest. There are none on `expanded`
+  (every stack ends at 100%) or `diverging` bars. `LabelledGroupedBar` and
+  `LabelledStackedBar` (`custom/bar-labels.ts`) are Unovis' own bars with a
+  `_render` that draws the labels after the bars, so labels move with the
+  bars' transitions.
+
+Unovis hands a StackedBar's tooltip the stacked record (`{ datum, … }`), not the
+row, so the bar trigger reads the row from `datum`; a grouped bar gets the row
+itself.
+
 ### Statistics
 
 What a statistical or stacked chart works out before anything is drawn lives
@@ -496,8 +547,8 @@ Other findings that shaped the code:
   labels on the y axis by around 15%. charts-core adds 16px of margin and lets
   the plot's SVG overflow, so labels up to the 160px wrap width stay whole.
 - **Overlapping area washes** mix to a grey under the lower line, which is why
-  the guide keeps AreaChart to one or two series.
-- **Stacked areas** are not in this release.
+  the guide keeps the default `overlap` layout to one or two series and stacks
+  more (`layout="stacked"`).
 
 ## The palette
 
@@ -588,7 +639,8 @@ series colours for them.
   with a meaningful middle: change, a gap to a target, a balance. Four steps of
   red (cinnabar) run below a grey midpoint, `--color-chart-div-5`, and four of
   blue (aqua) above it, the usual reading for loss and gain. Put the middle
-  value, such as 0 or the target, at the midpoint.
+  value, such as 0 or the target, at the midpoint. Diverging bars colour their
+  series from it (see Bar and area layouts).
 
 | Tokens            | Light                                      | Dark                                        |
 | ----------------- | ------------------------------------------ | ------------------------------------------- |

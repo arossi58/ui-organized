@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { AreaChart } from "@ui-organized/react-charts";
-import { DAILY, REVENUE, REVENUE_SERIES, USD } from "../chartData";
+import { DAILY, REVENUE, REVENUE_SERIES, TRAFFIC, TRAFFIC_SERIES, USD } from "../chartData";
 
 const meta: Meta<typeof AreaChart> = {
   title: "Components/Charts/Area Chart",
@@ -17,6 +17,7 @@ const meta: Meta<typeof AreaChart> = {
   },
   argTypes: {
     curve: { control: "inline-radio", options: ["monotone", "linear", "step"] },
+    layout: { control: "inline-radio", options: ["overlap", "stacked", "expanded", "stream"] },
   },
 };
 
@@ -33,6 +34,7 @@ export const Inspect: Story = {
     indexLabel: "Day",
     indexFormat: { month: "short", day: "numeric", timeZone: "UTC" },
     series: [{ key: "visits", label: "Visits" }],
+    layout: "overlap",
     locale: "en-US",
   },
   render: (args) => (
@@ -67,6 +69,54 @@ export const TwoSeries: Story = {
         index="month"
         series={REVENUE_SERIES.slice(0, 2)}
         valueFormat={USD}
+        locale="en-US"
+      />
+    </Card>
+  ),
+};
+
+/** Stacked areas are solid bands, one on another, so the top edge is the total. */
+export const Stacked: Story = {
+  render: () => (
+    <Card padding="md" style={{ maxWidth: 720 }}>
+      <AreaChart
+        label="Visits by source"
+        data={TRAFFIC}
+        index="month"
+        series={TRAFFIC_SERIES}
+        layout="stacked"
+        locale="en-US"
+      />
+    </Card>
+  ),
+};
+
+/** Expanded areas stack each month to 100%, for how the mix changes. */
+export const Expanded: Story = {
+  render: () => (
+    <Card padding="md" style={{ maxWidth: 720 }}>
+      <AreaChart
+        label="Share of visits by source"
+        data={TRAFFIC}
+        index="month"
+        series={TRAFFIC_SERIES}
+        layout="expanded"
+        locale="en-US"
+      />
+    </Card>
+  ),
+};
+
+/** A stream graph: stacked bands around a moving centre line, with no value axis; the readout has the numbers. */
+export const Stream: Story = {
+  render: () => (
+    <Card padding="md" style={{ maxWidth: 720 }}>
+      <AreaChart
+        label="Visits by source"
+        data={TRAFFIC}
+        index="month"
+        series={TRAFFIC_SERIES}
+        layout="stream"
         locale="en-US"
       />
     </Card>

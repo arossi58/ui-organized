@@ -1,7 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { BarChart } from "@ui-organized/react-charts";
-import { PROFIT, REGIONS, REVENUE, REVENUE_SERIES, USD } from "../chartData";
+import {
+  PROFIT,
+  REGIONS,
+  REVENUE,
+  REVENUE_SERIES,
+  SHARE,
+  SURVEY,
+  SURVEY_SERIES,
+  USD,
+} from "../chartData";
 
 const meta: Meta<typeof BarChart> = {
   title: "Components/Charts/Bar Chart",
@@ -16,7 +25,10 @@ const meta: Meta<typeof BarChart> = {
     },
   },
   argTypes: {
-    layout: { control: "inline-radio", options: ["grouped", "stacked"] },
+    layout: {
+      control: "inline-radio",
+      options: ["grouped", "stacked", "expanded", "diverging"],
+    },
     orientation: { control: "inline-radio", options: ["vertical", "horizontal"] },
   },
 };
@@ -38,6 +50,7 @@ export const Inspect: Story = {
     ],
     layout: "grouped",
     orientation: "vertical",
+    valueLabels: false,
     locale: "en-US",
   },
   render: (args) => (
@@ -112,6 +125,65 @@ export const Negative: Story = {
           { key: "ads", label: "Ads" },
         ]}
         layout="stacked"
+        locale="en-US"
+      />
+    </Card>
+  ),
+};
+
+/** Each bar's value at its end, in the axis labels' type, for when the exact amounts matter. */
+export const ValueLabels: Story = {
+  render: () => (
+    <Card padding="md" style={{ maxWidth: 720 }}>
+      <BarChart
+        label="Revenue by region"
+        description="Millions of US dollars"
+        data={REGIONS}
+        index="region"
+        series={[
+          { key: "q3", label: "Q3" },
+          { key: "q4", label: "Q4" },
+        ]}
+        valueLabels
+        locale="en-US"
+      />
+    </Card>
+  ),
+};
+
+/** Expanded bars stack each row to 100%, so the bars compare shares rather than totals. */
+export const Expanded: Story = {
+  render: () => (
+    <Card padding="md" style={{ maxWidth: 720 }}>
+      <BarChart
+        label="Revenue mix by month"
+        data={REVENUE}
+        index="month"
+        series={REVENUE_SERIES}
+        layout="expanded"
+        valueFormat={USD}
+        locale="en-US"
+      />
+    </Card>
+  ),
+};
+
+/**
+ * Answers on a scale, either side of zero: disagreement to the left, agreement
+ * to the right, and the neutral middle split across the line.
+ */
+export const Diverging: Story = {
+  render: () => (
+    <Card padding="md" style={{ maxWidth: 720 }}>
+      <BarChart
+        label="How teams rated the design system"
+        description="Share of respondents"
+        data={SURVEY}
+        index="question"
+        series={SURVEY_SERIES}
+        layout="diverging"
+        orientation="horizontal"
+        valueFormat={SHARE}
         locale="en-US"
       />
     </Card>

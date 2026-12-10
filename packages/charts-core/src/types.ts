@@ -103,7 +103,28 @@ export type ChartFrameKind = Exclude<ChartKind, "sparkline">;
 export type ChartLegendShape = "line" | "rect" | "point";
 export type ChartView = "chart" | "table";
 export type ChartCurve = "linear" | "monotone" | "step";
-export type ChartBarLayout = "grouped" | "stacked";
+/**
+ * How a bar chart's series share a row.
+ *
+ * - `grouped`: side by side, each from zero.
+ * - `stacked`: added into one bar; negative values stack down from zero.
+ * - `expanded`: stacked, and each bar scaled to 100%, so it reads as shares.
+ * - `diverging`: stacked either side of zero, for answers on a scale ("Strongly
+ *   disagree" to "Strongly agree"). The first half of the series go below zero
+ *   and the second half above, a middle one split across it, and each is
+ *   coloured from the diverging scale by its place.
+ */
+export type ChartBarLayout = "grouped" | "stacked" | "expanded" | "diverging";
+/**
+ * How an area chart's series share the plot.
+ *
+ * - `overlap`: each a light wash under its line, from zero; they overlap.
+ * - `stacked`: each a solid band on the one before, for parts of a total.
+ * - `expanded`: stacked, and each row scaled to 100%, for shares.
+ * - `stream`: stacked around a centre line that moves to keep the bands
+ *   flat, for how a mix changes; it has no value axis.
+ */
+export type ChartAreaLayout = "overlap" | "stacked" | "expanded" | "stream";
 export type ChartOrientation = "vertical" | "horizontal";
 export type ChartSparklineVariant = "line" | "area";
 

@@ -5,25 +5,27 @@ export const areaChartUsage: UsageGuide = {
   slug: "area-chart",
   codeName: "AreaChart",
   summary:
-    "A line chart with a light wash under each line, for volumes over time. The washes overlap rather than stack, so every series still reads from zero, and a table view holds the same numbers.",
+    "Volumes over time, as a light wash under each line or as solid bands stacked into a total. Overlapping washes let every series read from zero; stacked bands show the parts of a total, expanded to shares or flowing as a stream. A table view holds the same numbers.",
   useWhen: [
     "One volume changes over time, and the filled area helps the size of the change read at a glance.",
     "Two series are compared and their overlap is worth seeing.",
+    "Parts of a total change over time, and the total, the top edge of the stack, matters too.",
+    "How a mix shifts matters more than its size: expanded to 100%, or as a stream.",
   ],
   avoid: [
     {
-      text: "For more than two or three series, where overlapping washes mix into a muddy grey.",
+      text: "For more than two series that each need reading from zero, where overlapping washes mix into a muddy grey.",
       instead: ["line-chart"],
     },
     {
-      text: "For parts that add up to a whole, which a stacked bar chart shows directly.",
+      text: "For a few periods, where bars compare each one more directly.",
       instead: ["bar-chart"],
     },
   ],
   guidance: [
     {
-      do: "Fill under one or two series.",
-      dont: "Fill under many lines, so the washes blend and no series stands out.",
+      do: "Overlap one or two series, and stack more as solid bands.",
+      dont: "Overlap many washes, so they blend and no series stands out.",
       example: "series",
     },
     {

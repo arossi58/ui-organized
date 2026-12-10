@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T00:06:48.279Z",
+  "generatedAt": "2026-12-10T16:04:10.856Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -14,12 +14,12 @@
     "packages/react/src/components/AngleSlider/AngleSlider.types.ts::AngleSlider": "sha256:ef1fcefb10a0ea3f",
     "packages/react/src/components/AppShell/AppShell.types.ts::AppHeader": "sha256:198971d5fe03e80a",
     "packages/react/src/components/AppShell/AppShell.types.ts::AppShell": "sha256:7f9152a514815127",
-    "packages/react-charts/src/components/AreaChart/AreaChart.types.ts::AreaChart": "sha256:bc77a2a50176c7d7",
+    "packages/react-charts/src/components/AreaChart/AreaChart.types.ts::AreaChart": "sha256:a4a335036b0d7261",
     "packages/react/src/components/Attachment/Attachment.types.ts::Attachment": "sha256:b3d681e3d3ab6771",
     "packages/react/src/components/Avatar/Avatar.types.ts::Avatar": "sha256:e833306dff1f0246",
     "packages/react/src/components/AvatarGroup/AvatarGroup.types.ts::AvatarGroup": "sha256:f97ac24b509c3966",
     "packages/react/src/components/AvatarLabel/AvatarLabel.types.ts::AvatarLabel": "sha256:a19a50ab3cf8d601",
-    "packages/react-charts/src/components/BarChart/BarChart.types.ts::BarChart": "sha256:127a52ebdc5cacac",
+    "packages/react-charts/src/components/BarChart/BarChart.types.ts::BarChart": "sha256:5d468b0ced3898fa",
     "packages/react/src/components/Breadcrumb/Breadcrumb.types.ts::Breadcrumb": "sha256:9ec3fcb8186f9831",
     "packages/react/src/components/Message/Message.types.ts::Bubble": "sha256:df6f5269b4986c53",
     "packages/react/src/components/Button/Button.types.ts::Button": "sha256:f004b79877fd0a17",
@@ -706,6 +706,12 @@
         "description": "What the chart shows, as a short name (\"Revenue by month\")."
       },
       {
+        "name": "layout",
+        "type": "ChartAreaLayout",
+        "required": false,
+        "description": "How series share the plot: `overlap` (the default) a light wash under each line, from zero; `stacked` solid bands, one on another, for parts of a total; `expanded` stacked to 100%, for shares; `stream` stacked around a moving centre line, for how a mix changes, with no value axis."
+      },
+      {
         "name": "legend",
         "type": "boolean | \"auto\"",
         "required": false,
@@ -1127,7 +1133,7 @@
         "name": "layout",
         "type": "ChartBarLayout",
         "required": false,
-        "description": "`grouped` (the default) puts series side by side; `stacked` adds them into one bar."
+        "description": "How series share a row: `grouped` (the default) side by side; `stacked` added into one bar; `expanded` stacked to 100%, for shares; `diverging` either side of zero, for answers on a scale, the first half of the series below and the rest above, coloured from the diverging scale."
       },
       {
         "name": "legend",
@@ -1204,6 +1210,12 @@
         "type": "ChartValueFormat",
         "required": false,
         "description": "How values are written: Intl number options, or a function."
+      },
+      {
+        "name": "valueLabels",
+        "type": "boolean",
+        "required": false,
+        "description": "Name each bar's value at its end; stacked, each stack's total."
       },
       {
         "name": "view",

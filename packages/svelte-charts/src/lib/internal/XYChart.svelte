@@ -4,6 +4,7 @@
     CHART_HEIGHT,
     xyChartModel,
     xyRenderer,
+    type ChartAreaLayout,
     type ChartBarLayout,
     type ChartCurve,
     type ChartOrientation,
@@ -15,8 +16,9 @@
   interface Props extends XYChartProps {
     kind: XYChartSpec["kind"];
     curve?: ChartCurve;
-    layout?: ChartBarLayout;
+    layout?: ChartBarLayout | ChartAreaLayout;
     orientation?: ChartOrientation;
+    valueLabels?: boolean;
   }
 
   let {
@@ -34,6 +36,7 @@
     curve,
     layout,
     orientation,
+    valueLabels,
     legend = "auto",
     valueFormat,
     locale,
@@ -55,6 +58,7 @@
     curve,
     layout,
     orientation,
+    valueLabels,
     legend,
     valueFormat,
     locale,

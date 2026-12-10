@@ -4,6 +4,7 @@ import { computed } from "vue";
 import {
   xyChartModel,
   xyRenderer,
+  type ChartAreaLayout,
   type ChartBarLayout,
   type ChartCurve,
   type ChartOrientation,
@@ -18,8 +19,9 @@ import { XY_DEFAULTS } from "./defaults.js";
 interface Props extends XYChartProps {
   kind: XYChartSpec["kind"];
   curve?: ChartCurve;
-  layout?: ChartBarLayout;
+  layout?: ChartBarLayout | ChartAreaLayout;
   orientation?: ChartOrientation;
+  valueLabels?: boolean;
 }
 const props = withDefaults(defineProps<Props>(), XY_DEFAULTS);
 const emit = defineEmits<{
@@ -41,6 +43,7 @@ const input = computed<XYChartInput>(() => ({
   curve: props.curve,
   layout: props.layout,
   orientation: props.orientation,
+  valueLabels: props.valueLabels,
   legend: props.legend,
   valueFormat: props.valueFormat,
   locale: props.locale,

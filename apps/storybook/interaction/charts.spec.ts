@@ -364,6 +364,127 @@ storyTest(
   },
 );
 
+/**
+ * Each mark's own geometry (getBBox) in viewport pixels, for comparing where
+ * marks sit. Not getBoundingClientRect: Firefox's is looser on an SVG path,
+ * and reaches past a rounded bar's end by its corner radius.
+ */
+const boxes = (page: Page, selector: string) =>
+  page.locator(selector).evaluateAll((els) =>
+    els.map((el) => {
+      const shape = el as SVGGraphicsElement;
+      const box = shape.getBBox();
+      const matrix = shape.getScreenCTM()!;
+      const a = new DOMPoint(box.x, box.y).matrixTransform(matrix);
+      const b = new DOMPoint(box.x + box.width, box.y + box.height).matrixTransform(matrix);
+      return {
+        left: Math.min(a.x, b.x),
+        right: Math.max(a.x, b.x),
+        top: Math.min(a.y, b.y),
+        bottom: Math.max(a.y, b.y),
+      };
+    }),
+  );
+
+storyTest(
+  "components-charts-bar-chart--stacked",
+  "reads the hovered segment's own row",
+  async (page) => {
+    await expect(page.locator(BARS)).toHaveCount(24);
+    // Unovis binds a stacked bar to a record holding its row, not the row; read
+    // as the row, the title was empty and the value "–".
+    const point = await pointInside(page, BARS, 0);
+    await page.mouse.move(point.x, point.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout.locator(".chart-readout__title")).toHaveText(/^[A-Z][a-z]{2}$/);
+    await expect(readout.locator(".chart-readout__value")).toHaveText(/^\$\d{1,3}(,\d{3})*$/);
+  },
+);
+
+storyTest(
+  "components-charts-bar-chart--diverging",
+  "puts disagreement left of 0, agreement right, and the middle across it",
+  async (page) => {
+    await expect(page.locator(BARS)).toHaveCount(20);
+    const of = (key: string) => boxes(page, `${BARS}[unovis-series-key="${key}"]`);
+    const [sd, d, n, a, sa] = await Promise.all(["sd", "d", "n", "a", "sa"].map(of));
+    const leftSide = [...sd!, ...d!];
+    const rightSide = [...a!, ...sa!];
+    const zero = Math.max(...leftSide.map((b) => b.right));
+    // Every disagreeing bar ends where every agreeing one starts: at 0.
+    expect(Math.min(...rightSide.map((b) => b.left))).toBeGreaterThanOrEqual(zero - 1);
+    for (const bar of n!) {
+      expect(bar.left).toBeLessThan(zero);
+      expect(bar.right).toBeGreaterThan(zero);
+    }
+    // And the axis counts away from 0 both ways.
+    const ticks = await page
+      .locator('.chart__plot [class*="-tick"] text')
+      .evaluateAll((texts) => texts.map((t) => t.textContent).filter(Boolean));
+    expect(ticks.filter((t) => t!.includes("%"))).toEqual(["100%", "50%", "0%", "50%", "100%"]);
+  },
+);
+
+storyTest(
+  "components-charts-bar-chart--value-labels",
+  "names each bar's value past its end, clear of every bar",
+  async (page) => {
+    await expect(page.locator(BARS)).toHaveCount(8);
+    const labels = page.locator(".chart__value-label");
+    await expect(labels).toHaveCount(8);
+    const texts = await labels.allTextContents();
+    expect(texts.map(Number).sort((x, y) => x - y)).toEqual([12, 15, 28, 35, 36, 38, 42, 51]);
+    const bars = await boxes(page, BARS);
+    for (const label of await boxes(page, ".chart__value-label")) {
+      for (const bar of bars) {
+        const overlaps =
+          label.left < bar.right - 0.5 &&
+          label.right > bar.left + 0.5 &&
+          label.top < bar.bottom - 0.5 &&
+          label.bottom > bar.top + 0.5;
+        expect(overlaps).toBe(false);
+      }
+    }
+  },
+);
+
+storyTest(
+  "components-charts-area-chart--expanded",
+  "fills solid bands and reads each value with its share",
+  async (page) => {
+    const bands = page.locator(".chart__solid-area path");
+    await expect(bands).toHaveCount(4);
+    const paint = await bands
+      .first()
+      .evaluate((p) => [getComputedStyle(p).fillOpacity, getComputedStyle(p).strokeWidth]);
+    expect(paint).toEqual(["1", "2px"]);
+    const box = (await plot(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout.locator(".chart-readout__value")).toHaveText(
+      Array(4).fill(/^\d{1,3}(,\d{3})* \(\d{1,3}%\)$/),
+    );
+  },
+);
+
+storyTest(
+  "components-charts-area-chart--stream",
+  "has no value axis, and reads its values from the readout",
+  async (page) => {
+    await expect(page.locator(".chart__solid-area path")).toHaveCount(4);
+    const ticks = await page
+      .locator('.chart__plot [class*="-tick"] text')
+      .evaluateAll((texts) => texts.map((t) => t.textContent).filter(Boolean));
+    expect(ticks.length).toBeGreaterThan(0);
+    for (const tick of ticks) expect(tick).toMatch(/^[A-Z][a-z]{2}$/);
+    const box = (await plot(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page.locator(".chart-readout__row")).toHaveCount(4);
+  },
+);
+
 storyTest(
   "components-data-display-stat--with-sparkline",
   "names the sparkline with its trend",

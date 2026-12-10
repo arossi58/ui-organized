@@ -1,4 +1,4 @@
-<!-- Amounts compared across categories, grouped or stacked, vertical or horizontal. React's BarChart renders the same markup. -->
+<!-- Amounts compared across categories: grouped, stacked, expanded or diverging, vertical or horizontal. React's BarChart renders the same markup. -->
 <script lang="ts">
   import XYChart from "../../internal/XYChart.svelte";
   import type { BarChartProps } from "../../types.js";

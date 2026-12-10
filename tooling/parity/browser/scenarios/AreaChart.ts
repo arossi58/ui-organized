@@ -12,18 +12,29 @@ import { MONTHS, SERIES } from "../../src/fixtures/chartFixture.js";
  * plot out.
  */
 
+const XY = {
+  label: "Revenue by month",
+  data: MONTHS,
+  index: "month",
+  series: SERIES.slice(0, 2),
+  locale: "en-US",
+};
+const DRAWN = { do: "wait", target: '.chart__plot [class*="-area-component"] path' } as const;
+
 const scenarios: BrowserScenario[] = [
+  { component: "AreaChart", name: "drawn", props: XY, steps: [DRAWN], regions: ["#mount"] },
   {
     component: "AreaChart",
-    name: "drawn",
-    props: {
-      label: "Revenue by month",
-      data: MONTHS,
-      index: "month",
-      series: SERIES.slice(0, 2),
-      locale: "en-US",
-    },
-    steps: [{ do: "wait", target: '.chart__plot [class*="-area-component"] path' }],
+    name: "stacked, drawn",
+    props: { ...XY, series: SERIES, layout: "stacked" },
+    steps: [DRAWN],
+    regions: ["#mount"],
+  },
+  {
+    component: "AreaChart",
+    name: "stream, drawn",
+    props: { ...XY, series: SERIES, layout: "stream" },
+    steps: [DRAWN],
     regions: ["#mount"],
   },
 ];

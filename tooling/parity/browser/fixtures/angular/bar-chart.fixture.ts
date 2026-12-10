@@ -41,6 +41,7 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [references]="p['references']"
       [layout]="p['layout']"
       [orientation]="p['orientation']"
+      [valueLabels]="p['valueLabels']"
     ></figure>
   `,
 })

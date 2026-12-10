@@ -183,6 +183,19 @@ export function niceValueDomain(
     min = Math.min(min, 0);
     max = Math.max(max, 0);
   }
+  return niceDomain(min, max, fixed);
+}
+
+/**
+ * `min` to `max` widened to whole steps of the value axis' ticks, as
+ * `niceValueDomain` widens the data's extent. An end in `fixed` is kept
+ * exactly; null when the span is empty.
+ */
+export function niceDomain(
+  min: number,
+  max: number,
+  fixed: readonly [number | undefined, number | undefined] = [undefined, undefined],
+): [number, number] | null {
   let start = fixed[0] ?? min;
   let stop = fixed[1] ?? max;
   if (!(stop > start)) return null;

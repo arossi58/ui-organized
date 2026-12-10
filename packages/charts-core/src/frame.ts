@@ -81,6 +81,8 @@ export const CHART_CLASS = {
   mutedMark: "chart__mark--muted",
   /** On each reference line drawn in the plot; set by charts-core. */
   reference: "chart__reference",
+  /** On a stacked, expanded or stream area chart's bands, which are solid, with a gap between; set by charts-core. */
+  solidArea: "chart__solid-area",
   status: "chart__status",
   tableWrap: "chart__table-wrap",
   table: "chart__table",

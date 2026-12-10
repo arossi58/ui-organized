@@ -164,6 +164,31 @@
   stroke-opacity: 0.35;
 }
 
+/* Stacked area bands are solid, with a 2px gap in the surface colour between
+   them, as stacked bars have (CHART_CLASS.solidArea). */
+.chart__solid-area {
+  --vis-area-stroke-color: var(--chart-surface);
+  --vis-area-stroke-width: 2px;
+  --vis-area-stroke-opacity: 1;
+  --vis-area-hover-stroke-width: 2px;
+}
+
+/* A bar's value at its end, in the axis labels' type and a text colour,
+   never the series'. A halo in the surface colour breaks a gridline or a
+   reference line under it. */
+.chart__value-label {
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body-emphasis);
+  font-variant-numeric: tabular-nums;
+  fill: var(--color-content-secondary);
+  paint-order: stroke;
+  stroke: var(--chart-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
 /* References lie over the marks, so they let the pointer through to them. */
 .chart__reference {
   pointer-events: none;

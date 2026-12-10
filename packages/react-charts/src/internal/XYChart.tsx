@@ -2,6 +2,7 @@ import {
   CHART_HEIGHT,
   xyChartModel,
   xyRenderer,
+  type ChartAreaLayout,
   type ChartBarLayout,
   type ChartCurve,
   type ChartOrientation,
@@ -13,8 +14,9 @@ import { Chart } from "./Chart.js";
 export interface XYChartInternalProps extends XYChartProps {
   kind: XYChartSpec["kind"];
   curve?: ChartCurve;
-  layout?: ChartBarLayout;
+  layout?: ChartBarLayout | ChartAreaLayout;
   orientation?: ChartOrientation;
+  valueLabels?: boolean;
 }
 
 /** Line, area and bar share everything but the marks; this is that everything. */
@@ -31,6 +33,7 @@ export function XYChart({
   curve,
   layout,
   orientation,
+  valueLabels,
   legend = "auto",
   valueFormat,
   locale,
@@ -57,6 +60,7 @@ export function XYChart({
         curve,
         layout,
         orientation,
+        valueLabels,
         legend,
         valueFormat,
         locale,

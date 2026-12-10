@@ -40,6 +40,7 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [grid]="p['grid']"
       [references]="p['references']"
       [curve]="p['curve']"
+      [layout]="p['layout']"
     ></figure>
   `,
 })

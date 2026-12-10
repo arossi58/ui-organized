@@ -1,5 +1,5 @@
 import { BarChart } from "@ui-organized/react-charts";
-import { PLANS, QUARTERS } from "./chartSamples";
+import { PLANS, QUARTERS, WEEKS } from "./chartSamples";
 import type { UsageExampleSet } from "./types";
 
 const REGIONS = [
@@ -61,6 +61,34 @@ export const barChartExamples: UsageExampleSet = {
         data={REGIONS}
         index="region"
         series={[{ key: "seats", label: "Seats" }]}
+        height={160}
+        locale="en-US"
+      />
+    ),
+  },
+
+  labels: {
+    layout: "padded",
+    Do: () => (
+      <BarChart
+        label="Seats by region"
+        data={REGIONS}
+        index="region"
+        series={[{ key: "seats", label: "Seats" }]}
+        orientation="horizontal"
+        valueLabels
+        height={160}
+        locale="en-US"
+      />
+    ),
+    // Twelve thin columns: the labels crowd, and some are left out.
+    Dont: () => (
+      <BarChart
+        label="Weekly visits"
+        data={WEEKS}
+        index="week"
+        series={[{ key: "visits", label: "Visits" }]}
+        valueLabels
         height={160}
         locale="en-US"
       />

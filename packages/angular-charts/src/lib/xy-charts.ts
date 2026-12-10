@@ -3,6 +3,7 @@ import { UioEmptyState, UioSkeleton } from "@ui-organized/angular";
 import {
   xyChartModel,
   xyRenderer,
+  type ChartAreaLayout,
   type ChartBarLayout,
   type ChartCurve,
   type ChartDatum,
@@ -38,7 +39,10 @@ export abstract class UioXYChart extends UioChartBase {
   readonly references = input<readonly ChartReference[] | undefined>(undefined);
 
   protected abstract override readonly kind: XYChartSpec["kind"];
-  protected abstract readonly marks: () => Pick<XYChartSpec, "curve" | "layout" | "orientation">;
+  protected abstract readonly marks: () => Pick<
+    XYChartSpec,
+    "curve" | "layout" | "orientation" | "valueLabels"
+  >;
   protected readonly renderer = xyRenderer;
 
   protected readonly model = computed(() =>
@@ -82,7 +86,7 @@ export class UioLineChart extends UioXYChart {
   protected readonly marks = () => ({ curve: this.curve() });
 }
 
-/** A line chart with a light wash under each line; the washes overlap rather than stack. `<figure uioAreaChart …>`. */
+/** A line chart with a light wash under each line, or stacked bands of solid colour. `<figure uioAreaChart …>`. */
 @Component({
   selector: "figure[uioAreaChart]",
   standalone: true,
@@ -93,10 +97,17 @@ export class UioLineChart extends UioXYChart {
 export class UioAreaChart extends UioXYChart {
   protected readonly kind = "area" as const;
   readonly curve = input<ChartCurve | undefined>(undefined);
-  protected readonly marks = () => ({ curve: this.curve() });
+  /**
+   * How series share the plot: `overlap` (the default) a light wash under each
+   * line, from zero; `stacked` solid bands, one on another, for parts of a
+   * total; `expanded` stacked to 100%, for shares; `stream` stacked around a
+   * moving centre line, for how a mix changes, with no value axis.
+   */
+  readonly layout = input<ChartAreaLayout | undefined>(undefined);
+  protected readonly marks = () => ({ curve: this.curve(), layout: this.layout() });
 }
 
-/** Amounts compared across categories, grouped or stacked, vertical or horizontal. `<figure uioBarChart …>`. */
+/** Amounts compared across categories: grouped, stacked, expanded or diverging, vertical or horizontal. `<figure uioBarChart …>`. */
 @Component({
   selector: "figure[uioBarChart]",
   standalone: true,
@@ -106,7 +117,23 @@ export class UioAreaChart extends UioXYChart {
 })
 export class UioBarChart extends UioXYChart {
   protected readonly kind = "bar" as const;
+  /**
+   * How series share a row: `grouped` (the default) side by side; `stacked`
+   * added into one bar; `expanded` stacked to 100%, for shares; `diverging`
+   * either side of zero, for answers on a scale, the first half of the series
+   * below and the rest above, coloured from the diverging scale.
+   */
   readonly layout = input<ChartBarLayout | undefined>(undefined);
   readonly orientation = input<ChartOrientation | undefined>(undefined);
-  protected readonly marks = () => ({ layout: this.layout(), orientation: this.orientation() });
+  /**
+   * Name each bar's value at its end; stacked, each stack's total. Labels that
+   * would overlap are left out; the readout and table have every value. Not on
+   * the `expanded` or `diverging` layouts.
+   */
+  readonly valueLabels = input<boolean | undefined>(undefined);
+  protected readonly marks = () => ({
+    layout: this.layout(),
+    orientation: this.orientation(),
+    valueLabels: this.valueLabels(),
+  });
 }
