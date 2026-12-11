@@ -6,6 +6,7 @@ import { Stat } from "@ui-organized/react";
 import {
   AreaChart,
   BarChart,
+  ComposedChart,
   DonutChart,
   DotChart,
   LineChart,
@@ -34,6 +35,12 @@ const REFERENCES = [
   { label: "Target", value: 200 },
   { label: "Normal costs", from: 80, to: 100 },
   { label: "Launch", axis: "index", value: "Apr" },
+];
+/** Revenue in bars, costs as a line, refunds against a second axis. */
+const COMPOSED_SERIES = [
+  { key: "revenue", label: "Revenue", type: "bar" },
+  { key: "costs", label: "Costs", type: "line" },
+  { key: "refunds", label: "Refunds", type: "line", axis: "secondary" },
 ];
 const CHANNELS = [
   { channel: "Search", visits: 52 },
@@ -107,6 +114,13 @@ createRoot(document.getElementById("root")).render(
       index="store"
       series={STORE_SERIES}
       variant="dumbbell"
+      locale="en-US"
+    />
+    <ComposedChart
+      label="Revenue, costs and refunds"
+      data={MONTHS}
+      index="month"
+      series={COMPOSED_SERIES}
       locale="en-US"
     />
     <Stat

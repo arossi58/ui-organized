@@ -17,6 +17,7 @@ import { installChartTestDom } from "@ui-organized/charts-core/testing";
 import {
   UioBarChart,
   UioDonutChart,
+  UioComposedChart,
   UioDotChart,
   UioLineChart,
   UioScatterChart,
@@ -48,6 +49,7 @@ const CHANNELS = [
     UioBarChart,
     UioDonutChart,
     UioDotChart,
+    UioComposedChart,
     UioScatterChart,
     UioSparkline,
   ],
@@ -100,12 +102,25 @@ const CHANNELS = [
       variant="dumbbell"
       locale="en-US"
     ></figure>
+    <figure
+      uioComposedChart
+      id="composed"
+      label="Revenue and refunds"
+      [data]="data"
+      index="month"
+      [series]="composedSeries"
+      locale="en-US"
+    ></figure>
     <div uioSparkline label="Revenue" [data]="data" value="revenue" locale="en-US"></div>
   `,
 })
 class Host {
   data = DATA;
   series = SERIES;
+  composedSeries = [
+    { key: "revenue", label: "Revenue", type: "bar" as const },
+    { key: "refunds", label: "Refunds", type: "line" as const, axis: "secondary" as const },
+  ];
   channels = CHANNELS;
   hidden = signal<readonly string[] | undefined>(undefined);
   view = signal<"chart" | "table" | undefined>(undefined);
@@ -146,6 +161,11 @@ describe("angular charts", () => {
     ).toEqual(["Jan", "Feb", "Mar"]);
     expect(root.querySelectorAll("#dot .chart__dot-row")).toHaveLength(3);
     expect(root.querySelectorAll("#dot .chart__dot-connector")).toHaveLength(3);
+    expect(root.querySelectorAll('#composed [class*="-barGroup"]')).toHaveLength(3);
+    expect(root.querySelector("#composed .chart__axis-right")).not.toBeNull();
+    expect(
+      [...root.querySelectorAll("#composed .chart__legend-item")].map((b) => b.textContent?.trim()),
+    ).toEqual(["Revenue", "Refunds (right axis)"]);
     expect(root.querySelector(".sparkline")!.getAttribute("aria-label")).toBe(
       "Revenue, rising from 1,200 to 1,310 over 3 points",
     );

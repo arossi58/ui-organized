@@ -77,6 +77,14 @@
   border-radius: 50%;
 }
 
+/* An entry's baseline is its key's bottom edge, the key being its first item
+   and having no text, so a square and a line put their names at different
+   heights. Where a legend mixes them (a composed chart's bars and lines),
+   each entry takes its name's baseline instead, and the names line up. */
+.chart__legend:has(.chart__key--line):has(.chart__key:not(.chart__key--line)) .chart__legend-label {
+  align-self: baseline;
+}
+
 /* Hidden: the key becomes an outline and the name is struck through, so the
    state reads without colour. */
 .chart__legend-item[aria-pressed="false"] .chart__key {

@@ -77,3 +77,10 @@ export const STORE_SERIES = [
   { key: "last", label: "Last year" },
   { key: "now", label: "This year" },
 ];
+
+/** The months as a composed chart: revenue in bars, costs as a line, refunds against a right axis. */
+export const COMPOSED_SERIES = [
+  { key: "revenue", label: "Revenue", type: "bar" },
+  { key: "costs", label: "Costs", type: "line" },
+  { key: "refunds", label: "Refunds", type: "line", axis: "secondary" },
+];

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Stat } from "@ui-organized/vue";
-import { AreaChart, BarChart, DonutChart, DotChart, LineChart, ScatterChart, Sparkline } from "@ui-organized/vue-charts";
+import { AreaChart, BarChart, ComposedChart, DonutChart, DotChart, LineChart, ScatterChart, Sparkline } from "@ui-organized/vue-charts";
 
 const MONTHS = [
   { month: "Jan", revenue: 120, costs: 80, refunds: 9 },
@@ -41,6 +41,11 @@ const STORE_SERIES = [
   { key: "last", label: "Last year" },
   { key: "now", label: "This year" },
 ];
+const COMPOSED_SERIES = [
+  { key: "revenue", label: "Revenue", type: "bar" },
+  { key: "costs", label: "Costs", type: "line" },
+  { key: "refunds", label: "Refunds", type: "line", axis: "secondary" },
+] as const;
 </script>
 
 <template>
@@ -51,6 +56,7 @@ const STORE_SERIES = [
     <DonutChart label="Visits by channel" :data="CHANNELS" index="channel" value="visits" locale="en-US" />
     <ScatterChart label="Revenue against ad spend" :data="CAMPAIGNS" x="spend" y="revenue" size="orders" group="channel" index="campaign" x-label="Ad spend" y-label="Revenue" locale="en-US" />
     <DotChart label="Scores by store" :data="STORES" index="store" :series="STORE_SERIES" variant="dumbbell" locale="en-US" />
+    <ComposedChart label="Revenue, costs and refunds" :data="MONTHS" index="month" :series="COMPOSED_SERIES" locale="en-US" />
     <Stat label="Revenue" value="$190K">
       <template #chart><Sparkline label="Revenue, last 6 months" :data="MONTHS" value="revenue" locale="en-US" /></template>
     </Stat>

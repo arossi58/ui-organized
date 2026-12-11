@@ -3,6 +3,7 @@ import { UioStat, UioStatChart } from "@ui-organized/angular";
 import {
   UioAreaChart,
   UioBarChart,
+  UioComposedChart,
   UioDonutChart,
   UioDotChart,
   UioLineChart,
@@ -20,6 +21,7 @@ import {
     UioDonutChart,
     UioScatterChart,
     UioDotChart,
+    UioComposedChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -82,6 +84,14 @@ import {
         variant="dumbbell"
         locale="en-US"
       ></figure>
+      <figure
+        uioComposedChart
+        label="Revenue, costs and refunds"
+        [data]="months"
+        index="month"
+        [series]="composedSeries"
+        locale="en-US"
+      ></figure>
       <div uioStat label="Revenue" value="$190K">
         <div uioStatChart>
           <div
@@ -136,4 +146,9 @@ export class AllCharts {
     { key: "last", label: "Last year" },
     { key: "now", label: "This year" },
   ];
+  protected readonly composedSeries = [
+    { key: "revenue", label: "Revenue", type: "bar" },
+    { key: "costs", label: "Costs", type: "line" },
+    { key: "refunds", label: "Refunds", type: "line", axis: "secondary" },
+  ] as const;
 }

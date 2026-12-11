@@ -211,3 +211,20 @@ export const PRODUCTS = [
   { product: "Trellis set", units: 87 },
   { product: "Gift card", units: 54 },
 ];
+
+/** Store sessions a month, and the share of them that ordered: a count and a rate, for a composed chart's two axes. */
+export const SESSIONS = MONTHS.map((month, i) => ({
+  month,
+  sessions: Math.round(42_000 + i * 1_800 + Math.sin(i / 1.6) * 5_000),
+  conversion: Math.round((0.026 + Math.cos(i / 2.1) * 0.006 + i * 0.0004) * 10_000) / 10_000,
+}));
+
+/** Subscription revenue a month, with its average over the three months to then. */
+export const SUBSCRIPTIONS = REVENUE.map((row, i) => {
+  const last = REVENUE.slice(Math.max(0, i - 2), i + 1);
+  return {
+    month: row.month,
+    subscriptions: row.subscriptions,
+    average: Math.round(last.reduce((n, r) => n + r.subscriptions, 0) / last.length),
+  };
+});

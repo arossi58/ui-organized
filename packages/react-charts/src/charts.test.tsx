@@ -5,7 +5,15 @@ import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { installChartTestDom } from "@ui-organized/charts-core/testing";
-import { BarChart, DonutChart, DotChart, LineChart, ScatterChart, Sparkline } from "./index.js";
+import {
+  BarChart,
+  ComposedChart,
+  DonutChart,
+  DotChart,
+  LineChart,
+  ScatterChart,
+  Sparkline,
+} from "./index.js";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 beforeAll(() => installChartTestDom(window));
@@ -256,6 +264,40 @@ describe("DotChart", () => {
         k.classList.contains("chart__key--point"),
       ),
     ).toEqual([true, true]);
+    const rows = [...host.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows[0]).toEqual(["Jan", "1,200", "80"]);
+  });
+});
+
+describe("ComposedChart", () => {
+  it("draws bars on the left axis and a line on the right, keyed as drawn, and tables each row", async () => {
+    await render(
+      <ComposedChart
+        label="Revenue and refunds"
+        data={DATA}
+        index="month"
+        series={[
+          { key: "revenue", label: "Revenue", type: "bar" },
+          { key: "refunds", label: "Refunds", type: "line", axis: "secondary" },
+        ]}
+        locale="en-US"
+      />,
+    );
+    expect(host.querySelector("figure")?.classList.contains("chart--composed")).toBe(true);
+    expect(host.querySelectorAll('[class*="-barGroup"]')).toHaveLength(3);
+    expect(host.querySelectorAll('path[class*="linePath"]')).toHaveLength(1);
+    expect(host.querySelector(".chart__axis-right")).not.toBeNull();
+    expect(
+      [...host.querySelectorAll(".chart__key")].map((k) =>
+        k.classList.contains("chart__key--rect") ? "rect" : "line",
+      ),
+    ).toEqual(["rect", "line"]);
+    expect([...host.querySelectorAll(".chart__legend-item")].map((b) => b.textContent)).toEqual([
+      "Revenue",
+      "Refunds (right axis)",
+    ]);
     const rows = [...host.querySelectorAll(".chart__table tbody tr")].map((tr) =>
       [...tr.children].map((c) => c.textContent),
     );

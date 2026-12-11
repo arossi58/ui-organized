@@ -107,6 +107,31 @@ const DOT = {
   ],
 };
 
+/** Bars and a line on the left axis, refunds against a second axis on the right. */
+const COMPOSED = {
+  label: "Revenue, costs and refunds",
+  checks: [
+    FOCUS,
+    { name: "its legend lists its series", selector: ".chart__legend-item", count: 3 },
+    { name: "its table has a row per month", selector: ".chart__table tbody tr", count: 6 },
+    {
+      name: "Unovis drew a bar per month",
+      selector: '.chart__plot [class*="-barGroup"]',
+      count: 6,
+    },
+    {
+      name: "and a line per line series",
+      selector: '.chart__plot path[class*="-linePath"]',
+      count: 2,
+    },
+    {
+      name: "with a second axis on the right",
+      selector: ".chart__plot .chart__axis-right",
+      count: 1,
+    },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -117,5 +142,5 @@ const SPARKLINE = {
 
 export const EXPECT = {
   core: { figures: [LINE, BAR, DONUT], images: [SPARKLINE] },
-  all: { figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT], images: [SPARKLINE] },
+  all: { figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED], images: [SPARKLINE] },
 };

@@ -24,6 +24,9 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  * - A dot chart reads the row nearest the pointer and sets back the others; a
  *   lollipop's stems start on the axis line, and a dumbbell's bar runs from a
  *   row's least value to its most.
+ * - A composed chart's right axis labels the left axis' gridlines, a value on
+ *   it is drawn where its label says, and the readout writes each series in
+ *   its own units; a reference's label sits in the gutter, clear of the marks.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -1048,5 +1051,98 @@ storyTest(
       expect(row.from).toBeCloseTo(row.least, 1);
       expect(row.to).toBeCloseTo(row.most, 1);
     }
+  },
+);
+
+const RIGHT_TICKS = ".chart__axis-right g.tick";
+
+/** Each tick of an axis' group, by its label: its y in the viewport. */
+const tickYs = (page: Page, selector: string) =>
+  page.locator(selector).evaluateAll((ticks) =>
+    Object.fromEntries(
+      ticks.map((t) => {
+        const box = t.getBoundingClientRect();
+        return [t.textContent ?? "", Math.round((box.y + box.height / 2) * 10) / 10];
+      }),
+    ),
+  );
+
+storyTest(
+  "components-charts-composed-chart--default",
+  "labels the left axis' gridlines on the right, and draws a rate where its label says",
+  async (page) => {
+    await expect(page.locator('[class*="-barGroup"]')).toHaveCount(12);
+    await expect(page.locator(RIGHT_TICKS)).toHaveCount(8);
+    // Every right label sits on a left gridline: the two axes share one set.
+    const right = Object.values(await tickYs(page, RIGHT_TICKS));
+    const left = Object.values(
+      await tickYs(page, '.chart__plot [class*="axis-component"]:not(.chart__axis-right) g.tick'),
+    ).filter((y) => y < Math.max(...right) + 2);
+    for (const y of right) expect(left.some((l) => Math.abs(l - y) <= 1)).toBe(true);
+
+    // January's rate is 3.2%: its line starts on the 3.2% gridline.
+    const at = (await tickYs(page, RIGHT_TICKS))["3.2%"]!;
+    const start = await page.locator('.chart__plot path[class*="linePath"]').evaluate((path) => {
+      const p = (path as SVGPathElement).getPointAtLength(0);
+      return new DOMPoint(p.x, p.y).matrixTransform((path as SVGPathElement).getScreenCTM()!).y;
+    });
+    expect(Math.abs(start - at)).toBeLessThanOrEqual(1.5);
+
+    await expect(page.locator(".chart__legend-item").nth(1)).toHaveText(
+      "Conversion rate (right axis)",
+    );
+  },
+);
+
+storyTest(
+  "components-charts-composed-chart--default",
+  "reads every series at the pointer in its own units, pins it, and steps from the keyboard",
+  async (page) => {
+    await expect(page.locator('[class*="-barGroup"]')).toHaveCount(12);
+    const bars = page.locator('[class*="-barGroup"]');
+    const may = (await bars.nth(4).boundingBox())!;
+    await page.mouse.move(may.x + may.width / 2, may.y + may.height / 2);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("May");
+    await expect(readout).toContainText("52,192");
+    await expect(readout).toContainText("2.6%");
+    await page.mouse.click(may.x + may.width / 2, may.y + may.height / 2);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    const box = (await plot(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height + 60);
+    await expect(readout).toContainText("May");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("Jan. Sessions: 42,000, Conversion rate: 3.2%");
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Dec. Sessions: 64,589, Conversion rate: 3.3%");
+    await page.keyboard.press("Escape");
+
+    await page.locator('.chart__legend-item[data-series="conversion"]').hover();
+    await expect
+      .poll(() =>
+        page.locator('.chart__plot [class*="-bar"][unovis-series-key].chart__mark--muted').count(),
+      )
+      .toBe(12);
+  },
+);
+
+storyTest(
+  "components-charts-composed-chart--one-axis",
+  "names a reference in the gutter beside the plot, clear of the bars",
+  async (page) => {
+    await expect(page.locator('[class*="-barGroup"]')).toHaveCount(12);
+    await expect(page.locator(".chart__axis-right")).toHaveCount(0);
+    const label = (await page
+      .locator(".chart__reference text")
+      .filter({ hasText: "Target" })
+      .boundingBox())!;
+    const last = (await page.locator('[class*="-barGroup"]').last().boundingBox())!;
+    expect(label.x).toBeGreaterThanOrEqual(last.x + last.width);
   },
 );

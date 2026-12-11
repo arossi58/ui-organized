@@ -244,6 +244,7 @@ export const ANGULAR_COMPONENTS = new Set([
   "DonutChart",
   "ScatterChart",
   "DotChart",
+  "ComposedChart",
   "Sparkline",
   "Item",
   "ItemGroup",

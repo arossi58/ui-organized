@@ -4,6 +4,8 @@ import type {
   ChartAreaLayout,
   ChartBarLayout,
   ChartColor,
+  ChartComposedMark,
+  ChartComposedSeries,
   ChartCurve,
   ChartDatum,
   ChartDonutAngle,
@@ -185,6 +187,24 @@ export interface DotChartProps extends XYChartProps {
   orientation?: ChartOrientation;
 }
 
+export interface ComposedChartProps extends Omit<XYChartProps, "series"> {
+  /**
+   * The series to plot, in colour and legend order. Each says how it is drawn
+   * (`type`: `bar`, `line` or `area`) and, with `axis: "secondary"`, that it is
+   * read against a second value axis on the right, for values in other units.
+   */
+  series: readonly ChartComposedSeries[];
+  /** How a line or an area's edge joins its points: `monotone` (the default), `linear` or `step`. */
+  curve?: ChartCurve;
+  /** How the right axis, and the readout and the table for its series, write values. */
+  secondaryValueFormat?: ChartValueFormat;
+  /**
+   * How the legend marks a series read against the right axis, after its
+   * name: "Conversion rate (right axis)". Default `"right axis"`.
+   */
+  secondaryAxisLabel?: string;
+}
+
 export interface ScatterChartProps extends ChartFrameProps {
   data: readonly ChartDatum[];
   /** The field placing each point across: a number, or a `Date`. */
@@ -245,6 +265,8 @@ export interface SparklineProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
 
 export type {
   ChartColor,
+  ChartComposedMark,
+  ChartComposedSeries,
   ChartDatum,
   ChartDonutAngle,
   ChartDonutShape,

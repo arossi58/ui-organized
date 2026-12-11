@@ -38,6 +38,7 @@
   align-self: stretch;
 }
 
+.conversion,
 .campaigns {
   grid-column: span 6;
 }
