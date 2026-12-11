@@ -185,6 +185,76 @@ describe("composed", () => {
     chart.destroy();
   });
 
+  it("widens the left axis below zero for right-axis bars that go below it, so the zeros still meet", async () => {
+    const { plot } = stage();
+    const spec: ComposedChartSpec = {
+      ...SPEC,
+      // Visits never go below 0; the change in signups does.
+      data: DATA.map((d, i) => ({ ...d, change: [-4, 6, -2, 8][i] })),
+      series: [
+        { key: "visits", label: "Visits", type: "bar" },
+        { key: "change", label: "Change", type: "bar", axis: "secondary" },
+      ],
+      secondaryValueFormat: undefined,
+    };
+    const chart = mountChart(plot, spec, composedRenderer);
+    await settle();
+    const left = ticksOf(leftAxis(plot)!);
+    const right = ticksOf(rightAxis(plot));
+    expect(Number([...left.keys()][0]!.replace("−", "-"))).toBeLessThan(0);
+    expect(Number([...right.keys()][0]!.replace("−", "-"))).toBeLessThanOrEqual(-4);
+    expect(right.get("0")).toBeDefined();
+    expect(right.get("0")).toBe(left.get("0"));
+    chart.destroy();
+  });
+
+  it("leaves a right axis of lines alone where a bar is on the left", async () => {
+    const { plot } = stage();
+    const chart = mountChart(plot, SPEC, composedRenderer);
+    await settle();
+    // The rate runs 2.5% to 4.5%: a line is read by position, so its axis
+    // starts near it, not at 0.
+    expect([...ticksOf(rightAxis(plot)).keys()][0]).toBe("2.5%");
+    chart.destroy();
+  });
+
+  it("draws references on the left axis, stretching it to reach them, and a zero line where it crosses 0", async () => {
+    const { plot } = stage();
+    const spec: ComposedChartSpec = {
+      ...SPEC,
+      references: [
+        { label: "Target", value: 260 },
+        { label: "Quiet weeks", from: 60, to: 100 },
+      ],
+    };
+    const chart = mountChart(plot, spec, composedRenderer);
+    await settle();
+    expect(plot.querySelectorAll(".chart__reference")).toHaveLength(2);
+    expect([...ticksOf(leftAxis(plot)!).keys()].at(-1)).toBe("300");
+    // Their labels take a gutter between the plot and the right axis: the
+    // axis keeps its place at the box's edge, and the plot narrows.
+    const plain = stage();
+    const without = mountChart(plain.plot, SPEC, composedRenderer);
+    await settle();
+    expect(offset(rightAxis(plot))[0]).toBe(offset(rightAxis(plain.plot))[0]);
+    const lastBar = (p: Element) =>
+      offset([...p.querySelectorAll(`.${GroupedBar.selectors.barGroup}`)].at(-1)!)[0]!;
+    expect(lastBar(plot)).toBeLessThan(lastBar(plain.plot) - 20);
+    without.destroy();
+    chart.destroy();
+  });
+
+  it("fixes the left axis' ends to `yDomain`, and the right axis follows", async () => {
+    const { plot } = stage();
+    const chart = mountChart(plot, { ...SPEC, yDomain: [0, 400] }, composedRenderer);
+    await settle();
+    const left = ticksOf(leftAxis(plot)!);
+    const right = ticksOf(rightAxis(plot));
+    expect([...left.keys()].at(-1)).toBe("400");
+    expect(right.size).toBe(left.size);
+    chart.destroy();
+  });
+
   it("writes the right axis' ticks apart, however fine its steps", async () => {
     const { plot } = stage();
     // Steps of 0.005 from 0.025: two digits would print 0.03 twice.

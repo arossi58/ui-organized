@@ -39,6 +39,7 @@ export const COMPONENT_SLUGS = [
   "combobox",
   "command-menu",
   "comparison-table",
+  "composed-chart",
   "context-menu",
   "data-table",
   "date-input",

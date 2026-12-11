@@ -4,7 +4,15 @@ import { createApp, createSSRApp, h, nextTick, type App } from "vue";
 import { renderToString } from "vue/server-renderer";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { installChartTestDom } from "@ui-organized/charts-core/testing";
-import { BarChart, DonutChart, DotChart, LineChart, ScatterChart, Sparkline } from "./index.js";
+import {
+  BarChart,
+  ComposedChart,
+  DonutChart,
+  DotChart,
+  LineChart,
+  ScatterChart,
+  Sparkline,
+} from "./index.js";
 
 beforeAll(() => installChartTestDom(window));
 
@@ -107,6 +115,30 @@ describe("DotChart", () => {
     expect(el.querySelectorAll(".chart__dot")).toHaveLength(6);
     expect(el.querySelectorAll(".chart__dot-stem, .chart__dot-connector")).toHaveLength(0);
     expect(el.querySelectorAll(".chart__key--point")).toHaveLength(2);
+  });
+});
+
+describe("ComposedChart", () => {
+  it("reads a line against the right axis, names it so in the legend, and writes it in its units", async () => {
+    const el = await render(ComposedChart, {
+      label: "Revenue and refunds",
+      data: DATA,
+      index: "month",
+      series: [
+        { key: "revenue", label: "Revenue", type: "bar" },
+        { key: "refunds", label: "Refunds", type: "line", axis: "secondary" },
+      ],
+      secondaryValueFormat: { style: "currency", currency: "USD", maximumFractionDigits: 0 },
+      secondaryAxisLabel: "right",
+      locale: "en-US",
+    });
+    expect(el.querySelector(".chart__axis-right")).not.toBeNull();
+    expect([...el.querySelectorAll(".chart__legend-item")].map((b) => b.textContent)).toEqual([
+      "Revenue",
+      "Refunds (right)",
+    ]);
+    const cells = [...el.querySelectorAll(".chart__table tbody tr")][0]!.children;
+    expect([...cells].map((c) => c.textContent)).toEqual(["Jan", "1,200", "$80"]);
   });
 });
 

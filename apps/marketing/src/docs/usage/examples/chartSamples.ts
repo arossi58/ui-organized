@@ -80,3 +80,9 @@ export const PRODUCTS = [
   { product: "Watering can", units: 176 },
   { product: "Plant food", units: 142 },
 ];
+
+/** Visits a week and the share that signed up: a count and a rate, for a composed chart's two axes. */
+export const SIGNUPS = WEEKS.slice(0, 8).map((week, i) => ({
+  ...week,
+  rate: [0.041, 0.038, 0.044, 0.047, 0.043, 0.05, 0.052, 0.049][i]!,
+}));

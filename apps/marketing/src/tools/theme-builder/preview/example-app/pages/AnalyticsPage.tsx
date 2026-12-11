@@ -2,6 +2,7 @@ import { Card, PageHeader, Stat } from "@ui-organized/react";
 import {
   AreaChart,
   BarChart,
+  ComposedChart,
   DonutChart,
   LineChart,
   ScatterChart,
@@ -10,6 +11,7 @@ import {
 import {
   BETA_SURVEY,
   CAMPAIGNS,
+  CONVERSION,
   DEVICES,
   FIGURES,
   FORTNIGHT,
@@ -31,6 +33,7 @@ import styles from "./AnalyticsPage.module.css";
 const count = new Intl.NumberFormat("en-US");
 const DAY_AXIS = { month: "short", day: "numeric" } as const;
 const SHARE = { style: "percent" } as const;
+const RATE = { style: "percent", maximumFractionDigits: 1 } as const;
 const DOLLARS = { style: "currency", currency: "USD", maximumFractionDigits: 0 } as const;
 const rank = (value: number) => `#${value}`;
 
@@ -82,6 +85,24 @@ export function AnalyticsPage() {
       </section>
 
       <div className={styles.grid}>
+        <Card padding="lg" className={styles.conversion}>
+          <ComposedChart
+            label="Store sessions and conversion"
+            description="The last 14 days, by day: sessions, and the share of them that ordered online"
+            data={CONVERSION}
+            index="date"
+            indexLabel="Day"
+            indexFormat={DAY_AXIS}
+            series={[
+              { key: "sessions", label: "Store sessions", type: "bar" },
+              { key: "conversion", label: "Conversion rate", type: "line", axis: "secondary" },
+            ]}
+            secondaryValueFormat={RATE}
+            locale="en-US"
+            height={240}
+          />
+        </Card>
+
         <Card padding="lg" className={styles.sources}>
           <AreaChart
             label="Store sessions by source"

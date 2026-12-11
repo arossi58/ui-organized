@@ -9,6 +9,16 @@
  * the first axis' units, and `RightAxis` labels those same gridlines back in
  * the second axis' units. The readout and the table give every value as the
  * data has it.
+ *
+ * An axis with a bar or an area on it starts from zero, and the first axis
+ * does whenever either one has: when both do, their zeros share a gridline,
+ * so a bar on either axis grows from the line that means nothing. A second
+ * axis of lines alone is rounded out around its data, as a line chart's is. A
+ * second axis whose data goes below zero when the first's doesn't widens the
+ * first below zero, in proportion, so that the zeros can still meet.
+ *
+ * References and the zero line are the first axis', as on any XY chart; their
+ * labels sit in a gutter between the plot and the right axis.
  */
 import { XYContainer } from "@unovis/ts/containers/xy-container";
 import { Area } from "@unovis/ts/components/area";
@@ -34,15 +44,18 @@ import { readoutElement, readoutText, type ReadoutRow } from "../readout.js";
 import type { ChartInstance, ChartInteraction, ChartRenderer } from "../renderer.js";
 import { resolveSeries, toNumber, type ResolvedSeries } from "../series.js";
 import { alignedAxis, type AlignedAxis } from "../stats/aligned.js";
+import { placeReferences, referenceValues } from "../references.js";
 import { readChartTheme } from "../theme.js";
 import type {
   ChartCurve,
   ChartDatum,
   ChartIndexFormat,
+  ChartReference,
   ChartSeries,
   ChartValueFormat,
 } from "../types.js";
 import { muteAllBut } from "./mark-state.js";
+import { referenceParts, zeroLinePart, type PlotPart } from "./reference-parts.js";
 import {
   build_,
   CURVES,
@@ -56,7 +69,7 @@ import {
 } from "./shared.js";
 
 /** How a composed chart's series is drawn. */
-export type ChartComposedMark = "bar" | "line" | "area";
+export type ChartComposedMark = "line" | "area" | "bar";
 
 export interface ChartComposedSeries extends ChartSeries {
   type: ChartComposedMark;
@@ -78,12 +91,19 @@ export interface ComposedChartSpec extends ChartSpecBase {
   grid?: boolean;
   /** How the secondary axis, and the readout for its series, write values. */
   secondaryValueFormat?: ChartValueFormat;
+  /**
+   * Fix either end of the primary value axis; `undefined` leaves that end to
+   * the data, rounded out to a tick. The secondary axis follows it.
+   */
+  yDomain?: [number | undefined, number | undefined];
+  /** Lines and bands on the primary axis or the index, each named on the plot and under the table. */
+  references?: readonly ChartReference[];
 }
 
 type Series = ResolvedSeries & ChartComposedSeries;
 
 /** A secondary axis needs a primary one beside it; with no primary series, everything is primary. */
-const isSecondary = (s: ChartComposedSeries, all: readonly ChartComposedSeries[]) =>
+export const isSecondary = (s: ChartComposedSeries, all: readonly ChartComposedSeries[]) =>
   s.axis === "secondary" && all.some((other) => other.axis !== "secondary");
 
 function composedStructure(spec: ComposedChartSpec): string {
@@ -95,7 +115,11 @@ function composedStructure(spec: ComposedChartSpec): string {
     .map((s) => (s as Series).type[0])
     .join("");
   const axes = spec.series.some((s) => isSecondary(s, spec.series)) ? "2" : "1";
-  return `composed:${inferIndexType(spec.data, spec.index)}:${marks}:${axes}`;
+  // Each reference is a component of its own; moving one is an update.
+  const refs = spec.references?.length
+    ? `:refs${spec.references.map((r) => ("from" in r ? "b" : "l")).join("")}`
+    : "";
+  return `composed:${inferIndexType(spec.data, spec.index)}:${marks}:${axes}${refs}`;
 }
 
 /** Draws `composed` specs. */
@@ -136,15 +160,47 @@ function buildComposed(element: HTMLElement, spec: ComposedChartSpec) {
     const shown = on.filter((s) => !s.hidden);
     return (shown.length ? shown : on).map((s) => s.key);
   };
-  // Bars and areas grow from zero, so an axis with any has zero in it.
-  const fromZero = (second: boolean) =>
+  // Bars and areas grow from zero, so an axis with any has zero in it. Drawn
+  // on the second axis, they grow from the first axis' zero, so then both
+  // axes have zero in them and their zeros share a gridline. A line is read
+  // by position, so a second axis of lines alone need not reach zero.
+  const filledOn = (second: boolean) =>
     all.some((s) => secondary(s) === second && s.type !== "line");
+  const secondaryZero = filledOn(true);
+  const filled = filledOn(false) || secondaryZero;
   const primaryKeys = keysOn(false);
-  const domain = niceValueDomain(data, primaryKeys, { zero: fromZero(false) });
+  const placed = placeReferences(spec.references, data, spec.index, type);
+  const include = referenceValues(placed);
   const secondaryExtent = extentOf(data, keysOn(true));
+  let domain = niceValueDomain(data, primaryKeys, { zero: filled, include }, spec.yDomain);
+  // A second axis can only put its zero on the first's zero gridline if the
+  // first reaches as far past zero, in proportion, as it does: so a first
+  // axis from 0 to 400 beside a second from -2 to 8 runs from -100.
+  if (secondaryZero && domain && secondaryExtent) {
+    const [p0, p1] = domain;
+    const [s0, s1] = secondaryExtent;
+    const reach =
+      s0 < 0 && p0 >= 0
+        ? s1 > 0
+          ? (p1 * s0) / s1
+          : -p1
+        : s1 > 0 && p1 <= 0
+          ? s0 < 0
+            ? (p0 * s1) / s0
+            : -p0
+          : null;
+    if (reach !== null && Number.isFinite(reach)) {
+      domain = niceValueDomain(
+        data,
+        primaryKeys,
+        { zero: true, include: [...include, reach] },
+        spec.yDomain,
+      );
+    }
+  }
   const aligned: AlignedAxis | null =
     domain && secondaryExtent
-      ? alignedAxis(domain, secondaryExtent, { zero: fromZero(true) })
+      ? alignedAxis(domain, secondaryExtent, { zero: secondaryZero })
       : null;
 
   /** A series' values where they are drawn: a secondary one's in the primary axis' units. */
@@ -187,6 +243,20 @@ function buildComposed(element: HTMLElement, spec: ComposedChartSpec) {
   // The right axis labels the left axis' ticks, each with the secondary value
   // that falls on it.
   const family = doc.defaultView?.getComputedStyle(element).fontFamily || "sans-serif";
+  const {
+    bands,
+    lines: referenceLines,
+    gutter,
+    labelRow,
+  } = referenceParts(placed, {
+    x: x as never,
+    horizontal: false,
+    theme,
+    family,
+    // A band on categories covers bars whole: half a step past either end.
+    widen: type === "category" && spec.series.some((s) => s.type === "bar") ? 0.5 : 0,
+  });
+  const zero = zeroLinePart(x as never, "y", domain);
   let rightAxis: Record<string, unknown> | undefined;
   let rightWidth = 0;
   if (aligned && ticks) {
@@ -290,13 +360,20 @@ function buildComposed(element: HTMLElement, spec: ComposedChartSpec) {
       height: spec.height,
       duration: duration(),
       // As a line chart's: room for the first and last index labels and the
-      // top value label, which hang off the plot's edges.
-      padding: { top: theme.space2, right: theme.space4, bottom: 0, left: theme.space4 },
+      // top value label, which hang off the plot's edges, and for the
+      // references' labels.
+      padding: {
+        top: Math.max(theme.space2, labelRow),
+        right: Math.max(theme.space4, gutter),
+        bottom: 0,
+        left: theme.space4,
+      },
       // The right axis' labels, which the container's own margin pass does not see.
       margin: { top: 0, right: rightWidth, bottom: 0, left: theme.space1 },
       ...(domain ? { yDomain: domain } : {}),
     },
     marks,
+    parts: [...bands, zero, ...referenceLines] as PlotPart[],
     xAxis: indexAxis,
     yAxis: valueAxis,
     rightAxis,
@@ -310,12 +387,14 @@ function createComposed(
 ): ChartInstance<ComposedChartSpec> {
   let build = buildComposed(element, first);
   const marks = build.marks.map((m) => m.make(build_(m.config)));
+  const parts = build.parts.map((p) => p.make(build_(p.config) as never));
   const xAxis = part(new Axis(build.xAxis as never));
   const yAxis = part(new Axis(build.yAxis as never));
   // Structure says whether there is one, so it is made once or never.
   const rightAxis = build.rightAxis ? part(new RightAxis(build.rightAxis as never)) : undefined;
-  // After the marks: the crosshair takes its index from the first component.
-  const components = () => (rightAxis ? [...marks, rightAxis] : marks);
+  // The marks first: the crosshair takes its index from the first component.
+  // Then the references, over the marks, and the right axis.
+  const components = () => [...marks, ...parts, ...(rightAxis ? [rightAxis] : [])];
 
   // The step the keyboard or a pin is showing, and the row the pointer is on;
   // a held step is drawn by the crosshair's `forceShowAt`, as on a line chart.
@@ -381,6 +460,7 @@ function createComposed(
     update(spec) {
       build = buildComposed(element, spec);
       build.marks.forEach((m, i) => marks[i]!.setConfig(build_(m.config)));
+      build.parts.forEach((p, i) => parts[i]!.setConfig(build_(p.config)));
       xAxis.setConfig(build.xAxis as never);
       yAxis.setConfig(build.yAxis as never);
       if (rightAxis && build.rightAxis) rightAxis.setConfig(build.rightAxis as never);

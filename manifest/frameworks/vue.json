@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-11T20:10:22.251Z",
+  "generatedAt": "2026-12-11T20:37:20.391Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -330,6 +330,176 @@
       "usageSnippet": "<BarChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</BarChart>",
       "propSignatureHash": "sha256:ceab12a461d10a5e",
       "lastSyncedAt": "2026-12-10T16:04:10.856Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "ComposedChart",
+      "codeName": "ComposedChart",
+      "codePath": "packages/vue-charts/src/components/ComposedChart/ComposedChart.vue",
+      "framework": "vue",
+      "importStatement": "import { ComposedChart } from '@ui-organized/vue-charts';",
+      "reactName": "ComposedChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "curve",
+          "type": "ChartCurve",
+          "required": false,
+          "description": "How a line or an area's edge joins its points: `monotone` (the default), `linear` or `step`."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "indexFormat",
+          "type": "ChartIndexFormat",
+          "required": false
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "references",
+          "type": "readonly ChartReference[]",
+          "required": false,
+          "description": "Lines and bands to read the data against: a target, a threshold, a launch."
+        },
+        {
+          "name": "secondaryAxisLabel",
+          "type": "string",
+          "required": false,
+          "description": "How the legend marks a series read against the right axis, after its name: \"Conversion rate (right axis)\"."
+        },
+        {
+          "name": "secondaryValueFormat",
+          "type": "ChartValueFormat",
+          "required": false,
+          "description": "How the right axis, and the readout and the table for its series, write values."
+        },
+        {
+          "name": "series",
+          "type": "readonly ChartComposedSeries[]",
+          "required": true,
+          "description": "The series to plot, in colour and legend order."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "yDomain",
+          "type": "[number | undefined, number | undefined]",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<ComposedChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartComposedSeries[] */\">…</ComposedChart>",
+      "propSignatureHash": "sha256:1bf08ed1132489ae",
+      "lastSyncedAt": "2026-12-11T20:37:20.391Z",
       "status": "draft"
     },
     {

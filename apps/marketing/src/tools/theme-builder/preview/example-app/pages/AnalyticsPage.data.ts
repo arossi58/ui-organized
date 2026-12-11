@@ -46,6 +46,13 @@ export const FIGURES = {
   reorders: { now: sum("reorders"), before: REORDERS_BEFORE },
 };
 
+/** Store sessions a day, and the share of them that ordered online: a count and a rate. */
+export const CONVERSION = FORTNIGHT.map(({ date, sessions, orders }) => ({
+  date,
+  sessions,
+  conversion: orders / sessions,
+}));
+
 // ─── Sessions by source, by week ──────────────────────────────────────────────
 
 export const SOURCES = [

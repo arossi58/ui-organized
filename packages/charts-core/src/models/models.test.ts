@@ -5,6 +5,7 @@
  * these check what the models hold, once for all four.
  */
 import { describe, expect, it } from "vitest";
+import { composedChartModel, type ComposedChartInput } from "./composed.js";
 import { donutChartModel } from "./donut.js";
 import { dotChartModel, type DotChartInput } from "./dot.js";
 import { scatterChartModel, type ScatterChartInput } from "./scatter.js";
@@ -252,5 +253,48 @@ describe("dotChartModel", () => {
     ]);
     expect(model.nextHidden("last")).toBeNull();
     expect(model.nextHidden("now")).toEqual([]);
+  });
+});
+
+describe("composedChartModel", () => {
+  const COMPOSED: ComposedChartInput = {
+    data: [
+      { month: "Jan", sessions: 1200, rate: 0.031 },
+      { month: "Feb", sessions: 1500, rate: 0.027 },
+    ],
+    index: "month",
+    series: [
+      { key: "sessions", label: "Sessions", type: "bar" },
+      { key: "rate", label: "Conversion", type: "line", axis: "secondary" },
+    ],
+    secondaryValueFormat: { style: "percent", maximumFractionDigits: 1 },
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("keys each series as it is drawn, and marks the one on the right axis", () => {
+    const model = composedChartModel(COMPOSED, []);
+    expect(model.legendItems?.map((i) => [i.key, i.label, i.shape])).toEqual([
+      ["sessions", "Sessions", "rect"],
+      ["rate", "Conversion (right axis)", "line"],
+    ]);
+    const named = composedChartModel({ ...COMPOSED, secondaryAxisLabel: "axe de droite" }, []);
+    expect(named.legendItems?.[1]?.label).toBe("Conversion (axe de droite)");
+  });
+
+  it("writes a right-axis series in its own units in the table, and names no axis there", () => {
+    const model = composedChartModel(COMPOSED, []);
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Sessions", "Conversion"]);
+    expect(model.table.rows[0]).toMatchObject({ header: "Jan", cells: ["1,200", "3.1%"] });
+  });
+
+  it("marks no axis when every series is on one", () => {
+    const one = COMPOSED.series.map((s) => ({ ...s, axis: undefined }));
+    const model = composedChartModel({ ...COMPOSED, series: one }, []);
+    expect(model.legendItems?.map((i) => i.label)).toEqual(["Sessions", "Conversion"]);
+    expect(model.spec).toMatchObject({
+      kind: "composed",
+      secondaryValueFormat: COMPOSED.secondaryValueFormat,
+    });
   });
 });

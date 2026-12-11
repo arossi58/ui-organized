@@ -1,15 +1,15 @@
 # Charts
 
-Line, area, bar, donut, scatter and dot charts and a sparkline, drawn by
+Line, area, bar, donut, scatter, dot and composed charts and a sparkline, drawn by
 [Unovis](https://unovis.dev) 1.8.1, in one core and one adapter per library:
 
 | Package                        | What it holds                                                                                                                                                                     |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@ui-organized/charts-core`    | The one Unovis mount every adapter shares, the series and colour model, formatters, the table-view and legend models, the hover readout, and the entire stylesheet. No framework. |
-| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `Sparkline`.                                                                                      |
-| `@ui-organized/svelte-charts`  | The same seven, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                   |
-| `@ui-organized/vue-charts`     | The same seven, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                  |
-| `@ui-organized/angular-charts` | The same seven, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                            |
+| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`, `Sparkline`.                                                                     |
+| `@ui-organized/svelte-charts`  | The same eight, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                   |
+| `@ui-organized/vue-charts`     | The same eight, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                  |
+| `@ui-organized/angular-charts` | The same eight, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                            |
 
 All of them are in the 6.x lockstep (RELEASING.md).
 
@@ -124,14 +124,8 @@ power of ten, so its labels take as many fraction digits as they need
 (`tickPrecision`): 0.025 is not written "0.03".
 
 `composedRenderer` is the first chart to use it: bars, lines and areas over
-one index, each series on either axis. ComposedChart builds on it. Two cases
-it leaves to that component:
-
-- **Bars or areas below zero on the second axis** while the first starts at
-  zero: the zeros can't share a gridline, and the bars would grow from the
-  first axis' zero. The first axis has to widen below zero so they can.
-- **Which axis a series is read against** shows only in its units; the legend
-  doesn't say.
+one index, each series on either axis. `ComposedChart` is built on it (see
+[Composed charts](#composed-charts)).
 
 ### Maps
 
@@ -586,6 +580,47 @@ one line; `vertical` puts them across.
   per series, missing values written as the readout writes them.
 - **The legend** hides a series and, under the pointer, sets back the others'
   dots and stems across every row. Its key shape is `point`.
+
+### Composed charts
+
+`ComposedChart` draws bars, lines and areas over one index, for measures read
+together: sessions as bars, with the share that converted as a line. Each
+series says how it is drawn (`type`: `bar`, `line` or `area`) and, with
+`axis: "secondary"`, that it is read against the second value axis on the
+right ([A second value axis](#a-second-value-axis)).
+
+It takes the XY charts' props (`data`, `index`, `series`, `yDomain`, `grid`,
+`references`, the formats), plus `curve` for its lines and areas,
+`secondaryValueFormat` for the right axis and its series, and
+`secondaryAxisLabel`.
+
+- **Zeros.** An axis with a bar or an area on it starts from zero, and the
+  left one does whenever either axis has one. When both start from zero their
+  zeros share a gridline, so a bar on either axis grows from the same line.
+  A right axis of lines alone is rounded out around its data, as a line
+  chart's is.
+  - A right axis whose bars or areas go below zero while the left's don't
+    widens the left axis below zero by the same share, so the zeros still
+    meet.
+  - `yDomain` fixes the left axis; the right one is still chosen to share its
+    gridlines.
+- **Bars** on either axis are grouped side by side within each index value, as
+  a grouped bar chart's are. Lines and areas are drawn over them.
+- **References** are read against the left axis, and stretch it as on the
+  other XY charts. A level line's label goes in a gutter between the plot and
+  the right axis: the right axis keeps its place and the plot narrows.
+- **The legend says which axis.** A series on the right is named "Conversion
+  rate (right axis)"; `secondaryAxisLabel` changes the words in brackets. Its
+  key is a square for bars and a line for lines and areas.
+  - In a legend with both kinds of key, every label sits on its own text
+    baseline (`legend.css`). An inline-flex button takes its baseline from its
+    first item, the empty key, and the two keys' heights differ. Other
+    charts' legends keep the old alignment for now, because applying it
+    everywhere moves every legend and plot up 3px and changes every chart
+    baseline. That waits for its own rebaseline PR.
+- **The readout, the live region and the table** give each series in its own
+  format: a series on the right axis falls back to `secondaryValueFormat`, then
+  to `valueFormat`. The keyboard steps through the index values in table order.
 
 ### Statistics
 

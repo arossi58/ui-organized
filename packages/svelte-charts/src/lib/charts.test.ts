@@ -3,7 +3,15 @@
 import { flushSync, mount, unmount } from "svelte";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { installChartTestDom } from "@ui-organized/charts-core/testing";
-import { BarChart, DonutChart, DotChart, LineChart, ScatterChart, Sparkline } from "./index.js";
+import {
+  BarChart,
+  ComposedChart,
+  DonutChart,
+  DotChart,
+  LineChart,
+  ScatterChart,
+  Sparkline,
+} from "./index.js";
 
 beforeAll(() => installChartTestDom(window));
 
@@ -108,6 +116,26 @@ describe("DotChart", () => {
     expect(el.querySelectorAll(".chart__dot-row")).toHaveLength(3);
     expect(el.querySelectorAll(".chart__dot-stem")).toHaveLength(6);
     expect(el.querySelectorAll(".chart__key--point")).toHaveLength(2);
+  });
+});
+
+describe("ComposedChart", () => {
+  it("draws bars and an area on the left axis and keys each as drawn", async () => {
+    const el = await render(ComposedChart as never, {
+      label: "Revenue and refunds",
+      data: DATA,
+      index: "month",
+      series: [
+        { key: "revenue", label: "Revenue", type: "bar" },
+        { key: "refunds", label: "Refunds", type: "area" },
+      ],
+      locale: "en-US",
+    });
+    expect(el.querySelectorAll('[class*="-barGroup"]')).toHaveLength(3);
+    expect(el.querySelectorAll('path[class*="-area"]').length).toBeGreaterThan(0);
+    expect(el.querySelector(".chart__axis-right")).toBeNull();
+    expect(el.querySelectorAll(".chart__key--rect")).toHaveLength(1);
+    expect(el.querySelectorAll(".chart__key--line")).toHaveLength(1);
   });
 });
 
