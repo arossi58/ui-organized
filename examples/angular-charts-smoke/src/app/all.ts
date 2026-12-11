@@ -4,6 +4,7 @@ import {
   UioAreaChart,
   UioBarChart,
   UioDonutChart,
+  UioDotChart,
   UioLineChart,
   UioScatterChart,
   UioSparkline,
@@ -18,6 +19,7 @@ import {
     UioBarChart,
     UioDonutChart,
     UioScatterChart,
+    UioDotChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -71,6 +73,15 @@ import {
         yLabel="Revenue"
         locale="en-US"
       ></figure>
+      <figure
+        uioDotChart
+        label="Scores by store"
+        [data]="stores"
+        index="store"
+        [series]="storeSeries"
+        variant="dumbbell"
+        locale="en-US"
+      ></figure>
       <div uioStat label="Revenue" value="$190K">
         <div uioStatChart>
           <div
@@ -115,5 +126,14 @@ export class AllCharts {
     { campaign: "Seed swap", channel: "Social", spend: 400, revenue: 900, orders: 40 },
     { campaign: "Herb kits", channel: "Search", spend: 2600, revenue: 7100, orders: 250 },
     { campaign: "Newsletter", channel: "Email", spend: 150, revenue: 2100, orders: 90 },
+  ];
+  protected readonly stores = [
+    { store: "Leeds", last: 42, now: 58 },
+    { store: "Bristol", last: 61, now: 55 },
+    { store: "Glasgow", last: 35, now: 49 },
+  ];
+  protected readonly storeSeries = [
+    { key: "last", label: "Last year" },
+    { key: "now", label: "This year" },
   ];
 }

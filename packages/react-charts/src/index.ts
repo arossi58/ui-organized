@@ -6,6 +6,7 @@ export { LineChart, type LineChartProps } from "./components/LineChart/index.js"
 export { AreaChart, type AreaChartProps } from "./components/AreaChart/index.js";
 export { BarChart, type BarChartProps } from "./components/BarChart/index.js";
 export { DonutChart, type DonutChartProps } from "./components/DonutChart/index.js";
+export { DotChart, type DotChartProps } from "./components/DotChart/index.js";
 export { ScatterChart, type ScatterChartProps } from "./components/ScatterChart/index.js";
 export { Sparkline, type SparklineProps } from "./components/Sparkline/index.js";
 export type {
@@ -13,6 +14,7 @@ export type {
   ChartDatum,
   ChartDonutAngle,
   ChartDonutShape,
+  ChartDotVariant,
   ChartFrameProps,
   ChartIndexFormat,
   ChartReference,

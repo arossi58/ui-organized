@@ -48,6 +48,7 @@ export const COMPONENT_SLUGS = [
   "dialog",
   "divider",
   "donut-chart",
+  "dot-chart",
   "drawer",
   "editable",
   "empty-state",

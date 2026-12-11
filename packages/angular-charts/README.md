@@ -1,7 +1,7 @@
 # @ui-organized/angular-charts
 
-Angular charts for the ui-organized design system: line, area, bar, donut and
-scatter charts and a sparkline, drawn by [Unovis](https://unovis.dev) through
+Angular charts for the ui-organized design system: line, area, bar, donut,
+scatter and dot charts and a sparkline, drawn by [Unovis](https://unovis.dev) through
 [`@ui-organized/charts-core`](../charts-core). The same inputs and markup as
 [`@ui-organized/react-charts`](../react-charts).
 
@@ -70,6 +70,7 @@ export class Revenue {
 | `figure[uioBarChart]`     | `UioBarChart`     |
 | `figure[uioDonutChart]`   | `UioDonutChart`   |
 | `figure[uioScatterChart]` | `UioScatterChart` |
+| `figure[uioDotChart]`     | `UioDotChart`     |
 | `div[uioSparkline]`       | `UioSparkline`    |
 
 `hiddenSeries` and `view` are models, so `[(hiddenSeries)]` and `[(view)]` bind

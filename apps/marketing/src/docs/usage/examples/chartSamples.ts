@@ -56,3 +56,27 @@ export const CAMPAIGNS = [
   { campaign: "Win-back", channel: "Email", spend: 300, revenue: 1_800, orders: 60 },
   { campaign: "Gift guide", channel: "Email", spend: 450, revenue: 5_200, orders: 160 },
 ];
+
+/** Stores' satisfaction scores, out of 100, last year and this: a dot chart's rows. */
+export const STORES = [
+  { store: "Portland", last: 78, now: 86 },
+  { store: "Austin", last: 82, now: 84 },
+  { store: "Denver", last: 71, now: 80 },
+  { store: "Chicago", last: 88, now: 85 },
+  { store: "Boston", last: 74, now: 83 },
+];
+
+export const STORE_SERIES = [
+  { key: "last", label: "Last year" },
+  { key: "now", label: "This year" },
+];
+
+/** Units sold by product, most first, and the same alphabetically: a lollipop's rows. */
+export const PRODUCTS = [
+  { product: "Herb starter kit", units: 412 },
+  { product: "Seed pod refills", units: 365 },
+  { product: "Grow light", units: 298 },
+  { product: "Pod Max", units: 214 },
+  { product: "Watering can", units: 176 },
+  { product: "Plant food", units: 142 },
+];

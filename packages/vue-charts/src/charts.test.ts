@@ -4,7 +4,7 @@ import { createApp, createSSRApp, h, nextTick, type App } from "vue";
 import { renderToString } from "vue/server-renderer";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { installChartTestDom } from "@ui-organized/charts-core/testing";
-import { BarChart, DonutChart, LineChart, ScatterChart, Sparkline } from "./index.js";
+import { BarChart, DonutChart, DotChart, LineChart, ScatterChart, Sparkline } from "./index.js";
 
 beforeAll(() => installChartTestDom(window));
 
@@ -91,6 +91,22 @@ describe("view", () => {
     await nextTick();
     expect(el.querySelector("figure")!.getAttribute("data-view")).toBe("table");
     expect(onUpdate).toHaveBeenCalledWith("table");
+  });
+});
+
+describe("DotChart", () => {
+  it("draws a row per category, a dot per value and nothing between them", async () => {
+    const el = await render(DotChart, {
+      label: "Revenue by month",
+      data: DATA,
+      index: "month",
+      series: SERIES,
+      locale: "en-US",
+    });
+    expect(el.querySelectorAll(".chart__dot-row")).toHaveLength(3);
+    expect(el.querySelectorAll(".chart__dot")).toHaveLength(6);
+    expect(el.querySelectorAll(".chart__dot-stem, .chart__dot-connector")).toHaveLength(0);
+    expect(el.querySelectorAll(".chart__key--point")).toHaveLength(2);
   });
 });
 

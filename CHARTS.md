@@ -1,15 +1,15 @@
 # Charts
 
-Line, area, bar, donut and scatter charts and a sparkline, drawn by
+Line, area, bar, donut, scatter and dot charts and a sparkline, drawn by
 [Unovis](https://unovis.dev) 1.8.1, in one core and one adapter per library:
 
 | Package                        | What it holds                                                                                                                                                                     |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@ui-organized/charts-core`    | The one Unovis mount every adapter shares, the series and colour model, formatters, the table-view and legend models, the hover readout, and the entire stylesheet. No framework. |
-| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `Sparkline`.                                                                                                  |
-| `@ui-organized/svelte-charts`  | The same six, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                     |
-| `@ui-organized/vue-charts`     | The same six, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                    |
-| `@ui-organized/angular-charts` | The same six, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                              |
+| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `Sparkline`.                                                                                      |
+| `@ui-organized/svelte-charts`  | The same seven, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                   |
+| `@ui-organized/vue-charts`     | The same seven, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                  |
+| `@ui-organized/angular-charts` | The same seven, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                            |
 
 All of them are in the 6.x lockstep (RELEASING.md).
 
@@ -330,7 +330,7 @@ so a hidden series never hands its marks to the next one.
 
 ### References and the zero line
 
-`references` on a line, area or bar chart marks values to read the data
+`references` on a line, area, bar or dot chart marks values to read the data
 against: a line at one value (`{ label: "Target", value: 150 }`) or a band
 between two (`{ label: "Normal range", from: 80, to: 120 }`). They sit on the
 value axis, unless `axis: "index"` puts them at index values, written as the
@@ -356,6 +356,11 @@ When the value axis runs from below 0 to 0 or above, a solid 1px line in the
 axis colour marks 0, so negative values read as falling below a baseline. It
 comes and goes with the data, and is not a reference: the table does not list
 it.
+
+Both are drawn by `renderers/reference-parts.ts`, which the XY renderer and
+the dot chart's share: `referenceParts` turns the placed references into
+Plotbands, Plotlines and the room their labels need, and `zeroLinePart` the
+zero line.
 
 ### Bar and area layouts
 
@@ -521,7 +526,7 @@ on its axis, in the readout and in the table, and a format: `xFormat` for x
   are small and often close, so the readout goes to the topmost point under the
   pointer, else the nearest within 16px. The rest are set back to 35% while it
   shows.
-  - The Unovis Tooltip is handed no triggers (`PointTooltip`), since it hides
+  - The Unovis Tooltip is handed no triggers (`PlacedTooltip`), since it hides
     itself whenever the pointer leaves one; the hover is entirely ours.
   - A click pins the readout and Escape releases it, as on the other charts.
 - **The keyboard steps through the points in the table's order.** That is the
@@ -537,6 +542,50 @@ on its axis, in the readout and in the table, and a format: `xFormat` for x
 - **A group's legend entry hides it, and pointing at the entry sets back every
   other group.** The scatter adds `point` to the legend's key shapes. With no
   `group`, there is one series, named for y, and no legend.
+
+### Dot charts
+
+`DotChart` compares values across categories with a dot for each, in a row per
+category. Its `variant` sets how the dots are joined:
+
+| `variant`       | Draws                                                            | Type     |
+| --------------- | ---------------------------------------------------------------- | -------- |
+| `dot` (default) | The dots alone, every series' on its row's line                  | Dot plot |
+| `lollipop`      | Each dot on a stem from 0, two or more series side by side       | Lollipop |
+| `dumbbell`      | The dots, joined by a bar from the row's least value to its most | Dumbbell |
+
+It takes the XY charts' props (`data`, `index`, `series`, `yDomain`, `grid`,
+`references`, the formats), plus `orientation`. The default, `horizontal`,
+lists rows down the plot in the data's order, so long category names read on
+one line; `vertical` puts them across.
+
+- **The marks are ours: `DotRows` (`src/custom/dots.ts`), an
+  `XYComponentCore`.** Unovis has dots (Scatter) but no stems or connectors,
+  and a row's dots, stems and bar need to be one group for a step to pick out.
+  - Each row is a `g.chart__dot-row` of `line`s under `circle`s. The renderer
+    gives the container both domains outright, so the component takes no part
+    in them, and it is not clipped: a dot on the axis' end is drawn whole.
+  - Rows sit at whole index positions, the index domain runs half a step past
+    the first and the last, and the index axis names each row.
+- **The axis starts where the values do, except for a lollipop.** A dot plot
+  and a dumbbell are read by position, so their value axis is rounded out
+  around the data. A lollipop's stems are lengths, so its axis includes 0 and
+  the stems start on the axis line. References stretch the axis as on the
+  other XY charts, and a value outside a fixed `yDomain` is not drawn.
+- **Marks:** dots are 10px with the 2px surface ring, as a scatter's are.
+  Stems are 2px in their series' colour; with two or more series a row's
+  lollipops sit side by side, as grouped bars do, within four fifths of the
+  row's step. A dumbbell's bar is 4px, rounded, in the gridline grey, under the
+  dots: a span, not a series. A dot plot draws a gridline along each row.
+- **The pointer reads a whole row.** Anywhere along a row reads all of its
+  values, in series order, and the other rows step back to 35%. The readout is
+  placed on the row's group through the same `PlacedTooltip` the scatter uses.
+  - A click pins it and Escape releases it; the keyboard steps through the
+    rows in the table's order.
+- **The table is the XY charts'** (`chartTable`): a row per category, a column
+  per series, missing values written as the readout writes them.
+- **The legend** hides a series and, under the pointer, sets back the others'
+  dots and stems across every row. Its key shape is `point`.
 
 ### Statistics
 

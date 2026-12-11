@@ -91,6 +91,22 @@ const SCATTER = {
   ],
 };
 
+/** Dumbbells: a row per store, a dot per year, joined from the least to the most. */
+const DOT = {
+  label: "Scores by store",
+  checks: [
+    FOCUS,
+    { name: "its legend lists its series", selector: ".chart__legend-item", count: 2 },
+    { name: "its table has a row per store", selector: ".chart__table tbody tr", count: 3 },
+    { name: "it drew a dot per store and year", selector: ".chart__plot .chart__dot", count: 6 },
+    {
+      name: "it joined each store's two dots",
+      selector: ".chart__plot .chart__dot-connector",
+      count: 3,
+    },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -101,5 +117,5 @@ const SPARKLINE = {
 
 export const EXPECT = {
   core: { figures: [LINE, BAR, DONUT], images: [SPARKLINE] },
-  all: { figures: [LINE, AREA, BAR, DONUT, SCATTER], images: [SPARKLINE] },
+  all: { figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT], images: [SPARKLINE] },
 };

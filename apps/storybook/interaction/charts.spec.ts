@@ -21,6 +21,9 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  * - A scatter reads the nearest point to the pointer, not only the one under
  *   it, steps through its points and sets back other groups; a bubble's area
  *   follows its size, and the largest are drawn first.
+ * - A dot chart reads the row nearest the pointer and sets back the others; a
+ *   lollipop's stems start on the axis line, and a dumbbell's bar runs from a
+ *   row's least value to its most.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -918,5 +921,132 @@ storyTest(
     expect((size("Win-back") / size("Spring seed sale")) ** 2).toBeCloseTo(60 / 310, 2);
     const sizes = points.map((p) => p.size);
     expect(sizes).toEqual([...sizes].sort((a, b) => b - a));
+  },
+);
+
+const DOT_ROWS = ".chart__plot .chart__dot-row";
+
+/** Each dot's centre in the viewport, with its row's place and its series. */
+const dotCentres = (page: Page) =>
+  page.locator(".chart__plot .chart__dot").evaluateAll((els) =>
+    els.map((el) => {
+      const box = el.getBoundingClientRect();
+      return {
+        row: Array.from(el.parentElement!.parentElement!.children).indexOf(el.parentElement!),
+        series: el.getAttribute("unovis-series-key"),
+        x: box.x + box.width / 2,
+        y: box.y + box.height / 2,
+      };
+    }),
+  );
+
+storyTest(
+  "components-charts-dot-chart--default",
+  "reads the row nearest the pointer, sets back the others, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(DOT_ROWS)).toHaveCount(6);
+    await expect(page.locator(".chart__plot .chart__dot")).toHaveCount(12);
+    // Denver is the third row: between its two dots, on its line but on neither.
+    const denver = (await dotCentres(page)).filter((d) => d.row === 2);
+    const between = { x: (denver[0]!.x + denver[1]!.x) / 2, y: denver[0]!.y + 4 };
+    await page.mouse.move(between.x, between.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Denver");
+    await expect(readout).toContainText("71");
+    await expect(readout).toContainText("80");
+    await expect(page.locator(`${DOT_ROWS}.chart__mark--active`)).toHaveCount(1);
+    const opacities = await page
+      .locator(DOT_ROWS)
+      .evaluateAll((rows) => rows.map((r) => getComputedStyle(r).opacity));
+    expect(opacities).toEqual(["0.35", "0.35", "1", "0.35", "0.35", "0.35"]);
+
+    await page.mouse.click(between.x, between.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    const box = (await plot(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height + 40);
+    await expect(readout).toContainText("Denver");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-dot-chart--default",
+  "steps through the rows in the table's order, and sets back a series for a legend entry",
+  async (page) => {
+    await expect(page.locator(DOT_ROWS)).toHaveCount(6);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("Portland. Last year: 78, This year: 86");
+    await page.keyboard.press("ArrowDown");
+    await expect(live).toHaveText("Austin. Last year: 82, This year: 84");
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Seattle. Last year: 80, This year: 91");
+    await page.keyboard.press("Escape");
+
+    await page.locator('.chart__legend-item[data-series="last"]').hover();
+    await expect
+      .poll(() =>
+        page
+          .locator(".chart__plot .chart__dot")
+          .evaluateAll((dots) => dots.filter((d) => getComputedStyle(d).fillOpacity === "0.35").length),
+      )
+      .toBe(6);
+  },
+);
+
+storyTest(
+  "components-charts-dot-chart--lollipop",
+  "starts every stem on the axis line and ends it at its dot",
+  async (page) => {
+    await expect(page.locator(".chart__plot .chart__dot-stem")).toHaveCount(8);
+    const geometry = await page.locator(".chart__plot .chart__dot-row").evaluateAll((rows) =>
+      rows.map((row) => {
+        const stem = row.querySelector("line")!.getBoundingClientRect();
+        const dot = row.querySelector("circle")!.getBoundingClientRect();
+        return { start: stem.left, end: stem.right, dot: dot.left + dot.width / 2 };
+      }),
+    );
+    // Where 0 is: its tick's gridline on the value axis.
+    const zero = await page
+      .locator('.chart__plot g[class*="-axis"] .tick')
+      .filter({ hasText: /^0$/ })
+      .locator("line")
+      .evaluate((line) => line.getBoundingClientRect().left);
+    for (const row of geometry) {
+      expect(Math.abs(row.start - zero)).toBeLessThanOrEqual(1.5);
+      expect(Math.abs(row.end - row.dot)).toBeLessThanOrEqual(1.5);
+    }
+    // Most first, as the data lists them.
+    const ends = geometry.map((r) => r.end);
+    expect(ends).toEqual([...ends].sort((a, b) => b - a));
+  },
+);
+
+storyTest(
+  "components-charts-dot-chart--dumbbell",
+  "joins each row's dots from its least value to its most",
+  async (page) => {
+    await expect(page.locator(".chart__plot .chart__dot-connector")).toHaveCount(6);
+    const rows = await page.locator(".chart__plot .chart__dot-row").evaluateAll((rows) =>
+      rows.map((row) => {
+        // In the row's own coordinates: a box would take in the rounded caps
+        // in some browsers and not others.
+        const bar = row.querySelector(".chart__dot-connector")!;
+        const xs = Array.from(row.querySelectorAll("circle")).map((c) => Number(c.getAttribute("cx")));
+        return {
+          from: Math.min(Number(bar.getAttribute("x1")), Number(bar.getAttribute("x2"))),
+          to: Math.max(Number(bar.getAttribute("x1")), Number(bar.getAttribute("x2"))),
+          least: Math.min(...xs),
+          most: Math.max(...xs),
+        };
+      }),
+    );
+    for (const row of rows) {
+      expect(row.from).toBeCloseTo(row.least, 1);
+      expect(row.to).toBeCloseTo(row.most, 1);
+    }
   },
 );

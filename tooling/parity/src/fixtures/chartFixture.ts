@@ -64,3 +64,16 @@ export const CAMPAIGNS = [
   { campaign: "Newsletter", channel: "Email", spend: 150, revenue: 2100, orders: 90 },
   { campaign: "Gift cards", channel: "Social", spend: 900, revenue: null, orders: 10 },
 ];
+
+/** Stores' scores last year and this: a dot chart's rows. Cardiff has no score yet this year. */
+export const STORES = [
+  { store: "Leeds", last: 42, now: 58 },
+  { store: "Bristol", last: 61, now: 55 },
+  { store: "Glasgow", last: 35, now: 49 },
+  { store: "Cardiff", last: 50, now: null },
+];
+
+export const STORE_SERIES = [
+  { key: "last", label: "Last year" },
+  { key: "now", label: "This year" },
+];

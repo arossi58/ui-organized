@@ -184,3 +184,30 @@ export const requestsAt = (t: number) => ({
   time: new Date(Date.UTC(2026, 0, 12, 9, 0, t)),
   requests: Math.round(240 + Math.sin(t / 4) * 60 + Math.sin(t / 1.3) * 18 + (t % 7) * 4),
 });
+
+/** Satisfaction by store out of 100, last year and this: a dot plot's and a dumbbell's rows. */
+export const STORES = [
+  { store: "Portland", last: 78, now: 86 },
+  { store: "Austin", last: 82, now: 84 },
+  { store: "Denver", last: 71, now: 80 },
+  { store: "Chicago", last: 88, now: 85 },
+  { store: "Boston", last: 74, now: 83 },
+  { store: "Seattle", last: 80, now: 91 },
+];
+
+export const STORE_SERIES = [
+  { key: "last", label: "Last year" },
+  { key: "now", label: "This year" },
+];
+
+/** Units sold last month by product, most first: a lollipop's rows. */
+export const PRODUCTS = [
+  { product: "Herb starter kit", units: 412 },
+  { product: "Seed pod refills", units: 365 },
+  { product: "Grow light", units: 298 },
+  { product: "Pod Max", units: 214 },
+  { product: "Watering can", units: 176 },
+  { product: "Plant food", units: 142 },
+  { product: "Trellis set", units: 87 },
+  { product: "Gift card", units: 54 },
+];

@@ -5,7 +5,7 @@ import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { installChartTestDom } from "@ui-organized/charts-core/testing";
-import { BarChart, DonutChart, LineChart, ScatterChart, Sparkline } from "./index.js";
+import { BarChart, DonutChart, DotChart, LineChart, ScatterChart, Sparkline } from "./index.js";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 beforeAll(() => installChartTestDom(window));
@@ -232,6 +232,34 @@ describe("ScatterChart", () => {
       ["Spring sale", "1,200", "4,800", "Search"],
       ["Seed swap", "400", "900", "Social"],
     ]);
+  });
+});
+
+describe("DotChart", () => {
+  it("draws a row per category with its dumbbell, keys series with dots, and tables each row", async () => {
+    await render(
+      <DotChart
+        label="Revenue by month"
+        data={DATA}
+        index="month"
+        series={SERIES}
+        variant="dumbbell"
+        locale="en-US"
+      />,
+    );
+    expect(host.querySelector("figure")?.classList.contains("chart--dot")).toBe(true);
+    expect(host.querySelectorAll(".chart__dot-row")).toHaveLength(3);
+    expect(host.querySelectorAll(".chart__dot")).toHaveLength(6);
+    expect(host.querySelectorAll(".chart__dot-connector")).toHaveLength(3);
+    expect(
+      [...host.querySelectorAll(".chart__key")].map((k) =>
+        k.classList.contains("chart__key--point"),
+      ),
+    ).toEqual([true, true]);
+    const rows = [...host.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows[0]).toEqual(["Jan", "1,200", "80"]);
   });
 });
 

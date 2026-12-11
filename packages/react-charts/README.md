@@ -1,7 +1,7 @@
 # @ui-organized/react-charts
 
 React charts for the ui-organized design system: `LineChart`, `AreaChart`,
-`BarChart`, `DonutChart`, `ScatterChart` and `Sparkline`, drawn by
+`BarChart`, `DonutChart`, `ScatterChart`, `DotChart` and `Sparkline`, drawn by
 [Unovis](https://unovis.dev) through
 [`@ui-organized/charts-core`](../charts-core).
 

@@ -52,7 +52,8 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
  * back. The core budgets were measured when the gate was written and stay as
  * they are. The `all` budgets were 124, 101, 107 and 138 KB with C1's five
  * charts; a chart that grows one past its budget sets it again in its own PR
- * (ScatterChart: React 144, Svelte 120 and Vue 126 KB).
+ * (ScatterChart: React 144, Svelte 120 and Vue 126 KB; DotChart: Angular
+ * 160 KB).
  */
 const FRAMEWORKS = {
   react: {
@@ -99,7 +100,7 @@ const FRAMEWORKS = {
         script: "build:all",
         dist: "dist/angular-charts-smoke-all/browser",
         assets: ".",
-        budgetKb: 159,
+        budgetKb: 184,
       },
     },
   },

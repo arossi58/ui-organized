@@ -60,6 +60,7 @@ import { barChartUsage } from "./guides/bar-chart.js";
 import { donutChartUsage } from "./guides/donut-chart.js";
 import { sparklineUsage } from "./guides/sparkline.js";
 import { scatterChartUsage } from "./guides/scatter-chart.js";
+import { dotChartUsage } from "./guides/dot-chart.js";
 import { drawerUsage } from "./guides/drawer.js";
 import { navigationMenuUsage } from "./guides/navigation-menu.js";
 import { appShellUsage } from "./guides/app-shell.js";
@@ -180,6 +181,7 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   "bar-chart": barChartUsage,
   "donut-chart": donutChartUsage,
   "scatter-chart": scatterChartUsage,
+  "dot-chart": dotChartUsage,
   sparkline: sparklineUsage,
   drawer: drawerUsage,
   "navigation-menu": navigationMenuUsage,
