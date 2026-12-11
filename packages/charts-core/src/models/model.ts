@@ -11,6 +11,7 @@
  * adapter holds, controlled or not.
  */
 import type { ChartLegendItem } from "../legend.js";
+import type { ChartScaleLegend } from "../scales.js";
 import type { ChartTableModel } from "../table.js";
 
 export interface ChartModel<S> {
@@ -22,6 +23,11 @@ export interface ChartModel<S> {
   table: ChartTableModel;
   /** Legend entries, or null for no legend. */
   legendItems: ChartLegendItem[] | null;
+  /**
+   * The graded-colour legend, for a chart whose colour is a value on a scale
+   * rather than a series. Absent or null for none.
+   */
+  scale?: ChartScaleLegend | null;
   /** No rows: the frame shows its empty state, or a skeleton while loading. */
   isEmpty: boolean;
   /**

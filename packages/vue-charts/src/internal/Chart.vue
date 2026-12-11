@@ -91,6 +91,7 @@ function toggle(key: string) {
     :keyboard-hint="props.keyboardHint"
     :loading="props.loading"
     :legend-items="model.legendItems"
+    :scale="model.scale"
     :table="model.table"
     :is-empty="model.isEmpty"
     :readouts="model.readouts"

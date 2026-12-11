@@ -1,3 +1,4 @@
+import type { ChartScaleKind } from "./scales.js";
 import type { ChartFrameKind, ChartLegendShape, ChartView } from "./types.js";
 
 /**
@@ -19,6 +20,15 @@ import type { ChartFrameKind, ChartLegendShape, ChartView } from "./types.js";
  *         <span class="chart__legend-label">Revenue</span>
  *       </button></li>
  *     </ul>
+ *     <div class="chart__scale chart__scale--sequential">      ← a graded-colour chart's, instead
+ *       <span class="chart__scale-label">Sessions</span>
+ *       <span class="chart__scale-ramp" aria-hidden="true">
+ *         <span class="chart__scale-step" style="--chart-key-color: …"></span>  ← one per step
+ *       </span>
+ *       <span class="chart__scale-low">0</span>
+ *       <span class="chart__scale-middle">…</span>             ← diverging only
+ *       <span class="chart__scale-high">1,200</span>
+ *     </div>
  *     <button class="chart__view-toggle" aria-pressed="false">Table</button>
  *   </div>
  *   <div class="chart__stage">
@@ -56,6 +66,14 @@ import type { ChartFrameKind, ChartLegendShape, ChartView } from "./types.js";
  * under the pointer or keyboard focus sets the other series back
  * (`interaction/legend.ts`). The table's `<tfoot>` lists the chart's
  * references, one row each, and is left out when there are none.
+ *
+ * A chart whose colour is a value on a graded scale (a heatmap's cells) has a
+ * scale legend where the series legend goes: its label and end values are
+ * text, and the ramp of steps between them is only paint, so it is hidden from
+ * assistive tech, which reads the values in the table. It takes no input. Its
+ * parts are not in CHART_CLASS: each adapter writes them as literal classes, as
+ * Angular writes every class, so a page whose charts have no scale pays for
+ * none of it.
  */
 export const CHART_CLASS = {
   caption: "chart__caption",
@@ -96,6 +114,10 @@ export function chartRootClass(kind: ChartFrameKind): string {
 
 export function chartKeyClass(shape: ChartLegendShape): string {
   return `chart__key chart__key--${shape}`;
+}
+
+export function chartScaleClass(kind: ChartScaleKind): string {
+  return `chart__scale chart__scale--${kind}`;
 }
 
 /** Default English text. Every adapter takes these as props, for translation. */
