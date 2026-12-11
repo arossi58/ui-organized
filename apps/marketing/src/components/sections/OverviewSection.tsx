@@ -1,55 +1,64 @@
-import { useState, type ComponentType } from "react";
+import { useEffect, useRef } from "react";
 import { SectionHeader } from "@ui-organized/react";
 import { Section } from "@ui-organized/react-blocks";
 import { Reveal } from "../Reveal";
-import { useMediaQuery } from "../../hooks/useMediaQuery";
-import { OverviewCard } from "./OverviewCard";
-import { OverviewDetail, DetailBody, DETAILS, type OverviewId } from "./OverviewDetail";
-import { DesignScene, ToolsScene, CodeScene } from "./overview/scenes";
+import { OverviewPanel } from "./OverviewPanel";
+import { PILLARS } from "./overview/pillars";
 import "./overview-section.css";
 
-interface OverviewCardDef {
-  id: OverviewId;
-  title: string;
-  Art: ComponentType<{ selected: boolean }>;
+/**
+ * Keep keyboard focus out from under the next card.
+ *
+ * A link in a stuck card can sit beneath the card stacked over it while still
+ * inside the viewport, so the browser sees no reason to scroll to it and the
+ * focus ring is hidden (WCAG 2.4.11). When that happens, scroll back to where
+ * the focused card has just stuck, before the next one reaches it: there the
+ * whole card is in view.
+ */
+function revealFocus(stack: HTMLElement, target: EventTarget | null) {
+  if (!(target instanceof HTMLElement) || !target.matches(":focus-visible")) return;
+
+  const panels = Array.from(stack.querySelectorAll<HTMLElement>(":scope > .ov-panel"));
+  const index = panels.findIndex((panel) => panel.contains(target));
+  const panel = panels[index];
+  const next = panels[index + 1];
+  if (!panel || !next) return;
+
+  const style = getComputedStyle(panel);
+  if (style.position !== "sticky") return;
+  if (target.getBoundingClientRect().bottom <= next.getBoundingClientRect().top) return;
+
+  // Where this card sits in the page before sticking: the stack's top plus the
+  // cards and gaps above it. Heights don't change when a card sticks.
+  const gap = parseFloat(getComputedStyle(stack).rowGap) || 0;
+  const above = panels
+    .slice(0, index)
+    .reduce((sum, card) => sum + card.offsetHeight + gap, 0);
+  const naturalTop = stack.getBoundingClientRect().top + window.scrollY + above;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  window.scrollTo({
+    top: naturalTop - parseFloat(style.top),
+    behavior: reduced ? "instant" : "smooth",
+  });
 }
 
-const CARDS: OverviewCardDef[] = [
-  {
-    id: "design",
-    title: "Design",
-    Art: DesignScene,
-  },
-  {
-    id: "tools",
-    title: "Tools",
-    Art: ToolsScene,
-  },
-  {
-    id: "code",
-    title: "Code",
-    Art: CodeScene,
-  },
-];
-
-/** The detail panel id every card's `aria-controls` points at. */
-const PANEL_ID = "overview-detail";
-
 /**
- * Overview — the three pillars of UI Organized, each a card with a bespoke
- * hover animation (morphing rectangles, merging circles, writing code lines).
- * Clicking a card opens a detail panel beneath the row describing that pillar;
- * Design is open by default and clicking the open card collapses it.
+ * Overview: the three pillars of UI Organized (Design, Tools, Code), each a
+ * card that sticks below the nav as the next one stacks over it.
  */
 export function OverviewSection() {
-  const [openId, setOpenId] = useState<OverviewId | null>("design");
-  // Below the grid's collapse point the detail panel moves inline, directly
-  // under the tapped card, and animates open/closed like an accordion (rather
-  // than one shared panel below the whole row).
-  const inlineDetail = useMediaQuery("(max-width: 880px)");
+  const stackRef = useRef<HTMLDivElement>(null);
 
-  const toggle = (id: OverviewId) =>
-    setOpenId((current) => (current === id ? null : id));
+  // A native listener: the stack only watches focus pass through it, so it is
+  // not an interactive element.
+  useEffect(() => {
+    const stack = stackRef.current;
+    if (!stack) return;
+    const onFocusIn = (event: FocusEvent) => revealFocus(stack, event.target);
+    stack.addEventListener("focusin", onFocusIn);
+    return () => stack.removeEventListener("focusin", onFocusIn);
+  }, []);
 
   return (
     <Section tone="none" className="site-section overview" id="overview">
@@ -57,42 +66,11 @@ export function OverviewSection() {
         <SectionHeader className="overview__head" title="An open source design system" />
       </Reveal>
 
-      <div className="overview__grid">
-        {CARDS.map((card) => {
-          const open = openId === card.id;
-          const cardPanelId = `${PANEL_ID}-${card.id}`;
-          return (
-            <Reveal key={card.id} className="overview__cell">
-              <OverviewCard
-                title={card.title}
-                Art={card.Art}
-                open={open}
-                panelId={inlineDetail ? cardPanelId : PANEL_ID}
-                onToggle={() => toggle(card.id)}
-              />
-
-              {/* Mobile: each card gets its own accordion panel beneath it. */}
-              {inlineDetail && (
-                <div
-                  id={cardPanelId}
-                  role="region"
-                  aria-label={`${card.title} details`}
-                  className={`ov-accordion${open ? " is-open" : ""}`}
-                >
-                  <div className="ov-accordion__inner">
-                    <div className="ov-detail ov-detail--inline">
-                      <DetailBody content={DETAILS[card.id]} />
-                    </div>
-                  </div>
-                </div>
-              )}
-            </Reveal>
-          );
-        })}
+      <div className="overview__stack" ref={stackRef}>
+        {PILLARS.map((pillar, index) => (
+          <OverviewPanel key={pillar.id} pillar={pillar} index={index} />
+        ))}
       </div>
-
-      {/* Desktop: one shared panel below the row. */}
-      {!inlineDetail && <OverviewDetail id={PANEL_ID} openId={openId} />}
     </Section>
   );
 }

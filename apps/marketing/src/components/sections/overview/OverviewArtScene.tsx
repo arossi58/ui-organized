@@ -3,7 +3,7 @@ import { useReducedMotion } from "../../../hooks/useReducedMotion";
 import { loadCardArt, loadedCardArt } from "./cardArt";
 
 interface OverviewArtSceneProps {
-  /** Whether the owning card is currently selected (its detail panel is open). */
+  /** Plays the scene each time this turns true (and on first view if it starts true). */
   selected: boolean;
   /** Asset basename under `public/card-animations/` (e.g. "design"). */
   file: string;
@@ -49,13 +49,12 @@ function playFromStart(host: Element) {
  * brand picker live. Its clip runs on two timelines, the export's CSS
  * animations and a few SMIL `<animate>`s, and both are driven together.
  *
- * Behaviour (per the design brief): the animation plays **once** each time the
- * card becomes selected and then holds. It does not loop or replay until the
- * card is selected again. The play is deferred until the card is actually in
- * view, so the card that starts open (Design) plays when the overview first
- * scrolls into view rather than silently off-screen on load; user (re)selections
- * happen in view and play immediately. At rest, and always under reduced
- * motion, the art shows its finished last frame.
+ * Behaviour (per the design brief): the animation plays **once** each time
+ * `selected` rises and then holds. It does not loop. The play is deferred until
+ * the art is actually in view, so a scene mounted already selected (every
+ * overview card) plays as it first scrolls in rather than silently off-screen
+ * on load. At rest, and always under reduced motion, the art shows its finished
+ * last frame.
  */
 export function OverviewArtScene({ selected, file }: OverviewArtSceneProps) {
   const reduced = useReducedMotion();
