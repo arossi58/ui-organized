@@ -86,3 +86,22 @@ export const SIGNUPS = WEEKS.slice(0, 8).map((week, i) => ({
   ...week,
   rate: [0.041, 0.038, 0.044, 0.047, 0.043, 0.05, 0.052, 0.049][i]!,
 }));
+
+/** A quarter from revenue to profit, thousands of US dollars, with the gross profit and the result as subtotals. */
+export const LEDGER = [
+  { line: "Revenue", amount: 480 },
+  { line: "Costs", amount: -190 },
+  { line: "Gross", subtotal: true },
+  { line: "Payroll", amount: -150 },
+  { line: "Other", amount: 25 },
+  { line: "Profit", subtotal: true },
+];
+
+/** A week's cash, thousands of US dollars: payroll goes out before payments come in, and the balance dips below 0. */
+export const CASH_WEEK = [
+  { item: "Opening", amount: 40, balance: true },
+  { item: "Payroll", amount: -70 },
+  { item: "Payments", amount: 90 },
+  { item: "Rent", amount: -20 },
+  { item: "Closing", balance: true },
+];

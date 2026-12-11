@@ -12,6 +12,7 @@ import {
   LineChart,
   ScatterChart,
   Sparkline,
+  WaterfallChart,
 } from "./index.js";
 
 beforeAll(() => installChartTestDom(window));
@@ -157,6 +158,45 @@ describe("ScatterChart", () => {
     });
     expect(el.querySelectorAll('g[class*="-point"]:not([class*="-point-group"])')).toHaveLength(2);
     expect(el.querySelectorAll(".chart__key--point")).toHaveLength(2);
+  });
+});
+
+describe("WaterfallChart", () => {
+  it("floats a bar per step, keys the kinds it has, and tables each step's change and total", async () => {
+    const onUpdate = vi.fn();
+    const el = await render(WaterfallChart, {
+      label: "Operating profit",
+      data: [
+        { line: "Revenue", amount: 520 },
+        { line: "Costs", amount: -210 },
+        { line: "Profit", subtotal: true },
+      ],
+      index: "line",
+      value: "amount",
+      total: "subtotal",
+      locale: "en-US",
+      "onUpdate:hiddenSeries": onUpdate,
+    });
+    expect(el.querySelector("figure")?.classList.contains("chart--waterfall")).toBe(true);
+    expect(el.querySelectorAll(".chart__waterfall-step")).toHaveLength(3);
+    expect(el.querySelectorAll(".chart__waterfall-connector")).toHaveLength(2);
+    // Left out, `valueLabels` stays on: Vue's boolean cast would turn it off.
+    expect([...el.querySelectorAll(".chart__value-label")].map((t) => t.textContent)).toEqual([
+      "+520",
+      "-210",
+      "310",
+    ]);
+    const rows = [...el.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["Revenue", "+520", "520"],
+      ["Costs", "-210", "310"],
+      ["Profit", "–", "310"],
+    ]);
+    el.querySelector<HTMLButtonElement>('.chart__legend-item[data-series="total"]')!.click();
+    await nextTick();
+    expect(onUpdate).toHaveBeenCalledWith(["total"]);
   });
 });
 

@@ -103,6 +103,23 @@
   stroke-opacity: 0.35;
 }
 
+/* ── Waterfall ─────────────────────────────────────────────────────────── */
+
+/* The line from one bar's end to the next: a hairline in the axis colour,
+   solid, so it reads apart from a dashed reference line. */
+.chart__waterfall-connector {
+  stroke: var(--color-chart-axis);
+  stroke-width: 1px;
+  shape-rendering: crispEdges;
+  pointer-events: none;
+}
+
+/* The step a step from the keyboard or the pointer picked out keeps its
+   colour; the others step back, labels with them. */
+.chart__plot:has(.chart__mark--active) .chart__waterfall-step:not(.chart__mark--active) {
+  opacity: 0.35;
+}
+
 /* ── Map ───────────────────────────────────────────────────────────────── */
 
 /* Every area starts in the no-data fill; one with a value takes its step of

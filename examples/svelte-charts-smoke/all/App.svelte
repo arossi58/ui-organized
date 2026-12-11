@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Stat } from "@ui-organized/svelte";
-  import { AreaChart, BarChart, ComposedChart, DonutChart, DotChart, LineChart, ScatterChart, Sparkline } from "@ui-organized/svelte-charts";
+  import { AreaChart, BarChart, ComposedChart, DonutChart, DotChart, LineChart, ScatterChart, Sparkline, WaterfallChart } from "@ui-organized/svelte-charts";
 
   const MONTHS = [
     { month: "Jan", revenue: 120, costs: 80, refunds: 9 },
@@ -41,6 +41,12 @@
     { key: "last", label: "Last year" },
     { key: "now", label: "This year" },
   ];
+  const STEPS = [
+    { line: "Revenue", amount: 190 },
+    { line: "Costs", amount: -104 },
+    { line: "Refunds", amount: -14 },
+    { line: "Profit", total: true },
+  ];
   const COMPOSED_SERIES = [
     { key: "revenue", label: "Revenue", type: "bar" },
     { key: "costs", label: "Costs", type: "line" },
@@ -60,5 +66,6 @@
   <ScatterChart label="Revenue against ad spend" data={CAMPAIGNS} x="spend" y="revenue" size="orders" group="channel" index="campaign" xLabel="Ad spend" yLabel="Revenue" locale="en-US" />
   <DotChart label="Scores by store" data={STORES} index="store" series={STORE_SERIES} variant="dumbbell" locale="en-US" />
   <ComposedChart label="Revenue, costs and refunds" data={MONTHS} index="month" series={COMPOSED_SERIES} locale="en-US" />
+  <WaterfallChart label="Profit in June" data={STEPS} index="line" value="amount" total="total" locale="en-US" />
   <Stat label="Revenue" value="$190K" chart={spark} />
 </main>

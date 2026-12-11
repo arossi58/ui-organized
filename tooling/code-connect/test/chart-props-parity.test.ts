@@ -66,6 +66,7 @@ describe("chart props across the four libraries", () => {
         "ScatterChart",
         "DotChart",
         "ComposedChart",
+        "WaterfallChart",
         "Sparkline",
       ]),
     );

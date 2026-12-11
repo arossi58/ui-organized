@@ -111,7 +111,8 @@ export type ChartKind =
   | "map"
   | "radar"
   | "scatter"
-  | "sparkline";
+  | "sparkline"
+  | "waterfall";
 /**
  * The kinds drawn inside a frame (caption, legend, table view): every kind but
  * the sparkline, which is an image on its own. A new kind joins `ChartKind`
@@ -156,6 +157,8 @@ export type ChartOrientation = "vertical" | "horizontal";
  *   for the gap between two values: before and after, plan and actual.
  */
 export type ChartDotVariant = "dot" | "lollipop" | "dumbbell";
+/** What a waterfall's step is: a change up or down, or a total from 0. */
+export type ChartWaterfallKind = "increase" | "decrease" | "total";
 /**
  * How a sparkline draws its values.
  *

@@ -22,6 +22,7 @@ import {
   UioLineChart,
   UioScatterChart,
   UioSparkline,
+  UioWaterfallChart,
 } from "../../dist/fesm2022/ui-organized-angular-charts.mjs";
 
 beforeAll(() => installChartTestDom(window));
@@ -52,6 +53,7 @@ const CHANNELS = [
     UioComposedChart,
     UioScatterChart,
     UioSparkline,
+    UioWaterfallChart,
   ],
   template: `
     <figure
@@ -111,6 +113,16 @@ const CHANNELS = [
       [series]="composedSeries"
       locale="en-US"
     ></figure>
+    <figure
+      uioWaterfallChart
+      id="waterfall"
+      label="Operating profit"
+      [data]="statement"
+      index="line"
+      value="amount"
+      total="subtotal"
+      locale="en-US"
+    ></figure>
     <div uioSparkline label="Revenue" [data]="data" value="revenue" locale="en-US"></div>
   `,
 })
@@ -122,6 +134,11 @@ class Host {
     { key: "refunds", label: "Refunds", type: "line" as const, axis: "secondary" as const },
   ];
   channels = CHANNELS;
+  statement = [
+    { line: "Revenue", amount: 520 },
+    { line: "Costs", amount: -210 },
+    { line: "Profit", subtotal: true },
+  ];
   hidden = signal<readonly string[] | undefined>(undefined);
   view = signal<"chart" | "table" | undefined>(undefined);
 }
@@ -166,6 +183,14 @@ describe("angular charts", () => {
     expect(
       [...root.querySelectorAll("#composed .chart__legend-item")].map((b) => b.textContent?.trim()),
     ).toEqual(["Revenue", "Refunds (right axis)"]);
+    expect(root.querySelectorAll("#waterfall .chart__waterfall-step")).toHaveLength(3);
+    expect(root.querySelectorAll("#waterfall .chart__waterfall-connector")).toHaveLength(2);
+    expect(
+      [...root.querySelectorAll("#waterfall .chart__value-label")].map((t) => t.textContent),
+    ).toEqual(["+520", "-210", "310"]);
+    expect(
+      [...root.querySelectorAll("#waterfall .chart__table tbody td")].map((td) => td.textContent),
+    ).toEqual(["+520", "520", "-210", "310", "–", "310"]);
     expect(root.querySelector(".sparkline")!.getAttribute("aria-label")).toBe(
       "Revenue, rising from 1,200 to 1,310 over 3 points",
     );

@@ -132,6 +132,27 @@ const COMPOSED = {
   ],
 };
 
+/** June from revenue to profit: a bar per step, joined, with the profit standing on 0. */
+const WATERFALL = {
+  label: "Profit in June",
+  checks: [
+    FOCUS,
+    {
+      name: "its legend keys increases, decreases and totals",
+      selector: ".chart__legend-item",
+      count: 3,
+    },
+    { name: "its table has a row per step", selector: ".chart__table tbody tr", count: 4 },
+    { name: "it drew a bar per step", selector: ".chart__plot .chart__waterfall-bar", count: 4 },
+    {
+      name: "joined each step to the next",
+      selector: ".chart__plot .chart__waterfall-connector",
+      count: 3,
+    },
+    { name: "and wrote each step's value", selector: ".chart__plot .chart__value-label", count: 4 },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -142,5 +163,8 @@ const SPARKLINE = {
 
 export const EXPECT = {
   core: { figures: [LINE, BAR, DONUT], images: [SPARKLINE] },
-  all: { figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED], images: [SPARKLINE] },
+  all: {
+    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL],
+    images: [SPARKLINE],
+  },
 };

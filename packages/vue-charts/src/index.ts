@@ -8,6 +8,7 @@ export { DonutChart } from "./components/DonutChart/index.js";
 export { DotChart } from "./components/DotChart/index.js";
 export { ScatterChart } from "./components/ScatterChart/index.js";
 export { Sparkline } from "./components/Sparkline/index.js";
+export { WaterfallChart } from "./components/WaterfallChart/index.js";
 export type {
   AreaChartProps,
   BarChartProps,
@@ -26,11 +27,13 @@ export type {
   ChartSeriesBand,
   ChartValueFormat,
   ChartView,
+  ChartWaterfallKind,
   DonutChartProps,
   DotChartProps,
   LineChartProps,
   ScatterChartProps,
   SparklineColor,
   SparklineProps,
+  WaterfallChartProps,
   XYChartProps,
 } from "./types.js";

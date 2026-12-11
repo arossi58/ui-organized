@@ -10,6 +10,7 @@ import { donutChartModel } from "./donut.js";
 import { dotChartModel, type DotChartInput } from "./dot.js";
 import { scatterChartModel, type ScatterChartInput } from "./scatter.js";
 import { sparklineModel } from "./sparkline.js";
+import { waterfallChartModel, type WaterfallChartInput } from "./waterfall.js";
 import { xyChartModel, type XYChartInput } from "./xy.js";
 
 const DATA = [
@@ -296,5 +297,63 @@ describe("composedChartModel", () => {
       kind: "composed",
       secondaryValueFormat: COMPOSED.secondaryValueFormat,
     });
+  });
+});
+
+describe("waterfallChartModel", () => {
+  const WATERFALL: WaterfallChartInput = {
+    data: [
+      { month: "Opening", cash: 1200, balance: true },
+      { month: "Sales", cash: 800 },
+      { month: "Payroll", cash: -950 },
+      { month: "Closing", balance: true },
+    ],
+    index: "month",
+    value: "cash",
+    total: "balance",
+    valueFormat: { style: "currency", currency: "USD", maximumFractionDigits: 0 },
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables each step's change and the running total after it, as a ledger", () => {
+    const model = waterfallChartModel({ ...WATERFALL, indexLabel: "Month" }, []);
+    expect(model.table.indexLabel).toBe("Month");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Change", "Total"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Opening", "–", "$1,200"],
+      ["Sales", "+$800", "$2,000"],
+      ["Payroll", "-$950", "$1,050"],
+      ["Closing", "–", "$1,050"],
+    ]);
+  });
+
+  it("keys the kinds of step the data has, in the words given", () => {
+    const model = waterfallChartModel(WATERFALL, []);
+    expect(model.legendItems?.map((i) => [i.key, i.label, i.shape, i.colorVar])).toEqual([
+      ["increase", "Increase", "rect", "var(--color-chart-1)"],
+      ["decrease", "Decrease", "rect", "var(--color-chart-2)"],
+      ["total", "Total", "rect", "var(--color-chart-other)"],
+    ]);
+    const named = waterfallChartModel(
+      { ...WATERFALL, increaseLabel: "In", decreaseLabel: "Out", totalLabel: "Balance", valueLabel: "Flow" },
+      [],
+    );
+    expect(named.legendItems?.map((i) => i.label)).toEqual(["In", "Out", "Balance"]);
+    expect(named.table.columns.map((c) => c.label)).toEqual(["Flow", "Balance"]);
+    expect(named.spec.labels).toEqual({ increase: "In", decrease: "Out", total: "Balance" });
+    // No totals, no total in the legend.
+    const changes = waterfallChartModel({ ...WATERFALL, total: undefined }, []);
+    expect(changes.legendItems?.map((i) => i.key)).toEqual(["increase", "decrease"]);
+  });
+
+  it("hides a kind from the plot, never the last one shown, and keeps the table whole", () => {
+    const model = waterfallChartModel(WATERFALL, []);
+    expect(model.nextHidden("total")).toEqual(["total"]);
+    const two = waterfallChartModel(WATERFALL, ["total", "decrease"]);
+    expect(two.nextHidden("increase")).toBeNull();
+    expect(two.legendItems?.find((i) => i.key === "increase")?.locked).toBe(true);
+    expect(two.table.rows).toHaveLength(4);
+    expect(two.spec.hidden).toEqual(["total", "decrease"]);
   });
 });
