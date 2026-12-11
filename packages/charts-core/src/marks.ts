@@ -34,6 +34,8 @@ export const CHART_MARKS = {
    */
   bubbleMaxSize: 32,
   bubbleMinSize: 4,
+  /** A dumbbell's bar between its dots: wider than a line, so it reads as the span between them. */
+  dumbbellWidth: 4,
   /** How far from a point the pointer still reads it: points are small, and a scatter's readout should not need a steady hand. */
   pointHitRadius: 16,
   /** Donut ring thickness, and the gap between slices in radians. */

@@ -32,6 +32,7 @@ export function showLegend(legend: boolean | "auto" | undefined, count: number):
 const KEY_SHAPE: Partial<Record<ChartKind, ChartLegendShape>> = {
   bar: "rect",
   donut: "rect",
+  dot: "point",
   scatter: "point",
 };
 

@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { donutChartModel } from "./donut.js";
+import { dotChartModel, type DotChartInput } from "./dot.js";
 import { scatterChartModel, type ScatterChartInput } from "./scatter.js";
 import { sparklineModel } from "./sparkline.js";
 import { xyChartModel, type XYChartInput } from "./xy.js";
@@ -214,5 +215,42 @@ describe("scatterChartModel", () => {
     const asked = scatterChartModel({ ...SCATTER, yLabel: "Revenue", legend: true }, []);
     expect(asked.legendItems?.map((i) => i.label)).toEqual(["Revenue"]);
     expect(asked.spec).toMatchObject({ kind: "scatter", x: "spend", y: "revenue" });
+  });
+});
+
+describe("dotChartModel", () => {
+  const DOT: DotChartInput = {
+    data: [
+      { store: "Leeds", last: 42, now: 58 },
+      { store: "Bristol", last: 35, now: 31 },
+    ],
+    index: "store",
+    series: [
+      { key: "last", label: "Last year" },
+      { key: "now", label: "This year" },
+    ],
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("passes the variant and orientation through, and tables a column per series", () => {
+    const model = dotChartModel(
+      { ...DOT, variant: "dumbbell", orientation: "vertical", indexLabel: "Store" },
+      [],
+    );
+    expect(model.spec).toMatchObject({ kind: "dot", variant: "dumbbell", orientation: "vertical" });
+    expect(model.table.indexLabel).toBe("Store");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Last year", "This year"]);
+    expect(model.table.rows[1]).toMatchObject({ header: "Bristol", cells: ["35", "31"] });
+  });
+
+  it("keys each series in the legend with a dot, and never hides the last one shown", () => {
+    const model = dotChartModel(DOT, ["now"]);
+    expect(model.legendItems?.map((i) => [i.key, i.shape, i.hidden])).toEqual([
+      ["last", "point", false],
+      ["now", "point", true],
+    ]);
+    expect(model.nextHidden("last")).toBeNull();
+    expect(model.nextHidden("now")).toEqual([]);
   });
 });

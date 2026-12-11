@@ -30,7 +30,7 @@ import type { ChartInstance, ChartInteraction, ChartRenderer } from "../renderer
 import { toNumber } from "../series.js";
 import { readChartTheme } from "../theme.js";
 import type { ChartDatum, ChartIndexFormat, ChartValueFormat } from "../types.js";
-import { HeldTooltip } from "./held-tooltip.js";
+import { PlacedTooltip } from "./held-tooltip.js";
 import { boundDatum, markActive } from "./mark-state.js";
 import { build_, duration, FIRST_FRAME, holder, part, type ChartSpecBase } from "./shared.js";
 
@@ -87,18 +87,6 @@ export const scatterRenderer: ChartRenderer<ScatterChartSpec> = {
   structureOf: scatterStructure,
   create: createScatter,
 };
-
-/**
- * Unovis' Tooltip without hover of its own. Given the plot's components, it
- * reads the mark under the pointer and hides itself between marks; here the
- * renderer picks the nearest point and places the readout itself, so the
- * tooltip is handed none.
- */
-class PointTooltip extends HeldTooltip {
-  override setComponents(): void {
-    super.setComponents([]);
-  }
-}
 
 /**
  * Unovis' Scatter, with its points kept in drawing order. On an update d3
@@ -365,7 +353,7 @@ function createScatter(
   const zeroY = part(new Plotline(build_(build.zero.y)));
   const xAxis = part(new Axis(build_(build.xAxis)));
   const yAxis = part(new Axis(build_(build.yAxis)));
-  const makeTooltip = () => (build.tooltip ? new PointTooltip({} as never) : undefined);
+  const makeTooltip = () => (build.tooltip ? new PlacedTooltip({} as never) : undefined);
   let tooltip = makeTooltip();
   const container = holder(
     new XYContainer<ScatterPoint>(

@@ -131,6 +131,28 @@ export const TOP_PRODUCTS = Object.entries(UNITS).map(([id, units]) => ({
   units,
 }));
 
+// ─── Ratings, a quarter apart ─────────────────────────────────────────────────
+
+/** Each best seller's average rating in Q3; Q4's is the one the shop shows now. */
+const Q3_RATINGS: Record<string, number> = {
+  "herb-pack": 4.7,
+  "pod-2": 4.5,
+  nutrients: 4.9,
+  "salad-pack": 4.4,
+  "light-bar": 4.1,
+  "chili-pack": 4.6,
+};
+
+export const RATING_SERIES = [
+  { key: "q3", label: "Q3" },
+  { key: "q4", label: "Q4 so far" },
+];
+
+export const BEST_SELLER_RATINGS = Object.keys(UNITS).map((id) => {
+  const product = PRODUCTS.find((p) => p.id === id)!;
+  return { product: product.name, q3: Q3_RATINGS[id], q4: product.rating };
+});
+
 // ─── Costs ────────────────────────────────────────────────────────────────────
 
 export const COST_SERIES = [

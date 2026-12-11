@@ -47,3 +47,15 @@ export class HeldTooltip extends Tooltip {
     if (!this.held) super.hide();
   }
 }
+
+/**
+ * A held tooltip without hover of its own. Given the plot's components, Unovis'
+ * Tooltip reads the mark under the pointer and hides itself between marks;
+ * where the renderer picks what the pointer reads (the nearest point, the
+ * nearest row) and places the readout itself, the tooltip is handed none.
+ */
+export class PlacedTooltip extends HeldTooltip {
+  override setComponents(): void {
+    super.setComponents([]);
+  }
+}

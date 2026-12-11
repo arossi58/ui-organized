@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-11T00:12:24.852Z",
+  "generatedAt": "2026-12-11T20:10:22.251Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -494,6 +494,169 @@
       "usageSnippet": "<DonutChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</DonutChart>",
       "propSignatureHash": "sha256:f9cc37b05cdaef67",
       "lastSyncedAt": "2026-12-10T17:47:37.023Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "DotChart",
+      "codeName": "DotChart",
+      "codePath": "packages/vue-charts/src/components/DotChart/DotChart.vue",
+      "framework": "vue",
+      "importStatement": "import { DotChart } from '@ui-organized/vue-charts';",
+      "reactName": "DotChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "indexFormat",
+          "type": "ChartIndexFormat",
+          "required": false
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "orientation",
+          "type": "ChartOrientation",
+          "required": false,
+          "description": "`horizontal` (the default) lists rows down the plot with values across, which keeps long category names readable; `vertical` puts rows across."
+        },
+        {
+          "name": "references",
+          "type": "readonly ChartReference[]",
+          "required": false,
+          "description": "Lines and bands to read the data against: a target, a threshold, a launch."
+        },
+        {
+          "name": "series",
+          "type": "readonly ChartSeries[]",
+          "required": true
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "variant",
+          "type": "ChartDotVariant",
+          "required": false,
+          "description": "How each value is marked: `dot` (the default) a dot alone, for values read by position, where the axis need not start at zero; `lollipop` a dot on a stem from zero, a lighter bar chart for many rows; `dumbbell` each row's dots joined by a bar, for the gap between two values, such as before and after."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "yDomain",
+          "type": "[number | undefined, number | undefined]",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<DotChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</DotChart>",
+      "propSignatureHash": "sha256:a5e0ccb67bc59329",
+      "lastSyncedAt": "2026-12-11T20:10:22.251Z",
       "status": "draft"
     },
     {

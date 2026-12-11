@@ -17,6 +17,7 @@ export type {
   ChartDatum,
   ChartDonutAngle,
   ChartDonutShape,
+  ChartDotVariant,
   ChartFrameKind,
   ChartIndexFormat,
   ChartIndexType,
@@ -86,6 +87,7 @@ export {
 } from "./mount.js";
 export { type ChartInstance, type ChartInteraction, type ChartRenderer } from "./renderer.js";
 export { donutRenderer } from "./renderers/donut.js";
+export { dotRenderer, type DotChartSpec } from "./renderers/dot.js";
 export { sparklineRenderer } from "./renderers/sparkline.js";
 export { radarRenderer, type RadarChartSpec } from "./renderers/radar.js";
 export { mapRenderer, type MapChartSpec } from "./renderers/map.js";
@@ -101,6 +103,7 @@ export { xyRenderer } from "./renderers/xy.js";
 export { type ChartModel, type ChartModelBuilder } from "./models/model.js";
 export { xyChartModel, type XYChartInput } from "./models/xy.js";
 export { donutChartModel, type DonutChartInput } from "./models/donut.js";
+export { dotChartModel, type DotChartInput } from "./models/dot.js";
 export { scatterChartModel, type ScatterChartInput } from "./models/scatter.js";
 export { sparklineModel, type SparklineInput, type SparklineModel } from "./models/sparkline.js";
 export { serializeChartSvg, type SerializeChartSvgOptions } from "./interaction/export.js";

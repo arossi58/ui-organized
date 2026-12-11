@@ -107,6 +107,7 @@ export type ChartKind =
   | "bar"
   | "composed"
   | "donut"
+  | "dot"
   | "map"
   | "radar"
   | "scatter"
@@ -144,6 +145,17 @@ export type ChartBarLayout = "grouped" | "stacked" | "expanded" | "diverging";
  */
 export type ChartAreaLayout = "overlap" | "stacked" | "expanded" | "stream";
 export type ChartOrientation = "vertical" | "horizontal";
+/**
+ * How a dot chart marks each value.
+ *
+ * - `dot`: a dot alone, every series' on its row's line, for comparing values
+ *   where the axis need not start at zero.
+ * - `lollipop`: a dot on a stem from zero, a lighter bar chart for many rows.
+ *   Two or more series sit side by side in the row.
+ * - `dumbbell`: each series' dot, joined by a bar from the least to the most,
+ *   for the gap between two values: before and after, plan and actual.
+ */
+export type ChartDotVariant = "dot" | "lollipop" | "dumbbell";
 /**
  * How a sparkline draws its values.
  *

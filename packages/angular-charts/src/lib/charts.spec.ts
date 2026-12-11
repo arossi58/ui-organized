@@ -17,6 +17,7 @@ import { installChartTestDom } from "@ui-organized/charts-core/testing";
 import {
   UioBarChart,
   UioDonutChart,
+  UioDotChart,
   UioLineChart,
   UioScatterChart,
   UioSparkline,
@@ -42,7 +43,14 @@ const CHANNELS = [
 
 @Component({
   standalone: true,
-  imports: [UioLineChart, UioBarChart, UioDonutChart, UioScatterChart, UioSparkline],
+  imports: [
+    UioLineChart,
+    UioBarChart,
+    UioDonutChart,
+    UioDotChart,
+    UioScatterChart,
+    UioSparkline,
+  ],
   template: `
     <figure
       uioLineChart
@@ -80,6 +88,16 @@ const CHANNELS = [
       x="revenue"
       y="refunds"
       index="month"
+      locale="en-US"
+    ></figure>
+    <figure
+      uioDotChart
+      id="dot"
+      label="Revenue and refunds by month"
+      [data]="data"
+      index="month"
+      [series]="series"
+      variant="dumbbell"
       locale="en-US"
     ></figure>
     <div uioSparkline label="Revenue" [data]="data" value="revenue" locale="en-US"></div>
@@ -126,6 +144,8 @@ describe("angular charts", () => {
     expect(
       [...root.querySelectorAll("#scatter .chart__table tbody th")].map((th) => th.textContent),
     ).toEqual(["Jan", "Feb", "Mar"]);
+    expect(root.querySelectorAll("#dot .chart__dot-row")).toHaveLength(3);
+    expect(root.querySelectorAll("#dot .chart__dot-connector")).toHaveLength(3);
     expect(root.querySelector(".sparkline")!.getAttribute("aria-label")).toBe(
       "Revenue, rising from 1,200 to 1,310 over 3 points",
     );

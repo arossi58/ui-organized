@@ -9,8 +9,6 @@ import { GroupedBar } from "@unovis/ts/components/grouped-bar";
 import { StackedBar } from "@unovis/ts/components/stacked-bar";
 import { Axis } from "@unovis/ts/components/axis";
 import { Crosshair } from "@unovis/ts/components/crosshair";
-import { Plotband } from "@unovis/ts/components/plotband";
-import { Plotline } from "@unovis/ts/components/plotline";
 import { measureTextWidth } from "@unovis/ts/utils/text-measure";
 import type { Orientation } from "@unovis/ts/types/position";
 
@@ -39,7 +37,7 @@ import { CHART_CLASS } from "../frame.js";
 import { CHART_MARKS } from "../marks.js";
 import { readChartTheme } from "../theme.js";
 import { readoutElement, readoutText, type ReadoutRow } from "../readout.js";
-import { placeReferences, referenceValues, type PlacedReference } from "../references.js";
+import { placeReferences, referenceValues } from "../references.js";
 import {
   bandsBySeries,
   chartColorVar,
@@ -75,6 +73,7 @@ import {
   type UnovisPart,
 } from "./shared.js";
 import { HeldTooltip } from "./held-tooltip.js";
+import { referenceParts, zeroLinePart } from "./reference-parts.js";
 import { boundDatum, markActive, muteAllBut, SERIES_KEY_ATTR } from "./mark-state.js";
 
 export interface XYChartSpec extends ChartSpecBase {
@@ -615,103 +614,21 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
     };
   }
 
-  const valueAxisName = horizontal ? "x" : "y";
-  const indexAxisName = horizontal ? "y" : "x";
-  // References sit in the plot, but their labels never sit on the data: a
-  // level line's or band's label goes in a gutter on the right, an upright
-  // one's in a row above the plot, both padding Unovis' scales leave empty.
-  // Each is there only when a reference needs it.
-  const axisOf = (r: PlacedReference) => (r.axis === "value" ? valueAxisName : indexAxisName);
-  const widest = Math.max(
-    0,
-    ...placed
-      .filter((r) => axisOf(r) === "y")
-      .map((r) => measureTextWidth(r.label, `${theme.captionSize}px ${family}`)),
-  );
-  const gutter = widest ? Math.ceil(widest) + theme.space2 : 0;
-  const labelRow = placed.some((r) => axisOf(r) === "x")
-    ? Math.ceil(theme.captionSize * 1.25) + theme.space1 + theme.space2
-    : 0;
-  const reference = {
-    x,
-    excludeFromDomainCalculation: true,
-    labelSize: theme.captionSize,
-    labelColor: "var(--color-content-secondary)",
-    labelOffsetX: theme.space1,
-    labelOffsetY: theme.space1,
-  };
-  /** A reference's component, marked so the stylesheet can style it (vis.css). */
-  const referencePart = (Kind: typeof Plotline | typeof Plotband) => (config: never) => {
-    const component = new Kind(config) as unknown as { element: Element };
-    component.element.classList.add(CHART_CLASS.reference);
-    return part(component);
-  };
   // A band on categories covers its rows' bars whole: half a step either side
   // of the first and last. A line or an area's point sits on the row itself.
-  const widen = spec.kind === "bar" && type === "category" ? 0.5 : 0;
-  // Drawn over the marks as a faint tint of the text colour, not under them in
-  // a grey: the 2px surface-coloured gap between bars would otherwise outline
-  // every bar inside the band. Over the marks, the gaps take the same tint.
-  const bands = placed.flatMap((r) =>
-    r.kind === "band"
-      ? [
-          {
-            make: referencePart(Plotband),
-            config: {
-              ...reference,
-              axis: axisOf(r),
-              from: r.axis === "index" ? r.from - widen : r.from,
-              to: r.axis === "index" ? r.to + widen : r.to,
-              color: "var(--chart-band)",
-              labelText: r.label,
-              labelPosition: axisOf(r) === "y" ? "right-inside" : "top-left-inside",
-            },
-          },
-        ]
-      : [],
+  const { bands, lines, gutter, labelRow } = referenceParts(placed, {
+    x,
+    horizontal,
+    theme,
+    family,
+    widen: spec.kind === "bar" && type === "category" ? 0.5 : 0,
+    endRoom,
+  });
+  const zero = zeroLinePart(
+    x,
+    horizontal ? "x" : "y",
+    layout === "stream" ? null : valueDomain,
   );
-  const lines = placed.flatMap((r) =>
-    r.kind === "line"
-      ? [
-          {
-            make: referencePart(Plotline),
-            config: {
-              ...reference,
-              axis: axisOf(r),
-              value: r.at,
-              color: "var(--color-chart-axis)",
-              lineWidth: 1,
-              lineStyle: [4, 4],
-              labelText: r.label,
-              // At a level line's end, in the gutter, over the line itself: the
-              // label's halo (vis.css) breaks the dashes behind it, and it ends
-              // where the line does. Beside an upright line's top, in the row
-              // above the plot.
-              labelPosition: axisOf(r) === "y" ? "right" : "top-right",
-              ...(axisOf(r) === "y" ? { labelOffsetX: endRoom } : {}),
-            },
-          },
-        ]
-      : [],
-  );
-  // The zero line: where the value axis runs from negative to positive, zero
-  // is a solid line in the axis colour, a step stronger than the gridlines, so
-  // what is above it and what is below read apart. Always a component, null
-  // when the domain does not cross zero, so data that starts or stops going
-  // negative moves it without a new structure.
-  const zero = {
-    make: (c: never) => part(new Plotline(c)),
-    config: {
-      x,
-      excludeFromDomainCalculation: true,
-      axis: valueAxisName,
-      value:
-        layout !== "stream" && valueDomain && valueDomain[0] < 0 && valueDomain[1] >= 0 ? 0 : null,
-      color: "var(--color-chart-axis)",
-      lineWidth: 1,
-      lineStyle: "solid",
-    },
-  };
   return {
     structure: xyStructure(spec),
     data,

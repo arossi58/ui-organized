@@ -1,8 +1,9 @@
 import { Button, Card, PageHeader, useToastManager } from "@ui-organized/react";
-import { AreaChart, BarChart, DonutChart, LineChart } from "@ui-organized/react-charts";
+import { AreaChart, BarChart, DonutChart, DotChart, LineChart } from "@ui-organized/react-charts";
 import { ME } from "../data";
 import { useAppIcon } from "../icons";
 import {
+  BEST_SELLER_RATINGS,
   CHANNEL_MIX,
   CHANNEL_SERIES,
   COSTS,
@@ -12,6 +13,7 @@ import {
   LINE_SERIES,
   QUARTER_CHANNELS,
   QUARTER_TOTAL,
+  RATING_SERIES,
   TOP_PRODUCTS,
 } from "./ReportsPage.data";
 import styles from "./ReportsPage.module.css";
@@ -30,6 +32,7 @@ const USD_COMPACT = {
   maximumFractionDigits: 1,
 } as const;
 const compactUsd = new Intl.NumberFormat("en-US", USD_COMPACT);
+const ONE_DECIMAL = { minimumFractionDigits: 1, maximumFractionDigits: 1 } as const;
 
 function DownloadButton() {
   const icon = useAppIcon();
@@ -155,6 +158,21 @@ export function ReportsPage() {
             series={[{ key: "units", label: "Units" }]}
             orientation="horizontal"
             valueLabels
+            locale="en-US"
+            height={240}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.ratings}>
+          <DotChart
+            label="Ratings of the best sellers"
+            description="Average rating out of 5, Q3 to Q4 so far"
+            data={BEST_SELLER_RATINGS}
+            index="product"
+            indexLabel="Product"
+            series={RATING_SERIES}
+            variant="dumbbell"
+            valueFormat={ONE_DECIMAL}
             locale="en-US"
             height={240}
           />

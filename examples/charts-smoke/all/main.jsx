@@ -7,6 +7,7 @@ import {
   AreaChart,
   BarChart,
   DonutChart,
+  DotChart,
   LineChart,
   ScatterChart,
   Sparkline,
@@ -44,6 +45,16 @@ const CAMPAIGNS = [
   { campaign: "Seed swap", channel: "Social", spend: 400, revenue: 900, orders: 40 },
   { campaign: "Herb kits", channel: "Search", spend: 2600, revenue: 7100, orders: 250 },
   { campaign: "Newsletter", channel: "Email", spend: 150, revenue: 2100, orders: 90 },
+];
+
+const STORES = [
+  { store: "Leeds", last: 42, now: 58 },
+  { store: "Bristol", last: 61, now: 55 },
+  { store: "Glasgow", last: 35, now: 49 },
+];
+const STORE_SERIES = [
+  { key: "last", label: "Last year" },
+  { key: "now", label: "This year" },
 ];
 
 createRoot(document.getElementById("root")).render(
@@ -88,6 +99,14 @@ createRoot(document.getElementById("root")).render(
       index="campaign"
       xLabel="Ad spend"
       yLabel="Revenue"
+      locale="en-US"
+    />
+    <DotChart
+      label="Scores by store"
+      data={STORES}
+      index="store"
+      series={STORE_SERIES}
+      variant="dumbbell"
       locale="en-US"
     />
     <Stat
