@@ -31,9 +31,7 @@
 
   display: flex;
   flex-direction: column;
-  /* The scroll between cards: each one holds alone for a beat before the next
-     reaches it. */
-  gap: clamp(var(--spacing-space-12), 14vh, 160px);
+  gap: var(--spacing-space-08);
 }
 
 /* ── Card ─────────────────────────────────────────────────────────────── */
@@ -55,6 +53,12 @@
    its foot covered by the next before anyone could read it, so short or narrow
    viewports get a plain column of cards instead. */
 @media (min-width: 881px) and (min-height: 700px) {
+  /* The scroll between cards: each one holds alone for a beat before the next
+     reaches it. Without sticking, a gap this size would only be dead space. */
+  .overview__stack {
+    gap: clamp(var(--spacing-space-12), 14vh, 160px);
+  }
+
   .ov-panel {
     position: sticky;
     top: calc(var(--ov-stick-top) + var(--ov-index, 0) * var(--ov-stick-step));
@@ -62,13 +66,13 @@
   }
 }
 
-/* Dark mode: a neutral shadow is invisible on the dark section, so the cards
-   take a brand-colour glow and a brighter hairline instead. */
+/* Dark mode: the light theme's shadow barely registers on the dark section, so
+   the same drop shadow, deeper, with a lighter hairline to hold the edge. */
 [data-theme="dark"] .ov-panel {
   border-color: rgba(247, 242, 232, 0.12);
   box-shadow:
-    0 -4px 20px rgba(0, 0, 0, 0.35),
-    0 6px 24px color-mix(in srgb, var(--site-orange) 18%, transparent);
+    0 -4px 20px rgba(0, 0, 0, 0.4),
+    0 16px 40px rgba(0, 0, 0, 0.55);
 }
 
 @media (max-width: 880px) {
@@ -79,20 +83,18 @@
   }
 }
 
+@media (max-width: 400px) {
+  .ov-panel {
+    gap: var(--spacing-space-05);
+    padding: var(--spacing-space-05);
+  }
+}
+
 /* ── Copy column ──────────────────────────────────────────────────────── */
 .ov-panel__body {
   display: flex;
   flex-direction: column;
   min-width: 0;
-}
-
-.ov-panel__eyebrow {
-  margin: 0 0 var(--spacing-space-03);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--site-orange);
 }
 
 .ov-panel__heading {
@@ -122,16 +124,15 @@
 
 .ov-panel__feature {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--spacing-space-03);
-  font-size: 14.5px;
-  line-height: 1.5;
+  font-size: 17px;
+  line-height: 1.4;
 }
 
 .ov-panel__feature-icon {
   flex: 0 0 auto;
   display: inline-flex;
-  margin-top: 2px;
   color: var(--site-orange);
 }
 
@@ -140,15 +141,19 @@
   color: var(--site-ink);
 }
 
-.ov-panel__feature-desc {
-  color: var(--site-ink-soft);
-}
-
 .ov-panel__ctas {
   display: flex;
   flex-wrap: wrap;
   gap: var(--spacing-space-03);
   margin-top: var(--spacing-space-07);
+}
+
+/* Phones: a pair that fits shares the row; once they wrap, each fills its own,
+   so neither is a stub of a tap target. */
+@media (max-width: 560px) {
+  .ov-panel__ctas > * {
+    flex: 1 1 auto;
+  }
 }
 
 /* ── Info cards: pages on this site ───────────────────────────────────── */
@@ -159,11 +164,22 @@
   padding: 0;
   display: grid;
   gap: var(--spacing-space-03);
+  /* Every row as tall as the tallest, so a name that wraps ("Color Palette
+     Generator") doesn't leave its card taller than the others. */
+  grid-auto-rows: 1fr;
 }
 
+/* Two by two, or one column where two would squeeze the names. A fixed count
+   rather than auto-fill, which left three cards and an orphan on tablets. */
 .ov-panel__links {
   margin-top: var(--spacing-space-08);
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 520px) {
+  .ov-panel__links {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .ov-panel__link,
@@ -181,14 +197,18 @@
     background-color 0.18s ease;
 }
 
-.ov-panel__link:hover,
-.ov-panel__framework:hover {
-  background: var(--color-interactive-secondary-hover);
-  border-color: color-mix(in srgb, var(--site-orange) 45%, transparent);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
+/* Hover only for a pointer that can hover: on a touch screen a tap would leave
+   the highlight and lift stuck on until the next tap elsewhere. */
+@media (hover: hover) {
+  .ov-panel__link:hover,
+  .ov-panel__framework:hover {
+    background: var(--color-interactive-secondary-hover);
+    border-color: color-mix(in srgb, var(--site-orange) 45%, transparent);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
+  }
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .ov-panel__link:hover,
   .ov-panel__framework:hover {
     transform: translateY(-2px);
@@ -204,7 +224,7 @@
 
 .ov-panel__link {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--spacing-space-03);
   padding: var(--spacing-space-04);
 }
@@ -212,19 +232,12 @@
 .ov-panel__link-icon {
   flex: 0 0 auto;
   display: inline-flex;
-  margin-top: 1px;
   color: var(--site-orange);
 }
 
-.ov-panel__link-text {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
 .ov-panel__link-title {
+  flex: 1 1 auto;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
@@ -235,24 +248,19 @@
   color: var(--site-ink);
 }
 
-.ov-panel__link-desc {
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--site-ink-soft);
-}
-
 .ov-panel__link-arrow {
   flex: 0 0 auto;
-  margin-top: 2px;
   color: var(--site-ink-soft);
   transition: transform 0.18s ease, color 0.18s ease;
 }
 
-.ov-panel__link:hover .ov-panel__link-arrow {
-  color: var(--site-orange);
+@media (hover: hover) {
+  .ov-panel__link:hover .ov-panel__link-arrow {
+    color: var(--site-orange);
+  }
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .ov-panel__link:hover .ov-panel__link-arrow {
     transform: translateX(2px);
   }
@@ -274,7 +282,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-@media (max-width: 420px) {
+@media (max-width: 520px) {
   .ov-panel__framework-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -314,7 +322,9 @@
   .ov-panel__stage {
     order: -1;
     min-height: 0;
-    height: clamp(260px, 72vw, 380px);
+    /* Capped by the viewport's height as well as its width, so on a landscape
+       phone the whole art still fits on screen, which is when it plays. */
+    height: clamp(220px, min(72vw, 55vh), 380px);
     padding: var(--spacing-space-04);
   }
 }

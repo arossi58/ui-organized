@@ -29,6 +29,33 @@ function holdLastFrame(host: Element) {
   svg?.setCurrentTime(PAST_THE_END_S);
 }
 
+/** Jump everything animated in `host` to its first frame and wait there. */
+function holdFirstFrame(host: Element) {
+  for (const animation of host.getAnimations({ subtree: true })) {
+    animation.currentTime = 0;
+    animation.pause();
+  }
+  const svg = host.querySelector("svg");
+  svg?.pauseAnimations();
+  svg?.setCurrentTime(0);
+}
+
+/**
+ * Visibility steps the observer reports at. Fine enough to catch the moment the
+ * art is wholly on screen, and a near miss for art taller than the viewport.
+ */
+const THRESHOLDS = Array.from({ length: 21 }, (_, i) => i / 20).concat(0.99);
+
+/**
+ * Wholly on screen: every pixel of the art, or as much of the viewport as it can
+ * fill when it is the taller of the two (else it would never play).
+ */
+function fullyInView(entry: IntersectionObserverEntry): boolean {
+  if (entry.intersectionRatio >= 0.99) return true;
+  const viewport = entry.rootBounds?.height;
+  return viewport !== undefined && entry.intersectionRect.height >= viewport * 0.9;
+}
+
 /** Play everything animated in `host` from its first frame. */
 function playFromStart(host: Element) {
   for (const animation of host.getAnimations({ subtree: true })) {
@@ -50,11 +77,12 @@ function playFromStart(host: Element) {
  * animations and a few SMIL `<animate>`s, and both are driven together.
  *
  * Behaviour (per the design brief): the animation plays **once** each time
- * `selected` rises and then holds. It does not loop. The play is deferred until
- * the art is actually in view, so a scene mounted already selected (every
- * overview card) plays as it first scrolls in rather than silently off-screen
- * on load. At rest, and always under reduced motion, the art shows its finished
- * last frame.
+ * `selected` rises and then holds. It does not loop. The play waits until the
+ * art is wholly in view, so a scene mounted already selected (every overview
+ * card) plays where it can be watched rather than half off-screen. While it
+ * waits it holds its opening frame, so the play builds from what is already on
+ * screen instead of jumping back from the finished mockup. After playing, and
+ * always under reduced motion, the art shows its finished last frame.
  */
 export function OverviewArtScene({ selected, file }: OverviewArtSceneProps) {
   const reduced = useReducedMotion();
@@ -63,9 +91,9 @@ export function OverviewArtScene({ selected, file }: OverviewArtSceneProps) {
   const [markup, setMarkup] = useState(() => loadedCardArt(file));
   const wasSelected = useRef(selected);
   const inView = useRef(false);
-  // A queued play, consumed once the card is in view and its art has loaded.
-  // Seeded from the initial selection so a card that starts open plays on
-  // first scroll-into-view.
+  // A queued play, consumed once the art has loaded and is wholly in view.
+  // Seeded from the initial selection so a scene mounted selected plays when
+  // it first comes fully into view.
   const pendingPlay = useRef(selected);
 
   useEffect(() => {
@@ -81,15 +109,15 @@ export function OverviewArtScene({ selected, file }: OverviewArtSceneProps) {
     };
   }, [file]);
 
-  // Art lands on its last frame before it is first painted: the at-rest state.
+  // Before the art is first painted, settle it on the frame it should show: the
+  // opening frame while a play is waiting, the finished one otherwise. Switching
+  // reduced motion on, even mid-play, settles on the finished frame.
   useLayoutEffect(() => {
-    if (markup && hostRef.current) holdLastFrame(hostRef.current);
-  }, [markup]);
-
-  // Switching reduced motion on mid-play settles on the finished frame.
-  useEffect(() => {
-    if (reduced && hostRef.current) holdLastFrame(hostRef.current);
-  }, [reduced]);
+    const host = hostRef.current;
+    if (!markup || !host) return;
+    if (pendingPlay.current && !reduced) holdFirstFrame(host);
+    else holdLastFrame(host);
+  }, [markup, reduced]);
 
   const playIfReady = useCallback(() => {
     const host = hostRef.current;
@@ -98,18 +126,19 @@ export function OverviewArtScene({ selected, file }: OverviewArtSceneProps) {
     playFromStart(host);
   }, [markup, reduced]);
 
-  // Track viewport entry; entering view flushes any queued play. Re-observing
-  // when the art loads re-reports the current intersection, which flushes a
-  // play queued while it was still loading.
+  // Track whether the art is wholly in view; getting there flushes any queued
+  // play. Re-observing when the art loads re-reports the current intersection,
+  // which flushes a play queued while it was still loading.
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        inView.current = entry.isIntersecting;
-        if (entry.isIntersecting) playIfReady();
+        if (!entry) return;
+        inView.current = fullyInView(entry);
+        if (inView.current) playIfReady();
       },
-      { threshold: 0.35 },
+      { threshold: THRESHOLDS },
     );
     observer.observe(host);
     return () => observer.disconnect();
@@ -121,9 +150,12 @@ export function OverviewArtScene({ selected, file }: OverviewArtSceneProps) {
     if (selected && !wasSelected.current) {
       pendingPlay.current = true;
       playIfReady();
+      // Not in view yet: wait on the opening frame, as on first load.
+      const host = hostRef.current;
+      if (pendingPlay.current && host && markup && !reduced) holdFirstFrame(host);
     }
     wasSelected.current = selected;
-  }, [selected, playIfReady]);
+  }, [selected, playIfReady, markup, reduced]);
 
   return (
     <div

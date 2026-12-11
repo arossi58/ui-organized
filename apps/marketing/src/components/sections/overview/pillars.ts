@@ -9,7 +9,6 @@ type LucideIcon = ComponentType<Record<string, unknown>>;
 export interface PillarFeature {
   icon: LucideIcon;
   title: string;
-  desc: string;
 }
 
 /**
@@ -20,7 +19,6 @@ export interface PillarFeature {
 export interface PillarLink {
   icon: LucideIcon;
   title: string;
-  desc: string;
   to: `/${string}`;
   /** Status chip for a tool that is not live yet. */
   badge?: string;
@@ -35,8 +33,6 @@ export interface PillarCta {
 
 export interface Pillar {
   id: "design" | "tools" | "code";
-  /** The pillar's name, set small above its heading. */
-  eyebrow: string;
   heading: string;
   lead: string;
   /** Basename of the card's animation under public/card-animations/. */
@@ -52,7 +48,6 @@ export interface Pillar {
 const TOOL_LINKS: PillarLink[] = TOOLS.filter((tool) => tool.status !== "planned").map((tool) => ({
   icon: tool.icon,
   title: tool.name,
-  desc: tool.tagline,
   to: `/tools/${tool.id}`,
   badge: tool.status === "soon" ? "Soon" : undefined,
 }));
@@ -60,26 +55,13 @@ const TOOL_LINKS: PillarLink[] = TOOLS.filter((tool) => tool.status !== "planned
 export const PILLARS: Pillar[] = [
   {
     id: "design",
-    eyebrow: "Design",
     heading: "A Figma library that keeps growing",
     lead: "A fully built design system in Figma, free and highly configurable.",
     art: "design",
     features: [
-      {
-        icon: Component,
-        title: "Component library",
-        desc: "Buttons, inputs, cards, and navigation built with variants and auto-layout to mirror the React components.",
-      },
-      {
-        icon: Palette,
-        title: "Token variables",
-        desc: "Color, typography, spacing, and radius as Figma variables, with light and dark modes wired up.",
-      },
-      {
-        icon: RefreshCw,
-        title: "Synced with code",
-        desc: "The Figma plugin imports and exports your theme to keep design and code in sync.",
-      },
+      { icon: Component, title: "Component library" },
+      { icon: Palette, title: "Token variables" },
+      { icon: RefreshCw, title: "Synced with code" },
     ],
     links: [],
     ctas: [
@@ -89,7 +71,6 @@ export const PILLARS: Pillar[] = [
   },
   {
     id: "tools",
-    eyebrow: "Tools",
     heading: "Tools that do the tedious work.",
     lead: "A growing ecosystem of tools for on the web and in Figma.",
     art: "plugins-tools",
@@ -102,21 +83,12 @@ export const PILLARS: Pillar[] = [
   },
   {
     id: "code",
-    eyebrow: "Code",
     heading: "Components you can install",
     lead: "Accessible components for React, Svelte, Vue, and Angular, themed by the design tokens. Install from npm and what you ship matches what's in Figma.",
     art: "code",
     features: [
-      {
-        icon: Boxes,
-        title: "Tokens & utilities",
-        desc: "@ui-organized/tokens and utils generate CSS variables and typed values from one config.",
-      },
-      {
-        icon: Github,
-        title: "Open source",
-        desc: "Apache-2.0 on GitHub. Browse the source, file an issue, or open a PR.",
-      },
+      { icon: Boxes, title: "Tokens & utilities" },
+      { icon: Github, title: "Open source" },
     ],
     links: [],
     frameworks: true,

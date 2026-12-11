@@ -11,6 +11,7 @@ import { OverviewArtScene } from "./overview/OverviewArtScene";
 import type { Pillar, PillarCta, PillarLink } from "./overview/pillars";
 import { LINKS } from "../../lib/links";
 import { trackEvent } from "../../lib/analytics";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 
 /**
  * GA4 conversion events for the outbound buttons: the "leaving the site to try
@@ -39,7 +40,7 @@ function getStartedPath(framework: DocFramework): string {
  * The library `Button`, rendered as a router `Link` in-site or a real `<a>`
  * elsewhere through its `render` prop.
  */
-function Cta({ cta }: { cta: PillarCta }) {
+function Cta({ cta, size }: { cta: PillarCta; size: "md" | "lg" }) {
   const render = cta.external ? (
     // Button supplies `cta.label` as the children at runtime.
     // eslint-disable-next-line jsx-a11y/anchor-has-content
@@ -48,7 +49,7 @@ function Cta({ cta }: { cta: PillarCta }) {
     <Link to={cta.href} />
   );
   return (
-    <Button render={render} intent={cta.primary ? "primary" : "secondary"}>
+    <Button render={render} intent={cta.primary ? "primary" : "secondary"} size={size}>
       {cta.label}
     </Button>
   );
@@ -61,16 +62,13 @@ function InfoCard({ link }: { link: PillarLink }) {
         <span className="ov-panel__link-icon">
           <Icon name={link.icon} size={20} />
         </span>
-        <span className="ov-panel__link-text">
-          <span className="ov-panel__link-title">
-            {link.title}
-            {link.badge && (
-              <Tag variant="info" size="sm" emphasized={false}>
-                {link.badge}
-              </Tag>
-            )}
-          </span>
-          <span className="ov-panel__link-desc">{link.desc}</span>
+        <span className="ov-panel__link-title">
+          {link.title}
+          {link.badge && (
+            <Tag variant="info" size="sm" emphasized={false}>
+              {link.badge}
+            </Tag>
+          )}
         </span>
         <Icon name={ArrowRight} size={16} className="ov-panel__link-arrow" />
       </Link>
@@ -118,6 +116,8 @@ interface OverviewPanelProps {
  */
 export function OverviewPanel({ pillar, index }: OverviewPanelProps) {
   const headingId = `overview-${pillar.id}-heading`;
+  // The largest button for a finger, matching the hero's calls to action.
+  const touch = useMediaQuery("(max-width: 880px), (pointer: coarse)");
 
   return (
     <article
@@ -126,7 +126,6 @@ export function OverviewPanel({ pillar, index }: OverviewPanelProps) {
       style={{ "--ov-index": index } as CSSProperties}
     >
       <div className="ov-panel__body">
-        <p className="ov-panel__eyebrow">{pillar.eyebrow}</p>
         <h3 className="ov-panel__heading" id={headingId}>
           {pillar.heading}
         </h3>
@@ -137,12 +136,9 @@ export function OverviewPanel({ pillar, index }: OverviewPanelProps) {
             {pillar.features.map((feature) => (
               <li key={feature.title} className="ov-panel__feature">
                 <span className="ov-panel__feature-icon">
-                  <Icon name={feature.icon} size={18} />
+                  <Icon name={feature.icon} size={22} />
                 </span>
-                <span>
-                  <span className="ov-panel__feature-title">{feature.title}</span>{" "}
-                  <span className="ov-panel__feature-desc">{feature.desc}</span>
-                </span>
+                <span className="ov-panel__feature-title">{feature.title}</span>
               </li>
             ))}
           </ul>
@@ -150,7 +146,7 @@ export function OverviewPanel({ pillar, index }: OverviewPanelProps) {
 
         <div className="ov-panel__ctas">
           {pillar.ctas.map((cta) => (
-            <Cta key={cta.label} cta={cta} />
+            <Cta key={cta.label} cta={cta} size={touch ? "lg" : "md"} />
           ))}
         </div>
 
