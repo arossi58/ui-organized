@@ -48,6 +48,7 @@ import { lineChartExamples } from "./line-chart";
 import { areaChartExamples } from "./area-chart";
 import { barChartExamples } from "./bar-chart";
 import { donutChartExamples } from "./donut-chart";
+import { scatterChartExamples } from "./scatter-chart";
 import { sparklineExamples } from "./sparkline";
 import { drawerExamples } from "./drawer";
 import { navigationMenuExamples } from "./navigation-menu";
@@ -161,6 +162,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "area-chart": areaChartExamples,
   "bar-chart": barChartExamples,
   "donut-chart": donutChartExamples,
+  "scatter-chart": scatterChartExamples,
   sparkline: sparklineExamples,
   drawer: drawerExamples,
   "navigation-menu": navigationMenuExamples,

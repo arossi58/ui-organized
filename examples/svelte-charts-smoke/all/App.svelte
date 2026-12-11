@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Stat } from "@ui-organized/svelte";
-  import { AreaChart, BarChart, DonutChart, LineChart, Sparkline } from "@ui-organized/svelte-charts";
+  import { AreaChart, BarChart, DonutChart, LineChart, ScatterChart, Sparkline } from "@ui-organized/svelte-charts";
 
   const MONTHS = [
     { month: "Jan", revenue: 120, costs: 80, refunds: 9 },
@@ -26,6 +26,12 @@
     { channel: "Direct", visits: 27 },
     { channel: "Referral", visits: 21 },
   ];
+  const CAMPAIGNS = [
+    { campaign: "Spring sale", channel: "Search", spend: 1200, revenue: 4800, orders: 160 },
+    { campaign: "Seed swap", channel: "Social", spend: 400, revenue: 900, orders: 40 },
+    { campaign: "Herb kits", channel: "Search", spend: 2600, revenue: 7100, orders: 250 },
+    { campaign: "Newsletter", channel: "Email", spend: 150, revenue: 2100, orders: 90 },
+  ];
 </script>
 
 {#snippet spark()}
@@ -37,5 +43,6 @@
   <AreaChart label="Revenue and costs, month by month" data={MONTHS} index="month" series={SERIES.slice(0, 2)} references={REFERENCES} locale="en-US" />
   <BarChart label="Revenue and costs" data={MONTHS} index="month" series={SERIES.slice(0, 2)} layout="stacked" locale="en-US" />
   <DonutChart label="Visits by channel" data={CHANNELS} index="channel" value="visits" locale="en-US" />
+  <ScatterChart label="Revenue against ad spend" data={CAMPAIGNS} x="spend" y="revenue" size="orders" group="channel" index="campaign" xLabel="Ad spend" yLabel="Revenue" locale="en-US" />
   <Stat label="Revenue" value="$190K" chart={spark} />
 </main>

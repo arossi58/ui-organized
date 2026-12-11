@@ -3,7 +3,14 @@
 // the other three libraries' `all/` apps.
 import { createRoot } from "react-dom/client";
 import { Stat } from "@ui-organized/react";
-import { AreaChart, BarChart, DonutChart, LineChart, Sparkline } from "@ui-organized/react-charts";
+import {
+  AreaChart,
+  BarChart,
+  DonutChart,
+  LineChart,
+  ScatterChart,
+  Sparkline,
+} from "@ui-organized/react-charts";
 import "@ui-organized/tokens/variables.css";
 import "@ui-organized/react/styles";
 import "@ui-organized/react-charts/styles";
@@ -31,6 +38,12 @@ const CHANNELS = [
   { channel: "Search", visits: 52 },
   { channel: "Direct", visits: 27 },
   { channel: "Referral", visits: 21 },
+];
+const CAMPAIGNS = [
+  { campaign: "Spring sale", channel: "Search", spend: 1200, revenue: 4800, orders: 160 },
+  { campaign: "Seed swap", channel: "Social", spend: 400, revenue: 900, orders: 40 },
+  { campaign: "Herb kits", channel: "Search", spend: 2600, revenue: 7100, orders: 250 },
+  { campaign: "Newsletter", channel: "Email", spend: 150, revenue: 2100, orders: 90 },
 ];
 
 createRoot(document.getElementById("root")).render(
@@ -63,6 +76,18 @@ createRoot(document.getElementById("root")).render(
       data={CHANNELS}
       index="channel"
       value="visits"
+      locale="en-US"
+    />
+    <ScatterChart
+      label="Revenue against ad spend"
+      data={CAMPAIGNS}
+      x="spend"
+      y="revenue"
+      size="orders"
+      group="channel"
+      index="campaign"
+      xLabel="Ad spend"
+      yLabel="Revenue"
       locale="en-US"
     />
     <Stat

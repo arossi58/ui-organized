@@ -76,6 +76,21 @@ const DONUT = {
   ],
 };
 
+/** Bubbles in groups: a point per row, sized, and a legend entry per group. */
+const SCATTER = {
+  label: "Revenue against ad spend",
+  checks: [
+    FOCUS,
+    { name: "its legend lists its groups", selector: ".chart__legend-item", count: 3 },
+    { name: "its table has a row per campaign", selector: ".chart__table tbody tr", count: 4 },
+    {
+      name: "Unovis drew a point per campaign",
+      selector: '.chart__plot g[class*="-point"]:not([class*="-point-group"])',
+      count: 4,
+    },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -86,5 +101,5 @@ const SPARKLINE = {
 
 export const EXPECT = {
   core: { figures: [LINE, BAR, DONUT], images: [SPARKLINE] },
-  all: { figures: [LINE, AREA, BAR, DONUT], images: [SPARKLINE] },
+  all: { figures: [LINE, AREA, BAR, DONUT, SCATTER], images: [SPARKLINE] },
 };

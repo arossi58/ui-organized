@@ -51,7 +51,8 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
  * It is not a target: it is the tripwire that says a heavy dependency came
  * back. The core budgets were measured when the gate was written and stay as
  * they are. The `all` budgets were 124, 101, 107 and 138 KB with C1's five
- * charts; a chart that grows one past its budget sets it again in its own PR.
+ * charts; a chart that grows one past its budget sets it again in its own PR
+ * (ScatterChart: React 144, Svelte 120 and Vue 126 KB).
  */
 const FRAMEWORKS = {
   react: {
@@ -60,7 +61,7 @@ const FRAMEWORKS = {
     adapterDist: "dist/index.mjs",
     builds: {
       core: { script: "build", dist: "dist", budgetKb: 144 },
-      all: { script: "build:all", dist: "dist/all", budgetKb: 143 },
+      all: { script: "build:all", dist: "dist/all", budgetKb: 166 },
     },
   },
   svelte: {
@@ -69,7 +70,7 @@ const FRAMEWORKS = {
     adapterDist: "dist/index.js",
     builds: {
       core: { script: "build", dist: "dist", budgetKb: 114 },
-      all: { script: "build:all", dist: "dist/all", budgetKb: 116 },
+      all: { script: "build:all", dist: "dist/all", budgetKb: 138 },
     },
   },
   vue: {
@@ -78,7 +79,7 @@ const FRAMEWORKS = {
     adapterDist: "dist/index.js",
     builds: {
       core: { script: "build", dist: "dist", budgetKb: 121 },
-      all: { script: "build:all", dist: "dist/all", budgetKb: 123 },
+      all: { script: "build:all", dist: "dist/all", budgetKb: 145 },
     },
   },
   angular: {
@@ -221,6 +222,16 @@ defineGlobal("navigator", dom.window.navigator);
 defineGlobal("requestAnimationFrame", (cb) => setTimeout(() => cb(Date.now()), 0));
 defineGlobal("cancelAnimationFrame", clearTimeout);
 installChartTestDom(dom.window);
+// jsdom lays nothing out, so every box is 0px wide, and a plot laid out in no
+// width draws marks that never fit: a scatter leaves out each point beyond its
+// plot's edge, as Unovis culls off-screen points. Each plot gets a width, as
+// in charts-core's tests; nothing here measures what it is.
+Object.defineProperty(dom.window.HTMLElement.prototype, "clientWidth", {
+  configurable: true,
+  get() {
+    return this.classList.contains("chart__plot") ? 640 : 0;
+  },
+});
 defineGlobal("ResizeObserver", dom.window.ResizeObserver);
 defineGlobal("matchMedia", dom.window.matchMedia);
 

@@ -1,7 +1,7 @@
 # @ui-organized/angular-charts
 
-Angular charts for the ui-organized design system: line, area, bar and donut
-charts and a sparkline, drawn by [Unovis](https://unovis.dev) through
+Angular charts for the ui-organized design system: line, area, bar, donut and
+scatter charts and a sparkline, drawn by [Unovis](https://unovis.dev) through
 [`@ui-organized/charts-core`](../charts-core). The same inputs and markup as
 [`@ui-organized/react-charts`](../react-charts).
 
@@ -63,13 +63,14 @@ export class Revenue {
 }
 ```
 
-| Selector                | Component       |
-| ----------------------- | --------------- |
-| `figure[uioLineChart]`  | `UioLineChart`  |
-| `figure[uioAreaChart]`  | `UioAreaChart`  |
-| `figure[uioBarChart]`   | `UioBarChart`   |
-| `figure[uioDonutChart]` | `UioDonutChart` |
-| `div[uioSparkline]`     | `UioSparkline`  |
+| Selector                  | Component         |
+| ------------------------- | ----------------- |
+| `figure[uioLineChart]`    | `UioLineChart`    |
+| `figure[uioAreaChart]`    | `UioAreaChart`    |
+| `figure[uioBarChart]`     | `UioBarChart`     |
+| `figure[uioDonutChart]`   | `UioDonutChart`   |
+| `figure[uioScatterChart]` | `UioScatterChart` |
+| `div[uioSparkline]`       | `UioSparkline`    |
 
 `hiddenSeries` and `view` are models, so `[(hiddenSeries)]` and `[(view)]` bind
 both ways. Left unbound, each starts from `defaultHiddenSeries` or

@@ -5,7 +5,7 @@ import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { installChartTestDom } from "@ui-organized/charts-core/testing";
-import { BarChart, DonutChart, LineChart, Sparkline } from "./index.js";
+import { BarChart, DonutChart, LineChart, ScatterChart, Sparkline } from "./index.js";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 beforeAll(() => installChartTestDom(window));
@@ -195,6 +195,42 @@ describe("DonutChart", () => {
     expect(rows).toEqual([
       ["Direct", "30", "30%"],
       ["Search", "70", "70%"],
+    ]);
+  });
+});
+
+describe("ScatterChart", () => {
+  it("draws a point per row, keys its groups with dots, and tables each point", async () => {
+    const data = [
+      { name: "Spring sale", channel: "Search", spend: 1200, revenue: 4800 },
+      { name: "Seed swap", channel: "Social", spend: 400, revenue: 900 },
+    ];
+    await render(
+      <ScatterChart
+        label="Spend and revenue"
+        data={data}
+        x="spend"
+        y="revenue"
+        group="channel"
+        index="name"
+        xLabel="Ad spend"
+        yLabel="Revenue"
+        locale="en-US"
+      />,
+    );
+    expect(host.querySelector("figure")?.classList.contains("chart--scatter")).toBe(true);
+    expect(host.querySelectorAll('g[class*="-point"]:not([class*="-point-group"])').length).toBe(2);
+    expect(
+      [...host.querySelectorAll(".chart__key")].map((k) =>
+        k.classList.contains("chart__key--point"),
+      ),
+    ).toEqual([true, true]);
+    const rows = [...host.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["Spring sale", "1,200", "4,800", "Search"],
+      ["Seed swap", "400", "900", "Social"],
     ]);
   });
 });

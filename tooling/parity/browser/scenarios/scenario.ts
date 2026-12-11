@@ -242,6 +242,7 @@ export const ANGULAR_COMPONENTS = new Set([
   "AreaChart",
   "BarChart",
   "DonutChart",
+  "ScatterChart",
   "Sparkline",
   "Item",
   "ItemGroup",

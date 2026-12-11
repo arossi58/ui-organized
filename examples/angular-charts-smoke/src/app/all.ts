@@ -5,6 +5,7 @@ import {
   UioBarChart,
   UioDonutChart,
   UioLineChart,
+  UioScatterChart,
   UioSparkline,
 } from "@ui-organized/angular-charts";
 
@@ -16,6 +17,7 @@ import {
     UioAreaChart,
     UioBarChart,
     UioDonutChart,
+    UioScatterChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -56,6 +58,19 @@ import {
         value="visits"
         locale="en-US"
       ></figure>
+      <figure
+        uioScatterChart
+        label="Revenue against ad spend"
+        [data]="campaigns"
+        x="spend"
+        y="revenue"
+        size="orders"
+        group="channel"
+        index="campaign"
+        xLabel="Ad spend"
+        yLabel="Revenue"
+        locale="en-US"
+      ></figure>
       <div uioStat label="Revenue" value="$190K">
         <div uioStatChart>
           <div
@@ -94,5 +109,11 @@ export class AllCharts {
     { channel: "Search", visits: 52 },
     { channel: "Direct", visits: 27 },
     { channel: "Referral", visits: 21 },
+  ];
+  protected readonly campaigns = [
+    { campaign: "Spring sale", channel: "Search", spend: 1200, revenue: 4800, orders: 160 },
+    { campaign: "Seed swap", channel: "Social", spend: 400, revenue: 900, orders: 40 },
+    { campaign: "Herb kits", channel: "Search", spend: 2600, revenue: 7100, orders: 250 },
+    { campaign: "Newsletter", channel: "Email", spend: 150, revenue: 2100, orders: 90 },
   ];
 }

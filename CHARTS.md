@@ -1,15 +1,15 @@
 # Charts
 
-Line, area, bar and donut charts and a sparkline, drawn by
+Line, area, bar, donut and scatter charts and a sparkline, drawn by
 [Unovis](https://unovis.dev) 1.8.1, in one core and one adapter per library:
 
 | Package                        | What it holds                                                                                                                                                                     |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@ui-organized/charts-core`    | The one Unovis mount every adapter shares, the series and colour model, formatters, the table-view and legend models, the hover readout, and the entire stylesheet. No framework. |
-| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `Sparkline`.                                                                                                                  |
-| `@ui-organized/svelte-charts`  | The same five, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                    |
-| `@ui-organized/vue-charts`     | The same five, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                   |
-| `@ui-organized/angular-charts` | The same five, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                             |
+| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `Sparkline`.                                                                                                  |
+| `@ui-organized/svelte-charts`  | The same six, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                     |
+| `@ui-organized/vue-charts`     | The same six, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                    |
+| `@ui-organized/angular-charts` | The same six, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                              |
 
 All of them are in the 6.x lockstep (RELEASING.md).
 
@@ -481,6 +481,62 @@ A donut chart takes two props, and a sparkline one more variant.
   sparklines (`vis.css`): one series never touches, and on a thin column the
   stroke would eat its colour. Switching between a line and columns remounts,
   since the marks differ.
+
+### Scatter and bubble charts
+
+`ScatterChart` draws a point per row, placed by two of its fields. A third
+makes it a bubble chart, and a fourth sorts the points into groups.
+
+| Prop    | Does                                                                  | Type    |
+| ------- | --------------------------------------------------------------------- | ------- |
+| `x`     | Places each point across: numbers, dates, or categories               | Scatter |
+| `y`     | Places each point up: numbers                                         | Scatter |
+| `size`  | Sizes each point, so its area is in proportion to the value           | Bubble  |
+| `group` | Colours each point by its group, with a legend entry for each group   | Scatter |
+| `index` | Names each point, in its readout and as its row's header in the table | Scatter |
+
+Each field takes a name (`xLabel`, `yLabel`, `sizeLabel`, `groupLabel`), used
+on its axis, in the readout and in the table, and a format: `xFormat` for x
+(number or date options), `valueFormat` for y, `sizeFormat` for the size.
+`xDomain` and `yDomain` fix either end of an axis.
+
+- **Unovis' Scatter draws the points, between two value axes.**
+  - Each axis is rounded out to a tick and titled with its field's name.
+  - A date axis is not rounded.
+  - Categories sit at whole positions in first-seen order, half a step in
+    from each edge.
+  - Either axis draws a zero line where its domain crosses 0.
+  - A point outside a fixed domain is not drawn, and the keyboard skips it.
+    Unovis culls points past the plot's edge on its own, so the two agree.
+- **Points are 10px.** Bubbles run from 4 to 32px across. Each size is set
+  against the largest value in the data, hidden groups included, so hiding a
+  group never resizes the rest.
+  - Bubbles are drawn largest first, so a small one is never covered by a
+    large one.
+  - Every point has the 2px ring in the surface colour that parts overlapping
+    marks.
+  - Unovis doesn't re-order points when the data changes, so `OrderedScatter`
+    sorts them after each render.
+- **The pointer reads the point nearest it, not only the one under it.** Points
+  are small and often close, so the readout goes to the topmost point under the
+  pointer, else the nearest within 16px. The rest are set back to 35% while it
+  shows.
+  - The Unovis Tooltip is handed no triggers (`PointTooltip`), since it hides
+    itself whenever the pointer leaves one; the hover is entirely ours.
+  - A click pins the readout and Escape releases it, as on the other charts.
+- **The keyboard steps through the points in the table's order.** That is the
+  data's order, skipping hidden groups.
+  - The readout is headed by the point's name. Without an `index`, it is
+    headed by its group, or by its y field when there are no groups.
+- **The table has a row for every row of a shown group, missing values
+  included.** Nothing the plot can't place is lost.
+  - A named point's row is headed by its name, then x.
+  - An unnamed point's row is headed by its x.
+  - y, the size and the group follow, each written as the readout writes it
+    (`pointsTable`).
+- **A group's legend entry hides it, and pointing at the entry sets back every
+  other group.** The scatter adds `point` to the legend's key shapes. With no
+  `group`, there is one series, named for y, and no legend.
 
 ### Statistics
 

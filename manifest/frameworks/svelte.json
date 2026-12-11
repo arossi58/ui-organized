@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-10T17:47:37.023Z",
+  "generatedAt": "2026-12-11T00:12:24.852Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -810,6 +810,243 @@
       "usageSnippet": "<LineChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
       "propSignatureHash": "sha256:41485a9da0dcb06d",
       "lastSyncedAt": "2026-12-10T16:38:00.411Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "ScatterChart",
+      "codeName": "ScatterChart",
+      "codePath": "packages/svelte-charts/src/lib/components/ScatterChart/ScatterChart.svelte",
+      "framework": "svelte",
+      "importStatement": "import { ScatterChart } from '@ui-organized/svelte-charts';",
+      "reactName": "ScatterChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "[]"
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false,
+          "defaultValue": "chart"
+        },
+        {
+          "name": "description",
+          "type": "string | Snippet",
+          "required": false,
+          "description": "A sentence under the label: the period, the unit, the takeaway."
+        },
+        {
+          "name": "empty",
+          "type": "Snippet",
+          "required": false,
+          "description": "Shown in the plot's place when `data` is empty."
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false,
+          "description": "Gridlines across both axes."
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "required": false,
+          "description": "The field sorting points into groups, each its own colour and legend entry, in the order they first appear."
+        },
+        {
+          "name": "groupLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px.",
+          "defaultValue": "CHART_HEIGHT"
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Groups not drawn.",
+          "defaultValue": "$bindable()"
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": false,
+          "description": "The field naming each point, which titles its readout and heads its row in the table."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header, with an `index`."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false,
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "defaultValue": "auto"
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false,
+          "description": "The legend's accessible name."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Dims a drawn chart while it reloads; a first load shows a skeleton."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onHiddenSeriesChange",
+          "type": "(hidden: string[]) => void",
+          "required": false
+        },
+        {
+          "name": "onViewChange",
+          "type": "(view: ChartView) => void",
+          "required": false
+        },
+        {
+          "name": "size",
+          "type": "string",
+          "required": false,
+          "description": "The field sizing each point, which makes it a bubble chart: a bubble's area, not its width, is in proportion to its value."
+        },
+        {
+          "name": "sizeFormat",
+          "type": "ChartValueFormat",
+          "required": false,
+          "description": "How `size` values are written."
+        },
+        {
+          "name": "sizeLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer the table toggle."
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false,
+          "description": "The toggle's text."
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false,
+          "description": "Hover readouts."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false,
+          "description": "`\"chart\"` draws the plot; `\"table\"` shows the same data as a table.",
+          "defaultValue": "$bindable()"
+        },
+        {
+          "name": "x",
+          "type": "string",
+          "required": true,
+          "description": "The field placing each point across: a number, or a `Date`."
+        },
+        {
+          "name": "xDomain",
+          "type": "[number | undefined, number | undefined]",
+          "required": false,
+          "description": "Fix either end of an axis; leave an end `undefined` for the data to set it, rounded out to a tick."
+        },
+        {
+          "name": "xFormat",
+          "type": "ChartIndexFormat",
+          "required": false,
+          "description": "How `x` values are written: Intl number or date options, or a function."
+        },
+        {
+          "name": "xLabel",
+          "type": "string",
+          "required": false,
+          "description": "Names for the fields, on the axes, in the readout and in the table."
+        },
+        {
+          "name": "y",
+          "type": "string",
+          "required": true,
+          "description": "The field placing each point up: a number."
+        },
+        {
+          "name": "yDomain",
+          "type": "[number | undefined, number | undefined]",
+          "required": false
+        },
+        {
+          "name": "yLabel",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<ScatterChart data={/* readonly ChartDatum[] */} label={/* string */} x={/* string */} y={/* string */} />",
+      "propSignatureHash": "sha256:67157de3f0de29c6",
+      "lastSyncedAt": "2026-12-11T00:12:24.852Z",
       "status": "draft"
     },
     {

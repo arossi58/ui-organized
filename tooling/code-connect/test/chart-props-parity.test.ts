@@ -58,7 +58,14 @@ function propsOf(library: Library, entry: Entry): string[] {
 describe("chart props across the four libraries", () => {
   it("finds the charts in the React scan", () => {
     expect(CHARTS.map((c) => c.codeName)).toEqual(
-      expect.arrayContaining(["LineChart", "AreaChart", "BarChart", "DonutChart", "Sparkline"]),
+      expect.arrayContaining([
+        "LineChart",
+        "AreaChart",
+        "BarChart",
+        "DonutChart",
+        "ScatterChart",
+        "Sparkline",
+      ]),
     );
   });
 

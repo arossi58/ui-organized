@@ -18,6 +18,9 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  *   window and pauses.
  * - A pie's wedges meet at the centre, a half donut stands on the plot's
  *   foot, and a bar sparkline's columns share one floor.
+ * - A scatter reads the nearest point to the pointer, not only the one under
+ *   it, steps through its points and sets back other groups; a bubble's area
+ *   follows its size, and the largest are drawn first.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -823,3 +826,97 @@ storyTest("components-charts-sparkline--brand", "draws in the brand colour", asy
   expect(brand).not.toBe("");
   expect(line).toBe(brand);
 });
+
+const POINTS = '.chart__plot g[class*="-point"]:not([class*="-point-group"])';
+
+/** Each drawn point: its row's name, its centre in the viewport, its diameter and its fill opacity. */
+const scatterPoints = (page: Page) =>
+  page.locator(POINTS).evaluateAll((els) =>
+    els.map((el) => {
+      const path = el.querySelector("path")!;
+      const box = path.getBoundingClientRect();
+      const row = (el as Element & { __data__: { row: Record<string, unknown> } }).__data__.row;
+      return {
+        name: String(row.campaign),
+        x: box.x + box.width / 2,
+        y: box.y + box.height / 2,
+        size: path.getBBox().width,
+        opacity: getComputedStyle(path).fillOpacity,
+      };
+    }),
+  );
+
+storyTest(
+  "components-charts-scatter-chart--default",
+  "reads the nearest point to the pointer, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(POINTS)).toHaveCount(13);
+    await expect(plot(page).getByText("Ad spend", { exact: true })).toBeVisible();
+    await expect(plot(page).getByText("Revenue", { exact: true })).toBeVisible();
+    const newsletter = (await scatterPoints(page)).find((p) => p.name === "Newsletter")!;
+    // Beside the point, not on it: the readout is still the point's.
+    await page.mouse.move(newsletter.x + 9, newsletter.y + 6);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Newsletter");
+    await expect(readout).toContainText("$150");
+    await expect(readout).toContainText("$2,900");
+    await expect(readout).toContainText("Email");
+    const points = await scatterPoints(page);
+    expect(points.filter((p) => p.opacity === "1").map((p) => p.name)).toEqual(["Newsletter"]);
+
+    // Far from every point, nothing is read.
+    const box = (await plot(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width - 30, box.y + box.height - 60);
+    await expect(readout).toBeHidden();
+
+    // A click pins what the pointer reads, and it stays when the pointer leaves.
+    await page.mouse.move(newsletter.x + 9, newsletter.y + 6);
+    await expect(readout).toContainText("Newsletter");
+    await page.mouse.click(newsletter.x + 9, newsletter.y + 6);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await page.mouse.move(box.x + box.width - 30, box.y + box.height - 60);
+    await expect(readout).toContainText("Newsletter");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-scatter-chart--default",
+  "steps through the points in the table's order, and sets back other groups for a legend entry",
+  async (page) => {
+    await expect(page.locator(POINTS)).toHaveCount(13);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText(
+      "Spring seed sale. Ad spend: $2,400, Revenue: $9,600, Channel: Search",
+    );
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Gift guide. Ad spend: $450, Revenue: $5,200, Channel: Email");
+    await page.keyboard.press("Escape");
+
+    await page.locator('.chart__legend-item[data-series="Email"]').hover();
+    await expect
+      .poll(async () => (await scatterPoints(page)).filter((p) => p.opacity === "0.35").length)
+      .toBe(9);
+  },
+);
+
+storyTest(
+  "components-charts-scatter-chart--bubble",
+  "sizes each bubble's area by its orders, and draws the largest first",
+  async (page) => {
+    await expect(page.locator(POINTS)).toHaveCount(13);
+    const points = await scatterPoints(page);
+    // Spring seed sale's 310 orders are the most: the largest bubble, drawn
+    // under every other. Win-back's 60 are a bubble with 60/310 of its area.
+    expect(points[0]!.name).toBe("Spring seed sale");
+    const size = (name: string) => points.find((p) => p.name === name)!.size;
+    expect(size("Spring seed sale")).toBeCloseTo(32, 0);
+    expect((size("Win-back") / size("Spring seed sale")) ** 2).toBeCloseTo(60 / 310, 2);
+    const sizes = points.map((p) => p.size);
+    expect(sizes).toEqual([...sizes].sort((a, b) => b - a));
+  },
+);

@@ -1,11 +1,12 @@
 /*
  * The charts in Angular: `figure[uioLineChart]`, `figure[uioAreaChart]`,
- * `figure[uioBarChart]`, `figure[uioDonutChart]` and `div[uioSparkline]`, the
- * same props and markup as `@ui-organized/react-charts`. Add
+ * `figure[uioBarChart]`, `figure[uioDonutChart]`, `figure[uioScatterChart]` and
+ * `div[uioSparkline]`, the same props and markup as `@ui-organized/react-charts`. Add
  * `@ui-organized/angular-charts/styles.css` to angular.json's `styles`, after
  * the component library's.
  */
 export { UioChartEmpty } from "./lib/chart-base";
 export { UioAreaChart, UioBarChart, UioLineChart } from "./lib/xy-charts";
 export { UioDonutChart } from "./lib/donut-chart";
+export { UioScatterChart } from "./lib/scatter-chart";
 export { UioSparkline } from "./lib/sparkline";

@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-10T17:47:37.023Z",
+  "generatedAt": "2026-12-11T00:12:24.852Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -680,6 +680,208 @@
       "usageSnippet": "<LineChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</LineChart>",
       "propSignatureHash": "sha256:a496516b94234219",
       "lastSyncedAt": "2026-12-10T16:38:00.411Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "ScatterChart",
+      "codeName": "ScatterChart",
+      "codePath": "packages/vue-charts/src/components/ScatterChart/ScatterChart.vue",
+      "framework": "vue",
+      "importStatement": "import { ScatterChart } from '@ui-organized/vue-charts';",
+      "reactName": "ScatterChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false,
+          "description": "Gridlines across both axes."
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "required": false,
+          "description": "The field sorting points into groups, each its own colour and legend entry, in the order they first appear."
+        },
+        {
+          "name": "groupLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Groups not drawn: `v-model:hidden-series`; the legend toggles them."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": false,
+          "description": "The field naming each point, which titles its readout and heads its row in the table."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header, with an `index`."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "size",
+          "type": "string",
+          "required": false,
+          "description": "The field sizing each point, which makes it a bubble chart: a bubble's area, not its width, is in proportion to its value."
+        },
+        {
+          "name": "sizeFormat",
+          "type": "ChartValueFormat",
+          "required": false,
+          "description": "How `size` values are written."
+        },
+        {
+          "name": "sizeLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "x",
+          "type": "string",
+          "required": true,
+          "description": "The field placing each point across: a number, or a `Date`."
+        },
+        {
+          "name": "xDomain",
+          "type": "[number | undefined, number | undefined]",
+          "required": false,
+          "description": "Fix either end of an axis; leave an end `undefined` for the data to set it, rounded out to a tick."
+        },
+        {
+          "name": "xFormat",
+          "type": "ChartIndexFormat",
+          "required": false,
+          "description": "How `x` values are written: Intl number or date options, or a function."
+        },
+        {
+          "name": "xLabel",
+          "type": "string",
+          "required": false,
+          "description": "Names for the fields, on the axes, in the readout and in the table."
+        },
+        {
+          "name": "y",
+          "type": "string",
+          "required": true,
+          "description": "The field placing each point up: a number."
+        },
+        {
+          "name": "yDomain",
+          "type": "[number | undefined, number | undefined]",
+          "required": false
+        },
+        {
+          "name": "yLabel",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<ScatterChart :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :x=\"/* string */\" :y=\"/* string */\">…</ScatterChart>",
+      "propSignatureHash": "sha256:53a77046fecce399",
+      "lastSyncedAt": "2026-12-11T00:12:24.852Z",
       "status": "draft"
     },
     {

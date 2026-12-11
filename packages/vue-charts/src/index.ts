@@ -4,6 +4,7 @@ export { LineChart } from "./components/LineChart/index.js";
 export { AreaChart } from "./components/AreaChart/index.js";
 export { BarChart } from "./components/BarChart/index.js";
 export { DonutChart } from "./components/DonutChart/index.js";
+export { ScatterChart } from "./components/ScatterChart/index.js";
 export { Sparkline } from "./components/Sparkline/index.js";
 export type {
   AreaChartProps,
@@ -21,6 +22,7 @@ export type {
   ChartView,
   DonutChartProps,
   LineChartProps,
+  ScatterChartProps,
   SparklineColor,
   SparklineProps,
   XYChartProps,
