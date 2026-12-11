@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { donutChartModel } from "./donut.js";
+import { scatterChartModel, type ScatterChartInput } from "./scatter.js";
 import { sparklineModel } from "./sparkline.js";
 import { xyChartModel, type XYChartInput } from "./xy.js";
 
@@ -144,5 +145,74 @@ describe("sparklineModel", () => {
     expect(sparklineModel(input).name).toMatch(/^Revenue, rising from 12 to 15/);
     expect(sparklineModel({ ...input, trendLabel: "up 25%" }).name).toBe("Revenue, up 25%");
     expect(sparklineModel(input).spec).toMatchObject({ kind: "sparkline", value: "revenue" });
+  });
+});
+
+describe("scatterChartModel", () => {
+  const POINTS = [
+    { name: "Spring sale", channel: "Search", spend: 1200, revenue: 4800, orders: 160 },
+    { name: "Seed swap", channel: "Social", spend: 400, revenue: 900, orders: 40 },
+    { name: "Gift cards", channel: "Social", spend: 900, revenue: null, orders: 10 },
+  ];
+  const SCATTER: ScatterChartInput = {
+    data: POINTS,
+    x: "spend",
+    y: "revenue",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("heads each row with its x when points have no names, and keeps rows the plot cannot draw", () => {
+    const table = scatterChartModel(SCATTER, []).table;
+    expect(table.indexLabel).toBe("spend");
+    expect(table.columns).toEqual([{ key: "revenue", label: "revenue" }]);
+    expect(table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["1,200", "4,800"],
+      ["400", "900"],
+      ["900", "–"],
+    ]);
+  });
+
+  it("heads each row with its name, then lists x, y, the size and the group", () => {
+    const table = scatterChartModel(
+      {
+        ...SCATTER,
+        index: "name",
+        indexLabel: "Campaign",
+        size: "orders",
+        group: "channel",
+        xLabel: "Ad spend",
+        yLabel: "Revenue",
+        sizeLabel: "Orders",
+        groupLabel: "Channel",
+      },
+      [],
+    ).table;
+    expect(table.indexLabel).toBe("Campaign");
+    expect(table.columns.map((c) => c.label)).toEqual(["Ad spend", "Revenue", "Orders", "Channel"]);
+    expect(table.rows[0]).toMatchObject({
+      header: "Spring sale",
+      cells: ["1,200", "4,800", "160", "Search"],
+    });
+  });
+
+  it("keys a legend entry per group with a dot, and leaves a hidden group out of the table", () => {
+    const shown = scatterChartModel({ ...SCATTER, group: "channel" }, []);
+    expect(shown.legendItems?.map((i) => [i.key, i.shape, i.colorVar])).toEqual([
+      ["Search", "point", "var(--color-chart-1)"],
+      ["Social", "point", "var(--color-chart-2)"],
+    ]);
+    const hidden = scatterChartModel({ ...SCATTER, group: "channel" }, ["Social"]);
+    expect(hidden.table.rows).toHaveLength(1);
+    expect(hidden.legendItems?.find((i) => i.key === "Social")?.hidden).toBe(true);
+    expect(hidden.nextHidden("Search")).toBeNull();
+    expect(hidden.nextHidden("Social")).toEqual([]);
+  });
+
+  it("shows no legend for ungrouped points unless asked, and then names them for y", () => {
+    expect(scatterChartModel(SCATTER, []).legendItems).toBeNull();
+    const asked = scatterChartModel({ ...SCATTER, yLabel: "Revenue", legend: true }, []);
+    expect(asked.legendItems?.map((i) => i.label)).toEqual(["Revenue"]);
+    expect(asked.spec).toMatchObject({ kind: "scatter", x: "spend", y: "revenue" });
   });
 });

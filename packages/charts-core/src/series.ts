@@ -160,6 +160,36 @@ export function donutCategories(
   return out;
 }
 
+/**
+ * The series of a chart whose rows are points, such as a scatter: one per
+ * value of the `group` field, named by it, in the order they first appear,
+ * each with its colour settled as `resolveSeries` settles any series'. With
+ * no `group`, every point is in `single`.
+ *
+ * A row's group is its field's value as text, so `2024` and `"2024"` are the
+ * same group; a row with none is in a group of its own, named "–".
+ */
+export function pointGroups(
+  data: readonly ChartDatum[],
+  group: string | undefined,
+  single: ChartSeries,
+  hidden: readonly string[] = [],
+): ResolvedSeries[] {
+  if (group === undefined) return resolveSeries([single], hidden);
+  const seen = new Map<string, ChartSeries>();
+  for (const row of data) {
+    const key = groupKey(row, group);
+    if (!seen.has(key)) seen.set(key, { key, label: key || "–" });
+  }
+  return resolveSeries([...seen.values()], hidden);
+}
+
+/** A row's group, as `pointGroups` keys it. */
+export function groupKey(row: ChartDatum, group: string): string {
+  const value = row[group];
+  return value === null || value === undefined ? "" : String(value);
+}
+
 /** A row field as a finite number, or null for a gap. */
 export function toNumber(value: unknown): number | null {
   if (value === null || value === undefined || value === "") return null;

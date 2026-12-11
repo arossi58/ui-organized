@@ -96,9 +96,11 @@ export {
   type ChartComposedSeries,
   type ComposedChartSpec,
 } from "./renderers/composed.js";
+export { scatterRenderer, type ScatterChartSpec } from "./renderers/scatter.js";
 export { xyRenderer } from "./renderers/xy.js";
 export { type ChartModel, type ChartModelBuilder } from "./models/model.js";
 export { xyChartModel, type XYChartInput } from "./models/xy.js";
 export { donutChartModel, type DonutChartInput } from "./models/donut.js";
+export { scatterChartModel, type ScatterChartInput } from "./models/scatter.js";
 export { sparklineModel, type SparklineInput, type SparklineModel } from "./models/sparkline.js";
 export { serializeChartSvg, type SerializeChartSvgOptions } from "./interaction/export.js";

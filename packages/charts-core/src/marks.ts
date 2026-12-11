@@ -22,6 +22,20 @@ export const CHART_MARKS = {
   bandOpacity: 0.16,
   /** A point on a line, and a line's end dot: 8px across, inside a 2px ring in the surface colour (vis.css). */
   pointRadius: 4,
+  /**
+   * A scatter chart's point, 10px across inside the same 2px surface ring: a
+   * step bigger than a line's, because on a scatter the points are all the ink.
+   */
+  scatterPointSize: 10,
+  /**
+   * A bubble's diameter at the largest size value, and the least any bubble
+   * shrinks to. Between them a bubble's area, not its width, is in proportion
+   * to its value, so a value twice another's draws twice the ink.
+   */
+  bubbleMaxSize: 32,
+  bubbleMinSize: 4,
+  /** How far from a point the pointer still reads it: points are small, and a scatter's readout should not need a steady hand. */
+  pointHitRadius: 16,
   /** Donut ring thickness, and the gap between slices in radians. */
   donutArcWidth: 24,
   donutPadAngle: 0.02,

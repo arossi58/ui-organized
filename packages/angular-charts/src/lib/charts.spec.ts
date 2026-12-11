@@ -18,6 +18,7 @@ import {
   UioBarChart,
   UioDonutChart,
   UioLineChart,
+  UioScatterChart,
   UioSparkline,
 } from "../../dist/fesm2022/ui-organized-angular-charts.mjs";
 
@@ -41,7 +42,7 @@ const CHANNELS = [
 
 @Component({
   standalone: true,
-  imports: [UioLineChart, UioBarChart, UioDonutChart, UioSparkline],
+  imports: [UioLineChart, UioBarChart, UioDonutChart, UioScatterChart, UioSparkline],
   template: `
     <figure
       uioLineChart
@@ -69,6 +70,16 @@ const CHANNELS = [
       [data]="channels"
       index="channel"
       value="visits"
+      locale="en-US"
+    ></figure>
+    <figure
+      uioScatterChart
+      id="scatter"
+      label="Revenue and refunds"
+      [data]="data"
+      x="revenue"
+      y="refunds"
+      index="month"
       locale="en-US"
     ></figure>
     <div uioSparkline label="Revenue" [data]="data" value="revenue" locale="en-US"></div>
@@ -109,6 +120,12 @@ describe("angular charts", () => {
     ).toEqual(["Revenue", "Refunds"]);
     expect(lineColours(line)).toEqual(["var(--color-chart-1)", "var(--color-chart-2)"]);
     expect(root.querySelectorAll('#donut path[class*="-segment"]')).toHaveLength(2);
+    expect(
+      root.querySelectorAll('#scatter g[class*="-point"]:not([class*="-point-group"])'),
+    ).toHaveLength(3);
+    expect(
+      [...root.querySelectorAll("#scatter .chart__table tbody th")].map((th) => th.textContent),
+    ).toEqual(["Jan", "Feb", "Mar"]);
     expect(root.querySelector(".sparkline")!.getAttribute("aria-label")).toBe(
       "Revenue, rising from 1,200 to 1,310 over 3 points",
     );

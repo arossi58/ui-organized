@@ -172,6 +172,15 @@
   stroke-opacity: 0.35;
 }
 
+/* A scatter's points: the one a step or the pointer picked out keeps its
+   colour and the rest step back, as do the points of every group but the one
+   whose legend entry is picked (scatter.ts). Unovis paints each point's fill
+   opacity from this variable, so it is set on the point and inherited. */
+.chart__plot:has(.chart__mark--active) [class*="-point-group"] > :not(.chart__mark--active),
+.chart__plot [class*="-point-group"] > .chart__mark--muted {
+  --vis-scatter-fill-opacity: 0.35;
+}
+
 /* Stacked area bands are solid, with a 2px gap in the surface colour between
    them, as stacked bars have (CHART_CLASS.solidArea). */
 .chart__solid-area {

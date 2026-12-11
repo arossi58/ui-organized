@@ -1,9 +1,10 @@
 # @ui-organized/svelte-charts
 
 Svelte charts for the ui-organized design system: `LineChart`, `AreaChart`,
-`BarChart`, `DonutChart` and `Sparkline`, drawn by [Unovis](https://unovis.dev)
-through [`@ui-organized/charts-core`](../charts-core). The same components, props
-and markup as [`@ui-organized/react-charts`](../react-charts).
+`BarChart`, `DonutChart`, `ScatterChart` and `Sparkline`, drawn by
+[Unovis](https://unovis.dev) through
+[`@ui-organized/charts-core`](../charts-core). The same components, props and
+markup as [`@ui-organized/react-charts`](../react-charts).
 
 ## Install
 

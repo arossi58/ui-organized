@@ -53,6 +53,27 @@ export const DAILY_ORDERS = [42, 38, 51, 47, 55, 31, 28, 49, 53, 58, 50, 61, 36,
   (orders, i) => ({ day: new Date(Date.UTC(2026, 10, 17 + i)), orders }),
 );
 
+/**
+ * Last quarter's campaigns: what each cost, what it brought in and how many
+ * orders, by channel. Spend and revenue rise together, and email earns the
+ * most for the least: a correlation, and a cluster, which a scatter shows.
+ */
+export const CAMPAIGNS = [
+  { campaign: "Spring seed sale", channel: "Search", spend: 2_400, revenue: 9_600, orders: 310 },
+  { campaign: "Herb starter kits", channel: "Search", spend: 1_800, revenue: 6_900, orders: 240 },
+  { campaign: "Tomato week", channel: "Search", spend: 1_200, revenue: 4_300, orders: 150 },
+  { campaign: "Brand terms", channel: "Search", spend: 600, revenue: 3_900, orders: 140 },
+  { campaign: "Grow lights", channel: "Search", spend: 3_100, revenue: 8_200, orders: 190 },
+  { campaign: "Seed swap", channel: "Social", spend: 900, revenue: 1_700, orders: 70 },
+  { campaign: "Balcony gardens", channel: "Social", spend: 1_500, revenue: 3_600, orders: 120 },
+  { campaign: "Microgreens reel", channel: "Social", spend: 700, revenue: 2_600, orders: 95 },
+  { campaign: "Pollinator month", channel: "Social", spend: 2_200, revenue: 4_100, orders: 130 },
+  { campaign: "Newsletter", channel: "Email", spend: 150, revenue: 2_900, orders: 105 },
+  { campaign: "Win-back", channel: "Email", spend: 300, revenue: 1_800, orders: 60 },
+  { campaign: "Restock alerts", channel: "Email", spend: 200, revenue: 3_400, orders: 125 },
+  { campaign: "Gift guide", channel: "Email", spend: 450, revenue: 5_200, orders: 160 },
+];
+
 export const REGIONS = [
   { region: "North America", q3: 42, q4: 51 },
   { region: "Europe", q3: 35, q4: 38 },

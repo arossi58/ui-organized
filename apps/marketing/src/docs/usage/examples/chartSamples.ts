@@ -43,3 +43,16 @@ export const MANY_SOURCES = [
   { source: "Print", visits: 2 },
   { source: "Other", visits: 1 },
 ];
+
+/** Campaigns: spend against revenue, with orders and a channel, for a scatter. */
+export const CAMPAIGNS = [
+  { campaign: "Seed sale", channel: "Search", spend: 2_400, revenue: 9_600, orders: 310 },
+  { campaign: "Herb kits", channel: "Search", spend: 1_800, revenue: 6_900, orders: 240 },
+  { campaign: "Tomato week", channel: "Search", spend: 1_200, revenue: 4_300, orders: 150 },
+  { campaign: "Seed swap", channel: "Social", spend: 900, revenue: 1_700, orders: 70 },
+  { campaign: "Balconies", channel: "Social", spend: 1_500, revenue: 3_600, orders: 120 },
+  { campaign: "Pollinators", channel: "Social", spend: 2_200, revenue: 4_100, orders: 130 },
+  { campaign: "Newsletter", channel: "Email", spend: 150, revenue: 2_900, orders: 105 },
+  { campaign: "Win-back", channel: "Email", spend: 300, revenue: 1_800, orders: 60 },
+  { campaign: "Gift guide", channel: "Email", spend: 450, revenue: 5_200, orders: 160 },
+];

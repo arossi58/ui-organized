@@ -3,7 +3,7 @@
 import { flushSync, mount, unmount } from "svelte";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { installChartTestDom } from "@ui-organized/charts-core/testing";
-import { BarChart, DonutChart, LineChart, Sparkline } from "./index.js";
+import { BarChart, DonutChart, LineChart, ScatterChart, Sparkline } from "./index.js";
 
 beforeAll(() => installChartTestDom(window));
 
@@ -74,6 +74,24 @@ describe("view", () => {
     flushSync();
     expect(el.querySelector("figure")!.getAttribute("data-view")).toBe("table");
     expect(onViewChange).toHaveBeenCalledWith("table");
+  });
+});
+
+describe("ScatterChart", () => {
+  it("draws a point per row and keys its groups with dots", async () => {
+    const el = await render(ScatterChart as never, {
+      label: "Spend and revenue",
+      data: [
+        { channel: "Search", spend: 1200, revenue: 4800 },
+        { channel: "Social", spend: 400, revenue: 900 },
+      ],
+      x: "spend",
+      y: "revenue",
+      group: "channel",
+      locale: "en-US",
+    });
+    expect(el.querySelectorAll('g[class*="-point"]:not([class*="-point-group"])')).toHaveLength(2);
+    expect(el.querySelectorAll(".chart__key--point")).toHaveLength(2);
   });
 });
 

@@ -55,3 +55,12 @@ export const BANDED = MONTHS.map((m, i) => ({
 
 /** A range around revenue, named, read from `BANDED`. */
 export const BANDS = [{ series: "revenue", lower: "low", upper: "high", label: "80% interval" }];
+
+/** Campaigns: spend against revenue, sized by orders, grouped by channel; one with no revenue. */
+export const CAMPAIGNS = [
+  { campaign: "Spring sale", channel: "Search", spend: 1200, revenue: 4800, orders: 160 },
+  { campaign: "Seed swap", channel: "Social", spend: 400, revenue: 900, orders: 40 },
+  { campaign: "Herb kits", channel: "Search", spend: 2600, revenue: 7100, orders: 250 },
+  { campaign: "Newsletter", channel: "Email", spend: 150, revenue: 2100, orders: 90 },
+  { campaign: "Gift cards", channel: "Social", spend: 900, revenue: null, orders: 10 },
+];

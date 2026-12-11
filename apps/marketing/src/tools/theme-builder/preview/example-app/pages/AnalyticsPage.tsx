@@ -1,7 +1,15 @@
 import { Card, PageHeader, Stat } from "@ui-organized/react";
-import { AreaChart, BarChart, DonutChart, LineChart, Sparkline } from "@ui-organized/react-charts";
+import {
+  AreaChart,
+  BarChart,
+  DonutChart,
+  LineChart,
+  ScatterChart,
+  Sparkline,
+} from "@ui-organized/react-charts";
 import {
   BETA_SURVEY,
+  CAMPAIGNS,
   DEVICES,
   FIGURES,
   FORTNIGHT,
@@ -23,6 +31,7 @@ import styles from "./AnalyticsPage.module.css";
 const count = new Intl.NumberFormat("en-US");
 const DAY_AXIS = { month: "short", day: "numeric" } as const;
 const SHARE = { style: "percent" } as const;
+const DOLLARS = { style: "currency", currency: "USD", maximumFractionDigits: 0 } as const;
 const rank = (value: number) => `#${value}`;
 
 type Trend = "up" | "down" | "flat";
@@ -135,6 +144,28 @@ export function AnalyticsPage() {
             valueFormat={SHARE}
             locale="en-US"
             height={240}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.campaigns}>
+          <ScatterChart
+            label="What each campaign returned"
+            description="This year's campaigns, by ad spend and revenue; a larger bubble took more orders"
+            data={CAMPAIGNS}
+            x="spend"
+            y="revenue"
+            size="orders"
+            group="channel"
+            index="campaign"
+            indexLabel="Campaign"
+            xLabel="Ad spend"
+            yLabel="Revenue"
+            sizeLabel="Orders"
+            groupLabel="Channel"
+            xFormat={DOLLARS}
+            valueFormat={DOLLARS}
+            locale="en-US"
+            height={280}
           />
         </Card>
       </div>

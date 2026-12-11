@@ -130,3 +130,26 @@ export const SURVEY_SCALE = [
   { key: "a", label: "Agree" },
   { key: "sa", label: "Strongly agree" },
 ];
+
+// ─── This year's campaigns ────────────────────────────────────────────────────
+
+/**
+ * What each campaign this year cost in ads, what it sold, and in how many
+ * orders. Search, Social and Email come first in the order the sessions chart
+ * lists them, so each channel keeps its colour from one chart to the next.
+ * Email costs little and returns a lot; the Black Friday push is the big spend.
+ */
+export const CAMPAIGNS = [
+  { campaign: "Spring seed sale", channel: "Search", spend: 4200, revenue: 18600, orders: 412 },
+  { campaign: "Basil challenge", channel: "Social", spend: 2600, revenue: 7400, orders: 186 },
+  { campaign: "Spring newsletter", channel: "Email", spend: 300, revenue: 5200, orders: 128 },
+  { campaign: "Herb kit bundle", channel: "Search", spend: 3100, revenue: 11800, orders: 264 },
+  { campaign: "Grow-along livestream", channel: "Social", spend: 1800, revenue: 3900, orders: 92 },
+  { campaign: "Pod Max preorder", channel: "Email", spend: 450, revenue: 14200, orders: 118 },
+  { campaign: "Back to school", channel: "Search", spend: 2200, revenue: 6100, orders: 151 },
+  { campaign: "Kitchen garden reels", channel: "Social", spend: 3400, revenue: 9800, orders: 241 },
+  { campaign: "Autumn planting guide", channel: "Email", spend: 250, revenue: 3600, orders: 97 },
+  { campaign: "Black Friday search", channel: "Search", spend: 6800, revenue: 31400, orders: 688 },
+  { campaign: "Black Friday reels", channel: "Social", spend: 5200, revenue: 17900, orders: 402 },
+  { campaign: "Black Friday emails", channel: "Email", spend: 600, revenue: 22800, orders: 512 },
+];
