@@ -5,8 +5,10 @@ import {
   CHART_TEXT,
   chartKeyClass,
   chartRootClass,
+  chartScaleClass,
   type ChartFrameKind,
   type ChartLegendItem,
+  type ChartScaleLegend,
   type ChartTableModel,
   type ChartView,
 } from "@ui-organized/charts-core";
@@ -22,6 +24,8 @@ interface FrameProps extends Omit<
   /** Legend entries, or null for no legend. */
   legendItems: ChartLegendItem[] | null;
   onLegendToggle: (key: string) => void;
+  /** The graded-colour legend, or null for none. */
+  scale?: ChartScaleLegend | null;
   table: ChartTableModel;
   isEmpty: boolean;
   /** The plot has readouts the keyboard can step through. */
@@ -51,6 +55,7 @@ export function ChartFrame({
   empty,
   legendItems,
   onLegendToggle,
+  scale,
   table,
   isEmpty,
   readouts,
@@ -90,7 +95,7 @@ export function ChartFrame({
         <span className={CHART_CLASS.label}>{label}</span>
         {description ? <span className={CHART_CLASS.description}>{description}</span> : null}
       </figcaption>
-      {legendItems || tableToggle ? (
+      {legendItems || scale || tableToggle ? (
         <div className={CHART_CLASS.controls}>
           {legendItems ? (
             <ul className={CHART_CLASS.legend} aria-label={legendLabel}>
@@ -116,6 +121,25 @@ export function ChartFrame({
                 </li>
               ))}
             </ul>
+          ) : null}
+          {scale ? (
+            <div className={chartScaleClass(scale.kind)}>
+              <span className="chart__scale-label">{scale.label}</span>
+              <span className="chart__scale-ramp" aria-hidden="true">
+                {scale.colors.map((color) => (
+                  <span
+                    key={color}
+                    className="chart__scale-step"
+                    style={{ "--chart-key-color": color } as React.CSSProperties}
+                  />
+                ))}
+              </span>
+              <span className="chart__scale-low">{scale.low}</span>
+              {scale.middle !== undefined ? (
+                <span className="chart__scale-middle">{scale.middle}</span>
+              ) : null}
+              <span className="chart__scale-high">{scale.high}</span>
+            </div>
           ) : null}
           {tableToggle ? (
             <button

@@ -7,9 +7,11 @@ import {
   CHART_TEXT,
   chartKeyClass,
   chartRootClass,
+  chartScaleClass,
   type ChartFrameKind,
   type ChartLegendItem,
   type ChartRenderer,
+  type ChartScaleLegend,
   type ChartTableModel,
   type ChartView,
 } from "@ui-organized/charts-core";
@@ -32,6 +34,7 @@ const props = withDefaults(
     keyboardHint?: string;
     loading?: boolean;
     legendItems: ChartLegendItem[] | null;
+    scale?: ChartScaleLegend | null;
     table: ChartTableModel;
     isEmpty: boolean;
     readouts: boolean;
@@ -45,6 +48,7 @@ const props = withDefaults(
     keyboard: true,
     keyboardHint: CHART_TEXT.keyboardHint,
     loading: false,
+    scale: undefined,
   },
 );
 const emit = defineEmits<{ viewChange: [view: ChartView]; legendToggle: [key: string] }>();
@@ -73,7 +77,7 @@ const hintId = `${useId()}hint`;
         <slot name="description">{{ props.description }}</slot>
       </span>
     </figcaption>
-    <div v-if="props.legendItems || props.tableToggle" :class="CHART_CLASS.controls">
+    <div v-if="props.legendItems || props.scale || props.tableToggle" :class="CHART_CLASS.controls">
       <ul v-if="props.legendItems" :class="CHART_CLASS.legend" :aria-label="props.legendLabel">
         <li v-for="item in props.legendItems" :key="item.key">
           <button
@@ -93,6 +97,22 @@ const hintId = `${useId()}hint`;
           </button>
         </li>
       </ul>
+      <div v-if="props.scale" :class="chartScaleClass(props.scale.kind)">
+        <span class="chart__scale-label">{{ props.scale.label }}</span>
+        <span class="chart__scale-ramp" aria-hidden="true">
+          <span
+            v-for="color in props.scale.colors"
+            :key="color"
+            class="chart__scale-step"
+            :style="{ '--chart-key-color': color }"
+          />
+        </span>
+        <span class="chart__scale-low">{{ props.scale.low }}</span>
+        <span v-if="props.scale.middle !== undefined" class="chart__scale-middle">{{
+          props.scale.middle
+        }}</span>
+        <span class="chart__scale-high">{{ props.scale.high }}</span>
+      </div>
       <button
         v-if="props.tableToggle"
         type="button"

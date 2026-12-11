@@ -5,6 +5,14 @@ import { renderToString } from "vue/server-renderer";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { installChartTestDom } from "@ui-organized/charts-core/testing";
 import {
+  funnelChartModel,
+  funnelRenderer,
+  scaleLegend,
+  type ChartModelBuilder,
+  type FunnelChartInput,
+  type FunnelChartSpec,
+} from "@ui-organized/charts-core";
+import {
   BarChart,
   ComposedChart,
   DonutChart,
@@ -16,6 +24,7 @@ import {
   Sparkline,
   WaterfallChart,
 } from "./index.js";
+import Chart from "./internal/Chart.vue";
 
 beforeAll(() => installChartTestDom(window));
 
@@ -85,6 +94,51 @@ describe("legend", () => {
     await new Promise((r) => setTimeout(r, 50));
     expect(onUpdate).toHaveBeenCalledWith(["revenue"]);
     expect(lineColours(el)).toEqual(["var(--color-chart-2)"]);
+  });
+});
+
+describe("scale legend", () => {
+  // No chart ships one yet, so a funnel's model is given a diverging scale.
+  const withScale: ChartModelBuilder<FunnelChartInput, FunnelChartSpec> = (input, hidden) => ({
+    ...funnelChartModel(input, hidden),
+    scale: scaleLegend("diverging", "Change", [-40, 40], (v) => `${v}%`),
+  });
+  const STAGES = [
+    { stage: "Visited", people: 100 },
+    { stage: "Paid", people: 40 },
+  ];
+
+  it("shows the scale where the legend goes: its label and ends as text, its ramp hidden", async () => {
+    const el = await render(Chart as never, {
+      kind: "funnel",
+      build: withScale,
+      renderer: funnelRenderer,
+      input: { data: STAGES, index: "stage", value: "people", height: 240 },
+      label: "Change",
+    });
+    const scale = el.querySelector(".chart__controls > .chart__scale")!;
+    expect(scale.className).toBe("chart__scale chart__scale--diverging");
+    expect(scale.querySelector(".chart__scale-label")!.textContent).toBe("Change");
+    const ends = scale.querySelectorAll(
+      ".chart__scale-low, .chart__scale-middle, .chart__scale-high",
+    );
+    expect([...ends].map((e) => e.textContent)).toEqual(["-40%", "0%", "40%"]);
+    const ramp = scale.querySelector(".chart__scale-ramp")!;
+    expect(ramp.getAttribute("aria-hidden")).toBe("true");
+    const steps = [...ramp.querySelectorAll<HTMLElement>(".chart__scale-step")];
+    expect(steps.map((s) => s.style.getPropertyValue("--chart-key-color"))).toEqual(
+      scaleLegend("diverging", "", [0, 1], String).colors,
+    );
+  });
+
+  it("is absent from a chart without one", async () => {
+    const el = await render(LineChart as never, {
+      label: "Revenue",
+      data: DATA,
+      index: "month",
+      series: SERIES,
+    });
+    expect(el.querySelector(".chart__scale")).toBeNull();
   });
 });
 
