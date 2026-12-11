@@ -96,3 +96,63 @@
   color: var(--color-content-tertiary);
   text-decoration: line-through;
 }
+
+/*
+ * The graded-colour legend: what the colour measures, beside a ramp of the
+ * scale's steps, with the values at its ends (and a diverging scale's middle)
+ * beneath it. Not interactive: the label and values are text, the ramp paint.
+ */
+.chart__controls:has(.chart__scale) {
+  justify-content: space-between;
+}
+
+.chart__scale {
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas:
+    "label ramp ramp ramp"
+    ".     low  middle high";
+  align-items: center;
+  gap: var(--spacing-space-005) var(--spacing-space-02);
+  color: var(--color-content-secondary);
+  font-size: var(--type-size-caption);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--type-leading-caption);
+}
+
+.chart__scale-label {
+  grid-area: label;
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+}
+
+/* The steps share the ramp equally, a 2px gap between, as bars have. */
+.chart__scale-ramp {
+  grid-area: ramp;
+  display: flex;
+  gap: 2px;
+  min-width: 128px;
+  height: 10px;
+}
+
+.chart__scale-step {
+  --chart-key-color: var(--color-chart-other);
+
+  flex: 1;
+  border-radius: 2px;
+  background-color: var(--chart-key-color);
+}
+
+.chart__scale-low {
+  grid-area: low;
+  justify-self: start;
+}
+
+.chart__scale-middle {
+  grid-area: middle;
+}
+
+.chart__scale-high {
+  grid-area: high;
+  justify-self: end;
+}

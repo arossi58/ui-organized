@@ -222,6 +222,8 @@ describe("angular charts", () => {
     expect(root.querySelector(".sparkline")!.getAttribute("aria-label")).toBe(
       "Revenue, rising from 1,200 to 1,310 over 3 points",
     );
+    // Only a graded-colour chart has a scale legend; its markup is checked with the heatmap's.
+    expect(root.querySelector(".chart__scale")).toBeNull();
   });
 
   it("hide a series through [(hiddenSeries)] and keep the other's colour", async () => {

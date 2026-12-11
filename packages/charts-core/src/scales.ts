@@ -54,3 +54,95 @@ export function divergingSeries(resolved: readonly ResolvedSeries[]): ResolvedSe
     colorVar: divColorVar(divergingStep(i, resolved.length)),
   }));
 }
+
+/** A graded scale: one that runs one way, or one that runs away from a middle both ways. */
+export type ChartScaleKind = "sequential" | "diverging";
+
+/**
+ * A graded-colour legend, the frame's `.chart__scale`: what the colour
+ * measures, its steps from low to high, and the values at either end (and the
+ * middle, for a diverging scale). It is not interactive, and the ramp is only
+ * paint: the label and the end values are text, and the table holds every value.
+ */
+export interface ChartScaleLegend {
+  kind: ChartScaleKind;
+  /** What the colour measures ("Sessions"). */
+  label: string;
+  /** Each step's colour, low to high: `seqColorVar` or `divColorVar` values. */
+  colors: string[];
+  /** The value at the low end, formatted. */
+  low: string;
+  /** The value at the high end, formatted. */
+  high: string;
+  /** A diverging scale's middle value, formatted. */
+  middle?: string;
+}
+
+/**
+ * The domain a graded scale runs over: the values' extent, or for a diverging
+ * scale that extent mirrored about `middle`, so a value as far below the middle
+ * as another is above it takes as strong a colour. No values is `[middle, middle]`.
+ */
+export function scaleDomain(
+  kind: ChartScaleKind,
+  values: readonly number[],
+  middle = 0,
+): [number, number] {
+  let low = Infinity;
+  let high = -Infinity;
+  for (const v of values) {
+    if (!Number.isFinite(v)) continue;
+    if (v < low) low = v;
+    if (v > high) high = v;
+  }
+  if (low > high) return [middle, middle];
+  if (kind === "sequential") return [low, high];
+  const reach = Math.max(Math.abs(low - middle), Math.abs(high - middle));
+  return [middle - reach, middle + reach];
+}
+
+/**
+ * Which step `value` takes on `domain`, in equal bins: 1–7 on a sequential
+ * scale, 1–9 on a diverging one. A domain of one value puts everything on the
+ * middle step.
+ */
+export function scaleStep(
+  kind: ChartScaleKind,
+  value: number,
+  [low, high]: readonly [number, number],
+): number {
+  const steps = kind === "sequential" ? SEQ_STEPS : DIV_STEPS;
+  if (!(high > low)) return Math.ceil(steps / 2);
+  const step = 1 + Math.floor(((value - low) / (high - low)) * steps);
+  return Math.min(steps, Math.max(1, step));
+}
+
+/** The colour `value` takes on `domain`: its step's token. */
+export function scaleColorVar(
+  kind: ChartScaleKind,
+  value: number,
+  domain: readonly [number, number],
+): string {
+  const step = scaleStep(kind, value, domain);
+  return kind === "sequential" ? seqColorVar(step) : divColorVar(step);
+}
+
+/**
+ * The legend for a graded scale over `domain` (from `scaleDomain`), its end
+ * values written by `format`. A diverging scale's middle is its domain's.
+ */
+export function scaleLegend(
+  kind: ChartScaleKind,
+  label: string,
+  domain: readonly [number, number],
+  format: (value: number) => string,
+): ChartScaleLegend {
+  const [low, high] = domain;
+  const colors =
+    kind === "sequential"
+      ? Array.from({ length: SEQ_STEPS }, (_, i) => seqColorVar(i + 1))
+      : Array.from({ length: DIV_STEPS }, (_, i) => divColorVar(i + 1));
+  const legend: ChartScaleLegend = { kind, label, colors, low: format(low), high: format(high) };
+  if (kind === "diverging") legend.middle = format((low + high) / 2);
+  return legend;
+}

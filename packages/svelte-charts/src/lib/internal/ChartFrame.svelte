@@ -8,9 +8,11 @@
     CHART_TEXT,
     chartKeyClass,
     chartRootClass,
+    chartScaleClass,
     type ChartFrameKind,
     type ChartLegendItem,
     type ChartRenderer,
+    type ChartScaleLegend,
     type ChartTableModel,
     type ChartView,
   } from "@ui-organized/charts-core";
@@ -35,6 +37,7 @@
     empty?: Snippet;
     legendItems: ChartLegendItem[] | null;
     onLegendToggle: (key: string) => void;
+    scale?: ChartScaleLegend | null;
     table: ChartTableModel;
     isEmpty: boolean;
     readouts: boolean;
@@ -61,6 +64,7 @@
     empty,
     legendItems,
     onLegendToggle,
+    scale,
     table,
     isEmpty,
     readouts,
@@ -88,7 +92,7 @@
       </span>
     {/if}
   </figcaption>
-  {#if legendItems || tableToggle}
+  {#if legendItems || scale || tableToggle}
     <div class={CHART_CLASS.controls}>
       {#if legendItems}
         <ul class={CHART_CLASS.legend} aria-label={legendLabel}>
@@ -110,6 +114,21 @@
             </li>
           {/each}
         </ul>
+      {/if}
+      {#if scale}
+        <div class={chartScaleClass(scale.kind)}>
+          <span class="chart__scale-label">{scale.label}</span>
+          <span class="chart__scale-ramp" aria-hidden="true">
+            {#each scale.colors as color}
+              <span class="chart__scale-step" style="--chart-key-color: {color}"></span>
+            {/each}
+          </span>
+          <span class="chart__scale-low">{scale.low}</span>
+          {#if scale.middle !== undefined}
+            <span class="chart__scale-middle">{scale.middle}</span>
+          {/if}
+          <span class="chart__scale-high">{scale.high}</span>
+        </div>
       {/if}
       {#if tableToggle}
         <button
