@@ -1,6 +1,6 @@
-/* Overview — three tall cards, each with a hover-only monochrome→orange
-   animation. Mirrors the Figma "Branding" overview row, mapped onto the site's
-   light paper/cream surfaces and DS tokens. */
+/* Overview: the three pillars as a stack of cards. Each sticks below the nav
+   while the next slides up over it; copy and links sit on the left of a card
+   and its animation on the right. */
 
 /* A Section (tone="none", see layout.css's .site-section) that paints the
    site's surface itself, so it covers the hero as it scrolls up over it. */
@@ -22,185 +22,311 @@
   --section-header-title-color: var(--site-ink);
 }
 
-.overview__grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--spacing-space-06);
-}
+/* ── Stack ────────────────────────────────────────────────────────────── */
+.overview__stack {
+  /* Where the first card sticks: just under the floating nav pill. Each later
+     card sticks one step lower, so the edges of the ones beneath stay in view. */
+  --ov-stick-top: 96px;
+  --ov-stick-step: 16px;
 
-@media (max-width: 880px) {
-  .overview__grid {
-    grid-template-columns: 1fr;
-    max-width: 460px;
-    margin-inline: auto;
-  }
-}
-
-.overview__cell {
   display: flex;
-  /* Card on top; on mobile its inline accordion panel stacks beneath it. */
   flex-direction: column;
-}
-
-/* Mobile inline detail — an accordion panel beneath each card that animates its
-   height open/closed (feedback). The grid-rows 0fr→1fr technique animates to the
-   content's natural height with no JS measurement. */
-.ov-accordion {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-}
-
-.ov-accordion.is-open {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-
-.ov-accordion__inner {
-  overflow: hidden;
-  min-height: 0;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .ov-accordion {
-    transition:
-      grid-template-rows 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-      opacity 0.28s ease;
-  }
-}
-
-/* Stagger the scroll-reveal across the row (~90ms apart). */
-@media (prefers-reduced-motion: no-preference) {
-  .overview__cell:nth-child(2) {
-    transition-delay: 0.09s;
-  }
-  .overview__cell:nth-child(3) {
-    transition-delay: 0.18s;
-  }
+  gap: var(--spacing-space-08);
 }
 
 /* ── Card ─────────────────────────────────────────────────────────────── */
-.ov-card {
-  /* Resting art color (monochrome) and the hover accent live on the card so
-     both the stage tint and any future trim can read from one place. Must be
-     OPAQUE: the gooey filter thresholds alpha, so a translucent fill would be
-     crushed to nothing. */
-  --ov-shape: #d0ccc2;
-  --ov-shape-active: var(--site-orange);
-
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  min-height: clamp(420px, 44vw, 520px);
-  /* Neutralise anchor defaults so the link variant (.ov-card--link) is visually
-     identical to the <article> variant — only the cursor signals it's clickable. */
-  color: inherit;
-  text-decoration: none;
-  /* Neutral surface from the design system — reads as a clean panel on the
-     section's warm wash and re-themes with light/dark. */
+.ov-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--spacing-space-08);
+  padding: var(--spacing-space-08);
   background: var(--color-surface-primary);
   border: 1px solid rgba(23, 21, 15, 0.08);
   border-radius: var(--border-radius-large, 24px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.06);
-  overflow: hidden;
-  outline: none;
-  transition:
-    transform 0.22s ease,
-    box-shadow 0.22s ease,
-    border-color 0.22s ease;
-}
-
-/* The whole card is a disclosure button — neutralise the UA button chrome so it
-   reads as the paper panel; the stage/foot own all spacing. */
-.ov-card--toggle {
-  cursor: pointer;
-  padding: 0;
-  text-align: left;
-  font: inherit;
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.ov-card:focus-visible {
-  border-color: color-mix(in srgb, var(--site-orange) 55%, transparent);
+  /* The upward half of the shadow falls on the card beneath. */
   box-shadow:
-    0 4px 8px rgba(0, 0, 0, 0.06),
-    0 0 0 3px color-mix(in srgb, var(--site-orange) 35%, transparent);
+    0 -4px 16px rgba(0, 0, 0, 0.04),
+    0 12px 32px rgba(0, 0, 0, 0.07);
 }
 
-/* Open card reads as selected — orange hairline (kept outside the motion query
-   so it shows under reduced motion, where the lift below is suppressed). */
-.ov-card.is-open {
-  border-color: color-mix(in srgb, var(--site-orange) 40%, transparent);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .ov-card.is-active {
-    transform: translateY(-4px);
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
-    border-color: rgba(23, 21, 15, 0.12);
+/* Stick only where a whole card fits under the nav. A taller card would have
+   its foot covered by the next before anyone could read it, so short or narrow
+   viewports get a plain column of cards instead. */
+@media (min-width: 881px) and (min-height: 700px) {
+  /* The scroll between cards: each one holds alone for a beat before the next
+     reaches it. Without sticking, a gap this size would only be dead space. */
+  .overview__stack {
+    gap: clamp(var(--spacing-space-12), 14vh, 160px);
   }
 
-  .ov-card.is-open {
-    border-color: color-mix(in srgb, var(--site-orange) 40%, transparent);
+  .ov-panel {
+    position: sticky;
+    top: calc(var(--ov-stick-top) + var(--ov-index, 0) * var(--ov-stick-step));
+    min-height: min(580px, calc(100vh - var(--ov-stick-top) - 3 * var(--ov-stick-step) - 24px));
   }
 }
 
-/* Dark mode — the neutral drop shadow is invisible against the dark section, so
-   the cards lose their edge. Swap it for a brand-color glow (and a brighter
-   hairline) so each card reads as a lit panel floating off the background; the
-   glow intensifies while the card is active. Kept outside the motion query so
-   the cards stay legible under reduced motion. */
-[data-theme="dark"] .ov-card {
+/* Dark mode: the light theme's shadow barely registers on the dark section, so
+   the same drop shadow, deeper, with a lighter hairline to hold the edge. */
+[data-theme="dark"] .ov-panel {
   border-color: rgba(247, 242, 232, 0.12);
-  box-shadow: 0 6px 24px color-mix(in srgb, var(--site-orange) 22%, transparent);
-}
-
-[data-theme="dark"] .ov-card:focus-visible {
   box-shadow:
-    0 6px 24px color-mix(in srgb, var(--site-orange) 28%, transparent),
-    0 0 0 3px color-mix(in srgb, var(--site-orange) 45%, transparent);
+    0 -4px 20px rgba(0, 0, 0, 0.4),
+    0 16px 40px rgba(0, 0, 0, 0.55);
 }
 
-[data-theme="dark"] .ov-card.is-active {
-  box-shadow: 0 14px 48px color-mix(in srgb, var(--site-orange) 45%, transparent);
-  border-color: color-mix(in srgb, var(--site-orange) 45%, transparent);
+@media (max-width: 880px) {
+  .ov-panel {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-space-06);
+    padding: var(--spacing-space-06);
+  }
 }
 
-/* Animation stage — fills the top of the card. The WebGL scene fills it
-   edge-to-edge (positioning context below); the SVG fallback is centred and
-   tinted by --ov-shape via currentColor. */
-.ov-card__stage {
-  position: relative;
+@media (max-width: 400px) {
+  .ov-panel {
+    gap: var(--spacing-space-05);
+    padding: var(--spacing-space-05);
+  }
+}
+
+/* ── Copy column ──────────────────────────────────────────────────────── */
+.ov-panel__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ov-panel__heading {
+  margin: 0 0 var(--spacing-space-03);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(24px, 2.5vw, 32px);
+  line-height: 1.15;
+  color: var(--site-ink);
+}
+
+.ov-panel__lead {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--site-ink-soft);
+}
+
+/* Features: points with no page to open, so plain text rather than cards. */
+.ov-panel__features {
+  list-style: none;
+  margin: var(--spacing-space-06) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--spacing-space-04);
+}
+
+.ov-panel__feature {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-03);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.ov-panel__feature-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  color: var(--site-orange);
+}
+
+.ov-panel__feature-title {
+  font-weight: 600;
+  color: var(--site-ink);
+}
+
+.ov-panel__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-03);
+  margin-top: var(--spacing-space-07);
+}
+
+/* Phones: a pair that fits shares the row; once they wrap, each fills its own,
+   so neither is a stub of a tap target. */
+@media (max-width: 560px) {
+  .ov-panel__ctas > * {
+    flex: 1 1 auto;
+  }
+}
+
+/* ── Info cards: pages on this site ───────────────────────────────────── */
+.ov-panel__links,
+.ov-panel__framework-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--spacing-space-03);
+  /* Every row as tall as the tallest, so a name that wraps ("Color Palette
+     Generator") doesn't leave its card taller than the others. */
+  grid-auto-rows: 1fr;
+}
+
+/* Two by two, or one column where two would squeeze the names. A fixed count
+   rather than auto-fill, which left three cards and an orphan on tablets. */
+.ov-panel__links {
+  margin-top: var(--spacing-space-08);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 520px) {
+  .ov-panel__links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ov-panel__link,
+.ov-panel__framework {
+  height: 100%;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: var(--border-radius-06, 16px);
+  background: var(--color-interactive-secondary-default);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease;
+}
+
+/* Hover only for a pointer that can hover: on a touch screen a tap would leave
+   the highlight and lift stuck on until the next tap elsewhere. */
+@media (hover: hover) {
+  .ov-panel__link:hover,
+  .ov-panel__framework:hover {
+    background: var(--color-interactive-secondary-hover);
+    border-color: color-mix(in srgb, var(--site-orange) 45%, transparent);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ov-panel__link:hover,
+  .ov-panel__framework:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.ov-panel__link:focus-visible,
+.ov-panel__framework:focus-visible {
+  outline: none;
+  border-color: color-mix(in srgb, var(--site-orange) 55%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--site-orange) 30%, transparent);
+}
+
+.ov-panel__link {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-03);
+  padding: var(--spacing-space-04);
+}
+
+.ov-panel__link-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  color: var(--site-orange);
+}
+
+.ov-panel__link-title {
   flex: 1 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-02);
+  font-weight: 600;
+  font-size: 14.5px;
+  line-height: 1.35;
+  color: var(--site-ink);
+}
+
+.ov-panel__link-arrow {
+  flex: 0 0 auto;
+  color: var(--site-ink-soft);
+  transition: transform 0.18s ease, color 0.18s ease;
+}
+
+@media (hover: hover) {
+  .ov-panel__link:hover .ov-panel__link-arrow {
+    color: var(--site-orange);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ov-panel__link:hover .ov-panel__link-arrow {
+    transform: translateX(2px);
+  }
+}
+
+/* Frameworks: one card per library, each opening Get started on it. */
+.ov-panel__frameworks {
+  margin-top: var(--spacing-space-08);
+}
+
+.ov-panel__frameworks-label {
+  margin: 0 0 var(--spacing-space-03);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--site-ink-soft);
+}
+
+.ov-panel__framework-list {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 520px) {
+  .ov-panel__framework-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ov-panel__framework {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-space-02);
+  padding: var(--spacing-space-04) var(--spacing-space-02);
+}
+
+.ov-panel__framework-name {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--site-ink);
+}
+
+/* ── Animation stage ──────────────────────────────────────────────────── */
+/* An inset canvas on the right of the card. The art's artboard is
+   transparent, so its panels read as panels against this tint. */
+.ov-panel__stage {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 0;
+  min-width: 0;
+  min-height: 380px;
+  padding: var(--spacing-space-06);
+  border-radius: var(--border-radius-06, 16px);
+  background: var(--color-surface-base);
   overflow: hidden;
-  padding: var(--spacing-space-03);
-  color: var(--ov-shape);
-  transition: color 0.45s ease;
 }
 
-.ov-card.is-active .ov-card__stage {
-  color: var(--ov-shape-active);
-}
-
-/* ── Foot (title) ─────────────────────────────────────────────── */
-.ov-card__foot {
-  flex: 0 0 auto;
-  padding: var(--spacing-space-08);
-  word-break: break-word;
-}
-
-.ov-card__title {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(26px, 2.6vw, 40px);
-  line-height: 1.2;
-  margin: 0;
-  color: var(--site-ink);
+@media (max-width: 880px) {
+  /* Stacked: the art leads the card, as the old pillar cards did. */
+  .ov-panel__stage {
+    order: -1;
+    min-height: 0;
+    /* Capped by the viewport's height as well as its width, so on a landscape
+       phone the whole art still fits on screen, which is when it plays. */
+    height: clamp(220px, min(72vw, 55vh), 380px);
+    padding: var(--spacing-space-04);
+  }
 }
 
 /* ── Card animation (inline SVG) ──────────────────────────────────────────
@@ -307,177 +433,3 @@
 .ov-art [fill="#cd5613" i] {
   fill: var(--ov-art-code-string);
 }
-
-/* ── Detail panel ─────────────────────────────────────────────────────────
-   The disclosure region beneath the card row. It is always in the DOM (so the
-   cards' aria-controls resolve) but only paints when a pillar is open — empty
-   it collapses to nothing. */
-.ov-detail {
-  background: var(--color-surface-primary);
-  border-radius: var(--border-radius-large, 24px);
-}
-
-.ov-detail:empty {
-  display: none;
-}
-
-.ov-detail:not(:empty) {
-  margin-top: var(--spacing-space-06);
-  border: 1px solid rgba(23, 21, 15, 0.08);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.06);
-}
-
-[data-theme="dark"] .ov-detail:not(:empty) {
-  border-color: rgba(247, 242, 232, 0.1);
-}
-
-.ov-detail__inner {
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  gap: var(--spacing-space-08);
-  padding: var(--spacing-space-08);
-}
-
-@media (max-width: 880px) {
-  .ov-detail__inner {
-    grid-template-columns: 1fr;
-    gap: var(--spacing-space-06);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .ov-detail__inner {
-    animation: ov-detail-in 0.4s ease both;
-  }
-}
-
-@keyframes ov-detail-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* Intro column — serif heading + lead + CTAs */
-.ov-detail__heading {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(24px, 2.4vw, 32px);
-  line-height: 1.15;
-  margin: 0;
-  color: var(--site-ink);
-}
-
-.ov-detail__lead {
-  margin: 0 0 var(--spacing-space-05);
-  font-size: 16px;
-  line-height: 1.55;
-  color: var(--site-ink-soft);
-}
-
-.ov-detail__ctas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-space-03);
-}
-
-/* Highlights column — a stack of (often linkable) feature rows */
-.ov-detail__items {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--spacing-space-03);
-  align-content: start;
-}
-
-.ov-detail__item {
-  display: flex;
-  gap: var(--spacing-space-03);
-  padding: var(--spacing-space-04);
-  border: 1px solid var(--color-border-secondary);
-  border-radius: var(--border-radius-06, 16px);
-  background: var(--color-interactive-secondary-default);
-  color: inherit;
-  text-decoration: none;
-}
-
-a.ov-detail__item--link {
-  transition:
-    transform 0.18s ease,
-    border-color 0.18s ease,
-    box-shadow 0.18s ease,
-    background-color 0.18s ease;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  a.ov-detail__item--link:hover {
-    transform: translateY(-2px);
-  }
-}
-
-a.ov-detail__item--link:hover {
-  background: var(--color-interactive-secondary-hover);
-  border-color: color-mix(in srgb, var(--site-orange) 45%, transparent);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
-}
-
-a.ov-detail__item--link:focus-visible {
-  outline: none;
-  border-color: color-mix(in srgb, var(--site-orange) 55%, transparent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--site-orange) 30%, transparent);
-}
-
-.ov-detail__item-icon {
-  flex: 0 0 auto;
-  display: inline-flex;
-  margin-top: 1px;
-  color: var(--site-orange);
-}
-
-.ov-detail__item-text {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.ov-detail__item-title {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--spacing-space-02);
-  font-weight: 600;
-  font-size: 15px;
-  color: var(--site-ink);
-}
-
-.ov-detail__item-arrow {
-  color: var(--site-ink-soft);
-}
-
-.ov-detail__item-desc {
-  font-size: 13.5px;
-  line-height: 1.45;
-  color: var(--site-ink-soft);
-}
-
-/* ── Mobile inline accordion panel ────────────────────────────────────────────
-   Placed after the shared `.ov-detail:not(:empty)` rule so these win by source
-   order (equal specificity). The panel keeps the bordered, rounded surface but
-   drops the drop shadow — the accordion's `overflow: hidden` would clip it — and
-   pins its own top gap under the card. */
-.ov-detail.ov-detail--inline {
-  margin-top: var(--spacing-space-04);
-  box-shadow: none;
-}
-
-/* Tighten the inner padding on phones so the detail reads snug under its card. */
-.ov-detail--inline .ov-detail__inner {
-  padding: var(--spacing-space-05);
-}
-

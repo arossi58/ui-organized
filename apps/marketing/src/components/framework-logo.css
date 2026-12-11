@@ -1,0 +1,35 @@
+/* Framework marks (FrameworkLogo.tsx) in their projects' own colours. These
+   are brand colours, not design-system roles, so they stay literal and do not
+   follow the site's brand picker. */
+.fw-logo {
+  display: block;
+  flex: 0 0 auto;
+}
+
+/* react.dev's own light and dark logo colours: the stock #61dafb all but
+   vanishes on a light surface. */
+.fw-logo--react {
+  color: #087ea4;
+}
+
+[data-theme="dark"] .fw-logo--react {
+  color: #58c4dc;
+}
+
+.fw-logo--svelte {
+  color: #ff3e00;
+}
+
+.fw-logo__vue-outer {
+  fill: #41b883;
+}
+
+.fw-logo__vue-inner {
+  fill: #34495e;
+}
+
+/* Vue's slate inner chevron disappears on a dark surface, so it is lightened
+   there. */
+[data-theme="dark"] .fw-logo__vue-inner {
+  fill: #9bb0c4;
+}
