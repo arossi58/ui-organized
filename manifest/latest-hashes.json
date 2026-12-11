@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T21:59:01.478Z",
+  "generatedAt": "2026-12-11T23:00:31.839Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -159,6 +159,7 @@
     "packages/react/src/components/PromptInput/PromptInput.types.ts::PromptInput": "sha256:aa72319dd812a7ee",
     "packages/react-blocks/src/components/Prose/Prose.types.ts::Prose": "sha256:30c7bce1c7fccd62",
     "packages/react/src/components/QRCode/QRCode.types.ts::QRCode": "sha256:651243f891e80bbe",
+    "packages/react-charts/src/components/RadarChart/RadarChart.types.ts::RadarChart": "sha256:f37845f26d650f5a",
     "packages/react/src/components/RadioCardGroup/RadioCardGroup.types.ts::RadioCardGroup": "sha256:bb87d95212f5c458",
     "packages/react/src/components/Radio/Radio.types.ts::RadioGroup": "sha256:6b1a92c950305c6c",
     "packages/react/src/components/Range/Range.types.ts::Range": "sha256:0ffbd394cc54fdad",
@@ -7640,6 +7641,166 @@
         "required": false,
         "defaultValue": "default",
         "description": "Surface treatment."
+      }
+    ],
+    "packages/react-charts/src/components/RadarChart/RadarChart.types.ts::RadarChart": [
+      {
+        "name": "captionVisible",
+        "type": "boolean",
+        "required": false,
+        "description": "Show the caption."
+      },
+      {
+        "name": "data",
+        "type": "readonly ChartDatum[]",
+        "required": true,
+        "description": "One row per spoke, clockwise from the top."
+      },
+      {
+        "name": "defaultHiddenSeries",
+        "type": "readonly string[]",
+        "required": false
+      },
+      {
+        "name": "defaultView",
+        "type": "ChartView",
+        "required": false
+      },
+      {
+        "name": "description",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "A sentence under the label: the period, the unit, the takeaway."
+      },
+      {
+        "name": "empty",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "Shown in the plot's place when `data` is empty."
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "required": false,
+        "description": "Plot height in px."
+      },
+      {
+        "name": "hiddenSeries",
+        "type": "readonly string[]",
+        "required": false,
+        "description": "Keys of series not drawn."
+      },
+      {
+        "name": "index",
+        "type": "string",
+        "required": true,
+        "description": "The field naming each spoke: a measure every series is scored on."
+      },
+      {
+        "name": "indexFormat",
+        "type": "ChartIndexFormat",
+        "required": false,
+        "description": "How spoke names are written beyond the rim, in the table and in the readout."
+      },
+      {
+        "name": "indexLabel",
+        "type": "string",
+        "required": false,
+        "description": "The table's first column header."
+      },
+      {
+        "name": "keyboard",
+        "type": "boolean",
+        "required": false,
+        "description": "Make the plot a tab stop whose readouts the keyboard steps through: the arrow keys move from one to the next, Home and End jump to the ends, Enter pins one and Escape clears it, and each step is announced."
+      },
+      {
+        "name": "keyboardHint",
+        "type": "string",
+        "required": false,
+        "description": "What a screen reader says the keys do when the plot takes focus."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "What the chart shows, as a short name (\"Revenue by month\")."
+      },
+      {
+        "name": "legend",
+        "type": "boolean | \"auto\"",
+        "required": false,
+        "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+      },
+      {
+        "name": "legendLabel",
+        "type": "string",
+        "required": false,
+        "description": "The legend's accessible name."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "description": "Shows a skeleton in the plot's place and marks the figure busy."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "description": "Locale for every number and date."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": false,
+        "description": "The value at the outer ring; the centre is 0."
+      },
+      {
+        "name": "onHiddenSeriesChange",
+        "type": "(hidden: string[]) => void",
+        "required": false
+      },
+      {
+        "name": "onViewChange",
+        "type": "(view: ChartView) => void",
+        "required": false
+      },
+      {
+        "name": "series",
+        "type": "readonly ChartSeries[]",
+        "required": true,
+        "description": "The series to plot, each a polygon, in colour and legend order."
+      },
+      {
+        "name": "tableToggle",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer the table toggle."
+      },
+      {
+        "name": "tableToggleLabel",
+        "type": "string",
+        "required": false,
+        "description": "The toggle's text."
+      },
+      {
+        "name": "tooltip",
+        "type": "boolean",
+        "required": false,
+        "description": "Hover readouts."
+      },
+      {
+        "name": "valueFormat",
+        "type": "ChartValueFormat",
+        "required": false,
+        "description": "How values are written: Intl number options, or a function."
+      },
+      {
+        "name": "view",
+        "type": "ChartView",
+        "required": false,
+        "description": "`\"chart\"` draws the plot; `\"table\"` shows the same data as a table in its place."
       }
     ],
     "packages/react/src/components/RadioCardGroup/RadioCardGroup.types.ts::RadioCardGroup": [

@@ -8,6 +8,7 @@ import {
   UioDotChart,
   UioFunnelChart,
   UioLineChart,
+  UioRadarChart,
   UioScatterChart,
   UioSparkline,
   UioWaterfallChart,
@@ -26,6 +27,7 @@ import {
     UioComposedChart,
     UioWaterfallChart,
     UioFunnelChart,
+    UioRadarChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -113,6 +115,15 @@ import {
         value="people"
         locale="en-US"
       ></figure>
+      <figure
+        uioRadarChart
+        label="Release scores"
+        [data]="scores"
+        index="measure"
+        [series]="scoreSeries"
+        [max]="5"
+        locale="en-US"
+      ></figure>
       <div uioStat label="Revenue" value="$190K">
         <div uioStatChart>
           <div
@@ -172,6 +183,17 @@ export class AllCharts {
     { line: "Costs", amount: -104 },
     { line: "Refunds", amount: -14 },
     { line: "Profit", total: true },
+  ];
+  protected readonly scores = [
+    { measure: "Speed", v1: 3.5, v2: 4.5 },
+    { measure: "Reliability", v1: 4, v2: 4.2 },
+    { measure: "Ease of use", v1: 3, v2: 4 },
+    { measure: "Docs", v1: 2.5, v2: 4 },
+    { measure: "Support", v1: 4.5, v2: 3.5 },
+  ];
+  protected readonly scoreSeries = [
+    { key: "v1", label: "Version 1" },
+    { key: "v2", label: "Version 2" },
   ];
   protected readonly stages = [
     { stage: "Visited", people: 1200 },

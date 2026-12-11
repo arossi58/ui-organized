@@ -20,15 +20,23 @@
 import { ComponentCore } from "@unovis/ts/core/component";
 import type { ComponentConfigInterface } from "@unovis/ts/core/component/config";
 import { smartTransition } from "@unovis/ts/utils/d3";
-import { measureTextWidth } from "@unovis/ts/utils/text-measure";
 
 import { SERIES_KEY_ATTR } from "../renderers/mark-state.js";
+import {
+  polarLayout,
+  polarPoint,
+  rimAnchor,
+  rimDy,
+  round,
+  spokeAngle,
+  TICK_DROP,
+  wedgePath,
+  type PolarPoint,
+  type PolarSpoke,
+} from "./polar.js";
 
 /** One spoke: a category, by its place in the data. */
-export interface RadarSpoke {
-  index: number;
-  label: string;
-}
+export type RadarSpoke = PolarSpoke;
 
 /** One polygon. */
 export interface RadarSeries {
@@ -89,8 +97,6 @@ const S = {
   anchor: "chart__radar-anchor",
 } as const;
 
-type Point = readonly [number, number];
-
 export class Radar extends ComponentCore<RadarSpoke[], RadarConfigInterface> {
   static selectors = S;
   protected override _defaultConfig = RadarDefaultConfig;
@@ -115,14 +121,13 @@ export class Radar extends ComponentCore<RadarSpoke[], RadarConfigInterface> {
 
   /** The outer ring's radius and the centre, for the size the container gave. */
   private layout(spokes: readonly RadarSpoke[]) {
-    const { labelFont, labelSize = 10, gap = 8 } = this.config;
-    const cx = this._width / 2;
-    const cy = this._height / 2;
-    const widest = Math.max(0, ...spokes.map((s) => measureTextWidth(s.label, labelFont!)));
-    // Labels sit beyond the rim: the widest beside it, a line's height above
-    // and below.
-    const radius = Math.max(0, Math.min(cx - widest - gap, cy - labelSize * 1.25 - gap));
-    return { cx, cy, radius };
+    const { labelFont = "10px sans-serif", labelSize = 10, gap = 8 } = this.config;
+    return polarLayout(
+      this._width,
+      this._height,
+      spokes.map((s) => s.label),
+      { font: labelFont, size: labelSize, gap },
+    );
   }
 
   override _render(duration = this.config.duration): void {
@@ -131,11 +136,8 @@ export class Radar extends ComponentCore<RadarSpoke[], RadarConfigInterface> {
     const spokes: RadarSpoke[] = this.datamodel.data ?? [];
     const n = spokes.length;
     const { cx, cy, radius } = this.layout(spokes);
-    const angle = (i: number) => -Math.PI / 2 + (2 * Math.PI * i) / Math.max(n, 1);
-    const at = (i: number, r: number): Point => [
-      cx + r * Math.cos(angle(i)),
-      cy + r * Math.sin(angle(i)),
-    ];
+    const angle = (i: number) => spokeAngle(i, n);
+    const at = (i: number, r: number): PolarPoint => polarPoint(cx, cy, r, angle(i));
     const scale = (v: number | null) => (max > 0 ? (Math.max(0, v ?? 0) / max) * radius : 0);
     const polygon = (radii: readonly number[]) =>
       radii.length ? `M${radii.map((r, i) => at(i, r).map(round).join(",")).join("L")}Z` : "";
@@ -164,16 +166,9 @@ export class Radar extends ComponentCore<RadarSpoke[], RadarConfigInterface> {
       .attr("class", S.label)
       .attr("x", (s) => round(at(s.index, radius + gap)[0]))
       .attr("y", (s) => round(at(s.index, radius + gap)[1]))
-      // Anchored away from the centre: a label left of it ends at its spoke,
-      // one right of it starts there, one above or below centres on it.
-      .attr("text-anchor", (s) => {
-        const x = Math.cos(angle(s.index));
-        return x > 0.1 ? "start" : x < -0.1 ? "end" : "middle";
-      })
-      .attr("dy", (s) => {
-        const y = Math.sin(angle(s.index));
-        return y < -0.1 ? "0em" : y > 0.1 ? "0.71em" : "0.32em";
-      })
+      // Anchored away from the centre.
+      .attr("text-anchor", (s) => rimAnchor(angle(s.index)))
+      .attr("dy", (s) => rimDy(angle(s.index)))
       .text((s) => s.label);
 
     // The polygons. A new one grows from the centre.
@@ -218,14 +213,9 @@ export class Radar extends ComponentCore<RadarSpoke[], RadarConfigInterface> {
         g.append("circle").attr("class", S.anchor).attr("r", 0);
         return g;
       });
-    sectors.select<SVGPathElement>(`.${S.hit}`).attr("d", (s) => {
-      const a0 = angle(s.index) - half;
-      const a1 = angle(s.index) + half;
-      const [x0, y0] = [cx + reach * Math.cos(a0), cy + reach * Math.sin(a0)];
-      const [x1, y1] = [cx + reach * Math.cos(a1), cy + reach * Math.sin(a1)];
-      const large = a1 - a0 > Math.PI ? 1 : 0;
-      return `M${round(cx)},${round(cy)}L${round(x0)},${round(y0)}A${round(reach)},${round(reach)} 0 ${large} 1 ${round(x1)},${round(y1)}Z`;
-    });
+    sectors
+      .select<SVGPathElement>(`.${S.hit}`)
+      .attr("d", (s) => wedgePath(cx, cy, reach, angle(s.index) - half, angle(s.index) + half));
     sectors
       .select<SVGCircleElement>(`.${S.anchor}`)
       .attr("cx", (s) => round(at(s.index, outermost(s))[0]))
@@ -248,8 +238,3 @@ export class Radar extends ComponentCore<RadarSpoke[], RadarConfigInterface> {
       .style("fill", (p) => p.series.colorVar);
   }
 }
-
-const round = (v: number) => Math.round(v * 100) / 100;
-
-/** How far below its ring a ring's value hangs, in px. */
-const TICK_DROP = 2;

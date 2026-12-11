@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Stat } from "@ui-organized/vue";
 import { AreaChart, BarChart, ComposedChart, DonutChart, DotChart, FunnelChart, LineChart, ScatterChart, Sparkline, WaterfallChart } from "@ui-organized/vue-charts";
+import { RadarChart } from "@ui-organized/vue-charts";
 
 const MONTHS = [
   { month: "Jan", revenue: 120, costs: 80, refunds: 9 },
@@ -47,6 +48,17 @@ const STEPS = [
   { line: "Refunds", amount: -14 },
   { line: "Profit", total: true },
 ];
+const SCORES = [
+  { measure: "Speed", v1: 3.5, v2: 4.5 },
+  { measure: "Reliability", v1: 4, v2: 4.2 },
+  { measure: "Ease of use", v1: 3, v2: 4 },
+  { measure: "Docs", v1: 2.5, v2: 4 },
+  { measure: "Support", v1: 4.5, v2: 3.5 },
+];
+const SCORE_SERIES = [
+  { key: "v1", label: "Version 1" },
+  { key: "v2", label: "Version 2" },
+];
 const STAGES = [
   { stage: "Visited", people: 1200 },
   { stage: "Signed up", people: 480 },
@@ -70,6 +82,7 @@ const COMPOSED_SERIES = [
     <ComposedChart label="Revenue, costs and refunds" :data="MONTHS" index="month" :series="COMPOSED_SERIES" locale="en-US" />
     <WaterfallChart label="Profit in June" :data="STEPS" index="line" value="amount" total="total" locale="en-US" />
     <FunnelChart label="Sign-ups in June" :data="STAGES" index="stage" value="people" locale="en-US" />
+    <RadarChart label="Release scores" :data="SCORES" index="measure" :series="SCORE_SERIES" :max="5" locale="en-US" />
     <Stat label="Revenue" value="$190K">
       <template #chart><Sparkline label="Revenue, last 6 months" :data="MONTHS" value="revenue" locale="en-US" /></template>
     </Stat>

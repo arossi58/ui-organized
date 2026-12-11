@@ -111,5 +111,6 @@ export { composedChartModel, type ComposedChartInput } from "./models/composed.j
 export { scatterChartModel, type ScatterChartInput } from "./models/scatter.js";
 export { waterfallChartModel, type WaterfallChartInput } from "./models/waterfall.js";
 export { funnelChartModel, type FunnelChartInput } from "./models/funnel.js";
+export { radarChartModel, type RadarChartInput } from "./models/radar.js";
 export { sparklineModel, type SparklineInput, type SparklineModel } from "./models/sparkline.js";
 export { serializeChartSvg, type SerializeChartSvgOptions } from "./interaction/export.js";

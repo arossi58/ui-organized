@@ -9,6 +9,7 @@ import { composedChartModel, type ComposedChartInput } from "./composed.js";
 import { donutChartModel } from "./donut.js";
 import { dotChartModel, type DotChartInput } from "./dot.js";
 import { funnelChartModel, type FunnelChartInput } from "./funnel.js";
+import { radarChartModel, type RadarChartInput } from "./radar.js";
 import { scatterChartModel, type ScatterChartInput } from "./scatter.js";
 import { sparklineModel } from "./sparkline.js";
 import { waterfallChartModel, type WaterfallChartInput } from "./waterfall.js";
@@ -405,5 +406,48 @@ describe("funnelChartModel", () => {
     ]);
     expect(keyed.nextHidden("people")).toBeNull();
     expect(funnelChartModel({ ...FUNNEL, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("radarChartModel", () => {
+  const RADAR: RadarChartInput = {
+    data: [
+      { skill: "Speed", a: 3, b: 5 },
+      { skill: "Reach", a: 4, b: 2 },
+      { skill: "Power", a: 5, b: 1 },
+    ],
+    index: "skill",
+    series: [
+      { key: "a", label: "Alpha" },
+      { key: "b", label: "Beta" },
+    ],
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables a row per spoke and a column per series shown", () => {
+    const model = radarChartModel({ ...RADAR, indexLabel: "Skill" }, ["b"]);
+    expect(model.table.indexLabel).toBe("Skill");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Alpha"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Speed", "3"],
+      ["Reach", "4"],
+      ["Power", "5"],
+    ]);
+    expect(model.spec).toMatchObject({ kind: "radar", hidden: ["b"], index: "skill" });
+  });
+
+  it("keys each series with a line, hides all but the last, and hands `max` to the plot", () => {
+    const model = radarChartModel({ ...RADAR, max: 10 }, ["b"]);
+    expect(model.legendItems?.map((i) => [i.key, i.shape, i.hidden, i.locked])).toEqual([
+      ["a", "line", false, true],
+      ["b", "line", true, false],
+    ]);
+    expect(model.nextHidden("a")).toBeNull();
+    expect(model.nextHidden("b")).toEqual([]);
+    expect(model.spec.max).toBe(10);
+    // One series needs no legend.
+    expect(radarChartModel({ ...RADAR, series: [RADAR.series[0]!] }, []).legendItems).toBeNull();
+    expect(radarChartModel({ ...RADAR, data: [] }, []).isEmpty).toBe(true);
   });
 });

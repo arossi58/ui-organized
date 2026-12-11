@@ -136,3 +136,58 @@ export const CHECKOUT_FIELDS = [
   "Review",
   "Paid",
 ].map((stage, i) => ({ stage, people: Math.round(5_000 * 0.92 ** i) }));
+
+/** Two releases scored out of 5 on six measures. */
+export const RELEASE_RATINGS = [
+  { measure: "Speed", last: 3.4, now: 4.4 },
+  { measure: "Reliability", last: 4.1, now: 4.3 },
+  { measure: "Ease of use", last: 3.2, now: 4 },
+  { measure: "Docs", last: 2.6, now: 3.9 },
+  { measure: "Support", last: 4.2, now: 3.6 },
+  { measure: "Price", last: 3.8, now: 3.1 },
+];
+
+export const RELEASE_RATING_SERIES = [
+  { key: "last", label: "Last release" },
+  { key: "now", label: "This release" },
+];
+
+/** The same six measures, scored for five apps. */
+export const APP_RATINGS = RELEASE_RATINGS.map(({ measure }, i) => ({
+  measure,
+  web: [4.2, 3.9, 4.1, 3.4, 3.8, 3.5][i],
+  ios: [4.4, 4.2, 3.6, 3.1, 3.5, 3.9][i],
+  android: [3.7, 3.6, 3.9, 3.6, 3.3, 4.2][i],
+  desktop: [3.9, 4.4, 3.3, 3.8, 4.1, 3.2][i],
+  api: [4.6, 4.1, 2.9, 4.3, 3.7, 3.6][i],
+}));
+
+export const APP_RATING_SERIES = [
+  { key: "web", label: "Web" },
+  { key: "ios", label: "iOS" },
+  { key: "android", label: "Android" },
+  { key: "desktop", label: "Desktop" },
+  { key: "api", label: "API" },
+];
+
+/** Fourteen measures for one release: too many spokes for a radar. */
+export const RELEASE_RATINGS_ALL = [
+  "Speed",
+  "Reliability",
+  "Ease of use",
+  "Docs",
+  "Support",
+  "Price",
+  "Onboarding",
+  "Search",
+  "Exports",
+  "Mobile app",
+  "Integrations",
+  "Security",
+  "Accessibility",
+  "Billing",
+].map((measure, i) => ({
+  measure,
+  last: Math.round((3 + Math.sin(i * 1.3) * 0.9) * 10) / 10,
+  now: Math.round((3.6 + Math.cos(i * 0.9) * 0.8) * 10) / 10,
+}));

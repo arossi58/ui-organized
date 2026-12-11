@@ -111,3 +111,17 @@ export const COMPOSED_SERIES = [
   { key: "costs", label: "Costs", type: "line" },
   { key: "refunds", label: "Refunds", type: "line", axis: "secondary" },
 ];
+
+/** Two releases scored out of 5 on five measures: a radar's spokes. */
+export const SCORES = [
+  { measure: "Speed", v1: 3.5, v2: 4.5 },
+  { measure: "Reliability", v1: 4, v2: 4.2 },
+  { measure: "Ease of use", v1: 3, v2: 4 },
+  { measure: "Docs", v1: 2.5, v2: 4 },
+  { measure: "Support", v1: 4.5, v2: 3.5 },
+];
+
+export const SCORE_SERIES = [
+  { key: "v1", label: "Version 1" },
+  { key: "v2", label: "Version 2" },
+];

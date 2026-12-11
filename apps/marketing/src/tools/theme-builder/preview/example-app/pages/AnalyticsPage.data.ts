@@ -178,3 +178,23 @@ export const CAMPAIGNS = [
   { campaign: "Black Friday reels", channel: "Social", spend: 5200, revenue: 17900, orders: 402 },
   { campaign: "Black Friday emails", channel: "Email", spend: 600, revenue: 22800, orders: 512 },
 ];
+
+// ─── Reviews, by Pod ──────────────────────────────────────────────────────────
+
+/**
+ * Store reviews this year, averaged out of 5 on six things reviewers rate.
+ * Pod Max grows faster under a stronger light, and costs more for it.
+ */
+export const POD_REVIEWS = [
+  { measure: "Setup", pod: 4.5, max: 4.1 },
+  { measure: "Growth", pod: 3.6, max: 4.6 },
+  { measure: "Quiet", pod: 4.4, max: 3.9 },
+  { measure: "Light", pod: 3.4, max: 4.5 },
+  { measure: "App", pod: 3.9, max: 4.2 },
+  { measure: "Value", pod: 4.3, max: 3.5 },
+];
+
+export const REVIEWED_PODS = [
+  { key: "pod", label: "Pod" },
+  { key: "max", label: "Pod Max" },
+];

@@ -705,6 +705,32 @@ order people pass through them, and `value` holds how many reached it.
   `valueLabel`, `conversionLabel` ("Conversion") and `overallLabel`
   ("Overall").
 
+### Radar charts
+
+`RadarChart` compares a few items scored on the same measures: releases rated
+on speed, support and price, or plans on what each includes. Each row of
+`data` is a measure, a spoke clockwise from the top, and each series an item,
+drawn as a polygon through its values.
+
+- **The marks are ours: `Radar` (`src/custom/radar.ts`), a `ComponentCore`**
+  in a SingleContainer, the component the Wave 0c spike built. The geometry it
+  shares with the radial chart (spoke angles, the rim's layout, sectors, where
+  names sit) is in `src/custom/polar.ts`.
+  - Each series is a closed polygon: a 2px line in its colour over a 10% wash,
+    as an area chart draws one. A missing value draws at the centre.
+  - Rings fall on the ticks a value axis would draw over the same data, from 0
+    at the centre, with their values beside the top spoke over a surface halo.
+    `max` fixes the outer ring, such as 5 for a score out of 5.
+  - Spoke names sit beyond the rim, anchored away from the centre; the rim
+    shrinks to leave room for the widest.
+- **The pointer reads the spoke nearest it**, anywhere in its sector, with
+  every series' value, and the sector's points show. A click pins it, and the
+  keyboard steps through the spokes in table order.
+- **The legend** keys each series with a line. It hides a series' polygon and,
+  under the pointer, sets back the others; colours stay with their series.
+- **The table** is the line chart's: a row per spoke and a column per series
+  shown.
+
 ### Statistics
 
 What a statistical or stacked chart works out before anything is drawn lives

@@ -10,6 +10,7 @@ import {
   DotChart,
   FunnelChart,
   LineChart,
+  RadarChart,
   ScatterChart,
   Sparkline,
   WaterfallChart,
@@ -212,6 +213,37 @@ describe("FunnelChart", () => {
       ["Visited", "2,000", "–", "100%"],
       ["Signed up", "500", "25%", "25%"],
       ["Paid", "100", "20%", "5%"],
+    ]);
+  });
+});
+
+describe("RadarChart", () => {
+  it("draws a polygon per series over a spoke per row, and tables both", async () => {
+    const el = await render(RadarChart as never, {
+      label: "Skills",
+      data: [
+        { skill: "Speed", a: 3, b: 5 },
+        { skill: "Reach", a: 4, b: 2 },
+        { skill: "Power", a: 5, b: 1 },
+      ],
+      index: "skill",
+      series: [
+        { key: "a", label: "Alpha" },
+        { key: "b", label: "Beta" },
+      ],
+      locale: "en-US",
+    });
+    expect(el.querySelector("figure")?.classList.contains("chart--radar")).toBe(true);
+    expect(el.querySelectorAll(".chart__radar-area")).toHaveLength(2);
+    expect(el.querySelectorAll(".chart__radar-spoke")).toHaveLength(3);
+    expect(el.querySelectorAll(".chart__legend-item")).toHaveLength(2);
+    const rows = [...el.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["Speed", "3", "5"],
+      ["Reach", "4", "2"],
+      ["Power", "5", "1"],
     ]);
   });
 });

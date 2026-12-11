@@ -170,6 +170,18 @@ const FUNNEL = {
   ],
 };
 
+/** Two releases scored on five measures: a polygon per release over a spoke per measure. */
+const RADAR = {
+  label: "Release scores",
+  checks: [
+    FOCUS,
+    { name: "its legend lists its series", selector: ".chart__legend-item", count: 2 },
+    { name: "its table has a row per spoke", selector: ".chart__table tbody tr", count: 5 },
+    { name: "it drew a spoke per row", selector: ".chart__plot .chart__radar-spoke", count: 5 },
+    { name: "and a polygon per series", selector: ".chart__plot .chart__radar-area", count: 2 },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -181,7 +193,7 @@ const SPARKLINE = {
 export const EXPECT = {
   core: { figures: [LINE, BAR, DONUT], images: [SPARKLINE] },
   all: {
-    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL],
+    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL, RADAR],
     images: [SPARKLINE],
   },
 };

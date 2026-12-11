@@ -6,6 +6,7 @@ import {
   DonutChart,
   FunnelChart,
   LineChart,
+  RadarChart,
   ScatterChart,
   Sparkline,
 } from "@ui-organized/react-charts";
@@ -18,7 +19,9 @@ import {
   FIGURES,
   FORTNIGHT,
   POD_RANKS,
+  POD_REVIEWS,
   POD_SERIES,
+  REVIEWED_PODS,
   SOURCES,
   SOURCE_WEEKS,
   SURVEY_SCALE,
@@ -203,6 +206,20 @@ export function AnalyticsPage() {
             valueLabel="Sessions"
             conversionLabel="Of the step before"
             overallLabel="Of all sessions"
+            locale="en-US"
+            height={280}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.reviews}>
+          <RadarChart
+            label="How reviewers rate each Pod"
+            description="Store reviews this year, average score out of 5"
+            data={POD_REVIEWS}
+            index="measure"
+            indexLabel="Rated on"
+            series={REVIEWED_PODS}
+            max={5}
             locale="en-US"
             height={280}
           />

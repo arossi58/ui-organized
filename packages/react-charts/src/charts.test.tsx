@@ -12,6 +12,7 @@ import {
   DotChart,
   FunnelChart,
   LineChart,
+  RadarChart,
   ScatterChart,
   Sparkline,
   WaterfallChart,
@@ -387,6 +388,50 @@ describe("FunnelChart", () => {
       ["Visited", "2,000", "–", "100%"],
       ["Signed up", "500", "25%", "25%"],
       ["Paid", "100", "20%", "5%"],
+    ]);
+  });
+});
+
+describe("RadarChart", () => {
+  it("draws a polygon per series over a spoke per row, and the legend hides one", async () => {
+    await render(
+      <RadarChart
+        label="Skills"
+        data={[
+          { skill: "Speed", a: 3, b: 5 },
+          { skill: "Reach", a: 4, b: 2 },
+          { skill: "Power", a: 5, b: 1 },
+        ]}
+        index="skill"
+        indexLabel="Skill"
+        series={[
+          { key: "a", label: "Alpha" },
+          { key: "b", label: "Beta" },
+        ]}
+        locale="en-US"
+      />,
+    );
+    expect(host.querySelector("figure")?.classList.contains("chart--radar")).toBe(true);
+    expect(host.querySelectorAll(".chart__radar-area")).toHaveLength(2);
+    expect(host.querySelectorAll(".chart__radar-spoke")).toHaveLength(3);
+    const rows = [...host.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["Speed", "3", "5"],
+      ["Reach", "4", "2"],
+      ["Power", "5", "1"],
+    ]);
+    await act(async () => (host.querySelector('[data-series="a"]') as HTMLButtonElement).click());
+    await act(() => new Promise((r) => setTimeout(r, 50)));
+    expect(
+      [...host.querySelectorAll(".chart__radar-area")].map((a) =>
+        a.getAttribute("unovis-series-key"),
+      ),
+    ).toEqual(["key:b"]);
+    expect([...host.querySelectorAll(".chart__table thead th")].map((t) => t.textContent)).toEqual([
+      "Skill",
+      "Beta",
     ]);
   });
 });

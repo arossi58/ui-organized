@@ -274,3 +274,18 @@ export const HIRING = [
   { stage: "Offered", candidates: 14 },
   { stage: "Hired", candidates: 11 },
 ];
+
+/** How users scored two releases on six measures, out of 5: a radar's spokes. */
+export const RELEASE_SCORES = [
+  { measure: "Speed", v5: 3.4, v6: 4.4 },
+  { measure: "Reliability", v5: 4.1, v6: 4.3 },
+  { measure: "Ease of use", v5: 3.2, v6: 4.0 },
+  { measure: "Docs", v5: 2.6, v6: 3.9 },
+  { measure: "Support", v5: 4.2, v6: 3.6 },
+  { measure: "Price", v5: 3.8, v6: 3.1 },
+];
+
+export const RELEASE_SERIES = [
+  { key: "v5", label: "Version 5" },
+  { key: "v6", label: "Version 6" },
+];
