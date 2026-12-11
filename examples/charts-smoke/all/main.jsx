@@ -9,6 +9,7 @@ import {
   ComposedChart,
   DonutChart,
   DotChart,
+  FunnelChart,
   LineChart,
   ScatterChart,
   Sparkline,
@@ -49,6 +50,11 @@ const STEPS = [
   { line: "Costs", amount: -104 },
   { line: "Refunds", amount: -14 },
   { line: "Profit", total: true },
+];
+const STAGES = [
+  { stage: "Visited", people: 1200 },
+  { stage: "Signed up", people: 480 },
+  { stage: "Paid", people: 96 },
 ];
 const CHANNELS = [
   { channel: "Search", visits: 52 },
@@ -137,6 +143,13 @@ createRoot(document.getElementById("root")).render(
       index="line"
       value="amount"
       total="total"
+      locale="en-US"
+    />
+    <FunnelChart
+      label="Sign-ups in June"
+      data={STAGES}
+      index="stage"
+      value="people"
       locale="en-US"
     />
     <Stat

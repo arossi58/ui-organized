@@ -53,6 +53,24 @@ export const CONVERSION = FORTNIGHT.map(({ date, sessions, orders }) => ({
   conversion: orders / sessions,
 }));
 
+/**
+ * The fortnight's store sessions on the way to an online order. The first
+ * stage and the last are the figures above; the shares between are the
+ * store's own: 41% look at a Pod, 19% of those add one to the cart, and half
+ * of those start the checkout.
+ */
+export const CHECKOUT_FUNNEL = (() => {
+  const viewed = Math.round(FIGURES.sessions.now * 0.41);
+  const carted = Math.round(viewed * 0.19);
+  return [
+    { stage: "Store sessions", sessions: FIGURES.sessions.now },
+    { stage: "Viewed a Pod", sessions: viewed },
+    { stage: "Added to cart", sessions: carted },
+    { stage: "Started checkout", sessions: Math.round(carted * 0.52) },
+    { stage: "Ordered", sessions: FIGURES.orders.now },
+  ];
+})();
+
 // ─── Sessions by source, by week ──────────────────────────────────────────────
 
 export const SOURCES = [

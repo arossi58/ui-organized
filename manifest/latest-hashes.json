@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T21:30:21.763Z",
+  "generatedAt": "2026-12-11T21:59:01.478Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -102,6 +102,7 @@
     "packages/react/src/components/FloatingPanel/FloatingPanel.types.ts::FloatingPanelTitle": "sha256:8e43c867ebd12f85",
     "packages/react/src/components/FloatingPanel/FloatingPanel.types.ts::FloatingPanelTrigger": "sha256:1ed85a7a7ad25c81",
     "packages/react-blocks/src/components/Footer/Footer.types.ts::Footer": "sha256:5dc2e599787b541d",
+    "packages/react-charts/src/components/FunnelChart/FunnelChart.types.ts::FunnelChart": "sha256:29d760665689855d",
     "packages/react-blocks/src/components/Grid/Grid.types.ts::Grid": "sha256:a3f9fdb1fb65921c",
     "packages/react-blocks/src/components/HeaderNav/HeaderNav.types.ts::HeaderNav": "sha256:ef65995d512c4ae0",
     "packages/react-blocks/src/components/Hero/Hero.types.ts::Hero": "sha256:6ec08d911c1d6dbb",
@@ -4848,6 +4849,180 @@
         "type": "BlockWidth",
         "required": false,
         "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+      }
+    ],
+    "packages/react-charts/src/components/FunnelChart/FunnelChart.types.ts::FunnelChart": [
+      {
+        "name": "captionVisible",
+        "type": "boolean",
+        "required": false,
+        "description": "Show the caption."
+      },
+      {
+        "name": "conversionLabel",
+        "type": "string",
+        "required": false,
+        "description": "What they call the share of the stage before that reached a stage."
+      },
+      {
+        "name": "conversionLabels",
+        "type": "boolean",
+        "required": false,
+        "description": "The share of the stage before, in the band between each pair of stages."
+      },
+      {
+        "name": "data",
+        "type": "readonly ChartDatum[]",
+        "required": true,
+        "description": "One row per stage, in order: the first is where everyone starts."
+      },
+      {
+        "name": "defaultView",
+        "type": "ChartView",
+        "required": false
+      },
+      {
+        "name": "description",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "A sentence under the label: the period, the unit, the takeaway."
+      },
+      {
+        "name": "empty",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "Shown in the plot's place when `data` is empty."
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "required": false,
+        "description": "Plot height in px."
+      },
+      {
+        "name": "index",
+        "type": "string",
+        "required": true,
+        "description": "The field naming each stage."
+      },
+      {
+        "name": "indexFormat",
+        "type": "ChartIndexFormat",
+        "required": false,
+        "description": "How stage names are written on the axis, in the table and in the readout."
+      },
+      {
+        "name": "indexLabel",
+        "type": "string",
+        "required": false,
+        "description": "The table's first column header."
+      },
+      {
+        "name": "keyboard",
+        "type": "boolean",
+        "required": false,
+        "description": "Make the plot a tab stop whose readouts the keyboard steps through: the arrow keys move from one to the next, Home and End jump to the ends, Enter pins one and Escape clears it, and each step is announced."
+      },
+      {
+        "name": "keyboardHint",
+        "type": "string",
+        "required": false,
+        "description": "What a screen reader says the keys do when the plot takes focus."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "What the chart shows, as a short name (\"Revenue by month\")."
+      },
+      {
+        "name": "legend",
+        "type": "boolean | \"auto\"",
+        "required": false,
+        "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+      },
+      {
+        "name": "legendLabel",
+        "type": "string",
+        "required": false,
+        "description": "The legend's accessible name."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "description": "Shows a skeleton in the plot's place and marks the figure busy."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "description": "Locale for every number and date."
+      },
+      {
+        "name": "onViewChange",
+        "type": "(view: ChartView) => void",
+        "required": false
+      },
+      {
+        "name": "orientation",
+        "type": "ChartOrientation",
+        "required": false,
+        "description": "`horizontal` (the default) lists the stages down the plot, each bar centred, so the whole narrows like a funnel; `vertical` runs them across."
+      },
+      {
+        "name": "overallLabel",
+        "type": "string",
+        "required": false,
+        "description": "What they call the share of the first stage that reached it."
+      },
+      {
+        "name": "tableToggle",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer the table toggle."
+      },
+      {
+        "name": "tableToggleLabel",
+        "type": "string",
+        "required": false,
+        "description": "The toggle's text."
+      },
+      {
+        "name": "tooltip",
+        "type": "boolean",
+        "required": false,
+        "description": "Hover readouts."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "description": "The field holding how many reached each stage."
+      },
+      {
+        "name": "valueFormat",
+        "type": "ChartValueFormat",
+        "required": false,
+        "description": "How values are written: Intl number options, or a function."
+      },
+      {
+        "name": "valueLabel",
+        "type": "string",
+        "required": false,
+        "description": "What the table and the readout call the value."
+      },
+      {
+        "name": "valueLabels",
+        "type": "boolean",
+        "required": false,
+        "description": "Each stage's value past its bar's end."
+      },
+      {
+        "name": "view",
+        "type": "ChartView",
+        "required": false,
+        "description": "`\"chart\"` draws the plot; `\"table\"` shows the same data as a table in its place."
       }
     ],
     "packages/react-blocks/src/components/Grid/Grid.types.ts::Grid": [

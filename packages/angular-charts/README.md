@@ -1,7 +1,7 @@
 # @ui-organized/angular-charts
 
 Angular charts for the ui-organized design system: line, area, bar, donut,
-scatter, dot, composed and waterfall charts and a sparkline, drawn by [Unovis](https://unovis.dev) through
+scatter, dot, composed, waterfall and funnel charts and a sparkline, drawn by [Unovis](https://unovis.dev) through
 [`@ui-organized/charts-core`](../charts-core). The same inputs and markup as
 [`@ui-organized/react-charts`](../react-charts).
 
@@ -73,11 +73,13 @@ export class Revenue {
 | `figure[uioDotChart]`       | `UioDotChart`       |
 | `figure[uioComposedChart]`  | `UioComposedChart`  |
 | `figure[uioWaterfallChart]` | `UioWaterfallChart` |
+| `figure[uioFunnelChart]`    | `UioFunnelChart`    |
 | `div[uioSparkline]`         | `UioSparkline`      |
 
 `hiddenSeries` and `view` are models, so `[(hiddenSeries)]` and `[(view)]` bind
 both ways. Left unbound, each starts from `defaultHiddenSeries` or
-`defaultView`. To replace the empty state, put your own content inside the
+`defaultView`. A funnel has one measure and nothing to hide, so it takes
+`[(view)]` alone. To replace the empty state, put your own content inside the
 chart with `uioChartEmpty` (import `UioChartEmpty`).
 
 The charts work zoneless. Nothing is drawn on the server: the plot box keeps its

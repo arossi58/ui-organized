@@ -120,6 +120,37 @@
   opacity: 0.35;
 }
 
+/* ── Funnel ────────────────────────────────────────────────────────────── */
+
+/* The band from one stage to the next: a tint of the bars' colour, a step
+   stronger than an area's wash, so it reads as what carried through, not as
+   a bar of its own. */
+.chart__funnel-band {
+  fill-opacity: 0.16;
+  pointer-events: none;
+}
+
+/* The share of the stage before, in the band: the value labels' type, a
+   weight lighter, so the stages' own values lead. */
+.chart__funnel-rate {
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body-default);
+  font-variant-numeric: tabular-nums;
+  fill: var(--color-content-secondary);
+  paint-order: stroke;
+  stroke: var(--chart-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* The stage a step from the keyboard or the pointer picked out keeps its
+   colour, with the band that leads into it; the others step back. */
+.chart__plot:has(.chart__mark--active) .chart__funnel-stage:not(.chart__mark--active) {
+  opacity: 0.35;
+}
+
 /* ── Map ───────────────────────────────────────────────────────────────── */
 
 /* Every area starts in the no-data fill; one with a value takes its step of

@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { composedChartModel, type ComposedChartInput } from "./composed.js";
 import { donutChartModel } from "./donut.js";
 import { dotChartModel, type DotChartInput } from "./dot.js";
+import { funnelChartModel, type FunnelChartInput } from "./funnel.js";
 import { scatterChartModel, type ScatterChartInput } from "./scatter.js";
 import { sparklineModel } from "./sparkline.js";
 import { waterfallChartModel, type WaterfallChartInput } from "./waterfall.js";
@@ -355,5 +356,54 @@ describe("waterfallChartModel", () => {
     expect(two.legendItems?.find((i) => i.key === "increase")?.locked).toBe(true);
     expect(two.table.rows).toHaveLength(4);
     expect(two.spec.hidden).toEqual(["total", "decrease"]);
+  });
+});
+
+describe("funnelChartModel", () => {
+  const FUNNEL: FunnelChartInput = {
+    data: [
+      { stage: "Visited", people: 2_000 },
+      { stage: "Signed up", people: 500 },
+      { stage: "Paid", people: null },
+    ],
+    index: "stage",
+    value: "people",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables each stage's value with the share of the stage before and of the first", () => {
+    const model = funnelChartModel({ ...FUNNEL, indexLabel: "Stage", valueLabel: "People" }, []);
+    expect(model.table.indexLabel).toBe("Stage");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["People", "Conversion", "Overall"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Visited", "2,000", "–", "100%"],
+      ["Signed up", "500", "25%", "25%"],
+      ["Paid", "–", "0%", "0%"],
+    ]);
+    expect(model.spec.valueLabel).toBe("People");
+  });
+
+  it("names the value by its field and the shares as asked", () => {
+    const model = funnelChartModel(
+      { ...FUNNEL, conversionLabel: "From before", overallLabel: "From visits" },
+      [],
+    );
+    expect(model.table.columns.map((c) => c.label)).toEqual([
+      "people",
+      "From before",
+      "From visits",
+    ]);
+    expect(model.spec.labels).toEqual({ conversion: "From before", overall: "From visits" });
+  });
+
+  it("shows a legend only when asked, and never hides its one measure", () => {
+    expect(funnelChartModel(FUNNEL, []).legendItems).toBeNull();
+    const keyed = funnelChartModel({ ...FUNNEL, legend: true, valueLabel: "People" }, []);
+    expect(keyed.legendItems?.map((i) => [i.key, i.label, i.shape, i.colorVar])).toEqual([
+      ["people", "People", "rect", "var(--color-chart-1)"],
+    ]);
+    expect(keyed.nextHidden("people")).toBeNull();
+    expect(funnelChartModel({ ...FUNNEL, data: [] }, []).isEmpty).toBe(true);
   });
 });

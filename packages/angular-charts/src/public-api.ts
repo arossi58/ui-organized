@@ -12,6 +12,7 @@ export { UioAreaChart, UioBarChart, UioLineChart } from "./lib/xy-charts";
 export { UioComposedChart } from "./lib/composed-chart";
 export { UioDonutChart } from "./lib/donut-chart";
 export { UioDotChart } from "./lib/dot-chart";
+export { UioFunnelChart } from "./lib/funnel-chart";
 export { UioScatterChart } from "./lib/scatter-chart";
 export { UioSparkline } from "./lib/sparkline";
 export { UioWaterfallChart } from "./lib/waterfall-chart";

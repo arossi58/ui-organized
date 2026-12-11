@@ -9,6 +9,7 @@ import {
   ComposedChart,
   DonutChart,
   DotChart,
+  FunnelChart,
   LineChart,
   ScatterChart,
   Sparkline,
@@ -197,6 +198,44 @@ describe("WaterfallChart", () => {
     el.querySelector<HTMLButtonElement>('.chart__legend-item[data-series="total"]')!.click();
     await nextTick();
     expect(onUpdate).toHaveBeenCalledWith(["total"]);
+  });
+});
+
+describe("FunnelChart", () => {
+  it("centres a bar per stage, writes the shares between them, and tables both rates", async () => {
+    const el = await render(FunnelChart, {
+      label: "Sign-ups",
+      data: [
+        { stage: "Visited", people: 2_000 },
+        { stage: "Signed up", people: 500 },
+        { stage: "Paid", people: 100 },
+      ],
+      index: "stage",
+      value: "people",
+      valueLabel: "People",
+      locale: "en-US",
+    });
+    expect(el.querySelector("figure")?.classList.contains("chart--funnel")).toBe(true);
+    expect(el.querySelectorAll(".chart__funnel-bar")).toHaveLength(3);
+    expect(el.querySelectorAll(".chart__legend-item")).toHaveLength(0);
+    // Left out, both label options stay on: Vue's boolean cast would turn them off.
+    expect([...el.querySelectorAll(".chart__value-label")].map((t) => t.textContent)).toEqual([
+      "2,000",
+      "500",
+      "100",
+    ]);
+    expect([...el.querySelectorAll(".chart__funnel-rate")].map((t) => t.textContent)).toEqual([
+      "25%",
+      "20%",
+    ]);
+    const rows = [...el.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["Visited", "2,000", "–", "100%"],
+      ["Signed up", "500", "25%", "25%"],
+      ["Paid", "100", "20%", "5%"],
+    ]);
   });
 });
 

@@ -153,6 +153,23 @@ const WATERFALL = {
   ],
 };
 
+/** June's sign-ups: a bar per stage, with the share of the one before between each pair. */
+const FUNNEL = {
+  label: "Sign-ups in June",
+  checks: [
+    FOCUS,
+    { name: "its one series needs no legend", selector: ".chart__legend-item", count: 0 },
+    { name: "its table has a row per stage", selector: ".chart__table tbody tr", count: 3 },
+    { name: "it drew a bar per stage", selector: ".chart__plot .chart__funnel-bar", count: 3 },
+    { name: "wrote each stage's value", selector: ".chart__plot .chart__value-label", count: 3 },
+    {
+      name: "and the share between each pair",
+      selector: ".chart__plot .chart__funnel-rate",
+      count: 2,
+    },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -164,7 +181,7 @@ const SPARKLINE = {
 export const EXPECT = {
   core: { figures: [LINE, BAR, DONUT], images: [SPARKLINE] },
   all: {
-    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL],
+    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL],
     images: [SPARKLINE],
   },
 };

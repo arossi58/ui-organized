@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-11T21:30:21.763Z",
+  "generatedAt": "2026-12-11T22:09:36.316Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -568,6 +568,185 @@
         "ChartReference": "ChartReferenceLine | ChartReferenceBand",
         "ChartReferenceLine": "{ label: string; axis?: \"value\" | \"index\"; value: string | number | Date }",
         "ChartReferenceBand": "{ label: string; axis?: \"value\" | \"index\"; from: string | number | Date; to: string | number | Date }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioFunnelChart",
+      "codeName": "UioFunnelChart",
+      "codePath": "packages/angular-charts/src/lib/funnel-chart.ts",
+      "framework": "angular",
+      "importStatement": "import { UioFunnelChart } from '@ui-organized/angular-charts';",
+      "selector": "figure[uioFunnelChart]",
+      "reactName": "FunnelChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true"
+        },
+        {
+          "name": "conversionLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call the share of the stage before that reached a stage."
+        },
+        {
+          "name": "conversionLabels",
+          "type": "boolean",
+          "required": false,
+          "description": "The share of the stage before, in the band between each pair of stages."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per stage, in order: the first is where everyone starts."
+        },
+        {
+          "name": "defaultView",
+          "type": "\"chart\" | \"table\"",
+          "required": false,
+          "defaultValue": "chart"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "defaultValue": "CHART_HEIGHT"
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each stage."
+        },
+        {
+          "name": "indexFormat",
+          "type": "NumberFormatOptions | DateTimeFormatOptions | (value: unknown) => string",
+          "required": false,
+          "description": "How stage names are written on the axis, in the table and in the readout."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.keyboardHint",
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "false | true | \"auto\"",
+          "required": false,
+          "defaultValue": "auto"
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.legendLabel"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "orientation",
+          "type": "\"vertical\" | \"horizontal\"",
+          "required": false,
+          "description": "`horizontal` (the default) lists the stages down the plot, each bar centred, so the whole narrows like a funnel; `vertical` runs them across."
+        },
+        {
+          "name": "overallLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call the share of the first stage that reached it."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true"
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.tableToggleLabel"
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding how many reached each stage."
+        },
+        {
+          "name": "valueFormat",
+          "type": "NumberFormatOptions | (value: number) => string",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table and the readout call the value."
+        },
+        {
+          "name": "valueLabels",
+          "type": "boolean",
+          "required": false,
+          "description": "Each stage's value past its bar's end."
+        },
+        {
+          "name": "view",
+          "type": "\"chart\" | \"table\"",
+          "required": false,
+          "description": "Two-way: bind with [(view)]."
+        }
+      ],
+      "usageSnippet": "<!-- figure[uioFunnelChart] -->",
+      "propSignatureHash": "sha256:0a7a78a913a05775",
+      "lastSyncedAt": "2026-12-11T22:09:36.316Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ChartDatum": "Record<string, unknown>"
       }
     },
     {

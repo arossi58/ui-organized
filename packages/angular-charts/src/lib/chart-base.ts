@@ -146,10 +146,14 @@ export const CHART_FRAME_HOST = {
   "[style.--chart-height]": "model().height + 'px'",
 };
 
+/** What a chart with nothing to hide reads as its hidden series. */
+const NOTHING_HIDDEN: readonly string[] = [];
+
 /**
- * What every framed chart takes, with the same names as React's. `view` and
- * `hiddenSeries` are models: `[(view)]` and `[(hiddenSeries)]`. Left unbound,
- * each starts from its `default…` input.
+ * What every framed chart takes, with the same names as React's. `view` is a
+ * model, `[(view)]`, and left unbound starts from `defaultView`. A chart whose
+ * legend hides series extends `UioSeriesChartBase`, which adds
+ * `[(hiddenSeries)]`; one with nothing to hide, such as a funnel, takes neither.
  */
 @Directive()
 export abstract class UioChartBase {
@@ -176,8 +180,6 @@ export abstract class UioChartBase {
   readonly valueFormat = input<ChartValueFormat | undefined>(undefined);
   readonly locale = input<string | undefined>(undefined);
   readonly tooltip = input<boolean | undefined>(undefined);
-  readonly hiddenSeries = model<readonly string[] | undefined>(undefined);
-  readonly defaultHiddenSeries = input<readonly string[]>([]);
 
   protected abstract readonly kind: ChartFrameKind;
   /** charts-core's model for this kind, built from the inputs and `hidden()`. */
@@ -185,7 +187,8 @@ export abstract class UioChartBase {
   /** charts-core's renderer for this kind, which draws the model's spec. */
   protected abstract readonly renderer: ChartRenderer<unknown>;
 
-  protected readonly hidden = computed(() => this.hiddenSeries() ?? this.defaultHiddenSeries());
+  /** The series the legend hides: none, unless the chart can hide them. */
+  protected readonly hidden: Signal<readonly string[]> = computed(() => NOTHING_HIDDEN);
   protected readonly spec = computed(() => this.model().spec);
   protected readonly legendItems = computed(() => this.model().legendItems);
   protected readonly table = computed(() => this.model().table);
@@ -215,11 +218,34 @@ export abstract class UioChartBase {
   protected onLegend(item: ChartLegendItem): void {
     if (item.locked) return;
     const next = this.model().nextHidden(item.key);
-    if (next) this.hiddenSeries.set(next);
+    if (next) this.setHidden(next);
+  }
+
+  /** Take the series the legend leaves hidden. A chart with nothing to hide has none to take. */
+  protected setHidden(next: readonly string[]): void {
+    void next;
   }
 
   protected toggleView(): void {
     this.view.set(this.shownView() === "table" ? "chart" : "table");
+  }
+}
+
+/**
+ * A chart whose legend hides series. `hiddenSeries` is a model,
+ * `[(hiddenSeries)]`, and left unbound starts from `defaultHiddenSeries`.
+ */
+@Directive()
+export abstract class UioSeriesChartBase extends UioChartBase {
+  readonly hiddenSeries = model<readonly string[] | undefined>(undefined);
+  readonly defaultHiddenSeries = input<readonly string[]>([]);
+
+  protected override readonly hidden = computed(
+    () => this.hiddenSeries() ?? this.defaultHiddenSeries(),
+  );
+
+  protected override setHidden(next: readonly string[]): void {
+    this.hiddenSeries.set(next);
   }
 }
 

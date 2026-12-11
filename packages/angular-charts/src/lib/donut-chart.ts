@@ -8,7 +8,7 @@ import {
   type ChartDonutAngle,
   type ChartDonutShape,
 } from "@ui-organized/charts-core";
-import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioChartBase } from "./chart-base.js";
+import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioSeriesChartBase } from "./chart-base.js";
 
 /**
  * Parts of one whole, as slices of a ring. Past eight slices the smallest fold
@@ -22,7 +22,7 @@ import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioChartBase } from "./chart-ba
   template: CHART_FRAME_TEMPLATE,
   host: CHART_FRAME_HOST,
 })
-export class UioDonutChart extends UioChartBase {
+export class UioDonutChart extends UioSeriesChartBase {
   protected readonly kind = "donut" as const;
   protected readonly renderer = donutRenderer;
   readonly data = input.required<readonly ChartDatum[]>();
