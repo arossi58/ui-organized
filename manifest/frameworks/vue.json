@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-11T21:30:21.763Z",
+  "generatedAt": "2026-12-11T21:59:01.478Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -827,6 +827,172 @@
       "usageSnippet": "<DotChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</DotChart>",
       "propSignatureHash": "sha256:a5e0ccb67bc59329",
       "lastSyncedAt": "2026-12-11T20:10:22.251Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "FunnelChart",
+      "codeName": "FunnelChart",
+      "codePath": "packages/vue-charts/src/components/FunnelChart/FunnelChart.vue",
+      "framework": "vue",
+      "importStatement": "import { FunnelChart } from '@ui-organized/vue-charts';",
+      "reactName": "FunnelChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "conversionLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call the share of the stage before that reached a stage."
+        },
+        {
+          "name": "conversionLabels",
+          "type": "boolean",
+          "required": false,
+          "description": "The share of the stage before, in the band between each pair of stages."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per stage, in order: the first is where everyone starts."
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each stage."
+        },
+        {
+          "name": "indexFormat",
+          "type": "ChartIndexFormat",
+          "required": false,
+          "description": "How stage names are written on the axis, in the table and in the readout."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "orientation",
+          "type": "ChartOrientation",
+          "required": false,
+          "description": "`horizontal` (the default) lists the stages down the plot, each bar centred, so the whole narrows like a funnel; `vertical` runs them across."
+        },
+        {
+          "name": "overallLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call the share of the first stage that reached it."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding how many reached each stage."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table and the readout call the value."
+        },
+        {
+          "name": "valueLabels",
+          "type": "boolean",
+          "required": false,
+          "description": "Each stage's value past its bar's end."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<FunnelChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</FunnelChart>",
+      "propSignatureHash": "sha256:ff208fd184b5863b",
+      "lastSyncedAt": "2026-12-11T21:59:01.478Z",
       "status": "draft"
     },
     {

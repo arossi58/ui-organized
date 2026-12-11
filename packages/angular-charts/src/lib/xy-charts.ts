@@ -21,7 +21,7 @@ import {
   type ChartSeriesBand,
   type XYChartSpec,
 } from "@ui-organized/charts-core";
-import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioChartBase } from "./chart-base.js";
+import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioSeriesChartBase } from "./chart-base.js";
 
 /**
  * A number from a binding or a static attribute (`window="30"`), left
@@ -36,7 +36,7 @@ const optionalNumber = (value: unknown): number | undefined =>
  * off exported classes (`parseAngularMembers`); public-api.ts leaves it out.
  */
 @Directive()
-export abstract class UioXYChart extends UioChartBase {
+export abstract class UioXYChart extends UioSeriesChartBase {
   readonly data = input.required<readonly ChartDatum[]>();
   /** The field each row is placed by: a category, a number or a `Date`. */
   readonly index = input.required<string>();

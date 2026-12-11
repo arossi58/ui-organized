@@ -7,7 +7,7 @@ import {
   type ChartIndexFormat,
   type ChartValueFormat,
 } from "@ui-organized/charts-core";
-import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioChartBase } from "./chart-base.js";
+import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioSeriesChartBase } from "./chart-base.js";
 
 /**
  * How two measures relate, a point per row: one across, one up. `size` makes
@@ -22,7 +22,7 @@ import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioChartBase } from "./chart-ba
   template: CHART_FRAME_TEMPLATE,
   host: CHART_FRAME_HOST,
 })
-export class UioScatterChart extends UioChartBase {
+export class UioScatterChart extends UioSeriesChartBase {
   protected readonly kind = "scatter" as const;
   protected readonly renderer = scatterRenderer;
   readonly data = input.required<readonly ChartDatum[]>();

@@ -1,15 +1,15 @@
 # Charts
 
-Line, area, bar, donut, scatter, dot, composed and waterfall charts and a sparkline, drawn by
+Line, area, bar, donut, scatter, dot, composed, waterfall and funnel charts and a sparkline, drawn by
 [Unovis](https://unovis.dev) 1.8.1, in one core and one adapter per library:
 
 | Package                        | What it holds                                                                                                                                                                     |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@ui-organized/charts-core`    | The one Unovis mount every adapter shares, the series and colour model, formatters, the table-view and legend models, the hover readout, and the entire stylesheet. No framework. |
-| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`, `WaterfallChart`, `Sparkline`.                                                   |
-| `@ui-organized/svelte-charts`  | The same nine, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                    |
-| `@ui-organized/vue-charts`     | The same nine, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                   |
-| `@ui-organized/angular-charts` | The same nine, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                             |
+| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`, `WaterfallChart`, `FunnelChart`, `Sparkline`.                                    |
+| `@ui-organized/svelte-charts`  | The same ten, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                     |
+| `@ui-organized/vue-charts`     | The same ten, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                    |
+| `@ui-organized/angular-charts` | The same ten, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                              |
 
 All of them are in the 6.x lockstep (RELEASING.md).
 
@@ -666,6 +666,44 @@ the result.
   kind's bars and, under the pointer, sets back the others.
 - **The table** lists every step, whatever the legend hides: its change, and
   the running total after it (a total's change is a dash).
+
+### Funnel charts
+
+`FunnelChart` shows how many reach each stage of a process: visits to sign-ups
+to paid plans, or a hiring pipeline. Each row of `data` is a stage, in the
+order people pass through them, and `value` holds how many reached it.
+
+- **The marks are ours: `FunnelStages` (`src/custom/funnel.ts`), an
+  `XYComponentCore`**, built as `WaterfallSteps` is.
+  - Each stage is a bar centred on one middle line, its length in proportion
+    to its value, so the whole narrows like a funnel. The value axis runs from
+    minus half the largest value to plus half and is not drawn, as a centred
+    bar's ends are not values.
+  - A band joins each stage to the next, a gap's width clear of both bars and
+    in from each end by the rounding, so it meets their straight edges. A bar
+    too short to have a straight edge meets the band along half its length,
+    so two thin stages are still joined.
+  - `orientation="vertical"` runs the stages across, for a few short names.
+- **One colour.** Every stage takes palette slot 1, and its band the same at
+  16%. A funnel is one series, so `legend="auto"` leaves the legend out.
+- **Labels.** `valueLabels` (on by default) writes each value past its bar's
+  end. `conversionLabels` (on by default) writes the share of the stage before
+  in the band, on the middle line, over a surface halo.
+  - A share that doesn't fit between its bars is left out, and so is a value
+    that would overlap another. The readout and the table still give both.
+  - The plot leaves room past the bars' ends only for a label that would not
+    fit beside its bar, judged against a small plot, as the waterfall does.
+- **Two shares per stage.** Its conversion is its share of the stage before;
+  its overall share is of the first stage. The first stage has no conversion,
+  nor does a stage after one nobody reached. A missing or negative value draws
+  as 0.
+- **The pointer reads the stage in its row**, anywhere along it, and the other
+  stages step back to 35%. The readout gives the value, the conversion and the
+  overall share. A click pins it, and the keyboard steps through the stages in
+  table order.
+- **The table** lists each stage's value, conversion and overall share, under
+  `valueLabel`, `conversionLabel` ("Conversion") and `overallLabel`
+  ("Overall").
 
 ### Statistics
 

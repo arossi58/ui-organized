@@ -6,6 +6,7 @@ import {
   UioComposedChart,
   UioDonutChart,
   UioDotChart,
+  UioFunnelChart,
   UioLineChart,
   UioScatterChart,
   UioSparkline,
@@ -24,6 +25,7 @@ import {
     UioDotChart,
     UioComposedChart,
     UioWaterfallChart,
+    UioFunnelChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -103,6 +105,14 @@ import {
         total="total"
         locale="en-US"
       ></figure>
+      <figure
+        uioFunnelChart
+        label="Sign-ups in June"
+        [data]="stages"
+        index="stage"
+        value="people"
+        locale="en-US"
+      ></figure>
       <div uioStat label="Revenue" value="$190K">
         <div uioStatChart>
           <div
@@ -162,6 +172,11 @@ export class AllCharts {
     { line: "Costs", amount: -104 },
     { line: "Refunds", amount: -14 },
     { line: "Profit", total: true },
+  ];
+  protected readonly stages = [
+    { stage: "Visited", people: 1200 },
+    { stage: "Signed up", people: 480 },
+    { stage: "Paid", people: 96 },
   ];
   protected readonly composedSeries = [
     { key: "revenue", label: "Revenue", type: "bar" },

@@ -10,7 +10,7 @@ import {
   type ChartReference,
   type ChartSeries,
 } from "@ui-organized/charts-core";
-import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioChartBase } from "./chart-base.js";
+import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioSeriesChartBase } from "./chart-base.js";
 
 /**
  * Values compared across categories, a dot for each: a dot plot, a lollipop
@@ -25,7 +25,7 @@ import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioChartBase } from "./chart-ba
   template: CHART_FRAME_TEMPLATE,
   host: CHART_FRAME_HOST,
 })
-export class UioDotChart extends UioChartBase {
+export class UioDotChart extends UioSeriesChartBase {
   protected readonly kind = "dot" as const;
   protected readonly renderer = dotRenderer;
   readonly data = input.required<readonly ChartDatum[]>();

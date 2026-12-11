@@ -105,3 +105,34 @@ export const CASH_WEEK = [
   { item: "Rent", amount: -20 },
   { item: "Closing", balance: true },
 ];
+
+/** A month's trials: how many people reached each stage, from the pricing page to paying. */
+export const TRIAL_FUNNEL = [
+  { stage: "Visited pricing", people: 18_400 },
+  { stage: "Started a trial", people: 3_310 },
+  { stage: "Connected a calendar", people: 2_240 },
+  { stage: "Invited a teammate", people: 1_420 },
+  { stage: "Paid", people: 510 },
+];
+
+/** A month's checkouts in four stages, from a filled cart to a paid order. */
+export const CHECKOUT = [
+  { stage: "Cart", people: 5_000 },
+  { stage: "Delivery details", people: 3_870 },
+  { stage: "Payment", people: 2_640 },
+  { stage: "Paid", people: 2_320 },
+];
+
+/** The same checkouts, a stage for every field of the form. */
+export const CHECKOUT_FIELDS = [
+  "Cart",
+  "Email",
+  "Name",
+  "Address",
+  "Postcode",
+  "Delivery",
+  "Card number",
+  "Expiry",
+  "Review",
+  "Paid",
+].map((stage, i) => ({ stage, people: Math.round(5_000 * 0.92 ** i) }));

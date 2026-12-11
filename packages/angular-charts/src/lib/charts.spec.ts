@@ -19,6 +19,7 @@ import {
   UioDonutChart,
   UioComposedChart,
   UioDotChart,
+  UioFunnelChart,
   UioLineChart,
   UioScatterChart,
   UioSparkline,
@@ -54,6 +55,7 @@ const CHANNELS = [
     UioScatterChart,
     UioSparkline,
     UioWaterfallChart,
+    UioFunnelChart,
   ],
   template: `
     <figure
@@ -123,6 +125,16 @@ const CHANNELS = [
       total="subtotal"
       locale="en-US"
     ></figure>
+    <figure
+      uioFunnelChart
+      id="funnel"
+      label="Sign-ups"
+      [data]="signups"
+      index="stage"
+      value="people"
+      valueLabel="People"
+      locale="en-US"
+    ></figure>
     <div uioSparkline label="Revenue" [data]="data" value="revenue" locale="en-US"></div>
   `,
 })
@@ -138,6 +150,11 @@ class Host {
     { line: "Revenue", amount: 520 },
     { line: "Costs", amount: -210 },
     { line: "Profit", subtotal: true },
+  ];
+  signups = [
+    { stage: "Visited", people: 2_000 },
+    { stage: "Signed up", people: 500 },
+    { stage: "Paid", people: 100 },
   ];
   hidden = signal<readonly string[] | undefined>(undefined);
   view = signal<"chart" | "table" | undefined>(undefined);
@@ -191,6 +208,17 @@ describe("angular charts", () => {
     expect(
       [...root.querySelectorAll("#waterfall .chart__table tbody td")].map((td) => td.textContent),
     ).toEqual(["+520", "520", "-210", "310", "–", "310"]);
+    expect(root.querySelectorAll("#funnel .chart__funnel-bar")).toHaveLength(3);
+    expect(root.querySelectorAll("#funnel .chart__legend-item")).toHaveLength(0);
+    expect(
+      [...root.querySelectorAll("#funnel .chart__value-label")].map((t) => t.textContent),
+    ).toEqual(["2,000", "500", "100"]);
+    expect(
+      [...root.querySelectorAll("#funnel .chart__funnel-rate")].map((t) => t.textContent),
+    ).toEqual(["25%", "20%"]);
+    expect(
+      [...root.querySelectorAll("#funnel .chart__table tbody td")].map((td) => td.textContent),
+    ).toEqual(["2,000", "–", "100%", "500", "25%", "25%", "100", "20%", "5%"]);
     expect(root.querySelector(".sparkline")!.getAttribute("aria-label")).toBe(
       "Revenue, rising from 1,200 to 1,310 over 3 points",
     );

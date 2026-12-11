@@ -4,6 +4,7 @@ import {
   BarChart,
   ComposedChart,
   DonutChart,
+  FunnelChart,
   LineChart,
   ScatterChart,
   Sparkline,
@@ -11,6 +12,7 @@ import {
 import {
   BETA_SURVEY,
   CAMPAIGNS,
+  CHECKOUT_FUNNEL,
   CONVERSION,
   DEVICES,
   FIGURES,
@@ -185,6 +187,22 @@ export function AnalyticsPage() {
             groupLabel="Channel"
             xFormat={DOLLARS}
             valueFormat={DOLLARS}
+            locale="en-US"
+            height={280}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.checkout}>
+          <FunnelChart
+            label="From a session to an order"
+            description="The last 14 days: sessions at each step on the way to an online order"
+            data={CHECKOUT_FUNNEL}
+            index="stage"
+            indexLabel="Step"
+            value="sessions"
+            valueLabel="Sessions"
+            conversionLabel="Of the step before"
+            overallLabel="Of all sessions"
             locale="en-US"
             height={280}
           />

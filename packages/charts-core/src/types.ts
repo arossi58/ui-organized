@@ -108,6 +108,7 @@ export type ChartKind =
   | "composed"
   | "donut"
   | "dot"
+  | "funnel"
   | "map"
   | "radar"
   | "scatter"

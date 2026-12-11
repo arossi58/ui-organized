@@ -8,7 +8,7 @@ import {
   type ChartOrientation,
   type ChartReference,
 } from "@ui-organized/charts-core";
-import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioChartBase } from "./chart-base.js";
+import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioSeriesChartBase } from "./chart-base.js";
 
 /**
  * How a starting value becomes a final one, a step at a time: a bar per change
@@ -23,7 +23,7 @@ import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioChartBase } from "./chart-ba
   template: CHART_FRAME_TEMPLATE,
   host: CHART_FRAME_HOST,
 })
-export class UioWaterfallChart extends UioChartBase {
+export class UioWaterfallChart extends UioSeriesChartBase {
   protected readonly kind = "waterfall" as const;
   protected readonly renderer = waterfallRenderer;
   /** One row per step, in order. */

@@ -97,6 +97,14 @@ export const CASH = [
   { item: "Closing", balance: true },
 ];
 
+/** A sign-up funnel's stages, each fewer than the one before. */
+export const SIGNUPS = [
+  { stage: "Visited", people: 12_000 },
+  { stage: "Signed up", people: 4_800 },
+  { stage: "Started a trial", people: 1_800 },
+  { stage: "Paid", people: 540 },
+];
+
 /** The months as a composed chart: revenue in bars, costs as a line, refunds against a right axis. */
 export const COMPOSED_SERIES = [
   { key: "revenue", label: "Revenue", type: "bar" },

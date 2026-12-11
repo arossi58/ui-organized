@@ -30,6 +30,9 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  * - A waterfall reads the step at the pointer, wherever along it; each
  *   connector runs level from one bar's end to the next one's start; totals
  *   stand on 0; and labels keep clear of the bars.
+ * - A funnel reads the stage in the pointer's row, wherever along it, steps
+ *   through the stages with both shares, and keeps every value and share
+ *   clear of the bars.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -1323,5 +1326,148 @@ storyTest(
 
     await expect(page.locator(".chart__reference")).toContainText("Minimum balance");
     await expect(page.locator(".chart__table tfoot")).toContainText("Minimum balance");
+  },
+);
+
+const STAGES = ".chart__plot .chart__funnel-stage";
+
+/** Each stage's bar, in the plot's own coordinates. */
+const funnelBars = (page: Page) =>
+  page.locator(".chart__plot .chart__funnel-bar").evaluateAll((rects) =>
+    rects.map((r) => {
+      const n = (name: string) => Number(r.getAttribute(name));
+      return { x: n("x"), y: n("y"), width: n("width"), height: n("height") };
+    }),
+  );
+
+/**
+ * Each value and share's box, in the plot's own coordinates, from its advance:
+ * Firefox's box for an SVG text takes in the font's whole em and side
+ * bearings, several px past the glyphs.
+ */
+const funnelTexts = (page: Page) =>
+  page
+    .locator(".chart__plot .chart__value-label, .chart__plot .chart__funnel-rate")
+    .evaluateAll((texts) =>
+      texts.map((t) => {
+        const text = t as SVGTextElement;
+        const x = Number(text.getAttribute("x"));
+        const y = Number(text.getAttribute("y"));
+        const width = text.getComputedTextLength();
+        const size = parseFloat(getComputedStyle(text).fontSize);
+        const anchor = text.getAttribute("text-anchor");
+        const left = anchor === "middle" ? x - width / 2 : anchor === "end" ? x - width : x;
+        // `central` sets the text's middle on y; otherwise y is its baseline.
+        const top = text.getAttribute("dominant-baseline") === "central" ? y - size / 2 : y - size;
+        return { text: text.textContent, left, right: left + width, top, bottom: top + size };
+      }),
+    );
+
+/** No value or share over a bar or another label. */
+async function expectFunnelLabelsClear(page: Page, count: number) {
+  // Settled: the last label has faded in.
+  await expect
+    .poll(() =>
+      page
+        .locator(".chart__plot .chart__funnel-rate")
+        .last()
+        .evaluate((t) => getComputedStyle(t).opacity),
+    )
+    .toBe("1");
+  const texts = await funnelTexts(page);
+  expect(texts).toHaveLength(count);
+  const bars = await funnelBars(page);
+  const apart = (
+    a: { left: number; right: number; top: number; bottom: number },
+    b: { left: number; right: number; top: number; bottom: number },
+  ) => a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom;
+  const box = (b: (typeof bars)[number]) => ({
+    left: b.x,
+    right: b.x + b.width,
+    top: b.y,
+    bottom: b.y + b.height,
+  });
+  for (const text of texts) {
+    for (const bar of bars) expect(apart(text, box(bar)), JSON.stringify({ text, bar })).toBe(true);
+    for (const other of texts) {
+      if (other !== text) expect(apart(text, other), JSON.stringify({ text, other })).toBe(true);
+    }
+  }
+}
+
+storyTest(
+  "components-charts-funnel-chart--default",
+  "reads the stage in the pointer's row, wherever along it, sets back the others, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(STAGES)).toHaveCount(5);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(0);
+    // In Paid's row, well past its narrow bar.
+    const paid = (await page.locator(".chart__plot .chart__funnel-bar").last().boundingBox())!;
+    const beside = { x: paid.x + paid.width / 2 + 80, y: paid.y + paid.height / 2 };
+    await page.mouse.move(beside.x, beside.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Paid");
+    await expect(readout).toContainText("690");
+    await expect(readout).toContainText("37.3%");
+    await expect(readout).toContainText("1.4%");
+    await expect(page.locator(`${STAGES}.chart__mark--active`)).toHaveCount(1);
+    const opacities = await page
+      .locator(STAGES)
+      .evaluateAll((stages) => stages.map((s) => getComputedStyle(s).opacity));
+    expect(opacities).toEqual(["0.35", "0.35", "0.35", "0.35", "1"]);
+
+    await page.mouse.click(beside.x, beside.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    const box = (await plot(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height + 60);
+    await expect(readout).toContainText("Paid");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-funnel-chart--default",
+  "steps through the stages with each one's share of the stage before and of the first",
+  async (page) => {
+    await expect(page.locator(STAGES)).toHaveCount(5);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("Visited the site. People: 48,200, Overall: 100%");
+    await page.keyboard.press("ArrowDown");
+    await expect(live).toHaveText("Signed up. People: 9,640, Conversion: 20%, Overall: 20%");
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Paid. People: 690, Conversion: 37.3%, Overall: 1.4%");
+  },
+);
+
+storyTest(
+  "components-charts-funnel-chart--default",
+  "centres every bar on one line, and keeps each value and share clear of the bars",
+  async (page) => {
+    await expect(page.locator(STAGES)).toHaveCount(5);
+    // Five values and four shares.
+    await expectFunnelLabelsClear(page, 9);
+    const bars = await funnelBars(page);
+    const centres = bars.map((b) => b.x + b.width / 2);
+    for (const c of centres) expect(c).toBeCloseTo(centres[0]!, 0);
+    const tops = bars.map((b) => b.y);
+    expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  },
+);
+
+storyTest(
+  "components-charts-funnel-chart--vertical",
+  "runs the stages across, centred on one line, with each value and share clear of the bars",
+  async (page) => {
+    await expect(page.locator(STAGES)).toHaveCount(5);
+    await expectFunnelLabelsClear(page, 9);
+    const bars = await funnelBars(page);
+    const middles = bars.map((b) => b.y + b.height / 2);
+    for (const m of middles) expect(m).toBeCloseTo(middles[0]!, 0);
+    const lefts = bars.map((b) => b.x);
+    expect(lefts).toEqual([...lefts].sort((a, b) => a - b));
   },
 );

@@ -256,3 +256,21 @@ export const CASH = [
   { item: "Refunds", amount: -45 },
   { item: "Closing balance", balance: true },
 ];
+
+/** A month's sign-ups: how many people reached each stage, from a visit to paying. */
+export const SIGNUPS = [
+  { stage: "Visited the site", people: 48_200 },
+  { stage: "Signed up", people: 9_640 },
+  { stage: "Started a trial", people: 4_120 },
+  { stage: "Invited a teammate", people: 1_850 },
+  { stage: "Paid", people: 690 },
+];
+
+/** A quarter's hiring: how many candidates reached each stage. */
+export const HIRING = [
+  { stage: "Applied", candidates: 640 },
+  { stage: "Screened", candidates: 210 },
+  { stage: "Interviewed", candidates: 72 },
+  { stage: "Offered", candidates: 14 },
+  { stage: "Hired", candidates: 11 },
+];

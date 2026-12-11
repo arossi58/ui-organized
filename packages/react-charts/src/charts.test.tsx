@@ -10,6 +10,7 @@ import {
   ComposedChart,
   DonutChart,
   DotChart,
+  FunnelChart,
   LineChart,
   ScatterChart,
   Sparkline,
@@ -348,6 +349,45 @@ describe("WaterfallChart", () => {
     const totals = host.querySelector<HTMLButtonElement>('.chart__legend-item[data-series="total"]')!;
     await act(async () => totals.click());
     expect(onChange).toHaveBeenCalledWith(["total"]);
+  });
+});
+
+describe("FunnelChart", () => {
+  it("centres a bar per stage, writes the shares between them, and tables both rates", async () => {
+    await render(
+      <FunnelChart
+        label="Sign-ups"
+        data={[
+          { stage: "Visited", people: 2_000 },
+          { stage: "Signed up", people: 500 },
+          { stage: "Paid", people: 100 },
+        ]}
+        index="stage"
+        value="people"
+        valueLabel="People"
+        locale="en-US"
+      />,
+    );
+    expect(host.querySelector("figure")?.classList.contains("chart--funnel")).toBe(true);
+    expect(host.querySelectorAll(".chart__funnel-bar")).toHaveLength(3);
+    expect(host.querySelectorAll(".chart__legend-item")).toHaveLength(0);
+    expect([...host.querySelectorAll(".chart__value-label")].map((t) => t.textContent)).toEqual([
+      "2,000",
+      "500",
+      "100",
+    ]);
+    expect([...host.querySelectorAll(".chart__funnel-rate")].map((t) => t.textContent)).toEqual([
+      "25%",
+      "20%",
+    ]);
+    const rows = [...host.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["Visited", "2,000", "–", "100%"],
+      ["Signed up", "500", "25%", "25%"],
+      ["Paid", "100", "20%", "5%"],
+    ]);
   });
 });
 
