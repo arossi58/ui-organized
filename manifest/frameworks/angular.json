@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-11T20:37:20.391Z",
+  "generatedAt": "2026-12-11T21:30:21.763Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -857,6 +857,220 @@
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioWaterfallChart",
+      "codeName": "UioWaterfallChart",
+      "codePath": "packages/angular-charts/src/lib/waterfall-chart.ts",
+      "framework": "angular",
+      "importStatement": "import { UioWaterfallChart } from '@ui-organized/angular-charts';",
+      "selector": "figure[uioWaterfallChart]",
+      "reactName": "WaterfallChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true"
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per step, in order."
+        },
+        {
+          "name": "decreaseLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call a step down."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "[]"
+        },
+        {
+          "name": "defaultView",
+          "type": "\"chart\" | \"table\"",
+          "required": false,
+          "defaultValue": "chart"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "defaultValue": "CHART_HEIGHT"
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Two-way: bind with [(hiddenSeries)]."
+        },
+        {
+          "name": "increaseLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the legend and the readout call a step up."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each step."
+        },
+        {
+          "name": "indexFormat",
+          "type": "NumberFormatOptions | DateTimeFormatOptions | (value: unknown) => string",
+          "required": false
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.keyboardHint",
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "false | true | \"auto\"",
+          "required": false,
+          "defaultValue": "auto"
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.legendLabel"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "orientation",
+          "type": "\"vertical\" | \"horizontal\"",
+          "required": false,
+          "description": "`vertical` (the default) runs steps across with values up; `horizontal` lists them down the plot, which keeps long step names readable."
+        },
+        {
+          "name": "references",
+          "type": "readonly ChartReference[]",
+          "required": false,
+          "description": "Lines and bands to read the steps against: a target, a threshold."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true"
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.tableToggleLabel"
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "total",
+          "type": "string",
+          "required": false,
+          "description": "The field that marks a total: a row where it is true draws a bar from 0 to the running total, such as a subtotal or the final result."
+        },
+        {
+          "name": "totalLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call a total, and the running total after each change, which the readout and the table's last column give."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding each step's change: positive up, negative down."
+        },
+        {
+          "name": "valueFormat",
+          "type": "NumberFormatOptions | (value: number) => string",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's change column header."
+        },
+        {
+          "name": "valueLabels",
+          "type": "boolean",
+          "required": false,
+          "description": "Each step's value past its bar's end: a change with its sign, a total as it is."
+        },
+        {
+          "name": "view",
+          "type": "\"chart\" | \"table\"",
+          "required": false,
+          "description": "Two-way: bind with [(view)]."
+        },
+        {
+          "name": "yDomain",
+          "type": "[number | undefined, number | undefined]",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<!-- figure[uioWaterfallChart] -->",
+      "propSignatureHash": "sha256:3aa62ce599a35ecd",
+      "lastSyncedAt": "2026-12-11T21:30:21.763Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ChartDatum": "Record<string, unknown>",
+        "ChartReference": "ChartReferenceLine | ChartReferenceBand",
+        "ChartReferenceLine": "{ label: string; axis?: \"value\" | \"index\"; value: string | number | Date }",
+        "ChartReferenceBand": "{ label: string; axis?: \"value\" | \"index\"; from: string | number | Date; to: string | number | Date }"
       }
     },
     {

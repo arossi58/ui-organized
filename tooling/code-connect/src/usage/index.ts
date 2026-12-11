@@ -62,6 +62,7 @@ import { sparklineUsage } from "./guides/sparkline.js";
 import { scatterChartUsage } from "./guides/scatter-chart.js";
 import { dotChartUsage } from "./guides/dot-chart.js";
 import { composedChartUsage } from "./guides/composed-chart.js";
+import { waterfallChartUsage } from "./guides/waterfall-chart.js";
 import { drawerUsage } from "./guides/drawer.js";
 import { navigationMenuUsage } from "./guides/navigation-menu.js";
 import { appShellUsage } from "./guides/app-shell.js";
@@ -184,6 +185,7 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   "scatter-chart": scatterChartUsage,
   "dot-chart": dotChartUsage,
   "composed-chart": composedChartUsage,
+  "waterfall-chart": waterfallChartUsage,
   sparkline: sparklineUsage,
   drawer: drawerUsage,
   "navigation-menu": navigationMenuUsage,

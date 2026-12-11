@@ -23,12 +23,28 @@ describe("waterfallSteps", () => {
     });
   });
 
+  it("sets the running total to a total's own value, as an opening balance does", () => {
+    const { steps, extent } = waterfallSteps([
+      { value: 1200, total: true },
+      { value: 300 },
+      { value: -1800 },
+      { value: null, total: true },
+    ]);
+    expect(steps).toEqual([
+      { start: 0, end: 1200, value: 1200, kind: "total" },
+      { start: 1200, end: 1500, value: 300, kind: "increase" },
+      { start: 1500, end: -300, value: -1800, kind: "decrease" },
+      { start: 0, end: -300, value: -300, kind: "total" },
+    ]);
+    expect(extent).toEqual([-300, 1500]);
+  });
+
   it("adds without float noise, and counts a missing change as none", () => {
     const { steps } = waterfallSteps([
       { value: 0.1 },
       { value: 0.2 },
       { value: undefined },
-      { value: 0, total: true },
+      { value: null, total: true },
     ]);
     expect(steps.map((s) => s.end)).toEqual([0.1, 0.3, 0.3, 0.3]);
     expect(steps[2]).toEqual({ start: 0.3, end: 0.3, value: 0, kind: "increase" });

@@ -12,6 +12,7 @@ import {
   LineChart,
   ScatterChart,
   Sparkline,
+  WaterfallChart,
 } from "@ui-organized/react-charts";
 import "@ui-organized/tokens/variables.css";
 import "@ui-organized/react/styles";
@@ -41,6 +42,13 @@ const COMPOSED_SERIES = [
   { key: "revenue", label: "Revenue", type: "bar" },
   { key: "costs", label: "Costs", type: "line" },
   { key: "refunds", label: "Refunds", type: "line", axis: "secondary" },
+];
+/** June from revenue to profit. */
+const STEPS = [
+  { line: "Revenue", amount: 190 },
+  { line: "Costs", amount: -104 },
+  { line: "Refunds", amount: -14 },
+  { line: "Profit", total: true },
 ];
 const CHANNELS = [
   { channel: "Search", visits: 52 },
@@ -121,6 +129,14 @@ createRoot(document.getElementById("root")).render(
       data={MONTHS}
       index="month"
       series={COMPOSED_SERIES}
+      locale="en-US"
+    />
+    <WaterfallChart
+      label="Profit in June"
+      data={STEPS}
+      index="line"
+      value="amount"
+      total="total"
       locale="en-US"
     />
     <Stat

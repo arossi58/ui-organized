@@ -61,6 +61,7 @@ import { DonutChartFixture } from "./donut-chart.fixture.js";
 import { ComposedChartFixture } from "./composed-chart.fixture.js";
 import { DotChartFixture } from "./dot-chart.fixture.js";
 import { ScatterChartFixture } from "./scatter-chart.fixture.js";
+import { WaterfallChartFixture } from "./waterfall-chart.fixture.js";
 import { LineChartFixture } from "./line-chart.fixture.js";
 import { SparklineFixture } from "./sparkline.fixture.js";
 import { ItemFixture, ItemGroupFixture } from "./item.fixture.js";
@@ -185,6 +186,7 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   DotChart: DotChartFixture,
   ComposedChart: ComposedChartFixture,
   ScatterChart: ScatterChartFixture,
+  WaterfallChart: WaterfallChartFixture,
   Sparkline: SparklineFixture,
   Item: ItemFixture,
   ItemGroup: ItemGroupFixture,

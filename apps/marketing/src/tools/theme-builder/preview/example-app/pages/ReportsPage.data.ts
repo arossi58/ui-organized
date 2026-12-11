@@ -173,3 +173,21 @@ export const COSTS = MONTHS.map(({ month, revenue, costs }) => {
   const overheads = 6_000;
   return { month, goods, fulfilment, ads: costs - goods - fulfilment - overheads, overheads };
 });
+
+// ─── Profit ───────────────────────────────────────────────────────────────────
+
+const lastCosts = COSTS.at(-1)!;
+
+/**
+ * November from revenue to operating profit: each cost taken off in turn, with
+ * the margin left after goods and fulfilment as a subtotal.
+ */
+export const NOVEMBER_PROFIT = [
+  { line: "Revenue", amount: round100(november) },
+  { line: "Goods", amount: -lastCosts.goods },
+  { line: "Fulfilment", amount: -lastCosts.fulfilment },
+  { line: "Gross margin", subtotal: true },
+  { line: "Ads", amount: -lastCosts.ads },
+  { line: "Overheads", amount: -lastCosts.overheads },
+  { line: "Operating profit", subtotal: true },
+];

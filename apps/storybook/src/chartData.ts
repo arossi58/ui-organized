@@ -228,3 +228,31 @@ export const SUBSCRIPTIONS = REVENUE.map((row, i) => {
     average: Math.round(last.reduce((n, r) => n + r.subscriptions, 0) / last.length),
   };
 });
+
+/**
+ * A quarter's income statement, thousands of US dollars: revenue, what it cost
+ * and what came in besides, with the gross and operating profit as subtotals.
+ */
+export const INCOME = [
+  { line: "Revenue", amount: 520 },
+  { line: "Cost of goods", amount: -210 },
+  { line: "Gross profit", subtotal: true },
+  { line: "Marketing", amount: -90 },
+  { line: "Salaries", amount: -120 },
+  { line: "Other income", amount: 30 },
+  { line: "Operating profit", subtotal: true },
+];
+
+/**
+ * A month's cash, thousands of US dollars: an opening balance with a value of
+ * its own, what came in and went out, and the closing balance it left.
+ */
+export const CASH = [
+  { item: "Opening balance", amount: 1_200, balance: true },
+  { item: "Customer payments", amount: 860 },
+  { item: "Payroll", amount: -540 },
+  { item: "Rent", amount: -120 },
+  { item: "Equipment", amount: -310 },
+  { item: "Refunds", amount: -45 },
+  { item: "Closing balance", balance: true },
+];

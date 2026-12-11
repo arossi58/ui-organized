@@ -127,6 +127,7 @@ export const COMPONENT_SLUGS = [
   "trace",
   "tree-view",
   "video-embed",
+  "waterfall-chart",
 ] as const;
 
 export type ComponentSlug = (typeof COMPONENT_SLUGS)[number];

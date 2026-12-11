@@ -78,6 +78,25 @@ export const STORE_SERIES = [
   { key: "now", label: "This year" },
 ];
 
+/** A quarter's statement as a waterfall's steps: revenue, two costs, other income and two subtotals. */
+export const STATEMENT = [
+  { line: "Revenue", amount: 520 },
+  { line: "Cost of goods", amount: -210 },
+  { line: "Gross profit", subtotal: true },
+  { line: "Marketing", amount: -90 },
+  { line: "Other income", amount: 30 },
+  { line: "Operating profit", subtotal: true },
+];
+
+/** A month's cash from an opening balance of its own to the closing one, which falls below 0. */
+export const CASH = [
+  { item: "Opening", amount: 100, balance: true },
+  { item: "Payments", amount: 60 },
+  { item: "Payroll", amount: -150 },
+  { item: "Rent", amount: -40 },
+  { item: "Closing", balance: true },
+];
+
 /** The months as a composed chart: revenue in bars, costs as a line, refunds against a right axis. */
 export const COMPOSED_SERIES = [
   { key: "revenue", label: "Revenue", type: "bar" },

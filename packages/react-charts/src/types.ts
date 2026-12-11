@@ -13,6 +13,7 @@ import type {
   ChartSeriesBand,
   ChartValueFormat,
   ChartView,
+  ChartWaterfallKind,
   SparklineColor,
 } from "@ui-organized/charts-core";
 
@@ -110,5 +111,6 @@ export type {
   ChartSeriesBand,
   ChartValueFormat,
   ChartView,
+  ChartWaterfallKind,
   SparklineColor,
 };

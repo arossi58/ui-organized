@@ -9,6 +9,7 @@ import {
   UioLineChart,
   UioScatterChart,
   UioSparkline,
+  UioWaterfallChart,
 } from "@ui-organized/angular-charts";
 
 @Component({
@@ -22,6 +23,7 @@ import {
     UioScatterChart,
     UioDotChart,
     UioComposedChart,
+    UioWaterfallChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -92,6 +94,15 @@ import {
         [series]="composedSeries"
         locale="en-US"
       ></figure>
+      <figure
+        uioWaterfallChart
+        label="Profit in June"
+        [data]="steps"
+        index="line"
+        value="amount"
+        total="total"
+        locale="en-US"
+      ></figure>
       <div uioStat label="Revenue" value="$190K">
         <div uioStatChart>
           <div
@@ -145,6 +156,12 @@ export class AllCharts {
   protected readonly storeSeries = [
     { key: "last", label: "Last year" },
     { key: "now", label: "This year" },
+  ];
+  protected readonly steps = [
+    { line: "Revenue", amount: 190 },
+    { line: "Costs", amount: -104 },
+    { line: "Refunds", amount: -14 },
+    { line: "Profit", total: true },
   ];
   protected readonly composedSeries = [
     { key: "revenue", label: "Revenue", type: "bar" },

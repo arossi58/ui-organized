@@ -11,6 +11,7 @@ import {
   LineChart,
   ScatterChart,
   Sparkline,
+  WaterfallChart,
 } from "./index.js";
 
 beforeAll(() => installChartTestDom(window));
@@ -136,6 +137,44 @@ describe("ComposedChart", () => {
     expect(el.querySelector(".chart__axis-right")).toBeNull();
     expect(el.querySelectorAll(".chart__key--rect")).toHaveLength(1);
     expect(el.querySelectorAll(".chart__key--line")).toHaveLength(1);
+  });
+});
+
+describe("WaterfallChart", () => {
+  it("floats a bar per step, keys the kinds it has, and tables each step's change and total", async () => {
+    const onHiddenSeriesChange = vi.fn();
+    const el = await render(WaterfallChart as never, {
+      label: "Operating profit",
+      data: [
+        { line: "Revenue", amount: 520 },
+        { line: "Costs", amount: -210 },
+        { line: "Profit", subtotal: true },
+      ],
+      index: "line",
+      value: "amount",
+      total: "subtotal",
+      locale: "en-US",
+      onHiddenSeriesChange,
+    });
+    expect(el.querySelector("figure")?.classList.contains("chart--waterfall")).toBe(true);
+    expect(el.querySelectorAll(".chart__waterfall-step")).toHaveLength(3);
+    expect(el.querySelectorAll(".chart__waterfall-connector")).toHaveLength(2);
+    expect([...el.querySelectorAll(".chart__value-label")].map((t) => t.textContent)).toEqual([
+      "+520",
+      "-210",
+      "310",
+    ]);
+    const rows = [...el.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["Revenue", "+520", "520"],
+      ["Costs", "-210", "310"],
+      ["Profit", "–", "310"],
+    ]);
+    el.querySelector<HTMLButtonElement>('.chart__legend-item[data-series="total"]')!.click();
+    flushSync();
+    expect(onHiddenSeriesChange).toHaveBeenCalledWith(["total"]);
   });
 });
 

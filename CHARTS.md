@@ -1,15 +1,15 @@
 # Charts
 
-Line, area, bar, donut, scatter, dot and composed charts and a sparkline, drawn by
+Line, area, bar, donut, scatter, dot, composed and waterfall charts and a sparkline, drawn by
 [Unovis](https://unovis.dev) 1.8.1, in one core and one adapter per library:
 
 | Package                        | What it holds                                                                                                                                                                     |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@ui-organized/charts-core`    | The one Unovis mount every adapter shares, the series and colour model, formatters, the table-view and legend models, the hover readout, and the entire stylesheet. No framework. |
-| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`, `Sparkline`.                                                                     |
-| `@ui-organized/svelte-charts`  | The same eight, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                   |
-| `@ui-organized/vue-charts`     | The same eight, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                  |
-| `@ui-organized/angular-charts` | The same eight, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                            |
+| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`, `WaterfallChart`, `Sparkline`.                                                   |
+| `@ui-organized/svelte-charts`  | The same nine, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                    |
+| `@ui-organized/vue-charts`     | The same nine, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                   |
+| `@ui-organized/angular-charts` | The same nine, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                             |
 
 All of them are in the 6.x lockstep (RELEASING.md).
 
@@ -622,6 +622,51 @@ It takes the XY charts' props (`data`, `index`, `series`, `yDomain`, `grid`,
   format: a series on the right axis falls back to `secondaryValueFormat`, then
   to `valueFormat`. The keyboard steps through the index values in table order.
 
+### Waterfall charts
+
+`WaterfallChart` shows how a starting value becomes a final one, a step at a
+time: revenue down to operating profit, or a month's cash from its opening
+balance to its closing one. Each row of `data` is a step. `value` holds its
+change, and a row where the `total` field is true is a total, a subtotal or
+the result.
+
+- **The marks are ours: `WaterfallSteps` (`src/custom/waterfall.ts`), an
+  `XYComponentCore`**, built as `DotRows` is: the renderer sets both domains,
+  steps sit at whole index positions, and the marks are not clipped.
+  - A change is a bar from where the running total stood to where it leaves
+    it. A total is a bar from 0 to the running total. A total with a value of
+    its own sets the running total to it first, so an opening balance is a
+    total, not an increase from 0.
+  - A thin line in the axis colour joins each bar's end to the next bar, at the
+    running total between them.
+  - `orientation="horizontal"` lists the steps down the plot, so long names
+    read on one line.
+- **Colours are by kind, not by step.** Increases take palette slot 1,
+  decreases slot 2 and totals the Other grey, never the status hues. A
+  change's label carries its sign, so a step's kind never rests on colour
+  alone.
+- **Value labels** (`valueLabels`, on by default) sit past each bar's end: a
+  change with its sign, a total as it is. A label that would overlap one
+  already placed is left out, as the readout and the table still give it.
+  - The plot leaves room past an end of the value axis only for a label that
+    would not fit inside it, judged against a small plot. Elsewhere the plot's
+    edge stays on the axis' end, so the axis line is the baseline totals stand
+    on.
+  - When a label does need room below 0, the zero line is drawn and the axis
+    line is not.
+- **The value axis covers every step, shown or hidden**, and always includes 0,
+  so hiding a kind from the legend moves nothing. `yDomain` fixes it.
+  References stretch it as on the other XY charts.
+- **The pointer reads the step at it**, anywhere along the step's column,
+  and the other steps step back to 35%. A change's readout gives the change
+  and the running total after it; a total's gives the total. A click pins it,
+  and the keyboard steps through the steps in table order.
+- **The legend** keys the kinds the data has (Increase, Decrease, Total, or
+  the words `increaseLabel`, `decreaseLabel` and `totalLabel` give). It hides a
+  kind's bars and, under the pointer, sets back the others.
+- **The table** lists every step, whatever the legend hides: its change, and
+  the running total after it (a total's change is a dash).
+
 ### Statistics
 
 What a statistical or stacked chart works out before anything is drawn lives
@@ -633,7 +678,8 @@ in `src/stats/`, one pure module per job:
 - the ECDF;
 - stacking (`stackSeries`), with every offset from stacked to 100%, stream and
   diverging;
-- waterfall running totals;
+- waterfall running totals (`waterfallSteps`), where a total with a value of
+  its own sets the running total to it, as an opening balance does;
 - the beeswarm (`dodge`);
 - hex bins;
 - a second value axis whose ticks fall on the first one's gridlines

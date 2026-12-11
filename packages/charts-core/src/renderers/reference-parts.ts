@@ -143,6 +143,8 @@ export function zeroLinePart(
   x: (d: never) => number,
   axis: "x" | "y",
   domain: readonly [number, number] | null,
+  /** Draw it where the domain starts at 0 too: the plot left room past 0, so its edge is not 0. */
+  atStart = false,
 ): PlotPart {
   return {
     make: (c: never) => part(new Plotline(c)),
@@ -150,7 +152,8 @@ export function zeroLinePart(
       x,
       excludeFromDomainCalculation: true,
       axis,
-      value: domain && domain[0] < 0 && domain[1] >= 0 ? 0 : null,
+      value:
+        domain && (domain[0] < 0 || (atStart && domain[0] === 0)) && domain[1] >= 0 ? 0 : null,
       color: "var(--color-chart-axis)",
       lineWidth: 1,
       lineStyle: "solid",

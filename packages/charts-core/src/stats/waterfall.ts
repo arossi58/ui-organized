@@ -1,11 +1,17 @@
 /**
  * A waterfall's running total: each change starts where the last ended, and
  * a total bar rises from 0 to the sum so far.
+ *
+ * A total with a value of its own sets the running total to it instead, as an
+ * opening balance does, and the changes after it count from there.
  */
 import { round } from "../format.js";
 
 export interface WaterfallEntry {
-  /** The change this step makes. Missing counts as none; a total's is ignored. */
+  /**
+   * The change this step makes; missing counts as none. On a total, the
+   * running total it sets; missing there, the sum so far.
+   */
   value: number | null | undefined;
   /** A bar showing the sum so far, from 0, rather than a change. */
   total?: boolean;
@@ -31,6 +37,7 @@ export function waterfallSteps(entries: readonly WaterfallEntry[]): WaterfallLay
   let max = 0;
   const steps = entries.map((entry): WaterfallStep => {
     if (entry.total) {
+      if (Number.isFinite(entry.value)) running = entry.value as number;
       min = Math.min(min, running);
       max = Math.max(max, running);
       return { start: 0, end: running, value: running, kind: "total" };

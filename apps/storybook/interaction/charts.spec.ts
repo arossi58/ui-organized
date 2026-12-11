@@ -27,6 +27,9 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  * - A composed chart's right axis labels the left axis' gridlines, a value on
  *   it is drawn where its label says, and the readout writes each series in
  *   its own units; a reference's label sits in the gutter, clear of the marks.
+ * - A waterfall reads the step at the pointer, wherever along it; each
+ *   connector runs level from one bar's end to the next one's start; totals
+ *   stand on 0; and labels keep clear of the bars.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -1144,5 +1147,181 @@ storyTest(
       .boundingBox())!;
     const last = (await page.locator('[class*="-barGroup"]').last().boundingBox())!;
     expect(label.x).toBeGreaterThanOrEqual(last.x + last.width);
+  },
+);
+
+const STEPS = ".chart__plot .chart__waterfall-step";
+
+/** Each step's kind and bar, in the plot's own coordinates. */
+const waterfallBars = (page: Page) =>
+  page.locator(STEPS).evaluateAll((steps) =>
+    steps.map((step) => {
+      const bar = step.querySelector(".chart__waterfall-bar")!;
+      const n = (name: string) => Number(bar.getAttribute(name));
+      return {
+        kind: step.getAttribute("unovis-series-key")!.replace("key:", ""),
+        x: n("x"),
+        y: n("y"),
+        width: n("width"),
+        height: n("height"),
+      };
+    }),
+  );
+
+storyTest(
+  "components-charts-waterfall-chart--default",
+  "reads the step at the pointer, wherever along it, sets back the others, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(STEPS)).toHaveCount(7);
+    // Above the cost of goods' bar, in its column but on none of it.
+    const costs = (await page.locator(".chart__plot .chart__waterfall-bar").nth(1).boundingBox())!;
+    const above = { x: costs.x + costs.width / 2, y: costs.y - 12 };
+    await page.mouse.move(above.x, above.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Cost of goods");
+    await expect(readout).toContainText("-$210");
+    await expect(readout).toContainText("$310");
+    await expect(page.locator(`${STEPS}.chart__mark--active`)).toHaveCount(1);
+    const opacities = await page
+      .locator(STEPS)
+      .evaluateAll((steps) => steps.map((s) => getComputedStyle(s).opacity));
+    expect(opacities).toEqual(["0.35", "1", "0.35", "0.35", "0.35", "0.35", "0.35"]);
+
+    await page.mouse.click(above.x, above.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    const box = (await plot(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height + 60);
+    await expect(readout).toContainText("Cost of goods");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-waterfall-chart--default",
+  "steps through the steps with the running total, and sets back other kinds for a legend entry",
+  async (page) => {
+    await expect(page.locator(STEPS)).toHaveCount(7);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("Revenue. Increase: +$520, Total: $520");
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText("Cost of goods. Decrease: -$210, Total: $310");
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Operating profit. Total: $130");
+    await page.keyboard.press("Escape");
+
+    await page.locator('.chart__legend-item[data-series="total"]').hover();
+    await expect.poll(() => page.locator(`${STEPS}.chart__mark--muted`).count()).toBe(5);
+  },
+);
+
+storyTest(
+  "components-charts-waterfall-chart--default",
+  "runs each connector level from one bar's end to the next one's start, and stands totals on the axis line",
+  async (page) => {
+    await expect(page.locator(".chart__plot .chart__waterfall-connector")).toHaveCount(6);
+    // Settled: the last bar has grown to its full height.
+    await expect.poll(async () => (await waterfallBars(page)).at(-1)!.height).toBeGreaterThan(10);
+    const bars = await waterfallBars(page);
+    const lines = await page
+      .locator(".chart__plot .chart__waterfall-connector")
+      .evaluateAll((lines) =>
+        lines.map((l) => ({
+          x1: Number(l.getAttribute("x1")),
+          x2: Number(l.getAttribute("x2")),
+          y1: Number(l.getAttribute("y1")),
+          y2: Number(l.getAttribute("y2")),
+        })),
+      );
+    // Every total here is above 0, so a rise and a total end at the top, and
+    // a fall at the foot; a change starts at the other end.
+    const end = (b: (typeof bars)[number]) => (b.kind === "decrease" ? b.y + b.height : b.y);
+    const start = (b: (typeof bars)[number]) => (b.kind === "increase" ? b.y + b.height : b.y);
+    lines.forEach((line, i) => {
+      const from = bars[i]!;
+      const to = bars[i + 1]!;
+      expect(line.y2).toBe(line.y1);
+      expect(line.x1).toBeCloseTo(from.x + from.width, 1);
+      expect(line.x2).toBeCloseTo(to.x, 1);
+      expect(line.y1).toBeCloseTo(end(from), 1);
+      expect(line.y1).toBeCloseTo(start(to), 1);
+    });
+    // No label hangs near 0, so the plot's foot is 0: the axis line runs
+    // under the revenue and both profits, with no gap.
+    // From the line's own geometry: Firefox's box for the path takes in its
+    // stroke and then some, 2px either side.
+    const axis = await page
+      .locator('.chart__plot g[class*="-axis"] .domain')
+      .first()
+      .evaluate((path) => {
+        const line = path as SVGGraphicsElement;
+        const box = line.getBBox();
+        return new DOMPoint(box.x, box.y + box.height).matrixTransform(line.getScreenCTM()!).y;
+      });
+    const feet = await page
+      .locator(".chart__plot .chart__waterfall-bar")
+      .evaluateAll((rects) => rects.map((r) => r.getBoundingClientRect().bottom));
+    for (const i of [0, 2, 6]) expect(Math.abs(feet[i]! - axis)).toBeLessThanOrEqual(1.5);
+  },
+);
+
+storyTest(
+  "components-charts-waterfall-chart--horizontal",
+  "stands each balance on 0, keeps every label clear of the bars, and lists the reference",
+  async (page) => {
+    await expect(page.locator(STEPS)).toHaveCount(7);
+    await expect.poll(async () => (await waterfallBars(page)).at(-1)!.width).toBeGreaterThan(10);
+    const bars = await page
+      .locator(".chart__plot .chart__waterfall-bar")
+      .evaluateAll((rects) => rects.map((r) => r.getBoundingClientRect().toJSON() as DOMRect));
+    // Down the plot, in the data's order.
+    const tops = bars.map((b) => b.top);
+    expect(tops).toEqual([...tops].sort((a, b) => a - b));
+    // Where 0 is: its tick's gridline on the value axis.
+    const zero = await page
+      .locator('.chart__plot g[class*="-axis"] .tick')
+      .filter({ hasText: /^\$0$/ })
+      .locator("line")
+      .evaluate((line) => line.getBoundingClientRect().left);
+    expect(Math.abs(bars[0]!.left - zero)).toBeLessThanOrEqual(1.5);
+    expect(Math.abs(bars.at(-1)!.left - zero)).toBeLessThanOrEqual(1.5);
+
+    // In the plot's own coordinates, from each label's advance: Firefox's box
+    // for an SVG text takes in the font's whole em and side bearings, several
+    // px past the glyphs, so a label 4px clear of its bar measures over it.
+    const labels = await page.locator(".chart__plot .chart__value-label").evaluateAll((texts) =>
+      texts.map((t) => {
+        const text = t as SVGTextElement;
+        const x = Number(text.getAttribute("x"));
+        const y = Number(text.getAttribute("y"));
+        const width = text.getComputedTextLength();
+        const size = parseFloat(getComputedStyle(text).fontSize);
+        const end = text.getAttribute("text-anchor") === "end";
+        return {
+          left: end ? x - width : x,
+          right: end ? x : x + width,
+          top: y - size / 2,
+          bottom: y + size / 2,
+        };
+      }),
+    );
+    expect(labels).toHaveLength(7);
+    const drawn = await waterfallBars(page);
+    for (const label of labels) {
+      for (const bar of drawn) {
+        const apart =
+          label.right <= bar.x ||
+          label.left >= bar.x + bar.width ||
+          label.bottom <= bar.y ||
+          label.top >= bar.y + bar.height;
+        expect(apart, JSON.stringify({ label, bar })).toBe(true);
+      }
+    }
+
+    await expect(page.locator(".chart__reference")).toContainText("Minimum balance");
+    await expect(page.locator(".chart__table tfoot")).toContainText("Minimum balance");
   },
 );

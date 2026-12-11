@@ -1,5 +1,12 @@
 import { Button, Card, PageHeader, useToastManager } from "@ui-organized/react";
-import { AreaChart, BarChart, DonutChart, DotChart, LineChart } from "@ui-organized/react-charts";
+import {
+  AreaChart,
+  BarChart,
+  DonutChart,
+  DotChart,
+  LineChart,
+  WaterfallChart,
+} from "@ui-organized/react-charts";
 import { ME } from "../data";
 import { useAppIcon } from "../icons";
 import {
@@ -11,6 +18,7 @@ import {
   FORECAST,
   LINES_YEAR_ON_YEAR,
   LINE_SERIES,
+  NOVEMBER_PROFIT,
   QUARTER_CHANNELS,
   QUARTER_TOTAL,
   RATING_SERIES,
@@ -128,6 +136,21 @@ export function ReportsPage() {
             valueFormat={USD_COMPACT}
             locale="en-US"
             height={220}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.profit}>
+          <WaterfallChart
+            label="November, revenue to profit"
+            description="Each cost taken off in turn"
+            data={NOVEMBER_PROFIT}
+            index="line"
+            indexLabel="Line"
+            value="amount"
+            total="subtotal"
+            valueFormat={USD_COMPACT}
+            locale="en-US"
+            height={240}
           />
         </Card>
 
