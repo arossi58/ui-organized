@@ -136,3 +136,28 @@ export const CHECKOUT_FIELDS = [
   "Review",
   "Paid",
 ].map((stage, i) => ({ stage, people: Math.round(5_000 * 0.92 ** i) }));
+
+const cents = (v: number) => Math.round(v * 100) / 100;
+
+/** A share's daily prices over `days` trading days from 2 March 2026, weekends left out. */
+function tradingDays(days: number, start: number) {
+  const rows = [];
+  let close = start;
+  for (let d = 0, i = 0; i < days; d++) {
+    const day = new Date(2026, 2, 2 + d);
+    if (day.getDay() === 0 || day.getDay() === 6) continue;
+    const open = cents(close + Math.sin(i * 2.1) * 0.9);
+    close = cents(open + Math.sin(i * 1.3 + 0.6) * 3.4 + 0.4);
+    const high = cents(Math.max(open, close) + 0.5 + Math.abs(Math.cos(i * 1.7)) * 1.5);
+    const low = cents(Math.min(open, close) - 0.4 - Math.abs(Math.sin(i * 2.3)) * 1.4);
+    rows.push({ day, open, high, low, close });
+    i++;
+  }
+  return rows;
+}
+
+/** Two weeks of a share's daily prices. */
+export const PRICES = tradingDays(10, 182.4);
+
+/** A year of them: 250 trading days. */
+export const PRICES_YEAR = tradingDays(250, 182.4);

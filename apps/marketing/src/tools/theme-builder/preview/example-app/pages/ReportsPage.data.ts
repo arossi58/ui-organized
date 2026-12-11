@@ -191,3 +191,23 @@ export const NOVEMBER_PROFIT = [
   { line: "Overheads", amount: -lastCosts.overheads },
   { line: "Operating profit", subtotal: true },
 ];
+
+/**
+ * What Mossway pays its supplier for a tonne of peat-free compost, month by
+ * month: each month's first and last price, and the highest and lowest
+ * between. Spring's demand drives it up; the autumn glut brings it back.
+ */
+export const COMPOST_PRICE = [
+  { month: "Dec", open: 186, high: 191, low: 182, close: 189 },
+  { month: "Jan", open: 189, high: 197, low: 187, close: 195 },
+  { month: "Feb", open: 195, high: 208, low: 193, close: 206 },
+  { month: "Mar", open: 206, high: 224, low: 204, close: 221 },
+  { month: "Apr", open: 221, high: 236, low: 217, close: 229 },
+  { month: "May", open: 229, high: 233, low: 214, close: 218 },
+  { month: "Jun", open: 218, high: 222, low: 207, close: 211 },
+  { month: "Jul", open: 211, high: 216, low: 203, close: 213 },
+  { month: "Aug", open: 213, high: 215, low: 198, close: 201 },
+  { month: "Sep", open: 201, high: 204, low: 189, close: 192 },
+  { month: "Oct", open: 192, high: 199, low: 186, close: 197 },
+  { month: "Nov", open: 197, high: 202, low: 190, close: 194 },
+];

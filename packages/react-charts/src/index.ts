@@ -5,6 +5,10 @@ import "@ui-organized/charts-core/styles";
 export { LineChart, type LineChartProps } from "./components/LineChart/index.js";
 export { AreaChart, type AreaChartProps } from "./components/AreaChart/index.js";
 export { BarChart, type BarChartProps } from "./components/BarChart/index.js";
+export {
+  CandlestickChart,
+  type CandlestickChartProps,
+} from "./components/CandlestickChart/index.js";
 export { ComposedChart, type ComposedChartProps } from "./components/ComposedChart/index.js";
 export { DonutChart, type DonutChartProps } from "./components/DonutChart/index.js";
 export { DotChart, type DotChartProps } from "./components/DotChart/index.js";
@@ -16,6 +20,7 @@ export {
 export { ScatterChart, type ScatterChartProps } from "./components/ScatterChart/index.js";
 export { Sparkline, type SparklineProps } from "./components/Sparkline/index.js";
 export type {
+  ChartCandlestickKind,
   ChartColor,
   ChartComposedMark,
   ChartComposedSeries,

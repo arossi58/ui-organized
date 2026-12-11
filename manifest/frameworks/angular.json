@@ -1,7 +1,234 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-11T22:09:36.316Z",
+  "generatedAt": "2026-12-11T22:57:53.949Z",
   "components": [
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioCandlestickChart",
+      "codeName": "UioCandlestickChart",
+      "codePath": "packages/angular-charts/src/lib/candlestick-chart.ts",
+      "framework": "angular",
+      "importStatement": "import { UioCandlestickChart } from '@ui-organized/angular-charts';",
+      "selector": "figure[uioCandlestickChart]",
+      "reactName": "CandlestickChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true"
+        },
+        {
+          "name": "close",
+          "type": "string",
+          "required": false,
+          "description": "The field holding its last."
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call its last."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per period (a day, a week), in order."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "[]"
+        },
+        {
+          "name": "defaultView",
+          "type": "\"chart\" | \"table\"",
+          "required": false,
+          "defaultValue": "chart"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "downLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call one that closed below."
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "defaultValue": "CHART_HEIGHT"
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Two-way: bind with [(hiddenSeries)]."
+        },
+        {
+          "name": "high",
+          "type": "string",
+          "required": false,
+          "description": "The field holding its highest."
+        },
+        {
+          "name": "highLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call its highest."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each period."
+        },
+        {
+          "name": "indexFormat",
+          "type": "NumberFormatOptions | DateTimeFormatOptions | (value: unknown) => string",
+          "required": false
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.keyboardHint",
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "false | true | \"auto\"",
+          "required": false,
+          "defaultValue": "auto"
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.legendLabel"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "low",
+          "type": "string",
+          "required": false,
+          "description": "The field holding its lowest."
+        },
+        {
+          "name": "lowLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call its lowest."
+        },
+        {
+          "name": "open",
+          "type": "string",
+          "required": false,
+          "description": "The field holding each period's first value."
+        },
+        {
+          "name": "openLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table and the readout call a period's first value."
+        },
+        {
+          "name": "references",
+          "type": "readonly ChartReference[]",
+          "required": false,
+          "description": "Lines and bands to read the prices against: a target, a range."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true"
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.tableToggleLabel"
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "upLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the legend and the readout call a candle that closed at or above its open."
+        },
+        {
+          "name": "valueFormat",
+          "type": "NumberFormatOptions | (value: number) => string",
+          "required": false
+        },
+        {
+          "name": "view",
+          "type": "\"chart\" | \"table\"",
+          "required": false,
+          "description": "Two-way: bind with [(view)]."
+        },
+        {
+          "name": "yDomain",
+          "type": "[number | undefined, number | undefined]",
+          "required": false,
+          "description": "Fix either end of the value axis."
+        }
+      ],
+      "usageSnippet": "<!-- figure[uioCandlestickChart] -->",
+      "propSignatureHash": "sha256:874086e6305f25d3",
+      "lastSyncedAt": "2026-12-11T22:57:53.949Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ChartDatum": "Record<string, unknown>",
+        "ChartReference": "ChartReferenceLine | ChartReferenceBand",
+        "ChartReferenceLine": "{ label: string; axis?: \"value\" | \"index\"; value: string | number | Date }",
+        "ChartReferenceBand": "{ label: string; axis?: \"value\" | \"index\"; from: string | number | Date; to: string | number | Date }"
+      }
+    },
     {
       "figmaComponentKey": "",
       "figmaComponentName": "UioChartEmpty",

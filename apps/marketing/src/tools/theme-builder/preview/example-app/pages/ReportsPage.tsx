@@ -2,6 +2,7 @@ import { Button, Card, PageHeader, useToastManager } from "@ui-organized/react";
 import {
   AreaChart,
   BarChart,
+  CandlestickChart,
   DonutChart,
   DotChart,
   LineChart,
@@ -13,6 +14,7 @@ import {
   BEST_SELLER_RATINGS,
   CHANNEL_MIX,
   CHANNEL_SERIES,
+  COMPOST_PRICE,
   COSTS,
   COST_SERIES,
   FORECAST,
@@ -149,6 +151,21 @@ export function ReportsPage() {
             value="amount"
             total="subtotal"
             valueFormat={USD_COMPACT}
+            locale="en-US"
+            height={240}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.compost}>
+          <CandlestickChart
+            label="Compost buying price"
+            description="Peat-free, per tonne, by month: where each month opened, closed and ranged"
+            data={COMPOST_PRICE}
+            index="month"
+            indexLabel="Month"
+            upLabel="Rose"
+            downLabel="Fell"
+            valueFormat={USD_WHOLE}
             locale="en-US"
             height={240}
           />

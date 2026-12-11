@@ -1,15 +1,15 @@
 # Charts
 
-Line, area, bar, donut, scatter, dot, composed, waterfall and funnel charts and a sparkline, drawn by
+Line, area, bar, donut, scatter, dot, composed, waterfall, funnel and candlestick charts and a sparkline, drawn by
 [Unovis](https://unovis.dev) 1.8.1, in one core and one adapter per library:
 
 | Package                        | What it holds                                                                                                                                                                     |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@ui-organized/charts-core`    | The one Unovis mount every adapter shares, the series and colour model, formatters, the table-view and legend models, the hover readout, and the entire stylesheet. No framework. |
-| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`, `WaterfallChart`, `FunnelChart`, `Sparkline`.                                    |
-| `@ui-organized/svelte-charts`  | The same ten, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                     |
-| `@ui-organized/vue-charts`     | The same ten, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                    |
-| `@ui-organized/angular-charts` | The same ten, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                              |
+| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`, `WaterfallChart`, `FunnelChart`, `CandlestickChart`, `Sparkline`.                |
+| `@ui-organized/svelte-charts`  | The same eleven, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                  |
+| `@ui-organized/vue-charts`     | The same eleven, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                 |
+| `@ui-organized/angular-charts` | The same eleven, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                           |
 
 All of them are in the 6.x lockstep (RELEASING.md).
 
@@ -704,6 +704,40 @@ order people pass through them, and `value` holds how many reached it.
 - **The table** lists each stage's value, conversion and overall share, under
   `valueLabel`, `conversionLabel` ("Conversion") and `overallLabel`
   ("Overall").
+
+### Candlestick charts
+
+`CandlestickChart` shows how a price moved in each period: a share, a currency
+or a commodity, by day, week or month. Each row of `data` is a period, in
+order, holding its `open`, `high`, `low` and `close` (fields of those names
+unless the props name others).
+
+- **The marks are ours: `Candles` (`src/custom/candles.ts`), an
+  `XYComponentCore`**, built as `WaterfallSteps` is.
+  - Each candle is a body from the open to the close and a wick from the low
+    to the high, which stops at the body's edges so a hollow body stays empty.
+    An unchanged period (a doji) draws as a line a stroke thick.
+  - Candles sit evenly in the data's order, so a market's closed days leave
+    no gaps, and a row missing any of its four values has no candle but keeps
+    its place.
+  - A body takes 60% of its room, at most 16px. Narrower than 5px it has no
+    room inside its outline, so a rise is filled too: colour, the readout and
+    the table still say which.
+- **Rises are hollow, falls filled,** in palette slots 1 and 2: a polarity in
+  the palette's first pair, never the status colours, with hollow against
+  filled saying the same without colour. The legend keys them `Up` and `Down`
+  (`upLabel`, `downLabel`) with matching keys, an outlined square and a filled
+  one, and hides either.
+- **The value axis starts where the prices do,** not at 0: prices are read
+  against each other. Whole ticks drop a currency's cents ("$190"), and the
+  readout and the table keep them. The index axis names every period while
+  eight fit, then every 2nd, 5th, 10th… period.
+- **The pointer reads the candle in its column**, anywhere along it, and the
+  others step back to 35%. The readout gives the kind with the period's change,
+  then its four prices. A click pins it, and the keyboard steps through the
+  candles in table order.
+- **The table** lists every period's four prices, whatever the legend hides;
+  a period missing any is a row of dashes.
 
 ### Statistics
 

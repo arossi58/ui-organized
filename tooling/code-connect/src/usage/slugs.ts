@@ -27,6 +27,7 @@ export const COMPONENT_SLUGS = [
   "button",
   "calendar",
   "call-to-action",
+  "candlestick-chart",
   "card",
   "carousel",
   "checkbox",

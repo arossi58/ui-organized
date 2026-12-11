@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-11T21:59:01.478Z",
+  "generatedAt": "2026-12-11T22:57:53.949Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -330,6 +330,220 @@
       "usageSnippet": "<BarChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</BarChart>",
       "propSignatureHash": "sha256:ceab12a461d10a5e",
       "lastSyncedAt": "2026-12-10T16:04:10.856Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "CandlestickChart",
+      "codeName": "CandlestickChart",
+      "codePath": "packages/vue-charts/src/components/CandlestickChart/CandlestickChart.vue",
+      "framework": "vue",
+      "importStatement": "import { CandlestickChart } from '@ui-organized/vue-charts';",
+      "reactName": "CandlestickChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "close",
+          "type": "string",
+          "required": false,
+          "description": "The field holding its last."
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call its last."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per period (a day, a week), in order."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly ChartCandlestickKind[]",
+          "required": false,
+          "defaultValue": "() => []"
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "downLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call one that closed below."
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false,
+          "description": "Gridlines across the value axis."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly ChartCandlestickKind[]",
+          "required": false,
+          "description": "Kinds of candle not drawn, `up` and `down`: `v-model:hidden-series`; the legend toggles them."
+        },
+        {
+          "name": "high",
+          "type": "string",
+          "required": false,
+          "description": "The field holding its highest."
+        },
+        {
+          "name": "highLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call its highest."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each period."
+        },
+        {
+          "name": "indexFormat",
+          "type": "ChartIndexFormat",
+          "required": false,
+          "description": "How periods are written on the axis, in the table and in the readout."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "low",
+          "type": "string",
+          "required": false,
+          "description": "The field holding its lowest."
+        },
+        {
+          "name": "lowLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call its lowest."
+        },
+        {
+          "name": "open",
+          "type": "string",
+          "required": false,
+          "description": "The field holding each period's first value."
+        },
+        {
+          "name": "openLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table and the readout call a period's first value."
+        },
+        {
+          "name": "references",
+          "type": "readonly ChartReference[]",
+          "required": false,
+          "description": "Lines and bands to read the prices against: a target, a range."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "upLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the legend and the readout call a candle that closed at or above its open."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "yDomain",
+          "type": "[number | undefined, number | undefined]",
+          "required": false,
+          "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
+        }
+      ],
+      "usageSnippet": "<CandlestickChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\">…</CandlestickChart>",
+      "propSignatureHash": "sha256:954b269bbd893a7b",
+      "lastSyncedAt": "2026-12-11T22:57:53.949Z",
       "status": "draft"
     },
     {

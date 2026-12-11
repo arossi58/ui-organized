@@ -77,6 +77,17 @@
   border-radius: 50%;
 }
 
+/* A hollow mark's key: its outline in the series colour, as a candlestick's
+   up candles are drawn. A hidden entry's outline is thinner and grey, and its
+   name is struck through (below). */
+.chart__key--hollow {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--chart-key-color);
+}
+
 /* An entry's baseline is its key's bottom edge, the key being its first item
    and having no text, so a square and a line put their names at different
    heights. Where a legend mixes them (a composed chart's bars and lines),

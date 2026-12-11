@@ -3,6 +3,7 @@ import { UioStat, UioStatChart } from "@ui-organized/angular";
 import {
   UioAreaChart,
   UioBarChart,
+  UioCandlestickChart,
   UioComposedChart,
   UioDonutChart,
   UioDotChart,
@@ -26,6 +27,7 @@ import {
     UioComposedChart,
     UioWaterfallChart,
     UioFunnelChart,
+    UioCandlestickChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -113,6 +115,13 @@ import {
         value="people"
         locale="en-US"
       ></figure>
+      <figure
+        uioCandlestickChart
+        label="Share price in June"
+        [data]="prices"
+        index="day"
+        locale="en-US"
+      ></figure>
       <div uioStat label="Revenue" value="$190K">
         <div uioStatChart>
           <div
@@ -177,6 +186,12 @@ export class AllCharts {
     { stage: "Visited", people: 1200 },
     { stage: "Signed up", people: 480 },
     { stage: "Paid", people: 96 },
+  ];
+  protected readonly prices = [
+    { day: "Jun 1", open: 182, high: 186, low: 181, close: 185 },
+    { day: "Jun 2", open: 185, high: 189, low: 184, close: 188 },
+    { day: "Jun 3", open: 188, high: 189, low: 183, close: 184 },
+    { day: "Jun 4", open: 184, high: 187, low: 182, close: 186 },
   ];
   protected readonly composedSeries = [
     { key: "revenue", label: "Revenue", type: "bar" },

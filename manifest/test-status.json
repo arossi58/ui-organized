@@ -738,6 +738,34 @@
         ]
       }
     },
+    "candlestick-chart": {
+      "name": "Candlestick Chart",
+      "category": "Charts",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
     "card": {
       "name": "Card",
       "category": "Layout",

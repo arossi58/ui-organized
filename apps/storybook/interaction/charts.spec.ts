@@ -33,6 +33,9 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  * - A funnel reads the stage in the pointer's row, wherever along it, steps
  *   through the stages with both shares, and keeps every value and share
  *   clear of the bars.
+ * - A candlestick reads the candle in the pointer's column, wherever along
+ *   it; a rise is hollow and a fall filled; each wick runs through its body's
+ *   middle from the high to the low; and a dense year names only some weeks.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -1469,5 +1472,157 @@ storyTest(
     for (const m of middles) expect(m).toBeCloseTo(middles[0]!, 0);
     const lefts = bars.map((b) => b.x);
     expect(lefts).toEqual([...lefts].sort((a, b) => a - b));
+  },
+);
+
+const CANDLES = ".chart__plot .chart__candle";
+
+/** Each candle's body and wick, in the plot's own coordinates. */
+const candleShapes = (page: Page) =>
+  page.locator(CANDLES).evaluateAll((groups) =>
+    groups.map((g) => {
+      const body = g.querySelector(".chart__candle-body")!;
+      const n = (name: string) => Number(body.getAttribute(name));
+      const wick = (g.querySelector(".chart__candle-wick") as SVGPathElement).getBBox();
+      return {
+        kind: g.getAttribute("unovis-series-key"),
+        fill: getComputedStyle(body).fill,
+        stroke: getComputedStyle(body).stroke,
+        x: n("x"),
+        y: n("y"),
+        width: n("width"),
+        height: n("height"),
+        wick: { x: wick.x + wick.width / 2, top: wick.y, bottom: wick.y + wick.height },
+      };
+    }),
+  );
+
+storyTest(
+  "components-charts-candlestick-chart--default",
+  "reads the candle in the pointer's column, wherever along it, sets back the others, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(CANDLES)).toHaveCount(22);
+    // Over Mar 5's column, at the plot's top, well clear of its candle.
+    const box = (await plot(page).boundingBox())!;
+    const candle = (await page.locator(CANDLES).nth(3).boundingBox())!;
+    const above = { x: candle.x + candle.width / 2, y: box.y + 8 };
+    await page.mouse.move(above.x, above.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Mar 5");
+    await expect(readout).toContainText("Down");
+    await expect(readout).toContainText("-$2.92");
+    await expect(readout).toContainText("$188.56");
+    await expect(page.locator(`${CANDLES}.chart__mark--active`)).toHaveCount(1);
+    const opacities = await page
+      .locator(CANDLES)
+      .evaluateAll((groups) => groups.map((g) => getComputedStyle(g).opacity));
+    expect(opacities.filter((o) => o === "1")).toHaveLength(1);
+    expect(opacities[3]).toBe("1");
+
+    await page.mouse.click(above.x, above.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height + 60);
+    await expect(readout).toContainText("Mar 5");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-candlestick-chart--default",
+  "steps through the days with each one's change and its four prices",
+  async (page) => {
+    await expect(page.locator(CANDLES)).toHaveCount(22);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText(
+      "Mar 2. Up: +$2.32, Open: $182.40, High: $186.72, Low: $182.00, Close: $184.72",
+    );
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText(
+      "Mar 3. Up: +$3.62, Open: $185.50, High: $189.81, Low: $184.06, Close: $189.12",
+    );
+    await page.keyboard.press("End");
+    await expect(live).toHaveText(
+      "Mar 31. Up: +$1.64, Open: $195.16, High: $197.92, Low: $193.47, Close: $196.80",
+    );
+  },
+);
+
+storyTest(
+  "components-charts-candlestick-chart--default",
+  "draws a rise hollow and a fall filled, each wick through its body's middle from the high to the low",
+  async (page) => {
+    await expect(page.locator(CANDLES)).toHaveCount(22);
+    // Settled: the last candle has faded in.
+    await expect
+      .poll(() => page.locator(CANDLES).last().evaluate((g) => getComputedStyle(g).opacity))
+      .toBe("1");
+    const candles = await candleShapes(page);
+    const up = candles.filter((c) => c.kind === "key:up");
+    const down = candles.filter((c) => c.kind === "key:down");
+    expect(up).toHaveLength(13);
+    expect(down).toHaveLength(9);
+    for (const c of up) {
+      expect(c.fill).toBe("rgba(0, 0, 0, 0)");
+      expect(c.stroke).not.toBe("none");
+    }
+    for (const c of down) expect(c.fill).not.toBe("rgba(0, 0, 0, 0)");
+    // A hollow body's outline is inside its box: both kinds take the same room.
+    const outer = (c: (typeof candles)[number]) =>
+      c.kind === "key:up" ? c.width + 1.5 : c.width;
+    for (const c of candles) expect(outer(c)).toBeCloseTo(outer(candles[0]!), 1);
+    for (const c of candles) {
+      expect(c.wick.x).toBeCloseTo(c.x + c.width / 2, 0);
+      expect(c.wick.top).toBeLessThanOrEqual(c.y + 0.5);
+      expect(c.wick.bottom).toBeGreaterThanOrEqual(c.y + c.height - 0.5);
+    }
+    // Evenly spaced in the data's order: weekends leave no gaps.
+    const centres = candles.map((c) => c.wick.x);
+    const step = centres[1]! - centres[0]!;
+    for (let i = 1; i < centres.length; i++) {
+      expect(centres[i]! - centres[i - 1]!).toBeCloseTo(step, 0);
+    }
+    // The month's highest high, Mar 31's, is the highest wick's top.
+    const top = Math.min(...candles.map((c) => c.wick.top));
+    expect(candles.at(-1)!.wick.top).toBeCloseTo(top, 0);
+  },
+);
+
+storyTest(
+  "components-charts-candlestick-chart--default",
+  "hides the falls from the legend and keeps every rise where it was",
+  async (page) => {
+    await expect(page.locator(CANDLES)).toHaveCount(22);
+    const before = await candleShapes(page);
+    await page.locator('.chart__legend-item[data-series="down"]').click();
+    await expect(page.locator(CANDLES)).toHaveCount(13);
+    const after = await candleShapes(page);
+    const rises = before.filter((c) => c.kind === "key:up");
+    expect(after.map((c) => c.x)).toEqual(rises.map((c) => c.x));
+    await expect(page.locator('.chart__legend-item[data-series="up"]')).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    // The table, there for a screen reader whatever the view, still lists every day.
+    await expect(page.locator(".chart__table tbody tr")).toHaveCount(22);
+  },
+);
+
+storyTest(
+  "components-charts-candlestick-chart--weekly",
+  "names only every tenth week on a year of candles, and draws and lists the offer price",
+  async (page) => {
+    await expect(page.locator(CANDLES)).toHaveCount(52);
+    const ticks = await page
+      .locator('.chart__plot g[class*="-axis"]')
+      .first()
+      .locator(".tick text")
+      .allTextContents();
+    expect(ticks).toEqual(["Jan 6", "Mar 17", "May 26", "Aug 4", "Oct 13", "Dec 22"]);
+    await expect(page.locator(".chart__reference")).toContainText("Offer price");
+    await expect(page.locator(".chart__table tfoot")).toContainText("Offer price");
   },
 );

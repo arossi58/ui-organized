@@ -57,6 +57,7 @@ import { DescriptionListFixture } from "./description-list.fixture.js";
 import { StatFixture } from "./stat.fixture.js";
 import { AreaChartFixture } from "./area-chart.fixture.js";
 import { BarChartFixture } from "./bar-chart.fixture.js";
+import { CandlestickChartFixture } from "./candlestick-chart.fixture.js";
 import { DonutChartFixture } from "./donut-chart.fixture.js";
 import { ComposedChartFixture } from "./composed-chart.fixture.js";
 import { DotChartFixture } from "./dot-chart.fixture.js";
@@ -189,6 +190,7 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   ScatterChart: ScatterChartFixture,
   WaterfallChart: WaterfallChartFixture,
   FunnelChart: FunnelChartFixture,
+  CandlestickChart: CandlestickChartFixture,
   Sparkline: SparklineFixture,
   Item: ItemFixture,
   ItemGroup: ItemGroupFixture,

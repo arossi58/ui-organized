@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Stat } from "@ui-organized/svelte";
-  import { AreaChart, BarChart, ComposedChart, DonutChart, DotChart, FunnelChart, LineChart, ScatterChart, Sparkline, WaterfallChart } from "@ui-organized/svelte-charts";
+  import { AreaChart, BarChart, CandlestickChart, ComposedChart, DonutChart, DotChart, FunnelChart, LineChart, ScatterChart, Sparkline, WaterfallChart } from "@ui-organized/svelte-charts";
 
   const MONTHS = [
     { month: "Jan", revenue: 120, costs: 80, refunds: 9 },
@@ -52,6 +52,12 @@
     { stage: "Signed up", people: 480 },
     { stage: "Paid", people: 96 },
   ];
+  const PRICES = [
+    { day: "Jun 1", open: 182, high: 186, low: 181, close: 185 },
+    { day: "Jun 2", open: 185, high: 189, low: 184, close: 188 },
+    { day: "Jun 3", open: 188, high: 189, low: 183, close: 184 },
+    { day: "Jun 4", open: 184, high: 187, low: 182, close: 186 },
+  ];
   const COMPOSED_SERIES = [
     { key: "revenue", label: "Revenue", type: "bar" },
     { key: "costs", label: "Costs", type: "line" },
@@ -73,5 +79,6 @@
   <ComposedChart label="Revenue, costs and refunds" data={MONTHS} index="month" series={COMPOSED_SERIES} locale="en-US" />
   <WaterfallChart label="Profit in June" data={STEPS} index="line" value="amount" total="total" locale="en-US" />
   <FunnelChart label="Sign-ups in June" data={STAGES} index="stage" value="people" locale="en-US" />
+  <CandlestickChart label="Share price in June" data={PRICES} index="day" locale="en-US" />
   <Stat label="Revenue" value="$190K" chart={spark} />
 </main>

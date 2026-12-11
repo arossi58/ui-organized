@@ -16,6 +16,7 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { installChartTestDom } from "@ui-organized/charts-core/testing";
 import {
   UioBarChart,
+  UioCandlestickChart,
   UioDonutChart,
   UioComposedChart,
   UioDotChart,
@@ -56,6 +57,7 @@ const CHANNELS = [
     UioSparkline,
     UioWaterfallChart,
     UioFunnelChart,
+    UioCandlestickChart,
   ],
   template: `
     <figure
@@ -135,6 +137,14 @@ const CHANNELS = [
       valueLabel="People"
       locale="en-US"
     ></figure>
+    <figure
+      uioCandlestickChart
+      id="candlestick"
+      label="Share price"
+      [data]="prices"
+      index="day"
+      locale="en-US"
+    ></figure>
     <div uioSparkline label="Revenue" [data]="data" value="revenue" locale="en-US"></div>
   `,
 })
@@ -155,6 +165,11 @@ class Host {
     { stage: "Visited", people: 2_000 },
     { stage: "Signed up", people: 500 },
     { stage: "Paid", people: 100 },
+  ];
+  prices = [
+    { day: "Mar 2", open: 100, high: 104, low: 99, close: 103 },
+    { day: "Mar 3", open: 103, high: 105, low: 97, close: 98 },
+    { day: "Mar 4", open: 98, high: null, low: 96, close: 99 },
   ];
   hidden = signal<readonly string[] | undefined>(undefined);
   view = signal<"chart" | "table" | undefined>(undefined);
@@ -219,6 +234,15 @@ describe("angular charts", () => {
     expect(
       [...root.querySelectorAll("#funnel .chart__table tbody td")].map((td) => td.textContent),
     ).toEqual(["2,000", "–", "100%", "500", "25%", "25%", "100", "20%", "5%"]);
+    expect(root.querySelectorAll("#candlestick .chart__candle")).toHaveLength(2);
+    expect(
+      [...root.querySelectorAll("#candlestick .chart__legend-item .chart__key")].map(
+        (k) => k.className,
+      ),
+    ).toEqual(["chart__key chart__key--hollow", "chart__key chart__key--rect"]);
+    expect(
+      [...root.querySelectorAll("#candlestick .chart__table tbody td")].map((td) => td.textContent),
+    ).toEqual(["100", "104", "99", "103", "103", "105", "97", "98", "–", "–", "–", "–"]);
     expect(root.querySelector(".sparkline")!.getAttribute("aria-label")).toBe(
       "Revenue, rising from 1,200 to 1,310 over 3 points",
     );

@@ -1,5 +1,6 @@
 import type * as React from "react";
 import type {
+  ChartCandlestickKind,
   ChartColor,
   ChartComposedMark,
   ChartComposedSeries,
@@ -98,6 +99,7 @@ export interface XYChartProps extends ChartFrameProps {
 }
 
 export type {
+  ChartCandlestickKind,
   ChartColor,
   ChartComposedMark,
   ChartComposedSeries,

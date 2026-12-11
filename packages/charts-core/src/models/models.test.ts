@@ -5,6 +5,7 @@
  * these check what the models hold, once for all four.
  */
 import { describe, expect, it } from "vitest";
+import { candlestickChartModel, type CandlestickChartInput } from "./candlestick.js";
 import { composedChartModel, type ComposedChartInput } from "./composed.js";
 import { donutChartModel } from "./donut.js";
 import { dotChartModel, type DotChartInput } from "./dot.js";
@@ -405,5 +406,70 @@ describe("funnelChartModel", () => {
     ]);
     expect(keyed.nextHidden("people")).toBeNull();
     expect(funnelChartModel({ ...FUNNEL, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("candlestickChartModel", () => {
+  const CANDLESTICK: CandlestickChartInput = {
+    data: [
+      { day: "Mar 2", o: 100, h: 104, l: 99, c: 103 },
+      { day: "Mar 3", o: 103, h: 105, l: 97, c: 98 },
+      { day: "Mar 4", o: 98, h: null, l: 96, c: 99 },
+    ],
+    index: "day",
+    open: "o",
+    high: "h",
+    low: "l",
+    close: "c",
+    valueFormat: { style: "currency", currency: "USD", maximumFractionDigits: 0 },
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables each period's four values, and a dash for a period missing any", () => {
+    const model = candlestickChartModel({ ...CANDLESTICK, indexLabel: "Day" }, []);
+    expect(model.table.indexLabel).toBe("Day");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Open", "High", "Low", "Close"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Mar 2", "$100", "$104", "$99", "$103"],
+      ["Mar 3", "$103", "$105", "$97", "$98"],
+      ["Mar 4", "–", "–", "–", "–"],
+    ]);
+    expect(model.spec).toMatchObject({ open: "o", high: "h", low: "l", close: "c" });
+  });
+
+  it("keys up candles hollow and down ones filled, in the words given", () => {
+    const model = candlestickChartModel(CANDLESTICK, []);
+    expect(model.legendItems?.map((i) => [i.key, i.label, i.shape, i.colorVar])).toEqual([
+      ["up", "Up", "hollow", "var(--color-chart-1)"],
+      ["down", "Down", "rect", "var(--color-chart-2)"],
+    ]);
+    const named = candlestickChartModel(
+      { ...CANDLESTICK, upLabel: "Gain", downLabel: "Loss", openLabel: "First", closeLabel: "Last" },
+      [],
+    );
+    expect(named.legendItems?.map((i) => i.label)).toEqual(["Gain", "Loss"]);
+    expect(named.table.columns.map((c) => c.label)).toEqual(["First", "High", "Low", "Last"]);
+    expect(named.spec.labels).toEqual({
+      up: "Gain",
+      down: "Loss",
+      open: "First",
+      high: "High",
+      low: "Low",
+      close: "Last",
+    });
+    // Only rises: one kind, and no legend for it.
+    const rising = candlestickChartModel({ ...CANDLESTICK, data: CANDLESTICK.data.slice(0, 1) }, []);
+    expect(rising.legendItems).toBeNull();
+  });
+
+  it("hides a kind from the plot, never the last one shown, and keeps the table whole", () => {
+    const model = candlestickChartModel(CANDLESTICK, []);
+    expect(model.nextHidden("down")).toEqual(["down"]);
+    const one = candlestickChartModel(CANDLESTICK, ["down"]);
+    expect(one.nextHidden("up")).toBeNull();
+    expect(one.legendItems?.find((i) => i.key === "up")?.locked).toBe(true);
+    expect(one.table.rows).toHaveLength(3);
+    expect(candlestickChartModel({ ...CANDLESTICK, data: [] }, []).isEmpty).toBe(true);
   });
 });

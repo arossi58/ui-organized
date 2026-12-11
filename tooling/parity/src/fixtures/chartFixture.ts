@@ -105,6 +105,24 @@ export const SIGNUPS = [
   { stage: "Paid", people: 540 },
 ];
 
+/**
+ * A fortnight's prices as candles: rises, falls, an unchanged day and a day
+ * missing its high, which has no candle. Days are names: a candlestick spaces
+ * its candles evenly, whatever the index holds.
+ */
+export const PRICES = [
+  { day: "Mar 2", open: 182.4, high: 186.72, low: 182, close: 184.72 },
+  { day: "Mar 3", open: 185.5, high: 189.81, low: 184.06, close: 189.12 },
+  { day: "Mar 4", open: 188.34, high: 190.49, low: 186.55, close: 188.34 },
+  { day: "Mar 5", open: 188.56, high: 189.63, low: 184.43, close: 185.64 },
+  { day: "Mar 6", open: 186.41, high: null, low: 184.52, close: 185.23 },
+  { day: "Mar 9", open: 184.44, high: 188.72, low: 182.81, close: 187.32 },
+  { day: "Mar 10", open: 187.35, high: 192.23, low: 185.63, close: 190.66 },
+  { day: "Mar 11", open: 191.42, high: 193.1, low: 189.97, close: 190.9 },
+  { day: "Mar 12", open: 190.1, high: 191.37, low: 186.09, close: 187.1 },
+  { day: "Mar 13", open: 187.15, high: 189.03, low: 184.91, close: 186.66 },
+];
+
 /** The months as a composed chart: revenue in bars, costs as a line, refunds against a right axis. */
 export const COMPOSED_SERIES = [
   { key: "revenue", label: "Revenue", type: "bar" },

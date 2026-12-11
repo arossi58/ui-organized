@@ -3,6 +3,7 @@
 export { LineChart } from "./components/LineChart/index.js";
 export { AreaChart } from "./components/AreaChart/index.js";
 export { BarChart } from "./components/BarChart/index.js";
+export { CandlestickChart } from "./components/CandlestickChart/index.js";
 export { ComposedChart } from "./components/ComposedChart/index.js";
 export { DonutChart } from "./components/DonutChart/index.js";
 export { DotChart } from "./components/DotChart/index.js";
@@ -13,6 +14,8 @@ export { WaterfallChart } from "./components/WaterfallChart/index.js";
 export type {
   AreaChartProps,
   BarChartProps,
+  CandlestickChartProps,
+  ChartCandlestickKind,
   ChartColor,
   ChartComposedMark,
   ChartComposedSeries,

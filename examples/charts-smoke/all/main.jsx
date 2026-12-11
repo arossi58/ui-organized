@@ -6,6 +6,7 @@ import { Stat } from "@ui-organized/react";
 import {
   AreaChart,
   BarChart,
+  CandlestickChart,
   ComposedChart,
   DonutChart,
   DotChart,
@@ -55,6 +56,12 @@ const STAGES = [
   { stage: "Visited", people: 1200 },
   { stage: "Signed up", people: 480 },
   { stage: "Paid", people: 96 },
+];
+const PRICES = [
+  { day: "Jun 1", open: 182, high: 186, low: 181, close: 185 },
+  { day: "Jun 2", open: 185, high: 189, low: 184, close: 188 },
+  { day: "Jun 3", open: 188, high: 189, low: 183, close: 184 },
+  { day: "Jun 4", open: 184, high: 187, low: 182, close: 186 },
 ];
 const CHANNELS = [
   { channel: "Search", visits: 52 },
@@ -152,6 +159,7 @@ createRoot(document.getElementById("root")).render(
       value="people"
       locale="en-US"
     />
+    <CandlestickChart label="Share price in June" data={PRICES} index="day" locale="en-US" />
     <Stat
       label="Revenue"
       value="$190K"

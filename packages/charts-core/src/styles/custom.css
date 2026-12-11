@@ -185,3 +185,23 @@
 .chart__map-graticule {
   stroke-width: 0.5px;
 }
+
+/* ── Candlestick ───────────────────────────────────────────────────────── */
+
+/* A wick is a hairline from the low to the high, broken by the body. */
+.chart__candle-wick {
+  fill: none;
+  stroke-linecap: butt;
+}
+
+/* The candle a step from the keyboard or the pointer picked out keeps its
+   colour; the others step back. */
+.chart__plot:has(.chart__mark--active) .chart__candle:not(.chart__mark--active) {
+  opacity: 0.35;
+}
+
+/* A kind set back by the legend: a filled body by the generic fill rule and
+   its wick by the path rule (vis.css), a hollow body's outline here. */
+.chart__plot .chart__candle.chart__mark--muted .chart__candle-body {
+  stroke-opacity: 0.35;
+}

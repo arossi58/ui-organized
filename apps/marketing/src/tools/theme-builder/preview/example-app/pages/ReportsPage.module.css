@@ -33,6 +33,7 @@
 }
 
 .profit,
+.compost,
 .ratings {
   grid-column: span 6;
 }

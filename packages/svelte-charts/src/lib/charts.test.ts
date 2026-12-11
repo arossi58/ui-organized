@@ -5,6 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { installChartTestDom } from "@ui-organized/charts-core/testing";
 import {
   BarChart,
+  CandlestickChart,
   ComposedChart,
   DonutChart,
   DotChart,
@@ -176,6 +177,44 @@ describe("WaterfallChart", () => {
     el.querySelector<HTMLButtonElement>('.chart__legend-item[data-series="total"]')!.click();
     flushSync();
     expect(onHiddenSeriesChange).toHaveBeenCalledWith(["total"]);
+  });
+});
+
+describe("CandlestickChart", () => {
+  it("draws a candle per period, keys rises hollow and falls filled, and tables the four values", async () => {
+    const onHiddenSeriesChange = vi.fn();
+    const el = await render(CandlestickChart as never, {
+      label: "Share price",
+      data: [
+        { day: "Mar 2", open: 100, high: 104, low: 99, close: 103 },
+        { day: "Mar 3", open: 103, high: 105, low: 97, close: 98 },
+        { day: "Mar 4", open: 98, high: null, low: 96, close: 99 },
+      ],
+      index: "day",
+      locale: "en-US",
+      onHiddenSeriesChange,
+    });
+    expect(el.querySelector("figure")?.classList.contains("chart--candlestick")).toBe(true);
+    expect(el.querySelectorAll(".chart__candle")).toHaveLength(2);
+    const keys = [...el.querySelectorAll(".chart__legend-item")].map((b) => [
+      b.textContent?.trim(),
+      b.querySelector(".chart__key")?.className,
+    ]);
+    expect(keys).toEqual([
+      ["Up", "chart__key chart__key--hollow"],
+      ["Down", "chart__key chart__key--rect"],
+    ]);
+    const rows = [...el.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["Mar 2", "100", "104", "99", "103"],
+      ["Mar 3", "103", "105", "97", "98"],
+      ["Mar 4", "–", "–", "–", "–"],
+    ]);
+    el.querySelector<HTMLButtonElement>('.chart__legend-item[data-series="down"]')!.click();
+    flushSync();
+    expect(onHiddenSeriesChange).toHaveBeenCalledWith(["down"]);
   });
 });
 

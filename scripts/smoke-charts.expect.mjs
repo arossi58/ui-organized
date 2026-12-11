@@ -170,6 +170,22 @@ const FUNNEL = {
   ],
 };
 
+/** Four days of a share's price: a candle per day, rises hollow and falls filled. */
+const CANDLESTICK = {
+  label: "Share price in June",
+  checks: [
+    FOCUS,
+    { name: "its legend keys rises and falls", selector: ".chart__legend-item", count: 2 },
+    { name: "its table has a row per day", selector: ".chart__table tbody tr", count: 4 },
+    { name: "it drew a candle per day", selector: ".chart__plot .chart__candle", count: 4 },
+    {
+      name: "and a wick through each",
+      selector: ".chart__plot .chart__candle-wick",
+      count: 4,
+    },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -181,7 +197,7 @@ const SPARKLINE = {
 export const EXPECT = {
   core: { figures: [LINE, BAR, DONUT], images: [SPARKLINE] },
   all: {
-    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL],
+    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL, CANDLESTICK],
     images: [SPARKLINE],
   },
 };

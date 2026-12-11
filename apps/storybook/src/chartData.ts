@@ -274,3 +274,37 @@ export const HIRING = [
   { stage: "Offered", candidates: 14 },
   { stage: "Hired", candidates: 11 },
 ];
+
+const cents = (v: number) => Math.round(v * 100) / 100;
+
+/** A month of trading days, weekends left out: each day's open, high, low and close, in US dollars. */
+export const PRICES = (() => {
+  const days: Date[] = [];
+  for (let d = 2; d <= 31; d++) {
+    const day = new Date(2026, 2, d);
+    if (day.getDay() !== 0 && day.getDay() !== 6) days.push(day);
+  }
+  let close = 182.4;
+  return days.map((day, i) => {
+    const open = cents(close + Math.sin(i * 2.1) * 0.9);
+    close = cents(open + Math.sin(i * 1.3 + 0.6) * 3.4 + 0.4);
+    const high = cents(Math.max(open, close) + 0.5 + Math.abs(Math.cos(i * 1.7)) * 1.5);
+    const low = cents(Math.min(open, close) - 0.4 - Math.abs(Math.sin(i * 2.3)) * 1.4);
+    return { day, open, high, low, close };
+  });
+})();
+
+/** A year of weeks, each from its Monday: a share's open, high, low and close, in US dollars. */
+export const WEEKLY_PRICES = (() => {
+  let close = 64;
+  return Array.from({ length: 52 }, (_, i) => {
+    const open = cents(close + Math.sin(i * 1.9) * 1.2);
+    close = cents(open + Math.sin(i * 0.7 + 1) * 4.5 + 0.9);
+    const high = cents(Math.max(open, close) + 1 + Math.abs(Math.cos(i * 1.3)) * 2.5);
+    const low = cents(Math.min(open, close) - 0.8 - Math.abs(Math.sin(i * 2.1)) * 2.2);
+    return { week: new Date(2025, 0, 6 + i * 7), open, high, low, close };
+  });
+})();
+
+/** Prices to the cent. */
+export const PRICE = { style: "currency", currency: "USD" } as const;

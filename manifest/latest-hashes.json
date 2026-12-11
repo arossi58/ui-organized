@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T21:59:01.478Z",
+  "generatedAt": "2026-12-11T22:57:53.949Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -25,6 +25,7 @@
     "packages/react/src/components/Button/Button.types.ts::Button": "sha256:f004b79877fd0a17",
     "packages/react/src/components/Calendar/Calendar.types.ts::Calendar": "sha256:442a5b39c1f980ce",
     "packages/react-blocks/src/components/CallToAction/CallToAction.types.ts::CallToAction": "sha256:ac0fc4755cf9f945",
+    "packages/react-charts/src/components/CandlestickChart/CandlestickChart.types.ts::CandlestickChart": "sha256:92d5066f87e6120f",
     "packages/react/src/components/Card/Card.types.ts::Card": "sha256:520564c416c01667",
     "packages/react/src/components/Card/Card.types.ts::CardBody": "sha256:8e43c867ebd12f85",
     "packages/react/src/components/Card/Card.types.ts::CardFooter": "sha256:8e43c867ebd12f85",
@@ -1507,6 +1508,232 @@
         "type": "BlockWidth",
         "required": false,
         "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+      }
+    ],
+    "packages/react-charts/src/components/CandlestickChart/CandlestickChart.types.ts::CandlestickChart": [
+      {
+        "name": "captionVisible",
+        "type": "boolean",
+        "required": false,
+        "description": "Show the caption."
+      },
+      {
+        "name": "close",
+        "type": "string",
+        "required": false,
+        "description": "The field holding its last."
+      },
+      {
+        "name": "closeLabel",
+        "type": "string",
+        "required": false,
+        "description": "What they call its last."
+      },
+      {
+        "name": "data",
+        "type": "readonly ChartDatum[]",
+        "required": true,
+        "description": "One row per period (a day, a week), in order."
+      },
+      {
+        "name": "defaultHiddenSeries",
+        "type": "readonly ChartCandlestickKind[]",
+        "required": false
+      },
+      {
+        "name": "defaultView",
+        "type": "ChartView",
+        "required": false
+      },
+      {
+        "name": "description",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "A sentence under the label: the period, the unit, the takeaway."
+      },
+      {
+        "name": "downLabel",
+        "type": "string",
+        "required": false,
+        "description": "What they call one that closed below."
+      },
+      {
+        "name": "empty",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "Shown in the plot's place when `data` is empty."
+      },
+      {
+        "name": "grid",
+        "type": "boolean",
+        "required": false,
+        "description": "Gridlines across the value axis."
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "required": false,
+        "description": "Plot height in px."
+      },
+      {
+        "name": "hiddenSeries",
+        "type": "readonly ChartCandlestickKind[]",
+        "required": false,
+        "description": "Kinds of candle not drawn: `up`, `down`."
+      },
+      {
+        "name": "high",
+        "type": "string",
+        "required": false,
+        "description": "The field holding its highest."
+      },
+      {
+        "name": "highLabel",
+        "type": "string",
+        "required": false,
+        "description": "What they call its highest."
+      },
+      {
+        "name": "index",
+        "type": "string",
+        "required": true,
+        "description": "The field naming each period."
+      },
+      {
+        "name": "indexFormat",
+        "type": "ChartIndexFormat",
+        "required": false,
+        "description": "How periods are written on the axis, in the table and in the readout."
+      },
+      {
+        "name": "indexLabel",
+        "type": "string",
+        "required": false,
+        "description": "The table's first column header."
+      },
+      {
+        "name": "keyboard",
+        "type": "boolean",
+        "required": false,
+        "description": "Make the plot a tab stop whose readouts the keyboard steps through: the arrow keys move from one to the next, Home and End jump to the ends, Enter pins one and Escape clears it, and each step is announced."
+      },
+      {
+        "name": "keyboardHint",
+        "type": "string",
+        "required": false,
+        "description": "What a screen reader says the keys do when the plot takes focus."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "What the chart shows, as a short name (\"Revenue by month\")."
+      },
+      {
+        "name": "legend",
+        "type": "boolean | \"auto\"",
+        "required": false,
+        "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+      },
+      {
+        "name": "legendLabel",
+        "type": "string",
+        "required": false,
+        "description": "The legend's accessible name."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "description": "Shows a skeleton in the plot's place and marks the figure busy."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "description": "Locale for every number and date."
+      },
+      {
+        "name": "low",
+        "type": "string",
+        "required": false,
+        "description": "The field holding its lowest."
+      },
+      {
+        "name": "lowLabel",
+        "type": "string",
+        "required": false,
+        "description": "What they call its lowest."
+      },
+      {
+        "name": "onHiddenSeriesChange",
+        "type": "(hidden: ChartCandlestickKind[]) => void",
+        "required": false
+      },
+      {
+        "name": "onViewChange",
+        "type": "(view: ChartView) => void",
+        "required": false
+      },
+      {
+        "name": "open",
+        "type": "string",
+        "required": false,
+        "description": "The field holding each period's first value."
+      },
+      {
+        "name": "openLabel",
+        "type": "string",
+        "required": false,
+        "description": "What the table and the readout call a period's first value."
+      },
+      {
+        "name": "references",
+        "type": "readonly ChartReference[]",
+        "required": false,
+        "description": "Lines and bands to read the prices against: a target, a range."
+      },
+      {
+        "name": "tableToggle",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer the table toggle."
+      },
+      {
+        "name": "tableToggleLabel",
+        "type": "string",
+        "required": false,
+        "description": "The toggle's text."
+      },
+      {
+        "name": "tooltip",
+        "type": "boolean",
+        "required": false,
+        "description": "Hover readouts."
+      },
+      {
+        "name": "upLabel",
+        "type": "string",
+        "required": false,
+        "description": "What the legend and the readout call a candle that closed at or above its open."
+      },
+      {
+        "name": "valueFormat",
+        "type": "ChartValueFormat",
+        "required": false,
+        "description": "How values are written: Intl number options, or a function."
+      },
+      {
+        "name": "view",
+        "type": "ChartView",
+        "required": false,
+        "description": "`\"chart\"` draws the plot; `\"table\"` shows the same data as a table in its place."
+      },
+      {
+        "name": "yDomain",
+        "type": "[number | undefined, number | undefined]",
+        "required": false,
+        "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
       }
     ],
     "packages/react/src/components/Card/Card.types.ts::Card": [

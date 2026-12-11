@@ -105,6 +105,7 @@ export type ChartKind =
   | "line"
   | "area"
   | "bar"
+  | "candlestick"
   | "composed"
   | "donut"
   | "dot"
@@ -120,8 +121,11 @@ export type ChartKind =
  * and every adapter's frame takes it.
  */
 export type ChartFrameKind = Exclude<ChartKind, "sparkline">;
-/** A legend key's shape, mirroring the mark: a line, a square, or a dot for point marks. */
-export type ChartLegendShape = "line" | "rect" | "point";
+/**
+ * A legend key's shape, mirroring the mark: a line, a square, a dot for point
+ * marks, or an outlined square for a hollow mark (a candlestick's up candles).
+ */
+export type ChartLegendShape = "line" | "rect" | "point" | "hollow";
 export type ChartView = "chart" | "table";
 export type ChartCurve = "linear" | "monotone" | "step";
 /**
@@ -160,6 +164,8 @@ export type ChartOrientation = "vertical" | "horizontal";
 export type ChartDotVariant = "dot" | "lollipop" | "dumbbell";
 /** What a waterfall's step is: a change up or down, or a total from 0. */
 export type ChartWaterfallKind = "increase" | "decrease" | "total";
+/** What a candlestick's candle is: closed at or above its open, or below it. */
+export type ChartCandlestickKind = "up" | "down";
 /**
  * How a sparkline draws its values.
  *

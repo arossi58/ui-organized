@@ -1,6 +1,6 @@
 /*
  * The charts in Angular: `figure[uioLineChart]`, `figure[uioAreaChart]`,
- * `figure[uioBarChart]`, `figure[uioComposedChart]`, `figure[uioDonutChart]`,
+ * `figure[uioBarChart]`, `figure[uioCandlestickChart]`, `figure[uioComposedChart]`, `figure[uioDonutChart]`,
  * `figure[uioDotChart]`, `figure[uioScatterChart]`, `figure[uioWaterfallChart]`
  * and `div[uioSparkline]`, the same props and markup as
  * `@ui-organized/react-charts`. Add
@@ -9,6 +9,7 @@
  */
 export { UioChartEmpty } from "./lib/chart-base";
 export { UioAreaChart, UioBarChart, UioLineChart } from "./lib/xy-charts";
+export { UioCandlestickChart } from "./lib/candlestick-chart";
 export { UioComposedChart } from "./lib/composed-chart";
 export { UioDonutChart } from "./lib/donut-chart";
 export { UioDotChart } from "./lib/dot-chart";
