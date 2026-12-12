@@ -185,6 +185,28 @@ export type ChartDonutShape = "donut" | "pie";
 export type ChartDonutAngle = "full" | "half";
 
 /**
+ * What a map chart draws.
+ *
+ * - `choropleth`: each area of the shapes filled by its value, from the
+ *   sequential scale, or the diverging one when values run both sides of 0.
+ * - `bubble`: a circle at each place, its area in proportion to its value.
+ * - `routes`: a great-circle arc between two places, wider for a larger value.
+ * - `vectors`: an arrow at each place pointing its direction, longer for a
+ *   larger magnitude: wind, currents, migration.
+ */
+export type ChartMapVariant = "choropleth" | "bubble" | "routes" | "vectors";
+/**
+ * How a map lays the sphere flat.
+ *
+ * - `equalEarth`: the whole world, each area at its true size.
+ * - `mercator`: the world as web maps show it, fitted to the shapes.
+ * - `albersUsa`: the United States, Alaska and Hawaii inset.
+ * - `globe`: an orthographic globe the reader turns by dragging, by the
+ *   keyboard, or by stepping to a value on its far side.
+ */
+export type ChartMapProjection = "equalEarth" | "mercator" | "albersUsa" | "globe";
+
+/**
  * A sparkline's colour: a palette slot, or `"brand"` for the theme's brand
  * (`--color-chart-brand`, the brand step a primary button uses). Only a
  * sparkline takes the brand: it is one series on its own, so it can never sit

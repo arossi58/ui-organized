@@ -7,6 +7,7 @@ export { ComposedChart } from "./components/ComposedChart/index.js";
 export { DonutChart } from "./components/DonutChart/index.js";
 export { DotChart } from "./components/DotChart/index.js";
 export { FunnelChart } from "./components/FunnelChart/index.js";
+export { MapChart } from "./components/MapChart/index.js";
 export { ScatterChart } from "./components/ScatterChart/index.js";
 export { Sparkline } from "./components/Sparkline/index.js";
 export { WaterfallChart } from "./components/WaterfallChart/index.js";
@@ -23,9 +24,12 @@ export type {
   ChartDotVariant,
   ChartFrameProps,
   ChartIndexFormat,
+  ChartMapProjection,
+  ChartMapVariant,
   ChartReference,
   ChartSeries,
   ChartSeriesBand,
+  ChartTopology,
   ChartValueFormat,
   ChartView,
   ChartWaterfallKind,
@@ -33,6 +37,7 @@ export type {
   DotChartProps,
   FunnelChartProps,
   LineChartProps,
+  MapChartProps,
   ScatterChartProps,
   SparklineColor,
   SparklineProps,

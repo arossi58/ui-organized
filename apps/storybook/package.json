@@ -14,6 +14,7 @@
     "test:visual:docker": "node ../../scripts/quality/visual-docker.mjs"
   },
   "dependencies": {
+    "@ui-organized/charts-core": "workspace:*",
     "@ui-organized/react": "workspace:*",
     "@ui-organized/react-charts": "workspace:*",
     "@ui-organized/react-blocks": "workspace:*",

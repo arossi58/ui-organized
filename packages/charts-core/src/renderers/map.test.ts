@@ -195,13 +195,11 @@ describe("map", () => {
     chart.destroy();
   });
 
-  it("reads out the area under the pointer, through Unovis' Tooltip", async () => {
+  it("reads out the area under the pointer", async () => {
     const { plot } = stage();
     const chart = mountChart(plot, SPEC, mapRenderer);
     await settle();
-    areaOf(plot, "Beta").dispatchEvent(
-      new MouseEvent("mousemove", { bubbles: true, composed: true }),
-    );
+    areaOf(plot, "Beta").dispatchEvent(new PointerEvent("pointermove", { bubbles: true }));
     const readout = plot.querySelector(".chart-readout");
     expect(readout?.querySelector(".chart-readout__title")?.textContent).toBe("Beta");
     expect(readout?.textContent).toContain("Visits");
@@ -224,16 +222,83 @@ describe("map", () => {
     chart.destroy();
   });
 
-  it("turns a globe with `rotate`, drawing only its near side", async () => {
+  it("turns a globe to its `center`, drawing only its near side", async () => {
     const { plot } = stage();
-    const chart = mountChart(plot, { ...SPEC, projection: "orthographic" }, mapRenderer);
+    const chart = mountChart(plot, { ...SPEC, projection: "globe" }, mapRenderer);
     await settle();
     expect(areaOf(plot, "Alpha").getAttribute("d")).not.toBe("");
     expect(areaOf(plot, "Delta").getAttribute("d")).toBe("");
-    chart.update({ ...SPEC, projection: "orthographic", rotate: [-165, 0] });
+    chart.update({ ...SPEC, projection: "globe", center: [165, 0] });
     await settle();
     expect(areaOf(plot, "Alpha").getAttribute("d")).toBe("");
     expect(areaOf(plot, "Delta").getAttribute("d")).not.toBe("");
+    chart.destroy();
+  });
+
+  it("turns a globe to face each step, so a step on its far side is drawn", async () => {
+    const { plot, live, press } = stage();
+    const chart = mountChart(
+      plot,
+      { ...SPEC, projection: "globe", data: [...DATA, { region: "D", visits: 5 }] },
+      mapRenderer,
+    );
+    await settle();
+    expect(areaOf(plot, "Delta").getAttribute("d")).toBe("");
+    press("End");
+    expect(live.textContent).toBe("Delta. Visits: 5");
+    expect(areaOf(plot, "Delta").getAttribute("d")).not.toBe("");
+    expect(areaOf(plot, "Alpha").getAttribute("d")).toBe("");
+    chart.destroy();
+  });
+
+  it("turns a globe 15° for each Shift+arrow without stepping, and keeps it turned through an update", async () => {
+    const { plot, live, press } = stage();
+    const surface = plot.parentElement!.querySelector(".chart__focus")!;
+    const turn = (key: string) =>
+      surface.dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey: true, bubbles: true }));
+    const spec: MapChartSpec = { ...SPEC, projection: "globe" };
+    const chart = mountChart(plot, spec, mapRenderer);
+    await settle();
+    const before = areaOf(plot, "Alpha").getAttribute("d");
+    // Twelve turns east bring the far side, 180° away, to the front.
+    for (let i = 0; i < 12; i++) turn("ArrowRight");
+    expect(live.textContent).toBe("");
+    expect(areaOf(plot, "Alpha").getAttribute("d")).toBe("");
+    expect(areaOf(plot, "Delta").getAttribute("d")).not.toBe("");
+    // New data keeps the reader's turn; a new centre resets it.
+    chart.update({ ...spec, data: DATA.map((d) => ({ ...d, visits: d.visits + 1 })) });
+    await settle();
+    expect(areaOf(plot, "Delta").getAttribute("d")).not.toBe("");
+    chart.update({ ...spec, center: [0, 0] });
+    await settle();
+    expect(areaOf(plot, "Alpha").getAttribute("d")).toBe(before);
+    // A flat map takes Shift+arrows as plain arrows: a step.
+    chart.update({ ...SPEC, projection: "equalEarth" });
+    await settle();
+    turn("ArrowRight");
+    expect(live.textContent).toBe("Alpha. Visits: 10");
+    press("Escape");
+    chart.destroy();
+  });
+
+  it("colours values either side of 0 from the diverging scale, 0 at its middle", async () => {
+    const { plot } = stage();
+    const chart = mountChart(
+      plot,
+      {
+        ...SPEC,
+        data: [
+          { region: "A", visits: -20 },
+          { region: "B", visits: 0 },
+          { region: "C", visits: 10 },
+        ],
+      },
+      mapRenderer,
+    );
+    await settle();
+    expect(areaOf(plot, "Alpha").style.fill).toContain("--color-chart-div-1,");
+    expect(areaOf(plot, "Beta").style.fill).toContain("--color-chart-div-5,");
+    expect(areaOf(plot, "Gamma").style.fill).toContain("--color-chart-div-7,");
     chart.destroy();
   });
 
@@ -263,6 +328,116 @@ describe("map", () => {
     expect(plot.querySelector("svg")).not.toBe(first);
     expect(plot.querySelectorAll(`.${S.root}`)).toHaveLength(1);
     expect(areas(plot)).toHaveLength(4);
+    chart.destroy();
+  });
+});
+
+describe("map variants", () => {
+  const CITIES = [
+    { city: "Lagos", lon: 3.4, lat: 6.5, people: 16 },
+    { city: "Cairo", lon: 31.2, lat: 30, people: 4 },
+    { city: "Nowhere", lon: null, lat: 10, people: 9 },
+    { city: "Lima", lon: -77, lat: -12, people: 1 },
+  ];
+  const BUBBLES: MapChartSpec = {
+    ...SPEC,
+    variant: "bubble",
+    data: CITIES,
+    index: "city",
+    value: "people",
+    valueLabel: "People",
+  };
+  const bubbles = (plot: Element) => [...plot.querySelectorAll<SVGCircleElement>(`.${S.point}`)];
+
+  it("draws a bubble per placed row over the land, its area in proportion to its value", async () => {
+    const { plot } = stage();
+    const chart = mountChart(plot, BUBBLES, mapRenderer);
+    await settle();
+    // The shapes are land: drawn, never read.
+    expect(areas(plot).every((a) => a.classList.contains("chart__map-area--land"))).toBe(true);
+    const radii = bubbles(plot).map((c) => Number(c.getAttribute("r")));
+    // Largest first, so a small one is never under a large; a row with no
+    // place is left off.
+    expect(radii).toEqual([16, 8, 4]);
+    chart.destroy();
+  });
+
+  it("steps through the bubbles in the rows' order, skipping a row with no place", async () => {
+    const { plot, live, press } = stage();
+    const chart = mountChart(plot, BUBBLES, mapRenderer);
+    await settle();
+    press("ArrowRight");
+    expect(live.textContent).toBe("Lagos. People: 16");
+    press("ArrowRight");
+    press("ArrowRight");
+    expect(live.textContent).toBe("Lima. People: 1");
+    const active = plot.querySelector(".chart__mark--active");
+    expect(active?.classList.contains(S.point)).toBe(true);
+    chart.destroy();
+  });
+
+  const ROUTES: MapChartSpec = {
+    ...SPEC,
+    variant: "routes",
+    data: [
+      { from: "London", to: "New York", flights: 40 },
+      { from: "London", to: "Atlantis", flights: 99 },
+      { from: "New York", to: "Lima", flights: 10 },
+    ],
+    from: "from",
+    to: "to",
+    value: "flights",
+    valueLabel: "Flights",
+    places: { London: [-0.1, 51.5], "New York": [-74, 40.7], Lima: [-77, -12] },
+  };
+
+  it("draws a great-circle route between known places, and each place once", async () => {
+    const { plot, live, press } = stage();
+    const chart = mountChart(plot, ROUTES, mapRenderer);
+    await settle();
+    const routes = [...plot.querySelectorAll<SVGPathElement>(`.${S.route}`)];
+    expect(routes).toHaveLength(2);
+    // Resampled along the great circle, not a straight two-point line.
+    expect(points(routes[0]!.getAttribute("d")).length).toBeGreaterThan(2);
+    expect(routes[0]!.style.strokeWidth).toBe("6px");
+    expect(plot.querySelectorAll(`.${S.place}`)).toHaveLength(3);
+    press("End");
+    expect(live.textContent).toBe("New York → Lima. Flights: 10");
+    chart.destroy();
+  });
+
+  it("draws an arrow per row, pointing its bearing, and reads its direction", async () => {
+    const { plot, live, press } = stage();
+    const chart = mountChart(
+      plot,
+      {
+        ...SPEC,
+        projection: "mercator",
+        variant: "vectors",
+        data: [
+          { station: "East", lon: 5, lat: 5, bearing: 90, speed: 10 },
+          { station: "North", lon: -5, lat: -5, bearing: 0, speed: 5 },
+          { station: "Calm", lon: 0, lat: 0, bearing: null, speed: 0 },
+        ],
+        index: "station",
+        direction: "bearing",
+        value: "speed",
+        valueLabel: "Speed",
+      },
+      mapRenderer,
+    );
+    await settle();
+    const arrows = [...plot.querySelectorAll<SVGPathElement>(`.${S.vector}`)];
+    expect(arrows).toHaveLength(2);
+    const [tail, tip] = points(arrows[0]!.getAttribute("d"));
+    // East: along x, to the right, 24px long at the largest speed.
+    expect(tip![0] - tail![0]).toBeCloseTo(24, 0);
+    expect(tip![1]).toBeCloseTo(tail![1], 0);
+    const [north0, north1] = points(arrows[1]!.getAttribute("d"));
+    // North: up the screen, half as long.
+    expect(north1![1] - north0![1]).toBeCloseTo(-12, 0);
+    press("ArrowRight");
+    expect(live.textContent).toBe("East. Speed: 10, Direction: 90°");
     chart.destroy();
   });
 });

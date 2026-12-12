@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Stat } from "@ui-organized/svelte";
-  import { AreaChart, BarChart, ComposedChart, DonutChart, DotChart, FunnelChart, LineChart, ScatterChart, Sparkline, WaterfallChart } from "@ui-organized/svelte-charts";
+  import { AreaChart, BarChart, ComposedChart, DonutChart, DotChart, FunnelChart, LineChart, MapChart, ScatterChart, Sparkline, WaterfallChart } from "@ui-organized/svelte-charts";
+  import { worldCountries } from "@ui-organized/charts-core/maps";
 
   const MONTHS = [
     { month: "Jan", revenue: 120, costs: 80, refunds: 9 },
@@ -52,6 +53,12 @@
     { stage: "Signed up", people: 480 },
     { stage: "Paid", people: 96 },
   ];
+  /** Rows naming their countries as world-atlas does. */
+  const COUNTRIES = [
+    { country: "United States of America", visits: 120 },
+    { country: "France", visits: 80 },
+    { country: "Japan", visits: 40 },
+  ];
   const COMPOSED_SERIES = [
     { key: "revenue", label: "Revenue", type: "bar" },
     { key: "costs", label: "Costs", type: "line" },
@@ -73,5 +80,6 @@
   <ComposedChart label="Revenue, costs and refunds" data={MONTHS} index="month" series={COMPOSED_SERIES} locale="en-US" />
   <WaterfallChart label="Profit in June" data={STEPS} index="line" value="amount" total="total" locale="en-US" />
   <FunnelChart label="Sign-ups in June" data={STAGES} index="stage" value="people" locale="en-US" />
+  <MapChart label="Visits by country" topology={worldCountries} data={COUNTRIES} index="country" match="name" value="visits" locale="en-US" />
   <Stat label="Revenue" value="$190K" chart={spark} />
 </main>

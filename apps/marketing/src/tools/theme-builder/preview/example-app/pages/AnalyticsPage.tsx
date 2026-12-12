@@ -6,9 +6,11 @@ import {
   DonutChart,
   FunnelChart,
   LineChart,
+  MapChart,
   ScatterChart,
   Sparkline,
 } from "@ui-organized/react-charts";
+import { worldCountries } from "@ui-organized/charts-core/maps";
 import {
   BETA_SURVEY,
   CAMPAIGNS,
@@ -17,6 +19,7 @@ import {
   DEVICES,
   FIGURES,
   FORTNIGHT,
+  OWNERS_BY_COUNTRY,
   POD_RANKS,
   POD_SERIES,
   SOURCES,
@@ -29,7 +32,8 @@ import styles from "./AnalyticsPage.module.css";
 /**
  * Mossway's analytics: where shoppers come from and what they buy on, and how
  * gardeners use their Pods once they have them. Every chart here is one the
- * Overview's period would not suit: counts by day, shares, ranks and answers.
+ * Overview's period would not suit: counts by day, shares, ranks, answers and
+ * places.
  */
 
 const count = new Intl.NumberFormat("en-US");
@@ -205,6 +209,22 @@ export function AnalyticsPage() {
             overallLabel="Of all sessions"
             locale="en-US"
             height={280}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.owners}>
+          <MapChart
+            label="Pod owners by country"
+            description="Per 100,000 people, in the 19 countries Mossway ships to"
+            topology={worldCountries}
+            data={OWNERS_BY_COUNTRY}
+            index="country"
+            indexLabel="Country"
+            match="name"
+            value="owners"
+            valueLabel="Owners per 100,000"
+            locale="en-US"
+            height={320}
           />
         </Card>
       </div>

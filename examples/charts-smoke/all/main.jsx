@@ -11,10 +11,12 @@ import {
   DotChart,
   FunnelChart,
   LineChart,
+  MapChart,
   ScatterChart,
   Sparkline,
   WaterfallChart,
 } from "@ui-organized/react-charts";
+import { worldCountries } from "@ui-organized/charts-core/maps";
 import "@ui-organized/tokens/variables.css";
 import "@ui-organized/react/styles";
 import "@ui-organized/react-charts/styles";
@@ -55,6 +57,12 @@ const STAGES = [
   { stage: "Visited", people: 1200 },
   { stage: "Signed up", people: 480 },
   { stage: "Paid", people: 96 },
+];
+/** Rows naming their countries as world-atlas does. */
+const COUNTRIES = [
+  { country: "United States of America", visits: 120 },
+  { country: "France", visits: 80 },
+  { country: "Japan", visits: 40 },
 ];
 const CHANNELS = [
   { channel: "Search", visits: 52 },
@@ -150,6 +158,15 @@ createRoot(document.getElementById("root")).render(
       data={STAGES}
       index="stage"
       value="people"
+      locale="en-US"
+    />
+    <MapChart
+      label="Visits by country"
+      topology={worldCountries}
+      data={COUNTRIES}
+      index="country"
+      match="name"
+      value="visits"
       locale="en-US"
     />
     <Stat

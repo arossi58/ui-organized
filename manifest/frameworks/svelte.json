@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-11T21:59:01.478Z",
+  "generatedAt": "2026-12-11T23:16:55.335Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -1409,6 +1409,268 @@
       "usageSnippet": "<LineChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
       "propSignatureHash": "sha256:41485a9da0dcb06d",
       "lastSyncedAt": "2026-12-10T16:38:00.411Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "MapChart",
+      "codeName": "MapChart",
+      "codePath": "packages/svelte-charts/src/lib/components/MapChart/MapChart.svelte",
+      "framework": "svelte",
+      "importStatement": "import { MapChart } from '@ui-organized/svelte-charts';",
+      "reactName": "MapChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "center",
+          "type": "readonly [number, number]",
+          "required": false,
+          "description": "`[longitude, latitude]` to centre on."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per area, place or route."
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false,
+          "defaultValue": "chart"
+        },
+        {
+          "name": "description",
+          "type": "string | Snippet",
+          "required": false,
+          "description": "A sentence under the label: the period, the unit, the takeaway."
+        },
+        {
+          "name": "direction",
+          "type": "string",
+          "required": false,
+          "description": "The field holding where each arrow points, in degrees clockwise from north."
+        },
+        {
+          "name": "directionLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table and the readout call the direction."
+        },
+        {
+          "name": "empty",
+          "type": "Snippet",
+          "required": false,
+          "description": "Shown in the plot's place when `data` is empty."
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "required": false,
+          "description": "The fields naming each route's start and end, each a key of `places`."
+        },
+        {
+          "name": "fromLabel",
+          "type": "string",
+          "required": false,
+          "description": "Their columns' headers."
+        },
+        {
+          "name": "graticule",
+          "type": "boolean",
+          "required": false,
+          "description": "Lines of latitude and longitude every 10°, on a whole-world projection."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px.",
+          "defaultValue": "CHART_HEIGHT"
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": false,
+          "description": "The field naming each row: its area on a choropleth, its place on a bubble or vector map."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "lat",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "latLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false,
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "defaultValue": "auto"
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false,
+          "description": "The legend's accessible name."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Dims a drawn chart while it reloads; a first load shows a skeleton."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "lon",
+          "type": "string",
+          "required": false,
+          "description": "The fields holding a bubble's or an arrow's longitude and latitude."
+        },
+        {
+          "name": "lonLabel",
+          "type": "string",
+          "required": false,
+          "description": "Their columns' headers."
+        },
+        {
+          "name": "match",
+          "type": "string",
+          "required": false,
+          "description": "What a choropleth's `index` matches on each shape: its `id` (the default), or a property, such as `\"name\"`."
+        },
+        {
+          "name": "object",
+          "type": "string",
+          "required": false,
+          "description": "Which of the topology's objects to draw (`\"countries\"`, `\"land\"`, `\"states\"`)."
+        },
+        {
+          "name": "onViewChange",
+          "type": "(view: ChartView) => void",
+          "required": false
+        },
+        {
+          "name": "places",
+          "type": "Readonly<Record<string, readonly [number, number]>>",
+          "required": false,
+          "description": "Where each place a route names is, as `[longitude, latitude]`."
+        },
+        {
+          "name": "projection",
+          "type": "ChartMapProjection",
+          "required": false,
+          "description": "How the sphere is laid flat: `equalEarth` (the default), `mercator`, `albersUsa` for the United States, or `globe`, which the reader turns by dragging, by Shift and the arrow keys, or by stepping to a value."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer the table toggle."
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false,
+          "description": "The toggle's text."
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "toLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false,
+          "description": "Hover readouts."
+        },
+        {
+          "name": "topology",
+          "type": "ChartTopology",
+          "required": true,
+          "description": "The shapes, as TopoJSON: `worldCountries` or `usStates` from `@ui-organized/charts-core/maps`, or any topology of your own."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding each row's value: an area's colour, a bubble's size, a route's width, an arrow's length."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table and the readout call the value."
+        },
+        {
+          "name": "variant",
+          "type": "ChartMapVariant",
+          "required": false,
+          "description": "What the map draws."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false,
+          "description": "`\"chart\"` draws the plot; `\"table\"` shows the same data as a table.",
+          "defaultValue": "$bindable()"
+        }
+      ],
+      "usageSnippet": "<MapChart data={/* readonly ChartDatum[] */} label={/* string */} topology={/* ChartTopology */} value={/* string */} />",
+      "propSignatureHash": "sha256:d863bc4280e05003",
+      "lastSyncedAt": "2026-12-11T23:16:55.335Z",
       "status": "draft"
     },
     {

@@ -274,3 +274,125 @@ export const HIRING = [
   { stage: "Offered", candidates: 14 },
   { stage: "Hired", candidates: 11 },
 ];
+
+/**
+ * The share of trial teams that went on to pay, by country, for a
+ * choropleth. A rate, not a count, so a big country doesn't read as busy for
+ * its size alone. Countries by their names in world-atlas' `countries-110m`.
+ */
+export const TRIAL_CONVERSION = [
+  { country: "United States of America", rate: 0.34 },
+  { country: "Canada", rate: 0.31 },
+  { country: "Mexico", rate: 0.19 },
+  { country: "Brazil", rate: 0.22 },
+  { country: "Argentina", rate: 0.17 },
+  { country: "Chile", rate: 0.24 },
+  { country: "Colombia", rate: 0.18 },
+  { country: "United Kingdom", rate: 0.38 },
+  { country: "Ireland", rate: 0.36 },
+  { country: "France", rate: 0.29 },
+  { country: "Germany", rate: 0.41 },
+  { country: "Netherlands", rate: 0.44 },
+  { country: "Spain", rate: 0.23 },
+  { country: "Portugal", rate: 0.26 },
+  { country: "Italy", rate: 0.21 },
+  { country: "Switzerland", rate: 0.39 },
+  { country: "Sweden", rate: 0.46 },
+  { country: "Norway", rate: 0.42 },
+  { country: "Finland", rate: 0.4 },
+  { country: "Poland", rate: 0.27 },
+  { country: "Ukraine", rate: 0.2 },
+  { country: "Turkey", rate: 0.16 },
+  { country: "Israel", rate: 0.33 },
+  { country: "India", rate: 0.15 },
+  { country: "China", rate: 0.12 },
+  { country: "Japan", rate: 0.28 },
+  { country: "South Korea", rate: 0.3 },
+  { country: "Indonesia", rate: 0.14 },
+  { country: "Australia", rate: 0.35 },
+  { country: "New Zealand", rate: 0.37 },
+  { country: "South Africa", rate: 0.21 },
+  { country: "Nigeria", rate: 0.13 },
+  { country: "Kenya", rate: 0.18 },
+  { country: "Egypt", rate: 0.12 },
+];
+
+/** Teams on UI Organized in each city, for a bubble map: a count, sized by area. */
+export const TEAMS_BY_CITY = [
+  { city: "San Francisco", lon: -122.42, lat: 37.77, teams: 420 },
+  { city: "New York", lon: -74.01, lat: 40.71, teams: 380 },
+  { city: "Toronto", lon: -79.38, lat: 43.65, teams: 140 },
+  { city: "Austin", lon: -97.74, lat: 30.27, teams: 110 },
+  { city: "Mexico City", lon: -99.13, lat: 19.43, teams: 90 },
+  { city: "São Paulo", lon: -46.63, lat: -23.55, teams: 160 },
+  { city: "London", lon: -0.13, lat: 51.51, teams: 350 },
+  { city: "Paris", lon: 2.35, lat: 48.86, teams: 190 },
+  { city: "Amsterdam", lon: 4.9, lat: 52.37, teams: 120 },
+  { city: "Berlin", lon: 13.4, lat: 52.52, teams: 230 },
+  { city: "Stockholm", lon: 18.07, lat: 59.33, teams: 80 },
+  { city: "Lagos", lon: 3.38, lat: 6.52, teams: 60 },
+  { city: "Nairobi", lon: 36.82, lat: -1.29, teams: 35 },
+  { city: "Dubai", lon: 55.27, lat: 25.2, teams: 50 },
+  { city: "Bengaluru", lon: 77.59, lat: 12.97, teams: 300 },
+  { city: "Singapore", lon: 103.82, lat: 1.35, teams: 150 },
+  { city: "Seoul", lon: 126.98, lat: 37.57, teams: 130 },
+  { city: "Tokyo", lon: 139.69, lat: 35.69, teams: 210 },
+  { city: "Sydney", lon: 151.21, lat: -33.87, teams: 170 },
+];
+
+/** Where each of UI Organized's data regions is, as `[longitude, latitude]`. */
+export const DATA_REGIONS: Record<string, readonly [number, number]> = {
+  Oregon: [-120.5, 44],
+  Virginia: [-77.5, 38.9],
+  "São Paulo": [-46.63, -23.55],
+  Dublin: [-6.26, 53.35],
+  Frankfurt: [8.68, 50.11],
+  Mumbai: [72.88, 19.08],
+  Singapore: [103.82, 1.35],
+  Tokyo: [139.69, 35.69],
+  Sydney: [151.21, -33.87],
+};
+
+/** Data copied between those regions, GB a day, for a route map. */
+export const REPLICATION = [
+  { from: "Virginia", to: "Oregon", gb: 840 },
+  { from: "Virginia", to: "Dublin", gb: 620 },
+  { from: "Virginia", to: "São Paulo", gb: 210 },
+  { from: "Dublin", to: "Frankfurt", gb: 480 },
+  { from: "Frankfurt", to: "Mumbai", gb: 260 },
+  { from: "Frankfurt", to: "Singapore", gb: 190 },
+  { from: "Oregon", to: "Tokyo", gb: 350 },
+  { from: "Tokyo", to: "Singapore", gb: 310 },
+  { from: "Singapore", to: "Mumbai", gb: 170 },
+  { from: "Singapore", to: "Sydney", gb: 230 },
+];
+
+/**
+ * The prevailing surface winds, every 30° of longitude across seven belts of
+ * latitude, for a vector field: the trade winds, the westerlies and the polar
+ * easterlies, each arrow pointing where the wind blows to, in m/s. Smoothed
+ * from the textbook belts, not measured.
+ */
+const WIND_BELTS = [
+  { lat: 65, toward: 240, speed: 5 },
+  { lat: 45, toward: 70, speed: 9 },
+  { lat: 25, toward: 235, speed: 6 },
+  { lat: 5, toward: 255, speed: 3 },
+  { lat: -15, toward: 300, speed: 6 },
+  { lat: -35, toward: 95, speed: 8 },
+  { lat: -55, toward: 100, speed: 13 },
+];
+const degrees = (value: number, positive: string, negative: string) =>
+  `${Math.abs(value)}°${value < 0 ? negative : positive}`;
+export const WINDS = WIND_BELTS.flatMap(({ lat, toward, speed }) =>
+  Array.from({ length: 12 }, (_, i) => {
+    const lon = -165 + i * 30;
+    return {
+      place: `${degrees(lat, "N", "S")} ${degrees(lon, "E", "W")}`,
+      lon,
+      lat,
+      toward: Math.round(toward + 15 * Math.sin((lon * Math.PI) / 60 + lat / 20)),
+      speed: Math.round(speed * (1 + 0.2 * Math.cos((lon * Math.PI) / 90)) * 10) / 10,
+    };
+  }),
+);

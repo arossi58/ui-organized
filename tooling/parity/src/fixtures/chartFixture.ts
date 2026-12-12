@@ -111,3 +111,54 @@ export const COMPOSED_SERIES = [
   { key: "costs", label: "Costs", type: "line" },
   { key: "refunds", label: "Refunds", type: "line", axis: "secondary" },
 ];
+
+/** A box from (west, south) to (east, north), clockwise, as d3-geo reads an outer ring. */
+const box = (w: number, s: number, e: number, n: number) => [
+  [w, s],
+  [w, n],
+  [e, n],
+  [e, s],
+  [w, s],
+];
+
+/** Four regions as TopoJSON, small enough to compare whole: three near 0°, one on the far side. */
+export const MAP_TOPOLOGY = {
+  type: "Topology",
+  objects: {
+    regions: {
+      type: "GeometryCollection",
+      geometries: [
+        { type: "Polygon", id: "N", properties: { name: "North" }, arcs: [[0]] },
+        { type: "Polygon", id: "E", properties: { name: "East" }, arcs: [[1]] },
+        { type: "Polygon", id: "S", properties: { name: "South" }, arcs: [[2]] },
+        { type: "Polygon", id: "F", properties: { name: "Far" }, arcs: [[3]] },
+      ],
+    },
+  },
+  arcs: [box(-20, 10, 0, 30), box(0, 0, 25, 20), box(-25, -30, 5, 0), box(150, -10, 175, 15)],
+};
+
+/** A value per region, one region named by no shape. */
+export const REGION_VISITS = [
+  { region: "N", visits: 120 },
+  { region: "E", visits: 480 },
+  { region: "S", visits: 260 },
+  { region: "Nowhere", visits: 90 },
+];
+
+/** Places with a value, a bearing, and a name. */
+export const MAP_PLACES = [
+  { place: "Alpha", lon: -10, lat: 20, value: 40, toward: 45 },
+  { place: "Beta", lon: 12, lat: 8, value: 10, toward: 180 },
+  { place: "Gamma", lon: -12, lat: -15, value: 25, toward: 270 },
+];
+
+/** Where the routes' places are. */
+export const MAP_STOPS = { Alpha: [-10, 20], Beta: [12, 8], Gamma: [-12, -15] };
+
+/** Routes between those places. */
+export const MAP_ROUTES = [
+  { from: "Alpha", to: "Beta", trips: 30 },
+  { from: "Beta", to: "Gamma", trips: 12 },
+  { from: "Gamma", to: "Nowhere", trips: 5 },
+];

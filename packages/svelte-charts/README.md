@@ -2,7 +2,7 @@
 
 Svelte charts for the ui-organized design system: `LineChart`, `AreaChart`,
 `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`,
-`WaterfallChart`, `FunnelChart` and `Sparkline`, drawn by
+`WaterfallChart`, `FunnelChart`, `MapChart` and `Sparkline`, drawn by
 [Unovis](https://unovis.dev) through
 [`@ui-organized/charts-core`](../charts-core). The same components, props and
 markup as [`@ui-organized/react-charts`](../react-charts).
@@ -20,6 +20,10 @@ import "@ui-organized/tokens/variables.css";
 import "@ui-organized/svelte/styles.css";
 import "@ui-organized/svelte-charts/styles.css";
 ```
+
+A `MapChart` takes its shapes as TopoJSON in `topology`.
+`@ui-organized/charts-core/maps` has the world's countries and the US states;
+with pnpm, add `@ui-organized/charts-core` to your dependencies to import it.
 
 ## Use
 

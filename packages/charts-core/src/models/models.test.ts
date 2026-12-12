@@ -5,10 +5,12 @@
  * these check what the models hold, once for all four.
  */
 import { describe, expect, it } from "vitest";
+import { scaleLegend } from "../scales.js";
 import { composedChartModel, type ComposedChartInput } from "./composed.js";
 import { donutChartModel } from "./donut.js";
 import { dotChartModel, type DotChartInput } from "./dot.js";
 import { funnelChartModel, type FunnelChartInput } from "./funnel.js";
+import { mapChartModel, type MapChartInput } from "./map.js";
 import { scatterChartModel, type ScatterChartInput } from "./scatter.js";
 import { sparklineModel } from "./sparkline.js";
 import { waterfallChartModel, type WaterfallChartInput } from "./waterfall.js";
@@ -405,5 +407,150 @@ describe("funnelChartModel", () => {
     ]);
     expect(keyed.nextHidden("people")).toBeNull();
     expect(funnelChartModel({ ...FUNNEL, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("mapChartModel", () => {
+  // Two squares, by id and name.
+  const TOPOLOGY = {
+    type: "Topology",
+    objects: {
+      regions: {
+        type: "GeometryCollection",
+        geometries: [
+          { type: "Polygon", id: "A", properties: { name: "Alpha" }, arcs: [[0]] },
+          { type: "Polygon", id: "B", properties: { name: "Beta" }, arcs: [[1]] },
+        ],
+      },
+    },
+    arcs: [
+      [
+        [0, 0],
+        [0, 10],
+        [10, 10],
+        [10, 0],
+        [0, 0],
+      ],
+      [
+        [10, 0],
+        [10, 10],
+        [20, 10],
+        [20, 0],
+        [10, 0],
+      ],
+    ],
+  };
+  const MAP: MapChartInput = {
+    topology: TOPOLOGY,
+    data: [
+      { region: "A", visits: 1_200 },
+      { region: "Z", visits: 5 },
+      { region: "B", visits: null },
+    ],
+    index: "region",
+    value: "visits",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables a choropleth's areas by their shapes' names, and keeps rows naming no shape", () => {
+    const model = mapChartModel({ ...MAP, indexLabel: "Region", valueLabel: "Visits" }, []);
+    expect(model.table.indexLabel).toBe("Region");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Visits"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Alpha", "1,200"],
+      ["Z", "5"],
+      ["Beta", "–"],
+    ]);
+    expect(model.readouts).toBe(true);
+  });
+
+  it("tables places with their longitude and latitude, and arrows with their direction", () => {
+    const places = [
+      { city: "Lagos", lon: 3.39, lat: 6.524, wind: 4, from: 225 },
+      { city: "Cairo", lon: 31.2357, lat: 30.0444, wind: 2, from: 10 },
+    ];
+    const bubble = mapChartModel(
+      { ...MAP, variant: "bubble", data: places, index: "city", value: "wind", indexLabel: "City" },
+      [],
+    );
+    expect(bubble.table.columns.map((c) => c.label)).toEqual(["Longitude", "Latitude", "wind"]);
+    expect(bubble.table.rows[1]!.header).toBe("Cairo");
+    expect(bubble.table.rows[1]!.cells).toEqual(["31.24", "30.04", "2"]);
+    const vectors = mapChartModel(
+      {
+        ...MAP,
+        variant: "vectors",
+        data: places,
+        value: "wind",
+        direction: "from",
+        lonLabel: "Lon",
+        latLabel: "Lat",
+        directionLabel: "Heading",
+      },
+      [],
+    );
+    expect(vectors.table.columns.map((c) => c.label)).toEqual(["Lon", "Lat", "Heading", "wind"]);
+    // With no index, a place is named by where it is.
+    expect(vectors.table.rows[0]!.header).toBe("6.52, 3.39");
+    expect(vectors.table.rows[0]!.cells).toEqual(["3.39", "6.52", "225°", "4"]);
+  });
+
+  it("tables routes from one place to another", () => {
+    const model = mapChartModel(
+      {
+        ...MAP,
+        variant: "routes",
+        data: [{ origin: "London", dest: "Lima", flights: 3 }],
+        from: "origin",
+        to: "dest",
+        fromLabel: "From",
+        toLabel: "To",
+        value: "flights",
+        places: { London: [0, 51], Lima: [-77, -12] },
+      },
+      [],
+    );
+    expect(model.table.indexLabel).toBe("From");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["To", "flights"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([["London", "Lima", "3"]]);
+  });
+
+  it("keys a choropleth with its graded scale, between the least and most values drawn", () => {
+    const data = [
+      { region: "A", visits: 1_200 },
+      { region: "B", visits: 300 },
+      // Names no shape, so it is not drawn and not on the scale.
+      { region: "Z", visits: 5 },
+    ];
+    const model = mapChartModel({ ...MAP, data, valueLabel: "Visits" }, []);
+    expect(model.legendItems).toBeNull();
+    expect(model.scale).toEqual(
+      scaleLegend("sequential", "Visits", [300, 1_200], (v) => v.toLocaleString("en-US")),
+    );
+    // Values both sides of 0 run on the diverging scale, about 0.
+    const signed = mapChartModel(
+      { ...MAP, data: [{ region: "A", visits: -20 }, { region: "B", visits: 10 }] },
+      [],
+    ).scale;
+    expect([signed?.kind, signed?.low, signed?.middle, signed?.high]).toEqual([
+      "diverging",
+      "-20",
+      "0",
+      "20",
+    ]);
+    expect(mapChartModel({ ...MAP, data, legend: false }, []).scale).toBeNull();
+    // Nothing drawn, nothing to grade.
+    expect(mapChartModel({ ...MAP, data: [{ region: "Z", visits: 1 }] }, []).scale).toBeNull();
+  });
+
+  it("has no readouts when nothing is drawn, and a key for the other variants only when asked", () => {
+    expect(mapChartModel({ ...MAP, data: [{ region: "Z", visits: 1 }] }, []).readouts).toBe(false);
+    expect(mapChartModel({ ...MAP, variant: "bubble" }, []).legendItems).toBeNull();
+    expect(mapChartModel({ ...MAP, variant: "bubble" }, []).scale).toBeNull();
+    const keyed = mapChartModel({ ...MAP, variant: "bubble", legend: true }, []);
+    expect(keyed.legendItems?.map((i) => [i.key, i.shape])).toEqual([["visits", "point"]]);
+    expect(keyed.nextHidden("visits")).toBeNull();
+    expect(mapChartModel({ ...MAP, data: [] }, []).isEmpty).toBe(true);
   });
 });

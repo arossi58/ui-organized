@@ -24,6 +24,8 @@ export type {
   ChartIndexType,
   ChartKind,
   ChartLegendShape,
+  ChartMapProjection,
+  ChartMapVariant,
   ChartOrientation,
   ChartReference,
   ChartReferenceBand,
@@ -101,7 +103,6 @@ export { dotRenderer, type DotChartSpec } from "./renderers/dot.js";
 export { sparklineRenderer } from "./renderers/sparkline.js";
 export { radarRenderer, type RadarChartSpec } from "./renderers/radar.js";
 export { mapRenderer, type MapChartSpec } from "./renderers/map.js";
-export type { GeoProjectionName as ChartMapProjection } from "./custom/geo.js";
 export {
   composedRenderer,
   type ChartComposedMark,
@@ -120,5 +121,6 @@ export { composedChartModel, type ComposedChartInput } from "./models/composed.j
 export { scatterChartModel, type ScatterChartInput } from "./models/scatter.js";
 export { waterfallChartModel, type WaterfallChartInput } from "./models/waterfall.js";
 export { funnelChartModel, type FunnelChartInput } from "./models/funnel.js";
+export { mapChartModel, type MapChartInput } from "./models/map.js";
 export { sparklineModel, type SparklineInput, type SparklineModel } from "./models/sparkline.js";
 export { serializeChartSvg, type SerializeChartSvgOptions } from "./interaction/export.js";

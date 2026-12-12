@@ -20,6 +20,7 @@ import {
   DonutChart,
   DotChart,
   FunnelChart,
+  MapChart,
   LineChart,
   ScatterChart,
   Sparkline,
@@ -451,5 +452,72 @@ describe("Sparkline", () => {
       "Revenue, rising from 1,200 to 1,310 over 3 points",
     );
     expect(lineColours(host)).toEqual(["var(--color-chart-1)"]);
+  });
+});
+
+/** Two boxes, by id, each named: the least a map needs. */
+const BOXES = {
+  type: "Topology",
+  objects: {
+    regions: {
+      type: "GeometryCollection",
+      geometries: [
+        { type: "Polygon", id: "A", properties: { name: "Alpha" }, arcs: [[0]] },
+        { type: "Polygon", id: "B", properties: { name: "Beta" }, arcs: [[1]] },
+      ],
+    },
+  },
+  arcs: [
+    [
+      [0, 0],
+      [0, 10],
+      [10, 10],
+      [10, 0],
+      [0, 0],
+    ],
+    [
+      [10, 0],
+      [10, 10],
+      [20, 10],
+      [20, 0],
+      [10, 0],
+    ],
+  ],
+};
+
+describe("MapChart", () => {
+  it("fills each area by its value and tables each row by its area's name", async () => {
+    await render(
+      <MapChart
+        label="Visits"
+        topology={BOXES}
+        data={[
+          { region: "A", visits: 10 },
+          { region: "B", visits: 40 },
+        ]}
+        index="region"
+        value="visits"
+        valueLabel="Visits"
+        locale="en-US"
+      />,
+    );
+    expect(host.querySelector("figure")?.classList.contains("chart--map")).toBe(true);
+    const areas = [...host.querySelectorAll<SVGPathElement>(".chart__map-area")];
+    expect(areas).toHaveLength(2);
+    expect(areas[1]!.style.fill).toContain("--color-chart-seq-7,");
+    expect(host.querySelectorAll(".chart__legend-item")).toHaveLength(0);
+    // Keyed by the scale instead: its steps, from the least value to the most.
+    const scale = host.querySelector(".chart__controls > .chart__scale--sequential")!;
+    expect(scale.querySelectorAll(".chart__scale-step")).toHaveLength(7);
+    expect(
+      [...scale.querySelectorAll(".chart__scale-low, .chart__scale-high")].map((e) => e.textContent),
+    ).toEqual(["10", "40"]);
+    const rows = [...host.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["Alpha", "10"],
+      ["Beta", "40"],
+    ]);
   });
 });

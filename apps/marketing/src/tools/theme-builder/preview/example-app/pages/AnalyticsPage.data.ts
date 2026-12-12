@@ -178,3 +178,33 @@ export const CAMPAIGNS = [
   { campaign: "Black Friday reels", channel: "Social", spend: 5200, revenue: 17900, orders: 402 },
   { campaign: "Black Friday emails", channel: "Email", spend: 600, revenue: 22800, orders: 512 },
 ];
+
+// ─── Pod owners by country ────────────────────────────────────────────────────
+
+/**
+ * Pod owners per 100,000 people in each country Mossway ships to, from the
+ * app's sign-ups. A rate, not a count, so a small country with a keen
+ * following reads as strongly as a large one: Denmark leads. Names are
+ * world-atlas's, which the map matches on.
+ */
+export const OWNERS_BY_COUNTRY = [
+  { country: "United States of America", owners: 41 },
+  { country: "Canada", owners: 36 },
+  { country: "United Kingdom", owners: 52 },
+  { country: "Ireland", owners: 47 },
+  { country: "Netherlands", owners: 58 },
+  { country: "Belgium", owners: 31 },
+  { country: "France", owners: 24 },
+  { country: "Germany", owners: 33 },
+  { country: "Austria", owners: 29 },
+  { country: "Switzerland", owners: 44 },
+  { country: "Denmark", owners: 63 },
+  { country: "Sweden", owners: 49 },
+  { country: "Norway", owners: 55 },
+  { country: "Finland", owners: 38 },
+  { country: "Spain", owners: 18 },
+  { country: "Portugal", owners: 14 },
+  { country: "Italy", owners: 21 },
+  { country: "Australia", owners: 39 },
+  { country: "New Zealand", owners: 45 },
+];

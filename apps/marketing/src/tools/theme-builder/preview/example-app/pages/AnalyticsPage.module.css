@@ -52,6 +52,10 @@
   align-self: stretch;
 }
 
+.owners {
+  grid-column: span 6;
+}
+
 /* ── Reflow ────────────────────────────────────────────────────────────── */
 
 @container page (max-width: 1120px) {

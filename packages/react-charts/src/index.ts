@@ -9,6 +9,7 @@ export { ComposedChart, type ComposedChartProps } from "./components/ComposedCha
 export { DonutChart, type DonutChartProps } from "./components/DonutChart/index.js";
 export { DotChart, type DotChartProps } from "./components/DotChart/index.js";
 export { FunnelChart, type FunnelChartProps } from "./components/FunnelChart/index.js";
+export { MapChart, type MapChartProps } from "./components/MapChart/index.js";
 export {
   WaterfallChart,
   type WaterfallChartProps,
@@ -25,9 +26,12 @@ export type {
   ChartDotVariant,
   ChartFrameProps,
   ChartIndexFormat,
+  ChartMapProjection,
+  ChartMapVariant,
   ChartReference,
   ChartSeries,
   ChartSeriesBand,
+  ChartTopology,
   ChartValueFormat,
   ChartView,
   ChartWaterfallKind,

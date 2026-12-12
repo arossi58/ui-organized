@@ -8,10 +8,12 @@ import {
   UioDotChart,
   UioFunnelChart,
   UioLineChart,
+  UioMapChart,
   UioScatterChart,
   UioSparkline,
   UioWaterfallChart,
 } from "@ui-organized/angular-charts";
+import { worldCountries } from "@ui-organized/charts-core/maps";
 
 @Component({
   selector: "app-root",
@@ -26,6 +28,7 @@ import {
     UioComposedChart,
     UioWaterfallChart,
     UioFunnelChart,
+    UioMapChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -113,6 +116,16 @@ import {
         value="people"
         locale="en-US"
       ></figure>
+      <figure
+        uioMapChart
+        label="Visits by country"
+        [topology]="world"
+        [data]="countries"
+        index="country"
+        match="name"
+        value="visits"
+        locale="en-US"
+      ></figure>
       <div uioStat label="Revenue" value="$190K">
         <div uioStatChart>
           <div
@@ -177,6 +190,13 @@ export class AllCharts {
     { stage: "Visited", people: 1200 },
     { stage: "Signed up", people: 480 },
     { stage: "Paid", people: 96 },
+  ];
+  protected readonly world = worldCountries;
+  /** Rows naming their countries as world-atlas does. */
+  protected readonly countries = [
+    { country: "United States of America", visits: 120 },
+    { country: "France", visits: 80 },
+    { country: "Japan", visits: 40 },
   ];
   protected readonly composedSeries = [
     { key: "revenue", label: "Revenue", type: "bar" },

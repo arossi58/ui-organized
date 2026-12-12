@@ -37,6 +37,11 @@
       "import": "./dist/testing.mjs",
       "require": "./dist/testing.js"
     },
+    "./maps": {
+      "types": "./dist/maps.d.ts",
+      "import": "./dist/maps.mjs",
+      "require": "./dist/maps.js"
+    },
     "./styles": {
       "types": "./styles.d.ts",
       "default": "./dist/index.css"
@@ -85,6 +90,8 @@
     "tsup": "^8.0.0",
     "tsx": "^4.0.0",
     "typescript": "^5.4.0",
-    "vitest": "^2.0.0"
+    "us-atlas": "^3.0.1",
+    "vitest": "^2.0.0",
+    "world-atlas": "^2.0.2"
   }
 }
