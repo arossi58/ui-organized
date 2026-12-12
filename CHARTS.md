@@ -790,6 +790,43 @@ for the readout and the table.
 - **The table** lists the nodes in the same order: each name
   (`indexLabel`), its parent, its level and, with a `value`, its value.
 
+### Network charts
+
+`NetworkChart` shows who or what is linked to what: people by the reviews
+they share, products bought together. Each row of `data` is a node, named by
+`index`, with an optional `group`; each row of `links` joins two nodes by
+name, `source` to `target`, with an optional `value` for how strong the link
+is.
+
+- **Rows that can't be drawn are left out.** A node with no name or a name
+  already taken is left out, and so is a link with an end no node has, the
+  same node at both ends, or two nodes already linked either way round (the
+  first row keeps it). The chart draws the rest and never warns.
+- **The layout is d3-force's, run to the end at once.** A fixed 300 ticks of
+  link, charge and centring forces, with d3-force's randomness drawn from a
+  seeded generator, so the same rows lay out the same way every time and in
+  every browser. It is worked out once per rows, in a space of its own, and
+  the plot fits that space to its size, stretching one axis up to 1.5 times
+  the other to fill a plot of another shape.
+- **The marks are our own `Network`** (`src/custom/network.ts`), a Unovis
+  component like `Tree`: a line per link under a dot per node. Nodes take
+  their group's palette slot. Links are hairlines in the axis colour, from 1px
+  to 2.5px wide across the `value`s given.
+- **Names go where they fit.** The best-linked nodes are named first, each to
+  the right of its dot, else to the left, else left out, so no name overlaps
+  another name or a dot. The readout and the table give every name.
+- **Groups are series.** The legend lists them and hides one on a click:
+  its nodes and their links go, and nothing else moves. With no `group`,
+  every node is the first slot and the legend is left out.
+- **The pointer reads the nearest node**: its group (`groupLabel`) and how
+  many links it has (`linksLabel`, default "Links"). The node is picked out
+  with its neighbours and the links to them, and the rest step back. A click
+  pins it, and the keyboard steps through the nodes in the table's order.
+- **One table**, a row per node: its group, its link count, and the nodes at
+  the other end of its links (`linkedToLabel`), each with the link's value
+  when there is one. A link is listed under both its ends, so the table
+  holds every link without a second table.
+
 ### Statistics
 
 What a statistical or stacked chart works out before anything is drawn lives

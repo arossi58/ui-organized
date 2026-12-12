@@ -208,6 +208,23 @@ const TREE = {
   ],
 };
 
+/** A support team's handoffs: a dot per person, coloured by shift, and a line per handoff. */
+const NETWORK = {
+  label: "Ticket handoffs in June",
+  checks: [
+    FOCUS,
+    { name: "its legend has an entry per shift", selector: ".chart__legend-item", count: 2 },
+    { name: "its table has a row per person", selector: ".chart__table tbody tr", count: 4 },
+    { name: "it drew a dot per person", selector: ".chart__plot .chart__network-dot", count: 4 },
+    { name: "a line per handoff", selector: ".chart__plot .chart__network-link", count: 3 },
+    {
+      name: "and named each person",
+      selector: ".chart__plot .chart__network-label:not(:empty)",
+      count: 4,
+    },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -219,7 +236,20 @@ const SPARKLINE = {
 export const EXPECT = {
   core: { figures: [LINE, BAR, DONUT], images: [SPARKLINE] },
   all: {
-    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL, SANKEY, TREE],
+    figures: [
+      LINE,
+      AREA,
+      BAR,
+      DONUT,
+      SCATTER,
+      DOT,
+      COMPOSED,
+      WATERFALL,
+      FUNNEL,
+      SANKEY,
+      TREE,
+      NETWORK,
+    ],
     images: [SPARKLINE],
   },
 };

@@ -3,6 +3,7 @@ import { Stat } from "@ui-organized/vue";
 import { AreaChart, BarChart, ComposedChart, DonutChart, DotChart, FunnelChart, LineChart, ScatterChart, Sparkline, WaterfallChart } from "@ui-organized/vue-charts";
 import { SankeyChart } from "@ui-organized/vue-charts";
 import { TreeChart } from "@ui-organized/vue-charts";
+import { NetworkChart } from "@ui-organized/vue-charts";
 
 const MONTHS = [
   { month: "Jan", revenue: 120, costs: 80, refunds: 9 },
@@ -67,6 +68,17 @@ const TEAMS = [
   { team: "Web", parent: "Engineering" },
   { team: "Native", parent: "Engineering" },
 ];
+const AGENTS = [
+  { name: "Ana", shift: "Early" },
+  { name: "Bo", shift: "Early" },
+  { name: "Di", shift: "Late" },
+  { name: "Ed", shift: "Late" },
+];
+const HANDOFFS = [
+  { from: "Ana", to: "Bo" },
+  { from: "Di", to: "Ed" },
+  { from: "Bo", to: "Di" },
+];
 const COMPOSED_SERIES = [
   { key: "revenue", label: "Revenue", type: "bar" },
   { key: "costs", label: "Costs", type: "line" },
@@ -87,6 +99,7 @@ const COMPOSED_SERIES = [
     <FunnelChart label="Sign-ups in June" :data="STAGES" index="stage" value="people" locale="en-US" />
     <SankeyChart label="Pricing page visits in June" :data="FLOWS" source="from" target="to" value="visits" locale="en-US" />
     <TreeChart label="Teams by who they report to" :data="TEAMS" index="team" locale="en-US" />
+    <NetworkChart label="Ticket handoffs in June" :data="AGENTS" :links="HANDOFFS" index="name" group="shift" source="from" target="to" locale="en-US" />
     <Stat label="Revenue" value="$190K">
       <template #chart><Sparkline label="Revenue, last 6 months" :data="MONTHS" value="revenue" locale="en-US" /></template>
     </Stat>

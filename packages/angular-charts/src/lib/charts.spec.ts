@@ -21,6 +21,7 @@ import {
   UioDotChart,
   UioFunnelChart,
   UioLineChart,
+  UioNetworkChart,
   UioSankeyChart,
   UioScatterChart,
   UioSparkline,
@@ -364,5 +365,85 @@ describe("UioTreeChart", () => {
     ]);
     expect(root.querySelectorAll("#org .chart__tree-box")).toHaveLength(4);
     expect(root.querySelectorAll("#org .chart__tree-dot")).toHaveLength(0);
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [UioNetworkChart],
+  template: `
+    <figure
+      uioNetworkChart
+      id="network"
+      label="Reviews"
+      [data]="people"
+      [links]="reviews"
+      index="name"
+      group="team"
+      source="from"
+      target="to"
+      value="reviews"
+      locale="en-US"
+      [(hiddenSeries)]="hidden"
+    ></figure>
+  `,
+})
+class NetworkHost {
+  people = [
+    { name: "Ada", team: "Design" },
+    { name: "Ben", team: "Engineering" },
+    { name: "Cy", team: "Engineering" },
+    { name: "Dee", team: "Docs" },
+  ];
+  reviews = [
+    { from: "Ada", to: "Ben", reviews: 12 },
+    { from: "Ben", to: "Cy", reviews: 4 },
+    { from: "Cy", to: "Dee", reviews: 2 },
+  ];
+  hidden = signal<readonly string[]>([]);
+}
+
+describe("UioNetworkChart", () => {
+  it("draws a dot per node in its group's colour, tables the nodes, and hides a group", async () => {
+    TestBed.configureTestingModule({
+      imports: [NetworkHost],
+      providers: [provideZonelessChangeDetection()],
+    });
+    const fixture = TestBed.createComponent(NetworkHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((r) => setTimeout(r, 50));
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector("#network")!.classList.contains("chart--network")).toBe(true);
+    expect(
+      [...root.querySelectorAll<SVGElement>("#network .chart__network-dot")].map(
+        (d) => d.style.fill,
+      ),
+    ).toEqual([
+      "var(--color-chart-1)",
+      "var(--color-chart-2)",
+      "var(--color-chart-2)",
+      "var(--color-chart-3)",
+    ]);
+    expect(root.querySelectorAll("#network .chart__network-link")).toHaveLength(3);
+    expect(
+      [...root.querySelectorAll("#network .chart__table tbody tr")].map((tr) =>
+        [...tr.children].map((c) => c.textContent),
+      ),
+    ).toEqual([
+      ["Ada", "Design", "1", "Ben (12)"],
+      ["Ben", "Engineering", "2", "Ada (12), Cy (4)"],
+      ["Cy", "Engineering", "2", "Ben (4), Dee (2)"],
+      ["Dee", "Docs", "1", "Cy (2)"],
+    ]);
+    root
+      .querySelector<HTMLButtonElement>('#network .chart__legend-item[data-series="Docs"]')!
+      .click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(fixture.componentInstance.hidden()).toEqual(["Docs"]);
+    expect(root.querySelectorAll("#network .chart__network-dot")).toHaveLength(3);
+    expect(root.querySelectorAll("#network .chart__network-link")).toHaveLength(2);
   });
 });

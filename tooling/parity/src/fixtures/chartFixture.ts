@@ -136,3 +136,26 @@ export const TEAM_TREE = [
   { team: "Native", parent: "Engineering", people: 3 },
   { team: "Docs", parent: "UI Organized", people: 2 },
 ];
+
+/** Who reviews whose work: eight people on four teams, and how many reviews. */
+export const REVIEW_PEOPLE = [
+  { name: "Ada", team: "Design" },
+  { name: "Ben", team: "Design" },
+  { name: "Cy", team: "Engineering" },
+  { name: "Dee", team: "Engineering" },
+  { name: "Eli", team: "Engineering" },
+  { name: "Fay", team: "Docs" },
+  { name: "Gus", team: "Docs" },
+  { name: "Hal", team: "Research" },
+];
+export const REVIEW_LINKS = [
+  { from: "Ada", to: "Ben", reviews: 12 },
+  { from: "Ada", to: "Cy", reviews: 5 },
+  { from: "Ben", to: "Dee", reviews: 3 },
+  { from: "Cy", to: "Dee", reviews: 9 },
+  { from: "Cy", to: "Eli", reviews: 7 },
+  { from: "Eli", to: "Fay", reviews: 2 },
+  { from: "Fay", to: "Gus", reviews: 4 },
+  { from: "Hal", to: "Ada", reviews: 6 },
+  { from: "Hal", to: "Eli", reviews: 1 },
+];

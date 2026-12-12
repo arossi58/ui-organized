@@ -11,6 +11,7 @@ import {
   DotChart,
   FunnelChart,
   LineChart,
+  NetworkChart,
   SankeyChart,
   ScatterChart,
   Sparkline,
@@ -70,6 +71,17 @@ const TEAMS = [
   { team: "Engineering", parent: "Studio" },
   { team: "Web", parent: "Engineering" },
   { team: "Native", parent: "Engineering" },
+];
+const AGENTS = [
+  { name: "Ana", shift: "Early" },
+  { name: "Bo", shift: "Early" },
+  { name: "Di", shift: "Late" },
+  { name: "Ed", shift: "Late" },
+];
+const HANDOFFS = [
+  { from: "Ana", to: "Bo" },
+  { from: "Di", to: "Ed" },
+  { from: "Bo", to: "Di" },
 ];
 const CHANNELS = [
   { channel: "Search", visits: 52 },
@@ -176,6 +188,16 @@ createRoot(document.getElementById("root")).render(
       locale="en-US"
     />
     <TreeChart label="Teams by who they report to" data={TEAMS} index="team" locale="en-US" />
+    <NetworkChart
+      label="Ticket handoffs in June"
+      data={AGENTS}
+      links={HANDOFFS}
+      index="name"
+      group="shift"
+      source="from"
+      target="to"
+      locale="en-US"
+    />
     <Stat
       label="Revenue"
       value="$190K"

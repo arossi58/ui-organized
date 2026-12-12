@@ -191,3 +191,35 @@ export const NOVEMBER_PROFIT = [
   { line: "Overheads", amount: -lastCosts.overheads },
   { line: "Operating profit", subtotal: true },
 ];
+
+// ─── Bought together ──────────────────────────────────────────────────────────
+
+/** Every product, by its category: the nodes of what customers buy together. */
+export const BUNDLE_PRODUCTS = PRODUCTS.map((p) => ({ product: p.name, category: p.category }));
+
+/** Orders this quarter holding both products of a pair. */
+const PAIRS: [string, string, number][] = [
+  ["pod-2", "herb-pack", 420],
+  ["pod-2", "nutrients", 380],
+  ["herb-pack", "salad-pack", 310],
+  ["pod-2", "salad-pack", 260],
+  ["nutrients", "herb-pack", 240],
+  ["herb-pack", "chili-pack", 180],
+  ["pod-max", "herb-pack", 150],
+  ["pod-max", "nutrients", 140],
+  ["salad-pack", "chili-pack", 95],
+  ["pod-2", "wall-kit", 90],
+  ["light-bar", "planter", 70],
+  ["pod-max", "wall-kit", 60],
+  ["soil-sensor", "planter", 55],
+  ["light-bar", "soil-sensor", 45],
+  ["nutrients", "planter", 40],
+];
+
+const productName = (id: string) => PRODUCTS.find((p) => p.id === id)!.name;
+
+export const BOUGHT_TOGETHER = PAIRS.map(([a, b, orders]) => ({
+  a: productName(a),
+  b: productName(b),
+  orders,
+}));

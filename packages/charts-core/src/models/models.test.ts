@@ -9,6 +9,7 @@ import { composedChartModel, type ComposedChartInput } from "./composed.js";
 import { donutChartModel } from "./donut.js";
 import { dotChartModel, type DotChartInput } from "./dot.js";
 import { funnelChartModel, type FunnelChartInput } from "./funnel.js";
+import { networkChartModel, type NetworkChartInput } from "./network.js";
 import { sankeyChartModel, type SankeyChartInput } from "./sankey.js";
 import { scatterChartModel, type ScatterChartInput } from "./scatter.js";
 import { sparklineModel } from "./sparkline.js";
@@ -511,5 +512,74 @@ describe("treeChartModel", () => {
     expect(boxes.legendItems?.[0]?.shape).toBe("rect");
     expect(boxes.nextHidden("team")).toBeNull();
     expect(treeChartModel({ ...TREE, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("networkChartModel", () => {
+  const NETWORK: NetworkChartInput = {
+    data: [
+      { name: "Ada", team: "Design" },
+      { name: "Ben", team: "Engineering" },
+      { name: "Cy", team: "Engineering" },
+      { name: "Dee", team: "Docs" },
+    ],
+    links: [
+      { from: "Ada", to: "Ben", reviews: 1_200 },
+      { from: "Ben", to: "Cy", reviews: 4 },
+      // Joins a node no row has: left out, so not in the table.
+      { from: "Cy", to: "Zed", reviews: 9 },
+    ],
+    index: "name",
+    group: "team",
+    source: "from",
+    target: "to",
+    value: "reviews",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables each node with its group, its link count and what it links to", () => {
+    const model = networkChartModel(
+      { ...NETWORK, indexLabel: "Person", groupLabel: "Team", valueLabel: "Reviews" },
+      [],
+    );
+    expect(model.table.indexLabel).toBe("Person");
+    expect(model.table.columns.map((c) => c.label)).toEqual([
+      "Team",
+      "Links",
+      "Linked to (Reviews)",
+    ]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Ada", "Design", "1", "Ben (1,200)"],
+      ["Ben", "Engineering", "2", "Ada (1,200), Cy (4)"],
+      ["Cy", "Engineering", "1", "Ben (4)"],
+      ["Dee", "Docs", "0", "–"],
+    ]);
+    expect(model.readouts).toBe(true);
+  });
+
+  it("names the columns by their fields, and leaves out the group and the value when not given", () => {
+    const model = networkChartModel(
+      { ...NETWORK, group: undefined, value: undefined, linksLabel: "Reviewers" },
+      [],
+    );
+    expect(model.table.indexLabel).toBe("name");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Reviewers", "Linked to"]);
+    expect(model.table.rows[1]!.cells).toEqual(["2", "Ada, Cy"]);
+    expect(model.legendItems).toBeNull();
+  });
+
+  it("keys its groups as points, in the order they first appear, and hides them", () => {
+    const model = networkChartModel(NETWORK, ["Docs"]);
+    expect(model.legendItems?.map((i) => [i.label, i.shape, i.colorVar, i.hidden])).toEqual([
+      ["Design", "point", "var(--color-chart-1)", false],
+      ["Engineering", "point", "var(--color-chart-2)", false],
+      ["Docs", "point", "var(--color-chart-3)", true],
+    ]);
+    // A hidden group's nodes leave the table.
+    expect(model.table.rows.map((r) => r.header)).toEqual(["Ada", "Ben", "Cy"]);
+    expect(model.nextHidden("Design")).toEqual(["Docs", "Design"]);
+    expect(model.nextHidden("Docs")).toEqual([]);
+    expect(networkChartModel({ ...NETWORK, data: [] }, []).isEmpty).toBe(true);
   });
 });

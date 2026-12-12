@@ -106,6 +106,7 @@ export { funnelRenderer, type FunnelChartSpec } from "./renderers/funnel.js";
 export { sankeyRenderer, type SankeyChartSpec } from "./renderers/sankey.js";
 export { treeRenderer, type TreeChartSpec } from "./renderers/tree.js";
 export type { TreeOrientation } from "./custom/tree.js";
+export { networkRenderer, type NetworkChartSpec } from "./renderers/network.js";
 export { type ChartModel, type ChartModelBuilder } from "./models/model.js";
 export { xyChartModel, type XYChartInput } from "./models/xy.js";
 export { donutChartModel, type DonutChartInput } from "./models/donut.js";
@@ -116,5 +117,6 @@ export { waterfallChartModel, type WaterfallChartInput } from "./models/waterfal
 export { funnelChartModel, type FunnelChartInput } from "./models/funnel.js";
 export { sankeyChartModel, type SankeyChartInput } from "./models/sankey.js";
 export { treeChartModel, type TreeChartInput } from "./models/tree.js";
+export { networkChartModel, type NetworkChartInput } from "./models/network.js";
 export { sparklineModel, type SparklineInput, type SparklineModel } from "./models/sparkline.js";
 export { serializeChartSvg, type SerializeChartSvgOptions } from "./interaction/export.js";

@@ -297,3 +297,57 @@
 .chart__tree-node.chart__mark--active .chart__tree-box {
   stroke-width: 2px;
 }
+
+/* ── Network ───────────────────────────────────────────────────────────── */
+
+/* A link: a hairline in the axis colour, under the nodes, so the groups read
+   before the lines between them. Its width, 1px to 2.5px by its value, is set
+   on it (network.ts). */
+.chart__network-link {
+  stroke: var(--color-chart-axis);
+  stroke-linecap: round;
+}
+
+/* A node: a dot in its group's colour inside a 2px ring in the surface
+   colour, so where links meet it the dot stays whole. */
+.chart__network-dot {
+  stroke: var(--chart-surface);
+  stroke-width: 2px;
+}
+
+/* A node's name in the axis labels' type, haloed in the surface colour where
+   a link runs behind it. */
+.chart__network-label {
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body-emphasis);
+  fill: var(--color-content-secondary);
+  paint-order: stroke;
+  stroke: var(--chart-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* The node a step or the pointer picked out keeps its colour, with its
+   neighbours and the links to them; the rest step back. */
+.chart__plot:has(.chart__mark--active)
+  .chart__network-node:not(.chart__mark--active, .chart__network-near),
+.chart__plot:has(.chart__mark--active) .chart__network-link:not(.chart__network-near) {
+  opacity: 0.35;
+}
+
+/* A legend entry under the pointer or focus: every other group's nodes step
+   back (their fill, by the muted rule in vis.css), with every link not inside
+   the group. */
+.chart__plot .chart__network-link.chart__mark--muted {
+  stroke-opacity: 0.35;
+}
+
+.chart__network-link.chart__network-near {
+  stroke: var(--color-content-secondary);
+}
+
+.chart__network-node.chart__mark--active .chart__network-dot {
+  stroke: var(--color-content-primary);
+}

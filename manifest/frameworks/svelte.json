@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-12T01:42:22.356Z",
+  "generatedAt": "2026-12-12T02:42:38.181Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -1409,6 +1409,224 @@
       "usageSnippet": "<LineChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
       "propSignatureHash": "sha256:41485a9da0dcb06d",
       "lastSyncedAt": "2026-12-10T16:38:00.411Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "NetworkChart",
+      "codeName": "NetworkChart",
+      "codePath": "packages/svelte-charts/src/lib/components/NetworkChart/NetworkChart.svelte",
+      "framework": "svelte",
+      "importStatement": "import { NetworkChart } from '@ui-organized/svelte-charts';",
+      "reactName": "NetworkChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per node."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "[]"
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false,
+          "defaultValue": "chart"
+        },
+        {
+          "name": "description",
+          "type": "string | Snippet",
+          "required": false,
+          "description": "A sentence under the label: the period, the unit, the takeaway."
+        },
+        {
+          "name": "empty",
+          "type": "Snippet",
+          "required": false,
+          "description": "Shown in the plot's place when `data` is empty."
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "required": false,
+          "description": "The node field sorting nodes into groups, each its own colour and legend entry, in the order they first appear."
+        },
+        {
+          "name": "groupLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the readout and the table call a node's group."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px.",
+          "defaultValue": "CHART_HEIGHT"
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Groups not drawn, with their nodes' links.",
+          "defaultValue": "$bindable()"
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The node field holding each node's id, which is also its name."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false,
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "defaultValue": "auto"
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false,
+          "description": "The legend's accessible name."
+        },
+        {
+          "name": "linkedToLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table calls the nodes at the other end of a node's links."
+        },
+        {
+          "name": "links",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per link, naming the nodes at its two ends by id."
+        },
+        {
+          "name": "linksLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the readout and the table call a node's link count."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Dims a drawn chart while it reloads; a first load shows a skeleton."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onHiddenSeriesChange",
+          "type": "(hidden: string[]) => void",
+          "required": false
+        },
+        {
+          "name": "onViewChange",
+          "type": "(view: ChartView) => void",
+          "required": false
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": true,
+          "description": "The link field naming one end."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer the table toggle."
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false,
+          "description": "The toggle's text."
+        },
+        {
+          "name": "target",
+          "type": "string",
+          "required": true,
+          "description": "The link field naming the other end."
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false,
+          "description": "Hover readouts."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "A numeric link field: a bigger value draws a wider line, and the table gives it."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table calls a link's value."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false,
+          "description": "`\"chart\"` draws the plot; `\"table\"` shows the same data as a table.",
+          "defaultValue": "$bindable()"
+        }
+      ],
+      "usageSnippet": "<NetworkChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} links={/* readonly ChartDatum[] */} source={/* string */} target={/* string */} />",
+      "propSignatureHash": "sha256:cf9174cbd2c56dda",
+      "lastSyncedAt": "2026-12-12T02:42:38.181Z",
       "status": "draft"
     },
     {

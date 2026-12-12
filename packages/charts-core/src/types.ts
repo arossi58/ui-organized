@@ -110,6 +110,7 @@ export type ChartKind =
   | "dot"
   | "funnel"
   | "map"
+  | "network"
   | "radar"
   | "sankey"
   | "scatter"

@@ -55,6 +55,7 @@ import { waterfallChartExamples } from "./waterfall-chart";
 import { funnelChartExamples } from "./funnel-chart";
 import { sankeyChartExamples } from "./sankey-chart";
 import { treeChartExamples } from "./tree-chart";
+import { networkChartExamples } from "./network-chart";
 import { sparklineExamples } from "./sparkline";
 import { drawerExamples } from "./drawer";
 import { navigationMenuExamples } from "./navigation-menu";
@@ -175,6 +176,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "funnel-chart": funnelChartExamples,
   "sankey-chart": sankeyChartExamples,
   "tree-chart": treeChartExamples,
+  "network-chart": networkChartExamples,
   sparkline: sparklineExamples,
   drawer: drawerExamples,
   "navigation-menu": navigationMenuExamples,

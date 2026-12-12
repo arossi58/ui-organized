@@ -82,6 +82,7 @@ export const COMPONENT_SLUGS = [
   "metrics",
   "navigation",
   "navigation-menu",
+  "network-chart",
   "number-field",
   "page-header",
   "pagination",

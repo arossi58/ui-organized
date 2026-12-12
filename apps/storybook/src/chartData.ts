@@ -329,3 +329,48 @@ export const ORG_TEAMS = [
   { team: "Native", parent: "Engineering", people: 3 },
   { team: "Docs", parent: "UI Organized", people: 2 },
 ];
+
+/** Who reviews a design system's work: each person, and the team they are on. */
+export const REVIEWERS = [
+  { name: "Ada", team: "Design" },
+  { name: "Ben", team: "Design" },
+  { name: "Cleo", team: "Design" },
+  { name: "Dev", team: "Design" },
+  { name: "Eli", team: "Engineering" },
+  { name: "Fay", team: "Engineering" },
+  { name: "Gus", team: "Engineering" },
+  { name: "Hal", team: "Engineering" },
+  { name: "Ivy", team: "Engineering" },
+  { name: "Jo", team: "Engineering" },
+  { name: "Kai", team: "Docs" },
+  { name: "Lea", team: "Docs" },
+  { name: "Max", team: "Research" },
+  { name: "Nia", team: "Research" },
+];
+
+/** Who reviewed whose pull requests in November, and how many, either way round. */
+export const REVIEWS = [
+  { from: "Ada", to: "Ben", reviews: 14 },
+  { from: "Ada", to: "Cleo", reviews: 9 },
+  { from: "Ben", to: "Cleo", reviews: 6 },
+  { from: "Cleo", to: "Dev", reviews: 5 },
+  { from: "Ada", to: "Eli", reviews: 7 },
+  { from: "Ben", to: "Fay", reviews: 4 },
+  { from: "Dev", to: "Gus", reviews: 3 },
+  { from: "Eli", to: "Fay", reviews: 18 },
+  { from: "Eli", to: "Gus", reviews: 12 },
+  { from: "Fay", to: "Hal", reviews: 10 },
+  { from: "Gus", to: "Hal", reviews: 8 },
+  { from: "Hal", to: "Ivy", reviews: 11 },
+  { from: "Ivy", to: "Jo", reviews: 9 },
+  { from: "Eli", to: "Jo", reviews: 6 },
+  { from: "Fay", to: "Ivy", reviews: 5 },
+  { from: "Kai", to: "Lea", reviews: 8 },
+  { from: "Kai", to: "Eli", reviews: 4 },
+  { from: "Lea", to: "Jo", reviews: 3 },
+  { from: "Kai", to: "Ada", reviews: 2 },
+  { from: "Max", to: "Nia", reviews: 7 },
+  { from: "Max", to: "Ada", reviews: 5 },
+  { from: "Nia", to: "Ben", reviews: 3 },
+  { from: "Nia", to: "Hal", reviews: 2 },
+];

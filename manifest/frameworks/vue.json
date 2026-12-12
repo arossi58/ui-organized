@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-12T01:42:22.356Z",
+  "generatedAt": "2026-12-12T02:42:38.181Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -1179,6 +1179,190 @@
       "usageSnippet": "<LineChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</LineChart>",
       "propSignatureHash": "sha256:a496516b94234219",
       "lastSyncedAt": "2026-12-10T16:38:00.411Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "NetworkChart",
+      "codeName": "NetworkChart",
+      "codePath": "packages/vue-charts/src/components/NetworkChart/NetworkChart.vue",
+      "framework": "vue",
+      "importStatement": "import { NetworkChart } from '@ui-organized/vue-charts';",
+      "reactName": "NetworkChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per node."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "() => []"
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "required": false,
+          "description": "The node field sorting nodes into groups, each its own colour and legend entry, in the order they first appear."
+        },
+        {
+          "name": "groupLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the readout and the table call a node's group."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Groups not drawn, with their nodes' links: `v-model:hidden-series`; the legend toggles them."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The node field holding each node's id, which is also its name."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "linkedToLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table calls the nodes at the other end of a node's links."
+        },
+        {
+          "name": "links",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per link, naming the nodes at its two ends by id."
+        },
+        {
+          "name": "linksLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the readout and the table call a node's link count."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": true,
+          "description": "The link field naming one end."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "target",
+          "type": "string",
+          "required": true,
+          "description": "The link field naming the other end."
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "A numeric link field: a bigger value draws a wider line, and the table gives it."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table calls a link's value."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<NetworkChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :links=\"/* readonly ChartDatum[] */\" :source=\"/* string */\" :target=\"/* string */\">…</NetworkChart>",
+      "propSignatureHash": "sha256:d9a8eff85af678d2",
+      "lastSyncedAt": "2026-12-12T02:42:38.181Z",
       "status": "draft"
     },
     {

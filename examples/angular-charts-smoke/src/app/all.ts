@@ -8,6 +8,7 @@ import {
   UioDotChart,
   UioFunnelChart,
   UioLineChart,
+  UioNetworkChart,
   UioSankeyChart,
   UioScatterChart,
   UioSparkline,
@@ -30,6 +31,7 @@ import {
     UioFunnelChart,
     UioSankeyChart,
     UioTreeChart,
+    UioNetworkChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -133,6 +135,17 @@ import {
         index="team"
         locale="en-US"
       ></figure>
+      <figure
+        uioNetworkChart
+        label="Ticket handoffs in June"
+        [data]="agents"
+        [links]="handoffs"
+        index="name"
+        group="shift"
+        source="from"
+        target="to"
+        locale="en-US"
+      ></figure>
       <div uioStat label="Revenue" value="$190K">
         <div uioStatChart>
           <div
@@ -210,6 +223,17 @@ export class AllCharts {
     { team: "Engineering", parent: "Studio" },
     { team: "Web", parent: "Engineering" },
     { team: "Native", parent: "Engineering" },
+  ];
+  protected readonly agents = [
+    { name: "Ana", shift: "Early" },
+    { name: "Bo", shift: "Early" },
+    { name: "Di", shift: "Late" },
+    { name: "Ed", shift: "Late" },
+  ];
+  protected readonly handoffs = [
+    { from: "Ana", to: "Bo" },
+    { from: "Di", to: "Ed" },
+    { from: "Bo", to: "Di" },
   ];
   protected readonly composedSeries = [
     { key: "revenue", label: "Revenue", type: "bar" },

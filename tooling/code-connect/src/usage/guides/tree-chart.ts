@@ -22,6 +22,7 @@ export const treeChartUsage: UsageGuide = {
     },
     {
       text: "For things that each link to many others, not to one parent each.",
+      instead: ["network-chart"],
     },
   ],
   guidance: [
@@ -46,5 +47,8 @@ export const treeChartUsage: UsageGuide = {
     'Say what the nesting means in the description, such as "Each team and the team it reports to".',
     'Name the parent and level columns in readers\' words with `parentLabel` and `levelLabel`, such as "Reports to".',
   ],
-  related: [{ slug: "sankey-chart", when: "amounts flow from one stage to the next." }],
+  related: [
+    { slug: "sankey-chart", when: "amounts flow from one stage to the next." },
+    { slug: "network-chart", when: "things link to many others, not to one parent each." },
+  ],
 };

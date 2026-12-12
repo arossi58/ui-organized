@@ -7,6 +7,7 @@ export { ComposedChart } from "./components/ComposedChart/index.js";
 export { DonutChart } from "./components/DonutChart/index.js";
 export { DotChart } from "./components/DotChart/index.js";
 export { FunnelChart } from "./components/FunnelChart/index.js";
+export { NetworkChart } from "./components/NetworkChart/index.js";
 export { SankeyChart } from "./components/SankeyChart/index.js";
 export { ScatterChart } from "./components/ScatterChart/index.js";
 export { Sparkline } from "./components/Sparkline/index.js";
@@ -35,6 +36,7 @@ export type {
   DotChartProps,
   FunnelChartProps,
   LineChartProps,
+  NetworkChartProps,
   SankeyChartProps,
   ScatterChartProps,
   SparklineColor,

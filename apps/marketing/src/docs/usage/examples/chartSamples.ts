@@ -208,3 +208,46 @@ export const HELP_TITLES = [
   { page: "Invite people to your team", parent: "Working in teams", views: 870 },
   { page: "Set up single sign-on", parent: "Working in teams", views: 690 },
 ];
+
+/** A support team's people, each on a shift. */
+export const SUPPORT_PEOPLE = [
+  { name: "Ana", shift: "Early" },
+  { name: "Bo", shift: "Early" },
+  { name: "Cam", shift: "Early" },
+  { name: "Di", shift: "Late" },
+  { name: "Ed", shift: "Late" },
+  { name: "Flo", shift: "Late" },
+  { name: "Gil", shift: "Weekend" },
+  { name: "Hu", shift: "Weekend" },
+];
+
+/** Who handed tickets to whom in November, and how many, either way round. */
+export const SUPPORT_HANDOFFS = [
+  { from: "Ana", to: "Bo", tickets: 22 },
+  { from: "Ana", to: "Cam", tickets: 15 },
+  { from: "Bo", to: "Cam", tickets: 18 },
+  { from: "Di", to: "Ed", tickets: 20 },
+  { from: "Ed", to: "Flo", tickets: 16 },
+  { from: "Di", to: "Flo", tickets: 11 },
+  { from: "Gil", to: "Hu", tickets: 14 },
+  { from: "Cam", to: "Di", tickets: 9 },
+  { from: "Flo", to: "Gil", tickets: 6 },
+  { from: "Hu", to: "Ana", tickets: 4 },
+];
+
+/**
+ * A hundred people on five shifts, each handing tickets to two or three
+ * others: too many nodes for a network to name.
+ */
+export const SUPPORT_CROWD = Array.from({ length: 100 }, (_, i) => ({
+  name: `Agent ${i + 1}`,
+  shift: ["Early", "Late", "Night", "Weekend", "On call"][i % 5]!,
+}));
+
+export const SUPPORT_CROWD_HANDOFFS = SUPPORT_CROWD.flatMap((_, i) =>
+  [1, 7, 31].slice(0, 2 + (i % 2)).map((step) => ({
+    from: `Agent ${i + 1}`,
+    to: `Agent ${((i + step) % 100) + 1}`,
+    tickets: 1 + ((i * step) % 9),
+  })),
+);
