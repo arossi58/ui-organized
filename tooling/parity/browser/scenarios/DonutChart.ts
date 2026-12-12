@@ -1,5 +1,5 @@
 import type { BrowserScenario } from "./scenario.js";
-import { CHANNELS } from "../../src/fixtures/chartFixture.js";
+import { CHANNELS, COUNTRIES } from "../../src/fixtures/chartFixture.js";
 
 /**
  * Donut chart scenarios.
@@ -26,6 +26,14 @@ const scenarios: BrowserScenario[] = [
     component: "DonutChart",
     name: "drawn",
     props: { ...DONUT, centerValue: "100", centerLabel: "Visits" },
+    steps: [DRAWN],
+    regions: ["#mount"],
+  },
+  // The brand palette has four slots, so ten countries fold to three and Other.
+  {
+    component: "DonutChart",
+    name: "brand palette, folded, drawn",
+    props: { ...DONUT, data: COUNTRIES, index: "country", palette: "brand" },
     steps: [DRAWN],
     regions: ["#mount"],
   },
