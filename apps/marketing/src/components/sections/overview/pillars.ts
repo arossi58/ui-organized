@@ -1,35 +1,24 @@
 import type { ComponentType } from "react";
-import { Boxes, Component, Github, Palette, RefreshCw } from "lucide-react";
+import { Component, Figma, Github, Palette, Plug } from "lucide-react";
 import { TOOLS } from "../../../lib/tools";
 import { LINKS } from "../../../lib/links";
 
 type LucideIcon = ComponentType<Record<string, unknown>>;
 
-/** A point a pillar makes, set as plain text because it has no page here to open. */
-export interface PillarFeature {
+interface PillarLinkBase {
   icon: LucideIcon;
   title: string;
+  /** Status chip for a tool that is not live yet. */
+  badge?: string;
+  /** Spans the whole row rather than one of its two columns. */
+  wide?: boolean;
 }
 
 /**
- * An info card. Only for a page on this site, which the path type enforces: a
- * destination elsewhere is a button, and a point with no destination is a
- * feature.
+ * A link card: a page on this site (`to`, which the path type enforces), or a
+ * destination elsewhere (`href`), which opens in a new tab.
  */
-export interface PillarLink {
-  icon: LucideIcon;
-  title: string;
-  to: `/${string}`;
-  /** Status chip for a tool that is not live yet. */
-  badge?: string;
-}
-
-export interface PillarCta {
-  label: string;
-  href: string;
-  external?: boolean;
-  primary?: boolean;
-}
+export type PillarLink = PillarLinkBase & ({ to: `/${string}` } | { href: string });
 
 export interface Pillar {
   id: "design" | "tools" | "code";
@@ -37,11 +26,10 @@ export interface Pillar {
   lead: string;
   /** Basename of the card's animation under public/card-animations/. */
   art: string;
-  features: PillarFeature[];
-  links: PillarLink[];
   /** One card per library, each opening Get started with that library chosen. */
   frameworks?: boolean;
-  ctas: PillarCta[];
+  /** The pillar's destinations, as cards (under the library cards, if any). */
+  links: PillarLink[];
 }
 
 /** The live tools, read from the registry. Planned ones stay in the /tools gallery. */
@@ -58,15 +46,9 @@ export const PILLARS: Pillar[] = [
     heading: "A Figma library that keeps growing",
     lead: "A fully built design system in Figma, free and highly configurable.",
     art: "design",
-    features: [
-      { icon: Component, title: "Component library" },
-      { icon: Palette, title: "Token variables" },
-      { icon: RefreshCw, title: "Synced with code" },
-    ],
-    links: [],
-    ctas: [
-      { label: "Get the Figma library", href: LINKS.figmaLibrary, external: true, primary: true },
-      { label: "Build a theme", href: "/tools/theme-builder" },
+    links: [
+      { icon: Figma, title: "Get the Figma library", href: LINKS.figmaLibrary },
+      { icon: Palette, title: "Build a theme", to: "/tools/theme-builder" },
     ],
   },
   {
@@ -74,11 +56,9 @@ export const PILLARS: Pillar[] = [
     heading: "Tools that do the tedious work.",
     lead: "A growing ecosystem of tools for on the web and in Figma.",
     art: "plugins-tools",
-    features: [],
-    links: TOOL_LINKS,
-    ctas: [
-      { label: "Open the tools", href: "/tools", primary: true },
-      { label: "Figma Plugins", href: LINKS.figmaProfile, external: true },
+    links: [
+      ...TOOL_LINKS,
+      { icon: Plug, title: "Figma Plugins", href: LINKS.figmaProfile, wide: true },
     ],
   },
   {
@@ -86,15 +66,10 @@ export const PILLARS: Pillar[] = [
     heading: "Components you can install",
     lead: "Accessible components for React, Svelte, Vue, and Angular, themed by the design tokens. Install from npm and what you ship matches what's in Figma.",
     art: "code",
-    features: [
-      { icon: Boxes, title: "Tokens & utilities" },
-      { icon: Github, title: "Open source" },
-    ],
-    links: [],
     frameworks: true,
-    ctas: [
-      { label: "Browse components", href: "/docs", primary: true },
-      { label: "View on GitHub", href: LINKS.github, external: true },
+    links: [
+      { icon: Component, title: "Browse components", to: "/docs" },
+      { icon: Github, title: "View on GitHub", href: LINKS.github },
     ],
   },
 ];

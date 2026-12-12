@@ -3,8 +3,12 @@
    and its animation on the right. */
 
 /* A Section (tone="none", see layout.css's .site-section) that paints the
-   site's surface itself, so it covers the hero as it scrolls up over it. */
+   site's surface itself, so it covers the hero as it scrolls up over it. Its
+   own stacking context, so the blueprint (overview/overview-blueprint.css) can
+   sit under everything in it while staying over that surface. */
 .overview.block-section {
+  position: relative;
+  isolation: isolate;
   background: var(--color-surface-base);
 }
 
@@ -24,9 +28,10 @@
 
 /* ── Stack ────────────────────────────────────────────────────────────── */
 .overview__stack {
-  /* Where the first card sticks: just under the floating nav pill. Each later
-     card sticks one step lower, so the edges of the ones beneath stay in view. */
-  --ov-stick-top: 96px;
+  /* Where the first card sticks: 24px under the nav notch (56px tall, flush
+     with the top). Each later card sticks one step lower, so the edges of the
+     ones beneath stay in view. */
+  --ov-stick-top: 80px;
   --ov-stick-step: 16px;
 
   display: flex;
@@ -36,17 +41,36 @@
 
 /* ── Card ─────────────────────────────────────────────────────────────── */
 .ov-panel {
+  --ov-frame: color-mix(in srgb, var(--site-ink) 22%, transparent);
+  /* Sticky where cards stack (below); positioned either way, for the frame's
+     edges and the selection box hung off it. */
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: var(--spacing-space-08);
   padding: var(--spacing-space-08);
-  background: var(--color-surface-primary);
-  border: 1px solid rgba(23, 21, 15, 0.08);
-  border-radius: var(--border-radius-large, 24px);
-  /* The upward half of the shadow falls on the card beneath. */
-  box-shadow:
-    0 -4px 16px rgba(0, 0, 0, 0.04),
-    0 12px 32px rgba(0, 0, 0, 0.07);
+  /* A frame on the drawing rather than a card: the page's own surface (opaque,
+     so a frame sliding over another hides it), square and flat. */
+  background: var(--color-surface-base);
+}
+
+/* The frame's edges, drawn as hairlines that run on past the corners the way
+   a draughtsman's do: top and bottom (::before), left and right (::after). */
+.ov-panel::before,
+.ov-panel::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.ov-panel::before {
+  inset: 0 -12px;
+  border-block: 1px solid var(--ov-frame);
+}
+
+.ov-panel::after {
+  inset: -12px 0;
+  border-inline: 1px solid var(--ov-frame);
 }
 
 /* Stick only where a whole card fits under the nav. A taller card would have
@@ -66,13 +90,61 @@
   }
 }
 
-/* Dark mode: the light theme's shadow barely registers on the dark section, so
-   the same drop shadow, deeper, with a lighter hairline to hold the edge. */
-[data-theme="dark"] .ov-panel {
-  border-color: rgba(247, 242, 232, 0.12);
-  box-shadow:
-    0 -4px 20px rgba(0, 0, 0, 0.4),
-    0 16px 40px rgba(0, 0, 0, 0.55);
+/* ── Selection ─────────────────────────────────────────────────────────── */
+/* The frame on top of the stack shows as selected, the way a design tool
+   marks the layer you're on: a hairline box with handles
+   (OverviewBlueprint sets `data-selected`). Only where the frames stack. */
+.ov-panel__select {
+  display: none;
+}
+
+@media (min-width: 881px) and (min-height: 700px) {
+  .ov-panel__select {
+    --ov-select: var(--color-interactive-primary-default);
+    position: absolute;
+    inset: -8px;
+    display: block;
+    border: 1px solid color-mix(in srgb, var(--ov-select) 70%, transparent);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .ov-panel[data-selected] .ov-panel__select {
+    opacity: 1;
+  }
+
+  .ov-panel__handle {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    translate: -50% -50%;
+    background: var(--color-surface-primary);
+    border: 1px solid var(--ov-select);
+  }
+
+  .ov-panel__handle--nw { top: 0; left: 0; }
+  .ov-panel__handle--n { top: 0; left: 50%; }
+  .ov-panel__handle--ne { top: 0; left: 100%; }
+  .ov-panel__handle--e { top: 50%; left: 100%; }
+  .ov-panel__handle--se { top: 100%; left: 100%; }
+  .ov-panel__handle--s { top: 100%; left: 50%; }
+  .ov-panel__handle--sw { top: 100%; left: 0; }
+  .ov-panel__handle--w { top: 50%; left: 0; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Snaps in from a touch larger, as a selection does. */
+    .ov-panel__select {
+      scale: 1.012;
+      transition:
+        opacity 0.25s ease,
+        scale 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+    }
+
+    .ov-panel[data-selected] .ov-panel__select {
+      scale: 1;
+    }
+  }
 }
 
 @media (max-width: 880px) {
@@ -94,6 +166,8 @@
 .ov-panel__body {
   display: flex;
   flex-direction: column;
+  /* Centred against the animation's stage, which sets the frame's height. */
+  justify-content: center;
   min-width: 0;
 }
 
@@ -113,50 +187,7 @@
   color: var(--site-ink-soft);
 }
 
-/* Features: points with no page to open, so plain text rather than cards. */
-.ov-panel__features {
-  list-style: none;
-  margin: var(--spacing-space-06) 0 0;
-  padding: 0;
-  display: grid;
-  gap: var(--spacing-space-04);
-}
-
-.ov-panel__feature {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-space-03);
-  font-size: 17px;
-  line-height: 1.4;
-}
-
-.ov-panel__feature-icon {
-  flex: 0 0 auto;
-  display: inline-flex;
-  color: var(--site-orange);
-}
-
-.ov-panel__feature-title {
-  font-weight: 600;
-  color: var(--site-ink);
-}
-
-.ov-panel__ctas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-space-03);
-  margin-top: var(--spacing-space-07);
-}
-
-/* Phones: a pair that fits shares the row; once they wrap, each fills its own,
-   so neither is a stub of a tap target. */
-@media (max-width: 560px) {
-  .ov-panel__ctas > * {
-    flex: 1 1 auto;
-  }
-}
-
-/* ── Info cards: pages on this site ───────────────────────────────────── */
+/* ── Link cards: every destination a pillar has ────────────────────────── */
 .ov-panel__links,
 .ov-panel__framework-list {
   list-style: none;
@@ -180,6 +211,26 @@
   .ov-panel__links {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* A card that takes the whole row (Figma Plugins, under the tools). */
+.ov-panel__link-item--wide {
+  grid-column: 1 / -1;
+}
+
+/* Under the library cards they read as one set, so the same gap. */
+.ov-panel__frameworks + .ov-panel__links {
+  margin-top: var(--spacing-space-03);
+}
+
+/* "(opens in a new tab)" on an outbound card: for a screen reader only. */
+.ov-panel__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .ov-panel__link,
@@ -246,6 +297,10 @@
   font-size: 14.5px;
   line-height: 1.35;
   color: var(--site-ink);
+  /* Room for two lines whether or not the name wraps, so every link card is
+     the same size: a one-line "Build a theme" as tall as a wrapped "Color
+     Palette Generator", in every frame and at every width. */
+  min-height: 2lh;
 }
 
 .ov-panel__link-arrow {
@@ -312,7 +367,8 @@
   min-width: 0;
   min-height: 380px;
   padding: var(--spacing-space-06);
-  border-radius: var(--border-radius-06, 16px);
+  /* A frame within the frame: the same surface, edged with a dashed hairline. */
+  border: 1px dashed var(--ov-frame);
   background: var(--color-surface-base);
   overflow: hidden;
 }

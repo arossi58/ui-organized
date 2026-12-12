@@ -1,0 +1,110 @@
+/**
+ * The overview's blueprint background (OverviewBlueprint.tsx): the hero's
+ * quiet dot lattice, with the section's construction drawn over it in
+ * hairlines. Ink for the structure; the brand is kept for what's live (the
+ * selected card's box, in overview-section.css).
+ *
+ * The layer fills the whole section (which is `position: relative` and
+ * isolated) at z-index -1: over the section's surface, under its content.
+ */
+
+.ov-bp {
+  --bp-line: color-mix(in srgb, var(--site-ink) 16%, transparent);
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--site-ink);
+  /* Ease out into the next section. The top runs straight on from the hero's
+     lattice; only the guides ease in there (below). */
+  mask-image: linear-gradient(#000 calc(100% - 160px), transparent);
+}
+
+/* The same lattice as the hero (dot-grid.css): one 1.5px dot every
+   --dot-grid-size, in ink at 14%. Offset so its columns meet the column's
+   left edge and its rows the heading's baseline. */
+.ov-bp__dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--site-ink) 14%, transparent) 1.5px,
+    transparent 1.5px
+  );
+  background-size: var(--dot-grid-size) var(--dot-grid-size);
+  background-position: var(--bp-x, 0) var(--bp-y, 0);
+}
+
+.ov-bp__drawing {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  fill: none;
+  stroke-width: 1;
+  /* The guides start out of the hero's lattice rather than on a hard edge. */
+  mask-image: linear-gradient(transparent, #000 80px);
+}
+
+/* ── Column guides ─────────────────────────────────────────────────────── */
+
+.ov-bp__columns line {
+  stroke: var(--bp-line);
+  stroke-dasharray: 2 5;
+}
+
+.ov-bp__ticks {
+  stroke: var(--bp-line);
+}
+
+/* ── Width dimension ───────────────────────────────────────────────────── */
+
+.ov-bp__dimension line,
+.ov-bp__dimension-ends {
+  stroke: var(--bp-line);
+}
+
+/* ── Type guides ───────────────────────────────────────────────────────── */
+
+.ov-bp__type line {
+  stroke: var(--bp-line);
+  stroke-dasharray: 6 4;
+}
+
+/* ── Drawing in ────────────────────────────────────────────────────────── */
+/* Guides draw down and across once, when the section comes into view. Under
+   reduced motion they are simply there. */
+
+@media (prefers-reduced-motion: no-preference) {
+  .ov-bp__columns,
+  .ov-bp__type line {
+    transform-box: fill-box;
+  }
+
+  .ov-bp__columns {
+    transform-origin: 50% 0;
+    transform: scaleY(0);
+    transition: transform 1.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  .ov-bp__dimension {
+    opacity: 0;
+    transition: opacity 0.6s ease 0.5s;
+  }
+
+  .ov-bp__type line {
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    transition: transform 1.1s cubic-bezier(0.25, 0.8, 0.25, 1) calc(0.3s + var(--i, 0) * 0.14s);
+  }
+
+  .ov-bp[data-drawn] .ov-bp__columns,
+  .ov-bp[data-drawn] .ov-bp__type line {
+    transform: none;
+  }
+
+  .ov-bp[data-drawn] .ov-bp__dimension {
+    opacity: 1;
+  }
+}
