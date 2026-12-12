@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Stat } from "@ui-organized/svelte";
-  import { AreaChart, BarChart, CandlestickChart, ComposedChart, DistributionChart, DonutChart, DotChart, FunnelChart, LineChart, ScatterChart, Sparkline, WaterfallChart } from "@ui-organized/svelte-charts";
+  import { AreaChart, BarChart, CandlestickChart, ComposedChart, DistributionChart, DonutChart, DotChart, FunnelChart, LineChart, MapChart, ScatterChart, Sparkline, WaterfallChart } from "@ui-organized/svelte-charts";
+  import { worldCountries } from "@ui-organized/charts-core/maps";
 
   const MONTHS = [
     { month: "Jan", revenue: 120, costs: 80, refunds: 9 },
@@ -62,6 +63,12 @@
     ...[12, 14, 15, 16, 18, 60].map((minutes) => ({ day: "Mon", minutes })),
     ...[8, 10, 11, 12, 13].map((minutes) => ({ day: "Tue", minutes })),
   ];
+  /** Rows naming their countries as world-atlas does. */
+  const COUNTRIES = [
+    { country: "United States of America", visits: 120 },
+    { country: "France", visits: 80 },
+    { country: "Japan", visits: 40 },
+  ];
   const COMPOSED_SERIES = [
     { key: "revenue", label: "Revenue", type: "bar" },
     { key: "costs", label: "Costs", type: "line" },
@@ -85,5 +92,6 @@
   <FunnelChart label="Sign-ups in June" data={STAGES} index="stage" value="people" locale="en-US" />
   <CandlestickChart label="Share price in June" data={PRICES} index="day" locale="en-US" />
   <DistributionChart label="Waits by day" data={WAITS} index="day" value="minutes" locale="en-US" />
+  <MapChart label="Visits by country" topology={worldCountries} data={COUNTRIES} index="country" match="name" value="visits" locale="en-US" />
   <Stat label="Revenue" value="$190K" chart={spark} />
 </main>

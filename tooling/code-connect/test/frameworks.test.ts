@@ -291,6 +291,17 @@ describe("usage", () => {
     );
   });
 
+  it("writes an arg that names its own source as that code, in every dialect", () => {
+    // How a map's 100 KB of shapes is written: by the name it is imported as.
+    const items = { type: "Topology", [Symbol.for("@ui-organized/code-source")]: "world" };
+    expect(jsxFromArgs("Button", { items })).toBe("<Button items={world} />");
+    expect(frameworkUsage(target("svelte", "Button"), { items })).toBe("<Button items={world} />");
+    expect(frameworkUsage(target("vue", "Button"), { items })).toBe('<Button :items="world" />');
+    expect(frameworkUsage(target("angular", "Button"), { items })).toBe(
+      '<button uioButton [items]="world"></button>',
+    );
+  });
+
   it("marks unprintable children as a comment the dialect understands", () => {
     const node = { $$typeof: Symbol.for("react.element"), type: "div" };
     expect(frameworkUsage(target("svelte", "Card"), { children: node })).toBe(

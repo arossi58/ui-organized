@@ -6,6 +6,15 @@ import { renderToString } from "react-dom/server";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { installChartTestDom } from "@ui-organized/charts-core/testing";
 import {
+  funnelChartModel,
+  funnelRenderer,
+  scaleLegend,
+  type ChartModelBuilder,
+  type FunnelChartInput,
+  type FunnelChartSpec,
+} from "@ui-organized/charts-core";
+import { Chart } from "./internal/Chart.js";
+import {
   BarChart,
   CandlestickChart,
   ComposedChart,
@@ -13,6 +22,7 @@ import {
   DistributionChart,
   DotChart,
   FunnelChart,
+  MapChart,
   LineChart,
   ScatterChart,
   Sparkline,
@@ -183,6 +193,48 @@ describe("states", () => {
       />,
     );
     expect(host.querySelector(".chart__status")!.textContent).toBe("Nothing yet");
+  });
+});
+
+describe("scale legend", () => {
+  // No chart ships one yet, so a funnel's model is given a diverging scale.
+  const withScale: ChartModelBuilder<FunnelChartInput, FunnelChartSpec> = (input, hidden) => ({
+    ...funnelChartModel(input, hidden),
+    scale: scaleLegend("diverging", "Change", [-40, 40], (v) => `${v}%`),
+  });
+  const STAGES = [
+    { stage: "Visited", people: 100 },
+    { stage: "Paid", people: 40 },
+  ];
+
+  it("shows the scale where the legend goes: its label and ends as text, its ramp hidden", async () => {
+    const { host } = await render(
+      <Chart
+        kind="funnel"
+        build={withScale}
+        renderer={funnelRenderer}
+        input={{ data: STAGES, index: "stage", value: "people", height: 240 }}
+        label="Change"
+      />,
+    );
+    const scale = host.querySelector(".chart__controls > .chart__scale")!;
+    expect(scale.className).toBe("chart__scale chart__scale--diverging");
+    expect(scale.querySelector(".chart__scale-label")!.textContent).toBe("Change");
+    const ends = scale.querySelectorAll(".chart__scale-low, .chart__scale-middle, .chart__scale-high");
+    expect([...ends].map((e) => e.textContent)).toEqual(["-40%", "0%", "40%"]);
+    const ramp = scale.querySelector(".chart__scale-ramp")!;
+    expect(ramp.getAttribute("aria-hidden")).toBe("true");
+    const steps = [...ramp.querySelectorAll<HTMLElement>(".chart__scale-step")];
+    expect(steps.map((s) => s.style.getPropertyValue("--chart-key-color"))).toEqual(
+      scaleLegend("diverging", "", [0, 1], String).colors,
+    );
+  });
+
+  it("is absent from a chart without one", async () => {
+    const { host } = await render(
+      <LineChart label="Revenue" data={DATA} index="month" series={SERIES} />,
+    );
+    expect(host.querySelector(".chart__scale")).toBeNull();
   });
 });
 
@@ -506,5 +558,72 @@ describe("Sparkline", () => {
       "Revenue, rising from 1,200 to 1,310 over 3 points",
     );
     expect(lineColours(host)).toEqual(["var(--color-chart-1)"]);
+  });
+});
+
+/** Two boxes, by id, each named: the least a map needs. */
+const BOXES = {
+  type: "Topology",
+  objects: {
+    regions: {
+      type: "GeometryCollection",
+      geometries: [
+        { type: "Polygon", id: "A", properties: { name: "Alpha" }, arcs: [[0]] },
+        { type: "Polygon", id: "B", properties: { name: "Beta" }, arcs: [[1]] },
+      ],
+    },
+  },
+  arcs: [
+    [
+      [0, 0],
+      [0, 10],
+      [10, 10],
+      [10, 0],
+      [0, 0],
+    ],
+    [
+      [10, 0],
+      [10, 10],
+      [20, 10],
+      [20, 0],
+      [10, 0],
+    ],
+  ],
+};
+
+describe("MapChart", () => {
+  it("fills each area by its value and tables each row by its area's name", async () => {
+    await render(
+      <MapChart
+        label="Visits"
+        topology={BOXES}
+        data={[
+          { region: "A", visits: 10 },
+          { region: "B", visits: 40 },
+        ]}
+        index="region"
+        value="visits"
+        valueLabel="Visits"
+        locale="en-US"
+      />,
+    );
+    expect(host.querySelector("figure")?.classList.contains("chart--map")).toBe(true);
+    const areas = [...host.querySelectorAll<SVGPathElement>(".chart__map-area")];
+    expect(areas).toHaveLength(2);
+    expect(areas[1]!.style.fill).toContain("--color-chart-seq-7,");
+    expect(host.querySelectorAll(".chart__legend-item")).toHaveLength(0);
+    // Keyed by the scale instead: its steps, from the least value to the most.
+    const scale = host.querySelector(".chart__controls > .chart__scale--sequential")!;
+    expect(scale.querySelectorAll(".chart__scale-step")).toHaveLength(7);
+    expect(
+      [...scale.querySelectorAll(".chart__scale-low, .chart__scale-high")].map((e) => e.textContent),
+    ).toEqual(["10", "40"]);
+    const rows = [...host.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["Alpha", "10"],
+      ["Beta", "40"],
+    ]);
   });
 });

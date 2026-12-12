@@ -55,6 +55,7 @@ import { waterfallChartExamples } from "./waterfall-chart";
 import { funnelChartExamples } from "./funnel-chart";
 import { candlestickChartExamples } from "./candlestick-chart";
 import { distributionChartExamples } from "./distribution-chart";
+import { mapChartExamples } from "./map-chart";
 import { sparklineExamples } from "./sparkline";
 import { drawerExamples } from "./drawer";
 import { navigationMenuExamples } from "./navigation-menu";
@@ -175,6 +176,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "funnel-chart": funnelChartExamples,
   "candlestick-chart": candlestickChartExamples,
   "distribution-chart": distributionChartExamples,
+  "map-chart": mapChartExamples,
   sparkline: sparklineExamples,
   drawer: drawerExamples,
   "navigation-menu": navigationMenuExamples,

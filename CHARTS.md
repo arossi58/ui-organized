@@ -137,24 +137,71 @@ through a d3-geo projection fitted to the size its SingleContainer gives it,
 with the globe's outline and a 10° graticule wherever the projection shows the
 whole sphere.
 
+- **Variants:** `variant` picks what goes on the shapes. A `choropleth` (the
+  default) fills each area by its value. The others draw the shapes as land, in
+  the grid's grey, under marks of their own: a `bubble` per place, its area in
+  proportion to the value (32px across at most, 4px at least), drawn largest
+  first so a small one is never hidden, with a 2px surface ring; `routes`, a
+  great-circle arc between two places named in `places`, 1.5 to 6px wide by
+  value, with a dot at each place; and `vectors`, an arrow per place pointing
+  `direction` (degrees clockwise from north), 4 to 24px long by value. Bubbles
+  and arrows are placed by a `lon` and a `lat` field. `object="land"` draws the
+  world without borders, for the variants that don't need them.
 - **Projections:** `equalEarth` (the default, each area at its true size),
-  `mercator`, `albersUsa` (Alaska and Hawaii inset) and `orthographic` (a globe,
-  turned by `rotate`). Equal Earth and the globe are fitted to the sphere, so
-  the world sits the same way whatever the data covers. Mercator and Albers
-  are fitted to the shapes, because a Mercator world fitted to its poles would
-  be infinitely tall.
-- **Colour:** an area's value picks one of the seven steps of the sequential
-  scale (`--color-chart-seq-1..7`). The steps are equal, from the lowest value
-  drawn to the highest; one value throughout takes the middle step. A theme
+  `mercator`, `albersUsa` (Alaska and Hawaii inset) and `globe` (orthographic,
+  with the sphere's outline). `center` is the `[longitude, latitude]` to centre
+  on: a flat world takes only the longitude, Albers takes neither, and the
+  globe takes both. Equal Earth and the globe are fitted to the sphere, so the
+  world sits the same way whatever the data covers. Mercator and Albers are
+  fitted to the shapes, because a Mercator world fitted to its poles would be
+  infinitely tall. A route that crosses the edge of a flat world breaks there,
+  and one that crosses a globe's horizon breaks at it.
+- **Colour:** a choropleth's area takes one of the seven equal steps of the
+  sequential scale (`--color-chart-seq-1..7`), from the least value drawn to
+  the most; one value throughout takes the middle step. Values on both sides
+  of 0 take the diverging scale instead (`--color-chart-div-1..9`), its domain
+  mirrored about 0, so -20 is as strong as 20 and 0 is the grey middle. A theme
   without the scale tokens falls back to slot 1 mixed into the surface by step.
   An area the data doesn't name keeps the grid's grey, so the map stays whole.
-- **Rows and shapes:** each row names its area by the shape's `id`, or by a
-  property (`match: "name"`). A row that names no shape is left off the map and
-  out of the scale, so a typo can't wash out every other area. The table still
-  lists it.
-- **Readouts:** the Tooltip follows the pointer, since an area can be a
-  continent. The keyboard steps through the areas with values in the rows'
-  order, as the table lists them.
+  The other variants draw in slot 1.
+- **Legend:** a choropleth is keyed by the frame's scale legend
+  (`.chart__scale`): the value's name, the ramp of steps, and the values at its
+  ends (and 0, on a diverging scale). `mapScale` picks the scale and its domain,
+  and the areas and the legend both quantise through `scaleColorVar`, so they
+  can't disagree. `legend={false}` leaves it out. The other variants have one
+  measure, which the caption names, so they show a key only with `legend`.
+- **Rows and shapes:** each choropleth row names its area by the shape's `id`,
+  or by a property (`match: "name"`). A row that names no shape is left off the
+  map and out of the scale, so a typo can't wash out every other area. A bubble,
+  arrow or route with no place or no value is left off the same way. The table
+  lists every row: region and value; place, longitude, latitude (direction)
+  and value; or from, to and value.
+- **Readouts:** on a choropleth the Tooltip follows the pointer, since an area
+  can be a continent. On the other variants it reads the bubble under the
+  pointer, or else the nearest bubble, arrow or route within reach, and pins
+  beside it. The keyboard steps through every drawn row in the rows' order, as
+  the table lists them.
+
+**Turning a globe.** A globe has two jobs for the keyboard, stepping and
+turning, and they never share a key:
+
+- **Arrows, Home and End only step,** as on every other chart. Each step turns
+  the globe, eased and the short way round, to face the step's mark: an area's
+  largest part (France's mainland, not the sea between it and its islands), a
+  bubble or arrow, or a route's midpoint. So no value the keyboard reaches is
+  out of sight, and the readout waits until it is.
+- **Shift and an arrow key turn it 15°** (left and right in longitude, up and
+  down in latitude) without stepping, and leave the pinned readout where it is.
+  Presses during a turn add to where it is going, not where it is.
+- **Dragging turns it** so the spot under the pointer stays under it, once the
+  pointer has moved 3px; a shorter press is a click. A click away from any mark
+  turns the globe to face the spot clicked.
+- A globe turned any of these ways keeps its turn when its data changes, until
+  `center` does.
+
+Marks on the far side aren't drawn, so the pointer can't read through the
+globe. A flat map takes Shift and the arrows as plain steps, since it has
+nothing to turn.
 
 `mapRenderer` takes the shapes as TopoJSON in a required `topology`, so no map
 data reaches a bundle that doesn't import any. `ChartTopology` types only what
@@ -189,9 +236,16 @@ ISC, have a documented source:
 world-atlas' ids are ISO 3166 numeric codes (`"840"`) and us-atlas' are FIPS
 codes, so `match: "name"` reads rows that name the country or state.
 
-Not yet: dragging or arrow keys to turn the globe, bubble, route and vector
-variants, a `.chart__scale` legend for the steps, and the shapes'
-`@ui-organized/charts-core/maps` entry. MapChart adds those.
+**The `@ui-organized/charts-core/maps` entry** ships world-atlas 2.0.2's
+countries (with its `land` object) as `worldCountries` and us-atlas 3.0.1's
+states (with its `nation` object) as `usStates`, both ISC, with the licence in
+the bundle and charts-core's README. It is a separate entry so the shapes reach
+only a bundle that imports them: `topology` is a required prop, and nothing in
+the main entry imports this one. tsup inlines the JSON into `dist/maps.mjs`
+(80 KB gzipped for both; a bundler drops the one a page doesn't import), so
+neither package is a runtime dependency. The data is only a starting point:
+any TopoJSON fits `topology`, so swapping the source means importing another
+file and passing it instead.
 
 ### The plot as a file, and in Figma
 

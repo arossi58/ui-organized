@@ -74,6 +74,7 @@ export const COMPONENT_SLUGS = [
   "line-chart",
   "listbox",
   "logo-cloud",
+  "map-chart",
   "marker",
   "marquee",
   "menu",

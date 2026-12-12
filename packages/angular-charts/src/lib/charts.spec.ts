@@ -13,6 +13,7 @@
 import { Component, provideZonelessChangeDetection, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { scaleLegend } from "@ui-organized/charts-core";
 import { installChartTestDom } from "@ui-organized/charts-core/testing";
 import {
   UioBarChart,
@@ -22,6 +23,7 @@ import {
   UioDistributionChart,
   UioDotChart,
   UioFunnelChart,
+  UioMapChart,
   UioLineChart,
   UioScatterChart,
   UioSparkline,
@@ -272,6 +274,8 @@ describe("angular charts", () => {
     expect(root.querySelector(".sparkline")!.getAttribute("aria-label")).toBe(
       "Revenue, rising from 1,200 to 1,310 over 3 points",
     );
+    // Only a graded-colour chart has a scale legend; its markup is checked with the heatmap's.
+    expect(root.querySelector(".chart__scale")).toBeNull();
   });
 
   it("hide a series through [(hiddenSeries)] and keep the other's colour", async () => {
@@ -293,5 +297,106 @@ describe("angular charts", () => {
     await fixture.whenStable();
     expect(fixture.componentInstance.view()).toBe("table");
     expect(bar.getAttribute("data-view")).toBe("table");
+  });
+});
+
+/** Two boxes, by id, each named: the least a map needs. */
+const BOXES = {
+  type: "Topology",
+  objects: {
+    regions: {
+      type: "GeometryCollection",
+      geometries: [
+        { type: "Polygon", id: "A", properties: { name: "Alpha" }, arcs: [[0]] },
+        { type: "Polygon", id: "B", properties: { name: "Beta" }, arcs: [[1]] },
+      ],
+    },
+  },
+  arcs: [
+    [
+      [0, 0],
+      [0, 10],
+      [10, 10],
+      [10, 0],
+      [0, 0],
+    ],
+    [
+      [10, 0],
+      [10, 10],
+      [20, 10],
+      [20, 0],
+      [10, 0],
+    ],
+  ],
+};
+
+@Component({
+  standalone: true,
+  imports: [UioMapChart],
+  template: `
+    <figure
+      uioMapChart
+      label="Visits"
+      [topology]="topology"
+      [data]="data"
+      index="region"
+      value="visits"
+      valueLabel="Visits"
+      locale="en-US"
+    ></figure>
+  `,
+})
+class MapHost {
+  topology = BOXES;
+  data = [
+    { region: "A", visits: 10 },
+    { region: "B", visits: 40 },
+  ];
+}
+
+describe("UioMapChart", () => {
+  it("fills each area by its value and tables each row by its area's name", async () => {
+    TestBed.configureTestingModule({
+      imports: [MapHost],
+      providers: [provideZonelessChangeDetection()],
+    });
+    const fixture = TestBed.createComponent(MapHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((r) => setTimeout(r, 50));
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector("figure")?.classList.contains("chart--map")).toBe(true);
+    const areas = [...root.querySelectorAll<SVGPathElement>(".chart__map-area")];
+    expect(areas).toHaveLength(2);
+    expect(areas[1]!.style.fill).toContain("--color-chart-seq-7,");
+    expect(root.querySelectorAll(".chart__map-graticule")).toHaveLength(1);
+    expect(root.querySelectorAll(".chart__legend-item")).toHaveLength(0);
+    expect(
+      [...root.querySelectorAll(".chart__table tbody tr")].map((tr) => tr.textContent),
+    ).toEqual(["Alpha10", "Beta40"]);
+  });
+
+  it("keys the areas with the scale legend: its label and ends as text, its ramp hidden", async () => {
+    TestBed.configureTestingModule({
+      imports: [MapHost],
+      providers: [provideZonelessChangeDetection()],
+    });
+    const fixture = TestBed.createComponent(MapHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const scale = root.querySelector(".chart__controls > .chart__scale")!;
+    expect(scale.className).toBe("chart__scale chart__scale--sequential");
+    expect(scale.querySelector(".chart__scale-label")!.textContent).toBe("Visits");
+    const ends = scale.querySelectorAll(
+      ".chart__scale-low, .chart__scale-middle, .chart__scale-high",
+    );
+    expect([...ends].map((e) => e.textContent)).toEqual(["10", "40"]);
+    const ramp = scale.querySelector(".chart__scale-ramp")!;
+    expect(ramp.getAttribute("aria-hidden")).toBe("true");
+    const steps = [...ramp.querySelectorAll<HTMLElement>(".chart__scale-step")];
+    expect(steps.map((s) => s.style.getPropertyValue("--chart-key-color"))).toEqual(
+      scaleLegend("sequential", "", [0, 1], String).colors,
+    );
   });
 });

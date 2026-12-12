@@ -216,3 +216,90 @@ export const REPLIES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].flatMap
 export const REPLIES_AS_CLOSED = ["Thu", "Sun", "Tue", "Sat", "Mon", "Fri", "Wed"].flatMap((day) =>
   REPLIES.filter((reply) => reply.day === day),
 );
+
+/** Trial conversion by country, a rate, for a choropleth. Names as world-atlas spells them. */
+export const COUNTRY_CONVERSION = [
+  { country: "United States of America", rate: 0.34 },
+  { country: "Canada", rate: 0.31 },
+  { country: "Brazil", rate: 0.22 },
+  { country: "United Kingdom", rate: 0.38 },
+  { country: "France", rate: 0.29 },
+  { country: "Germany", rate: 0.41 },
+  { country: "Sweden", rate: 0.46 },
+  { country: "Russia", rate: 0.15 },
+  { country: "India", rate: 0.17 },
+  { country: "China", rate: 0.12 },
+  { country: "Japan", rate: 0.28 },
+  { country: "Australia", rate: 0.35 },
+  { country: "South Africa", rate: 0.21 },
+];
+
+/** The same countries' teams, a raw count that follows how big each country is. */
+export const COUNTRY_TEAMS = [
+  { country: "United States of America", teams: 1_840 },
+  { country: "Canada", teams: 610 },
+  { country: "Brazil", teams: 520 },
+  { country: "United Kingdom", teams: 240 },
+  { country: "France", teams: 210 },
+  { country: "Germany", teams: 230 },
+  { country: "Sweden", teams: 60 },
+  { country: "Russia", teams: 1_310 },
+  { country: "India", teams: 890 },
+  { country: "China", teams: 1_520 },
+  { country: "Japan", teams: 180 },
+  { country: "Australia", teams: 700 },
+  { country: "South Africa", teams: 90 },
+];
+
+/** Teams in a few cities, and those cities' teams summed by country. */
+export const CITY_TEAMS = [
+  {
+    city: "San Francisco",
+    country: "United States of America",
+    lon: -122.42,
+    lat: 37.77,
+    teams: 420,
+  },
+  { city: "New York", country: "United States of America", lon: -74.01, lat: 40.71, teams: 380 },
+  { city: "Toronto", country: "Canada", lon: -79.38, lat: 43.65, teams: 140 },
+  { city: "São Paulo", country: "Brazil", lon: -46.63, lat: -23.55, teams: 160 },
+  { city: "London", country: "United Kingdom", lon: -0.13, lat: 51.51, teams: 350 },
+  { city: "Berlin", country: "Germany", lon: 13.4, lat: 52.52, teams: 230 },
+  { city: "Bengaluru", country: "India", lon: 77.59, lat: 12.97, teams: 300 },
+  { city: "Tokyo", country: "Japan", lon: 139.69, lat: 35.69, teams: 210 },
+  { city: "Sydney", country: "Australia", lon: 151.21, lat: -33.87, teams: 170 },
+];
+export const CITY_TEAMS_BY_COUNTRY = [
+  ...CITY_TEAMS.reduce(
+    (sum, row) => sum.set(row.country, (sum.get(row.country) ?? 0) + row.teams),
+    new Map<string, number>(),
+  ),
+].map(([country, teams]) => ({ country, teams }));
+
+/** Data regions, and a few of the routes between them, GB a day. */
+export const REGION_PLACES: Record<string, readonly [number, number]> = {
+  Oregon: [-120.5, 44],
+  Virginia: [-77.5, 38.9],
+  "São Paulo": [-46.63, -23.55],
+  Dublin: [-6.26, 53.35],
+  Frankfurt: [8.68, 50.11],
+  Mumbai: [72.88, 19.08],
+  Singapore: [103.82, 1.35],
+  Tokyo: [139.69, 35.69],
+  Sydney: [151.21, -33.87],
+};
+export const REGION_ROUTES = [
+  { from: "Virginia", to: "Oregon", gb: 840 },
+  { from: "Virginia", to: "Dublin", gb: 620 },
+  { from: "Dublin", to: "Frankfurt", gb: 480 },
+  { from: "Frankfurt", to: "Singapore", gb: 190 },
+  { from: "Oregon", to: "Tokyo", gb: 350 },
+  { from: "Singapore", to: "Sydney", gb: 230 },
+];
+
+/** Every pair of regions, both ways: 72 routes. */
+export const ALL_REGION_ROUTES = Object.keys(REGION_PLACES).flatMap((from, i, names) =>
+  names
+    .filter((to) => to !== from)
+    .map((to, j) => ({ from, to, gb: 40 + ((i * 7 + j * 13) % 9) * 60 })),
+);

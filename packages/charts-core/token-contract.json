@@ -38,6 +38,7 @@
     "--type-font-body",
     "--type-leading-body-medium",
     "--type-leading-body-small",
+    "--type-leading-caption",
     "--type-size-body-medium",
     "--type-size-body-small",
     "--type-size-caption",

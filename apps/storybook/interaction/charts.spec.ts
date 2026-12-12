@@ -41,6 +41,11 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  *   each one's summary, draws each outlier past its whiskers, mirrors each
  *   violin, grows a ridgeline with its groups, and on a beeswarm reads the
  *   dot at the pointer from a swarm in which no dot covers another.
+ * - A map reads the area under the pointer, or the bubble, route or arrow
+ *   nearest it, and steps through its rows in the table's order; a bubble's
+ *   area follows its value, a route bends along its great circle, an arrow
+ *   points its bearing, and a globe turns to face each step, by a drag, and
+ *   by Shift and an arrow key without stepping.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -1835,5 +1840,182 @@ storyTest(
     await expect(page.locator(".chart__live")).toHaveText(
       "Platform. Count: 24, Min: 1 hr, Q1: 4.4 hr, Median: 5.8 hr, Q3: 8 hr, Max: 10.5 hr, Outliers: 0",
     );
+  },
+);
+
+/** A map's areas, by the name each shape carries. */
+const mapAreaDs = (page: Page) =>
+  page
+    .locator(".chart__plot .chart__map-area")
+    .evaluateAll((paths) =>
+      Object.fromEntries(
+        paths.map((p) => [
+          (p as SVGPathElement & { __data__: { label: string } }).__data__.label,
+          p.getAttribute("d") ?? "",
+        ]),
+      ),
+    );
+
+/** A viewport point on a path, `at` of the way along it. */
+const pointOnPath = (page: Page, selector: string, at: number) =>
+  page
+    .locator(selector)
+    .first()
+    .evaluate((p, at) => {
+      const path = p as SVGPathElement;
+      const local = path.getPointAtLength(path.getTotalLength() * at);
+      const screen = new DOMPoint(local.x, local.y).matrixTransform(path.getScreenCTM()!);
+      return { x: screen.x, y: screen.y };
+    }, at);
+
+storyTest(
+  "components-charts-map-chart--choropleth",
+  "reads the country under the pointer, outlines it, and pins it on a click",
+  async (page) => {
+    const areas = page.locator(".chart__plot .chart__map-area");
+    await expect(areas).toHaveCount(177);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(0);
+    const usa = await page
+      .locator(".chart__plot .chart__map-area")
+      .evaluateAll(
+        (paths) =>
+          paths.findIndex(
+            (p) =>
+              (p as SVGPathElement & { __data__: { label: string } }).__data__.label ===
+              "United States of America",
+          ),
+      );
+    const target = await pointInside(page, ".chart__plot .chart__map-area", usa);
+    await page.mouse.move(target.x, target.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("United States of America");
+    await expect(readout).toContainText("34%");
+    await expect(page.locator(".chart__plot .chart__map-area.chart__mark--active")).toHaveCount(1);
+    await page.mouse.click(target.x, target.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-map-chart--choropleth",
+  "steps through the countries in the table's order",
+  async (page) => {
+    await expect(page.locator(".chart__plot .chart__map-area")).toHaveCount(177);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("United States of America. Conversion: 34%");
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Egypt. Conversion: 12%");
+    await expect(page.locator(".chart-readout")).toContainText("Egypt");
+  },
+);
+
+storyTest(
+  "components-charts-map-chart--bubble-map",
+  "reads the nearest bubble, sizes each by area, and draws the largest first",
+  async (page) => {
+    const bubbles = page.locator(".chart__plot .chart__map-point");
+    await expect(bubbles).toHaveCount(19);
+    const radii = await bubbles.evaluateAll((cs) => cs.map((c) => Number(c.getAttribute("r"))));
+    expect(radii).toEqual([...radii].sort((a, b) => b - a));
+    // San Francisco's 420 teams to Nairobi's 35: areas in proportion.
+    expect((radii[0]! / radii.at(-1)!) ** 2).toBeCloseTo(420 / 35, 0);
+    // Beside the smallest bubble, not on it.
+    const nairobi = (await bubbles.last().boundingBox())!;
+    await page.mouse.move(nairobi.x + nairobi.width + 6, nairobi.y + nairobi.height / 2);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toContainText("Nairobi");
+    await expect(readout).toContainText("35");
+    const opacities = await bubbles.evaluateAll((cs) => cs.map((c) => getComputedStyle(c).opacity));
+    expect(opacities.filter((o) => o === "1")).toHaveLength(1);
+  },
+);
+
+storyTest(
+  "components-charts-map-chart--route-map",
+  "bends each route along its great circle, reads the route nearest the pointer, and steps through them",
+  async (page) => {
+    const routes = page.locator(".chart__plot .chart__map-route");
+    await expect(routes).toHaveCount(10);
+    await expect(page.locator(".chart__plot .chart__map-place")).toHaveCount(9);
+    // Virginia to Dublin arcs north of the straight line between its ends.
+    const dublin = page.locator(".chart__plot .chart__map-route").nth(1);
+    const [start, middle, end] = await dublin.evaluate((p) => {
+      const path = p as SVGPathElement;
+      const length = path.getTotalLength();
+      // A DOMPoint doesn't cross back from the page; its coordinates do.
+      return [0, 0.5, 1].map((t) => {
+        const { x, y } = path.getPointAtLength(length * t);
+        return { x, y };
+      });
+    });
+    expect(middle!.y).toBeLessThan((start!.y + end!.y) / 2 - 4);
+    const near = await pointOnPath(page, ".chart__plot .chart__map-route >> nth=1", 0.5);
+    await page.mouse.move(near.x, near.y + 4);
+    await expect(page.locator(".chart-readout")).toContainText("Virginia → Dublin");
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    await expect(page.locator(".chart__live")).toHaveText("Virginia → Oregon. GB a day: 840");
+  },
+);
+
+storyTest(
+  "components-charts-map-chart--vector-field",
+  "points each arrow its bearing and reads its speed and direction",
+  async (page) => {
+    const arrows = page.locator(".chart__plot .chart__map-vector");
+    await expect(arrows).toHaveCount(84);
+    // The roaring fifties blow east: each arrow's tip is right of its tail.
+    const ends = await arrows.evaluateAll((paths) =>
+      paths.slice(-12).map((p) => {
+        const [tail, tip] = [...(p.getAttribute("d") ?? "").matchAll(/(-?[\d.]+),(-?[\d.]+)/g)];
+        return Number(tip![1]) - Number(tail![1]);
+      }),
+    );
+    for (const dx of ends) expect(dx).toBeGreaterThan(0);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    await expect(page.locator(".chart__live")).toHaveText(
+      /^65°N 165°W\. Speed: [\d.]+ m\/s, Blowing toward: \d+°$/,
+    );
+  },
+);
+
+storyTest(
+  "components-charts-map-chart--globe",
+  "turns to face each step, by a drag, and by Shift and an arrow key without stepping",
+  async (page) => {
+    await expect(page.locator(".chart__plot .chart__map-sphere")).toHaveCount(1);
+    // Japan is on the far side of a globe facing the Atlantic.
+    expect((await mapAreaDs(page))["Japan"]).toBe("");
+    await page.locator(".chart__focus").focus();
+    const live = page.locator(".chart__live");
+    // Japan is the 26th row.
+    await page.keyboard.press("Home");
+    for (let i = 0; i < 25; i++) await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText("Japan. Conversion: 28%");
+    await expect.poll(async () => (await mapAreaDs(page))["Japan"]).not.toBe("");
+    await expect(page.locator(".chart-readout")).toContainText("Japan");
+    await page.keyboard.press("Escape");
+
+    // Shift+arrows turn without stepping or announcing.
+    const before = (await mapAreaDs(page))["Japan"];
+    await page.keyboard.press("Shift+ArrowRight");
+    await expect.poll(async () => (await mapAreaDs(page))["Japan"]).not.toBe(before);
+    await expect(live).toHaveText("");
+
+    // A drag turns it; letting go pins nothing.
+    const turned = (await mapAreaDs(page))["Japan"];
+    const box = (await plot(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2, { steps: 6 });
+    await page.mouse.up();
+    expect((await mapAreaDs(page))["Japan"]).not.toBe(turned);
+    await expect(plot(page)).not.toHaveAttribute("data-pinned", "");
   },
 );

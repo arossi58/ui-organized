@@ -17,6 +17,7 @@ export {
   type DistributionChartProps,
 } from "./components/DistributionChart/index.js";
 export { FunnelChart, type FunnelChartProps } from "./components/FunnelChart/index.js";
+export { MapChart, type MapChartProps } from "./components/MapChart/index.js";
 export {
   WaterfallChart,
   type WaterfallChartProps,
@@ -35,9 +36,12 @@ export type {
   ChartDotVariant,
   ChartFrameProps,
   ChartIndexFormat,
+  ChartMapProjection,
+  ChartMapVariant,
   ChartReference,
   ChartSeries,
   ChartSeriesBand,
+  ChartTopology,
   ChartValueFormat,
   ChartView,
   ChartWaterfallKind,

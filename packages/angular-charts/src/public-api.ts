@@ -15,6 +15,7 @@ export { UioDonutChart } from "./lib/donut-chart";
 export { UioDotChart } from "./lib/dot-chart";
 export { UioDistributionChart } from "./lib/distribution-chart";
 export { UioFunnelChart } from "./lib/funnel-chart";
+export { UioMapChart } from "./lib/map-chart";
 export { UioScatterChart } from "./lib/scatter-chart";
 export { UioSparkline } from "./lib/sparkline";
 export { UioWaterfallChart } from "./lib/waterfall-chart";

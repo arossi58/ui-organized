@@ -82,6 +82,7 @@ export function Chart<I extends object, S>({
         const next = model.nextHidden(key);
         if (next) setHidden(next);
       }}
+      scale={model.scale}
       table={model.table}
       isEmpty={model.isEmpty}
       readouts={model.readouts}

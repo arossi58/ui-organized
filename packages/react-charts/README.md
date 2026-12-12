@@ -2,7 +2,7 @@
 
 React charts for the ui-organized design system: `LineChart`, `AreaChart`,
 `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`,
-`WaterfallChart`, `FunnelChart`, `CandlestickChart`, `DistributionChart` and `Sparkline`, drawn by
+`WaterfallChart`, `FunnelChart`, `CandlestickChart`, `DistributionChart`, `MapChart` and `Sparkline`, drawn by
 [Unovis](https://unovis.dev) through
 [`@ui-organized/charts-core`](../charts-core).
 
@@ -22,6 +22,10 @@ import "@ui-organized/tokens/variables.css";
 import "@ui-organized/react/styles";
 import "@ui-organized/react-charts/styles";
 ```
+
+A `MapChart` takes its shapes as TopoJSON in `topology`.
+`@ui-organized/charts-core/maps` has the world's countries and the US states;
+with pnpm, add `@ui-organized/charts-core` to your dependencies to import it.
 
 ## Use
 

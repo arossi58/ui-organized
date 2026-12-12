@@ -124,6 +124,9 @@ importers:
       '@tabler/icons-react':
         specifier: ^3.0.0
         version: 3.41.1(react@18.3.1)
+      '@ui-organized/charts-core':
+        specifier: workspace:*
+        version: link:../../packages/charts-core
       '@ui-organized/code-connect':
         specifier: workspace:*
         version: link:../../tooling/code-connect
@@ -224,6 +227,9 @@ importers:
 
   apps/storybook:
     dependencies:
+      '@ui-organized/charts-core':
+        specifier: workspace:*
+        version: link:../../packages/charts-core
       '@ui-organized/react':
         specifier: workspace:*
         version: link:../../packages/react
@@ -318,6 +324,9 @@ importers:
       '@ui-organized/angular-charts':
         specifier: workspace:*
         version: link:../../packages/angular-charts
+      '@ui-organized/charts-core':
+        specifier: workspace:*
+        version: link:../../packages/charts-core
       '@ui-organized/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
@@ -463,6 +472,9 @@ importers:
 
   examples/charts-smoke:
     dependencies:
+      '@ui-organized/charts-core':
+        specifier: workspace:*
+        version: link:../../packages/charts-core
       '@ui-organized/react':
         specifier: workspace:*
         version: link:../../packages/react
@@ -598,6 +610,9 @@ importers:
 
   examples/svelte-charts-smoke:
     dependencies:
+      '@ui-organized/charts-core':
+        specifier: workspace:*
+        version: link:../../packages/charts-core
       '@ui-organized/svelte':
         specifier: workspace:*
         version: link:../../packages/svelte
@@ -701,6 +716,9 @@ importers:
 
   examples/vue-charts-smoke:
     dependencies:
+      '@ui-organized/charts-core':
+        specifier: workspace:*
+        version: link:../../packages/charts-core
       '@ui-organized/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
@@ -1030,9 +1048,15 @@ importers:
       typescript:
         specifier: ^5.4.0
         version: 5.9.3
+      us-atlas:
+        specifier: ^3.0.1
+        version: 3.0.1
       vitest:
         specifier: ^2.0.0
         version: 2.1.9(@types/node@20.19.39)(jsdom@29.1.1)(less@4.9.1)(sass@1.104.0)
+      world-atlas:
+        specifier: ^2.0.2
+        version: 2.0.2
 
   packages/cli:
     devDependencies:
@@ -9272,6 +9296,9 @@ packages:
     resolution: {integrity: sha512-oCwdVC7mTuWiPyjLUz/COz5TLk6wgp0RCsN+wHZ2Ekneac9w8uuV0njcbbie2ME+Vs+d6duwmYuR3HgQXs1fOg==}
     engines: {node: '>= 0.4'}
 
+  us-atlas@3.0.1:
+    resolution: {integrity: sha512-wEIZCq0ImPvGblTd8gZMqNNCPkQshugMUG/8nkSWXb02+XqNFREg9atHOKP9w6prLZTpqcLhSvdBW81MkV3/0Q==}
+
   use-sync-external-store@1.6.0:
     resolution: {integrity: sha512-Pp6GSwGP/NrPIrxVFAIkOQeyw8lFenOHijQWkUTrDvrF4ALqylP2C/KCkeS9dpUM3KvYRQhna5vt7IL95+ZQ9w==}
     peerDependencies:
@@ -9500,6 +9527,9 @@ packages:
     resolution: {integrity: sha512-oIbQzfdyl9UQUnG6XLegcSq0Mgt/7WKDbFOoqGgOWCS+/fhyGB460uKEgdAQQ9RHCO/ttcNCX/KiMIQzdoeu3Q==}
     engines: {node: '>=16'}
     hasBin: true
+
+  world-atlas@2.0.2:
+    resolution: {integrity: sha512-IXfV0qwlKXpckz1FhwXVwKRjiIhOnWttOskm5CtxMsjgE/MXAYRHWJqgXOpM8IkcPBoXnyTU5lFHcYa5ChG0LQ==}
 
   wrangler@4.112.0:
     resolution: {integrity: sha512-5H+XUD0TySCv1LuktFHDIEOkboH2nTfQs+35L+USt3MtntjDTMVIJprLgQcL2WBjulOyjxpd1vyTiSTJVW5MjQ==}
@@ -17786,6 +17816,8 @@ snapshots:
       punycode: 1.4.1
       qs: 6.15.0
 
+  us-atlas@3.0.1: {}
+
   use-sync-external-store@1.6.0(react@18.3.1):
     dependencies:
       react: 18.3.1
@@ -18086,6 +18118,8 @@ snapshots:
       '@cloudflare/workerd-linux-64': 1.20260714.1
       '@cloudflare/workerd-linux-arm64': 1.20260714.1
       '@cloudflare/workerd-windows-64': 1.20260714.1
+
+  world-atlas@2.0.2: {}
 
   wrangler@4.112.0:
     dependencies:

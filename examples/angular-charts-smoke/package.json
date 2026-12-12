@@ -17,6 +17,7 @@
     "@angular/platform-browser": "^21.2.20",
     "@ui-organized/angular": "workspace:*",
     "@ui-organized/angular-charts": "workspace:*",
+    "@ui-organized/charts-core": "workspace:*",
     "@ui-organized/tokens": "workspace:*",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"

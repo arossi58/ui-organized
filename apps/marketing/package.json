@@ -17,6 +17,7 @@
     "@fontsource/inter": "^5.0.0",
     "@heroicons/react": "^2.0.0",
     "@tabler/icons-react": "^3.0.0",
+    "@ui-organized/charts-core": "workspace:*",
     "@ui-organized/code-connect": "workspace:*",
     "@ui-organized/react": "workspace:*",
     "@ui-organized/react-charts": "workspace:*",

@@ -26,6 +26,8 @@ export type {
   ChartIndexType,
   ChartKind,
   ChartLegendShape,
+  ChartMapProjection,
+  ChartMapVariant,
   ChartOrientation,
   ChartReference,
   ChartReferenceBand,
@@ -69,6 +71,14 @@ export {
   type PlacedReference,
 } from "./references.js";
 export { legendItems, showLegend, type ChartLegendItem } from "./legend.js";
+export {
+  scaleColorVar,
+  scaleDomain,
+  scaleLegend,
+  scaleStep,
+  type ChartScaleKind,
+  type ChartScaleLegend,
+} from "./scales.js";
 export { describeTrend } from "./a11y.js";
 export { readoutElement, readoutText, type ReadoutRow } from "./readout.js";
 export { CHART_HEIGHT, CHART_MARKS, SPARKLINE_HEIGHT } from "./marks.js";
@@ -78,6 +88,7 @@ export {
   CHART_TEXT,
   chartKeyClass,
   chartRootClass,
+  chartScaleClass,
   type ChartFrameView,
 } from "./frame.js";
 export {
@@ -94,7 +105,6 @@ export { dotRenderer, type DotChartSpec } from "./renderers/dot.js";
 export { sparklineRenderer } from "./renderers/sparkline.js";
 export { radarRenderer, type RadarChartSpec } from "./renderers/radar.js";
 export { mapRenderer, type MapChartSpec } from "./renderers/map.js";
-export type { GeoProjectionName as ChartMapProjection } from "./custom/geo.js";
 export {
   composedRenderer,
   type ChartComposedMark,
@@ -124,5 +134,6 @@ export {
   distributionChartModel,
   type DistributionChartInput,
 } from "./models/distribution.js";
+export { mapChartModel, type MapChartInput } from "./models/map.js";
 export { sparklineModel, type SparklineInput, type SparklineModel } from "./models/sparkline.js";
 export { serializeChartSvg, type SerializeChartSvgOptions } from "./interaction/export.js";

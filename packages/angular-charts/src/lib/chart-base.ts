@@ -20,6 +20,7 @@ import {
   CHART_TEXT,
   chartKeyClass,
   chartRootClass,
+  chartScaleClass,
   mountChart,
   type ChartFrameKind,
   type ChartLegendItem,
@@ -47,7 +48,7 @@ export const CHART_FRAME_TEMPLATE = `
       <span class="chart__description">{{ text }}</span>
     }
   </figcaption>
-  @if (legendItems() || tableToggle()) {
+  @if (legendItems() || scale() || tableToggle()) {
     <div class="chart__controls">
       @if (legendItems(); as items) {
         <ul class="chart__legend" [attr.aria-label]="legendLabel()">
@@ -67,6 +68,21 @@ export const CHART_FRAME_TEMPLATE = `
             </li>
           }
         </ul>
+      }
+      @if (scale(); as graded) {
+        <div [class]="scaleClass(graded.kind)">
+          <span class="chart__scale-label">{{ graded.label }}</span>
+          <span class="chart__scale-ramp" aria-hidden="true">
+            @for (color of graded.colors; track color) {
+              <span class="chart__scale-step" [style.--chart-key-color]="color"></span>
+            }
+          </span>
+          <span class="chart__scale-low">{{ graded.low }}</span>
+          @if (graded.middle !== undefined) {
+            <span class="chart__scale-middle">{{ graded.middle }}</span>
+          }
+          <span class="chart__scale-high">{{ graded.high }}</span>
+        </div>
       }
       @if (tableToggle()) {
         <button
@@ -191,6 +207,7 @@ export abstract class UioChartBase {
   protected readonly hidden: Signal<readonly string[]> = computed(() => NOTHING_HIDDEN);
   protected readonly spec = computed(() => this.model().spec);
   protected readonly legendItems = computed(() => this.model().legendItems);
+  protected readonly scale = computed(() => this.model().scale ?? null);
   protected readonly table = computed(() => this.model().table);
   protected readonly isEmpty = computed(() => this.model().isEmpty);
   protected readonly focusable = computed(() => this.keyboard() && this.model().readouts);
@@ -202,6 +219,7 @@ export abstract class UioChartBase {
     this.captionVisible() ? CHART_CLASS.caption : `${CHART_CLASS.caption} ${CHART_CLASS.srOnly}`,
   );
   protected readonly keyClass = chartKeyClass;
+  protected readonly scaleClass = chartScaleClass;
 
   private readonly plot = viewChild.required<ElementRef<HTMLElement>>("plot");
 

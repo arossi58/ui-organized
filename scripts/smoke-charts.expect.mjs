@@ -207,6 +207,17 @@ const DISTRIBUTION = {
   ],
 };
 
+/** Three countries' visits on the world: every country drawn, keyed by the scale. */
+const MAP = {
+  label: "Visits by country",
+  checks: [
+    FOCUS,
+    { name: "it drew every country", selector: ".chart__plot .chart__map-area", count: 177 },
+    { name: "its scale legend has every step", selector: ".chart__scale-step", count: 7 },
+    { name: "its table has a row per country", selector: ".chart__table tbody tr", count: 3 },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -230,6 +241,7 @@ export const EXPECT = {
       FUNNEL,
       CANDLESTICK,
       DISTRIBUTION,
+      MAP,
     ],
     images: [SPARKLINE],
   },

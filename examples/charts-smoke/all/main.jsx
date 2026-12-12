@@ -13,10 +13,12 @@ import {
   DotChart,
   FunnelChart,
   LineChart,
+  MapChart,
   ScatterChart,
   Sparkline,
   WaterfallChart,
 } from "@ui-organized/react-charts";
+import { worldCountries } from "@ui-organized/charts-core/maps";
 import "@ui-organized/tokens/variables.css";
 import "@ui-organized/react/styles";
 import "@ui-organized/react-charts/styles";
@@ -67,6 +69,12 @@ const PRICES = [
 const WAITS = [
   ...[12, 14, 15, 16, 18, 60].map((minutes) => ({ day: "Mon", minutes })),
   ...[8, 10, 11, 12, 13].map((minutes) => ({ day: "Tue", minutes })),
+];
+/** Rows naming their countries as world-atlas does. */
+const COUNTRIES = [
+  { country: "United States of America", visits: 120 },
+  { country: "France", visits: 80 },
+  { country: "Japan", visits: 40 },
 ];
 const CHANNELS = [
   { channel: "Search", visits: 52 },
@@ -170,6 +178,15 @@ createRoot(document.getElementById("root")).render(
       data={WAITS}
       index="day"
       value="minutes"
+      locale="en-US"
+    />
+    <MapChart
+      label="Visits by country"
+      topology={worldCountries}
+      data={COUNTRIES}
+      index="country"
+      match="name"
+      value="visits"
       locale="en-US"
     />
     <Stat

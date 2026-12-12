@@ -94,6 +94,21 @@ export function normalizeArgs(args: Record<string, unknown>, propOrder: string[]
 const DEPTH_LIMIT = 8;
 
 /**
+ * Where an arg says how it is written in code: an imported constant too large
+ * to print, as MapChart's `topology` is written `topology={worldCountries}`
+ * rather than as 100 KB of TopoJSON. A story sets it on a copy of the value:
+ * `{ ...worldCountries, [Symbol.for("@ui-organized/code-source")]: "worldCountries" }`.
+ */
+export const CODE_SOURCE = Symbol.for("@ui-organized/code-source");
+
+/** The code a value says it is written as, if it says. */
+function sourceOf(value: unknown): string | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const source = (value as Record<symbol, unknown>)[CODE_SOURCE];
+  return typeof source === "string" ? source : undefined;
+}
+
+/**
  * Deterministic plain data — sorted keys, functions dropped, React elements
  * replaced by `nodeLabel`, which is what makes the golden snapshots stable.
  */
@@ -117,6 +132,8 @@ function sortDeep(value: unknown, nodeLabel: string, depth = 0): unknown {
 
 /** Deterministic JSON, for a JSX expression container. */
 export function jsonValue(value: unknown, nodeLabel = "/* ReactNode */"): string {
+  const source = sourceOf(value);
+  if (source !== undefined) return source;
   try {
     return JSON.stringify(sortDeep(value, nodeLabel)) ?? "undefined";
   } catch {
@@ -148,6 +165,8 @@ function literal(value: unknown): string {
 
 /** Deterministic JavaScript literal, for a template expression. */
 export function jsValue(value: unknown, nodeLabel = "/* content */"): string {
+  const source = sourceOf(value);
+  if (source !== undefined) return source;
   try {
     return literal(sortDeep(value, nodeLabel));
   } catch {
