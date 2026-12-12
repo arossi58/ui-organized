@@ -170,6 +170,23 @@ const FUNNEL = {
   ],
 };
 
+/** Visits by day and time of day: a cell per pair, Tuesday evening's missing, shaded on a scale. */
+const HEATMAP = {
+  label: "Visits by day",
+  checks: [
+    FOCUS,
+    { name: "it keys its shades on a scale", selector: ".chart__scale", count: 1 },
+    { name: "so it needs no series legend", selector: ".chart__legend-item", count: 0 },
+    { name: "its table has a row per day", selector: ".chart__table tbody tr", count: 2 },
+    { name: "it drew a cell per day and time", selector: ".chart__plot .chart__cell", count: 4 },
+    {
+      name: "and the missing one as an empty outline",
+      selector: ".chart__plot .chart__cell-fill--empty",
+      count: 1,
+    },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -181,7 +198,7 @@ const SPARKLINE = {
 export const EXPECT = {
   core: { figures: [LINE, BAR, DONUT], images: [SPARKLINE] },
   all: {
-    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL],
+    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL, HEATMAP],
     images: [SPARKLINE],
   },
 };

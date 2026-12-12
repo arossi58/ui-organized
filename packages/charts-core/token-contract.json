@@ -22,6 +22,7 @@
     "--color-chart-brand",
     "--color-chart-grid",
     "--color-chart-other",
+    "--color-content-inverse",
     "--color-content-primary",
     "--color-content-secondary",
     "--color-content-tertiary",

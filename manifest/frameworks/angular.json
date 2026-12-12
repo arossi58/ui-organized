@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-11T22:09:36.316Z",
+  "generatedAt": "2026-12-11T23:10:36.773Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -744,6 +744,179 @@
       "usageSnippet": "<!-- figure[uioFunnelChart] -->",
       "propSignatureHash": "sha256:0a7a78a913a05775",
       "lastSyncedAt": "2026-12-11T22:09:36.316Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ChartDatum": "Record<string, unknown>"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioHeatmapChart",
+      "codeName": "UioHeatmapChart",
+      "codePath": "packages/angular-charts/src/lib/heatmap-chart.ts",
+      "framework": "angular",
+      "importStatement": "import { UioHeatmapChart } from '@ui-organized/angular-charts';",
+      "selector": "figure[uioHeatmapChart]",
+      "reactName": "HeatmapChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true"
+        },
+        {
+          "name": "colorScale",
+          "type": "\"diverging\" | \"sequential\"",
+          "required": false,
+          "description": "`sequential` (the default) shades amounts in 7 steps from the least to the most; `diverging` shades signed values in 9 steps either side of 0."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per cell: its column, its row and its value."
+        },
+        {
+          "name": "defaultView",
+          "type": "\"chart\" | \"table\"",
+          "required": false,
+          "defaultValue": "chart"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "defaultValue": "CHART_HEIGHT"
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.keyboardHint",
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "false | true | \"auto\"",
+          "required": false,
+          "defaultValue": "auto"
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.legendLabel"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true"
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.tableToggleLabel"
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding each cell's value."
+        },
+        {
+          "name": "valueFormat",
+          "type": "NumberFormatOptions | (value: number) => string",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the scale legend, the table and the readout call the value."
+        },
+        {
+          "name": "valueLabels",
+          "type": "boolean",
+          "required": false,
+          "description": "Each cell's value written in it, where it fits."
+        },
+        {
+          "name": "view",
+          "type": "\"chart\" | \"table\"",
+          "required": false,
+          "description": "Two-way: bind with [(view)]."
+        },
+        {
+          "name": "x",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each cell's column."
+        },
+        {
+          "name": "xFormat",
+          "type": "NumberFormatOptions | DateTimeFormatOptions | (value: unknown) => string",
+          "required": false,
+          "description": "How column names are written on the axis, in the table and in the readout."
+        },
+        {
+          "name": "y",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each cell's row."
+        },
+        {
+          "name": "yFormat",
+          "type": "NumberFormatOptions | DateTimeFormatOptions | (value: unknown) => string",
+          "required": false,
+          "description": "How row names are written."
+        },
+        {
+          "name": "yLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header, naming the rows."
+        }
+      ],
+      "usageSnippet": "<!-- figure[uioHeatmapChart] -->",
+      "propSignatureHash": "sha256:54d15165543dc960",
+      "lastSyncedAt": "2026-12-11T23:10:36.773Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"

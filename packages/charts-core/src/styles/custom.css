@@ -185,3 +185,35 @@
 .chart__map-graticule {
   stroke-width: 0.5px;
 }
+
+/* ── Cells (heatmap, waffle) ───────────────────────────────────────────── */
+
+/* A missing value: an outline in the gridline grey, so it reads as empty
+   rather than as the lowest step. */
+.chart__cell-fill--empty {
+  fill: none;
+  stroke: var(--color-chart-grid);
+  stroke-width: 1px;
+}
+
+/* A value written in its cell, in the value labels' type: the body's text
+   colour near the surface, the inverse on the scale's strong steps. */
+.chart__cell-label {
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body-emphasis);
+  font-variant-numeric: tabular-nums;
+  fill: var(--color-content-primary);
+  pointer-events: none;
+}
+
+.chart__cell-label--inverse {
+  fill: var(--color-content-inverse);
+}
+
+/* The cell under the pointer or picked out by a step: ringed in the body's
+   text colour, the rest left as they are, since every cell is a value. */
+.chart__cell.chart__mark--active .chart__cell-fill {
+  stroke: var(--color-content-primary);
+  stroke-width: 2px;
+}

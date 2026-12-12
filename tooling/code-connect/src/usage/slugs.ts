@@ -62,6 +62,7 @@ export const COMPONENT_SLUGS = [
   "footer",
   "funnel-chart",
   "header-nav",
+  "heatmap-chart",
   "hero",
   "hover-card",
   "icon",

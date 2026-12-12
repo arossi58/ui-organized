@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-11T21:59:01.478Z",
+  "generatedAt": "2026-12-11T23:10:36.773Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -993,6 +993,166 @@
       "usageSnippet": "<FunnelChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</FunnelChart>",
       "propSignatureHash": "sha256:ff208fd184b5863b",
       "lastSyncedAt": "2026-12-11T21:59:01.478Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "HeatmapChart",
+      "codeName": "HeatmapChart",
+      "codePath": "packages/vue-charts/src/components/HeatmapChart/HeatmapChart.vue",
+      "framework": "vue",
+      "importStatement": "import { HeatmapChart } from '@ui-organized/vue-charts';",
+      "reactName": "HeatmapChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "colorScale",
+          "type": "ChartScaleKind",
+          "required": false,
+          "description": "`sequential` (the default) shades amounts in 7 steps from the least to the most; `diverging` shades signed values in 9 steps either side of 0."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per cell: its column, its row and its value."
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding each cell's value."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the scale legend, the table and the readout call the value."
+        },
+        {
+          "name": "valueLabels",
+          "type": "boolean",
+          "required": false,
+          "description": "Each cell's value written in it, where it fits."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "x",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each cell's column."
+        },
+        {
+          "name": "xFormat",
+          "type": "ChartIndexFormat",
+          "required": false,
+          "description": "How column names are written on the axis, in the table and in the readout."
+        },
+        {
+          "name": "y",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each cell's row."
+        },
+        {
+          "name": "yFormat",
+          "type": "ChartIndexFormat",
+          "required": false,
+          "description": "How row names are written."
+        },
+        {
+          "name": "yLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header, naming the rows."
+        }
+      ],
+      "usageSnippet": "<HeatmapChart :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :value=\"/* string */\" :x=\"/* string */\" :y=\"/* string */\">…</HeatmapChart>",
+      "propSignatureHash": "sha256:a59178ff9dfc2414",
+      "lastSyncedAt": "2026-12-11T23:10:36.773Z",
       "status": "draft"
     },
     {

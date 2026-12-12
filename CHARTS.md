@@ -1,12 +1,12 @@
 # Charts
 
-Line, area, bar, donut, scatter, dot, composed, waterfall and funnel charts and a sparkline, drawn by
+Line, area, bar, donut, scatter, dot, composed, waterfall, funnel and heatmap charts and a sparkline, drawn by
 [Unovis](https://unovis.dev) 1.8.1, in one core and one adapter per library:
 
 | Package                        | What it holds                                                                                                                                                                     |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@ui-organized/charts-core`    | The one Unovis mount every adapter shares, the series and colour model, formatters, the table-view and legend models, the hover readout, and the entire stylesheet. No framework. |
-| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`, `WaterfallChart`, `FunnelChart`, `Sparkline`.                                    |
+| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`, `WaterfallChart`, `FunnelChart`, `HeatmapChart`, `Sparkline`.                    |
 | `@ui-organized/svelte-charts`  | The same ten, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                     |
 | `@ui-organized/vue-charts`     | The same ten, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                    |
 | `@ui-organized/angular-charts` | The same ten, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                              |
@@ -705,6 +705,43 @@ order people pass through them, and `value` holds how many reached it.
   `valueLabel`, `conversionLabel` ("Conversion") and `overallLabel`
   ("Overall").
 
+### Heatmaps
+
+`HeatmapChart` shows a value for each pair of two categories as a grid of
+cells shaded by the value: sessions by weekday and hour, or change by region
+and month. Each row of `data` is one cell, naming its column (`x`), its row
+(`y`) and its `value`. Columns and rows take the order their names first appear
+in.
+
+- **The marks are ours: `GridCells` (`src/custom/cells.ts`), an
+  `XYComponentCore`**, built as `WaterfallSteps` is: the renderer sets both
+  domains, cells sit at whole column and row positions, and they are not
+  clipped. Unovis' own `Heatmap` fills a GitHub-style calendar from a flat list
+  and draws its own labels, left-aligned to the cells, with no value labels.
+  - Each cell fills its column and row less a 2px gap, so the surface parts
+    neighbours as it parts bars. The column names run along the x axis and the
+    row names down the y axis, with no gridlines or axis lines.
+  - A missing cell, a pair with no row or a row with no number, is an outline
+    in the gridline grey, so it reads as empty rather than low. The table and
+    the readout write it "–".
+- **Colour is graded, never categorical.** The sequential scale's 7 steps run
+  from the least value to the most. `colorScale="diverging"` takes the
+  diverging scale's 9 steps instead, mirrored either side of 0, for signed
+  values. The steps are equal bins of the domain, and the frame's scale legend
+  (`.chart__scale`, see The scales) shows them with the domain's ends and, for
+  diverging, its middle. `legend={false}` leaves it out.
+- **Value labels** (`valueLabels`, off by default) write each value in its
+  cell, where it fits with room around it. On the strong steps (the three
+  strongest sequential ones and the outer two at each diverging end) they take
+  the inverse text colour, which reads in both themes because those steps are
+  the ones furthest from the surface.
+- **The pointer reads the cell under it**, outlined in the primary text colour.
+  The readout names the row and the column and gives the value under
+  `valueLabel`. A click pins it, and the keyboard steps through every cell row
+  by row, missing ones included, as the table lists them.
+- **The table** is the matrix: a row per row, a column per column, under
+  `yLabel` (default `y`).
+
 ### Statistics
 
 What a statistical or stacked chart works out before anything is drawn lives
@@ -981,10 +1018,17 @@ Malachite scored higher than aqua in the sequential search, with a weakest step
 of 11.8. Aqua was chosen anyway: it is slot 1's hue and the diverging scale's
 high end, so more looks the same in every chart, and it clears every gate.
 
-Nothing draws with the scales yet. They are for the charts that colour by
-value, which will show the steps and their values in a scale legend. Once one
-does, the tokens join charts-core's token contract as optional, each with a
-fallback, so a theme made before them still passes.
+The heatmap is the first chart to draw with the scales. A chart that colours
+by value sets the model's `scale` (`scaleLegend` builds one from the domain and
+a formatter), and every frame shows it where the legend goes: the value's
+name, the steps as a ramp hidden from assistive tech, and the domain's ends
+(and a diverging scale's middle) as text. `scaleStep` and `scaleColorVar` give
+a value's step and colour, in equal bins, so the marks and the ramp agree.
+
+The steps reach a chart as inline `var()`s, each with a fallback mixed from the
+series colours, so a theme made before the scale tokens still draws. The token
+contract is derived from the stylesheets, which never name them, so they are
+not in it yet; adding them to its optional map is owed.
 
 `chartPalette.test.ts` holds the scales to these gates too, and the ones that
 depend on the surface under every neutral and tint strength.

@@ -17,6 +17,7 @@ import {
   DonutChart,
   DotChart,
   FunnelChart,
+  HeatmapChart,
   LineChart,
   ScatterChart,
   Sparkline,
@@ -266,6 +267,52 @@ describe("FunnelChart", () => {
       ["Visited", "2,000", "–", "100%"],
       ["Signed up", "500", "25%", "25%"],
       ["Paid", "100", "20%", "5%"],
+    ]);
+  });
+});
+
+describe("HeatmapChart", () => {
+  const VISITS = [
+    { day: "Mon", slot: "Morning", visits: 0 },
+    { day: "Mon", slot: "Evening", visits: 70 },
+    { day: "Tue", slot: "Morning", visits: 35 },
+    { day: "Wed", slot: "Morning", visits: null },
+    { day: "Wed", slot: "Evening", visits: 69 },
+  ];
+
+  it("shades a cell per pair, keys its scale, and tables the grid as a matrix", async () => {
+    const el = await render(HeatmapChart as never, {
+      label: "Visits by day",
+      data: VISITS,
+      x: "slot",
+      y: "day",
+      value: "visits",
+      yLabel: "Day",
+      valueLabel: "Visits",
+      locale: "en-US",
+    });
+    const figure = el.querySelector("figure.chart.chart--heatmap")!;
+    expect(figure.querySelectorAll(".chart__cell")).toHaveLength(6);
+    expect(figure.querySelectorAll(".chart__cell-fill--empty")).toHaveLength(2);
+    expect(figure.querySelector(".chart__legend")).toBeNull();
+    const scale = figure.querySelector(".chart__controls > .chart__scale--sequential")!;
+    expect(scale.querySelector(".chart__scale-label")!.textContent).toBe("Visits");
+    expect(scale.querySelectorAll(".chart__scale-step")).toHaveLength(7);
+    expect(
+      [...scale.querySelectorAll(".chart__scale-low, .chart__scale-high")].map(
+        (e) => e.textContent,
+      ),
+    ).toEqual(["0", "70"]);
+    expect(
+      [...figure.querySelectorAll(".chart__table thead th")].map((th) => th.textContent?.trim()),
+    ).toEqual(["Day", "Morning", "Evening"]);
+    const rows = [...figure.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent?.trim()),
+    );
+    expect(rows).toEqual([
+      ["Mon", "0", "70"],
+      ["Tue", "35", "–"],
+      ["Wed", "–", "69"],
     ]);
   });
 });

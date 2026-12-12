@@ -10,6 +10,7 @@ import {
   DonutChart,
   DotChart,
   FunnelChart,
+  HeatmapChart,
   LineChart,
   ScatterChart,
   Sparkline,
@@ -55,6 +56,13 @@ const STAGES = [
   { stage: "Visited", people: 1200 },
   { stage: "Signed up", people: 480 },
   { stage: "Paid", people: 96 },
+];
+/** Visits by day and time of day; Tuesday evening's count is missing. */
+const VISITS = [
+  { day: "Mon", slot: "Morning", visits: 40 },
+  { day: "Mon", slot: "Evening", visits: 90 },
+  { day: "Tue", slot: "Morning", visits: 55 },
+  { day: "Tue", slot: "Evening", visits: null },
 ];
 const CHANNELS = [
   { channel: "Search", visits: 52 },
@@ -150,6 +158,14 @@ createRoot(document.getElementById("root")).render(
       data={STAGES}
       index="stage"
       value="people"
+      locale="en-US"
+    />
+    <HeatmapChart
+      label="Visits by day"
+      data={VISITS}
+      x="slot"
+      y="day"
+      value="visits"
       locale="en-US"
     />
     <Stat

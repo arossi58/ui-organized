@@ -136,3 +136,33 @@ export const CHECKOUT_FIELDS = [
   "Review",
   "Paid",
 ].map((stage, i) => ({ stage, people: Math.round(5_000 * 0.92 ** i) }));
+
+/** Revenue against the same quarter last year, by region: a share, signed. */
+export const REGION_QUARTERS = (
+  [
+    ["North", [0.08, 0.12, 0.05, 0.14]],
+    ["South", [-0.04, -0.09, -0.02, 0.03]],
+    ["East", [0.16, 0.11, 0.2, 0.18]],
+    ["West", [-0.12, -0.18, -0.07, -0.03]],
+  ] as const
+).flatMap(([region, changes]) =>
+  changes.map((change, i) => ({ region, quarter: `Q${i + 1}`, change })),
+);
+
+/** Support tickets opened in a week, by day and part of the day. Wednesday's are missing. */
+export const TICKET_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].flatMap((day, d) =>
+  (["Morning", "Afternoon", "Evening"] as const).map((part, p) => ({
+    day,
+    part,
+    tickets: day === "Wed" ? null : Math.round((d < 5 ? 40 : 18) * [1.2, 1, 0.55][p]! + d * 3),
+  })),
+);
+
+/** Orders by day and hour: a week of 24 hours each. */
+export const ORDER_HOURS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].flatMap((day, d) =>
+  Array.from({ length: 24 }, (_, hour) => ({
+    day,
+    hour: `${hour}:00`,
+    orders: Math.round(20 + 60 * Math.exp(-((hour - 13) ** 2) / 18) + d * 2),
+  })),
+);

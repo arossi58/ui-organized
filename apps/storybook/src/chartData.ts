@@ -274,3 +274,59 @@ export const HIRING = [
   { stage: "Offered", candidates: 14 },
   { stage: "Hired", candidates: 11 },
 ];
+
+/** The days of a week and its two-hour slots, as a heatmap's rows and columns. */
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const SLOTS = [
+  "12am",
+  "2am",
+  "4am",
+  "6am",
+  "8am",
+  "10am",
+  "12pm",
+  "2pm",
+  "4pm",
+  "6pm",
+  "8pm",
+  "10pm",
+];
+
+/**
+ * Store sessions in a typical week, by day and two-hour slot: quiet overnight,
+ * a morning rise and an evening peak, lighter at the weekend.
+ */
+export const WEEK_SESSIONS = WEEKDAYS.flatMap((day, d) =>
+  SLOTS.map((slot, s) => {
+    const hour = s * 2 + 1;
+    const weekend = d >= 5;
+    const shape =
+      0.12 +
+      (weekend ? 0.55 : 0.45) * Math.exp(-((hour - (weekend ? 12 : 10)) ** 2) / 10) +
+      (weekend ? 0.5 : 0.85) * Math.exp(-((hour - 20) ** 2) / 8);
+    return { day, slot, sessions: Math.round(420 * shape * (1 + Math.sin(d * 1.3) * 0.08)) };
+  }),
+);
+
+/**
+ * Revenue against the same month last year, by region, July to December: a
+ * share, signed. The Middle East and Africa's December is not in yet.
+ */
+export const REGION_CHANGE = (
+  [
+    ["North America", [0.06, 0.08, 0.04, 0.11, 0.14, 0.18]],
+    ["Europe", [-0.03, -0.05, 0.01, 0.03, 0.02, 0.07]],
+    ["Asia Pacific", [0.12, 0.15, 0.21, 0.19, 0.24, 0.22]],
+    ["Latin America", [-0.08, -0.12, -0.06, -0.02, 0.03, 0.05]],
+    ["Middle East and Africa", [-0.15, -0.18, -0.09, -0.11, -0.04, null]],
+  ] as const
+).flatMap(([region, changes]) =>
+  changes.map((change, i) => ({ region, month: MONTHS[6 + i]!, change })),
+);
+
+/** A signed share: "+12%", "-5%", "0%". */
+export const SIGNED_PERCENT = {
+  style: "percent",
+  signDisplay: "exceptZero",
+  maximumFractionDigits: 0,
+} as const;

@@ -111,3 +111,26 @@ export const COMPOSED_SERIES = [
   { key: "costs", label: "Costs", type: "line" },
   { key: "refunds", label: "Refunds", type: "line", axis: "secondary" },
 ];
+
+/**
+ * Visits by day and time of day, as a heatmap's cells: Tuesday evening has no
+ * row and Wednesday morning no number, so two cells are missing.
+ */
+export const DAY_VISITS = [
+  { day: "Mon", slot: "Morning", visits: 120 },
+  { day: "Mon", slot: "Afternoon", visits: 64 },
+  { day: "Mon", slot: "Evening", visits: 210 },
+  { day: "Tue", slot: "Morning", visits: 96 },
+  { day: "Tue", slot: "Afternoon", visits: 58 },
+  { day: "Wed", slot: "Morning", visits: null },
+  { day: "Wed", slot: "Afternoon", visits: 71 },
+  { day: "Wed", slot: "Evening", visits: 188 },
+];
+
+/** Change against last year by region and quarter, signed, as a diverging heatmap's cells. */
+export const REGION_CHANGE = [
+  { region: "North", quarter: "Q1", change: 0.12 },
+  { region: "North", quarter: "Q2", change: -0.04 },
+  { region: "South", quarter: "Q1", change: -0.2 },
+  { region: "South", quarter: "Q2", change: 0.03 },
+];

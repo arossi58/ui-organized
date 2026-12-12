@@ -247,6 +247,7 @@ export const ANGULAR_COMPONENTS = new Set([
   "ComposedChart",
   "WaterfallChart",
   "FunnelChart",
+  "HeatmapChart",
   "Sparkline",
   "Item",
   "ItemGroup",

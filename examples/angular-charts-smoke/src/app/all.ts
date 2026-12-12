@@ -7,6 +7,7 @@ import {
   UioDonutChart,
   UioDotChart,
   UioFunnelChart,
+  UioHeatmapChart,
   UioLineChart,
   UioScatterChart,
   UioSparkline,
@@ -26,6 +27,7 @@ import {
     UioComposedChart,
     UioWaterfallChart,
     UioFunnelChart,
+    UioHeatmapChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -113,6 +115,15 @@ import {
         value="people"
         locale="en-US"
       ></figure>
+      <figure
+        uioHeatmapChart
+        label="Visits by day"
+        [data]="visits"
+        x="slot"
+        y="day"
+        value="visits"
+        locale="en-US"
+      ></figure>
       <div uioStat label="Revenue" value="$190K">
         <div uioStatChart>
           <div
@@ -177,6 +188,13 @@ export class AllCharts {
     { stage: "Visited", people: 1200 },
     { stage: "Signed up", people: 480 },
     { stage: "Paid", people: 96 },
+  ];
+  /** Visits by day and time of day; Tuesday evening's count is missing. */
+  protected readonly visits = [
+    { day: "Mon", slot: "Morning", visits: 40 },
+    { day: "Mon", slot: "Evening", visits: 90 },
+    { day: "Tue", slot: "Morning", visits: 55 },
+    { day: "Tue", slot: "Evening", visits: null },
   ];
   protected readonly composedSeries = [
     { key: "revenue", label: "Revenue", type: "bar" },

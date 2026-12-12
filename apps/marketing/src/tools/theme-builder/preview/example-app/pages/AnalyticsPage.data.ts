@@ -178,3 +178,24 @@ export const CAMPAIGNS = [
   { campaign: "Black Friday reels", channel: "Social", spend: 5200, revenue: 17900, orders: 402 },
   { campaign: "Black Friday emails", channel: "Email", spend: 600, revenue: 22800, orders: 512 },
 ];
+
+// ─── When gardeners open the app ──────────────────────────────────────────────
+
+const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const SLOTS = ["6am", "8am", "10am", "12pm", "2pm", "4pm", "6pm", "8pm", "10pm"];
+
+/**
+ * App sessions over the last four weeks, by day and two-hour slot. On
+ * weekdays gardeners check their Pods before work and again after it; at the
+ * weekend they come late in the morning and stay through the day.
+ */
+export const APP_HOURS = WEEK.flatMap((day, d) =>
+  SLOTS.map((slot, s) => {
+    const hour = 7 + s * 2;
+    const weekend = d >= 5;
+    const shape = weekend
+      ? 0.2 + 0.9 * Math.exp(-((hour - 12) ** 2) / 14)
+      : 0.15 + 0.7 * Math.exp(-((hour - 7) ** 2) / 3) + 1 * Math.exp(-((hour - 20) ** 2) / 5);
+    return { day, slot, sessions: Math.round(1_800 * shape) };
+  }),
+);

@@ -33,6 +33,9 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  * - A funnel reads the stage in the pointer's row, wherever along it, steps
  *   through the stages with both shares, and keeps every value and share
  *   clear of the bars.
+ * - A heatmap reads the cell under the pointer and rings it, steps through
+ *   every cell row by row, writes each value inside its cell, leaves a
+ *   missing one empty, and keys its shades with a scale legend.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -1469,5 +1472,101 @@ storyTest(
     for (const m of middles) expect(m).toBeCloseTo(middles[0]!, 0);
     const lefts = bars.map((b) => b.x);
     expect(lefts).toEqual([...lefts].sort((a, b) => a - b));
+  },
+);
+
+const CELLS = ".chart__plot .chart__cell";
+
+storyTest(
+  "components-charts-heatmap-chart--default",
+  "reads the cell under the pointer, rings it alone, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(CELLS)).toHaveCount(84);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(0);
+    // Friday, 8pm: the fifth row, the eleventh column.
+    const cell = page
+      .locator(CELLS)
+      .nth(4 * 12 + 10)
+      .locator(".chart__cell-fill");
+    const box = (await cell.boundingBox())!;
+    const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    await page.mouse.move(at.x, at.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Fri, 8pm");
+    await expect(readout).toContainText("340");
+    await expect(page.locator(`${CELLS}.chart__mark--active`)).toHaveCount(1);
+    const ring = await cell.evaluate((el) => getComputedStyle(el).strokeWidth);
+    expect(ring).toBe("2px");
+
+    await page.mouse.click(at.x, at.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    const plotBox = (await plot(page).boundingBox())!;
+    await page.mouse.move(plotBox.x + plotBox.width / 2, plotBox.y + plotBox.height + 60);
+    await expect(readout).toContainText("Fri, 8pm");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-heatmap-chart--default",
+  "steps through every cell, row by row, and keys its shades with a scale legend",
+  async (page) => {
+    await expect(page.locator(CELLS)).toHaveCount(84);
+    const scale = page.locator(".chart__scale");
+    await expect(scale.locator(".chart__scale-label")).toHaveText("Sessions");
+    await expect(scale.locator(".chart__scale-low")).toHaveText("47");
+    await expect(scale.locator(".chart__scale-high")).toHaveText("394");
+    await expect(scale.locator(".chart__scale-step")).toHaveCount(7);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("Mon, 12am. Sessions: 50");
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText("Mon, 2am. Sessions: 52");
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Sun, 10pm. Sessions: 128");
+  },
+);
+
+storyTest(
+  "components-charts-heatmap-chart--diverging",
+  "writes each value inside its cell, leaves a missing one empty, and keys 0 at the middle",
+  async (page) => {
+    await expect(page.locator(CELLS)).toHaveCount(30);
+    await expect(page.locator(".chart__plot .chart__cell-fill--empty")).toHaveCount(1);
+    // Every value but the missing one, each inside its own cell.
+    const labels = await page.locator(CELLS).evaluateAll((cells) =>
+      cells.flatMap((cell) => {
+        const text = cell.querySelector(".chart__cell-label");
+        if (!text) return [];
+        const r = cell.querySelector(".chart__cell-fill")!.getBoundingClientRect();
+        const t = text.getBoundingClientRect();
+        // Firefox's text box runs wide; its centre is still the text's.
+        const cx = t.x + t.width / 2;
+        const cy = t.y + t.height / 2;
+        return [
+          {
+            text: text.textContent,
+            inside:
+              Math.abs(cx - (r.x + r.width / 2)) < 1 &&
+              Math.abs(cy - (r.y + r.height / 2)) < 3 &&
+              (text as SVGTextElement).getComputedTextLength() < r.width,
+          },
+        ];
+      }),
+    );
+    expect(labels).toHaveLength(29);
+    expect(labels[0]!.text).toBe("+6%");
+    expect(labels.every((l) => l.inside)).toBe(true);
+    const scale = page.locator(".chart__scale--diverging");
+    await expect(scale.locator(".chart__scale-step")).toHaveCount(9);
+    await expect(scale.locator(".chart__scale-low")).toHaveText("-24%");
+    await expect(scale.locator(".chart__scale-middle")).toHaveText("0%");
+    await expect(scale.locator(".chart__scale-high")).toHaveText("+24%");
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("End");
+    await expect(page.locator(".chart__live")).toHaveText("Middle East and Africa, Dec. Change: –");
   },
 );

@@ -5,11 +5,13 @@ import {
   ComposedChart,
   DonutChart,
   FunnelChart,
+  HeatmapChart,
   LineChart,
   ScatterChart,
   Sparkline,
 } from "@ui-organized/react-charts";
 import {
+  APP_HOURS,
   BETA_SURVEY,
   CAMPAIGNS,
   CHECKOUT_FUNNEL,
@@ -205,6 +207,21 @@ export function AnalyticsPage() {
             overallLabel="Of all sessions"
             locale="en-US"
             height={280}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.appHours}>
+          <HeatmapChart
+            label="When gardeners open the app"
+            description="The last four weeks: app sessions by day and time"
+            data={APP_HOURS}
+            x="slot"
+            y="day"
+            yLabel="Day"
+            value="sessions"
+            valueLabel="App sessions"
+            locale="en-US"
+            height={240}
           />
         </Card>
       </div>

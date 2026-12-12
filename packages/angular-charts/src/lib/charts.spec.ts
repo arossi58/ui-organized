@@ -20,6 +20,7 @@ import {
   UioComposedChart,
   UioDotChart,
   UioFunnelChart,
+  UioHeatmapChart,
   UioLineChart,
   UioScatterChart,
   UioSparkline,
@@ -56,6 +57,7 @@ const CHANNELS = [
     UioSparkline,
     UioWaterfallChart,
     UioFunnelChart,
+    UioHeatmapChart,
   ],
   template: `
     <figure
@@ -135,6 +137,19 @@ const CHANNELS = [
       valueLabel="People"
       locale="en-US"
     ></figure>
+    <figure
+      uioHeatmapChart
+      id="heatmap"
+      label="Visits by day"
+      [data]="visits"
+      x="slot"
+      y="day"
+      value="visits"
+      yLabel="Day"
+      valueLabel="Visits"
+      colorScale="diverging"
+      locale="en-US"
+    ></figure>
     <div uioSparkline label="Revenue" [data]="data" value="revenue" locale="en-US"></div>
   `,
 })
@@ -155,6 +170,11 @@ class Host {
     { stage: "Visited", people: 2_000 },
     { stage: "Signed up", people: 500 },
     { stage: "Paid", people: 100 },
+  ];
+  visits = [
+    { day: "Mon", slot: "Morning", visits: -40 },
+    { day: "Mon", slot: "Evening", visits: 10 },
+    { day: "Tue", slot: "Morning", visits: null },
   ];
   hidden = signal<readonly string[] | undefined>(undefined);
   view = signal<"chart" | "table" | undefined>(undefined);
@@ -222,8 +242,34 @@ describe("angular charts", () => {
     expect(root.querySelector(".sparkline")!.getAttribute("aria-label")).toBe(
       "Revenue, rising from 1,200 to 1,310 over 3 points",
     );
-    // Only a graded-colour chart has a scale legend; its markup is checked with the heatmap's.
-    expect(root.querySelector(".chart__scale")).toBeNull();
+    expect(root.querySelectorAll("#heatmap .chart__cell")).toHaveLength(4);
+    expect(root.querySelectorAll("#heatmap .chart__cell-fill--empty")).toHaveLength(2);
+    expect(
+      [...root.querySelectorAll("#heatmap .chart__table tbody tr")].map((tr) =>
+        [...tr.children].map((c) => c.textContent?.trim()),
+      ),
+    ).toEqual([
+      ["Mon", "-40", "10"],
+      ["Tue", "–", "–"],
+    ]);
+    // Only a graded-colour chart has a scale legend: the heatmap's, diverging about 0.
+    const scales = root.querySelectorAll(".chart__scale");
+    expect(scales).toHaveLength(1);
+    const scale = root.querySelector("#heatmap .chart__controls > .chart__scale")!;
+    expect(scale.className).toBe("chart__scale chart__scale--diverging");
+    expect(scale.querySelector(".chart__scale-label")!.textContent).toBe("Visits");
+    expect(
+      [
+        ...scale.querySelectorAll(".chart__scale-low, .chart__scale-middle, .chart__scale-high"),
+      ].map((e) => e.textContent),
+    ).toEqual(["-40", "0", "40"]);
+    const ramp = scale.querySelector(".chart__scale-ramp")!;
+    expect(ramp.getAttribute("aria-hidden")).toBe("true");
+    expect(
+      [...ramp.querySelectorAll<HTMLElement>(".chart__scale-step")].map((step) =>
+        step.style.getPropertyValue("--chart-key-color"),
+      ),
+    ).toHaveLength(9);
   });
 
   it("hide a series through [(hiddenSeries)] and keep the other's colour", async () => {

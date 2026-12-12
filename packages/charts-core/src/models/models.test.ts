@@ -7,8 +7,10 @@
 import { describe, expect, it } from "vitest";
 import { composedChartModel, type ComposedChartInput } from "./composed.js";
 import { donutChartModel } from "./donut.js";
+import { divColorVar, seqColorVar } from "../scales.js";
 import { dotChartModel, type DotChartInput } from "./dot.js";
 import { funnelChartModel, type FunnelChartInput } from "./funnel.js";
+import { heatmapChartModel, type HeatmapChartInput } from "./heatmap.js";
 import { scatterChartModel, type ScatterChartInput } from "./scatter.js";
 import { sparklineModel } from "./sparkline.js";
 import { waterfallChartModel, type WaterfallChartInput } from "./waterfall.js";
@@ -405,5 +407,83 @@ describe("funnelChartModel", () => {
     ]);
     expect(keyed.nextHidden("people")).toBeNull();
     expect(funnelChartModel({ ...FUNNEL, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("heatmapChartModel", () => {
+  const HEATMAP: HeatmapChartInput = {
+    data: [
+      { day: "Mon", slot: "Morning", visits: 120 },
+      { day: "Mon", slot: "Evening", visits: 40 },
+      { day: "Tue", slot: "Morning", visits: 80 },
+      // Tuesday evening has no row, and Wednesday morning no number.
+      { day: "Wed", slot: "Morning", visits: null },
+      { day: "Wed", slot: "Evening", visits: 0 },
+    ],
+    x: "slot",
+    y: "day",
+    value: "visits",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables the grid as a matrix, rows by columns, with a dash for each missing cell", () => {
+    const model = heatmapChartModel({ ...HEATMAP, yLabel: "Day" }, []);
+    expect(model.table.indexLabel).toBe("Day");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Morning", "Evening"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Mon", "120", "40"],
+      ["Tue", "80", "–"],
+      ["Wed", "–", "0"],
+    ]);
+    expect(model.legendItems).toBeNull();
+    expect(model.nextHidden("visits")).toBeNull();
+    expect(model.readouts).toBe(true);
+  });
+
+  it("keys its colour with a sequential scale legend over the values", () => {
+    const model = heatmapChartModel({ ...HEATMAP, valueLabel: "Visits" }, []);
+    expect(model.scale).toEqual({
+      kind: "sequential",
+      label: "Visits",
+      colors: [1, 2, 3, 4, 5, 6, 7].map(seqColorVar),
+      low: "0",
+      high: "120",
+    });
+    expect(heatmapChartModel({ ...HEATMAP, legend: false }, []).scale).toBeNull();
+  });
+
+  it("runs a diverging scale either side of 0, as far as the furthest value", () => {
+    const data = [
+      { region: "North", month: "Jan", change: -0.1 },
+      { region: "North", month: "Feb", change: 0.4 },
+    ];
+    const model = heatmapChartModel(
+      {
+        ...HEATMAP,
+        data,
+        x: "month",
+        y: "region",
+        value: "change",
+        colorScale: "diverging",
+        valueFormat: { style: "percent" },
+      },
+      [],
+    );
+    expect(model.scale?.colors).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9].map(divColorVar));
+    expect([model.scale?.low, model.scale?.middle, model.scale?.high]).toEqual([
+      "-40%",
+      "0%",
+      "40%",
+    ]);
+    expect(model.spec.colorScale).toBe("diverging");
+  });
+
+  it("is empty with no rows, and shows no scale or readouts", () => {
+    const model = heatmapChartModel({ ...HEATMAP, data: [] }, []);
+    expect(model.isEmpty).toBe(true);
+    expect(model.scale).toBeNull();
+    expect(model.readouts).toBe(false);
+    expect(heatmapChartModel({ ...HEATMAP, tooltip: false }, []).readouts).toBe(false);
   });
 });

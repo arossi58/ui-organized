@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Stat } from "@ui-organized/vue";
-import { AreaChart, BarChart, ComposedChart, DonutChart, DotChart, FunnelChart, LineChart, ScatterChart, Sparkline, WaterfallChart } from "@ui-organized/vue-charts";
+import { AreaChart, BarChart, ComposedChart, DonutChart, DotChart, FunnelChart, HeatmapChart, LineChart, ScatterChart, Sparkline, WaterfallChart } from "@ui-organized/vue-charts";
 
 const MONTHS = [
   { month: "Jan", revenue: 120, costs: 80, refunds: 9 },
@@ -52,6 +52,13 @@ const STAGES = [
   { stage: "Signed up", people: 480 },
   { stage: "Paid", people: 96 },
 ];
+/** Visits by day and time of day; Tuesday evening's count is missing. */
+const VISITS = [
+  { day: "Mon", slot: "Morning", visits: 40 },
+  { day: "Mon", slot: "Evening", visits: 90 },
+  { day: "Tue", slot: "Morning", visits: 55 },
+  { day: "Tue", slot: "Evening", visits: null },
+];
 const COMPOSED_SERIES = [
   { key: "revenue", label: "Revenue", type: "bar" },
   { key: "costs", label: "Costs", type: "line" },
@@ -70,6 +77,7 @@ const COMPOSED_SERIES = [
     <ComposedChart label="Revenue, costs and refunds" :data="MONTHS" index="month" :series="COMPOSED_SERIES" locale="en-US" />
     <WaterfallChart label="Profit in June" :data="STEPS" index="line" value="amount" total="total" locale="en-US" />
     <FunnelChart label="Sign-ups in June" :data="STAGES" index="stage" value="people" locale="en-US" />
+    <HeatmapChart label="Visits by day" :data="VISITS" x="slot" y="day" value="visits" locale="en-US" />
     <Stat label="Revenue" value="$190K">
       <template #chart><Sparkline label="Revenue, last 6 months" :data="MONTHS" value="revenue" locale="en-US" /></template>
     </Stat>
