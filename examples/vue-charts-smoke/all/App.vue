@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Stat } from "@ui-organized/vue";
-import { AreaChart, BarChart, ComposedChart, DonutChart, DotChart, FunnelChart, LineChart, ScatterChart, Sparkline, TreemapChart, WaterfallChart } from "@ui-organized/vue-charts";
+import { AreaChart, BarChart, ComposedChart, DonutChart, DotChart, FunnelChart, LineChart, ScatterChart, Sparkline, SunburstChart, TreemapChart, WaterfallChart } from "@ui-organized/vue-charts";
 
 const MONTHS = [
   { month: "Jan", revenue: 120, costs: 80, refunds: 9 },
@@ -78,6 +78,7 @@ const COMPOSED_SERIES = [
     <WaterfallChart label="Profit in June" :data="STEPS" index="line" value="amount" total="total" locale="en-US" />
     <FunnelChart label="Sign-ups in June" :data="STAGES" index="stage" value="people" locale="en-US" />
     <TreemapChart label="Spend by team in June" :data="TEAMS" index="team" value="spend" locale="en-US" />
+    <SunburstChart label="Spend by team in July" :data="TEAMS" index="team" value="spend" locale="en-US" />
     <Stat label="Revenue" value="$190K">
       <template #chart><Sparkline label="Revenue, last 6 months" :data="MONTHS" value="revenue" locale="en-US" /></template>
     </Stat>

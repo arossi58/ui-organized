@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-12T01:05:09.062Z",
+  "generatedAt": "2026-12-12T01:35:33.339Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -1449,6 +1449,178 @@
       "usageSnippet": "<Sparkline :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :value=\"/* string */\">…</Sparkline>",
       "propSignatureHash": "sha256:d37ad514dd36ffbb",
       "lastSyncedAt": "2026-12-01T01:52:29.680Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "SunburstChart",
+      "codeName": "SunburstChart",
+      "codePath": "packages/vue-charts/src/components/SunburstChart/SunburstChart.vue",
+      "framework": "vue",
+      "importStatement": "import { SunburstChart } from '@ui-organized/vue-charts';",
+      "reactName": "SunburstChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per node, flat: a parent and its children are rows alike, each naming its parent in the `parent` field."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "() => []"
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Top-level branches not drawn, by name."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each node."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "labels",
+          "type": "boolean",
+          "required": false,
+          "description": "Each arc's name inside it, along or across its ring, where it fits whole."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "parent",
+          "type": "string",
+          "required": false,
+          "description": "The field holding each node's parent's name."
+        },
+        {
+          "name": "parentLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's parent column header."
+        },
+        {
+          "name": "parentShareLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call a node's share of its parent's value."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "totalShareLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call a node's share of the whole."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding each leaf's size."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table and the readout call the value."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<SunburstChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</SunburstChart>",
+      "propSignatureHash": "sha256:5112a2b1710e5ed0",
+      "lastSyncedAt": "2026-12-12T01:35:33.339Z",
       "status": "draft"
     },
     {

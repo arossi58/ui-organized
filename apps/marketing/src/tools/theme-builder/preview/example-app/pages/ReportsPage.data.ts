@@ -220,3 +220,26 @@ export const NOVEMBER_BY_PRODUCT = LINES.flatMap((line) => [
     revenue: round100(november * line.now * PRODUCT_SHARES[p.id]!),
   })),
 ]);
+
+// ─── Costs in their parts ─────────────────────────────────────────────────────
+
+/** How each of November's costs splits into its parts. */
+const COST_PARTS: Record<string, Record<string, number>> = {
+  goods: { Hardware: 0.55, "Seeds and plants": 0.3, Packaging: 0.15 },
+  fulfilment: { Shipping: 0.6, Warehouse: 0.3, Returns: 0.1 },
+  ads: { Search: 0.45, Social: 0.35, Partners: 0.2 },
+  overheads: { Staff: 0.6, Software: 0.25, Rent: 0.15 },
+};
+
+/**
+ * November's costs by type and part, as a hierarchy's flat rows: each type
+ * from the costs chart, split across its parts.
+ */
+export const NOVEMBER_COSTS = COST_SERIES.flatMap(({ key, label }) => [
+  { cost: label },
+  ...Object.entries(COST_PARTS[key]!).map(([part, share]) => ({
+    cost: part,
+    parent: label,
+    amount: round100(Number(lastCosts[key as keyof typeof lastCosts]) * share),
+  })),
+]);

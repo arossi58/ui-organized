@@ -13,6 +13,7 @@ import {
   LineChart,
   ScatterChart,
   Sparkline,
+  SunburstChart,
   TreemapChart,
   WaterfallChart,
 } from "@ui-organized/react-charts";
@@ -162,6 +163,13 @@ createRoot(document.getElementById("root")).render(
     />
     <TreemapChart
       label="Spend by team in June"
+      data={TEAMS}
+      index="team"
+      value="spend"
+      locale="en-US"
+    />
+    <SunburstChart
+      label="Spend by team in July"
       data={TEAMS}
       index="team"
       value="spend"

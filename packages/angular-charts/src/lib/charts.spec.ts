@@ -23,6 +23,7 @@ import {
   UioLineChart,
   UioScatterChart,
   UioSparkline,
+  UioSunburstChart,
   UioTreemapChart,
   UioWaterfallChart,
 } from "../../dist/fesm2022/ui-organized-angular-charts.mjs";
@@ -58,6 +59,7 @@ const CHANNELS = [
     UioWaterfallChart,
     UioFunnelChart,
     UioTreemapChart,
+    UioSunburstChart,
   ],
   template: `
     <figure
@@ -140,6 +142,16 @@ const CHANNELS = [
     <figure
       uioTreemapChart
       id="treemap"
+      label="Spend by team"
+      [data]="budget"
+      index="team"
+      value="spend"
+      valueLabel="Spend"
+      locale="en-US"
+    ></figure>
+    <figure
+      uioSunburstChart
+      id="sunburst"
       label="Spend by team"
       [data]="budget"
       index="team"
@@ -251,6 +263,20 @@ describe("angular charts", () => {
       ["Product", "Engineering", "30", "42.9%", "30%"],
       ["Sales", "–", "30", "–", "30%"],
     ]);
+    expect(root.querySelectorAll("#sunburst .chart__sunburst-arc")).toHaveLength(4);
+    expect(
+      [...root.querySelectorAll("#sunburst .chart__legend-item")].map((b) => b.textContent?.trim()),
+    ).toEqual(["Engineering", "Sales"]);
+    expect(
+      [...root.querySelectorAll("#sunburst .chart__table tbody tr")].map((tr) =>
+        [...tr.children].map((c) => c.textContent),
+      ),
+    ).toEqual([
+      ["Engineering", "–", "70", "–", "70%"],
+      ["Platform", "Engineering", "40", "57.1%", "40%"],
+      ["Product", "Engineering", "30", "42.9%", "30%"],
+      ["Sales", "–", "30", "–", "30%"],
+    ]);
     expect(root.querySelector(".sparkline")!.getAttribute("aria-label")).toBe(
       "Revenue, rising from 1,200 to 1,310 over 3 points",
     );
@@ -277,6 +303,20 @@ describe("angular charts", () => {
     expect(treemap.querySelectorAll(".chart__treemap-tile")).toHaveLength(2);
     expect(
       [...treemap.querySelectorAll(".chart__table tbody tr")].map(
+        (tr) => tr.lastElementChild!.textContent,
+      ),
+    ).toEqual(["100%", "57.1%", "42.9%"]);
+  });
+  it("hide a sunburst's branch from its legend, and give shares of what is left", async () => {
+    const fixture = await render();
+    const sunburst = (fixture.nativeElement as HTMLElement).querySelector("#sunburst")!;
+    sunburst.querySelector<HTMLButtonElement>('.chart__legend-item[data-series="Sales"]')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(sunburst.querySelectorAll(".chart__sunburst-arc")).toHaveLength(3);
+    expect(
+      [...sunburst.querySelectorAll(".chart__table tbody tr")].map(
         (tr) => tr.lastElementChild!.textContent,
       ),
     ).toEqual(["100%", "57.1%", "42.9%"]);

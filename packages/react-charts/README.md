@@ -2,8 +2,8 @@
 
 React charts for the ui-organized design system: `LineChart`, `AreaChart`,
 `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`,
-`WaterfallChart`, `FunnelChart`, `TreemapChart` and `Sparkline`, drawn by
-[Unovis](https://unovis.dev) through
+`WaterfallChart`, `FunnelChart`, `TreemapChart`, `SunburstChart` and
+`Sparkline`, drawn by [Unovis](https://unovis.dev) through
 [`@ui-organized/charts-core`](../charts-core).
 
 Every chart is a named `<figure>` with a real `<table>` of its data, a legend of

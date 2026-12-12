@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-12T01:05:09.062Z",
+  "generatedAt": "2026-12-12T01:35:33.339Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -1033,6 +1033,191 @@
       "usageSnippet": "<!-- div[uioSparkline] -->",
       "propSignatureHash": "sha256:4eb1ebd8502cbf78",
       "lastSyncedAt": "2026-12-10T17:47:37.023Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ChartDatum": "Record<string, unknown>"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioSunburstChart",
+      "codeName": "UioSunburstChart",
+      "codePath": "packages/angular-charts/src/lib/sunburst-chart.ts",
+      "framework": "angular",
+      "importStatement": "import { UioSunburstChart } from '@ui-organized/angular-charts';",
+      "selector": "figure[uioSunburstChart]",
+      "reactName": "SunburstChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true"
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per node, flat: a parent and its children are rows alike, each naming its parent in the `parent` field."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "[]"
+        },
+        {
+          "name": "defaultView",
+          "type": "\"chart\" | \"table\"",
+          "required": false,
+          "defaultValue": "chart"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "defaultValue": "CHART_HEIGHT"
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Two-way: bind with [(hiddenSeries)]."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each node."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.keyboardHint",
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "labels",
+          "type": "boolean",
+          "required": false,
+          "description": "Each arc's name inside it, along or across its ring, where it fits whole."
+        },
+        {
+          "name": "legend",
+          "type": "false | true | \"auto\"",
+          "required": false,
+          "defaultValue": "auto"
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.legendLabel"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "parent",
+          "type": "string",
+          "required": false,
+          "description": "The field holding each node's parent's name."
+        },
+        {
+          "name": "parentLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's parent column header."
+        },
+        {
+          "name": "parentShareLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call a node's share of its parent's value."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true"
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.tableToggleLabel"
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "totalShareLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call a node's share of the whole."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding each leaf's size."
+        },
+        {
+          "name": "valueFormat",
+          "type": "NumberFormatOptions | (value: number) => string",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table and the readout call the value."
+        },
+        {
+          "name": "view",
+          "type": "\"chart\" | \"table\"",
+          "required": false,
+          "description": "Two-way: bind with [(view)]."
+        }
+      ],
+      "usageSnippet": "<!-- figure[uioSunburstChart] -->",
+      "propSignatureHash": "sha256:75324c0c199830f1",
+      "lastSyncedAt": "2026-12-12T01:35:33.339Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"

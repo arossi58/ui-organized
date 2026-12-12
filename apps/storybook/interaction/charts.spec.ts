@@ -38,6 +38,10 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  *   tiles, sizes each tile by its value with a gap round it, and writes a name
  *   or a value only where it fits whole; nested, each parent's strip sits
  *   above its tiles.
+ * - A sunburst reads the arc under the pointer with its path and both
+ *   shares, steps through every node as the treemap does, sits centred in
+ *   its plot, and writes a name only where it fits whole inside its arc,
+ *   turned to read upright.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -1674,5 +1678,168 @@ storyTest(
       expect(tile.x).toBeGreaterThanOrEqual(strip.x - 0.5);
       expect(tile.x + tile.width).toBeLessThanOrEqual(strip.x + strip.width + 0.5);
     }
+  },
+);
+
+const SUNBURST_ARCS = ".chart__plot .chart__sunburst-arc";
+
+interface SunburstDatum {
+  x0: number;
+  x1: number;
+  data: { mark: { key: string } };
+}
+
+/**
+ * A point inside a node's arc, in the page's coordinates: on the line from
+ * the centre through the middle of its sweep, halfway across its ring.
+ */
+const arcPoint = (page: Page, name: string) =>
+  page.locator(".chart__plot .chart__sunburst-node").evaluateAll((nodes, key) => {
+    const datum = (n: Element) => (n as unknown as { __data__: SunburstDatum }).__data__;
+    const node = nodes.find((n) => datum(n).data.mark.key === key)!;
+    const path = node.querySelector<SVGPathElement>(".chart__sunburst-arc")!;
+    const angle = (datum(node).x0 + datum(node).x1) / 2;
+    const along = (r: number) => new DOMPoint(r * Math.sin(angle), -r * Math.cos(angle));
+    const inside: number[] = [];
+    for (let r = 0; r < 1000; r += 1) if (path.isPointInFill(along(r))) inside.push(r);
+    const point = along((inside[0]! + inside.at(-1)!) / 2).matrixTransform(path.getScreenCTM()!);
+    return { x: point.x, y: point.y };
+  }, name);
+
+storyTest(
+  "components-charts-sunburst-chart--sunburst",
+  "reads the arc under the pointer with its path and both shares, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(SUNBURST_ARCS)).toHaveCount(24);
+    const at = await arcPoint(page, "Tokyo");
+    await page.mouse.move(at.x, at.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Asia Pacific / Japan / Tokyo");
+    await expect(readout).toContainText("$180,000");
+    await expect(readout).toContainText("75%");
+    await expect(readout).toContainText("7.8%");
+
+    await page.mouse.click(at.x, at.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await expect(
+      page.locator(".chart__plot .chart__sunburst-node.chart__mark--active"),
+    ).toHaveCount(1);
+    const plotBox = (await plot(page).boundingBox())!;
+    await page.mouse.move(plotBox.x + plotBox.width / 2, plotBox.y + plotBox.height + 60);
+    await expect(readout).toContainText("Asia Pacific / Japan / Tokyo");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-sunburst-chart--sunburst",
+  "steps through every node in the table's order, a region picking out its rings",
+  async (page) => {
+    await expect(page.locator(SUNBURST_ARCS)).toHaveCount(24);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("Americas. Revenue: $1,110,000, Share of total: 48.3%");
+    // Every arc in the Americas stays; every other arc steps back.
+    const opacities = await page
+      .locator(".chart__plot .chart__sunburst-node")
+      .evaluateAll((nodes) =>
+        nodes.map((n) => [n.getAttribute("unovis-series-key"), getComputedStyle(n).opacity]),
+      );
+    for (const [branch, opacity] of opacities)
+      expect(opacity).toBe(branch === "key:Americas" ? "1" : "0.35");
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText(
+      "Americas / United States. Revenue: $830,000, Share of parent: 74.8%, Share of total: 36.1%",
+    );
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText(
+      "Americas / United States / New York. Revenue: $380,000, Share of parent: 45.8%, Share of total: 16.5%",
+    );
+    await page.keyboard.press("End");
+    await expect(live).toHaveText(
+      "Asia Pacific / Singapore. Revenue: $70,000, Share of parent: 15.2%, Share of total: 3%",
+    );
+  },
+);
+
+storyTest(
+  "components-charts-sunburst-chart--sunburst",
+  "sits centred in its plot, and writes a name only where it fits whole, upright",
+  async (page) => {
+    await expect(page.locator(SUNBURST_ARCS)).toHaveCount(24);
+    // Settled: the last name has faded in.
+    await expect
+      .poll(() =>
+        page
+          .locator(".chart__plot .chart__sunburst-label")
+          .last()
+          .evaluate((t) => getComputedStyle(t).opacity),
+      )
+      .toBe("1");
+    // Centred in the plot: the innermost ring, the regions, goes once round,
+    // so its box is the circle's. Every ring stays inside the plot's height.
+    const plotBox = (await plot(page).boundingBox())!;
+    const box = (depth?: number) =>
+      page.locator(SUNBURST_ARCS).evaluateAll((paths, only) => {
+        const rects = paths
+          .filter(
+            (p) =>
+              only === undefined ||
+              (p.parentElement as unknown as { __data__: { depth: number } }).__data__.depth ===
+                only,
+          )
+          .map((p) => p.getBoundingClientRect());
+        const left = Math.min(...rects.map((r) => r.left));
+        const right = Math.max(...rects.map((r) => r.right));
+        const top = Math.min(...rects.map((r) => r.top));
+        const bottom = Math.max(...rects.map((r) => r.bottom));
+        return {
+          x: (left + right) / 2,
+          y: (top + bottom) / 2,
+          width: right - left,
+          height: bottom - top,
+        };
+      }, depth);
+    const regions = await box(1);
+    expect(Math.abs(regions.x - (plotBox.x + plotBox.width / 2))).toBeLessThan(1.5);
+    expect(Math.abs(regions.y - (plotBox.y + plotBox.height / 2))).toBeLessThan(1.5);
+    const all = await box();
+    expect(all.height).toBeLessThanOrEqual(plotBox.height + 1);
+    expect(all.width).toBeLessThanOrEqual(plotBox.height + 1);
+    // Each name's box, from its advance and its size, turned with it, lies
+    // inside its own arc; and none reads upside down.
+    const labels = await page.locator(".chart__plot .chart__sunburst-label").evaluateAll((texts) =>
+      texts.map((t) => {
+        const text = t as SVGTextElement;
+        const path = text.parentElement!.querySelector<SVGPathElement>(".chart__sunburst-arc")!;
+        const half = text.getComputedTextLength() / 2;
+        const size = parseFloat(getComputedStyle(text).fontSize) / 2;
+        const toPath = path.getCTM()!.inverse().multiply(text.getCTM()!);
+        const corners = [
+          [-half, -size],
+          [half, -size],
+          [-half, size],
+          [half, size],
+        ].map(([x, y]) => path.isPointInFill(new DOMPoint(x, y).matrixTransform(toPath)));
+        const turn = Number(/rotate\((-?[\d.]+)\)/.exec(text.getAttribute("transform")!)![1]);
+        return { text: text.textContent, inside: corners.every(Boolean), turn };
+      }),
+    );
+    expect(labels.map((l) => l.text)).toEqual(
+      expect.arrayContaining(["Americas", "Europe", "Asia Pacific", "United States"]),
+    );
+    for (const l of labels) {
+      expect(l.inside, JSON.stringify(l)).toBe(true);
+      expect(Math.abs(l.turn), JSON.stringify(l)).toBeLessThanOrEqual(90);
+    }
+    // A legend entry under the pointer sets back every other region.
+    await page.locator('.chart__legend-item[data-series="Europe"]').hover();
+    const muted = await page
+      .locator(".chart__plot .chart__sunburst-node.chart__mark--muted")
+      .evaluateAll((nodes) => [...new Set(nodes.map((n) => n.getAttribute("unovis-series-key")))]);
+    expect(muted.sort()).toEqual(["key:Americas", "key:Asia Pacific"]);
   },
 );

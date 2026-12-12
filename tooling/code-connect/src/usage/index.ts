@@ -65,6 +65,7 @@ import { composedChartUsage } from "./guides/composed-chart.js";
 import { waterfallChartUsage } from "./guides/waterfall-chart.js";
 import { funnelChartUsage } from "./guides/funnel-chart.js";
 import { treemapChartUsage } from "./guides/treemap-chart.js";
+import { sunburstChartUsage } from "./guides/sunburst-chart.js";
 import { drawerUsage } from "./guides/drawer.js";
 import { navigationMenuUsage } from "./guides/navigation-menu.js";
 import { appShellUsage } from "./guides/app-shell.js";
@@ -190,6 +191,7 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   "waterfall-chart": waterfallChartUsage,
   "funnel-chart": funnelChartUsage,
   "treemap-chart": treemapChartUsage,
+  "sunburst-chart": sunburstChartUsage,
   sparkline: sparklineUsage,
   drawer: drawerUsage,
   "navigation-menu": navigationMenuUsage,

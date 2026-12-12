@@ -5,6 +5,7 @@ import {
   DonutChart,
   DotChart,
   LineChart,
+  SunburstChart,
   TreemapChart,
   WaterfallChart,
 } from "@ui-organized/react-charts";
@@ -20,6 +21,7 @@ import {
   LINES_YEAR_ON_YEAR,
   LINE_SERIES,
   NOVEMBER_BY_PRODUCT,
+  NOVEMBER_COSTS,
   NOVEMBER_PROFIT,
   QUARTER_CHANNELS,
   QUARTER_TOTAL,
@@ -213,6 +215,22 @@ export function ReportsPage() {
             parentLabel="Line"
             value="revenue"
             valueLabel="Revenue"
+            valueFormat={USD_COMPACT}
+            locale="en-US"
+            height={260}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.costParts}>
+          <SunburstChart
+            label="November costs"
+            description="Each type, and what it went on"
+            data={NOVEMBER_COSTS}
+            index="cost"
+            indexLabel="Type or part"
+            parentLabel="Type"
+            value="amount"
+            valueLabel="Cost"
             valueFormat={USD_COMPACT}
             locale="en-US"
             height={260}

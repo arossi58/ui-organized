@@ -12,6 +12,7 @@ import { funnelChartModel, type FunnelChartInput } from "./funnel.js";
 import { scatterChartModel, type ScatterChartInput } from "./scatter.js";
 import { sparklineModel } from "./sparkline.js";
 import { treemapChartModel, type TreemapChartInput } from "./treemap.js";
+import { sunburstChartModel } from "./sunburst.js";
 import { waterfallChartModel, type WaterfallChartInput } from "./waterfall.js";
 import { xyChartModel, type XYChartInput } from "./xy.js";
 
@@ -494,5 +495,38 @@ describe("treemapChartModel", () => {
     expect(model.readouts).toBe(true);
     expect(treemapChartModel({ ...BUDGET, tooltip: false }, []).readouts).toBe(false);
     expect(treemapChartModel({ ...BUDGET, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("sunburstChartModel", () => {
+  const BUDGET: TreemapChartInput = {
+    data: [
+      { team: "Engineering" },
+      { team: "Platform", parent: "Engineering", spend: 40 },
+      { team: "Product", parent: "Engineering", spend: 30 },
+      { team: "Sales", spend: 50 },
+    ],
+    index: "team",
+    value: "spend",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables every node as the treemap does, and keys every root in the legend", () => {
+    const model = sunburstChartModel({ ...BUDGET, valueLabel: "Spend" }, []);
+    expect(model.spec.kind).toBe("sunburst");
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Engineering", "–", "70", "–", "58.3%"],
+      ["Platform", "Engineering", "40", "57.1%", "33.3%"],
+      ["Product", "Engineering", "30", "42.9%", "25%"],
+      ["Sales", "–", "50", "–", "41.7%"],
+    ]);
+    expect(model.legendItems?.map((i) => [i.key, i.shape, i.colorVar])).toEqual([
+      ["Engineering", "rect", "var(--color-chart-1)"],
+      ["Sales", "rect", "var(--color-chart-2)"],
+    ]);
+    expect(model.nextHidden("Engineering")).toEqual(["Engineering"]);
+    expect(sunburstChartModel({ ...BUDGET, labels: false }, []).spec.labels).toBe(false);
+    expect(sunburstChartModel({ ...BUDGET, data: [] }, []).isEmpty).toBe(true);
   });
 });

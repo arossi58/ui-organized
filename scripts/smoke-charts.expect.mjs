@@ -185,6 +185,25 @@ const TREEMAP = {
   ],
 };
 
+/** The same spend as rings: an arc per department and per team. */
+const SUNBURST = {
+  label: "Spend by team in July",
+  checks: [
+    FOCUS,
+    { name: "its legend lists the departments", selector: ".chart__legend-item", count: 2 },
+    {
+      name: "its table has a row per department and team",
+      selector: ".chart__table tbody tr",
+      count: 5,
+    },
+    {
+      name: "it drew an arc per department and team",
+      selector: ".chart__plot .chart__sunburst-arc",
+      count: 5,
+    },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -196,7 +215,7 @@ const SPARKLINE = {
 export const EXPECT = {
   core: { figures: [LINE, BAR, DONUT], images: [SPARKLINE] },
   all: {
-    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL, TREEMAP],
+    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL, TREEMAP, SUNBURST],
     images: [SPARKLINE],
   },
 };

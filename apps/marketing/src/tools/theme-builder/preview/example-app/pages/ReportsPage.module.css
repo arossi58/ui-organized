@@ -38,7 +38,13 @@
 }
 
 .byProduct {
-  grid-column: span 6;
+  grid-column: span 4;
+  align-self: stretch;
+}
+
+.costParts {
+  grid-column: span 2;
+  align-self: stretch;
 }
 
 /* ── Reflow ────────────────────────────────────────────────────────────── */
@@ -59,7 +65,9 @@
   }
 
   .forecast,
-  .quarter {
+  .quarter,
+  .byProduct,
+  .costParts {
     grid-column: span 6;
   }
 }

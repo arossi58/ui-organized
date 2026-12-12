@@ -180,3 +180,24 @@ export const MARKET_REVENUE = [
   { market: "Munich", parent: "Germany", revenue: 110_000 },
   { market: "France", parent: "Europe", revenue: 130_000 },
 ];
+
+/**
+ * The same revenue, split down to every store: each city into two districts
+ * and each district into two stores, so five levels deep in places.
+ */
+export const STORE_REVENUE = MARKET_REVENUE.flatMap((row) => {
+  if (row.revenue === undefined) return [row];
+  const { revenue, ...place } = row;
+  return [
+    place,
+    ...["North", "South"].flatMap((side, d) => {
+      const district = `${row.market} ${side}`;
+      const share = revenue * [0.6, 0.4][d]!;
+      return [
+        { market: district, parent: row.market },
+        { market: `${district} 1`, parent: district, revenue: Math.round(share * 0.7) },
+        { market: `${district} 2`, parent: district, revenue: Math.round(share * 0.3) },
+      ];
+    }),
+  ];
+});

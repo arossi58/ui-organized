@@ -112,6 +112,7 @@ export const COMPONENT_SLUGS = [
   "splitter",
   "stat",
   "steps",
+  "sunburst-chart",
   "switch",
   "tabs",
   "tag",

@@ -10,6 +10,7 @@ import {
   UioLineChart,
   UioScatterChart,
   UioSparkline,
+  UioSunburstChart,
   UioTreemapChart,
   UioWaterfallChart,
 } from "@ui-organized/angular-charts";
@@ -28,6 +29,7 @@ import {
     UioWaterfallChart,
     UioFunnelChart,
     UioTreemapChart,
+    UioSunburstChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -118,6 +120,14 @@ import {
       <figure
         uioTreemapChart
         label="Spend by team in June"
+        [data]="teams"
+        index="team"
+        value="spend"
+        locale="en-US"
+      ></figure>
+      <figure
+        uioSunburstChart
+        label="Spend by team in July"
         [data]="teams"
         index="team"
         value="spend"

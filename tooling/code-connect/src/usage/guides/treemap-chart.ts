@@ -49,6 +49,10 @@ export const treemapChartUsage: UsageGuide = {
     'Say the period in the label or the description, such as "This year, by department".',
   ],
   related: [
+    {
+      slug: "sunburst-chart",
+      when: "how the whole divides level by level matters more than the size of each part.",
+    },
     { slug: "donut-chart", when: "one whole splits into a few parts with no levels below them." },
     { slug: "bar-chart", when: "exact comparisons between the parts matter more than the whole." },
   ],

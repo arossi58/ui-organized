@@ -100,6 +100,13 @@ hexagons, violins) on `XYComponentCore`. What it showed:
   and a theme change redraws it like any other chart.
 - Unused, it costs nothing: each library's core smoke bundle was byte-identical
   with and without the export.
+  - That holds only while no module reads a mark's class names off its class
+    at the top level, `const S = Mark.selectors`. A bundler keeps a property
+    read it can't prove free of side effects, and the class with it: Angular's
+    core bundle carried the treemap and the sunburst, about 4 KB gzip, until
+    their class names became plain objects exported beside the classes
+    (`TREEMAP_SELECTORS`, `SUNBURST_SELECTORS`). Read them inside functions, or
+    export them apart.
 - Used, it costs about 1.8 KB gzip, measured in Angular's every-chart app,
   which also builds it for production with a quiet console.
 - Subclassing reaches Unovis internals (`_render`, `g`, `_width`, `_height`,
@@ -761,6 +768,46 @@ country and city.
   ("Parent"), `valueLabel`, `parentShareLabel` ("Share of parent") and
   `totalShareLabel` ("Share of total"). A branch's share of its parent is a
   dash, unless there is a whole.
+
+### Sunburst charts
+
+`SunburstChart` shows the same hierarchy as the treemap, as rings of arcs whose
+sweeps are their values, the top level innermost round a hole: revenue by
+region, country and city, read outwards from the centre. It takes the
+treemap's rows, props, colours, legend, readout, keyboard and table, and
+`labels`, and has no `nested`: its rings are its levels.
+
+- **The marks are ours: `SunburstArcs` (`src/custom/sunburst.ts`),** a
+  `ComponentCore` in a SingleContainer, laid out by d3-hierarchy's
+  `partition` and drawn with d3-shape's `arc`. Unovis' own `NestedDonut` lays
+  out the same partition but was not used because:
+  - it builds the hierarchy from layer accessors of one depth, as its Treemap
+    does, so leaves at different depths, and a parent's own value, need filler
+    rows;
+  - its labels along a ring never turn, so on the lower half they read upside
+    down;
+  - it picks their colour from a brightness test against two fixed colours,
+    outside the tokens;
+  - its arcs' classes end in `-segment`, which the donut's rules in `vis.css`
+    also match.
+- **One ring per level,** the circle as wide as the plot is tall and centred
+  across it, the hole 30% of the radius. Each arc's sweep is its value's share
+  of the visible whole, its children inside its sweep in the next ring out. A
+  parent worth more than its children leaves the rest of its sweep empty in
+  the rings outside it. Gaps are each arc's 2px stroke in the surface colour,
+  kept whole while an arc is set back.
+- **Labels.** `labels` (on by default) writes an arc's name in it, at the
+  emphasis weight, only where it fits whole: along the ring where the arc is
+  long enough, otherwise across it where the ring is deep enough. Each is
+  turned to read left to right, so no name is upside down. Values are left to
+  the readout: an arc's room is mostly its length, and a second line rarely
+  fits.
+- **Hovering doesn't dim.** A keyboard step or a pin picks out the node and
+  everything outside it in its sweep, and the rest step back to 35%, as on the
+  treemap and the donut.
+- **Arcs move by angle and radius.** A change of data or a hidden branch tweens
+  each arc's sweep and ring, so arcs slide round the circle rather than
+  morphing point by point.
 
 ### Statistics
 

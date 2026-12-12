@@ -113,6 +113,7 @@ export type ChartKind =
   | "radar"
   | "scatter"
   | "sparkline"
+  | "sunburst"
   | "treemap"
   | "waterfall";
 /**
