@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-12T01:31:19.464Z",
+  "generatedAt": "2026-12-12T01:35:56.757Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -1360,6 +1360,182 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "GaugeChart",
+      "codeName": "GaugeChart",
+      "codePath": "packages/vue-charts/src/components/GaugeChart/GaugeChart.vue",
+      "framework": "vue",
+      "importStatement": "import { GaugeChart } from '@ui-organized/vue-charts';",
+      "reactName": "GaugeChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "centerLabel",
+          "type": "string",
+          "required": false,
+          "description": "Text in the middle: a short label, and the figure it names."
+        },
+        {
+          "name": "centerValue",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per ring, the first outermost: a value against its maximum."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "() => []"
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each ring."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "max",
+          "type": "number | string",
+          "required": false,
+          "description": "Each ring's maximum, the value its track's end stands for: a number for every ring, or the field holding each ring's own, such as a goal."
+        },
+        {
+          "name": "maxLabel",
+          "type": "string",
+          "required": false,
+          "description": "The maximum column's header."
+        },
+        {
+          "name": "shape",
+          "type": "ChartGaugeShape",
+          "required": false,
+          "description": "`arc` (the default): three quarters of a turn, open at the foot, as a dial reads one value."
+        },
+        {
+          "name": "shareLabel",
+          "type": "string",
+          "required": false,
+          "description": "The share column's header."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding each ring's value."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "The value column's header, and its name in the readout."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<GaugeChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</GaugeChart>",
+      "propSignatureHash": "sha256:ff3b7221ed5f21f9",
+      "lastSyncedAt": "2026-12-12T01:35:56.757Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "LineChart",
       "codeName": "LineChart",
       "codePath": "packages/vue-charts/src/components/LineChart/LineChart.vue",
@@ -1776,6 +1952,306 @@
       "usageSnippet": "<MapChart :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :topology=\"/* ChartTopology */\" :value=\"/* string */\">…</MapChart>",
       "propSignatureHash": "sha256:d2e2c101e055d5cd",
       "lastSyncedAt": "2026-12-12T01:31:19.464Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "RadarChart",
+      "codeName": "RadarChart",
+      "codePath": "packages/vue-charts/src/components/RadarChart/RadarChart.vue",
+      "framework": "vue",
+      "importStatement": "import { RadarChart } from '@ui-organized/vue-charts';",
+      "reactName": "RadarChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per spoke, clockwise from the top."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "() => []"
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each spoke: a measure every series is scored on."
+        },
+        {
+          "name": "indexFormat",
+          "type": "ChartIndexFormat",
+          "required": false,
+          "description": "How spoke names are written beyond the rim, in the table and in the readout."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "description": "The value at the outer ring; the centre is 0."
+        },
+        {
+          "name": "series",
+          "type": "readonly ChartSeries[]",
+          "required": true,
+          "description": "The series to plot, each a polygon, in colour and legend order."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<RadarChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</RadarChart>",
+      "propSignatureHash": "sha256:6f3353966f8ad4b2",
+      "lastSyncedAt": "2026-12-12T01:35:56.757Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "RadialChart",
+      "codeName": "RadialChart",
+      "codePath": "packages/vue-charts/src/components/RadialChart/RadialChart.vue",
+      "framework": "vue",
+      "importStatement": "import { RadialChart } from '@ui-organized/vue-charts';",
+      "reactName": "RadialChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per spoke, clockwise from the top, as the hours of a day run round a clock."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "() => []"
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each row, such as the hour or the month."
+        },
+        {
+          "name": "indexFormat",
+          "type": "ChartIndexFormat",
+          "required": false,
+          "description": "How row names are written beyond the rim, in the table and in the readout."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "description": "The value at the rim."
+        },
+        {
+          "name": "series",
+          "type": "readonly ChartSeries[]",
+          "required": true,
+          "description": "The series to plot, in colour and legend order."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "variant",
+          "type": "ChartRadialVariant",
+          "required": false,
+          "description": "`bar` (the default): each row's series side by side in its wedge, growing out from a small hole."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<RadialChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</RadialChart>",
+      "propSignatureHash": "sha256:427da247cf57a84a",
+      "lastSyncedAt": "2026-12-12T01:35:56.757Z",
       "status": "draft"
     },
     {

@@ -6,6 +6,7 @@ import {
   DonutChart,
   DotChart,
   LineChart,
+  RadialChart,
   WaterfallChart,
 } from "@ui-organized/react-charts";
 import { ME } from "../data";
@@ -24,6 +25,8 @@ import {
   QUARTER_CHANNELS,
   QUARTER_TOTAL,
   RATING_SERIES,
+  SEASON,
+  SEASON_SERIES,
   TOP_PRODUCTS,
 } from "./ReportsPage.data";
 import styles from "./ReportsPage.module.css";
@@ -215,6 +218,19 @@ export function ReportsPage() {
             valueFormat={ONE_DECIMAL}
             locale="en-US"
             height={240}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.season}>
+          <RadialChart
+            label="Units sold through the year"
+            description="By month, 2025 beside 2026 to November"
+            data={SEASON}
+            index="month"
+            indexLabel="Month"
+            series={SEASON_SERIES}
+            locale="en-US"
+            height={280}
           />
         </Card>
       </div>

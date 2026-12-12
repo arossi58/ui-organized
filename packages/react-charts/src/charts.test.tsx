@@ -23,7 +23,10 @@ import {
   DotChart,
   FunnelChart,
   MapChart,
+  GaugeChart,
   LineChart,
+  RadarChart,
+  RadialChart,
   ScatterChart,
   Sparkline,
   WaterfallChart,
@@ -546,6 +549,131 @@ describe("DistributionChart", () => {
     host.remove();
     await render(chart("beeswarm"));
     expect(host.querySelectorAll(".chart__distribution-dot")).toHaveLength(WAITS.length);
+  });
+});
+
+describe("RadarChart", () => {
+  it("draws a polygon per series over a spoke per row, and the legend hides one", async () => {
+    await render(
+      <RadarChart
+        label="Skills"
+        data={[
+          { skill: "Speed", a: 3, b: 5 },
+          { skill: "Reach", a: 4, b: 2 },
+          { skill: "Power", a: 5, b: 1 },
+        ]}
+        index="skill"
+        indexLabel="Skill"
+        series={[
+          { key: "a", label: "Alpha" },
+          { key: "b", label: "Beta" },
+        ]}
+        locale="en-US"
+      />,
+    );
+    expect(host.querySelector("figure")?.classList.contains("chart--radar")).toBe(true);
+    expect(host.querySelectorAll(".chart__radar-area")).toHaveLength(2);
+    expect(host.querySelectorAll(".chart__radar-spoke")).toHaveLength(3);
+    const rows = [...host.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["Speed", "3", "5"],
+      ["Reach", "4", "2"],
+      ["Power", "5", "1"],
+    ]);
+    await act(async () => (host.querySelector('[data-series="a"]') as HTMLButtonElement).click());
+    await act(() => new Promise((r) => setTimeout(r, 50)));
+    expect(
+      [...host.querySelectorAll(".chart__radar-area")].map((a) =>
+        a.getAttribute("unovis-series-key"),
+      ),
+    ).toEqual(["key:b"]);
+    expect([...host.querySelectorAll(".chart__table thead th")].map((t) => t.textContent)).toEqual([
+      "Skill",
+      "Beta",
+    ]);
+  });
+});
+
+describe("RadialChart", () => {
+  it("draws a bar per series in a sector per row, and lines for `line`", async () => {
+    const data = [
+      { hour: "00", web: 4, app: 2 },
+      { hour: "06", web: 9, app: 5 },
+      { hour: "12", web: 14, app: 11 },
+    ];
+    const series = [
+      { key: "web", label: "Web" },
+      { key: "app", label: "App" },
+    ];
+    const { root } = await render(
+      <RadialChart label="Orders" data={data} index="hour" series={series} />,
+    );
+    expect(host.querySelector("figure")?.classList.contains("chart--radial")).toBe(true);
+    expect(host.querySelectorAll(".chart__radial-sector")).toHaveLength(3);
+    expect(host.querySelectorAll(".chart__radial-bar")).toHaveLength(6);
+    expect(host.querySelectorAll(".chart__legend-item .chart__key--rect")).toHaveLength(2);
+    const rows = [...host.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["00", "4", "2"],
+      ["06", "9", "5"],
+      ["12", "14", "11"],
+    ]);
+    await act(async () =>
+      root.render(
+        <RadialChart label="Orders" data={data} index="hour" series={series} variant="line" />,
+      ),
+    );
+    await act(() => new Promise((r) => setTimeout(r, 50)));
+    expect(host.querySelectorAll(".chart__radial-bar")).toHaveLength(0);
+    expect(host.querySelectorAll(".chart__radial-line")).toHaveLength(2);
+  });
+});
+
+describe("GaugeChart", () => {
+  it("draws a ring per row over its track, tables value, maximum and share, and hides a ring", async () => {
+    await render(
+      <GaugeChart
+        label="Goals"
+        data={[
+          { goal: "Orders", done: 412, target: 500 },
+          { goal: "Tickets", done: 38, target: 45 },
+          { goal: "Reviews", done: 9, target: 12 },
+        ]}
+        index="goal"
+        value="done"
+        max="target"
+        shape="ring"
+        valueLabel="Done"
+        locale="en-US"
+      />,
+    );
+    expect(host.querySelector("figure")?.classList.contains("chart--gauge")).toBe(true);
+    expect(host.querySelectorAll(".chart__gauge-ring")).toHaveLength(3);
+    expect(host.querySelectorAll(".chart__gauge-track")).toHaveLength(3);
+    expect(host.querySelectorAll(".chart__legend-item .chart__key--rect")).toHaveLength(3);
+    const rows = () =>
+      [...host.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+        [...tr.children].map((c) => c.textContent),
+      );
+    expect(rows()).toEqual([
+      ["Orders", "412", "500", "82.4%"],
+      ["Tickets", "38", "45", "84.4%"],
+      ["Reviews", "9", "12", "75%"],
+    ]);
+    await act(async () =>
+      (host.querySelector('[data-series="Tickets"]') as HTMLButtonElement).click(),
+    );
+    await act(() => new Promise((r) => setTimeout(r, 50)));
+    expect(
+      [...host.querySelectorAll(".chart__gauge-ring")].map((r) =>
+        r.getAttribute("unovis-series-key"),
+      ),
+    ).toEqual(["key:Orders", "key:Reviews"]);
+    expect(rows().map((r) => r[0])).toEqual(["Orders", "Reviews"]);
   });
 });
 

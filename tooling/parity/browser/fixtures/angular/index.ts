@@ -66,6 +66,9 @@ import { WaterfallChartFixture } from "./waterfall-chart.fixture.js";
 import { FunnelChartFixture } from "./funnel-chart.fixture.js";
 import { DistributionChartFixture } from "./distribution-chart.fixture.js";
 import { MapChartFixture } from "./map-chart.fixture.js";
+import { GaugeChartFixture } from "./gauge-chart.fixture.js";
+import { RadarChartFixture } from "./radar-chart.fixture.js";
+import { RadialChartFixture } from "./radial-chart.fixture.js";
 import { LineChartFixture } from "./line-chart.fixture.js";
 import { SparklineFixture } from "./sparkline.fixture.js";
 import { ItemFixture, ItemGroupFixture } from "./item.fixture.js";
@@ -195,6 +198,9 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   CandlestickChart: CandlestickChartFixture,
   DistributionChart: DistributionChartFixture,
   MapChart: MapChartFixture,
+  GaugeChart: GaugeChartFixture,
+  RadarChart: RadarChartFixture,
+  RadialChart: RadialChartFixture,
   Sparkline: SparklineFixture,
   Item: ItemFixture,
   ItemGroup: ItemGroupFixture,

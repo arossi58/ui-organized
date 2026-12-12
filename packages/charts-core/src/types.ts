@@ -111,8 +111,10 @@ export type ChartKind =
   | "donut"
   | "dot"
   | "funnel"
+  | "gauge"
   | "map"
   | "radar"
+  | "radial"
   | "scatter"
   | "sparkline"
   | "waterfall";
@@ -204,6 +206,24 @@ export type ChartDonutShape = "donut" | "pie";
  * - `half`: the top half, flat side down, in half the height.
  */
 export type ChartDonutAngle = "full" | "half";
+/**
+ * How a radial chart draws its values round the dial.
+ *
+ * - `bar`: a bar per series side by side in each row's wedge, growing out
+ *   from a small hole, for counts in separate periods, such as each hour's.
+ * - `line`: a line per series, closed round the dial, for a cycle's shape.
+ * - `area`: the line over a wash.
+ */
+export type ChartRadialVariant = "bar" | "line" | "area";
+/**
+ * How far a gauge's rings go round.
+ *
+ * - `arc`: three quarters of a turn, open at the foot, as a dial reads one
+ *   value against its maximum.
+ * - `ring`: a whole turn, for concentric rings each filling toward its own
+ *   goal.
+ */
+export type ChartGaugeShape = "arc" | "ring";
 
 /**
  * What a map chart draws.

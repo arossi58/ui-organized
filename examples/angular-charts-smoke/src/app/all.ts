@@ -9,8 +9,11 @@ import {
   UioDonutChart,
   UioDotChart,
   UioFunnelChart,
+  UioGaugeChart,
   UioLineChart,
   UioMapChart,
+  UioRadarChart,
+  UioRadialChart,
   UioScatterChart,
   UioSparkline,
   UioWaterfallChart,
@@ -33,6 +36,9 @@ import { worldCountries } from "@ui-organized/charts-core/maps";
     UioCandlestickChart,
     UioDistributionChart,
     UioMapChart,
+    UioRadarChart,
+    UioRadialChart,
+    UioGaugeChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -145,6 +151,33 @@ import { worldCountries } from "@ui-organized/charts-core/maps";
         value="visits"
         locale="en-US"
       ></figure>
+      <figure
+        uioRadarChart
+        label="Release scores"
+        [data]="scores"
+        index="measure"
+        [series]="scoreSeries"
+        [max]="5"
+        locale="en-US"
+      ></figure>
+      <figure
+        uioRadialChart
+        label="Orders through the day"
+        [data]="parts"
+        index="part"
+        [series]="partSeries"
+        locale="en-US"
+      ></figure>
+      <figure
+        uioGaugeChart
+        label="Today's goals"
+        [data]="goals"
+        index="goal"
+        value="done"
+        max="target"
+        shape="ring"
+        locale="en-US"
+      ></figure>
       <div uioStat label="Revenue" value="$190K">
         <div uioStatChart>
           <div
@@ -204,6 +237,32 @@ export class AllCharts {
     { line: "Costs", amount: -104 },
     { line: "Refunds", amount: -14 },
     { line: "Profit", total: true },
+  ];
+  protected readonly scores = [
+    { measure: "Speed", v1: 3.5, v2: 4.5 },
+    { measure: "Reliability", v1: 4, v2: 4.2 },
+    { measure: "Ease of use", v1: 3, v2: 4 },
+    { measure: "Docs", v1: 2.5, v2: 4 },
+    { measure: "Support", v1: 4.5, v2: 3.5 },
+  ];
+  protected readonly scoreSeries = [
+    { key: "v1", label: "Version 1" },
+    { key: "v2", label: "Version 2" },
+  ];
+  protected readonly goals = [
+    { goal: "Packed", done: 412, target: 500 },
+    { goal: "Closed", done: 38, target: 45 },
+    { goal: "Answered", done: 9, target: 12 },
+  ];
+  protected readonly parts = [
+    { part: "Night", web: 12, app: 8 },
+    { part: "Morning", web: 46, app: 31 },
+    { part: "Afternoon", web: 58, app: 44 },
+    { part: "Evening", web: 37, app: 52 },
+  ];
+  protected readonly partSeries = [
+    { key: "web", label: "Web" },
+    { key: "app", label: "App" },
   ];
   protected readonly stages = [
     { stage: "Visited", people: 1200 },

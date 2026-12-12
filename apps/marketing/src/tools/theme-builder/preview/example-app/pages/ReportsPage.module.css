@@ -60,3 +60,15 @@
     grid-column: span 6;
   }
 }
+
+/* The year round, on half a row. */
+.season {
+  grid-column: span 3;
+  align-self: stretch;
+}
+
+@container page (max-width: 1120px) {
+  .season {
+    grid-column: span 6;
+  }
+}

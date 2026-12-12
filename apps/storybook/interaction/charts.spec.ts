@@ -46,6 +46,16 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  *   area follows its value, a route bends along its great circle, an arrow
  *   points its bearing, and a globe turns to face each step, by a drag, and
  *   by Shift and an arrow key without stepping.
+ * - A radar reads every series at the spoke nearest the pointer, steps
+ *   through its spokes, keeps each polygon inside the rim and each spoke's
+ *   name inside the plot.
+ * - A radial chart reads every series in the wedge under the pointer, steps
+ *   through its rows and picks out each one's bars, and keeps its bars round
+ *   the centre, inside the rim.
+ * - A gauge reads a ring from the ring or its bare track, steps through its
+ *   rings and sets back the others, keeps every ring and its middle text
+ *   inside the plot, and its legend hides a ring and leaves the rest their
+ *   colours.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -2017,5 +2027,392 @@ storyTest(
     await page.mouse.up();
     expect((await mapAreaDs(page))["Japan"]).not.toBe(turned);
     await expect(plot(page)).not.toHaveAttribute("data-pinned", "");
+  },
+);
+
+const RADAR_SECTORS = ".chart__plot .chart__radar-sector";
+
+/** A viewport point a fraction of the way out along spoke `i`, from the line the radar draws. */
+const alongSpoke = (page: Page, i: number, fraction: number) =>
+  page
+    .locator(".chart__plot .chart__radar-spoke")
+    .nth(i)
+    .evaluate((line, f) => {
+      const spoke = line as SVGLineElement;
+      const n = (name: string) => Number(spoke.getAttribute(name));
+      const svg = spoke.ownerSVGElement!;
+      const point = svg.createSVGPoint();
+      point.x = n("x1") + (n("x2") - n("x1")) * f;
+      point.y = n("y1") + (n("y2") - n("y1")) * f;
+      const screen = point.matrixTransform(spoke.getScreenCTM()!);
+      return { x: screen.x, y: screen.y };
+    }, fraction);
+
+storyTest(
+  "components-charts-radar-chart--radar",
+  "reads every series at the spoke nearest the pointer, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(RADAR_SECTORS)).toHaveCount(6);
+    await expect(page.locator(".chart__plot .chart__radar-area")).toHaveCount(2);
+    // Out along Reliability's spoke, a little off it: the sector still reads it.
+    const point = await alongSpoke(page, 1, 0.55);
+    await page.mouse.move(point.x + 6, point.y + 6);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout.locator(".chart-readout__title")).toHaveText("Reliability");
+    await expect(readout.locator(".chart-readout__label")).toHaveText(["Version 5", "Version 6"]);
+    await expect(readout.locator(".chart-readout__value")).toHaveText(["4.1", "4.3"]);
+    await page.mouse.click(point.x + 6, point.y + 6);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await expect(page.locator(`${RADAR_SECTORS}.chart__mark--active`)).toHaveCount(1);
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(500);
+    await expect(readout.locator(".chart-readout__title")).toHaveText("Reliability");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-radar-chart--radar",
+  "steps through the spokes from the keyboard, showing each one's points",
+  async (page) => {
+    await expect(page.locator(RADAR_SECTORS)).toHaveCount(6);
+    const live = page.locator(".chart__live");
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    await expect(live).toHaveText("Speed. Version 5: 3.4, Version 6: 4.4");
+    const active = page.locator(`${RADAR_SECTORS}.chart__mark--active`);
+    await expect(active.locator(".chart__radar-point")).toHaveCount(2);
+    await expect
+      .poll(() =>
+        active
+          .locator(".chart__radar-point")
+          .evaluateAll((points) => points.map((p) => getComputedStyle(p).opacity)),
+      )
+      .toEqual(["1", "1"]);
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Price. Version 5: 3.8, Version 6: 3.1");
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".chart-readout")).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-radar-chart--radar",
+  "keeps every polygon inside the rim and every spoke's name inside the plot",
+  async (page) => {
+    await expect(page.locator(RADAR_SECTORS)).toHaveCount(6);
+    const geometry = await page.locator(".chart__plot svg").evaluate((svg) => {
+      const spoke = svg.querySelector(".chart__radar-spoke")!;
+      const n = (el: Element, name: string) => Number(el.getAttribute(name));
+      const cx = n(spoke, "x1");
+      const cy = n(spoke, "y1");
+      const rim = Math.hypot(n(spoke, "x2") - cx, n(spoke, "y2") - cy);
+      const reach = [...svg.querySelectorAll(".chart__radar-area")].map((area) =>
+        Math.max(
+          ...(area.getAttribute("d") ?? "")
+            .replace(/^M|Z$/g, "")
+            .split("L")
+            .map((p) => {
+              const [x, y] = p.split(",").map(Number);
+              return Math.hypot(x! - cx, y! - cy);
+            }),
+        ),
+      );
+      const box = svg.getBoundingClientRect();
+      const labels = [...svg.querySelectorAll<SVGTextElement>(".chart__radar-label")].map((t) => {
+        const b = t.getBBox();
+        const m = t.getScreenCTM()!;
+        return {
+          text: t.textContent,
+          left: m.a * b.x + m.e,
+          right: m.a * (b.x + b.width) + m.e,
+          top: m.d * b.y + m.f,
+          bottom: m.d * (b.y + b.height) + m.f,
+        };
+      });
+      return {
+        rim,
+        reach,
+        labels,
+        box: { left: box.left, right: box.right, top: box.top, bottom: box.bottom },
+      };
+    });
+    expect(geometry.rim).toBeGreaterThan(40);
+    for (const r of geometry.reach) expect(r).toBeLessThanOrEqual(geometry.rim + 0.5);
+    expect(geometry.labels).toHaveLength(6);
+    for (const label of geometry.labels) {
+      expect(label.left, JSON.stringify(label)).toBeGreaterThanOrEqual(geometry.box.left - 0.5);
+      expect(label.right, JSON.stringify(label)).toBeLessThanOrEqual(geometry.box.right + 0.5);
+      expect(label.top, JSON.stringify(label)).toBeGreaterThanOrEqual(geometry.box.top - 0.5);
+      expect(label.bottom, JSON.stringify(label)).toBeLessThanOrEqual(geometry.box.bottom + 0.5);
+    }
+  },
+);
+
+const RADIAL_SECTORS = ".chart__plot .chart__radial-sector";
+
+/** A viewport point a fraction of the way out along the radial chart's spoke `i`. */
+const alongRadialSpoke = (page: Page, i: number, fraction: number) =>
+  page
+    .locator(".chart__plot .chart__radial-spoke")
+    .nth(i)
+    .evaluate((line, f) => {
+      const spoke = line as SVGLineElement;
+      const n = (name: string) => Number(spoke.getAttribute(name));
+      const svg = spoke.ownerSVGElement!;
+      const point = svg.createSVGPoint();
+      point.x = n("x1") + (n("x2") - n("x1")) * f;
+      point.y = n("y1") + (n("y2") - n("y1")) * f;
+      const screen = point.matrixTransform(spoke.getScreenCTM()!);
+      return { x: screen.x, y: screen.y };
+    }, fraction);
+
+storyTest(
+  "components-charts-radial-chart--radial",
+  "reads every series in the wedge under the pointer, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(RADIAL_SECTORS)).toHaveCount(24);
+    await expect(page.locator(".chart__plot .chart__radial-bar")).toHaveCount(48);
+    // Out along 09:00's spoke, between its two bars: the wedge reads the row.
+    const point = await alongRadialSpoke(page, 9, 0.7);
+    await page.mouse.move(point.x, point.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout.locator(".chart-readout__title")).toHaveText("09:00");
+    await expect(readout.locator(".chart-readout__label")).toHaveText(["Weekdays", "Weekends"]);
+    await expect(readout.locator(".chart-readout__value")).toHaveText(["62", "19"]);
+    await page.mouse.click(point.x, point.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await expect(page.locator(`${RADIAL_SECTORS}.chart__mark--active`)).toHaveCount(1);
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(500);
+    await expect(readout.locator(".chart-readout__title")).toHaveText("09:00");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-radial-chart--radial",
+  "steps through the rows from the keyboard, picking out each one's bars",
+  async (page) => {
+    await expect(page.locator(RADIAL_SECTORS)).toHaveCount(24);
+    const live = page.locator(".chart__live");
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    await expect(live).toHaveText("00:00. Weekdays: 6, Weekends: 9");
+    const opacities = (selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .locator(".chart__radial-bar")
+        .evaluateAll((bars) => bars.map((b) => getComputedStyle(b).opacity));
+    await expect.poll(() => opacities(`${RADIAL_SECTORS}.chart__mark--active`)).toEqual(["1", "1"]);
+    await expect
+      .poll(() => opacities(`${RADIAL_SECTORS}:not(.chart__mark--active)`))
+      .toEqual(["0.35", "0.35"]);
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("23:00. Weekdays: 9, Weekends: 12");
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".chart-readout")).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-radial-chart--radial",
+  "keeps every bar round the centre and inside the rim, and every name inside the plot",
+  async (page) => {
+    await expect(page.locator(".chart__plot .chart__radial-bar")).toHaveCount(48);
+    // Let the bars grow to their values before they are measured.
+    await page.waitForTimeout(1000);
+    const geometry = await page.locator(".chart__plot svg").evaluate((svg) => {
+      const spoke = svg.querySelector(".chart__radial-spoke")!;
+      const m = spoke.getScreenCTM()!;
+      const at = (x: number, y: number) => ({ x: m.a * x + m.e, y: m.d * y + m.f });
+      const centre = at(Number(spoke.getAttribute("x1")), Number(spoke.getAttribute("y1")));
+      const rimPoint = at(Number(spoke.getAttribute("x2")), Number(spoke.getAttribute("y2")));
+      // The top spoke runs from the hole to the rim: the hole's edge is not the centre.
+      const top = svg.querySelector(".chart__radial-ring")!;
+      const ring = top.getBoundingClientRect();
+      const middle = { x: ring.left + ring.width / 2, y: ring.top + ring.height / 2 };
+      const rim = Math.hypot(rimPoint.x - middle.x, rimPoint.y - middle.y);
+      const bars = [...svg.querySelectorAll(".chart__radial-bar")].map((bar) => {
+        const b = bar.getBoundingClientRect();
+        return { left: b.left, right: b.right, top: b.top, bottom: b.bottom };
+      });
+      const box = svg.getBoundingClientRect();
+      const labels = [...svg.querySelectorAll<SVGTextElement>(".chart__radial-label")].map((t) => {
+        const b = t.getBBox();
+        const tm = t.getScreenCTM()!;
+        return {
+          text: t.textContent,
+          left: tm.a * b.x + tm.e,
+          right: tm.a * (b.x + b.width) + tm.e,
+          top: tm.d * b.y + tm.f,
+          bottom: tm.d * (b.y + b.height) + tm.f,
+        };
+      });
+      return {
+        centre,
+        middle,
+        rim,
+        bars,
+        labels,
+        box: { left: box.left, right: box.right, top: box.top, bottom: box.bottom },
+      };
+    });
+    expect(geometry.rim).toBeGreaterThan(40);
+    expect(Math.abs(geometry.middle.x - geometry.centre.x)).toBeLessThan(1);
+    for (const bar of geometry.bars) {
+      const out = { geometry: geometry.middle, bar };
+      expect(bar.left, JSON.stringify(out)).toBeGreaterThanOrEqual(
+        geometry.middle.x - geometry.rim - 1,
+      );
+      expect(bar.right, JSON.stringify(out)).toBeLessThanOrEqual(
+        geometry.middle.x + geometry.rim + 1,
+      );
+      expect(bar.top, JSON.stringify(out)).toBeGreaterThanOrEqual(
+        geometry.middle.y - geometry.rim - 1,
+      );
+      expect(bar.bottom, JSON.stringify(out)).toBeLessThanOrEqual(
+        geometry.middle.y + geometry.rim + 1,
+      );
+    }
+    expect(geometry.labels.length).toBeGreaterThanOrEqual(12);
+    for (const label of geometry.labels) {
+      expect(label.left, JSON.stringify(label)).toBeGreaterThanOrEqual(geometry.box.left - 0.5);
+      expect(label.right, JSON.stringify(label)).toBeLessThanOrEqual(geometry.box.right + 0.5);
+      expect(label.top, JSON.stringify(label)).toBeGreaterThanOrEqual(geometry.box.top - 0.5);
+      expect(label.bottom, JSON.stringify(label)).toBeLessThanOrEqual(geometry.box.bottom + 0.5);
+    }
+  },
+);
+
+const GAUGE_RINGS = ".chart__plot .chart__gauge-ring";
+
+/** A viewport point on ring `i`'s bare track, found along a ray from the centre at `degrees` clockwise from twelve. */
+const onTrack = (page: Page, i: number, degrees: number) =>
+  page.locator(".chart__plot svg").evaluate(
+    (svg, [index, deg]) => {
+      const tracks = [...svg.querySelectorAll(".chart__gauge-track")];
+      const track = tracks[index]!;
+      const box = tracks[0]!.getBoundingClientRect();
+      const cx = box.left + box.width / 2;
+      const cy = box.top + box.width / 2;
+      const a = (deg * Math.PI) / 180;
+      for (let r = 0; r < box.width / 2; r += 0.5) {
+        const x = cx + r * Math.sin(a);
+        const y = cy - r * Math.cos(a);
+        if (document.elementFromPoint(x, y) === track) return { x, y };
+      }
+      return null;
+    },
+    [i, degrees] as const,
+  );
+
+storyTest(
+  "components-charts-gauge-chart--ring",
+  "reads a ring from its bare track, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(GAUGE_RINGS)).toHaveCount(3);
+    // Reviews answered is three quarters round: its track is bare up to twelve.
+    const point = await onTrack(page, 2, 315);
+    expect(point).not.toBeNull();
+    await page.mouse.move(point!.x, point!.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout.locator(".chart-readout__title")).toHaveText("Reviews answered");
+    await expect(readout.locator(".chart-readout__label")).toHaveText(["Done", "Target", "Share"]);
+    await expect(readout.locator(".chart-readout__value")).toHaveText(["9", "12", "75%"]);
+    await page.mouse.click(point!.x, point!.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(500);
+    await expect(readout.locator(".chart-readout__title")).toHaveText("Reviews answered");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-gauge-chart--ring",
+  "steps through the rings from the keyboard, setting back the others",
+  async (page) => {
+    await expect(page.locator(GAUGE_RINGS)).toHaveCount(3);
+    const live = page.locator(".chart__live");
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    await expect(live).toHaveText("Orders packed. Done: 412, Target: 500, Share: 82.4%");
+    await expect(page.locator(`${GAUGE_RINGS}.chart__mark--active`)).toHaveCount(1);
+    await expect
+      .poll(() =>
+        page
+          .locator(GAUGE_RINGS)
+          .evaluateAll((rings) => rings.map((r) => getComputedStyle(r).fillOpacity)),
+      )
+      .toEqual(["1", "0.35", "0.35"]);
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Reviews answered. Done: 9, Target: 12, Share: 75%");
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".chart-readout")).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-gauge-chart--ring",
+  "hides a ring from the legend and leaves the others their colours",
+  async (page) => {
+    await expect(page.locator(GAUGE_RINGS)).toHaveCount(3);
+    await page.locator('.chart__legend-item[data-series="Orders packed"]').click();
+    await expect(page.locator(GAUGE_RINGS)).toHaveCount(2);
+    await expect
+      .poll(() =>
+        page
+          .locator(GAUGE_RINGS)
+          .evaluateAll((rings) =>
+            rings.map((r) => [r.getAttribute("unovis-series-key"), (r as SVGElement).style.fill]),
+          ),
+      )
+      .toEqual([
+        ["key:Tickets closed", "var(--color-chart-2)"],
+        ["key:Reviews answered", "var(--color-chart-3)"],
+      ]);
+  },
+);
+
+storyTest(
+  "components-charts-gauge-chart--gauge",
+  "keeps the arc inside the plot and its value inside the ring",
+  async (page) => {
+    await expect(page.locator(GAUGE_RINGS)).toHaveCount(1);
+    await page.waitForTimeout(1000);
+    const geometry = await page.locator(".chart__plot svg").evaluate((svg) => {
+      const rect = (el: Element) => {
+        const b = el.getBoundingClientRect();
+        return { left: b.left, right: b.right, top: b.top, bottom: b.bottom };
+      };
+      const track = svg.querySelector(".chart__gauge-track")!;
+      const texts = [...svg.querySelectorAll("text")].filter((t) => t.textContent);
+      return {
+        box: rect(svg),
+        track: rect(track),
+        texts: texts.map((t) => ({ text: t.textContent, ...rect(t) })),
+      };
+    });
+    const { box, track, texts } = geometry;
+    expect(track.left).toBeGreaterThanOrEqual(box.left - 0.5);
+    expect(track.right).toBeLessThanOrEqual(box.right + 0.5);
+    expect(track.top).toBeGreaterThanOrEqual(box.top - 0.5);
+    expect(track.bottom).toBeLessThanOrEqual(box.bottom + 0.5);
+    expect(texts.map((t) => t.text)).toEqual(["$186.4K", "Revenue"]);
+    // The text sits within the ring's hole, well clear of the track's band.
+    const cx = (track.left + track.right) / 2;
+    const r = (track.right - track.left) / 2;
+    for (const t of texts) {
+      expect(t.left, JSON.stringify(t)).toBeGreaterThan(cx - r * 0.75);
+      expect(t.right, JSON.stringify(t)).toBeLessThan(cx + r * 0.75);
+    }
   },
 );

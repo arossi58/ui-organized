@@ -13,6 +13,9 @@ import { donutChartModel } from "./donut.js";
 import { dotChartModel, type DotChartInput } from "./dot.js";
 import { funnelChartModel, type FunnelChartInput } from "./funnel.js";
 import { mapChartModel, type MapChartInput } from "./map.js";
+import { gaugeChartModel, type GaugeChartInput } from "./gauge.js";
+import { radarChartModel, type RadarChartInput } from "./radar.js";
+import { radialChartModel, type RadialChartInput } from "./radial.js";
 import { scatterChartModel, type ScatterChartInput } from "./scatter.js";
 import { sparklineModel } from "./sparkline.js";
 import { waterfallChartModel, type WaterfallChartInput } from "./waterfall.js";
@@ -712,5 +715,139 @@ describe("mapChartModel", () => {
     expect(keyed.legendItems?.map((i) => [i.key, i.shape])).toEqual([["visits", "point"]]);
     expect(keyed.nextHidden("visits")).toBeNull();
     expect(mapChartModel({ ...MAP, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("radarChartModel", () => {
+  const RADAR: RadarChartInput = {
+    data: [
+      { skill: "Speed", a: 3, b: 5 },
+      { skill: "Reach", a: 4, b: 2 },
+      { skill: "Power", a: 5, b: 1 },
+    ],
+    index: "skill",
+    series: [
+      { key: "a", label: "Alpha" },
+      { key: "b", label: "Beta" },
+    ],
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables a row per spoke and a column per series shown", () => {
+    const model = radarChartModel({ ...RADAR, indexLabel: "Skill" }, ["b"]);
+    expect(model.table.indexLabel).toBe("Skill");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Alpha"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Speed", "3"],
+      ["Reach", "4"],
+      ["Power", "5"],
+    ]);
+    expect(model.spec).toMatchObject({ kind: "radar", hidden: ["b"], index: "skill" });
+  });
+
+  it("keys each series with a line, hides all but the last, and hands `max` to the plot", () => {
+    const model = radarChartModel({ ...RADAR, max: 10 }, ["b"]);
+    expect(model.legendItems?.map((i) => [i.key, i.shape, i.hidden, i.locked])).toEqual([
+      ["a", "line", false, true],
+      ["b", "line", true, false],
+    ]);
+    expect(model.nextHidden("a")).toBeNull();
+    expect(model.nextHidden("b")).toEqual([]);
+    expect(model.spec.max).toBe(10);
+    // One series needs no legend.
+    expect(radarChartModel({ ...RADAR, series: [RADAR.series[0]!] }, []).legendItems).toBeNull();
+    expect(radarChartModel({ ...RADAR, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("radialChartModel", () => {
+  const RADIAL: RadialChartInput = {
+    data: [
+      { hour: "00", a: 2, b: 1 },
+      { hour: "06", a: 8, b: 5 },
+      { hour: "12", a: 6, b: 9 },
+      { hour: "18", a: 5, b: 4 },
+    ],
+    index: "hour",
+    series: [
+      { key: "a", label: "Alpha" },
+      { key: "b", label: "Beta" },
+    ],
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables a row per spoke and a column per series shown", () => {
+    const model = radialChartModel({ ...RADIAL, indexLabel: "Hour" }, ["a"]);
+    expect(model.table.indexLabel).toBe("Hour");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Beta"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["00", "1"],
+      ["06", "5"],
+      ["12", "9"],
+      ["18", "4"],
+    ]);
+    expect(model.spec).toMatchObject({ kind: "radial", hidden: ["a"], index: "hour" });
+  });
+
+  it("keys bars with a square and lines with a line, and hands `variant` and `max` to the plot", () => {
+    const bars = radialChartModel(RADIAL, []);
+    expect(bars.legendItems?.map((i) => i.shape)).toEqual(["rect", "rect"]);
+    const lines = radialChartModel({ ...RADIAL, variant: "area", max: 20 }, ["b"]);
+    expect(lines.legendItems?.map((i) => [i.key, i.shape, i.hidden, i.locked])).toEqual([
+      ["a", "line", false, true],
+      ["b", "line", true, false],
+    ]);
+    expect(lines.nextHidden("a")).toBeNull();
+    expect(lines.nextHidden("b")).toEqual([]);
+    expect(lines.spec).toMatchObject({ variant: "area", max: 20 });
+    // One series needs no legend.
+    expect(radialChartModel({ ...RADIAL, series: [RADIAL.series[0]!] }, []).legendItems).toBeNull();
+    expect(radialChartModel({ ...RADIAL, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("gaugeChartModel", () => {
+  const RINGS: GaugeChartInput = {
+    data: [
+      { goal: "Orders", done: 412, target: 500 },
+      { goal: "Tickets", done: 38, target: 45 },
+      { goal: "Reviews", done: 12, target: 12 },
+    ],
+    index: "goal",
+    value: "done",
+    max: "target",
+    shape: "ring",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables a row per ring shown, with its value, maximum and share", () => {
+    const model = gaugeChartModel({ ...RINGS, indexLabel: "Goal", valueLabel: "Done" }, [
+      "Tickets",
+    ]);
+    expect(model.table.indexLabel).toBe("Goal");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Done", "Max", "Share"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Orders", "412", "500", "82.4%"],
+      ["Reviews", "12", "12", "100%"],
+    ]);
+    expect(model.spec).toMatchObject({ kind: "gauge", hidden: ["Tickets"], shape: "ring" });
+  });
+
+  it("keys each ring with a square, keeps the last one shown, and needs no legend for one", () => {
+    const model = gaugeChartModel(RINGS, ["Orders", "Tickets"]);
+    expect(model.legendItems?.map((i) => [i.key, i.shape, i.hidden, i.locked])).toEqual([
+      ["Orders", "rect", true, false],
+      ["Tickets", "rect", true, false],
+      ["Reviews", "rect", false, true],
+    ]);
+    expect(model.nextHidden("Reviews")).toBeNull();
+    expect(model.nextHidden("Orders")).toEqual(["Tickets"]);
+    const one = gaugeChartModel({ ...RINGS, data: [RINGS.data[0]!], max: 600 }, []);
+    expect(one.legendItems).toBeNull();
+    expect(one.table.rows[0]!.cells).toEqual(["412", "600", "68.7%"]);
+    expect(gaugeChartModel({ ...RINGS, data: [] }, []).isEmpty).toBe(true);
   });
 });

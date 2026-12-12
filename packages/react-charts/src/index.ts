@@ -18,6 +18,9 @@ export {
 } from "./components/DistributionChart/index.js";
 export { FunnelChart, type FunnelChartProps } from "./components/FunnelChart/index.js";
 export { MapChart, type MapChartProps } from "./components/MapChart/index.js";
+export { GaugeChart, type GaugeChartProps } from "./components/GaugeChart/index.js";
+export { RadarChart, type RadarChartProps } from "./components/RadarChart/index.js";
+export { RadialChart, type RadialChartProps } from "./components/RadialChart/index.js";
 export {
   WaterfallChart,
   type WaterfallChartProps,
@@ -34,10 +37,12 @@ export type {
   ChartDonutAngle,
   ChartDonutShape,
   ChartDotVariant,
+  ChartGaugeShape,
   ChartFrameProps,
   ChartIndexFormat,
   ChartMapProjection,
   ChartMapVariant,
+  ChartRadialVariant,
   ChartReference,
   ChartSeries,
   ChartSeriesBand,

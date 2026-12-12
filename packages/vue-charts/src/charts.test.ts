@@ -21,7 +21,10 @@ import {
   DotChart,
   FunnelChart,
   MapChart,
+  GaugeChart,
   LineChart,
+  RadarChart,
+  RadialChart,
   ScatterChart,
   Sparkline,
   WaterfallChart,
@@ -373,6 +376,98 @@ describe("DistributionChart", () => {
       locale: "en-US",
     });
     expect(el.querySelectorAll(".chart__distribution-dot")).toHaveLength(WAITS.length);
+  });
+});
+
+describe("RadarChart", () => {
+  it("draws a polygon per series over a spoke per row, and tables both", async () => {
+    const el = await render(RadarChart, {
+      label: "Skills",
+      data: [
+        { skill: "Speed", a: 3, b: 5 },
+        { skill: "Reach", a: 4, b: 2 },
+        { skill: "Power", a: 5, b: 1 },
+      ],
+      index: "skill",
+      series: [
+        { key: "a", label: "Alpha" },
+        { key: "b", label: "Beta" },
+      ],
+      locale: "en-US",
+    });
+    expect(el.querySelector("figure")?.classList.contains("chart--radar")).toBe(true);
+    expect(el.querySelectorAll(".chart__radar-area")).toHaveLength(2);
+    expect(el.querySelectorAll(".chart__radar-spoke")).toHaveLength(3);
+    expect(el.querySelectorAll(".chart__legend-item")).toHaveLength(2);
+    const rows = [...el.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["Speed", "3", "5"],
+      ["Reach", "4", "2"],
+      ["Power", "5", "1"],
+    ]);
+  });
+});
+
+describe("RadialChart", () => {
+  it("draws a bar per series in a sector per row, and tables both", async () => {
+    const el = await render(RadialChart, {
+      label: "Orders",
+      data: [
+        { hour: "00", web: 4, app: 2 },
+        { hour: "06", web: 9, app: 5 },
+        { hour: "12", web: 14, app: 11 },
+      ],
+      index: "hour",
+      series: [
+        { key: "web", label: "Web" },
+        { key: "app", label: "App" },
+      ],
+      locale: "en-US",
+    });
+    expect(el.querySelector("figure")?.classList.contains("chart--radial")).toBe(true);
+    expect(el.querySelectorAll(".chart__radial-sector")).toHaveLength(3);
+    expect(el.querySelectorAll(".chart__radial-bar")).toHaveLength(6);
+    expect(el.querySelectorAll(".chart__legend-item")).toHaveLength(2);
+    const rows = [...el.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["00", "4", "2"],
+      ["06", "9", "5"],
+      ["12", "14", "11"],
+    ]);
+  });
+});
+
+describe("GaugeChart", () => {
+  it("draws a ring per row over its track, and tables value, maximum and share", async () => {
+    const el = await render(GaugeChart, {
+      label: "Goals",
+      data: [
+        { goal: "Orders", done: 412, target: 500 },
+        { goal: "Tickets", done: 38, target: 45 },
+        { goal: "Reviews", done: 9, target: 12 },
+      ],
+      index: "goal",
+      value: "done",
+      max: "target",
+      shape: "ring",
+      locale: "en-US",
+    });
+    expect(el.querySelector("figure")?.classList.contains("chart--gauge")).toBe(true);
+    expect(el.querySelectorAll(".chart__gauge-ring")).toHaveLength(3);
+    expect(el.querySelectorAll(".chart__gauge-track")).toHaveLength(3);
+    expect(el.querySelectorAll(".chart__legend-item")).toHaveLength(3);
+    const rows = [...el.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["Orders", "412", "500", "82.4%"],
+      ["Tickets", "38", "45", "84.4%"],
+      ["Reviews", "9", "12", "75%"],
+    ]);
   });
 });
 

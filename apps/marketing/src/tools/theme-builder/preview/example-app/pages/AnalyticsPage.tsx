@@ -6,8 +6,10 @@ import {
   DistributionChart,
   DonutChart,
   FunnelChart,
+  GaugeChart,
   LineChart,
   MapChart,
+  RadarChart,
   ScatterChart,
   Sparkline,
 } from "@ui-organized/react-charts";
@@ -22,8 +24,11 @@ import {
   FORTNIGHT,
   HARVESTS,
   OWNERS_BY_COUNTRY,
+  NOVEMBER_TARGETS,
   POD_RANKS,
+  POD_REVIEWS,
   POD_SERIES,
+  REVIEWED_PODS,
   SOURCES,
   SOURCE_WEEKS,
   SURVEY_SCALE,
@@ -248,6 +253,37 @@ export function AnalyticsPage() {
             valueLabel="Owners per 100,000"
             locale="en-US"
             height={320}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.reviews}>
+          <RadarChart
+            label="How reviewers rate each Pod"
+            description="Store reviews this year, average score out of 5"
+            data={POD_REVIEWS}
+            index="measure"
+            indexLabel="Rated on"
+            series={REVIEWED_PODS}
+            max={5}
+            locale="en-US"
+            height={280}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.targets}>
+          <GaugeChart
+            label="November targets"
+            description="Each against its own goal"
+            data={NOVEMBER_TARGETS}
+            index="target"
+            indexLabel="Target"
+            value="done"
+            valueLabel="Done"
+            max="goal"
+            maxLabel="Goal"
+            shape="ring"
+            locale="en-US"
+            height={280}
           />
         </Card>
       </div>

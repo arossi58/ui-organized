@@ -218,6 +218,42 @@ const MAP = {
   ],
 };
 
+/** Two releases scored on five measures: a polygon per release over a spoke per measure. */
+const RADAR = {
+  label: "Release scores",
+  checks: [
+    FOCUS,
+    { name: "its legend lists its series", selector: ".chart__legend-item", count: 2 },
+    { name: "its table has a row per spoke", selector: ".chart__table tbody tr", count: 5 },
+    { name: "it drew a spoke per row", selector: ".chart__plot .chart__radar-spoke", count: 5 },
+    { name: "and a polygon per series", selector: ".chart__plot .chart__radar-area", count: 2 },
+  ],
+};
+
+/** Orders in each part of the day, on the web and in the app: a bar per channel in a wedge per part. */
+const RADIAL = {
+  label: "Orders through the day",
+  checks: [
+    FOCUS,
+    { name: "its legend lists its series", selector: ".chart__legend-item", count: 2 },
+    { name: "its table has a row per part", selector: ".chart__table tbody tr", count: 4 },
+    { name: "it drew a wedge per row", selector: ".chart__plot .chart__radial-sector", count: 4 },
+    { name: "and a bar per series in each", selector: ".chart__plot .chart__radial-bar", count: 8 },
+  ],
+};
+
+/** Three goals, each a ring against its own target, over a track. */
+const GAUGE = {
+  label: "Today's goals",
+  checks: [
+    FOCUS,
+    { name: "its legend lists its rings", selector: ".chart__legend-item", count: 3 },
+    { name: "its table has a row per ring", selector: ".chart__table tbody tr", count: 3 },
+    { name: "it drew a ring per row", selector: ".chart__plot .chart__gauge-ring", count: 3 },
+    { name: "each over its track", selector: ".chart__plot .chart__gauge-track", count: 3 },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -242,6 +278,9 @@ export const EXPECT = {
       CANDLESTICK,
       DISTRIBUTION,
       MAP,
+      RADAR,
+      RADIAL,
+      GAUGE,
     ],
     images: [SPARKLINE],
   },

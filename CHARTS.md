@@ -839,6 +839,91 @@ default), `violin`, `ridgeline` or `beeswarm`.
 - **The table** lists each group's Count, Min, Q1, Median, Q3, Max and
   Outliers. `summaryLabels` renames them, in the table and the readout.
 
+### Radar charts
+
+`RadarChart` compares a few items scored on the same measures: releases rated
+on speed, support and price, or plans on what each includes. Each row of
+`data` is a measure, a spoke clockwise from the top, and each series an item,
+drawn as a polygon through its values.
+
+- **The marks are ours: `Radar` (`src/custom/radar.ts`), a `ComponentCore`**
+  in a SingleContainer, the component the Wave 0c spike built. The geometry it
+  shares with the radial chart (spoke angles, the rim's layout, sectors, where
+  names sit) is in `src/custom/polar.ts`.
+  - Each series is a closed polygon: a 2px line in its colour over a 10% wash,
+    as an area chart draws one. A missing value draws at the centre.
+  - Rings fall on the ticks a value axis would draw over the same data, from 0
+    at the centre, with their values beside the top spoke over a surface halo.
+    `max` fixes the outer ring, such as 5 for a score out of 5.
+  - Spoke names sit beyond the rim, anchored away from the centre; the rim
+    shrinks to leave room for the widest.
+- **The pointer reads the spoke nearest it**, anywhere in its sector, with
+  every series' value, and the sector's points show. A click pins it, and the
+  keyboard steps through the spokes in table order.
+- **The legend** keys each series with a line. It hides a series' polygon and,
+  under the pointer, sets back the others; colours stay with their series.
+- **The table** is the line chart's: a row per spoke and a column per series
+  shown.
+
+### Radial charts
+
+`RadialChart` puts values round a clock face: each row of `data` is a spoke,
+clockwise from the top, so a cycle such as the hours of a day or the months of
+a year reads as it turns, and the last row sits beside the first.
+
+- **The marks are ours: `Radial` (`src/custom/radial.ts`), a `ComponentCore`**
+  in a SingleContainer, sharing the radar's polar geometry
+  (`src/custom/polar.ts`). Unovis' `CircularBar` was read and passed over: it
+  draws one series of petals with no rings, ticks or sectors to step through.
+  - `variant="bar"` (the default) puts each row's series side by side in its
+    wedge, growing out from a hole a fifth of the radius wide, so a full dial's
+    narrow inner ends keep room. d3's `arc` keeps a 2px gap between two bars
+    the same width all the way out, and rounds their corners as a bar chart's.
+  - `variant="line"` closes a 2px line per series round the dial; `"area"`
+    adds the area chart's 10% wash.
+  - Rings fall on a value axis' ticks, with their values beside the top spoke,
+    thinned to every second or more where the rings crowd, counted in from
+    the rim so its value is always written. `max` fixes the rim.
+  - Row names sit beyond the rim, thinned to every second spoke or fewer where
+    they would crowd, so a small dial of 24 hours names every second hour.
+- **The pointer reads the row whose wedge it is in**, with every series'
+  value. The row's bars keep their colour while the others step back to 35%,
+  or a line's points show. A click pins it, and the keyboard steps through
+  the rows in table order.
+- **The legend** keys bars with a square and lines with a line. It hides a
+  series and, under the pointer, sets back the others.
+- **The table** is the bar chart's: a row per spoke, a column per series.
+
+### Gauge charts
+
+`GaugeChart` reads a value against its maximum, as a ring filling its track.
+Each row of `data` is a ring, the first outermost: `value` names its value and
+`max` its maximum, either a number for every ring or the field holding each
+ring's own goal (100 where a row has none).
+
+- **The engine is Unovis' `RadialBar`**, subclassed as `GaugeRings`
+  (`src/custom/gauge.ts`) in a SingleContainer. `CircularBar` was read and
+  passed over: it draws petals round a centre, not rings against a goal.
+  - `shape="arc"` (the default) sweeps three quarters of a turn, open at the
+    foot, as a dial reads one value. `shape="ring"` sweeps a whole turn, for
+    up to four concentric rings, each filling toward its own goal.
+  - Each ring's width follows the space, worked out from the radius Unovis
+    will fit before it draws: a single ring takes 18% of the radius (10 to
+    24px), several share half of it (8 to 20px each), a space step apart.
+    Ends are round.
+  - The track is the gridline grey; a value past its maximum fills the track
+    and no more, and a missing value leaves it bare.
+  - A single ring names itself in the middle, its value leading in the
+    donut's type; `centerValue` and `centerLabel` replace them.
+- **The pointer reads the ring under it, or its bare track**, with its value,
+  maximum and share. The others step back; a click pins it, and the keyboard
+  steps through the rings from the outside in.
+- **The legend** shows for two rings or more, keyed with a square. It hides a
+  ring (the rest close up, their colours kept) and, under the pointer, sets
+  back the others.
+- **The table** is a row per ring shown, with its value, maximum and share
+  (`valueLabel`, `maxLabel`, `shareLabel`).
+
 ### Statistics
 
 What a statistical or stacked chart works out before anything is drawn lives

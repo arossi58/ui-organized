@@ -303,3 +303,150 @@ export const ALL_REGION_ROUTES = Object.keys(REGION_PLACES).flatMap((from, i, na
     .filter((to) => to !== from)
     .map((to, j) => ({ from, to, gb: 40 + ((i * 7 + j * 13) % 9) * 60 })),
 );
+
+/** Two releases scored out of 5 on six measures. */
+export const RELEASE_RATINGS = [
+  { measure: "Speed", last: 3.4, now: 4.4 },
+  { measure: "Reliability", last: 4.1, now: 4.3 },
+  { measure: "Ease of use", last: 3.2, now: 4 },
+  { measure: "Docs", last: 2.6, now: 3.9 },
+  { measure: "Support", last: 4.2, now: 3.6 },
+  { measure: "Price", last: 3.8, now: 3.1 },
+];
+
+export const RELEASE_RATING_SERIES = [
+  { key: "last", label: "Last release" },
+  { key: "now", label: "This release" },
+];
+
+/** The same six measures, scored for five apps. */
+export const APP_RATINGS = RELEASE_RATINGS.map(({ measure }, i) => ({
+  measure,
+  web: [4.2, 3.9, 4.1, 3.4, 3.8, 3.5][i],
+  ios: [4.4, 4.2, 3.6, 3.1, 3.5, 3.9][i],
+  android: [3.7, 3.6, 3.9, 3.6, 3.3, 4.2][i],
+  desktop: [3.9, 4.4, 3.3, 3.8, 4.1, 3.2][i],
+  api: [4.6, 4.1, 2.9, 4.3, 3.7, 3.6][i],
+}));
+
+export const APP_RATING_SERIES = [
+  { key: "web", label: "Web" },
+  { key: "ios", label: "iOS" },
+  { key: "android", label: "Android" },
+  { key: "desktop", label: "Desktop" },
+  { key: "api", label: "API" },
+];
+
+/** Fourteen measures for one release: too many spokes for a radar. */
+export const RELEASE_RATINGS_ALL = [
+  "Speed",
+  "Reliability",
+  "Ease of use",
+  "Docs",
+  "Support",
+  "Price",
+  "Onboarding",
+  "Search",
+  "Exports",
+  "Mobile app",
+  "Integrations",
+  "Security",
+  "Accessibility",
+  "Billing",
+].map((measure, i) => ({
+  measure,
+  last: Math.round((3 + Math.sin(i * 1.3) * 0.9) * 10) / 10,
+  now: Math.round((3.6 + Math.cos(i * 0.9) * 0.8) * 10) / 10,
+}));
+
+/** Support tickets opened in each hour of an average day: a radial chart's clock. */
+export const HOURLY_TICKETS = [
+  [6, 9],
+  [4, 7],
+  [3, 5],
+  [2, 4],
+  [3, 3],
+  [6, 3],
+  [14, 5],
+  [28, 8],
+  [46, 13],
+  [62, 19],
+  [58, 24],
+  [54, 27],
+  [41, 29],
+  [49, 28],
+  [53, 26],
+  [50, 24],
+  [44, 22],
+  [35, 21],
+  [24, 20],
+  [19, 21],
+  [17, 22],
+  [15, 20],
+  [12, 16],
+  [9, 12],
+].map(([weekday, weekend], hour) => ({
+  hour: `${String(hour).padStart(2, "0")}:00`,
+  weekday,
+  weekend,
+}));
+
+export const HOURLY_TICKET_SERIES = [
+  { key: "weekday", label: "Weekdays" },
+  { key: "weekend", label: "Weekends" },
+];
+
+/** The same day's tickets by channel: four series, too many for a radial chart's bars. */
+export const HOURLY_CHANNELS = HOURLY_TICKETS.map(({ hour, weekday }, i) => ({
+  hour,
+  email: Math.round(weekday * 0.4),
+  chat: Math.round(weekday * 0.3 + (i % 5)),
+  phone: Math.round(weekday * 0.2),
+  social: Math.round(weekday * 0.1 + (i % 3)),
+}));
+
+export const HOURLY_CHANNEL_SERIES = [
+  { key: "email", label: "Email" },
+  { key: "chat", label: "Chat" },
+  { key: "phone", label: "Phone" },
+  { key: "social", label: "Social" },
+];
+
+/** The same day's tickets, each hour named in full. */
+export const HOURLY_TICKETS_LONG = HOURLY_TICKETS.map((row, hour) => ({
+  ...row,
+  hour: `From ${hour % 12 || 12} ${hour < 12 ? "am" : "pm"} to ${(hour + 1) % 12 || 12} ${hour + 1 < 12 || hour + 1 === 24 ? "am" : "pm"}`,
+}));
+
+/** Tickets by product: rows with no cycle to put round a dial. */
+export const PRODUCT_TICKETS = [
+  { product: "Billing", weekday: 48, weekend: 12 },
+  { product: "Exports", weekday: 22, weekend: 6 },
+  { product: "Search", weekday: 35, weekend: 18 },
+  { product: "Mobile app", weekday: 41, weekend: 33 },
+  { product: "Integrations", weekday: 29, weekend: 4 },
+  { product: "Sign-in", weekday: 57, weekend: 21 },
+];
+
+/** A support team's day, each goal against its own target: a gauge's rings. */
+export const TEAM_DAY = [
+  { goal: "Orders packed", done: 412, target: 500 },
+  { goal: "Tickets closed", done: 38, target: 45 },
+  { goal: "Reviews answered", done: 9, target: 12 },
+];
+
+/** Six goals: too many rings for one gauge. */
+export const TEAM_WEEK = [
+  ...TEAM_DAY,
+  { goal: "Returns processed", done: 21, target: 30 },
+  { goal: "Calls returned", done: 17, target: 20 },
+  { goal: "Articles updated", done: 4, target: 10 },
+];
+
+/** Quarter revenue by channel, in thousands of dollars: items on one measure. */
+export const CHANNEL_REVENUE = [
+  { channel: "Web", revenue: 48 },
+  { channel: "Retail", revenue: 36 },
+  { channel: "Wholesale", revenue: 22 },
+  { channel: "Marketplace", revenue: 14 },
+];

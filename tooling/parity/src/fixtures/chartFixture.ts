@@ -187,3 +187,39 @@ export const MAP_ROUTES = [
   { from: "Beta", to: "Gamma", trips: 12 },
   { from: "Gamma", to: "Nowhere", trips: 5 },
 ];
+
+/** Two releases scored out of 5 on five measures: a radar's spokes. */
+export const SCORES = [
+  { measure: "Speed", v1: 3.5, v2: 4.5 },
+  { measure: "Reliability", v1: 4, v2: 4.2 },
+  { measure: "Ease of use", v1: 3, v2: 4 },
+  { measure: "Docs", v1: 2.5, v2: 4 },
+  { measure: "Support", v1: 4.5, v2: 3.5 },
+];
+
+export const SCORE_SERIES = [
+  { key: "v1", label: "Version 1" },
+  { key: "v2", label: "Version 2" },
+];
+
+/** Orders in each quarter of the day, on the web and in the app: a radial chart's dial. */
+export const DAY_ORDERS = [
+  { part: "Night", web: 12, app: 8 },
+  { part: "Morning", web: 46, app: 31 },
+  { part: "Afternoon", web: 58, app: 44 },
+  { part: "Evening", web: 37, app: 52 },
+  { part: "Late", web: 21, app: 27 },
+  { part: "Small hours", web: 6, app: 9 },
+];
+
+export const DAY_ORDER_SERIES = [
+  { key: "web", label: "Web" },
+  { key: "app", label: "App" },
+];
+
+/** A team's day, each goal against its own target: a gauge's rings. */
+export const GOALS = [
+  { goal: "Packed", done: 412, target: 500 },
+  { goal: "Closed", done: 38, target: 45 },
+  { goal: "Answered", done: 9, target: 12 },
+];

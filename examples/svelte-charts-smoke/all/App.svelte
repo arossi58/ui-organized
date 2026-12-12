@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Stat } from "@ui-organized/svelte";
-  import { AreaChart, BarChart, CandlestickChart, ComposedChart, DistributionChart, DonutChart, DotChart, FunnelChart, LineChart, MapChart, ScatterChart, Sparkline, WaterfallChart } from "@ui-organized/svelte-charts";
+  import { AreaChart, BarChart, CandlestickChart, ComposedChart, DistributionChart, DonutChart, DotChart, FunnelChart, GaugeChart, LineChart, MapChart, RadarChart, RadialChart, ScatterChart, Sparkline, WaterfallChart } from "@ui-organized/svelte-charts";
   import { worldCountries } from "@ui-organized/charts-core/maps";
 
   const MONTHS = [
@@ -69,6 +69,34 @@
     { country: "France", visits: 80 },
     { country: "Japan", visits: 40 },
   ];
+  const SCORES = [
+    { measure: "Speed", v1: 3.5, v2: 4.5 },
+    { measure: "Reliability", v1: 4, v2: 4.2 },
+    { measure: "Ease of use", v1: 3, v2: 4 },
+    { measure: "Docs", v1: 2.5, v2: 4 },
+    { measure: "Support", v1: 4.5, v2: 3.5 },
+  ];
+  const SCORE_SERIES = [
+    { key: "v1", label: "Version 1" },
+    { key: "v2", label: "Version 2" },
+  ];
+  /** Orders in each part of the day, on the web and in the app. */
+  const PARTS = [
+    { part: "Night", web: 12, app: 8 },
+    { part: "Morning", web: 46, app: 31 },
+    { part: "Afternoon", web: 58, app: 44 },
+    { part: "Evening", web: 37, app: 52 },
+  ];
+  const PART_SERIES = [
+    { key: "web", label: "Web" },
+    { key: "app", label: "App" },
+  ];
+  /** Three goals, each against its own target. */
+  const GOALS = [
+    { goal: "Packed", done: 412, target: 500 },
+    { goal: "Closed", done: 38, target: 45 },
+    { goal: "Answered", done: 9, target: 12 },
+  ];
   const COMPOSED_SERIES = [
     { key: "revenue", label: "Revenue", type: "bar" },
     { key: "costs", label: "Costs", type: "line" },
@@ -93,5 +121,8 @@
   <CandlestickChart label="Share price in June" data={PRICES} index="day" locale="en-US" />
   <DistributionChart label="Waits by day" data={WAITS} index="day" value="minutes" locale="en-US" />
   <MapChart label="Visits by country" topology={worldCountries} data={COUNTRIES} index="country" match="name" value="visits" locale="en-US" />
+  <RadarChart label="Release scores" data={SCORES} index="measure" series={SCORE_SERIES} max={5} locale="en-US" />
+  <RadialChart label="Orders through the day" data={PARTS} index="part" series={PART_SERIES} locale="en-US" />
+  <GaugeChart label="Today's goals" data={GOALS} index="goal" value="done" max="target" shape="ring" locale="en-US" />
   <Stat label="Revenue" value="$190K" chart={spark} />
 </main>

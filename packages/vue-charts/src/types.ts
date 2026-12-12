@@ -11,9 +11,11 @@ import type {
   ChartDonutAngle,
   ChartDonutShape,
   ChartDotVariant,
+  ChartGaugeShape,
   ChartIndexFormat,
   ChartMapProjection,
   ChartMapVariant,
+  ChartRadialVariant,
   ChartOrientation,
   ChartReference,
   ChartSeries,
@@ -285,6 +287,87 @@ export interface DistributionChartProps extends ChartFrameProps {
   indexFormat?: ChartIndexFormat;
 }
 
+export interface RadarChartProps extends ChartFrameProps {
+  /** One row per spoke, clockwise from the top. */
+  data: readonly ChartDatum[];
+  /** The field naming each spoke: a measure every series is scored on. */
+  index: string;
+  /** The table's first column header. Default: `index`. */
+  indexLabel?: string;
+  /** The series to plot, each a polygon, in colour and legend order. */
+  series: readonly ChartSeries[];
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+  /** How spoke names are written beyond the rim, in the table and in the readout. */
+  indexFormat?: ChartIndexFormat;
+  /**
+   * The value at the outer ring; the centre is 0. Default: the largest value,
+   * rounded out to a ring. Fix it when the scores have a known top, such as 5
+   * on a five-point scale.
+   */
+  max?: number;
+}
+
+export interface RadialChartProps extends ChartFrameProps {
+  /** One row per spoke, clockwise from the top, as the hours of a day run round a clock. */
+  data: readonly ChartDatum[];
+  /** The field naming each row, such as the hour or the month. */
+  index: string;
+  /** The table's first column header. Default: `index`. */
+  indexLabel?: string;
+  /** The series to plot, in colour and legend order. */
+  series: readonly ChartSeries[];
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+  /** How row names are written beyond the rim, in the table and in the readout. */
+  indexFormat?: ChartIndexFormat;
+  /**
+   * `bar` (the default): each row's series side by side in its wedge, growing
+   * out from a small hole. `line`: a line per series, closed round the dial.
+   * `area`: the line over a light wash.
+   */
+  variant?: ChartRadialVariant;
+  /** The value at the rim. Default: the largest value, rounded out to a ring. */
+  max?: number;
+}
+
+export interface GaugeChartProps extends ChartFrameProps {
+  /** One row per ring, the first outermost: a value against its maximum. */
+  data: readonly ChartDatum[];
+  /** The field naming each ring. */
+  index: string;
+  /** The field holding each ring's value. */
+  value: string;
+  /**
+   * Each ring's maximum, the value its track's end stands for: a number for
+   * every ring, or the field holding each ring's own, such as a goal.
+   * Default, and wherever a row has none: 100.
+   */
+  max?: number | string;
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+  /**
+   * `arc` (the default): three quarters of a turn, open at the foot, as a
+   * dial reads one value. `ring`: a whole turn, for concentric rings each
+   * filling toward its own goal.
+   */
+  shape?: ChartGaugeShape;
+  /**
+   * Text in the middle: a short label, and the figure it names. Default, for
+   * a single ring: its value and its name; with several, none.
+   */
+  centerLabel?: string;
+  centerValue?: string;
+  /** The table's first column header. Default: `index`. */
+  indexLabel?: string;
+  /** The value column's header, and its name in the readout. Default: `value`. */
+  valueLabel?: string;
+  /** The maximum column's header. Default "Max". */
+  maxLabel?: string;
+  /** The share column's header. Default "Share". */
+  shareLabel?: string;
+}
+
 export interface WaterfallChartProps extends ChartFrameProps {
   /** One row per step, in order. */
   data: readonly ChartDatum[];
@@ -471,9 +554,11 @@ export type {
   ChartDonutAngle,
   ChartDonutShape,
   ChartDotVariant,
+  ChartGaugeShape,
   ChartIndexFormat,
   ChartMapProjection,
   ChartMapVariant,
+  ChartRadialVariant,
   ChartReference,
   ChartSeries,
   ChartSeriesBand,

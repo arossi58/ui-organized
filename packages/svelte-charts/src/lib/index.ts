@@ -10,6 +10,9 @@ export { DotChart } from "./components/DotChart/index.js";
 export { DistributionChart } from "./components/DistributionChart/index.js";
 export { FunnelChart } from "./components/FunnelChart/index.js";
 export { MapChart } from "./components/MapChart/index.js";
+export { GaugeChart } from "./components/GaugeChart/index.js";
+export { RadarChart } from "./components/RadarChart/index.js";
+export { RadialChart } from "./components/RadialChart/index.js";
 export { ScatterChart } from "./components/ScatterChart/index.js";
 export { Sparkline } from "./components/Sparkline/index.js";
 export { WaterfallChart } from "./components/WaterfallChart/index.js";
@@ -27,10 +30,12 @@ export type {
   ChartDonutAngle,
   ChartDonutShape,
   ChartDotVariant,
+  ChartGaugeShape,
   ChartFrameProps,
   ChartIndexFormat,
   ChartMapProjection,
   ChartMapVariant,
+  ChartRadialVariant,
   ChartReference,
   ChartSeries,
   ChartSeriesBand,
@@ -42,8 +47,11 @@ export type {
   DonutChartProps,
   DotChartProps,
   FunnelChartProps,
+  GaugeChartProps,
   LineChartProps,
   MapChartProps,
+  RadarChartProps,
+  RadialChartProps,
   ScatterChartProps,
   SparklineColor,
   SparklineProps,
