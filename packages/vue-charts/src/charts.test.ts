@@ -13,6 +13,7 @@ import {
   type FunnelChartSpec,
 } from "@ui-organized/charts-core";
 import {
+  AreaChart,
   BarChart,
   CandlestickChart,
   ComposedChart,
@@ -90,6 +91,46 @@ describe("server render", () => {
       [...figure.querySelectorAll(".chart__legend-item")].map((b) => b.textContent?.trim()),
     ).toEqual(["Revenue", "Refunds"]);
     expect(figure.querySelectorAll(".chart__table tbody tr")).toHaveLength(3);
+  });
+});
+
+describe("textSize", () => {
+  const rootClass = async (component: unknown, props: Record<string, unknown>) => {
+    const html = await renderToString(createSSRApp({ render: () => h(component as never, props) }));
+    return new DOMParser().parseFromString(html, "text/html").querySelector("figure")!.className;
+  };
+  const line = { label: "Revenue", data: DATA, index: "month", series: SERIES };
+
+  it("adds a class only for a size other than the default, through the XY charts' wrapper", async () => {
+    expect(await rootClass(LineChart, line)).toBe("chart chart--line");
+    expect(await rootClass(LineChart, { ...line, textSize: "md" })).toBe("chart chart--line");
+    expect(await rootClass(BarChart, { ...line, textSize: "sm" })).toBe(
+      "chart chart--bar chart--text-sm",
+    );
+    expect(await rootClass(AreaChart, { ...line, textSize: "lg" })).toBe(
+      "chart chart--area chart--text-lg",
+    );
+  });
+
+  it("leaves ScatterChart's own `size`, the field that sizes its bubbles, alone", async () => {
+    const html = await renderToString(
+      createSSRApp({
+        render: () =>
+          h(ScatterChart, {
+            label: "Spend and revenue",
+            data: [{ spend: 1200, revenue: 4800, orders: 30 }],
+            x: "spend",
+            y: "revenue",
+            size: "orders",
+            textSize: "lg",
+          }),
+      }),
+    );
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    expect(doc.querySelector("figure")!.className).toBe("chart chart--scatter chart--text-lg");
+    expect(
+      [...doc.querySelectorAll(".chart__table thead th")].map((th) => th.textContent?.trim()),
+    ).toContain("orders");
   });
 });
 

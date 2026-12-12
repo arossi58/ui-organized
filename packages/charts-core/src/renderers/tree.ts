@@ -138,8 +138,8 @@ function buildTree(element: HTMLElement, spec: TreeChartSpec) {
       orientation: spec.orientation ?? "horizontal",
       // Names are drawn at the emphasis weight; measured a step heavier, so a
       // face that runs wide still fits.
-      labelFont: `600 ${theme.captionSize}px ${family}`,
-      labelSize: theme.captionSize,
+      labelFont: `600 ${theme.textSize}px ${family}`,
+      labelSize: theme.textSize,
       gap: theme.space2,
       spacing: theme.space4,
       radius: CHART_MARKS.pointRadius,

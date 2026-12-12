@@ -279,13 +279,13 @@ function buildSankey(element: HTMLElement, spec: SankeyChartSpec) {
     nodePadding: theme.space4,
     // Many nodes in a column: their padding gives way before the nodes do.
     nodeAdaptivePadding: true,
-    labelFontSize: theme.captionSize,
-    subLabelFontSize: theme.captionSize,
+    labelFontSize: theme.textSize,
+    subLabelFontSize: theme.textSize,
     // A name too long for the room is cut at its end, the way every chart
     // cuts one, and in full under the pointer. The cap is the most room a
     // side's names may take; Unovis' own is a sixth of the plot, which cuts
     // short names on a narrow one.
-    labelMaxWidth: theme.captionSize * 10,
+    labelMaxWidth: theme.textSize * 10,
     labelTrimMode: TrimMode.End,
     enableZoom: false,
     duration: duration(),

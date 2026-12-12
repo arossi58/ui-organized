@@ -76,6 +76,29 @@ const lineColours = (el: Element) =>
 // and svelte/server cannot render a client build. The parity gate's SSR suite
 // renders the Svelte charts on the server and compares them with React's.
 
+describe("textSize", () => {
+  it("marks the figure for a small or large size, beside ScatterChart's size field", async () => {
+    let el = await render(LineChart as never, {
+      label: "Revenue",
+      data: DATA,
+      index: "month",
+      series: SERIES,
+    });
+    expect(el.querySelector("figure")!.className).toBe("chart chart--line");
+    unmount(app!);
+    app = undefined;
+    el = await render(ScatterChart as never, {
+      label: "Spend and revenue",
+      data: [{ spend: 1, revenue: 2, orders: 3 }],
+      x: "spend",
+      y: "revenue",
+      size: "orders",
+      textSize: "lg",
+    });
+    expect(el.querySelector("figure")!.className).toBe("chart chart--scatter chart--text-lg");
+  });
+});
+
 describe("legend", () => {
   it("hides a series on click and keeps the other's colour", async () => {
     const onHiddenSeriesChange = vi.fn();

@@ -1,5 +1,5 @@
 import type { UsageGuide } from "../types.js";
-import { CHART_ACCESSIBILITY } from "./line-chart.js";
+import { CHART_ACCESSIBILITY, CHART_TEXT_SIZE } from "./line-chart.js";
 
 const [NAMED, LEGEND, KEYBOARD] = CHART_ACCESSIBILITY;
 
@@ -49,6 +49,7 @@ export const waffleChartUsage: UsageGuide = {
     LEGEND!,
     KEYBOARD!,
     "Colour never carries meaning alone: every part is named in the legend, the readout and the table, which give its exact share where the squares round it.",
+    CHART_TEXT_SIZE,
   ],
   content: [
     'Name parts the way readers know them, and say what is counted with `valueLabel`, such as "Members".',

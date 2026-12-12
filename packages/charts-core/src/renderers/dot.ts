@@ -159,7 +159,7 @@ function buildDot(element: HTMLElement, spec: DotChartSpec): DotBuild {
     // As on horizontal bars: a long category wraps at a width in ems of the
     // axis labels, instead of Unovis measuring it short and cutting it off.
     ...(horizontal
-      ? { tickTextWidth: Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.captionSize) }
+      ? { tickTextWidth: Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.textSize) }
       : {}),
     // A dot plot's rows each get a guide to read across by; a lollipop's
     // baseline is the axis line, as a bar chart's is.
@@ -167,6 +167,8 @@ function buildDot(element: HTMLElement, spec: DotChartSpec): DotBuild {
     tickLine: false,
     domainLine: variant === "lollipop",
     tickTextHideOverlapping: true,
+    // Every k-th label of an even set, not the greedy gaps hiding alone leaves.
+    tickTextAdaptiveSets: true,
   };
   const valueAxis = {
     tickFormat: valueTick,

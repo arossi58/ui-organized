@@ -147,7 +147,7 @@ function buildFunnel(element: HTMLElement, spec: FunnelChartSpec): FunnelBuild {
   const indexText = (value: unknown) => formatIndex(value, type, spec.indexFormat, spec.locale);
   const family =
     element.ownerDocument.defaultView?.getComputedStyle(element).fontFamily || "sans-serif";
-  const labelFont = `600 ${theme.captionSize}px ${family}`;
+  const labelFont = `600 ${theme.textSize}px ${family}`;
 
   const { stages: values, max } = funnelLayout(spec.data, spec.value);
   const valueLabels = spec.valueLabels ?? true;
@@ -176,7 +176,7 @@ function buildFunnel(element: HTMLElement, spec: FunnelChartSpec): FunnelBuild {
   const plotLength = horizontal ? SMALL_PLOT_WIDTH : spec.height - 48;
   for (const stage of stages) {
     if (!stage.label) continue;
-    const size = horizontal ? measureTextWidth(stage.label, labelFont) : theme.captionSize;
+    const size = horizontal ? measureTextWidth(stage.label, labelFont) : theme.textSize;
     const need = Math.ceil(size) + theme.space1;
     const slack = ((extent - stage.size) / extent) * (plotLength / 2);
     if (slack < need) room = Math.max(room, need);
@@ -188,13 +188,15 @@ function buildFunnel(element: HTMLElement, spec: FunnelChartSpec): FunnelBuild {
     // As on horizontal bars: a long name wraps at a width in ems of the axis
     // labels, instead of Unovis measuring it short and cutting it off.
     ...(horizontal
-      ? { tickTextWidth: Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.captionSize) }
+      ? { tickTextWidth: Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.textSize) }
       : {}),
     gridLine: false,
     tickLine: false,
     // The bars are centred, so there is no baseline for an axis line to be.
     domainLine: false,
     tickTextHideOverlapping: true,
+    // Every k-th label of an even set, not the greedy gaps hiding alone leaves.
+    tickTextAdaptiveSets: true,
   };
 
   const readout = (i: number): ReadoutRow[] => {
@@ -235,7 +237,7 @@ function buildFunnel(element: HTMLElement, spec: FunnelChartSpec): FunnelBuild {
       gap: 2,
       labelGap: theme.space1,
       labelFont,
-      labelSize: theme.captionSize,
+      labelSize: theme.textSize,
     },
     axis,
     container: {

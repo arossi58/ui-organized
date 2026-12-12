@@ -185,6 +185,8 @@ function buildHeatmap(element: HTMLElement, spec: HeatmapChartSpec): HeatmapBuil
     tickLine: false,
     domainLine: false,
     tickTextHideOverlapping: true,
+    // Every k-th label of an even set, not the greedy gaps hiding alone leaves.
+    tickTextAdaptiveSets: true,
   };
   return {
     cells,
@@ -192,8 +194,8 @@ function buildHeatmap(element: HTMLElement, spec: HeatmapChartSpec): HeatmapBuil
       gap: 2,
       // A cell is small, so it takes the small radius a donut slice does.
       radius: theme.donutRadius,
-      labelFont: `500 ${theme.captionSize}px ${family}`,
-      labelSize: theme.captionSize,
+      labelFont: `500 ${theme.textSize}px ${family}`,
+      labelSize: theme.textSize,
     },
     xAxis: {
       ...category,
@@ -206,7 +208,7 @@ function buildHeatmap(element: HTMLElement, spec: HeatmapChartSpec): HeatmapBuil
       tickValues: layout.rows.map((_, i) => i),
       // As on horizontal bars: a long row name wraps at a width in ems of the
       // axis labels, instead of Unovis measuring it short and cutting it off.
-      tickTextWidth: Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.captionSize),
+      tickTextWidth: Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.textSize),
     },
     container: {
       height: spec.height,

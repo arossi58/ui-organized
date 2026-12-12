@@ -297,13 +297,15 @@ function buildDistribution(element: HTMLElement, spec: DistributionChartSpec): D
     // As on horizontal bars: a long name beside a ridge wraps at a width in
     // ems of the axis labels, instead of Unovis measuring it short.
     ...(ridge
-      ? { tickTextWidth: Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.captionSize) }
+      ? { tickTextWidth: Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.textSize) }
       : {}),
     gridLine: false,
     tickLine: false,
     // Nothing grows from a baseline, so there is none for an axis line to be.
     domainLine: false,
     tickTextHideOverlapping: true,
+    // Every k-th label of an even set, not the greedy gaps hiding alone leaves.
+    tickTextAdaptiveSets: true,
   };
   const valueAxis = {
     tickFormat: valueTick,

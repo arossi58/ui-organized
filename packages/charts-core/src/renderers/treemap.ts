@@ -76,10 +76,10 @@ function buildTreemap(element: HTMLElement, spec: TreemapChartSpec) {
     padding: theme.space1,
     radius: theme.donutRadius,
     // Names are drawn at the emphasis weight, values at the default.
-    labelFont: `${weight("--type-weight-body-emphasis", 600)} ${theme.captionSize}px ${family}`,
-    detailFont: `${weight("--type-weight-body-default", 500)} ${theme.captionSize}px ${family}`,
-    labelSize: theme.captionSize,
-    headerSize: theme.captionSize + theme.space1 * 2,
+    labelFont: `${weight("--type-weight-body-emphasis", 600)} ${theme.textSize}px ${family}`,
+    detailFont: `${weight("--type-weight-body-default", 500)} ${theme.textSize}px ${family}`,
+    labelSize: theme.textSize,
+    headerSize: theme.textSize + theme.space1 * 2,
   };
   const byKey = new Map(view.steps.map((item, i) => [item.name, { item, step: i }] as const));
   const readout = (item: HierarchyItem) => hierarchyReadout(item, spec);

@@ -62,11 +62,11 @@
   --vis-dark-axis-tick-color: var(--color-chart-axis);
   --vis-axis-tick-label-color: var(--color-content-secondary);
   --vis-dark-axis-tick-label-color: var(--color-content-secondary);
-  --vis-axis-tick-label-font-size: var(--type-size-caption);
+  --vis-axis-tick-label-font-size: var(--chart-text-plot);
   --vis-axis-tick-label-weight: var(--type-weight-body-emphasis);
   --vis-axis-label-color: var(--color-content-secondary);
   --vis-dark-axis-label-color: var(--color-content-secondary);
-  --vis-axis-label-font-size: var(--type-size-caption);
+  --vis-axis-label-font-size: var(--chart-text-plot);
   --vis-axis-label-weight: var(--type-weight-body-emphasis);
 
   /* The readout's box, matching the library's Tooltip. */
@@ -105,10 +105,10 @@
   --vis-plotline-color: var(--color-chart-axis);
   --vis-plotline-width: 1px;
   --vis-plotline-label-color: var(--color-content-secondary);
-  --vis-plotline-label-font-size: var(--type-size-caption);
+  --vis-plotline-label-font-size: var(--chart-text-plot);
   --vis-plotband-color: var(--chart-band);
   --vis-plotband-label-color: var(--color-content-secondary);
-  --vis-plotband-label-font-size: var(--type-size-caption);
+  --vis-plotband-label-font-size: var(--chart-text-plot);
 
   /* An area is a wash under its line, which draws the edge. */
   --vis-area-stroke-width: 0;
@@ -195,7 +195,7 @@
    reference line under it. */
 .chart__value-label {
   font-family: var(--type-font-body);
-  font-size: var(--type-size-caption);
+  font-size: var(--chart-text-plot);
   font-weight: var(--type-weight-body-emphasis);
   font-variant-numeric: tabular-nums;
   fill: var(--color-content-secondary);
@@ -228,7 +228,7 @@
    beside it says which line it is. A halo keeps it whole over a gridline. */
 .chart__end-label text {
   font-family: var(--type-font-body);
-  font-size: var(--type-size-caption);
+  font-size: var(--chart-text-plot);
   font-variant-numeric: tabular-nums;
   fill: var(--color-content-secondary);
   paint-order: stroke;

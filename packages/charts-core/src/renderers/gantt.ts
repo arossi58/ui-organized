@@ -331,17 +331,21 @@ function buildGantt(element: HTMLElement, spec: GanttChartSpec): GanttBuild {
       tickLine: false,
       domainLine: false,
       tickTextHideOverlapping: true,
+      // Every k-th label of an even set, not the greedy gaps hiding alone leaves.
+      tickTextAdaptiveSets: true,
     },
     yAxis: {
       tickValues: tasks.map((_, i) => i),
       tickFormat: (i: number) => tasks[Math.round(i)]?.name ?? "",
       // As on horizontal bars: a long task name wraps at a width in ems of the
       // axis labels, instead of Unovis measuring it short and cutting it off.
-      tickTextWidth: Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.captionSize),
+      tickTextWidth: Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.textSize),
       gridLine: false,
       tickLine: false,
       domainLine: false,
       tickTextHideOverlapping: true,
+      // Every k-th label of an even set, not the greedy gaps hiding alone leaves.
+      tickTextAdaptiveSets: true,
     },
     container: {
       height: spec.height,

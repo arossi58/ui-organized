@@ -399,9 +399,7 @@ function buildHistogram(element: HTMLElement, spec: HistogramChartSpec): Histogr
     element.ownerDocument.defaultView?.getComputedStyle(element).fontFamily || "sans-serif";
   const lastX = xTicks?.at(-1);
   const lastTick =
-    lastX === undefined
-      ? 0
-      : measureTextWidth(xTick(lastX), `600 ${theme.captionSize}px ${family}`);
+    lastX === undefined ? 0 : measureTextWidth(xTick(lastX), `600 ${theme.textSize}px ${family}`);
 
   const grid = spec.grid ?? true;
   const shape = variant === "histogram" ? "rect" : "line";
@@ -425,6 +423,8 @@ function buildHistogram(element: HTMLElement, spec: HistogramChartSpec): Histogr
       // The baseline the bars stand on and the curves start from.
       domainLine: true,
       tickTextHideOverlapping: true,
+      // Every k-th label of an even set, not the greedy gaps hiding alone leaves.
+      tickTextAdaptiveSets: true,
     },
     yAxis: {
       label: spec.measureLabel ?? HISTOGRAM_LABELS[variant],

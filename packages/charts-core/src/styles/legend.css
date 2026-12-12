@@ -23,8 +23,8 @@
   background: transparent;
   color: var(--color-content-secondary);
   font: inherit;
-  font-size: var(--type-size-body-small);
-  line-height: var(--type-leading-body-small);
+  font-size: var(--chart-text-legend);
+  line-height: var(--chart-leading-legend);
   cursor: pointer;
 }
 
@@ -126,15 +126,15 @@
   align-items: center;
   gap: var(--spacing-space-005) var(--spacing-space-02);
   color: var(--color-content-secondary);
-  font-size: var(--type-size-caption);
+  font-size: var(--chart-text-plot);
   font-variant-numeric: tabular-nums;
-  line-height: var(--type-leading-caption);
+  line-height: var(--chart-leading-plot);
 }
 
 .chart__scale-label {
   grid-area: label;
-  font-size: var(--type-size-body-small);
-  line-height: var(--type-leading-body-small);
+  font-size: var(--chart-text-legend);
+  line-height: var(--chart-leading-legend);
 }
 
 /* The steps share the ramp equally, a 2px gap between, as bars have. */

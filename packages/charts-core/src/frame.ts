@@ -1,5 +1,5 @@
 import type { ChartScaleKind } from "./scales.js";
-import type { ChartFrameKind, ChartLegendShape, ChartView } from "./types.js";
+import type { ChartFrameKind, ChartLegendShape, ChartTextSize, ChartView } from "./types.js";
 
 /**
  * The frame every chart renders around its plot, as a class contract.
@@ -108,8 +108,15 @@ export const CHART_CLASS = {
   sparklinePlot: "sparkline__plot",
 } as const;
 
-export function chartRootClass(kind: ChartFrameKind): string {
-  return `chart chart--${kind}`;
+/**
+ * The figure's classes. A text size other than the default `"md"` adds its own
+ * modifier, which re-points the chart's text variables (see `styles/chart.css`);
+ * an unknown size is the default.
+ */
+export function chartRootClass(kind: ChartFrameKind, textSize?: ChartTextSize): string {
+  return textSize === "sm" || textSize === "lg"
+    ? `chart chart--${kind} chart--text-${textSize}`
+    : `chart chart--${kind}`;
 }
 
 export function chartKeyClass(shape: ChartLegendShape): string {

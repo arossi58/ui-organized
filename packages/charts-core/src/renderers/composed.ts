@@ -225,6 +225,8 @@ function buildComposed(element: HTMLElement, spec: ComposedChartSpec) {
     tickLine: false,
     domainLine: true,
     tickTextHideOverlapping: true,
+    // Every k-th label of an even set, not the greedy gaps hiding alone leaves.
+    tickTextAdaptiveSets: true,
   };
   const ticks = domain ? valueTicks(domain) : undefined;
   const valueAxis = {
@@ -276,7 +278,7 @@ function buildComposed(element: HTMLElement, spec: ComposedChartSpec) {
       domainLine: false,
     };
     // Measured at the emphasis weight the axes are drawn in (vis.css).
-    rightWidth = rightAxisWidth([...labelAt.values()], `600 ${theme.captionSize}px ${family}`);
+    rightWidth = rightAxisWidth([...labelAt.values()], `600 ${theme.textSize}px ${family}`);
   }
 
   // Back to front: the bars, each area's wash, then every line, an area's

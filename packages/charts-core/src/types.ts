@@ -134,6 +134,15 @@ export type ChartKind =
  * and every adapter's frame takes it.
  */
 export type ChartFrameKind = Exclude<ChartKind, "sparkline">;
+
+/**
+ * How large a chart's text is drawn. `"md"`, the default, sets the plot's own
+ * text (axis ticks, data, reference, node and cell labels, a scale's numbers)
+ * at 12px and the legend at 14px; `"sm"` at 10px and 12px, for dense
+ * dashboards; `"lg"` at 14px and 16px, for charts that are read from further
+ * away. Each step is a type token, so a theme's type scale carries through.
+ */
+export type ChartTextSize = "sm" | "md" | "lg";
 /**
  * A legend key's shape, mirroring the mark: a line, a square, a dot for point
  * marks, or an outlined square for a hollow mark (a candlestick's up candles).

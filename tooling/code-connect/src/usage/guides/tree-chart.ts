@@ -1,5 +1,5 @@
 import type { UsageGuide } from "../types.js";
-import { CHART_ACCESSIBILITY } from "./line-chart.js";
+import { CHART_ACCESSIBILITY, CHART_TEXT_SIZE } from "./line-chart.js";
 
 export const treeChartUsage: UsageGuide = {
   slug: "tree-chart",
@@ -41,6 +41,7 @@ export const treeChartUsage: UsageGuide = {
     CHART_ACCESSIBILITY[0]!,
     CHART_ACCESSIBILITY[2]!,
     "Nothing rests on colour: every node is the same colour, named on the plot where its name fits, and always in the readout and the table.",
+    CHART_TEXT_SIZE,
   ],
   content: [
     'Name each node as readers know it, short enough to fit beside its dot or in its box, such as "Design".',

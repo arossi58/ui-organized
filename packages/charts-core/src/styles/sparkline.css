@@ -8,6 +8,8 @@
   /* A brand sparkline's colour (color="brand"). */
   --chart-brand-color: var(--color-chart-brand);
   --chart-height: 32px;
+  /* A sparkline draws no text; set so the plot's theme reads a size, as a chart's does. */
+  --chart-text-plot: var(--type-size-body-small);
 
   display: block;
   min-width: 0;

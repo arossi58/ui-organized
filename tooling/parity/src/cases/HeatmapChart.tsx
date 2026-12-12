@@ -56,6 +56,7 @@ const spec: ParitySpec = {
     { name: "no readouts, so no focus", props: { ...HEATMAP, tooltip: false } },
     // Drawn in the plot, so the server render is the same frame and table.
     { name: "value labels", props: { ...HEATMAP, valueLabels: true } },
+    { name: "large text", props: { ...HEATMAP, textSize: "lg" } },
   ],
 };
 

@@ -82,8 +82,9 @@ describe("radial", () => {
     expect(all(plot, S.spoke)).toHaveLength(8);
     expect(all(plot, S.sector)).toHaveLength(8);
     expect(all(plot, S.label).map((t) => t.textContent)).toEqual(DATA.map((d) => d.hour));
-    // 0 to 10 in steps of 2, as a value axis over the same data would tick it.
-    expect(all(plot, S.tick).map((t) => t.textContent)).toEqual(["2", "4", "6", "8", "10"]);
+    // 0 to 10 in steps of 2, as a value axis over the same data would tick it;
+    // at 240px tall, the default 12px labels fit on every other ring.
+    expect(all(plot, S.tick).map((t) => t.textContent)).toEqual(["2", "6", "10"]);
     // A ring per tick, and one at the hole's edge the bars stand on.
     expect(all(plot, S.ring)).toHaveLength(6);
     const first = all(plot, S.sector)[0]!;

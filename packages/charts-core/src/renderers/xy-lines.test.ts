@@ -180,8 +180,8 @@ describe("end labels", () => {
     const chart = mountChart(plot, { ...LINE, data: close, endLabels: true });
     await settle();
     const [a, b] = endLabels(plot);
-    // At a 10px caption, a line is 14px.
-    expect(Math.abs(a!.y - b!.y)).toBeGreaterThanOrEqual(14 - 1e-6);
+    // At the default 12px text, a line is 17px.
+    expect(Math.abs(a!.y - b!.y)).toBeGreaterThanOrEqual(17 - 1e-6);
     // Each dot stays on its line.
     const y = scaleOf(plot);
     expect(a!.dot.y).toBeCloseTo(y(5), 1);
@@ -199,8 +199,9 @@ describe("end labels", () => {
     await settle();
     expect(points(plot)[0]!.dots[3]!.x).toBeLessThan(without - 20);
     expect(endLabels(plot)[0]!.dotShown).toBe(false);
-    // Half a line of text below the axis' foot, for a label centred on it.
-    expect(bottom()).toBeCloseTo(floor - 2, 0);
+    // Half a line of the default 12px text (9px) below the axis' foot, for a
+    // label centred on it, where the dots alone took their radius and a pixel.
+    expect(bottom()).toBeCloseTo(floor - 4, 0);
     chart.destroy();
   });
 

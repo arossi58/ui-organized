@@ -64,8 +64,8 @@ function buildSunburst(element: HTMLElement, spec: SunburstChartSpec) {
     total: view.total,
     hole: 0.3,
     padding: theme.space1,
-    labelFont: `${weight} ${theme.captionSize}px ${family}`,
-    labelSize: theme.captionSize,
+    labelFont: `${weight} ${theme.textSize}px ${family}`,
+    labelSize: theme.textSize,
   };
   const byKey = new Map(view.steps.map((item, i) => [item.name, { item, step: i }] as const));
   const readout = (item: HierarchyItem) => hierarchyReadout(item, spec);

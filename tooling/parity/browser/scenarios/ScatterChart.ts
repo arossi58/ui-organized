@@ -58,6 +58,14 @@ const scenarios: BrowserScenario[] = [
     steps: [DRAWN],
     regions: ["#mount"],
   },
+  // `size` sizes the bubbles and `textSize` the text: both at once, drawn alike.
+  {
+    component: "ScatterChart",
+    name: "bubbles, large text, drawn",
+    props: { ...SCATTER, size: "orders", sizeLabel: "Orders", textSize: "lg" },
+    steps: [DRAWN],
+    regions: ["#mount"],
+  },
   {
     component: "ScatterChart",
     name: "a legend click hides a group",

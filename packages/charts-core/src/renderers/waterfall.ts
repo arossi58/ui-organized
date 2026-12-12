@@ -183,7 +183,7 @@ function buildWaterfall(element: HTMLElement, spec: WaterfallChartSpec): Waterfa
   const indexText = (value: unknown) => formatIndex(value, type, spec.indexFormat, spec.locale);
   const family =
     element.ownerDocument.defaultView?.getComputedStyle(element).fontFamily || "sans-serif";
-  const labelFont = `600 ${theme.captionSize}px ${family}`;
+  const labelFont = `600 ${theme.textSize}px ${family}`;
 
   const { steps, extent } = waterfallLayout(spec.data, spec.value, spec.total);
   // Steps are categories in the data's order, whatever the index holds.
@@ -245,7 +245,7 @@ function buildWaterfall(element: HTMLElement, spec: WaterfallChartSpec): Waterfa
   const plotLength = horizontal ? SMALL_PLOT_WIDTH : (spec.height ?? CHART_HEIGHT) - 48;
   for (const bar of bars) {
     if (!bar.label || !valueDomain) continue;
-    const size = horizontal ? measureTextWidth(bar.label, labelFont) : theme.captionSize;
+    const size = horizontal ? measureTextWidth(bar.label, labelFont) : theme.textSize;
     const need = Math.ceil(size) + theme.space1;
     const up = bar.kind === "total" ? bar.end >= 0 : bar.end >= bar.start;
     const [min, max] = valueDomain;
@@ -263,7 +263,7 @@ function buildWaterfall(element: HTMLElement, spec: WaterfallChartSpec): Waterfa
     // As on horizontal bars: a long name wraps at a width in ems of the axis
     // labels, instead of Unovis measuring it short and cutting it off.
     ...(horizontal
-      ? { tickTextWidth: Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.captionSize) }
+      ? { tickTextWidth: Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.textSize) }
       : {}),
     gridLine: false,
     tickLine: false,
@@ -271,6 +271,8 @@ function buildWaterfall(element: HTMLElement, spec: WaterfallChartSpec): Waterfa
     // unless the plot leaves room for labels below 0; the zero line is then.
     domainLine: !baseline,
     tickTextHideOverlapping: true,
+    // Every k-th label of an even set, not the greedy gaps hiding alone leaves.
+    tickTextAdaptiveSets: true,
   };
   const valueAxis = {
     tickFormat: valueTick,
@@ -313,7 +315,7 @@ function buildWaterfall(element: HTMLElement, spec: WaterfallChartSpec): Waterfa
       radius: theme.barRadius,
       labelGap: theme.space1,
       labelFont,
-      labelSize: theme.captionSize,
+      labelSize: theme.textSize,
     },
     parts: [...bands, zero, ...lines],
     xAxis: horizontal ? valueAxis : indexAxis,

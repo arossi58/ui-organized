@@ -59,6 +59,7 @@ const input = computed<MapChartInput>(() => ({
     :label="props.label"
     :description="props.description"
     :caption-visible="props.captionVisible"
+    :text-size="props.textSize"
     :legend-label="props.legendLabel"
     :view="props.view"
     :default-view="props.defaultView"

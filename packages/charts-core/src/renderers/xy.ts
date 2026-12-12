@@ -308,7 +308,7 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
   /** Solid bands, a square in the legend and the readout: bars, and stacked areas. */
   const solid = spec.kind === "bar" || (spec.kind === "area" && stack !== undefined);
   const family = doc.defaultView?.getComputedStyle(element).fontFamily ?? "sans-serif";
-  const labelFont = `600 ${theme.captionSize}px ${family}`;
+  const labelFont = `600 ${theme.textSize}px ${family}`;
   // A line's ranges, one per series at most, shown and hidden with it.
   const bandOf = bandsBySeries(spec.kind === "line" ? spec.bands : undefined);
   const seriesBands = series.map((s) => bandOf.get(s.key));
@@ -379,13 +379,15 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
     // and drawn cut off. Labels wider than this wrap instead.
     // In ems of the axis labels, so a larger type scale wraps at the same word.
     ...(horizontal
-      ? { tickTextWidth: Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.captionSize) }
+      ? { tickTextWidth: Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.textSize) }
       : {}),
     ...(type === "category" ? { tickValues: data.map((_, i) => i) } : { numTicks: 6 }),
     gridLine: false,
     tickLine: false,
     domainLine: true,
     tickTextHideOverlapping: true,
+    // Every k-th label of an even set, not the greedy gaps hiding alone leaves.
+    tickTextAdaptiveSets: true,
   };
   const valueAxis =
     layout === "stream"
@@ -416,7 +418,7 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
             name: (j) => series[j]?.label ?? "",
             value: (v, j) => formatValue(v, series[j]?.format ?? spec.valueFormat, spec.locale),
             gap: theme.space1,
-            spacing: Math.ceil(theme.captionSize * 1.4),
+            spacing: Math.ceil(theme.textSize * 1.4),
           }
         : undefined,
       bands: seriesBands.map(
@@ -473,7 +475,7 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
         ? {
             text: (v, i) => formatValue(v, series[i]?.format ?? spec.valueFormat, spec.locale),
             font: labelFont,
-            size: theme.captionSize,
+            size: theme.textSize,
             gap: theme.space1,
             keys: layout === "grouped" ? keys : undefined,
           }
@@ -520,7 +522,7 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
     });
     for (const [v, i] of values) {
       const text = formatValue(v, series[i]?.format ?? spec.valueFormat, spec.locale);
-      const size = horizontal ? measureTextWidth(text, labelFont) : theme.captionSize;
+      const size = horizontal ? measureTextWidth(text, labelFont) : theme.textSize;
       const side = v < 0 ? "down" : "up";
       room[side] = Math.max(room[side], Math.ceil(size) + theme.space1);
     }
@@ -535,12 +537,12 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
     spec.kind !== "line"
       ? 0
       : spec.endLabels
-        ? Math.ceil(theme.captionSize * 0.7)
+        ? Math.ceil(theme.textSize * 0.7)
         : spec.points
           ? CHART_MARKS.pointRadius + 1
           : 0;
   if (spec.kind === "line" && spec.endLabels) {
-    const nameFont = `${theme.captionSize}px ${family}`;
+    const nameFont = `${theme.textSize}px ${family}`;
     for (const s of series) {
       let last: number | null = null;
       for (let i = data.length - 1; i >= 0 && last === null; i--) last = toNumber(data[i]![s.key]);

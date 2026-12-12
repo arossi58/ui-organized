@@ -57,6 +57,7 @@ const spec: ParitySpec = {
     { name: "no readouts, so no focus", props: { ...SANKEY, tooltip: false } },
     // Drawn in the plot, so the server render is the same frame and table.
     { name: "a node order", props: { ...SANKEY, nodeOrder: ["Social", "Search"] } },
+    { name: "large text", props: { ...SANKEY, textSize: "lg" } },
   ],
 };
 

@@ -303,8 +303,8 @@ function buildNetwork(element: HTMLElement, spec: NetworkChartSpec) {
     network: {
       edges: edges.filter((e) => e.source.step >= 0 && e.target.step >= 0),
       extent: layout.extent,
-      labelFont: `600 ${theme.captionSize}px ${family}`,
-      labelSize: theme.captionSize,
+      labelFont: `600 ${theme.textSize}px ${family}`,
+      labelSize: theme.textSize,
       gap: theme.space1,
       radius: CHART_MARKS.scatterPointSize / 2,
     },

@@ -30,6 +30,7 @@ const meta: Meta<typeof BarChart> = {
       options: ["grouped", "stacked", "expanded", "diverging"],
     },
     orientation: { control: "inline-radio", options: ["vertical", "horizontal"] },
+    textSize: { control: "inline-radio", options: ["sm", "md", "lg"] },
   },
 };
 
@@ -51,6 +52,7 @@ export const Inspect: Story = {
     layout: "grouped",
     orientation: "vertical",
     valueLabels: false,
+    textSize: "md",
     locale: "en-US",
   },
   render: (args) => (
@@ -187,5 +189,33 @@ export const Diverging: Story = {
         locale="en-US"
       />
     </Card>
+  ),
+};
+
+/**
+ * `textSize` at each step: `"sm"` for a dense dashboard, `"md"` (the default)
+ * and `"lg"` for a chart read from further away. The axis, the value labels
+ * and the legend follow it; the caption keeps its size.
+ */
+export const TextSizes: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: 16, maxWidth: 720 }}>
+      {(["sm", "md", "lg"] as const).map((size) => (
+        <Card key={size} padding="md">
+          <BarChart
+            label={`textSize="${size}"`}
+            data={REGIONS}
+            index="region"
+            series={[
+              { key: "q3", label: "Q3" },
+              { key: "q4", label: "Q4" },
+            ]}
+            height={180}
+            textSize={size}
+            locale="en-US"
+          />
+        </Card>
+      ))}
+    </div>
   ),
 };

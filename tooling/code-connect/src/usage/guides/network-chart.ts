@@ -1,5 +1,5 @@
 import type { UsageGuide } from "../types.js";
-import { CHART_ACCESSIBILITY } from "./line-chart.js";
+import { CHART_ACCESSIBILITY, CHART_TEXT_SIZE } from "./line-chart.js";
 
 export const networkChartUsage: UsageGuide = {
   slug: "network-chart",
@@ -42,6 +42,7 @@ export const networkChartUsage: UsageGuide = {
     CHART_ACCESSIBILITY[1]!,
     CHART_ACCESSIBILITY[2]!,
     "Colour never carries meaning alone: each node's group is in the legend, the readout and the table, and its name is on the plot where it fits.",
+    CHART_TEXT_SIZE,
   ],
   content: [
     "Name each node in a word or two, as readers know it, so more names fit on the plot.",
