@@ -7,6 +7,7 @@ import {
   UioDonutChart,
   UioDotChart,
   UioFunnelChart,
+  UioHistogramChart,
   UioLineChart,
   UioScatterChart,
   UioSparkline,
@@ -26,6 +27,7 @@ import {
     UioComposedChart,
     UioWaterfallChart,
     UioFunnelChart,
+    UioHistogramChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -113,6 +115,15 @@ import {
         value="people"
         locale="en-US"
       ></figure>
+      <figure
+        uioHistogramChart
+        label="Order values in June"
+        [data]="orders"
+        value="value"
+        group="channel"
+        [bins]="{ width: 10 }"
+        locale="en-US"
+      ></figure>
       <div uioStat label="Revenue" value="$190K">
         <div uioStatChart>
           <div
@@ -177,6 +188,14 @@ export class AllCharts {
     { stage: "Visited", people: 1200 },
     { stage: "Signed up", people: 480 },
     { stage: "Paid", people: 96 },
+  ];
+  protected readonly orders = [
+    { value: 5, channel: "Web" },
+    { value: 12, channel: "Web" },
+    { value: 14, channel: "Shop" },
+    { value: 23, channel: "Web" },
+    { value: 27, channel: "Shop" },
+    { value: 31, channel: "Web" },
   ];
   protected readonly composedSeries = [
     { key: "revenue", label: "Revenue", type: "bar" },

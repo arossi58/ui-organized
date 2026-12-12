@@ -10,6 +10,7 @@ import {
   DonutChart,
   DotChart,
   FunnelChart,
+  HistogramChart,
   LineChart,
   ScatterChart,
   Sparkline,
@@ -264,5 +265,70 @@ describe("DonutChart and Sparkline", () => {
       "Revenue, rising from 1,200 to 1,310 over 3 points",
     );
     expect(lineColours(el)).toEqual(["var(--color-chart-1)"]);
+  });
+});
+
+describe("HistogramChart", () => {
+  const ORDERS = [5, 12, 14, 18, 23, 25, 27, 31, 33, 38, 44, 52].map((value, i) => ({
+    value,
+    channel: i % 2 ? "Store" : "Web",
+  }));
+  const rows = (el: Element) =>
+    [...el.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+
+  it("stacks each group's counts in touching bins, tables them, and hides a group", async () => {
+    const el = await render(HistogramChart, {
+      label: "Order values",
+      data: ORDERS,
+      value: "value",
+      valueLabel: "Order value",
+      group: "channel",
+      bins: { width: 10 },
+      locale: "en-US",
+    });
+    expect(el.querySelector("figure")?.classList.contains("chart--histogram")).toBe(true);
+    expect(el.querySelectorAll(".chart__histogram-bin")).toHaveLength(6);
+    expect(el.querySelectorAll(".chart__histogram-bar")).toHaveLength(9);
+    expect(el.querySelectorAll(".chart__legend-item")).toHaveLength(2);
+    // Left out, `grid` stays on: Vue's boolean cast would turn it off.
+    expect(el.querySelectorAll('.chart__plot [class*="-grid"] line').length).toBeGreaterThan(0);
+    expect(rows(el)).toEqual([
+      ["0–10", "1", "0"],
+      ["10–20", "1", "2"],
+      ["20–30", "2", "1"],
+      ["30–40", "1", "2"],
+      ["40–50", "1", "0"],
+      ["50–60", "0", "1"],
+    ]);
+    el.querySelector<HTMLButtonElement>('.chart__legend-item[data-series="Web"]')!.click();
+    await nextTick();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(el.querySelectorAll(".chart__histogram-bin")).toHaveLength(6);
+    expect(el.querySelectorAll(".chart__histogram-bar")).toHaveLength(4);
+    expect(rows(el)[1]).toEqual(["10–20", "2"]);
+  });
+
+  it("draws a density per group, and tables it at each bin's middle", async () => {
+    const el = await render(HistogramChart, {
+      label: "Order values",
+      data: ORDERS,
+      value: "value",
+      group: "channel",
+      variant: "density",
+      bins: { width: 10 },
+      locale: "en-US",
+    });
+    expect(el.querySelectorAll(".chart__histogram-area")).toHaveLength(2);
+    expect(el.querySelectorAll(".chart__histogram-line")).toHaveLength(2);
+    expect([...el.querySelectorAll(".chart__table tbody th")].map((th) => th.textContent)).toEqual([
+      "5",
+      "15",
+      "25",
+      "35",
+      "45",
+      "55",
+    ]);
   });
 });

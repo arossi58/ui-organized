@@ -109,6 +109,7 @@ export type ChartKind =
   | "donut"
   | "dot"
   | "funnel"
+  | "histogram"
   | "map"
   | "radar"
   | "scatter"
@@ -158,6 +159,23 @@ export type ChartOrientation = "vertical" | "horizontal";
  *   for the gap between two values: before and after, plan and actual.
  */
 export type ChartDotVariant = "dot" | "lollipop" | "dumbbell";
+/**
+ * How a histogram chart draws one measure's distribution.
+ *
+ * - `histogram`: a bar per bin, its height the values in it. Bins touch, as
+ *   the spans they count do; groups stack, so each bar's height is the bin's
+ *   total.
+ * - `density`: a smoothed curve (Gaussian kernel density), its area 1, for
+ *   the shape without the bins' steps. Groups overlap, each its own curve.
+ * - `ecdf`: a step line rising to 100% at each value, the share of values at
+ *   or below it, for reading medians and percentiles. Groups overlap.
+ */
+export type ChartHistogramVariant = "histogram" | "density" | "ecdf";
+/**
+ * A histogram's bins: about this many, at round edges, or `{ width }`, bins of
+ * exactly that width at its multiples.
+ */
+export type ChartHistogramBins = number | { width: number };
 /** What a waterfall's step is: a change up or down, or a total from 0. */
 export type ChartWaterfallKind = "increase" | "decrease" | "total";
 /**

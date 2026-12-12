@@ -1,12 +1,12 @@
 # Charts
 
-Line, area, bar, donut, scatter, dot, composed, waterfall and funnel charts and a sparkline, drawn by
+Line, area, bar, donut, scatter, dot, composed, waterfall, funnel and histogram charts and a sparkline, drawn by
 [Unovis](https://unovis.dev) 1.8.1, in one core and one adapter per library:
 
 | Package                        | What it holds                                                                                                                                                                     |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@ui-organized/charts-core`    | The one Unovis mount every adapter shares, the series and colour model, formatters, the table-view and legend models, the hover readout, and the entire stylesheet. No framework. |
-| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`, `WaterfallChart`, `FunnelChart`, `Sparkline`.                                    |
+| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`, `WaterfallChart`, `FunnelChart`, `HistogramChart`, `Sparkline`.                  |
 | `@ui-organized/svelte-charts`  | The same ten, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                     |
 | `@ui-organized/vue-charts`     | The same ten, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                    |
 | `@ui-organized/angular-charts` | The same ten, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                              |
@@ -704,6 +704,69 @@ order people pass through them, and `value` holds how many reached it.
 - **The table** lists each stage's value, conversion and overall share, under
   `valueLabel`, `conversionLabel` ("Conversion") and `overallLabel`
   ("Overall").
+
+### Histogram charts
+
+`HistogramChart` shows how one measure's values are spread: what each order
+came to, or how long each request took. Each row of `data` is one value, read
+from its `value` field. A `group` field splits the values into two to four
+groups, coloured by palette slot in the order they first appear and named in a
+legend that hides them. `variant` picks the picture: `"histogram"` (the
+default) counts the values in each bin as bars, `"density"` smooths them into
+a curve per group, and `"ecdf"` climbs a step at each value, from 0 to 100%,
+per group.
+
+- **The marks are ours: `HistogramMarks` (`src/custom/histogram.ts`), an
+  `XYComponentCore`**, built as `WaterfallSteps` is: the renderer sets both
+  domains, and the marks are not clipped.
+- **Bins come from `src/stats/bin.ts`.** By default they come from the data
+  (`"auto"`, the larger count of Freedman–Diaconis and Sturges, on d3's round
+  edges). `bins` is the one prop that changes them: a number asks for about
+  that many, and `{ width }` sets their width, on multiples of it. The bins are
+  worked out over every value, hidden groups' too, so every group shares the
+  same edges and hiding a group moves none of them.
+- **A histogram's bars touch.** A bin is a continuous span of the value, so
+  its bar meets the next one with only the 2px surface gap between, top
+  corners rounded. The value axis counts in whole numbers, up to the tallest
+  bin of the groups shown.
+- **How groups combine depends on the variant:**
+  - Bars **stack**, first-seen at the foot, 2px apart. Each bin's height is
+    then its total, so the shape of all the values still reads. Overlapping
+    bars would hide each other, and bars side by side would break the bins
+    into columns that no longer touch.
+  - Densities **overlap**. Each curve has an area of 1 whatever its group's
+    size, so their shapes compare directly, and a stacked density means
+    nothing. Each curve has a 30% fill under a 2px line, with every fill drawn
+    below every line.
+  - ECDFs **overlap**, since each line runs from 0 to 100% of its own group,
+    and stacking shares would run past 100%.
+- **The density** is a Gaussian kernel density (`kde.ts`), with Silverman's
+  bandwidth for each group unless `bandwidth` sets one for all. It is read on
+  a fixed grid, four points to a bin, so a point falls on every bin's middle.
+  The curve runs past the data by about three bandwidths, in whole bins, but
+  never below 0 when no value is (nor above it when none is). Order values
+  can't be negative, so the curve doesn't claim they can. The axis is density
+  per unit of the value, written to about three digits of the peak.
+- **The ECDF** (`ecdf.ts`) steps up at each value, to the share of the group
+  at or below it, and its axis runs from 0% to 100%.
+- **Rows are the bins, whatever the variant.** The table, the keyboard and the
+  readouts all use them, so the table checks the picture row by row. It also
+  keeps the steps few: never every value, nor every point on a curve's grid.
+  - A histogram's row is the bin's span and each group's count.
+  - A density's row is the bin's middle and each group's density there.
+  - An ECDF's row is the bin's upper edge and each group's share at or below
+    it.
+- **The pointer** reads the bin under it, anywhere in the bin's column, and
+  sets the other bins back to 35%. Over a curve it reads the row nearest the
+  pointer, marked by a hairline in the axis colour and a dot on each curve. A
+  click pins it, and the keyboard steps through the rows in table order.
+- **Labels.** `valueLabel` names the value axis and the table's first column.
+  `measureLabel` names the other axis and the readout's single series. It
+  defaults to the variant's own word: Count, Density or Share at or below.
+- **The legend** keys a group as a square for bars or a line for curves.
+  `legend="auto"` shows it from two groups up. A grouped histogram's table has
+  no total column. The total is the bin's height on the plot, so another
+  column would need its own label prop for little gain.
 
 ### Statistics
 

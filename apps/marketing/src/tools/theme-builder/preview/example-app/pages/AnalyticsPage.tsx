@@ -5,6 +5,7 @@ import {
   ComposedChart,
   DonutChart,
   FunnelChart,
+  HistogramChart,
   LineChart,
   ScatterChart,
   Sparkline,
@@ -17,6 +18,7 @@ import {
   DEVICES,
   FIGURES,
   FORTNIGHT,
+  ORDER_VALUES,
   POD_RANKS,
   POD_SERIES,
   SOURCES,
@@ -29,7 +31,8 @@ import styles from "./AnalyticsPage.module.css";
 /**
  * Mossway's analytics: where shoppers come from and what they buy on, and how
  * gardeners use their Pods once they have them. Every chart here is one the
- * Overview's period would not suit: counts by day, shares, ranks and answers.
+ * Overview's period would not suit: counts by day, shares, ranks, answers and
+ * spreads.
  */
 
 const count = new Intl.NumberFormat("en-US");
@@ -205,6 +208,21 @@ export function AnalyticsPage() {
             overallLabel="Of all sessions"
             locale="en-US"
             height={280}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.baskets}>
+          <HistogramChart
+            label="What online orders came to"
+            description={`The last 14 days' ${count.format(FIGURES.orders.now)} online orders, by what each came to`}
+            data={ORDER_VALUES}
+            value="value"
+            valueLabel="Order value"
+            measureLabel="Orders"
+            group="basket"
+            valueFormat={DOLLARS}
+            locale="en-US"
+            height={240}
           />
         </Card>
       </div>

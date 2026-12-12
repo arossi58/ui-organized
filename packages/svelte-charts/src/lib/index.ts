@@ -7,6 +7,7 @@ export { ComposedChart } from "./components/ComposedChart/index.js";
 export { DonutChart } from "./components/DonutChart/index.js";
 export { DotChart } from "./components/DotChart/index.js";
 export { FunnelChart } from "./components/FunnelChart/index.js";
+export { HistogramChart } from "./components/HistogramChart/index.js";
 export { ScatterChart } from "./components/ScatterChart/index.js";
 export { Sparkline } from "./components/Sparkline/index.js";
 export { WaterfallChart } from "./components/WaterfallChart/index.js";
@@ -22,6 +23,8 @@ export type {
   ChartDonutShape,
   ChartDotVariant,
   ChartFrameProps,
+  ChartHistogramBins,
+  ChartHistogramVariant,
   ChartIndexFormat,
   ChartReference,
   ChartSeries,
@@ -32,6 +35,7 @@ export type {
   DonutChartProps,
   DotChartProps,
   FunnelChartProps,
+  HistogramChartProps,
   LineChartProps,
   ScatterChartProps,
   SparklineColor,

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T21:59:01.478Z",
+  "generatedAt": "2026-12-11T23:12:22.687Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -106,6 +106,7 @@
     "packages/react-blocks/src/components/Grid/Grid.types.ts::Grid": "sha256:a3f9fdb1fb65921c",
     "packages/react-blocks/src/components/HeaderNav/HeaderNav.types.ts::HeaderNav": "sha256:ef65995d512c4ae0",
     "packages/react-blocks/src/components/Hero/Hero.types.ts::Hero": "sha256:6ec08d911c1d6dbb",
+    "packages/react-charts/src/components/HistogramChart/HistogramChart.types.ts::HistogramChart": "sha256:a3ed4836968f4e52",
     "packages/react/src/components/HoverCard/HoverCard.types.ts::HoverCard": "sha256:79017ced95806657",
     "packages/react/src/components/HoverCard/HoverCard.types.ts::HoverCardContent": "sha256:86cfcb7831e4bad1",
     "packages/react/src/components/HoverCard/HoverCard.types.ts::HoverCardTrigger": "sha256:36a696a8661c284e",
@@ -5216,6 +5217,184 @@
         "type": "BlockWidth",
         "required": false,
         "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+      }
+    ],
+    "packages/react-charts/src/components/HistogramChart/HistogramChart.types.ts::HistogramChart": [
+      {
+        "name": "bandwidth",
+        "type": "number",
+        "required": false,
+        "description": "The density's kernel width, in the value's units."
+      },
+      {
+        "name": "bins",
+        "type": "ChartHistogramBins",
+        "required": false,
+        "description": "The bins: about this many, at round edges, or `{ width }`, bins of exactly that width."
+      },
+      {
+        "name": "captionVisible",
+        "type": "boolean",
+        "required": false,
+        "description": "Show the caption."
+      },
+      {
+        "name": "data",
+        "type": "readonly ChartDatum[]",
+        "required": true,
+        "description": "One row per value: an order, a response time, a score."
+      },
+      {
+        "name": "defaultHiddenSeries",
+        "type": "readonly string[]",
+        "required": false
+      },
+      {
+        "name": "defaultView",
+        "type": "ChartView",
+        "required": false
+      },
+      {
+        "name": "description",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "A sentence under the label: the period, the unit, the takeaway."
+      },
+      {
+        "name": "empty",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "Shown in the plot's place when `data` is empty."
+      },
+      {
+        "name": "grid",
+        "type": "boolean",
+        "required": false,
+        "description": "Gridlines across the measure's axis."
+      },
+      {
+        "name": "group",
+        "type": "string",
+        "required": false,
+        "description": "The field sorting values into groups, two to four of them, each its own colour and legend entry, in the order they first appear."
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "required": false,
+        "description": "Plot height in px."
+      },
+      {
+        "name": "hiddenSeries",
+        "type": "readonly string[]",
+        "required": false,
+        "description": "Groups not drawn."
+      },
+      {
+        "name": "keyboard",
+        "type": "boolean",
+        "required": false,
+        "description": "Make the plot a tab stop whose readouts the keyboard steps through: the arrow keys move from one to the next, Home and End jump to the ends, Enter pins one and Escape clears it, and each step is announced."
+      },
+      {
+        "name": "keyboardHint",
+        "type": "string",
+        "required": false,
+        "description": "What a screen reader says the keys do when the plot takes focus."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "What the chart shows, as a short name (\"Revenue by month\")."
+      },
+      {
+        "name": "legend",
+        "type": "boolean | \"auto\"",
+        "required": false,
+        "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+      },
+      {
+        "name": "legendLabel",
+        "type": "string",
+        "required": false,
+        "description": "The legend's accessible name."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "description": "Shows a skeleton in the plot's place and marks the figure busy."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "description": "Locale for every number and date."
+      },
+      {
+        "name": "measureLabel",
+        "type": "string",
+        "required": false,
+        "description": "What is measured up the plot, and the series' name with no `group`."
+      },
+      {
+        "name": "onHiddenSeriesChange",
+        "type": "(hidden: string[]) => void",
+        "required": false
+      },
+      {
+        "name": "onViewChange",
+        "type": "(view: ChartView) => void",
+        "required": false
+      },
+      {
+        "name": "tableToggle",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer the table toggle."
+      },
+      {
+        "name": "tableToggleLabel",
+        "type": "string",
+        "required": false,
+        "description": "The toggle's text."
+      },
+      {
+        "name": "tooltip",
+        "type": "boolean",
+        "required": false,
+        "description": "Hover readouts."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "description": "The field holding each row's value: a number."
+      },
+      {
+        "name": "valueFormat",
+        "type": "ChartValueFormat",
+        "required": false,
+        "description": "How values are written: Intl number options, or a function."
+      },
+      {
+        "name": "valueLabel",
+        "type": "string",
+        "required": false,
+        "description": "The value's name: across the bottom, and over the table's first column."
+      },
+      {
+        "name": "variant",
+        "type": "ChartHistogramVariant",
+        "required": false,
+        "description": "How the values are spread."
+      },
+      {
+        "name": "view",
+        "type": "ChartView",
+        "required": false,
+        "description": "`\"chart\"` draws the plot; `\"table\"` shows the same data as a table in its place."
       }
     ],
     "packages/react/src/components/HoverCard/HoverCard.types.ts::HoverCard": [

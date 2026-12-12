@@ -20,6 +20,7 @@ import {
   UioComposedChart,
   UioDotChart,
   UioFunnelChart,
+  UioHistogramChart,
   UioLineChart,
   UioScatterChart,
   UioSparkline,
@@ -56,6 +57,7 @@ const CHANNELS = [
     UioSparkline,
     UioWaterfallChart,
     UioFunnelChart,
+    UioHistogramChart,
   ],
   template: `
     <figure
@@ -135,6 +137,16 @@ const CHANNELS = [
       valueLabel="People"
       locale="en-US"
     ></figure>
+    <figure
+      uioHistogramChart
+      id="histogram"
+      label="Order values"
+      [data]="orders"
+      value="value"
+      group="channel"
+      [bins]="{ width: 10 }"
+      locale="en-US"
+    ></figure>
     <div uioSparkline label="Revenue" [data]="data" value="revenue" locale="en-US"></div>
   `,
 })
@@ -156,6 +168,10 @@ class Host {
     { stage: "Signed up", people: 500 },
     { stage: "Paid", people: 100 },
   ];
+  orders = [5, 12, 14, 18, 23, 25, 27, 31, 33, 38, 44, 52].map((value, i) => ({
+    value,
+    channel: i % 2 ? "Store" : "Web",
+  }));
   hidden = signal<readonly string[] | undefined>(undefined);
   view = signal<"chart" | "table" | undefined>(undefined);
 }
@@ -219,6 +235,17 @@ describe("angular charts", () => {
     expect(
       [...root.querySelectorAll("#funnel .chart__table tbody td")].map((td) => td.textContent),
     ).toEqual(["2,000", "–", "100%", "500", "25%", "25%", "100", "20%", "5%"]);
+    expect(root.querySelectorAll("#histogram .chart__histogram-bin")).toHaveLength(6);
+    expect(root.querySelectorAll("#histogram .chart__histogram-bar")).toHaveLength(9);
+    expect(root.querySelectorAll("#histogram .chart__legend-item")).toHaveLength(2);
+    expect(
+      [...root.querySelectorAll("#histogram .chart__table tbody tr")]
+        .slice(0, 2)
+        .map((tr) => [...tr.children].map((c) => c.textContent)),
+    ).toEqual([
+      ["0–10", "1", "0"],
+      ["10–20", "1", "2"],
+    ]);
     expect(root.querySelector(".sparkline")!.getAttribute("aria-label")).toBe(
       "Revenue, rising from 1,200 to 1,310 over 3 points",
     );

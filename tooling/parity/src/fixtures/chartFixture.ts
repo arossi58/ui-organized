@@ -111,3 +111,12 @@ export const COMPOSED_SERIES = [
   { key: "costs", label: "Costs", type: "line" },
   { key: "refunds", label: "Refunds", type: "line", axis: "secondary" },
 ];
+
+/**
+ * Forty orders' values, on the web and in the shop: written out, so the bins,
+ * the densities and the steps are the same in every library and every run.
+ */
+export const ORDER_VALUES = [
+  12, 18, 22, 25, 27, 31, 33, 34, 36, 38, 41, 42, 44, 47, 49, 52, 55, 58, 63, 71, 24, 35, 46, 53,
+  57, 61, 64, 66, 69, 72, 74, 77, 81, 85, 88, 93, 99, 104, 118, 136,
+].map((value, i) => ({ value, channel: i < 20 ? "Web" : "Shop" }));

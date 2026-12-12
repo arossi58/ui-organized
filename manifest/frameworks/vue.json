@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-11T21:59:01.478Z",
+  "generatedAt": "2026-12-11T23:12:22.687Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -993,6 +993,171 @@
       "usageSnippet": "<FunnelChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</FunnelChart>",
       "propSignatureHash": "sha256:ff208fd184b5863b",
       "lastSyncedAt": "2026-12-11T21:59:01.478Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "HistogramChart",
+      "codeName": "HistogramChart",
+      "codePath": "packages/vue-charts/src/components/HistogramChart/HistogramChart.vue",
+      "framework": "vue",
+      "importStatement": "import { HistogramChart } from '@ui-organized/vue-charts';",
+      "reactName": "HistogramChart",
+      "props": [
+        {
+          "name": "bandwidth",
+          "type": "number",
+          "required": false,
+          "description": "The density's kernel width, in the value's units."
+        },
+        {
+          "name": "bins",
+          "type": "ChartHistogramBins",
+          "required": false,
+          "description": "The bins: about this many, at round edges, or `{ width }`, bins of exactly that width."
+        },
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per value: an order, a response time, a score."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false,
+          "description": "Gridlines across the measure's axis."
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "required": false,
+          "description": "The field sorting values into groups, two to four of them, each its own colour and legend entry, in the order they first appear."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Groups not drawn."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "measureLabel",
+          "type": "string",
+          "required": false,
+          "description": "What is measured up the plot, and the series' name with no `group`."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding each row's value: a number."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "The value's name: across the bottom, and over the table's first column."
+        },
+        {
+          "name": "variant",
+          "type": "ChartHistogramVariant",
+          "required": false,
+          "description": "How the values are spread."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<HistogramChart :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :value=\"/* string */\">…</HistogramChart>",
+      "propSignatureHash": "sha256:8384f465e4c13c27",
+      "lastSyncedAt": "2026-12-11T23:12:22.687Z",
       "status": "draft"
     },
     {

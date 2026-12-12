@@ -10,6 +10,7 @@ import {
   DonutChart,
   DotChart,
   FunnelChart,
+  HistogramChart,
   LineChart,
   ScatterChart,
   Sparkline,
@@ -55,6 +56,14 @@ const STAGES = [
   { stage: "Visited", people: 1200 },
   { stage: "Signed up", people: 480 },
   { stage: "Paid", people: 96 },
+];
+const ORDERS = [
+  { value: 5, channel: "Web" },
+  { value: 12, channel: "Web" },
+  { value: 14, channel: "Shop" },
+  { value: 23, channel: "Web" },
+  { value: 27, channel: "Shop" },
+  { value: 31, channel: "Web" },
 ];
 const CHANNELS = [
   { channel: "Search", visits: 52 },
@@ -150,6 +159,14 @@ createRoot(document.getElementById("root")).render(
       data={STAGES}
       index="stage"
       value="people"
+      locale="en-US"
+    />
+    <HistogramChart
+      label="Order values in June"
+      data={ORDERS}
+      value="value"
+      group="channel"
+      bins={{ width: 10 }}
       locale="en-US"
     />
     <Stat

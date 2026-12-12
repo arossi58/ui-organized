@@ -274,3 +274,35 @@ export const HIRING = [
   { stage: "Offered", candidates: 14 },
   { stage: "Hired", candidates: 11 },
 ];
+
+/**
+ * November's 400 orders: what each came to, on the web store or in the shop.
+ * Drawn from a seeded generator, so every run and every baseline gets the same
+ * values: web orders gather near $44 and shop orders near $68, each with a
+ * long tail of large baskets.
+ */
+export const ORDER_VALUES = (() => {
+  let seed = 0x5eed;
+  // mulberry32: integer steps only, the same numbers in every engine.
+  const random = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  // About normal, as the sum of twelve uniforms: no exp or log, whose last
+  // digits differ between engines.
+  const normal = () => {
+    let sum = -6;
+    for (let i = 0; i < 12; i++) sum += random();
+    return sum;
+  };
+  return Array.from({ length: 400 }, (_, i) => {
+    const web = i % 8 < 5;
+    const z = Math.max(-2.2, normal());
+    return {
+      channel: web ? "Web" : "Shop",
+      value: Math.round((web ? 44 : 68) * (1 + 0.28 * z) ** 2),
+    };
+  });
+})();
