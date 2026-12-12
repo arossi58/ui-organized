@@ -62,8 +62,12 @@ export const TreemapTilesDefaultConfig: TreemapTilesConfigInterface = {
   headerSize: 18,
 };
 
-/** The stylesheet's hooks (`styles/custom.css`). Every class is ours, unhashed. */
-const S = {
+/**
+ * The stylesheet's hooks (`styles/custom.css`). Every class is ours, unhashed.
+ * Exported apart from the class: a renderer that read them off the class at
+ * its top level would keep the class in every bundle, used or not.
+ */
+export const TREEMAP_SELECTORS = {
   node: "chart__treemap-node",
   /** A leaf's fill. */
   tile: "chart__treemap-tile",
@@ -75,6 +79,7 @@ const S = {
   label: "chart__treemap-label",
   detail: "chart__treemap-detail",
 } as const;
+const S = TREEMAP_SELECTORS;
 
 type TileNode = HierarchyRectangularNode<MarkBox>;
 

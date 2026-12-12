@@ -10,7 +10,11 @@
  */
 import { SingleContainer } from "@unovis/ts/containers/single-container";
 
-import { TreemapTiles, type TreemapTilesConfigInterface } from "../custom/treemap.js";
+import {
+  TREEMAP_SELECTORS as S,
+  TreemapTiles,
+  type TreemapTilesConfigInterface,
+} from "../custom/treemap.js";
 import type { HierarchyMark } from "../custom/hierarchy-nodes.js";
 import { formatValue } from "../format.js";
 import { readoutElement, readoutText } from "../readout.js";
@@ -42,8 +46,6 @@ export const treemapRenderer: ChartRenderer<TreemapChartSpec> = {
   structureOf: () => "treemap",
   create: createTreemap,
 };
-
-const S = TreemapTiles.selectors;
 
 /** The node a drawn element belongs to: the datum d3 bound to its group. */
 function keyOf(el: Element | null): string | undefined {
