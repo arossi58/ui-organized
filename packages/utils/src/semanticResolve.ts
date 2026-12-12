@@ -388,8 +388,11 @@ function effectiveRefs(mode: "light" | "dark", opts: ResolveOptions): Record<str
 /** The contrast slot 1 holds on every surface: a graphic's 3:1 (WCAG 1.4.11). */
 const CHART_LEAD_CONTRAST = 3;
 
-/** The neutral chart colours are chosen against, whichever the theme uses. */
-const CHART_NEUTRAL = getCoreFamily("grey");
+/**
+ * The neutral chart colours are chosen against, whichever the theme uses.
+ * Marked pure, so a bundle that never resolves a theme drops the lookup.
+ */
+const CHART_NEUTRAL = /* @__PURE__ */ getCoreFamily("grey");
 
 /** The brand ramp's step for slot 1 in `mode`, walked against the surfaces of `neutralRamp`. */
 function chartLeadStep(

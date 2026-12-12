@@ -47,14 +47,18 @@ export const CHART_SEQ_STEPS = 7;
  * brand and the rest are chosen for it), Other (which steps away from slot 1),
  * the brand token, and the brand palette with its scale. A page that swaps the
  * brand at runtime sets all of them, not just `--brand-*`.
+ *
+ * Each of this module's values built by a call at load is marked pure: utils
+ * ships as one file, so a bundler would otherwise keep the call in every app
+ * that imports anything from it (the charts' smoke budgets caught that).
  */
-export const CHART_BRAND_TOKENS: readonly string[] = [
+export const CHART_BRAND_TOKENS: readonly string[] = /* @__PURE__ */ (() => [
   ...Array.from({ length: CHART_SLOT_COUNT }, (_, i) => `--color-chart-${i + 1}`),
   "--color-chart-other",
   "--color-chart-brand",
   ...Array.from({ length: CHART_BRAND_SHADES }, (_, i) => `--color-chart-brand-${i + 1}`),
   ...Array.from({ length: CHART_SEQ_STEPS }, (_, i) => `--color-chart-brand-seq-${i + 1}`),
-];
+])();
 
 /** The gates the categorical palette is held to, in OKLab ΔE ×100 unless noted. */
 export const CHART_GATES = {
@@ -621,7 +625,7 @@ const SHADE_SPREAD_CAP = 16;
  * Pairs of the branded palette a chart puts side by side, 0-based: all but
  * shades 2 and 4, which nothing places together.
  */
-export const BRAND_SHADE_PAIRS: readonly [number, number][] = chartTouchingPairs(
+export const BRAND_SHADE_PAIRS: readonly [number, number][] = /* @__PURE__ */ chartTouchingPairs(
   CHART_BRAND_SHADES,
   CHART_BRAND_SHADES,
 );
