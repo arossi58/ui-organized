@@ -123,10 +123,7 @@ export { xyRenderer } from "./renderers/xy.js";
 export { waterfallRenderer, type WaterfallChartSpec } from "./renderers/waterfall.js";
 export { funnelRenderer, type FunnelChartSpec } from "./renderers/funnel.js";
 export { candlestickRenderer, type CandlestickChartSpec } from "./renderers/candlestick.js";
-export {
-  distributionRenderer,
-  type DistributionChartSpec,
-} from "./renderers/distribution.js";
+export { distributionRenderer, type DistributionChartSpec } from "./renderers/distribution.js";
 export { type DistributionLabels } from "./tables/distribution.js";
 export { histogramRenderer, type HistogramChartSpec } from "./renderers/histogram.js";
 export { sankeyRenderer, type SankeyChartSpec } from "./renderers/sankey.js";
@@ -148,10 +145,7 @@ export { scatterChartModel, type ScatterChartInput } from "./models/scatter.js";
 export { waterfallChartModel, type WaterfallChartInput } from "./models/waterfall.js";
 export { funnelChartModel, type FunnelChartInput } from "./models/funnel.js";
 export { candlestickChartModel, type CandlestickChartInput } from "./models/candlestick.js";
-export {
-  distributionChartModel,
-  type DistributionChartInput,
-} from "./models/distribution.js";
+export { distributionChartModel, type DistributionChartInput } from "./models/distribution.js";
 export { mapChartModel, type MapChartInput } from "./models/map.js";
 export { radarChartModel, type RadarChartInput } from "./models/radar.js";
 export { radialChartModel, type RadialChartInput } from "./models/radial.js";

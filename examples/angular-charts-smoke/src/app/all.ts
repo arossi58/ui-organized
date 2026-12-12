@@ -264,7 +264,7 @@ import { worldCountries } from "@ui-organized/charts-core/maps";
       <figure
         uioTreemapChart
         label="Spend by team in June"
-        [data]="teams"
+        [data]="teamSpend"
         index="team"
         value="spend"
         locale="en-US"
@@ -272,7 +272,7 @@ import { worldCountries } from "@ui-organized/charts-core/maps";
       <figure
         uioSunburstChart
         label="Spend by team in July"
-        [data]="teams"
+        [data]="teamSpend"
         index="team"
         value="spend"
         locale="en-US"
@@ -449,7 +449,7 @@ export class AllCharts {
       end: Date.UTC(2026, 2, 24),
     },
   ];
-  protected readonly teams = [
+  protected readonly teamSpend = [
     { team: "Engineering" },
     { team: "Platform", parent: "Engineering", spend: 42 },
     { team: "Product", parent: "Engineering", spend: 38 },

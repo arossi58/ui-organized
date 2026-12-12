@@ -1,5 +1,5 @@
 import { ScatterChart } from "@ui-organized/react-charts";
-import { CAMPAIGNS, DELIVERIES, WEEKS } from "./chartSamples";
+import { CAMPAIGNS, DELIVERY_RUNS, WEEKS } from "./chartSamples";
 import type { UsageExampleSet } from "./types";
 
 const USD = { style: "currency", currency: "USD", notation: "compact" } as const;
@@ -18,7 +18,7 @@ const CAMPAIGN_AXES = {
 } as const;
 
 const DELIVERY_AXES = {
-  data: DELIVERIES,
+  data: DELIVERY_RUNS,
   x: "km",
   y: "minutes",
   xLabel: "Distance (km)",

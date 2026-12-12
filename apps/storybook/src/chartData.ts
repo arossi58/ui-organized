@@ -738,8 +738,7 @@ export const REVIEWS = [
   { from: "Nia", to: "Hal", reviews: 2 },
 ];
 
-/** The days of a week and its two-hour slots, as a heatmap's rows and columns. */
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+/** A week's two-hour slots: the heatmap's columns, against `WEEKDAYS` as its rows. */
 const SLOTS = [
   "12am",
   "2am",

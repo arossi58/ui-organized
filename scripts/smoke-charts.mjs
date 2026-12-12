@@ -54,7 +54,9 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
  * charts; a chart that grows one past its budget sets it again in its own PR
  * (ScatterChart: React 144, Svelte 120 and Vue 126 KB; DotChart: Angular
  * 160 KB; MapChart, with the world's countries: React 242, Svelte 216, Vue
- * 223 and Angular 259 KB).
+ * 223 and Angular 259 KB). With all 26 charts, the world map among them, they
+ * measured React 281, Svelte 259, Vue 265 and Angular 299 KB, so the
+ * budgets are 324, 298, 305 and 344 KB.
  */
 const FRAMEWORKS = {
   react: {
@@ -63,7 +65,7 @@ const FRAMEWORKS = {
     adapterDist: "dist/index.mjs",
     builds: {
       core: { script: "build", dist: "dist", budgetKb: 144 },
-      all: { script: "build:all", dist: "dist/all", budgetKb: 242 },
+      all: { script: "build:all", dist: "dist/all", budgetKb: 324 },
     },
   },
   svelte: {
@@ -72,7 +74,7 @@ const FRAMEWORKS = {
     adapterDist: "dist/index.js",
     builds: {
       core: { script: "build", dist: "dist", budgetKb: 114 },
-      all: { script: "build:all", dist: "dist/all", budgetKb: 216 },
+      all: { script: "build:all", dist: "dist/all", budgetKb: 298 },
     },
   },
   vue: {
@@ -81,7 +83,7 @@ const FRAMEWORKS = {
     adapterDist: "dist/index.js",
     builds: {
       core: { script: "build", dist: "dist", budgetKb: 121 },
-      all: { script: "build:all", dist: "dist/all", budgetKb: 223 },
+      all: { script: "build:all", dist: "dist/all", budgetKb: 305 },
     },
   },
   angular: {
@@ -101,7 +103,7 @@ const FRAMEWORKS = {
         script: "build:all",
         dist: "dist/angular-charts-smoke-all/browser",
         assets: ".",
-        budgetKb: 259,
+        budgetKb: 344,
       },
     },
   },

@@ -1,15 +1,18 @@
 # Charts
 
-Line, area, bar, donut, scatter, dot, composed, waterfall, funnel, candlestick, histogram, heatmap, waffle and Gantt charts and a sparkline, drawn by
-[Unovis](https://unovis.dev) 1.8.1, in one core and one adapter per library:
+Line, area, bar, donut, scatter, dot, composed, waterfall, funnel, candlestick,
+histogram, distribution, heatmap, waffle, Gantt, radar, radial, gauge, Sankey,
+treemap, sunburst, marimekko, tree, network and map charts and a sparkline,
+drawn by [Unovis](https://unovis.dev) 1.8.1, in one core and one adapter per
+library:
 
-| Package                        | What it holds                                                                                                                                                                     |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@ui-organized/charts-core`    | The one Unovis mount every adapter shares, the series and colour model, formatters, the table-view and legend models, the hover readout, and the entire stylesheet. No framework. |
-| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`, `WaterfallChart`, `FunnelChart`, `CandlestickChart`, `HistogramChart`, `HeatmapChart`, `WaffleChart`, `GanttChart`, `Sparkline`.                |
-| `@ui-organized/svelte-charts`  | The same eleven, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                  |
-| `@ui-organized/vue-charts`     | The same eleven, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                 |
-| `@ui-organized/angular-charts` | The same eleven, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                           |
+| Package                        | What it holds                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@ui-organized/charts-core`    | The one Unovis mount every adapter shares, the series and colour model, formatters, the table-view and legend models, the hover readout, and the entire stylesheet. No framework.                                                                                                                                                                                                                            |
+| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`, `WaterfallChart`, `FunnelChart`, `CandlestickChart`, `HistogramChart`, `DistributionChart`, `HeatmapChart`, `WaffleChart`, `GanttChart`, `RadarChart`, `RadialChart`, `GaugeChart`, `SankeyChart`, `TreemapChart`, `SunburstChart`, `MarimekkoChart`, `TreeChart`, `NetworkChart`, `MapChart`, `Sparkline`. |
+| `@ui-organized/svelte-charts`  | The same twenty-six, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                                                                                                                                                                                                                                         |
+| `@ui-organized/vue-charts`     | The same twenty-six, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                                                                                                                                                                                                                                        |
+| `@ui-organized/angular-charts` | The same twenty-six, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                                                                                                                                                                                                                                                  |
 
 All of them are in the 6.x lockstep (RELEASING.md).
 
@@ -1691,12 +1694,12 @@ Malachite scored higher than aqua in the sequential search, with a weakest step
 of 11.8. Aqua was chosen anyway: it is slot 1's hue and the diverging scale's
 high end, so more looks the same in every chart, and it clears every gate.
 
-The heatmap is the first chart to draw with the scales. A chart that colours
-by value sets the model's `scale` (`scaleLegend` builds one from the domain and
-a formatter), and every frame shows it where the legend goes: the value's
-name, the steps as a ramp hidden from assistive tech, and the domain's ends
-(and a diverging scale's middle) as text. `scaleStep` and `scaleColorVar` give
-a value's step and colour, in equal bins, so the marks and the ramp agree.
+The heatmap, the choropleth map and the hexbin draw with the scales. A chart
+that colours by value sets the model's `scale` (`scaleLegend` builds one from
+the domain and a formatter), and every frame shows it where the legend goes: the
+value's name, the steps as a ramp hidden from assistive tech, and the domain's
+ends (and a diverging scale's middle) as text. `scaleStep` and `scaleColorVar`
+give a value's step and colour, in equal bins, so the marks and the ramp agree.
 
 The steps reach a chart as inline `var()`s, each with a fallback mixed from the
 series colours, so a theme made before the scale tokens still draws. The token

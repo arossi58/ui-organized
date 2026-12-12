@@ -486,7 +486,7 @@ export const ORDER_VALUES = (() => {
  * seeded generator so every render gets the same points. Most are short, and
  * one in four left at rush hour and took about 18 minutes longer.
  */
-export const DELIVERIES = (() => {
+export const DELIVERY_RUNS = (() => {
   let seed = 0xde11;
   // mulberry32: integer steps only, the same numbers in every engine.
   const random = () => {

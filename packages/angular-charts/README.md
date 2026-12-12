@@ -1,7 +1,10 @@
 # @ui-organized/angular-charts
 
 Angular charts for the ui-organized design system: line, area, bar, donut,
-scatter, dot, composed, waterfall, funnel, candlestick, distribution, map, radar, radial, gauge, histogram, Sankey, tree, network, heatmap, waffle, Gantt, treemap, sunburst and marimekko charts and a sparkline, drawn by [Unovis](https://unovis.dev) through
+scatter, dot, composed, waterfall, funnel, candlestick, distribution, map,
+radar, radial, gauge, histogram, Sankey, tree, network, heatmap, waffle, Gantt,
+treemap, sunburst and marimekko charts and a sparkline, drawn by
+[Unovis](https://unovis.dev) through
 [`@ui-organized/charts-core`](../charts-core). The same inputs and markup as
 [`@ui-organized/react-charts`](../react-charts).
 

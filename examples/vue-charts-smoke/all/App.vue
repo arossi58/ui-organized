@@ -148,7 +148,7 @@ const TASKS = [
   { task: "Build", team: "Engineering", start: Date.UTC(2026, 2, 9), end: Date.UTC(2026, 2, 23) },
   { task: "Launch", team: "Engineering", start: Date.UTC(2026, 2, 24), end: Date.UTC(2026, 2, 24) },
 ];
-const TEAMS = [
+const TEAM_SPEND = [
   { team: "Engineering" },
   { team: "Platform", parent: "Engineering", spend: 42 },
   { team: "Product", parent: "Engineering", spend: 38 },
@@ -186,8 +186,8 @@ const COMPOSED_SERIES = [
     <HeatmapChart label="Visits by day" :data="VISITS" x="slot" y="day" value="visits" locale="en-US" />
     <WaffleChart label="Members by plan" :data="PLANS" index="plan" value="members" locale="en-US" />
     <GanttChart label="Release plan" :data="TASKS" index="task" start="start" end="end" group="team" locale="en-US" />
-    <TreemapChart label="Spend by team in June" :data="TEAMS" index="team" value="spend" locale="en-US" />
-    <SunburstChart label="Spend by team in July" :data="TEAMS" index="team" value="spend" locale="en-US" />
+    <TreemapChart label="Spend by team in June" :data="TEAM_SPEND" index="team" value="spend" locale="en-US" />
+    <SunburstChart label="Spend by team in July" :data="TEAM_SPEND" index="team" value="spend" locale="en-US" />
     <MarimekkoChart label="Costs and refunds by month" :data="MONTHS" index="month" :series="SERIES.slice(1)" locale="en-US" />
     <Stat label="Revenue" value="$190K">
       <template #chart><Sparkline label="Revenue, last 6 months" :data="MONTHS" value="revenue" locale="en-US" /></template>

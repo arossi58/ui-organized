@@ -169,7 +169,7 @@ const TASKS = [
   { task: "Build", team: "Engineering", start: Date.UTC(2026, 2, 9), end: Date.UTC(2026, 2, 23) },
   { task: "Launch", team: "Engineering", start: Date.UTC(2026, 2, 24), end: Date.UTC(2026, 2, 24) },
 ];
-const TEAMS = [
+const TEAM_SPEND = [
   { team: "Engineering" },
   { team: "Platform", parent: "Engineering", spend: 42 },
   { team: "Product", parent: "Engineering", spend: 38 },
@@ -360,14 +360,14 @@ createRoot(document.getElementById("root")).render(
     />
     <TreemapChart
       label="Spend by team in June"
-      data={TEAMS}
+      data={TEAM_SPEND}
       index="team"
       value="spend"
       locale="en-US"
     />
     <SunburstChart
       label="Spend by team in July"
-      data={TEAMS}
+      data={TEAM_SPEND}
       index="team"
       value="spend"
       locale="en-US"
