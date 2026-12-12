@@ -1483,6 +1483,8 @@ What does not follow it, on purpose:
   Theme Builder re-chooses slots 2 to 14 for it, but they stay core families,
   chosen as sets (below), and the two scales are fixed. Grid, axis, Other and
   the diverging scale's midpoint are greys, so they follow the theme's neutral.
+  A chart drawn with `palette="brand"` is the exception: its series and its
+  sequential scale are shades of the brand (The brand palette, below).
 - **The mark specs:** bars at most 24px thick, 2px lines, a 24px donut ring and
   a 10% area wash. They are how much ink the data gets, not spacing.
 
@@ -1680,6 +1682,46 @@ brand, whose ramp runs out of chroma at its ends, may not find a set at those
 floors. The search then lowers the chroma floor, and then the surface floor, in
 steps (`BRAND_SHADE_TIERS`). No brand in the test sweep has to give up keeping
 its shades apart.
+
+#### `palette="brand"`
+
+A chart takes the brand palette with `palette="brand"`, in all four libraries.
+`"categorical"`, the default, is the fourteen slots. The prop adds
+`chart--palette-brand` to the chart's root, and `chart.css` remaps the tokens
+there:
+
+| On a `chart--palette-brand` root              | Reads                                                     |
+| --------------------------------------------- | --------------------------------------------------------- |
+| `--color-chart-1` … `--color-chart-4`         | `--color-chart-brand-1` … `--color-chart-brand-4`         |
+| `--color-chart-5` … `--color-chart-14`        | `--color-chart-other`                                     |
+| `--color-chart-seq-1` … `--color-chart-seq-7` | `--color-chart-brand-seq-1` … `--color-chart-brand-seq-7` |
+
+Every mark, legend key and readout swatch is painted with `var(--color-chart-N)`
+and reads it below the root, so the remap recolours all of them. No renderer
+knows which palette it draws with, and a theme change still repaints with no
+redraw. The diverging scale stays as it is.
+
+A remap can recolour but not fold. A donut and a waffle fold their long tail
+into Other in the model, so they read the palette too (`paletteSlots`, 4 or 14)
+and keep four slices, three parts and Other, instead of eight. A chart with a
+series per slot draws its fifth series onwards in Other's grey, all alike, so
+the brand palette is for one to four series. The usage guides say so.
+
+The export reads the palette from the root's class. With `tokens: true`, a
+branded chart's marks are named by `--color-chart-brand-N` and
+`--color-chart-brand-seq-N`, not by the slots that resolve to the same colours,
+so a pasted chart binds the brand variables.
+
+charts-core's token contract lists the brand tokens as required. Its generator
+(`scripts/token-contract.ts`) keeps a token declared only in the
+`.chart--palette-brand` block on the list when another rule uses it, since that
+block is the one place the stylesheets set the slots.
+
+A theme exported from the Theme Builder before 6.4 sets no brand tokens, and no
+`--brand-*` primitives either (an export writes resolved colours). On such a
+theme the brand tokens fall through to `@ui-organized/tokens`, whose
+`--brand-*` steps are the default brand's, so a branded chart draws in mars.
+Export the theme again to give it its own shades.
 
 ### The scales
 

@@ -119,4 +119,41 @@ export const barChartExamples: UsageExampleSet = {
       />
     ),
   },
+
+  palette: {
+    layout: "padded",
+    Do: () => (
+      <BarChart
+        label="Revenue and costs"
+        data={QUARTERS}
+        index="quarter"
+        series={[
+          { key: "revenue", label: "Revenue" },
+          { key: "costs", label: "Costs" },
+        ]}
+        palette="brand"
+        height={160}
+        locale="en-US"
+      />
+    ),
+    // Six series in four shades: fees and tax both take Other's grey.
+    Dont: () => (
+      <BarChart
+        label="Revenue and deductions"
+        data={QUARTERS}
+        index="quarter"
+        series={[
+          { key: "revenue", label: "Revenue" },
+          { key: "costs", label: "Costs" },
+          { key: "refunds", label: "Refunds" },
+          { key: "other", label: "Discounts" },
+          { key: "fees", label: "Fees" },
+          { key: "tax", label: "Tax" },
+        ]}
+        palette="brand"
+        height={160}
+        locale="en-US"
+      />
+    ),
+  },
 };
