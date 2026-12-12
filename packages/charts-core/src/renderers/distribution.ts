@@ -54,6 +54,7 @@ import type { ChartDatum, ChartDistributionVariant, ChartIndexFormat } from "../
 import { PlacedTooltip } from "./held-tooltip.js";
 import { markActive } from "./mark-state.js";
 import { build_, duration, FIRST_FRAME, holder, part, type ChartSpecBase } from "./shared.js";
+import { SIDE_BY_SIDE_THINNING, stackedLabelThinning } from "./category-labels.js";
 
 export interface DistributionChartSpec extends ChartSpecBase {
   kind: "distribution";
@@ -288,6 +289,19 @@ function buildDistribution(element: HTMLElement, spec: DistributionChartSpec): D
   );
   const count = Math.max(groups.length, 1);
 
+  // A ridgeline's names stack, one per ridge, so all are shown while the ridges
+  // have room for them (see stackedLabelThinning).
+  const family =
+    element.ownerDocument.defaultView?.getComputedStyle(element).fontFamily || "sans-serif";
+  const groupThinning = ridge
+    ? stackedLabelThinning(
+        groups.map(header),
+        (spec.height - 48) / count,
+        theme.textSize,
+        Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.textSize),
+        `600 ${theme.textSize}px ${family}`,
+      )
+    : SIDE_BY_SIDE_THINNING;
   const indexAxis = {
     tickFormat: (i: number) => {
       const group = groups[Math.round(i)];
@@ -303,9 +317,7 @@ function buildDistribution(element: HTMLElement, spec: DistributionChartSpec): D
     tickLine: false,
     // Nothing grows from a baseline, so there is none for an axis line to be.
     domainLine: false,
-    tickTextHideOverlapping: true,
-    // Every k-th label of an even set, not the greedy gaps hiding alone leaves.
-    tickTextAdaptiveSets: true,
+    ...groupThinning,
   };
   const valueAxis = {
     tickFormat: valueTick,

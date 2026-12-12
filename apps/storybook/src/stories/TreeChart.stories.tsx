@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { TreeChart } from "@ui-organized/react-charts";
-import { ORG_TEAMS, SYSTEM_PARTS } from "../chartData";
+import { ORG_TEAMS, SYSTEM_PARTS, TEXT_SIZE_ARG } from "../chartData";
 
 const meta: Meta<typeof TreeChart> = {
   title: "Components/Charts/Tree Chart",
@@ -15,6 +15,7 @@ const meta: Meta<typeof TreeChart> = {
       },
     },
   },
+  argTypes: { textSize: TEXT_SIZE_ARG },
 };
 
 export default meta;

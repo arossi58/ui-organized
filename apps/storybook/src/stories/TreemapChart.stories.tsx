@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { TreemapChart } from "@ui-organized/react-charts";
-import { MARKETS, SPEND, USD } from "../chartData";
+import { MARKETS, SPEND, TEXT_SIZE_ARG, USD } from "../chartData";
 
 const meta: Meta<typeof TreemapChart> = {
   title: "Components/Charts/Treemap Chart",
@@ -15,6 +15,7 @@ const meta: Meta<typeof TreemapChart> = {
       },
     },
   },
+  argTypes: { textSize: TEXT_SIZE_ARG },
 };
 
 export default meta;

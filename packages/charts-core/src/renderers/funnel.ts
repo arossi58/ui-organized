@@ -29,6 +29,7 @@ import type { ChartDatum, ChartIndexFormat, ChartOrientation, ChartValueFormat }
 import { PlacedTooltip } from "./held-tooltip.js";
 import { markActive } from "./mark-state.js";
 import { build_, duration, FIRST_FRAME, holder, part, type ChartSpecBase } from "./shared.js";
+import { SIDE_BY_SIDE_THINNING, stackedLabelThinning } from "./category-labels.js";
 
 /** What a funnel calls its two rates, in the readout and the table. */
 export interface FunnelLabels {
@@ -182,6 +183,17 @@ function buildFunnel(element: HTMLElement, spec: FunnelChartSpec): FunnelBuild {
     if (slack < need) room = Math.max(room, need);
   }
 
+  // Stacked category labels each name a row, so all are shown while the rows
+  // have room for them (see stackedLabelThinning).
+  const indexThinning = horizontal
+    ? stackedLabelThinning(
+        data.map((d) => indexText(d[spec.index])),
+        (spec.height - 48) / Math.max(data.length, 1),
+        theme.textSize,
+        Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.textSize),
+        `600 ${theme.textSize}px ${family}`,
+      )
+    : SIDE_BY_SIDE_THINNING;
   const axis = {
     tickFormat: (i: number) => indexText(data[Math.round(i)]?.[spec.index]),
     tickValues: data.map((_, i) => i),
@@ -194,9 +206,7 @@ function buildFunnel(element: HTMLElement, spec: FunnelChartSpec): FunnelBuild {
     tickLine: false,
     // The bars are centred, so there is no baseline for an axis line to be.
     domainLine: false,
-    tickTextHideOverlapping: true,
-    // Every k-th label of an even set, not the greedy gaps hiding alone leaves.
-    tickTextAdaptiveSets: true,
+    ...indexThinning,
   };
 
   const readout = (i: number): ReadoutRow[] => {

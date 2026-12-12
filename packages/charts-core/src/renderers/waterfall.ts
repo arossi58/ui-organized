@@ -51,6 +51,7 @@ import { PlacedTooltip } from "./held-tooltip.js";
 import { markActive, muteAllBut } from "./mark-state.js";
 import { referenceParts, zeroLinePart, type PlotPart } from "./reference-parts.js";
 import { build_, duration, FIRST_FRAME, holder, part, type ChartSpecBase } from "./shared.js";
+import { SIDE_BY_SIDE_THINNING, stackedLabelThinning } from "./category-labels.js";
 
 /** What a waterfall calls its kinds of step, in the legend, the readout and the table. */
 export interface WaterfallLabels {
@@ -257,6 +258,17 @@ function buildWaterfall(element: HTMLElement, spec: WaterfallChartSpec): Waterfa
   const baseline = room.down > 0 && valueDomain?.[0] === 0;
   const zero = zeroLinePart(position as never, horizontal ? "x" : "y", valueDomain, baseline);
 
+  // Stacked category labels each name a row, so all are shown while the rows
+  // have room for them (see stackedLabelThinning).
+  const indexThinning = horizontal
+    ? stackedLabelThinning(
+        data.map((d) => indexText(d[spec.index])),
+        (spec.height - 48) / Math.max(data.length, 1),
+        theme.textSize,
+        Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.textSize),
+        `600 ${theme.textSize}px ${family}`,
+      )
+    : SIDE_BY_SIDE_THINNING;
   const indexAxis = {
     tickFormat: (i: number) => indexText(data[Math.round(i)]?.[spec.index]),
     tickValues: data.map((_, i) => i),
@@ -270,9 +282,7 @@ function buildWaterfall(element: HTMLElement, spec: WaterfallChartSpec): Waterfa
     // The axis line is the baseline totals stand on, as a bar chart's is,
     // unless the plot leaves room for labels below 0; the zero line is then.
     domainLine: !baseline,
-    tickTextHideOverlapping: true,
-    // Every k-th label of an even set, not the greedy gaps hiding alone leaves.
-    tickTextAdaptiveSets: true,
+    ...indexThinning,
   };
   const valueAxis = {
     tickFormat: valueTick,

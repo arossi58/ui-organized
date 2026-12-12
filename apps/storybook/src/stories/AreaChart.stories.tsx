@@ -1,7 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { AreaChart } from "@ui-organized/react-charts";
-import { DAILY, REVENUE, REVENUE_SERIES, TRAFFIC, TRAFFIC_SERIES, USD } from "../chartData";
+import {
+  DAILY,
+  REVENUE,
+  REVENUE_SERIES,
+  TEXT_SIZE_ARG,
+  TRAFFIC,
+  TRAFFIC_SERIES,
+  USD,
+} from "../chartData";
 
 const meta: Meta<typeof AreaChart> = {
   title: "Components/Charts/Area Chart",
@@ -16,6 +24,7 @@ const meta: Meta<typeof AreaChart> = {
     },
   },
   argTypes: {
+    textSize: TEXT_SIZE_ARG,
     curve: { control: "inline-radio", options: ["monotone", "linear", "step"] },
     layout: { control: "inline-radio", options: ["overlap", "stacked", "expanded", "stream"] },
   },

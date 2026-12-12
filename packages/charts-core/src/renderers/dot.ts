@@ -45,6 +45,7 @@ import { PlacedTooltip } from "./held-tooltip.js";
 import { markActive, muteAllBut } from "./mark-state.js";
 import { referenceParts, zeroLinePart, type PlotPart } from "./reference-parts.js";
 import { build_, duration, FIRST_FRAME, holder, part, type ChartSpecBase } from "./shared.js";
+import { SIDE_BY_SIDE_THINNING, stackedLabelThinning } from "./category-labels.js";
 
 export interface DotChartSpec extends ChartSpecBase {
   kind: "dot";
@@ -153,6 +154,17 @@ function buildDot(element: HTMLElement, spec: DotChartSpec): DotBuild {
   const zero = zeroLinePart(position as never, horizontal ? "x" : "y", valueDomain);
 
   const grid = spec.grid ?? true;
+  // Stacked category labels each name a row, so all are shown while the rows
+  // have room for them (see stackedLabelThinning).
+  const indexThinning = horizontal
+    ? stackedLabelThinning(
+        data.map((d) => indexText(d[spec.index])),
+        (spec.height - 48) / Math.max(data.length, 1),
+        theme.textSize,
+        Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.textSize),
+        `600 ${theme.textSize}px ${family}`,
+      )
+    : SIDE_BY_SIDE_THINNING;
   const indexAxis = {
     tickFormat: (i: number) => indexText(data[Math.round(i)]?.[spec.index]),
     tickValues: data.map((_, i) => i),
@@ -166,9 +178,7 @@ function buildDot(element: HTMLElement, spec: DotChartSpec): DotBuild {
     gridLine: variant === "dot" && grid,
     tickLine: false,
     domainLine: variant === "lollipop",
-    tickTextHideOverlapping: true,
-    // Every k-th label of an even set, not the greedy gaps hiding alone leaves.
-    tickTextAdaptiveSets: true,
+    ...indexThinning,
   };
   const valueAxis = {
     tickFormat: valueTick,

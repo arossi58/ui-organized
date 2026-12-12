@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { NetworkChart } from "@ui-organized/react-charts";
-import { REVIEWERS, REVIEWS } from "../chartData";
+import { REVIEWERS, REVIEWS, TEXT_SIZE_ARG } from "../chartData";
 
 const meta: Meta<typeof NetworkChart> = {
   title: "Components/Charts/Network Chart",
@@ -15,6 +15,7 @@ const meta: Meta<typeof NetworkChart> = {
       },
     },
   },
+  argTypes: { textSize: TEXT_SIZE_ARG },
 };
 
 export default meta;

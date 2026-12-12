@@ -2,7 +2,14 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { MapChart } from "@ui-organized/react-charts";
 import { worldCountries } from "@ui-organized/charts-core/maps";
-import { DATA_REGIONS, REPLICATION, TEAMS_BY_CITY, TRIAL_CONVERSION, WINDS } from "../chartData";
+import {
+  DATA_REGIONS,
+  REPLICATION,
+  TEAMS_BY_CITY,
+  TEXT_SIZE_ARG,
+  TRIAL_CONVERSION,
+  WINDS,
+} from "../chartData";
 
 const meta: Meta<typeof MapChart> = {
   title: "Components/Charts/Map Chart",
@@ -16,6 +23,7 @@ const meta: Meta<typeof MapChart> = {
       },
     },
   },
+  argTypes: { textSize: TEXT_SIZE_ARG },
 };
 
 export default meta;

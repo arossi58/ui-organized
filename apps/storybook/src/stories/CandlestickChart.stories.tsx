@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { CandlestickChart } from "@ui-organized/react-charts";
-import { PRICE, PRICES, WEEKLY_PRICES } from "../chartData";
+import { PRICE, PRICES, TEXT_SIZE_ARG, WEEKLY_PRICES } from "../chartData";
 
 const meta: Meta<typeof CandlestickChart> = {
   title: "Components/Charts/Candlestick Chart",
@@ -15,6 +15,7 @@ const meta: Meta<typeof CandlestickChart> = {
       },
     },
   },
+  argTypes: { textSize: TEXT_SIZE_ARG },
 };
 
 export default meta;

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { SunburstChart } from "@ui-organized/react-charts";
-import { MARKETS, USD } from "../chartData";
+import { MARKETS, TEXT_SIZE_ARG, USD } from "../chartData";
 
 const meta: Meta<typeof SunburstChart> = {
   title: "Components/Charts/Sunburst Chart",
@@ -15,6 +15,7 @@ const meta: Meta<typeof SunburstChart> = {
       },
     },
   },
+  argTypes: { textSize: TEXT_SIZE_ARG },
 };
 
 export default meta;

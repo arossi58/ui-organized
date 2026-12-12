@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { RadarChart } from "@ui-organized/react-charts";
-import { RELEASE_SCORES, RELEASE_SERIES } from "../chartData";
+import { RELEASE_SCORES, RELEASE_SERIES, TEXT_SIZE_ARG } from "../chartData";
 
 const meta: Meta<typeof RadarChart> = {
   title: "Components/Charts/Radar Chart",
@@ -15,6 +15,7 @@ const meta: Meta<typeof RadarChart> = {
       },
     },
   },
+  argTypes: { textSize: TEXT_SIZE_ARG },
 };
 
 export default meta;

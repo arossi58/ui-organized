@@ -43,6 +43,7 @@ import { PlacedTooltip } from "./held-tooltip.js";
 import { markActive, muteAllBut } from "./mark-state.js";
 import { referenceParts, type PlotPart } from "./reference-parts.js";
 import { build_, duration, FIRST_FRAME, holder, part, type ChartSpecBase } from "./shared.js";
+import { stackedLabelThinning } from "./category-labels.js";
 
 /** How a time is written in the readout and the table: options, or a function of the `Date`. */
 export type GanttDateFormat = Intl.DateTimeFormatOptions | ((value: Date) => string);
@@ -303,6 +304,15 @@ function buildGantt(element: HTMLElement, spec: GanttChartSpec): GanttBuild {
     return rows;
   };
 
+  // Stacked category labels each name a row, so all are shown while the rows
+  // have room for them (see stackedLabelThinning).
+  const taskThinning = stackedLabelThinning(
+    tasks.map((task) => task.name),
+    (spec.height - 48 - labelRow) / Math.max(tasks.length, 1),
+    theme.textSize,
+    Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.textSize),
+    `600 ${theme.textSize}px ${family}`,
+  );
   return {
     layout,
     bars,
@@ -343,9 +353,7 @@ function buildGantt(element: HTMLElement, spec: GanttChartSpec): GanttBuild {
       gridLine: false,
       tickLine: false,
       domainLine: false,
-      tickTextHideOverlapping: true,
-      // Every k-th label of an even set, not the greedy gaps hiding alone leaves.
-      tickTextAdaptiveSets: true,
+      ...taskThinning,
     },
     container: {
       height: spec.height,

@@ -9,6 +9,7 @@ import {
   HOURS,
   MINUTES,
   REVIEW_HOURS,
+  TEXT_SIZE_ARG,
 } from "../chartData";
 
 const meta: Meta<typeof DistributionChart> = {
@@ -23,6 +24,7 @@ const meta: Meta<typeof DistributionChart> = {
       },
     },
   },
+  argTypes: { textSize: TEXT_SIZE_ARG },
 };
 
 export default meta;

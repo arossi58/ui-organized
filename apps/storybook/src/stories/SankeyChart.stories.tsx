@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { SankeyChart } from "@ui-organized/react-charts";
-import { VISIT_FLOWS } from "../chartData";
+import { TEXT_SIZE_ARG, VISIT_FLOWS } from "../chartData";
 
 const meta: Meta<typeof SankeyChart> = {
   title: "Components/Charts/Sankey Chart",
@@ -15,6 +15,7 @@ const meta: Meta<typeof SankeyChart> = {
       },
     },
   },
+  argTypes: { textSize: TEXT_SIZE_ARG },
 };
 
 export default meta;

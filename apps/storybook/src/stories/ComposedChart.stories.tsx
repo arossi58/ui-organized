@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { ComposedChart } from "@ui-organized/react-charts";
-import { SESSIONS, SUBSCRIPTIONS, USD } from "../chartData";
+import { SESSIONS, SUBSCRIPTIONS, TEXT_SIZE_ARG, USD } from "../chartData";
 
 const meta: Meta<typeof ComposedChart> = {
   title: "Components/Charts/Composed Chart",
@@ -15,6 +15,7 @@ const meta: Meta<typeof ComposedChart> = {
       },
     },
   },
+  argTypes: { textSize: TEXT_SIZE_ARG },
 };
 
 export default meta;

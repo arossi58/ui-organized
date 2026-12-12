@@ -1,4 +1,12 @@
 /** Shared, deterministic sample data for the chart stories. */
+
+/**
+ * The control for every chart's `textSize`. Storybook's docgen does not follow
+ * the `ChartTextSize` alias into charts-core, so without it the control is a
+ * text box and a `textSize` URL arg is refused.
+ */
+export const TEXT_SIZE_ARG = { control: "inline-radio", options: ["sm", "md", "lg"] } as const;
+
 export const MONTHS = [
   "Jan",
   "Feb",

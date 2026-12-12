@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { DotChart } from "@ui-organized/react-charts";
-import { PRODUCTS, STORE_SERIES, STORES } from "../chartData";
+import { PRODUCTS, STORES, STORE_SERIES, TEXT_SIZE_ARG } from "../chartData";
 
 const meta: Meta<typeof DotChart> = {
   title: "Components/Charts/Dot Chart",
@@ -15,6 +15,7 @@ const meta: Meta<typeof DotChart> = {
       },
     },
   },
+  argTypes: { textSize: TEXT_SIZE_ARG },
 };
 
 export default meta;

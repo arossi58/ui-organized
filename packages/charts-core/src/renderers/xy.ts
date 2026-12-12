@@ -75,6 +75,7 @@ import {
 import { HeldTooltip } from "./held-tooltip.js";
 import { referenceParts, zeroLinePart } from "./reference-parts.js";
 import { boundDatum, markActive, muteAllBut, SERIES_KEY_ATTR } from "./mark-state.js";
+import { SIDE_BY_SIDE_THINNING, stackedLabelThinning } from "./category-labels.js";
 
 export interface XYChartSpec extends ChartSpecBase {
   kind: "line" | "area" | "bar";
@@ -371,6 +372,18 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
   );
   const valueTick = layout === "diverging" ? (v: number) => writeTick(Math.abs(v)) : writeTick;
 
+  // Stacked category labels each name a row, so all are shown while the rows
+  // have room for them (see stackedLabelThinning).
+  const indexThinning =
+    horizontal && type === "category"
+      ? stackedLabelThinning(
+          data.map((_, i) => indexTick(i)),
+          (spec.height - 48) / Math.max(data.length, 1),
+          theme.textSize,
+          Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.textSize),
+          labelFont,
+        )
+      : SIDE_BY_SIDE_THINNING;
   const indexAxis = {
     tickFormat: indexTick,
     // Without a width Unovis caps a y axis' labels at a fifth of the chart's
@@ -385,9 +398,7 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
     gridLine: false,
     tickLine: false,
     domainLine: true,
-    tickTextHideOverlapping: true,
-    // Every k-th label of an even set, not the greedy gaps hiding alone leaves.
-    tickTextAdaptiveSets: true,
+    ...indexThinning,
   };
   const valueAxis =
     layout === "stream"

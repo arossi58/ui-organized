@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { GanttChart } from "@ui-organized/react-charts";
-import { CODE_FREEZE, PLAN_TODAY, RELEASE_PLAN } from "../chartData";
+import { CODE_FREEZE, PLAN_TODAY, RELEASE_PLAN, TEXT_SIZE_ARG } from "../chartData";
 
 const meta: Meta<typeof GanttChart> = {
   title: "Components/Charts/Gantt Chart",
@@ -15,6 +15,7 @@ const meta: Meta<typeof GanttChart> = {
       },
     },
   },
+  argTypes: { textSize: TEXT_SIZE_ARG },
 };
 
 export default meta;

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { MarimekkoChart } from "@ui-organized/react-charts";
-import { CHANNEL_REVENUE, PRODUCT_LINE_SERIES, USD } from "../chartData";
+import { CHANNEL_REVENUE, PRODUCT_LINE_SERIES, TEXT_SIZE_ARG, USD } from "../chartData";
 
 const meta: Meta<typeof MarimekkoChart> = {
   title: "Components/Charts/Marimekko Chart",
@@ -15,6 +15,7 @@ const meta: Meta<typeof MarimekkoChart> = {
       },
     },
   },
+  argTypes: { textSize: TEXT_SIZE_ARG },
 };
 
 export default meta;

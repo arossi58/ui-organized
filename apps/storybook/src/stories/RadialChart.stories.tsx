@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { RadialChart } from "@ui-organized/react-charts";
-import { TICKET_DAYS, TICKETS_BY_HOUR } from "../chartData";
+import { TEXT_SIZE_ARG, TICKETS_BY_HOUR, TICKET_DAYS } from "../chartData";
 
 const meta: Meta<typeof RadialChart> = {
   title: "Components/Charts/Radial Chart",
@@ -15,6 +15,7 @@ const meta: Meta<typeof RadialChart> = {
       },
     },
   },
+  argTypes: { textSize: TEXT_SIZE_ARG },
 };
 
 export default meta;

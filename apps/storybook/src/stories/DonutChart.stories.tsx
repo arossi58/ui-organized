@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { DonutChart } from "@ui-organized/react-charts";
-import { CHANNELS, DEVICES } from "../chartData";
+import { CHANNELS, DEVICES, TEXT_SIZE_ARG } from "../chartData";
 
 const meta: Meta<typeof DonutChart> = {
   title: "Components/Charts/Donut Chart",
@@ -16,6 +16,7 @@ const meta: Meta<typeof DonutChart> = {
     },
   },
   argTypes: {
+    textSize: TEXT_SIZE_ARG,
     shape: { control: "inline-radio", options: ["donut", "pie"] },
     angle: { control: "inline-radio", options: ["full", "half"] },
   },

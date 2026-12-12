@@ -9,6 +9,7 @@ import {
   SHARE,
   SURVEY,
   SURVEY_SERIES,
+  TEXT_SIZE_ARG,
   USD,
 } from "../chartData";
 
@@ -30,7 +31,7 @@ const meta: Meta<typeof BarChart> = {
       options: ["grouped", "stacked", "expanded", "diverging"],
     },
     orientation: { control: "inline-radio", options: ["vertical", "horizontal"] },
-    textSize: { control: "inline-radio", options: ["sm", "md", "lg"] },
+    textSize: TEXT_SIZE_ARG,
   },
 };
 

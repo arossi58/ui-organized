@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { WaffleChart } from "@ui-organized/react-charts";
-import { MEMBER_PLANS, RENEWALS, RENEWALS_DUE } from "../chartData";
+import { MEMBER_PLANS, RENEWALS, RENEWALS_DUE, TEXT_SIZE_ARG } from "../chartData";
 
 const meta: Meta<typeof WaffleChart> = {
   title: "Components/Charts/Waffle Chart",
@@ -15,6 +15,7 @@ const meta: Meta<typeof WaffleChart> = {
       },
     },
   },
+  argTypes: { textSize: TEXT_SIZE_ARG },
 };
 
 export default meta;

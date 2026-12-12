@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { FunnelChart } from "@ui-organized/react-charts";
-import { HIRING, SIGNUPS } from "../chartData";
+import { HIRING, SIGNUPS, TEXT_SIZE_ARG } from "../chartData";
 
 const meta: Meta<typeof FunnelChart> = {
   title: "Components/Charts/Funnel Chart",
@@ -15,6 +15,7 @@ const meta: Meta<typeof FunnelChart> = {
       },
     },
   },
+  argTypes: { textSize: TEXT_SIZE_ARG },
 };
 
 export default meta;

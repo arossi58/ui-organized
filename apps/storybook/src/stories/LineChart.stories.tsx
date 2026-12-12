@@ -7,14 +7,15 @@ import {
   FORECAST,
   FORECAST_SERIES,
   RANK,
-  RANK_SERIES,
   RANKS,
+  RANK_SERIES,
   REVENUE,
   REVENUE_SERIES,
-  requestsAt,
   SLOPE,
   SLOPE_SERIES,
+  TEXT_SIZE_ARG,
   USD,
+  requestsAt,
 } from "../chartData";
 
 const meta: Meta<typeof LineChart> = {
@@ -30,6 +31,7 @@ const meta: Meta<typeof LineChart> = {
     },
   },
   argTypes: {
+    textSize: TEXT_SIZE_ARG,
     curve: { control: "inline-radio", options: ["monotone", "linear", "step"] },
     legend: { control: "inline-radio", options: ["auto", true, false] },
     view: { control: "inline-radio", options: ["chart", "table"] },
