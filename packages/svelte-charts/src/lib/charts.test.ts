@@ -99,6 +99,37 @@ describe("textSize", () => {
   });
 });
 
+describe("palette", () => {
+  it("marks the figure for the brand palette, and folds a branded donut past its fourth slice", async () => {
+    let el = await render(LineChart as never, {
+      label: "Revenue",
+      data: DATA,
+      index: "month",
+      series: SERIES,
+      palette: "brand",
+    });
+    expect(el.querySelector("figure")!.className).toBe("chart chart--line chart--palette-brand");
+    unmount(app!);
+    app = undefined;
+    el = await render(DonutChart as never, {
+      label: "Visits",
+      data: ["Direct", "Search", "Social", "Email", "Referral", "Display"].map((channel, i) => ({
+        channel,
+        visits: 60 - i * 10,
+      })),
+      index: "channel",
+      value: "visits",
+      palette: "brand",
+    });
+    expect([...el.querySelectorAll(".chart__table tbody th")].map((th) => th.textContent)).toEqual([
+      "Direct",
+      "Search",
+      "Social",
+      "Other",
+    ]);
+  });
+});
+
 describe("legend", () => {
   it("hides a series on click and keeps the other's colour", async () => {
     const onHiddenSeriesChange = vi.fn();

@@ -45,6 +45,15 @@ const scenarios: BrowserScenario[] = [
     steps: [DRAWN],
     regions: ["#mount"],
   },
+  // The brand palette: a class on the root that remaps the slots, so every
+  // library must put it in the same place.
+  {
+    component: "BarChart",
+    name: "brand palette, drawn",
+    props: { ...XY, series: SERIES, palette: "brand" },
+    steps: [DRAWN],
+    regions: ["#mount"],
+  },
   {
     component: "BarChart",
     name: "stacked, drawn",

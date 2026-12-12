@@ -13,6 +13,7 @@ import {
   REVENUE_SERIES,
   SLOPE,
   SLOPE_SERIES,
+  PALETTE_ARG,
   TEXT_SIZE_ARG,
   USD,
   requestsAt,
@@ -32,6 +33,7 @@ const meta: Meta<typeof LineChart> = {
   },
   argTypes: {
     textSize: TEXT_SIZE_ARG,
+    palette: PALETTE_ARG,
     curve: { control: "inline-radio", options: ["monotone", "linear", "step"] },
     legend: { control: "inline-radio", options: ["auto", true, false] },
     view: { control: "inline-radio", options: ["chart", "table"] },
@@ -324,4 +326,24 @@ function LiveLine({ textSize }: Pick<LineChartProps, "textSize">) {
  */
 export const Live: Story = {
   render: ({ textSize }) => <LiveLine textSize={textSize} />,
+};
+
+/** `palette="brand"`: each series a shade of the brand, for a chart that should read as the brand. */
+export const BrandPalette: Story = {
+  render: ({ textSize }) => (
+    <Card padding="md" style={{ maxWidth: 720 }}>
+      <LineChart
+        textSize={textSize}
+        palette="brand"
+        label="Revenue by month"
+        description="2026, in US dollars"
+        data={REVENUE}
+        index="month"
+        indexLabel="Month"
+        series={REVENUE_SERIES}
+        valueFormat={USD}
+        locale="en-US"
+      />
+    </Card>
+  ),
 };

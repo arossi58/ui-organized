@@ -19,6 +19,7 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [captionVisible]="p['captionVisible'] ?? true"
       [height]="p['height'] ?? 240"
       [textSize]="p['textSize'] ?? 'md'"
+      [palette]="p['palette'] ?? 'categorical'"
       [legend]="p['legend'] ?? 'auto'"
       [legendLabel]="p['legendLabel'] ?? 'Series'"
       [defaultView]="p['defaultView'] ?? 'chart'"

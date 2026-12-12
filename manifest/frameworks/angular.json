@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-12T17:18:22.268Z",
+  "generatedAt": "2026-12-12T21:36:13.553Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -172,6 +172,13 @@
           "description": "What the table and the readout call a period's first value."
         },
         {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
+        },
+        {
           "name": "references",
           "type": "readonly ChartReference[]",
           "required": false,
@@ -226,8 +233,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioCandlestickChart] -->",
-      "propSignatureHash": "sha256:1e76f73cb45650ff",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:4c0e3e746f1b4f52",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -371,6 +378,13 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
+        },
+        {
           "name": "references",
           "type": "readonly ChartReference[]",
           "required": false,
@@ -436,8 +450,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioComposedChart] -->",
-      "propSignatureHash": "sha256:ac9b0a0731c93786",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:a2b437bd6af1de39",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -548,6 +562,13 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
+        },
+        {
           "name": "summaryLabels",
           "type": "Partial<DistributionLabels>",
           "required": false,
@@ -608,8 +629,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioDistributionChart] -->",
-      "propSignatureHash": "sha256:20e02fc9298f72ce",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:5dc8a950d5b09cec",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -743,6 +764,13 @@
           "defaultValue": "OTHER_LABEL"
         },
         {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
+        },
+        {
           "name": "shape",
           "type": "\"donut\" | \"pie\"",
           "required": false,
@@ -796,8 +824,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioDonutChart] -->",
-      "propSignatureHash": "sha256:efe66dfe09ebb03e",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:ca1ecee25a86d753",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -924,6 +952,13 @@
           "description": "`horizontal` (the default) lists rows down the plot with values across, which keeps long category names readable; `vertical` puts rows across."
         },
         {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
+        },
+        {
           "name": "references",
           "type": "readonly ChartReference[]",
           "required": false,
@@ -983,8 +1018,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioDotChart] -->",
-      "propSignatureHash": "sha256:bf363a71dcebef2c",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:abfb487ad80cdd05",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -1119,6 +1154,13 @@
           "description": "What they call the share of the first stage that reached it."
         },
         {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -1173,8 +1215,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioFunnelChart] -->",
-      "propSignatureHash": "sha256:e2377cbf3f1e2e4f",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:9e4ef3a23137d6ca",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -1327,6 +1369,13 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
+        },
+        {
           "name": "references",
           "type": "readonly ChartReference[]",
           "required": false,
@@ -1380,8 +1429,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioGanttChart] -->",
-      "propSignatureHash": "sha256:7354caebac074f11",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:ff1c48fef9615472",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -1520,6 +1569,13 @@
           "description": "The maximum column's header."
         },
         {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
+        },
+        {
           "name": "shape",
           "type": "\"arc\" | \"ring\"",
           "required": false,
@@ -1580,8 +1636,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioGaugeChart] -->",
-      "propSignatureHash": "sha256:6d95dbd74ad21cc9",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:e0191a8980582cc5",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -1605,7 +1661,7 @@
         },
         {
           "name": "colorScale",
-          "type": "\"diverging\" | \"sequential\"",
+          "type": "\"sequential\" | \"diverging\"",
           "required": false,
           "description": "`sequential` (the default) shades amounts in 7 steps from the least to the most; `diverging` shades signed values in 9 steps either side of 0."
         },
@@ -1674,6 +1730,13 @@
           "name": "locale",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
         },
         {
           "name": "tableToggle",
@@ -1760,8 +1823,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioHeatmapChart] -->",
-      "propSignatureHash": "sha256:248b3eb7c3ffc237",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:b47275a6df83e8fc",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -1892,6 +1955,13 @@
           "description": "What is measured up the plot, and the series' name with no `group`."
         },
         {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -1946,8 +2016,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioHistogramChart] -->",
-      "propSignatureHash": "sha256:7ef25f7f6a87b4d2",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:87e44c8d662a1c6f",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -2120,6 +2190,13 @@
           "description": "Which of the topology's objects to draw (`\"countries\"`, `\"land\"`, `\"states\"`)."
         },
         {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
+        },
+        {
           "name": "places",
           "type": "Readonly<Record<string, readonly [number, number]>>",
           "required": false,
@@ -2204,8 +2281,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioMapChart] -->",
-      "propSignatureHash": "sha256:d4e9cb5ae263c213",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:5da73206a7a79792",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartTopology": "{ type: string; objects: Record<string, { type: string }>; arcs: readonly unknown[]; transform?: { scale: readonly number[]; translate: readonly number[] }; bbox?: readonly number[] }",
@@ -2343,6 +2420,13 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
+        },
+        {
           "name": "series",
           "type": "readonly ChartSeries[]",
           "required": true,
@@ -2403,8 +2487,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioMarimekkoChart] -->",
-      "propSignatureHash": "sha256:cc28faa6eb28ffed",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:93d6dcd4dc4a047c",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -2548,6 +2632,13 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
+        },
+        {
           "name": "source",
           "type": "string",
           "required": true,
@@ -2608,8 +2699,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioNetworkChart] -->",
-      "propSignatureHash": "sha256:00fc900736a1eb7f",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:82c6e6f9dbb2e921",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -2734,6 +2825,13 @@
           "description": "The value at the outer ring; the centre is 0."
         },
         {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
+        },
+        {
           "name": "series",
           "type": "readonly ChartSeries[]",
           "required": true,
@@ -2776,8 +2874,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioRadarChart] -->",
-      "propSignatureHash": "sha256:0e6674a7cd32d0de",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:d7d1be693b628d3c",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -2903,6 +3001,13 @@
           "description": "The value at the rim."
         },
         {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
+        },
+        {
           "name": "series",
           "type": "readonly ChartSeries[]",
           "required": true,
@@ -2939,7 +3044,7 @@
         },
         {
           "name": "variant",
-          "type": "\"line\" | \"area\" | \"bar\"",
+          "type": "\"bar\" | \"line\" | \"area\"",
           "required": false,
           "description": "`bar` (the default): each row's series side by side in its wedge, growing out from a small hole."
         },
@@ -2951,8 +3056,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioRadialChart] -->",
-      "propSignatureHash": "sha256:384e2cfe148cf592",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:47c9aa3032f7aa10",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -3060,6 +3165,13 @@
           "description": "What it calls what flows out of it."
         },
         {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
+        },
+        {
           "name": "source",
           "type": "string",
           "required": true,
@@ -3132,8 +3244,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioSankeyChart] -->",
-      "propSignatureHash": "sha256:9f1a76f7526751f2",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:0dcb9518d8f027b4",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -3274,6 +3386,13 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
+        },
+        {
           "name": "size",
           "type": "string",
           "required": false,
@@ -3373,8 +3492,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioScatterChart] -->",
-      "propSignatureHash": "sha256:76597598f38e9fa8",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:59548da68ab2ab28",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -3447,7 +3566,7 @@
       ],
       "usageSnippet": "<!-- div[uioSparkline] -->",
       "propSignatureHash": "sha256:4eb1ebd8502cbf78",
-      "lastSyncedAt": "2026-12-10T17:47:37.023Z",
+      "lastSyncedAt": "2026-12-12T21:36:03.769Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -3566,6 +3685,13 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
+        },
+        {
           "name": "parent",
           "type": "string",
           "required": false,
@@ -3638,8 +3764,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioSunburstChart] -->",
-      "propSignatureHash": "sha256:1c1a264b1f6f683b",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:d84ee15e9fc90f36",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -3747,9 +3873,16 @@
         },
         {
           "name": "orientation",
-          "type": "\"vertical\" | \"horizontal\"",
+          "type": "\"horizontal\" | \"vertical\"",
           "required": false,
           "description": "`horizontal` (the default) runs the levels left to right; `vertical` is an org chart."
+        },
+        {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
         },
         {
           "name": "parent",
@@ -3812,8 +3945,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioTreeChart] -->",
-      "propSignatureHash": "sha256:c4faf4724fcf622a",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:f648bf4691d2fdb1",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -3938,6 +4071,13 @@
           "description": "A strip across the top of each parent's area with its name, its tiles below, so groups under the top level read too."
         },
         {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
+        },
+        {
           "name": "parent",
           "type": "string",
           "required": false,
@@ -4010,8 +4150,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioTreemapChart] -->",
-      "propSignatureHash": "sha256:2723ceab272be5d4",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:c47d18aa9365e1bd",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -4131,6 +4271,13 @@
           "description": "The part that collects everything past the seventh, when there are more than eight."
         },
         {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
+        },
+        {
           "name": "shareLabel",
           "type": "string",
           "required": false,
@@ -4191,8 +4338,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioWaffleChart] -->",
-      "propSignatureHash": "sha256:159854ab75d90a1a",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:b64467e2a6726ef6",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -4332,6 +4479,13 @@
           "description": "`vertical` (the default) runs steps across with values up; `horizontal` lists them down the plot, which keeps long step names readable."
         },
         {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
+        },
+        {
           "name": "references",
           "type": "readonly ChartReference[]",
           "required": false,
@@ -4409,8 +4563,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioWaterfallChart] -->",
-      "propSignatureHash": "sha256:21b0eb3c3e52948e",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:6510445bfefb39b0",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -4545,6 +4699,13 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
+        },
+        {
           "name": "references",
           "type": "readonly ChartReference[]",
           "required": false,
@@ -4598,8 +4759,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioAreaChart] -->",
-      "propSignatureHash": "sha256:f6bec94d623ac523",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:654d87238d4a7ea5",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -4702,7 +4863,7 @@
         },
         {
           "name": "layout",
-          "type": "\"stacked\" | \"expanded\" | \"grouped\" | \"diverging\"",
+          "type": "\"grouped\" | \"stacked\" | \"expanded\" | \"diverging\"",
           "required": false,
           "description": "How series share a row: `grouped` (the default) side by side; `stacked` added into one bar; `expanded` stacked to 100%, for shares; `diverging` either side of zero, for answers on a scale, the first half of the series below and the rest above, coloured from the diverging scale."
         },
@@ -4733,6 +4894,13 @@
           "name": "orientation",
           "type": "\"vertical\" | \"horizontal\"",
           "required": false
+        },
+        {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
         },
         {
           "name": "references",
@@ -4795,8 +4963,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioBarChart] -->",
-      "propSignatureHash": "sha256:117d61bc71c0da7f",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:9217e510f9655a99",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -4939,6 +5107,13 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "\"categorical\" | \"brand\"",
+          "required": false,
+          "defaultValue": "categorical",
+          "description": "Which colours the series take."
+        },
+        {
           "name": "points",
           "type": "boolean",
           "required": false,
@@ -5012,8 +5187,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioLineChart] -->",
-      "propSignatureHash": "sha256:0eec5e9265cff9ff",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:266d5953a233daa8",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -6005,7 +6180,7 @@
       ],
       "usageSnippet": "<!-- div[uioDataTable] -->",
       "propSignatureHash": "sha256:67ffead4dc20e498",
-      "lastSyncedAt": "2026-11-12T07:22:07.538Z",
+      "lastSyncedAt": "2026-12-12T21:36:13.553Z",
       "status": "draft",
       "referencedTypes": {
         "VirtualConfig": "{ threshold?: number; overscan?: number }",
@@ -6548,7 +6723,7 @@
         },
         {
           "name": "status",
-          "type": "\"error\" | \"uploading\" | \"done\"",
+          "type": "\"uploading\" | \"done\" | \"error\"",
           "required": false,
           "defaultValue": "done"
         },
@@ -6560,8 +6735,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioAttachment] -->",
-      "propSignatureHash": "sha256:142d322b6f9a3676",
-      "lastSyncedAt": "2026-11-25T22:45:03.731Z",
+      "propSignatureHash": "sha256:4e9d28ce9b96baa2",
+      "lastSyncedAt": "2026-12-12T21:36:03.769Z",
       "status": "draft"
     },
     {
@@ -7047,7 +7222,7 @@
         },
         {
           "name": "orientation",
-          "type": "\"vertical\" | \"horizontal\"",
+          "type": "\"horizontal\" | \"vertical\"",
           "required": false,
           "defaultValue": "horizontal"
         },
@@ -7098,8 +7273,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioCarousel] -->",
-      "propSignatureHash": "sha256:47229cad0781a361",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:15de32c857bdf51e",
+      "lastSyncedAt": "2026-12-12T21:36:03.769Z",
       "status": "draft",
       "referencedTypes": {
         "CarouselSlide": "{ id: string; content?: string | TemplateRef<unknown> }"
@@ -8430,7 +8605,7 @@
         },
         {
           "name": "layout",
-          "type": "\"stacked\" | \"inline\"",
+          "type": "\"inline\" | \"stacked\"",
           "required": false,
           "defaultValue": "inline"
         },
@@ -8442,8 +8617,8 @@
         }
       ],
       "usageSnippet": "<!-- dl[uioDescriptionList] -->",
-      "propSignatureHash": "sha256:992ab9571c501ebd",
-      "lastSyncedAt": "2026-11-26T03:51:46.814Z",
+      "propSignatureHash": "sha256:74bc10e405c78f35",
+      "lastSyncedAt": "2026-12-12T21:36:03.769Z",
       "status": "draft",
       "referencedTypes": {
         "DescriptionListEntry": "{ term: string; details: string }"
@@ -8785,7 +8960,7 @@
       "props": [
         {
           "name": "activationMode",
-          "type": "\"none\" | \"focus\" | \"dblclick\" | \"click\"",
+          "type": "\"focus\" | \"dblclick\" | \"click\" | \"none\"",
           "required": false,
           "defaultValue": "focus"
         },
@@ -8847,7 +9022,7 @@
         },
         {
           "name": "submitMode",
-          "type": "\"none\" | \"both\" | \"blur\" | \"enter\"",
+          "type": "\"blur\" | \"enter\" | \"both\" | \"none\"",
           "required": false,
           "defaultValue": "both"
         },
@@ -8860,8 +9035,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioEditable] -->",
-      "propSignatureHash": "sha256:698b19d14d52d5c0",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:74a6b595791fa8c7",
+      "lastSyncedAt": "2026-12-12T21:36:03.769Z",
       "status": "draft"
     },
     {
@@ -9461,7 +9636,7 @@
       "props": [
         {
           "name": "align",
-          "type": "\"start\" | \"end\" | \"center\"",
+          "type": "\"start\" | \"center\" | \"end\"",
           "required": false,
           "defaultValue": "center"
         },
@@ -9501,7 +9676,7 @@
         },
         {
           "name": "side",
-          "type": "\"left\" | \"right\" | \"top\" | \"bottom\"",
+          "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
           "required": false,
           "defaultValue": "bottom"
         },
@@ -9513,8 +9688,8 @@
         }
       ],
       "usageSnippet": "<!-- uio-hover-card -->",
-      "propSignatureHash": "sha256:4213abf559d50280",
-      "lastSyncedAt": "2026-11-25T21:19:16.621Z",
+      "propSignatureHash": "sha256:a0111cbf8f9f8a7f",
+      "lastSyncedAt": "2026-12-12T21:36:03.769Z",
       "status": "draft"
     },
     {
@@ -9899,14 +10074,14 @@
         },
         {
           "name": "variant",
-          "type": "\"outline\" | \"plain\" | \"muted\"",
+          "type": "\"plain\" | \"outline\" | \"muted\"",
           "required": false,
           "defaultValue": "plain"
         }
       ],
       "usageSnippet": "<!-- div[uioItem] -->",
-      "propSignatureHash": "sha256:c48622077a5728d2",
-      "lastSyncedAt": "2026-11-26T04:49:23.327Z",
+      "propSignatureHash": "sha256:7f26f2048dd03dc2",
+      "lastSyncedAt": "2026-12-12T21:36:03.769Z",
       "status": "draft"
     },
     {
@@ -9942,15 +10117,15 @@
         },
         {
           "name": "variant",
-          "type": "\"outline\" | \"plain\"",
+          "type": "\"plain\" | \"outline\"",
           "required": false,
           "defaultValue": "plain",
           "description": "`plain`, or `outline` to put the whole group in one frame."
         }
       ],
       "usageSnippet": "<!-- div[uioItemGroup] -->",
-      "propSignatureHash": "sha256:e7e8fdc5f63076c1",
-      "lastSyncedAt": "2026-11-26T04:49:23.327Z",
+      "propSignatureHash": "sha256:af304174c696d9da",
+      "lastSyncedAt": "2026-12-12T21:36:03.769Z",
       "status": "draft"
     },
     {
@@ -10089,7 +10264,7 @@
       "props": [
         {
           "name": "align",
-          "type": "\"start\" | \"end\" | \"center\"",
+          "type": "\"start\" | \"center\" | \"end\"",
           "required": false,
           "defaultValue": "center",
           "description": "`center` for events and dates, `start` or `end` for one side's state."
@@ -10123,8 +10298,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioMarker] -->",
-      "propSignatureHash": "sha256:6a6182f84fad0a82",
-      "lastSyncedAt": "2026-12-04T17:24:08.719Z",
+      "propSignatureHash": "sha256:f596b37a55fef883",
+      "lastSyncedAt": "2026-12-12T21:36:03.769Z",
       "status": "draft"
     },
     {
@@ -10166,7 +10341,7 @@
         },
         {
           "name": "orientation",
-          "type": "\"vertical\" | \"horizontal\"",
+          "type": "\"horizontal\" | \"vertical\"",
           "required": false,
           "defaultValue": "horizontal"
         },
@@ -10214,8 +10389,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioMarquee] -->",
-      "propSignatureHash": "sha256:c895e18deb304dc0",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:bc8f4b99a64619a7",
+      "lastSyncedAt": "2026-12-12T21:36:03.769Z",
       "status": "draft",
       "referencedTypes": {
         "MarqueeItem": "{ id: string; content?: string | TemplateRef<unknown> }"
@@ -10233,7 +10408,7 @@
       "props": [
         {
           "name": "align",
-          "type": "\"start\" | \"end\" | \"center\"",
+          "type": "\"start\" | \"center\" | \"end\"",
           "required": false,
           "defaultValue": "start"
         },
@@ -10258,7 +10433,7 @@
         },
         {
           "name": "side",
-          "type": "\"left\" | \"right\" | \"top\" | \"bottom\"",
+          "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
           "required": false,
           "defaultValue": "bottom"
         },
@@ -10270,8 +10445,8 @@
         }
       ],
       "usageSnippet": "<!-- uio-menu -->",
-      "propSignatureHash": "sha256:7d48a6846cf3d70c",
-      "lastSyncedAt": "2026-11-25T21:19:16.621Z",
+      "propSignatureHash": "sha256:0ae9b011267ce4af",
+      "lastSyncedAt": "2026-12-12T21:36:03.769Z",
       "status": "draft"
     },
     {
@@ -10471,14 +10646,14 @@
       "props": [
         {
           "name": "orientation",
-          "type": "\"vertical\" | \"horizontal\"",
+          "type": "\"horizontal\" | \"vertical\"",
           "required": false,
           "defaultValue": "horizontal"
         }
       ],
       "usageSnippet": "<!-- div[uioMenubar] -->",
-      "propSignatureHash": "sha256:6e220e248d668ae7",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:cb8cd33347e618f0",
+      "lastSyncedAt": "2026-12-12T21:36:03.769Z",
       "status": "draft"
     },
     {
@@ -10550,15 +10725,15 @@
         },
         {
           "name": "variant",
-          "type": "\"error\" | \"ghost\" | \"brand\" | \"neutral\" | \"outline\"",
+          "type": "\"neutral\" | \"brand\" | \"outline\" | \"ghost\" | \"error\"",
           "required": false,
           "defaultValue": "neutral",
           "description": "`neutral` for the other party, `brand` for your own, `outline`, `ghost` (unfilled, full width, for an assistant's long replies) or `error` for a message that failed."
         }
       ],
       "usageSnippet": "<!-- div[uioBubble] -->",
-      "propSignatureHash": "sha256:eb4fe4050bc73318",
-      "lastSyncedAt": "2026-12-04T17:02:27.299Z",
+      "propSignatureHash": "sha256:cdf6bfb6d9262595",
+      "lastSyncedAt": "2026-12-12T21:36:03.769Z",
       "status": "draft"
     },
     {
@@ -11645,7 +11820,7 @@
       "props": [
         {
           "name": "align",
-          "type": "\"start\" | \"end\" | \"center\"",
+          "type": "\"start\" | \"center\" | \"end\"",
           "required": false,
           "defaultValue": "center"
         },
@@ -11671,7 +11846,7 @@
         },
         {
           "name": "side",
-          "type": "\"left\" | \"right\" | \"top\" | \"bottom\"",
+          "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
           "required": false,
           "defaultValue": "bottom"
         },
@@ -11683,8 +11858,8 @@
         }
       ],
       "usageSnippet": "<!-- uio-popover -->",
-      "propSignatureHash": "sha256:22fa6062d98c0ef8",
-      "lastSyncedAt": "2026-11-25T21:19:16.621Z",
+      "propSignatureHash": "sha256:0cb9dad3a945e90b",
+      "lastSyncedAt": "2026-12-12T21:36:03.769Z",
       "status": "draft"
     },
     {
@@ -11847,7 +12022,7 @@
         },
         {
           "name": "status",
-          "type": "\"error\" | \"ready\" | \"submitted\" | \"streaming\"",
+          "type": "\"ready\" | \"submitted\" | \"streaming\" | \"error\"",
           "required": false,
           "defaultValue": "ready",
           "description": "Where the conversation is: `ready`, a message `submitted`, a reply `streaming`, or an `error`."
@@ -11875,8 +12050,8 @@
         }
       ],
       "usageSnippet": "<!-- form[uioPromptInput] -->",
-      "propSignatureHash": "sha256:25d9ab554b492a9d",
-      "lastSyncedAt": "2026-12-04T18:16:58.242Z",
+      "propSignatureHash": "sha256:1f254c614ba87473",
+      "lastSyncedAt": "2026-12-12T21:36:03.769Z",
       "status": "draft"
     },
     {
@@ -12959,7 +13134,7 @@
         },
         {
           "name": "sentiment",
-          "type": "\"neutral\" | \"positive\" | \"negative\"",
+          "type": "\"positive\" | \"negative\" | \"neutral\"",
           "required": false,
           "description": "Defaults from `trend`: up is positive, down negative."
         },
@@ -12986,14 +13161,14 @@
         },
         {
           "name": "variant",
-          "type": "\"plain\" | \"card\"",
+          "type": "\"card\" | \"plain\"",
           "required": false,
           "defaultValue": "card"
         }
       ],
       "usageSnippet": "<!-- div[uioStat] -->",
-      "propSignatureHash": "sha256:7dd68b3656eb6008",
-      "lastSyncedAt": "2026-11-26T04:21:31.703Z",
+      "propSignatureHash": "sha256:c140a5f079249e35",
+      "lastSyncedAt": "2026-12-12T21:36:03.769Z",
       "status": "draft"
     },
     {
@@ -13631,7 +13806,7 @@
         },
         {
           "name": "orientation",
-          "type": "\"vertical\" | \"horizontal\"",
+          "type": "\"horizontal\" | \"vertical\"",
           "required": false,
           "defaultValue": "horizontal"
         },
@@ -13644,8 +13819,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioToggleGroup] -->",
-      "propSignatureHash": "sha256:98ef67dd5bdfaeee",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:2e155517cad3da0b",
+      "lastSyncedAt": "2026-12-12T21:36:03.769Z",
       "status": "draft"
     },
     {
@@ -13660,14 +13835,14 @@
       "props": [
         {
           "name": "orientation",
-          "type": "\"vertical\" | \"horizontal\"",
+          "type": "\"horizontal\" | \"vertical\"",
           "required": false,
           "defaultValue": "horizontal"
         }
       ],
       "usageSnippet": "<!-- div[uioToolbar] -->",
-      "propSignatureHash": "sha256:6e220e248d668ae7",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:cb8cd33347e618f0",
+      "lastSyncedAt": "2026-12-12T21:36:03.769Z",
       "status": "draft"
     },
     {
@@ -13697,7 +13872,7 @@
       "props": [
         {
           "name": "align",
-          "type": "\"start\" | \"end\" | \"center\"",
+          "type": "\"start\" | \"center\" | \"end\"",
           "required": false,
           "defaultValue": "center"
         },
@@ -13728,7 +13903,7 @@
         },
         {
           "name": "side",
-          "type": "\"left\" | \"right\" | \"top\" | \"bottom\"",
+          "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
           "required": false,
           "defaultValue": "top"
         },
@@ -13745,8 +13920,8 @@
         }
       ],
       "usageSnippet": "<!-- [uioTooltip] -->",
-      "propSignatureHash": "sha256:3727f3ee88f3291e",
-      "lastSyncedAt": "2026-11-25T21:19:16.621Z",
+      "propSignatureHash": "sha256:084e98d2fec90b95",
+      "lastSyncedAt": "2026-12-12T21:36:03.769Z",
       "status": "draft"
     },
     {
@@ -13900,7 +14075,7 @@
         },
         {
           "name": "status",
-          "type": "\"error\" | \"done\" | \"pending\" | \"running\"",
+          "type": "\"pending\" | \"running\" | \"done\" | \"error\"",
           "required": false,
           "defaultValue": "done",
           "description": "`pending`, `running`, `done` or `error`."
@@ -13919,8 +14094,8 @@
         }
       ],
       "usageSnippet": "<!-- li[uioTraceStep] -->",
-      "propSignatureHash": "sha256:25a5542b4dc2de9d",
-      "lastSyncedAt": "2026-12-04T18:46:24.754Z",
+      "propSignatureHash": "sha256:d8826a159164bdef",
+      "lastSyncedAt": "2026-12-12T21:36:03.769Z",
       "status": "draft"
     },
     {

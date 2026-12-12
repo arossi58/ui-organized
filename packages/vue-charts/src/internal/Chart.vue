@@ -7,6 +7,7 @@ import {
   type ChartModelBuilder,
   type ChartRenderer,
   type ChartTextSize,
+  type ChartPalette,
   type ChartView,
 } from "@ui-organized/charts-core";
 import ChartFrame from "./ChartFrame.vue";
@@ -25,6 +26,7 @@ const props = withDefaults(
     description?: string;
     captionVisible?: boolean;
     textSize?: ChartTextSize;
+    palette?: ChartPalette;
     legendLabel?: string;
     view?: ChartView;
     defaultView?: ChartView;
@@ -40,6 +42,7 @@ const props = withDefaults(
     description: undefined,
     captionVisible: true,
     textSize: undefined,
+    palette: undefined,
     legendLabel: CHART_TEXT.legendLabel,
     view: undefined,
     defaultView: "chart",
@@ -69,7 +72,14 @@ const [view, setView] = useControlled<ChartView>(
   (next) => emit("update:view", next),
 );
 
-const model = computed(() => props.build(props.input, hidden.value));
+// The palette is a frame prop, but a chart that folds its categories to the
+// palette's size (a donut, a waffle) reads it in its model too.
+const model = computed(() =>
+  props.build(
+    props.palette ? { ...props.input, palette: props.palette } : props.input,
+    hidden.value,
+  ),
+);
 
 function toggle(key: string) {
   const next = model.value.nextHidden(key);
@@ -87,6 +97,7 @@ function toggle(key: string) {
     :caption-visible="props.captionVisible"
     :height="model.height"
     :text-size="props.textSize"
+    :palette="props.palette"
     :legend-label="props.legendLabel"
     :view="view"
     :table-toggle="props.tableToggle"

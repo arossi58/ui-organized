@@ -24,6 +24,7 @@ export type {
   ChartCandlestickKind,
   ChartFrameKind,
   ChartTextSize,
+  ChartPalette,
   ChartHistogramBins,
   ChartHistogramVariant,
   ChartScatterVariant,
@@ -49,11 +50,13 @@ export type {
 } from "./types.js";
 
 export {
+  BRAND_SLOTS,
   CHART_SLOTS,
   DONUT_SLOTS,
   OTHER_LABEL,
   chartColorVar,
   donutCategories,
+  paletteSlots,
   resolveSeries,
   toggleHidden,
   toNumber,

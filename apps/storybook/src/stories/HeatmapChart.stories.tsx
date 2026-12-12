@@ -1,7 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { HeatmapChart } from "@ui-organized/react-charts";
-import { REGION_CHANGE, SIGNED_PERCENT, TEXT_SIZE_ARG, WEEK_SESSIONS } from "../chartData";
+import {
+  PALETTE_ARG,
+  REGION_CHANGE,
+  SIGNED_PERCENT,
+  TEXT_SIZE_ARG,
+  WEEK_SESSIONS,
+} from "../chartData";
 
 const meta: Meta<typeof HeatmapChart> = {
   title: "Components/Charts/Heatmap Chart",
@@ -15,7 +21,7 @@ const meta: Meta<typeof HeatmapChart> = {
       },
     },
   },
-  argTypes: { textSize: TEXT_SIZE_ARG },
+  argTypes: { textSize: TEXT_SIZE_ARG, palette: PALETTE_ARG },
 };
 
 export default meta;
@@ -81,6 +87,27 @@ export const Diverging: Story = {
         colorScale="diverging"
         valueLabels
         valueFormat={SIGNED_PERCENT}
+        locale="en-US"
+      />
+    </Card>
+  ),
+};
+
+/** `palette="brand"`: the sequential scale in the brand's hue. */
+export const BrandPalette: Story = {
+  render: ({ textSize }) => (
+    <Card padding="md" style={{ maxWidth: 720 }}>
+      <HeatmapChart
+        textSize={textSize}
+        palette="brand"
+        label="Sessions by day and time"
+        description="A typical week, in two-hour slots"
+        data={WEEK_SESSIONS}
+        x="slot"
+        y="day"
+        yLabel="Day"
+        value="sessions"
+        valueLabel="Sessions"
         locale="en-US"
       />
     </Card>

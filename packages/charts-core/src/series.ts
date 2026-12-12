@@ -1,7 +1,21 @@
-import type { ChartColor, ChartDatum, ChartSeries, ChartSeriesBand } from "./types.js";
+import type {
+  ChartColor,
+  ChartDatum,
+  ChartPalette,
+  ChartSeries,
+  ChartSeriesBand,
+} from "./types.js";
 
 /** How many categorical slots the palette has. A fifteenth series folds into "other". */
 export const CHART_SLOTS = 14;
+
+/** How many shades the brand palette has. A fifth series takes the "other" grey. */
+export const BRAND_SLOTS = 4;
+
+/** How many colours `palette` has before a series takes the "other" grey. */
+export function paletteSlots(palette: ChartPalette | undefined): number {
+  return palette === "brand" ? BRAND_SLOTS : CHART_SLOTS;
+}
 
 /**
  * How many slices a donut keeps before the smallest fold into Other. Fewer than
@@ -109,9 +123,11 @@ export const OTHER_LABEL = "Other";
  * A donut's categories, folded to the palette.
  *
  * Each row is one category. Up to `DONUT_SLOTS` (eight) keep their own slot, in
- * data order. Past that, the smallest are summed into one "Other" slice in the
- * "other" grey, so the donut never cycles a colour or invents a hue. The order a reader sees is
- * the data's own: sort the data first if size order is what you want.
+ * data order, or as many as the palette has (`slots`) when that is fewer: four
+ * in the brand palette. Past that, the smallest are summed into one "Other"
+ * slice in the "other" grey, so the donut never cycles a colour or invents a
+ * hue. The order a reader sees is the data's own: sort the data first if size
+ * order is what you want.
  */
 export interface DonutCategory {
   key: string;
@@ -128,16 +144,18 @@ export function donutCategories(
   value: string,
   hidden: readonly string[] = [],
   otherLabel = OTHER_LABEL,
+  slots = CHART_SLOTS,
 ): DonutCategory[] {
   const rows = data.map((row) => ({
     key: String(row[index]),
     label: String(row[index]),
     value: toNumber(row[value]) ?? 0,
   }));
-  const keep = rows.length > DONUT_SLOTS ? DONUT_SLOTS - 1 : DONUT_SLOTS;
+  const limit = Math.min(DONUT_SLOTS, slots);
+  const keep = rows.length > limit ? limit - 1 : limit;
   let kept = rows;
   let folded = 0;
-  if (rows.length > DONUT_SLOTS) {
+  if (rows.length > limit) {
     const bySize = [...rows].sort((a, b) => b.value - a.value);
     const keepKeys = new Set(bySize.slice(0, keep).map((r) => r.key));
     kept = rows.filter((r) => keepKeys.has(r.key));
@@ -147,7 +165,7 @@ export function donutCategories(
     const color = (i + 1) as ChartColor;
     return { ...r, color, colorVar: chartColorVar(color), hidden: hidden.includes(r.key) };
   });
-  if (rows.length > DONUT_SLOTS) {
+  if (rows.length > limit) {
     out.push({
       key: "__other",
       label: otherLabel,

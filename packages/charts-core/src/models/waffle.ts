@@ -34,6 +34,7 @@ export function waffleChartModel(
     hidden,
     total: input.total,
     otherLabel,
+    palette: input.palette,
     height: input.height,
     valueFormat,
     locale,
