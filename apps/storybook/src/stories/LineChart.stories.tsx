@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useMemo, useState } from "react";
 import { Button, Card } from "@ui-organized/react";
-import { LineChart } from "@ui-organized/react-charts";
+import { LineChart, type LineChartProps } from "@ui-organized/react-charts";
 import {
   DAILY,
   FORECAST,
@@ -65,9 +65,10 @@ export const Inspect: Story = {
 };
 
 export const Default: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <LineChart
+        textSize={textSize}
         label="Revenue by month"
         description="2026, in US dollars"
         data={REVENUE}
@@ -83,9 +84,10 @@ export const Default: Story = {
 
 /** One series needs no legend: the label already names it. Dates on the index get a time axis. */
 export const SingleSeries: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <LineChart
+        textSize={textSize}
         label="Daily visits"
         description="November 2026"
         data={DAILY}
@@ -101,9 +103,10 @@ export const SingleSeries: Story = {
 
 /** A target line and a band to read the data against, each named on the plot and listed under the table. */
 export const References: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <LineChart
+        textSize={textSize}
         label="Subscription revenue by month"
         description="2026, in US dollars"
         data={REVENUE}
@@ -123,9 +126,10 @@ export const References: Story = {
 
 /** A hidden series leaves the legend struck through; the others keep their colours. */
 export const HiddenSeries: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <LineChart
+        textSize={textSize}
         label="Revenue by month"
         data={REVENUE}
         index="month"
@@ -140,9 +144,10 @@ export const HiddenSeries: Story = {
 
 /** The same data as a table, in the plot's place. It is always in the page for screen readers. */
 export const TableView: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <LineChart
+        textSize={textSize}
         label="Revenue by month"
         data={REVENUE.slice(0, 6)}
         index="month"
@@ -158,9 +163,10 @@ export const TableView: Story = {
 
 /** Reloading keeps the chart already drawn, dimmed, so nothing jumps while new data arrives. */
 export const Loading: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <LineChart
+        textSize={textSize}
         label="Revenue by month"
         data={REVENUE}
         index="month"
@@ -173,26 +179,29 @@ export const Loading: Story = {
 
 /** A first load, with nothing to draw yet, shows a skeleton at the plot's height. */
 export const FirstLoad: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <LineChart label="Revenue by month" data={[]} index="month" series={REVENUE_SERIES} loading />
+    textSize={textSize}
     </Card>
   ),
 };
 
 export const Empty: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <LineChart label="Revenue by month" data={[]} index="month" series={REVENUE_SERIES} />
+    textSize={textSize}
     </Card>
   ),
 };
 
 /** Two columns, each region's first and last value joined: a slope chart, where the angle is the change. */
 export const Slope: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 480 }}>
       <LineChart
+        textSize={textSize}
         label="Revenue by region, Q3 to Q4"
         description="Millions of US dollars"
         data={SLOPE}
@@ -209,9 +218,10 @@ export const Slope: Story = {
 
 /** Ranks over time, first place at the top: a bump chart, which shows who overtook whom. */
 export const Bump: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <LineChart
+        textSize={textSize}
         label="Templates ranked by installs"
         description="First half of 2026"
         data={RANKS}
@@ -231,9 +241,10 @@ export const Bump: Story = {
 
 /** A forecast with its range: the band is the interval the forecast expects to fall in, widening as it looks further ahead. */
 export const Uncertainty: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <LineChart
+        textSize={textSize}
         label="Subscription revenue and forecast"
         description="2026, in US dollars"
         data={FORECAST}
@@ -251,7 +262,7 @@ export const Uncertainty: Story = {
 /** The span a live line keeps: its last 30 rows. */
 const LIVE_SPAN = 30;
 
-function LiveLine() {
+function LiveLine({ textSize }: Pick<LineChartProps, "textSize">) {
   // Seconds of data so far; the chart draws the last 30 of them.
   const [seconds, setSeconds] = useState(LIVE_SPAN);
   // Paused until asked: a chart that updates on its own needs a way to stop it.
@@ -271,6 +282,7 @@ function LiveLine() {
   return (
     <Card padding="md" style={{ maxWidth: 720, display: "grid", gap: 12, justifyItems: "start" }}>
       <LineChart
+        textSize={textSize}
         label="Requests per second"
         description="The last 30 seconds"
         data={data}
@@ -300,5 +312,5 @@ function LiveLine() {
  * starts paused, and the button pauses it again.
  */
 export const Live: Story = {
-  render: () => <LiveLine />,
+  render: ({ textSize }) => <LiveLine textSize={textSize} />,
 };

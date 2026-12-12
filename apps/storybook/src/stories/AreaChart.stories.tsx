@@ -54,9 +54,10 @@ export const Inspect: Story = {
 };
 
 export const Default: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <AreaChart
+        textSize={textSize}
         label="Daily visits"
         description="November 2026"
         data={DAILY}
@@ -70,9 +71,10 @@ export const Default: Story = {
 };
 
 export const TwoSeries: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <AreaChart
+        textSize={textSize}
         label="Revenue by month"
         data={REVENUE}
         index="month"
@@ -86,9 +88,10 @@ export const TwoSeries: Story = {
 
 /** Stacked areas are solid bands, one on another, so the top edge is the total. */
 export const Stacked: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <AreaChart
+        textSize={textSize}
         label="Visits by source"
         data={TRAFFIC}
         index="month"
@@ -102,9 +105,10 @@ export const Stacked: Story = {
 
 /** Expanded areas stack each month to 100%, for how the mix changes. */
 export const Expanded: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <AreaChart
+        textSize={textSize}
         label="Share of visits by source"
         data={TRAFFIC}
         index="month"
@@ -118,9 +122,10 @@ export const Expanded: Story = {
 
 /** A stream graph: stacked bands around a moving centre line, with no value axis; the readout has the numbers. */
 export const Stream: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <AreaChart
+        textSize={textSize}
         label="Visits by source"
         data={TRAFFIC}
         index="month"

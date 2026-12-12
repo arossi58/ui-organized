@@ -44,9 +44,10 @@ export const Inspect: Story = {
 
 /** An income statement: revenue, then each cost against it, with the gross and operating profit standing on 0 as subtotals. */
 export const Default: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <WaterfallChart
+        textSize={textSize}
         label="Operating profit"
         description="Last quarter, thousands of US dollars"
         data={INCOME}
@@ -63,9 +64,10 @@ export const Default: Story = {
 
 /** `orientation="horizontal"`: steps listed down the plot. The opening balance is a total with a value of its own, which the changes start from; the line marks the balance the business keeps in hand. */
 export const Horizontal: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <WaterfallChart
+        textSize={textSize}
         label="Cash in March"
         description="Thousands of US dollars"
         data={CASH}

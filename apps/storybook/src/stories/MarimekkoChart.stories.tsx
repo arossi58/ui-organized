@@ -47,9 +47,10 @@ export const Inspect: Story = {
 
 /** A year's revenue: each channel as wide as its share, each line as tall as its share of the channel. */
 export const Marimekko: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <MarimekkoChart
+        textSize={textSize}
         label="Revenue by channel"
         description="This year, by product line"
         data={CHANNEL_REVENUE}
