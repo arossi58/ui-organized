@@ -1,5 +1,5 @@
 import type { UsageGuide } from "../types.js";
-import { CHART_ACCESSIBILITY, CHART_TEXT_SIZE } from "./line-chart.js";
+import { CHART_ACCESSIBILITY } from "./line-chart.js";
 
 const [NAMED, LEGEND, KEYBOARD] = CHART_ACCESSIBILITY;
 
@@ -49,7 +49,6 @@ export const ganttChartUsage: UsageGuide = {
     LEGEND!,
     KEYBOARD!,
     "Colour never carries meaning alone: every task is named on its row, and the readout and the table give its group, its start, its end and how long it lasts.",
-    CHART_TEXT_SIZE,
   ],
   content: [
     'Name tasks with short nouns readers know, such as "Design review", so they fit beside their rows.',
