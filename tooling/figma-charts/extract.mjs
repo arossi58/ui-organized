@@ -105,13 +105,16 @@ for (const component of COMPONENTS) {
   );
   const out = { ...component, props: [...(component.props ?? []), "textSize"], variants: [] };
   await mkdir(join(OUT, component.slug), { recursive: true });
-  for (const [storyName, storyVariant] of Object.entries(component.stories)) {
+  const rows =
+    component.variants ??
+    Object.entries(component.stories).map(([story, variant]) => ({ story, variant }));
+  for (const { story: storyName, args: storyArgs, variant: storyVariant } of rows) {
     const entry = entries.find((e) => e.name === storyName);
     if (!entry) throw new Error(`${component.title}: no story "${storyName}"`);
     for (const textSize of TEXT_SIZES) {
       const variant = { ...storyVariant, textSize };
       await page.goto(
-        `${ORIGIN}/iframe.html?id=${entry.id}&viewMode=story&globals=theme:light&args=textSize:${textSize}`,
+        `${ORIGIN}/iframe.html?id=${entry.id}&viewMode=story&globals=theme:light&args=${[`textSize:${textSize}`, storyArgs].filter(Boolean).join(";")}`,
       );
       await page.waitForSelector("figure.chart .chart__plot svg", { timeout: 20_000 });
       // A story whose meta has no textSize control would ignore the URL arg.
@@ -143,6 +146,10 @@ for (const component of COMPONENTS) {
         const keyColor = (el) => el?.style.getPropertyValue("--chart-key-color").trim() || null;
         const plot = figure.querySelector(".chart__plot");
         const svg = window.__chartExport.serializeChartSvg(figure, { tokens: true });
+        // A donut's centre: Unovis' central label (the value) and sub-label.
+        const [centerValue, centerLabel] = [
+          ...plot.querySelectorAll("svg text[class*='central-label']"),
+        ].map((t) => t.textContent.trim());
         const scale = figure.querySelector(".chart__scale");
         return {
           kind: [...figure.classList].find((c) => c.startsWith("chart--"))?.slice(7),
@@ -172,6 +179,7 @@ for (const component of COMPONENTS) {
           keyboard: Boolean(figure.querySelector(".chart__focus")),
           rows: figure.querySelectorAll(".chart__table tbody tr").length,
           plot: box(plot),
+          center: centerValue || centerLabel ? { value: centerValue, label: centerLabel } : null,
           svg,
         };
       });
@@ -211,7 +219,7 @@ for (const component of COMPONENTS) {
         await page.keyboard.press("Escape");
       }
 
-      const file = `${kebab(storyName)}--${textSize}.svg`;
+      const file = `${kebab([storyName, storyArgs].filter(Boolean).join(" "))}--${textSize}.svg`;
       await writeFile(join(OUT, component.slug, file), part.svg);
       const { svg, ...rest } = part;
       const viewBox = svg

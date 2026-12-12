@@ -15,8 +15,22 @@
 // comes styled from the SVG, and the legend, scale legend and Table toggle are
 // set here to that size's styles. The caption and the readout keep theirs.
 // The variants form a grid, a row per story and a column per size, md first.
+//
+// The caption is an instance of the shared _Chart/Caption, exposed on the set,
+// so each variant keeps its own label and description and a designer edits
+// them from the chart's properties. (A text property on the set would give
+// every variant the default variant's caption.) A donut's centre value and
+// label are the set's text properties: every variant shows the same ones.
+// Anything else in the section (the shared _Chart parts on the Line Chart
+// page) stays where it is, and the set goes below it.
 
-const PARTS = { legend: "2686:14", tooltip: "2686:37", scale: "2901:195", sectionRef: "2690:2" };
+const PARTS = {
+  legend: "2686:14",
+  tooltip: "2686:37",
+  scale: "2901:195",
+  caption: "2923:422",
+  sectionRef: "2690:2",
+};
 const DOC_FILL = "VariableID:335:1215";
 const SET_STROKE = { type: "SOLID", color: { r: 0x8a / 255, g: 0x38 / 255, b: 0xf5 / 255 } };
 const WIDTH = 560;
@@ -110,9 +124,10 @@ const autoFrame = (name, mode, gap = 0) => {
 const legendSet = await figma.getNodeByIdAsync(PARTS.legend);
 const tooltipSet = await figma.getNodeByIdAsync(PARTS.tooltip);
 const scaleSet = await figma.getNodeByIdAsync(PARTS.scale);
+const captionMain = await figma.getNodeByIdAsync(PARTS.caption);
 const propKey = (set, prefix) =>
   Object.keys(set.componentPropertyDefinitions).find((k) => k.startsWith(`${prefix}#`));
-for (const set of [legendSet, tooltipSet, scaleSet]) {
+for (const set of [legendSet, tooltipSet, scaleSet, captionMain]) {
   for (const t of set.findAll((n) => n.type === "TEXT")) await figma.loadFontAsync(t.fontName);
 }
 
@@ -279,9 +294,11 @@ for (const old of section.children.filter(
 
 // One component per variant.
 const comps = [];
+const captions = [];
 const toBind = {
+  centerValue: [],
+  centerLabel: [],
   captionVisible: [],
-  description: [],
   legend: [],
   tableToggle: [],
   tooltip: [],
@@ -304,17 +321,16 @@ for (const v of DATA.variants) {
   c.fills = [];
   c.clipsContent = false;
 
-  const caption = autoFrame("caption", "VERTICAL", 2);
+  const caption = captionMain.createInstance();
   c.appendChild(caption);
+  caption.name = "caption";
   caption.layoutSizingHorizontal = "FILL";
-  caption.appendChild(
-    text("label", v.label ?? DATA.name, "strong/body-medium", "--color-content-primary"),
-  );
-  if (v.description) {
-    const d = text("description", v.description, "default/body-small", "--color-content-secondary");
-    caption.appendChild(d);
-    toBind.description.push(d);
-  }
+  caption.setProperties({
+    [propKey(captionMain, "label")]: v.label ?? DATA.name,
+    [propKey(captionMain, "description")]: !!v.description,
+    ...(v.description && { [propKey(captionMain, "description-text")]: v.description }),
+  });
+  captions.push(caption);
   toBind.captionVisible.push(caption);
 
   if (v.legend.length || v.scale || v.tableToggle) {
@@ -390,6 +406,14 @@ for (const v of DATA.variants) {
   svgFrame.y = v.viewBox?.[1] ?? 0;
   const grid = await bindMarks(svgFrame);
   if (grid) toBind.grid.push(grid);
+  if (v.center) {
+    const texts = svgFrame.findAll((n) => n.type === "TEXT");
+    const at = (chars) => chars && texts.find((t) => t.characters.trim() === chars);
+    const value = at(v.center.value);
+    const centerLabel = at(v.center.label);
+    if (value) toBind.centerValue.push(value);
+    if (centerLabel) toBind.centerLabel.push(centerLabel);
+  }
 
   if (v.readout) {
     const r = v.readout;
@@ -456,23 +480,34 @@ if (comps.length > 1) {
 }
 node.name = DATA.name;
 node.description = DATA.description;
+// Below anything else the section holds, 48 px clear.
+const others = section.children.filter((n) => n !== node);
 node.x = 100;
-node.y = 100;
+node.y = others.length ? Math.max(...others.map((n) => n.y + n.height)) + 48 : 100;
 
-// Boolean properties, as C1's charts have them.
+// The caption's own properties (label, description, description-text) show on
+// the chart through its exposed instance.
+for (const caption of captions) caption.isExposedInstance = true;
+
+// Boolean properties, as C1's charts have them, and a donut's centre text. A
+// text property's default is the default variant's text, which every variant
+// then shows.
+const first = DATA.variants[0];
 const PROPS = [
-  ["captionVisible", true],
-  ["description", true],
-  ["legend", true],
-  ["tableToggle", true],
-  ["tooltip", false],
-  ["grid", true],
+  ["captionVisible", "BOOLEAN", true, "captionVisible"],
+  ["legend", "BOOLEAN", true, "legend"],
+  ["tableToggle", "BOOLEAN", true, "tableToggle"],
+  ["tooltip", "BOOLEAN", false, "tooltip"],
+  ["grid", "BOOLEAN", true, "grid"],
+  ["centerLabel", "TEXT", first.center?.label ?? "", "centerLabel"],
+  ["centerValue", "TEXT", first.center?.value ?? "", "centerValue"],
 ];
-for (const [prop, def] of PROPS) {
-  if (!toBind[prop].length) continue;
-  const key = node.addComponentProperty(prop, "BOOLEAN", def);
-  for (const n of toBind[prop])
-    n.componentPropertyReferences = { ...n.componentPropertyReferences, visible: key };
+for (const [prop, type, def, nodes] of PROPS) {
+  if (!toBind[nodes].length || (type === "TEXT" && !def)) continue;
+  const key = node.addComponentProperty(prop, type, def);
+  const field = type === "TEXT" ? "characters" : "visible";
+  for (const n of toBind[nodes])
+    n.componentPropertyReferences = { ...n.componentPropertyReferences, [field]: key };
 }
 
 // The docs link, 21 px below the set.
@@ -489,7 +524,10 @@ doc.textDecoration = "UNDERLINE";
 doc.hyperlink = { type: "URL", value: `https://uiorganized.com/docs/${DATA.slug}` };
 doc.x = 100;
 doc.y = node.y + node.height + 21;
-section.resizeWithoutConstraints(node.x + node.width + 100, node.y + node.height + 100);
+section.resizeWithoutConstraints(
+  Math.max(...section.children.map((n) => n.x + n.width)) + 100,
+  Math.max(...section.children.map((n) => n.y + n.height)) + 100,
+);
 
 report.node = node.id;
 report.section = section.id;

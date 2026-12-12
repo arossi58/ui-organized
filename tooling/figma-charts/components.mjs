@@ -2,7 +2,10 @@
  * The chart components to build in Figma, and the stories each variant is
  * drawn from. A component's `props` are its Figma variant properties, named
  * after the code prop where one prop makes the difference; `stories` maps a
- * story's name to that variant's values. extract.mjs adds `textSize` to every
+ * story's name to that variant's values. Where a variant needs a story drawn
+ * with other args (a curve the stories don't show), `variants` lists
+ * `{ story, args, variant }` rows instead, `args` in Storybook's URL form
+ * (`curve:linear;layout:stacked`). extract.mjs adds `textSize` to every
  * component's props and draws each story at sm, md and lg, so every chart is a
  * set, even one drawn from a single story.
  *
@@ -10,6 +13,90 @@
  * docs page's lede; `slug` is the docs page, `https://uiorganized.com/docs/<slug>`.
  */
 export const COMPONENTS = [
+  {
+    name: "LineChart",
+    title: "Components/Charts/Line Chart",
+    slug: "line-chart",
+    description: "Lines that show how values change over time.",
+    props: ["type", "curve"],
+    variants: [
+      { story: "Inspect", args: "curve:monotone", variant: { type: "line", curve: "monotone" } },
+      { story: "Inspect", args: "curve:linear", variant: { type: "line", curve: "linear" } },
+      { story: "Inspect", args: "curve:step", variant: { type: "line", curve: "step" } },
+      { story: "Slope", variant: { type: "slope", curve: "linear" } },
+      { story: "Bump", variant: { type: "bump", curve: "monotone" } },
+      { story: "Uncertainty", variant: { type: "uncertainty", curve: "monotone" } },
+    ],
+  },
+  {
+    name: "AreaChart",
+    title: "Components/Charts/Area Chart",
+    slug: "area-chart",
+    description: "A line chart with a shaded area under each line, for volumes over time.",
+    props: ["layout", "curve"],
+    variants: [
+      {
+        story: "Inspect",
+        args: "curve:monotone",
+        variant: { layout: "overlap", curve: "monotone" },
+      },
+      { story: "Inspect", args: "curve:linear", variant: { layout: "overlap", curve: "linear" } },
+      { story: "Inspect", args: "curve:step", variant: { layout: "overlap", curve: "step" } },
+      { story: "Stacked", variant: { layout: "stacked", curve: "monotone" } },
+      { story: "Expanded", variant: { layout: "expanded", curve: "monotone" } },
+      { story: "Stream", variant: { layout: "stream", curve: "monotone" } },
+    ],
+  },
+  {
+    name: "BarChart",
+    title: "Components/Charts/Bar Chart",
+    slug: "bar-chart",
+    description: "Bars that compare amounts across categories or periods.",
+    props: ["layout", "orientation", "valueLabels"],
+    variants: [
+      {
+        story: "Grouped",
+        variant: { layout: "grouped", orientation: "vertical", valueLabels: "false" },
+      },
+      {
+        story: "Stacked",
+        variant: { layout: "stacked", orientation: "vertical", valueLabels: "false" },
+      },
+      {
+        story: "Horizontal",
+        variant: { layout: "grouped", orientation: "horizontal", valueLabels: "false" },
+      },
+      {
+        story: "Inspect",
+        args: "layout:stacked;orientation:horizontal",
+        variant: { layout: "stacked", orientation: "horizontal", valueLabels: "false" },
+      },
+      {
+        story: "Expanded",
+        variant: { layout: "expanded", orientation: "vertical", valueLabels: "false" },
+      },
+      {
+        story: "Diverging",
+        variant: { layout: "diverging", orientation: "horizontal", valueLabels: "false" },
+      },
+      {
+        story: "Value Labels",
+        variant: { layout: "grouped", orientation: "vertical", valueLabels: "true" },
+      },
+    ],
+  },
+  {
+    name: "DonutChart",
+    title: "Components/Charts/Donut Chart",
+    slug: "donut-chart",
+    description: "Parts of one whole, shown as slices of a ring.",
+    props: ["shape", "angle"],
+    variants: [
+      { story: "Default", variant: { shape: "donut", angle: "full" } },
+      { story: "Pie", variant: { shape: "pie", angle: "full" } },
+      { story: "Half Donut", variant: { shape: "donut", angle: "half" } },
+    ],
+  },
   {
     name: "ScatterChart",
     title: "Components/Charts/Scatter Chart",

@@ -36,6 +36,7 @@ const data = {
       high: v.scale.high,
     },
     tableToggle: v.tableToggle,
+    center: v.center ?? null,
     plot: round(v.plot),
     viewBox: v.viewBox,
     readout: v.readout && {
