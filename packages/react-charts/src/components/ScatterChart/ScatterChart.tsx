@@ -7,6 +7,7 @@ import type { ScatterChartProps } from "./ScatterChart.types.js";
  * a correlation, a cluster or an outlier; use a LineChart for one measure over
  * time. `size` makes it a bubble chart, a third measure as each point's area,
  * and `group` colours points by a category. The pointer reads the nearest point.
+ * `variant="hexbin"` counts many points into hexagons coloured by their count.
  */
 export function ScatterChart({
   data,
@@ -25,6 +26,9 @@ export function ScatterChart({
   xDomain,
   yDomain,
   grid,
+  variant,
+  hexbinColumns,
+  countLabel,
   legend = "auto",
   valueFormat,
   locale,
@@ -55,6 +59,9 @@ export function ScatterChart({
         xDomain,
         yDomain,
         grid,
+        variant,
+        hexbinColumns,
+        countLabel,
         legend,
         valueFormat,
         locale,

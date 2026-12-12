@@ -21,6 +21,9 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  * - A scatter reads the nearest point to the pointer, not only the one under
  *   it, steps through its points and sets back other groups; a bubble's area
  *   follows its size, and the largest are drawn first.
+ * - A hexbin scatter reads the hexagon under the pointer and rings it, steps
+ *   through the hexagons in the table's order, parts them by the surface's
+ *   2px, and keys their counts on the scale legend.
  * - A dot chart reads the row nearest the pointer and sets back the others; a
  *   lollipop's stems start on the axis line, and a dumbbell's bar runs from a
  *   row's least value to its most.
@@ -1630,5 +1633,93 @@ storyTest(
     await expect(live).toHaveText("$10. Web: 4.8%, Shop: 0.7%");
     await page.keyboard.press("End");
     await expect(live).toHaveText("$220. Web: 100%, Shop: 100%");
+  },
+);
+
+const HEXAGONS = ".chart__plot .chart__hexagon";
+
+storyTest(
+  "components-charts-scatter-chart--hexbin",
+  "reads the hexagon under the pointer and rings it, the rest left as they are",
+  async (page) => {
+    const count = await page.locator(HEXAGONS).count();
+    expect(count).toBeGreaterThan(20);
+    await expect(page.locator(".chart__table tbody tr")).toHaveCount(count);
+    // The darkest hexagon: the most deliveries.
+    const darkest = await page
+      .locator(HEXAGONS)
+      .evaluateAll((paths) =>
+        paths.findIndex((p) => (p.getAttribute("fill") ?? "").includes("--color-chart-seq-7")),
+      );
+    expect(darkest).toBeGreaterThanOrEqual(0);
+    const box = (await page.locator(HEXAGONS).nth(darkest).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Distance (km)");
+    await expect(readout).toContainText("Deliveries");
+    const active = page.locator(`${HEXAGONS}.chart__mark--active`);
+    await expect(active).toHaveCount(1);
+    // Ringed in the text colour; every other hexagon keeps its surface gap.
+    const strokes = await page
+      .locator(HEXAGONS)
+      .evaluateAll((paths) =>
+        paths.map((p) => [p.classList.contains("chart__mark--active"), getComputedStyle(p).stroke]),
+      );
+    const others = new Set(strokes.filter(([on]) => !on).map(([, stroke]) => stroke));
+    expect(others.size).toBe(1);
+    const ring = strokes.find(([on]) => on)![1];
+    expect(others.has(ring)).toBe(false);
+    // Onto the axis, inside the plot but over no hexagon: nothing to read.
+    const plotBox = (await plot(page).boundingBox())!;
+    await page.mouse.move(plotBox.x + 4, plotBox.y + plotBox.height - 4);
+    await expect(readout).toBeHidden();
+    await expect(active).toHaveCount(0);
+  },
+);
+
+storyTest(
+  "components-charts-scatter-chart--hexbin",
+  "steps through the hexagons in the table's order, with each one's extent and count",
+  async (page) => {
+    await expect(page.locator(HEXAGONS).first()).toBeVisible();
+    const rows = await page
+      .locator(".chart__table tbody tr")
+      .evaluateAll((trs) => trs.map((tr) => [...tr.children].map((c) => c.textContent)));
+    const said = ([x, y, n]: (string | null)[]) =>
+      `Distance (km): ${x}, Time (minutes): ${y}. Deliveries: ${n}`;
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText(said(rows[0]!));
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText(said(rows[1]!));
+    await page.keyboard.press("End");
+    await expect(live).toHaveText(said(rows.at(-1)!));
+    // Every delivery is in one hexagon.
+    expect(rows.reduce((n, row) => n + Number(row[2]), 0)).toBe(1600);
+  },
+);
+
+storyTest(
+  "components-charts-scatter-chart--hexbin",
+  "keys the counts on the scale legend, from the fewest a hexagon holds to the most",
+  async (page) => {
+    await expect(page.locator(HEXAGONS).first()).toBeVisible();
+    await expect(page.locator(".chart__legend-item")).toHaveCount(0);
+    const scale = page.locator(".chart__scale");
+    await expect(scale.locator(".chart__scale-label")).toHaveText("Deliveries");
+    await expect(scale.locator(".chart__scale-step")).toHaveCount(7);
+    const counts = await page
+      .locator(".chart__table tbody tr td:last-child")
+      .evaluateAll((tds) => tds.map((td) => Number(td.textContent)));
+    await expect(scale.locator(".chart__scale-low")).toHaveText(`${Math.min(...counts)}`);
+    await expect(scale.locator(".chart__scale-high")).toHaveText(`${Math.max(...counts)}`);
+    // Parted by the surface's 2px.
+    const width = await page
+      .locator(HEXAGONS)
+      .first()
+      .evaluate((p) => getComputedStyle(p).strokeWidth);
+    expect(width).toBe("2px");
   },
 );

@@ -29,6 +29,7 @@ export type {
   ChartHistogramVariant,
   ChartIndexFormat,
   ChartReference,
+  ChartScatterVariant,
   ChartSeries,
   ChartSeriesBand,
   ChartValueFormat,

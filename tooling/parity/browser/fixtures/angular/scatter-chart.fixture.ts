@@ -49,6 +49,9 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [xDomain]="p['xDomain']"
       [yDomain]="p['yDomain']"
       [grid]="p['grid']"
+      [variant]="p['variant']"
+      [hexbinColumns]="p['hexbinColumns']"
+      [countLabel]="p['countLabel']"
     ></figure>
   `,
 })

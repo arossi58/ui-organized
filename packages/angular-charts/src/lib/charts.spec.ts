@@ -274,3 +274,63 @@ describe("angular charts", () => {
     expect(bar.getAttribute("data-view")).toBe("table");
   });
 });
+
+/**
+ * A hexbin scatter, on a host of its own: the first chart here with a scale
+ * legend, so its markup is checked with it.
+ */
+@Component({
+  standalone: true,
+  imports: [UioScatterChart],
+  template: `
+    <figure
+      uioScatterChart
+      id="hexbin"
+      label="Points"
+      [data]="points"
+      x="x"
+      y="y"
+      group="group"
+      variant="hexbin"
+      [hexbinColumns]="4"
+      countLabel="Points"
+      locale="en-US"
+    ></figure>
+  `,
+})
+class HexbinHost {
+  points = Array.from({ length: 60 }, (_, i) => ({
+    x: (i * 37) % 100,
+    y: ((i * 53) % 61) + (i % 7),
+    group: i % 2 ? "A" : "B",
+  }));
+}
+
+describe("angular hexbin scatter", () => {
+  it("counts points into hexagons, and keys their scale where the legend goes", async () => {
+    TestBed.configureTestingModule({
+      imports: [HexbinHost],
+      providers: [provideZonelessChangeDetection()],
+    });
+    const fixture = TestBed.createComponent(HexbinHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((r) => setTimeout(r, 50));
+    const root = fixture.nativeElement as HTMLElement;
+    const hexagons = root.querySelectorAll(".chart__hexagon");
+    const rows = root.querySelectorAll(".chart__table tbody tr");
+    expect(hexagons.length).toBeGreaterThan(3);
+    expect(rows).toHaveLength(hexagons.length);
+    expect(root.querySelectorAll(".chart__legend-item")).toHaveLength(0);
+    const scale = root.querySelector(".chart__controls > .chart__scale")!;
+    expect(scale.className).toBe("chart__scale chart__scale--sequential");
+    expect(scale.querySelector(".chart__scale-label")!.textContent).toBe("Points");
+    expect(scale.querySelector(".chart__scale-ramp")!.getAttribute("aria-hidden")).toBe("true");
+    expect(scale.querySelectorAll(".chart__scale-step")).toHaveLength(7);
+    expect(scale.querySelector(".chart__scale-middle")).toBeNull();
+    const total = [...rows].reduce((n, tr) => n + Number(tr.lastElementChild!.textContent), 0);
+    expect(Number(scale.querySelector(".chart__scale-high")!.textContent)).toBeLessThanOrEqual(
+      total,
+    );
+  });
+});

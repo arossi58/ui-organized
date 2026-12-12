@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-11T23:12:22.687Z",
+  "generatedAt": "2026-12-12T01:24:56.698Z",
   "components": [
     {
       "figmaComponentKey": "ea7e3d225fbee5d9eaaaa3e1807f6a03da31e693",
@@ -3164,6 +3164,12 @@
           "description": "Show the caption."
         },
         {
+          "name": "countLabel",
+          "type": "string",
+          "required": false,
+          "description": "What a hexbin's cells count, in the readout, the table and the scale legend."
+        },
+        {
           "name": "data",
           "type": "readonly ChartDatum[]",
           "required": true,
@@ -3213,6 +3219,12 @@
           "type": "number",
           "required": false,
           "description": "Plot height in px."
+        },
+        {
+          "name": "hexbinColumns",
+          "type": "number",
+          "required": false,
+          "description": "About how many hexagons fit across a hexbin: fewer for coarser cells."
         },
         {
           "name": "hiddenSeries",
@@ -3326,6 +3338,12 @@
           "description": "How values are written: Intl number options, or a function."
         },
         {
+          "name": "variant",
+          "type": "ChartScatterVariant",
+          "required": false,
+          "description": "`\"points\"` (the default) draws a point per row."
+        },
+        {
           "name": "view",
           "type": "ChartView",
           "required": false,
@@ -3373,8 +3391,8 @@
         }
       ],
       "usageSnippet": "<ScatterChart data={/* readonly ChartDatum[] */} label={/* string */} x={/* string */} y={/* string */} />",
-      "propSignatureHash": "sha256:531f8a2007ef8590",
-      "lastSyncedAt": "2026-12-11T00:12:24.852Z",
+      "propSignatureHash": "sha256:3cd3a46eafa30e4f",
+      "lastSyncedAt": "2026-12-12T01:24:56.698Z",
       "status": "draft"
     },
     {

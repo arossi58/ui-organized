@@ -1,9 +1,12 @@
 /** The scatter chart's model, and how its points read in the readout and the table. */
 import { formatIndex, formatValue, inferIndexType } from "../format.js";
 import { legendItems, showLegend } from "../legend.js";
+import { hexbinLayout, hexbinOn, hexbinTexts } from "../renderers/hexbin.js";
 import type { ScatterChartSpec } from "../renderers/scatter.js";
+import { scaleLegend } from "../scales.js";
 import { groupKey, pointGroups, toggleHidden, toNumber, type ResolvedSeries } from "../series.js";
 import { pointsTable, type PointsTableColumn } from "../tables/points.js";
+import type { ChartTableModel } from "../table.js";
 import type { ChartDatum, ChartIndexType } from "../types.js";
 import type { ChartModel } from "./model.js";
 
@@ -108,36 +111,82 @@ function scatterTable(spec: ScatterChartInput & { hidden: readonly string[] }) {
   });
 }
 
+/**
+ * A hexbin's model: a row per hexagon with points in it, in the order the
+ * keyboard steps (row by row from the top, left to right), headed by its
+ * extent across, then its extent up and its count; and the scale legend in
+ * place of the groups', which a hexbin leaves out.
+ */
+function hexbinModel(
+  input: ScatterChartInput,
+  spec: ScatterChartSpec,
+): ChartModel<ScatterChartSpec> {
+  const layout = hexbinLayout(input);
+  const texts = hexbinTexts(input, layout);
+  const table: ChartTableModel = {
+    indexLabel: texts.xLabel,
+    columns: [
+      { key: input.y, label: texts.yLabel },
+      { key: "count", label: texts.countLabel },
+    ],
+    rows: layout.cells.map((cell) => ({
+      key: cell.key,
+      header: texts.x(cell),
+      cells: [texts.y(cell), texts.count(cell)],
+    })),
+  };
+  const isEmpty = layout.cells.length === 0;
+  return {
+    spec,
+    height: input.height,
+    table,
+    legendItems: null,
+    scale: isEmpty
+      ? null
+      : scaleLegend("sequential", texts.countLabel, layout.countDomain, (v) =>
+          formatValue(v, undefined, input.locale),
+        ),
+    isEmpty,
+    readouts: input.tooltip !== false && !isEmpty,
+    nextHidden: () => null,
+  };
+}
+
 export function scatterChartModel(
   input: ScatterChartInput,
   hidden: readonly string[],
 ): ChartModel<ScatterChartSpec> {
   const { data } = input;
   const fields = scatterFields({ ...input, hidden });
+  const spec: ScatterChartSpec = {
+    kind: "scatter",
+    data,
+    x: input.x,
+    y: input.y,
+    size: input.size,
+    group: input.group,
+    index: input.index,
+    hidden,
+    height: input.height,
+    xLabel: input.xLabel,
+    yLabel: input.yLabel,
+    sizeLabel: input.sizeLabel,
+    groupLabel: input.groupLabel,
+    xFormat: input.xFormat,
+    valueFormat: input.valueFormat,
+    sizeFormat: input.sizeFormat,
+    xDomain: input.xDomain,
+    yDomain: input.yDomain,
+    grid: input.grid,
+    variant: input.variant,
+    hexbinColumns: input.hexbinColumns,
+    countLabel: input.countLabel,
+    locale: input.locale,
+    tooltip: input.tooltip,
+  };
+  if (hexbinOn(input)) return hexbinModel(input, spec);
   return {
-    spec: {
-      kind: "scatter",
-      data,
-      x: input.x,
-      y: input.y,
-      size: input.size,
-      group: input.group,
-      index: input.index,
-      hidden,
-      height: input.height,
-      xLabel: input.xLabel,
-      yLabel: input.yLabel,
-      sizeLabel: input.sizeLabel,
-      groupLabel: input.groupLabel,
-      xFormat: input.xFormat,
-      valueFormat: input.valueFormat,
-      sizeFormat: input.sizeFormat,
-      xDomain: input.xDomain,
-      yDomain: input.yDomain,
-      grid: input.grid,
-      locale: input.locale,
-      tooltip: input.tooltip,
-    },
+    spec,
     height: input.height,
     table: scatterTable({ ...input, hidden }),
     legendItems: showLegend(input.legend ?? "auto", fields.groups.length)

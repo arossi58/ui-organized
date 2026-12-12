@@ -176,6 +176,13 @@ export type ChartHistogramVariant = "histogram" | "density" | "ecdf";
  * exactly that width at its multiples.
  */
 export type ChartHistogramBins = number | { width: number };
+/**
+ * How a scatter draws its rows:
+ * - `points`: a point per row, the default.
+ * - `hexbin`: hexagons tiling the plot, each coloured by how many points fall
+ *   in it, for more points than can be seen one by one. Needs a number `x`.
+ */
+export type ChartScatterVariant = "points" | "hexbin";
 /** What a waterfall's step is: a change up or down, or a total from 0. */
 export type ChartWaterfallKind = "increase" | "decrease" | "total";
 /**

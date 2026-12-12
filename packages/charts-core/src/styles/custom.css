@@ -210,6 +210,23 @@
   pointer-events: none;
 }
 
+/* ── Hexbin ────────────────────────────────────────────────────────────── */
+
+/* A hexagon in the surface colour's 2px gap from its neighbours, as stacked
+   bars are parted: each one's stroke takes 1px of the edge they share. */
+.chart__hexagon {
+  stroke: var(--chart-surface);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+
+/* The hexagon under the pointer or picked out by a step: ringed in the
+   body's text colour, the rest left as they are, since every cell is a
+   count. */
+.chart__hexagon.chart__mark--active {
+  stroke: var(--color-content-primary);
+}
+
 /* ── Map ───────────────────────────────────────────────────────────────── */
 
 /* Every area starts in the no-data fill; one with a value takes its step of

@@ -7,6 +7,8 @@
  * small and often close, so the pointer reads the nearest one within reach
  * rather than only the one exactly under it, and the keyboard steps through
  * them in the table's order.
+ *
+ * `variant="hexbin"` counts the points into hexagons instead (hexbin.ts).
  */
 import { XYContainer } from "@unovis/ts/containers/xy-container";
 import { Axis } from "@unovis/ts/components/axis";
@@ -29,8 +31,14 @@ import { readoutElement, readoutText, type ReadoutRow } from "../readout.js";
 import type { ChartInstance, ChartInteraction, ChartRenderer } from "../renderer.js";
 import { toNumber } from "../series.js";
 import { readChartTheme } from "../theme.js";
-import type { ChartDatum, ChartIndexFormat, ChartValueFormat } from "../types.js";
+import type {
+  ChartDatum,
+  ChartIndexFormat,
+  ChartScatterVariant,
+  ChartValueFormat,
+} from "../types.js";
 import { PlacedTooltip } from "./held-tooltip.js";
+import { createHexbin, hexbinOn } from "./hexbin.js";
 import { boundDatum, markActive } from "./mark-state.js";
 import { build_, duration, FIRST_FRAME, holder, part, type ChartSpecBase } from "./shared.js";
 
@@ -62,6 +70,15 @@ export interface ScatterChartSpec extends ChartSpecBase {
   yDomain?: [number | undefined, number | undefined];
   /** Gridlines across both axes. On by default. */
   grid?: boolean;
+  /**
+   * `points` (the default) or `hexbin`: hexagons coloured by how many points
+   * each holds, for a number `x`. A hexbin leaves out `size` and `group`.
+   */
+  variant?: ChartScatterVariant;
+  /** About how many hexagons fit across a hexbin. Default: 20. */
+  hexbinColumns?: number;
+  /** What a hexbin's cells count, in the readout, the table and the scale legend. Default: "Count". */
+  countLabel?: string;
 }
 
 /** One drawn point: its row, where it sits, and its step among the rows the keyboard reaches. */
@@ -78,14 +95,18 @@ interface ScatterPoint {
 }
 
 function scatterStructure(spec: ScatterChartSpec): string {
-  // The axes' scales follow what `x` holds; everything else is config.
-  return `scatter:${scatterFields(spec).xType}`;
+  // The axes' scales follow what `x` holds, and a hexbin draws other marks;
+  // everything else is config.
+  return hexbinOn(spec) ? "scatter:hexbin" : `scatter:${scatterFields(spec).xType}`;
 }
 
 /** Draws `scatter` specs. */
 export const scatterRenderer: ChartRenderer<ScatterChartSpec> = {
   structureOf: scatterStructure,
-  create: createScatter,
+  create: (element, spec) =>
+    hexbinOn(spec)
+      ? createHexbin(element, spec, scatterStructure(spec))
+      : createScatter(element, spec),
 };
 
 /**

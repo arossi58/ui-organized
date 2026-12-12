@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-11T23:12:22.687Z",
+  "generatedAt": "2026-12-12T01:24:56.698Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -945,6 +945,12 @@
           "defaultValue": "true"
         },
         {
+          "name": "countLabel",
+          "type": "string",
+          "required": false,
+          "description": "What a hexbin's cells count, in the readout, the table and the scale legend."
+        },
+        {
           "name": "data",
           "type": "readonly ChartDatum[]",
           "required": true
@@ -988,6 +994,12 @@
           "type": "number",
           "required": false,
           "defaultValue": "CHART_HEIGHT"
+        },
+        {
+          "name": "hexbinColumns",
+          "type": "number",
+          "required": false,
+          "description": "About how many hexagons fit across a hexbin: fewer for coarser cells."
         },
         {
           "name": "hiddenSeries",
@@ -1090,6 +1102,12 @@
           "required": false
         },
         {
+          "name": "variant",
+          "type": "\"points\" | \"hexbin\"",
+          "required": false,
+          "description": "`\"points\"` (the default) draws a point per row."
+        },
+        {
           "name": "view",
           "type": "\"chart\" | \"table\"",
           "required": false,
@@ -1137,8 +1155,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioScatterChart] -->",
-      "propSignatureHash": "sha256:9ed3e644a834556b",
-      "lastSyncedAt": "2026-12-11T00:12:24.852Z",
+      "propSignatureHash": "sha256:55fade80e7f7f831",
+      "lastSyncedAt": "2026-12-12T01:24:56.698Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"

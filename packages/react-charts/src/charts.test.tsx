@@ -455,6 +455,46 @@ describe("Sparkline", () => {
   });
 });
 
+/** 60 points on a seeded walk, for a hexbin. */
+const DENSE = Array.from({ length: 60 }, (_, i) => ({
+  x: (i * 37) % 100,
+  y: ((i * 53) % 61) + (i % 7),
+  group: i % 2 ? "A" : "B",
+}));
+
+describe("ScatterChart hexbin", () => {
+  it("counts points into hexagons, keys their scale, and tables each hexagon", async () => {
+    await render(
+      <ScatterChart
+        label="Points"
+        data={DENSE}
+        x="x"
+        y="y"
+        group="group"
+        variant="hexbin"
+        hexbinColumns={4}
+        countLabel="Points"
+        locale="en-US"
+      />,
+    );
+    const hexagons = host.querySelectorAll(".chart__hexagon");
+    const rows = host.querySelectorAll(".chart__table tbody tr");
+    expect(hexagons.length).toBeGreaterThan(3);
+    expect(rows).toHaveLength(hexagons.length);
+    const points = host.querySelectorAll('g[class*="-point"]:not([class*="-point-group"])');
+    expect(points).toHaveLength(0);
+    // The scale legend, not the groups'.
+    expect(host.querySelectorAll(".chart__legend-item")).toHaveLength(0);
+    expect(host.querySelector(".chart__scale-label")!.textContent).toBe("Points");
+    expect(host.querySelectorAll(".chart__scale-step")).toHaveLength(7);
+    expect(
+      [...host.querySelectorAll(".chart__table thead th")].map((th) => th.textContent),
+    ).toEqual(["x", "y", "Points"]);
+    const total = [...rows].reduce((n, tr) => n + Number(tr.lastElementChild!.textContent), 0);
+    expect(total).toBe(DENSE.length);
+  });
+});
+
 describe("HistogramChart", () => {
   const ORDERS = [5, 12, 14, 18, 23, 25, 27, 31, 33, 38, 44, 52].map((value, i) => ({
     value,

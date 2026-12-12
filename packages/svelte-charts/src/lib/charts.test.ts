@@ -160,6 +160,36 @@ describe("ScatterChart", () => {
   });
 });
 
+/** 60 points on a seeded walk, for a hexbin. */
+const DENSE = Array.from({ length: 60 }, (_, i) => ({
+  x: (i * 37) % 100,
+  y: ((i * 53) % 61) + (i % 7),
+  group: i % 2 ? "A" : "B",
+}));
+
+describe("ScatterChart hexbin", () => {
+  it("counts points into hexagons, keys their scale, and tables each hexagon", async () => {
+    const el = await render(ScatterChart as never, {
+      label: "Points",
+      data: DENSE,
+      x: "x",
+      y: "y",
+      group: "group",
+      variant: "hexbin",
+      hexbinColumns: 4,
+      countLabel: "Points",
+      locale: "en-US",
+    });
+    const hexagons = el.querySelectorAll(".chart__hexagon");
+    const rows = el.querySelectorAll(".chart__table tbody tr");
+    expect(hexagons.length).toBeGreaterThan(3);
+    expect(rows).toHaveLength(hexagons.length);
+    expect(el.querySelectorAll(".chart__legend-item")).toHaveLength(0);
+    expect(el.querySelector(".chart__scale-label")!.textContent).toBe("Points");
+    expect(el.querySelectorAll(".chart__scale-step")).toHaveLength(7);
+  });
+});
+
 describe("DotChart", () => {
   it("draws a row per category with a stem per value, and keys series with dots", async () => {
     const el = await render(DotChart as never, {

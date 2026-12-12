@@ -537,6 +537,48 @@ on its axis, in the readout and in the table, and a format: `xFormat` for x
   other group.** The scatter adds `point` to the legend's key shapes. With no
   `group`, there is one series, named for y, and no legend.
 
+#### Hexbin
+
+`variant="hexbin"` counts the points into hexagons instead of drawing each
+one, for more points than can be read one by one: a thousand deliveries'
+distance and time. Each hexagon is coloured by how many points fall in it.
+
+- **The marks are ours: `HexagonMarks` (`src/custom/hexagons.ts`), an
+  `XYComponentCore`**, over `hexbin` in `src/stats/hexbin.ts`. The renderer
+  (`src/renderers/hexbin.ts`) takes over from Unovis' Scatter when the
+  variant is set and `x` holds numbers. A date or category `x` still draws
+  points.
+- **Hexagons are tiled in the axes' units, not in pixels.** The table is
+  built before anything is laid out, so it must list the same cells the plot
+  draws at any width. The plot's domains are the scatter's, rounded out to
+  ticks, or fixed by `xDomain` and `yDomain`. `hexbinColumns` (20 by default)
+  sets how many hexagons fit across, and the rows follow from it.
+  - Hexagons are regular on a plot 2.5 times as wide as it is tall, the shape
+    of a chart in a card, and stretch with any other shape.
+  - A hexagon on the plot's edge runs past it and is clipped there.
+  - A point outside a fixed domain is not counted, as the scatter draws none.
+  - `hexbin` puts each point in the hexagon whose centre is nearest, compared
+    in pixels. d3-hexbin compares in grid units, which stretch x and y
+    differently, and so misplaces some points near a corner.
+- **Colour is the count, on the 7 sequential steps**, in equal bins from the
+  fewest points any hexagon holds to the most (`scaleColorVar`). The frame's
+  scale legend shows the same steps in place of the groups' legend, named by
+  `countLabel` ("Count"). Each hexagon has a 2px stroke in the surface
+  colour, so neighbours are parted by 2px, as stacked bars are.
+- **`size` and `group` are left out.** A hexagon's colour already carries
+  its count, and splitting it by group would need a hexagon per group.
+- **The pointer reads the hexagon under it.** It rings the hexagon in the
+  body's text colour and leaves the rest as they are, since every hexagon is
+  a count, as the heatmap's cells are. The readout is headed by the
+  hexagon's extent across and up, and gives its count.
+- **The keyboard steps through the hexagons in the table's order**: row by
+  row from the top, left to right, empty hexagons skipped.
+- **The table** has a row per hexagon with points in it, headed by its
+  extent across. Its extent up and its count follow. An extent is the
+  hexagon's span along that axis, kept inside the plot, so a row's extents
+  overlap the next row's, as the hexagons interlock. Each extent is written
+  to the place that tells one hexagon's edges from the next.
+
 ### Dot charts
 
 `DotChart` compares values across categories with a dot for each, in a row per

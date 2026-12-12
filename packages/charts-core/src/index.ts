@@ -22,6 +22,7 @@ export type {
   ChartFrameKind,
   ChartHistogramBins,
   ChartHistogramVariant,
+  ChartScatterVariant,
   ChartIndexFormat,
   ChartIndexType,
   ChartKind,
