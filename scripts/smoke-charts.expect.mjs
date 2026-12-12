@@ -170,6 +170,23 @@ const FUNNEL = {
   ],
 };
 
+/** June's visits to the pricing page: a bar per node and a band per flow. */
+const SANKEY = {
+  label: "Pricing page visits in June",
+  checks: [
+    FOCUS,
+    {
+      name: "its nodes are named on the plot, not in a legend",
+      selector: ".chart__legend-item",
+      count: 0,
+    },
+    { name: "its table has a row per flow", selector: ".chart__table tbody tr", count: 4 },
+    { name: "it drew a bar per node", selector: ".chart__plot .chart__sankey-node", count: 5 },
+    { name: "a band per flow", selector: ".chart__plot .chart__sankey-link", count: 4 },
+    { name: "and named each node", selector: ".chart__plot .chart__sankey-label", count: 5 },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -181,7 +198,7 @@ const SPARKLINE = {
 export const EXPECT = {
   core: { figures: [LINE, BAR, DONUT], images: [SPARKLINE] },
   all: {
-    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL],
+    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL, SANKEY],
     images: [SPARKLINE],
   },
 };

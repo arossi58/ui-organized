@@ -705,6 +705,49 @@ order people pass through them, and `value` holds how many reached it.
   `valueLabel`, `conversionLabel` ("Conversion") and `overallLabel`
   ("Overall").
 
+### Sankey charts
+
+`SankeyChart` shows how much flows from each thing to the next: visits from
+where they came from to the page they landed on, and on to an order or not.
+Each row of `data` is a flow. `source` and `target` name its two ends and
+`value` holds how much. The nodes are the names the rows give.
+
+- **The marks are Unovis' `Sankey`**, subclassed as `ChartSankey`
+  (`src/renderers/sankey.ts`) only to class its nodes, labels and flows and to
+  give each flow an anchor at its middle for the keyboard's readout.
+  - Its layout is d3-sankey, run for a fixed 32 iterations, so the same rows
+    lay out the same way every time. `nodeOrder` lists names in the order each
+    column should keep; names not listed follow, as first seen. Without it,
+    the layout orders each column.
+  - Each node is a bar as tall as the larger of what flows in and what flows
+    out. Each flow is a band as wide as its value.
+  - The duplicate d3-array@2 and d3-shape@1 that Unovis' Sankey brings are in
+    the `all` budget only: the core apps never import it.
+- **Flows left out.** A row with no source or target, the same name at both
+  ends, or no value above 0 is left out. So is a flow back to a node it
+  started from, directly or through others: d3-sankey cannot lay out a loop.
+  Unovis has nothing left to warn about, so the console stays quiet. The table
+  lists only the flows drawn.
+- **Colours are by node.** Each node takes the next palette slot in the order
+  the rows first name it, source before target, and the Other grey past the
+  fourteenth. A flow takes its source's colour at 40%.
+- **Labels.** Each node's name sits beside its bar, over a surface halo: to
+  its left in the plot's left half, to its right in the right half, so the
+  outer columns' names sit outside the flows. A name too long for its
+  room is cut at its end, and one that would overlap the one above it is left
+  out; under the pointer either is shown in full.
+- **No legend by default.** Every node is named on the plot, so a legend would
+  restate it. `legend={true}` lists the nodes, none of them hideable, since a
+  flow needs both its ends.
+- **The pointer reads what is under it.** A node's readout gives its totals in
+  and out (`inLabel`, `outLabel`; a side with nothing is left out). A flow's
+  gives "source → target" and its value. The other flows step back while one
+  is picked out. A click pins it, and the keyboard steps through the flows in
+  table order, with each readout at its flow's middle.
+- **The table** lists each flow: its source (`sourceLabel`), target
+  (`targetLabel`) and value (`valueLabel`), built by `flowTable`
+  (`src/tables/flow.ts`).
+
 ### Statistics
 
 What a statistical or stacked chart works out before anything is drawn lives

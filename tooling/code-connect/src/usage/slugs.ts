@@ -97,6 +97,7 @@ export const COMPONENT_SLUGS = [
   "radio-group",
   "range",
   "rating-group",
+  "sankey-chart",
   "scatter-chart",
   "scroll-area",
   "search-input",

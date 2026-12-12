@@ -136,3 +136,42 @@ export const CHECKOUT_FIELDS = [
   "Review",
   "Paid",
 ].map((stage, i) => ({ stage, people: Math.round(5_000 * 0.92 ** i) }));
+
+/** A month's visits to the pricing page: where they came from, and whether they started a trial or left. */
+export const PRICING_FLOWS = [
+  { from: "Search", to: "Pricing", visits: 600 },
+  { from: "Social", to: "Pricing", visits: 300 },
+  { from: "Pricing", to: "Trial", visits: 500 },
+  { from: "Pricing", to: "Left", visits: 400 },
+];
+
+/** A month's trials and departures by channel: three channels, two outcomes. */
+export const CHANNEL_FLOWS = [
+  { from: "Search", to: "Trial", visits: 300 },
+  { from: "Search", to: "Left", visits: 500 },
+  { from: "Social", to: "Trial", visits: 150 },
+  { from: "Social", to: "Left", visits: 450 },
+  { from: "Email", to: "Trial", visits: 120 },
+  { from: "Email", to: "Left", visits: 80 },
+];
+
+/** The same month by campaign: many small sources in one column. */
+export const CAMPAIGN_FLOWS = [
+  ["Spring sale", 140],
+  ["Webinar", 60],
+  ["Newsletter", 90],
+  ["Podcast", 30],
+  ["Retargeting", 120],
+  ["Referral", 40],
+  ["Partner blog", 25],
+  ["Launch post", 110],
+  ["Video ad", 70],
+  ["Meetup", 20],
+  ["Case study", 35],
+  ["Free tool", 85],
+  ["Directory", 15],
+  ["Help center", 50],
+].flatMap(([from, visits]) => [
+  { from, to: "Trial", visits: Math.round((visits as number) * 0.4) },
+  { from, to: "Left", visits: Math.round((visits as number) * 0.6) },
+]);

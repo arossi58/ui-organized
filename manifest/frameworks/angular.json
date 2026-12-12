@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-11T22:09:36.316Z",
+  "generatedAt": "2026-12-11T23:05:44.180Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -744,6 +744,179 @@
       "usageSnippet": "<!-- figure[uioFunnelChart] -->",
       "propSignatureHash": "sha256:0a7a78a913a05775",
       "lastSyncedAt": "2026-12-11T22:09:36.316Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ChartDatum": "Record<string, unknown>"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioSankeyChart",
+      "codeName": "UioSankeyChart",
+      "codePath": "packages/angular-charts/src/lib/sankey-chart.ts",
+      "framework": "angular",
+      "importStatement": "import { UioSankeyChart } from '@ui-organized/angular-charts';",
+      "selector": "figure[uioSankeyChart]",
+      "reactName": "SankeyChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true"
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per flow: where it comes from, where it goes and how much."
+        },
+        {
+          "name": "defaultView",
+          "type": "\"chart\" | \"table\"",
+          "required": false,
+          "defaultValue": "chart"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "defaultValue": "CHART_HEIGHT"
+        },
+        {
+          "name": "inLabel",
+          "type": "string",
+          "required": false,
+          "description": "What a node's readout calls what flows into it."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.keyboardHint",
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "false | true | \"auto\"",
+          "required": false,
+          "defaultValue": "auto"
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.legendLabel"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "nodeOrder",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "The order nodes sit in, top to bottom, within each column, by name."
+        },
+        {
+          "name": "outLabel",
+          "type": "string",
+          "required": false,
+          "description": "What it calls what flows out of it."
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": true,
+          "description": "The field naming where each flow comes from."
+        },
+        {
+          "name": "sourceLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true"
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.tableToggleLabel"
+        },
+        {
+          "name": "target",
+          "type": "string",
+          "required": true,
+          "description": "The field naming where it goes."
+        },
+        {
+          "name": "targetLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's column naming where each flow goes."
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding how much flows."
+        },
+        {
+          "name": "valueFormat",
+          "type": "NumberFormatOptions | (value: number) => string",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table and the readout call the value."
+        },
+        {
+          "name": "view",
+          "type": "\"chart\" | \"table\"",
+          "required": false,
+          "description": "Two-way: bind with [(view)]."
+        }
+      ],
+      "usageSnippet": "<!-- figure[uioSankeyChart] -->",
+      "propSignatureHash": "sha256:f4746e2c681e5d94",
+      "lastSyncedAt": "2026-12-11T23:05:44.180Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"

@@ -11,6 +11,7 @@ import {
   DotChart,
   FunnelChart,
   LineChart,
+  SankeyChart,
   ScatterChart,
   Sparkline,
   WaterfallChart,
@@ -55,6 +56,12 @@ const STAGES = [
   { stage: "Visited", people: 1200 },
   { stage: "Signed up", people: 480 },
   { stage: "Paid", people: 96 },
+];
+const FLOWS = [
+  { from: "Search", to: "Pricing", visits: 600 },
+  { from: "Social", to: "Pricing", visits: 300 },
+  { from: "Pricing", to: "Trial", visits: 500 },
+  { from: "Pricing", to: "Left", visits: 400 },
 ];
 const CHANNELS = [
   { channel: "Search", visits: 52 },
@@ -150,6 +157,14 @@ createRoot(document.getElementById("root")).render(
       data={STAGES}
       index="stage"
       value="people"
+      locale="en-US"
+    />
+    <SankeyChart
+      label="Pricing page visits in June"
+      data={FLOWS}
+      source="from"
+      target="to"
+      value="visits"
       locale="en-US"
     />
     <Stat

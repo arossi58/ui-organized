@@ -33,6 +33,9 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  * - A funnel reads the stage in the pointer's row, wherever along it, steps
  *   through the stages with both shares, and keeps every value and share
  *   clear of the bars.
+ * - A Sankey reads a node's totals in and out and a flow's value under the
+ *   pointer, steps through the flows in the table's order, setting back the
+ *   rest, and keeps every node's name inside the plot and clear of the others.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -1469,5 +1472,144 @@ storyTest(
     for (const m of middles) expect(m).toBeCloseTo(middles[0]!, 0);
     const lefts = bars.map((b) => b.x);
     expect(lefts).toEqual([...lefts].sort((a, b) => a - b));
+  },
+);
+
+const SANKEY_LINKS = ".chart__plot .chart__sankey-link";
+
+/**
+ * Move the pointer to a point, then a pixel on, as a real pointer arrives.
+ * Unovis redraws a Sankey node as the pointer enters or leaves it (raising
+ * it, and its name, over its neighbours), and Firefox and WebKit drop the
+ * move that crossed the edge. The next move reads what is under it.
+ */
+async function settleOn(page: Page, x: number, y: number) {
+  await page.mouse.move(x, y - 1);
+  await page.mouse.move(x, y);
+}
+const SANKEY_NODES = ".chart__plot .chart__sankey-node";
+
+storyTest(
+  "components-charts-sankey-chart--sankey",
+  "reads a node's totals and a flow's value under the pointer, and pins a flow on a click",
+  async (page) => {
+    await expect(page.locator(SANKEY_LINKS)).toHaveCount(12);
+    await expect(page.locator(SANKEY_NODES)).toHaveCount(8);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(0);
+    // Home: 6,300 in from Search and Social, 6,300 out to Signed up and Left.
+    const home = page
+      .locator(SANKEY_NODES)
+      .filter({ hasText: "Home" })
+      .locator('rect[class*="-node"]:not([class*="selection"])');
+    const node = (await home.boundingBox())!;
+    await settleOn(page, node.x + node.width / 2, node.y + node.height / 2);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Home");
+    await expect(readout).toContainText("6,300In");
+    await expect(readout).toContainText("6,300Out");
+
+    // Email → Pricing, at the middle of its band.
+    const middle = await page
+      .locator(`${SANKEY_LINKS} .chart__sankey-anchor`)
+      .nth(4)
+      .evaluate((c) => {
+        const r = c.getBoundingClientRect();
+        return { x: r.x, y: r.y };
+      });
+    await settleOn(page, middle.x, middle.y);
+    await expect(readout).toContainText("Email → Pricing");
+    await expect(readout).toContainText("900Visits");
+    await page.mouse.click(middle.x, middle.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await expect(page.locator(`${SANKEY_LINKS}.chart__mark--active`)).toHaveCount(1);
+    const box = (await plot(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height + 60);
+    await expect(readout).toContainText("Email → Pricing");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-sankey-chart--sankey",
+  "steps through the flows in the table's order, setting back the others",
+  async (page) => {
+    await expect(page.locator(SANKEY_LINKS)).toHaveCount(12);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("Search → Home. Visits: 4,200");
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText("Search → Pricing. Visits: 1,800");
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Blog → Left. Visits: 1,700");
+    // The readout sits by the middle of the flow, in every engine.
+    const middle = await page
+      .locator(`${SANKEY_LINKS} .chart__sankey-anchor`)
+      .last()
+      .evaluate((c) => {
+        const circle = c as SVGCircleElement;
+        const at = new DOMPoint(circle.cx.baseVal.value, circle.cy.baseVal.value).matrixTransform(
+          circle.getScreenCTM()!,
+        );
+        return { x: at.x, y: at.y };
+      });
+    const readout = (await page.locator(".chart-readout").boundingBox())!;
+    const dx = Math.max(readout.x - middle.x, 0, middle.x - readout.x - readout.width);
+    const dy = Math.max(readout.y - middle.y, 0, middle.y - readout.y - readout.height);
+    expect(Math.hypot(dx, dy)).toBeLessThan(24);
+    const opacities = await page
+      .locator(`${SANKEY_LINKS} path[class*="-visible"]`)
+      .evaluateAll((paths) => paths.map((p) => getComputedStyle(p).fillOpacity));
+    expect(opacities.filter((o) => o === "0.6")).toHaveLength(1);
+    expect(opacities.at(-1)).toBe("0.6");
+    expect(opacities.filter((o) => o === "0.12")).toHaveLength(11);
+  },
+);
+
+storyTest(
+  "components-charts-sankey-chart--sankey",
+  "keeps every node's name inside the plot and clear of the others",
+  async (page) => {
+    await expect(page.locator(SANKEY_NODES)).toHaveCount(8);
+    const box = (await plot(page).boundingBox())!;
+    // Each name's box on screen, from its advance: Firefox's box for an SVG
+    // text takes in the font's whole em and side bearings, past the glyphs.
+    const names = await page.locator(".chart__plot .chart__sankey-label").evaluateAll((texts) =>
+      texts
+        .filter((t) => getComputedStyle(t).visibility !== "hidden" && t.textContent)
+        .map((t) => {
+          const text = t as SVGTextElement;
+          const bbox = text.getBBox();
+          const ctm = text.getScreenCTM()!;
+          const width = text.getComputedTextLength();
+          const anchor = text.getAttribute("text-anchor");
+          const x = anchor === "end" ? bbox.x + bbox.width - width : bbox.x;
+          const a = new DOMPoint(x, bbox.y).matrixTransform(ctm);
+          const b = new DOMPoint(x + width, bbox.y + bbox.height).matrixTransform(ctm);
+          return { text: text.textContent, left: a.x, right: b.x, top: a.y, bottom: b.y };
+        }),
+    );
+    expect(names.map((n) => n.text).sort()).toEqual([
+      "Blog",
+      "Email",
+      "Home",
+      "Left",
+      "Pricing",
+      "Search",
+      "Signed up",
+      "Social",
+    ]);
+    for (const n of names) {
+      expect(n.left, n.text!).toBeGreaterThanOrEqual(box.x - 1);
+      expect(n.right, n.text!).toBeLessThanOrEqual(box.x + box.width + 1);
+      for (const m of names) {
+        if (m === n) continue;
+        const apart =
+          n.right <= m.left || n.left >= m.right || n.bottom <= m.top || n.top >= m.bottom;
+        expect(apart, JSON.stringify({ n, m })).toBe(true);
+      }
+    }
   },
 );

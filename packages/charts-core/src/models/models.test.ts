@@ -9,6 +9,7 @@ import { composedChartModel, type ComposedChartInput } from "./composed.js";
 import { donutChartModel } from "./donut.js";
 import { dotChartModel, type DotChartInput } from "./dot.js";
 import { funnelChartModel, type FunnelChartInput } from "./funnel.js";
+import { sankeyChartModel, type SankeyChartInput } from "./sankey.js";
 import { scatterChartModel, type ScatterChartInput } from "./scatter.js";
 import { sparklineModel } from "./sparkline.js";
 import { waterfallChartModel, type WaterfallChartInput } from "./waterfall.js";
@@ -405,5 +406,58 @@ describe("funnelChartModel", () => {
     ]);
     expect(keyed.nextHidden("people")).toBeNull();
     expect(funnelChartModel({ ...FUNNEL, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("sankeyChartModel", () => {
+  const SANKEY: SankeyChartInput = {
+    data: [
+      { from: "Search", to: "Product page", visits: 1_200 },
+      { from: "Social", to: "Product page", visits: 300 },
+      { from: "Product page", to: "Checkout", visits: 450 },
+      // Nothing flows: not drawn, so not in the table.
+      { from: "Social", to: "Checkout", visits: 0 },
+    ],
+    source: "from",
+    target: "to",
+    value: "visits",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables each flow it draws, from, to and how much, in the data's order", () => {
+    const model = sankeyChartModel(
+      { ...SANKEY, sourceLabel: "From", targetLabel: "To", valueLabel: "Visits" },
+      [],
+    );
+    expect(model.table.indexLabel).toBe("From");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["To", "Visits"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Search", "Product page", "1,200"],
+      ["Social", "Product page", "300"],
+      ["Product page", "Checkout", "450"],
+    ]);
+    expect(model.spec.valueLabel).toBe("Visits");
+    expect(model.readouts).toBe(true);
+  });
+
+  it("names the columns by their fields, and a node's totals as asked", () => {
+    const model = sankeyChartModel({ ...SANKEY, inLabel: "Arrived", outLabel: "Left" }, []);
+    expect(model.table.indexLabel).toBe("from");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["to", "visits"]);
+    expect(model.spec.labels).toEqual({ in: "Arrived", out: "Left" });
+  });
+
+  it("shows a legend of its nodes only when asked, none of them hideable", () => {
+    expect(sankeyChartModel(SANKEY, []).legendItems).toBeNull();
+    const keyed = sankeyChartModel({ ...SANKEY, legend: true }, []);
+    expect(keyed.legendItems?.map((i) => [i.label, i.shape, i.colorVar, i.locked])).toEqual([
+      ["Search", "rect", "var(--color-chart-1)", true],
+      ["Product page", "rect", "var(--color-chart-2)", true],
+      ["Social", "rect", "var(--color-chart-3)", true],
+      ["Checkout", "rect", "var(--color-chart-4)", true],
+    ]);
+    expect(keyed.nextHidden("Search")).toBeNull();
+    expect(sankeyChartModel({ ...SANKEY, data: [] }, []).isEmpty).toBe(true);
   });
 });

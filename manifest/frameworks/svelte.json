@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-11T21:59:01.478Z",
+  "generatedAt": "2026-12-11T23:05:44.180Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -1409,6 +1409,194 @@
       "usageSnippet": "<LineChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
       "propSignatureHash": "sha256:41485a9da0dcb06d",
       "lastSyncedAt": "2026-12-10T16:38:00.411Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "SankeyChart",
+      "codeName": "SankeyChart",
+      "codePath": "packages/svelte-charts/src/lib/components/SankeyChart/SankeyChart.svelte",
+      "framework": "svelte",
+      "importStatement": "import { SankeyChart } from '@ui-organized/svelte-charts';",
+      "reactName": "SankeyChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per flow: where it comes from, where it goes and how much."
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false,
+          "defaultValue": "chart"
+        },
+        {
+          "name": "description",
+          "type": "string | Snippet",
+          "required": false,
+          "description": "A sentence under the label: the period, the unit, the takeaway."
+        },
+        {
+          "name": "empty",
+          "type": "Snippet",
+          "required": false,
+          "description": "Shown in the plot's place when `data` is empty."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px.",
+          "defaultValue": "CHART_HEIGHT"
+        },
+        {
+          "name": "inLabel",
+          "type": "string",
+          "required": false,
+          "description": "What a node's readout calls what flows into it."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false,
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "defaultValue": "auto"
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false,
+          "description": "The legend's accessible name."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Dims a drawn chart while it reloads; a first load shows a skeleton."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "nodeOrder",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "The order nodes sit in, top to bottom, within each column, by name."
+        },
+        {
+          "name": "onViewChange",
+          "type": "(view: ChartView) => void",
+          "required": false
+        },
+        {
+          "name": "outLabel",
+          "type": "string",
+          "required": false,
+          "description": "What it calls what flows out of it."
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": true,
+          "description": "The field naming where each flow comes from."
+        },
+        {
+          "name": "sourceLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer the table toggle."
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false,
+          "description": "The toggle's text."
+        },
+        {
+          "name": "target",
+          "type": "string",
+          "required": true,
+          "description": "The field naming where it goes."
+        },
+        {
+          "name": "targetLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's column naming where each flow goes."
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false,
+          "description": "Hover readouts."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding how much flows."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table and the readout call the value."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false,
+          "description": "`\"chart\"` draws the plot; `\"table\"` shows the same data as a table.",
+          "defaultValue": "$bindable()"
+        }
+      ],
+      "usageSnippet": "<SankeyChart data={/* readonly ChartDatum[] */} label={/* string */} source={/* string */} target={/* string */} value={/* string */} />",
+      "propSignatureHash": "sha256:a7ad2b29d9d5b74b",
+      "lastSyncedAt": "2026-12-11T23:05:44.180Z",
       "status": "draft"
     },
     {

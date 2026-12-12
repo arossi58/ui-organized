@@ -111,3 +111,16 @@ export const COMPOSED_SERIES = [
   { key: "costs", label: "Costs", type: "line" },
   { key: "refunds", label: "Refunds", type: "line", axis: "secondary" },
 ];
+
+/** A month's visits as flows: from where they came, through a page, to signing up or leaving. */
+export const VISIT_FLOWS = [
+  { from: "Search", to: "Home", visits: 420 },
+  { from: "Search", to: "Pricing", visits: 180 },
+  { from: "Social", to: "Home", visits: 210 },
+  { from: "Social", to: "Blog", visits: 160 },
+  { from: "Home", to: "Signed up", visits: 190 },
+  { from: "Home", to: "Left", visits: 440 },
+  { from: "Pricing", to: "Signed up", visits: 150 },
+  { from: "Pricing", to: "Left", visits: 30 },
+  { from: "Blog", to: "Left", visits: 160 },
+];

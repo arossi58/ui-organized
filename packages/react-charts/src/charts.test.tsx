@@ -12,6 +12,7 @@ import {
   DotChart,
   FunnelChart,
   LineChart,
+  SankeyChart,
   ScatterChart,
   Sparkline,
   WaterfallChart,
@@ -400,5 +401,42 @@ describe("Sparkline", () => {
       "Revenue, rising from 1,200 to 1,310 over 3 points",
     );
     expect(lineColours(host)).toEqual(["var(--color-chart-1)"]);
+  });
+});
+
+describe("SankeyChart", () => {
+  it("draws a node per name and a flow per row, and tables each flow", async () => {
+    await render(
+      <SankeyChart
+        label="Visits"
+        data={[
+          { from: "Search", to: "Product page", visits: 1_200 },
+          { from: "Social", to: "Product page", visits: 300 },
+          { from: "Product page", to: "Checkout", visits: 450 },
+        ]}
+        source="from"
+        target="to"
+        value="visits"
+        sourceLabel="From"
+        targetLabel="To"
+        valueLabel="Visits"
+        locale="en-US"
+      />,
+    );
+    expect(host.querySelector("figure")?.classList.contains("chart--sankey")).toBe(true);
+    expect(host.querySelectorAll(".chart__sankey-node")).toHaveLength(4);
+    expect(host.querySelectorAll(".chart__sankey-link")).toHaveLength(3);
+    expect(host.querySelectorAll(".chart__legend-item")).toHaveLength(0);
+    expect([...host.querySelectorAll(".chart__table thead th")].map((c) => c.textContent)).toEqual(
+      ["From", "To", "Visits"],
+    );
+    const rows = [...host.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["Search", "Product page", "1,200"],
+      ["Social", "Product page", "300"],
+      ["Product page", "Checkout", "450"],
+    ]);
   });
 });

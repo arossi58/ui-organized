@@ -8,6 +8,7 @@ import {
   UioDotChart,
   UioFunnelChart,
   UioLineChart,
+  UioSankeyChart,
   UioScatterChart,
   UioSparkline,
   UioWaterfallChart,
@@ -26,6 +27,7 @@ import {
     UioComposedChart,
     UioWaterfallChart,
     UioFunnelChart,
+    UioSankeyChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -113,6 +115,15 @@ import {
         value="people"
         locale="en-US"
       ></figure>
+      <figure
+        uioSankeyChart
+        label="Pricing page visits in June"
+        [data]="flows"
+        source="from"
+        target="to"
+        value="visits"
+        locale="en-US"
+      ></figure>
       <div uioStat label="Revenue" value="$190K">
         <div uioStatChart>
           <div
@@ -177,6 +188,12 @@ export class AllCharts {
     { stage: "Visited", people: 1200 },
     { stage: "Signed up", people: 480 },
     { stage: "Paid", people: 96 },
+  ];
+  protected readonly flows = [
+    { from: "Search", to: "Pricing", visits: 600 },
+    { from: "Social", to: "Pricing", visits: 300 },
+    { from: "Pricing", to: "Trial", visits: 500 },
+    { from: "Pricing", to: "Left", visits: 400 },
   ];
   protected readonly composedSeries = [
     { key: "revenue", label: "Revenue", type: "bar" },

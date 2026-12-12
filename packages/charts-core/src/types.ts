@@ -111,6 +111,7 @@ export type ChartKind =
   | "funnel"
   | "map"
   | "radar"
+  | "sankey"
   | "scatter"
   | "sparkline"
   | "waterfall";

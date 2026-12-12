@@ -6,6 +6,7 @@ import {
   DonutChart,
   FunnelChart,
   LineChart,
+  SankeyChart,
   ScatterChart,
   Sparkline,
 } from "@ui-organized/react-charts";
@@ -19,6 +20,7 @@ import {
   FORTNIGHT,
   POD_RANKS,
   POD_SERIES,
+  SESSION_FLOWS,
   SOURCES,
   SOURCE_WEEKS,
   SURVEY_SCALE,
@@ -38,6 +40,12 @@ const SHARE = { style: "percent" } as const;
 const RATE = { style: "percent", maximumFractionDigits: 1 } as const;
 const DOLLARS = { style: "currency", currency: "USD", maximumFractionDigits: 0 } as const;
 const rank = (value: number) => `#${value}`;
+/** Each column of the sessions' flows in the order that crosses them least. */
+const FLOW_ORDER = [
+  ...["Email", "Social", "Search", "Referral", "Direct"],
+  ...["Pod pages", "Growing guides", "Home"],
+  ...["Ordered", "Left"],
+];
 
 type Trend = "up" | "down" | "flat";
 
@@ -205,6 +213,23 @@ export function AnalyticsPage() {
             overallLabel="Of all sessions"
             locale="en-US"
             height={280}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.flows}>
+          <SankeyChart
+            label="Where the fortnight's sessions went"
+            description="The last 14 days: store sessions by source, the page they landed on, and whether they ordered"
+            data={SESSION_FLOWS}
+            source="from"
+            target="to"
+            value="sessions"
+            nodeOrder={FLOW_ORDER}
+            sourceLabel="From"
+            targetLabel="To"
+            valueLabel="Sessions"
+            locale="en-US"
+            height={300}
           />
         </Card>
       </div>

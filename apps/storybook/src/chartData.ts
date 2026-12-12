@@ -274,3 +274,22 @@ export const HIRING = [
   { stage: "Offered", candidates: 14 },
   { stage: "Hired", candidates: 11 },
 ];
+
+/**
+ * A month's visits: where they came from, the page they landed on, and
+ * whether they signed up. Every page passes on all it takes in.
+ */
+export const VISIT_FLOWS = [
+  { from: "Search", to: "Home", visits: 4_200 },
+  { from: "Search", to: "Pricing", visits: 1_800 },
+  { from: "Social", to: "Home", visits: 2_100 },
+  { from: "Social", to: "Blog", visits: 1_600 },
+  { from: "Email", to: "Pricing", visits: 900 },
+  { from: "Email", to: "Blog", visits: 400 },
+  { from: "Home", to: "Signed up", visits: 1_900 },
+  { from: "Home", to: "Left", visits: 4_400 },
+  { from: "Pricing", to: "Signed up", visits: 1_500 },
+  { from: "Pricing", to: "Left", visits: 1_200 },
+  { from: "Blog", to: "Signed up", visits: 300 },
+  { from: "Blog", to: "Left", visits: 1_700 },
+];

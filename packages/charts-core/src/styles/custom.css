@@ -185,3 +185,51 @@
 .chart__map-graticule {
   stroke-width: 0.5px;
 }
+
+/* ── Sankey ────────────────────────────────────────────────────────────── */
+
+/* Unovis draws the Sankey, so it is themed through its variables, as vis.css
+   themes the rest: nodes solid in their slot, each flow a tint of its
+   source's, a step stronger under the pointer, and node names in the axis
+   labels' type and colour, never a node's. A name too long for its room is
+   shortened, and shown whole, on the surface, while the pointer is on it. */
+.chart--sankey {
+  --vis-sankey-node-opacity: 1;
+  --vis-sankey-node-hover-opacity: 1;
+  --vis-sankey-link-opacity: 0.4;
+  --vis-sankey-link-hover-opacity: 0.6;
+  --vis-sankey-label-font-family: var(--type-font-body);
+  --vis-sankey-node-label-font-weight: var(--type-weight-body-emphasis);
+  --vis-sankey-node-label-color: var(--color-content-secondary);
+  --vis-dark-sankey-node-label-color: var(--color-content-secondary);
+  --vis-sankey-node-label-background-fill-color: var(--chart-surface);
+  --vis-dark-sankey-node-label-background-fill-color: var(--chart-surface);
+  --vis-sankey-node-label-background-stroke-color: var(--color-border-primary);
+  --vis-dark-sankey-node-label-background-stroke-color: var(--color-border-primary);
+  --vis-sankey-node-label-background-opacity: 1;
+}
+
+/* A node in the middle has its name on the flows coming into it: a halo in
+   the surface colour breaks them round the text, as a reference label's does. */
+.chart__sankey-label {
+  paint-order: stroke;
+  stroke: var(--chart-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/* The flow a step or a pin picked out keeps its tint, a step stronger, and
+   the others step back. */
+.chart__plot:has(.chart__mark--active) .chart__sankey-link:not(.chart__mark--active) path {
+  fill-opacity: 0.12;
+}
+
+.chart__plot .chart__sankey-link.chart__mark--active path {
+  fill-opacity: 0.6;
+}
+
+/* A held readout's anchor: a point at the middle of a flow, never drawn. */
+.chart__sankey-anchor {
+  fill: none;
+  pointer-events: none;
+}

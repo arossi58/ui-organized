@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-11T21:59:01.478Z",
+  "generatedAt": "2026-12-11T23:05:44.180Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -1179,6 +1179,166 @@
       "usageSnippet": "<LineChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</LineChart>",
       "propSignatureHash": "sha256:a496516b94234219",
       "lastSyncedAt": "2026-12-10T16:38:00.411Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "SankeyChart",
+      "codeName": "SankeyChart",
+      "codePath": "packages/vue-charts/src/components/SankeyChart/SankeyChart.vue",
+      "framework": "vue",
+      "importStatement": "import { SankeyChart } from '@ui-organized/vue-charts';",
+      "reactName": "SankeyChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per flow: where it comes from, where it goes and how much."
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "inLabel",
+          "type": "string",
+          "required": false,
+          "description": "What a node's readout calls what flows into it."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "nodeOrder",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "The order nodes sit in, top to bottom, within each column, by name."
+        },
+        {
+          "name": "outLabel",
+          "type": "string",
+          "required": false,
+          "description": "What it calls what flows out of it."
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": true,
+          "description": "The field naming where each flow comes from."
+        },
+        {
+          "name": "sourceLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "target",
+          "type": "string",
+          "required": true,
+          "description": "The field naming where it goes."
+        },
+        {
+          "name": "targetLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's column naming where each flow goes."
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding how much flows."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table and the readout call the value."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<SankeyChart :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :source=\"/* string */\" :target=\"/* string */\" :value=\"/* string */\">…</SankeyChart>",
+      "propSignatureHash": "sha256:37d39ee272352aa5",
+      "lastSyncedAt": "2026-12-11T23:05:44.180Z",
       "status": "draft"
     },
     {

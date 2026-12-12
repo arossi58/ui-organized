@@ -21,6 +21,7 @@ import {
   UioDotChart,
   UioFunnelChart,
   UioLineChart,
+  UioSankeyChart,
   UioScatterChart,
   UioSparkline,
   UioWaterfallChart,
@@ -243,5 +244,59 @@ describe("angular charts", () => {
     await fixture.whenStable();
     expect(fixture.componentInstance.view()).toBe("table");
     expect(bar.getAttribute("data-view")).toBe("table");
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [UioSankeyChart],
+  template: `
+    <figure
+      uioSankeyChart
+      id="sankey"
+      label="Visits"
+      [data]="visits"
+      source="from"
+      target="to"
+      value="visits"
+      sourceLabel="From"
+      targetLabel="To"
+      valueLabel="Visits"
+      locale="en-US"
+    ></figure>
+  `,
+})
+class SankeyHost {
+  visits = [
+    { from: "Search", to: "Product page", visits: 1_200 },
+    { from: "Social", to: "Product page", visits: 300 },
+    { from: "Product page", to: "Checkout", visits: 450 },
+  ];
+}
+
+describe("UioSankeyChart", () => {
+  it("draws a node per name and a flow per row, and tables each flow", async () => {
+    TestBed.configureTestingModule({
+      imports: [SankeyHost],
+      providers: [provideZonelessChangeDetection()],
+    });
+    const fixture = TestBed.createComponent(SankeyHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((r) => setTimeout(r, 50));
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector("#sankey")!.classList.contains("chart--sankey")).toBe(true);
+    expect(root.querySelectorAll("#sankey .chart__sankey-node")).toHaveLength(4);
+    expect(root.querySelectorAll("#sankey .chart__sankey-link")).toHaveLength(3);
+    expect(root.querySelectorAll("#sankey .chart__legend-item")).toHaveLength(0);
+    expect(
+      [...root.querySelectorAll("#sankey .chart__table tbody tr")].map((tr) =>
+        [...tr.children].map((c) => c.textContent),
+      ),
+    ).toEqual([
+      ["Search", "Product page", "1,200"],
+      ["Social", "Product page", "300"],
+      ["Product page", "Checkout", "450"],
+    ]);
   });
 });
