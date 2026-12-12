@@ -181,8 +181,14 @@ export const Loading: Story = {
 export const FirstLoad: Story = {
   render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
-      <LineChart label="Revenue by month" data={[]} index="month" series={REVENUE_SERIES} loading />
-    textSize={textSize}
+      <LineChart
+        label="Revenue by month"
+        data={[]}
+        index="month"
+        series={REVENUE_SERIES}
+        loading
+        textSize={textSize}
+      />
     </Card>
   ),
 };
@@ -190,8 +196,13 @@ export const FirstLoad: Story = {
 export const Empty: Story = {
   render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
-      <LineChart label="Revenue by month" data={[]} index="month" series={REVENUE_SERIES} />
-    textSize={textSize}
+      <LineChart
+        label="Revenue by month"
+        data={[]}
+        index="month"
+        series={REVENUE_SERIES}
+        textSize={textSize}
+      />
     </Card>
   ),
 };

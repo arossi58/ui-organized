@@ -1479,10 +1479,10 @@ palette's, whatever the theme.
 
 What does not follow it, on purpose:
 
-- **Series colours and scales.** They are fixed families, chosen as sets
-  (below). Grid, axis, Other and the diverging scale's midpoint are greys, so
-  they follow the theme's neutral; nothing follows the brand except a sparkline
-  set to `color="brand"`.
+- **Most of the series colours and the scales.** Slot 1 is the brand, and the
+  Theme Builder re-chooses slots 2 to 14 for it, but they stay core families,
+  chosen as sets (below), and the two scales are fixed. Grid, axis, Other and
+  the diverging scale's midpoint are greys, so they follow the theme's neutral.
 - **The mark specs:** bars at most 24px thick, 2px lines, a 24px donut ring and
   a 10% area wash. They are how much ink the data gets, not spacing.
 
@@ -1501,10 +1501,10 @@ recolours, such as light to dark, needs no redraw: every mark is painted with
 ### Brand sparklines
 
 `color="brand"` draws a sparkline in `--color-chart-brand`, the brand step a
-primary button uses, so it follows the Theme Builder's brand. Only a sparkline
-takes the brand. A sparkline is one series on its own, so the brand never sits
-beside a palette colour it might resemble: the default brand is ΔE 7.5 from slot 7's red
-(4.1 for colour-blind readers), well under the 12 any two palette colours keep.
+primary button uses, walked to 3:1 on the surfaces when it falls short. Slot 1
+is the same colour, so a sparkline's default looks the same. They part at high
+contrast, where slot 1 walks on to 4.5:1 and the brand token stops at 3:1, and
+in a stylesheet that sets `--color-chart-1` by hand.
 
 ## Why not the official Unovis wrappers
 
@@ -1563,22 +1563,34 @@ Other findings that shaped the code:
 
 ## The palette
 
-Charts draw from thirty-four semantic tokens, in both themes:
+Charts draw from forty-five semantic tokens, in both themes:
 
-| Token                                         | What it colours                                                                             |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `--color-chart-1` … `--color-chart-14`        | Series, assigned in this order, never cycled                                                |
-| `--color-chart-other`                         | Every series past the fourteenth, and a donut's slices past the eighth, folded into "Other" |
-| `--color-chart-brand`                         | A sparkline with `color="brand"`: the brand step a primary button uses                      |
-| `--color-chart-grid`                          | Gridlines behind the data                                                                   |
-| `--color-chart-axis`                          | Axis and baseline rules                                                                     |
-| `--color-chart-seq-1` … `--color-chart-seq-7` | Amounts, least to most, where a chart colours by value (the sequential scale)               |
-| `--color-chart-div-1` … `--color-chart-div-9` | Values either side of a midpoint, low to high (the diverging scale)                         |
+| Token                                                     | What it colours                                                                             |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `--color-chart-1` … `--color-chart-14`                    | Series, assigned in this order, never cycled. Slot 1 is the brand                           |
+| `--color-chart-other`                                     | Every series past the fourteenth, and a donut's slices past the eighth, folded into "Other" |
+| `--color-chart-brand`                                     | A sparkline with `color="brand"`: the same colour as slot 1                                 |
+| `--color-chart-brand-1` … `--color-chart-brand-4`         | The brand palette's series: four shades of the brand, the first the same as slot 1          |
+| `--color-chart-grid`                                      | Gridlines behind the data                                                                   |
+| `--color-chart-axis`                                      | Axis and baseline rules                                                                     |
+| `--color-chart-seq-1` … `--color-chart-seq-7`             | Amounts, least to most, where a chart colours by value (the sequential scale)               |
+| `--color-chart-brand-seq-1` … `--color-chart-brand-seq-7` | The sequential scale in the brand's hue, for the brand palette                              |
+| `--color-chart-div-1` … `--color-chart-div-9`             | Values either side of a midpoint, low to high (the diverging scale)                         |
 
-`--color-chart-grid`, `--color-chart-axis`, `--color-chart-other` and
-`--color-chart-div-5` are `grey.*` steps, so they follow the neutral chosen in
-the Theme Builder. The series colours and the scales' hues are fixed core
-families and do not follow the brand.
+Slot 1 is the brand: the step a primary button rests on, walked darker in light
+mode or lighter in dark until it clears 3:1 on every surface. Slots 2 to 14 are
+chosen for that brand (below), so they change when it does. The brand shades
+and the brand scale are steps of the brand's own ramp. `--color-chart-grid`,
+`--color-chart-axis`, `--color-chart-other` and `--color-chart-div-5` are
+`grey.*` steps, so they follow the neutral chosen in the Theme Builder. The
+sequential and diverging scales are fixed core families.
+
+The shipped CSS holds what is chosen for `mars`, the default brand. Slot 1 and
+the brand tokens are `brand.*` steps there, so a stylesheet that sets `--brand-*`
+by hand moves them, but slots 2 to 14 stay mars's. The Theme Builder, and
+anything else that resolves a theme with `resolveSemanticColors` or
+`resolveSemanticRefs` from `@ui-organized/utils`, chooses all of them for the
+brand.
 
 A donut keeps eight slices (`DONUT_SLOTS`) and folds the rest into Other, though
 the palette has fourteen: a ring of many thin slices is hard to compare, and
@@ -1586,61 +1598,95 @@ eight is what the donut checks below cover.
 
 ### Why the slots are what they are
 
-The series colours were not picked by eye. A search over the core families chose
-them in two steps: first the set of fourteen whose closest pair is furthest
-apart, then the order that keeps every pair a chart can put side by side apart
-for colour-blind readers. Each slot keeps one family in both modes, stepped for
-its surface at a similar place in that mode's lightness band, so a series looks
-like itself after a theme switch.
+The series colours were not picked by eye. For each brand, a search over the
+core families (`chartSlotsFor` in `packages/utils/src/chartPalette.ts`) chooses
+slots 2 to 14 in two steps. First the set: it starts from the families below,
+drops any too close to the brand, and fills back to thirteen with the families
+that keep the closest pair furthest apart. Then the order that keeps every pair
+a chart can put side by side apart for colour-blind readers. Each slot keeps one
+family in both modes, stepped for its surface at a similar place in that mode's
+lightness band, so a series looks like itself after a theme switch. A custom
+brand colour costs about 20 ms the first time it is resolved, and nothing after.
+
+The palette for `mars`, the default brand, which the shipped CSS holds:
 
 | Slot | Family    | Light | Dark | Reads as               |
 | ---- | --------- | ----- | ---- | ---------------------- |
-| 1    | aqua      | 1200  | 1300 | blue                   |
-| 2    | meteor    | 1300  | 1400 | orange                 |
-| 3    | passion   | 1100  | 1000 | pink                   |
-| 4    | scooter   | 1100  | 1300 | cyan                   |
-| 5    | emerald   | 1700  | 1700 | deep green             |
-| 6    | lime      | 1400  | 1500 | olive yellow           |
-| 7    | cinnabar  | 1400  | 1400 | red                    |
-| 8    | malachite | 1400  | 1500 | green                  |
-| 9    | violet    | 1100  | 1100 | magenta                |
-| 10   | eggplant  | 1400  | 1400 | purple                 |
-| 11   | lapis     | 1100  | 1100 | indigo                 |
-| 12   | waterloo  | 1500  | 1400 | slate (a neutral)      |
-| 13   | dove      | 1000  | 1000 | mauve grey (a neutral) |
-| 14   | purple    | 900   | 900  | lavender               |
+| 1    | the brand | 1400  | 1300 | burnt orange (mars)    |
+| 2    | aqua      | 1200  | 1300 | blue                   |
+| 3    | passion   | 700   | 900  | pink                   |
+| 4    | lapis     | 1100  | 1100 | indigo                 |
+| 5    | scooter   | 1100  | 1300 | cyan                   |
+| 6    | purple    | 900   | 900  | lavender               |
+| 7    | eggplant  | 1400  | 1400 | purple                 |
+| 8    | violet    | 1100  | 1100 | magenta                |
+| 9    | meteor    | 1700  | 1600 | brown                  |
+| 10   | malachite | 1300  | 1400 | green                  |
+| 11   | emerald   | 1700  | 1700 | deep green             |
+| 12   | dove      | 1000  | 1000 | mauve grey (a neutral) |
+| 13   | waterloo  | 1500  | 1400 | slate (a neutral)      |
+| 14   | midas     | 1300  | 1400 | gold                   |
 
 The checks, all in OKLab ΔE ×100. Colour-blind vision is simulated as
 protanopia and deuteranopia (Machado, Oliveira and Fernandes, 2009) at full
 severity.
 
-- **Lightness band:** OKLCH L between 0.43 and 0.78 in light mode, and between 0.48 and 0.70 in dark. **Chroma** of at least 0.10, so a hue never reads as grey; the two neutrals are greys on purpose and skip it.
-- **Every pair a chart can put side by side stays apart:** ΔE of at least 8 under colour-blind simulation, and 15 or more with full colour vision. Those pairs are neighbours (a stacked bar, a grouped bar, a legend), slot 1 against slots 3 to 8 (a donut's last slice touches its first), and the first three pairwise (lines that cross). So **the order is part of the palette**. The worst of them is 8.5 in both modes under colour-blind simulation, and 16.2 with full colour vision.
-- **Other stays apart from the slots it can sit beside:** slot 1 and slot 7 (a folded donut ends on Other and wraps), and slot 14 (a stack past the palette).
-- **No two slots alike anywhere:** at least 12 with full colour vision, for charts where any series can meet any other. The closest pair is 13.9 in light mode and 13.3 in dark.
+- **Lightness band:** OKLCH L between 0.43 and 0.78 in light mode, and between 0.48 and 0.70 in dark. **Chroma** of at least 0.10, so a hue never reads as grey; the two neutrals are greys on purpose and skip it. Slot 1 is the brand, so it takes neither check.
+- **Every pair a chart can put side by side stays apart:** ΔE of at least 8 under colour-blind simulation, and 15 or more with full colour vision. Those pairs are neighbours (a stacked bar, a grouped bar, a legend), slot 1 against slots 3 to 8 (a donut's last slice touches its first), and the first three pairwise (lines that cross). So **the order is part of the palette**. For mars the worst of them is 10.3 in both modes under colour-blind simulation, and 15.7 in light mode and 15.4 in dark with full colour vision.
+- **Other stays apart from the slots it can sit beside:** slot 1 and slot 7 (a folded donut ends on Other and wraps), and slot 14 (a stack past the palette). Other starts at grey 1500 and, when that is too close to the brand, steps toward contrast until it clears: darker in light mode, lighter in dark. It holds 3:1 on the surfaces as slot 1 does, so it never steps the other way. A muted brand, grey-like all down its ramp, can push it to a dark grey in light mode.
+- **No two slots alike anywhere:** at least 12 with full colour vision, for charts where any series can meet any other. For mars the closest pair is 12.8 in light mode and 12.3 in dark, slots 1 and 9 both times.
 - **Neutrals only in the last third,** so a chart of three or four series never gets a grey that reads as disabled.
-- **Slot 1 clears 3:1** on the chart surface, since it colours every single-series chart.
-- **Reserved hues stay out:** no status family (lima, cerulean, caribbean, candlelight, cerise, crimson) and not `mars`, the default brand. A series must never look like a success or an error.
+- **Slot 1 clears 3:1** on every surface, since it colours every single-series chart: mars clears 4.46:1 in light mode and 3.51:1 in dark.
+- **Reserved hues stay out:** no status family (lima, cerulean, caribbean, candlelight, cerise, crimson), and the brand's own family stays out of slots 2 to 14. A series must never look like a success or an error, or like the brand when it is not.
 
-Some slots sit below 3:1 on the surface: 4, 6 and 8 in light mode, and 7, 10, 11
-and 12 in dark. That is allowed because no chart relies on colour alone: every
-chart has a legend for two or more series and a table view.
+Some slots sit below 3:1 on the surface: for mars, 3, 5, 10, 12 and 14 in light
+mode, and 4, 7, 9, 11 and 13 in dark. That is allowed because no chart relies on
+colour alone: every chart has a legend for two or more series and a table view.
 
 Fourteen is where the set stops getting better. A sixteen-colour search could
 keep neighbours apart, but its closest pair fell toward the floor and two golds
 came out alike. Past fourteen series, use small multiples.
 
-`packages/utils/src/chartPalette.test.ts` re-runs these checks against the
-semantic map. To change a slot, keep its family, try the neighbouring steps, and
-re-run that test. Swapping families or reordering slots needs the whole set
-re-validated, not just the slot you touched.
+`packages/utils/src/chartPalette.test.ts` re-runs these checks for every brand
+family, seventy-two custom colours round the hue wheel at two strengths, and
+both modes. It also checks that the semantic map holds what the search chooses
+for mars. To change how slots are chosen, change the search, re-run that test,
+and copy mars's new palette into `semanticColorMap.ts` and the token JSON
+(UPDATING-TOKENS.md).
+
+### The brand palette
+
+Four shades of the brand, for a chart that should read as the brand rather than
+as a set of categories: `--color-chart-brand-1` to `--color-chart-brand-4`.
+Shade 1 is slot 1. A fifth series folds into Other, as a fifteenth does in the
+categorical palette. A search over the brand ramp (`pickBrandShades`) picks the
+other three:
+
+- **Every pair a chart can put side by side stays apart,** with the palette's floors: neighbours, the wrap from shade 4 to shade 1, and shades 1 and 3. Shades 2 and 4 keep the 12 any two slots keep.
+- **Each shade shows on the chart surface,** at 1.5:1 or more, **and keeps a chroma of at least 0.03,** so it reads as the brand, not as black or white.
+- **Other stays apart from shades 1, 3 and 4,** the ones a folded chart puts beside it.
+- Of the sets that pass, the one spread widest wins, then the most colourful.
+
+| Shade | mars light | mars dark |
+| ----- | ---------- | --------- |
+| 1     | 1400       | 1300      |
+| 2     | 500        | 400       |
+| 3     | 1800       | 1700      |
+| 4     | 900        | 800       |
+
+For mars the worst touching pair is 18.4 with full colour vision and 16.0 under
+colour-blind simulation in light mode, and 17.2 and 16.5 in dark. A muted custom
+brand, whose ramp runs out of chroma at its ends, may not find a set at those
+floors. The search then lowers the chroma floor, and then the surface floor, in
+steps (`BRAND_SHADE_TIERS`). No brand in the test sweep has to give up keeping
+its shades apart.
 
 ### The scales
 
 The series colours tell series apart. A chart that colours by value, such as a
 heatmap or a choropleth map, needs colours that put values in order instead.
-There are two scales for that, and they never stand in for series colours, nor
-series colours for them.
+There are three scales for that, and they never stand in for series colours,
+nor series colours for them.
 
 - **Sequential,** `--color-chart-seq-1` (least) to `--color-chart-seq-7`
   (most), for amounts that start from nothing: counts, rates, density. It is one
@@ -1652,16 +1698,21 @@ series colours for them.
   blue (aqua) above it, the usual reading for loss and gain. Put the middle
   value, such as 0 or the target, at the midpoint. Diverging bars colour their
   series from it (see Bar and area layouts).
+- **Brand sequential,** `--color-chart-brand-seq-1` to
+  `--color-chart-brand-seq-7`, the sequential scale in the brand's hue, for the
+  brand palette. It is picked from the brand's ramp for each theme
+  (`pickBrandSequential`), so it follows the brand.
 
-| Tokens            | Light                                      | Dark                                        |
-| ----------------- | ------------------------------------------ | ------------------------------------------- |
-| `seq-1` … `seq-7` | aqua 300, 600, 900, 1200, 1500, 1700, 1900 | aqua 2000, 1800, 1600, 1400, 1200, 900, 700 |
-| `div-1` … `div-4` | cinnabar 1800, 1400, 1000, 600             | cinnabar 700, 1100, 1500, 1800              |
-| `div-5`           | grey 400                                   | grey 2100                                   |
-| `div-6` … `div-9` | aqua 600, 1000, 1400, 1800                 | aqua 1800, 1500, 1100, 700                  |
+| Tokens                        | Light                                                  | Dark                                                     |
+| ----------------------------- | ------------------------------------------------------ | -------------------------------------------------------- |
+| `seq-1` … `seq-7`             | aqua 300, 600, 900, 1200, 1500, 1700, 1900             | aqua 2000, 1800, 1600, 1400, 1200, 900, 700              |
+| `div-1` … `div-4`             | cinnabar 1800, 1400, 1000, 600                         | cinnabar 700, 1100, 1500, 1800                           |
+| `div-5`                       | grey 400                                               | grey 2100                                                |
+| `div-6` … `div-9`             | aqua 600, 1000, 1400, 1800                             | aqua 1800, 1500, 1100, 700                               |
+| `brand-seq-1` … `brand-seq-7` | brand 300, 600, 900, 1200, 1400, 1600, 1800 (for mars) | brand 2100, 1900, 1700, 1500, 1300, 1000, 700 (for mars) |
 
-A search over the core families chose them with these checks as hard gates, in
-the same ΔE as the palette:
+A search over the core families chose the sequential and diverging scales with
+these checks as hard gates, in the same ΔE as the palette:
 
 - **Every step lies further from the surface than the one before,** in
   lightness. In dark mode that keeps the palest step lighter than the card, where
@@ -1691,8 +1742,18 @@ the same ΔE as the palette:
 - **Reserved hues stay out,** as in the palette.
 
 Malachite scored higher than aqua in the sequential search, with a weakest step
-of 11.8. Aqua was chosen anyway: it is slot 1's hue and the diverging scale's
-high end, so more looks the same in every chart, and it clears every gate.
+of 11.8. Aqua was chosen anyway: it is the diverging scale's high end, so more
+looks the same in both scales, and it clears every gate.
+
+The brand scale is held to the sequential gates as far as its ramp allows: each
+step further from the surface than the one before, each apart from the next by 8
+with full colour vision and 7 under colour-blind simulation, the palest at least
+5 from the surface with a chroma of 0.02 or more, so it is not white, and the
+strongest at 3:1 with a chroma of 0.05 or more, so it is not black. For mars the
+weakest steps are 9.0 and 7.9 in light mode, and 9.2 and 8.0 in dark, and the
+palest step is 7.6 from the surface in light mode and 7.2 in dark. It is picked
+against the theme's own surface, tint included, since that is where it is
+drawn. A muted brand may need lower floors (`BRAND_SEQ_TIERS`).
 
 The heatmap, the choropleth map and the hexbin draw with the scales. A chart
 that colours by value sets the model's `scale` (`scaleLegend` builds one from

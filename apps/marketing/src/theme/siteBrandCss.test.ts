@@ -48,10 +48,9 @@ describe("siteBrandCss", () => {
 
   it("overrides the brand only, leaving the translucent surfaces to the shipped cascade", () => {
     const keys = Object.keys(siteBrandVars(DEFAULT_BRAND, "light"));
-    expect(keys.filter((k) => !k.startsWith("--color-interactive-"))).toEqual([
-      "--brand",
-      "--site-orange",
-    ]);
+    expect(
+      keys.filter((k) => !k.startsWith("--color-interactive-") && !k.startsWith("--color-chart-")),
+    ).toEqual(["--brand", "--site-orange"]);
     expect(keys).not.toContain("--color-interactive-ui-default");
   });
 

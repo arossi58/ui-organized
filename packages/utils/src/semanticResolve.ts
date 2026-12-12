@@ -11,7 +11,16 @@
  */
 
 import { semanticColorMap } from "./semanticColorMap.js";
-import { getAuthoredFamily, CORE_STEPS } from "./coreColors.js";
+import { getAuthoredFamily, BRAND_FAMILY_NAMES, CORE_STEPS } from "./coreColors.js";
+import { getCoreFamily } from "./families.js";
+import {
+  CHART_BRAND_SHADES,
+  CHART_SEQ_STEPS,
+  chartSeparation,
+  chartSlotsFor,
+  pickBrandSequential,
+  pickBrandShades,
+} from "./chartPalette.js";
 import type { ColorRamp } from "./colorGeneration.js";
 import {
   apcaContrast,
@@ -360,8 +369,136 @@ function effectiveRefs(mode: "light" | "dark", opts: ResolveOptions): Record<str
     refs[cssVar] = `brand.${prev}`;
   }
 
+  applyChartColors(refs, mode, opts);
+
   if (high) raiseContrast(refs, mode, opts);
   return refs;
+}
+
+// ─── Chart colours ─────────────────────────────────────────────────────────────
+//
+// Slot 1 of the categorical palette is the brand: the step a primary button
+// rests on, walked to 3:1 on the surfaces when it falls short, since it colours
+// every single-series chart. Slots 2 to 14 are chosen for that brand
+// (`chartSlotsFor`), the branded palette and its sequential scale are shades of
+// the brand ramp (`pickBrandShades`, `pickBrandSequential`), and all of them
+// are chosen against the default grey neutral, so a neutral or its tint never
+// repaints a series. CHARTS.md, "The palette", has the checks.
+
+/** The contrast slot 1 holds on every surface: a graphic's 3:1 (WCAG 1.4.11). */
+const CHART_LEAD_CONTRAST = 3;
+
+/**
+ * The neutral chart colours are chosen against, whichever the theme uses.
+ * Marked pure, so a bundle that never resolves a theme drops the lookup.
+ */
+const CHART_NEUTRAL = /* @__PURE__ */ getCoreFamily("grey");
+
+/** The brand ramp's step for slot 1 in `mode`, walked against the surfaces of `neutralRamp`. */
+function chartLeadStep(
+  mode: "light" | "dark",
+  opts: ResolveOptions,
+  neutralRamp: ColorRamp,
+): string {
+  const rest =
+    opts.brandShade && opts.brandRamp[opts.brandShade]
+      ? opts.brandShade
+      : brandStep(semanticColorMap[mode]["--color-interactive-primary-default"]);
+  const start = rest ?? "1400";
+  const surfaces = { ...opts, neutralRamp };
+  const beds = SURFACE_BEDS.map((bed) => resolveRef(semanticColorMap[mode][bed]!, surfaces, bed));
+  return pickStep(
+    opts.brandRamp,
+    start,
+    mode === "dark" ? -1 : 1,
+    worstRatio(beds),
+    CHART_LEAD_CONTRAST,
+  );
+}
+
+/** A map token resolved against the chart neutral. */
+function chartNeutralHex(mode: "light" | "dark", cssVar: string, opts: ResolveOptions): string {
+  return resolveRef(
+    semanticColorMap[mode][cssVar]!,
+    { ...opts, neutralRamp: CHART_NEUTRAL },
+    cssVar,
+  );
+}
+
+/**
+ * Steps Other may take: from the map's grey toward contrast with the surface,
+ * those far enough from slot 1 for a folded donut, whose Other slice wraps
+ * round to slot 1, nearest first. The map's step alone if none is. Only that
+ * way, because Other holds 3:1 on the surfaces as slot 1 does
+ * (`CONTRAST_PAIRS`), and in light mode the grey below the map's is under it.
+ * So a muted brand, grey-like down the whole band, darkens Other in light mode.
+ */
+function chartOtherSteps(mode: "light" | "dark", leadHex: string): string[] {
+  const start = FAMILY_REF.exec(semanticColorMap[mode]["--color-chart-other"]!)?.[2] ?? "1500";
+  const dir = mode === "dark" ? -1 : 1;
+  const steps: string[] = [];
+  for (let i = CORE_STEPS.indexOf(start); i >= 0 && i < CORE_STEPS.length; i += dir) {
+    const step = CORE_STEPS[i]!;
+    const hex = CHART_NEUTRAL[step]?.hex;
+    if (hex && chartSeparation(hex, leadHex) >= 1) steps.push(step);
+  }
+  return steps.length ? steps : [start];
+}
+
+/** The core family a brand ramp is, if it is one: slots 2 to 14 leave it out. */
+function brandFamilyOf(ramp: ColorRamp): string | undefined {
+  const probe = ["700", "1400", "2100"];
+  return BRAND_FAMILY_NAMES.find((family) => {
+    const core = getAuthoredFamily(family);
+    return probe.every((step) => core[step]?.hex.toLowerCase() === ramp[step]?.hex.toLowerCase());
+  });
+}
+
+function applyChartColors(
+  refs: Record<string, string>,
+  mode: "light" | "dark",
+  opts: ResolveOptions,
+): void {
+  const lead = chartLeadStep(mode, opts, opts.neutralRamp);
+  for (const cssVar of ["--color-chart-1", "--color-chart-brand", "--color-chart-brand-1"]) {
+    refs[cssVar] = `brand.${lead}`;
+  }
+
+  // Everything below is chosen against the chart neutral, in both modes.
+  const leadHex = (m: "light" | "dark") =>
+    opts.brandRamp[chartLeadStep(m, opts, CHART_NEUTRAL)]!.hex;
+  const otherSteps = {
+    light: chartOtherSteps("light", leadHex("light")),
+    dark: chartOtherSteps("dark", leadHex("dark")),
+  };
+  const hexes = (steps: string[]) => steps.map((step) => CHART_NEUTRAL[step]!.hex);
+  const family = brandFamilyOf(opts.brandRamp);
+  const choice = chartSlotsFor(
+    { light: leadHex("light"), dark: leadHex("dark") },
+    { light: hexes(otherSteps.light), dark: hexes(otherSteps.dark) },
+    family ? [family] : [],
+  );
+  const otherStep = otherSteps[mode][choice.other[mode]]!;
+  const otherHex = CHART_NEUTRAL[otherStep]!.hex;
+  refs["--color-chart-other"] = `grey.${otherStep}`;
+  choice.slots.forEach((slot, i) => {
+    refs[`--color-chart-${i + 2}`] = `${slot.family}.${slot[mode]}`;
+  });
+
+  const surface = chartNeutralHex(mode, "--color-surface-primary", opts);
+  const shades = pickBrandShades(opts.brandRamp, lead, surface, otherHex).steps;
+  shades.slice(1, CHART_BRAND_SHADES).forEach((step, i) => {
+    refs[`--color-chart-brand-${i + 2}`] = `brand.${step}`;
+  });
+
+  // A scale is magnitude, not identity, so it is held to the theme's own
+  // surface: its palest step must show on whatever tint the neutral has.
+  const ownSurface = resolveRef(refs["--color-surface-primary"]!, opts, "--color-surface-primary");
+  pickBrandSequential(opts.brandRamp, ownSurface, mode)
+    .steps.slice(0, CHART_SEQ_STEPS)
+    .forEach((step, i) => {
+      refs[`--color-chart-brand-seq-${i + 1}`] = `brand.${step}`;
+    });
 }
 
 /**

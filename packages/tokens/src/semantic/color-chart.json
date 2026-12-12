@@ -2,59 +2,59 @@
   "color-chart": {
     "1": {
       "$type": "color",
-      "$value": "{aqua.1300}"
+      "$value": "{brand.1300}"
     },
     "2": {
       "$type": "color",
-      "$value": "{meteor.1400}"
+      "$value": "{aqua.1300}"
     },
     "3": {
       "$type": "color",
-      "$value": "{passion.1000}"
+      "$value": "{passion.900}"
     },
     "4": {
       "$type": "color",
-      "$value": "{scooter.1300}"
+      "$value": "{lapis.1100}"
     },
     "5": {
       "$type": "color",
-      "$value": "{emerald.1700}"
+      "$value": "{scooter.1300}"
     },
     "6": {
       "$type": "color",
-      "$value": "{lime.1500}"
+      "$value": "{purple.900}"
     },
     "7": {
       "$type": "color",
-      "$value": "{cinnabar.1400}"
+      "$value": "{eggplant.1400}"
     },
     "8": {
       "$type": "color",
-      "$value": "{malachite.1500}"
+      "$value": "{violet.1100}"
     },
     "9": {
       "$type": "color",
-      "$value": "{violet.1100}"
+      "$value": "{meteor.1600}"
     },
     "10": {
       "$type": "color",
-      "$value": "{eggplant.1400}"
+      "$value": "{malachite.1400}"
     },
     "11": {
       "$type": "color",
-      "$value": "{lapis.1100}"
+      "$value": "{emerald.1700}"
     },
     "12": {
       "$type": "color",
-      "$value": "{waterloo.1400}"
+      "$value": "{dove.1000}"
     },
     "13": {
       "$type": "color",
-      "$value": "{dove.1000}"
+      "$value": "{waterloo.1400}"
     },
     "14": {
       "$type": "color",
-      "$value": "{purple.900}"
+      "$value": "{midas.1400}"
     },
     "other": {
       "$type": "color",
@@ -70,7 +70,23 @@
     },
     "brand": {
       "$type": "color",
-      "$value": "{brand.1400}"
+      "$value": "{brand.1300}"
+    },
+    "brand-1": {
+      "$type": "color",
+      "$value": "{brand.1300}"
+    },
+    "brand-2": {
+      "$type": "color",
+      "$value": "{brand.400}"
+    },
+    "brand-3": {
+      "$type": "color",
+      "$value": "{brand.1700}"
+    },
+    "brand-4": {
+      "$type": "color",
+      "$value": "{brand.800}"
     },
     "seq-1": {
       "$type": "color",
@@ -99,6 +115,34 @@
     "seq-7": {
       "$type": "color",
       "$value": "{aqua.700}"
+    },
+    "brand-seq-1": {
+      "$type": "color",
+      "$value": "{brand.2100}"
+    },
+    "brand-seq-2": {
+      "$type": "color",
+      "$value": "{brand.1900}"
+    },
+    "brand-seq-3": {
+      "$type": "color",
+      "$value": "{brand.1700}"
+    },
+    "brand-seq-4": {
+      "$type": "color",
+      "$value": "{brand.1500}"
+    },
+    "brand-seq-5": {
+      "$type": "color",
+      "$value": "{brand.1300}"
+    },
+    "brand-seq-6": {
+      "$type": "color",
+      "$value": "{brand.1000}"
+    },
+    "brand-seq-7": {
+      "$type": "color",
+      "$value": "{brand.700}"
     },
     "div-1": {
       "$type": "color",

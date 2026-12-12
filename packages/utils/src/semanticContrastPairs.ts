@@ -99,9 +99,12 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   { fg: "--color-interactive-focus", bgs: SURFACE_BEDS, standard: NON_TEXT, high: AA, walk: "fg" },
   // Charts. Slot 1 is every single-series chart's colour, so it holds the 3:1
   // a graphic needs on its own; slots 2-8 lean on the legend and the table view
-  // for relief (chartPalette.test.ts). "Other" follows the neutral, so it is
-  // checked across every neutral.
+  // for relief (chartPalette.test.ts). Slot 1 is the brand, walked to 3:1 when
+  // the primary button's step falls short, and the branded palette's first
+  // shade is the same colour. "Other" follows the neutral, so it is checked
+  // across every neutral.
   { fg: "--color-chart-1", bgs: SURFACE_BEDS, standard: NON_TEXT, high: AA, walk: "fg" },
+  { fg: "--color-chart-brand-1", bgs: SURFACE_BEDS, standard: NON_TEXT, high: AA, walk: "fg" },
   { fg: "--color-chart-other", bgs: SURFACE_BEDS, standard: NON_TEXT, high: AA, walk: "fg" },
 
   // ── High contrast only ──
