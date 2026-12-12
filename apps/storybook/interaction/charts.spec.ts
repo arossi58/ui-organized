@@ -2478,6 +2478,24 @@ const histogramBars = (page: Page) =>
     }),
   );
 
+/**
+ * The x axis' ticks, by label: where each sits across the viewport. d3 places
+ * a bottom axis' ticks at `translate(x,0)`, a left axis' at `translate(0,y)`.
+ */
+const xTicks = (page: Page) =>
+  page
+    .locator(".chart__plot svg")
+    .first()
+    .evaluate((svg) =>
+      Object.fromEntries(
+        [...svg.querySelectorAll("g.tick")]
+          .filter((t) =>
+            /translate\(\s*[-\d.]+\s*,\s*0\s*\)/.test(t.getAttribute("transform") ?? ""),
+          )
+          .map((t) => [t.textContent ?? "", (t as SVGGraphicsElement).getScreenCTM()!.e]),
+      ),
+    );
+
 storyTest(
   "components-charts-histogram-chart--histogram",
   "draws a bar per bin, each touching the next but for the 2px gap",
@@ -2509,6 +2527,7 @@ storyTest(
       .poll(async () => Math.max(...(await histogramBars(page)).map((b) => b.bottom - b.top)))
       .toBeGreaterThan(60);
     const before = await histogramBars(page);
+    const ticksBefore = await xTicks(page);
     // $40–$50 holds both channels: Web at the foot, Shop on top, 2px apart.
     const bin = before.filter((b) => b.bin === 4);
     expect(bin.map((b) => b.key)).toEqual(["key:Web", "key:Shop"]);
@@ -2533,10 +2552,19 @@ storyTest(
     await expect
       .poll(async () => (await histogramBars(page)).every((b) => b.key === "key:Shop"))
       .toBe(true);
-    // The bins keep their edges: Shop's $40–$50 bar is where the bin was.
+    // The bins keep their edges: Shop's $40–$50 bar is where the bin was along
+    // the x axis. The plot itself can move a pixel, as the value axis' labels
+    // change width (Linux fonts), so compare places between two ticks; a rebin
+    // would move the edge by most of a 22px bin.
     const after = (await histogramBars(page)).find((b) => b.bin === 4)!;
-    expect(after.left).toBeCloseTo(bin[0]!.left, 0);
-    expect(after.right).toBeCloseTo(bin[0]!.right, 0);
+    const ticksAfter = await xTicks(page);
+    const labels = Object.keys(ticksBefore);
+    const [first, last] = [labels[0]!, labels.at(-1)!];
+    expect(Object.keys(ticksAfter)).toEqual(labels);
+    const across = (x: number, ticks: Record<string, number>) =>
+      (x - ticks[first]!) / (ticks[last]! - ticks[first]!);
+    expect(across(after.left, ticksAfter)).toBeCloseTo(across(bin[0]!.left, ticksBefore), 2);
+    expect(across(after.right, ticksAfter)).toBeCloseTo(across(bin[0]!.right, ticksBefore), 2);
     await expect(page.locator(".chart__table thead")).not.toContainText("Web");
   },
 );
