@@ -7,6 +7,7 @@ import {
   DonutChart,
   FunnelChart,
   GaugeChart,
+  HistogramChart,
   LineChart,
   MapChart,
   RadarChart,
@@ -25,6 +26,7 @@ import {
   HARVESTS,
   OWNERS_BY_COUNTRY,
   NOVEMBER_TARGETS,
+  ORDER_VALUES,
   POD_RANKS,
   POD_REVIEWS,
   POD_SERIES,
@@ -39,8 +41,8 @@ import styles from "./AnalyticsPage.module.css";
 /**
  * Mossway's analytics: where shoppers come from and what they buy on, and how
  * gardeners use their Pods once they have them. Every chart here is one the
- * Overview's period would not suit: counts by day, shares, ranks, answers and
- * places.
+ * Overview's period would not suit: counts by day, shares, ranks, answers,
+ * spreads and places.
  */
 
 const count = new Intl.NumberFormat("en-US");
@@ -284,6 +286,21 @@ export function AnalyticsPage() {
             shape="ring"
             locale="en-US"
             height={280}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.baskets}>
+          <HistogramChart
+            label="What online orders came to"
+            description={`The last 14 days' ${count.format(FIGURES.orders.now)} online orders, by what each came to`}
+            data={ORDER_VALUES}
+            value="value"
+            valueLabel="Order value"
+            measureLabel="Orders"
+            group="basket"
+            valueFormat={DOLLARS}
+            locale="en-US"
+            height={240}
           />
         </Card>
       </div>

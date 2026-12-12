@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { ScatterChart } from "@ui-organized/react-charts";
-import { CAMPAIGNS, USD } from "../chartData";
+import { CAMPAIGNS, DELIVERIES, USD } from "../chartData";
 
 const meta: Meta<typeof ScatterChart> = {
   title: "Components/Charts/Scatter Chart",
@@ -89,6 +89,27 @@ export const Bubble: Story = {
         indexLabel="Campaign"
         xFormat={USD}
         valueFormat={USD}
+        height={280}
+        locale="en-US"
+      />
+    </Card>
+  ),
+};
+
+/** `variant="hexbin"`: 1,600 deliveries counted into hexagons, the darker the more. Points would pile into one blot; the hexagons show the dense core and a second band, the rush-hour runs. */
+export const Hexbin: Story = {
+  render: () => (
+    <Card padding="md" style={{ maxWidth: 640 }}>
+      <ScatterChart
+        label="Delivery distance and time"
+        description="November's 1,600 deliveries"
+        data={DELIVERIES}
+        x="km"
+        y="minutes"
+        variant="hexbin"
+        xLabel="Distance (km)"
+        yLabel="Time (minutes)"
+        countLabel="Deliveries"
         height={280}
         locale="en-US"
       />

@@ -21,6 +21,7 @@ export { MapChart, type MapChartProps } from "./components/MapChart/index.js";
 export { GaugeChart, type GaugeChartProps } from "./components/GaugeChart/index.js";
 export { RadarChart, type RadarChartProps } from "./components/RadarChart/index.js";
 export { RadialChart, type RadialChartProps } from "./components/RadialChart/index.js";
+export { HistogramChart, type HistogramChartProps } from "./components/HistogramChart/index.js";
 export {
   WaterfallChart,
   type WaterfallChartProps,
@@ -39,11 +40,14 @@ export type {
   ChartDotVariant,
   ChartGaugeShape,
   ChartFrameProps,
+  ChartHistogramBins,
+  ChartHistogramVariant,
   ChartIndexFormat,
   ChartMapProjection,
   ChartMapVariant,
   ChartRadialVariant,
   ChartReference,
+  ChartScatterVariant,
   ChartSeries,
   ChartSeriesBand,
   ChartTopology,

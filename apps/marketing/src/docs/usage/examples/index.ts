@@ -59,6 +59,7 @@ import { mapChartExamples } from "./map-chart";
 import { gaugeChartExamples } from "./gauge-chart";
 import { radarChartExamples } from "./radar-chart";
 import { radialChartExamples } from "./radial-chart";
+import { histogramChartExamples } from "./histogram-chart";
 import { sparklineExamples } from "./sparkline";
 import { drawerExamples } from "./drawer";
 import { navigationMenuExamples } from "./navigation-menu";
@@ -183,6 +184,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "gauge-chart": gaugeChartExamples,
   "radar-chart": radarChartExamples,
   "radial-chart": radialChartExamples,
+  "histogram-chart": histogramChartExamples,
   sparkline: sparklineExamples,
   drawer: drawerExamples,
   "navigation-menu": navigationMenuExamples,

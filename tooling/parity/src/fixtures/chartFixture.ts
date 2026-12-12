@@ -223,3 +223,38 @@ export const GOALS = [
   { goal: "Closed", done: 38, target: 45 },
   { goal: "Answered", done: 9, target: 12 },
 ];
+
+/**
+ * Forty orders' values, on the web and in the shop: written out, so the bins,
+ * the densities and the steps are the same in every library and every run.
+ */
+export const ORDER_VALUES = [
+  12, 18, 22, 25, 27, 31, 33, 34, 36, 38, 41, 42, 44, 47, 49, 52, 55, 58, 63, 71, 24, 35, 46, 53,
+  57, 61, 64, 66, 69, 72, 74, 77, 81, 85, 88, 93, 99, 104, 118, 136,
+].map((value, i) => ({ value, channel: i < 20 ? "Web" : "Shop" }));
+
+/**
+ * 1,200 deliveries, for a hexbin: how far each went and how long it took.
+ * Seeded, with integer steps only and no exp or log, so every library and
+ * every engine counts the same points into the same hexagons.
+ */
+export const DELIVERIES = (() => {
+  let seed = 0xde11;
+  const random = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const normal = () => {
+    let sum = -6;
+    for (let i = 0; i < 12; i++) sum += random();
+    return sum;
+  };
+  return Array.from({ length: 1200 }, (_, i) => {
+    const far = Math.max(-1.8, normal());
+    const km = Math.round((0.8 + 2.6 * (1 + 0.42 * far) ** 2) * 10) / 10;
+    const rush = i % 4 === 0 ? 18 : 0;
+    return { km, minutes: Math.round(10 + 3.4 * km + rush + 3 * normal()) };
+  });
+})();

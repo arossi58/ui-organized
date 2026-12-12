@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-12T01:35:56.757Z",
+  "generatedAt": "2026-12-12T01:39:56.922Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -1536,6 +1536,171 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "HistogramChart",
+      "codeName": "HistogramChart",
+      "codePath": "packages/vue-charts/src/components/HistogramChart/HistogramChart.vue",
+      "framework": "vue",
+      "importStatement": "import { HistogramChart } from '@ui-organized/vue-charts';",
+      "reactName": "HistogramChart",
+      "props": [
+        {
+          "name": "bandwidth",
+          "type": "number",
+          "required": false,
+          "description": "The density's kernel width, in the value's units."
+        },
+        {
+          "name": "bins",
+          "type": "ChartHistogramBins",
+          "required": false,
+          "description": "The bins: about this many, at round edges, or `{ width }`, bins of exactly that width."
+        },
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per value: an order, a response time, a score."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false,
+          "description": "Gridlines across the measure's axis."
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "required": false,
+          "description": "The field sorting values into groups, two to four of them, each its own colour and legend entry, in the order they first appear."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Groups not drawn."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "measureLabel",
+          "type": "string",
+          "required": false,
+          "description": "What is measured up the plot, and the series' name with no `group`."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding each row's value: a number."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "The value's name: across the bottom, and over the table's first column."
+        },
+        {
+          "name": "variant",
+          "type": "ChartHistogramVariant",
+          "required": false,
+          "description": "How the values are spread."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<HistogramChart :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :value=\"/* string */\">…</HistogramChart>",
+      "propSignatureHash": "sha256:8384f465e4c13c27",
+      "lastSyncedAt": "2026-12-12T01:39:56.922Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "LineChart",
       "codeName": "LineChart",
       "codePath": "packages/vue-charts/src/components/LineChart/LineChart.vue",
@@ -2270,6 +2435,12 @@
           "description": "Show the caption."
         },
         {
+          "name": "countLabel",
+          "type": "string",
+          "required": false,
+          "description": "What a hexbin's cells count, in the readout, the table and the scale legend."
+        },
+        {
           "name": "data",
           "type": "readonly ChartDatum[]",
           "required": true
@@ -2311,6 +2482,12 @@
           "type": "number",
           "required": false,
           "description": "Plot height in px."
+        },
+        {
+          "name": "hexbinColumns",
+          "type": "number",
+          "required": false,
+          "description": "About how many hexagons fit across a hexbin: fewer for coarser cells."
         },
         {
           "name": "hiddenSeries",
@@ -2406,6 +2583,12 @@
           "required": false
         },
         {
+          "name": "variant",
+          "type": "ChartScatterVariant",
+          "required": false,
+          "description": "`\"points\"` (the default) draws a point per row."
+        },
+        {
           "name": "view",
           "type": "ChartView",
           "required": false
@@ -2452,8 +2635,8 @@
         }
       ],
       "usageSnippet": "<ScatterChart :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :x=\"/* string */\" :y=\"/* string */\">…</ScatterChart>",
-      "propSignatureHash": "sha256:53a77046fecce399",
-      "lastSyncedAt": "2026-12-11T00:12:24.852Z",
+      "propSignatureHash": "sha256:2b70852f5917f6b5",
+      "lastSyncedAt": "2026-12-12T01:39:56.922Z",
       "status": "draft"
     },
     {

@@ -254,6 +254,22 @@ const GAUGE = {
   ],
 };
 
+/** June's orders by what each came to: a bin per $10, the two channels stacked in each. */
+const HISTOGRAM = {
+  label: "Order values in June",
+  checks: [
+    FOCUS,
+    { name: "its legend names both channels", selector: ".chart__legend-item", count: 2 },
+    { name: "its table has a row per bin", selector: ".chart__table tbody tr", count: 4 },
+    { name: "it drew a group per bin", selector: ".chart__plot .chart__histogram-bin", count: 4 },
+    {
+      name: "and a bar for each channel with orders in a bin",
+      selector: ".chart__plot .chart__histogram-bar",
+      count: 6,
+    },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -281,6 +297,7 @@ export const EXPECT = {
       RADAR,
       RADIAL,
       GAUGE,
+      HISTOGRAM,
     ],
     images: [SPARKLINE],
   },

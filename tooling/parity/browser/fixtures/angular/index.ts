@@ -69,6 +69,7 @@ import { MapChartFixture } from "./map-chart.fixture.js";
 import { GaugeChartFixture } from "./gauge-chart.fixture.js";
 import { RadarChartFixture } from "./radar-chart.fixture.js";
 import { RadialChartFixture } from "./radial-chart.fixture.js";
+import { HistogramChartFixture } from "./histogram-chart.fixture.js";
 import { LineChartFixture } from "./line-chart.fixture.js";
 import { SparklineFixture } from "./sparkline.fixture.js";
 import { ItemFixture, ItemGroupFixture } from "./item.fixture.js";
@@ -201,6 +202,7 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   GaugeChart: GaugeChartFixture,
   RadarChart: RadarChartFixture,
   RadialChart: RadialChartFixture,
+  HistogramChart: HistogramChartFixture,
   Sparkline: SparklineFixture,
   Item: ItemFixture,
   ItemGroup: ItemGroupFixture,

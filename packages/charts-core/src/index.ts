@@ -23,6 +23,9 @@ export type {
   ChartWaterfallKind,
   ChartCandlestickKind,
   ChartFrameKind,
+  ChartHistogramBins,
+  ChartHistogramVariant,
+  ChartScatterVariant,
   ChartIndexFormat,
   ChartIndexType,
   ChartKind,
@@ -125,6 +128,7 @@ export {
   type DistributionChartSpec,
 } from "./renderers/distribution.js";
 export { type DistributionLabels } from "./tables/distribution.js";
+export { histogramRenderer, type HistogramChartSpec } from "./renderers/histogram.js";
 export { type ChartModel, type ChartModelBuilder } from "./models/model.js";
 export { xyChartModel, type XYChartInput } from "./models/xy.js";
 export { donutChartModel, type DonutChartInput } from "./models/donut.js";
@@ -142,5 +146,6 @@ export { mapChartModel, type MapChartInput } from "./models/map.js";
 export { radarChartModel, type RadarChartInput } from "./models/radar.js";
 export { radialChartModel, type RadialChartInput } from "./models/radial.js";
 export { gaugeChartModel, type GaugeChartInput } from "./models/gauge.js";
+export { histogramChartModel, type HistogramChartInput } from "./models/histogram.js";
 export { sparklineModel, type SparklineInput, type SparklineModel } from "./models/sparkline.js";
 export { serializeChartSvg, type SerializeChartSvgOptions } from "./interaction/export.js";

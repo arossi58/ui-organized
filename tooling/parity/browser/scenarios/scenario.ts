@@ -253,6 +253,7 @@ export const ANGULAR_COMPONENTS = new Set([
   "GaugeChart",
   "RadarChart",
   "RadialChart",
+  "HistogramChart",
   "Sparkline",
   "Item",
   "ItemGroup",

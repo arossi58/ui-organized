@@ -70,6 +70,7 @@ import { mapChartUsage } from "./guides/map-chart.js";
 import { gaugeChartUsage } from "./guides/gauge-chart.js";
 import { radarChartUsage } from "./guides/radar-chart.js";
 import { radialChartUsage } from "./guides/radial-chart.js";
+import { histogramChartUsage } from "./guides/histogram-chart.js";
 import { drawerUsage } from "./guides/drawer.js";
 import { navigationMenuUsage } from "./guides/navigation-menu.js";
 import { appShellUsage } from "./guides/app-shell.js";
@@ -200,6 +201,7 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   "gauge-chart": gaugeChartUsage,
   "radar-chart": radarChartUsage,
   "radial-chart": radialChartUsage,
+  "histogram-chart": histogramChartUsage,
   sparkline: sparklineUsage,
   drawer: drawerUsage,
   "navigation-menu": navigationMenuUsage,

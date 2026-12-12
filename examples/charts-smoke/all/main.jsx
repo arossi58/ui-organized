@@ -13,6 +13,7 @@ import {
   DotChart,
   FunnelChart,
   GaugeChart,
+  HistogramChart,
   LineChart,
   MapChart,
   RadarChart,
@@ -107,6 +108,14 @@ const GOALS = [
   { goal: "Packed", done: 412, target: 500 },
   { goal: "Closed", done: 38, target: 45 },
   { goal: "Answered", done: 9, target: 12 },
+];
+const ORDERS = [
+  { value: 5, channel: "Web" },
+  { value: 12, channel: "Web" },
+  { value: 14, channel: "Shop" },
+  { value: 23, channel: "Web" },
+  { value: 27, channel: "Shop" },
+  { value: 31, channel: "Web" },
 ];
 const CHANNELS = [
   { channel: "Search", visits: 52 },
@@ -243,6 +252,14 @@ createRoot(document.getElementById("root")).render(
       value="done"
       max="target"
       shape="ring"
+      locale="en-US"
+    />
+    <HistogramChart
+      label="Order values in June"
+      data={ORDERS}
+      value="value"
+      group="channel"
+      bins={{ width: 10 }}
       locale="en-US"
     />
     <Stat

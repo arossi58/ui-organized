@@ -24,6 +24,7 @@ import {
   FunnelChart,
   MapChart,
   GaugeChart,
+  HistogramChart,
   LineChart,
   RadarChart,
   RadialChart,
@@ -753,5 +754,108 @@ describe("MapChart", () => {
       ["Alpha", "10"],
       ["Beta", "40"],
     ]);
+  });
+});
+
+/** 60 points on a seeded walk, for a hexbin. */
+const DENSE = Array.from({ length: 60 }, (_, i) => ({
+  x: (i * 37) % 100,
+  y: ((i * 53) % 61) + (i % 7),
+  group: i % 2 ? "A" : "B",
+}));
+
+describe("ScatterChart hexbin", () => {
+  it("counts points into hexagons, keys their scale, and tables each hexagon", async () => {
+    await render(
+      <ScatterChart
+        label="Points"
+        data={DENSE}
+        x="x"
+        y="y"
+        group="group"
+        variant="hexbin"
+        hexbinColumns={4}
+        countLabel="Points"
+        locale="en-US"
+      />,
+    );
+    const hexagons = host.querySelectorAll(".chart__hexagon");
+    const rows = host.querySelectorAll(".chart__table tbody tr");
+    expect(hexagons.length).toBeGreaterThan(3);
+    expect(rows).toHaveLength(hexagons.length);
+    const points = host.querySelectorAll('g[class*="-point"]:not([class*="-point-group"])');
+    expect(points).toHaveLength(0);
+    // The scale legend, not the groups'.
+    expect(host.querySelectorAll(".chart__legend-item")).toHaveLength(0);
+    expect(host.querySelector(".chart__scale-label")!.textContent).toBe("Points");
+    expect(host.querySelectorAll(".chart__scale-step")).toHaveLength(7);
+    expect(
+      [...host.querySelectorAll(".chart__table thead th")].map((th) => th.textContent),
+    ).toEqual(["x", "y", "Points"]);
+    const total = [...rows].reduce((n, tr) => n + Number(tr.lastElementChild!.textContent), 0);
+    expect(total).toBe(DENSE.length);
+  });
+});
+
+describe("HistogramChart", () => {
+  const ORDERS = [5, 12, 14, 18, 23, 25, 27, 31, 33, 38, 44, 52].map((value, i) => ({
+    value,
+    channel: i % 2 ? "Store" : "Web",
+  }));
+
+  it("stacks each group's counts in touching bins, tables them, and hides a group", async () => {
+    await render(
+      <HistogramChart
+        label="Order values"
+        data={ORDERS}
+        value="value"
+        valueLabel="Order value"
+        group="channel"
+        bins={{ width: 10 }}
+        locale="en-US"
+      />,
+    );
+    expect(host.querySelector("figure")?.classList.contains("chart--histogram")).toBe(true);
+    expect(host.querySelectorAll(".chart__histogram-bin")).toHaveLength(6);
+    expect(host.querySelectorAll(".chart__histogram-bar")).toHaveLength(9);
+    expect(host.querySelectorAll(".chart__legend-item")).toHaveLength(2);
+    const rows = () =>
+      [...host.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+        [...tr.children].map((c) => c.textContent),
+      );
+    expect(rows()).toEqual([
+      ["0–10", "1", "0"],
+      ["10–20", "1", "2"],
+      ["20–30", "2", "1"],
+      ["30–40", "1", "2"],
+      ["40–50", "1", "0"],
+      ["50–60", "0", "1"],
+    ]);
+    await act(async () =>
+      host.querySelector<HTMLButtonElement>('.chart__legend-item[data-series="Web"]')!.click(),
+    );
+    await act(() => new Promise((r) => setTimeout(r, 50)));
+    expect(host.querySelectorAll(".chart__histogram-bin")).toHaveLength(6);
+    expect(host.querySelectorAll(".chart__histogram-bar")).toHaveLength(4);
+    expect(rows()[1]).toEqual(["10–20", "2"]);
+  });
+
+  it("draws a density per group, and tables it at each bin's middle", async () => {
+    await render(
+      <HistogramChart
+        label="Order values"
+        data={ORDERS}
+        value="value"
+        group="channel"
+        variant="density"
+        bins={{ width: 10 }}
+        locale="en-US"
+      />,
+    );
+    expect(host.querySelectorAll(".chart__histogram-area")).toHaveLength(2);
+    expect(host.querySelectorAll(".chart__histogram-line")).toHaveLength(2);
+    expect(
+      [...host.querySelectorAll(".chart__table tbody th")].map((th) => th.textContent),
+    ).toEqual(["5", "15", "25", "35", "45", "55"]);
   });
 });

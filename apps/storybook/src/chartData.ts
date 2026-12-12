@@ -575,3 +575,65 @@ export const TEAM_GOALS = [
   { goal: "Tickets closed", done: 38, target: 45 },
   { goal: "Reviews answered", done: 9, target: 12 },
 ];
+
+/**
+ * November's 400 orders: what each came to, on the web store or in the shop.
+ * Drawn from a seeded generator, so every run and every baseline gets the same
+ * values: web orders gather near $44 and shop orders near $68, each with a
+ * long tail of large baskets.
+ */
+export const ORDER_VALUES = (() => {
+  let seed = 0x5eed;
+  // mulberry32: integer steps only, the same numbers in every engine.
+  const random = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  // About normal, as the sum of twelve uniforms: no exp or log, whose last
+  // digits differ between engines.
+  const normal = () => {
+    let sum = -6;
+    for (let i = 0; i < 12; i++) sum += random();
+    return sum;
+  };
+  return Array.from({ length: 400 }, (_, i) => {
+    const web = i % 8 < 5;
+    const z = Math.max(-2.2, normal());
+    return {
+      channel: web ? "Web" : "Shop",
+      value: Math.round((web ? 44 : 68) * (1 + 0.28 * z) ** 2),
+    };
+  });
+})();
+
+/**
+ * November's 1,600 deliveries: how far each went and how long it took. Drawn
+ * from a seeded generator, so every run and every baseline gets the same
+ * values: most are short, with a tail of long ones, and time rises with
+ * distance. One in four left at rush hour and took about 18 minutes longer,
+ * a second band a hexbin shows and a cloud of points hides.
+ */
+export const DELIVERIES = (() => {
+  let seed = 0xde11;
+  // mulberry32: integer steps only, the same numbers in every engine.
+  const random = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  // About normal, as the sum of twelve uniforms.
+  const normal = () => {
+    let sum = -6;
+    for (let i = 0; i < 12; i++) sum += random();
+    return sum;
+  };
+  return Array.from({ length: 1600 }, (_, i) => {
+    const far = Math.max(-1.8, normal());
+    const km = Math.round((0.8 + 2.6 * (1 + 0.42 * far) ** 2) * 10) / 10;
+    const rush = i % 4 === 0 ? 18 : 0;
+    return { km, minutes: Math.round(10 + 3.4 * km + rush + 3 * normal()) };
+  });
+})();

@@ -1,12 +1,12 @@
 # Charts
 
-Line, area, bar, donut, scatter, dot, composed, waterfall, funnel and candlestick charts and a sparkline, drawn by
+Line, area, bar, donut, scatter, dot, composed, waterfall, funnel, candlestick and histogram charts and a sparkline, drawn by
 [Unovis](https://unovis.dev) 1.8.1, in one core and one adapter per library:
 
 | Package                        | What it holds                                                                                                                                                                     |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@ui-organized/charts-core`    | The one Unovis mount every adapter shares, the series and colour model, formatters, the table-view and legend models, the hover readout, and the entire stylesheet. No framework. |
-| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`, `WaterfallChart`, `FunnelChart`, `CandlestickChart`, `Sparkline`.                |
+| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`, `WaterfallChart`, `FunnelChart`, `CandlestickChart`, `HistogramChart`, `Sparkline`.                |
 | `@ui-organized/svelte-charts`  | The same eleven, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                  |
 | `@ui-organized/vue-charts`     | The same eleven, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                 |
 | `@ui-organized/angular-charts` | The same eleven, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                           |
@@ -591,6 +591,48 @@ on its axis, in the readout and in the table, and a format: `xFormat` for x
   other group.** The scatter adds `point` to the legend's key shapes. With no
   `group`, there is one series, named for y, and no legend.
 
+#### Hexbin
+
+`variant="hexbin"` counts the points into hexagons instead of drawing each
+one, for more points than can be read one by one: a thousand deliveries'
+distance and time. Each hexagon is coloured by how many points fall in it.
+
+- **The marks are ours: `HexagonMarks` (`src/custom/hexagons.ts`), an
+  `XYComponentCore`**, over `hexbin` in `src/stats/hexbin.ts`. The renderer
+  (`src/renderers/hexbin.ts`) takes over from Unovis' Scatter when the
+  variant is set and `x` holds numbers. A date or category `x` still draws
+  points.
+- **Hexagons are tiled in the axes' units, not in pixels.** The table is
+  built before anything is laid out, so it must list the same cells the plot
+  draws at any width. The plot's domains are the scatter's, rounded out to
+  ticks, or fixed by `xDomain` and `yDomain`. `hexbinColumns` (20 by default)
+  sets how many hexagons fit across, and the rows follow from it.
+  - Hexagons are regular on a plot 2.5 times as wide as it is tall, the shape
+    of a chart in a card, and stretch with any other shape.
+  - A hexagon on the plot's edge runs past it and is clipped there.
+  - A point outside a fixed domain is not counted, as the scatter draws none.
+  - `hexbin` puts each point in the hexagon whose centre is nearest, compared
+    in pixels. d3-hexbin compares in grid units, which stretch x and y
+    differently, and so misplaces some points near a corner.
+- **Colour is the count, on the 7 sequential steps**, in equal bins from the
+  fewest points any hexagon holds to the most (`scaleColorVar`). The frame's
+  scale legend shows the same steps in place of the groups' legend, named by
+  `countLabel` ("Count"). Each hexagon has a 2px stroke in the surface
+  colour, so neighbours are parted by 2px, as stacked bars are.
+- **`size` and `group` are left out.** A hexagon's colour already carries
+  its count, and splitting it by group would need a hexagon per group.
+- **The pointer reads the hexagon under it.** It rings the hexagon in the
+  body's text colour and leaves the rest as they are, since every hexagon is
+  a count, as the heatmap's cells are. The readout is headed by the
+  hexagon's extent across and up, and gives its count.
+- **The keyboard steps through the hexagons in the table's order**: row by
+  row from the top, left to right, empty hexagons skipped.
+- **The table** has a row per hexagon with points in it, headed by its
+  extent across. Its extent up and its count follow. An extent is the
+  hexagon's span along that axis, kept inside the plot, so a row's extents
+  overlap the next row's, as the hexagons interlock. Each extent is written
+  to the place that tells one hexagon's edges from the next.
+
 ### Dot charts
 
 `DotChart` compares values across categories with a dot for each, in a row per
@@ -923,6 +965,69 @@ ring's own goal (100 where a row has none).
   back the others.
 - **The table** is a row per ring shown, with its value, maximum and share
   (`valueLabel`, `maxLabel`, `shareLabel`).
+
+### Histogram charts
+
+`HistogramChart` shows how one measure's values are spread: what each order
+came to, or how long each request took. Each row of `data` is one value, read
+from its `value` field. A `group` field splits the values into two to four
+groups, coloured by palette slot in the order they first appear and named in a
+legend that hides them. `variant` picks the picture: `"histogram"` (the
+default) counts the values in each bin as bars, `"density"` smooths them into
+a curve per group, and `"ecdf"` climbs a step at each value, from 0 to 100%,
+per group.
+
+- **The marks are ours: `HistogramMarks` (`src/custom/histogram.ts`), an
+  `XYComponentCore`**, built as `WaterfallSteps` is: the renderer sets both
+  domains, and the marks are not clipped.
+- **Bins come from `src/stats/bin.ts`.** By default they come from the data
+  (`"auto"`, the larger count of Freedman–Diaconis and Sturges, on d3's round
+  edges). `bins` is the one prop that changes them: a number asks for about
+  that many, and `{ width }` sets their width, on multiples of it. The bins are
+  worked out over every value, hidden groups' too, so every group shares the
+  same edges and hiding a group moves none of them.
+- **A histogram's bars touch.** A bin is a continuous span of the value, so
+  its bar meets the next one with only the 2px surface gap between, top
+  corners rounded. The value axis counts in whole numbers, up to the tallest
+  bin of the groups shown.
+- **How groups combine depends on the variant:**
+  - Bars **stack**, first-seen at the foot, 2px apart. Each bin's height is
+    then its total, so the shape of all the values still reads. Overlapping
+    bars would hide each other, and bars side by side would break the bins
+    into columns that no longer touch.
+  - Densities **overlap**. Each curve has an area of 1 whatever its group's
+    size, so their shapes compare directly, and a stacked density means
+    nothing. Each curve has a 30% fill under a 2px line, with every fill drawn
+    below every line.
+  - ECDFs **overlap**, since each line runs from 0 to 100% of its own group,
+    and stacking shares would run past 100%.
+- **The density** is a Gaussian kernel density (`kde.ts`), with Silverman's
+  bandwidth for each group unless `bandwidth` sets one for all. It is read on
+  a fixed grid, four points to a bin, so a point falls on every bin's middle.
+  The curve runs past the data by about three bandwidths, in whole bins, but
+  never below 0 when no value is (nor above it when none is). Order values
+  can't be negative, so the curve doesn't claim they can. The axis is density
+  per unit of the value, written to about three digits of the peak.
+- **The ECDF** (`ecdf.ts`) steps up at each value, to the share of the group
+  at or below it, and its axis runs from 0% to 100%.
+- **Rows are the bins, whatever the variant.** The table, the keyboard and the
+  readouts all use them, so the table checks the picture row by row. It also
+  keeps the steps few: never every value, nor every point on a curve's grid.
+  - A histogram's row is the bin's span and each group's count.
+  - A density's row is the bin's middle and each group's density there.
+  - An ECDF's row is the bin's upper edge and each group's share at or below
+    it.
+- **The pointer** reads the bin under it, anywhere in the bin's column, and
+  sets the other bins back to 35%. Over a curve it reads the row nearest the
+  pointer, marked by a hairline in the axis colour and a dot on each curve. A
+  click pins it, and the keyboard steps through the rows in table order.
+- **Labels.** `valueLabel` names the value axis and the table's first column.
+  `measureLabel` names the other axis and the readout's single series. It
+  defaults to the variant's own word: Count, Density or Share at or below.
+- **The legend** keys a group as a square for bars or a line for curves.
+  `legend="auto"` shows it from two groups up. A grouped histogram's table has
+  no total column. The total is the bin's height on the plot, so another
+  column would need its own label prop for little gain.
 
 ### Statistics
 

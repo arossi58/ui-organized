@@ -13,6 +13,7 @@ export { MapChart } from "./components/MapChart/index.js";
 export { GaugeChart } from "./components/GaugeChart/index.js";
 export { RadarChart } from "./components/RadarChart/index.js";
 export { RadialChart } from "./components/RadialChart/index.js";
+export { HistogramChart } from "./components/HistogramChart/index.js";
 export { ScatterChart } from "./components/ScatterChart/index.js";
 export { Sparkline } from "./components/Sparkline/index.js";
 export { WaterfallChart } from "./components/WaterfallChart/index.js";
@@ -32,11 +33,14 @@ export type {
   ChartDotVariant,
   ChartGaugeShape,
   ChartFrameProps,
+  ChartHistogramBins,
+  ChartHistogramVariant,
   ChartIndexFormat,
   ChartMapProjection,
   ChartMapVariant,
   ChartRadialVariant,
   ChartReference,
+  ChartScatterVariant,
   ChartSeries,
   ChartSeriesBand,
   ChartTopology,
@@ -48,6 +52,7 @@ export type {
   DotChartProps,
   FunnelChartProps,
   GaugeChartProps,
+  HistogramChartProps,
   LineChartProps,
   MapChartProps,
   RadarChartProps,

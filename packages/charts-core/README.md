@@ -10,11 +10,11 @@ What it holds:
   every adapter shares. It returns `{ update(spec), destroy() }`, and reaches
   Unovis through deep entry points only, so no map or graph code reaches a
   consumer's bundle. Each kind has a renderer (`xyRenderer`, `donutRenderer`,
-  `sparklineRenderer`, `scatterRenderer`, `dotRenderer`, `composedRenderer`, `waterfallRenderer`, `funnelRenderer`, `candlestickRenderer`, `distributionRenderer`, `mapRenderer`, `radarRenderer`, `radialRenderer`, `gaugeRenderer`, or your own `ChartRenderer`), passed as a third argument
+  `sparklineRenderer`, `scatterRenderer`, `dotRenderer`, `composedRenderer`, `waterfallRenderer`, `funnelRenderer`, `candlestickRenderer`, `distributionRenderer`, `mapRenderer`, `radarRenderer`, `radialRenderer`, `gaugeRenderer`, `histogramRenderer`, or your own `ChartRenderer`), passed as a third argument
   so that a bundle carries only the kinds its charts use. Without one,
   `mountChart` picks among line, area, bar, donut and sparkline itself.
 - **The chart models** (`xyChartModel`, `donutChartModel`, `sparklineModel`,
-  `scatterChartModel`, `dotChartModel`, `composedChartModel`, `waterfallChartModel`, `funnelChartModel`, `candlestickChartModel`, `distributionChartModel`, `mapChartModel`, `radarChartModel`, `radialChartModel`, `gaugeChartModel`):
+  `scatterChartModel`, `dotChartModel`, `composedChartModel`, `waterfallChartModel`, `funnelChartModel`, `candlestickChartModel`, `distributionChartModel`, `mapChartModel`, `radarChartModel`, `radialChartModel`, `gaugeChartModel`, `histogramChartModel`):
   from a component's props and its hidden series, everything the frame shows,
   which is the spec, the table, the legend and the empty state. Every adapter
   renders from them.

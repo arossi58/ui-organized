@@ -10,6 +10,7 @@ import {
   UioDotChart,
   UioFunnelChart,
   UioGaugeChart,
+  UioHistogramChart,
   UioLineChart,
   UioMapChart,
   UioRadarChart,
@@ -39,6 +40,7 @@ import { worldCountries } from "@ui-organized/charts-core/maps";
     UioRadarChart,
     UioRadialChart,
     UioGaugeChart,
+    UioHistogramChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -178,6 +180,15 @@ import { worldCountries } from "@ui-organized/charts-core/maps";
         shape="ring"
         locale="en-US"
       ></figure>
+      <figure
+        uioHistogramChart
+        label="Order values in June"
+        [data]="orders"
+        value="value"
+        group="channel"
+        [bins]="{ width: 10 }"
+        locale="en-US"
+      ></figure>
       <div uioStat label="Revenue" value="$190K">
         <div uioStatChart>
           <div
@@ -285,6 +296,14 @@ export class AllCharts {
     { country: "United States of America", visits: 120 },
     { country: "France", visits: 80 },
     { country: "Japan", visits: 40 },
+  ];
+  protected readonly orders = [
+    { value: 5, channel: "Web" },
+    { value: 12, channel: "Web" },
+    { value: 14, channel: "Shop" },
+    { value: 23, channel: "Web" },
+    { value: 27, channel: "Shop" },
+    { value: 31, channel: "Web" },
   ];
   protected readonly composedSeries = [
     { key: "revenue", label: "Revenue", type: "bar" },

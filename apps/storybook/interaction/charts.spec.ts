@@ -21,6 +21,9 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  * - A scatter reads the nearest point to the pointer, not only the one under
  *   it, steps through its points and sets back other groups; a bubble's area
  *   follows its size, and the largest are drawn first.
+ * - A hexbin scatter reads the hexagon under the pointer and rings it, steps
+ *   through the hexagons in the table's order, parts them by the surface's
+ *   2px, and keys their counts on the scale legend.
  * - A dot chart reads the row nearest the pointer and sets back the others; a
  *   lollipop's stems start on the axis line, and a dumbbell's bar runs from a
  *   row's least value to its most.
@@ -56,6 +59,11 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  *   rings and sets back the others, keeps every ring and its middle text
  *   inside the plot, and its legend hides a ring and leaves the rest their
  *   colours.
+ * - A histogram's bars touch but for the 2px gap, a bin's groups stack, and
+ *   the readout says the bin under the pointer and its counts; a density's
+ *   and an ECDF's readout is the row nearest the pointer, marked on each
+ *   curve; an ECDF climbs to 100%; and hiding a group leaves the bins where
+ *   they were.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -2414,5 +2422,249 @@ storyTest(
       expect(t.left, JSON.stringify(t)).toBeGreaterThan(cx - r * 0.75);
       expect(t.right, JSON.stringify(t)).toBeLessThan(cx + r * 0.75);
     }
+  },
+);
+
+const HISTOGRAM_BINS = ".chart__plot .chart__histogram-bin";
+
+/** Each bar segment's box in the viewport, with its group. */
+const histogramBars = (page: Page) =>
+  page.locator(".chart__plot .chart__histogram-bar").evaluateAll((paths) =>
+    paths.map((p) => {
+      const box = p.getBoundingClientRect();
+      const bin = p.closest(".chart__histogram-bin")!;
+      const bins = bin.parentElement!.querySelectorAll(":scope > .chart__histogram-bin");
+      return {
+        key: p.getAttribute("unovis-series-key"),
+        bin: [...bins].indexOf(bin),
+        left: box.left,
+        right: box.right,
+        top: box.top,
+        bottom: box.bottom,
+      };
+    }),
+  );
+
+storyTest(
+  "components-charts-histogram-chart--histogram",
+  "draws a bar per bin, each touching the next but for the 2px gap",
+  async (page) => {
+    await expect(page.locator(HISTOGRAM_BINS)).toHaveCount(22);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(0);
+    // Settled: the tallest bar has grown in.
+    await expect
+      .poll(async () => Math.max(...(await histogramBars(page)).map((b) => b.bottom - b.top)))
+      .toBeGreaterThan(100);
+    const bars = (await histogramBars(page)).filter((b) => b.bottom - b.top > 0.5);
+    const width = bars[0]!.right - bars[0]!.left;
+    for (let i = 1; i < bars.length; i++) {
+      if (bars[i]!.bin !== bars[i - 1]!.bin + 1) continue;
+      expect(bars[i]!.left - bars[i - 1]!.right).toBeCloseTo(2, 0);
+      expect(bars[i]!.right - bars[i]!.left).toBeCloseTo(width, 0);
+    }
+    // One floor for every bar.
+    for (const bar of bars) expect(bar.bottom).toBeCloseTo(bars[0]!.bottom, 0);
+  },
+);
+
+storyTest(
+  "components-charts-histogram-chart--inspect",
+  "stacks a bin's groups, reads the bin under the pointer, and keeps the bins when a group hides",
+  async (page) => {
+    await expect(page.locator(HISTOGRAM_BINS)).toHaveCount(22);
+    await expect
+      .poll(async () => Math.max(...(await histogramBars(page)).map((b) => b.bottom - b.top)))
+      .toBeGreaterThan(60);
+    const before = await histogramBars(page);
+    // $40–$50 holds both channels: Web at the foot, Shop on top, 2px apart.
+    const bin = before.filter((b) => b.bin === 4);
+    expect(bin.map((b) => b.key)).toEqual(["key:Web", "key:Shop"]);
+    expect(bin[0]!.top - bin[1]!.bottom).toBeCloseTo(2, 0);
+
+    // High in the bin's column, over its top: the bin still reads.
+    const anchor = (await page.locator(HISTOGRAM_BINS).nth(4).boundingBox())!;
+    await page.mouse.move(anchor.x + anchor.width / 2, anchor.y - 4);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("$40–$50");
+    await expect(readout).toContainText("31");
+    await expect(readout).toContainText("15");
+    await expect(page.locator(`${HISTOGRAM_BINS}.chart__mark--active`)).toHaveCount(1);
+    await page.mouse.move(0, 0);
+
+    await page.locator('.chart__legend-item[data-series="Web"]').click();
+    await expect(page.locator('.chart__legend-item[data-series="Web"]')).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    await expect
+      .poll(async () => (await histogramBars(page)).every((b) => b.key === "key:Shop"))
+      .toBe(true);
+    // The bins keep their edges: Shop's $40–$50 bar is where the bin was.
+    const after = (await histogramBars(page)).find((b) => b.bin === 4)!;
+    expect(after.left).toBeCloseTo(bin[0]!.left, 0);
+    expect(after.right).toBeCloseTo(bin[0]!.right, 0);
+    await expect(page.locator(".chart__table thead")).not.toContainText("Web");
+  },
+);
+
+storyTest(
+  "components-charts-histogram-chart--inspect",
+  "steps through the bins with each one's span and counts",
+  async (page) => {
+    await expect(page.locator(HISTOGRAM_BINS)).toHaveCount(22);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("$0–$10. Web: 11, Shop: 0");
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText("$10–$20. Web: 24, Shop: 2");
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("$210–$220. Web: 0, Shop: 1");
+  },
+);
+
+storyTest(
+  "components-charts-histogram-chart--density",
+  "reads the row nearest the pointer, with a dot on each curve, all lines over all fills",
+  async (page) => {
+    await expect(page.locator(".chart__plot .chart__histogram-line")).toHaveCount(2);
+    await expect(page.locator(".chart__plot .chart__histogram-area")).toHaveCount(2);
+    // Each fill under every line: the fills' layer comes first.
+    const layers = await page
+      .locator(".chart__plot .chart__histogram-areas, .chart__plot .chart__histogram-lines")
+      .evaluateAll((gs) => gs.map((g) => g.getAttribute("class")));
+    expect(layers).toEqual(["chart__histogram-areas", "chart__histogram-lines"]);
+    const box = (await plot(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Web");
+    await expect(readout).toContainText("Shop");
+    await expect(page.locator(".chart__plot .chart__histogram-hairline")).toHaveCount(1);
+    await expect(page.locator(".chart__plot .chart__histogram-dot")).toHaveCount(2);
+    // The hairline stands at the row the readout names.
+    const header = (await readout.locator(".chart-readout__title").textContent())!;
+    expect(header).toMatch(/^\$\d+$/);
+    await page.mouse.move(0, 0);
+    await expect(page.locator(".chart__plot .chart__histogram-marker")).toHaveCount(0);
+  },
+);
+
+storyTest(
+  "components-charts-histogram-chart--ecdf",
+  "climbs from 0 to 100% for every group, and steps through the bins' upper edges",
+  async (page) => {
+    await expect(page.locator(".chart__plot .chart__histogram-line")).toHaveCount(2);
+    const lines = await page
+      .locator(".chart__plot .chart__histogram-line")
+      .evaluateAll((paths) => paths.map((p) => p.getBoundingClientRect().toJSON() as DOMRect));
+    // 100%'s gridline: each line reaches it, and starts at 0's.
+    const tick = (label: string) =>
+      page
+        .locator('.chart__plot g[class*="-axis"] .tick')
+        .filter({ hasText: new RegExp(`^${label}$`) })
+        .locator("line")
+        .evaluate((line) => line.getBoundingClientRect().top);
+    const full = await tick("100%");
+    const none = await tick("0%");
+    for (const line of lines) {
+      expect(Math.abs(line.top - full)).toBeLessThanOrEqual(1.5);
+      expect(Math.abs(line.bottom - none)).toBeLessThanOrEqual(1.5);
+    }
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("$10. Web: 4.8%, Shop: 0.7%");
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("$220. Web: 100%, Shop: 100%");
+  },
+);
+
+const HEXAGONS = ".chart__plot .chart__hexagon";
+
+storyTest(
+  "components-charts-scatter-chart--hexbin",
+  "reads the hexagon under the pointer and rings it, the rest left as they are",
+  async (page) => {
+    const count = await page.locator(HEXAGONS).count();
+    expect(count).toBeGreaterThan(20);
+    await expect(page.locator(".chart__table tbody tr")).toHaveCount(count);
+    // The darkest hexagon: the most deliveries.
+    const darkest = await page
+      .locator(HEXAGONS)
+      .evaluateAll((paths) =>
+        paths.findIndex((p) => (p.getAttribute("fill") ?? "").includes("--color-chart-seq-7")),
+      );
+    expect(darkest).toBeGreaterThanOrEqual(0);
+    const box = (await page.locator(HEXAGONS).nth(darkest).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Distance (km)");
+    await expect(readout).toContainText("Deliveries");
+    const active = page.locator(`${HEXAGONS}.chart__mark--active`);
+    await expect(active).toHaveCount(1);
+    // Ringed in the text colour; every other hexagon keeps its surface gap.
+    const strokes = await page
+      .locator(HEXAGONS)
+      .evaluateAll((paths) =>
+        paths.map((p) => [p.classList.contains("chart__mark--active"), getComputedStyle(p).stroke]),
+      );
+    const others = new Set(strokes.filter(([on]) => !on).map(([, stroke]) => stroke));
+    expect(others.size).toBe(1);
+    const ring = strokes.find(([on]) => on)![1];
+    expect(others.has(ring)).toBe(false);
+    // Onto the axis, inside the plot but over no hexagon: nothing to read.
+    const plotBox = (await plot(page).boundingBox())!;
+    await page.mouse.move(plotBox.x + 4, plotBox.y + plotBox.height - 4);
+    await expect(readout).toBeHidden();
+    await expect(active).toHaveCount(0);
+  },
+);
+
+storyTest(
+  "components-charts-scatter-chart--hexbin",
+  "steps through the hexagons in the table's order, with each one's extent and count",
+  async (page) => {
+    await expect(page.locator(HEXAGONS).first()).toBeVisible();
+    const rows = await page
+      .locator(".chart__table tbody tr")
+      .evaluateAll((trs) => trs.map((tr) => [...tr.children].map((c) => c.textContent)));
+    const said = ([x, y, n]: (string | null)[]) =>
+      `Distance (km): ${x}, Time (minutes): ${y}. Deliveries: ${n}`;
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText(said(rows[0]!));
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText(said(rows[1]!));
+    await page.keyboard.press("End");
+    await expect(live).toHaveText(said(rows.at(-1)!));
+    // Every delivery is in one hexagon.
+    expect(rows.reduce((n, row) => n + Number(row[2]), 0)).toBe(1600);
+  },
+);
+
+storyTest(
+  "components-charts-scatter-chart--hexbin",
+  "keys the counts on the scale legend, from the fewest a hexagon holds to the most",
+  async (page) => {
+    await expect(page.locator(HEXAGONS).first()).toBeVisible();
+    await expect(page.locator(".chart__legend-item")).toHaveCount(0);
+    const scale = page.locator(".chart__scale");
+    await expect(scale.locator(".chart__scale-label")).toHaveText("Deliveries");
+    await expect(scale.locator(".chart__scale-step")).toHaveCount(7);
+    const counts = await page
+      .locator(".chart__table tbody tr td:last-child")
+      .evaluateAll((tds) => tds.map((td) => Number(td.textContent)));
+    await expect(scale.locator(".chart__scale-low")).toHaveText(`${Math.min(...counts)}`);
+    await expect(scale.locator(".chart__scale-high")).toHaveText(`${Math.max(...counts)}`);
+    // Parted by the surface's 2px.
+    const width = await page
+      .locator(HEXAGONS)
+      .first()
+      .evaluate((p) => getComputedStyle(p).strokeWidth);
+    expect(width).toBe("2px");
   },
 );

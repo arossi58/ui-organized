@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Stat } from "@ui-organized/svelte";
-  import { AreaChart, BarChart, CandlestickChart, ComposedChart, DistributionChart, DonutChart, DotChart, FunnelChart, GaugeChart, LineChart, MapChart, RadarChart, RadialChart, ScatterChart, Sparkline, WaterfallChart } from "@ui-organized/svelte-charts";
+  import { AreaChart, BarChart, CandlestickChart, ComposedChart, DistributionChart, DonutChart, DotChart, FunnelChart, GaugeChart, HistogramChart, LineChart, MapChart, RadarChart, RadialChart, ScatterChart, Sparkline, WaterfallChart } from "@ui-organized/svelte-charts";
   import { worldCountries } from "@ui-organized/charts-core/maps";
 
   const MONTHS = [
@@ -97,6 +97,14 @@
     { goal: "Closed", done: 38, target: 45 },
     { goal: "Answered", done: 9, target: 12 },
   ];
+  const ORDERS = [
+    { value: 5, channel: "Web" },
+    { value: 12, channel: "Web" },
+    { value: 14, channel: "Shop" },
+    { value: 23, channel: "Web" },
+    { value: 27, channel: "Shop" },
+    { value: 31, channel: "Web" },
+  ];
   const COMPOSED_SERIES = [
     { key: "revenue", label: "Revenue", type: "bar" },
     { key: "costs", label: "Costs", type: "line" },
@@ -124,5 +132,6 @@
   <RadarChart label="Release scores" data={SCORES} index="measure" series={SCORE_SERIES} max={5} locale="en-US" />
   <RadialChart label="Orders through the day" data={PARTS} index="part" series={PART_SERIES} locale="en-US" />
   <GaugeChart label="Today's goals" data={GOALS} index="goal" value="done" max="target" shape="ring" locale="en-US" />
+  <HistogramChart label="Order values in June" data={ORDERS} value="value" group="channel" bins={{ width: 10 }} locale="en-US" />
   <Stat label="Revenue" value="$190K" chart={spark} />
 </main>

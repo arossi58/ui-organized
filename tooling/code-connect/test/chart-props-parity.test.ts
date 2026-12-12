@@ -74,6 +74,7 @@ describe("chart props across the four libraries", () => {
         "GaugeChart",
         "RadarChart",
         "RadialChart",
+        "HistogramChart",
         "Sparkline",
       ]),
     );

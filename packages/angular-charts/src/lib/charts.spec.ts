@@ -24,6 +24,7 @@ import {
   UioDotChart,
   UioFunnelChart,
   UioMapChart,
+  UioHistogramChart,
   UioLineChart,
   UioScatterChart,
   UioSparkline,
@@ -62,6 +63,7 @@ const CHANNELS = [
     UioFunnelChart,
     UioCandlestickChart,
     UioDistributionChart,
+    UioHistogramChart,
   ],
   template: `
     <figure
@@ -158,6 +160,16 @@ const CHANNELS = [
       value="minutes"
       locale="en-US"
     ></figure>
+    <figure
+      uioHistogramChart
+      id="histogram"
+      label="Order values"
+      [data]="orders"
+      value="value"
+      group="channel"
+      [bins]="{ width: 10 }"
+      locale="en-US"
+    ></figure>
     <div uioSparkline label="Revenue" [data]="data" value="revenue" locale="en-US"></div>
   `,
 })
@@ -188,6 +200,10 @@ class Host {
     ...[12, 14, 15, 15, 16, 18, 19, 21, 22, 48].map((minutes) => ({ day: "Mon", minutes })),
     ...[8, 9, 11, 12, 12, 13, 15, 16].map((minutes) => ({ day: "Tue", minutes })),
   ];
+  orders = [5, 12, 14, 18, 23, 25, 27, 31, 33, 38, 44, 52].map((value, i) => ({
+    value,
+    channel: i % 2 ? "Store" : "Web",
+  }));
   hidden = signal<readonly string[] | undefined>(undefined);
   view = signal<"chart" | "table" | undefined>(undefined);
 }
@@ -270,6 +286,17 @@ describe("angular charts", () => {
     ).toEqual([
       ["Mon", "10", "12", "15", "17", "20.5", "48", "1"],
       ["Tue", "8", "8", "10.5", "12", "13.5", "16", "0"],
+    ]);
+    expect(root.querySelectorAll("#histogram .chart__histogram-bin")).toHaveLength(6);
+    expect(root.querySelectorAll("#histogram .chart__histogram-bar")).toHaveLength(9);
+    expect(root.querySelectorAll("#histogram .chart__legend-item")).toHaveLength(2);
+    expect(
+      [...root.querySelectorAll("#histogram .chart__table tbody tr")]
+        .slice(0, 2)
+        .map((tr) => [...tr.children].map((c) => c.textContent)),
+    ).toEqual([
+      ["0–10", "1", "0"],
+      ["10–20", "1", "2"],
     ]);
     expect(root.querySelector(".sparkline")!.getAttribute("aria-label")).toBe(
       "Revenue, rising from 1,200 to 1,310 over 3 points",
@@ -397,6 +424,66 @@ describe("UioMapChart", () => {
     const steps = [...ramp.querySelectorAll<HTMLElement>(".chart__scale-step")];
     expect(steps.map((s) => s.style.getPropertyValue("--chart-key-color"))).toEqual(
       scaleLegend("sequential", "", [0, 1], String).colors,
+    );
+  });
+});
+
+/**
+ * A hexbin scatter, on a host of its own: the first chart here with a scale
+ * legend, so its markup is checked with it.
+ */
+@Component({
+  standalone: true,
+  imports: [UioScatterChart],
+  template: `
+    <figure
+      uioScatterChart
+      id="hexbin"
+      label="Points"
+      [data]="points"
+      x="x"
+      y="y"
+      group="group"
+      variant="hexbin"
+      [hexbinColumns]="4"
+      countLabel="Points"
+      locale="en-US"
+    ></figure>
+  `,
+})
+class HexbinHost {
+  points = Array.from({ length: 60 }, (_, i) => ({
+    x: (i * 37) % 100,
+    y: ((i * 53) % 61) + (i % 7),
+    group: i % 2 ? "A" : "B",
+  }));
+}
+
+describe("angular hexbin scatter", () => {
+  it("counts points into hexagons, and keys their scale where the legend goes", async () => {
+    TestBed.configureTestingModule({
+      imports: [HexbinHost],
+      providers: [provideZonelessChangeDetection()],
+    });
+    const fixture = TestBed.createComponent(HexbinHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((r) => setTimeout(r, 50));
+    const root = fixture.nativeElement as HTMLElement;
+    const hexagons = root.querySelectorAll(".chart__hexagon");
+    const rows = root.querySelectorAll(".chart__table tbody tr");
+    expect(hexagons.length).toBeGreaterThan(3);
+    expect(rows).toHaveLength(hexagons.length);
+    expect(root.querySelectorAll(".chart__legend-item")).toHaveLength(0);
+    const scale = root.querySelector(".chart__controls > .chart__scale")!;
+    expect(scale.className).toBe("chart__scale chart__scale--sequential");
+    expect(scale.querySelector(".chart__scale-label")!.textContent).toBe("Points");
+    expect(scale.querySelector(".chart__scale-ramp")!.getAttribute("aria-hidden")).toBe("true");
+    expect(scale.querySelectorAll(".chart__scale-step")).toHaveLength(7);
+    expect(scale.querySelector(".chart__scale-middle")).toBeNull();
+    const total = [...rows].reduce((n, tr) => n + Number(tr.lastElementChild!.textContent), 0);
+    expect(Number(scale.querySelector(".chart__scale-high")!.textContent)).toBeLessThanOrEqual(
+      total,
     );
   });
 });

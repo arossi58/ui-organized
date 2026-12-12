@@ -450,3 +450,61 @@ export const CHANNEL_REVENUE = [
   { channel: "Wholesale", revenue: 22 },
   { channel: "Marketplace", revenue: 14 },
 ];
+
+/**
+ * A month's 240 orders: what each came to, on the web store or in the shop,
+ * from a seeded generator so every render gets the same values. Web orders
+ * gather near $44 and shop orders near $68, each with a tail of large ones.
+ */
+export const ORDER_VALUES = (() => {
+  let seed = 0x5eed;
+  // mulberry32: integer steps only, the same numbers in every engine.
+  const random = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  // About normal, as the sum of twelve uniforms.
+  const normal = () => {
+    let sum = -6;
+    for (let i = 0; i < 12; i++) sum += random();
+    return sum;
+  };
+  return Array.from({ length: 240 }, (_, i) => {
+    const web = i % 8 < 5;
+    const z = Math.max(-2.2, normal());
+    return {
+      channel: web ? "Web" : "Shop",
+      value: Math.round((web ? 44 : 68) * (1 + 0.28 * z) ** 2),
+    };
+  });
+})();
+
+/**
+ * A month's 1,000 deliveries: how far each went and how long it took, from a
+ * seeded generator so every render gets the same points. Most are short, and
+ * one in four left at rush hour and took about 18 minutes longer.
+ */
+export const DELIVERIES = (() => {
+  let seed = 0xde11;
+  // mulberry32: integer steps only, the same numbers in every engine.
+  const random = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  // About normal, as the sum of twelve uniforms.
+  const normal = () => {
+    let sum = -6;
+    for (let i = 0; i < 12; i++) sum += random();
+    return sum;
+  };
+  return Array.from({ length: 1000 }, (_, i) => {
+    const far = Math.max(-1.8, normal());
+    const km = Math.round((0.8 + 2.6 * (1 + 0.42 * far) ** 2) * 10) / 10;
+    const rush = i % 4 === 0 ? 18 : 0;
+    return { km, minutes: Math.round(10 + 3.4 * km + rush + 3 * normal()) };
+  });
+})();

@@ -1,5 +1,5 @@
 import { ScatterChart } from "@ui-organized/react-charts";
-import { CAMPAIGNS, WEEKS } from "./chartSamples";
+import { CAMPAIGNS, DELIVERIES, WEEKS } from "./chartSamples";
 import type { UsageExampleSet } from "./types";
 
 const USD = { style: "currency", currency: "USD", notation: "compact" } as const;
@@ -13,6 +13,16 @@ const CAMPAIGN_AXES = {
   yLabel: "Revenue",
   xFormat: USD,
   valueFormat: USD,
+  height: 200,
+  locale: "en-US",
+} as const;
+
+const DELIVERY_AXES = {
+  data: DELIVERIES,
+  x: "km",
+  y: "minutes",
+  xLabel: "Distance (km)",
+  yLabel: "Time (minutes)",
   height: 200,
   locale: "en-US",
 } as const;
@@ -75,6 +85,27 @@ export const scatterChartExamples: UsageExampleSet = {
         {...CAMPAIGN_AXES}
         size="revenue"
         sizeLabel="Revenue"
+      />
+    ),
+  },
+
+  hexbin: {
+    layout: "padded",
+    Do: () => (
+      <ScatterChart
+        label="Delivery distance and time"
+        description="A month's 1,000 deliveries"
+        {...DELIVERY_AXES}
+        variant="hexbin"
+        countLabel="Deliveries"
+      />
+    ),
+    // A point per delivery: the core is one solid blot, as dark as a single point.
+    Dont: () => (
+      <ScatterChart
+        label="Delivery distance and time"
+        description="A month's 1,000 deliveries"
+        {...DELIVERY_AXES}
       />
     ),
   },

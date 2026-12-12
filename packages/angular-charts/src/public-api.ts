@@ -19,6 +19,7 @@ export { UioMapChart } from "./lib/map-chart";
 export { UioGaugeChart } from "./lib/gauge-chart";
 export { UioRadarChart } from "./lib/radar-chart";
 export { UioRadialChart } from "./lib/radial-chart";
+export { UioHistogramChart } from "./lib/histogram-chart";
 export { UioScatterChart } from "./lib/scatter-chart";
 export { UioSparkline } from "./lib/sparkline";
 export { UioWaterfallChart } from "./lib/waterfall-chart";

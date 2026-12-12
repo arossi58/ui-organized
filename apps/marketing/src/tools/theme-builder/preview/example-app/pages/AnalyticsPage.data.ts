@@ -3,6 +3,7 @@
  * how gardeners use their Pods. Sessions and orders come from the Overview's
  * daily model, so the two pages agree; the rest is fixed here.
  */
+import { PRODUCTS } from "../data";
 import { TODAY, addDays, daysIn, totals, type Day } from "./OverviewPage.data";
 
 // ─── The last fortnight ───────────────────────────────────────────────────────
@@ -272,3 +273,31 @@ export const NOVEMBER_TARGETS = [
   { target: "New customers", done: 1_310, goal: 1_500 },
   { target: "Five-star reviews", done: 142, goal: 200 },
 ];
+
+// ─── What orders came to ──────────────────────────────────────────────────────
+
+/**
+ * What each of the fortnight's online orders came to, as many as its figure
+ * above, from the catalogue's prices so the store and this chart agree. Most
+ * are refills, one to four packs of seed pods or nutrients, under $120; an
+ * order with a garden in it starts at a Pod 2's $189 or a Pod Max's $329.
+ * Seeded, so every render (and every screenshot) is the same.
+ */
+export const ORDER_VALUES = (() => {
+  let seed = 20_261_211;
+  const next = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  const price = (id: string) => PRODUCTS.find((p) => p.id === id)!.price;
+  const REFILLS = ["herb-pack", "salad-pack", "chili-pack", "nutrients"];
+  const EXTRAS = ["light-bar", "soil-sensor", "planter", "wall-kit", ...REFILLS];
+  const pick = (ids: string[]) => ids[Math.floor(next() * ids.length)]!;
+  return Array.from({ length: FIGURES.orders.now }, () => {
+    const garden = next() < 0.22;
+    let value = garden ? price(next() < 0.7 ? "pod-2" : "pod-max") : 0;
+    const lines = garden ? Math.floor(next() * 3) : 1 + Math.floor(next() * 4);
+    for (let i = 0; i < lines; i++) value += price(pick(garden ? EXTRAS : REFILLS));
+    return { basket: garden ? "With a garden" : "Refills only", value };
+  });
+})();

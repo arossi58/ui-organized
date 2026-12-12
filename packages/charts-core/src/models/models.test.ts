@@ -16,6 +16,7 @@ import { mapChartModel, type MapChartInput } from "./map.js";
 import { gaugeChartModel, type GaugeChartInput } from "./gauge.js";
 import { radarChartModel, type RadarChartInput } from "./radar.js";
 import { radialChartModel, type RadialChartInput } from "./radial.js";
+import { histogramChartModel, type HistogramChartInput } from "./histogram.js";
 import { scatterChartModel, type ScatterChartInput } from "./scatter.js";
 import { sparklineModel } from "./sparkline.js";
 import { waterfallChartModel, type WaterfallChartInput } from "./waterfall.js";
@@ -849,5 +850,97 @@ describe("gaugeChartModel", () => {
     expect(one.legendItems).toBeNull();
     expect(one.table.rows[0]!.cells).toEqual(["412", "600", "68.7%"]);
     expect(gaugeChartModel({ ...RINGS, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("histogramChartModel", () => {
+  // Two groups over bins 10 wide: 0–10, 10–20, 20–30, 30–40.
+  const ORDERS = [
+    { value: 4, channel: "Web" },
+    { value: 12, channel: "Web" },
+    { value: 15, channel: "Store" },
+    { value: 18, channel: "Web" },
+    { value: 22, channel: "Store" },
+    { value: 27, channel: "Store" },
+    { value: 31, channel: "Web" },
+    { value: null, channel: "Web" },
+  ];
+  const HISTOGRAM: HistogramChartInput = {
+    data: ORDERS,
+    value: "value",
+    bins: { width: 10 },
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables each bin's span and count, named for what is counted", () => {
+    const model = histogramChartModel({ ...HISTOGRAM, valueLabel: "Order value" }, []);
+    expect(model.table.indexLabel).toBe("Order value");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Count"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["0–10", "1"],
+      ["10–20", "3"],
+      ["20–30", "2"],
+      ["30–40", "1"],
+    ]);
+    expect(model.legendItems).toBeNull();
+    expect(model.spec.measureLabel).toBe("Count");
+  });
+
+  it("gives each group a column, a colour by first appearance and a legend entry", () => {
+    const model = histogramChartModel({ ...HISTOGRAM, group: "channel" }, []);
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Web", "Store"]);
+    expect(model.table.rows.map((r) => r.cells)).toEqual([
+      ["1", "0"],
+      ["2", "1"],
+      ["0", "2"],
+      ["1", "0"],
+    ]);
+    expect(model.legendItems?.map((i) => [i.key, i.shape, i.colorVar])).toEqual([
+      ["Web", "rect", "var(--color-chart-1)"],
+      ["Store", "rect", "var(--color-chart-2)"],
+    ]);
+    // Hiding one takes its column, and keeps the bins.
+    const hidden = histogramChartModel({ ...HISTOGRAM, group: "channel" }, ["Web"]);
+    expect(hidden.table.columns.map((c) => c.label)).toEqual(["Store"]);
+    expect(hidden.table.rows).toHaveLength(4);
+    expect(hidden.nextHidden("Store")).toBeNull();
+    expect(hidden.nextHidden("Web")).toEqual([]);
+  });
+
+  it("tables a density at each bin's middle", () => {
+    const model = histogramChartModel({ ...HISTOGRAM, variant: "density" }, []);
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Density"]);
+    expect(model.table.rows.map((r) => r.header)).toEqual(["5", "15", "25", "35"]);
+    const densities = model.table.rows.map((r) => Number(r.cells[0]));
+    expect(densities.every((d) => d > 0 && d < 1)).toBe(true);
+    // Most of the values sit in the middle two bins.
+    expect(densities[1]!).toBeGreaterThan(densities[0]!);
+    expect(densities[2]!).toBeGreaterThan(densities[3]!);
+    expect(model.legendItems).toBeNull();
+    const keyed = histogramChartModel({ ...HISTOGRAM, variant: "density", group: "channel" }, []);
+    expect(keyed.legendItems?.map((i) => i.shape)).toEqual(["line", "line"]);
+  });
+
+  it("tables an ECDF's share at or below each bin's upper edge, rising to 100%", () => {
+    const model = histogramChartModel(
+      { ...HISTOGRAM, variant: "ecdf", group: "channel", measureLabel: "At or below" },
+      [],
+    );
+    expect(model.spec.measureLabel).toBe("At or below");
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["10", "25%", "0%"],
+      ["20", "75%", "33.3%"],
+      ["30", "75%", "100%"],
+      ["40", "100%", "100%"],
+    ]);
+  });
+
+  it("is empty with no values to bin", () => {
+    expect(histogramChartModel({ ...HISTOGRAM, data: [] }, []).isEmpty).toBe(true);
+    const blank = histogramChartModel({ ...HISTOGRAM, data: [{ value: null }] }, []);
+    expect(blank.isEmpty).toBe(true);
+    expect(blank.readouts).toBe(false);
+    expect(blank.table.rows).toHaveLength(0);
   });
 });

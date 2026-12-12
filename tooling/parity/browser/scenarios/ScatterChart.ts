@@ -1,5 +1,5 @@
 import type { BrowserScenario } from "./scenario.js";
-import { CAMPAIGNS } from "../../src/fixtures/chartFixture.js";
+import { CAMPAIGNS, DELIVERIES } from "../../src/fixtures/chartFixture.js";
 
 /**
  * Scatter chart scenarios.
@@ -25,6 +25,22 @@ const DRAWN = {
   do: "wait",
   target: '.chart__plot g[class*="-point"]:not([class*="-point-group"])',
 } as const;
+
+// A scenario's props travel in its page's URL, which Node caps at 16 KB with
+// the headers, so the browser compares the first 240 deliveries; the server
+// render compares all 1,200.
+const HEXBIN = {
+  label: "Delivery distance and time",
+  data: DELIVERIES.slice(0, 240),
+  x: "km",
+  y: "minutes",
+  variant: "hexbin",
+  xLabel: "Distance (km)",
+  yLabel: "Time (minutes)",
+  countLabel: "Deliveries",
+  locale: "en-US",
+};
+const HEXAGONS = { do: "wait", target: ".chart__plot .chart__hexagon" } as const;
 
 const scenarios: BrowserScenario[] = [
   {
@@ -65,6 +81,28 @@ const scenarios: BrowserScenario[] = [
       DRAWN,
       { do: "focus", target: ".chart__focus" },
       { do: "press", key: "Home" },
+      { do: "wait", target: ".chart__plot[data-active]" },
+    ],
+    regions: ["#mount"],
+    exclude: ".chart__plot",
+    visibilityMatches: [".chart-readout", ".chart__mark--active"],
+  },
+  // A hexbin: hexagons coloured by their counts, and the scale legend.
+  {
+    component: "ScatterChart",
+    name: "hexbin, drawn",
+    props: HEXBIN,
+    steps: [HEXAGONS],
+    regions: ["#mount"],
+  },
+  {
+    component: "ScatterChart",
+    name: "hexbin, the keyboard steps to the last hexagon",
+    props: HEXBIN,
+    steps: [
+      HEXAGONS,
+      { do: "focus", target: ".chart__focus" },
+      { do: "press", key: "End" },
       { do: "wait", target: ".chart__plot[data-active]" },
     ],
     regions: ["#mount"],

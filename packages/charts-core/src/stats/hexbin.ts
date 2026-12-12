@@ -24,14 +24,17 @@ export function hexbin(points: readonly (readonly [number, number])[], radius: n
     const px = x / dx - (row & 1) / 2;
     let col = Math.round(px);
     const py1 = py - row;
-    // Near a row boundary the nearest centre may be in the next row: compare the two.
+    // Near a row boundary the nearest centre may be in the next row: compare
+    // the two in pixels. (d3-hexbin compares them in grid units, which stretch
+    // x by dx and y by dy, and so puts some points near a corner in the wrong
+    // hexagon.)
     if (Math.abs(py1) * 3 > 1) {
       const px1 = px - col;
       const col2 = col + (px < col ? -1 : 1) / 2;
       const row2 = row + (py < row ? -1 : 1);
       const px2 = px - col2;
       const py2 = py - row2;
-      if (px1 * px1 + py1 * py1 > px2 * px2 + py2 * py2) {
+      if ((px1 * dx) ** 2 + (py1 * dy) ** 2 > (px2 * dx) ** 2 + (py2 * dy) ** 2) {
         col = col2 + (row & 1 ? 1 : -1) / 2;
         row = row2;
       }
