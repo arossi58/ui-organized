@@ -22,7 +22,24 @@ import { deriveContract } from "../../core/src/contract.js";
 
 const CONTRACT_PATH = "token-contract.json";
 
-const { required, optional } = deriveContract("src");
+const contract = deriveContract("src");
+const { optional } = contract;
+
+// The brand palette's block (`.chart--palette-brand` in chart.css) re-points
+// the categorical slots and the sequential steps at the brand tokens. It
+// declares them without defining them: every theme still supplies the slots,
+// which vis.css reads on every chart. So a token that block alone declares,
+// and the stylesheets read, stays in the contract.
+const BRAND_BLOCK = /\.chart--palette-brand\s*\{([^}]*)\}/g;
+const names = (css: string) => [...css.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]!);
+const declaredOutside = new Set(names(contract.css.replace(BRAND_BLOCK, "")));
+const repointed = [...contract.css.matchAll(BRAND_BLOCK)].flatMap((m) => names(m[1]!));
+const required = [
+  ...new Set([
+    ...contract.required,
+    ...repointed.filter((name) => contract.used.has(name) && !declaredOutside.has(name)),
+  ]),
+].sort();
 const body = {
   $comment:
     "GENERATED — do not edit. Every CSS custom property the ui-organized chart stylesheets consume but do not define; a theme must supply all of them. Regenerate with `pnpm --filter @ui-organized/charts-core gen:contract`.",
