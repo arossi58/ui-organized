@@ -47,9 +47,10 @@ export const Inspect: Story = {
 
 /** A year's spend: each team a tile, in its department's colour, its area its spend. */
 export const Treemap: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <TreemapChart
+        textSize={textSize}
         label="Spend by team"
         description="This year, by department"
         data={SPEND}
@@ -68,9 +69,10 @@ export const Treemap: Story = {
 
 /** `nested`: each parent's name on a strip above its tiles, for a hierarchy more than two levels deep. */
 export const Nested: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <TreemapChart
+        textSize={textSize}
         label="Revenue by market"
         description="This year, by region, country and city"
         data={MARKETS}

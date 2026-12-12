@@ -46,9 +46,10 @@ export const Inspect: Story = {
  * The two tasks that end as they start are milestones, drawn as squares.
  */
 export const Default: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 640 }}>
       <GanttChart
+        textSize={textSize}
         label="Spring release plan"
         description="Tasks from discovery to launch"
         data={RELEASE_PLAN}
@@ -68,9 +69,10 @@ export const Default: Story = {
  * team's bars and keeps their rows. A band marks the code freeze.
  */
 export const Grouped: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 640 }}>
       <GanttChart
+        textSize={textSize}
         label="Spring release plan by team"
         description="Who owns each task, and when the code freezes"
         data={RELEASE_PLAN}

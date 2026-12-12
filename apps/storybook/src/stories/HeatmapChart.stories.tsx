@@ -43,9 +43,10 @@ export const Inspect: Story = {
 
 /** Sessions by day and two-hour slot: each cell shaded by its step of the sequential scale, keyed by the scale legend. */
 export const Default: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <HeatmapChart
+        textSize={textSize}
         label="Sessions by day and time"
         description="A typical week, in two-hour slots"
         data={WEEK_SESSIONS}
@@ -65,9 +66,10 @@ export const Default: Story = {
  * value written in its cell. A value not in yet is an empty cell.
  */
 export const Diverging: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <HeatmapChart
+        textSize={textSize}
         label="Revenue against last year"
         description="By region, July to December"
         data={REGION_CHANGE}

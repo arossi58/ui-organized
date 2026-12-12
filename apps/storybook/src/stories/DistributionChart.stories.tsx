@@ -53,9 +53,10 @@ export const Inspect: Story = {
 /** A box per day: the middle half of the waits, the median across it, whiskers to the furthest within reach, and a dot for each wait past them. */
 export const BoxPlot: Story = {
   name: "Box plot",
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <DistributionChart
+        textSize={textSize}
         label="Time to a first reply"
         description="Support tickets in the last week, by the day they came in"
         data={FIRST_REPLY}
@@ -72,9 +73,10 @@ export const BoxPlot: Story = {
 
 /** `variant="violin"`: each warehouse's deliveries, same-day and next-day, as two humps a box would hide. */
 export const Violin: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <DistributionChart
+        textSize={textSize}
         label="Time to delivery"
         description="Last month's orders, by the warehouse they shipped from"
         data={DELIVERY_HOURS}
@@ -92,9 +94,10 @@ export const Violin: Story = {
 
 /** `variant="ridgeline"`: a ridge per month, each in its own row, the plot growing with the months. */
 export const Ridgeline: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <DistributionChart
+        textSize={textSize}
         label="Daily highs through the year"
         description="Each day's high temperature, by month"
         data={DAILY_HIGHS}
@@ -112,9 +115,10 @@ export const Ridgeline: Story = {
 
 /** `variant="beeswarm"`: a dot per pull request, for few enough to see each one. */
 export const Beeswarm: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <DistributionChart
+        textSize={textSize}
         label="Time to a first review"
         description="Pull requests opened this month, by team"
         data={REVIEW_HOURS}

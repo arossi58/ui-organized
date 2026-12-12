@@ -45,9 +45,10 @@ export const Inspect: Story = {
 
 /** Visits from three sources, through the page each landed on, to signing up or leaving: each flow tinted by where it comes from. */
 export const Sankey: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <SankeyChart
+        textSize={textSize}
         label="Where visits went in November"
         description="Visits by where they came from, the page they landed on, and whether they signed up"
         data={VISIT_FLOWS}

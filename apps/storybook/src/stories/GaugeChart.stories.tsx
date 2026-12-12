@@ -55,9 +55,10 @@ export const Inspect: Story = {
 
 /** One value on a dial, against its target: the track stands for the target, and the value sits in the middle. */
 export const Gauge: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 480 }}>
       <GaugeChart
+        textSize={textSize}
         label="November revenue"
         description="Against a $240K target"
         data={REVENUE_TARGET}
@@ -76,9 +77,10 @@ export const Gauge: Story = {
 
 /** Three goals as concentric rings, each filling toward its own target: the legend names them, and hides one. */
 export const Ring: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 480 }}>
       <GaugeChart
+        textSize={textSize}
         label="Today's goals"
         description="Each against its own target"
         data={TEAM_GOALS}

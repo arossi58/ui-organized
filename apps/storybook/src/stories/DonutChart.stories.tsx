@@ -49,9 +49,10 @@ export const Inspect: Story = {
 };
 
 export const Default: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 480 }}>
       <DonutChart
+        textSize={textSize}
         label="Visits by channel"
         description="Last 30 days"
         data={CHANNELS}
@@ -67,9 +68,10 @@ export const Default: Story = {
 
 /** Ten categories: the smallest three fold into one grey Other slice, so no colour repeats. */
 export const ManySlices: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 480 }}>
       <DonutChart
+        textSize={textSize}
         label="Visits by country"
         data={[
           { country: "United States", visits: 41 },
@@ -93,9 +95,10 @@ export const ManySlices: Story = {
 
 /** `shape="pie"`: wedges with no hole, for a share against the whole with two or three slices. */
 export const Pie: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 480 }}>
       <DonutChart
+        textSize={textSize}
         label="Sessions by device"
         description="Last 30 days"
         data={DEVICES}
@@ -112,9 +115,10 @@ export const Pie: Story = {
 
 /** `angle="half"`: the top half, flat side down, with the total above it: a ring for a wide, short space. */
 export const HalfDonut: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 480 }}>
       <DonutChart
+        textSize={textSize}
         label="Visits by channel"
         description="Last 30 days"
         data={CHANNELS}
