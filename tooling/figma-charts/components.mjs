@@ -11,6 +11,10 @@
  *
  * `description` is the story's one-sentence docs intro, which is also the
  * docs page's lede; `slug` is the docs page, `https://uiorganized.com/docs/<slug>`.
+ *
+ * `gridToggle: false` is for a chart that draws gridlines (rings, cells, a
+ * value axis's lines) but has no `grid` prop to hide them: its component gets
+ * no `grid` property, so a design can't turn off what the code always draws.
  */
 export const COMPONENTS = [
   {
@@ -168,6 +172,7 @@ export const COMPONENTS = [
     name: "DistributionChart",
     title: "Components/Charts/Distribution Chart",
     slug: "distribution-chart",
+    gridToggle: false,
     description: "How one measure's values spread within each group.",
     props: ["variant"],
     stories: {
@@ -181,6 +186,7 @@ export const COMPONENTS = [
     name: "HeatmapChart",
     title: "Components/Charts/Heatmap Chart",
     slug: "heatmap-chart",
+    gridToggle: false,
     description: "A value for each pair of two categories, as a grid of shaded cells.",
     props: ["colorScale"],
     stories: { Default: { colorScale: "sequential" }, Diverging: { colorScale: "diverging" } },
@@ -189,6 +195,7 @@ export const COMPONENTS = [
     name: "WaffleChart",
     title: "Components/Charts/Waffle Chart",
     slug: "waffle-chart",
+    gridToggle: false,
     description: "Parts of one whole as a grid of 100 squares, each a hundredth of it.",
     props: ["total"],
     stories: { Default: { total: "false" }, "Share Of Total": { total: "true" } },
@@ -213,6 +220,7 @@ export const COMPONENTS = [
     name: "RadarChart",
     title: "Components/Charts/Radar Chart",
     slug: "radar-chart",
+    gridToggle: false,
     description: "Several series scored on the same measures, each a polygon over shared spokes.",
     stories: { Radar: {} },
   },
@@ -220,6 +228,7 @@ export const COMPONENTS = [
     name: "RadialChart",
     title: "Components/Charts/Radial Chart",
     slug: "radial-chart",
+    gridToggle: false,
     description: "Values round a clock face, a spoke per row, clockwise from the top.",
     props: ["variant"],
     stories: { Radial: { variant: "bar" }, Lines: { variant: "line" } },

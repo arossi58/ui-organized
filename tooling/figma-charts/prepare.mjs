@@ -21,6 +21,7 @@ const data = {
   title: out.title.split("/").pop(),
   slug: out.slug,
   props: out.props ?? [],
+  gridToggle: out.gridToggle !== false,
   description: `${out.description} The plot is the coded chart's own drawing at 560 px wide.`,
   variants: out.variants.map((v) => ({
     frame: `${out.slug}--${v.file.replace(/\.svg$/, "")}`,
