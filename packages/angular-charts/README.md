@@ -1,7 +1,7 @@
 # @ui-organized/angular-charts
 
 Angular charts for the ui-organized design system: line, area, bar, donut,
-scatter, dot, composed, waterfall, funnel, heatmap and waffle charts and a sparkline, drawn by [Unovis](https://unovis.dev) through
+scatter, dot, composed, waterfall, funnel, heatmap, waffle and Gantt charts and a sparkline, drawn by [Unovis](https://unovis.dev) through
 [`@ui-organized/charts-core`](../charts-core). The same inputs and markup as
 [`@ui-organized/react-charts`](../react-charts).
 
@@ -76,6 +76,7 @@ export class Revenue {
 | `figure[uioFunnelChart]`    | `UioFunnelChart`    |
 | `figure[uioHeatmapChart]`   | `UioHeatmapChart`   |
 | `figure[uioWaffleChart]`    | `UioWaffleChart`    |
+| `figure[uioGanttChart]`     | `UioGanttChart`     |
 | `div[uioSparkline]`         | `UioSparkline`      |
 
 `hiddenSeries` and `view` are models, so `[(hiddenSeries)]` and `[(view)]` bind

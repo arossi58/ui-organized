@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Stat } from "@ui-organized/vue";
-import { AreaChart, BarChart, ComposedChart, DonutChart, DotChart, FunnelChart, HeatmapChart, LineChart, ScatterChart, Sparkline, WaffleChart, WaterfallChart } from "@ui-organized/vue-charts";
+import { AreaChart, BarChart, ComposedChart, DonutChart, DotChart, FunnelChart, GanttChart, HeatmapChart, LineChart, ScatterChart, Sparkline, WaffleChart, WaterfallChart } from "@ui-organized/vue-charts";
 
 const MONTHS = [
   { month: "Jan", revenue: 120, costs: 80, refunds: 9 },
@@ -65,6 +65,12 @@ const PLANS = [
   { plan: "Monthly", members: 315 },
   { plan: "Trial", members: 146 },
 ];
+/** A release plan by team, in epoch ms, with a launch that ends as it starts. */
+const TASKS = [
+  { task: "Design", team: "Product", start: Date.UTC(2026, 2, 2), end: Date.UTC(2026, 2, 9) },
+  { task: "Build", team: "Engineering", start: Date.UTC(2026, 2, 9), end: Date.UTC(2026, 2, 23) },
+  { task: "Launch", team: "Engineering", start: Date.UTC(2026, 2, 24), end: Date.UTC(2026, 2, 24) },
+];
 const COMPOSED_SERIES = [
   { key: "revenue", label: "Revenue", type: "bar" },
   { key: "costs", label: "Costs", type: "line" },
@@ -85,6 +91,7 @@ const COMPOSED_SERIES = [
     <FunnelChart label="Sign-ups in June" :data="STAGES" index="stage" value="people" locale="en-US" />
     <HeatmapChart label="Visits by day" :data="VISITS" x="slot" y="day" value="visits" locale="en-US" />
     <WaffleChart label="Members by plan" :data="PLANS" index="plan" value="members" locale="en-US" />
+    <GanttChart label="Release plan" :data="TASKS" index="task" start="start" end="end" group="team" locale="en-US" />
     <Stat label="Revenue" value="$190K">
       <template #chart><Sparkline label="Revenue, last 6 months" :data="MONTHS" value="revenue" locale="en-US" /></template>
     </Stat>

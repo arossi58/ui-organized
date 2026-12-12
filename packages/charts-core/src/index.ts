@@ -112,6 +112,7 @@ export { scatterRenderer, type ScatterChartSpec } from "./renderers/scatter.js";
 export { xyRenderer } from "./renderers/xy.js";
 export { waterfallRenderer, type WaterfallChartSpec } from "./renderers/waterfall.js";
 export { funnelRenderer, type FunnelChartSpec } from "./renderers/funnel.js";
+export { ganttRenderer, type GanttChartSpec, type GanttDateFormat } from "./renderers/gantt.js";
 export { heatmapRenderer, type HeatmapChartSpec } from "./renderers/heatmap.js";
 export { waffleRenderer, type WaffleChartSpec } from "./renderers/waffle.js";
 export { type ChartModel, type ChartModelBuilder } from "./models/model.js";
@@ -122,6 +123,7 @@ export { composedChartModel, type ComposedChartInput } from "./models/composed.j
 export { scatterChartModel, type ScatterChartInput } from "./models/scatter.js";
 export { waterfallChartModel, type WaterfallChartInput } from "./models/waterfall.js";
 export { funnelChartModel, type FunnelChartInput } from "./models/funnel.js";
+export { ganttChartModel, type GanttChartInput } from "./models/gantt.js";
 export { heatmapChartModel, type HeatmapChartInput } from "./models/heatmap.js";
 export { waffleChartModel, type WaffleChartInput } from "./models/waffle.js";
 export { sparklineModel, type SparklineInput, type SparklineModel } from "./models/sparkline.js";

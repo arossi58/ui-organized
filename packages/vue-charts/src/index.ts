@@ -7,6 +7,7 @@ export { ComposedChart } from "./components/ComposedChart/index.js";
 export { DonutChart } from "./components/DonutChart/index.js";
 export { DotChart } from "./components/DotChart/index.js";
 export { FunnelChart } from "./components/FunnelChart/index.js";
+export { GanttChart } from "./components/GanttChart/index.js";
 export { HeatmapChart } from "./components/HeatmapChart/index.js";
 export { ScatterChart } from "./components/ScatterChart/index.js";
 export { Sparkline } from "./components/Sparkline/index.js";
@@ -35,6 +36,8 @@ export type {
   DonutChartProps,
   DotChartProps,
   FunnelChartProps,
+  GanttChartProps,
+  GanttDateFormat,
   HeatmapChartProps,
   LineChartProps,
   ScatterChartProps,

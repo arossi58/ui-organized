@@ -15,6 +15,7 @@ import type {
   ChartValueFormat,
   ChartView,
   ChartWaterfallKind,
+  GanttDateFormat,
   SparklineColor,
 } from "@ui-organized/charts-core";
 
@@ -114,5 +115,6 @@ export type {
   ChartValueFormat,
   ChartView,
   ChartWaterfallKind,
+  GanttDateFormat,
   SparklineColor,
 };

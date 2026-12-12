@@ -223,3 +223,11 @@
 .chart__plot:has(.chart__mark--active) .chart__waffle-cell:not(.chart__mark--active) {
   opacity: 0.35;
 }
+
+/* ── Gantt ─────────────────────────────────────────────────────────────── */
+
+/* The task a step or the pointer picked out keeps its colour; the other bars
+   step back. Fill opacity, because Unovis sets each bar's opacity inline. */
+.chart__plot:has(.chart__mark--active) .chart__gantt-bar:not(.chart__mark--active) {
+  fill-opacity: 0.35;
+}

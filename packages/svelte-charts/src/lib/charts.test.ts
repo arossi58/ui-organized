@@ -17,6 +17,7 @@ import {
   DonutChart,
   DotChart,
   FunnelChart,
+  GanttChart,
   HeatmapChart,
   LineChart,
   ScatterChart,
@@ -366,6 +367,64 @@ describe("WaffleChart", () => {
     });
     expect(el.querySelectorAll(".chart__cell-fill--empty")).toHaveLength(27);
     expect(el.querySelector(".chart__legend")).toBeNull();
+  });
+});
+
+describe("GanttChart", () => {
+  const day = (d: number) => new Date(2026, 2, d).getTime();
+  const PLAN = [
+    { task: "Research", start: day(2), end: day(6), team: "Design" },
+    { task: "Build", start: day(9), end: day(23), team: "Engineering" },
+    { task: "Launch", start: day(27), end: day(27), team: "Marketing" },
+  ];
+
+  it("draws a bar per task, legends the groups, and tables each task's times", async () => {
+    const onHiddenSeriesChange = vi.fn();
+    const el = await render(GanttChart as never, {
+      label: "Release plan",
+      data: PLAN,
+      index: "task",
+      start: "start",
+      end: "end",
+      group: "team",
+      references: [{ label: "Today", value: day(12) }],
+      onHiddenSeriesChange,
+      locale: "en-US",
+    });
+    const figure = el.querySelector("figure.chart.chart--gantt")!;
+    expect(figure.querySelectorAll(".chart__gantt-bar")).toHaveLength(3);
+    expect(figure.querySelectorAll(".chart__legend-item")).toHaveLength(3);
+    const rows = [...figure.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent?.trim()),
+    );
+    expect(rows).toEqual([
+      ["Research", "Design", "Mar 2, 2026", "Mar 6, 2026", "4 days"],
+      ["Build", "Engineering", "Mar 9, 2026", "Mar 23, 2026", "14 days"],
+      ["Launch", "Marketing", "Mar 27, 2026", "Mar 27, 2026", "0 days"],
+    ]);
+    el.querySelector<HTMLButtonElement>('.chart__legend-item[data-series="Design"]')!.click();
+    flushSync();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(onHiddenSeriesChange).toHaveBeenCalledWith(["Design"]);
+    const bars = [...figure.querySelectorAll<SVGGElement>(".chart__gantt-bar")];
+    expect(bars.map((b) => b.style.display)).toEqual(["none", "", ""]);
+  });
+
+  it("grows its plot to give every task a row", async () => {
+    const many = Array.from({ length: 10 }, (_, i) => ({
+      task: `Task ${i + 1}`,
+      start: day(1 + i),
+      end: day(3 + i),
+    }));
+    const el = await render(GanttChart as never, {
+      label: "Sprint",
+      data: many,
+      index: "task",
+      start: "start",
+      end: "end",
+    });
+    const figure = el.querySelector<HTMLElement>("figure.chart")!;
+    expect(figure.style.getPropertyValue("--chart-height")).toBe("352px");
   });
 });
 

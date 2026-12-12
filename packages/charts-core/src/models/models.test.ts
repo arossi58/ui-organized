@@ -10,6 +10,7 @@ import { donutChartModel } from "./donut.js";
 import { divColorVar, seqColorVar } from "../scales.js";
 import { dotChartModel, type DotChartInput } from "./dot.js";
 import { funnelChartModel, type FunnelChartInput } from "./funnel.js";
+import { ganttChartModel, GANTT_ROW_HEIGHT, type GanttChartInput } from "./gantt.js";
 import { heatmapChartModel, type HeatmapChartInput } from "./heatmap.js";
 import { scatterChartModel, type ScatterChartInput } from "./scatter.js";
 import { sparklineModel } from "./sparkline.js";
@@ -547,5 +548,98 @@ describe("waffleChartModel", () => {
     expect(model.isEmpty).toBe(true);
     expect(model.readouts).toBe(false);
     expect(waffleChartModel({ ...WAFFLE, tooltip: false }, []).readouts).toBe(false);
+  });
+});
+
+describe("ganttChartModel", () => {
+  const day = (d: number) => new Date(2026, 2, d).getTime();
+  const GANTT: GanttChartInput = {
+    data: [
+      { task: "Research", start: day(2), end: day(6), team: "Design" },
+      { task: "Build", start: day(9), end: day(23), team: "Engineering" },
+      { task: "Launch notes", start: null, end: day(27), team: "Marketing" },
+    ],
+    index: "task",
+    start: "start",
+    end: "end",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("lists each task's start, end and duration, with a dash for what it lacks", () => {
+    const model = ganttChartModel(GANTT, []);
+    expect(model.table.indexLabel).toBe("task");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Start", "End", "Duration"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Research", "Mar 2, 2026", "Mar 6, 2026", "4 days"],
+      ["Build", "Mar 9, 2026", "Mar 23, 2026", "14 days"],
+      ["Launch notes", "–", "Mar 27, 2026", "–"],
+    ]);
+    expect(model.legendItems).toBeNull();
+    expect(model.readouts).toBe(true);
+    expect(model.height).toBe(240);
+  });
+
+  it("adds the group as a column and a legend, keyed by squares", () => {
+    const model = ganttChartModel(
+      { ...GANTT, group: "team", groupLabel: "Team", indexLabel: "Task", startLabel: "From" },
+      [],
+    );
+    expect(model.table.indexLabel).toBe("Task");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Team", "From", "End", "Duration"]);
+    expect(model.table.rows[0]!.cells[0]).toBe("Design");
+    expect(model.legendItems?.map((i) => [i.label, i.shape])).toEqual([
+      ["Design", "rect"],
+      ["Engineering", "rect"],
+      ["Marketing", "rect"],
+    ]);
+  });
+
+  it("drops a hidden group's tasks from the table, and keeps one group shown", () => {
+    const model = ganttChartModel({ ...GANTT, group: "team" }, ["Design"]);
+    expect(model.table.rows.map((r) => r.header)).toEqual(["Build", "Launch notes"]);
+    expect(model.spec.hidden).toEqual(["Design"]);
+    expect(model.nextHidden("Design")).toEqual([]);
+    expect(
+      ganttChartModel({ ...GANTT, group: "team" }, ["Design", "Engineering"]).nextHidden(
+        "Marketing",
+      ),
+    ).toBeNull();
+  });
+
+  it("lists references as footnotes, writing their times as the table does", () => {
+    const model = ganttChartModel(
+      {
+        ...GANTT,
+        references: [
+          { label: "Today", value: "2026-03-12" },
+          { label: "Freeze", from: day(19), to: day(23) },
+        ],
+      },
+      [],
+    );
+    expect(model.table.footnotes).toEqual([
+      { key: "0", header: "Today", text: "Mar 12, 2026" },
+      { key: "1", header: "Freeze", text: "Mar 19, 2026–Mar 23, 2026" },
+    ]);
+  });
+
+  it("grows past its height to give every task a row", () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({
+      task: `T${i}`,
+      start: day(1),
+      end: day(2),
+    }));
+    const model = ganttChartModel({ ...GANTT, data: many }, []);
+    expect(model.height).toBe(12 * GANTT_ROW_HEIGHT + 32);
+    expect(model.spec.height).toBe(model.height);
+    expect(ganttChartModel({ ...GANTT, data: many, height: 600 }, []).height).toBe(600);
+  });
+
+  it("is empty with no rows, and has no readouts", () => {
+    const model = ganttChartModel({ ...GANTT, data: [] }, []);
+    expect(model.isEmpty).toBe(true);
+    expect(model.readouts).toBe(false);
+    expect(ganttChartModel({ ...GANTT, tooltip: false }, []).readouts).toBe(false);
   });
 });

@@ -53,6 +53,7 @@ import { dotChartExamples } from "./dot-chart";
 import { composedChartExamples } from "./composed-chart";
 import { waterfallChartExamples } from "./waterfall-chart";
 import { funnelChartExamples } from "./funnel-chart";
+import { ganttChartExamples } from "./gantt-chart";
 import { heatmapChartExamples } from "./heatmap-chart";
 import { waffleChartExamples } from "./waffle-chart";
 import { sparklineExamples } from "./sparkline";
@@ -173,6 +174,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "composed-chart": composedChartExamples,
   "waterfall-chart": waterfallChartExamples,
   "funnel-chart": funnelChartExamples,
+  "gantt-chart": ganttChartExamples,
   "heatmap-chart": heatmapChartExamples,
   "waffle-chart": waffleChartExamples,
   sparkline: sparklineExamples,

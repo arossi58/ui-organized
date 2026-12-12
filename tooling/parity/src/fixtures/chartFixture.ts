@@ -134,3 +134,22 @@ export const REGION_CHANGE = [
   { region: "South", quarter: "Q1", change: -0.2 },
   { region: "South", quarter: "Q2", change: 0.03 },
 ];
+
+const march = (day: number) => new Date(2026, 2, day).getTime();
+
+/**
+ * A release plan in March, as epoch ms: overlapping tasks by team, a
+ * milestone that ends as it starts, and a task with no start yet.
+ */
+export const TASKS = [
+  { task: "Research", team: "Design", start: march(2), end: march(6) },
+  { task: "Designs", team: "Design", start: march(5), end: march(13) },
+  { task: "Build", team: "Engineering", start: march(9), end: march(24) },
+  { task: "Beta", team: "Engineering", start: march(24), end: march(24) },
+  { task: "Launch notes", team: "Marketing", start: null, end: march(27) },
+];
+/** A "Today" line and a freeze band across the plan. */
+export const PLAN_REFERENCES = [
+  { label: "Today", value: march(12) },
+  { label: "Freeze", from: march(20), to: march(24) },
+];

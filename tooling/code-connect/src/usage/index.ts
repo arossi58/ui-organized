@@ -64,6 +64,7 @@ import { dotChartUsage } from "./guides/dot-chart.js";
 import { composedChartUsage } from "./guides/composed-chart.js";
 import { waterfallChartUsage } from "./guides/waterfall-chart.js";
 import { funnelChartUsage } from "./guides/funnel-chart.js";
+import { ganttChartUsage } from "./guides/gantt-chart.js";
 import { heatmapChartUsage } from "./guides/heatmap-chart.js";
 import { waffleChartUsage } from "./guides/waffle-chart.js";
 import { drawerUsage } from "./guides/drawer.js";
@@ -190,6 +191,7 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   "composed-chart": composedChartUsage,
   "waterfall-chart": waterfallChartUsage,
   "funnel-chart": funnelChartUsage,
+  "gantt-chart": ganttChartUsage,
   "heatmap-chart": heatmapChartUsage,
   "waffle-chart": waffleChartUsage,
   sparkline: sparklineUsage,

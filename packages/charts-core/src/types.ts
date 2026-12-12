@@ -109,6 +109,7 @@ export type ChartKind =
   | "donut"
   | "dot"
   | "funnel"
+  | "gantt"
   | "heatmap"
   | "map"
   | "radar"

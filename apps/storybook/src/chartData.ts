@@ -342,3 +342,23 @@ export const MEMBER_PLANS = [
 /** This year's renewals, out of the memberships that came up for renewal. */
 export const RENEWALS = [{ status: "Renewed", members: 1_732 }];
 export const RENEWALS_DUE = 2_310;
+
+const spring = (month: number, day: number) => new Date(2026, month - 1, day);
+
+/**
+ * A spring release plan, each task with the team that owns it: overlapping
+ * work, and two milestones that start and end on one day.
+ */
+export const RELEASE_PLAN = [
+  { task: "Discovery", team: "Design", start: spring(3, 2), end: spring(3, 13) },
+  { task: "Wireframes", team: "Design", start: spring(3, 9), end: spring(3, 20) },
+  { task: "API", team: "Engineering", start: spring(3, 16), end: spring(4, 10) },
+  { task: "Web app", team: "Engineering", start: spring(3, 23), end: spring(4, 24) },
+  { task: "Beta", team: "Engineering", start: spring(4, 27), end: spring(4, 27) },
+  { task: "Launch campaign", team: "Marketing", start: spring(4, 13), end: spring(5, 8) },
+  { task: "Launch", team: "Marketing", start: spring(5, 11), end: spring(5, 11) },
+];
+
+/** The plan's "Today" and its code freeze, fixed so the stories never move. */
+export const PLAN_TODAY = spring(4, 6);
+export const CODE_FREEZE = { from: spring(4, 27), to: spring(5, 8) };

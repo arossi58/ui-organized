@@ -170,3 +170,16 @@ export const ORDER_HOURS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].fla
 /** A year's renewals, out of the memberships that came up for renewal: one share of a known whole. */
 export const RENEWED = [{ status: "Renewed", members: 1_732 }];
 export const RENEWALS_DUE = 2_310;
+
+const sprint = (day: number) => new Date(2026, 2, day);
+
+/** A short project plan in March, by team, with a launch milestone that ends as it starts. */
+export const PROJECT_PLAN = [
+  { task: "Research", team: "Design", start: sprint(2), end: sprint(6) },
+  { task: "Designs", team: "Design", start: sprint(5), end: sprint(13) },
+  { task: "Build", team: "Engineering", start: sprint(9), end: sprint(24) },
+  { task: "Testing", team: "Engineering", start: sprint(19), end: sprint(27) },
+  { task: "Launch", team: "Marketing", start: sprint(30), end: sprint(30) },
+];
+/** The plan's "today", fixed so the examples never move. */
+export const PLAN_TODAY = sprint(16);

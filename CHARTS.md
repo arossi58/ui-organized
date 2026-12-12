@@ -1,15 +1,15 @@
 # Charts
 
-Line, area, bar, donut, scatter, dot, composed, waterfall, funnel, heatmap and waffle charts and a sparkline, drawn by
+Line, area, bar, donut, scatter, dot, composed, waterfall, funnel, heatmap, waffle and Gantt charts and a sparkline, drawn by
 [Unovis](https://unovis.dev) 1.8.1, in one core and one adapter per library:
 
-| Package                        | What it holds                                                                                                                                                                     |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@ui-organized/charts-core`    | The one Unovis mount every adapter shares, the series and colour model, formatters, the table-view and legend models, the hover readout, and the entire stylesheet. No framework. |
-| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`, `WaterfallChart`, `FunnelChart`, `HeatmapChart`, `WaffleChart`, `Sparkline`.     |
-| `@ui-organized/svelte-charts`  | The same ten, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                     |
-| `@ui-organized/vue-charts`     | The same ten, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                    |
-| `@ui-organized/angular-charts` | The same ten, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                              |
+| Package                        | What it holds                                                                                                                                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@ui-organized/charts-core`    | The one Unovis mount every adapter shares, the series and colour model, formatters, the table-view and legend models, the hover readout, and the entire stylesheet. No framework.           |
+| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`, `WaterfallChart`, `FunnelChart`, `HeatmapChart`, `WaffleChart`, `GanttChart`, `Sparkline`. |
+| `@ui-organized/svelte-charts`  | The same ten, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                               |
+| `@ui-organized/vue-charts`     | The same ten, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                              |
+| `@ui-organized/angular-charts` | The same ten, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                                        |
 
 All of them are in the 6.x lockstep (RELEASING.md).
 
@@ -773,6 +773,52 @@ slices are.
   order. An unfilled square reads nothing.
 - **The table** lists each shown part's value and its exact share of the
   whole, under `valueLabel` and `shareLabel` ("Share").
+
+### Gantt charts
+
+`GanttChart` shows tasks as bars across time, a row each, from when each
+starts to when it ends: a project plan, a release schedule, a rota. Each row of
+`data` is a task, named by `index`, with its `start` and `end` fields: a
+`Date`, a number of ms since the epoch, or a date string. A date alone
+(`"2026-03-03"`) is that day's local midnight, not UTC's, so it never lands on
+the day before west of Greenwich (`toTime`, `src/time.ts`).
+
+- **The marks are Unovis' `Timeline`**, subclassed as `GanttBars`
+  (`src/custom/gantt-bars.ts`). Timeline is built as a chart of its own, with
+  its own row labels, striped rows and a scrollbar; here its rows fill the
+  plot (`rowHeight: 0`), so nothing scrolls, and the subclass hides the row
+  backgrounds and the scrollbar, clips nothing, takes no room past the plot,
+  and draws a bar 60% of its row thick, up to the bar cap (24px), with the
+  theme's bar radius instead of a pill. Unovis 1.8.1 keeps a bar's length,
+  thickness and corners in private methods, which the subclass replaces on
+  the instance; a bar's length is never below 0, so a plot with no width yet
+  stays quiet.
+- **Tasks read down in the data's order**, the names on a category axis on the
+  left. `end` is the moment a task ends, so 3 to 7 March is four days. A task
+  that ends as it starts is a milestone, drawn as a square on its date. A task
+  missing either end, or ending before it starts, keeps its row with no bar,
+  and the table writes what it lacks as "–".
+- **The time axis is ticked on whole intervals** in the reader's time zone
+  (`timeTicks`): hours, days, Mondays, months or years, the finest that puts
+  at most six ticks on it, each written to its interval ("Mar 3", "Mar",
+  "2026"). It spans every task's bar and the references.
+- **`group` colours tasks by palette slot**, in the order the groups first
+  appear, with a legend. Hiding a group hides its bars and drops its tasks
+  from the table, but its rows and the time axis stay, so nothing else moves.
+- **The plot grows with the tasks.** `height` is the least it takes; past
+  32px a task (`GANTT_ROW_HEIGHT`), with room for the axis and any reference
+  labels, the model's height grows instead, so every adapter's frame takes the
+  taller box before anything is drawn.
+- **References mark times**, a line at one ("Today") or a band between two,
+  each a time as `start` takes. They sit across the plot with their labels in
+  a row above it, and the table lists them as footnotes in its date format.
+- **The pointer reads the task whose row it is in**, wherever along it, and
+  the other bars step back. The readout names the task and gives its group,
+  start, end and duration ("4 days", "6 hours"). Times are written in the
+  medium date style, with the hour when any task's time is not a midnight, or
+  in `dateFormat`. A click pins it, and the keyboard steps through the tasks
+  with bars in the data's order.
+- **The table** lists each shown task's group, start, end and duration.
 
 ### Statistics
 

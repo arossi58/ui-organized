@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-12T01:18:44.232Z",
+  "generatedAt": "2026-12-12T02:06:52.853Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -1191,6 +1191,227 @@
       "usageSnippet": "<FunnelChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:7d60d42d334a278a",
       "lastSyncedAt": "2026-12-11T21:59:01.478Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "GanttChart",
+      "codeName": "GanttChart",
+      "codePath": "packages/svelte-charts/src/lib/components/GanttChart/GanttChart.svelte",
+      "framework": "svelte",
+      "importStatement": "import { GanttChart } from '@ui-organized/svelte-charts';",
+      "reactName": "GanttChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per task, in the order they read down the chart."
+        },
+        {
+          "name": "dateFormat",
+          "type": "GanttDateFormat",
+          "required": false,
+          "description": "How the readout and the table write a time: Intl date options, or a function of the `Date`."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "[]"
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false,
+          "defaultValue": "chart"
+        },
+        {
+          "name": "description",
+          "type": "string | Snippet",
+          "required": false,
+          "description": "A sentence under the label: the period, the unit, the takeaway."
+        },
+        {
+          "name": "durationLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "empty",
+          "type": "Snippet",
+          "required": false,
+          "description": "Shown in the plot's place when `data` is empty."
+        },
+        {
+          "name": "end",
+          "type": "string",
+          "required": true,
+          "description": "The field holding when each task ends, as `start`."
+        },
+        {
+          "name": "endLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false,
+          "description": "Gridlines at the time axis' ticks."
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "required": false,
+          "description": "The field grouping the tasks: each group takes a colour and a legend entry, in the order they first appear."
+        },
+        {
+          "name": "groupLabel",
+          "type": "string",
+          "required": false,
+          "description": "Names for the fields, in the readout and in the table."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "The least height of the plot, in px.",
+          "defaultValue": "CHART_HEIGHT"
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Groups whose bars are not drawn; their tasks keep their rows.",
+          "defaultValue": "$bindable()"
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each task."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false,
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "defaultValue": "auto"
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false,
+          "description": "The legend's accessible name."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Dims a drawn chart while it reloads; a first load shows a skeleton."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onHiddenSeriesChange",
+          "type": "(hidden: string[]) => void",
+          "required": false
+        },
+        {
+          "name": "onViewChange",
+          "type": "(view: ChartView) => void",
+          "required": false
+        },
+        {
+          "name": "references",
+          "type": "readonly ChartReference[]",
+          "required": false,
+          "description": "Times to read the tasks against: a \"Today\" line, a code-freeze band."
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "required": true,
+          "description": "The field holding when each task starts: a `Date`, a number of ms since the epoch, or a date string."
+        },
+        {
+          "name": "startLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer the table toggle."
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false,
+          "description": "The toggle's text."
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false,
+          "description": "Hover readouts."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false,
+          "description": "`\"chart\"` draws the plot; `\"table\"` shows the same data as a table.",
+          "defaultValue": "$bindable()"
+        }
+      ],
+      "usageSnippet": "<GanttChart data={/* readonly ChartDatum[] */} end={/* string */} index={/* string */} label={/* string */} start={/* string */} />",
+      "propSignatureHash": "sha256:0f286080fb564b92",
+      "lastSyncedAt": "2026-12-12T02:06:52.853Z",
       "status": "draft"
     },
     {

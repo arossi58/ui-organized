@@ -198,6 +198,17 @@ const WAFFLE = {
   ],
 };
 
+/** A release plan: a bar per task, in its team's colour, a legend entry per team. */
+const GANTT = {
+  label: "Release plan",
+  checks: [
+    FOCUS,
+    { name: "its legend lists its teams", selector: ".chart__legend-item", count: 2 },
+    { name: "its table has a row per task", selector: ".chart__table tbody tr", count: 3 },
+    { name: "it drew a bar per task", selector: ".chart__plot .chart__gantt-bar", count: 3 },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -209,7 +220,20 @@ const SPARKLINE = {
 export const EXPECT = {
   core: { figures: [LINE, BAR, DONUT], images: [SPARKLINE] },
   all: {
-    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL, HEATMAP, WAFFLE],
+    figures: [
+      LINE,
+      AREA,
+      BAR,
+      DONUT,
+      SCATTER,
+      DOT,
+      COMPOSED,
+      WATERFALL,
+      FUNNEL,
+      HEATMAP,
+      WAFFLE,
+      GANTT,
+    ],
     images: [SPARKLINE],
   },
 };

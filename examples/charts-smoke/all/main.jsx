@@ -10,6 +10,7 @@ import {
   DonutChart,
   DotChart,
   FunnelChart,
+  GanttChart,
   HeatmapChart,
   LineChart,
   ScatterChart,
@@ -70,6 +71,12 @@ const PLANS = [
   { plan: "Annual", members: 482 },
   { plan: "Monthly", members: 315 },
   { plan: "Trial", members: 146 },
+];
+/** A release plan by team, in epoch ms, with a launch that ends as it starts. */
+const TASKS = [
+  { task: "Design", team: "Product", start: Date.UTC(2026, 2, 2), end: Date.UTC(2026, 2, 9) },
+  { task: "Build", team: "Engineering", start: Date.UTC(2026, 2, 9), end: Date.UTC(2026, 2, 23) },
+  { task: "Launch", team: "Engineering", start: Date.UTC(2026, 2, 24), end: Date.UTC(2026, 2, 24) },
 ];
 const CHANNELS = [
   { channel: "Search", visits: 52 },
@@ -176,6 +183,15 @@ createRoot(document.getElementById("root")).render(
       locale="en-US"
     />
     <WaffleChart label="Members by plan" data={PLANS} index="plan" value="members" locale="en-US" />
+    <GanttChart
+      label="Release plan"
+      data={TASKS}
+      index="task"
+      start="start"
+      end="end"
+      group="team"
+      locale="en-US"
+    />
     <Stat
       label="Revenue"
       value="$190K"

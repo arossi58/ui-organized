@@ -39,6 +39,9 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  * - A waffle's squares number 100 and stay square; it reads the part under
  *   the pointer and sets back the rest, steps through the parts, and leaves
  *   the squares past a total unfilled.
+ * - A Gantt chart reads the task in the pointer's row, wherever along it,
+ *   steps through the tasks with their dates and durations, keeps its rows
+ *   even and a milestone square, and hides a group's bars but not its rows.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -1667,5 +1670,113 @@ storyTest(
     await page.locator(".chart__focus").focus();
     await page.keyboard.press("End");
     await expect(page.locator(".chart__live")).toHaveText("Renewed, 75%: 1,732");
+  },
+);
+
+const GANTT_BARS = ".chart__plot .chart__gantt-bar";
+
+storyTest(
+  "components-charts-gantt-chart--default",
+  "reads the task in the pointer's row, wherever along it, sets back the others, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(GANTT_BARS)).toHaveCount(7);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(0);
+    // The API task's row, well right of its bar, which ends on 10 April: half
+    // way to the Launch milestone on 11 May, the time axis' last day.
+    const bar = (await page.locator(GANTT_BARS).nth(2).locator("rect").boundingBox())!;
+    const launch = (await page.locator(GANTT_BARS).nth(6).locator("rect").boundingBox())!;
+    const plotBox = (await plot(page).boundingBox())!;
+    const end = bar.x + bar.width;
+    const at = { x: (end + launch.x + launch.width / 2) / 2, y: bar.y + bar.height / 2 };
+    expect(at.x - end).toBeGreaterThan(40);
+    await page.mouse.move(at.x, at.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("API");
+    await expect(readout).toContainText("Mar 16, 2026");
+    await expect(readout).toContainText("Apr 10, 2026");
+    await expect(readout).toContainText("25 days");
+    await expect(page.locator(`${GANTT_BARS}.chart__mark--active`)).toHaveCount(1);
+    const fade = (i: number) =>
+      page
+        .locator(GANTT_BARS)
+        .nth(i)
+        .locator("rect")
+        .evaluate((el) => getComputedStyle(el).fillOpacity);
+    expect(await fade(0)).toBe("0.35");
+    expect(await fade(2)).toBe("1");
+
+    await page.mouse.click(at.x, at.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await page.mouse.move(plotBox.x + plotBox.width / 2, plotBox.y + plotBox.height + 60);
+    await expect(readout).toContainText("API");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-gantt-chart--default",
+  "keeps its rows even and a milestone square, marks today, and steps through the tasks",
+  async (page) => {
+    await expect(page.locator(GANTT_BARS)).toHaveCount(7);
+    const boxes = await page
+      .locator(`${GANTT_BARS} rect`)
+      .evaluateAll((rects) => rects.map((r) => r.getBoundingClientRect().toJSON() as DOMRect));
+    // One row each, read down in the data's order, every bar as thick as the next.
+    const step = boxes[1]!.y - boxes[0]!.y;
+    expect(step).toBeGreaterThan(boxes[0]!.height);
+    for (let i = 1; i < boxes.length; i++) {
+      expect(boxes[i]!.y - boxes[i - 1]!.y).toBeCloseTo(step, 0);
+      expect(boxes[i]!.height).toBeCloseTo(boxes[0]!.height, 1);
+    }
+    expect(boxes[0]!.height).toBeLessThanOrEqual(24);
+    // Beta and Launch end as they start: squares, the last one whole at the plot's edge.
+    expect(boxes[4]!.width).toBeCloseTo(boxes[4]!.height, 1);
+    expect(boxes[6]!.width).toBeCloseTo(boxes[6]!.height, 1);
+    await expect(page.locator(".chart__plot text", { hasText: "Today" })).toHaveCount(1);
+    await expect(page.locator(".chart__plot text", { hasText: "Mar 2" })).toHaveCount(1);
+
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText(
+      "Discovery. Start: Mar 2, 2026, End: Mar 13, 2026, Duration: 11 days",
+    );
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText(
+      "Wireframes. Start: Mar 9, 2026, End: Mar 20, 2026, Duration: 11 days",
+    );
+    await page.keyboard.press("End");
+    await expect(live).toHaveText(
+      "Launch. Start: May 11, 2026, End: May 11, 2026, Duration: 0 days",
+    );
+  },
+);
+
+storyTest(
+  "components-charts-gantt-chart--grouped",
+  "colours each team, sets back the others for a legend entry, and hides a team's bars but not its rows",
+  async (page) => {
+    await expect(page.locator(GANTT_BARS)).toHaveCount(7);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(3);
+    await expect(page.locator(".chart__plot text", { hasText: "Code freeze" })).toHaveCount(1);
+    await page.locator(".chart__legend-item", { hasText: "Engineering" }).hover();
+    await expect(page.locator(`${GANTT_BARS}.chart__mark--muted`)).toHaveCount(4);
+    await page.mouse.move(0, 0);
+    await expect(page.locator(`${GANTT_BARS}.chart__mark--muted`)).toHaveCount(0);
+
+    const rowOf = (i: number) =>
+      page.locator(".chart__plot text", { hasText: ["Discovery", "Wireframes", "API"][i]! });
+    const before = (await rowOf(2).boundingBox())!.y;
+    await page.locator(".chart__legend-item", { hasText: "Design" }).click();
+    await expect(page.locator(`${GANTT_BARS}:visible`)).toHaveCount(5);
+    // Design's tasks keep their rows, so the API row has not moved.
+    expect((await rowOf(2).boundingBox())!.y).toBeCloseTo(before, 0);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    await expect(page.locator(".chart__live")).toHaveText(
+      "API. Team: Engineering, Start: Mar 16, 2026, End: Apr 10, 2026, Duration: 25 days",
+    );
   },
 );

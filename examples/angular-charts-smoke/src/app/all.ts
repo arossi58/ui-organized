@@ -7,6 +7,7 @@ import {
   UioDonutChart,
   UioDotChart,
   UioFunnelChart,
+  UioGanttChart,
   UioHeatmapChart,
   UioLineChart,
   UioScatterChart,
@@ -30,6 +31,7 @@ import {
     UioFunnelChart,
     UioHeatmapChart,
     UioWaffleChart,
+    UioGanttChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -134,6 +136,16 @@ import {
         value="members"
         locale="en-US"
       ></figure>
+      <figure
+        uioGanttChart
+        label="Release plan"
+        [data]="tasks"
+        index="task"
+        start="start"
+        end="end"
+        group="team"
+        locale="en-US"
+      ></figure>
       <div uioStat label="Revenue" value="$190K">
         <div uioStatChart>
           <div
@@ -211,6 +223,17 @@ export class AllCharts {
     { plan: "Annual", members: 482 },
     { plan: "Monthly", members: 315 },
     { plan: "Trial", members: 146 },
+  ];
+  /** A release plan by team, in epoch ms, with a launch that ends as it starts. */
+  protected readonly tasks = [
+    { task: "Design", team: "Product", start: Date.UTC(2026, 2, 2), end: Date.UTC(2026, 2, 9) },
+    { task: "Build", team: "Engineering", start: Date.UTC(2026, 2, 9), end: Date.UTC(2026, 2, 23) },
+    {
+      task: "Launch",
+      team: "Engineering",
+      start: Date.UTC(2026, 2, 24),
+      end: Date.UTC(2026, 2, 24),
+    },
   ];
   protected readonly composedSeries = [
     { key: "revenue", label: "Revenue", type: "bar" },

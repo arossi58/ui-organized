@@ -20,6 +20,7 @@ import {
   UioComposedChart,
   UioDotChart,
   UioFunnelChart,
+  UioGanttChart,
   UioHeatmapChart,
   UioLineChart,
   UioScatterChart,
@@ -60,6 +61,7 @@ const CHANNELS = [
     UioFunnelChart,
     UioHeatmapChart,
     UioWaffleChart,
+    UioGanttChart,
   ],
   template: `
     <figure
@@ -161,6 +163,19 @@ const CHANNELS = [
       value="members"
       locale="en-US"
     ></figure>
+    <figure
+      uioGanttChart
+      id="gantt"
+      label="Release plan"
+      [data]="plan"
+      index="task"
+      start="start"
+      end="end"
+      group="team"
+      groupLabel="Team"
+      [references]="today"
+      locale="en-US"
+    ></figure>
     <div uioSparkline label="Revenue" [data]="data" value="revenue" locale="en-US"></div>
   `,
 })
@@ -191,6 +206,11 @@ class Host {
     { plan: "Annual", members: 2 },
     { plan: "Monthly", members: 1 },
   ];
+  plan = [
+    { task: "Research", start: new Date(2026, 2, 2), end: new Date(2026, 2, 6), team: "Design" },
+    { task: "Build", start: new Date(2026, 2, 9), end: new Date(2026, 2, 23), team: "Engineering" },
+  ];
+  today = [{ label: "Today", value: new Date(2026, 2, 12) }];
   hidden = signal<readonly string[] | undefined>(undefined);
   view = signal<"chart" | "table" | undefined>(undefined);
 }
@@ -297,6 +317,27 @@ describe("angular charts", () => {
     expect(
       [...root.querySelectorAll("#waffle .chart__table tbody td")].map((td) => td.textContent),
     ).toEqual(["2", "66.7%", "1", "33.3%"]);
+    // A bar per task in its group's colour, the groups legended, and each task's times tabled.
+    const bars = [...root.querySelectorAll<SVGElement>("#gantt .chart__gantt-bar rect")];
+    expect(bars.map((b) => b.style.fill)).toEqual(["var(--color-chart-1)", "var(--color-chart-2)"]);
+    expect(
+      [...root.querySelectorAll("#gantt .chart__legend-item")].map((b) => b.textContent?.trim()),
+    ).toEqual(["Design", "Engineering"]);
+    expect(
+      [...root.querySelectorAll("#gantt .chart__table thead th")].map((th) => th.textContent),
+    ).toEqual(["task", "Team", "Start", "End", "Duration"]);
+    expect(
+      [...root.querySelectorAll("#gantt .chart__table tbody td")].map((td) => td.textContent),
+    ).toEqual([
+      "Design",
+      "Mar 2, 2026",
+      "Mar 6, 2026",
+      "4 days",
+      "Engineering",
+      "Mar 9, 2026",
+      "Mar 23, 2026",
+      "14 days",
+    ]);
   });
 
   it("hide a series through [(hiddenSeries)] and keep the other's colour", async () => {
