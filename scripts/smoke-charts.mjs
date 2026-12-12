@@ -246,10 +246,26 @@ console.warn = (...args) => noise.push(args.join(" "));
 console.error = (...args) => noise.push(args.join(" "));
 try {
   await import(pathToFileURL(join(distDir, entry.replace(/^\//, ""))).href);
-  await new Promise((resolve) => setTimeout(resolve, 200));
   const doc = dom.window.document;
-  const figures = [...doc.querySelectorAll("figure.chart")];
   const labelOf = (figure) => figure.querySelector("figcaption .chart__label")?.textContent?.trim();
+  // Each chart draws a frame or more after it mounts. A page of every chart
+  // on a busy CI runner can take seconds to finish, where one of three takes
+  // milliseconds, so wait until each expected count is met, or the deadline
+  // passes and the checks below report what was drawn by then.
+  const drawn = () => {
+    const all = [...doc.querySelectorAll("figure.chart")];
+    if (all.length !== expected.figures.length) return false;
+    return expected.figures.every((want) => {
+      const figure = all.find((f) => labelOf(f) === want.label);
+      return (
+        figure && want.checks.every((c) => figure.querySelectorAll(c.selector).length === c.count)
+      );
+    });
+  };
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  await sleep(200);
+  for (const deadline = Date.now() + 15_000; !drawn() && Date.now() < deadline; ) await sleep(50);
+  const figures = [...doc.querySelectorAll("figure.chart")];
   check(
     "every chart renders as a named figure",
     figures.length === expected.figures.length && figures.every(labelOf),

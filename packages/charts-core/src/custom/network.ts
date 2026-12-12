@@ -119,14 +119,18 @@ export function placeNetwork(
     measure: (text: string) => number;
   },
 ): NetworkPlaced[] {
-  // A dot and its ring stay inside the plot. One scale keeps the layout's
-  // shape, so a link's length still says something; each axis may stretch
-  // up to STRETCH times it, to use a plot of another shape. Centred.
+  // A dot and its ring stay inside the plot, and so does a name beside it:
+  // a node on the top or bottom edge sits half a line in, or its name would
+  // poke out and be left out. One scale keeps the layout's shape, so a link's
+  // length still says something; each axis may stretch up to STRETCH times
+  // it, to use a plot of another shape. Centred.
   const pad = radius + 2;
+  const line = labelSize * 1.25;
+  const padY = Math.max(pad, Math.ceil(line / 2));
   const spanX = extent.x1 - extent.x0;
   const spanY = extent.y1 - extent.y0;
   const fitX = spanX > 0 ? Math.max(0, width - pad * 2) / spanX : Infinity;
-  const fitY = spanY > 0 ? Math.max(0, height - pad * 2) / spanY : Infinity;
+  const fitY = spanY > 0 ? Math.max(0, height - padY * 2) / spanY : Infinity;
   const scale = Math.min(fitX, fitY);
   const at = (v: number, lo: number, span: number, fit: number, size: number) =>
     span > 0 ? size / 2 + (v - lo - span / 2) * Math.min(fit, scale * STRETCH) : size / 2;
@@ -139,7 +143,6 @@ export function placeNetwork(
   }));
 
   // Names, best-linked first: right of the dot, else left, else none.
-  const line = labelSize * 1.25;
   const taken: Box[] = placed.map((p) => ({
     x0: p.x - pad,
     y0: p.y - pad,

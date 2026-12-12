@@ -1,5 +1,5 @@
 import type { UsageGuide } from "../types.js";
-import { CHART_ACCESSIBILITY, CHART_TEXT_SIZE } from "./line-chart.js";
+import { CHART_ACCESSIBILITY } from "./line-chart.js";
 
 export const sankeyChartUsage: UsageGuide = {
   slug: "sankey-chart",
@@ -44,7 +44,6 @@ export const sankeyChartUsage: UsageGuide = {
     CHART_ACCESSIBILITY[0]!,
     CHART_ACCESSIBILITY[2]!,
     "Colour never carries meaning alone: each node is named on the plot where its name fits, and always in the readout and the table.",
-    CHART_TEXT_SIZE,
   ],
   content: [
     'Name each node the way readers know it, short enough to fit beside its bar, such as "Pricing".',
