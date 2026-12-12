@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { candlestickChartModel, type CandlestickChartInput } from "./candlestick.js";
 import { composedChartModel, type ComposedChartInput } from "./composed.js";
+import { distributionChartModel, type DistributionChartInput } from "./distribution.js";
 import { donutChartModel } from "./donut.js";
 import { dotChartModel, type DotChartInput } from "./dot.js";
 import { funnelChartModel, type FunnelChartInput } from "./funnel.js";
@@ -471,5 +472,98 @@ describe("candlestickChartModel", () => {
     expect(one.legendItems?.find((i) => i.key === "up")?.locked).toBe(true);
     expect(one.table.rows).toHaveLength(3);
     expect(candlestickChartModel({ ...CANDLESTICK, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("distributionChartModel", () => {
+  const WAITS: DistributionChartInput = {
+    data: [
+      ...[12, 14, 15, 15, 16, 18, 19, 21, 22, 48].map((minutes) => ({ day: "Mon", minutes })),
+      ...[8, 9, 11, 12, 12, 13, 15, 16].map((minutes) => ({ day: "Tue", minutes })),
+      { day: "Wed", minutes: null },
+    ],
+    index: "day",
+    value: "minutes",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables each group's count, five numbers and outliers, in the order groups appear", () => {
+    const model = distributionChartModel({ ...WAITS, indexLabel: "Day" }, []);
+    expect(model.table.indexLabel).toBe("Day");
+    expect(model.table.columns.map((c) => c.label)).toEqual([
+      "Count",
+      "Min",
+      "Q1",
+      "Median",
+      "Q3",
+      "Max",
+      "Outliers",
+    ]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Mon", "10", "12", "15", "17", "20.5", "48", "1"],
+      ["Tue", "8", "8", "10.5", "12", "13.5", "16", "0"],
+      ["Wed", "0", "–", "–", "–", "–", "–", "0"],
+    ]);
+    expect(model.spec.variant).toBe("box");
+    expect(model.spec.valueLabel).toBe("minutes");
+  });
+
+  it("names the summary's columns as asked, and writes values in the chart's format", () => {
+    const model = distributionChartModel(
+      {
+        ...WAITS,
+        summaryLabels: { count: "n", median: "Middle" },
+        valueFormat: { style: "unit", unit: "minute", unitDisplay: "narrow" },
+      },
+      [],
+    );
+    expect(model.table.columns.map((c) => c.label)).toEqual([
+      "n",
+      "Min",
+      "Q1",
+      "Middle",
+      "Q3",
+      "Max",
+      "Outliers",
+    ]);
+    expect(model.table.rows[0]!.cells).toEqual(["10", "12m", "15m", "17m", "20.5m", "48m", "1"]);
+    expect(model.spec.labels).toEqual({ count: "n", median: "Middle" });
+  });
+
+  it("grows a ridgeline with its groups, never below the height asked for", () => {
+    expect(distributionChartModel({ ...WAITS, variant: "ridgeline" }, []).height).toBe(240);
+    const many: DistributionChartInput = {
+      ...WAITS,
+      variant: "ridgeline",
+      data: "ABCDEFGHIJ".split("").flatMap((day) => [1, 2, 3].map((minutes) => ({ day, minutes }))),
+    };
+    const model = distributionChartModel(many, []);
+    expect(model.height).toBe(368);
+    expect(model.spec.height).toBe(368);
+    // Other variants keep the height they are given.
+    expect(distributionChartModel({ ...many, variant: "violin" }, []).height).toBe(240);
+  });
+
+  it("shows a legend only when asked, keyed as the variant draws, and never hides its measure", () => {
+    expect(distributionChartModel(WAITS, []).legendItems).toBeNull();
+    const keyed = distributionChartModel({ ...WAITS, legend: true, valueLabel: "Minutes" }, []);
+    expect(keyed.legendItems?.map((i) => [i.key, i.label, i.shape, i.colorVar])).toEqual([
+      ["minutes", "Minutes", "rect", "var(--color-chart-1)"],
+    ]);
+    expect(
+      distributionChartModel({ ...WAITS, legend: true, variant: "beeswarm" }, []).legendItems?.[0]
+        ?.shape,
+    ).toBe("point");
+    expect(keyed.nextHidden("minutes")).toBeNull();
+  });
+
+  it("is empty with no values to draw, and has readouts otherwise", () => {
+    expect(distributionChartModel({ ...WAITS, data: [] }, []).isEmpty).toBe(true);
+    expect(
+      distributionChartModel({ ...WAITS, data: [{ day: "Mon", minutes: null }] }, []).isEmpty,
+    ).toBe(true);
+    expect(distributionChartModel(WAITS, []).readouts).toBe(true);
+    expect(distributionChartModel({ ...WAITS, tooltip: false }, []).readouts).toBe(false);
   });
 });

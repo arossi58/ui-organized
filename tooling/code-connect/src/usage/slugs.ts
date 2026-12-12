@@ -48,6 +48,7 @@ export const COMPONENT_SLUGS = [
   "date-time-input",
   "description-list",
   "dialog",
+  "distribution-chart",
   "divider",
   "donut-chart",
   "dot-chart",

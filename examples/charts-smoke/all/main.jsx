@@ -8,6 +8,7 @@ import {
   BarChart,
   CandlestickChart,
   ComposedChart,
+  DistributionChart,
   DonutChart,
   DotChart,
   FunnelChart,
@@ -62,6 +63,10 @@ const PRICES = [
   { day: "Jun 2", open: 185, high: 189, low: 184, close: 188 },
   { day: "Jun 3", open: 188, high: 189, low: 183, close: 184 },
   { day: "Jun 4", open: 184, high: 187, low: 182, close: 186 },
+];
+const WAITS = [
+  ...[12, 14, 15, 16, 18, 60].map((minutes) => ({ day: "Mon", minutes })),
+  ...[8, 10, 11, 12, 13].map((minutes) => ({ day: "Tue", minutes })),
 ];
 const CHANNELS = [
   { channel: "Search", visits: 52 },
@@ -160,6 +165,13 @@ createRoot(document.getElementById("root")).render(
       locale="en-US"
     />
     <CandlestickChart label="Share price in June" data={PRICES} index="day" locale="en-US" />
+    <DistributionChart
+      label="Waits by day"
+      data={WAITS}
+      index="day"
+      value="minutes"
+      locale="en-US"
+    />
     <Stat
       label="Revenue"
       value="$190K"

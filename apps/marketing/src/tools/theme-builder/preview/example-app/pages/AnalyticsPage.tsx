@@ -3,6 +3,7 @@ import {
   AreaChart,
   BarChart,
   ComposedChart,
+  DistributionChart,
   DonutChart,
   FunnelChart,
   LineChart,
@@ -17,6 +18,7 @@ import {
   DEVICES,
   FIGURES,
   FORTNIGHT,
+  HARVESTS,
   POD_RANKS,
   POD_SERIES,
   SOURCES,
@@ -38,6 +40,12 @@ const SHARE = { style: "percent" } as const;
 const RATE = { style: "percent", maximumFractionDigits: 1 } as const;
 const DOLLARS = { style: "currency", currency: "USD", maximumFractionDigits: 0 } as const;
 const rank = (value: number) => `#${value}`;
+const DAYS = {
+  style: "unit",
+  unit: "day",
+  unitDisplay: "long",
+  maximumFractionDigits: 1,
+} as const;
 
 type Trend = "up" | "down" | "flat";
 
@@ -205,6 +213,21 @@ export function AnalyticsPage() {
             overallLabel="Of all sessions"
             locale="en-US"
             height={280}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.harvest}>
+          <DistributionChart
+            label="Days to a first harvest"
+            description="This year's gardens, by the seed pod they planted, from the app"
+            data={HARVESTS}
+            index="pod"
+            indexLabel="Seed pod"
+            value="days"
+            valueLabel="Days"
+            valueFormat={DAYS}
+            locale="en-US"
+            height={260}
           />
         </Card>
       </div>

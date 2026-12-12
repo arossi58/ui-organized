@@ -15,6 +15,7 @@ export type {
   ChartColor,
   ChartCurve,
   ChartDatum,
+  ChartDistributionVariant,
   ChartDonutAngle,
   ChartDonutShape,
   ChartDotVariant,
@@ -105,6 +106,11 @@ export { xyRenderer } from "./renderers/xy.js";
 export { waterfallRenderer, type WaterfallChartSpec } from "./renderers/waterfall.js";
 export { funnelRenderer, type FunnelChartSpec } from "./renderers/funnel.js";
 export { candlestickRenderer, type CandlestickChartSpec } from "./renderers/candlestick.js";
+export {
+  distributionRenderer,
+  type DistributionChartSpec,
+} from "./renderers/distribution.js";
+export { type DistributionLabels } from "./tables/distribution.js";
 export { type ChartModel, type ChartModelBuilder } from "./models/model.js";
 export { xyChartModel, type XYChartInput } from "./models/xy.js";
 export { donutChartModel, type DonutChartInput } from "./models/donut.js";
@@ -114,5 +120,9 @@ export { scatterChartModel, type ScatterChartInput } from "./models/scatter.js";
 export { waterfallChartModel, type WaterfallChartInput } from "./models/waterfall.js";
 export { funnelChartModel, type FunnelChartInput } from "./models/funnel.js";
 export { candlestickChartModel, type CandlestickChartInput } from "./models/candlestick.js";
+export {
+  distributionChartModel,
+  type DistributionChartInput,
+} from "./models/distribution.js";
 export { sparklineModel, type SparklineInput, type SparklineModel } from "./models/sparkline.js";
 export { serializeChartSvg, type SerializeChartSvgOptions } from "./interaction/export.js";

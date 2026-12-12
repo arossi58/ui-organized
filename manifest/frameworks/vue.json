@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-11T22:57:53.949Z",
+  "generatedAt": "2026-12-12T01:16:05.399Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -714,6 +714,155 @@
       "usageSnippet": "<ComposedChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartComposedSeries[] */\">…</ComposedChart>",
       "propSignatureHash": "sha256:1bf08ed1132489ae",
       "lastSyncedAt": "2026-12-11T20:37:20.391Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "DistributionChart",
+      "codeName": "DistributionChart",
+      "codePath": "packages/vue-charts/src/components/DistributionChart/DistributionChart.vue",
+      "framework": "vue",
+      "importStatement": "import { DistributionChart } from '@ui-organized/vue-charts';",
+      "reactName": "DistributionChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per value: its group in `index` and the value itself in `value`."
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each value's group."
+        },
+        {
+          "name": "indexFormat",
+          "type": "ChartIndexFormat",
+          "required": false,
+          "description": "How group names are written on the axis, in the table and in the readout."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "summaryLabels",
+          "type": "Partial<DistributionLabels>",
+          "required": false,
+          "defaultValue": "its",
+          "description": "Names for the summary's columns in the table and the readout: `count`, `min`, `q1`, `median`, `q3`, `max` and `outliers`."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding the values: numbers."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What a beeswarm dot's readout calls its value."
+        },
+        {
+          "name": "variant",
+          "type": "ChartDistributionVariant",
+          "required": false,
+          "description": "How each group is drawn."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<DistributionChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</DistributionChart>",
+      "propSignatureHash": "sha256:2180d4ef749aa1af",
+      "lastSyncedAt": "2026-12-12T01:16:05.399Z",
       "status": "draft"
     },
     {

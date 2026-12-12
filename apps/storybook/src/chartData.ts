@@ -308,3 +308,90 @@ export const WEEKLY_PRICES = (() => {
 
 /** Prices to the cent. */
 export const PRICE = { style: "currency", currency: "USD" } as const;
+
+/**
+ * A seeded stream of values spread round a mean, for the distribution stories:
+ * the same every run and in every browser, so baselines and readouts hold.
+ * Park–Miller for the draws and four of them summed for the bell (Irwin–Hall),
+ * plain arithmetic throughout; `skew` stretches the high side.
+ */
+function spread(seed: number) {
+  let state = seed;
+  const draw = () => (state = (state * 48_271) % 2_147_483_647) / 2_147_483_647;
+  return (mean: number, sd: number, skew = 1) => {
+    const z = (draw() + draw() + draw() + draw() - 2) * Math.sqrt(3);
+    return mean + sd * (z > 0 ? z * skew : z);
+  };
+}
+
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+/** Minutes to a support ticket's first reply, 30 tickets a day: slower at the weekend, with a few long waits. */
+export const FIRST_REPLY = (() => {
+  const next = spread(7);
+  const means = [34, 29, 27, 26, 31, 48, 55];
+  const rows = WEEKDAYS.flatMap((day, d) =>
+    Array.from({ length: 30 }, () => ({
+      day,
+      minutes: Math.max(4, Math.round(next(means[d]!, 6 + d, 1.6))),
+    })),
+  );
+  // A Monday backlog and a quiet Sunday's forgotten ticket.
+  rows[3]!.minutes = 96;
+  rows[11]!.minutes = 88;
+  rows[6 * 30 + 4]!.minutes = 128;
+  return rows;
+})();
+
+/**
+ * Hours from order to delivery, 80 orders from each warehouse: two humps,
+ * same-day and next-day, in different mixes, which a box plot hides.
+ */
+export const DELIVERY_HOURS = (() => {
+  const next = spread(11);
+  const sameDay = { Leeds: 0.7, Bristol: 0.45, Glasgow: 0.2, Cardiff: 0.55 };
+  return Object.entries(sameDay).flatMap(([warehouse, share]) =>
+    Array.from({ length: 80 }, (_, i) => ({
+      warehouse,
+      hours: Math.round(Math.max(2, i < share * 80 ? next(7, 2.2) : next(27, 4.5, 1.3)) * 10) / 10,
+    })),
+  );
+})();
+
+/** Each day's high in a year, in °C, by month: a ridge per month. */
+export const DAILY_HIGHS = (() => {
+  const next = spread(23);
+  const means = [6, 7, 10, 13, 17, 20, 23, 22.5, 19, 14.5, 9.5, 6.5];
+  return MONTHS.flatMap((month, m) =>
+    Array.from({ length: 30 }, () => ({
+      month,
+      high: Math.round(next(means[m]!, 2.6) * 10) / 10,
+    })),
+  );
+})();
+
+/** Hours to a pull request's first review, by team: 24 each. */
+export const REVIEW_HOURS = (() => {
+  const next = spread(31);
+  const teams = { Platform: [5, 2.5], Payments: [9, 4], Mobile: [4, 1.6], Growth: [14, 6] };
+  return Object.entries(teams).flatMap(([team, [mean, sd]]) =>
+    Array.from({ length: 24 }, () => ({
+      team,
+      hours: Math.max(0.5, Math.round(next(mean!, sd!, 1.4) * 2) / 2),
+    })),
+  );
+})();
+
+export const MINUTES = {
+  style: "unit",
+  unit: "minute",
+  unitDisplay: "short",
+  maximumFractionDigits: 1,
+} as const;
+export const HOURS = {
+  style: "unit",
+  unit: "hour",
+  unitDisplay: "short",
+  maximumFractionDigits: 1,
+} as const;
+export const CELSIUS = { style: "unit", unit: "celsius", maximumFractionDigits: 1 } as const;

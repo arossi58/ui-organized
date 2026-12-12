@@ -178,3 +178,35 @@ export const CAMPAIGNS = [
   { campaign: "Black Friday reels", channel: "Social", spend: 5200, revenue: 17900, orders: 402 },
   { campaign: "Black Friday emails", channel: "Email", spend: 600, revenue: 22800, orders: 512 },
 ];
+
+// ─── Days to a first harvest ──────────────────────────────────────────────────
+
+/**
+ * Each seed pod's typical days from planting to a first harvest, how far either
+ * side a garden can land, how many gardens logged one, and the few that took
+ * far longer (a pod started in a cold room, or under a light left off).
+ */
+const HARVEST_PODS = [
+  { pod: "Basil", days: 28, reach: 16, gardens: 64, slow: [58] },
+  { pod: "Lettuce", days: 32, reach: 18, gardens: 52, slow: [] },
+  { pod: "Mint", days: 40, reach: 20, gardens: 41, slow: [76] },
+  { pod: "Parsley", days: 46, reach: 22, gardens: 33, slow: [] },
+  { pod: "Cherry tomato", days: 70, reach: 26, gardens: 46, slow: [124] },
+  { pod: "Chili pepper", days: 86, reach: 30, gardens: 29, slow: [] },
+  { pod: "Strawberry", days: 96, reach: 34, gardens: 22, slow: [] },
+];
+
+/**
+ * Days from planting to a first harvest, a row per garden that planted the pod
+ * this year and logged its first harvest in the app. Seeded, so the page draws
+ * the same gardens every time: a Park–Miller sequence, three draws averaged for
+ * a hump rather than a flat run.
+ */
+export const HARVESTS = HARVEST_PODS.flatMap(({ pod, days, reach, gardens, slow }, i) => {
+  let state = (i + 1) * 104_729;
+  const next = () => (state = (state * 48_271) % 2_147_483_647) / 2_147_483_647;
+  const usual = Array.from({ length: gardens - slow.length }, () =>
+    Math.round(days + ((next() + next() + next()) / 3 - 0.5) * reach * 2),
+  );
+  return [...usual, ...slow].map((taken) => ({ pod, days: taken }));
+});

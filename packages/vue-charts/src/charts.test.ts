@@ -8,6 +8,7 @@ import {
   BarChart,
   CandlestickChart,
   ComposedChart,
+  DistributionChart,
   DonutChart,
   DotChart,
   FunnelChart,
@@ -275,6 +276,48 @@ describe("FunnelChart", () => {
       ["Signed up", "500", "25%", "25%"],
       ["Paid", "100", "20%", "5%"],
     ]);
+  });
+});
+
+/** Minutes a ticket waited, by weekday: Monday has one long wait. */
+const WAITS = [
+  ...[12, 14, 15, 15, 16, 18, 19, 21, 22, 48].map((minutes) => ({ day: "Mon", minutes })),
+  ...[8, 9, 11, 12, 12, 13, 15, 16].map((minutes) => ({ day: "Tue", minutes })),
+];
+
+describe("DistributionChart", () => {
+  it("draws a box per group, dots each outlier, and tables each group's summary", async () => {
+    const el = await render(DistributionChart, {
+      label: "Ticket waits",
+      data: WAITS,
+      index: "day",
+      indexLabel: "Day",
+      value: "minutes",
+      locale: "en-US",
+    });
+    expect(el.querySelector("figure")?.classList.contains("chart--distribution")).toBe(true);
+    expect(el.querySelectorAll(".chart__distribution-box")).toHaveLength(2);
+    expect(el.querySelectorAll(".chart__distribution-outlier")).toHaveLength(1);
+    expect(el.querySelectorAll(".chart__legend-item")).toHaveLength(0);
+    const rows = [...el.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["Mon", "10", "12", "15", "17", "20.5", "48", "1"],
+      ["Tue", "8", "8", "10.5", "12", "13.5", "16", "0"],
+    ]);
+  });
+
+  it("draws a dot per value as a beeswarm", async () => {
+    const el = await render(DistributionChart, {
+      label: "Ticket waits",
+      data: WAITS,
+      index: "day",
+      value: "minutes",
+      variant: "beeswarm",
+      locale: "en-US",
+    });
+    expect(el.querySelectorAll(".chart__distribution-dot")).toHaveLength(WAITS.length);
   });
 });
 
