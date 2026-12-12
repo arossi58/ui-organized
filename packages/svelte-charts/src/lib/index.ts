@@ -14,8 +14,11 @@ export { GaugeChart } from "./components/GaugeChart/index.js";
 export { RadarChart } from "./components/RadarChart/index.js";
 export { RadialChart } from "./components/RadialChart/index.js";
 export { HistogramChart } from "./components/HistogramChart/index.js";
+export { NetworkChart } from "./components/NetworkChart/index.js";
+export { SankeyChart } from "./components/SankeyChart/index.js";
 export { ScatterChart } from "./components/ScatterChart/index.js";
 export { Sparkline } from "./components/Sparkline/index.js";
+export { TreeChart } from "./components/TreeChart/index.js";
 export { WaterfallChart } from "./components/WaterfallChart/index.js";
 export type {
   AreaChartProps,
@@ -57,9 +60,12 @@ export type {
   MapChartProps,
   RadarChartProps,
   RadialChartProps,
+  NetworkChartProps,
+  SankeyChartProps,
   ScatterChartProps,
   SparklineColor,
   SparklineProps,
+  TreeChartProps,
   WaterfallChartProps,
   XYChartProps,
 } from "./types.js";

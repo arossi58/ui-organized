@@ -258,3 +258,51 @@ export const DELIVERIES = (() => {
     return { km, minutes: Math.round(10 + 3.4 * km + rush + 3 * normal()) };
   });
 })();
+
+/** A month's visits as flows: from where they came, through a page, to signing up or leaving. */
+export const VISIT_FLOWS = [
+  { from: "Search", to: "Home", visits: 420 },
+  { from: "Search", to: "Pricing", visits: 180 },
+  { from: "Social", to: "Home", visits: 210 },
+  { from: "Social", to: "Blog", visits: 160 },
+  { from: "Home", to: "Signed up", visits: 190 },
+  { from: "Home", to: "Left", visits: 440 },
+  { from: "Pricing", to: "Signed up", visits: 150 },
+  { from: "Pricing", to: "Left", visits: 30 },
+  { from: "Blog", to: "Left", visits: 160 },
+];
+
+/** Who works on a design system: each team, the team it reports to, and how many are on it. */
+export const TEAM_TREE = [
+  { team: "UI Organized" },
+  { team: "Design", parent: "UI Organized" },
+  { team: "Product design", parent: "Design", people: 4 },
+  { team: "Brand", parent: "Design", people: 2 },
+  { team: "Engineering", parent: "UI Organized" },
+  { team: "Web", parent: "Engineering", people: 5 },
+  { team: "Native", parent: "Engineering", people: 3 },
+  { team: "Docs", parent: "UI Organized", people: 2 },
+];
+
+/** Who reviews whose work: eight people on four teams, and how many reviews. */
+export const REVIEW_PEOPLE = [
+  { name: "Ada", team: "Design" },
+  { name: "Ben", team: "Design" },
+  { name: "Cy", team: "Engineering" },
+  { name: "Dee", team: "Engineering" },
+  { name: "Eli", team: "Engineering" },
+  { name: "Fay", team: "Docs" },
+  { name: "Gus", team: "Docs" },
+  { name: "Hal", team: "Research" },
+];
+export const REVIEW_LINKS = [
+  { from: "Ada", to: "Ben", reviews: 12 },
+  { from: "Ada", to: "Cy", reviews: 5 },
+  { from: "Ben", to: "Dee", reviews: 3 },
+  { from: "Cy", to: "Dee", reviews: 9 },
+  { from: "Cy", to: "Eli", reviews: 7 },
+  { from: "Eli", to: "Fay", reviews: 2 },
+  { from: "Fay", to: "Gus", reviews: 4 },
+  { from: "Hal", to: "Ada", reviews: 6 },
+  { from: "Hal", to: "Eli", reviews: 1 },
+];

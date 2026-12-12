@@ -64,6 +64,17 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  *   and an ECDF's readout is the row nearest the pointer, marked on each
  *   curve; an ECDF climbs to 100%; and hiding a group leaves the bins where
  *   they were.
+ * - A Sankey reads a node's totals in and out and a flow's value under the
+ *   pointer, steps through the flows in the table's order, setting back the
+ *   rest, and keeps every node's name inside the plot and clear of the others.
+ * - A tree reads a node's parent, level and value under the pointer, steps
+ *   through the nodes depth first, picking out the path down to each, and
+ *   keeps every name inside the plot and clear of the others and the dots; an
+ *   org chart's boxes hold their names and never overlap.
+ * - A network reads a node's group and link count under the pointer, steps
+ *   through the nodes picking out each one's neighbours, hides a group
+ *   without moving the rest, and keeps every name inside the plot and clear
+ *   of the others and the dots.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -2666,5 +2677,426 @@ storyTest(
       .first()
       .evaluate((p) => getComputedStyle(p).strokeWidth);
     expect(width).toBe("2px");
+  },
+);
+
+const SANKEY_LINKS = ".chart__plot .chart__sankey-link";
+
+/**
+ * Move the pointer to a point, then a pixel on, as a real pointer arrives.
+ * Unovis redraws a Sankey node as the pointer enters or leaves it (raising
+ * it, and its name, over its neighbours), and Firefox and WebKit drop the
+ * move that crossed the edge. The next move reads what is under it.
+ */
+async function settleOn(page: Page, x: number, y: number) {
+  await page.mouse.move(x, y - 1);
+  await page.mouse.move(x, y);
+}
+const SANKEY_NODES = ".chart__plot .chart__sankey-node";
+
+storyTest(
+  "components-charts-sankey-chart--sankey",
+  "reads a node's totals and a flow's value under the pointer, and pins a flow on a click",
+  async (page) => {
+    await expect(page.locator(SANKEY_LINKS)).toHaveCount(12);
+    await expect(page.locator(SANKEY_NODES)).toHaveCount(8);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(0);
+    // Home: 6,300 in from Search and Social, 6,300 out to Signed up and Left.
+    const home = page
+      .locator(SANKEY_NODES)
+      .filter({ hasText: "Home" })
+      .locator('rect[class*="-node"]:not([class*="selection"])');
+    const node = (await home.boundingBox())!;
+    await settleOn(page, node.x + node.width / 2, node.y + node.height / 2);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Home");
+    await expect(readout).toContainText("6,300In");
+    await expect(readout).toContainText("6,300Out");
+
+    // Email → Pricing, at the middle of its band.
+    const middle = await page
+      .locator(`${SANKEY_LINKS} .chart__sankey-anchor`)
+      .nth(4)
+      .evaluate((c) => {
+        const r = c.getBoundingClientRect();
+        return { x: r.x, y: r.y };
+      });
+    await settleOn(page, middle.x, middle.y);
+    await expect(readout).toContainText("Email → Pricing");
+    await expect(readout).toContainText("900Visits");
+    await page.mouse.click(middle.x, middle.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await expect(page.locator(`${SANKEY_LINKS}.chart__mark--active`)).toHaveCount(1);
+    const box = (await plot(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height + 60);
+    await expect(readout).toContainText("Email → Pricing");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-sankey-chart--sankey",
+  "steps through the flows in the table's order, setting back the others",
+  async (page) => {
+    await expect(page.locator(SANKEY_LINKS)).toHaveCount(12);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("Search → Home. Visits: 4,200");
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText("Search → Pricing. Visits: 1,800");
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Blog → Left. Visits: 1,700");
+    // The readout sits by the middle of the flow, in every engine.
+    const middle = await page
+      .locator(`${SANKEY_LINKS} .chart__sankey-anchor`)
+      .last()
+      .evaluate((c) => {
+        const circle = c as SVGCircleElement;
+        const at = new DOMPoint(circle.cx.baseVal.value, circle.cy.baseVal.value).matrixTransform(
+          circle.getScreenCTM()!,
+        );
+        return { x: at.x, y: at.y };
+      });
+    const readout = (await page.locator(".chart-readout").boundingBox())!;
+    const dx = Math.max(readout.x - middle.x, 0, middle.x - readout.x - readout.width);
+    const dy = Math.max(readout.y - middle.y, 0, middle.y - readout.y - readout.height);
+    expect(Math.hypot(dx, dy)).toBeLessThan(24);
+    const opacities = await page
+      .locator(`${SANKEY_LINKS} path[class*="-visible"]`)
+      .evaluateAll((paths) => paths.map((p) => getComputedStyle(p).fillOpacity));
+    expect(opacities.filter((o) => o === "0.6")).toHaveLength(1);
+    expect(opacities.at(-1)).toBe("0.6");
+    expect(opacities.filter((o) => o === "0.12")).toHaveLength(11);
+  },
+);
+
+storyTest(
+  "components-charts-sankey-chart--sankey",
+  "keeps every node's name inside the plot and clear of the others",
+  async (page) => {
+    await expect(page.locator(SANKEY_NODES)).toHaveCount(8);
+    const box = (await plot(page).boundingBox())!;
+    // Each name's box on screen, from its advance: Firefox's box for an SVG
+    // text takes in the font's whole em and side bearings, past the glyphs.
+    const names = await page.locator(".chart__plot .chart__sankey-label").evaluateAll((texts) =>
+      texts
+        .filter((t) => getComputedStyle(t).visibility !== "hidden" && t.textContent)
+        .map((t) => {
+          const text = t as SVGTextElement;
+          const bbox = text.getBBox();
+          const ctm = text.getScreenCTM()!;
+          const width = text.getComputedTextLength();
+          const anchor = text.getAttribute("text-anchor");
+          const x = anchor === "end" ? bbox.x + bbox.width - width : bbox.x;
+          const a = new DOMPoint(x, bbox.y).matrixTransform(ctm);
+          const b = new DOMPoint(x + width, bbox.y + bbox.height).matrixTransform(ctm);
+          return { text: text.textContent, left: a.x, right: b.x, top: a.y, bottom: b.y };
+        }),
+    );
+    expect(names.map((n) => n.text).sort()).toEqual([
+      "Blog",
+      "Email",
+      "Home",
+      "Left",
+      "Pricing",
+      "Search",
+      "Signed up",
+      "Social",
+    ]);
+    for (const n of names) {
+      expect(n.left, n.text!).toBeGreaterThanOrEqual(box.x - 1);
+      expect(n.right, n.text!).toBeLessThanOrEqual(box.x + box.width + 1);
+      for (const m of names) {
+        if (m === n) continue;
+        const apart =
+          n.right <= m.left || n.left >= m.right || n.bottom <= m.top || n.top >= m.bottom;
+        expect(apart, JSON.stringify({ n, m })).toBe(true);
+      }
+    }
+  },
+);
+
+const TREE_NODES = ".chart__plot .chart__tree-node";
+
+/**
+ * Each drawn name's box on screen, from its advance: Firefox's box for an SVG
+ * text takes in the font's whole em and side bearings, past the glyphs.
+ */
+const textBoxes = (page: Page, selector: string) =>
+  page.locator(selector).evaluateAll((texts) =>
+    texts
+      .filter((t) => t.textContent)
+      .map((t) => {
+        const text = t as SVGTextElement;
+        const bbox = text.getBBox();
+        const ctm = text.getScreenCTM()!;
+        const width = text.getComputedTextLength();
+        const anchor = text.getAttribute("text-anchor");
+        const x =
+          anchor === "end"
+            ? bbox.x + bbox.width - width
+            : anchor === "middle"
+              ? bbox.x + (bbox.width - width) / 2
+              : bbox.x;
+        const a = new DOMPoint(x, bbox.y).matrixTransform(ctm);
+        const b = new DOMPoint(x + width, bbox.y + bbox.height).matrixTransform(ctm);
+        return { text: text.textContent!, left: a.x, right: b.x, top: a.y, bottom: b.y };
+      }),
+  );
+
+/** A node's dot or box, found by its name. */
+const treeMark = (page: Page, name: string) =>
+  page
+    .locator(TREE_NODES)
+    .filter({ has: page.locator(".chart__tree-label", { hasText: new RegExp(`^${name}$`) }) })
+    .locator(".chart__tree-dot, .chart__tree-box");
+
+storyTest(
+  "components-charts-tree-chart--tree",
+  "reads a node's parent, level and pages under the pointer, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(TREE_NODES)).toHaveCount(17);
+    await expect(page.locator(".chart__plot .chart__tree-link")).toHaveCount(16);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(0);
+    const forms = (await treeMark(page, "Forms").boundingBox())!;
+    await settleOn(page, forms.x + forms.width / 2, forms.y + forms.height / 2);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Forms");
+    await expect(readout).toContainText("ComponentsParent");
+    await expect(readout).toContainText("3Level");
+    await expect(readout).toContainText("10Pages");
+    // Near a dot, not on it, still reads it.
+    const input = (await treeMark(page, "Input").boundingBox())!;
+    await settleOn(page, input.x + input.width / 2 + 8, input.y + input.height / 2 + 4);
+    await expect(readout).toContainText("Input");
+    await page.mouse.click(input.x + input.width / 2 + 8, input.y + input.height / 2 + 4);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await expect(page.locator(`${TREE_NODES}.chart__mark--active`)).toHaveCount(1);
+    const box = (await plot(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height + 60);
+    await expect(readout).toContainText("Input");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-tree-chart--tree",
+  "steps through the nodes depth first, picking out the path down to each",
+  async (page) => {
+    await expect(page.locator(TREE_NODES)).toHaveCount(17);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("UI Organized. Level: 1, Pages: 35");
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText("Foundations. Parent: UI Organized, Level: 2, Pages: 9");
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Tree chart. Parent: Charts, Level: 3, Pages: 3");
+    // The readout sits by the node's dot, in every engine.
+    const dot = await treeMark(page, "Tree chart").evaluate((c) => {
+      const circle = c as SVGCircleElement;
+      const at = new DOMPoint(0, 0).matrixTransform(circle.getScreenCTM()!);
+      return { x: at.x, y: at.y };
+    });
+    const readout = (await page.locator(".chart-readout").boundingBox())!;
+    const dx = Math.max(readout.x - dot.x, 0, dot.x - readout.x - readout.width);
+    const dy = Math.max(readout.y - dot.y, 0, dot.y - readout.y - readout.height);
+    expect(Math.hypot(dx, dy)).toBeLessThan(24);
+    // Its ancestors and the links down to it keep their colour.
+    const path = await page
+      .locator(`${TREE_NODES}.chart__tree-path .chart__tree-label`)
+      .allTextContents();
+    expect(path).toEqual(["UI Organized", "Charts"]);
+    await expect(page.locator(".chart__plot .chart__tree-link.chart__tree-path")).toHaveCount(2);
+    const opacities = await page
+      .locator(TREE_NODES)
+      .evaluateAll((nodes) => nodes.map((n) => getComputedStyle(n).opacity));
+    expect(opacities.filter((o) => o === "1")).toHaveLength(3);
+  },
+);
+
+storyTest(
+  "components-charts-tree-chart--tree",
+  "keeps every name inside the plot, clear of the others and of the dots",
+  async (page) => {
+    await expect(page.locator(TREE_NODES)).toHaveCount(17);
+    const box = (await plot(page).boundingBox())!;
+    const names = await textBoxes(page, ".chart__plot .chart__tree-label");
+    expect(names).toHaveLength(17);
+    const dots = await page
+      .locator(".chart__plot .chart__tree-dot")
+      .evaluateAll((circles) => circles.map((c) => c.getBoundingClientRect()));
+    for (const n of names) {
+      expect(n.left, n.text).toBeGreaterThanOrEqual(box.x - 1);
+      expect(n.right, n.text).toBeLessThanOrEqual(box.x + box.width + 1);
+      for (const m of names) {
+        if (m === n) continue;
+        const apart =
+          n.right <= m.left || n.left >= m.right || n.bottom <= m.top || n.top >= m.bottom;
+        expect(apart, JSON.stringify({ n, m })).toBe(true);
+      }
+      for (const d of dots) {
+        const apart =
+          n.right <= d.left || n.left >= d.right || n.bottom <= d.top || n.top >= d.bottom;
+        expect(apart, n.text).toBe(true);
+      }
+    }
+  },
+);
+
+storyTest(
+  "components-charts-tree-chart--org-chart",
+  "draws each team as a box holding its name, no two boxes overlapping, and reads who it reports to",
+  async (page) => {
+    await expect(page.locator(TREE_NODES)).toHaveCount(8);
+    await expect(page.locator(".chart__plot .chart__tree-dot")).toHaveCount(0);
+    const boxes = await page
+      .locator(TREE_NODES)
+      .evaluateAll((nodes) =>
+        nodes.map((n) => n.querySelector(".chart__tree-box")!.getBoundingClientRect()),
+      );
+    const names = await textBoxes(page, ".chart__plot .chart__tree-label");
+    expect(names).toHaveLength(8);
+    names.forEach((n, i) => {
+      const b = boxes[i]!;
+      expect(n.left, n.text).toBeGreaterThanOrEqual(b.left);
+      expect(n.right, n.text).toBeLessThanOrEqual(b.right);
+    });
+    for (const a of boxes) {
+      for (const b of boxes) {
+        if (a === b) continue;
+        const apart =
+          a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom;
+        expect(apart).toBe(true);
+      }
+    }
+    const web = (await treeMark(page, "Web").boundingBox())!;
+    await settleOn(page, web.x + web.width / 2, web.y + web.height / 2);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toContainText("EngineeringReports to");
+    await expect(readout).toContainText("5People");
+  },
+);
+
+const NETWORK_NODES = ".chart__plot .chart__network-node";
+const NETWORK_LINKS = ".chart__plot .chart__network-link";
+
+/** A node's dot, found by the name beside it. */
+const networkDot = (page: Page, name: string) =>
+  page
+    .locator(NETWORK_NODES)
+    .filter({ has: page.locator(".chart__network-label", { hasText: new RegExp(`^${name}$`) }) })
+    .locator(".chart__network-dot");
+
+storyTest(
+  "components-charts-network-chart--network",
+  "reads a node's team and link count under the pointer, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(NETWORK_NODES)).toHaveCount(14);
+    await expect(page.locator(NETWORK_LINKS)).toHaveCount(23);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(4);
+    const eli = (await networkDot(page, "Eli").boundingBox())!;
+    await settleOn(page, eli.x + eli.width / 2, eli.y + eli.height / 2);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Eli");
+    await expect(readout).toContainText("EngineeringTeam");
+    await expect(readout).toContainText("5Links");
+    // Eli and the five Eli reviewed with keep their colour, with the links between.
+    await expect(page.locator(`${NETWORK_NODES}.chart__network-near`)).toHaveCount(5);
+    await expect(page.locator(`${NETWORK_LINKS}.chart__network-near`)).toHaveCount(5);
+    await page.mouse.click(eli.x + eli.width / 2, eli.y + eli.height / 2);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    const box = (await plot(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height + 60);
+    await expect(readout).toContainText("Eli");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-network-chart--network",
+  "steps through the nodes in the table's order, picking out each one's neighbours",
+  async (page) => {
+    await expect(page.locator(NETWORK_NODES)).toHaveCount(14);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("Ada. Team: Design, Links: 5");
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText("Ben. Team: Design, Links: 4");
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Nia. Team: Research, Links: 3");
+    // The readout sits by the node's dot, in every engine. It can sit off a
+    // corner of the dot, where the tooltip's padding counts on both axes, so
+    // the box measured is the tooltip's own (the readout's parent).
+    const dot = await page
+      .locator(`${NETWORK_NODES}.chart__mark--active .chart__network-dot`)
+      .evaluate((c) => {
+        const at = new DOMPoint(0, 0).matrixTransform((c as SVGCircleElement).getScreenCTM()!);
+        return { x: at.x, y: at.y };
+      });
+    const readout = (await page.locator(".chart-readout").locator("..").boundingBox())!;
+    const dx = Math.max(readout.x - dot.x, 0, dot.x - readout.x - readout.width);
+    const dy = Math.max(readout.y - dot.y, 0, dot.y - readout.y - readout.height);
+    expect(Math.hypot(dx, dy)).toBeLessThan(24);
+    // Nia, Max, Ben and Hal keep their colour; the other ten step back.
+    const opacities = await page
+      .locator(NETWORK_NODES)
+      .evaluateAll((nodes) => nodes.map((n) => getComputedStyle(n).opacity));
+    expect(opacities.filter((o) => o === "1")).toHaveLength(4);
+    expect(opacities.filter((o) => o === "0.35")).toHaveLength(10);
+  },
+);
+
+storyTest(
+  "components-charts-network-chart--network",
+  "hides a team's people and their links from the legend, moving no one else",
+  async (page) => {
+    await expect(page.locator(NETWORK_NODES)).toHaveCount(14);
+    const ada = await networkDot(page, "Ada").boundingBox();
+    // Picking a legend entry sets every other team's people back.
+    await page.locator('.chart__legend-item[data-series="Engineering"]').hover();
+    await expect.poll(() => page.locator(`${NETWORK_NODES}.chart__mark--muted`).count()).toBe(8);
+    await page.locator('.chart__legend-item[data-series="Docs"]').click();
+    await expect(page.locator(NETWORK_NODES)).toHaveCount(12);
+    await expect(page.locator(NETWORK_LINKS)).toHaveCount(19);
+    await page.mouse.move(0, 0);
+    expect(await networkDot(page, "Ada").boundingBox()).toEqual(ada);
+  },
+);
+
+storyTest(
+  "components-charts-network-chart--network",
+  "keeps every name inside the plot, clear of the others and of the dots",
+  async (page) => {
+    await expect(page.locator(NETWORK_NODES)).toHaveCount(14);
+    const box = (await plot(page).boundingBox())!;
+    const names = await textBoxes(page, ".chart__plot .chart__network-label");
+    expect(names.length).toBeGreaterThanOrEqual(12);
+    const dots = await page
+      .locator(".chart__plot .chart__network-dot")
+      .evaluateAll((circles) => circles.map((c) => c.getBoundingClientRect()));
+    for (const n of names) {
+      expect(n.left, n.text).toBeGreaterThanOrEqual(box.x - 1);
+      expect(n.right, n.text).toBeLessThanOrEqual(box.x + box.width + 1);
+      for (const m of names) {
+        if (m === n) continue;
+        const apart =
+          n.right <= m.left || n.left >= m.right || n.bottom <= m.top || n.top >= m.bottom;
+        expect(apart, JSON.stringify({ n, m })).toBe(true);
+      }
+      for (const d of dots) {
+        const apart =
+          n.right <= d.left || n.left >= d.right || n.bottom <= d.top || n.top >= d.bottom;
+        expect(apart, n.text).toBe(true);
+      }
+    }
   },
 );

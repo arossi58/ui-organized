@@ -18,8 +18,11 @@ import {
   MapChart,
   RadarChart,
   RadialChart,
+  NetworkChart,
+  SankeyChart,
   ScatterChart,
   Sparkline,
+  TreeChart,
   WaterfallChart,
 } from "@ui-organized/react-charts";
 import { worldCountries } from "@ui-organized/charts-core/maps";
@@ -116,6 +119,30 @@ const ORDERS = [
   { value: 23, channel: "Web" },
   { value: 27, channel: "Shop" },
   { value: 31, channel: "Web" },
+];
+const FLOWS = [
+  { from: "Search", to: "Pricing", visits: 600 },
+  { from: "Social", to: "Pricing", visits: 300 },
+  { from: "Pricing", to: "Trial", visits: 500 },
+  { from: "Pricing", to: "Left", visits: 400 },
+];
+const TEAMS = [
+  { team: "Studio" },
+  { team: "Design", parent: "Studio" },
+  { team: "Engineering", parent: "Studio" },
+  { team: "Web", parent: "Engineering" },
+  { team: "Native", parent: "Engineering" },
+];
+const AGENTS = [
+  { name: "Ana", shift: "Early" },
+  { name: "Bo", shift: "Early" },
+  { name: "Di", shift: "Late" },
+  { name: "Ed", shift: "Late" },
+];
+const HANDOFFS = [
+  { from: "Ana", to: "Bo" },
+  { from: "Di", to: "Ed" },
+  { from: "Bo", to: "Di" },
 ];
 const CHANNELS = [
   { channel: "Search", visits: 52 },
@@ -260,6 +287,25 @@ createRoot(document.getElementById("root")).render(
       value="value"
       group="channel"
       bins={{ width: 10 }}
+      locale="en-US"
+    />
+    <SankeyChart
+      label="Pricing page visits in June"
+      data={FLOWS}
+      source="from"
+      target="to"
+      value="visits"
+      locale="en-US"
+    />
+    <TreeChart label="Teams by who they report to" data={TEAMS} index="team" locale="en-US" />
+    <NetworkChart
+      label="Ticket handoffs in June"
+      data={AGENTS}
+      links={HANDOFFS}
+      index="name"
+      group="shift"
+      source="from"
+      target="to"
       locale="en-US"
     />
     <Stat

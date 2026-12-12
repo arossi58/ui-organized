@@ -36,7 +36,10 @@ const KEY_SHAPE: Partial<Record<ChartKind, ChartLegendShape>> = {
   dot: "point",
   funnel: "rect",
   histogram: "rect",
+  network: "point",
+  sankey: "rect",
   scatter: "point",
+  tree: "point",
   waterfall: "rect",
 };
 

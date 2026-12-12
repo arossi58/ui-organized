@@ -7,12 +7,15 @@ import {
   DotChart,
   LineChart,
   RadialChart,
+  NetworkChart,
   WaterfallChart,
 } from "@ui-organized/react-charts";
 import { ME } from "../data";
 import { useAppIcon } from "../icons";
 import {
   BEST_SELLER_RATINGS,
+  BOUGHT_TOGETHER,
+  BUNDLE_PRODUCTS,
   CHANNEL_MIX,
   CHANNEL_SERIES,
   COMPOST_PRICE,
@@ -231,6 +234,27 @@ export function ReportsPage() {
             series={SEASON_SERIES}
             locale="en-US"
             height={280}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.bundles}>
+          <NetworkChart
+            label="Bought together"
+            description="Products in the same order this quarter, by category: the more orders, the wider the line"
+            data={BUNDLE_PRODUCTS}
+            links={BOUGHT_TOGETHER}
+            index="product"
+            group="category"
+            source="a"
+            target="b"
+            value="orders"
+            indexLabel="Product"
+            groupLabel="Category"
+            valueLabel="Orders"
+            linksLabel="Bought with"
+            linkedToLabel="Products"
+            locale="en-US"
+            height={300}
           />
         </Card>
       </div>

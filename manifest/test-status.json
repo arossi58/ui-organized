@@ -4215,6 +4215,34 @@
         }
       }
     },
+    "network-chart": {
+      "name": "Network Chart",
+      "category": "Charts",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
     "number-field": {
       "name": "NumberField",
       "category": "Forms",
@@ -5022,6 +5050,34 @@
     "rating-group": {
       "name": "RatingGroup",
       "category": "Forms",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "sankey-chart": {
+      "name": "Sankey Chart",
+      "category": "Charts",
       "visual": {
         "status": "none"
       },
@@ -6463,6 +6519,34 @@
     "trace": {
       "name": "Trace",
       "category": "Chat",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "tree-chart": {
+      "name": "Tree Chart",
+      "category": "Charts",
       "visual": {
         "status": "none"
       },

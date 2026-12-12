@@ -26,8 +26,11 @@ import {
   LineChart,
   RadarChart,
   RadialChart,
+  NetworkChart,
+  SankeyChart,
   ScatterChart,
   Sparkline,
+  TreeChart,
   WaterfallChart,
 } from "./index.js";
 import Chart from "./internal/Chart.vue";
@@ -661,5 +664,152 @@ describe("HistogramChart", () => {
       "45",
       "55",
     ]);
+  });
+});
+
+describe("SankeyChart", () => {
+  it("draws a node per name and a flow per row, and tables each flow", async () => {
+    const el = await render(SankeyChart, {
+      label: "Visits",
+      data: [
+        { from: "Search", to: "Product page", visits: 1_200 },
+        { from: "Social", to: "Product page", visits: 300 },
+        { from: "Product page", to: "Checkout", visits: 450 },
+      ],
+      source: "from",
+      target: "to",
+      value: "visits",
+      sourceLabel: "From",
+      targetLabel: "To",
+      valueLabel: "Visits",
+      locale: "en-US",
+    });
+    expect(el.querySelector("figure")?.classList.contains("chart--sankey")).toBe(true);
+    expect(el.querySelectorAll(".chart__sankey-node")).toHaveLength(4);
+    expect(el.querySelectorAll(".chart__sankey-link")).toHaveLength(3);
+    expect(el.querySelectorAll(".chart__legend-item")).toHaveLength(0);
+    expect([...el.querySelectorAll(".chart__table thead th")].map((c) => c.textContent)).toEqual([
+      "From",
+      "To",
+      "Visits",
+    ]);
+    const rows = [...el.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["Search", "Product page", "1,200"],
+      ["Social", "Product page", "300"],
+      ["Product page", "Checkout", "450"],
+    ]);
+  });
+});
+
+describe("TreeChart", () => {
+  const TEAMS = [
+    { team: "Design systems" },
+    { team: "Platform", lead: "Design systems", people: 5 },
+    { team: "Tokens", lead: "Platform", people: 3 },
+    { team: "Docs", lead: "Design systems", people: 2 },
+  ];
+
+  it("draws a dot per node and a link per child, and tables the nodes depth first", async () => {
+    const el = await render(TreeChart, {
+      label: "Teams",
+      data: TEAMS,
+      index: "team",
+      parent: "lead",
+      value: "people",
+      indexLabel: "Team",
+      parentLabel: "Reports to",
+      valueLabel: "People",
+      locale: "en-US",
+    });
+    expect(el.querySelector("figure")?.classList.contains("chart--tree")).toBe(true);
+    expect(el.querySelectorAll(".chart__tree-dot")).toHaveLength(4);
+    expect(el.querySelectorAll(".chart__tree-link")).toHaveLength(3);
+    expect(el.querySelectorAll(".chart__legend-item")).toHaveLength(0);
+    expect([...el.querySelectorAll(".chart__table thead th")].map((c) => c.textContent)).toEqual([
+      "Team",
+      "Reports to",
+      "Level",
+      "People",
+    ]);
+    const rows = [...el.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["Design systems", "–", "1", "7"],
+      ["Platform", "Design systems", "2", "5"],
+      ["Tokens", "Platform", "3", "3"],
+      ["Docs", "Design systems", "2", "2"],
+    ]);
+  });
+
+  it("draws an org chart's nodes as boxes", async () => {
+    const el = await render(TreeChart, {
+      label: "Teams",
+      data: TEAMS,
+      index: "team",
+      parent: "lead",
+      orientation: "vertical",
+    });
+    expect(el.querySelectorAll(".chart__tree-box")).toHaveLength(4);
+    expect(el.querySelectorAll(".chart__tree-dot")).toHaveLength(0);
+  });
+});
+
+describe("NetworkChart", () => {
+  const PEOPLE = [
+    { name: "Ada", team: "Design" },
+    { name: "Ben", team: "Engineering" },
+    { name: "Cy", team: "Engineering" },
+    { name: "Dee", team: "Docs" },
+  ];
+  const REVIEWS = [
+    { from: "Ada", to: "Ben", reviews: 12 },
+    { from: "Ben", to: "Cy", reviews: 4 },
+    { from: "Cy", to: "Dee", reviews: 2 },
+  ];
+
+  it("draws a dot per node in its group's colour and a line per link, and tables the nodes", async () => {
+    const onUpdate = vi.fn();
+    const el = await render(NetworkChart, {
+      label: "Reviews",
+      data: PEOPLE,
+      links: REVIEWS,
+      index: "name",
+      group: "team",
+      source: "from",
+      target: "to",
+      value: "reviews",
+      locale: "en-US",
+      "onUpdate:hiddenSeries": onUpdate,
+    });
+    expect(el.querySelector("figure")?.classList.contains("chart--network")).toBe(true);
+    const fills = [...el.querySelectorAll<SVGElement>(".chart__network-dot")].map(
+      (d) => d.style.fill,
+    );
+    expect(fills).toEqual([
+      "var(--color-chart-1)",
+      "var(--color-chart-2)",
+      "var(--color-chart-2)",
+      "var(--color-chart-3)",
+    ]);
+    expect(el.querySelectorAll(".chart__network-link")).toHaveLength(3);
+    const rows = [...el.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["Ada", "Design", "1", "Ben (12)"],
+      ["Ben", "Engineering", "2", "Ada (12), Cy (4)"],
+      ["Cy", "Engineering", "2", "Ben (4), Dee (2)"],
+      ["Dee", "Docs", "1", "Cy (2)"],
+    ]);
+    el.querySelector<HTMLButtonElement>('.chart__legend-item[data-series="Docs"]')!.click();
+    await nextTick();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(onUpdate).toHaveBeenCalledWith(["Docs"]);
+    expect(el.querySelectorAll(".chart__network-dot")).toHaveLength(3);
+    expect(el.querySelectorAll(".chart__network-link")).toHaveLength(2);
   });
 });

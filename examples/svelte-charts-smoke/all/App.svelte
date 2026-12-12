@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Stat } from "@ui-organized/svelte";
-  import { AreaChart, BarChart, CandlestickChart, ComposedChart, DistributionChart, DonutChart, DotChart, FunnelChart, GaugeChart, HistogramChart, LineChart, MapChart, RadarChart, RadialChart, ScatterChart, Sparkline, WaterfallChart } from "@ui-organized/svelte-charts";
+  import { AreaChart, BarChart, CandlestickChart, ComposedChart, DistributionChart, DonutChart, DotChart, FunnelChart, GaugeChart, HistogramChart, LineChart, MapChart, NetworkChart, RadarChart, RadialChart, SankeyChart, ScatterChart, Sparkline, TreeChart, WaterfallChart } from "@ui-organized/svelte-charts";
   import { worldCountries } from "@ui-organized/charts-core/maps";
 
   const MONTHS = [
@@ -105,6 +105,30 @@
     { value: 27, channel: "Shop" },
     { value: 31, channel: "Web" },
   ];
+  const FLOWS = [
+    { from: "Search", to: "Pricing", visits: 600 },
+    { from: "Social", to: "Pricing", visits: 300 },
+    { from: "Pricing", to: "Trial", visits: 500 },
+    { from: "Pricing", to: "Left", visits: 400 },
+  ];
+  const TEAMS = [
+    { team: "Studio" },
+    { team: "Design", parent: "Studio" },
+    { team: "Engineering", parent: "Studio" },
+    { team: "Web", parent: "Engineering" },
+    { team: "Native", parent: "Engineering" },
+  ];
+  const AGENTS = [
+    { name: "Ana", shift: "Early" },
+    { name: "Bo", shift: "Early" },
+    { name: "Di", shift: "Late" },
+    { name: "Ed", shift: "Late" },
+  ];
+  const HANDOFFS = [
+    { from: "Ana", to: "Bo" },
+    { from: "Di", to: "Ed" },
+    { from: "Bo", to: "Di" },
+  ];
   const COMPOSED_SERIES = [
     { key: "revenue", label: "Revenue", type: "bar" },
     { key: "costs", label: "Costs", type: "line" },
@@ -133,5 +157,8 @@
   <RadialChart label="Orders through the day" data={PARTS} index="part" series={PART_SERIES} locale="en-US" />
   <GaugeChart label="Today's goals" data={GOALS} index="goal" value="done" max="target" shape="ring" locale="en-US" />
   <HistogramChart label="Order values in June" data={ORDERS} value="value" group="channel" bins={{ width: 10 }} locale="en-US" />
+  <SankeyChart label="Pricing page visits in June" data={FLOWS} source="from" target="to" value="visits" locale="en-US" />
+  <TreeChart label="Teams by who they report to" data={TEAMS} index="team" locale="en-US" />
+  <NetworkChart label="Ticket handoffs in June" data={AGENTS} links={HANDOFFS} index="name" group="shift" source="from" target="to" locale="en-US" />
   <Stat label="Revenue" value="$190K" chart={spark} />
 </main>

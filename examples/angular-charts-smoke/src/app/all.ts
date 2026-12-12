@@ -15,8 +15,11 @@ import {
   UioMapChart,
   UioRadarChart,
   UioRadialChart,
+  UioNetworkChart,
+  UioSankeyChart,
   UioScatterChart,
   UioSparkline,
+  UioTreeChart,
   UioWaterfallChart,
 } from "@ui-organized/angular-charts";
 import { worldCountries } from "@ui-organized/charts-core/maps";
@@ -41,6 +44,9 @@ import { worldCountries } from "@ui-organized/charts-core/maps";
     UioRadialChart,
     UioGaugeChart,
     UioHistogramChart,
+    UioSankeyChart,
+    UioTreeChart,
+    UioNetworkChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -189,6 +195,33 @@ import { worldCountries } from "@ui-organized/charts-core/maps";
         [bins]="{ width: 10 }"
         locale="en-US"
       ></figure>
+      <figure
+        uioSankeyChart
+        label="Pricing page visits in June"
+        [data]="flows"
+        source="from"
+        target="to"
+        value="visits"
+        locale="en-US"
+      ></figure>
+      <figure
+        uioTreeChart
+        label="Teams by who they report to"
+        [data]="teams"
+        index="team"
+        locale="en-US"
+      ></figure>
+      <figure
+        uioNetworkChart
+        label="Ticket handoffs in June"
+        [data]="agents"
+        [links]="handoffs"
+        index="name"
+        group="shift"
+        source="from"
+        target="to"
+        locale="en-US"
+      ></figure>
       <div uioStat label="Revenue" value="$190K">
         <div uioStatChart>
           <div
@@ -304,6 +337,30 @@ export class AllCharts {
     { value: 23, channel: "Web" },
     { value: 27, channel: "Shop" },
     { value: 31, channel: "Web" },
+  ];
+  protected readonly flows = [
+    { from: "Search", to: "Pricing", visits: 600 },
+    { from: "Social", to: "Pricing", visits: 300 },
+    { from: "Pricing", to: "Trial", visits: 500 },
+    { from: "Pricing", to: "Left", visits: 400 },
+  ];
+  protected readonly teams = [
+    { team: "Studio" },
+    { team: "Design", parent: "Studio" },
+    { team: "Engineering", parent: "Studio" },
+    { team: "Web", parent: "Engineering" },
+    { team: "Native", parent: "Engineering" },
+  ];
+  protected readonly agents = [
+    { name: "Ana", shift: "Early" },
+    { name: "Bo", shift: "Early" },
+    { name: "Di", shift: "Late" },
+    { name: "Ed", shift: "Late" },
+  ];
+  protected readonly handoffs = [
+    { from: "Ana", to: "Bo" },
+    { from: "Di", to: "Ed" },
+    { from: "Bo", to: "Di" },
   ];
   protected readonly composedSeries = [
     { key: "revenue", label: "Revenue", type: "bar" },

@@ -32,6 +32,7 @@ import type {
   ChartWaterfallKind,
   DistributionLabels,
   SparklineColor,
+  TreeOrientation,
 } from "@ui-organized/charts-core";
 
 /**
@@ -448,6 +449,105 @@ export interface HistogramChartProps extends ChartFrameProps {
   hiddenSeries?: readonly string[];
   defaultHiddenSeries?: readonly string[];
   onHiddenSeriesChange?: (hidden: string[]) => void;
+}
+
+export interface NetworkChartProps extends ChartFrameProps {
+  /**
+   * One row per node. A row with no id, or an id already taken, is left out,
+   * and so are its links.
+   */
+  data: readonly ChartDatum[];
+  /**
+   * One row per link, naming the nodes at its two ends by id. A link whose end
+   * no node has, with the same node at both ends, or between two nodes already
+   * linked, either way round, is left out.
+   */
+  links: readonly ChartDatum[];
+  /** The node field holding each node's id, which is also its name. */
+  index: string;
+  /** The node field sorting nodes into groups, each its own colour and legend entry, in the order they first appear. */
+  group?: string;
+  /** The link field naming one end. */
+  source: string;
+  /** The link field naming the other end. */
+  target: string;
+  /** A numeric link field: a bigger value draws a wider line, and the table gives it. */
+  value?: string;
+  /** The table's first column header. Default: `index`. */
+  indexLabel?: string;
+  /** What the readout and the table call a node's group. Default: `group`. */
+  groupLabel?: string;
+  /** What the table calls a link's value. Default: `value`. */
+  valueLabel?: string;
+  /** What the readout and the table call a node's link count. Default "Links". */
+  linksLabel?: string;
+  /** What the table calls the nodes at the other end of a node's links. Default "Linked to". */
+  linkedToLabel?: string; /** Groups not drawn, with their nodes' links. Bindable; the legend toggles them. */
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+  onHiddenSeriesChange?: (hidden: string[]) => void;
+}
+
+export interface SankeyChartProps extends ChartFrameProps {
+  /**
+   * One row per flow: where it comes from, where it goes and how much. The
+   * nodes are every name the rows mention. A row with no end, an amount of 0
+   * or less, the same name at both ends, or that would close a loop is left
+   * out of the plot and the table.
+   */
+  data: readonly ChartDatum[];
+  /** The field naming where each flow comes from. */
+  source: string;
+  /** The field naming where it goes. */
+  target: string;
+  /** The field holding how much flows. */
+  value: string;
+  /** The table's first column header. Default: `source`. */
+  sourceLabel?: string;
+  /** The table's column naming where each flow goes. Default: `target`. */
+  targetLabel?: string;
+  /** What the table and the readout call the value. Default: `value`. */
+  valueLabel?: string;
+  /** What a node's readout calls what flows into it. Default "In". */
+  inLabel?: string;
+  /** What it calls what flows out of it. Default "Out". */
+  outLabel?: string;
+  /**
+   * The order nodes sit in, top to bottom, within each column, by name. Names
+   * not listed follow, in the order the rows first name them. Default: the
+   * layout orders each column so flows cross as little as it can.
+   */
+  nodeOrder?: readonly string[];
+}
+
+export interface TreeChartProps extends ChartFrameProps {
+  /**
+   * One row per node, naming its parent. A row with no parent is a root;
+   * more than one makes a forest. A row with no name, a name already taken,
+   * a parent no row names, or a parent that loops back to it is left out of
+   * the plot and the table, with the rows below it.
+   */
+  data: readonly ChartDatum[];
+  /** The field naming each node. Names are unique. */
+  index: string;
+  /** The field naming each node's parent. Default `"parent"`. */
+  parent?: string;
+  /** A numeric field, for the readout and the table. A parent without one sums its children's. */
+  value?: string;
+  /** The table's first column header. Default: `index`. */
+  indexLabel?: string;
+  /** What the readout and the table call a node's parent. Default "Parent". */
+  parentLabel?: string;
+  /** What they call how deep a node is, 1 for a root. Default "Level". */
+  levelLabel?: string;
+  /** What they call the value. Default: `value`. */
+  valueLabel?: string;
+  /**
+   * `horizontal` (the default) runs the levels left to right, each node a dot
+   * with its name beside it. `vertical` is an org chart: the levels top to
+   * bottom, each node a box with its name inside.
+   */
+  orientation?: TreeOrientation;
 }
 
 export interface WaterfallChartProps extends ChartFrameProps {

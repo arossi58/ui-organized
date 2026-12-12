@@ -508,3 +508,118 @@ export const DELIVERIES = (() => {
     return { km, minutes: Math.round(10 + 3.4 * km + rush + 3 * normal()) };
   });
 })();
+
+/** A month's visits to the pricing page: where they came from, and whether they started a trial or left. */
+export const PRICING_FLOWS = [
+  { from: "Search", to: "Pricing", visits: 600 },
+  { from: "Social", to: "Pricing", visits: 300 },
+  { from: "Pricing", to: "Trial", visits: 500 },
+  { from: "Pricing", to: "Left", visits: 400 },
+];
+
+/** A month's trials and departures by channel: three channels, two outcomes. */
+export const CHANNEL_FLOWS = [
+  { from: "Search", to: "Trial", visits: 300 },
+  { from: "Search", to: "Left", visits: 500 },
+  { from: "Social", to: "Trial", visits: 150 },
+  { from: "Social", to: "Left", visits: 450 },
+  { from: "Email", to: "Trial", visits: 120 },
+  { from: "Email", to: "Left", visits: 80 },
+];
+
+/** The same month by campaign: many small sources in one column. */
+export const CAMPAIGN_FLOWS = [
+  ["Spring sale", 140],
+  ["Webinar", 60],
+  ["Newsletter", 90],
+  ["Podcast", 30],
+  ["Retargeting", 120],
+  ["Referral", 40],
+  ["Partner blog", 25],
+  ["Launch post", 110],
+  ["Video ad", 70],
+  ["Meetup", 20],
+  ["Case study", 35],
+  ["Free tool", 85],
+  ["Directory", 15],
+  ["Help center", 50],
+].flatMap(([from, visits]) => [
+  { from, to: "Trial", visits: Math.round((visits as number) * 0.4) },
+  { from, to: "Left", visits: Math.round((visits as number) * 0.6) },
+]);
+
+/** A help center's sections and their articles: three sections, ten articles. */
+export const HELP_SECTIONS = [
+  { page: "Help center" },
+  { page: "Billing", parent: "Help center" },
+  { page: "Invoices", parent: "Billing", views: 1_840 },
+  { page: "Refunds", parent: "Billing", views: 960 },
+  { page: "Plans", parent: "Billing", views: 1_420 },
+  { page: "Taxes", parent: "Billing", views: 380 },
+  { page: "Account", parent: "Help center" },
+  { page: "Password", parent: "Account", views: 2_610 },
+  { page: "Sign-in", parent: "Account", views: 1_150 },
+  { page: "Profile", parent: "Account", views: 540 },
+  { page: "Teams", parent: "Help center" },
+  { page: "Invites", parent: "Teams", views: 870 },
+  { page: "Roles", parent: "Teams", views: 430 },
+  { page: "Single sign-on", parent: "Teams", views: 690 },
+];
+
+/** The same help center, each article named by its full title. */
+export const HELP_TITLES = [
+  { page: "Help center" },
+  { page: "Billing and plans", parent: "Help center" },
+  { page: "Download your invoices", parent: "Billing and plans", views: 1_840 },
+  { page: "Ask for a refund", parent: "Billing and plans", views: 960 },
+  { page: "Change your plan", parent: "Billing and plans", views: 1_420 },
+  { page: "Your account", parent: "Help center" },
+  { page: "Reset your password", parent: "Your account", views: 2_610 },
+  { page: "Fix sign-in problems", parent: "Your account", views: 1_150 },
+  { page: "Working in teams", parent: "Help center" },
+  { page: "Invite people to your team", parent: "Working in teams", views: 870 },
+  { page: "Set up single sign-on", parent: "Working in teams", views: 690 },
+];
+
+/** A support team's people, each on a shift. */
+export const SUPPORT_PEOPLE = [
+  { name: "Ana", shift: "Early" },
+  { name: "Bo", shift: "Early" },
+  { name: "Cam", shift: "Early" },
+  { name: "Di", shift: "Late" },
+  { name: "Ed", shift: "Late" },
+  { name: "Flo", shift: "Late" },
+  { name: "Gil", shift: "Weekend" },
+  { name: "Hu", shift: "Weekend" },
+];
+
+/** Who handed tickets to whom in November, and how many, either way round. */
+export const SUPPORT_HANDOFFS = [
+  { from: "Ana", to: "Bo", tickets: 22 },
+  { from: "Ana", to: "Cam", tickets: 15 },
+  { from: "Bo", to: "Cam", tickets: 18 },
+  { from: "Di", to: "Ed", tickets: 20 },
+  { from: "Ed", to: "Flo", tickets: 16 },
+  { from: "Di", to: "Flo", tickets: 11 },
+  { from: "Gil", to: "Hu", tickets: 14 },
+  { from: "Cam", to: "Di", tickets: 9 },
+  { from: "Flo", to: "Gil", tickets: 6 },
+  { from: "Hu", to: "Ana", tickets: 4 },
+];
+
+/**
+ * A hundred people on five shifts, each handing tickets to two or three
+ * others: too many nodes for a network to name.
+ */
+export const SUPPORT_CROWD = Array.from({ length: 100 }, (_, i) => ({
+  name: `Agent ${i + 1}`,
+  shift: ["Early", "Late", "Night", "Weekend", "On call"][i % 5]!,
+}));
+
+export const SUPPORT_CROWD_HANDOFFS = SUPPORT_CROWD.flatMap((_, i) =>
+  [1, 7, 31].slice(0, 2 + (i % 2)).map((step) => ({
+    from: `Agent ${i + 1}`,
+    to: `Agent ${((i + step) % 100) + 1}`,
+    tickets: 1 + ((i * step) % 9),
+  })),
+);

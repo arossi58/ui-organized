@@ -2,7 +2,7 @@
 
 React charts for the ui-organized design system: `LineChart`, `AreaChart`,
 `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`,
-`WaterfallChart`, `FunnelChart`, `CandlestickChart`, `DistributionChart`, `MapChart`, `RadarChart`, `RadialChart`, `GaugeChart`, `HistogramChart` and `Sparkline`, drawn by
+`WaterfallChart`, `FunnelChart`, `CandlestickChart`, `DistributionChart`, `MapChart`, `RadarChart`, `RadialChart`, `GaugeChart`, `HistogramChart`, `SankeyChart`, `TreeChart`, `NetworkChart` and `Sparkline`, drawn by
 [Unovis](https://unovis.dev) through
 [`@ui-organized/charts-core`](../charts-core).
 

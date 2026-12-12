@@ -301,3 +301,45 @@ export const ORDER_VALUES = (() => {
     return { basket: garden ? "With a garden" : "Refills only", value };
   });
 })();
+
+// ─── Where the sessions went ──────────────────────────────────────────────────
+
+/**
+ * The fortnight's store sessions, from where they came from to the page they
+ * landed on, and on to an online order or not. The sources share the sessions
+ * about as the sessions chart's recent weeks do; the orders are the figure
+ * above, most of them from a Pod's own page.
+ */
+export const SESSION_FLOWS = (() => {
+  const sessions = FIGURES.sessions.now;
+  const landed: [string, string, number][] = [
+    ["Search", "Home", 0.08],
+    ["Search", "Pod pages", 0.16],
+    ["Search", "Growing guides", 0.08],
+    ["Social", "Pod pages", 0.1],
+    ["Social", "Growing guides", 0.14],
+    ["Email", "Pod pages", 0.14],
+    ["Referral", "Home", 0.04],
+    ["Referral", "Pod pages", 0.05],
+    ["Direct", "Home", 0.21],
+  ];
+  const flows = landed.map(([from, to, share]) => ({
+    from,
+    to,
+    sessions: Math.round(sessions * share),
+  }));
+  const ordered: [string, number][] = [
+    ["Home", 0.25],
+    ["Pod pages", 0.7],
+    ["Growing guides", 0.05],
+  ];
+  for (const [page, share] of ordered) {
+    const landedThere = flows.filter((f) => f.to === page).reduce((n, f) => n + f.sessions, 0);
+    const orders = Math.round(FIGURES.orders.now * share);
+    flows.push(
+      { from: page, to: "Ordered", sessions: orders },
+      { from: page, to: "Left", sessions: landedThere - orders },
+    );
+  }
+  return flows;
+})();

@@ -38,6 +38,10 @@
   grid-column: span 6;
 }
 
+.bundles {
+  grid-column: span 6;
+}
+
 /* ── Reflow ────────────────────────────────────────────────────────────── */
 
 @container page (max-width: 1120px) {

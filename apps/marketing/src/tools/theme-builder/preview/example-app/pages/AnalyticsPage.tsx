@@ -11,6 +11,7 @@ import {
   LineChart,
   MapChart,
   RadarChart,
+  SankeyChart,
   ScatterChart,
   Sparkline,
 } from "@ui-organized/react-charts";
@@ -31,6 +32,7 @@ import {
   POD_REVIEWS,
   POD_SERIES,
   REVIEWED_PODS,
+  SESSION_FLOWS,
   SOURCES,
   SOURCE_WEEKS,
   SURVEY_SCALE,
@@ -57,6 +59,12 @@ const DAYS = {
   unitDisplay: "long",
   maximumFractionDigits: 1,
 } as const;
+/** Each column of the sessions' flows in the order that crosses them least. */
+const FLOW_ORDER = [
+  ...["Email", "Social", "Search", "Referral", "Direct"],
+  ...["Pod pages", "Growing guides", "Home"],
+  ...["Ordered", "Left"],
+];
 
 type Trend = "up" | "down" | "flat";
 
@@ -301,6 +309,23 @@ export function AnalyticsPage() {
             valueFormat={DOLLARS}
             locale="en-US"
             height={240}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.flows}>
+          <SankeyChart
+            label="Where the fortnight's sessions went"
+            description="The last 14 days: store sessions by source, the page they landed on, and whether they ordered"
+            data={SESSION_FLOWS}
+            source="from"
+            target="to"
+            value="sessions"
+            nodeOrder={FLOW_ORDER}
+            sourceLabel="From"
+            targetLabel="To"
+            valueLabel="Sessions"
+            locale="en-US"
+            height={300}
           />
         </Card>
       </div>

@@ -26,8 +26,11 @@ import {
   UioMapChart,
   UioHistogramChart,
   UioLineChart,
+  UioNetworkChart,
+  UioSankeyChart,
   UioScatterChart,
   UioSparkline,
+  UioTreeChart,
   UioWaterfallChart,
 } from "../../dist/fesm2022/ui-organized-angular-charts.mjs";
 
@@ -485,5 +488,204 @@ describe("angular hexbin scatter", () => {
     expect(Number(scale.querySelector(".chart__scale-high")!.textContent)).toBeLessThanOrEqual(
       total,
     );
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [UioSankeyChart],
+  template: `
+    <figure
+      uioSankeyChart
+      id="sankey"
+      label="Visits"
+      [data]="visits"
+      source="from"
+      target="to"
+      value="visits"
+      sourceLabel="From"
+      targetLabel="To"
+      valueLabel="Visits"
+      locale="en-US"
+    ></figure>
+  `,
+})
+class SankeyHost {
+  visits = [
+    { from: "Search", to: "Product page", visits: 1_200 },
+    { from: "Social", to: "Product page", visits: 300 },
+    { from: "Product page", to: "Checkout", visits: 450 },
+  ];
+}
+
+describe("UioSankeyChart", () => {
+  it("draws a node per name and a flow per row, and tables each flow", async () => {
+    TestBed.configureTestingModule({
+      imports: [SankeyHost],
+      providers: [provideZonelessChangeDetection()],
+    });
+    const fixture = TestBed.createComponent(SankeyHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((r) => setTimeout(r, 50));
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector("#sankey")!.classList.contains("chart--sankey")).toBe(true);
+    expect(root.querySelectorAll("#sankey .chart__sankey-node")).toHaveLength(4);
+    expect(root.querySelectorAll("#sankey .chart__sankey-link")).toHaveLength(3);
+    expect(root.querySelectorAll("#sankey .chart__legend-item")).toHaveLength(0);
+    expect(
+      [...root.querySelectorAll("#sankey .chart__table tbody tr")].map((tr) =>
+        [...tr.children].map((c) => c.textContent),
+      ),
+    ).toEqual([
+      ["Search", "Product page", "1,200"],
+      ["Social", "Product page", "300"],
+      ["Product page", "Checkout", "450"],
+    ]);
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [UioTreeChart],
+  template: `
+    <figure
+      uioTreeChart
+      id="tree"
+      label="Teams"
+      [data]="teams"
+      index="team"
+      parent="lead"
+      value="people"
+      parentLabel="Reports to"
+      locale="en-US"
+    ></figure>
+    <figure
+      uioTreeChart
+      id="org"
+      label="Teams"
+      [data]="teams"
+      index="team"
+      parent="lead"
+      orientation="vertical"
+    ></figure>
+  `,
+})
+class TreeHost {
+  teams = [
+    { team: "Design systems" },
+    { team: "Platform", lead: "Design systems", people: 5 },
+    { team: "Tokens", lead: "Platform", people: 3 },
+    { team: "Docs", lead: "Design systems", people: 2 },
+  ];
+}
+
+describe("UioTreeChart", () => {
+  it("draws a tree's dots and an org chart's boxes, and tables the nodes depth first", async () => {
+    TestBed.configureTestingModule({
+      imports: [TreeHost],
+      providers: [provideZonelessChangeDetection()],
+    });
+    const fixture = TestBed.createComponent(TreeHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((r) => setTimeout(r, 50));
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector("#tree")!.classList.contains("chart--tree")).toBe(true);
+    expect(root.querySelectorAll("#tree .chart__tree-dot")).toHaveLength(4);
+    expect(root.querySelectorAll("#tree .chart__tree-link")).toHaveLength(3);
+    expect(root.querySelectorAll("#tree .chart__legend-item")).toHaveLength(0);
+    expect(
+      [...root.querySelectorAll("#tree .chart__table tbody tr")].map((tr) =>
+        [...tr.children].map((c) => c.textContent),
+      ),
+    ).toEqual([
+      ["Design systems", "–", "1", "7"],
+      ["Platform", "Design systems", "2", "5"],
+      ["Tokens", "Platform", "3", "3"],
+      ["Docs", "Design systems", "2", "2"],
+    ]);
+    expect(root.querySelectorAll("#org .chart__tree-box")).toHaveLength(4);
+    expect(root.querySelectorAll("#org .chart__tree-dot")).toHaveLength(0);
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [UioNetworkChart],
+  template: `
+    <figure
+      uioNetworkChart
+      id="network"
+      label="Reviews"
+      [data]="people"
+      [links]="reviews"
+      index="name"
+      group="team"
+      source="from"
+      target="to"
+      value="reviews"
+      locale="en-US"
+      [(hiddenSeries)]="hidden"
+    ></figure>
+  `,
+})
+class NetworkHost {
+  people = [
+    { name: "Ada", team: "Design" },
+    { name: "Ben", team: "Engineering" },
+    { name: "Cy", team: "Engineering" },
+    { name: "Dee", team: "Docs" },
+  ];
+  reviews = [
+    { from: "Ada", to: "Ben", reviews: 12 },
+    { from: "Ben", to: "Cy", reviews: 4 },
+    { from: "Cy", to: "Dee", reviews: 2 },
+  ];
+  hidden = signal<readonly string[]>([]);
+}
+
+describe("UioNetworkChart", () => {
+  it("draws a dot per node in its group's colour, tables the nodes, and hides a group", async () => {
+    TestBed.configureTestingModule({
+      imports: [NetworkHost],
+      providers: [provideZonelessChangeDetection()],
+    });
+    const fixture = TestBed.createComponent(NetworkHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((r) => setTimeout(r, 50));
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector("#network")!.classList.contains("chart--network")).toBe(true);
+    expect(
+      [...root.querySelectorAll<SVGElement>("#network .chart__network-dot")].map(
+        (d) => d.style.fill,
+      ),
+    ).toEqual([
+      "var(--color-chart-1)",
+      "var(--color-chart-2)",
+      "var(--color-chart-2)",
+      "var(--color-chart-3)",
+    ]);
+    expect(root.querySelectorAll("#network .chart__network-link")).toHaveLength(3);
+    expect(
+      [...root.querySelectorAll("#network .chart__table tbody tr")].map((tr) =>
+        [...tr.children].map((c) => c.textContent),
+      ),
+    ).toEqual([
+      ["Ada", "Design", "1", "Ben (12)"],
+      ["Ben", "Engineering", "2", "Ada (12), Cy (4)"],
+      ["Cy", "Engineering", "2", "Ben (4), Dee (2)"],
+      ["Dee", "Docs", "1", "Cy (2)"],
+    ]);
+    root
+      .querySelector<HTMLButtonElement>('#network .chart__legend-item[data-series="Docs"]')!
+      .click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(fixture.componentInstance.hidden()).toEqual(["Docs"]);
+    expect(root.querySelectorAll("#network .chart__network-dot")).toHaveLength(3);
+    expect(root.querySelectorAll("#network .chart__network-link")).toHaveLength(2);
   });
 });

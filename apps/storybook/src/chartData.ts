@@ -637,3 +637,103 @@ export const DELIVERIES = (() => {
     return { km, minutes: Math.round(10 + 3.4 * km + rush + 3 * normal()) };
   });
 })();
+
+/**
+ * A month's visits: where they came from, the page they landed on, and
+ * whether they signed up. Every page passes on all it takes in.
+ */
+export const VISIT_FLOWS = [
+  { from: "Search", to: "Home", visits: 4_200 },
+  { from: "Search", to: "Pricing", visits: 1_800 },
+  { from: "Social", to: "Home", visits: 2_100 },
+  { from: "Social", to: "Blog", visits: 1_600 },
+  { from: "Email", to: "Pricing", visits: 900 },
+  { from: "Email", to: "Blog", visits: 400 },
+  { from: "Home", to: "Signed up", visits: 1_900 },
+  { from: "Home", to: "Left", visits: 4_400 },
+  { from: "Pricing", to: "Signed up", visits: 1_500 },
+  { from: "Pricing", to: "Left", visits: 1_200 },
+  { from: "Blog", to: "Signed up", visits: 300 },
+  { from: "Blog", to: "Left", visits: 1_700 },
+];
+
+/**
+ * What a design system is made of: its sections, their parts, and the docs
+ * pages each part has. A parent's pages are its parts' sum.
+ */
+export const SYSTEM_PARTS = [
+  { part: "UI Organized" },
+  { part: "Foundations", parent: "UI Organized" },
+  { part: "Color", parent: "Foundations", pages: 4 },
+  { part: "Typography", parent: "Foundations", pages: 3 },
+  { part: "Spacing", parent: "Foundations", pages: 2 },
+  { part: "Components", parent: "UI Organized" },
+  { part: "Forms", parent: "Components" },
+  { part: "Button", parent: "Forms", pages: 3 },
+  { part: "Input", parent: "Forms", pages: 4 },
+  { part: "Select", parent: "Forms", pages: 3 },
+  { part: "Overlays", parent: "Components" },
+  { part: "Dialog", parent: "Overlays", pages: 3 },
+  { part: "Tooltip", parent: "Overlays", pages: 2 },
+  { part: "Charts", parent: "UI Organized" },
+  { part: "Line chart", parent: "Charts", pages: 5 },
+  { part: "Sankey chart", parent: "Charts", pages: 3 },
+  { part: "Tree chart", parent: "Charts", pages: 3 },
+];
+
+/** Who works on a design system: each team, the team it reports to, and how many are on it. */
+export const ORG_TEAMS = [
+  { team: "UI Organized" },
+  { team: "Design", parent: "UI Organized" },
+  { team: "Product design", parent: "Design", people: 4 },
+  { team: "Brand", parent: "Design", people: 2 },
+  { team: "Engineering", parent: "UI Organized" },
+  { team: "Web", parent: "Engineering", people: 5 },
+  { team: "Native", parent: "Engineering", people: 3 },
+  { team: "Docs", parent: "UI Organized", people: 2 },
+];
+
+/** Who reviews a design system's work: each person, and the team they are on. */
+export const REVIEWERS = [
+  { name: "Ada", team: "Design" },
+  { name: "Ben", team: "Design" },
+  { name: "Cleo", team: "Design" },
+  { name: "Dev", team: "Design" },
+  { name: "Eli", team: "Engineering" },
+  { name: "Fay", team: "Engineering" },
+  { name: "Gus", team: "Engineering" },
+  { name: "Hal", team: "Engineering" },
+  { name: "Ivy", team: "Engineering" },
+  { name: "Jo", team: "Engineering" },
+  { name: "Kai", team: "Docs" },
+  { name: "Lea", team: "Docs" },
+  { name: "Max", team: "Research" },
+  { name: "Nia", team: "Research" },
+];
+
+/** Who reviewed whose pull requests in November, and how many, either way round. */
+export const REVIEWS = [
+  { from: "Ada", to: "Ben", reviews: 14 },
+  { from: "Ada", to: "Cleo", reviews: 9 },
+  { from: "Ben", to: "Cleo", reviews: 6 },
+  { from: "Cleo", to: "Dev", reviews: 5 },
+  { from: "Ada", to: "Eli", reviews: 7 },
+  { from: "Ben", to: "Fay", reviews: 4 },
+  { from: "Dev", to: "Gus", reviews: 3 },
+  { from: "Eli", to: "Fay", reviews: 18 },
+  { from: "Eli", to: "Gus", reviews: 12 },
+  { from: "Fay", to: "Hal", reviews: 10 },
+  { from: "Gus", to: "Hal", reviews: 8 },
+  { from: "Hal", to: "Ivy", reviews: 11 },
+  { from: "Ivy", to: "Jo", reviews: 9 },
+  { from: "Eli", to: "Jo", reviews: 6 },
+  { from: "Fay", to: "Ivy", reviews: 5 },
+  { from: "Kai", to: "Lea", reviews: 8 },
+  { from: "Kai", to: "Eli", reviews: 4 },
+  { from: "Lea", to: "Jo", reviews: 3 },
+  { from: "Kai", to: "Ada", reviews: 2 },
+  { from: "Max", to: "Nia", reviews: 7 },
+  { from: "Max", to: "Ada", reviews: 5 },
+  { from: "Nia", to: "Ben", reviews: 3 },
+  { from: "Nia", to: "Hal", reviews: 2 },
+];

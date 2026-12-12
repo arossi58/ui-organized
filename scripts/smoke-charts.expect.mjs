@@ -270,6 +270,61 @@ const HISTOGRAM = {
   ],
 };
 
+/** June's visits to the pricing page: a bar per node and a band per flow. */
+const SANKEY = {
+  label: "Pricing page visits in June",
+  checks: [
+    FOCUS,
+    {
+      name: "its nodes are named on the plot, not in a legend",
+      selector: ".chart__legend-item",
+      count: 0,
+    },
+    { name: "its table has a row per flow", selector: ".chart__table tbody tr", count: 4 },
+    { name: "it drew a bar per node", selector: ".chart__plot .chart__sankey-node", count: 5 },
+    { name: "a band per flow", selector: ".chart__plot .chart__sankey-link", count: 4 },
+    { name: "and named each node", selector: ".chart__plot .chart__sankey-label", count: 5 },
+  ],
+};
+
+/** A studio's teams: a dot per team, joined to the one it reports to. */
+const TREE = {
+  label: "Teams by who they report to",
+  checks: [
+    FOCUS,
+    { name: "its one series takes no legend", selector: ".chart__legend-item", count: 0 },
+    { name: "its table has a row per team", selector: ".chart__table tbody tr", count: 5 },
+    { name: "it drew a dot per team", selector: ".chart__plot .chart__tree-dot", count: 5 },
+    {
+      name: "a link per team that reports to one",
+      selector: ".chart__plot .chart__tree-link",
+      count: 4,
+    },
+    {
+      name: "and named each team",
+      selector: ".chart__plot .chart__tree-label:not(:empty)",
+      count: 5,
+    },
+  ],
+};
+
+/** A support team's handoffs: a dot per person, coloured by shift, and a line per handoff. */
+const NETWORK = {
+  label: "Ticket handoffs in June",
+  checks: [
+    FOCUS,
+    { name: "its legend has an entry per shift", selector: ".chart__legend-item", count: 2 },
+    { name: "its table has a row per person", selector: ".chart__table tbody tr", count: 4 },
+    { name: "it drew a dot per person", selector: ".chart__plot .chart__network-dot", count: 4 },
+    { name: "a line per handoff", selector: ".chart__plot .chart__network-link", count: 3 },
+    {
+      name: "and named each person",
+      selector: ".chart__plot .chart__network-label:not(:empty)",
+      count: 4,
+    },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -298,6 +353,9 @@ export const EXPECT = {
       RADIAL,
       GAUGE,
       HISTOGRAM,
+      SANKEY,
+      TREE,
+      NETWORK,
     ],
     images: [SPARKLINE],
   },

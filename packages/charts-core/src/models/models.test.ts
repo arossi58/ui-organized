@@ -17,8 +17,11 @@ import { gaugeChartModel, type GaugeChartInput } from "./gauge.js";
 import { radarChartModel, type RadarChartInput } from "./radar.js";
 import { radialChartModel, type RadialChartInput } from "./radial.js";
 import { histogramChartModel, type HistogramChartInput } from "./histogram.js";
+import { networkChartModel, type NetworkChartInput } from "./network.js";
+import { sankeyChartModel, type SankeyChartInput } from "./sankey.js";
 import { scatterChartModel, type ScatterChartInput } from "./scatter.js";
 import { sparklineModel } from "./sparkline.js";
+import { treeChartModel, type TreeChartInput } from "./tree.js";
 import { waterfallChartModel, type WaterfallChartInput } from "./waterfall.js";
 import { xyChartModel, type XYChartInput } from "./xy.js";
 
@@ -942,5 +945,178 @@ describe("histogramChartModel", () => {
     expect(blank.isEmpty).toBe(true);
     expect(blank.readouts).toBe(false);
     expect(blank.table.rows).toHaveLength(0);
+  });
+});
+
+describe("sankeyChartModel", () => {
+  const SANKEY: SankeyChartInput = {
+    data: [
+      { from: "Search", to: "Product page", visits: 1_200 },
+      { from: "Social", to: "Product page", visits: 300 },
+      { from: "Product page", to: "Checkout", visits: 450 },
+      // Nothing flows: not drawn, so not in the table.
+      { from: "Social", to: "Checkout", visits: 0 },
+    ],
+    source: "from",
+    target: "to",
+    value: "visits",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables each flow it draws, from, to and how much, in the data's order", () => {
+    const model = sankeyChartModel(
+      { ...SANKEY, sourceLabel: "From", targetLabel: "To", valueLabel: "Visits" },
+      [],
+    );
+    expect(model.table.indexLabel).toBe("From");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["To", "Visits"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Search", "Product page", "1,200"],
+      ["Social", "Product page", "300"],
+      ["Product page", "Checkout", "450"],
+    ]);
+    expect(model.spec.valueLabel).toBe("Visits");
+    expect(model.readouts).toBe(true);
+  });
+
+  it("names the columns by their fields, and a node's totals as asked", () => {
+    const model = sankeyChartModel({ ...SANKEY, inLabel: "Arrived", outLabel: "Left" }, []);
+    expect(model.table.indexLabel).toBe("from");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["to", "visits"]);
+    expect(model.spec.labels).toEqual({ in: "Arrived", out: "Left" });
+  });
+
+  it("shows a legend of its nodes only when asked, none of them hideable", () => {
+    expect(sankeyChartModel(SANKEY, []).legendItems).toBeNull();
+    const keyed = sankeyChartModel({ ...SANKEY, legend: true }, []);
+    expect(keyed.legendItems?.map((i) => [i.label, i.shape, i.colorVar, i.locked])).toEqual([
+      ["Search", "rect", "var(--color-chart-1)", true],
+      ["Product page", "rect", "var(--color-chart-2)", true],
+      ["Social", "rect", "var(--color-chart-3)", true],
+      ["Checkout", "rect", "var(--color-chart-4)", true],
+    ]);
+    expect(keyed.nextHidden("Search")).toBeNull();
+    expect(sankeyChartModel({ ...SANKEY, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("treeChartModel", () => {
+  const TREE: TreeChartInput = {
+    data: [
+      { team: "Design systems" },
+      { team: "Platform", lead: "Design systems", people: 5 },
+      { team: "Docs", lead: "Design systems", people: 2 },
+      { team: "Tokens", lead: "Platform", people: 3 },
+      // Its lead names no team: left out, so not in the table.
+      { team: "Research", lead: "Studio", people: 4 },
+    ],
+    index: "team",
+    parent: "lead",
+    value: "people",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables the nodes depth first, each with its parent, level and value", () => {
+    const model = treeChartModel(
+      { ...TREE, indexLabel: "Team", parentLabel: "Reports to", valueLabel: "People" },
+      [],
+    );
+    expect(model.table.indexLabel).toBe("Team");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Reports to", "Level", "People"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Design systems", "–", "1", "7"],
+      ["Platform", "Design systems", "2", "5"],
+      ["Tokens", "Platform", "3", "3"],
+      ["Docs", "Design systems", "2", "2"],
+    ]);
+    expect(model.spec.labels).toEqual({ parent: "Reports to", level: "Level" });
+    expect(model.readouts).toBe(true);
+  });
+
+  it("leaves the value column out without a value field", () => {
+    const model = treeChartModel({ ...TREE, value: undefined }, []);
+    expect(model.table.indexLabel).toBe("team");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Parent", "Level"]);
+  });
+
+  it("shows a legend of its one series only when asked, keyed as its nodes are drawn", () => {
+    expect(treeChartModel(TREE, []).legendItems).toBeNull();
+    const dots = treeChartModel({ ...TREE, legend: true }, []).legendItems;
+    expect(dots?.map((i) => [i.shape, i.colorVar])).toEqual([["point", "var(--color-chart-1)"]]);
+    const boxes = treeChartModel({ ...TREE, legend: true, orientation: "vertical" }, []);
+    expect(boxes.legendItems?.[0]?.shape).toBe("rect");
+    expect(boxes.nextHidden("team")).toBeNull();
+    expect(treeChartModel({ ...TREE, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("networkChartModel", () => {
+  const NETWORK: NetworkChartInput = {
+    data: [
+      { name: "Ada", team: "Design" },
+      { name: "Ben", team: "Engineering" },
+      { name: "Cy", team: "Engineering" },
+      { name: "Dee", team: "Docs" },
+    ],
+    links: [
+      { from: "Ada", to: "Ben", reviews: 1_200 },
+      { from: "Ben", to: "Cy", reviews: 4 },
+      // Joins a node no row has: left out, so not in the table.
+      { from: "Cy", to: "Zed", reviews: 9 },
+    ],
+    index: "name",
+    group: "team",
+    source: "from",
+    target: "to",
+    value: "reviews",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables each node with its group, its link count and what it links to", () => {
+    const model = networkChartModel(
+      { ...NETWORK, indexLabel: "Person", groupLabel: "Team", valueLabel: "Reviews" },
+      [],
+    );
+    expect(model.table.indexLabel).toBe("Person");
+    expect(model.table.columns.map((c) => c.label)).toEqual([
+      "Team",
+      "Links",
+      "Linked to (Reviews)",
+    ]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Ada", "Design", "1", "Ben (1,200)"],
+      ["Ben", "Engineering", "2", "Ada (1,200), Cy (4)"],
+      ["Cy", "Engineering", "1", "Ben (4)"],
+      ["Dee", "Docs", "0", "–"],
+    ]);
+    expect(model.readouts).toBe(true);
+  });
+
+  it("names the columns by their fields, and leaves out the group and the value when not given", () => {
+    const model = networkChartModel(
+      { ...NETWORK, group: undefined, value: undefined, linksLabel: "Reviewers" },
+      [],
+    );
+    expect(model.table.indexLabel).toBe("name");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Reviewers", "Linked to"]);
+    expect(model.table.rows[1]!.cells).toEqual(["2", "Ada, Cy"]);
+    expect(model.legendItems).toBeNull();
+  });
+
+  it("keys its groups as points, in the order they first appear, and hides them", () => {
+    const model = networkChartModel(NETWORK, ["Docs"]);
+    expect(model.legendItems?.map((i) => [i.label, i.shape, i.colorVar, i.hidden])).toEqual([
+      ["Design", "point", "var(--color-chart-1)", false],
+      ["Engineering", "point", "var(--color-chart-2)", false],
+      ["Docs", "point", "var(--color-chart-3)", true],
+    ]);
+    // A hidden group's nodes leave the table.
+    expect(model.table.rows.map((r) => r.header)).toEqual(["Ada", "Ben", "Cy"]);
+    expect(model.nextHidden("Design")).toEqual(["Docs", "Design"]);
+    expect(model.nextHidden("Docs")).toEqual([]);
+    expect(networkChartModel({ ...NETWORK, data: [] }, []).isEmpty).toBe(true);
   });
 });

@@ -1029,6 +1029,128 @@ per group.
   no total column. The total is the bin's height on the plot, so another
   column would need its own label prop for little gain.
 
+### Sankey charts
+
+`SankeyChart` shows how much flows from each thing to the next: visits from
+where they came from to the page they landed on, and on to an order or not.
+Each row of `data` is a flow. `source` and `target` name its two ends and
+`value` holds how much. The nodes are the names the rows give.
+
+- **The marks are Unovis' `Sankey`**, subclassed as `ChartSankey`
+  (`src/renderers/sankey.ts`) only to class its nodes, labels and flows and to
+  give each flow an anchor at its middle for the keyboard's readout.
+  - Its layout is d3-sankey, run for a fixed 32 iterations, so the same rows
+    lay out the same way every time. `nodeOrder` lists names in the order each
+    column should keep; names not listed follow, as first seen. Without it,
+    the layout orders each column.
+  - Each node is a bar as tall as the larger of what flows in and what flows
+    out. Each flow is a band as wide as its value.
+  - The duplicate d3-array@2 and d3-shape@1 that Unovis' Sankey brings are in
+    the `all` budget only: the core apps never import it.
+- **Flows left out.** A row with no source or target, the same name at both
+  ends, or no value above 0 is left out. So is a flow back to a node it
+  started from, directly or through others: d3-sankey cannot lay out a loop.
+  Unovis has nothing left to warn about, so the console stays quiet. The table
+  lists only the flows drawn.
+- **Colours are by node.** Each node takes the next palette slot in the order
+  the rows first name it, source before target, and the Other grey past the
+  fourteenth. A flow takes its source's colour at 40%.
+- **Labels.** Each node's name sits beside its bar, over a surface halo: to
+  its left in the plot's left half, to its right in the right half, so the
+  outer columns' names sit outside the flows. A name too long for its
+  room is cut at its end, and one that would overlap the one above it is left
+  out; under the pointer either is shown in full.
+- **No legend by default.** Every node is named on the plot, so a legend would
+  restate it. `legend={true}` lists the nodes, none of them hideable, since a
+  flow needs both its ends.
+- **The pointer reads what is under it.** A node's readout gives its totals in
+  and out (`inLabel`, `outLabel`; a side with nothing is left out). A flow's
+  gives "source → target" and its value. The other flows step back while one
+  is picked out. A click pins it, and the keyboard steps through the flows in
+  table order, with each readout at its flow's middle.
+- **The table** lists each flow: its source (`sourceLabel`), target
+  (`targetLabel`) and value (`valueLabel`), built by `flowTable`
+  (`src/tables/flow.ts`).
+
+### Tree charts
+
+`TreeChart` shows how things nest: teams under the team they report to, pages
+under their sections. Each row of `data` is a node. `index` names it and
+`parent` (default `"parent"`) names its parent's row; a row with no parent is a
+root, and more than one root makes a forest. `value`, when given, is a number
+for the readout and the table.
+
+- **The rows become a hierarchy in `hierarchyOf`** (`src/hierarchy.ts`), the
+  parser every hierarchy chart shares. A row with no name, a name already
+  taken, a parent no row names, or a parent that loops back to it is left
+  out, with every row under it, and listed in its `problems`; the chart draws
+  the rest and never warns. A parent without a value takes its children's
+  sum, or its own when that is larger.
+- **The marks are our own `Tree`** (`src/custom/tree.ts`), a Unovis component
+  like `Geo`, placed by d3-hierarchy's tidy layout. There is no randomness, so
+  the same rows lay out the same way every time.
+  - `orientation="horizontal"` (the default) runs the levels left to right,
+    each node a dot. A parent's name sits to its left and a leaf's to its
+    right, so names keep off the links between their own column and the next.
+    Each column is as wide as the names it holds need, and spare room widens
+    the links.
+  - `orientation="vertical"` is an org chart: the levels top to bottom, each
+    node a box with its name inside, joined by elbow links. Levels sit no
+    further apart than three boxes' height.
+- **Names fit or go.** Every name is measured. When the widest don't fit,
+  every name is cut at its end to one width, the widest that does, with an
+  ellipsis; below a few characters' room they are left out. A horizontal
+  tree's name that would overlap the one above it in its column is left out
+  too. The readout and the table always give every name in full.
+- **One colour.** Every node is the first palette slot and the links are
+  hairlines in the axis colour: the shape is the data, so nothing is coloured
+  by depth or branch. No legend by default; `legend={true}` shows the one
+  series, keyed as a dot or, for an org chart, a square.
+- **The pointer reads the node it is on**, or the nearest within reach: its
+  parent (`parentLabel`), its level, 1 for a root (`levelLabel`), and its value
+  (`valueLabel`). The node is picked out with its ancestors and the links down
+  to it, and the rest step back. A click pins it, and the keyboard steps
+  through the nodes depth first, each before its children.
+- **The table** lists the nodes in the same order: each name
+  (`indexLabel`), its parent, its level and, with a `value`, its value.
+
+### Network charts
+
+`NetworkChart` shows who or what is linked to what: people by the reviews
+they share, products bought together. Each row of `data` is a node, named by
+`index`, with an optional `group`; each row of `links` joins two nodes by
+name, `source` to `target`, with an optional `value` for how strong the link
+is.
+
+- **Rows that can't be drawn are left out.** A node with no name or a name
+  already taken is left out, and so is a link with an end no node has, the
+  same node at both ends, or two nodes already linked either way round (the
+  first row keeps it). The chart draws the rest and never warns.
+- **The layout is d3-force's, run to the end at once.** A fixed 300 ticks of
+  link, charge and centring forces, with d3-force's randomness drawn from a
+  seeded generator, so the same rows lay out the same way every time and in
+  every browser. It is worked out once per rows, in a space of its own, and
+  the plot fits that space to its size, stretching one axis up to 1.5 times
+  the other to fill a plot of another shape.
+- **The marks are our own `Network`** (`src/custom/network.ts`), a Unovis
+  component like `Tree`: a line per link under a dot per node. Nodes take
+  their group's palette slot. Links are hairlines in the axis colour, from 1px
+  to 2.5px wide across the `value`s given.
+- **Names go where they fit.** The best-linked nodes are named first, each to
+  the right of its dot, else to the left, else left out, so no name overlaps
+  another name or a dot. The readout and the table give every name.
+- **Groups are series.** The legend lists them and hides one on a click:
+  its nodes and their links go, and nothing else moves. With no `group`,
+  every node is the first slot and the legend is left out.
+- **The pointer reads the nearest node**: its group (`groupLabel`) and how
+  many links it has (`linksLabel`, default "Links"). The node is picked out
+  with its neighbours and the links to them, and the rest step back. A click
+  pins it, and the keyboard steps through the nodes in the table's order.
+- **One table**, a row per node: its group, its link count, and the nodes at
+  the other end of its links (`linkedToLabel`), each with the link's value
+  when there is one. A link is listed under both its ends, so the table
+  holds every link without a second table.
+
 ### Statistics
 
 What a statistical or stacked chart works out before anything is drawn lives

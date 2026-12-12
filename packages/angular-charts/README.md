@@ -1,7 +1,7 @@
 # @ui-organized/angular-charts
 
 Angular charts for the ui-organized design system: line, area, bar, donut,
-scatter, dot, composed, waterfall, funnel, candlestick, distribution, map, radar, radial, gauge and histogram charts and a sparkline, drawn by [Unovis](https://unovis.dev) through
+scatter, dot, composed, waterfall, funnel, candlestick, distribution, map, radar, radial, gauge, histogram, Sankey, tree and network charts and a sparkline, drawn by [Unovis](https://unovis.dev) through
 [`@ui-organized/charts-core`](../charts-core). The same inputs and markup as
 [`@ui-organized/react-charts`](../react-charts).
 
@@ -85,12 +85,18 @@ export class Revenue {
 | `figure[uioRadialChart]`       | `UioRadialChart`       |
 | `figure[uioGaugeChart]`        | `UioGaugeChart`        |
 | `figure[uioHistogramChart]`    | `UioHistogramChart`    |
+| `figure[uioSankeyChart]`       | `UioSankeyChart`       |
+| `figure[uioTreeChart]`         | `UioTreeChart`         |
+| `figure[uioNetworkChart]`      | `UioNetworkChart`      |
 | `div[uioSparkline]`            | `UioSparkline`         |
 
 `hiddenSeries` and `view` are models, so `[(hiddenSeries)]` and `[(view)]` bind
 both ways. Left unbound, each starts from `defaultHiddenSeries` or
 `defaultView`. A funnel, a distribution chart or a map has one measure and
-nothing to hide, so it takes `[(view)]` alone. To replace the empty state, put your own
+nothing to hide, so it takes `[(view)]` alone, and so does a Sankey chart,
+whose flows each need both ends, and a tree chart, whose nodes are one series.
+A network chart's series are its nodes' groups, so `[(hiddenSeries)]` hides a
+group's nodes and their links. To replace the empty state, put your own
 content inside the chart with `uioChartEmpty` (import `UioChartEmpty`).
 
 The charts work zoneless. Nothing is drawn on the server: the plot box keeps its
