@@ -73,6 +73,122 @@
   opacity: 0.35;
 }
 
+/* ── Radial ────────────────────────────────────────────────────────────── */
+
+/* The grid, the rings' values and the rows' names, as the radar draws them. */
+.chart__radial-ring,
+.chart__radial-spoke {
+  fill: none;
+  stroke: var(--color-chart-grid);
+  stroke-width: 1px;
+}
+
+.chart__radial-tick,
+.chart__radial-label {
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body-emphasis);
+  fill: var(--color-content-secondary);
+}
+
+.chart__radial-tick {
+  paint-order: stroke;
+  stroke: var(--chart-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* A line round the dial: 2px, as a line chart's (CHART_MARKS.lineWidth), with
+   no wash; `area` adds the area chart's wash (areaOpacity). */
+.chart__radial-line {
+  fill-opacity: 0;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.chart__radial-line--area {
+  fill-opacity: 0.1;
+}
+
+/* The sectors take the pointer for the marks beneath them. */
+.chart__radial-hit {
+  fill: transparent;
+}
+
+/* A line's points show while their row is under the pointer or picked out
+   by a step, ringed in the surface colour like the crosshair's markers. */
+.chart__radial-point {
+  stroke: var(--chart-surface);
+  stroke-width: 2px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chart__radial-sector:hover .chart__radial-point,
+.chart__radial-sector.chart__mark--active .chart__radial-point {
+  opacity: 1;
+}
+
+.chart__plot:has(.chart__mark--active)
+  .chart__radial-sector:not(.chart__mark--active):hover
+  .chart__radial-point {
+  opacity: 0;
+}
+
+/* The row a step or the pointer picked out keeps its bars' colour; the
+   others step back, as a bar chart's do. */
+.chart__plot:has(.chart__mark--active)
+  .chart__radial-sector:not(.chart__mark--active)
+  .chart__radial-bar {
+  opacity: 0.35;
+}
+
+.chart__radial-bar {
+  pointer-events: none;
+}
+
+/* A series set back by the legend: a line as a whole, so the generic rule's
+   fill opacity never gives it a wash, and a wash kept in proportion, as on
+   the radar. */
+.chart__plot .chart__radial-line.chart__mark--muted {
+  fill-opacity: 0;
+  opacity: 0.35;
+}
+
+.chart__plot .chart__radial-line--area.chart__mark--muted {
+  fill-opacity: 0.1;
+}
+
+/* ── Gauge ─────────────────────────────────────────────────────────────── */
+
+/* Unovis' RadialBar (custom/gauge.ts): a ring's track in the gridline grey,
+   and the text in the middle as the donut's hole writes it, the value
+   leading. Set on the chart's root, with each dark twin, as vis.css sets
+   every Unovis variable. */
+.chart--gauge {
+  --vis-radial-bar-background-color: var(--color-chart-grid);
+  --vis-dark-radial-bar-background-color: var(--color-chart-grid);
+  --vis-radial-bar-bar-stroke-width: 0;
+  --vis-radial-bar-central-label-font-family: var(--type-font-body);
+  --vis-radial-bar-central-label-font-size: var(--type-size-heading-small);
+  --vis-radial-bar-central-label-font-weight: var(--type-weight-heading-strong);
+  --vis-radial-bar-central-label-text-color: var(--color-content-primary);
+  --vis-dark-radial-bar-central-label-text-color: var(--color-content-primary);
+  --vis-radial-bar-central-sub-label-font-family: var(--type-font-body);
+  --vis-radial-bar-central-sub-label-font-size: var(--type-size-body-small);
+  --vis-radial-bar-central-sub-label-font-weight: var(--type-weight-body-default);
+  --vis-radial-bar-central-sub-label-text-color: var(--color-content-secondary);
+  --vis-dark-radial-bar-central-sub-label-text-color: var(--color-content-secondary);
+}
+
+/* The ring a step or the pointer picked out keeps its colour; the others
+   step back. Unovis sets each ring's opacity inline, so it is the fill's. */
+.chart__plot:has(.chart__mark--active) .chart__gauge-ring:not(.chart__mark--active) {
+  fill-opacity: 0.35;
+}
+
 /* ── Dot ───────────────────────────────────────────────────────────────── */
 
 /* A value's dot, inside a 2px ring in the surface colour, as a scatter's
@@ -151,11 +267,270 @@
   opacity: 0.35;
 }
 
+/* ── Distribution ──────────────────────────────────────────────────────── */
+
+/* A box and a violin: a tint of the chart's colour under a 2px edge in it, as
+   thin as the line marks, so the median and the whiskers read against it. */
+.chart__distribution-box,
+.chart__distribution-violin {
+  fill-opacity: 0.16;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+
+/* The median across a box, and the whiskers out to the furthest values
+   within 1.5 × the box's height, each with a cap. */
+line.chart__distribution-median,
+.chart__distribution-whisker {
+  fill: none;
+  stroke-width: 2px;
+}
+
+/* A violin's quartiles, solid inside it, and its median a hollow dot on them:
+   a ring in the chart's colour round the surface. */
+circle.chart__distribution-median {
+  fill: var(--chart-surface);
+  stroke-width: 2px;
+}
+
+/* A value past the whiskers, and each of a beeswarm's values: a dot inside a
+   2px ring in the surface colour, as a scatter's point, so dots that meet
+   stay apart. */
+.chart__distribution-outlier,
+.chart__distribution-dot {
+  stroke: var(--chart-surface);
+  stroke-width: 2px;
+}
+
+/* A ridge: a real fill, a tint over the surface colour, so the ridge in front
+   hides the one it overlaps, under a 2px line along its edge. */
+.chart__distribution-ridge-back {
+  fill: var(--chart-surface);
+}
+
+.chart__distribution-ridge {
+  fill-opacity: 0.24;
+}
+
+.chart__distribution-ridge-line {
+  fill: none;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+
+/* The group a step from the keyboard or the pointer picked out keeps its
+   colour; the others step back. */
+.chart__plot:has(.chart__distribution-group.chart__mark--active)
+  .chart__distribution-group:not(.chart__mark--active) {
+  opacity: 0.35;
+}
+
+/* On a beeswarm the pointer reads one dot: every other dot steps back. */
+.chart__plot:has(.chart__distribution-dot.chart__mark--active)
+  .chart__distribution-dot:not(.chart__mark--active) {
+  opacity: 0.35;
+}
+
+/* ── Histogram ─────────────────────────────────────────────────────────── */
+
+/* A bin's bar leaves its 2px gaps to its neighbours in its own geometry
+   (custom/histogram.ts), so it has no stroke. The box a readout is placed by
+   is not drawn. */
+.chart__histogram-anchor {
+  fill: none;
+  pointer-events: none;
+}
+
+/* The bin a step from the keyboard or the pointer picked out keeps its
+   colour; the others step back. */
+.chart__plot:has(.chart__mark--active) .chart__histogram-bin:not(.chart__mark--active) {
+  opacity: 0.35;
+}
+
+/* A density: a fill strong enough to read as the shape it is, not a wash,
+   light enough that overlapping groups show through, under a 2px line. */
+.chart__histogram-area {
+  fill-opacity: 0.3;
+  stroke: none;
+  pointer-events: none;
+}
+
+/* A density's edge and an ECDF's steps (CHART_MARKS.lineWidth). */
+.chart__histogram-line {
+  fill: none;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+/* A group set back by the legend: its fill thins as a wash, its line as any
+   line does. The generic rule's fill opacity would make the fill stronger. */
+.chart__plot .chart__histogram-area.chart__mark--muted {
+  fill-opacity: 0.1;
+}
+
+.chart__plot .chart__histogram-line.chart__mark--muted {
+  stroke-opacity: 0.35;
+}
+
+/* The row a readout on the curves reads: a hairline in the axis colour up the
+   plot, and a dot on each curve ringed in the surface colour, as the
+   crosshair's markers are. */
+.chart__histogram-hairline {
+  stroke: var(--color-chart-axis);
+  stroke-width: 1px;
+  shape-rendering: crispEdges;
+  pointer-events: none;
+}
+
+.chart__histogram-dot {
+  stroke: var(--chart-surface);
+  stroke-width: 2px;
+  pointer-events: none;
+}
+
+/* ── Hexbin ────────────────────────────────────────────────────────────── */
+
+/* A hexagon in the surface colour's 2px gap from its neighbours, as stacked
+   bars are parted: each one's stroke takes 1px of the edge they share. */
+.chart__hexagon {
+  stroke: var(--chart-surface);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+
+/* The hexagon under the pointer or picked out by a step: ringed in the
+   body's text colour, the rest left as they are, since every cell is a
+   count. */
+.chart__hexagon.chart__mark--active {
+  stroke: var(--color-content-primary);
+}
+
+/* ── Treemap ───────────────────────────────────────────────────────────── */
+
+/* A leaf's tile is solid, in its branch's colour; the 2px between tiles is
+   left unpainted, so it reads as the surface, as the gap between bars does. */
+.chart__treemap-tile {
+  stroke: none;
+}
+
+/* A parent is an outline nothing paints: the readout is placed by it. */
+.chart__treemap-area {
+  fill: none;
+  stroke: none;
+  pointer-events: none;
+}
+
+/* With `nested`, a parent's strip takes the pointer for it. */
+.chart__treemap-header {
+  fill: transparent;
+}
+
+/* A tile's name and value, in text colours over a halo in the surface
+   colour, so they read on any slot: never in the branch's own colour. */
+.chart__treemap-label,
+.chart__treemap-detail {
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body-emphasis);
+  fill: var(--color-content-primary);
+  paint-order: stroke;
+  stroke: var(--chart-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* Proportional figures: tiles' values never line up in a column, and the
+   canvas that measures them for fit has no tabular figures. */
+.chart__treemap-detail {
+  font-weight: var(--type-weight-body-default);
+}
+
+/* A parent's name in its strip, on the surface, as an axis labels a tick. */
+.chart__treemap-header-label {
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body-emphasis);
+  fill: var(--color-content-secondary);
+  pointer-events: none;
+}
+
+/* The node a step or the pointer picked out keeps its colour, with
+   everything under it; the rest step back. */
+.chart__plot:has(.chart__mark--active) .chart__treemap-node:not(.chart__mark--active) {
+  opacity: 0.35;
+}
+
+/* ── Sunburst ──────────────────────────────────────────────────────────── */
+
+/* An arc in its branch's colour, outlined in the surface colour: the stroke
+   is the 2px gap between neighbouring arcs and between rings. */
+.chart__sunburst-arc {
+  stroke: var(--chart-surface);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+
+/* Set back by the legend, an arc keeps its gap whole: the generic rule would
+   fade the surface-coloured stroke along with the fill. */
+.chart__plot g.chart__mark--muted .chart__sunburst-arc {
+  stroke-opacity: 1;
+}
+
+/* A node's name in its arc, in a text colour over a halo in the surface
+   colour, never in the branch's own colour; as the treemap's. */
+.chart__sunburst-label {
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body-emphasis);
+  fill: var(--color-content-primary);
+  paint-order: stroke;
+  stroke: var(--chart-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* A step picks out a node and everything outside it in its sweep. */
+.chart__plot:has(.chart__mark--active) .chart__sunburst-node:not(.chart__mark--active) {
+  opacity: 0.35;
+}
+
+/* ── Marimekko ─────────────────────────────────────────────────────────── */
+
+/* A cell is solid, in its series' colour; the 2px between cells is left
+   unpainted, so it reads as the surface, as the gap between stacked bars
+   does. */
+.chart__marimekko-cell {
+  stroke: none;
+}
+
+/* A cell's share of its column, in a text colour over a halo in the surface
+   colour, never in the series' own colour; as a treemap tile's value. */
+.chart__marimekko-label {
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body-default);
+  fill: var(--color-content-primary);
+  paint-order: stroke;
+  stroke: var(--chart-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* The cell a step or a pin picked out keeps its colour; the rest step back. */
+.chart__plot:has(.chart__mark--active) .chart__marimekko-segment:not(.chart__mark--active) {
+  opacity: 0.35;
+}
+
 /* ── Map ───────────────────────────────────────────────────────────────── */
 
 /* Every area starts in the no-data fill; one with a value takes its step of
-   the sequential scale inline. A hairline in the surface colour parts
-   neighbours, as the 2px gap parts bars. */
+   the scale inline. A hairline in the surface colour parts neighbours, as the
+   2px gap parts bars. */
 .chart__map-area {
   fill: var(--color-chart-grid);
   stroke: var(--chart-surface);
@@ -164,11 +539,17 @@
 }
 
 /* The area under the pointer or picked out by a step, outlined in the axis
-   colour. */
-.chart__map-area:hover,
+   colour. Land under other marks is never read, so never outlined. */
+.chart__map-area:not(.chart__map-area--land):hover,
 .chart__map-area.chart__mark--active {
   stroke: var(--color-chart-axis);
   stroke-width: 1.5px;
+}
+
+/* Land under bubbles, routes and arrows: the shapes as a backdrop, which the
+   pointer passes through to the marks over it. */
+.chart__map-area--land {
+  pointer-events: none;
 }
 
 /* The globe's edge and its graticule, in the gridline grey. */
@@ -176,6 +557,7 @@
 .chart__map-graticule {
   fill: none;
   stroke: var(--color-chart-grid);
+  pointer-events: none;
 }
 
 .chart__map-sphere {
@@ -184,4 +566,285 @@
 
 .chart__map-graticule {
   stroke-width: 0.5px;
+}
+
+/* ── Candlestick ───────────────────────────────────────────────────────── */
+
+/* A wick is a hairline from the low to the high, broken by the body. */
+.chart__candle-wick {
+  fill: none;
+  stroke-linecap: butt;
+}
+
+/* The candle a step from the keyboard or the pointer picked out keeps its
+   colour; the others step back. */
+.chart__plot:has(.chart__mark--active) .chart__candle:not(.chart__mark--active) {
+  opacity: 0.35;
+}
+
+/* A kind set back by the legend: a filled body by the generic fill rule and
+   its wick by the path rule (vis.css), a hollow body's outline here. */
+.chart__plot .chart__candle.chart__mark--muted .chart__candle-body {
+  stroke-opacity: 0.35;
+}
+
+/* A globe turns by dragging: the pointer says so. A touch on it turns it
+   rather than scrolling the page. */
+.chart__map--globe {
+  cursor: grab;
+  touch-action: none;
+}
+
+.chart__map--dragging {
+  cursor: grabbing;
+}
+
+/* A route: a great-circle arc, its width set inline by its value, its ends
+   rounded. A place it joins is a point like a line's, inside a 2px ring in
+   the surface colour (CHART_MARKS.pointRadius). */
+.chart__map-route {
+  fill: none;
+  stroke-linecap: round;
+  stroke-opacity: 0.8;
+}
+
+.chart__map-place {
+  stroke: var(--chart-surface);
+  stroke-width: 2px;
+  pointer-events: none;
+}
+
+/* A bubble: inside a 2px ring in the surface colour, as a scatter's point
+   is, so bubbles that overlap stay apart. */
+.chart__map-point {
+  stroke: var(--chart-surface);
+  stroke-width: 2px;
+}
+
+/* An arrow: a 2px line, its head two short strokes back from the tip. */
+.chart__map-vector {
+  fill: none;
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The mark a step or the pointer picked out keeps its colour; the others
+   step back. */
+.chart__plot:has(.chart__mark--active) .chart__map-route:not(.chart__mark--active),
+.chart__plot:has(.chart__mark--active) .chart__map-point:not(.chart__mark--active),
+.chart__plot:has(.chart__mark--active) .chart__map-vector:not(.chart__mark--active) {
+  opacity: 0.35;
+}
+
+/* ── Sankey ────────────────────────────────────────────────────────────── */
+
+/* Unovis draws the Sankey, so it is themed through its variables, as vis.css
+   themes the rest: nodes solid in their slot, each flow a tint of its
+   source's, a step stronger under the pointer, and node names in the axis
+   labels' type and colour, never a node's. A name too long for its room is
+   shortened, and shown whole, on the surface, while the pointer is on it. */
+.chart--sankey {
+  --vis-sankey-node-opacity: 1;
+  --vis-sankey-node-hover-opacity: 1;
+  --vis-sankey-link-opacity: 0.4;
+  --vis-sankey-link-hover-opacity: 0.6;
+  --vis-sankey-label-font-family: var(--type-font-body);
+  --vis-sankey-node-label-font-weight: var(--type-weight-body-emphasis);
+  --vis-sankey-node-label-color: var(--color-content-secondary);
+  --vis-dark-sankey-node-label-color: var(--color-content-secondary);
+  --vis-sankey-node-label-background-fill-color: var(--chart-surface);
+  --vis-dark-sankey-node-label-background-fill-color: var(--chart-surface);
+  --vis-sankey-node-label-background-stroke-color: var(--color-border-primary);
+  --vis-dark-sankey-node-label-background-stroke-color: var(--color-border-primary);
+  --vis-sankey-node-label-background-opacity: 1;
+}
+
+/* A node in the middle has its name on the flows coming into it: a halo in
+   the surface colour breaks them round the text, as a reference label's does. */
+.chart__sankey-label {
+  paint-order: stroke;
+  stroke: var(--chart-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/* The flow a step or a pin picked out keeps its tint, a step stronger, and
+   the others step back. */
+.chart__plot:has(.chart__mark--active) .chart__sankey-link:not(.chart__mark--active) path {
+  fill-opacity: 0.12;
+}
+
+.chart__plot .chart__sankey-link.chart__mark--active path {
+  fill-opacity: 0.6;
+}
+
+/* A held readout's anchor: a point at the middle of a flow, never drawn. */
+.chart__sankey-anchor {
+  fill: none;
+  pointer-events: none;
+}
+
+/* ── Tree ──────────────────────────────────────────────────────────────── */
+
+/* A link from a parent to a child: a hairline in the axis colour, under the
+   nodes, so the shape reads without a link outweighing a node. */
+.chart__tree-link {
+  fill: none;
+  stroke: var(--color-chart-axis);
+  stroke-width: 1px;
+}
+
+/* A node: a dot in the first slot inside a 2px ring in the surface colour,
+   as a line's points are, so a link meets it cleanly. */
+.chart__tree-dot {
+  fill: var(--color-chart-1);
+  stroke: var(--chart-surface);
+  stroke-width: 2px;
+}
+
+/* An org chart's node: a box tinted with the first slot and edged in it,
+   its name inside in the text colour. */
+.chart__tree-box {
+  fill: var(--color-chart-1);
+  fill-opacity: 0.16;
+  stroke: var(--color-chart-1);
+  stroke-width: 1px;
+}
+
+/* A node's name in the axis labels' type, haloed in the surface colour where
+   a link runs behind it. Inside a box it needs no halo, and reads in the
+   primary text colour. */
+.chart__tree-label {
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body-emphasis);
+  fill: var(--color-content-secondary);
+  paint-order: stroke;
+  stroke: var(--chart-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.chart__tree-box + .chart__tree-label {
+  fill: var(--color-content-primary);
+  stroke: none;
+}
+
+/* The node a step or the pointer picked out keeps its colour, with its
+   ancestors and the links down to it; the rest step back. */
+.chart__plot:has(.chart__mark--active)
+  .chart__tree-node:not(.chart__mark--active, .chart__tree-path),
+.chart__plot:has(.chart__mark--active) .chart__tree-link:not(.chart__tree-path) {
+  opacity: 0.35;
+}
+
+.chart__tree-link.chart__tree-path {
+  stroke: var(--color-content-secondary);
+  stroke-width: 1.5px;
+}
+
+.chart__tree-node.chart__mark--active .chart__tree-box {
+  stroke-width: 2px;
+}
+
+/* ── Network ───────────────────────────────────────────────────────────── */
+
+/* A link: a hairline in the axis colour, under the nodes, so the groups read
+   before the lines between them. Its width, 1px to 2.5px by its value, is set
+   on it (network.ts). */
+.chart__network-link {
+  stroke: var(--color-chart-axis);
+  stroke-linecap: round;
+}
+
+/* A node: a dot in its group's colour inside a 2px ring in the surface
+   colour, so where links meet it the dot stays whole. */
+.chart__network-dot {
+  stroke: var(--chart-surface);
+  stroke-width: 2px;
+}
+
+/* A node's name in the axis labels' type, haloed in the surface colour where
+   a link runs behind it. */
+.chart__network-label {
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body-emphasis);
+  fill: var(--color-content-secondary);
+  paint-order: stroke;
+  stroke: var(--chart-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* The node a step or the pointer picked out keeps its colour, with its
+   neighbours and the links to them; the rest step back. */
+.chart__plot:has(.chart__mark--active)
+  .chart__network-node:not(.chart__mark--active, .chart__network-near),
+.chart__plot:has(.chart__mark--active) .chart__network-link:not(.chart__network-near) {
+  opacity: 0.35;
+}
+
+/* A legend entry under the pointer or focus: every other group's nodes step
+   back (their fill, by the muted rule in vis.css), with every link not inside
+   the group. */
+.chart__plot .chart__network-link.chart__mark--muted {
+  stroke-opacity: 0.35;
+}
+
+.chart__network-link.chart__network-near {
+  stroke: var(--color-content-secondary);
+}
+
+.chart__network-node.chart__mark--active .chart__network-dot {
+  stroke: var(--color-content-primary);
+}
+
+/* ── Cells (heatmap, waffle) ───────────────────────────────────────────── */
+
+/* A missing value: an outline in the gridline grey, so it reads as empty
+   rather than as the lowest step. */
+.chart__cell-fill--empty {
+  fill: none;
+  stroke: var(--color-chart-grid);
+  stroke-width: 1px;
+}
+
+/* A value written in its cell, in the value labels' type: the body's text
+   colour near the surface, the inverse on the scale's strong steps. */
+.chart__cell-label {
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body-emphasis);
+  font-variant-numeric: tabular-nums;
+  fill: var(--color-content-primary);
+  pointer-events: none;
+}
+
+.chart__cell-label--inverse {
+  fill: var(--color-content-inverse);
+}
+
+/* A heatmap's cell under the pointer or picked out by a step: ringed in the
+   body's text colour, the rest left as they are, since every cell is a value. */
+.chart__cell.chart__mark--active:not(.chart__waffle-cell) .chart__cell-fill {
+  stroke: var(--color-content-primary);
+  stroke-width: 2px;
+}
+
+/* A waffle's part under the pointer or picked out by a step keeps its
+   colour; the other parts' squares, and the unfilled ones, step back. */
+.chart__plot:has(.chart__mark--active) .chart__waffle-cell:not(.chart__mark--active) {
+  opacity: 0.35;
+}
+
+/* ── Gantt ─────────────────────────────────────────────────────────────── */
+
+/* The task a step or the pointer picked out keeps its colour; the other bars
+   step back. Fill opacity, because Unovis sets each bar's opacity inline. */
+.chart__plot:has(.chart__mark--active) .chart__gantt-bar:not(.chart__mark--active) {
+  fill-opacity: 0.35;
 }

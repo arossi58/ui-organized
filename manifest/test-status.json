@@ -738,6 +738,34 @@
         ]
       }
     },
+    "candlestick-chart": {
+      "name": "Candlestick Chart",
+      "category": "Charts",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
     "card": {
       "name": "Card",
       "category": "Layout",
@@ -1624,6 +1652,34 @@
     "dialog": {
       "name": "Dialog",
       "category": "Overlay",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "distribution-chart": {
+      "name": "Distribution Chart",
+      "category": "Charts",
       "visual": {
         "status": "none"
       },
@@ -2538,6 +2594,62 @@
         "status": "none"
       }
     },
+    "gantt-chart": {
+      "name": "Gantt Chart",
+      "category": "Charts",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "gauge-chart": {
+      "name": "Gauge Chart",
+      "category": "Charts",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
     "header-nav": {
       "name": "HeaderNav",
       "category": "Blocks",
@@ -2769,6 +2881,34 @@
         }
       }
     },
+    "heatmap-chart": {
+      "name": "Heatmap Chart",
+      "category": "Charts",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
     "hero": {
       "name": "Hero",
       "category": "Blocks",
@@ -2953,6 +3093,34 @@
           "firefox": "pass",
           "webkit": "pass"
         }
+      }
+    },
+    "histogram-chart": {
+      "name": "Histogram Chart",
+      "category": "Charts",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
       }
     },
     "hover-card": {
@@ -3411,6 +3579,62 @@
             ]
           }
         ]
+      }
+    },
+    "map-chart": {
+      "name": "Map Chart",
+      "category": "Charts",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "marimekko-chart": {
+      "name": "Marimekko Chart",
+      "category": "Charts",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
       }
     },
     "marker": {
@@ -4073,6 +4297,34 @@
           "firefox": "pass",
           "webkit": "pass"
         }
+      }
+    },
+    "network-chart": {
+      "name": "Network Chart",
+      "category": "Charts",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
       }
     },
     "number-field": {
@@ -4739,6 +4991,62 @@
         "status": "none"
       }
     },
+    "radar-chart": {
+      "name": "Radar Chart",
+      "category": "Charts",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "radial-chart": {
+      "name": "Radial Chart",
+      "category": "Charts",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
     "radio-card-group": {
       "name": "RadioCardGroup",
       "category": "Forms",
@@ -4826,6 +5134,34 @@
     "rating-group": {
       "name": "RatingGroup",
       "category": "Forms",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "sankey-chart": {
+      "name": "Sankey Chart",
+      "category": "Charts",
       "visual": {
         "status": "none"
       },
@@ -5720,6 +6056,34 @@
         "status": "none"
       }
     },
+    "sunburst-chart": {
+      "name": "Sunburst Chart",
+      "category": "Charts",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
     "switch": {
       "name": "Switch",
       "category": "Forms",
@@ -6292,6 +6656,34 @@
         "status": "none"
       }
     },
+    "tree-chart": {
+      "name": "Tree Chart",
+      "category": "Charts",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
     "tree-view": {
       "name": "TreeView",
       "category": "Data Display",
@@ -6320,9 +6712,65 @@
         "status": "none"
       }
     },
+    "treemap-chart": {
+      "name": "Treemap Chart",
+      "category": "Charts",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
     "video-embed": {
       "name": "VideoEmbed",
       "category": "Data Display",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "waffle-chart": {
+      "name": "Waffle Chart",
+      "category": "Charts",
       "visual": {
         "status": "none"
       },

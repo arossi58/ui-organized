@@ -53,6 +53,7 @@
     const next = model.nextHidden(key);
     if (next) setHidden(next);
   }}
+  scale={model.scale}
   table={model.table}
   isEmpty={model.isEmpty}
   readouts={model.readouts}

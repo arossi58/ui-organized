@@ -64,6 +64,22 @@ import { dotChartUsage } from "./guides/dot-chart.js";
 import { composedChartUsage } from "./guides/composed-chart.js";
 import { waterfallChartUsage } from "./guides/waterfall-chart.js";
 import { funnelChartUsage } from "./guides/funnel-chart.js";
+import { candlestickChartUsage } from "./guides/candlestick-chart.js";
+import { distributionChartUsage } from "./guides/distribution-chart.js";
+import { mapChartUsage } from "./guides/map-chart.js";
+import { gaugeChartUsage } from "./guides/gauge-chart.js";
+import { radarChartUsage } from "./guides/radar-chart.js";
+import { radialChartUsage } from "./guides/radial-chart.js";
+import { histogramChartUsage } from "./guides/histogram-chart.js";
+import { sankeyChartUsage } from "./guides/sankey-chart.js";
+import { networkChartUsage } from "./guides/network-chart.js";
+import { treeChartUsage } from "./guides/tree-chart.js";
+import { ganttChartUsage } from "./guides/gantt-chart.js";
+import { heatmapChartUsage } from "./guides/heatmap-chart.js";
+import { waffleChartUsage } from "./guides/waffle-chart.js";
+import { treemapChartUsage } from "./guides/treemap-chart.js";
+import { sunburstChartUsage } from "./guides/sunburst-chart.js";
+import { marimekkoChartUsage } from "./guides/marimekko-chart.js";
 import { drawerUsage } from "./guides/drawer.js";
 import { navigationMenuUsage } from "./guides/navigation-menu.js";
 import { appShellUsage } from "./guides/app-shell.js";
@@ -188,6 +204,22 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   "composed-chart": composedChartUsage,
   "waterfall-chart": waterfallChartUsage,
   "funnel-chart": funnelChartUsage,
+  "candlestick-chart": candlestickChartUsage,
+  "distribution-chart": distributionChartUsage,
+  "map-chart": mapChartUsage,
+  "gauge-chart": gaugeChartUsage,
+  "radar-chart": radarChartUsage,
+  "radial-chart": radialChartUsage,
+  "histogram-chart": histogramChartUsage,
+  "sankey-chart": sankeyChartUsage,
+  "tree-chart": treeChartUsage,
+  "network-chart": networkChartUsage,
+  "gantt-chart": ganttChartUsage,
+  "heatmap-chart": heatmapChartUsage,
+  "waffle-chart": waffleChartUsage,
+  "treemap-chart": treemapChartUsage,
+  "sunburst-chart": sunburstChartUsage,
+  "marimekko-chart": marimekkoChartUsage,
   sparkline: sparklineUsage,
   drawer: drawerUsage,
   "navigation-menu": navigationMenuUsage,

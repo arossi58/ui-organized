@@ -10,6 +10,7 @@ export const scatterChartUsage: UsageGuide = {
     "Two measures of the same things are compared, to show whether they rise together.",
     "A cluster or an outlier matters more than any single value.",
     "A third measure belongs on the same points, which `size` draws as each bubble's area.",
+    'Hundreds or thousands of points are compared, which `variant="hexbin"` counts into hexagons coloured by how many each holds.',
   ],
   avoid: [
     {
@@ -37,11 +38,17 @@ export const scatterChartUsage: UsageGuide = {
       dont: "Size bubbles by a measure an axis already shows, which repeats it in a form that reads less exactly.",
       example: "bubble",
     },
+    {
+      do: 'Count a thousand points into hexagons with `variant="hexbin"`, so the colour shows where most of them fall.',
+      dont: "Draw a thousand points one by one, where they pile on each other and the densest part looks no darker than the rest.",
+      example: "hexbin",
+    },
   ],
   accessibility: CHART_ACCESSIBILITY,
   content: [
     "Name both axes with `xLabel` and `yLabel`, in the words readers use.",
     "Name each point with `index` when readers will look for a particular one.",
+    'Say what a hexbin counts with `countLabel`, such as "Deliveries", which names the scale legend.',
   ],
   related: [
     { slug: "line-chart", when: "one measure changes over time." },

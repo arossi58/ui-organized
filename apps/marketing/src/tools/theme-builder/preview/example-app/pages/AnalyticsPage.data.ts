@@ -3,6 +3,7 @@
  * how gardeners use their Pods. Sessions and orders come from the Overview's
  * daily model, so the two pages agree; the rest is fixed here.
  */
+import { PRODUCTS } from "../data";
 import { TODAY, addDays, daysIn, totals, type Day } from "./OverviewPage.data";
 
 // ─── The last fortnight ───────────────────────────────────────────────────────
@@ -178,3 +179,188 @@ export const CAMPAIGNS = [
   { campaign: "Black Friday reels", channel: "Social", spend: 5200, revenue: 17900, orders: 402 },
   { campaign: "Black Friday emails", channel: "Email", spend: 600, revenue: 22800, orders: 512 },
 ];
+
+// ─── Days to a first harvest ──────────────────────────────────────────────────
+
+/**
+ * Each seed pod's typical days from planting to a first harvest, how far either
+ * side a garden can land, how many gardens logged one, and the few that took
+ * far longer (a pod started in a cold room, or under a light left off).
+ */
+const HARVEST_PODS = [
+  { pod: "Basil", days: 28, reach: 16, gardens: 64, slow: [58] },
+  { pod: "Lettuce", days: 32, reach: 18, gardens: 52, slow: [] },
+  { pod: "Mint", days: 40, reach: 20, gardens: 41, slow: [76] },
+  { pod: "Parsley", days: 46, reach: 22, gardens: 33, slow: [] },
+  { pod: "Cherry tomato", days: 70, reach: 26, gardens: 46, slow: [124] },
+  { pod: "Chili pepper", days: 86, reach: 30, gardens: 29, slow: [] },
+  { pod: "Strawberry", days: 96, reach: 34, gardens: 22, slow: [] },
+];
+
+/**
+ * Days from planting to a first harvest, a row per garden that planted the pod
+ * this year and logged its first harvest in the app. Seeded, so the page draws
+ * the same gardens every time: a Park–Miller sequence, three draws averaged for
+ * a hump rather than a flat run.
+ */
+export const HARVESTS = HARVEST_PODS.flatMap(({ pod, days, reach, gardens, slow }, i) => {
+  let state = (i + 1) * 104_729;
+  const next = () => (state = (state * 48_271) % 2_147_483_647) / 2_147_483_647;
+  const usual = Array.from({ length: gardens - slow.length }, () =>
+    Math.round(days + ((next() + next() + next()) / 3 - 0.5) * reach * 2),
+  );
+  return [...usual, ...slow].map((taken) => ({ pod, days: taken }));
+});
+
+// ─── Pod owners by country ────────────────────────────────────────────────────
+
+/**
+ * Pod owners per 100,000 people in each country Mossway ships to, from the
+ * app's sign-ups. A rate, not a count, so a small country with a keen
+ * following reads as strongly as a large one: Denmark leads. Names are
+ * world-atlas's, which the map matches on.
+ */
+export const OWNERS_BY_COUNTRY = [
+  { country: "United States of America", owners: 41 },
+  { country: "Canada", owners: 36 },
+  { country: "United Kingdom", owners: 52 },
+  { country: "Ireland", owners: 47 },
+  { country: "Netherlands", owners: 58 },
+  { country: "Belgium", owners: 31 },
+  { country: "France", owners: 24 },
+  { country: "Germany", owners: 33 },
+  { country: "Austria", owners: 29 },
+  { country: "Switzerland", owners: 44 },
+  { country: "Denmark", owners: 63 },
+  { country: "Sweden", owners: 49 },
+  { country: "Norway", owners: 55 },
+  { country: "Finland", owners: 38 },
+  { country: "Spain", owners: 18 },
+  { country: "Portugal", owners: 14 },
+  { country: "Italy", owners: 21 },
+  { country: "Australia", owners: 39 },
+  { country: "New Zealand", owners: 45 },
+];
+
+// ─── Reviews, by Pod ──────────────────────────────────────────────────────────
+
+/**
+ * Store reviews this year, averaged out of 5 on six things reviewers rate.
+ * Pod Max grows faster under a stronger light, and costs more for it.
+ */
+export const POD_REVIEWS = [
+  { measure: "Setup", pod: 4.5, max: 4.1 },
+  { measure: "Growth", pod: 3.6, max: 4.6 },
+  { measure: "Quiet", pod: 4.4, max: 3.9 },
+  { measure: "Light", pod: 3.4, max: 4.5 },
+  { measure: "App", pod: 3.9, max: 4.2 },
+  { measure: "Value", pod: 4.3, max: 3.5 },
+];
+
+export const REVIEWED_PODS = [
+  { key: "pod", label: "Pod" },
+  { key: "max", label: "Pod Max" },
+];
+
+// ─── Targets ──────────────────────────────────────────────────────────────────
+
+/**
+ * November against its targets, each ring filling toward its own: orders,
+ * first orders from new customers, and five-star reviews.
+ */
+export const NOVEMBER_TARGETS = [
+  { target: "Orders", done: 4_120, goal: 5_000 },
+  { target: "New customers", done: 1_310, goal: 1_500 },
+  { target: "Five-star reviews", done: 142, goal: 200 },
+];
+
+// ─── What orders came to ──────────────────────────────────────────────────────
+
+/**
+ * What each of the fortnight's online orders came to, as many as its figure
+ * above, from the catalogue's prices so the store and this chart agree. Most
+ * are refills, one to four packs of seed pods or nutrients, under $120; an
+ * order with a garden in it starts at a Pod 2's $189 or a Pod Max's $329.
+ * Seeded, so every render (and every screenshot) is the same.
+ */
+export const ORDER_VALUES = (() => {
+  let seed = 20_261_211;
+  const next = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  const price = (id: string) => PRODUCTS.find((p) => p.id === id)!.price;
+  const REFILLS = ["herb-pack", "salad-pack", "chili-pack", "nutrients"];
+  const EXTRAS = ["light-bar", "soil-sensor", "planter", "wall-kit", ...REFILLS];
+  const pick = (ids: string[]) => ids[Math.floor(next() * ids.length)]!;
+  return Array.from({ length: FIGURES.orders.now }, () => {
+    const garden = next() < 0.22;
+    let value = garden ? price(next() < 0.7 ? "pod-2" : "pod-max") : 0;
+    const lines = garden ? Math.floor(next() * 3) : 1 + Math.floor(next() * 4);
+    for (let i = 0; i < lines; i++) value += price(pick(garden ? EXTRAS : REFILLS));
+    return { basket: garden ? "With a garden" : "Refills only", value };
+  });
+})();
+
+// ─── Where the sessions went ──────────────────────────────────────────────────
+
+/**
+ * The fortnight's store sessions, from where they came from to the page they
+ * landed on, and on to an online order or not. The sources share the sessions
+ * about as the sessions chart's recent weeks do; the orders are the figure
+ * above, most of them from a Pod's own page.
+ */
+export const SESSION_FLOWS = (() => {
+  const sessions = FIGURES.sessions.now;
+  const landed: [string, string, number][] = [
+    ["Search", "Home", 0.08],
+    ["Search", "Pod pages", 0.16],
+    ["Search", "Growing guides", 0.08],
+    ["Social", "Pod pages", 0.1],
+    ["Social", "Growing guides", 0.14],
+    ["Email", "Pod pages", 0.14],
+    ["Referral", "Home", 0.04],
+    ["Referral", "Pod pages", 0.05],
+    ["Direct", "Home", 0.21],
+  ];
+  const flows = landed.map(([from, to, share]) => ({
+    from,
+    to,
+    sessions: Math.round(sessions * share),
+  }));
+  const ordered: [string, number][] = [
+    ["Home", 0.25],
+    ["Pod pages", 0.7],
+    ["Growing guides", 0.05],
+  ];
+  for (const [page, share] of ordered) {
+    const landedThere = flows.filter((f) => f.to === page).reduce((n, f) => n + f.sessions, 0);
+    const orders = Math.round(FIGURES.orders.now * share);
+    flows.push(
+      { from: page, to: "Ordered", sessions: orders },
+      { from: page, to: "Left", sessions: landedThere - orders },
+    );
+  }
+  return flows;
+})();
+
+// ─── When gardeners open the app ──────────────────────────────────────────────
+
+const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const SLOTS = ["6am", "8am", "10am", "12pm", "2pm", "4pm", "6pm", "8pm", "10pm"];
+
+/**
+ * App sessions over the last four weeks, by day and two-hour slot. On
+ * weekdays gardeners check their Pods before work and again after it; at the
+ * weekend they come late in the morning and stay through the day.
+ */
+export const APP_HOURS = WEEK.flatMap((day, d) =>
+  SLOTS.map((slot, s) => {
+    const hour = 7 + s * 2;
+    const weekend = d >= 5;
+    const shape = weekend
+      ? 0.2 + 0.9 * Math.exp(-((hour - 12) ** 2) / 14)
+      : 0.15 + 0.7 * Math.exp(-((hour - 7) ** 2) / 3) + 1 * Math.exp(-((hour - 20) ** 2) / 5);
+    return { day, slot, sessions: Math.round(1_800 * shape) };
+  }),
+);

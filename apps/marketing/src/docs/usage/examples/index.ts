@@ -53,6 +53,22 @@ import { dotChartExamples } from "./dot-chart";
 import { composedChartExamples } from "./composed-chart";
 import { waterfallChartExamples } from "./waterfall-chart";
 import { funnelChartExamples } from "./funnel-chart";
+import { candlestickChartExamples } from "./candlestick-chart";
+import { distributionChartExamples } from "./distribution-chart";
+import { mapChartExamples } from "./map-chart";
+import { gaugeChartExamples } from "./gauge-chart";
+import { radarChartExamples } from "./radar-chart";
+import { radialChartExamples } from "./radial-chart";
+import { histogramChartExamples } from "./histogram-chart";
+import { sankeyChartExamples } from "./sankey-chart";
+import { treeChartExamples } from "./tree-chart";
+import { networkChartExamples } from "./network-chart";
+import { ganttChartExamples } from "./gantt-chart";
+import { heatmapChartExamples } from "./heatmap-chart";
+import { waffleChartExamples } from "./waffle-chart";
+import { treemapChartExamples } from "./treemap-chart";
+import { sunburstChartExamples } from "./sunburst-chart";
+import { marimekkoChartExamples } from "./marimekko-chart";
 import { sparklineExamples } from "./sparkline";
 import { drawerExamples } from "./drawer";
 import { navigationMenuExamples } from "./navigation-menu";
@@ -171,6 +187,22 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "composed-chart": composedChartExamples,
   "waterfall-chart": waterfallChartExamples,
   "funnel-chart": funnelChartExamples,
+  "candlestick-chart": candlestickChartExamples,
+  "distribution-chart": distributionChartExamples,
+  "map-chart": mapChartExamples,
+  "gauge-chart": gaugeChartExamples,
+  "radar-chart": radarChartExamples,
+  "radial-chart": radialChartExamples,
+  "histogram-chart": histogramChartExamples,
+  "sankey-chart": sankeyChartExamples,
+  "tree-chart": treeChartExamples,
+  "network-chart": networkChartExamples,
+  "gantt-chart": ganttChartExamples,
+  "heatmap-chart": heatmapChartExamples,
+  "waffle-chart": waffleChartExamples,
+  "treemap-chart": treemapChartExamples,
+  "sunburst-chart": sunburstChartExamples,
+  "marimekko-chart": marimekkoChartExamples,
   sparkline: sparklineExamples,
   drawer: drawerExamples,
   "navigation-menu": navigationMenuExamples,

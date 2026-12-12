@@ -1,24 +1,38 @@
 import type {
   ChartAreaLayout,
   ChartBarLayout,
+  ChartCandlestickKind,
   ChartColor,
   ChartComposedMark,
   ChartComposedSeries,
   ChartCurve,
   ChartDatum,
+  ChartDistributionVariant,
   ChartDonutAngle,
   ChartDonutShape,
   ChartDotVariant,
+  ChartGaugeShape,
+  ChartHistogramBins,
+  ChartHistogramVariant,
   ChartIndexFormat,
+  ChartMapProjection,
+  ChartMapVariant,
+  ChartRadialVariant,
   ChartOrientation,
   ChartReference,
+  ChartScatterVariant,
+  ChartScaleKind,
   ChartSeries,
   ChartSeriesBand,
   ChartSparklineVariant,
+  ChartTopology,
   ChartValueFormat,
   ChartView,
   ChartWaterfallKind,
+  DistributionLabels,
+  GanttDateFormat,
   SparklineColor,
+  TreeOrientation,
 } from "@ui-organized/charts-core";
 
 /**
@@ -218,7 +232,163 @@ export interface ScatterChartProps extends ChartFrameProps {
   yDomain?: [number | undefined, number | undefined];
   /** Gridlines across both axes. Default true. */
   grid?: boolean;
+  /**
+   * `"points"` (the default) draws a point per row. `"hexbin"` tiles the plot
+   * with hexagons coloured by how many points each holds, for more points than
+   * can be read one by one, with a scale legend in place of the groups'. A
+   * hexbin needs a number `x`, and leaves out `size` and `group`.
+   */
+  variant?: ChartScatterVariant;
+  /** About how many hexagons fit across a hexbin: fewer for coarser cells. Default 20. */
+  hexbinColumns?: number;
+  /** What a hexbin's cells count, in the readout, the table and the scale legend. Default "Count". */
+  countLabel?: string;
   /** Groups not drawn: `v-model:hidden-series`; the legend toggles them. */
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+}
+
+export interface HistogramChartProps extends ChartFrameProps {
+  /** One row per value: an order, a response time, a score. */
+  data: readonly ChartDatum[];
+  /** The field holding each row's value: a number. `valueFormat` writes it. */
+  value: string;
+  /**
+   * How the values are spread. `histogram` (the default) counts them into
+   * bins, a bar each; `density` draws a smoothed curve of their shape;
+   * `ecdf` steps up to 100%, the share of values at or below each one, for
+   * reading medians and percentiles.
+   */
+  variant?: ChartHistogramVariant;
+  /**
+   * The field sorting values into groups, two to four of them, each its own
+   * colour and legend entry, in the order they first appear. Bars stack;
+   * curves and steps overlap.
+   */
+  group?: string;
+  /** The value's name: across the bottom, and over the table's first column. Default: `value`. */
+  valueLabel?: string;
+  /**
+   * What is measured up the plot, and the series' name with no `group`.
+   * Default "Count", "Density" or "Share at or below", by variant.
+   */
+  measureLabel?: string;
+  /**
+   * The bins: about this many, at round edges, or `{ width }`, bins of exactly
+   * that width. The table's rows and the keyboard's steps in every variant.
+   * Default: Freedman–Diaconis, never fewer than Sturges' count.
+   */
+  bins?: ChartHistogramBins;
+  /** The density's kernel width, in the value's units. Default: Silverman's rule, per group. */
+  bandwidth?: number;
+  /** Gridlines across the measure's axis. Default true. */
+  grid?: boolean;
+  /** Groups not drawn. `v-model:hidden-series`; the legend toggles them. */
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+}
+
+export interface GanttChartProps extends ChartFrameProps {
+  /** One row per task, in the order they read down the chart. */
+  data: readonly ChartDatum[];
+  /** The field naming each task. */
+  index: string;
+  /**
+   * The field holding when each task starts: a `Date`, a number of ms since
+   * the epoch, or a date string. A date alone (`"2026-03-03"`) is that day's
+   * local midnight.
+   */
+  start: string;
+  /**
+   * The field holding when each task ends, as `start`. A task from 3 March
+   * to 7 March lasts four days; one that ends as it starts is a milestone. A
+   * task missing either end, or ending before it starts, keeps its row with
+   * no bar.
+   */
+  end: string;
+  /** The field grouping the tasks: each group takes a colour and a legend entry, in the order they first appear. */
+  group?: string;
+  /**
+   * The least height of the plot, in px. Default 240. With more tasks than
+   * it holds at 32px a row, the plot grows to fit them.
+   */
+  height?: number;
+  /** The table's first column header. Default: `index`. */
+  indexLabel?: string;
+  /** Names for the fields, in the readout and in the table. Default: `group`, "Start", "End" and "Duration". */
+  groupLabel?: string;
+  startLabel?: string;
+  endLabel?: string;
+  durationLabel?: string;
+  /**
+   * How the readout and the table write a time: Intl date options, or a
+   * function of the `Date`. Default: the medium date, with the hour when any
+   * task's time is not a midnight. The axis writes its ticks to their
+   * interval ("Mar 3", "Mar", "2026").
+   */
+  dateFormat?: GanttDateFormat;
+  /** Gridlines at the time axis' ticks. Default true. */
+  grid?: boolean;
+  /**
+   * Times to read the tasks against: a "Today" line, a code-freeze band.
+   * Each takes a time as `start` does, is drawn across the plot with its
+   * label above it, and is listed under the table.
+   */
+  references?: readonly ChartReference[];
+  /** Groups whose bars are not drawn: `v-model:hidden-series`; their tasks keep their rows. The legend toggles them. */
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+}
+
+export interface HeatmapChartProps extends ChartFrameProps {
+  /** One row per cell: its column, its row and its value. */
+  data: readonly ChartDatum[];
+  /** The field naming each cell's column. Columns take the order their names first appear in. */
+  x: string;
+  /** The field naming each cell's row. Rows take the order their names first appear in. */
+  y: string;
+  /** The field holding each cell's value. A cell with no number is drawn empty. */
+  value: string;
+  /** The table's first column header, naming the rows. Default: `y`. */
+  yLabel?: string;
+  /** What the scale legend, the table and the readout call the value. Default: `value`. */
+  valueLabel?: string;
+  /**
+   * `sequential` (the default) shades amounts in 7 steps from the least to the
+   * most; `diverging` shades signed values in 9 steps either side of 0.
+   */
+  colorScale?: ChartScaleKind;
+  /** Each cell's value written in it, where it fits. Default false. */
+  valueLabels?: boolean;
+  /** How column names are written on the axis, in the table and in the readout. */
+  xFormat?: ChartIndexFormat;
+  /** How row names are written. */
+  yFormat?: ChartIndexFormat;
+}
+
+export interface WaffleChartProps extends ChartFrameProps {
+  /** One row per part. */
+  data: readonly ChartDatum[];
+  /** The field naming each part. */
+  index: string;
+  /** The field holding each part's size. */
+  value: string;
+  /**
+   * What the whole grid of 100 squares stands for. Default: the parts' sum.
+   * Above it, the squares past the parts are left unfilled, for one share
+   * against its whole: 73 of 100 members renewed. A total below the sum is
+   * ignored.
+   */
+  total?: number;
+  /** The table's first column header. Default: `index`. */
+  indexLabel?: string;
+  /** The table's value column header. Default: `value`. */
+  valueLabel?: string;
+  /** The table's share column header. Default "Share". */
+  shareLabel?: string;
+  /** The part that collects everything past the seventh, when there are more than eight. Default "Other". */
+  otherLabel?: string;
+  /** Part names not drawn. The legend toggles them. */
   hiddenSeries?: readonly string[];
   defaultHiddenSeries?: readonly string[];
 }
@@ -249,6 +419,313 @@ export interface FunnelChartProps extends ChartFrameProps {
   orientation?: ChartOrientation;
   /** How stage names are written on the axis, in the table and in the readout. */
   indexFormat?: ChartIndexFormat;
+}
+
+export interface DistributionChartProps extends ChartFrameProps {
+  /** One row per value: its group in `index` and the value itself in `value`. */
+  data: readonly ChartDatum[];
+  /** The field naming each value's group. Groups are drawn in the order they first appear. */
+  index: string;
+  /** The field holding the values: numbers. */
+  value: string;
+  /**
+   * How each group is drawn. `box` (the default) draws its quartiles, median,
+   * whiskers and outliers; `violin` its smoothed shape, with the quartiles and
+   * median inside; `ridgeline` that shape as a ridge in a row per group;
+   * `beeswarm` a dot per value.
+   */
+  variant?: ChartDistributionVariant;
+  /** The table's first column header. Default: `index`. */
+  indexLabel?: string;
+  /** What a beeswarm dot's readout calls its value. Default: `value`. */
+  valueLabel?: string;
+  /**
+   * Names for the summary's columns in the table and the readout: `count`,
+   * `min`, `q1`, `median`, `q3`, `max` and `outliers`. Each defaults to its
+   * English name ("Count", "Min", "Q1"…).
+   */
+  summaryLabels?: Partial<DistributionLabels>;
+  /** How group names are written on the axis, in the table and in the readout. */
+  indexFormat?: ChartIndexFormat;
+}
+
+export interface RadarChartProps extends ChartFrameProps {
+  /** One row per spoke, clockwise from the top. */
+  data: readonly ChartDatum[];
+  /** The field naming each spoke: a measure every series is scored on. */
+  index: string;
+  /** The table's first column header. Default: `index`. */
+  indexLabel?: string;
+  /** The series to plot, each a polygon, in colour and legend order. */
+  series: readonly ChartSeries[];
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+  /** How spoke names are written beyond the rim, in the table and in the readout. */
+  indexFormat?: ChartIndexFormat;
+  /**
+   * The value at the outer ring; the centre is 0. Default: the largest value,
+   * rounded out to a ring. Fix it when the scores have a known top, such as 5
+   * on a five-point scale.
+   */
+  max?: number;
+}
+
+export interface RadialChartProps extends ChartFrameProps {
+  /** One row per spoke, clockwise from the top, as the hours of a day run round a clock. */
+  data: readonly ChartDatum[];
+  /** The field naming each row, such as the hour or the month. */
+  index: string;
+  /** The table's first column header. Default: `index`. */
+  indexLabel?: string;
+  /** The series to plot, in colour and legend order. */
+  series: readonly ChartSeries[];
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+  /** How row names are written beyond the rim, in the table and in the readout. */
+  indexFormat?: ChartIndexFormat;
+  /**
+   * `bar` (the default): each row's series side by side in its wedge, growing
+   * out from a small hole. `line`: a line per series, closed round the dial.
+   * `area`: the line over a light wash.
+   */
+  variant?: ChartRadialVariant;
+  /** The value at the rim. Default: the largest value, rounded out to a ring. */
+  max?: number;
+}
+
+export interface GaugeChartProps extends ChartFrameProps {
+  /** One row per ring, the first outermost: a value against its maximum. */
+  data: readonly ChartDatum[];
+  /** The field naming each ring. */
+  index: string;
+  /** The field holding each ring's value. */
+  value: string;
+  /**
+   * Each ring's maximum, the value its track's end stands for: a number for
+   * every ring, or the field holding each ring's own, such as a goal.
+   * Default, and wherever a row has none: 100.
+   */
+  max?: number | string;
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+  /**
+   * `arc` (the default): three quarters of a turn, open at the foot, as a
+   * dial reads one value. `ring`: a whole turn, for concentric rings each
+   * filling toward its own goal.
+   */
+  shape?: ChartGaugeShape;
+  /**
+   * Text in the middle: a short label, and the figure it names. Default, for
+   * a single ring: its value and its name; with several, none.
+   */
+  centerLabel?: string;
+  centerValue?: string;
+  /** The table's first column header. Default: `index`. */
+  indexLabel?: string;
+  /** The value column's header, and its name in the readout. Default: `value`. */
+  valueLabel?: string;
+  /** The maximum column's header. Default "Max". */
+  maxLabel?: string;
+  /** The share column's header. Default "Share". */
+  shareLabel?: string;
+}
+
+export interface NetworkChartProps extends ChartFrameProps {
+  /**
+   * One row per node. A row with no id, or an id already taken, is left out,
+   * and so are its links.
+   */
+  data: readonly ChartDatum[];
+  /**
+   * One row per link, naming the nodes at its two ends by id. A link whose end
+   * no node has, with the same node at both ends, or between two nodes already
+   * linked, either way round, is left out.
+   */
+  links: readonly ChartDatum[];
+  /** The node field holding each node's id, which is also its name. */
+  index: string;
+  /** The node field sorting nodes into groups, each its own colour and legend entry, in the order they first appear. */
+  group?: string;
+  /** The link field naming one end. */
+  source: string;
+  /** The link field naming the other end. */
+  target: string;
+  /** A numeric link field: a bigger value draws a wider line, and the table gives it. */
+  value?: string;
+  /** The table's first column header. Default: `index`. */
+  indexLabel?: string;
+  /** What the readout and the table call a node's group. Default: `group`. */
+  groupLabel?: string;
+  /** What the table calls a link's value. Default: `value`. */
+  valueLabel?: string;
+  /** What the readout and the table call a node's link count. Default "Links". */
+  linksLabel?: string;
+  /** What the table calls the nodes at the other end of a node's links. Default "Linked to". */
+  linkedToLabel?: string; /** Groups not drawn, with their nodes' links: `v-model:hidden-series`; the legend toggles them. */
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+}
+
+export interface SankeyChartProps extends ChartFrameProps {
+  /**
+   * One row per flow: where it comes from, where it goes and how much. The
+   * nodes are every name the rows mention. A row with no end, an amount of 0
+   * or less, the same name at both ends, or that would close a loop is left
+   * out of the plot and the table.
+   */
+  data: readonly ChartDatum[];
+  /** The field naming where each flow comes from. */
+  source: string;
+  /** The field naming where it goes. */
+  target: string;
+  /** The field holding how much flows. */
+  value: string;
+  /** The table's first column header. Default: `source`. */
+  sourceLabel?: string;
+  /** The table's column naming where each flow goes. Default: `target`. */
+  targetLabel?: string;
+  /** What the table and the readout call the value. Default: `value`. */
+  valueLabel?: string;
+  /** What a node's readout calls what flows into it. Default "In". */
+  inLabel?: string;
+  /** What it calls what flows out of it. Default "Out". */
+  outLabel?: string;
+  /**
+   * The order nodes sit in, top to bottom, within each column, by name. Names
+   * not listed follow, in the order the rows first name them. Default: the
+   * layout orders each column so flows cross as little as it can.
+   */
+  nodeOrder?: readonly string[];
+}
+
+export interface TreeChartProps extends ChartFrameProps {
+  /**
+   * One row per node, naming its parent. A row with no parent is a root;
+   * more than one makes a forest. A row with no name, a name already taken,
+   * a parent no row names, or a parent that loops back to it is left out of
+   * the plot and the table, with the rows below it.
+   */
+  data: readonly ChartDatum[];
+  /** The field naming each node. Names are unique. */
+  index: string;
+  /** The field naming each node's parent. Default `"parent"`. */
+  parent?: string;
+  /** A numeric field, for the readout and the table. A parent without one sums its children's. */
+  value?: string;
+  /** The table's first column header. Default: `index`. */
+  indexLabel?: string;
+  /** What the readout and the table call a node's parent. Default "Parent". */
+  parentLabel?: string;
+  /** What they call how deep a node is, 1 for a root. Default "Level". */
+  levelLabel?: string;
+  /** What they call the value. Default: `value`. */
+  valueLabel?: string;
+  /**
+   * `horizontal` (the default) runs the levels left to right, each node a dot
+   * with its name beside it. `vertical` is an org chart: the levels top to
+   * bottom, each node a box with its name inside.
+   */
+  orientation?: TreeOrientation;
+}
+
+export interface MarimekkoChartProps extends ChartFrameProps {
+  /** One row per column, left to right: its name in `index`, and a value for each series. */
+  data: readonly ChartDatum[];
+  /** The field naming each column. */
+  index: string;
+  /** The table's first column header. Default: `index`. */
+  indexLabel?: string;
+  /**
+   * The series cut into each column, bottom to top, in colour and legend order.
+   * A column is as wide as the sum of its series' values, and each series'
+   * cell as tall as its share of that. A missing or negative value counts as 0.
+   */
+  series: readonly ChartSeries[];
+  /** Keys of series not drawn. A `v-model`; the legend toggles them, and the columns are laid out again from the rest. */
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+  /** How column names are written on the axis, in the table and in the readout. */
+  indexFormat?: ChartIndexFormat;
+  /** The table's series column header. Default "Series". */
+  seriesLabel?: string;
+  /** The table's value column header. Default "Value". */
+  valueLabel?: string;
+  /** What the readout and the table call a cell's share of its column. Default "Share of column". */
+  columnShareLabel?: string;
+  /** What they call its share of the whole. Default "Share of total". */
+  totalShareLabel?: string;
+  /** Each cell's share of its column inside it, where it fits whole. Default true. */
+  labels?: boolean;
+  /** Gridlines across the share axis. Default true. */
+  grid?: boolean;
+}
+
+export interface SunburstChartProps extends ChartFrameProps {
+  /**
+   * One row per node, flat: a parent and its children are rows alike, each
+   * naming its parent in the `parent` field. A row with no parent is a
+   * top-level branch; a single one with children is the whole, and its
+   * children are the branches.
+   */
+  data: readonly ChartDatum[];
+  /** The field naming each node. Names are unique across the whole hierarchy. */
+  index: string;
+  /** The field holding each node's parent's name. Default `"parent"`. */
+  parent?: string;
+  /** The field holding each leaf's size. A parent without one is the sum of its children. */
+  value: string;
+  /** The table's first column header. Default: `index`. */
+  indexLabel?: string;
+  /** The table's parent column header. Default "Parent". */
+  parentLabel?: string;
+  /** What the table and the readout call the value. Default: `value`. */
+  valueLabel?: string;
+  /** What they call a node's share of its parent's value. Default "Share of parent". */
+  parentShareLabel?: string;
+  /** What they call a node's share of the whole. Default "Share of total". */
+  totalShareLabel?: string;
+  /** Each arc's name inside it, along or across its ring, where it fits whole. Default true. */
+  labels?: boolean;
+  /** Top-level branches not drawn, by name. A `v-model`; the legend toggles them. */
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+}
+
+export interface TreemapChartProps extends ChartFrameProps {
+  /**
+   * One row per node, flat: a parent and its children are rows alike, each
+   * naming its parent in the `parent` field. A row with no parent is a
+   * top-level branch; a single one with children is the whole, and its
+   * children are the branches.
+   */
+  data: readonly ChartDatum[];
+  /** The field naming each node. Names are unique across the whole hierarchy. */
+  index: string;
+  /** The field holding each node's parent's name. Default `"parent"`. */
+  parent?: string;
+  /** The field holding each leaf's size. A parent without one is the sum of its children. */
+  value: string;
+  /** The table's first column header. Default: `index`. */
+  indexLabel?: string;
+  /** The table's parent column header. Default "Parent". */
+  parentLabel?: string;
+  /** What the table and the readout call the value. Default: `value`. */
+  valueLabel?: string;
+  /** What they call a node's share of its parent's value. Default "Share of parent". */
+  parentShareLabel?: string;
+  /** What they call a node's share of the whole. Default "Share of total". */
+  totalShareLabel?: string;
+  /** Each tile's name and value inside it, where they fit whole. Default true. */
+  labels?: boolean;
+  /**
+   * A strip across the top of each parent's area with its name, its tiles
+   * below, so groups under the top level read too. Off by default, when the
+   * branches' colours alone group the tiles.
+   */
+  nested?: boolean;
+  /** Top-level branches not drawn, by name. A `v-model`; the legend toggles them. */
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
 }
 
 export interface WaterfallChartProps extends ChartFrameProps {
@@ -302,6 +779,54 @@ export interface WaterfallChartProps extends ChartFrameProps {
   defaultHiddenSeries?: readonly ChartWaterfallKind[];
 }
 
+export interface CandlestickChartProps extends ChartFrameProps {
+  /** One row per period (a day, a week), in order. A row missing any of its four values has no candle. */
+  data: readonly ChartDatum[];
+  /** The field naming each period. */
+  index: string;
+  /** The field holding each period's first value. Default "open". */
+  open?: string;
+  /** The field holding its highest. Default "high". */
+  high?: string;
+  /** The field holding its lowest. Default "low". */
+  low?: string;
+  /** The field holding its last. Default "close". */
+  close?: string;
+  /** The table's first column header. Default: `index`. */
+  indexLabel?: string;
+  /** What the table and the readout call a period's first value. Default "Open". */
+  openLabel?: string;
+  /** What they call its highest. Default "High". */
+  highLabel?: string;
+  /** What they call its lowest. Default "Low". */
+  lowLabel?: string;
+  /** What they call its last. Default "Close". */
+  closeLabel?: string;
+  /** What the legend and the readout call a candle that closed at or above its open. Default "Up". */
+  upLabel?: string;
+  /** What they call one that closed below. Default "Down". */
+  downLabel?: string;
+  /** How periods are written on the axis, in the table and in the readout. */
+  indexFormat?: ChartIndexFormat;
+  /**
+   * Fix either end of the value axis; leave an end `undefined` for the data to
+   * set it, rounded out to a tick. The axis starts where the prices do, not
+   * at 0.
+   */
+  yDomain?: [number | undefined, number | undefined];
+  /** Gridlines across the value axis. Default true. */
+  grid?: boolean;
+  /**
+   * Lines and bands to read the prices against: a target, a range. Each is
+   * drawn with its label and listed under the table. On the value axis by
+   * default; `axis: "index"` places one at a period instead.
+   */
+  references?: readonly ChartReference[];
+  /** Kinds of candle not drawn, `up` and `down`: `v-model:hidden-series`; the legend toggles them. */
+  hiddenSeries?: readonly ChartCandlestickKind[];
+  defaultHiddenSeries?: readonly ChartCandlestickKind[];
+}
+
 export interface SparklineProps {
   label: string;
   data: readonly ChartDatum[];
@@ -321,20 +846,90 @@ export interface SparklineProps {
   locale?: string;
 }
 
+export interface MapChartProps extends ChartFrameProps {
+  /**
+   * The shapes, as TopoJSON: `worldCountries` or `usStates` from
+   * `@ui-organized/charts-core/maps`, or any topology of your own. Required,
+   * so no map data reaches a page that doesn't draw one.
+   */
+  topology: ChartTopology;
+  /** Which of the topology's objects to draw (`"countries"`, `"land"`, `"states"`). Default: its first. */
+  object?: string;
+  /** One row per area, place or route. */
+  data: readonly ChartDatum[];
+  /**
+   * What the map draws. `choropleth` (the default) fills each area by its
+   * value; `bubble` sizes a circle at each place; `routes` draws a
+   * great-circle arc between two places; `vectors` points an arrow at each
+   * place.
+   */
+  variant?: ChartMapVariant;
+  /**
+   * How the sphere is laid flat: `equalEarth` (the default), `mercator`,
+   * `albersUsa` for the United States, or `globe`, which the reader turns by
+   * dragging, by Shift and the arrow keys, or by stepping to a value.
+   */
+  projection?: ChartMapProjection;
+  /** `[longitude, latitude]` to centre on. A flat world map takes only the longitude. */
+  center?: readonly [number, number];
+  /** Lines of latitude and longitude every 10°, on a whole-world projection. Default true. */
+  graticule?: boolean;
+  /** The field naming each row: its area on a choropleth, its place on a bubble or vector map. */
+  index?: string;
+  /** What a choropleth's `index` matches on each shape: its `id` (the default), or a property, such as `"name"`. */
+  match?: string;
+  /** The field holding each row's value: an area's colour, a bubble's size, a route's width, an arrow's length. */
+  value: string;
+  /** The table's first column header. Default: `index`, or `from` for routes. */
+  indexLabel?: string;
+  /** What the table and the readout call the value. Default: `value`. */
+  valueLabel?: string;
+  /** The fields holding a bubble's or an arrow's longitude and latitude. Default `"lon"` and `"lat"`. */
+  lon?: string;
+  lat?: string;
+  /** Their columns' headers. Default "Longitude" and "Latitude". */
+  lonLabel?: string;
+  latLabel?: string;
+  /** The field holding where each arrow points, in degrees clockwise from north. */
+  direction?: string;
+  /** What the table and the readout call the direction. Default "Direction". */
+  directionLabel?: string;
+  /** The fields naming each route's start and end, each a key of `places`. */
+  from?: string;
+  to?: string;
+  /** Their columns' headers. Default: the fields. */
+  fromLabel?: string;
+  toLabel?: string;
+  /** Where each place a route names is, as `[longitude, latitude]`. */
+  places?: Readonly<Record<string, readonly [number, number]>>;
+}
+
 export type {
+  ChartCandlestickKind,
   ChartColor,
   ChartComposedMark,
   ChartComposedSeries,
   ChartDatum,
+  ChartDistributionVariant,
   ChartDonutAngle,
   ChartDonutShape,
   ChartDotVariant,
+  ChartGaugeShape,
+  ChartHistogramBins,
+  ChartHistogramVariant,
   ChartIndexFormat,
+  ChartMapProjection,
+  ChartMapVariant,
+  ChartRadialVariant,
   ChartReference,
+  ChartScatterVariant,
+  ChartScaleKind,
   ChartSeries,
   ChartSeriesBand,
+  ChartTopology,
   ChartValueFormat,
   ChartView,
   ChartWaterfallKind,
+  GanttDateFormat,
   SparklineColor,
 };

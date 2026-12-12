@@ -21,6 +21,9 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  * - A scatter reads the nearest point to the pointer, not only the one under
  *   it, steps through its points and sets back other groups; a bubble's area
  *   follows its size, and the largest are drawn first.
+ * - A hexbin scatter reads the hexagon under the pointer and rings it, steps
+ *   through the hexagons in the table's order, parts them by the surface's
+ *   2px, and keys their counts on the scale legend.
  * - A dot chart reads the row nearest the pointer and sets back the others; a
  *   lollipop's stems start on the axis line, and a dumbbell's bar runs from a
  *   row's least value to its most.
@@ -33,6 +36,67 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  * - A funnel reads the stage in the pointer's row, wherever along it, steps
  *   through the stages with both shares, and keeps every value and share
  *   clear of the bars.
+ * - A candlestick reads the candle in the pointer's column, wherever along
+ *   it; a rise is hollow and a fall filled; each wick runs through its body's
+ *   middle from the high to the low; and a dense year names only some weeks.
+ * - A distribution chart reads the group in the pointer's column (a ridge's
+ *   row reaches up to the baseline above it), steps through the groups with
+ *   each one's summary, draws each outlier past its whiskers, mirrors each
+ *   violin, grows a ridgeline with its groups, and on a beeswarm reads the
+ *   dot at the pointer from a swarm in which no dot covers another.
+ * - A map reads the area under the pointer, or the bubble, route or arrow
+ *   nearest it, and steps through its rows in the table's order; a bubble's
+ *   area follows its value, a route bends along its great circle, an arrow
+ *   points its bearing, and a globe turns to face each step, by a drag, and
+ *   by Shift and an arrow key without stepping.
+ * - A radar reads every series at the spoke nearest the pointer, steps
+ *   through its spokes, keeps each polygon inside the rim and each spoke's
+ *   name inside the plot.
+ * - A radial chart reads every series in the wedge under the pointer, steps
+ *   through its rows and picks out each one's bars, and keeps its bars round
+ *   the centre, inside the rim.
+ * - A gauge reads a ring from the ring or its bare track, steps through its
+ *   rings and sets back the others, keeps every ring and its middle text
+ *   inside the plot, and its legend hides a ring and leaves the rest their
+ *   colours.
+ * - A histogram's bars touch but for the 2px gap, a bin's groups stack, and
+ *   the readout says the bin under the pointer and its counts; a density's
+ *   and an ECDF's readout is the row nearest the pointer, marked on each
+ *   curve; an ECDF climbs to 100%; and hiding a group leaves the bins where
+ *   they were.
+ * - A Sankey reads a node's totals in and out and a flow's value under the
+ *   pointer, steps through the flows in the table's order, setting back the
+ *   rest, and keeps every node's name inside the plot and clear of the others.
+ * - A tree reads a node's parent, level and value under the pointer, steps
+ *   through the nodes depth first, picking out the path down to each, and
+ *   keeps every name inside the plot and clear of the others and the dots; an
+ *   org chart's boxes hold their names and never overlap.
+ * - A network reads a node's group and link count under the pointer, steps
+ *   through the nodes picking out each one's neighbours, hides a group
+ *   without moving the rest, and keeps every name inside the plot and clear
+ *   of the others and the dots.
+ * - A heatmap reads the cell under the pointer and rings it, steps through
+ *   every cell row by row, writes each value inside its cell, leaves a
+ *   missing one empty, and keys its shades with a scale legend.
+ * - A waffle's squares number 100 and stay square; it reads the part under
+ *   the pointer and sets back the rest, steps through the parts, and leaves
+ *   the squares past a total unfilled.
+ * - A Gantt chart reads the task in the pointer's row, wherever along it,
+ *   steps through the tasks with their dates and durations, keeps its rows
+ *   even and a milestone square, and hides a group's bars but not its rows.
+ * - A treemap reads the tile under the pointer with its path and both shares,
+ *   steps through every node in the table's order, a parent picking out its
+ *   tiles, sizes each tile by its value with a gap round it, and writes a name
+ *   or a value only where it fits whole; nested, each parent's strip sits
+ *   above its tiles.
+ * - A sunburst reads the arc under the pointer with its path and both
+ *   shares, steps through every node as the treemap does, sits centred in
+ *   its plot, and writes a name only where it fits whole inside its arc,
+ *   turned to read upright.
+ * - A marimekko reads the cell under the pointer with its value and both
+ *   shares, steps through every cell drawn, sizes each column by its total
+ *   and each cell by its share of the column with a gap round it, and writes
+ *   a share only where it fits whole.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -1469,5 +1533,2401 @@ storyTest(
     for (const m of middles) expect(m).toBeCloseTo(middles[0]!, 0);
     const lefts = bars.map((b) => b.x);
     expect(lefts).toEqual([...lefts].sort((a, b) => a - b));
+  },
+);
+
+const CANDLES = ".chart__plot .chart__candle";
+
+/** Each candle's body and wick, in the plot's own coordinates. */
+const candleShapes = (page: Page) =>
+  page.locator(CANDLES).evaluateAll((groups) =>
+    groups.map((g) => {
+      const body = g.querySelector(".chart__candle-body")!;
+      const n = (name: string) => Number(body.getAttribute(name));
+      const wick = (g.querySelector(".chart__candle-wick") as SVGPathElement).getBBox();
+      return {
+        kind: g.getAttribute("unovis-series-key"),
+        fill: getComputedStyle(body).fill,
+        stroke: getComputedStyle(body).stroke,
+        x: n("x"),
+        y: n("y"),
+        width: n("width"),
+        height: n("height"),
+        wick: { x: wick.x + wick.width / 2, top: wick.y, bottom: wick.y + wick.height },
+      };
+    }),
+  );
+
+storyTest(
+  "components-charts-candlestick-chart--default",
+  "reads the candle in the pointer's column, wherever along it, sets back the others, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(CANDLES)).toHaveCount(22);
+    // Over Mar 5's column, at the plot's top, well clear of its candle.
+    const box = (await plot(page).boundingBox())!;
+    const candle = (await page.locator(CANDLES).nth(3).boundingBox())!;
+    const above = { x: candle.x + candle.width / 2, y: box.y + 8 };
+    await page.mouse.move(above.x, above.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Mar 5");
+    await expect(readout).toContainText("Down");
+    await expect(readout).toContainText("-$2.92");
+    await expect(readout).toContainText("$188.56");
+    await expect(page.locator(`${CANDLES}.chart__mark--active`)).toHaveCount(1);
+    const opacities = await page
+      .locator(CANDLES)
+      .evaluateAll((groups) => groups.map((g) => getComputedStyle(g).opacity));
+    expect(opacities.filter((o) => o === "1")).toHaveLength(1);
+    expect(opacities[3]).toBe("1");
+
+    await page.mouse.click(above.x, above.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height + 60);
+    await expect(readout).toContainText("Mar 5");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-candlestick-chart--default",
+  "steps through the days with each one's change and its four prices",
+  async (page) => {
+    await expect(page.locator(CANDLES)).toHaveCount(22);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText(
+      "Mar 2. Up: +$2.32, Open: $182.40, High: $186.72, Low: $182.00, Close: $184.72",
+    );
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText(
+      "Mar 3. Up: +$3.62, Open: $185.50, High: $189.81, Low: $184.06, Close: $189.12",
+    );
+    await page.keyboard.press("End");
+    await expect(live).toHaveText(
+      "Mar 31. Up: +$1.64, Open: $195.16, High: $197.92, Low: $193.47, Close: $196.80",
+    );
+  },
+);
+
+storyTest(
+  "components-charts-candlestick-chart--default",
+  "draws a rise hollow and a fall filled, each wick through its body's middle from the high to the low",
+  async (page) => {
+    await expect(page.locator(CANDLES)).toHaveCount(22);
+    // Settled: the last candle has faded in.
+    await expect
+      .poll(() => page.locator(CANDLES).last().evaluate((g) => getComputedStyle(g).opacity))
+      .toBe("1");
+    const candles = await candleShapes(page);
+    const up = candles.filter((c) => c.kind === "key:up");
+    const down = candles.filter((c) => c.kind === "key:down");
+    expect(up).toHaveLength(13);
+    expect(down).toHaveLength(9);
+    for (const c of up) {
+      expect(c.fill).toBe("rgba(0, 0, 0, 0)");
+      expect(c.stroke).not.toBe("none");
+    }
+    for (const c of down) expect(c.fill).not.toBe("rgba(0, 0, 0, 0)");
+    // A hollow body's outline is inside its box: both kinds take the same room.
+    const outer = (c: (typeof candles)[number]) =>
+      c.kind === "key:up" ? c.width + 1.5 : c.width;
+    for (const c of candles) expect(outer(c)).toBeCloseTo(outer(candles[0]!), 1);
+    for (const c of candles) {
+      expect(c.wick.x).toBeCloseTo(c.x + c.width / 2, 0);
+      expect(c.wick.top).toBeLessThanOrEqual(c.y + 0.5);
+      expect(c.wick.bottom).toBeGreaterThanOrEqual(c.y + c.height - 0.5);
+    }
+    // Evenly spaced in the data's order: weekends leave no gaps.
+    const centres = candles.map((c) => c.wick.x);
+    const step = centres[1]! - centres[0]!;
+    for (let i = 1; i < centres.length; i++) {
+      expect(centres[i]! - centres[i - 1]!).toBeCloseTo(step, 0);
+    }
+    // The month's highest high, Mar 31's, is the highest wick's top.
+    const top = Math.min(...candles.map((c) => c.wick.top));
+    expect(candles.at(-1)!.wick.top).toBeCloseTo(top, 0);
+  },
+);
+
+storyTest(
+  "components-charts-candlestick-chart--default",
+  "hides the falls from the legend and keeps every rise where it was",
+  async (page) => {
+    await expect(page.locator(CANDLES)).toHaveCount(22);
+    const before = await candleShapes(page);
+    await page.locator('.chart__legend-item[data-series="down"]').click();
+    await expect(page.locator(CANDLES)).toHaveCount(13);
+    const after = await candleShapes(page);
+    const rises = before.filter((c) => c.kind === "key:up");
+    expect(after.map((c) => c.x)).toEqual(rises.map((c) => c.x));
+    await expect(page.locator('.chart__legend-item[data-series="up"]')).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    // The table, there for a screen reader whatever the view, still lists every day.
+    await expect(page.locator(".chart__table tbody tr")).toHaveCount(22);
+  },
+);
+
+storyTest(
+  "components-charts-candlestick-chart--weekly",
+  "names only every tenth week on a year of candles, and draws and lists the offer price",
+  async (page) => {
+    await expect(page.locator(CANDLES)).toHaveCount(52);
+    const ticks = await page
+      .locator('.chart__plot g[class*="-axis"]')
+      .first()
+      .locator(".tick text")
+      .allTextContents();
+    expect(ticks).toEqual(["Jan 6", "Mar 17", "May 26", "Aug 4", "Oct 13", "Dec 22"]);
+    await expect(page.locator(".chart__reference")).toContainText("Offer price");
+    await expect(page.locator(".chart__table tfoot")).toContainText("Offer price");
+  },
+);
+
+const GROUPS = ".chart__plot .chart__distribution-group";
+
+/** Each group's opacity, in order: 0.35 is set back, 1 is not. */
+const groupOpacities = (page: Page) =>
+  page.locator(GROUPS).evaluateAll((groups) => groups.map((g) => getComputedStyle(g).opacity));
+
+storyTest(
+  "components-charts-distribution-chart--box-plot",
+  "reads the day in the pointer's column, wherever along it, sets back the others, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(GROUPS)).toHaveCount(7);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(0);
+    // Sunday's column, high above its box.
+    const sun = (await page.locator(".chart__distribution-box").last().boundingBox())!;
+    const box = (await plot(page).boundingBox())!;
+    const above = { x: sun.x + sun.width / 2, y: box.y + 12 };
+    await page.mouse.move(above.x, above.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Sun");
+    await expect(readout).toContainText("55.5 min");
+    await expect(readout).toContainText("128 min");
+    await expect(readout).toContainText("Outliers");
+    expect(await groupOpacities(page)).toEqual([...Array(6).fill("0.35"), "1"]);
+
+    await page.mouse.click(above.x, above.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height + 60);
+    await expect(readout).toContainText("Sun");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-distribution-chart--box-plot",
+  "steps through the days with each one's count, five numbers and outliers",
+  async (page) => {
+    await expect(page.locator(GROUPS)).toHaveCount(7);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText(
+      "Mon. Count: 30, Min: 21 min, Q1: 29 min, Median: 33 min, Q3: 41 min, Max: 96 min, Outliers: 2",
+    );
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText(
+      "Tue. Count: 30, Min: 13 min, Q1: 23 min, Median: 28.5 min, Q3: 34.8 min, Max: 52 min, Outliers: 0",
+    );
+    await page.keyboard.press("End");
+    await expect(live).toHaveText(
+      "Sun. Count: 30, Min: 25 min, Q1: 50 min, Median: 55.5 min, Q3: 71 min, Max: 128 min, Outliers: 1",
+    );
+  },
+);
+
+storyTest(
+  "components-charts-distribution-chart--box-plot",
+  "puts the median inside each box, and each outlier past its whiskers' caps",
+  async (page) => {
+    await expect(page.locator(GROUPS)).toHaveCount(7);
+    const groups = await page.locator(GROUPS).evaluateAll((els) =>
+      els.map((g) => {
+        const n = (el: Element, name: string) => Number(el.getAttribute(name));
+        const box = g.querySelector(".chart__distribution-box")!;
+        const median = g.querySelector(".chart__distribution-median")!;
+        const whisker = g.querySelector(".chart__distribution-whisker")!.getAttribute("d")!;
+        const ends = [...whisker.matchAll(/V(-?[\d.]+)/g)].map((m) => Number(m[1]));
+        return {
+          top: n(box, "y"),
+          bottom: n(box, "y") + n(box, "height"),
+          median: n(median, "y1"),
+          // Up is a smaller y: the whiskers' ends span from the highest to the lowest.
+          reach: [Math.min(...ends), Math.max(...ends)],
+          caps: [...whisker.matchAll(/M-?[\d.]+,(-?[\d.]+)H/g)].map((m) => Number(m[1])),
+          outliers: [...g.querySelectorAll(".chart__distribution-outlier")].map((c) => n(c, "cy")),
+        };
+      }),
+    );
+    // Two on Monday, one each on Thursday to Sunday.
+    expect(groups.map((g) => g.outliers.length)).toEqual([2, 0, 0, 1, 1, 1, 1]);
+    // Each end is rounded to 0.01px on its own, so a whisker that starts on
+    // its box's edge may read a hundredth inside it.
+    const px = 0.05;
+    for (const g of groups) {
+      expect(g.median).toBeGreaterThanOrEqual(g.top - px);
+      expect(g.median).toBeLessThanOrEqual(g.bottom + px);
+      expect(g.reach[0]).toBeLessThanOrEqual(g.top + px);
+      expect(g.reach[1]).toBeGreaterThanOrEqual(g.bottom - px);
+      const [high, low] = [Math.min(...g.caps), Math.max(...g.caps)];
+      for (const y of g.outliers) expect(y < high || y > low).toBe(true);
+    }
+  },
+);
+
+storyTest(
+  "components-charts-distribution-chart--violin",
+  "mirrors each violin about its quartiles' box, with the median on the box",
+  async (page) => {
+    await expect(page.locator(GROUPS)).toHaveCount(4);
+    const violins = await page.locator(GROUPS).evaluateAll((els) =>
+      els.map((g) => {
+        const n = (el: Element, name: string) => Number(el.getAttribute(name));
+        const d = g.querySelector(".chart__distribution-violin")!.getAttribute("d")!;
+        const points = [...d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((m) => [+m[1]!, +m[2]!]);
+        const inner = g.querySelector(".chart__distribution-inner")!;
+        const median = g.querySelector("circle.chart__distribution-median")!;
+        return {
+          points,
+          centre: n(inner, "x") + n(inner, "width") / 2,
+          top: n(inner, "y"),
+          bottom: n(inner, "y") + n(inner, "height"),
+          median: [n(median, "cx"), n(median, "cy")],
+        };
+      }),
+    );
+    for (const v of violins) {
+      const half = v.points.length / 2;
+      for (let i = 0; i < half; i++) {
+        const [x1, y1] = v.points[i]!;
+        const [x2, y2] = v.points[v.points.length - 1 - i]!;
+        expect(y1).toBeCloseTo(y2!, 1);
+        expect((x1! + x2!) / 2).toBeCloseTo(v.centre, 0);
+      }
+      expect(v.median[0]).toBeCloseTo(v.centre, 0);
+      expect(v.median[1]).toBeGreaterThanOrEqual(v.top);
+      expect(v.median[1]).toBeLessThanOrEqual(v.bottom);
+    }
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    await expect(page.locator(".chart__live")).toHaveText(
+      "Leeds. Count: 80, Min: 2.7 hr, Q1: 6.5 hr, Median: 8.7 hr, Q3: 21.8 hr, Max: 36.1 hr, Outliers: 0",
+    );
+  },
+);
+
+storyTest(
+  "components-charts-distribution-chart--ridgeline",
+  "grows to a row per month, top to bottom, and reads the lower ridge between two baselines",
+  async (page) => {
+    await expect(page.locator(GROUPS)).toHaveCount(12);
+    // Twelve rows of 32px and the first ridge's room: taller than the 240 asked for.
+    expect((await plot(page).boundingBox())!.height).toBeCloseTo(432, 0);
+    const baselines = await page
+      .locator(".chart__plot .chart__distribution-ridge")
+      .evaluateAll((paths) =>
+        paths.map((p) => {
+          const box = (p as SVGGraphicsElement).getBoundingClientRect();
+          return box.bottom;
+        }),
+      );
+    expect(baselines).toEqual([...baselines].sort((a, b) => a - b));
+    const x = (await plot(page).boundingBox())!.x + 120;
+    const readout = page.locator(".chart-readout");
+    // Just above December's baseline, and just below November's: both December's.
+    await page.mouse.move(x, baselines[11]! - 4);
+    await expect(readout).toContainText("Dec");
+    await page.mouse.move(x, baselines[10]! + 4);
+    await expect(readout).toContainText("Dec");
+    await page.mouse.move(x, baselines[10]! - 4);
+    await expect(readout).toContainText("Nov");
+    await expect(readout).toContainText("9°C");
+  },
+);
+
+storyTest(
+  "components-charts-distribution-chart--beeswarm",
+  "reads the dot at the pointer, from a swarm in which no dot covers another",
+  async (page) => {
+    await expect(page.locator(".chart__plot .chart__distribution-dot")).toHaveCount(96);
+    const dots = await page
+      .locator(".chart__plot .chart__distribution-dot")
+      .evaluateAll((circles) =>
+        circles.map((c) => [Number(c.getAttribute("cx")), Number(c.getAttribute("cy"))]),
+      );
+    for (let i = 0; i < dots.length; i++)
+      for (let j = i + 1; j < dots.length; j++)
+        expect(
+          Math.hypot(dots[i]![0]! - dots[j]![0]!, dots[i]![1]! - dots[j]![1]!),
+        ).toBeGreaterThan(8);
+
+    // Mobile's one slow review, the highest dot in its swarm.
+    const mobile = page.locator(GROUPS).nth(2).locator(".chart__distribution-dot");
+    const ys = await mobile.evaluateAll((cs) => cs.map((c) => Number(c.getAttribute("cy"))));
+    const slow = mobile.nth(ys.indexOf(Math.min(...ys)));
+    const at = (await slow.boundingBox())!;
+    await page.mouse.move(at.x + at.width / 2 + 3, at.y + at.height / 2);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Mobile");
+    await expect(readout).toContainText("10.5 hr");
+    await expect(slow).toHaveClass(/chart__mark--active/);
+    const opacities = await page
+      .locator(".chart__plot .chart__distribution-dot")
+      .evaluateAll((cs) => cs.map((c) => getComputedStyle(c).opacity));
+    expect(opacities.filter((o) => o === "1")).toHaveLength(1);
+
+    // The keyboard steps through the teams, each with its summary.
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    await expect(page.locator(".chart__live")).toHaveText(
+      "Platform. Count: 24, Min: 1 hr, Q1: 4.4 hr, Median: 5.8 hr, Q3: 8 hr, Max: 10.5 hr, Outliers: 0",
+    );
+  },
+);
+
+/** A map's areas, by the name each shape carries. */
+const mapAreaDs = (page: Page) =>
+  page
+    .locator(".chart__plot .chart__map-area")
+    .evaluateAll((paths) =>
+      Object.fromEntries(
+        paths.map((p) => [
+          (p as SVGPathElement & { __data__: { label: string } }).__data__.label,
+          p.getAttribute("d") ?? "",
+        ]),
+      ),
+    );
+
+/** A viewport point on a path, `at` of the way along it. */
+const pointOnPath = (page: Page, selector: string, at: number) =>
+  page
+    .locator(selector)
+    .first()
+    .evaluate((p, at) => {
+      const path = p as SVGPathElement;
+      const local = path.getPointAtLength(path.getTotalLength() * at);
+      const screen = new DOMPoint(local.x, local.y).matrixTransform(path.getScreenCTM()!);
+      return { x: screen.x, y: screen.y };
+    }, at);
+
+storyTest(
+  "components-charts-map-chart--choropleth",
+  "reads the country under the pointer, outlines it, and pins it on a click",
+  async (page) => {
+    const areas = page.locator(".chart__plot .chart__map-area");
+    await expect(areas).toHaveCount(177);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(0);
+    const usa = await page
+      .locator(".chart__plot .chart__map-area")
+      .evaluateAll(
+        (paths) =>
+          paths.findIndex(
+            (p) =>
+              (p as SVGPathElement & { __data__: { label: string } }).__data__.label ===
+              "United States of America",
+          ),
+      );
+    const target = await pointInside(page, ".chart__plot .chart__map-area", usa);
+    await page.mouse.move(target.x, target.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("United States of America");
+    await expect(readout).toContainText("34%");
+    await expect(page.locator(".chart__plot .chart__map-area.chart__mark--active")).toHaveCount(1);
+    await page.mouse.click(target.x, target.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-map-chart--choropleth",
+  "steps through the countries in the table's order",
+  async (page) => {
+    await expect(page.locator(".chart__plot .chart__map-area")).toHaveCount(177);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("United States of America. Conversion: 34%");
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Egypt. Conversion: 12%");
+    await expect(page.locator(".chart-readout")).toContainText("Egypt");
+  },
+);
+
+storyTest(
+  "components-charts-map-chart--bubble-map",
+  "reads the nearest bubble, sizes each by area, and draws the largest first",
+  async (page) => {
+    const bubbles = page.locator(".chart__plot .chart__map-point");
+    await expect(bubbles).toHaveCount(19);
+    const radii = await bubbles.evaluateAll((cs) => cs.map((c) => Number(c.getAttribute("r"))));
+    expect(radii).toEqual([...radii].sort((a, b) => b - a));
+    // San Francisco's 420 teams to Nairobi's 35: areas in proportion.
+    expect((radii[0]! / radii.at(-1)!) ** 2).toBeCloseTo(420 / 35, 0);
+    // Beside the smallest bubble, not on it.
+    const nairobi = (await bubbles.last().boundingBox())!;
+    await page.mouse.move(nairobi.x + nairobi.width + 6, nairobi.y + nairobi.height / 2);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toContainText("Nairobi");
+    await expect(readout).toContainText("35");
+    const opacities = await bubbles.evaluateAll((cs) => cs.map((c) => getComputedStyle(c).opacity));
+    expect(opacities.filter((o) => o === "1")).toHaveLength(1);
+  },
+);
+
+storyTest(
+  "components-charts-map-chart--route-map",
+  "bends each route along its great circle, reads the route nearest the pointer, and steps through them",
+  async (page) => {
+    const routes = page.locator(".chart__plot .chart__map-route");
+    await expect(routes).toHaveCount(10);
+    await expect(page.locator(".chart__plot .chart__map-place")).toHaveCount(9);
+    // Virginia to Dublin arcs north of the straight line between its ends.
+    const dublin = page.locator(".chart__plot .chart__map-route").nth(1);
+    const [start, middle, end] = await dublin.evaluate((p) => {
+      const path = p as SVGPathElement;
+      const length = path.getTotalLength();
+      // A DOMPoint doesn't cross back from the page; its coordinates do.
+      return [0, 0.5, 1].map((t) => {
+        const { x, y } = path.getPointAtLength(length * t);
+        return { x, y };
+      });
+    });
+    expect(middle!.y).toBeLessThan((start!.y + end!.y) / 2 - 4);
+    const near = await pointOnPath(page, ".chart__plot .chart__map-route >> nth=1", 0.5);
+    await page.mouse.move(near.x, near.y + 4);
+    await expect(page.locator(".chart-readout")).toContainText("Virginia → Dublin");
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    await expect(page.locator(".chart__live")).toHaveText("Virginia → Oregon. GB a day: 840");
+  },
+);
+
+storyTest(
+  "components-charts-map-chart--vector-field",
+  "points each arrow its bearing and reads its speed and direction",
+  async (page) => {
+    const arrows = page.locator(".chart__plot .chart__map-vector");
+    await expect(arrows).toHaveCount(84);
+    // The roaring fifties blow east: each arrow's tip is right of its tail.
+    const ends = await arrows.evaluateAll((paths) =>
+      paths.slice(-12).map((p) => {
+        const [tail, tip] = [...(p.getAttribute("d") ?? "").matchAll(/(-?[\d.]+),(-?[\d.]+)/g)];
+        return Number(tip![1]) - Number(tail![1]);
+      }),
+    );
+    for (const dx of ends) expect(dx).toBeGreaterThan(0);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    await expect(page.locator(".chart__live")).toHaveText(
+      /^65°N 165°W\. Speed: [\d.]+ m\/s, Blowing toward: \d+°$/,
+    );
+  },
+);
+
+storyTest(
+  "components-charts-map-chart--globe",
+  "turns to face each step, by a drag, and by Shift and an arrow key without stepping",
+  async (page) => {
+    await expect(page.locator(".chart__plot .chart__map-sphere")).toHaveCount(1);
+    // Japan is on the far side of a globe facing the Atlantic.
+    expect((await mapAreaDs(page))["Japan"]).toBe("");
+    await page.locator(".chart__focus").focus();
+    const live = page.locator(".chart__live");
+    // Japan is the 26th row.
+    await page.keyboard.press("Home");
+    for (let i = 0; i < 25; i++) await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText("Japan. Conversion: 28%");
+    await expect.poll(async () => (await mapAreaDs(page))["Japan"]).not.toBe("");
+    await expect(page.locator(".chart-readout")).toContainText("Japan");
+    await page.keyboard.press("Escape");
+
+    // Shift+arrows turn without stepping or announcing.
+    const before = (await mapAreaDs(page))["Japan"];
+    await page.keyboard.press("Shift+ArrowRight");
+    await expect.poll(async () => (await mapAreaDs(page))["Japan"]).not.toBe(before);
+    await expect(live).toHaveText("");
+
+    // A drag turns it; letting go pins nothing.
+    const turned = (await mapAreaDs(page))["Japan"];
+    const box = (await plot(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2, { steps: 6 });
+    await page.mouse.up();
+    expect((await mapAreaDs(page))["Japan"]).not.toBe(turned);
+    await expect(plot(page)).not.toHaveAttribute("data-pinned", "");
+  },
+);
+
+const RADAR_SECTORS = ".chart__plot .chart__radar-sector";
+
+/** A viewport point a fraction of the way out along spoke `i`, from the line the radar draws. */
+const alongSpoke = (page: Page, i: number, fraction: number) =>
+  page
+    .locator(".chart__plot .chart__radar-spoke")
+    .nth(i)
+    .evaluate((line, f) => {
+      const spoke = line as SVGLineElement;
+      const n = (name: string) => Number(spoke.getAttribute(name));
+      const svg = spoke.ownerSVGElement!;
+      const point = svg.createSVGPoint();
+      point.x = n("x1") + (n("x2") - n("x1")) * f;
+      point.y = n("y1") + (n("y2") - n("y1")) * f;
+      const screen = point.matrixTransform(spoke.getScreenCTM()!);
+      return { x: screen.x, y: screen.y };
+    }, fraction);
+
+storyTest(
+  "components-charts-radar-chart--radar",
+  "reads every series at the spoke nearest the pointer, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(RADAR_SECTORS)).toHaveCount(6);
+    await expect(page.locator(".chart__plot .chart__radar-area")).toHaveCount(2);
+    // Out along Reliability's spoke, a little off it: the sector still reads it.
+    const point = await alongSpoke(page, 1, 0.55);
+    await page.mouse.move(point.x + 6, point.y + 6);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout.locator(".chart-readout__title")).toHaveText("Reliability");
+    await expect(readout.locator(".chart-readout__label")).toHaveText(["Version 5", "Version 6"]);
+    await expect(readout.locator(".chart-readout__value")).toHaveText(["4.1", "4.3"]);
+    await page.mouse.click(point.x + 6, point.y + 6);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await expect(page.locator(`${RADAR_SECTORS}.chart__mark--active`)).toHaveCount(1);
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(500);
+    await expect(readout.locator(".chart-readout__title")).toHaveText("Reliability");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-radar-chart--radar",
+  "steps through the spokes from the keyboard, showing each one's points",
+  async (page) => {
+    await expect(page.locator(RADAR_SECTORS)).toHaveCount(6);
+    const live = page.locator(".chart__live");
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    await expect(live).toHaveText("Speed. Version 5: 3.4, Version 6: 4.4");
+    const active = page.locator(`${RADAR_SECTORS}.chart__mark--active`);
+    await expect(active.locator(".chart__radar-point")).toHaveCount(2);
+    await expect
+      .poll(() =>
+        active
+          .locator(".chart__radar-point")
+          .evaluateAll((points) => points.map((p) => getComputedStyle(p).opacity)),
+      )
+      .toEqual(["1", "1"]);
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Price. Version 5: 3.8, Version 6: 3.1");
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".chart-readout")).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-radar-chart--radar",
+  "keeps every polygon inside the rim and every spoke's name inside the plot",
+  async (page) => {
+    await expect(page.locator(RADAR_SECTORS)).toHaveCount(6);
+    const geometry = await page.locator(".chart__plot svg").evaluate((svg) => {
+      const spoke = svg.querySelector(".chart__radar-spoke")!;
+      const n = (el: Element, name: string) => Number(el.getAttribute(name));
+      const cx = n(spoke, "x1");
+      const cy = n(spoke, "y1");
+      const rim = Math.hypot(n(spoke, "x2") - cx, n(spoke, "y2") - cy);
+      const reach = [...svg.querySelectorAll(".chart__radar-area")].map((area) =>
+        Math.max(
+          ...(area.getAttribute("d") ?? "")
+            .replace(/^M|Z$/g, "")
+            .split("L")
+            .map((p) => {
+              const [x, y] = p.split(",").map(Number);
+              return Math.hypot(x! - cx, y! - cy);
+            }),
+        ),
+      );
+      const box = svg.getBoundingClientRect();
+      const labels = [...svg.querySelectorAll<SVGTextElement>(".chart__radar-label")].map((t) => {
+        const b = t.getBBox();
+        const m = t.getScreenCTM()!;
+        return {
+          text: t.textContent,
+          left: m.a * b.x + m.e,
+          right: m.a * (b.x + b.width) + m.e,
+          top: m.d * b.y + m.f,
+          bottom: m.d * (b.y + b.height) + m.f,
+        };
+      });
+      return {
+        rim,
+        reach,
+        labels,
+        box: { left: box.left, right: box.right, top: box.top, bottom: box.bottom },
+      };
+    });
+    expect(geometry.rim).toBeGreaterThan(40);
+    for (const r of geometry.reach) expect(r).toBeLessThanOrEqual(geometry.rim + 0.5);
+    expect(geometry.labels).toHaveLength(6);
+    for (const label of geometry.labels) {
+      expect(label.left, JSON.stringify(label)).toBeGreaterThanOrEqual(geometry.box.left - 0.5);
+      expect(label.right, JSON.stringify(label)).toBeLessThanOrEqual(geometry.box.right + 0.5);
+      expect(label.top, JSON.stringify(label)).toBeGreaterThanOrEqual(geometry.box.top - 0.5);
+      expect(label.bottom, JSON.stringify(label)).toBeLessThanOrEqual(geometry.box.bottom + 0.5);
+    }
+  },
+);
+
+const RADIAL_SECTORS = ".chart__plot .chart__radial-sector";
+
+/** A viewport point a fraction of the way out along the radial chart's spoke `i`. */
+const alongRadialSpoke = (page: Page, i: number, fraction: number) =>
+  page
+    .locator(".chart__plot .chart__radial-spoke")
+    .nth(i)
+    .evaluate((line, f) => {
+      const spoke = line as SVGLineElement;
+      const n = (name: string) => Number(spoke.getAttribute(name));
+      const svg = spoke.ownerSVGElement!;
+      const point = svg.createSVGPoint();
+      point.x = n("x1") + (n("x2") - n("x1")) * f;
+      point.y = n("y1") + (n("y2") - n("y1")) * f;
+      const screen = point.matrixTransform(spoke.getScreenCTM()!);
+      return { x: screen.x, y: screen.y };
+    }, fraction);
+
+storyTest(
+  "components-charts-radial-chart--radial",
+  "reads every series in the wedge under the pointer, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(RADIAL_SECTORS)).toHaveCount(24);
+    await expect(page.locator(".chart__plot .chart__radial-bar")).toHaveCount(48);
+    // Out along 09:00's spoke, between its two bars: the wedge reads the row.
+    const point = await alongRadialSpoke(page, 9, 0.7);
+    await page.mouse.move(point.x, point.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout.locator(".chart-readout__title")).toHaveText("09:00");
+    await expect(readout.locator(".chart-readout__label")).toHaveText(["Weekdays", "Weekends"]);
+    await expect(readout.locator(".chart-readout__value")).toHaveText(["62", "19"]);
+    await page.mouse.click(point.x, point.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await expect(page.locator(`${RADIAL_SECTORS}.chart__mark--active`)).toHaveCount(1);
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(500);
+    await expect(readout.locator(".chart-readout__title")).toHaveText("09:00");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-radial-chart--radial",
+  "steps through the rows from the keyboard, picking out each one's bars",
+  async (page) => {
+    await expect(page.locator(RADIAL_SECTORS)).toHaveCount(24);
+    const live = page.locator(".chart__live");
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    await expect(live).toHaveText("00:00. Weekdays: 6, Weekends: 9");
+    const opacities = (selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .locator(".chart__radial-bar")
+        .evaluateAll((bars) => bars.map((b) => getComputedStyle(b).opacity));
+    await expect.poll(() => opacities(`${RADIAL_SECTORS}.chart__mark--active`)).toEqual(["1", "1"]);
+    await expect
+      .poll(() => opacities(`${RADIAL_SECTORS}:not(.chart__mark--active)`))
+      .toEqual(["0.35", "0.35"]);
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("23:00. Weekdays: 9, Weekends: 12");
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".chart-readout")).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-radial-chart--radial",
+  "keeps every bar round the centre and inside the rim, and every name inside the plot",
+  async (page) => {
+    await expect(page.locator(".chart__plot .chart__radial-bar")).toHaveCount(48);
+    // Let the bars grow to their values before they are measured.
+    await page.waitForTimeout(1000);
+    const geometry = await page.locator(".chart__plot svg").evaluate((svg) => {
+      const spoke = svg.querySelector(".chart__radial-spoke")!;
+      const m = spoke.getScreenCTM()!;
+      const at = (x: number, y: number) => ({ x: m.a * x + m.e, y: m.d * y + m.f });
+      const centre = at(Number(spoke.getAttribute("x1")), Number(spoke.getAttribute("y1")));
+      const rimPoint = at(Number(spoke.getAttribute("x2")), Number(spoke.getAttribute("y2")));
+      // The top spoke runs from the hole to the rim: the hole's edge is not the centre.
+      const top = svg.querySelector(".chart__radial-ring")!;
+      const ring = top.getBoundingClientRect();
+      const middle = { x: ring.left + ring.width / 2, y: ring.top + ring.height / 2 };
+      const rim = Math.hypot(rimPoint.x - middle.x, rimPoint.y - middle.y);
+      const bars = [...svg.querySelectorAll(".chart__radial-bar")].map((bar) => {
+        const b = bar.getBoundingClientRect();
+        return { left: b.left, right: b.right, top: b.top, bottom: b.bottom };
+      });
+      const box = svg.getBoundingClientRect();
+      const labels = [...svg.querySelectorAll<SVGTextElement>(".chart__radial-label")].map((t) => {
+        const b = t.getBBox();
+        const tm = t.getScreenCTM()!;
+        return {
+          text: t.textContent,
+          left: tm.a * b.x + tm.e,
+          right: tm.a * (b.x + b.width) + tm.e,
+          top: tm.d * b.y + tm.f,
+          bottom: tm.d * (b.y + b.height) + tm.f,
+        };
+      });
+      return {
+        centre,
+        middle,
+        rim,
+        bars,
+        labels,
+        box: { left: box.left, right: box.right, top: box.top, bottom: box.bottom },
+      };
+    });
+    expect(geometry.rim).toBeGreaterThan(40);
+    expect(Math.abs(geometry.middle.x - geometry.centre.x)).toBeLessThan(1);
+    for (const bar of geometry.bars) {
+      const out = { geometry: geometry.middle, bar };
+      expect(bar.left, JSON.stringify(out)).toBeGreaterThanOrEqual(
+        geometry.middle.x - geometry.rim - 1,
+      );
+      expect(bar.right, JSON.stringify(out)).toBeLessThanOrEqual(
+        geometry.middle.x + geometry.rim + 1,
+      );
+      expect(bar.top, JSON.stringify(out)).toBeGreaterThanOrEqual(
+        geometry.middle.y - geometry.rim - 1,
+      );
+      expect(bar.bottom, JSON.stringify(out)).toBeLessThanOrEqual(
+        geometry.middle.y + geometry.rim + 1,
+      );
+    }
+    expect(geometry.labels.length).toBeGreaterThanOrEqual(12);
+    for (const label of geometry.labels) {
+      expect(label.left, JSON.stringify(label)).toBeGreaterThanOrEqual(geometry.box.left - 0.5);
+      expect(label.right, JSON.stringify(label)).toBeLessThanOrEqual(geometry.box.right + 0.5);
+      expect(label.top, JSON.stringify(label)).toBeGreaterThanOrEqual(geometry.box.top - 0.5);
+      expect(label.bottom, JSON.stringify(label)).toBeLessThanOrEqual(geometry.box.bottom + 0.5);
+    }
+  },
+);
+
+const GAUGE_RINGS = ".chart__plot .chart__gauge-ring";
+
+/** A viewport point on ring `i`'s bare track, found along a ray from the centre at `degrees` clockwise from twelve. */
+const onTrack = (page: Page, i: number, degrees: number) =>
+  page.locator(".chart__plot svg").evaluate(
+    (svg, [index, deg]) => {
+      const tracks = [...svg.querySelectorAll(".chart__gauge-track")];
+      const track = tracks[index]!;
+      const box = tracks[0]!.getBoundingClientRect();
+      const cx = box.left + box.width / 2;
+      const cy = box.top + box.width / 2;
+      const a = (deg * Math.PI) / 180;
+      for (let r = 0; r < box.width / 2; r += 0.5) {
+        const x = cx + r * Math.sin(a);
+        const y = cy - r * Math.cos(a);
+        if (document.elementFromPoint(x, y) === track) return { x, y };
+      }
+      return null;
+    },
+    [i, degrees] as const,
+  );
+
+storyTest(
+  "components-charts-gauge-chart--ring",
+  "reads a ring from its bare track, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(GAUGE_RINGS)).toHaveCount(3);
+    // Reviews answered is three quarters round: its track is bare up to twelve.
+    const point = await onTrack(page, 2, 315);
+    expect(point).not.toBeNull();
+    await page.mouse.move(point!.x, point!.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout.locator(".chart-readout__title")).toHaveText("Reviews answered");
+    await expect(readout.locator(".chart-readout__label")).toHaveText(["Done", "Target", "Share"]);
+    await expect(readout.locator(".chart-readout__value")).toHaveText(["9", "12", "75%"]);
+    await page.mouse.click(point!.x, point!.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(500);
+    await expect(readout.locator(".chart-readout__title")).toHaveText("Reviews answered");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-gauge-chart--ring",
+  "steps through the rings from the keyboard, setting back the others",
+  async (page) => {
+    await expect(page.locator(GAUGE_RINGS)).toHaveCount(3);
+    const live = page.locator(".chart__live");
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    await expect(live).toHaveText("Orders packed. Done: 412, Target: 500, Share: 82.4%");
+    await expect(page.locator(`${GAUGE_RINGS}.chart__mark--active`)).toHaveCount(1);
+    await expect
+      .poll(() =>
+        page
+          .locator(GAUGE_RINGS)
+          .evaluateAll((rings) => rings.map((r) => getComputedStyle(r).fillOpacity)),
+      )
+      .toEqual(["1", "0.35", "0.35"]);
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Reviews answered. Done: 9, Target: 12, Share: 75%");
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".chart-readout")).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-gauge-chart--ring",
+  "hides a ring from the legend and leaves the others their colours",
+  async (page) => {
+    await expect(page.locator(GAUGE_RINGS)).toHaveCount(3);
+    await page.locator('.chart__legend-item[data-series="Orders packed"]').click();
+    await expect(page.locator(GAUGE_RINGS)).toHaveCount(2);
+    await expect
+      .poll(() =>
+        page
+          .locator(GAUGE_RINGS)
+          .evaluateAll((rings) =>
+            rings.map((r) => [r.getAttribute("unovis-series-key"), (r as SVGElement).style.fill]),
+          ),
+      )
+      .toEqual([
+        ["key:Tickets closed", "var(--color-chart-2)"],
+        ["key:Reviews answered", "var(--color-chart-3)"],
+      ]);
+  },
+);
+
+storyTest(
+  "components-charts-gauge-chart--gauge",
+  "keeps the arc inside the plot and its value inside the ring",
+  async (page) => {
+    await expect(page.locator(GAUGE_RINGS)).toHaveCount(1);
+    await page.waitForTimeout(1000);
+    const geometry = await page.locator(".chart__plot svg").evaluate((svg) => {
+      const rect = (el: Element) => {
+        const b = el.getBoundingClientRect();
+        return { left: b.left, right: b.right, top: b.top, bottom: b.bottom };
+      };
+      const track = svg.querySelector(".chart__gauge-track")!;
+      const texts = [...svg.querySelectorAll("text")].filter((t) => t.textContent);
+      return {
+        box: rect(svg),
+        track: rect(track),
+        texts: texts.map((t) => ({ text: t.textContent, ...rect(t) })),
+      };
+    });
+    const { box, track, texts } = geometry;
+    expect(track.left).toBeGreaterThanOrEqual(box.left - 0.5);
+    expect(track.right).toBeLessThanOrEqual(box.right + 0.5);
+    expect(track.top).toBeGreaterThanOrEqual(box.top - 0.5);
+    expect(track.bottom).toBeLessThanOrEqual(box.bottom + 0.5);
+    expect(texts.map((t) => t.text)).toEqual(["$186.4K", "Revenue"]);
+    // The text sits within the ring's hole, well clear of the track's band.
+    const cx = (track.left + track.right) / 2;
+    const r = (track.right - track.left) / 2;
+    for (const t of texts) {
+      expect(t.left, JSON.stringify(t)).toBeGreaterThan(cx - r * 0.75);
+      expect(t.right, JSON.stringify(t)).toBeLessThan(cx + r * 0.75);
+    }
+  },
+);
+
+const HISTOGRAM_BINS = ".chart__plot .chart__histogram-bin";
+
+/** Each bar segment's box in the viewport, with its group. */
+const histogramBars = (page: Page) =>
+  page.locator(".chart__plot .chart__histogram-bar").evaluateAll((paths) =>
+    paths.map((p) => {
+      const box = p.getBoundingClientRect();
+      const bin = p.closest(".chart__histogram-bin")!;
+      const bins = bin.parentElement!.querySelectorAll(":scope > .chart__histogram-bin");
+      return {
+        key: p.getAttribute("unovis-series-key"),
+        bin: [...bins].indexOf(bin),
+        left: box.left,
+        right: box.right,
+        top: box.top,
+        bottom: box.bottom,
+      };
+    }),
+  );
+
+storyTest(
+  "components-charts-histogram-chart--histogram",
+  "draws a bar per bin, each touching the next but for the 2px gap",
+  async (page) => {
+    await expect(page.locator(HISTOGRAM_BINS)).toHaveCount(22);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(0);
+    // Settled: the tallest bar has grown in.
+    await expect
+      .poll(async () => Math.max(...(await histogramBars(page)).map((b) => b.bottom - b.top)))
+      .toBeGreaterThan(100);
+    const bars = (await histogramBars(page)).filter((b) => b.bottom - b.top > 0.5);
+    const width = bars[0]!.right - bars[0]!.left;
+    for (let i = 1; i < bars.length; i++) {
+      if (bars[i]!.bin !== bars[i - 1]!.bin + 1) continue;
+      expect(bars[i]!.left - bars[i - 1]!.right).toBeCloseTo(2, 0);
+      expect(bars[i]!.right - bars[i]!.left).toBeCloseTo(width, 0);
+    }
+    // One floor for every bar.
+    for (const bar of bars) expect(bar.bottom).toBeCloseTo(bars[0]!.bottom, 0);
+  },
+);
+
+storyTest(
+  "components-charts-histogram-chart--inspect",
+  "stacks a bin's groups, reads the bin under the pointer, and keeps the bins when a group hides",
+  async (page) => {
+    await expect(page.locator(HISTOGRAM_BINS)).toHaveCount(22);
+    await expect
+      .poll(async () => Math.max(...(await histogramBars(page)).map((b) => b.bottom - b.top)))
+      .toBeGreaterThan(60);
+    const before = await histogramBars(page);
+    // $40–$50 holds both channels: Web at the foot, Shop on top, 2px apart.
+    const bin = before.filter((b) => b.bin === 4);
+    expect(bin.map((b) => b.key)).toEqual(["key:Web", "key:Shop"]);
+    expect(bin[0]!.top - bin[1]!.bottom).toBeCloseTo(2, 0);
+
+    // High in the bin's column, over its top: the bin still reads.
+    const anchor = (await page.locator(HISTOGRAM_BINS).nth(4).boundingBox())!;
+    await page.mouse.move(anchor.x + anchor.width / 2, anchor.y - 4);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("$40–$50");
+    await expect(readout).toContainText("31");
+    await expect(readout).toContainText("15");
+    await expect(page.locator(`${HISTOGRAM_BINS}.chart__mark--active`)).toHaveCount(1);
+    await page.mouse.move(0, 0);
+
+    await page.locator('.chart__legend-item[data-series="Web"]').click();
+    await expect(page.locator('.chart__legend-item[data-series="Web"]')).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    await expect
+      .poll(async () => (await histogramBars(page)).every((b) => b.key === "key:Shop"))
+      .toBe(true);
+    // The bins keep their edges: Shop's $40–$50 bar is where the bin was.
+    const after = (await histogramBars(page)).find((b) => b.bin === 4)!;
+    expect(after.left).toBeCloseTo(bin[0]!.left, 0);
+    expect(after.right).toBeCloseTo(bin[0]!.right, 0);
+    await expect(page.locator(".chart__table thead")).not.toContainText("Web");
+  },
+);
+
+storyTest(
+  "components-charts-histogram-chart--inspect",
+  "steps through the bins with each one's span and counts",
+  async (page) => {
+    await expect(page.locator(HISTOGRAM_BINS)).toHaveCount(22);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("$0–$10. Web: 11, Shop: 0");
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText("$10–$20. Web: 24, Shop: 2");
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("$210–$220. Web: 0, Shop: 1");
+  },
+);
+
+storyTest(
+  "components-charts-histogram-chart--density",
+  "reads the row nearest the pointer, with a dot on each curve, all lines over all fills",
+  async (page) => {
+    await expect(page.locator(".chart__plot .chart__histogram-line")).toHaveCount(2);
+    await expect(page.locator(".chart__plot .chart__histogram-area")).toHaveCount(2);
+    // Each fill under every line: the fills' layer comes first.
+    const layers = await page
+      .locator(".chart__plot .chart__histogram-areas, .chart__plot .chart__histogram-lines")
+      .evaluateAll((gs) => gs.map((g) => g.getAttribute("class")));
+    expect(layers).toEqual(["chart__histogram-areas", "chart__histogram-lines"]);
+    const box = (await plot(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Web");
+    await expect(readout).toContainText("Shop");
+    await expect(page.locator(".chart__plot .chart__histogram-hairline")).toHaveCount(1);
+    await expect(page.locator(".chart__plot .chart__histogram-dot")).toHaveCount(2);
+    // The hairline stands at the row the readout names.
+    const header = (await readout.locator(".chart-readout__title").textContent())!;
+    expect(header).toMatch(/^\$\d+$/);
+    await page.mouse.move(0, 0);
+    await expect(page.locator(".chart__plot .chart__histogram-marker")).toHaveCount(0);
+  },
+);
+
+storyTest(
+  "components-charts-histogram-chart--ecdf",
+  "climbs from 0 to 100% for every group, and steps through the bins' upper edges",
+  async (page) => {
+    await expect(page.locator(".chart__plot .chart__histogram-line")).toHaveCount(2);
+    const lines = await page
+      .locator(".chart__plot .chart__histogram-line")
+      .evaluateAll((paths) => paths.map((p) => p.getBoundingClientRect().toJSON() as DOMRect));
+    // 100%'s gridline: each line reaches it, and starts at 0's.
+    const tick = (label: string) =>
+      page
+        .locator('.chart__plot g[class*="-axis"] .tick')
+        .filter({ hasText: new RegExp(`^${label}$`) })
+        .locator("line")
+        .evaluate((line) => line.getBoundingClientRect().top);
+    const full = await tick("100%");
+    const none = await tick("0%");
+    for (const line of lines) {
+      expect(Math.abs(line.top - full)).toBeLessThanOrEqual(1.5);
+      expect(Math.abs(line.bottom - none)).toBeLessThanOrEqual(1.5);
+    }
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("$10. Web: 4.8%, Shop: 0.7%");
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("$220. Web: 100%, Shop: 100%");
+  },
+);
+
+const HEXAGONS = ".chart__plot .chart__hexagon";
+
+storyTest(
+  "components-charts-scatter-chart--hexbin",
+  "reads the hexagon under the pointer and rings it, the rest left as they are",
+  async (page) => {
+    const count = await page.locator(HEXAGONS).count();
+    expect(count).toBeGreaterThan(20);
+    await expect(page.locator(".chart__table tbody tr")).toHaveCount(count);
+    // The darkest hexagon: the most deliveries.
+    const darkest = await page
+      .locator(HEXAGONS)
+      .evaluateAll((paths) =>
+        paths.findIndex((p) => (p.getAttribute("fill") ?? "").includes("--color-chart-seq-7")),
+      );
+    expect(darkest).toBeGreaterThanOrEqual(0);
+    const box = (await page.locator(HEXAGONS).nth(darkest).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Distance (km)");
+    await expect(readout).toContainText("Deliveries");
+    const active = page.locator(`${HEXAGONS}.chart__mark--active`);
+    await expect(active).toHaveCount(1);
+    // Ringed in the text colour; every other hexagon keeps its surface gap.
+    const strokes = await page
+      .locator(HEXAGONS)
+      .evaluateAll((paths) =>
+        paths.map((p) => [p.classList.contains("chart__mark--active"), getComputedStyle(p).stroke]),
+      );
+    const others = new Set(strokes.filter(([on]) => !on).map(([, stroke]) => stroke));
+    expect(others.size).toBe(1);
+    const ring = strokes.find(([on]) => on)![1];
+    expect(others.has(ring)).toBe(false);
+    // Onto the axis, inside the plot but over no hexagon: nothing to read.
+    const plotBox = (await plot(page).boundingBox())!;
+    await page.mouse.move(plotBox.x + 4, plotBox.y + plotBox.height - 4);
+    await expect(readout).toBeHidden();
+    await expect(active).toHaveCount(0);
+  },
+);
+
+storyTest(
+  "components-charts-scatter-chart--hexbin",
+  "steps through the hexagons in the table's order, with each one's extent and count",
+  async (page) => {
+    await expect(page.locator(HEXAGONS).first()).toBeVisible();
+    const rows = await page
+      .locator(".chart__table tbody tr")
+      .evaluateAll((trs) => trs.map((tr) => [...tr.children].map((c) => c.textContent)));
+    const said = ([x, y, n]: (string | null)[]) =>
+      `Distance (km): ${x}, Time (minutes): ${y}. Deliveries: ${n}`;
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText(said(rows[0]!));
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText(said(rows[1]!));
+    await page.keyboard.press("End");
+    await expect(live).toHaveText(said(rows.at(-1)!));
+    // Every delivery is in one hexagon.
+    expect(rows.reduce((n, row) => n + Number(row[2]), 0)).toBe(1600);
+  },
+);
+
+storyTest(
+  "components-charts-scatter-chart--hexbin",
+  "keys the counts on the scale legend, from the fewest a hexagon holds to the most",
+  async (page) => {
+    await expect(page.locator(HEXAGONS).first()).toBeVisible();
+    await expect(page.locator(".chart__legend-item")).toHaveCount(0);
+    const scale = page.locator(".chart__scale");
+    await expect(scale.locator(".chart__scale-label")).toHaveText("Deliveries");
+    await expect(scale.locator(".chart__scale-step")).toHaveCount(7);
+    const counts = await page
+      .locator(".chart__table tbody tr td:last-child")
+      .evaluateAll((tds) => tds.map((td) => Number(td.textContent)));
+    await expect(scale.locator(".chart__scale-low")).toHaveText(`${Math.min(...counts)}`);
+    await expect(scale.locator(".chart__scale-high")).toHaveText(`${Math.max(...counts)}`);
+    // Parted by the surface's 2px.
+    const width = await page
+      .locator(HEXAGONS)
+      .first()
+      .evaluate((p) => getComputedStyle(p).strokeWidth);
+    expect(width).toBe("2px");
+  },
+);
+
+const SANKEY_LINKS = ".chart__plot .chart__sankey-link";
+
+/**
+ * Move the pointer to a point, then a pixel on, as a real pointer arrives.
+ * Unovis redraws a Sankey node as the pointer enters or leaves it (raising
+ * it, and its name, over its neighbours), and Firefox and WebKit drop the
+ * move that crossed the edge. The next move reads what is under it.
+ */
+async function settleOn(page: Page, x: number, y: number) {
+  await page.mouse.move(x, y - 1);
+  await page.mouse.move(x, y);
+}
+const SANKEY_NODES = ".chart__plot .chart__sankey-node";
+
+storyTest(
+  "components-charts-sankey-chart--sankey",
+  "reads a node's totals and a flow's value under the pointer, and pins a flow on a click",
+  async (page) => {
+    await expect(page.locator(SANKEY_LINKS)).toHaveCount(12);
+    await expect(page.locator(SANKEY_NODES)).toHaveCount(8);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(0);
+    // Home: 6,300 in from Search and Social, 6,300 out to Signed up and Left.
+    const home = page
+      .locator(SANKEY_NODES)
+      .filter({ hasText: "Home" })
+      .locator('rect[class*="-node"]:not([class*="selection"])');
+    const node = (await home.boundingBox())!;
+    await settleOn(page, node.x + node.width / 2, node.y + node.height / 2);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Home");
+    await expect(readout).toContainText("6,300In");
+    await expect(readout).toContainText("6,300Out");
+
+    // Email → Pricing, at the middle of its band.
+    const middle = await page
+      .locator(`${SANKEY_LINKS} .chart__sankey-anchor`)
+      .nth(4)
+      .evaluate((c) => {
+        const r = c.getBoundingClientRect();
+        return { x: r.x, y: r.y };
+      });
+    await settleOn(page, middle.x, middle.y);
+    await expect(readout).toContainText("Email → Pricing");
+    await expect(readout).toContainText("900Visits");
+    await page.mouse.click(middle.x, middle.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await expect(page.locator(`${SANKEY_LINKS}.chart__mark--active`)).toHaveCount(1);
+    const box = (await plot(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height + 60);
+    await expect(readout).toContainText("Email → Pricing");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-sankey-chart--sankey",
+  "steps through the flows in the table's order, setting back the others",
+  async (page) => {
+    await expect(page.locator(SANKEY_LINKS)).toHaveCount(12);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("Search → Home. Visits: 4,200");
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText("Search → Pricing. Visits: 1,800");
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Blog → Left. Visits: 1,700");
+    // The readout sits by the middle of the flow, in every engine.
+    const middle = await page
+      .locator(`${SANKEY_LINKS} .chart__sankey-anchor`)
+      .last()
+      .evaluate((c) => {
+        const circle = c as SVGCircleElement;
+        const at = new DOMPoint(circle.cx.baseVal.value, circle.cy.baseVal.value).matrixTransform(
+          circle.getScreenCTM()!,
+        );
+        return { x: at.x, y: at.y };
+      });
+    const readout = (await page.locator(".chart-readout").boundingBox())!;
+    const dx = Math.max(readout.x - middle.x, 0, middle.x - readout.x - readout.width);
+    const dy = Math.max(readout.y - middle.y, 0, middle.y - readout.y - readout.height);
+    expect(Math.hypot(dx, dy)).toBeLessThan(24);
+    const opacities = await page
+      .locator(`${SANKEY_LINKS} path[class*="-visible"]`)
+      .evaluateAll((paths) => paths.map((p) => getComputedStyle(p).fillOpacity));
+    expect(opacities.filter((o) => o === "0.6")).toHaveLength(1);
+    expect(opacities.at(-1)).toBe("0.6");
+    expect(opacities.filter((o) => o === "0.12")).toHaveLength(11);
+  },
+);
+
+storyTest(
+  "components-charts-sankey-chart--sankey",
+  "keeps every node's name inside the plot and clear of the others",
+  async (page) => {
+    await expect(page.locator(SANKEY_NODES)).toHaveCount(8);
+    const box = (await plot(page).boundingBox())!;
+    // Each name's box on screen, from its advance: Firefox's box for an SVG
+    // text takes in the font's whole em and side bearings, past the glyphs.
+    const names = await page.locator(".chart__plot .chart__sankey-label").evaluateAll((texts) =>
+      texts
+        .filter((t) => getComputedStyle(t).visibility !== "hidden" && t.textContent)
+        .map((t) => {
+          const text = t as SVGTextElement;
+          const bbox = text.getBBox();
+          const ctm = text.getScreenCTM()!;
+          const width = text.getComputedTextLength();
+          const anchor = text.getAttribute("text-anchor");
+          const x = anchor === "end" ? bbox.x + bbox.width - width : bbox.x;
+          const a = new DOMPoint(x, bbox.y).matrixTransform(ctm);
+          const b = new DOMPoint(x + width, bbox.y + bbox.height).matrixTransform(ctm);
+          return { text: text.textContent, left: a.x, right: b.x, top: a.y, bottom: b.y };
+        }),
+    );
+    expect(names.map((n) => n.text).sort()).toEqual([
+      "Blog",
+      "Email",
+      "Home",
+      "Left",
+      "Pricing",
+      "Search",
+      "Signed up",
+      "Social",
+    ]);
+    for (const n of names) {
+      expect(n.left, n.text!).toBeGreaterThanOrEqual(box.x - 1);
+      expect(n.right, n.text!).toBeLessThanOrEqual(box.x + box.width + 1);
+      for (const m of names) {
+        if (m === n) continue;
+        const apart =
+          n.right <= m.left || n.left >= m.right || n.bottom <= m.top || n.top >= m.bottom;
+        expect(apart, JSON.stringify({ n, m })).toBe(true);
+      }
+    }
+  },
+);
+
+const TREE_NODES = ".chart__plot .chart__tree-node";
+
+/**
+ * Each drawn name's box on screen, from its advance: Firefox's box for an SVG
+ * text takes in the font's whole em and side bearings, past the glyphs.
+ */
+const textBoxes = (page: Page, selector: string) =>
+  page.locator(selector).evaluateAll((texts) =>
+    texts
+      .filter((t) => t.textContent)
+      .map((t) => {
+        const text = t as SVGTextElement;
+        const bbox = text.getBBox();
+        const ctm = text.getScreenCTM()!;
+        const width = text.getComputedTextLength();
+        const anchor = text.getAttribute("text-anchor");
+        const x =
+          anchor === "end"
+            ? bbox.x + bbox.width - width
+            : anchor === "middle"
+              ? bbox.x + (bbox.width - width) / 2
+              : bbox.x;
+        const a = new DOMPoint(x, bbox.y).matrixTransform(ctm);
+        const b = new DOMPoint(x + width, bbox.y + bbox.height).matrixTransform(ctm);
+        return { text: text.textContent!, left: a.x, right: b.x, top: a.y, bottom: b.y };
+      }),
+  );
+
+/** A node's dot or box, found by its name. */
+const treeMark = (page: Page, name: string) =>
+  page
+    .locator(TREE_NODES)
+    .filter({ has: page.locator(".chart__tree-label", { hasText: new RegExp(`^${name}$`) }) })
+    .locator(".chart__tree-dot, .chart__tree-box");
+
+storyTest(
+  "components-charts-tree-chart--tree",
+  "reads a node's parent, level and pages under the pointer, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(TREE_NODES)).toHaveCount(17);
+    await expect(page.locator(".chart__plot .chart__tree-link")).toHaveCount(16);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(0);
+    const forms = (await treeMark(page, "Forms").boundingBox())!;
+    await settleOn(page, forms.x + forms.width / 2, forms.y + forms.height / 2);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Forms");
+    await expect(readout).toContainText("ComponentsParent");
+    await expect(readout).toContainText("3Level");
+    await expect(readout).toContainText("10Pages");
+    // Near a dot, not on it, still reads it.
+    const input = (await treeMark(page, "Input").boundingBox())!;
+    await settleOn(page, input.x + input.width / 2 + 8, input.y + input.height / 2 + 4);
+    await expect(readout).toContainText("Input");
+    await page.mouse.click(input.x + input.width / 2 + 8, input.y + input.height / 2 + 4);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await expect(page.locator(`${TREE_NODES}.chart__mark--active`)).toHaveCount(1);
+    const box = (await plot(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height + 60);
+    await expect(readout).toContainText("Input");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-tree-chart--tree",
+  "steps through the nodes depth first, picking out the path down to each",
+  async (page) => {
+    await expect(page.locator(TREE_NODES)).toHaveCount(17);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("UI Organized. Level: 1, Pages: 35");
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText("Foundations. Parent: UI Organized, Level: 2, Pages: 9");
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Tree chart. Parent: Charts, Level: 3, Pages: 3");
+    // The readout sits by the node's dot, in every engine.
+    const dot = await treeMark(page, "Tree chart").evaluate((c) => {
+      const circle = c as SVGCircleElement;
+      const at = new DOMPoint(0, 0).matrixTransform(circle.getScreenCTM()!);
+      return { x: at.x, y: at.y };
+    });
+    const readout = (await page.locator(".chart-readout").boundingBox())!;
+    const dx = Math.max(readout.x - dot.x, 0, dot.x - readout.x - readout.width);
+    const dy = Math.max(readout.y - dot.y, 0, dot.y - readout.y - readout.height);
+    expect(Math.hypot(dx, dy)).toBeLessThan(24);
+    // Its ancestors and the links down to it keep their colour.
+    const path = await page
+      .locator(`${TREE_NODES}.chart__tree-path .chart__tree-label`)
+      .allTextContents();
+    expect(path).toEqual(["UI Organized", "Charts"]);
+    await expect(page.locator(".chart__plot .chart__tree-link.chart__tree-path")).toHaveCount(2);
+    const opacities = await page
+      .locator(TREE_NODES)
+      .evaluateAll((nodes) => nodes.map((n) => getComputedStyle(n).opacity));
+    expect(opacities.filter((o) => o === "1")).toHaveLength(3);
+  },
+);
+
+storyTest(
+  "components-charts-tree-chart--tree",
+  "keeps every name inside the plot, clear of the others and of the dots",
+  async (page) => {
+    await expect(page.locator(TREE_NODES)).toHaveCount(17);
+    const box = (await plot(page).boundingBox())!;
+    const names = await textBoxes(page, ".chart__plot .chart__tree-label");
+    expect(names).toHaveLength(17);
+    const dots = await page
+      .locator(".chart__plot .chart__tree-dot")
+      .evaluateAll((circles) => circles.map((c) => c.getBoundingClientRect()));
+    for (const n of names) {
+      expect(n.left, n.text).toBeGreaterThanOrEqual(box.x - 1);
+      expect(n.right, n.text).toBeLessThanOrEqual(box.x + box.width + 1);
+      for (const m of names) {
+        if (m === n) continue;
+        const apart =
+          n.right <= m.left || n.left >= m.right || n.bottom <= m.top || n.top >= m.bottom;
+        expect(apart, JSON.stringify({ n, m })).toBe(true);
+      }
+      for (const d of dots) {
+        const apart =
+          n.right <= d.left || n.left >= d.right || n.bottom <= d.top || n.top >= d.bottom;
+        expect(apart, n.text).toBe(true);
+      }
+    }
+  },
+);
+
+storyTest(
+  "components-charts-tree-chart--org-chart",
+  "draws each team as a box holding its name, no two boxes overlapping, and reads who it reports to",
+  async (page) => {
+    await expect(page.locator(TREE_NODES)).toHaveCount(8);
+    await expect(page.locator(".chart__plot .chart__tree-dot")).toHaveCount(0);
+    const boxes = await page
+      .locator(TREE_NODES)
+      .evaluateAll((nodes) =>
+        nodes.map((n) => n.querySelector(".chart__tree-box")!.getBoundingClientRect()),
+      );
+    const names = await textBoxes(page, ".chart__plot .chart__tree-label");
+    expect(names).toHaveLength(8);
+    names.forEach((n, i) => {
+      const b = boxes[i]!;
+      expect(n.left, n.text).toBeGreaterThanOrEqual(b.left);
+      expect(n.right, n.text).toBeLessThanOrEqual(b.right);
+    });
+    for (const a of boxes) {
+      for (const b of boxes) {
+        if (a === b) continue;
+        const apart =
+          a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom;
+        expect(apart).toBe(true);
+      }
+    }
+    const web = (await treeMark(page, "Web").boundingBox())!;
+    await settleOn(page, web.x + web.width / 2, web.y + web.height / 2);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toContainText("EngineeringReports to");
+    await expect(readout).toContainText("5People");
+  },
+);
+
+const NETWORK_NODES = ".chart__plot .chart__network-node";
+const NETWORK_LINKS = ".chart__plot .chart__network-link";
+
+/** A node's dot, found by the name beside it. */
+const networkDot = (page: Page, name: string) =>
+  page
+    .locator(NETWORK_NODES)
+    .filter({ has: page.locator(".chart__network-label", { hasText: new RegExp(`^${name}$`) }) })
+    .locator(".chart__network-dot");
+
+storyTest(
+  "components-charts-network-chart--network",
+  "reads a node's team and link count under the pointer, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(NETWORK_NODES)).toHaveCount(14);
+    await expect(page.locator(NETWORK_LINKS)).toHaveCount(23);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(4);
+    const eli = (await networkDot(page, "Eli").boundingBox())!;
+    await settleOn(page, eli.x + eli.width / 2, eli.y + eli.height / 2);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Eli");
+    await expect(readout).toContainText("EngineeringTeam");
+    await expect(readout).toContainText("5Links");
+    // Eli and the five Eli reviewed with keep their colour, with the links between.
+    await expect(page.locator(`${NETWORK_NODES}.chart__network-near`)).toHaveCount(5);
+    await expect(page.locator(`${NETWORK_LINKS}.chart__network-near`)).toHaveCount(5);
+    await page.mouse.click(eli.x + eli.width / 2, eli.y + eli.height / 2);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    const box = (await plot(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height + 60);
+    await expect(readout).toContainText("Eli");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-network-chart--network",
+  "steps through the nodes in the table's order, picking out each one's neighbours",
+  async (page) => {
+    await expect(page.locator(NETWORK_NODES)).toHaveCount(14);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("Ada. Team: Design, Links: 5");
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText("Ben. Team: Design, Links: 4");
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Nia. Team: Research, Links: 3");
+    // The readout sits by the node's dot, in every engine. It can sit off a
+    // corner of the dot, where the tooltip's padding counts on both axes, so
+    // the box measured is the tooltip's own (the readout's parent).
+    const dot = await page
+      .locator(`${NETWORK_NODES}.chart__mark--active .chart__network-dot`)
+      .evaluate((c) => {
+        const at = new DOMPoint(0, 0).matrixTransform((c as SVGCircleElement).getScreenCTM()!);
+        return { x: at.x, y: at.y };
+      });
+    const readout = (await page.locator(".chart-readout").locator("..").boundingBox())!;
+    const dx = Math.max(readout.x - dot.x, 0, dot.x - readout.x - readout.width);
+    const dy = Math.max(readout.y - dot.y, 0, dot.y - readout.y - readout.height);
+    expect(Math.hypot(dx, dy)).toBeLessThan(24);
+    // Nia, Max, Ben and Hal keep their colour; the other ten step back.
+    const opacities = await page
+      .locator(NETWORK_NODES)
+      .evaluateAll((nodes) => nodes.map((n) => getComputedStyle(n).opacity));
+    expect(opacities.filter((o) => o === "1")).toHaveLength(4);
+    expect(opacities.filter((o) => o === "0.35")).toHaveLength(10);
+  },
+);
+
+storyTest(
+  "components-charts-network-chart--network",
+  "hides a team's people and their links from the legend, moving no one else",
+  async (page) => {
+    await expect(page.locator(NETWORK_NODES)).toHaveCount(14);
+    const ada = await networkDot(page, "Ada").boundingBox();
+    // Picking a legend entry sets every other team's people back.
+    await page.locator('.chart__legend-item[data-series="Engineering"]').hover();
+    await expect.poll(() => page.locator(`${NETWORK_NODES}.chart__mark--muted`).count()).toBe(8);
+    await page.locator('.chart__legend-item[data-series="Docs"]').click();
+    await expect(page.locator(NETWORK_NODES)).toHaveCount(12);
+    await expect(page.locator(NETWORK_LINKS)).toHaveCount(19);
+    await page.mouse.move(0, 0);
+    expect(await networkDot(page, "Ada").boundingBox()).toEqual(ada);
+  },
+);
+
+storyTest(
+  "components-charts-network-chart--network",
+  "keeps every name inside the plot, clear of the others and of the dots",
+  async (page) => {
+    await expect(page.locator(NETWORK_NODES)).toHaveCount(14);
+    const box = (await plot(page).boundingBox())!;
+    const names = await textBoxes(page, ".chart__plot .chart__network-label");
+    expect(names.length).toBeGreaterThanOrEqual(12);
+    const dots = await page
+      .locator(".chart__plot .chart__network-dot")
+      .evaluateAll((circles) => circles.map((c) => c.getBoundingClientRect()));
+    for (const n of names) {
+      expect(n.left, n.text).toBeGreaterThanOrEqual(box.x - 1);
+      expect(n.right, n.text).toBeLessThanOrEqual(box.x + box.width + 1);
+      for (const m of names) {
+        if (m === n) continue;
+        const apart =
+          n.right <= m.left || n.left >= m.right || n.bottom <= m.top || n.top >= m.bottom;
+        expect(apart, JSON.stringify({ n, m })).toBe(true);
+      }
+      for (const d of dots) {
+        const apart =
+          n.right <= d.left || n.left >= d.right || n.bottom <= d.top || n.top >= d.bottom;
+        expect(apart, n.text).toBe(true);
+      }
+    }
+  },
+);
+
+const CELLS = ".chart__plot .chart__cell";
+
+storyTest(
+  "components-charts-heatmap-chart--default",
+  "reads the cell under the pointer, rings it alone, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(CELLS)).toHaveCount(84);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(0);
+    // Friday, 8pm: the fifth row, the eleventh column.
+    const cell = page
+      .locator(CELLS)
+      .nth(4 * 12 + 10)
+      .locator(".chart__cell-fill");
+    const box = (await cell.boundingBox())!;
+    const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    await page.mouse.move(at.x, at.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Fri, 8pm");
+    await expect(readout).toContainText("340");
+    await expect(page.locator(`${CELLS}.chart__mark--active`)).toHaveCount(1);
+    const ring = await cell.evaluate((el) => getComputedStyle(el).strokeWidth);
+    expect(ring).toBe("2px");
+
+    await page.mouse.click(at.x, at.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    const plotBox = (await plot(page).boundingBox())!;
+    await page.mouse.move(plotBox.x + plotBox.width / 2, plotBox.y + plotBox.height + 60);
+    await expect(readout).toContainText("Fri, 8pm");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-heatmap-chart--default",
+  "steps through every cell, row by row, and keys its shades with a scale legend",
+  async (page) => {
+    await expect(page.locator(CELLS)).toHaveCount(84);
+    const scale = page.locator(".chart__scale");
+    await expect(scale.locator(".chart__scale-label")).toHaveText("Sessions");
+    await expect(scale.locator(".chart__scale-low")).toHaveText("47");
+    await expect(scale.locator(".chart__scale-high")).toHaveText("394");
+    await expect(scale.locator(".chart__scale-step")).toHaveCount(7);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("Mon, 12am. Sessions: 50");
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText("Mon, 2am. Sessions: 52");
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Sun, 10pm. Sessions: 128");
+  },
+);
+
+storyTest(
+  "components-charts-heatmap-chart--diverging",
+  "writes each value inside its cell, leaves a missing one empty, and keys 0 at the middle",
+  async (page) => {
+    await expect(page.locator(CELLS)).toHaveCount(30);
+    await expect(page.locator(".chart__plot .chart__cell-fill--empty")).toHaveCount(1);
+    // Every value but the missing one, each inside its own cell.
+    const labels = await page.locator(CELLS).evaluateAll((cells) =>
+      cells.flatMap((cell) => {
+        const text = cell.querySelector(".chart__cell-label");
+        if (!text) return [];
+        const r = cell.querySelector(".chart__cell-fill")!.getBoundingClientRect();
+        const t = text.getBoundingClientRect();
+        // Firefox's text box runs wide; its centre is still the text's.
+        const cx = t.x + t.width / 2;
+        const cy = t.y + t.height / 2;
+        return [
+          {
+            text: text.textContent,
+            inside:
+              Math.abs(cx - (r.x + r.width / 2)) < 1 &&
+              Math.abs(cy - (r.y + r.height / 2)) < 3 &&
+              (text as SVGTextElement).getComputedTextLength() < r.width,
+          },
+        ];
+      }),
+    );
+    expect(labels).toHaveLength(29);
+    expect(labels[0]!.text).toBe("+6%");
+    expect(labels.every((l) => l.inside)).toBe(true);
+    const scale = page.locator(".chart__scale--diverging");
+    await expect(scale.locator(".chart__scale-step")).toHaveCount(9);
+    await expect(scale.locator(".chart__scale-low")).toHaveText("-24%");
+    await expect(scale.locator(".chart__scale-middle")).toHaveText("0%");
+    await expect(scale.locator(".chart__scale-high")).toHaveText("+24%");
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("End");
+    await expect(page.locator(".chart__live")).toHaveText("Middle East and Africa, Dec. Change: –");
+  },
+);
+
+const SQUARES = ".chart__plot .chart__waffle-cell";
+
+storyTest(
+  "components-charts-waffle-chart--default",
+  "reads the part under the pointer, sets back the others, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(SQUARES)).toHaveCount(100);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(4);
+    // 47 Annual squares, then Monthly's 31: the 61st square is Monthly's.
+    const square = page.locator(SQUARES).nth(60).locator(".chart__cell-fill");
+    const box = (await square.boundingBox())!;
+    const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    await page.mouse.move(at.x, at.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Monthly, 30.8%");
+    await expect(readout).toContainText("3,150");
+    await expect(page.locator(`${SQUARES}.chart__mark--active`)).toHaveCount(31);
+    const opacity = (i: number) =>
+      page
+        .locator(SQUARES)
+        .nth(i)
+        .evaluate((el) => getComputedStyle(el).opacity);
+    expect(await opacity(0)).toBe("0.35");
+    expect(await opacity(60)).toBe("1");
+
+    await page.mouse.click(at.x, at.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    const plotBox = (await plot(page).boundingBox())!;
+    await page.mouse.move(plotBox.x + plotBox.width / 2, plotBox.y + plotBox.height + 60);
+    await expect(readout).toContainText("Monthly, 30.8%");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-waffle-chart--default",
+  "keeps its squares square and centred, steps through the parts, and sets back the rest for a legend entry",
+  async (page) => {
+    await expect(page.locator(SQUARES)).toHaveCount(100);
+    const boxes = await page
+      .locator(`${SQUARES} .chart__cell-fill`)
+      .evaluateAll((rects) => rects.map((r) => r.getBoundingClientRect().toJSON() as DOMRect));
+    for (const b of boxes) {
+      expect(b.width).toBeCloseTo(boxes[0]!.width, 1);
+      expect(b.height).toBeCloseTo(b.width, 1);
+    }
+    // Ten across: the 11th starts the second row, under the first.
+    expect(boxes[10]!.x).toBeCloseTo(boxes[0]!.x, 1);
+    expect(boxes[10]!.y).toBeGreaterThan(boxes[0]!.y);
+    const plotBox = (await plot(page).boundingBox())!;
+    const middle = (boxes[0]!.x + boxes[9]!.x + boxes[9]!.width) / 2;
+    expect(middle).toBeCloseTo(plotBox.x + plotBox.width / 2, 0);
+
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("Annual, 47.2%: 4,820");
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Team, 7.7%: 790");
+    await page.keyboard.press("Escape");
+
+    await page.locator(".chart__legend-item", { hasText: "Trial" }).hover();
+    await expect(page.locator(`${SQUARES}.chart__mark--muted`)).toHaveCount(86);
+    await page.mouse.move(0, 0);
+    await expect(page.locator(`${SQUARES}.chart__mark--muted`)).toHaveCount(0);
+  },
+);
+
+storyTest(
+  "components-charts-waffle-chart--share-of-total",
+  "fills the share of its total and leaves the rest unfilled, with no legend",
+  async (page) => {
+    await expect(page.locator(SQUARES)).toHaveCount(100);
+    await expect(page.locator(".chart__plot .chart__cell-fill--empty")).toHaveCount(25);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(0);
+    const readout = page.locator(".chart-readout");
+    const centre = async (i: number) => {
+      const box = (await page.locator(SQUARES).nth(i).locator(".chart__cell-fill").boundingBox())!;
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    };
+    const filled = await centre(10);
+    await page.mouse.move(filled.x, filled.y);
+    await expect(readout).toContainText("Renewed, 75%");
+    await expect(readout).toContainText("1,732");
+    // An unfilled square is no part: nothing to read.
+    const empty = await centre(99);
+    await page.mouse.move(empty.x, empty.y);
+    await expect(readout).toBeHidden();
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("End");
+    await expect(page.locator(".chart__live")).toHaveText("Renewed, 75%: 1,732");
+  },
+);
+
+const GANTT_BARS = ".chart__plot .chart__gantt-bar";
+
+storyTest(
+  "components-charts-gantt-chart--default",
+  "reads the task in the pointer's row, wherever along it, sets back the others, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(GANTT_BARS)).toHaveCount(7);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(0);
+    // The API task's row, well right of its bar, which ends on 10 April: half
+    // way to the Launch milestone on 11 May, the time axis' last day.
+    const bar = (await page.locator(GANTT_BARS).nth(2).locator("rect").boundingBox())!;
+    const launch = (await page.locator(GANTT_BARS).nth(6).locator("rect").boundingBox())!;
+    const plotBox = (await plot(page).boundingBox())!;
+    const end = bar.x + bar.width;
+    const at = { x: (end + launch.x + launch.width / 2) / 2, y: bar.y + bar.height / 2 };
+    expect(at.x - end).toBeGreaterThan(40);
+    await page.mouse.move(at.x, at.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("API");
+    await expect(readout).toContainText("Mar 16, 2026");
+    await expect(readout).toContainText("Apr 10, 2026");
+    await expect(readout).toContainText("25 days");
+    await expect(page.locator(`${GANTT_BARS}.chart__mark--active`)).toHaveCount(1);
+    const fade = (i: number) =>
+      page
+        .locator(GANTT_BARS)
+        .nth(i)
+        .locator("rect")
+        .evaluate((el) => getComputedStyle(el).fillOpacity);
+    expect(await fade(0)).toBe("0.35");
+    expect(await fade(2)).toBe("1");
+
+    await page.mouse.click(at.x, at.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await page.mouse.move(plotBox.x + plotBox.width / 2, plotBox.y + plotBox.height + 60);
+    await expect(readout).toContainText("API");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-gantt-chart--default",
+  "keeps its rows even and a milestone square, marks today, and steps through the tasks",
+  async (page) => {
+    await expect(page.locator(GANTT_BARS)).toHaveCount(7);
+    const boxes = await page
+      .locator(`${GANTT_BARS} rect`)
+      .evaluateAll((rects) => rects.map((r) => r.getBoundingClientRect().toJSON() as DOMRect));
+    // One row each, read down in the data's order, every bar as thick as the next.
+    const step = boxes[1]!.y - boxes[0]!.y;
+    expect(step).toBeGreaterThan(boxes[0]!.height);
+    for (let i = 1; i < boxes.length; i++) {
+      expect(boxes[i]!.y - boxes[i - 1]!.y).toBeCloseTo(step, 0);
+      expect(boxes[i]!.height).toBeCloseTo(boxes[0]!.height, 1);
+    }
+    expect(boxes[0]!.height).toBeLessThanOrEqual(24);
+    // Beta and Launch end as they start: squares, the last one whole at the plot's edge.
+    expect(boxes[4]!.width).toBeCloseTo(boxes[4]!.height, 1);
+    expect(boxes[6]!.width).toBeCloseTo(boxes[6]!.height, 1);
+    await expect(page.locator(".chart__plot text", { hasText: "Today" })).toHaveCount(1);
+    await expect(page.locator(".chart__plot text", { hasText: "Mar 2" })).toHaveCount(1);
+
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText(
+      "Discovery. Start: Mar 2, 2026, End: Mar 13, 2026, Duration: 11 days",
+    );
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText(
+      "Wireframes. Start: Mar 9, 2026, End: Mar 20, 2026, Duration: 11 days",
+    );
+    await page.keyboard.press("End");
+    await expect(live).toHaveText(
+      "Launch. Start: May 11, 2026, End: May 11, 2026, Duration: 0 days",
+    );
+  },
+);
+
+storyTest(
+  "components-charts-gantt-chart--grouped",
+  "colours each team, sets back the others for a legend entry, and hides a team's bars but not its rows",
+  async (page) => {
+    await expect(page.locator(GANTT_BARS)).toHaveCount(7);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(3);
+    await expect(page.locator(".chart__plot text", { hasText: "Code freeze" })).toHaveCount(1);
+    await page.locator(".chart__legend-item", { hasText: "Engineering" }).hover();
+    await expect(page.locator(`${GANTT_BARS}.chart__mark--muted`)).toHaveCount(4);
+    await page.mouse.move(0, 0);
+    await expect(page.locator(`${GANTT_BARS}.chart__mark--muted`)).toHaveCount(0);
+
+    const rowOf = (i: number) =>
+      page.locator(".chart__plot text", { hasText: ["Discovery", "Wireframes", "API"][i]! });
+    const before = (await rowOf(2).boundingBox())!.y;
+    await page.locator(".chart__legend-item", { hasText: "Design" }).click();
+    await expect(page.locator(`${GANTT_BARS}:visible`)).toHaveCount(5);
+    // Design's tasks keep their rows, so the API row has not moved.
+    expect((await rowOf(2).boundingBox())!.y).toBeCloseTo(before, 0);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    await expect(page.locator(".chart__live")).toHaveText(
+      "API. Team: Engineering, Start: Mar 16, 2026, End: Apr 10, 2026, Duration: 25 days",
+    );
+  },
+);
+
+const TREEMAP_TILES = ".chart__plot .chart__treemap-tile";
+
+/** Each tile's branch and box, in the plot's own coordinates. */
+const treemapTiles = (page: Page) =>
+  page.locator(TREEMAP_TILES).evaluateAll((rects) =>
+    rects.map((r) => {
+      const n = (name: string) => Number(r.getAttribute(name));
+      return {
+        branch: r.parentElement!.getAttribute("unovis-series-key"),
+        x: n("x"),
+        y: n("y"),
+        width: n("width"),
+        height: n("height"),
+      };
+    }),
+  );
+
+/**
+ * Each name and value drawn in a tile or a strip, its box from its advance (as
+ * the funnel's), beside the box of the rect it belongs to.
+ */
+const treemapTexts = (page: Page) =>
+  page
+    .locator(
+      ".chart__plot .chart__treemap-label, .chart__plot .chart__treemap-detail, .chart__plot .chart__treemap-header-label",
+    )
+    .evaluateAll((texts) =>
+      texts.map((t) => {
+        const text = t as SVGTextElement;
+        const x = Number(text.getAttribute("x"));
+        const y = Number(text.getAttribute("y"));
+        const size = parseFloat(getComputedStyle(text).fontSize);
+        const header = text.classList.contains("chart__treemap-header-label");
+        const rect = text.parentElement!.querySelector(
+          header ? ".chart__treemap-header" : ".chart__treemap-tile",
+        )!;
+        const n = (name: string) => Number(rect.getAttribute(name));
+        return {
+          text: text.textContent,
+          left: x,
+          right: x + text.getComputedTextLength(),
+          top: y - size / 2,
+          bottom: y + size / 2,
+          box: {
+            left: n("x"),
+            right: n("x") + n("width"),
+            top: n("y"),
+            bottom: n("y") + n("height"),
+          },
+        };
+      }),
+    );
+
+/** Every name and value lies whole inside its own tile or strip. */
+async function expectTreemapTextInside(page: Page) {
+  // Settled: the last text has faded in.
+  await expect
+    .poll(() =>
+      page
+        .locator(".chart__plot .chart__treemap-node text")
+        .last()
+        .evaluate((t) => getComputedStyle(t).opacity),
+    )
+    .toBe("1");
+  const texts = await treemapTexts(page);
+  expect(texts.length).toBeGreaterThan(0);
+  for (const t of texts) {
+    const inside =
+      t.left >= t.box.left &&
+      t.right <= t.box.right &&
+      t.top >= t.box.top &&
+      t.bottom <= t.box.bottom;
+    expect(inside, JSON.stringify(t)).toBe(true);
+  }
+}
+
+storyTest(
+  "components-charts-treemap-chart--treemap",
+  "reads the tile under the pointer with its path and both shares, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(TREEMAP_TILES)).toHaveCount(13);
+    // Data, Engineering's third team.
+    const data = page.locator(".chart__plot .chart__treemap-node", { hasText: "Data" });
+    const box = (await data.locator(".chart__treemap-tile").boundingBox())!;
+    const at = { x: box.x + box.width / 2, y: box.y + box.height - 12 };
+    await page.mouse.move(at.x, at.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Engineering / Data");
+    await expect(readout).toContainText("$210,000");
+    await expect(readout).toContainText("19.1%");
+    await expect(readout).toContainText("8.6%");
+
+    await page.mouse.click(at.x, at.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await expect(page.locator(".chart__plot .chart__treemap-node.chart__mark--active")).toHaveCount(
+      1,
+    );
+    const plotBox = (await plot(page).boundingBox())!;
+    await page.mouse.move(plotBox.x + plotBox.width / 2, plotBox.y + plotBox.height + 60);
+    await expect(readout).toContainText("Engineering / Data");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-treemap-chart--treemap",
+  "steps through every node in the table's order, a department picking out its teams",
+  async (page) => {
+    await expect(page.locator(TREEMAP_TILES)).toHaveCount(13);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("Engineering. Spend: $1,100,000, Share of total: 45%");
+    // Engineering's four tiles stay; every other tile steps back.
+    const opacities = await page
+      .locator(".chart__plot .chart__treemap-node:has(.chart__treemap-tile)")
+      .evaluateAll((nodes) =>
+        nodes.map((n) => [n.getAttribute("unovis-series-key"), getComputedStyle(n).opacity]),
+      );
+    for (const [branch, opacity] of opacities)
+      expect(opacity).toBe(branch === "key:Engineering" ? "1" : "0.35");
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText(
+      "Engineering / Platform. Spend: $420,000, Share of parent: 38.2%, Share of total: 17.2%",
+    );
+    await page.keyboard.press("End");
+    await expect(live).toHaveText(
+      "Operations / Legal. Spend: $60,000, Share of parent: 22.6%, Share of total: 2.5%",
+    );
+  },
+);
+
+storyTest(
+  "components-charts-treemap-chart--treemap",
+  "sizes each tile by its value, keeps a gap round it, and writes text only where it fits",
+  async (page) => {
+    await expect(page.locator(TREEMAP_TILES)).toHaveCount(13);
+    await expectTreemapTextInside(page);
+    const tiles = await treemapTiles(page);
+    // Platform (420,000) against Legal (60,000): 7 to 1, give or take the
+    // whole pixels and gaps.
+    const area = (t: (typeof tiles)[number]) => t.width * t.height;
+    const sorted = tiles.map(area).sort((a, b) => b - a);
+    expect(sorted[0]! / sorted.at(-1)!).toBeGreaterThan(6);
+    expect(sorted[0]! / sorted.at(-1)!).toBeLessThan(8.5);
+    for (const a of tiles) {
+      for (const b of tiles) {
+        if (a === b) continue;
+        const apart =
+          a.x + a.width <= b.x - 2 ||
+          b.x + b.width <= a.x - 2 ||
+          a.y + a.height <= b.y - 2 ||
+          b.y + b.height <= a.y - 2;
+        expect(apart, JSON.stringify({ a, b })).toBe(true);
+      }
+    }
+    // A legend entry under the pointer sets back every other department.
+    await page.locator('.chart__legend-item[data-series="Sales"]').hover();
+    const muted = await page
+      .locator(".chart__plot .chart__treemap-node.chart__mark--muted")
+      .evaluateAll((nodes) => [...new Set(nodes.map((n) => n.getAttribute("unovis-series-key")))]);
+    expect(muted.sort()).toEqual(["key:Engineering", "key:Marketing", "key:Operations"]);
+  },
+);
+
+storyTest(
+  "components-charts-treemap-chart--nested",
+  "puts each parent's strip above its tiles, and its name inside the strip",
+  async (page) => {
+    await expect(page.locator(TREEMAP_TILES)).toHaveCount(16);
+    await expectTreemapTextInside(page);
+    const headers = await page
+      .locator(".chart__plot .chart__treemap-header-label")
+      .allTextContents();
+    expect(headers).toEqual(
+      expect.arrayContaining(["Americas", "United States", "Europe", "Germany", "Asia Pacific"]),
+    );
+    // Germany's strip sits above Berlin's and Munich's tiles.
+    const strip = (await page
+      .locator(".chart__plot .chart__treemap-node", {
+        has: page.locator("text", { hasText: /^Germany$/ }),
+      })
+      .locator(".chart__treemap-header")
+      .boundingBox())!;
+    for (const city of ["Berlin", "Munich"]) {
+      const tile = (await page
+        .locator(".chart__plot .chart__treemap-node", {
+          has: page.locator("text", { hasText: new RegExp(`^${city}$`) }),
+        })
+        .locator(".chart__treemap-tile")
+        .boundingBox())!;
+      expect(tile.y).toBeGreaterThanOrEqual(strip.y + strip.height - 0.5);
+      expect(tile.x).toBeGreaterThanOrEqual(strip.x - 0.5);
+      expect(tile.x + tile.width).toBeLessThanOrEqual(strip.x + strip.width + 0.5);
+    }
+  },
+);
+
+const SUNBURST_ARCS = ".chart__plot .chart__sunburst-arc";
+
+interface SunburstDatum {
+  x0: number;
+  x1: number;
+  data: { mark: { key: string } };
+}
+
+/**
+ * A point inside a node's arc, in the page's coordinates: on the line from
+ * the centre through the middle of its sweep, halfway across its ring.
+ */
+const arcPoint = (page: Page, name: string) =>
+  page.locator(".chart__plot .chart__sunburst-node").evaluateAll((nodes, key) => {
+    const datum = (n: Element) => (n as unknown as { __data__: SunburstDatum }).__data__;
+    const node = nodes.find((n) => datum(n).data.mark.key === key)!;
+    const path = node.querySelector<SVGPathElement>(".chart__sunburst-arc")!;
+    const angle = (datum(node).x0 + datum(node).x1) / 2;
+    const along = (r: number) => new DOMPoint(r * Math.sin(angle), -r * Math.cos(angle));
+    const inside: number[] = [];
+    for (let r = 0; r < 1000; r += 1) if (path.isPointInFill(along(r))) inside.push(r);
+    const point = along((inside[0]! + inside.at(-1)!) / 2).matrixTransform(path.getScreenCTM()!);
+    return { x: point.x, y: point.y };
+  }, name);
+
+storyTest(
+  "components-charts-sunburst-chart--sunburst",
+  "reads the arc under the pointer with its path and both shares, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(SUNBURST_ARCS)).toHaveCount(24);
+    const at = await arcPoint(page, "Tokyo");
+    await page.mouse.move(at.x, at.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Asia Pacific / Japan / Tokyo");
+    await expect(readout).toContainText("$180,000");
+    await expect(readout).toContainText("75%");
+    await expect(readout).toContainText("7.8%");
+
+    await page.mouse.click(at.x, at.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await expect(
+      page.locator(".chart__plot .chart__sunburst-node.chart__mark--active"),
+    ).toHaveCount(1);
+    const plotBox = (await plot(page).boundingBox())!;
+    await page.mouse.move(plotBox.x + plotBox.width / 2, plotBox.y + plotBox.height + 60);
+    await expect(readout).toContainText("Asia Pacific / Japan / Tokyo");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-sunburst-chart--sunburst",
+  "steps through every node in the table's order, a region picking out its rings",
+  async (page) => {
+    await expect(page.locator(SUNBURST_ARCS)).toHaveCount(24);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("Americas. Revenue: $1,110,000, Share of total: 48.3%");
+    // Every arc in the Americas stays; every other arc steps back.
+    const opacities = await page
+      .locator(".chart__plot .chart__sunburst-node")
+      .evaluateAll((nodes) =>
+        nodes.map((n) => [n.getAttribute("unovis-series-key"), getComputedStyle(n).opacity]),
+      );
+    for (const [branch, opacity] of opacities)
+      expect(opacity).toBe(branch === "key:Americas" ? "1" : "0.35");
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText(
+      "Americas / United States. Revenue: $830,000, Share of parent: 74.8%, Share of total: 36.1%",
+    );
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText(
+      "Americas / United States / New York. Revenue: $380,000, Share of parent: 45.8%, Share of total: 16.5%",
+    );
+    await page.keyboard.press("End");
+    await expect(live).toHaveText(
+      "Asia Pacific / Singapore. Revenue: $70,000, Share of parent: 15.2%, Share of total: 3%",
+    );
+  },
+);
+
+storyTest(
+  "components-charts-sunburst-chart--sunburst",
+  "sits centred in its plot, and writes a name only where it fits whole, upright",
+  async (page) => {
+    await expect(page.locator(SUNBURST_ARCS)).toHaveCount(24);
+    // Settled: the last name has faded in.
+    await expect
+      .poll(() =>
+        page
+          .locator(".chart__plot .chart__sunburst-label")
+          .last()
+          .evaluate((t) => getComputedStyle(t).opacity),
+      )
+      .toBe("1");
+    // Centred in the plot: the innermost ring, the regions, goes once round,
+    // so its box is the circle's. Every ring stays inside the plot's height.
+    const plotBox = (await plot(page).boundingBox())!;
+    const box = (depth?: number) =>
+      page.locator(SUNBURST_ARCS).evaluateAll((paths, only) => {
+        const rects = paths
+          .filter(
+            (p) =>
+              only === undefined ||
+              (p.parentElement as unknown as { __data__: { depth: number } }).__data__.depth ===
+                only,
+          )
+          .map((p) => p.getBoundingClientRect());
+        const left = Math.min(...rects.map((r) => r.left));
+        const right = Math.max(...rects.map((r) => r.right));
+        const top = Math.min(...rects.map((r) => r.top));
+        const bottom = Math.max(...rects.map((r) => r.bottom));
+        return {
+          x: (left + right) / 2,
+          y: (top + bottom) / 2,
+          width: right - left,
+          height: bottom - top,
+        };
+      }, depth);
+    const regions = await box(1);
+    expect(Math.abs(regions.x - (plotBox.x + plotBox.width / 2))).toBeLessThan(1.5);
+    expect(Math.abs(regions.y - (plotBox.y + plotBox.height / 2))).toBeLessThan(1.5);
+    const all = await box();
+    expect(all.height).toBeLessThanOrEqual(plotBox.height + 1);
+    expect(all.width).toBeLessThanOrEqual(plotBox.height + 1);
+    // Each name's box, from its advance and its size, turned with it, lies
+    // inside its own arc; and none reads upside down.
+    const labels = await page.locator(".chart__plot .chart__sunburst-label").evaluateAll((texts) =>
+      texts.map((t) => {
+        const text = t as SVGTextElement;
+        const path = text.parentElement!.querySelector<SVGPathElement>(".chart__sunburst-arc")!;
+        const half = text.getComputedTextLength() / 2;
+        const size = parseFloat(getComputedStyle(text).fontSize) / 2;
+        const toPath = path.getCTM()!.inverse().multiply(text.getCTM()!);
+        const corners = [
+          [-half, -size],
+          [half, -size],
+          [-half, size],
+          [half, size],
+        ].map(([x, y]) => path.isPointInFill(new DOMPoint(x, y).matrixTransform(toPath)));
+        const turn = Number(/rotate\((-?[\d.]+)\)/.exec(text.getAttribute("transform")!)![1]);
+        return { text: text.textContent, inside: corners.every(Boolean), turn };
+      }),
+    );
+    expect(labels.map((l) => l.text)).toEqual(
+      expect.arrayContaining(["Americas", "Europe", "Asia Pacific", "United States"]),
+    );
+    for (const l of labels) {
+      expect(l.inside, JSON.stringify(l)).toBe(true);
+      expect(Math.abs(l.turn), JSON.stringify(l)).toBeLessThanOrEqual(90);
+    }
+    // A legend entry under the pointer sets back every other region.
+    await page.locator('.chart__legend-item[data-series="Europe"]').hover();
+    const muted = await page
+      .locator(".chart__plot .chart__sunburst-node.chart__mark--muted")
+      .evaluateAll((nodes) => [...new Set(nodes.map((n) => n.getAttribute("unovis-series-key")))]);
+    expect(muted.sort()).toEqual(["key:Americas", "key:Asia Pacific"]);
+  },
+);
+
+const MARIMEKKO_CELLS = ".chart__plot .chart__marimekko-cell";
+
+/** Each cell's series, its column's key and its box, in the plot's own coordinates. */
+const marimekkoCells = (page: Page) =>
+  page.locator(MARIMEKKO_CELLS).evaluateAll((rects) =>
+    rects.map((r) => {
+      const n = (name: string) => Number(r.getAttribute(name));
+      const group = r.parentElement as Element & { __data__: { key: string } };
+      return {
+        key: group.__data__.key,
+        series: group.getAttribute("unovis-series-key"),
+        x: n("x"),
+        y: n("y"),
+        width: n("width"),
+        height: n("height"),
+      };
+    }),
+  );
+
+storyTest(
+  "components-charts-marimekko-chart--marimekko",
+  "reads the cell under the pointer with its value and both shares, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(MARIMEKKO_CELLS)).toHaveCount(19);
+    // Retail's seed pods.
+    const cell = page.locator(".chart__plot .chart__marimekko-segment").nth(5);
+    const box = (await cell.locator(".chart__marimekko-cell").boundingBox())!;
+    const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    await page.mouse.move(at.x, at.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Retail");
+    await expect(readout).toContainText("Seed pods");
+    await expect(readout).toContainText("$80,000");
+    await expect(readout).toContainText("16%");
+    await expect(readout).toContainText("4.1%");
+
+    await page.mouse.click(at.x, at.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await expect(
+      page.locator(".chart__plot .chart__marimekko-segment.chart__mark--active"),
+    ).toHaveCount(1);
+    const plotBox = (await plot(page).boundingBox())!;
+    await page.mouse.move(plotBox.x + plotBox.width / 2, plotBox.y + plotBox.height + 60);
+    await expect(readout).toContainText("$80,000");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-marimekko-chart--marimekko",
+  "steps through every cell drawn, column by column, the rest stepping back",
+  async (page) => {
+    await expect(page.locator(MARIMEKKO_CELLS)).toHaveCount(19);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText(
+      "Online. Gardens: $420,000, Share of column: 50%, Share of total: 21.4%",
+    );
+    const opacities = await page
+      .locator(".chart__plot .chart__marimekko-segment")
+      .evaluateAll((groups) => groups.map((g) => getComputedStyle(g).opacity));
+    expect(opacities[0]).toBe("1");
+    expect(opacities.slice(1).every((o) => o === "0.35")).toBe(true);
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText(
+      "Online. Seed pods: $260,000, Share of column: 31%, Share of total: 13.3%",
+    );
+    await page.keyboard.press("End");
+    await expect(live).toHaveText(
+      "Partners. Accessories: $20,000, Share of column: 20%, Share of total: 1%",
+    );
+  },
+);
+
+storyTest(
+  "components-charts-marimekko-chart--marimekko",
+  "sizes each column by its total and each cell by its share, with a gap round it",
+  async (page) => {
+    await expect(page.locator(MARIMEKKO_CELLS)).toHaveCount(19);
+    // Settled: the last share has faded in.
+    await expect
+      .poll(() =>
+        page
+          .locator(".chart__plot .chart__marimekko-label")
+          .last()
+          .evaluate((t) => getComputedStyle(t).opacity),
+      )
+      .toBe("1");
+    const cells = await marimekkoCells(page);
+    const width = (key: string) => cells.find((c) => c.key === key)!.width + 2;
+    // Online's 840,000 against Partners' 100,000.
+    expect(width("0:gardens") / width("4:gardens")).toBeGreaterThan(8);
+    expect(width("0:gardens") / width("4:gardens")).toBeLessThan(8.8);
+    // Each column fills the plot's height: its cells' heights, with their
+    // gaps, add up to the same in every column.
+    const heights = [0, 1, 2, 3, 4].map((col) =>
+      cells.filter((c) => c.key.startsWith(`${col}:`)).reduce((sum, c) => sum + c.height + 2, 0),
+    );
+    for (const h of heights) expect(h).toBeCloseTo(heights[0]!, 0);
+    for (const a of cells) {
+      for (const b of cells) {
+        if (a === b) continue;
+        const apart =
+          a.x + a.width <= b.x - 2 + 0.01 ||
+          b.x + b.width <= a.x - 2 + 0.01 ||
+          a.y + a.height <= b.y - 2 + 0.01 ||
+          b.y + b.height <= a.y - 2 + 0.01;
+        expect(apart, JSON.stringify({ a, b })).toBe(true);
+      }
+    }
+    // Each share lies whole inside its own cell.
+    const labels = await page.locator(".chart__plot .chart__marimekko-label").evaluateAll((texts) =>
+      texts.map((t) => {
+        const text = t as SVGTextElement;
+        const rect = text.parentElement!.querySelector(".chart__marimekko-cell")!;
+        const n = (name: string) => Number(rect.getAttribute(name));
+        const x = Number(text.getAttribute("x"));
+        const y = Number(text.getAttribute("y"));
+        const half = text.getComputedTextLength() / 2;
+        const size = parseFloat(getComputedStyle(text).fontSize) / 2;
+        return {
+          text: text.textContent,
+          inside:
+            x - half >= n("x") &&
+            x + half <= n("x") + n("width") &&
+            y - size >= n("y") &&
+            y + size <= n("y") + n("height"),
+        };
+      }),
+    );
+    expect(labels.map((l) => l.text)).toEqual(expect.arrayContaining(["50%", "62%"]));
+    for (const l of labels) expect(l.inside, JSON.stringify(l)).toBe(true);
+    // A legend entry under the pointer sets back every other line.
+    await page.locator('.chart__legend-item[data-series="pods"]').hover();
+    const muted = await page
+      .locator(".chart__plot .chart__marimekko-segment.chart__mark--muted")
+      .evaluateAll((groups) => [
+        ...new Set(groups.map((g) => g.getAttribute("unovis-series-key"))),
+      ]);
+    expect(muted.sort()).toEqual(["key:accessories", "key:gardens", "key:lighting"]);
   },
 );

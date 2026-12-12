@@ -170,6 +170,253 @@ const FUNNEL = {
   ],
 };
 
+/** Four days of a share's price: a candle per day, rises hollow and falls filled. */
+const CANDLESTICK = {
+  label: "Share price in June",
+  checks: [
+    FOCUS,
+    { name: "its legend keys rises and falls", selector: ".chart__legend-item", count: 2 },
+    { name: "its table has a row per day", selector: ".chart__table tbody tr", count: 4 },
+    { name: "it drew a candle per day", selector: ".chart__plot .chart__candle", count: 4 },
+    {
+      name: "and a wick through each",
+      selector: ".chart__plot .chart__candle-wick",
+      count: 4,
+    },
+  ],
+};
+
+/** Waits by day as box plots: a box and a median per day, and a dot for the one wait past the whiskers. */
+const DISTRIBUTION = {
+  label: "Waits by day",
+  checks: [
+    FOCUS,
+    { name: "its one colour needs no legend", selector: ".chart__legend-item", count: 0 },
+    { name: "its table has a row per day", selector: ".chart__table tbody tr", count: 2 },
+    { name: "it drew a box per day", selector: ".chart__plot .chart__distribution-box", count: 2 },
+    {
+      name: "with a median across each",
+      selector: ".chart__plot .chart__distribution-median",
+      count: 2,
+    },
+    {
+      name: "and a dot for the one wait past the whiskers",
+      selector: ".chart__plot .chart__distribution-outlier",
+      count: 1,
+    },
+  ],
+};
+
+/** Three countries' visits on the world: every country drawn, keyed by the scale. */
+const MAP = {
+  label: "Visits by country",
+  checks: [
+    FOCUS,
+    { name: "it drew every country", selector: ".chart__plot .chart__map-area", count: 177 },
+    { name: "its scale legend has every step", selector: ".chart__scale-step", count: 7 },
+    { name: "its table has a row per country", selector: ".chart__table tbody tr", count: 3 },
+  ],
+};
+
+/** Two releases scored on five measures: a polygon per release over a spoke per measure. */
+const RADAR = {
+  label: "Release scores",
+  checks: [
+    FOCUS,
+    { name: "its legend lists its series", selector: ".chart__legend-item", count: 2 },
+    { name: "its table has a row per spoke", selector: ".chart__table tbody tr", count: 5 },
+    { name: "it drew a spoke per row", selector: ".chart__plot .chart__radar-spoke", count: 5 },
+    { name: "and a polygon per series", selector: ".chart__plot .chart__radar-area", count: 2 },
+  ],
+};
+
+/** Orders in each part of the day, on the web and in the app: a bar per channel in a wedge per part. */
+const RADIAL = {
+  label: "Orders through the day",
+  checks: [
+    FOCUS,
+    { name: "its legend lists its series", selector: ".chart__legend-item", count: 2 },
+    { name: "its table has a row per part", selector: ".chart__table tbody tr", count: 4 },
+    { name: "it drew a wedge per row", selector: ".chart__plot .chart__radial-sector", count: 4 },
+    { name: "and a bar per series in each", selector: ".chart__plot .chart__radial-bar", count: 8 },
+  ],
+};
+
+/** Three goals, each a ring against its own target, over a track. */
+const GAUGE = {
+  label: "Today's goals",
+  checks: [
+    FOCUS,
+    { name: "its legend lists its rings", selector: ".chart__legend-item", count: 3 },
+    { name: "its table has a row per ring", selector: ".chart__table tbody tr", count: 3 },
+    { name: "it drew a ring per row", selector: ".chart__plot .chart__gauge-ring", count: 3 },
+    { name: "each over its track", selector: ".chart__plot .chart__gauge-track", count: 3 },
+  ],
+};
+
+/** June's orders by what each came to: a bin per $10, the two channels stacked in each. */
+const HISTOGRAM = {
+  label: "Order values in June",
+  checks: [
+    FOCUS,
+    { name: "its legend names both channels", selector: ".chart__legend-item", count: 2 },
+    { name: "its table has a row per bin", selector: ".chart__table tbody tr", count: 4 },
+    { name: "it drew a group per bin", selector: ".chart__plot .chart__histogram-bin", count: 4 },
+    {
+      name: "and a bar for each channel with orders in a bin",
+      selector: ".chart__plot .chart__histogram-bar",
+      count: 6,
+    },
+  ],
+};
+
+/** June's visits to the pricing page: a bar per node and a band per flow. */
+const SANKEY = {
+  label: "Pricing page visits in June",
+  checks: [
+    FOCUS,
+    {
+      name: "its nodes are named on the plot, not in a legend",
+      selector: ".chart__legend-item",
+      count: 0,
+    },
+    { name: "its table has a row per flow", selector: ".chart__table tbody tr", count: 4 },
+    { name: "it drew a bar per node", selector: ".chart__plot .chart__sankey-node", count: 5 },
+    { name: "a band per flow", selector: ".chart__plot .chart__sankey-link", count: 4 },
+    { name: "and named each node", selector: ".chart__plot .chart__sankey-label", count: 5 },
+  ],
+};
+
+/** A studio's teams: a dot per team, joined to the one it reports to. */
+const TREE = {
+  label: "Teams by who they report to",
+  checks: [
+    FOCUS,
+    { name: "its one series takes no legend", selector: ".chart__legend-item", count: 0 },
+    { name: "its table has a row per team", selector: ".chart__table tbody tr", count: 5 },
+    { name: "it drew a dot per team", selector: ".chart__plot .chart__tree-dot", count: 5 },
+    {
+      name: "a link per team that reports to one",
+      selector: ".chart__plot .chart__tree-link",
+      count: 4,
+    },
+    {
+      name: "and named each team",
+      selector: ".chart__plot .chart__tree-label:not(:empty)",
+      count: 5,
+    },
+  ],
+};
+
+/** A support team's handoffs: a dot per person, coloured by shift, and a line per handoff. */
+const NETWORK = {
+  label: "Ticket handoffs in June",
+  checks: [
+    FOCUS,
+    { name: "its legend has an entry per shift", selector: ".chart__legend-item", count: 2 },
+    { name: "its table has a row per person", selector: ".chart__table tbody tr", count: 4 },
+    { name: "it drew a dot per person", selector: ".chart__plot .chart__network-dot", count: 4 },
+    { name: "a line per handoff", selector: ".chart__plot .chart__network-link", count: 3 },
+    {
+      name: "and named each person",
+      selector: ".chart__plot .chart__network-label:not(:empty)",
+      count: 4,
+    },
+  ],
+};
+
+/** Visits by day and time of day: a cell per pair, Tuesday evening's missing, shaded on a scale. */
+const HEATMAP = {
+  label: "Visits by day",
+  checks: [
+    FOCUS,
+    { name: "it keys its shades on a scale", selector: ".chart__scale", count: 1 },
+    { name: "so it needs no series legend", selector: ".chart__legend-item", count: 0 },
+    { name: "its table has a row per day", selector: ".chart__table tbody tr", count: 2 },
+    { name: "it drew a cell per day and time", selector: ".chart__plot .chart__cell", count: 4 },
+    {
+      name: "and the missing one as an empty outline",
+      selector: ".chart__plot .chart__cell-fill--empty",
+      count: 1,
+    },
+  ],
+};
+
+/** Members by plan: a hundred squares shared among the plans, a legend entry each. */
+const WAFFLE = {
+  label: "Members by plan",
+  checks: [
+    FOCUS,
+    { name: "its legend lists its plans", selector: ".chart__legend-item", count: 3 },
+    { name: "its table has a row per plan", selector: ".chart__table tbody tr", count: 3 },
+    { name: "it drew a hundred squares", selector: ".chart__plot .chart__waffle-cell", count: 100 },
+  ],
+};
+
+/** A release plan: a bar per task, in its team's colour, a legend entry per team. */
+const GANTT = {
+  label: "Release plan",
+  checks: [
+    FOCUS,
+    { name: "its legend lists its teams", selector: ".chart__legend-item", count: 2 },
+    { name: "its table has a row per task", selector: ".chart__table tbody tr", count: 3 },
+    { name: "it drew a bar per task", selector: ".chart__plot .chart__gantt-bar", count: 3 },
+  ],
+};
+
+/** June's spend by team: a tile per team, in its department's colour. */
+const TREEMAP = {
+  label: "Spend by team in June",
+  checks: [
+    FOCUS,
+    { name: "its legend lists the departments", selector: ".chart__legend-item", count: 2 },
+    {
+      name: "its table has a row per department and team",
+      selector: ".chart__table tbody tr",
+      count: 5,
+    },
+    { name: "it drew a tile per team", selector: ".chart__plot .chart__treemap-tile", count: 3 },
+  ],
+};
+
+/** The same spend as rings: an arc per department and per team. */
+const SUNBURST = {
+  label: "Spend by team in July",
+  checks: [
+    FOCUS,
+    { name: "its legend lists the departments", selector: ".chart__legend-item", count: 2 },
+    {
+      name: "its table has a row per department and team",
+      selector: ".chart__table tbody tr",
+      count: 5,
+    },
+    {
+      name: "it drew an arc per department and team",
+      selector: ".chart__plot .chart__sunburst-arc",
+      count: 5,
+    },
+  ],
+};
+
+/** Costs and refunds as a marimekko: a column per month, a cell per series in each. */
+const MARIMEKKO = {
+  label: "Costs and refunds by month",
+  checks: [
+    FOCUS,
+    { name: "its legend lists both series", selector: ".chart__legend-item", count: 2 },
+    {
+      name: "its table has a row per month and series",
+      selector: ".chart__table tbody tr",
+      count: 12,
+    },
+    {
+      name: "it drew a cell per month and series",
+      selector: ".chart__plot .chart__marimekko-cell",
+      count: 12,
+    },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -181,7 +428,33 @@ const SPARKLINE = {
 export const EXPECT = {
   core: { figures: [LINE, BAR, DONUT], images: [SPARKLINE] },
   all: {
-    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL],
+    figures: [
+      LINE,
+      AREA,
+      BAR,
+      DONUT,
+      SCATTER,
+      DOT,
+      COMPOSED,
+      WATERFALL,
+      FUNNEL,
+      CANDLESTICK,
+      DISTRIBUTION,
+      MAP,
+      RADAR,
+      RADIAL,
+      GAUGE,
+      HISTOGRAM,
+      SANKEY,
+      TREE,
+      NETWORK,
+      HEATMAP,
+      WAFFLE,
+      GANTT,
+      TREEMAP,
+      SUNBURST,
+      MARIMEKKO,
+    ],
     images: [SPARKLINE],
   },
 };

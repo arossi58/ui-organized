@@ -2,26 +2,42 @@ import { Button, Card, PageHeader, useToastManager } from "@ui-organized/react";
 import {
   AreaChart,
   BarChart,
+  CandlestickChart,
   DonutChart,
   DotChart,
   LineChart,
+  RadialChart,
+  NetworkChart,
+  WaffleChart,
+  MarimekkoChart,
+  SunburstChart,
+  TreemapChart,
   WaterfallChart,
 } from "@ui-organized/react-charts";
 import { ME } from "../data";
 import { useAppIcon } from "../icons";
 import {
   BEST_SELLER_RATINGS,
+  BOUGHT_TOGETHER,
+  BUNDLE_PRODUCTS,
   CHANNEL_MIX,
   CHANNEL_SERIES,
+  COMPOST_PRICE,
   COSTS,
   COST_SERIES,
+  DELIVERY_MIX,
   FORECAST,
   LINES_YEAR_ON_YEAR,
   LINE_SERIES,
+  NOVEMBER_BY_PRODUCT,
+  NOVEMBER_CHANNEL_LINES,
+  NOVEMBER_COSTS,
   NOVEMBER_PROFIT,
   QUARTER_CHANNELS,
   QUARTER_TOTAL,
   RATING_SERIES,
+  SEASON,
+  SEASON_SERIES,
   TOP_PRODUCTS,
 } from "./ReportsPage.data";
 import styles from "./ReportsPage.module.css";
@@ -154,6 +170,21 @@ export function ReportsPage() {
           />
         </Card>
 
+        <Card padding="lg" className={styles.compost}>
+          <CandlestickChart
+            label="Compost buying price"
+            description="Peat-free, per tonne, by month: where each month opened, closed and ranged"
+            data={COMPOST_PRICE}
+            index="month"
+            indexLabel="Month"
+            upLabel="Rose"
+            downLabel="Fell"
+            valueFormat={USD_WHOLE}
+            locale="en-US"
+            height={240}
+          />
+        </Card>
+
         <Card padding="lg" className={styles.lines}>
           <LineChart
             label="Revenue by product line"
@@ -198,6 +229,102 @@ export function ReportsPage() {
             valueFormat={ONE_DECIMAL}
             locale="en-US"
             height={240}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.season}>
+          <RadialChart
+            label="Units sold through the year"
+            description="By month, 2025 beside 2026 to November"
+            data={SEASON}
+            index="month"
+            indexLabel="Month"
+            series={SEASON_SERIES}
+            locale="en-US"
+            height={280}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.bundles}>
+          <NetworkChart
+            label="Bought together"
+            description="Products in the same order this quarter, by category: the more orders, the wider the line"
+            data={BUNDLE_PRODUCTS}
+            links={BOUGHT_TOGETHER}
+            index="product"
+            group="category"
+            source="a"
+            target="b"
+            value="orders"
+            indexLabel="Product"
+            groupLabel="Category"
+            valueLabel="Orders"
+            linksLabel="Bought with"
+            linkedToLabel="Products"
+            locale="en-US"
+            height={300}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.delivery}>
+          <WaffleChart
+            label="November orders by delivery"
+            description="Each square is 1% of the month's orders"
+            data={DELIVERY_MIX}
+            index="method"
+            indexLabel="Delivery"
+            value="orders"
+            valueLabel="Orders"
+            locale="en-US"
+            height={240}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.byProduct}>
+          <TreemapChart
+            label="November revenue by product"
+            description="Each product line, and the products in it"
+            data={NOVEMBER_BY_PRODUCT}
+            index="item"
+            indexLabel="Line or product"
+            parentLabel="Line"
+            value="revenue"
+            valueLabel="Revenue"
+            valueFormat={USD_COMPACT}
+            locale="en-US"
+            height={260}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.costParts}>
+          <SunburstChart
+            label="November costs"
+            description="Each type, and what it went on"
+            data={NOVEMBER_COSTS}
+            index="cost"
+            indexLabel="Type or part"
+            parentLabel="Type"
+            value="amount"
+            valueLabel="Cost"
+            valueFormat={USD_COMPACT}
+            locale="en-US"
+            height={260}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.channelLines}>
+          <MarimekkoChart
+            label="November revenue by channel"
+            description="Each channel, and its product lines"
+            data={NOVEMBER_CHANNEL_LINES}
+            index="channel"
+            indexLabel="Channel"
+            series={LINE_SERIES}
+            seriesLabel="Line"
+            valueLabel="Revenue"
+            valueFormat={USD_COMPACT}
+            locale="en-US"
+            height={260}
           />
         </Card>
       </div>

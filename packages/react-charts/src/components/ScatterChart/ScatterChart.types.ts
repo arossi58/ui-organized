@@ -1,4 +1,9 @@
-import type { ChartDatum, ChartIndexFormat, ChartValueFormat } from "@ui-organized/charts-core";
+import type {
+  ChartDatum,
+  ChartIndexFormat,
+  ChartScatterVariant,
+  ChartValueFormat,
+} from "@ui-organized/charts-core";
 import type { ChartFrameProps } from "../../types.js";
 
 export interface ScatterChartProps extends ChartFrameProps {
@@ -34,6 +39,17 @@ export interface ScatterChartProps extends ChartFrameProps {
   yDomain?: [number | undefined, number | undefined];
   /** Gridlines across both axes. Default true. */
   grid?: boolean;
+  /**
+   * `"points"` (the default) draws a point per row. `"hexbin"` tiles the plot
+   * with hexagons coloured by how many points each holds, for more points than
+   * can be read one by one, with a scale legend in place of the groups'. A
+   * hexbin needs a number `x`, and leaves out `size` and `group`.
+   */
+  variant?: ChartScatterVariant;
+  /** About how many hexagons fit across a hexbin: fewer for coarser cells. Default 20. */
+  hexbinColumns?: number;
+  /** What a hexbin's cells count, in the readout, the table and the scale legend. Default "Count". */
+  countLabel?: string;
   /** Groups not drawn. The legend toggles them. */
   hiddenSeries?: readonly string[];
   defaultHiddenSeries?: readonly string[];

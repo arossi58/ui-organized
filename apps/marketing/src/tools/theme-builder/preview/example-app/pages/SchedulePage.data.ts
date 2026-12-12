@@ -324,3 +324,18 @@ export const EVENTS: CalendarEvent[] = [
     attendees: ["vinny"],
   },
 ];
+
+/**
+ * The Pod Max launch plan by team, from the product photos to launch day,
+ * which is a milestone: it starts and ends on the 3rd. A task ends at the
+ * start of its `end` day, so 9 to 18 November is nine days' work.
+ */
+export const LAUNCH_PLAN = [
+  { task: "Product photos", team: "Design", start: "2026-11-09", end: "2026-11-18" },
+  { task: "Store page", team: "Design", start: "2026-11-16", end: "2026-12-02" },
+  { task: "Checkout changes", team: "Engineering", start: "2026-11-09", end: "2026-11-27" },
+  { task: "Load testing", team: "Engineering", start: "2026-11-23", end: "2026-12-01" },
+  { task: "Press kit", team: "Marketing", start: "2026-11-18", end: "2026-12-01" },
+  { task: "Launch emails", team: "Marketing", start: "2026-11-26", end: "2026-12-04" },
+  { task: "Launch", team: "Marketing", start: "2026-12-03", end: "2026-12-03" },
+];

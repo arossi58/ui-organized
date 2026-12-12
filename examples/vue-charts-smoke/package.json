@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@ui-organized/charts-core": "workspace:*",
     "@ui-organized/vue": "workspace:*",
     "@ui-organized/vue-charts": "workspace:*",
     "@ui-organized/tokens": "workspace:*",

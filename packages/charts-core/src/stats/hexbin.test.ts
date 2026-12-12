@@ -42,6 +42,29 @@ describe("hexbin", () => {
     expect(order).toEqual([...order].sort((a, b) => a[0]! - b[0]! || a[1]! - b[1]!));
   });
 
+  it("puts each point in the hexagon whose centre is nearest, near a corner too", () => {
+    const dy = R * 1.5;
+    const points = Array.from(
+      { length: 2000 },
+      (_, i) => [((i * 7919) % 6133) / 31, ((i * 104729) % 3971) / 23] as const,
+    );
+    for (const bin of hexbin(points, R)) {
+      for (const i of bin.indexes) {
+        const [x, y] = points[i]!;
+        const row = Math.round(y / dy);
+        // Every centre in the rows either side, against the bin's.
+        let nearest = Infinity;
+        for (let r = row - 1; r <= row + 1; r++) {
+          for (let c = Math.floor(x / DX) - 1; c <= Math.ceil(x / DX) + 1; c++) {
+            const cx = (c + (r & 1) / 2) * DX;
+            nearest = Math.min(nearest, Math.hypot(x - cx, y - r * dy));
+          }
+        }
+        expect(Math.hypot(x - bin.x, y - bin.y)).toBeCloseTo(nearest, 9);
+      }
+    }
+  });
+
   it("skips a point that is not a number", () => {
     expect(
       hexbin(

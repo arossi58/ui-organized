@@ -31,10 +31,21 @@ export function showLegend(legend: boolean | "auto" | undefined, count: number):
 /** Each kind's legend key. A kind not listed here is keyed with a line. */
 const KEY_SHAPE: Partial<Record<ChartKind, ChartLegendShape>> = {
   bar: "rect",
+  candlestick: "rect",
   donut: "rect",
   dot: "point",
   funnel: "rect",
+  histogram: "rect",
+  network: "point",
+  sankey: "rect",
+  gantt: "rect",
+  heatmap: "rect",
+  marimekko: "rect",
   scatter: "point",
+  tree: "point",
+  waffle: "rect",
+  sunburst: "rect",
+  treemap: "rect",
   waterfall: "rect",
 };
 

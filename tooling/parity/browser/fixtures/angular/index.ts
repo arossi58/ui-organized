@@ -57,12 +57,28 @@ import { DescriptionListFixture } from "./description-list.fixture.js";
 import { StatFixture } from "./stat.fixture.js";
 import { AreaChartFixture } from "./area-chart.fixture.js";
 import { BarChartFixture } from "./bar-chart.fixture.js";
+import { CandlestickChartFixture } from "./candlestick-chart.fixture.js";
 import { DonutChartFixture } from "./donut-chart.fixture.js";
 import { ComposedChartFixture } from "./composed-chart.fixture.js";
 import { DotChartFixture } from "./dot-chart.fixture.js";
 import { ScatterChartFixture } from "./scatter-chart.fixture.js";
 import { WaterfallChartFixture } from "./waterfall-chart.fixture.js";
 import { FunnelChartFixture } from "./funnel-chart.fixture.js";
+import { DistributionChartFixture } from "./distribution-chart.fixture.js";
+import { MapChartFixture } from "./map-chart.fixture.js";
+import { GaugeChartFixture } from "./gauge-chart.fixture.js";
+import { RadarChartFixture } from "./radar-chart.fixture.js";
+import { RadialChartFixture } from "./radial-chart.fixture.js";
+import { HistogramChartFixture } from "./histogram-chart.fixture.js";
+import { SankeyChartFixture } from "./sankey-chart.fixture.js";
+import { TreeChartFixture } from "./tree-chart.fixture.js";
+import { NetworkChartFixture } from "./network-chart.fixture.js";
+import { GanttChartFixture } from "./gantt-chart.fixture.js";
+import { HeatmapChartFixture } from "./heatmap-chart.fixture.js";
+import { WaffleChartFixture } from "./waffle-chart.fixture.js";
+import { TreemapChartFixture } from "./treemap-chart.fixture.js";
+import { SunburstChartFixture } from "./sunburst-chart.fixture.js";
+import { MarimekkoChartFixture } from "./marimekko-chart.fixture.js";
 import { LineChartFixture } from "./line-chart.fixture.js";
 import { SparklineFixture } from "./sparkline.fixture.js";
 import { ItemFixture, ItemGroupFixture } from "./item.fixture.js";
@@ -189,6 +205,22 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   ScatterChart: ScatterChartFixture,
   WaterfallChart: WaterfallChartFixture,
   FunnelChart: FunnelChartFixture,
+  CandlestickChart: CandlestickChartFixture,
+  DistributionChart: DistributionChartFixture,
+  MapChart: MapChartFixture,
+  GaugeChart: GaugeChartFixture,
+  RadarChart: RadarChartFixture,
+  RadialChart: RadialChartFixture,
+  HistogramChart: HistogramChartFixture,
+  SankeyChart: SankeyChartFixture,
+  TreeChart: TreeChartFixture,
+  NetworkChart: NetworkChartFixture,
+  GanttChart: GanttChartFixture,
+  HeatmapChart: HeatmapChartFixture,
+  WaffleChart: WaffleChartFixture,
+  TreemapChart: TreemapChartFixture,
+  SunburstChart: SunburstChartFixture,
+  MarimekkoChart: MarimekkoChartFixture,
   Sparkline: SparklineFixture,
   Item: ItemFixture,
   ItemGroup: ItemGroupFixture,

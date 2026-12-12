@@ -3,13 +3,22 @@ import {
   AreaChart,
   BarChart,
   ComposedChart,
+  DistributionChart,
   DonutChart,
   FunnelChart,
+  GaugeChart,
+  HistogramChart,
+  HeatmapChart,
   LineChart,
+  MapChart,
+  RadarChart,
+  SankeyChart,
   ScatterChart,
   Sparkline,
 } from "@ui-organized/react-charts";
+import { worldCountries } from "@ui-organized/charts-core/maps";
 import {
+  APP_HOURS,
   BETA_SURVEY,
   CAMPAIGNS,
   CHECKOUT_FUNNEL,
@@ -17,8 +26,15 @@ import {
   DEVICES,
   FIGURES,
   FORTNIGHT,
+  HARVESTS,
+  OWNERS_BY_COUNTRY,
+  NOVEMBER_TARGETS,
+  ORDER_VALUES,
   POD_RANKS,
+  POD_REVIEWS,
   POD_SERIES,
+  REVIEWED_PODS,
+  SESSION_FLOWS,
   SOURCES,
   SOURCE_WEEKS,
   SURVEY_SCALE,
@@ -29,7 +45,8 @@ import styles from "./AnalyticsPage.module.css";
 /**
  * Mossway's analytics: where shoppers come from and what they buy on, and how
  * gardeners use their Pods once they have them. Every chart here is one the
- * Overview's period would not suit: counts by day, shares, ranks and answers.
+ * Overview's period would not suit: counts by day, shares, ranks, answers,
+ * spreads and places.
  */
 
 const count = new Intl.NumberFormat("en-US");
@@ -38,6 +55,18 @@ const SHARE = { style: "percent" } as const;
 const RATE = { style: "percent", maximumFractionDigits: 1 } as const;
 const DOLLARS = { style: "currency", currency: "USD", maximumFractionDigits: 0 } as const;
 const rank = (value: number) => `#${value}`;
+const DAYS = {
+  style: "unit",
+  unit: "day",
+  unitDisplay: "long",
+  maximumFractionDigits: 1,
+} as const;
+/** Each column of the sessions' flows in the order that crosses them least. */
+const FLOW_ORDER = [
+  ...["Email", "Social", "Search", "Referral", "Direct"],
+  ...["Pod pages", "Growing guides", "Home"],
+  ...["Ordered", "Left"],
+];
 
 type Trend = "up" | "down" | "flat";
 
@@ -205,6 +234,115 @@ export function AnalyticsPage() {
             overallLabel="Of all sessions"
             locale="en-US"
             height={280}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.harvest}>
+          <DistributionChart
+            label="Days to a first harvest"
+            description="This year's gardens, by the seed pod they planted, from the app"
+            data={HARVESTS}
+            index="pod"
+            indexLabel="Seed pod"
+            value="days"
+            valueLabel="Days"
+            valueFormat={DAYS}
+            locale="en-US"
+            height={260}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.owners}>
+          <MapChart
+            label="Pod owners by country"
+            description="Per 100,000 people, in the 19 countries Mossway ships to"
+            topology={worldCountries}
+            data={OWNERS_BY_COUNTRY}
+            index="country"
+            indexLabel="Country"
+            match="name"
+            value="owners"
+            valueLabel="Owners per 100,000"
+            locale="en-US"
+            height={320}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.reviews}>
+          <RadarChart
+            label="How reviewers rate each Pod"
+            description="Store reviews this year, average score out of 5"
+            data={POD_REVIEWS}
+            index="measure"
+            indexLabel="Rated on"
+            series={REVIEWED_PODS}
+            max={5}
+            locale="en-US"
+            height={280}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.targets}>
+          <GaugeChart
+            label="November targets"
+            description="Each against its own goal"
+            data={NOVEMBER_TARGETS}
+            index="target"
+            indexLabel="Target"
+            value="done"
+            valueLabel="Done"
+            max="goal"
+            maxLabel="Goal"
+            shape="ring"
+            locale="en-US"
+            height={280}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.baskets}>
+          <HistogramChart
+            label="What online orders came to"
+            description={`The last 14 days' ${count.format(FIGURES.orders.now)} online orders, by what each came to`}
+            data={ORDER_VALUES}
+            value="value"
+            valueLabel="Order value"
+            measureLabel="Orders"
+            group="basket"
+            valueFormat={DOLLARS}
+            locale="en-US"
+            height={240}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.flows}>
+          <SankeyChart
+            label="Where the fortnight's sessions went"
+            description="The last 14 days: store sessions by source, the page they landed on, and whether they ordered"
+            data={SESSION_FLOWS}
+            source="from"
+            target="to"
+            value="sessions"
+            nodeOrder={FLOW_ORDER}
+            sourceLabel="From"
+            targetLabel="To"
+            valueLabel="Sessions"
+            locale="en-US"
+            height={300}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.appHours}>
+          <HeatmapChart
+            label="When gardeners open the app"
+            description="The last four weeks: app sessions by day and time"
+            data={APP_HOURS}
+            x="slot"
+            y="day"
+            yLabel="Day"
+            value="sessions"
+            valueLabel="App sessions"
+            locale="en-US"
+            height={240}
           />
         </Card>
       </div>

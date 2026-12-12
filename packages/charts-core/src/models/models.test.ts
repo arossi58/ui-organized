@@ -5,12 +5,30 @@
  * these check what the models hold, once for all four.
  */
 import { describe, expect, it } from "vitest";
+import { candlestickChartModel, type CandlestickChartInput } from "./candlestick.js";
+import { scaleLegend } from "../scales.js";
 import { composedChartModel, type ComposedChartInput } from "./composed.js";
+import { distributionChartModel, type DistributionChartInput } from "./distribution.js";
 import { donutChartModel } from "./donut.js";
+import { divColorVar, seqColorVar } from "../scales.js";
 import { dotChartModel, type DotChartInput } from "./dot.js";
 import { funnelChartModel, type FunnelChartInput } from "./funnel.js";
+import { mapChartModel, type MapChartInput } from "./map.js";
+import { gaugeChartModel, type GaugeChartInput } from "./gauge.js";
+import { radarChartModel, type RadarChartInput } from "./radar.js";
+import { radialChartModel, type RadialChartInput } from "./radial.js";
+import { histogramChartModel, type HistogramChartInput } from "./histogram.js";
+import { networkChartModel, type NetworkChartInput } from "./network.js";
+import { sankeyChartModel, type SankeyChartInput } from "./sankey.js";
+import { ganttChartModel, GANTT_ROW_HEIGHT, type GanttChartInput } from "./gantt.js";
+import { heatmapChartModel, type HeatmapChartInput } from "./heatmap.js";
+import { marimekkoChartModel, type MarimekkoChartInput } from "./marimekko.js";
 import { scatterChartModel, type ScatterChartInput } from "./scatter.js";
 import { sparklineModel } from "./sparkline.js";
+import { treeChartModel, type TreeChartInput } from "./tree.js";
+import { waffleChartModel, type WaffleChartInput } from "./waffle.js";
+import { treemapChartModel, type TreemapChartInput } from "./treemap.js";
+import { sunburstChartModel } from "./sunburst.js";
 import { waterfallChartModel, type WaterfallChartInput } from "./waterfall.js";
 import { xyChartModel, type XYChartInput } from "./xy.js";
 
@@ -405,5 +423,1119 @@ describe("funnelChartModel", () => {
     ]);
     expect(keyed.nextHidden("people")).toBeNull();
     expect(funnelChartModel({ ...FUNNEL, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("candlestickChartModel", () => {
+  const CANDLESTICK: CandlestickChartInput = {
+    data: [
+      { day: "Mar 2", o: 100, h: 104, l: 99, c: 103 },
+      { day: "Mar 3", o: 103, h: 105, l: 97, c: 98 },
+      { day: "Mar 4", o: 98, h: null, l: 96, c: 99 },
+    ],
+    index: "day",
+    open: "o",
+    high: "h",
+    low: "l",
+    close: "c",
+    valueFormat: { style: "currency", currency: "USD", maximumFractionDigits: 0 },
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables each period's four values, and a dash for a period missing any", () => {
+    const model = candlestickChartModel({ ...CANDLESTICK, indexLabel: "Day" }, []);
+    expect(model.table.indexLabel).toBe("Day");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Open", "High", "Low", "Close"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Mar 2", "$100", "$104", "$99", "$103"],
+      ["Mar 3", "$103", "$105", "$97", "$98"],
+      ["Mar 4", "–", "–", "–", "–"],
+    ]);
+    expect(model.spec).toMatchObject({ open: "o", high: "h", low: "l", close: "c" });
+  });
+
+  it("keys up candles hollow and down ones filled, in the words given", () => {
+    const model = candlestickChartModel(CANDLESTICK, []);
+    expect(model.legendItems?.map((i) => [i.key, i.label, i.shape, i.colorVar])).toEqual([
+      ["up", "Up", "hollow", "var(--color-chart-1)"],
+      ["down", "Down", "rect", "var(--color-chart-2)"],
+    ]);
+    const named = candlestickChartModel(
+      { ...CANDLESTICK, upLabel: "Gain", downLabel: "Loss", openLabel: "First", closeLabel: "Last" },
+      [],
+    );
+    expect(named.legendItems?.map((i) => i.label)).toEqual(["Gain", "Loss"]);
+    expect(named.table.columns.map((c) => c.label)).toEqual(["First", "High", "Low", "Last"]);
+    expect(named.spec.labels).toEqual({
+      up: "Gain",
+      down: "Loss",
+      open: "First",
+      high: "High",
+      low: "Low",
+      close: "Last",
+    });
+    // Only rises: one kind, and no legend for it.
+    const rising = candlestickChartModel({ ...CANDLESTICK, data: CANDLESTICK.data.slice(0, 1) }, []);
+    expect(rising.legendItems).toBeNull();
+  });
+
+  it("hides a kind from the plot, never the last one shown, and keeps the table whole", () => {
+    const model = candlestickChartModel(CANDLESTICK, []);
+    expect(model.nextHidden("down")).toEqual(["down"]);
+    const one = candlestickChartModel(CANDLESTICK, ["down"]);
+    expect(one.nextHidden("up")).toBeNull();
+    expect(one.legendItems?.find((i) => i.key === "up")?.locked).toBe(true);
+    expect(one.table.rows).toHaveLength(3);
+    expect(candlestickChartModel({ ...CANDLESTICK, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("distributionChartModel", () => {
+  const WAITS: DistributionChartInput = {
+    data: [
+      ...[12, 14, 15, 15, 16, 18, 19, 21, 22, 48].map((minutes) => ({ day: "Mon", minutes })),
+      ...[8, 9, 11, 12, 12, 13, 15, 16].map((minutes) => ({ day: "Tue", minutes })),
+      { day: "Wed", minutes: null },
+    ],
+    index: "day",
+    value: "minutes",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables each group's count, five numbers and outliers, in the order groups appear", () => {
+    const model = distributionChartModel({ ...WAITS, indexLabel: "Day" }, []);
+    expect(model.table.indexLabel).toBe("Day");
+    expect(model.table.columns.map((c) => c.label)).toEqual([
+      "Count",
+      "Min",
+      "Q1",
+      "Median",
+      "Q3",
+      "Max",
+      "Outliers",
+    ]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Mon", "10", "12", "15", "17", "20.5", "48", "1"],
+      ["Tue", "8", "8", "10.5", "12", "13.5", "16", "0"],
+      ["Wed", "0", "–", "–", "–", "–", "–", "0"],
+    ]);
+    expect(model.spec.variant).toBe("box");
+    expect(model.spec.valueLabel).toBe("minutes");
+  });
+
+  it("names the summary's columns as asked, and writes values in the chart's format", () => {
+    const model = distributionChartModel(
+      {
+        ...WAITS,
+        summaryLabels: { count: "n", median: "Middle" },
+        valueFormat: { style: "unit", unit: "minute", unitDisplay: "narrow" },
+      },
+      [],
+    );
+    expect(model.table.columns.map((c) => c.label)).toEqual([
+      "n",
+      "Min",
+      "Q1",
+      "Middle",
+      "Q3",
+      "Max",
+      "Outliers",
+    ]);
+    expect(model.table.rows[0]!.cells).toEqual(["10", "12m", "15m", "17m", "20.5m", "48m", "1"]);
+    expect(model.spec.labels).toEqual({ count: "n", median: "Middle" });
+  });
+
+  it("grows a ridgeline with its groups, never below the height asked for", () => {
+    expect(distributionChartModel({ ...WAITS, variant: "ridgeline" }, []).height).toBe(240);
+    const many: DistributionChartInput = {
+      ...WAITS,
+      variant: "ridgeline",
+      data: "ABCDEFGHIJ".split("").flatMap((day) => [1, 2, 3].map((minutes) => ({ day, minutes }))),
+    };
+    const model = distributionChartModel(many, []);
+    expect(model.height).toBe(368);
+    expect(model.spec.height).toBe(368);
+    // Other variants keep the height they are given.
+    expect(distributionChartModel({ ...many, variant: "violin" }, []).height).toBe(240);
+  });
+
+  it("shows a legend only when asked, keyed as the variant draws, and never hides its measure", () => {
+    expect(distributionChartModel(WAITS, []).legendItems).toBeNull();
+    const keyed = distributionChartModel({ ...WAITS, legend: true, valueLabel: "Minutes" }, []);
+    expect(keyed.legendItems?.map((i) => [i.key, i.label, i.shape, i.colorVar])).toEqual([
+      ["minutes", "Minutes", "rect", "var(--color-chart-1)"],
+    ]);
+    expect(
+      distributionChartModel({ ...WAITS, legend: true, variant: "beeswarm" }, []).legendItems?.[0]
+        ?.shape,
+    ).toBe("point");
+    expect(keyed.nextHidden("minutes")).toBeNull();
+  });
+
+  it("is empty with no values to draw, and has readouts otherwise", () => {
+    expect(distributionChartModel({ ...WAITS, data: [] }, []).isEmpty).toBe(true);
+    expect(
+      distributionChartModel({ ...WAITS, data: [{ day: "Mon", minutes: null }] }, []).isEmpty,
+    ).toBe(true);
+    expect(distributionChartModel(WAITS, []).readouts).toBe(true);
+    expect(distributionChartModel({ ...WAITS, tooltip: false }, []).readouts).toBe(false);
+  });
+});
+
+describe("mapChartModel", () => {
+  // Two squares, by id and name.
+  const TOPOLOGY = {
+    type: "Topology",
+    objects: {
+      regions: {
+        type: "GeometryCollection",
+        geometries: [
+          { type: "Polygon", id: "A", properties: { name: "Alpha" }, arcs: [[0]] },
+          { type: "Polygon", id: "B", properties: { name: "Beta" }, arcs: [[1]] },
+        ],
+      },
+    },
+    arcs: [
+      [
+        [0, 0],
+        [0, 10],
+        [10, 10],
+        [10, 0],
+        [0, 0],
+      ],
+      [
+        [10, 0],
+        [10, 10],
+        [20, 10],
+        [20, 0],
+        [10, 0],
+      ],
+    ],
+  };
+  const MAP: MapChartInput = {
+    topology: TOPOLOGY,
+    data: [
+      { region: "A", visits: 1_200 },
+      { region: "Z", visits: 5 },
+      { region: "B", visits: null },
+    ],
+    index: "region",
+    value: "visits",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables a choropleth's areas by their shapes' names, and keeps rows naming no shape", () => {
+    const model = mapChartModel({ ...MAP, indexLabel: "Region", valueLabel: "Visits" }, []);
+    expect(model.table.indexLabel).toBe("Region");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Visits"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Alpha", "1,200"],
+      ["Z", "5"],
+      ["Beta", "–"],
+    ]);
+    expect(model.readouts).toBe(true);
+  });
+
+  it("tables places with their longitude and latitude, and arrows with their direction", () => {
+    const places = [
+      { city: "Lagos", lon: 3.39, lat: 6.524, wind: 4, from: 225 },
+      { city: "Cairo", lon: 31.2357, lat: 30.0444, wind: 2, from: 10 },
+    ];
+    const bubble = mapChartModel(
+      { ...MAP, variant: "bubble", data: places, index: "city", value: "wind", indexLabel: "City" },
+      [],
+    );
+    expect(bubble.table.columns.map((c) => c.label)).toEqual(["Longitude", "Latitude", "wind"]);
+    expect(bubble.table.rows[1]!.header).toBe("Cairo");
+    expect(bubble.table.rows[1]!.cells).toEqual(["31.24", "30.04", "2"]);
+    const vectors = mapChartModel(
+      {
+        ...MAP,
+        variant: "vectors",
+        data: places,
+        value: "wind",
+        direction: "from",
+        lonLabel: "Lon",
+        latLabel: "Lat",
+        directionLabel: "Heading",
+      },
+      [],
+    );
+    expect(vectors.table.columns.map((c) => c.label)).toEqual(["Lon", "Lat", "Heading", "wind"]);
+    // With no index, a place is named by where it is.
+    expect(vectors.table.rows[0]!.header).toBe("6.52, 3.39");
+    expect(vectors.table.rows[0]!.cells).toEqual(["3.39", "6.52", "225°", "4"]);
+  });
+
+  it("tables routes from one place to another", () => {
+    const model = mapChartModel(
+      {
+        ...MAP,
+        variant: "routes",
+        data: [{ origin: "London", dest: "Lima", flights: 3 }],
+        from: "origin",
+        to: "dest",
+        fromLabel: "From",
+        toLabel: "To",
+        value: "flights",
+        places: { London: [0, 51], Lima: [-77, -12] },
+      },
+      [],
+    );
+    expect(model.table.indexLabel).toBe("From");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["To", "flights"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([["London", "Lima", "3"]]);
+  });
+
+  it("keys a choropleth with its graded scale, between the least and most values drawn", () => {
+    const data = [
+      { region: "A", visits: 1_200 },
+      { region: "B", visits: 300 },
+      // Names no shape, so it is not drawn and not on the scale.
+      { region: "Z", visits: 5 },
+    ];
+    const model = mapChartModel({ ...MAP, data, valueLabel: "Visits" }, []);
+    expect(model.legendItems).toBeNull();
+    expect(model.scale).toEqual(
+      scaleLegend("sequential", "Visits", [300, 1_200], (v) => v.toLocaleString("en-US")),
+    );
+    // Values both sides of 0 run on the diverging scale, about 0.
+    const signed = mapChartModel(
+      { ...MAP, data: [{ region: "A", visits: -20 }, { region: "B", visits: 10 }] },
+      [],
+    ).scale;
+    expect([signed?.kind, signed?.low, signed?.middle, signed?.high]).toEqual([
+      "diverging",
+      "-20",
+      "0",
+      "20",
+    ]);
+    expect(mapChartModel({ ...MAP, data, legend: false }, []).scale).toBeNull();
+    // Nothing drawn, nothing to grade.
+    expect(mapChartModel({ ...MAP, data: [{ region: "Z", visits: 1 }] }, []).scale).toBeNull();
+  });
+
+  it("has no readouts when nothing is drawn, and a key for the other variants only when asked", () => {
+    expect(mapChartModel({ ...MAP, data: [{ region: "Z", visits: 1 }] }, []).readouts).toBe(false);
+    expect(mapChartModel({ ...MAP, variant: "bubble" }, []).legendItems).toBeNull();
+    expect(mapChartModel({ ...MAP, variant: "bubble" }, []).scale).toBeNull();
+    const keyed = mapChartModel({ ...MAP, variant: "bubble", legend: true }, []);
+    expect(keyed.legendItems?.map((i) => [i.key, i.shape])).toEqual([["visits", "point"]]);
+    expect(keyed.nextHidden("visits")).toBeNull();
+    expect(mapChartModel({ ...MAP, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("radarChartModel", () => {
+  const RADAR: RadarChartInput = {
+    data: [
+      { skill: "Speed", a: 3, b: 5 },
+      { skill: "Reach", a: 4, b: 2 },
+      { skill: "Power", a: 5, b: 1 },
+    ],
+    index: "skill",
+    series: [
+      { key: "a", label: "Alpha" },
+      { key: "b", label: "Beta" },
+    ],
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables a row per spoke and a column per series shown", () => {
+    const model = radarChartModel({ ...RADAR, indexLabel: "Skill" }, ["b"]);
+    expect(model.table.indexLabel).toBe("Skill");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Alpha"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Speed", "3"],
+      ["Reach", "4"],
+      ["Power", "5"],
+    ]);
+    expect(model.spec).toMatchObject({ kind: "radar", hidden: ["b"], index: "skill" });
+  });
+
+  it("keys each series with a line, hides all but the last, and hands `max` to the plot", () => {
+    const model = radarChartModel({ ...RADAR, max: 10 }, ["b"]);
+    expect(model.legendItems?.map((i) => [i.key, i.shape, i.hidden, i.locked])).toEqual([
+      ["a", "line", false, true],
+      ["b", "line", true, false],
+    ]);
+    expect(model.nextHidden("a")).toBeNull();
+    expect(model.nextHidden("b")).toEqual([]);
+    expect(model.spec.max).toBe(10);
+    // One series needs no legend.
+    expect(radarChartModel({ ...RADAR, series: [RADAR.series[0]!] }, []).legendItems).toBeNull();
+    expect(radarChartModel({ ...RADAR, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("radialChartModel", () => {
+  const RADIAL: RadialChartInput = {
+    data: [
+      { hour: "00", a: 2, b: 1 },
+      { hour: "06", a: 8, b: 5 },
+      { hour: "12", a: 6, b: 9 },
+      { hour: "18", a: 5, b: 4 },
+    ],
+    index: "hour",
+    series: [
+      { key: "a", label: "Alpha" },
+      { key: "b", label: "Beta" },
+    ],
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables a row per spoke and a column per series shown", () => {
+    const model = radialChartModel({ ...RADIAL, indexLabel: "Hour" }, ["a"]);
+    expect(model.table.indexLabel).toBe("Hour");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Beta"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["00", "1"],
+      ["06", "5"],
+      ["12", "9"],
+      ["18", "4"],
+    ]);
+    expect(model.spec).toMatchObject({ kind: "radial", hidden: ["a"], index: "hour" });
+  });
+
+  it("keys bars with a square and lines with a line, and hands `variant` and `max` to the plot", () => {
+    const bars = radialChartModel(RADIAL, []);
+    expect(bars.legendItems?.map((i) => i.shape)).toEqual(["rect", "rect"]);
+    const lines = radialChartModel({ ...RADIAL, variant: "area", max: 20 }, ["b"]);
+    expect(lines.legendItems?.map((i) => [i.key, i.shape, i.hidden, i.locked])).toEqual([
+      ["a", "line", false, true],
+      ["b", "line", true, false],
+    ]);
+    expect(lines.nextHidden("a")).toBeNull();
+    expect(lines.nextHidden("b")).toEqual([]);
+    expect(lines.spec).toMatchObject({ variant: "area", max: 20 });
+    // One series needs no legend.
+    expect(radialChartModel({ ...RADIAL, series: [RADIAL.series[0]!] }, []).legendItems).toBeNull();
+    expect(radialChartModel({ ...RADIAL, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("gaugeChartModel", () => {
+  const RINGS: GaugeChartInput = {
+    data: [
+      { goal: "Orders", done: 412, target: 500 },
+      { goal: "Tickets", done: 38, target: 45 },
+      { goal: "Reviews", done: 12, target: 12 },
+    ],
+    index: "goal",
+    value: "done",
+    max: "target",
+    shape: "ring",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables a row per ring shown, with its value, maximum and share", () => {
+    const model = gaugeChartModel({ ...RINGS, indexLabel: "Goal", valueLabel: "Done" }, [
+      "Tickets",
+    ]);
+    expect(model.table.indexLabel).toBe("Goal");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Done", "Max", "Share"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Orders", "412", "500", "82.4%"],
+      ["Reviews", "12", "12", "100%"],
+    ]);
+    expect(model.spec).toMatchObject({ kind: "gauge", hidden: ["Tickets"], shape: "ring" });
+  });
+
+  it("keys each ring with a square, keeps the last one shown, and needs no legend for one", () => {
+    const model = gaugeChartModel(RINGS, ["Orders", "Tickets"]);
+    expect(model.legendItems?.map((i) => [i.key, i.shape, i.hidden, i.locked])).toEqual([
+      ["Orders", "rect", true, false],
+      ["Tickets", "rect", true, false],
+      ["Reviews", "rect", false, true],
+    ]);
+    expect(model.nextHidden("Reviews")).toBeNull();
+    expect(model.nextHidden("Orders")).toEqual(["Tickets"]);
+    const one = gaugeChartModel({ ...RINGS, data: [RINGS.data[0]!], max: 600 }, []);
+    expect(one.legendItems).toBeNull();
+    expect(one.table.rows[0]!.cells).toEqual(["412", "600", "68.7%"]);
+    expect(gaugeChartModel({ ...RINGS, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("histogramChartModel", () => {
+  // Two groups over bins 10 wide: 0–10, 10–20, 20–30, 30–40.
+  const ORDERS = [
+    { value: 4, channel: "Web" },
+    { value: 12, channel: "Web" },
+    { value: 15, channel: "Store" },
+    { value: 18, channel: "Web" },
+    { value: 22, channel: "Store" },
+    { value: 27, channel: "Store" },
+    { value: 31, channel: "Web" },
+    { value: null, channel: "Web" },
+  ];
+  const HISTOGRAM: HistogramChartInput = {
+    data: ORDERS,
+    value: "value",
+    bins: { width: 10 },
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables each bin's span and count, named for what is counted", () => {
+    const model = histogramChartModel({ ...HISTOGRAM, valueLabel: "Order value" }, []);
+    expect(model.table.indexLabel).toBe("Order value");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Count"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["0–10", "1"],
+      ["10–20", "3"],
+      ["20–30", "2"],
+      ["30–40", "1"],
+    ]);
+    expect(model.legendItems).toBeNull();
+    expect(model.spec.measureLabel).toBe("Count");
+  });
+
+  it("gives each group a column, a colour by first appearance and a legend entry", () => {
+    const model = histogramChartModel({ ...HISTOGRAM, group: "channel" }, []);
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Web", "Store"]);
+    expect(model.table.rows.map((r) => r.cells)).toEqual([
+      ["1", "0"],
+      ["2", "1"],
+      ["0", "2"],
+      ["1", "0"],
+    ]);
+    expect(model.legendItems?.map((i) => [i.key, i.shape, i.colorVar])).toEqual([
+      ["Web", "rect", "var(--color-chart-1)"],
+      ["Store", "rect", "var(--color-chart-2)"],
+    ]);
+    // Hiding one takes its column, and keeps the bins.
+    const hidden = histogramChartModel({ ...HISTOGRAM, group: "channel" }, ["Web"]);
+    expect(hidden.table.columns.map((c) => c.label)).toEqual(["Store"]);
+    expect(hidden.table.rows).toHaveLength(4);
+    expect(hidden.nextHidden("Store")).toBeNull();
+    expect(hidden.nextHidden("Web")).toEqual([]);
+  });
+
+  it("tables a density at each bin's middle", () => {
+    const model = histogramChartModel({ ...HISTOGRAM, variant: "density" }, []);
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Density"]);
+    expect(model.table.rows.map((r) => r.header)).toEqual(["5", "15", "25", "35"]);
+    const densities = model.table.rows.map((r) => Number(r.cells[0]));
+    expect(densities.every((d) => d > 0 && d < 1)).toBe(true);
+    // Most of the values sit in the middle two bins.
+    expect(densities[1]!).toBeGreaterThan(densities[0]!);
+    expect(densities[2]!).toBeGreaterThan(densities[3]!);
+    expect(model.legendItems).toBeNull();
+    const keyed = histogramChartModel({ ...HISTOGRAM, variant: "density", group: "channel" }, []);
+    expect(keyed.legendItems?.map((i) => i.shape)).toEqual(["line", "line"]);
+  });
+
+  it("tables an ECDF's share at or below each bin's upper edge, rising to 100%", () => {
+    const model = histogramChartModel(
+      { ...HISTOGRAM, variant: "ecdf", group: "channel", measureLabel: "At or below" },
+      [],
+    );
+    expect(model.spec.measureLabel).toBe("At or below");
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["10", "25%", "0%"],
+      ["20", "75%", "33.3%"],
+      ["30", "75%", "100%"],
+      ["40", "100%", "100%"],
+    ]);
+  });
+
+  it("is empty with no values to bin", () => {
+    expect(histogramChartModel({ ...HISTOGRAM, data: [] }, []).isEmpty).toBe(true);
+    const blank = histogramChartModel({ ...HISTOGRAM, data: [{ value: null }] }, []);
+    expect(blank.isEmpty).toBe(true);
+    expect(blank.readouts).toBe(false);
+    expect(blank.table.rows).toHaveLength(0);
+  });
+});
+
+describe("sankeyChartModel", () => {
+  const SANKEY: SankeyChartInput = {
+    data: [
+      { from: "Search", to: "Product page", visits: 1_200 },
+      { from: "Social", to: "Product page", visits: 300 },
+      { from: "Product page", to: "Checkout", visits: 450 },
+      // Nothing flows: not drawn, so not in the table.
+      { from: "Social", to: "Checkout", visits: 0 },
+    ],
+    source: "from",
+    target: "to",
+    value: "visits",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables each flow it draws, from, to and how much, in the data's order", () => {
+    const model = sankeyChartModel(
+      { ...SANKEY, sourceLabel: "From", targetLabel: "To", valueLabel: "Visits" },
+      [],
+    );
+    expect(model.table.indexLabel).toBe("From");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["To", "Visits"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Search", "Product page", "1,200"],
+      ["Social", "Product page", "300"],
+      ["Product page", "Checkout", "450"],
+    ]);
+    expect(model.spec.valueLabel).toBe("Visits");
+    expect(model.readouts).toBe(true);
+  });
+
+  it("names the columns by their fields, and a node's totals as asked", () => {
+    const model = sankeyChartModel({ ...SANKEY, inLabel: "Arrived", outLabel: "Left" }, []);
+    expect(model.table.indexLabel).toBe("from");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["to", "visits"]);
+    expect(model.spec.labels).toEqual({ in: "Arrived", out: "Left" });
+  });
+
+  it("shows a legend of its nodes only when asked, none of them hideable", () => {
+    expect(sankeyChartModel(SANKEY, []).legendItems).toBeNull();
+    const keyed = sankeyChartModel({ ...SANKEY, legend: true }, []);
+    expect(keyed.legendItems?.map((i) => [i.label, i.shape, i.colorVar, i.locked])).toEqual([
+      ["Search", "rect", "var(--color-chart-1)", true],
+      ["Product page", "rect", "var(--color-chart-2)", true],
+      ["Social", "rect", "var(--color-chart-3)", true],
+      ["Checkout", "rect", "var(--color-chart-4)", true],
+    ]);
+    expect(keyed.nextHidden("Search")).toBeNull();
+    expect(sankeyChartModel({ ...SANKEY, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("treeChartModel", () => {
+  const TREE: TreeChartInput = {
+    data: [
+      { team: "Design systems" },
+      { team: "Platform", lead: "Design systems", people: 5 },
+      { team: "Docs", lead: "Design systems", people: 2 },
+      { team: "Tokens", lead: "Platform", people: 3 },
+      // Its lead names no team: left out, so not in the table.
+      { team: "Research", lead: "Studio", people: 4 },
+    ],
+    index: "team",
+    parent: "lead",
+    value: "people",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables the nodes depth first, each with its parent, level and value", () => {
+    const model = treeChartModel(
+      { ...TREE, indexLabel: "Team", parentLabel: "Reports to", valueLabel: "People" },
+      [],
+    );
+    expect(model.table.indexLabel).toBe("Team");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Reports to", "Level", "People"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Design systems", "–", "1", "7"],
+      ["Platform", "Design systems", "2", "5"],
+      ["Tokens", "Platform", "3", "3"],
+      ["Docs", "Design systems", "2", "2"],
+    ]);
+    expect(model.spec.labels).toEqual({ parent: "Reports to", level: "Level" });
+    expect(model.readouts).toBe(true);
+  });
+
+  it("leaves the value column out without a value field", () => {
+    const model = treeChartModel({ ...TREE, value: undefined }, []);
+    expect(model.table.indexLabel).toBe("team");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Parent", "Level"]);
+  });
+
+  it("shows a legend of its one series only when asked, keyed as its nodes are drawn", () => {
+    expect(treeChartModel(TREE, []).legendItems).toBeNull();
+    const dots = treeChartModel({ ...TREE, legend: true }, []).legendItems;
+    expect(dots?.map((i) => [i.shape, i.colorVar])).toEqual([["point", "var(--color-chart-1)"]]);
+    const boxes = treeChartModel({ ...TREE, legend: true, orientation: "vertical" }, []);
+    expect(boxes.legendItems?.[0]?.shape).toBe("rect");
+    expect(boxes.nextHidden("team")).toBeNull();
+    expect(treeChartModel({ ...TREE, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("networkChartModel", () => {
+  const NETWORK: NetworkChartInput = {
+    data: [
+      { name: "Ada", team: "Design" },
+      { name: "Ben", team: "Engineering" },
+      { name: "Cy", team: "Engineering" },
+      { name: "Dee", team: "Docs" },
+    ],
+    links: [
+      { from: "Ada", to: "Ben", reviews: 1_200 },
+      { from: "Ben", to: "Cy", reviews: 4 },
+      // Joins a node no row has: left out, so not in the table.
+      { from: "Cy", to: "Zed", reviews: 9 },
+    ],
+    index: "name",
+    group: "team",
+    source: "from",
+    target: "to",
+    value: "reviews",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables each node with its group, its link count and what it links to", () => {
+    const model = networkChartModel(
+      { ...NETWORK, indexLabel: "Person", groupLabel: "Team", valueLabel: "Reviews" },
+      [],
+    );
+    expect(model.table.indexLabel).toBe("Person");
+    expect(model.table.columns.map((c) => c.label)).toEqual([
+      "Team",
+      "Links",
+      "Linked to (Reviews)",
+    ]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Ada", "Design", "1", "Ben (1,200)"],
+      ["Ben", "Engineering", "2", "Ada (1,200), Cy (4)"],
+      ["Cy", "Engineering", "1", "Ben (4)"],
+      ["Dee", "Docs", "0", "–"],
+    ]);
+    expect(model.readouts).toBe(true);
+  });
+
+  it("names the columns by their fields, and leaves out the group and the value when not given", () => {
+    const model = networkChartModel(
+      { ...NETWORK, group: undefined, value: undefined, linksLabel: "Reviewers" },
+      [],
+    );
+    expect(model.table.indexLabel).toBe("name");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Reviewers", "Linked to"]);
+    expect(model.table.rows[1]!.cells).toEqual(["2", "Ada, Cy"]);
+    expect(model.legendItems).toBeNull();
+  });
+
+  it("keys its groups as points, in the order they first appear, and hides them", () => {
+    const model = networkChartModel(NETWORK, ["Docs"]);
+    expect(model.legendItems?.map((i) => [i.label, i.shape, i.colorVar, i.hidden])).toEqual([
+      ["Design", "point", "var(--color-chart-1)", false],
+      ["Engineering", "point", "var(--color-chart-2)", false],
+      ["Docs", "point", "var(--color-chart-3)", true],
+    ]);
+    // A hidden group's nodes leave the table.
+    expect(model.table.rows.map((r) => r.header)).toEqual(["Ada", "Ben", "Cy"]);
+    expect(model.nextHidden("Design")).toEqual(["Docs", "Design"]);
+    expect(model.nextHidden("Docs")).toEqual([]);
+    expect(networkChartModel({ ...NETWORK, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("heatmapChartModel", () => {
+  const HEATMAP: HeatmapChartInput = {
+    data: [
+      { day: "Mon", slot: "Morning", visits: 120 },
+      { day: "Mon", slot: "Evening", visits: 40 },
+      { day: "Tue", slot: "Morning", visits: 80 },
+      // Tuesday evening has no row, and Wednesday morning no number.
+      { day: "Wed", slot: "Morning", visits: null },
+      { day: "Wed", slot: "Evening", visits: 0 },
+    ],
+    x: "slot",
+    y: "day",
+    value: "visits",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables the grid as a matrix, rows by columns, with a dash for each missing cell", () => {
+    const model = heatmapChartModel({ ...HEATMAP, yLabel: "Day" }, []);
+    expect(model.table.indexLabel).toBe("Day");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Morning", "Evening"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Mon", "120", "40"],
+      ["Tue", "80", "–"],
+      ["Wed", "–", "0"],
+    ]);
+    expect(model.legendItems).toBeNull();
+    expect(model.nextHidden("visits")).toBeNull();
+    expect(model.readouts).toBe(true);
+  });
+
+  it("keys its colour with a sequential scale legend over the values", () => {
+    const model = heatmapChartModel({ ...HEATMAP, valueLabel: "Visits" }, []);
+    expect(model.scale).toEqual({
+      kind: "sequential",
+      label: "Visits",
+      colors: [1, 2, 3, 4, 5, 6, 7].map(seqColorVar),
+      low: "0",
+      high: "120",
+    });
+    expect(heatmapChartModel({ ...HEATMAP, legend: false }, []).scale).toBeNull();
+  });
+
+  it("runs a diverging scale either side of 0, as far as the furthest value", () => {
+    const data = [
+      { region: "North", month: "Jan", change: -0.1 },
+      { region: "North", month: "Feb", change: 0.4 },
+    ];
+    const model = heatmapChartModel(
+      {
+        ...HEATMAP,
+        data,
+        x: "month",
+        y: "region",
+        value: "change",
+        colorScale: "diverging",
+        valueFormat: { style: "percent" },
+      },
+      [],
+    );
+    expect(model.scale?.colors).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9].map(divColorVar));
+    expect([model.scale?.low, model.scale?.middle, model.scale?.high]).toEqual([
+      "-40%",
+      "0%",
+      "40%",
+    ]);
+    expect(model.spec.colorScale).toBe("diverging");
+  });
+
+  it("is empty with no rows, and shows no scale or readouts", () => {
+    const model = heatmapChartModel({ ...HEATMAP, data: [] }, []);
+    expect(model.isEmpty).toBe(true);
+    expect(model.scale).toBeNull();
+    expect(model.readouts).toBe(false);
+    expect(heatmapChartModel({ ...HEATMAP, tooltip: false }, []).readouts).toBe(false);
+  });
+});
+
+describe("waffleChartModel", () => {
+  const WAFFLE: WaffleChartInput = {
+    data: [
+      { plan: "Annual", members: 60 },
+      { plan: "Monthly", members: 30 },
+      { plan: "Trial", members: 10 },
+    ],
+    index: "plan",
+    value: "members",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("lists each part's value and its share of the whole", () => {
+    const model = waffleChartModel(WAFFLE, []);
+    expect(model.table.indexLabel).toBe("plan");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["members", "Share"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Annual", "60", "60%"],
+      ["Monthly", "30", "30%"],
+      ["Trial", "10", "10%"],
+    ]);
+    expect(model.legendItems?.map((i) => [i.label, i.shape])).toEqual([
+      ["Annual", "rect"],
+      ["Monthly", "rect"],
+      ["Trial", "rect"],
+    ]);
+    expect(model.scale).toBeUndefined();
+    expect(model.readouts).toBe(true);
+  });
+
+  it("gives shares of a total, and leaves a single part's legend out", () => {
+    const model = waffleChartModel(
+      { ...WAFFLE, data: [{ plan: "Renewed", members: 73 }], total: 200, shareLabel: "Of all" },
+      [],
+    );
+    expect(model.table.columns.map((c) => c.label)).toEqual(["members", "Of all"]);
+    expect(model.table.rows[0]!.cells).toEqual(["73", "36.5%"]);
+    expect(model.legendItems).toBeNull();
+    expect(model.spec.total).toBe(200);
+  });
+
+  it("drops a hidden part from the table, shares among the rest, and keeps one shown", () => {
+    const model = waffleChartModel(WAFFLE, ["Annual"]);
+    expect(model.table.rows.map((r) => [r.header, r.cells[1]])).toEqual([
+      ["Monthly", "75%"],
+      ["Trial", "25%"],
+    ]);
+    expect(model.spec.hidden).toEqual(["Annual"]);
+    expect(model.nextHidden("Annual")).toEqual([]);
+    expect(waffleChartModel(WAFFLE, ["Annual", "Monthly"]).nextHidden("Trial")).toBeNull();
+  });
+
+  it("is empty with no rows, and has no readouts", () => {
+    const model = waffleChartModel({ ...WAFFLE, data: [] }, []);
+    expect(model.isEmpty).toBe(true);
+    expect(model.readouts).toBe(false);
+    expect(waffleChartModel({ ...WAFFLE, tooltip: false }, []).readouts).toBe(false);
+  });
+});
+
+describe("ganttChartModel", () => {
+  const day = (d: number) => new Date(2026, 2, d).getTime();
+  const GANTT: GanttChartInput = {
+    data: [
+      { task: "Research", start: day(2), end: day(6), team: "Design" },
+      { task: "Build", start: day(9), end: day(23), team: "Engineering" },
+      { task: "Launch notes", start: null, end: day(27), team: "Marketing" },
+    ],
+    index: "task",
+    start: "start",
+    end: "end",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("lists each task's start, end and duration, with a dash for what it lacks", () => {
+    const model = ganttChartModel(GANTT, []);
+    expect(model.table.indexLabel).toBe("task");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Start", "End", "Duration"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Research", "Mar 2, 2026", "Mar 6, 2026", "4 days"],
+      ["Build", "Mar 9, 2026", "Mar 23, 2026", "14 days"],
+      ["Launch notes", "–", "Mar 27, 2026", "–"],
+    ]);
+    expect(model.legendItems).toBeNull();
+    expect(model.readouts).toBe(true);
+    expect(model.height).toBe(240);
+  });
+
+  it("adds the group as a column and a legend, keyed by squares", () => {
+    const model = ganttChartModel(
+      { ...GANTT, group: "team", groupLabel: "Team", indexLabel: "Task", startLabel: "From" },
+      [],
+    );
+    expect(model.table.indexLabel).toBe("Task");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Team", "From", "End", "Duration"]);
+    expect(model.table.rows[0]!.cells[0]).toBe("Design");
+    expect(model.legendItems?.map((i) => [i.label, i.shape])).toEqual([
+      ["Design", "rect"],
+      ["Engineering", "rect"],
+      ["Marketing", "rect"],
+    ]);
+  });
+
+  it("drops a hidden group's tasks from the table, and keeps one group shown", () => {
+    const model = ganttChartModel({ ...GANTT, group: "team" }, ["Design"]);
+    expect(model.table.rows.map((r) => r.header)).toEqual(["Build", "Launch notes"]);
+    expect(model.spec.hidden).toEqual(["Design"]);
+    expect(model.nextHidden("Design")).toEqual([]);
+    expect(
+      ganttChartModel({ ...GANTT, group: "team" }, ["Design", "Engineering"]).nextHidden(
+        "Marketing",
+      ),
+    ).toBeNull();
+  });
+
+  it("lists references as footnotes, writing their times as the table does", () => {
+    const model = ganttChartModel(
+      {
+        ...GANTT,
+        references: [
+          { label: "Today", value: "2026-03-12" },
+          { label: "Freeze", from: day(19), to: day(23) },
+        ],
+      },
+      [],
+    );
+    expect(model.table.footnotes).toEqual([
+      { key: "0", header: "Today", text: "Mar 12, 2026" },
+      { key: "1", header: "Freeze", text: "Mar 19, 2026–Mar 23, 2026" },
+    ]);
+  });
+
+  it("grows past its height to give every task a row", () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({
+      task: `T${i}`,
+      start: day(1),
+      end: day(2),
+    }));
+    const model = ganttChartModel({ ...GANTT, data: many }, []);
+    expect(model.height).toBe(12 * GANTT_ROW_HEIGHT + 32);
+    expect(model.spec.height).toBe(model.height);
+    expect(ganttChartModel({ ...GANTT, data: many, height: 600 }, []).height).toBe(600);
+  });
+
+  it("is empty with no rows, and has no readouts", () => {
+    const model = ganttChartModel({ ...GANTT, data: [] }, []);
+    expect(model.isEmpty).toBe(true);
+    expect(model.readouts).toBe(false);
+    expect(ganttChartModel({ ...GANTT, tooltip: false }, []).readouts).toBe(false);
+  });
+});
+
+describe("treemapChartModel", () => {
+  const BUDGET: TreemapChartInput = {
+    data: [
+      { team: "Company" },
+      { team: "Engineering", parent: "Company" },
+      { team: "Platform", parent: "Engineering", spend: 40 },
+      { team: "Product", parent: "Engineering", spend: 30 },
+      { team: "Sales", parent: "Company", spend: 50 },
+    ],
+    index: "team",
+    value: "spend",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables every node, parent first, with its parent, value and both shares", () => {
+    const model = treemapChartModel({ ...BUDGET, indexLabel: "Team", valueLabel: "Spend" }, []);
+    expect(model.table.indexLabel).toBe("Team");
+    expect(model.table.columns.map((c) => c.label)).toEqual([
+      "Parent",
+      "Spend",
+      "Share of parent",
+      "Share of total",
+    ]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Company", "–", "120", "–", "100%"],
+      ["Engineering", "Company", "70", "58.3%", "58.3%"],
+      ["Platform", "Engineering", "40", "57.1%", "33.3%"],
+      ["Product", "Engineering", "30", "42.9%", "25%"],
+      ["Sales", "Company", "50", "41.7%", "41.7%"],
+    ]);
+  });
+
+  it("keys the lone root's children in the legend, and hides them as a donut hides slices", () => {
+    const model = treemapChartModel(BUDGET, []);
+    expect(model.legendItems?.map((i) => [i.key, i.shape, i.colorVar])).toEqual([
+      ["Engineering", "rect", "var(--color-chart-1)"],
+      ["Sales", "rect", "var(--color-chart-2)"],
+    ]);
+    expect(model.nextHidden("Sales")).toEqual(["Sales"]);
+    // Not a branch: nothing to hide.
+    expect(model.nextHidden("Platform")).toBeNull();
+    const hidden = treemapChartModel(BUDGET, ["Sales"]);
+    expect(hidden.table.rows.map((r) => r.header)).toEqual([
+      "Company",
+      "Engineering",
+      "Platform",
+      "Product",
+    ]);
+    // The whole is what is left.
+    expect(hidden.table.rows[0]!.cells).toEqual(["–", "70", "–", "100%"]);
+    expect(hidden.legendItems?.map((i) => [i.hidden, i.locked])).toEqual([
+      [false, true],
+      [true, false],
+    ]);
+    expect(hidden.nextHidden("Engineering")).toBeNull();
+    expect(hidden.nextHidden("Sales")).toEqual([]);
+  });
+
+  it("names the shares and the parent column as asked, and passes nested through", () => {
+    const model = treemapChartModel(
+      {
+        ...BUDGET,
+        parentLabel: "Department",
+        parentShareLabel: "Of department",
+        totalShareLabel: "Of budget",
+        nested: true,
+      },
+      [],
+    );
+    expect(model.table.columns.map((c) => c.label)).toEqual([
+      "Department",
+      "spend",
+      "Of department",
+      "Of budget",
+    ]);
+    expect(model.spec).toMatchObject({
+      kind: "treemap",
+      nested: true,
+      parentShareLabel: "Of department",
+      totalShareLabel: "Of budget",
+    });
+    expect(model.readouts).toBe(true);
+    expect(treemapChartModel({ ...BUDGET, tooltip: false }, []).readouts).toBe(false);
+    expect(treemapChartModel({ ...BUDGET, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("sunburstChartModel", () => {
+  const BUDGET: TreemapChartInput = {
+    data: [
+      { team: "Engineering" },
+      { team: "Platform", parent: "Engineering", spend: 40 },
+      { team: "Product", parent: "Engineering", spend: 30 },
+      { team: "Sales", spend: 50 },
+    ],
+    index: "team",
+    value: "spend",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables every node as the treemap does, and keys every root in the legend", () => {
+    const model = sunburstChartModel({ ...BUDGET, valueLabel: "Spend" }, []);
+    expect(model.spec.kind).toBe("sunburst");
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Engineering", "–", "70", "–", "58.3%"],
+      ["Platform", "Engineering", "40", "57.1%", "33.3%"],
+      ["Product", "Engineering", "30", "42.9%", "25%"],
+      ["Sales", "–", "50", "–", "41.7%"],
+    ]);
+    expect(model.legendItems?.map((i) => [i.key, i.shape, i.colorVar])).toEqual([
+      ["Engineering", "rect", "var(--color-chart-1)"],
+      ["Sales", "rect", "var(--color-chart-2)"],
+    ]);
+    expect(model.nextHidden("Engineering")).toEqual(["Engineering"]);
+    expect(sunburstChartModel({ ...BUDGET, labels: false }, []).spec.labels).toBe(false);
+    expect(sunburstChartModel({ ...BUDGET, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("marimekkoChartModel", () => {
+  const CHANNELS: MarimekkoChartInput = {
+    data: [
+      { channel: "Online", gardens: 60, pods: 40 },
+      { channel: "Retail", gardens: 50, pods: 0 },
+    ],
+    index: "channel",
+    series: [
+      { key: "gardens", label: "Gardens" },
+      { key: "pods", label: "Seed pods" },
+    ],
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables every cell with its shares, and keys every series in the legend", () => {
+    const model = marimekkoChartModel({ ...CHANNELS, indexLabel: "Channel" }, []);
+    expect(model.spec.kind).toBe("marimekko");
+    expect(model.table.indexLabel).toBe("Channel");
+    expect(model.table.columns.map((c) => c.label)).toEqual([
+      "Series",
+      "Value",
+      "Share of column",
+      "Share of total",
+    ]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Online", "Gardens", "60", "60%", "40%"],
+      ["Online", "Seed pods", "40", "40%", "26.7%"],
+      ["Retail", "Gardens", "50", "100%", "33.3%"],
+      ["Retail", "Seed pods", "0", "0%", "0%"],
+    ]);
+    expect(model.legendItems?.map((i) => [i.key, i.shape, i.colorVar])).toEqual([
+      ["gardens", "rect", "var(--color-chart-1)"],
+      ["pods", "rect", "var(--color-chart-2)"],
+    ]);
+    expect(model.readouts).toBe(true);
+    expect(marimekkoChartModel({ ...CHANNELS, data: [] }, []).isEmpty).toBe(true);
+  });
+
+  it("leaves a hidden series out of the table and works the shares out again", () => {
+    const model = marimekkoChartModel(
+      { ...CHANNELS, seriesLabel: "Line", valueLabel: "Revenue", columnShareLabel: "Of channel" },
+      ["gardens"],
+    );
+    expect(model.table.columns.map((c) => c.label)).toEqual([
+      "Line",
+      "Revenue",
+      "Of channel",
+      "Share of total",
+    ]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Online", "Seed pods", "40", "100%", "100%"],
+      ["Retail", "Seed pods", "0", "–", "0%"],
+    ]);
+    expect(model.nextHidden("pods")).toBeNull();
+    expect(model.nextHidden("gardens")).toEqual([]);
   });
 });

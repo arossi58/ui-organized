@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-11T21:59:01.478Z",
+  "generatedAt": "2026-12-12T03:00:18.264Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -334,6 +334,220 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "CandlestickChart",
+      "codeName": "CandlestickChart",
+      "codePath": "packages/vue-charts/src/components/CandlestickChart/CandlestickChart.vue",
+      "framework": "vue",
+      "importStatement": "import { CandlestickChart } from '@ui-organized/vue-charts';",
+      "reactName": "CandlestickChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "close",
+          "type": "string",
+          "required": false,
+          "description": "The field holding its last."
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call its last."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per period (a day, a week), in order."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly ChartCandlestickKind[]",
+          "required": false,
+          "defaultValue": "() => []"
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "downLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call one that closed below."
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false,
+          "description": "Gridlines across the value axis."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly ChartCandlestickKind[]",
+          "required": false,
+          "description": "Kinds of candle not drawn, `up` and `down`: `v-model:hidden-series`; the legend toggles them."
+        },
+        {
+          "name": "high",
+          "type": "string",
+          "required": false,
+          "description": "The field holding its highest."
+        },
+        {
+          "name": "highLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call its highest."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each period."
+        },
+        {
+          "name": "indexFormat",
+          "type": "ChartIndexFormat",
+          "required": false,
+          "description": "How periods are written on the axis, in the table and in the readout."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "low",
+          "type": "string",
+          "required": false,
+          "description": "The field holding its lowest."
+        },
+        {
+          "name": "lowLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call its lowest."
+        },
+        {
+          "name": "open",
+          "type": "string",
+          "required": false,
+          "description": "The field holding each period's first value."
+        },
+        {
+          "name": "openLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table and the readout call a period's first value."
+        },
+        {
+          "name": "references",
+          "type": "readonly ChartReference[]",
+          "required": false,
+          "description": "Lines and bands to read the prices against: a target, a range."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "upLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the legend and the readout call a candle that closed at or above its open."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "yDomain",
+          "type": "[number | undefined, number | undefined]",
+          "required": false,
+          "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
+        }
+      ],
+      "usageSnippet": "<CandlestickChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\">…</CandlestickChart>",
+      "propSignatureHash": "sha256:954b269bbd893a7b",
+      "lastSyncedAt": "2026-12-11T22:57:53.949Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "ComposedChart",
       "codeName": "ComposedChart",
       "codePath": "packages/vue-charts/src/components/ComposedChart/ComposedChart.vue",
@@ -500,6 +714,155 @@
       "usageSnippet": "<ComposedChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartComposedSeries[] */\">…</ComposedChart>",
       "propSignatureHash": "sha256:1bf08ed1132489ae",
       "lastSyncedAt": "2026-12-11T20:37:20.391Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "DistributionChart",
+      "codeName": "DistributionChart",
+      "codePath": "packages/vue-charts/src/components/DistributionChart/DistributionChart.vue",
+      "framework": "vue",
+      "importStatement": "import { DistributionChart } from '@ui-organized/vue-charts';",
+      "reactName": "DistributionChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per value: its group in `index` and the value itself in `value`."
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each value's group."
+        },
+        {
+          "name": "indexFormat",
+          "type": "ChartIndexFormat",
+          "required": false,
+          "description": "How group names are written on the axis, in the table and in the readout."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "summaryLabels",
+          "type": "Partial<DistributionLabels>",
+          "required": false,
+          "defaultValue": "its",
+          "description": "Names for the summary's columns in the table and the readout: `count`, `min`, `q1`, `median`, `q3`, `max` and `outliers`."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding the values: numbers."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What a beeswarm dot's readout calls its value."
+        },
+        {
+          "name": "variant",
+          "type": "ChartDistributionVariant",
+          "required": false,
+          "description": "How each group is drawn."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<DistributionChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</DistributionChart>",
+      "propSignatureHash": "sha256:2180d4ef749aa1af",
+      "lastSyncedAt": "2026-12-12T01:16:05.399Z",
       "status": "draft"
     },
     {
@@ -997,6 +1360,694 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "GanttChart",
+      "codeName": "GanttChart",
+      "codePath": "packages/vue-charts/src/components/GanttChart/GanttChart.vue",
+      "framework": "vue",
+      "importStatement": "import { GanttChart } from '@ui-organized/vue-charts';",
+      "reactName": "GanttChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per task, in the order they read down the chart."
+        },
+        {
+          "name": "dateFormat",
+          "type": "GanttDateFormat",
+          "required": false,
+          "description": "How the readout and the table write a time: Intl date options, or a function of the `Date`."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "() => []"
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "durationLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "end",
+          "type": "string",
+          "required": true,
+          "description": "The field holding when each task ends, as `start`."
+        },
+        {
+          "name": "endLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false,
+          "description": "Gridlines at the time axis' ticks."
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "required": false,
+          "description": "The field grouping the tasks: each group takes a colour and a legend entry, in the order they first appear."
+        },
+        {
+          "name": "groupLabel",
+          "type": "string",
+          "required": false,
+          "description": "Names for the fields, in the readout and in the table."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "The least height of the plot, in px."
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Groups whose bars are not drawn: `v-model:hidden-series`; their tasks keep their rows."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each task."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "references",
+          "type": "readonly ChartReference[]",
+          "required": false,
+          "description": "Times to read the tasks against: a \"Today\" line, a code-freeze band."
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "required": true,
+          "description": "The field holding when each task starts: a `Date`, a number of ms since the epoch, or a date string."
+        },
+        {
+          "name": "startLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<GanttChart :data=\"/* readonly ChartDatum[] */\" :end=\"/* string */\" :index=\"/* string */\" :label=\"/* string */\" :start=\"/* string */\">…</GanttChart>",
+      "propSignatureHash": "sha256:0326edc188d53de2",
+      "lastSyncedAt": "2026-12-12T02:57:51.157Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "GaugeChart",
+      "codeName": "GaugeChart",
+      "codePath": "packages/vue-charts/src/components/GaugeChart/GaugeChart.vue",
+      "framework": "vue",
+      "importStatement": "import { GaugeChart } from '@ui-organized/vue-charts';",
+      "reactName": "GaugeChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "centerLabel",
+          "type": "string",
+          "required": false,
+          "description": "Text in the middle: a short label, and the figure it names."
+        },
+        {
+          "name": "centerValue",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per ring, the first outermost: a value against its maximum."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "() => []"
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each ring."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "max",
+          "type": "number | string",
+          "required": false,
+          "description": "Each ring's maximum, the value its track's end stands for: a number for every ring, or the field holding each ring's own, such as a goal."
+        },
+        {
+          "name": "maxLabel",
+          "type": "string",
+          "required": false,
+          "description": "The maximum column's header."
+        },
+        {
+          "name": "shape",
+          "type": "ChartGaugeShape",
+          "required": false,
+          "description": "`arc` (the default): three quarters of a turn, open at the foot, as a dial reads one value."
+        },
+        {
+          "name": "shareLabel",
+          "type": "string",
+          "required": false,
+          "description": "The share column's header."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding each ring's value."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "The value column's header, and its name in the readout."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<GaugeChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</GaugeChart>",
+      "propSignatureHash": "sha256:ff3b7221ed5f21f9",
+      "lastSyncedAt": "2026-12-12T01:35:56.757Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "HeatmapChart",
+      "codeName": "HeatmapChart",
+      "codePath": "packages/vue-charts/src/components/HeatmapChart/HeatmapChart.vue",
+      "framework": "vue",
+      "importStatement": "import { HeatmapChart } from '@ui-organized/vue-charts';",
+      "reactName": "HeatmapChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "colorScale",
+          "type": "ChartScaleKind",
+          "required": false,
+          "description": "`sequential` (the default) shades amounts in 7 steps from the least to the most; `diverging` shades signed values in 9 steps either side of 0."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per cell: its column, its row and its value."
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding each cell's value."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the scale legend, the table and the readout call the value."
+        },
+        {
+          "name": "valueLabels",
+          "type": "boolean",
+          "required": false,
+          "description": "Each cell's value written in it, where it fits."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "x",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each cell's column."
+        },
+        {
+          "name": "xFormat",
+          "type": "ChartIndexFormat",
+          "required": false,
+          "description": "How column names are written on the axis, in the table and in the readout."
+        },
+        {
+          "name": "y",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each cell's row."
+        },
+        {
+          "name": "yFormat",
+          "type": "ChartIndexFormat",
+          "required": false,
+          "description": "How row names are written."
+        },
+        {
+          "name": "yLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header, naming the rows."
+        }
+      ],
+      "usageSnippet": "<HeatmapChart :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :value=\"/* string */\" :x=\"/* string */\" :y=\"/* string */\">…</HeatmapChart>",
+      "propSignatureHash": "sha256:a59178ff9dfc2414",
+      "lastSyncedAt": "2026-12-12T02:57:51.157Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "HistogramChart",
+      "codeName": "HistogramChart",
+      "codePath": "packages/vue-charts/src/components/HistogramChart/HistogramChart.vue",
+      "framework": "vue",
+      "importStatement": "import { HistogramChart } from '@ui-organized/vue-charts';",
+      "reactName": "HistogramChart",
+      "props": [
+        {
+          "name": "bandwidth",
+          "type": "number",
+          "required": false,
+          "description": "The density's kernel width, in the value's units."
+        },
+        {
+          "name": "bins",
+          "type": "ChartHistogramBins",
+          "required": false,
+          "description": "The bins: about this many, at round edges, or `{ width }`, bins of exactly that width."
+        },
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per value: an order, a response time, a score."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false,
+          "description": "Gridlines across the measure's axis."
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "required": false,
+          "description": "The field sorting values into groups, two to four of them, each its own colour and legend entry, in the order they first appear."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Groups not drawn."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "measureLabel",
+          "type": "string",
+          "required": false,
+          "description": "What is measured up the plot, and the series' name with no `group`."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding each row's value: a number."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "The value's name: across the bottom, and over the table's first column."
+        },
+        {
+          "name": "variant",
+          "type": "ChartHistogramVariant",
+          "required": false,
+          "description": "How the values are spread."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<HistogramChart :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :value=\"/* string */\">…</HistogramChart>",
+      "propSignatureHash": "sha256:8384f465e4c13c27",
+      "lastSyncedAt": "2026-12-12T01:39:56.922Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "LineChart",
       "codeName": "LineChart",
       "codePath": "packages/vue-charts/src/components/LineChart/LineChart.vue",
@@ -1183,6 +2234,1061 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "MapChart",
+      "codeName": "MapChart",
+      "codePath": "packages/vue-charts/src/components/MapChart/MapChart.vue",
+      "framework": "vue",
+      "importStatement": "import { MapChart } from '@ui-organized/vue-charts';",
+      "reactName": "MapChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "center",
+          "type": "readonly [number, number]",
+          "required": false,
+          "description": "`[longitude, latitude]` to centre on."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per area, place or route."
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "direction",
+          "type": "string",
+          "required": false,
+          "description": "The field holding where each arrow points, in degrees clockwise from north."
+        },
+        {
+          "name": "directionLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table and the readout call the direction."
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "required": false,
+          "description": "The fields naming each route's start and end, each a key of `places`."
+        },
+        {
+          "name": "fromLabel",
+          "type": "string",
+          "required": false,
+          "description": "Their columns' headers."
+        },
+        {
+          "name": "graticule",
+          "type": "boolean",
+          "required": false,
+          "description": "Lines of latitude and longitude every 10°, on a whole-world projection."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": false,
+          "description": "The field naming each row: its area on a choropleth, its place on a bubble or vector map."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "lat",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "latLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "lon",
+          "type": "string",
+          "required": false,
+          "description": "The fields holding a bubble's or an arrow's longitude and latitude."
+        },
+        {
+          "name": "lonLabel",
+          "type": "string",
+          "required": false,
+          "description": "Their columns' headers."
+        },
+        {
+          "name": "match",
+          "type": "string",
+          "required": false,
+          "description": "What a choropleth's `index` matches on each shape: its `id` (the default), or a property, such as `\"name\"`."
+        },
+        {
+          "name": "object",
+          "type": "string",
+          "required": false,
+          "description": "Which of the topology's objects to draw (`\"countries\"`, `\"land\"`, `\"states\"`)."
+        },
+        {
+          "name": "places",
+          "type": "Readonly<Record<string, readonly [number, number]>>",
+          "required": false,
+          "description": "Where each place a route names is, as `[longitude, latitude]`."
+        },
+        {
+          "name": "projection",
+          "type": "ChartMapProjection",
+          "required": false,
+          "description": "How the sphere is laid flat: `equalEarth` (the default), `mercator`, `albersUsa` for the United States, or `globe`, which the reader turns by dragging, by Shift and the arrow keys, or by stepping to a value."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "toLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "topology",
+          "type": "ChartTopology",
+          "required": true,
+          "description": "The shapes, as TopoJSON: `worldCountries` or `usStates` from `@ui-organized/charts-core/maps`, or any topology of your own."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding each row's value: an area's colour, a bubble's size, a route's width, an arrow's length."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table and the readout call the value."
+        },
+        {
+          "name": "variant",
+          "type": "ChartMapVariant",
+          "required": false,
+          "description": "What the map draws."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<MapChart :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :topology=\"/* ChartTopology */\" :value=\"/* string */\">…</MapChart>",
+      "propSignatureHash": "sha256:d2e2c101e055d5cd",
+      "lastSyncedAt": "2026-12-12T01:31:19.464Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "MarimekkoChart",
+      "codeName": "MarimekkoChart",
+      "codePath": "packages/vue-charts/src/components/MarimekkoChart/MarimekkoChart.vue",
+      "framework": "vue",
+      "importStatement": "import { MarimekkoChart } from '@ui-organized/vue-charts';",
+      "reactName": "MarimekkoChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "columnShareLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the readout and the table call a cell's share of its column."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per column, left to right: its name in `index`, and a value for each series."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false,
+          "description": "Gridlines across the share axis."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Keys of series not drawn."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each column."
+        },
+        {
+          "name": "indexFormat",
+          "type": "ChartIndexFormat",
+          "required": false,
+          "description": "How column names are written on the axis, in the table and in the readout."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "labels",
+          "type": "boolean",
+          "required": false,
+          "description": "Each cell's share of its column inside it, where it fits whole."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "series",
+          "type": "readonly ChartSeries[]",
+          "required": true,
+          "description": "The series cut into each column, bottom to top, in colour and legend order."
+        },
+        {
+          "name": "seriesLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's series column header."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "totalShareLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call its share of the whole."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's value column header."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<MarimekkoChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</MarimekkoChart>",
+      "propSignatureHash": "sha256:192432f264463b0e",
+      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "NetworkChart",
+      "codeName": "NetworkChart",
+      "codePath": "packages/vue-charts/src/components/NetworkChart/NetworkChart.vue",
+      "framework": "vue",
+      "importStatement": "import { NetworkChart } from '@ui-organized/vue-charts';",
+      "reactName": "NetworkChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per node."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "() => []"
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "required": false,
+          "description": "The node field sorting nodes into groups, each its own colour and legend entry, in the order they first appear."
+        },
+        {
+          "name": "groupLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the readout and the table call a node's group."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Groups not drawn, with their nodes' links: `v-model:hidden-series`; the legend toggles them."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The node field holding each node's id, which is also its name."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "linkedToLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table calls the nodes at the other end of a node's links."
+        },
+        {
+          "name": "links",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per link, naming the nodes at its two ends by id."
+        },
+        {
+          "name": "linksLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the readout and the table call a node's link count."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": true,
+          "description": "The link field naming one end."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "target",
+          "type": "string",
+          "required": true,
+          "description": "The link field naming the other end."
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "A numeric link field: a bigger value draws a wider line, and the table gives it."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table calls a link's value."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<NetworkChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :links=\"/* readonly ChartDatum[] */\" :source=\"/* string */\" :target=\"/* string */\">…</NetworkChart>",
+      "propSignatureHash": "sha256:d9a8eff85af678d2",
+      "lastSyncedAt": "2026-12-12T02:56:44.138Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "RadarChart",
+      "codeName": "RadarChart",
+      "codePath": "packages/vue-charts/src/components/RadarChart/RadarChart.vue",
+      "framework": "vue",
+      "importStatement": "import { RadarChart } from '@ui-organized/vue-charts';",
+      "reactName": "RadarChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per spoke, clockwise from the top."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "() => []"
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each spoke: a measure every series is scored on."
+        },
+        {
+          "name": "indexFormat",
+          "type": "ChartIndexFormat",
+          "required": false,
+          "description": "How spoke names are written beyond the rim, in the table and in the readout."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "description": "The value at the outer ring; the centre is 0."
+        },
+        {
+          "name": "series",
+          "type": "readonly ChartSeries[]",
+          "required": true,
+          "description": "The series to plot, each a polygon, in colour and legend order."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<RadarChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</RadarChart>",
+      "propSignatureHash": "sha256:6f3353966f8ad4b2",
+      "lastSyncedAt": "2026-12-12T01:35:56.757Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "RadialChart",
+      "codeName": "RadialChart",
+      "codePath": "packages/vue-charts/src/components/RadialChart/RadialChart.vue",
+      "framework": "vue",
+      "importStatement": "import { RadialChart } from '@ui-organized/vue-charts';",
+      "reactName": "RadialChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per spoke, clockwise from the top, as the hours of a day run round a clock."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "() => []"
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each row, such as the hour or the month."
+        },
+        {
+          "name": "indexFormat",
+          "type": "ChartIndexFormat",
+          "required": false,
+          "description": "How row names are written beyond the rim, in the table and in the readout."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "description": "The value at the rim."
+        },
+        {
+          "name": "series",
+          "type": "readonly ChartSeries[]",
+          "required": true,
+          "description": "The series to plot, in colour and legend order."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "variant",
+          "type": "ChartRadialVariant",
+          "required": false,
+          "description": "`bar` (the default): each row's series side by side in its wedge, growing out from a small hole."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<RadialChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</RadialChart>",
+      "propSignatureHash": "sha256:427da247cf57a84a",
+      "lastSyncedAt": "2026-12-12T01:35:56.757Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "SankeyChart",
+      "codeName": "SankeyChart",
+      "codePath": "packages/vue-charts/src/components/SankeyChart/SankeyChart.vue",
+      "framework": "vue",
+      "importStatement": "import { SankeyChart } from '@ui-organized/vue-charts';",
+      "reactName": "SankeyChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per flow: where it comes from, where it goes and how much."
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "inLabel",
+          "type": "string",
+          "required": false,
+          "description": "What a node's readout calls what flows into it."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "nodeOrder",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "The order nodes sit in, top to bottom, within each column, by name."
+        },
+        {
+          "name": "outLabel",
+          "type": "string",
+          "required": false,
+          "description": "What it calls what flows out of it."
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": true,
+          "description": "The field naming where each flow comes from."
+        },
+        {
+          "name": "sourceLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "target",
+          "type": "string",
+          "required": true,
+          "description": "The field naming where it goes."
+        },
+        {
+          "name": "targetLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's column naming where each flow goes."
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding how much flows."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table and the readout call the value."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<SankeyChart :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :source=\"/* string */\" :target=\"/* string */\" :value=\"/* string */\">…</SankeyChart>",
+      "propSignatureHash": "sha256:37d39ee272352aa5",
+      "lastSyncedAt": "2026-12-12T02:56:44.138Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "ScatterChart",
       "codeName": "ScatterChart",
       "codePath": "packages/vue-charts/src/components/ScatterChart/ScatterChart.vue",
@@ -1195,6 +3301,12 @@
           "type": "boolean",
           "required": false,
           "description": "Show the caption."
+        },
+        {
+          "name": "countLabel",
+          "type": "string",
+          "required": false,
+          "description": "What a hexbin's cells count, in the readout, the table and the scale legend."
         },
         {
           "name": "data",
@@ -1238,6 +3350,12 @@
           "type": "number",
           "required": false,
           "description": "Plot height in px."
+        },
+        {
+          "name": "hexbinColumns",
+          "type": "number",
+          "required": false,
+          "description": "About how many hexagons fit across a hexbin: fewer for coarser cells."
         },
         {
           "name": "hiddenSeries",
@@ -1333,6 +3451,12 @@
           "required": false
         },
         {
+          "name": "variant",
+          "type": "ChartScatterVariant",
+          "required": false,
+          "description": "`\"points\"` (the default) draws a point per row."
+        },
+        {
           "name": "view",
           "type": "ChartView",
           "required": false
@@ -1379,8 +3503,8 @@
         }
       ],
       "usageSnippet": "<ScatterChart :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :x=\"/* string */\" :y=\"/* string */\">…</ScatterChart>",
-      "propSignatureHash": "sha256:53a77046fecce399",
-      "lastSyncedAt": "2026-12-11T00:12:24.852Z",
+      "propSignatureHash": "sha256:2b70852f5917f6b5",
+      "lastSyncedAt": "2026-12-12T01:39:56.922Z",
       "status": "draft"
     },
     {
@@ -1449,6 +3573,671 @@
       "usageSnippet": "<Sparkline :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :value=\"/* string */\">…</Sparkline>",
       "propSignatureHash": "sha256:d37ad514dd36ffbb",
       "lastSyncedAt": "2026-12-01T01:52:29.680Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "SunburstChart",
+      "codeName": "SunburstChart",
+      "codePath": "packages/vue-charts/src/components/SunburstChart/SunburstChart.vue",
+      "framework": "vue",
+      "importStatement": "import { SunburstChart } from '@ui-organized/vue-charts';",
+      "reactName": "SunburstChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per node, flat: a parent and its children are rows alike, each naming its parent in the `parent` field."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "() => []"
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Top-level branches not drawn, by name."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each node."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "labels",
+          "type": "boolean",
+          "required": false,
+          "description": "Each arc's name inside it, along or across its ring, where it fits whole."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "parent",
+          "type": "string",
+          "required": false,
+          "description": "The field holding each node's parent's name."
+        },
+        {
+          "name": "parentLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's parent column header."
+        },
+        {
+          "name": "parentShareLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call a node's share of its parent's value."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "totalShareLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call a node's share of the whole."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding each leaf's size."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table and the readout call the value."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<SunburstChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</SunburstChart>",
+      "propSignatureHash": "sha256:5112a2b1710e5ed0",
+      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "TreeChart",
+      "codeName": "TreeChart",
+      "codePath": "packages/vue-charts/src/components/TreeChart/TreeChart.vue",
+      "framework": "vue",
+      "importStatement": "import { TreeChart } from '@ui-organized/vue-charts';",
+      "reactName": "TreeChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per node, naming its parent."
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each node."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "levelLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call how deep a node is, 1 for a root."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "orientation",
+          "type": "TreeOrientation",
+          "required": false,
+          "description": "`horizontal` (the default) runs the levels left to right, each node a dot with its name beside it."
+        },
+        {
+          "name": "parent",
+          "type": "string",
+          "required": false,
+          "description": "The field naming each node's parent."
+        },
+        {
+          "name": "parentLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the readout and the table call a node's parent."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "A numeric field, for the readout and the table."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call the value."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<TreeChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\">…</TreeChart>",
+      "propSignatureHash": "sha256:00403334d71994b9",
+      "lastSyncedAt": "2026-12-12T02:56:44.138Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "TreemapChart",
+      "codeName": "TreemapChart",
+      "codePath": "packages/vue-charts/src/components/TreemapChart/TreemapChart.vue",
+      "framework": "vue",
+      "importStatement": "import { TreemapChart } from '@ui-organized/vue-charts';",
+      "reactName": "TreemapChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per node, flat: a parent and its children are rows alike, each naming its parent in the `parent` field."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "() => []"
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Top-level branches not drawn, by name."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each node."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "labels",
+          "type": "boolean",
+          "required": false,
+          "description": "Each tile's name and value inside it, where they fit whole."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "nested",
+          "type": "boolean",
+          "required": false,
+          "description": "A strip across the top of each parent's area with its name, its tiles below, so groups under the top level read too."
+        },
+        {
+          "name": "parent",
+          "type": "string",
+          "required": false,
+          "description": "The field holding each node's parent's name."
+        },
+        {
+          "name": "parentLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's parent column header."
+        },
+        {
+          "name": "parentShareLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call a node's share of its parent's value."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "totalShareLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call a node's share of the whole."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding each leaf's size."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table and the readout call the value."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<TreemapChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</TreemapChart>",
+      "propSignatureHash": "sha256:2dce000146d054f7",
+      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "WaffleChart",
+      "codeName": "WaffleChart",
+      "codePath": "packages/vue-charts/src/components/WaffleChart/WaffleChart.vue",
+      "framework": "vue",
+      "importStatement": "import { WaffleChart } from '@ui-organized/vue-charts';",
+      "reactName": "WaffleChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per part."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "() => []"
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Part names not drawn."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each part."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "otherLabel",
+          "type": "string",
+          "required": false,
+          "description": "The part that collects everything past the seventh, when there are more than eight.",
+          "defaultValue": "OTHER_LABEL"
+        },
+        {
+          "name": "shareLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's share column header."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "required": false,
+          "description": "What the whole grid of 100 squares stands for."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding each part's size."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's value column header."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<WaffleChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</WaffleChart>",
+      "propSignatureHash": "sha256:12eaf5ae5e468462",
+      "lastSyncedAt": "2026-12-12T02:57:51.157Z",
       "status": "draft"
     },
     {

@@ -1,15 +1,18 @@
 # Charts
 
-Line, area, bar, donut, scatter, dot, composed, waterfall and funnel charts and a sparkline, drawn by
-[Unovis](https://unovis.dev) 1.8.1, in one core and one adapter per library:
+Line, area, bar, donut, scatter, dot, composed, waterfall, funnel, candlestick,
+histogram, distribution, heatmap, waffle, Gantt, radar, radial, gauge, Sankey,
+treemap, sunburst, marimekko, tree, network and map charts and a sparkline,
+drawn by [Unovis](https://unovis.dev) 1.8.1, in one core and one adapter per
+library:
 
-| Package                        | What it holds                                                                                                                                                                     |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@ui-organized/charts-core`    | The one Unovis mount every adapter shares, the series and colour model, formatters, the table-view and legend models, the hover readout, and the entire stylesheet. No framework. |
-| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`, `WaterfallChart`, `FunnelChart`, `Sparkline`.                                    |
-| `@ui-organized/svelte-charts`  | The same ten, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                     |
-| `@ui-organized/vue-charts`     | The same ten, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                    |
-| `@ui-organized/angular-charts` | The same ten, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                              |
+| Package                        | What it holds                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@ui-organized/charts-core`    | The one Unovis mount every adapter shares, the series and colour model, formatters, the table-view and legend models, the hover readout, and the entire stylesheet. No framework.                                                                                                                                                                                                                            |
+| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`, `WaterfallChart`, `FunnelChart`, `CandlestickChart`, `HistogramChart`, `DistributionChart`, `HeatmapChart`, `WaffleChart`, `GanttChart`, `RadarChart`, `RadialChart`, `GaugeChart`, `SankeyChart`, `TreemapChart`, `SunburstChart`, `MarimekkoChart`, `TreeChart`, `NetworkChart`, `MapChart`, `Sparkline`. |
+| `@ui-organized/svelte-charts`  | The same twenty-six, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                                                                                                                                                                                                                                         |
+| `@ui-organized/vue-charts`     | The same twenty-six, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                                                                                                                                                                                                                                        |
+| `@ui-organized/angular-charts` | The same twenty-six, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                                                                                                                                                                                                                                                  |
 
 All of them are in the 6.x lockstep (RELEASING.md).
 
@@ -100,6 +103,14 @@ hexagons, violins) on `XYComponentCore`. What it showed:
   and a theme change redraws it like any other chart.
 - Unused, it costs nothing: each library's core smoke bundle was byte-identical
   with and without the export.
+  - That holds only while no module reads a mark's class names off its class
+    at the top level, `const S = Mark.selectors`. A bundler keeps a property
+    read it can't prove free of side effects, and the class with it: Angular's
+    core bundle carried the treemap and the sunburst, about 4 KB gzip, until
+    their class names became plain objects exported beside the classes
+    (`TREEMAP_SELECTORS`, `SUNBURST_SELECTORS`; the marimekko's
+    `MARIMEKKO_SELECTORS` were written that way). Read them inside functions,
+    or export them apart.
 - Used, it costs about 1.8 KB gzip, measured in Angular's every-chart app,
   which also builds it for production with a quiet console.
 - Subclassing reaches Unovis internals (`_render`, `g`, `_width`, `_height`,
@@ -137,24 +148,71 @@ through a d3-geo projection fitted to the size its SingleContainer gives it,
 with the globe's outline and a 10° graticule wherever the projection shows the
 whole sphere.
 
+- **Variants:** `variant` picks what goes on the shapes. A `choropleth` (the
+  default) fills each area by its value. The others draw the shapes as land, in
+  the grid's grey, under marks of their own: a `bubble` per place, its area in
+  proportion to the value (32px across at most, 4px at least), drawn largest
+  first so a small one is never hidden, with a 2px surface ring; `routes`, a
+  great-circle arc between two places named in `places`, 1.5 to 6px wide by
+  value, with a dot at each place; and `vectors`, an arrow per place pointing
+  `direction` (degrees clockwise from north), 4 to 24px long by value. Bubbles
+  and arrows are placed by a `lon` and a `lat` field. `object="land"` draws the
+  world without borders, for the variants that don't need them.
 - **Projections:** `equalEarth` (the default, each area at its true size),
-  `mercator`, `albersUsa` (Alaska and Hawaii inset) and `orthographic` (a globe,
-  turned by `rotate`). Equal Earth and the globe are fitted to the sphere, so
-  the world sits the same way whatever the data covers. Mercator and Albers
-  are fitted to the shapes, because a Mercator world fitted to its poles would
-  be infinitely tall.
-- **Colour:** an area's value picks one of the seven steps of the sequential
-  scale (`--color-chart-seq-1..7`). The steps are equal, from the lowest value
-  drawn to the highest; one value throughout takes the middle step. A theme
+  `mercator`, `albersUsa` (Alaska and Hawaii inset) and `globe` (orthographic,
+  with the sphere's outline). `center` is the `[longitude, latitude]` to centre
+  on: a flat world takes only the longitude, Albers takes neither, and the
+  globe takes both. Equal Earth and the globe are fitted to the sphere, so the
+  world sits the same way whatever the data covers. Mercator and Albers are
+  fitted to the shapes, because a Mercator world fitted to its poles would be
+  infinitely tall. A route that crosses the edge of a flat world breaks there,
+  and one that crosses a globe's horizon breaks at it.
+- **Colour:** a choropleth's area takes one of the seven equal steps of the
+  sequential scale (`--color-chart-seq-1..7`), from the least value drawn to
+  the most; one value throughout takes the middle step. Values on both sides
+  of 0 take the diverging scale instead (`--color-chart-div-1..9`), its domain
+  mirrored about 0, so -20 is as strong as 20 and 0 is the grey middle. A theme
   without the scale tokens falls back to slot 1 mixed into the surface by step.
   An area the data doesn't name keeps the grid's grey, so the map stays whole.
-- **Rows and shapes:** each row names its area by the shape's `id`, or by a
-  property (`match: "name"`). A row that names no shape is left off the map and
-  out of the scale, so a typo can't wash out every other area. The table still
-  lists it.
-- **Readouts:** the Tooltip follows the pointer, since an area can be a
-  continent. The keyboard steps through the areas with values in the rows'
-  order, as the table lists them.
+  The other variants draw in slot 1.
+- **Legend:** a choropleth is keyed by the frame's scale legend
+  (`.chart__scale`): the value's name, the ramp of steps, and the values at its
+  ends (and 0, on a diverging scale). `mapScale` picks the scale and its domain,
+  and the areas and the legend both quantise through `scaleColorVar`, so they
+  can't disagree. `legend={false}` leaves it out. The other variants have one
+  measure, which the caption names, so they show a key only with `legend`.
+- **Rows and shapes:** each choropleth row names its area by the shape's `id`,
+  or by a property (`match: "name"`). A row that names no shape is left off the
+  map and out of the scale, so a typo can't wash out every other area. A bubble,
+  arrow or route with no place or no value is left off the same way. The table
+  lists every row: region and value; place, longitude, latitude (direction)
+  and value; or from, to and value.
+- **Readouts:** on a choropleth the Tooltip follows the pointer, since an area
+  can be a continent. On the other variants it reads the bubble under the
+  pointer, or else the nearest bubble, arrow or route within reach, and pins
+  beside it. The keyboard steps through every drawn row in the rows' order, as
+  the table lists them.
+
+**Turning a globe.** A globe has two jobs for the keyboard, stepping and
+turning, and they never share a key:
+
+- **Arrows, Home and End only step,** as on every other chart. Each step turns
+  the globe, eased and the short way round, to face the step's mark: an area's
+  largest part (France's mainland, not the sea between it and its islands), a
+  bubble or arrow, or a route's midpoint. So no value the keyboard reaches is
+  out of sight, and the readout waits until it is.
+- **Shift and an arrow key turn it 15°** (left and right in longitude, up and
+  down in latitude) without stepping, and leave the pinned readout where it is.
+  Presses during a turn add to where it is going, not where it is.
+- **Dragging turns it** so the spot under the pointer stays under it, once the
+  pointer has moved 3px; a shorter press is a click. A click away from any mark
+  turns the globe to face the spot clicked.
+- A globe turned any of these ways keeps its turn when its data changes, until
+  `center` does.
+
+Marks on the far side aren't drawn, so the pointer can't read through the
+globe. A flat map takes Shift and the arrows as plain steps, since it has
+nothing to turn.
 
 `mapRenderer` takes the shapes as TopoJSON in a required `topology`, so no map
 data reaches a bundle that doesn't import any. `ChartTopology` types only what
@@ -189,9 +247,16 @@ ISC, have a documented source:
 world-atlas' ids are ISO 3166 numeric codes (`"840"`) and us-atlas' are FIPS
 codes, so `match: "name"` reads rows that name the country or state.
 
-Not yet: dragging or arrow keys to turn the globe, bubble, route and vector
-variants, a `.chart__scale` legend for the steps, and the shapes'
-`@ui-organized/charts-core/maps` entry. MapChart adds those.
+**The `@ui-organized/charts-core/maps` entry** ships world-atlas 2.0.2's
+countries (with its `land` object) as `worldCountries` and us-atlas 3.0.1's
+states (with its `nation` object) as `usStates`, both ISC, with the licence in
+the bundle and charts-core's README. It is a separate entry so the shapes reach
+only a bundle that imports them: `topology` is a required prop, and nothing in
+the main entry imports this one. tsup inlines the JSON into `dist/maps.mjs`
+(80 KB gzipped for both; a bundler drops the one a page doesn't import), so
+neither package is a runtime dependency. The data is only a starting point:
+any TopoJSON fits `topology`, so swapping the source means importing another
+file and passing it instead.
 
 ### The plot as a file, and in Figma
 
@@ -537,6 +602,48 @@ on its axis, in the readout and in the table, and a format: `xFormat` for x
   other group.** The scatter adds `point` to the legend's key shapes. With no
   `group`, there is one series, named for y, and no legend.
 
+#### Hexbin
+
+`variant="hexbin"` counts the points into hexagons instead of drawing each
+one, for more points than can be read one by one: a thousand deliveries'
+distance and time. Each hexagon is coloured by how many points fall in it.
+
+- **The marks are ours: `HexagonMarks` (`src/custom/hexagons.ts`), an
+  `XYComponentCore`**, over `hexbin` in `src/stats/hexbin.ts`. The renderer
+  (`src/renderers/hexbin.ts`) takes over from Unovis' Scatter when the
+  variant is set and `x` holds numbers. A date or category `x` still draws
+  points.
+- **Hexagons are tiled in the axes' units, not in pixels.** The table is
+  built before anything is laid out, so it must list the same cells the plot
+  draws at any width. The plot's domains are the scatter's, rounded out to
+  ticks, or fixed by `xDomain` and `yDomain`. `hexbinColumns` (20 by default)
+  sets how many hexagons fit across, and the rows follow from it.
+  - Hexagons are regular on a plot 2.5 times as wide as it is tall, the shape
+    of a chart in a card, and stretch with any other shape.
+  - A hexagon on the plot's edge runs past it and is clipped there.
+  - A point outside a fixed domain is not counted, as the scatter draws none.
+  - `hexbin` puts each point in the hexagon whose centre is nearest, compared
+    in pixels. d3-hexbin compares in grid units, which stretch x and y
+    differently, and so misplaces some points near a corner.
+- **Colour is the count, on the 7 sequential steps**, in equal bins from the
+  fewest points any hexagon holds to the most (`scaleColorVar`). The frame's
+  scale legend shows the same steps in place of the groups' legend, named by
+  `countLabel` ("Count"). Each hexagon has a 2px stroke in the surface
+  colour, so neighbours are parted by 2px, as stacked bars are.
+- **`size` and `group` are left out.** A hexagon's colour already carries
+  its count, and splitting it by group would need a hexagon per group.
+- **The pointer reads the hexagon under it.** It rings the hexagon in the
+  body's text colour and leaves the rest as they are, since every hexagon is
+  a count, as the heatmap's cells are. The readout is headed by the
+  hexagon's extent across and up, and gives its count.
+- **The keyboard steps through the hexagons in the table's order**: row by
+  row from the top, left to right, empty hexagons skipped.
+- **The table** has a row per hexagon with points in it, headed by its
+  extent across. Its extent up and its count follow. An extent is the
+  hexagon's span along that axis, kept inside the plot, so a row's extents
+  overlap the next row's, as the hexagons interlock. Each extent is written
+  to the place that tells one hexagon's edges from the next.
+
 ### Dot charts
 
 `DotChart` compares values across categories with a dot for each, in a row per
@@ -704,6 +811,612 @@ order people pass through them, and `value` holds how many reached it.
 - **The table** lists each stage's value, conversion and overall share, under
   `valueLabel`, `conversionLabel` ("Conversion") and `overallLabel`
   ("Overall").
+
+### Candlestick charts
+
+`CandlestickChart` shows how a price moved in each period: a share, a currency
+or a commodity, by day, week or month. Each row of `data` is a period, in
+order, holding its `open`, `high`, `low` and `close` (fields of those names
+unless the props name others).
+
+- **The marks are ours: `Candles` (`src/custom/candles.ts`), an
+  `XYComponentCore`**, built as `WaterfallSteps` is.
+  - Each candle is a body from the open to the close and a wick from the low
+    to the high, which stops at the body's edges so a hollow body stays empty.
+    An unchanged period (a doji) draws as a line a stroke thick.
+  - Candles sit evenly in the data's order, so a market's closed days leave
+    no gaps, and a row missing any of its four values has no candle but keeps
+    its place.
+  - A body takes 60% of its room, at most 16px. Narrower than 5px it has no
+    room inside its outline, so a rise is filled too: colour, the readout and
+    the table still say which.
+- **Rises are hollow, falls filled,** in palette slots 1 and 2: a polarity in
+  the palette's first pair, never the status colours, with hollow against
+  filled saying the same without colour. The legend keys them `Up` and `Down`
+  (`upLabel`, `downLabel`) with matching keys, an outlined square and a filled
+  one, and hides either.
+- **The value axis starts where the prices do,** not at 0: prices are read
+  against each other. Whole ticks drop a currency's cents ("$190"), and the
+  readout and the table keep them. The index axis names every period while
+  eight fit, then every 2nd, 5th, 10th… period.
+- **The pointer reads the candle in its column**, anywhere along it, and the
+  others step back to 35%. The readout gives the kind with the period's change,
+  then its four prices. A click pins it, and the keyboard steps through the
+  candles in table order.
+- **The table** lists every period's four prices, whatever the legend hides;
+  a period missing any is a row of dashes.
+
+### Distribution charts
+
+`DistributionChart` shows how the values of one measure spread within each
+group: reply times by day, or delivery times by warehouse. Each row of `data`
+is one value. `index` names its group and `value` holds the number. Groups
+come in the order they first appear. `variant` picks the drawing: `box` (the
+default), `violin`, `ridgeline` or `beeswarm`.
+
+- **The marks are ours: `DistributionMarks` (`src/custom/distribution.ts`), an
+  `XYComponentCore`**, built as `WaterfallSteps` is. Unovis' Boxplot takes
+  quartiles as given but draws no dot past the whiskers, and nothing in Unovis
+  draws a violin, a ridge or a swarm, so one component draws all four from one
+  geometry for a group's column.
+  - **Box.** A box from the first quartile to the third, tinted at 16% with a
+    2px edge, the median across it, whiskers out to the furthest value within
+    1.5 × IQR, capped, and a dot for each value past them, dodged so equal ones
+    sit side by side.
+  - **Violin.** The group's density, mirrored, trimmed to its least and most
+    value, with a 4px bar from the first quartile to the third and the median
+    as a hollow dot on it. Every violin shares one density scale, so each
+    encloses the same area.
+  - **Ridgeline.** A row per group down the plot, values across, each ridge an
+    area on the surface colour (so a ridge hides the one behind it), tinted at
+    24% under a 2px line. The tallest ridge rises a row and a half, into the
+    row above. A ridge runs three bandwidths past its group's least and most
+    value, not across the whole axis. Rows are at least 32px, so the model
+    makes the plot taller than `height` when the groups need it.
+  - **Beeswarm.** A dot per value, placed by `dodge`. A swarm wider than its
+    column is drawn narrower, its dots overlapping, rather than into its
+    neighbours.
+  - Box, violin and beeswarm stand upright, groups across. The value axis is
+    rounded out to a tick, so it starts at 0 only when the values do.
+- **One colour.** Every group takes palette slot 1: one measure, so one hue,
+  each group named by the index axis. `legend="auto"` leaves the legend out.
+- **Every number drawn is one the table gives.** Quartiles, whiskers and
+  outliers come from `boxSummary`, and the shapes from `kernelDensity` on a
+  fixed grid with Silverman's bandwidth.
+- **The pointer reads the group under it**, anywhere along its column (or its
+  row, on a ridgeline), and the other groups step back to 35%. The readout
+  gives the group's count, least value, quartiles, median, most and how many
+  outliers it has. On a beeswarm the pointer reads the dot nearest it, and the
+  other dots step back. A click pins the group. The keyboard steps through
+  the groups in table order.
+- **The table** lists each group's Count, Min, Q1, Median, Q3, Max and
+  Outliers. `summaryLabels` renames them, in the table and the readout.
+
+### Radar charts
+
+`RadarChart` compares a few items scored on the same measures: releases rated
+on speed, support and price, or plans on what each includes. Each row of
+`data` is a measure, a spoke clockwise from the top, and each series an item,
+drawn as a polygon through its values.
+
+- **The marks are ours: `Radar` (`src/custom/radar.ts`), a `ComponentCore`**
+  in a SingleContainer, the component the Wave 0c spike built. The geometry it
+  shares with the radial chart (spoke angles, the rim's layout, sectors, where
+  names sit) is in `src/custom/polar.ts`.
+  - Each series is a closed polygon: a 2px line in its colour over a 10% wash,
+    as an area chart draws one. A missing value draws at the centre.
+  - Rings fall on the ticks a value axis would draw over the same data, from 0
+    at the centre, with their values beside the top spoke over a surface halo.
+    `max` fixes the outer ring, such as 5 for a score out of 5.
+  - Spoke names sit beyond the rim, anchored away from the centre; the rim
+    shrinks to leave room for the widest.
+- **The pointer reads the spoke nearest it**, anywhere in its sector, with
+  every series' value, and the sector's points show. A click pins it, and the
+  keyboard steps through the spokes in table order.
+- **The legend** keys each series with a line. It hides a series' polygon and,
+  under the pointer, sets back the others; colours stay with their series.
+- **The table** is the line chart's: a row per spoke and a column per series
+  shown.
+
+### Radial charts
+
+`RadialChart` puts values round a clock face: each row of `data` is a spoke,
+clockwise from the top, so a cycle such as the hours of a day or the months of
+a year reads as it turns, and the last row sits beside the first.
+
+- **The marks are ours: `Radial` (`src/custom/radial.ts`), a `ComponentCore`**
+  in a SingleContainer, sharing the radar's polar geometry
+  (`src/custom/polar.ts`). Unovis' `CircularBar` was read and passed over: it
+  draws one series of petals with no rings, ticks or sectors to step through.
+  - `variant="bar"` (the default) puts each row's series side by side in its
+    wedge, growing out from a hole a fifth of the radius wide, so a full dial's
+    narrow inner ends keep room. d3's `arc` keeps a 2px gap between two bars
+    the same width all the way out, and rounds their corners as a bar chart's.
+  - `variant="line"` closes a 2px line per series round the dial; `"area"`
+    adds the area chart's 10% wash.
+  - Rings fall on a value axis' ticks, with their values beside the top spoke,
+    thinned to every second or more where the rings crowd, counted in from
+    the rim so its value is always written. `max` fixes the rim.
+  - Row names sit beyond the rim, thinned to every second spoke or fewer where
+    they would crowd, so a small dial of 24 hours names every second hour.
+- **The pointer reads the row whose wedge it is in**, with every series'
+  value. The row's bars keep their colour while the others step back to 35%,
+  or a line's points show. A click pins it, and the keyboard steps through
+  the rows in table order.
+- **The legend** keys bars with a square and lines with a line. It hides a
+  series and, under the pointer, sets back the others.
+- **The table** is the bar chart's: a row per spoke, a column per series.
+
+### Gauge charts
+
+`GaugeChart` reads a value against its maximum, as a ring filling its track.
+Each row of `data` is a ring, the first outermost: `value` names its value and
+`max` its maximum, either a number for every ring or the field holding each
+ring's own goal (100 where a row has none).
+
+- **The engine is Unovis' `RadialBar`**, subclassed as `GaugeRings`
+  (`src/custom/gauge.ts`) in a SingleContainer. `CircularBar` was read and
+  passed over: it draws petals round a centre, not rings against a goal.
+  - `shape="arc"` (the default) sweeps three quarters of a turn, open at the
+    foot, as a dial reads one value. `shape="ring"` sweeps a whole turn, for
+    up to four concentric rings, each filling toward its own goal.
+  - Each ring's width follows the space, worked out from the radius Unovis
+    will fit before it draws: a single ring takes 18% of the radius (10 to
+    24px), several share half of it (8 to 20px each), a space step apart.
+    Ends are round.
+  - The track is the gridline grey; a value past its maximum fills the track
+    and no more, and a missing value leaves it bare.
+  - A single ring names itself in the middle, its value leading in the
+    donut's type; `centerValue` and `centerLabel` replace them.
+- **The pointer reads the ring under it, or its bare track**, with its value,
+  maximum and share. The others step back; a click pins it, and the keyboard
+  steps through the rings from the outside in.
+- **The legend** shows for two rings or more, keyed with a square. It hides a
+  ring (the rest close up, their colours kept) and, under the pointer, sets
+  back the others.
+- **The table** is a row per ring shown, with its value, maximum and share
+  (`valueLabel`, `maxLabel`, `shareLabel`).
+
+### Histogram charts
+
+`HistogramChart` shows how one measure's values are spread: what each order
+came to, or how long each request took. Each row of `data` is one value, read
+from its `value` field. A `group` field splits the values into two to four
+groups, coloured by palette slot in the order they first appear and named in a
+legend that hides them. `variant` picks the picture: `"histogram"` (the
+default) counts the values in each bin as bars, `"density"` smooths them into
+a curve per group, and `"ecdf"` climbs a step at each value, from 0 to 100%,
+per group.
+
+- **The marks are ours: `HistogramMarks` (`src/custom/histogram.ts`), an
+  `XYComponentCore`**, built as `WaterfallSteps` is: the renderer sets both
+  domains, and the marks are not clipped.
+- **Bins come from `src/stats/bin.ts`.** By default they come from the data
+  (`"auto"`, the larger count of Freedman–Diaconis and Sturges, on d3's round
+  edges). `bins` is the one prop that changes them: a number asks for about
+  that many, and `{ width }` sets their width, on multiples of it. The bins are
+  worked out over every value, hidden groups' too, so every group shares the
+  same edges and hiding a group moves none of them.
+- **A histogram's bars touch.** A bin is a continuous span of the value, so
+  its bar meets the next one with only the 2px surface gap between, top
+  corners rounded. The value axis counts in whole numbers, up to the tallest
+  bin of the groups shown.
+- **How groups combine depends on the variant:**
+  - Bars **stack**, first-seen at the foot, 2px apart. Each bin's height is
+    then its total, so the shape of all the values still reads. Overlapping
+    bars would hide each other, and bars side by side would break the bins
+    into columns that no longer touch.
+  - Densities **overlap**. Each curve has an area of 1 whatever its group's
+    size, so their shapes compare directly, and a stacked density means
+    nothing. Each curve has a 30% fill under a 2px line, with every fill drawn
+    below every line.
+  - ECDFs **overlap**, since each line runs from 0 to 100% of its own group,
+    and stacking shares would run past 100%.
+- **The density** is a Gaussian kernel density (`kde.ts`), with Silverman's
+  bandwidth for each group unless `bandwidth` sets one for all. It is read on
+  a fixed grid, four points to a bin, so a point falls on every bin's middle.
+  The curve runs past the data by about three bandwidths, in whole bins, but
+  never below 0 when no value is (nor above it when none is). Order values
+  can't be negative, so the curve doesn't claim they can. The axis is density
+  per unit of the value, written to about three digits of the peak.
+- **The ECDF** (`ecdf.ts`) steps up at each value, to the share of the group
+  at or below it, and its axis runs from 0% to 100%.
+- **Rows are the bins, whatever the variant.** The table, the keyboard and the
+  readouts all use them, so the table checks the picture row by row. It also
+  keeps the steps few: never every value, nor every point on a curve's grid.
+  - A histogram's row is the bin's span and each group's count.
+  - A density's row is the bin's middle and each group's density there.
+  - An ECDF's row is the bin's upper edge and each group's share at or below
+    it.
+- **The pointer** reads the bin under it, anywhere in the bin's column, and
+  sets the other bins back to 35%. Over a curve it reads the row nearest the
+  pointer, marked by a hairline in the axis colour and a dot on each curve. A
+  click pins it, and the keyboard steps through the rows in table order.
+- **Labels.** `valueLabel` names the value axis and the table's first column.
+  `measureLabel` names the other axis and the readout's single series. It
+  defaults to the variant's own word: Count, Density or Share at or below.
+- **The legend** keys a group as a square for bars or a line for curves.
+  `legend="auto"` shows it from two groups up. A grouped histogram's table has
+  no total column. The total is the bin's height on the plot, so another
+  column would need its own label prop for little gain.
+
+### Sankey charts
+
+`SankeyChart` shows how much flows from each thing to the next: visits from
+where they came from to the page they landed on, and on to an order or not.
+Each row of `data` is a flow. `source` and `target` name its two ends and
+`value` holds how much. The nodes are the names the rows give.
+
+- **The marks are Unovis' `Sankey`**, subclassed as `ChartSankey`
+  (`src/renderers/sankey.ts`) only to class its nodes, labels and flows and to
+  give each flow an anchor at its middle for the keyboard's readout.
+  - Its layout is d3-sankey, run for a fixed 32 iterations, so the same rows
+    lay out the same way every time. `nodeOrder` lists names in the order each
+    column should keep; names not listed follow, as first seen. Without it,
+    the layout orders each column.
+  - Each node is a bar as tall as the larger of what flows in and what flows
+    out. Each flow is a band as wide as its value.
+  - The duplicate d3-array@2 and d3-shape@1 that Unovis' Sankey brings are in
+    the `all` budget only: the core apps never import it.
+- **Flows left out.** A row with no source or target, the same name at both
+  ends, or no value above 0 is left out. So is a flow back to a node it
+  started from, directly or through others: d3-sankey cannot lay out a loop.
+  Unovis has nothing left to warn about, so the console stays quiet. The table
+  lists only the flows drawn.
+- **Colours are by node.** Each node takes the next palette slot in the order
+  the rows first name it, source before target, and the Other grey past the
+  fourteenth. A flow takes its source's colour at 40%.
+- **Labels.** Each node's name sits beside its bar, over a surface halo: to
+  its left in the plot's left half, to its right in the right half, so the
+  outer columns' names sit outside the flows. A name too long for its
+  room is cut at its end, and one that would overlap the one above it is left
+  out; under the pointer either is shown in full.
+- **No legend by default.** Every node is named on the plot, so a legend would
+  restate it. `legend={true}` lists the nodes, none of them hideable, since a
+  flow needs both its ends.
+- **The pointer reads what is under it.** A node's readout gives its totals in
+  and out (`inLabel`, `outLabel`; a side with nothing is left out). A flow's
+  gives "source → target" and its value. The other flows step back while one
+  is picked out. A click pins it, and the keyboard steps through the flows in
+  table order, with each readout at its flow's middle.
+- **The table** lists each flow: its source (`sourceLabel`), target
+  (`targetLabel`) and value (`valueLabel`), built by `flowTable`
+  (`src/tables/flow.ts`).
+
+### Tree charts
+
+`TreeChart` shows how things nest: teams under the team they report to, pages
+under their sections. Each row of `data` is a node. `index` names it and
+`parent` (default `"parent"`) names its parent's row; a row with no parent is a
+root, and more than one root makes a forest. `value`, when given, is a number
+for the readout and the table.
+
+- **The rows become a hierarchy in `hierarchyOf`** (`src/hierarchy.ts`), the
+  parser every hierarchy chart shares. A row with no name, a name already
+  taken, a parent no row names, or a parent that loops back to it is left
+  out, with every row under it, and listed in its `problems`; the chart draws
+  the rest and never warns. A parent without a value takes its children's
+  sum, or its own when that is larger.
+- **The marks are our own `Tree`** (`src/custom/tree.ts`), a Unovis component
+  like `Geo`, placed by d3-hierarchy's tidy layout. There is no randomness, so
+  the same rows lay out the same way every time.
+  - `orientation="horizontal"` (the default) runs the levels left to right,
+    each node a dot. A parent's name sits to its left and a leaf's to its
+    right, so names keep off the links between their own column and the next.
+    Each column is as wide as the names it holds need, and spare room widens
+    the links.
+  - `orientation="vertical"` is an org chart: the levels top to bottom, each
+    node a box with its name inside, joined by elbow links. Levels sit no
+    further apart than three boxes' height.
+- **Names fit or go.** Every name is measured. When the widest don't fit,
+  every name is cut at its end to one width, the widest that does, with an
+  ellipsis; below a few characters' room they are left out. A horizontal
+  tree's name that would overlap the one above it in its column is left out
+  too. The readout and the table always give every name in full.
+- **One colour.** Every node is the first palette slot and the links are
+  hairlines in the axis colour: the shape is the data, so nothing is coloured
+  by depth or branch. No legend by default; `legend={true}` shows the one
+  series, keyed as a dot or, for an org chart, a square.
+- **The pointer reads the node it is on**, or the nearest within reach: its
+  parent (`parentLabel`), its level, 1 for a root (`levelLabel`), and its value
+  (`valueLabel`). The node is picked out with its ancestors and the links down
+  to it, and the rest step back. A click pins it, and the keyboard steps
+  through the nodes depth first, each before its children.
+- **The table** lists the nodes in the same order: each name
+  (`indexLabel`), its parent, its level and, with a `value`, its value.
+
+### Network charts
+
+`NetworkChart` shows who or what is linked to what: people by the reviews
+they share, products bought together. Each row of `data` is a node, named by
+`index`, with an optional `group`; each row of `links` joins two nodes by
+name, `source` to `target`, with an optional `value` for how strong the link
+is.
+
+- **Rows that can't be drawn are left out.** A node with no name or a name
+  already taken is left out, and so is a link with an end no node has, the
+  same node at both ends, or two nodes already linked either way round (the
+  first row keeps it). The chart draws the rest and never warns.
+- **The layout is d3-force's, run to the end at once.** A fixed 300 ticks of
+  link, charge and centring forces, with d3-force's randomness drawn from a
+  seeded generator, so the same rows lay out the same way every time and in
+  every browser. It is worked out once per rows, in a space of its own, and
+  the plot fits that space to its size, stretching one axis up to 1.5 times
+  the other to fill a plot of another shape.
+- **The marks are our own `Network`** (`src/custom/network.ts`), a Unovis
+  component like `Tree`: a line per link under a dot per node. Nodes take
+  their group's palette slot. Links are hairlines in the axis colour, from 1px
+  to 2.5px wide across the `value`s given.
+- **Names go where they fit.** The best-linked nodes are named first, each to
+  the right of its dot, else to the left, else left out, so no name overlaps
+  another name or a dot. The readout and the table give every name.
+- **Groups are series.** The legend lists them and hides one on a click:
+  its nodes and their links go, and nothing else moves. With no `group`,
+  every node is the first slot and the legend is left out.
+- **The pointer reads the nearest node**: its group (`groupLabel`) and how
+  many links it has (`linksLabel`, default "Links"). The node is picked out
+  with its neighbours and the links to them, and the rest step back. A click
+  pins it, and the keyboard steps through the nodes in the table's order.
+- **One table**, a row per node: its group, its link count, and the nodes at
+  the other end of its links (`linkedToLabel`), each with the link's value
+  when there is one. A link is listed under both its ends, so the table
+  holds every link without a second table.
+
+### Heatmaps
+
+`HeatmapChart` shows a value for each pair of two categories as a grid of
+cells shaded by the value: sessions by weekday and hour, or change by region
+and month. Each row of `data` is one cell, naming its column (`x`), its row
+(`y`) and its `value`. Columns and rows take the order their names first appear
+in.
+
+- **The marks are ours: `GridCells` (`src/custom/cells.ts`), an
+  `XYComponentCore`**, built as `WaterfallSteps` is: the renderer sets both
+  domains, cells sit at whole column and row positions, and they are not
+  clipped. Unovis' own `Heatmap` fills a GitHub-style calendar from a flat list
+  and draws its own labels, left-aligned to the cells, with no value labels.
+  - Each cell fills its column and row less a 2px gap, so the surface parts
+    neighbours as it parts bars. The column names run along the x axis and the
+    row names down the y axis, with no gridlines or axis lines.
+  - A missing cell, a pair with no row or a row with no number, is an outline
+    in the gridline grey, so it reads as empty rather than low. The table and
+    the readout write it "–".
+- **Colour is graded, never categorical.** The sequential scale's 7 steps run
+  from the least value to the most. `colorScale="diverging"` takes the
+  diverging scale's 9 steps instead, mirrored either side of 0, for signed
+  values. The steps are equal bins of the domain, and the frame's scale legend
+  (`.chart__scale`, see The scales) shows them with the domain's ends and, for
+  diverging, its middle. `legend={false}` leaves it out.
+- **Value labels** (`valueLabels`, off by default) write each value in its
+  cell, where it fits with room around it. On the strong steps (the three
+  strongest sequential ones and the outer two at each diverging end) they take
+  the inverse text colour, which reads in both themes because those steps are
+  the ones furthest from the surface.
+- **The pointer reads the cell under it**, outlined in the primary text colour.
+  The readout names the row and the column and gives the value under
+  `valueLabel`. A click pins it, and the keyboard steps through every cell row
+  by row, missing ones included, as the table lists them.
+- **The table** is the matrix: a row per row, a column per column, under
+  `yLabel` (default `y`).
+
+### Waffle charts
+
+`WaffleChart` shows parts of one whole as a 10 × 10 grid of squares, each a
+hundredth of it, so a share reads as a count: 3 squares in every 10. Each row
+of `data` is a part, named by `index` and sized by `value`, as a donut's
+slices are.
+
+- **The marks are the heatmap's `GridCells`**, with square cells
+  (`square: true`) centred in the plot and no axes. The squares fill row by
+  row from the top left, part by part in the data's order, so sort the data
+  first if size order is what you want.
+- **Shares are rounded to whole squares by the largest remainder**
+  (`largestRemainder`), so the squares always number exactly 100: each part
+  takes its share's whole squares, and those left over go one each to the
+  parts with the largest fractions, ties to the earlier part. A negative or
+  missing value counts as 0.
+- **`total` makes the grid a fixed whole,** for one share against it: 73 of
+  100 members renewed. The squares past the parts are left unfilled, an
+  outline in the gridline grey as a heatmap's missing cell is, and the rest
+  takes part in the rounding, so filled and unfilled still make 100. A total
+  below the parts' sum is ignored.
+- **Colours and folding are the donut's** (`donutCategories`): palette slots
+  in the data's order, and past eight parts the smallest fold into one Other
+  in the other grey. The legend keys each part and hides it; without `total`
+  the shown parts then share the grid, as a donut's slices share the ring.
+- **The pointer reads the part under it**, and every other part's squares
+  step back to 35%. The readout gives the part with its exact share and its
+  value. A click pins it, and the keyboard steps through the parts in table
+  order. An unfilled square reads nothing.
+- **The table** lists each shown part's value and its exact share of the
+  whole, under `valueLabel` and `shareLabel` ("Share").
+
+### Gantt charts
+
+`GanttChart` shows tasks as bars across time, a row each, from when each
+starts to when it ends: a project plan, a release schedule, a rota. Each row of
+`data` is a task, named by `index`, with its `start` and `end` fields: a
+`Date`, a number of ms since the epoch, or a date string. A date alone
+(`"2026-03-03"`) is that day's local midnight, not UTC's, so it never lands on
+the day before west of Greenwich (`toTime`, `src/time.ts`).
+
+- **The marks are Unovis' `Timeline`**, subclassed as `GanttBars`
+  (`src/custom/gantt-bars.ts`). Timeline is built as a chart of its own, with
+  its own row labels, striped rows and a scrollbar; here its rows fill the
+  plot (`rowHeight: 0`), so nothing scrolls, and the subclass hides the row
+  backgrounds and the scrollbar, clips nothing, takes no room past the plot,
+  and draws a bar 60% of its row thick, up to the bar cap (24px), with the
+  theme's bar radius instead of a pill. Unovis 1.8.1 keeps a bar's length,
+  thickness and corners in private methods, which the subclass replaces on
+  the instance; a bar's length is never below 0, so a plot with no width yet
+  stays quiet.
+- **Tasks read down in the data's order**, the names on a category axis on the
+  left. `end` is the moment a task ends, so 3 to 7 March is four days. A task
+  that ends as it starts is a milestone, drawn as a square on its date. A task
+  missing either end, or ending before it starts, keeps its row with no bar,
+  and the table writes what it lacks as "–".
+- **The time axis is ticked on whole intervals** in the reader's time zone
+  (`timeTicks`): hours, days, Mondays, months or years, the finest that puts
+  at most six ticks on it, each written to its interval ("Mar 3", "Mar",
+  "2026"). It spans every task's bar and the references.
+- **`group` colours tasks by palette slot**, in the order the groups first
+  appear, with a legend. Hiding a group hides its bars and drops its tasks
+  from the table, but its rows and the time axis stay, so nothing else moves.
+- **The plot grows with the tasks.** `height` is the least it takes; past
+  32px a task (`GANTT_ROW_HEIGHT`), with room for the axis and any reference
+  labels, the model's height grows instead, so every adapter's frame takes the
+  taller box before anything is drawn.
+- **References mark times**, a line at one ("Today") or a band between two,
+  each a time as `start` takes. They sit across the plot with their labels in
+  a row above it, and the table lists them as footnotes in its date format.
+- **The pointer reads the task whose row it is in**, wherever along it, and
+  the other bars step back. The readout names the task and gives its group,
+  start, end and duration ("4 days", "6 hours"). Times are written in the
+  medium date style, with the hour when any task's time is not a midnight, or
+  in `dateFormat`. A click pins it, and the keyboard steps through the tasks
+  with bars in the data's order.
+- **The table** lists each shown task's group, start, end and duration.
+
+### Treemap charts
+
+`TreemapChart` shows parts of a whole, and the parts of those, as tiles whose
+areas are their values: spend by department and team, or revenue by region,
+country and city.
+
+- **A hierarchy comes in as flat rows,** the convention the hierarchy charts
+  share. `index` names each node, uniquely across the hierarchy. `parent`
+  (default `"parent"`) names the field holding its parent's name, and a
+  missing, null or empty parent makes a root. `value` sizes each leaf: a
+  missing or negative one counts as 0. A parent without a value is the sum of
+  its children; one with more than their sum keeps it, and what its children
+  don't fill is left empty.
+  - `hierarchyOf` (`src/hierarchy.ts`) does the parsing, once per data. It
+    leaves out a row with no name, a repeated name (the first is kept), a
+    parent no row has, or a cycle, with everything under it, and lists each in
+    `problems`. The chart says which in a development warning and never
+    throws.
+  - A lone root with children is the whole: it is listed first in the table,
+    but drawn as nothing but the plot, and its children are the branches.
+    Otherwise every root is a branch.
+- **The marks are ours: `TreemapTiles` (`src/custom/treemap.ts`), a
+  `ComponentCore`** in a SingleContainer, laid out by d3-hierarchy's squarified
+  treemap. `d3-hierarchy` is a dependency of charts-core, at the version Unovis
+  already resolves. Unovis' own `Treemap` was not used because:
+  - it builds the hierarchy from a list of layer accessors of one depth, so
+    branches of uneven depth, and a parent's own value, need filler rows;
+  - it draws each parent as a tile under its children;
+  - it picks each label's colour by testing the tile's lightness against
+    `document.body`, outside the tokens.
+- **Colour follows the branch.** Every tile takes its top-level branch's
+  palette slot, so a branch reads as one colour made of parts, each 2px of
+  surface from the next. Tiles keep the data's order; nothing is sorted.
+- **The legend lists the branches** and hides one as a donut's hides a slice:
+  it and everything under it leave the plot and the table, the rest are laid
+  out again over the whole plot, and the shares of the whole are of what is
+  left. The last branch shown can't be hidden.
+- **Labels.** `labels` (on by default) writes a tile's name in its top corner,
+  at the emphasis weight, and its value under it, each only where it fits
+  whole inside the tile. Both are measured on a canvas in the face and the
+  weight tokens they are drawn in, so values use proportional figures: the
+  canvas has no tabular ones. Text is in the primary text colour over a
+  surface halo, never in the branch's colour.
+- **`nested`** gives each parent a strip across the top of its area, its name
+  on it in the secondary text colour and its tiles below, so the levels under
+  the branches read too.
+- **The pointer reads a tile**, or with `nested` a parent's strip: its path
+  ("Engineering / Platform"), its value, its share of its parent and its share
+  of the whole. A click pins it. The keyboard steps through every node in the
+  table's order, and a parent's step picks out every tile under it while the
+  rest step back to 35%.
+- **The table** is a hierarchy table: each node's name, parent, value, share of
+  its parent and share of the whole, under `indexLabel`, `parentLabel`
+  ("Parent"), `valueLabel`, `parentShareLabel` ("Share of parent") and
+  `totalShareLabel` ("Share of total"). A branch's share of its parent is a
+  dash, unless there is a whole.
+
+### Sunburst charts
+
+`SunburstChart` shows the same hierarchy as the treemap, as rings of arcs whose
+sweeps are their values, the top level innermost round a hole: revenue by
+region, country and city, read outwards from the centre. It takes the
+treemap's rows, props, colours, legend, readout, keyboard and table, and
+`labels`, and has no `nested`: its rings are its levels.
+
+- **The marks are ours: `SunburstArcs` (`src/custom/sunburst.ts`),** a
+  `ComponentCore` in a SingleContainer, laid out by d3-hierarchy's
+  `partition` and drawn with d3-shape's `arc`. Unovis' own `NestedDonut` lays
+  out the same partition but was not used because:
+  - it builds the hierarchy from layer accessors of one depth, as its Treemap
+    does, so leaves at different depths, and a parent's own value, need filler
+    rows;
+  - its labels along a ring never turn, so on the lower half they read upside
+    down;
+  - it picks their colour from a brightness test against two fixed colours,
+    outside the tokens;
+  - its arcs' classes end in `-segment`, which the donut's rules in `vis.css`
+    also match.
+- **One ring per level,** the circle as wide as the plot is tall and centred
+  across it, the hole 30% of the radius. Each arc's sweep is its value's share
+  of the visible whole, its children inside its sweep in the next ring out. A
+  parent worth more than its children leaves the rest of its sweep empty in
+  the rings outside it. Gaps are each arc's 2px stroke in the surface colour,
+  kept whole while an arc is set back.
+- **Labels.** `labels` (on by default) writes an arc's name in it, at the
+  emphasis weight, only where it fits whole: along the ring where the arc is
+  long enough, otherwise across it where the ring is deep enough. Each is
+  turned to read left to right, so no name is upside down. Values are left to
+  the readout: an arc's room is mostly its length, and a second line rarely
+  fits.
+- **Hovering doesn't dim.** A keyboard step or a pin picks out the node and
+  everything outside it in its sweep, and the rest step back to 35%, as on the
+  treemap and the donut.
+- **Arcs move by angle and radius.** A change of data or a hidden branch tweens
+  each arc's sweep and ring, so arcs slide round the circle rather than
+  morphing point by point.
+
+### Marimekko charts
+
+`MarimekkoChart` is a 100% stacked bar whose columns vary in width: a whole
+split two ways at once, such as revenue by channel and by product line within
+each. Each row of `data` is a column, named by `index`, as wide as its share
+of the whole; each of `series` is a cell in it, as tall as its share of the
+column. So a cell's area is its share of the whole. It takes a stacked bar
+chart's `data`, `index` and `series`, and its legend.
+
+- **The marks are ours: `MarimekkoSegments` (`src/custom/marimekko.ts`), an
+  `XYComponentCore`.** Unovis' `StackedBar` was not used because its bars are
+  all one width, set by the band each sits in (`barWidth` is one number for
+  the chart), so a column's width can't carry a value of its own; a
+  `GroupedBar` is the same. The renderer gives the XYContainer both domains
+  outright, 0 to 1 each way, and each cell its edges as shares
+  (`stats/marimekko.ts`), so the marks take no part in the domains.
+  - Columns sit left to right in the data's order and fill the plot edge to
+    edge; a column's cells sit bottom to top in the series' order, as a
+    stacked bar's do.
+  - A missing, negative or non-numeric value counts as 0: a share of a whole
+    has no negative part. A cell worth 0 is not drawn and is not a step, but
+    the table lists it. A column worth 0 has no width and no name on the axis.
+- **Colours follow the series**, palette slot by slot, so a series reads
+  across the columns. Cells keep 2px of surface between them, as stacked bars
+  do, with the donut's corner radius.
+- **Axes.** Each column's name sits under its middle, and a name that would
+  overlap the one beside it is left out (a narrow column's name is still in
+  the readout and the table). The share axis runs 0% to 100% by quarters, with
+  gridlines across it unless `grid` is false.
+- **Labels.** `labels` (on by default) writes each cell's share of its column
+  at its centre, only where it fits whole, in a text colour over a halo in the
+  surface colour, never in the series' colour.
+- **The pointer reads the cell at it**, and hovering doesn't dim. Its readout
+  gives the column, then the series' value, its share of the column and its
+  share of the total (`columnShareLabel`, `totalShareLabel`). A click pins it,
+  and the keyboard steps through the cells drawn in table order; a step or a
+  pin keeps the cell's colour and sets the rest back to 35%.
+- **The legend** hides a series, and the columns are laid out again from what
+  is left: widths, heights and shares all change, so the table follows the
+  legend. Under the pointer, a legend entry sets back the other series.
+- **The table** lists a row per column and series shown: the column, the
+  series (`seriesLabel`), the value (`valueLabel`), its share of the column
+  and its share of the total.
 
 ### Statistics
 
@@ -981,10 +1694,17 @@ Malachite scored higher than aqua in the sequential search, with a weakest step
 of 11.8. Aqua was chosen anyway: it is slot 1's hue and the diverging scale's
 high end, so more looks the same in every chart, and it clears every gate.
 
-Nothing draws with the scales yet. They are for the charts that colour by
-value, which will show the steps and their values in a scale legend. Once one
-does, the tokens join charts-core's token contract as optional, each with a
-fallback, so a theme made before them still passes.
+The heatmap, the choropleth map and the hexbin draw with the scales. A chart
+that colours by value sets the model's `scale` (`scaleLegend` builds one from
+the domain and a formatter), and every frame shows it where the legend goes: the
+value's name, the steps as a ramp hidden from assistive tech, and the domain's
+ends (and a diverging scale's middle) as text. `scaleStep` and `scaleColorVar`
+give a value's step and colour, in equal bins, so the marks and the ramp agree.
+
+The steps reach a chart as inline `var()`s, each with a fallback mixed from the
+series colours, so a theme made before the scale tokens still draws. The token
+contract is derived from the stylesheets, which never name them, so they are
+not in it yet; adding them to its optional map is owed.
 
 `chartPalette.test.ts` holds the scales to these gates too, and the ones that
 depend on the surface under every neutral and tint strength.

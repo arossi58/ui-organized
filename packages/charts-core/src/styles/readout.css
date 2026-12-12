@@ -56,6 +56,14 @@
   border-radius: 50%;
 }
 
+.chart-readout__key--hollow {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--chart-key-color);
+}
+
 .chart-readout__value {
   font-weight: var(--type-weight-body-strong);
   font-variant-numeric: tabular-nums;

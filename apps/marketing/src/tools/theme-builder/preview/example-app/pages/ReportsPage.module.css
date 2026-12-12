@@ -33,7 +33,31 @@
 }
 
 .profit,
+.compost,
 .ratings {
+  grid-column: span 6;
+}
+
+.bundles {
+  grid-column: span 6;
+}
+
+.delivery {
+  grid-column: span 3;
+  align-self: stretch;
+}
+
+.byProduct {
+  grid-column: span 4;
+  align-self: stretch;
+}
+
+.costParts {
+  grid-column: span 2;
+  align-self: stretch;
+}
+
+.channelLines {
   grid-column: span 6;
 }
 
@@ -46,6 +70,10 @@
   .products {
     grid-column: span 6;
   }
+
+  .delivery {
+    grid-column: span 6;
+  }
 }
 
 @container page (max-width: 760px) {
@@ -55,7 +83,21 @@
   }
 
   .forecast,
-  .quarter {
+  .quarter,
+  .byProduct,
+  .costParts {
+    grid-column: span 6;
+  }
+}
+
+/* The year round, on half a row. */
+.season {
+  grid-column: span 3;
+  align-self: stretch;
+}
+
+@container page (max-width: 1120px) {
+  .season {
     grid-column: span 6;
   }
 }

@@ -13,6 +13,7 @@ import {
   Tag,
   useToastManager,
 } from "@ui-organized/react";
+import { TreeChart } from "@ui-organized/react-charts";
 import { useBuilderStore } from "../../../../state/themeState";
 import { useAppIcon } from "../../icons";
 import { COMPANY, ME, TEAM } from "../../data";
@@ -48,6 +49,21 @@ const INITIAL_ACCESS: Record<string, Access> = {
 };
 
 const STATUS_LABEL = { online: "Online", away: "Away", busy: "Busy", offline: "Offline" } as const;
+
+/** Who each member reports to, by id. The founder reports to no one. */
+const REPORTS_TO: Record<string, string> = {
+  adriana: "vinny",
+  silvio: "vinny",
+  carmela: "adriana",
+  christopher: "adriana",
+  meadow: "silvio",
+};
+
+/** The team as an org chart's rows: each member, and the member they report to. */
+const REPORTING_LINES = TEAM.map((member) => ({
+  name: member.name,
+  reportsTo: TEAM.find((m) => m.id === REPORTS_TO[member.id])?.name,
+}));
 
 /** Seats bought on the Billing page; every member and pending invite uses one. */
 const SEATS = 8;
@@ -445,6 +461,24 @@ export function WorkspaceSettings() {
             </Button>
           </div>
         </form>
+      </SettingsSection>
+
+      <SettingsSection
+        title="Reporting lines"
+        description="Who each member reports to, from the founder down."
+      >
+        <TreeChart
+          label="Who each member reports to"
+          captionVisible={false}
+          data={REPORTING_LINES}
+          index="name"
+          parent="reportsTo"
+          indexLabel="Member"
+          parentLabel="Reports to"
+          orientation="vertical"
+          height={200}
+          locale="en-US"
+        />
       </SettingsSection>
     </SettingsPage>
   );

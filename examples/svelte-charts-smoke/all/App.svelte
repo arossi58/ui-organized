@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Stat } from "@ui-organized/svelte";
-  import { AreaChart, BarChart, ComposedChart, DonutChart, DotChart, FunnelChart, LineChart, ScatterChart, Sparkline, WaterfallChart } from "@ui-organized/svelte-charts";
+  import { AreaChart, BarChart, CandlestickChart, ComposedChart, DistributionChart, DonutChart, DotChart, FunnelChart, GanttChart, GaugeChart, HeatmapChart, HistogramChart, LineChart, MapChart, MarimekkoChart, NetworkChart, RadarChart, RadialChart, SankeyChart, ScatterChart, Sparkline, SunburstChart, TreeChart, TreemapChart, WaffleChart, WaterfallChart } from "@ui-organized/svelte-charts";
+  import { worldCountries } from "@ui-organized/charts-core/maps";
 
   const MONTHS = [
     { month: "Jan", revenue: 120, costs: 80, refunds: 9 },
@@ -52,6 +53,108 @@
     { stage: "Signed up", people: 480 },
     { stage: "Paid", people: 96 },
   ];
+  const PRICES = [
+    { day: "Jun 1", open: 182, high: 186, low: 181, close: 185 },
+    { day: "Jun 2", open: 185, high: 189, low: 184, close: 188 },
+    { day: "Jun 3", open: 188, high: 189, low: 183, close: 184 },
+    { day: "Jun 4", open: 184, high: 187, low: 182, close: 186 },
+  ];
+  const WAITS = [
+    ...[12, 14, 15, 16, 18, 60].map((minutes) => ({ day: "Mon", minutes })),
+    ...[8, 10, 11, 12, 13].map((minutes) => ({ day: "Tue", minutes })),
+  ];
+  /** Rows naming their countries as world-atlas does. */
+  const COUNTRIES = [
+    { country: "United States of America", visits: 120 },
+    { country: "France", visits: 80 },
+    { country: "Japan", visits: 40 },
+  ];
+  const SCORES = [
+    { measure: "Speed", v1: 3.5, v2: 4.5 },
+    { measure: "Reliability", v1: 4, v2: 4.2 },
+    { measure: "Ease of use", v1: 3, v2: 4 },
+    { measure: "Docs", v1: 2.5, v2: 4 },
+    { measure: "Support", v1: 4.5, v2: 3.5 },
+  ];
+  const SCORE_SERIES = [
+    { key: "v1", label: "Version 1" },
+    { key: "v2", label: "Version 2" },
+  ];
+  /** Orders in each part of the day, on the web and in the app. */
+  const PARTS = [
+    { part: "Night", web: 12, app: 8 },
+    { part: "Morning", web: 46, app: 31 },
+    { part: "Afternoon", web: 58, app: 44 },
+    { part: "Evening", web: 37, app: 52 },
+  ];
+  const PART_SERIES = [
+    { key: "web", label: "Web" },
+    { key: "app", label: "App" },
+  ];
+  /** Three goals, each against its own target. */
+  const GOALS = [
+    { goal: "Packed", done: 412, target: 500 },
+    { goal: "Closed", done: 38, target: 45 },
+    { goal: "Answered", done: 9, target: 12 },
+  ];
+  const ORDERS = [
+    { value: 5, channel: "Web" },
+    { value: 12, channel: "Web" },
+    { value: 14, channel: "Shop" },
+    { value: 23, channel: "Web" },
+    { value: 27, channel: "Shop" },
+    { value: 31, channel: "Web" },
+  ];
+  const FLOWS = [
+    { from: "Search", to: "Pricing", visits: 600 },
+    { from: "Social", to: "Pricing", visits: 300 },
+    { from: "Pricing", to: "Trial", visits: 500 },
+    { from: "Pricing", to: "Left", visits: 400 },
+  ];
+  const TEAMS = [
+    { team: "Studio" },
+    { team: "Design", parent: "Studio" },
+    { team: "Engineering", parent: "Studio" },
+    { team: "Web", parent: "Engineering" },
+    { team: "Native", parent: "Engineering" },
+  ];
+  const AGENTS = [
+    { name: "Ana", shift: "Early" },
+    { name: "Bo", shift: "Early" },
+    { name: "Di", shift: "Late" },
+    { name: "Ed", shift: "Late" },
+  ];
+  const HANDOFFS = [
+    { from: "Ana", to: "Bo" },
+    { from: "Di", to: "Ed" },
+    { from: "Bo", to: "Di" },
+  ];
+  /** Visits by day and time of day; Tuesday evening's count is missing. */
+  const VISITS = [
+    { day: "Mon", slot: "Morning", visits: 40 },
+    { day: "Mon", slot: "Evening", visits: 90 },
+    { day: "Tue", slot: "Morning", visits: 55 },
+    { day: "Tue", slot: "Evening", visits: null },
+  ];
+  /** Members by plan: shares that don't fall on whole squares. */
+  const PLANS = [
+    { plan: "Annual", members: 482 },
+    { plan: "Monthly", members: 315 },
+    { plan: "Trial", members: 146 },
+  ];
+  /** A release plan by team, in epoch ms, with a launch that ends as it starts. */
+  const TASKS = [
+    { task: "Design", team: "Product", start: Date.UTC(2026, 2, 2), end: Date.UTC(2026, 2, 9) },
+    { task: "Build", team: "Engineering", start: Date.UTC(2026, 2, 9), end: Date.UTC(2026, 2, 23) },
+    { task: "Launch", team: "Engineering", start: Date.UTC(2026, 2, 24), end: Date.UTC(2026, 2, 24) },
+  ];
+  const TEAM_SPEND = [
+    { team: "Engineering" },
+    { team: "Platform", parent: "Engineering", spend: 42 },
+    { team: "Product", parent: "Engineering", spend: 38 },
+    { team: "Sales" },
+    { team: "Field", parent: "Sales", spend: 34 },
+  ];
   const COMPOSED_SERIES = [
     { key: "revenue", label: "Revenue", type: "bar" },
     { key: "costs", label: "Costs", type: "line" },
@@ -73,5 +176,21 @@
   <ComposedChart label="Revenue, costs and refunds" data={MONTHS} index="month" series={COMPOSED_SERIES} locale="en-US" />
   <WaterfallChart label="Profit in June" data={STEPS} index="line" value="amount" total="total" locale="en-US" />
   <FunnelChart label="Sign-ups in June" data={STAGES} index="stage" value="people" locale="en-US" />
+  <CandlestickChart label="Share price in June" data={PRICES} index="day" locale="en-US" />
+  <DistributionChart label="Waits by day" data={WAITS} index="day" value="minutes" locale="en-US" />
+  <MapChart label="Visits by country" topology={worldCountries} data={COUNTRIES} index="country" match="name" value="visits" locale="en-US" />
+  <RadarChart label="Release scores" data={SCORES} index="measure" series={SCORE_SERIES} max={5} locale="en-US" />
+  <RadialChart label="Orders through the day" data={PARTS} index="part" series={PART_SERIES} locale="en-US" />
+  <GaugeChart label="Today's goals" data={GOALS} index="goal" value="done" max="target" shape="ring" locale="en-US" />
+  <HistogramChart label="Order values in June" data={ORDERS} value="value" group="channel" bins={{ width: 10 }} locale="en-US" />
+  <SankeyChart label="Pricing page visits in June" data={FLOWS} source="from" target="to" value="visits" locale="en-US" />
+  <TreeChart label="Teams by who they report to" data={TEAMS} index="team" locale="en-US" />
+  <NetworkChart label="Ticket handoffs in June" data={AGENTS} links={HANDOFFS} index="name" group="shift" source="from" target="to" locale="en-US" />
+  <HeatmapChart label="Visits by day" data={VISITS} x="slot" y="day" value="visits" locale="en-US" />
+  <WaffleChart label="Members by plan" data={PLANS} index="plan" value="members" locale="en-US" />
+  <GanttChart label="Release plan" data={TASKS} index="task" start="start" end="end" group="team" locale="en-US" />
+  <TreemapChart label="Spend by team in June" data={TEAM_SPEND} index="team" value="spend" locale="en-US" />
+  <SunburstChart label="Spend by team in July" data={TEAM_SPEND} index="team" value="spend" locale="en-US" />
+  <MarimekkoChart label="Costs and refunds by month" data={MONTHS} index="month" series={SERIES.slice(1)} locale="en-US" />
   <Stat label="Revenue" value="$190K" chart={spark} />
 </main>
