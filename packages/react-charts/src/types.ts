@@ -18,12 +18,14 @@ import type {
   ChartRadialVariant,
   ChartReference,
   ChartScatterVariant,
+  ChartScaleKind,
   ChartSeries,
   ChartSeriesBand,
   ChartTopology,
   ChartValueFormat,
   ChartView,
   ChartWaterfallKind,
+  GanttDateFormat,
   SparklineColor,
 } from "@ui-organized/charts-core";
 
@@ -126,11 +128,13 @@ export type {
   ChartRadialVariant,
   ChartReference,
   ChartScatterVariant,
+  ChartScaleKind,
   ChartSeries,
   ChartSeriesBand,
   ChartTopology,
   ChartValueFormat,
   ChartView,
   ChartWaterfallKind,
+  GanttDateFormat,
   SparklineColor,
 };

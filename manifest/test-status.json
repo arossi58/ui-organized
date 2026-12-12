@@ -2594,6 +2594,34 @@
         "status": "none"
       }
     },
+    "gantt-chart": {
+      "name": "Gantt Chart",
+      "category": "Charts",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
     "gauge-chart": {
       "name": "Gauge Chart",
       "category": "Charts",
@@ -2851,6 +2879,34 @@
           "firefox": "pass",
           "webkit": "pass"
         }
+      }
+    },
+    "heatmap-chart": {
+      "name": "Heatmap Chart",
+      "category": "Charts",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
       }
     },
     "hero": {
@@ -6603,6 +6659,34 @@
     "video-embed": {
       "name": "VideoEmbed",
       "category": "Data Display",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "not-run"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "pass"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "waffle-chart": {
+      "name": "Waffle Chart",
+      "category": "Charts",
       "visual": {
         "status": "none"
       },

@@ -3,6 +3,7 @@ import {
   AvatarGroup,
   Button,
   Calendar,
+  Card,
   DateInput,
   DatePicker,
   DateTimeInput,
@@ -26,12 +27,14 @@ import {
   Switch,
   useToastManager,
 } from "@ui-organized/react";
+import { GanttChart } from "@ui-organized/react-charts";
 import { useAppIcon } from "../icons";
 import { ME, TEAM } from "../data";
 import { personPhoto } from "../photos";
 import {
   CALENDARS,
   EVENTS,
+  LAUNCH_PLAN,
   NOW_TIME,
   TODAY,
   type CalendarEvent,
@@ -316,6 +319,22 @@ export function SchedulePage() {
           )}
         </section>
       </div>
+
+      <Card padding="lg">
+        <GanttChart
+          label="Pod Max launch plan"
+          description="Each team's work from the product photos to launch day"
+          data={LAUNCH_PLAN}
+          index="task"
+          indexLabel="Task"
+          start="start"
+          end="end"
+          group="team"
+          groupLabel="Team"
+          references={[{ label: "Today", value: TODAY }]}
+          locale="en-GB"
+        />
+      </Card>
     </div>
   );
 }

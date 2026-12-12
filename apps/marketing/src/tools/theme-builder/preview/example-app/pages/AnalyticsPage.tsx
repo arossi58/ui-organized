@@ -8,6 +8,7 @@ import {
   FunnelChart,
   GaugeChart,
   HistogramChart,
+  HeatmapChart,
   LineChart,
   MapChart,
   RadarChart,
@@ -17,6 +18,7 @@ import {
 } from "@ui-organized/react-charts";
 import { worldCountries } from "@ui-organized/charts-core/maps";
 import {
+  APP_HOURS,
   BETA_SURVEY,
   CAMPAIGNS,
   CHECKOUT_FUNNEL,
@@ -326,6 +328,21 @@ export function AnalyticsPage() {
             valueLabel="Sessions"
             locale="en-US"
             height={300}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.appHours}>
+          <HeatmapChart
+            label="When gardeners open the app"
+            description="The last four weeks: app sessions by day and time"
+            data={APP_HOURS}
+            x="slot"
+            y="day"
+            yLabel="Day"
+            value="sessions"
+            valueLabel="App sessions"
+            locale="en-US"
+            height={240}
           />
         </Card>
       </div>

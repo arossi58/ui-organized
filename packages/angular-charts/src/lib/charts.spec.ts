@@ -25,12 +25,15 @@ import {
   UioFunnelChart,
   UioMapChart,
   UioHistogramChart,
+  UioGanttChart,
+  UioHeatmapChart,
   UioLineChart,
   UioNetworkChart,
   UioSankeyChart,
   UioScatterChart,
   UioSparkline,
   UioTreeChart,
+  UioWaffleChart,
   UioWaterfallChart,
 } from "../../dist/fesm2022/ui-organized-angular-charts.mjs";
 
@@ -67,6 +70,9 @@ const CHANNELS = [
     UioCandlestickChart,
     UioDistributionChart,
     UioHistogramChart,
+    UioHeatmapChart,
+    UioWaffleChart,
+    UioGanttChart,
   ],
   template: `
     <figure
@@ -173,6 +179,41 @@ const CHANNELS = [
       [bins]="{ width: 10 }"
       locale="en-US"
     ></figure>
+    <figure
+      uioHeatmapChart
+      id="heatmap"
+      label="Visits by day"
+      [data]="visits"
+      x="slot"
+      y="day"
+      value="visits"
+      yLabel="Day"
+      valueLabel="Visits"
+      colorScale="diverging"
+      locale="en-US"
+    ></figure>
+    <figure
+      uioWaffleChart
+      id="waffle"
+      label="Members by plan"
+      [data]="plans"
+      index="plan"
+      value="members"
+      locale="en-US"
+    ></figure>
+    <figure
+      uioGanttChart
+      id="gantt"
+      label="Release plan"
+      [data]="plan"
+      index="task"
+      start="start"
+      end="end"
+      group="team"
+      groupLabel="Team"
+      [references]="today"
+      locale="en-US"
+    ></figure>
     <div uioSparkline label="Revenue" [data]="data" value="revenue" locale="en-US"></div>
   `,
 })
@@ -207,6 +248,20 @@ class Host {
     value,
     channel: i % 2 ? "Store" : "Web",
   }));
+  visits = [
+    { day: "Mon", slot: "Morning", visits: -40 },
+    { day: "Mon", slot: "Evening", visits: 10 },
+    { day: "Tue", slot: "Morning", visits: null },
+  ];
+  plans = [
+    { plan: "Annual", members: 2 },
+    { plan: "Monthly", members: 1 },
+  ];
+  plan = [
+    { task: "Research", start: new Date(2026, 2, 2), end: new Date(2026, 2, 6), team: "Design" },
+    { task: "Build", start: new Date(2026, 2, 9), end: new Date(2026, 2, 23), team: "Engineering" },
+  ];
+  today = [{ label: "Today", value: new Date(2026, 2, 12) }];
   hidden = signal<readonly string[] | undefined>(undefined);
   view = signal<"chart" | "table" | undefined>(undefined);
 }
@@ -306,6 +361,67 @@ describe("angular charts", () => {
     );
     // Only a graded-colour chart has a scale legend; its markup is checked with the heatmap's.
     expect(root.querySelector(".chart__scale")).toBeNull();
+    expect(root.querySelectorAll("#heatmap .chart__cell")).toHaveLength(4);
+    expect(root.querySelectorAll("#heatmap .chart__cell-fill--empty")).toHaveLength(2);
+    expect(
+      [...root.querySelectorAll("#heatmap .chart__table tbody tr")].map((tr) =>
+        [...tr.children].map((c) => c.textContent?.trim()),
+      ),
+    ).toEqual([
+      ["Mon", "-40", "10"],
+      ["Tue", "–", "–"],
+    ]);
+    // Only a graded-colour chart has a scale legend: the heatmap's, diverging about 0.
+    const scales = root.querySelectorAll(".chart__scale");
+    expect(scales).toHaveLength(1);
+    const scale = root.querySelector("#heatmap .chart__controls > .chart__scale")!;
+    expect(scale.className).toBe("chart__scale chart__scale--diverging");
+    expect(scale.querySelector(".chart__scale-label")!.textContent).toBe("Visits");
+    expect(
+      [
+        ...scale.querySelectorAll(".chart__scale-low, .chart__scale-middle, .chart__scale-high"),
+      ].map((e) => e.textContent),
+    ).toEqual(["-40", "0", "40"]);
+    const ramp = scale.querySelector(".chart__scale-ramp")!;
+    expect(ramp.getAttribute("aria-hidden")).toBe("true");
+    expect(
+      [...ramp.querySelectorAll<HTMLElement>(".chart__scale-step")].map((step) =>
+        step.style.getPropertyValue("--chart-key-color"),
+      ),
+    ).toHaveLength(9);
+    // Two thirds and a third of a hundred squares, the spare one to the larger part.
+    const squares = [...root.querySelectorAll("#waffle .chart__waffle-cell .chart__cell-fill")];
+    expect(squares).toHaveLength(100);
+    expect(squares.filter((s) => s.getAttribute("fill") === "var(--color-chart-1)")).toHaveLength(
+      67,
+    );
+    expect(
+      [...root.querySelectorAll("#waffle .chart__legend-item")].map((b) => b.textContent?.trim()),
+    ).toEqual(["Annual", "Monthly"]);
+    expect(
+      [...root.querySelectorAll("#waffle .chart__table tbody td")].map((td) => td.textContent),
+    ).toEqual(["2", "66.7%", "1", "33.3%"]);
+    // A bar per task in its group's colour, the groups legended, and each task's times tabled.
+    const bars = [...root.querySelectorAll<SVGElement>("#gantt .chart__gantt-bar rect")];
+    expect(bars.map((b) => b.style.fill)).toEqual(["var(--color-chart-1)", "var(--color-chart-2)"]);
+    expect(
+      [...root.querySelectorAll("#gantt .chart__legend-item")].map((b) => b.textContent?.trim()),
+    ).toEqual(["Design", "Engineering"]);
+    expect(
+      [...root.querySelectorAll("#gantt .chart__table thead th")].map((th) => th.textContent),
+    ).toEqual(["task", "Team", "Start", "End", "Duration"]);
+    expect(
+      [...root.querySelectorAll("#gantt .chart__table tbody td")].map((td) => td.textContent),
+    ).toEqual([
+      "Design",
+      "Mar 2, 2026",
+      "Mar 6, 2026",
+      "4 days",
+      "Engineering",
+      "Mar 9, 2026",
+      "Mar 23, 2026",
+      "14 days",
+    ]);
   });
 
   it("hide a series through [(hiddenSeries)] and keep the other's colour", async () => {

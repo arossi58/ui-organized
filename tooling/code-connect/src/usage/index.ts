@@ -74,6 +74,9 @@ import { histogramChartUsage } from "./guides/histogram-chart.js";
 import { sankeyChartUsage } from "./guides/sankey-chart.js";
 import { networkChartUsage } from "./guides/network-chart.js";
 import { treeChartUsage } from "./guides/tree-chart.js";
+import { ganttChartUsage } from "./guides/gantt-chart.js";
+import { heatmapChartUsage } from "./guides/heatmap-chart.js";
+import { waffleChartUsage } from "./guides/waffle-chart.js";
 import { drawerUsage } from "./guides/drawer.js";
 import { navigationMenuUsage } from "./guides/navigation-menu.js";
 import { appShellUsage } from "./guides/app-shell.js";
@@ -208,6 +211,9 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   "sankey-chart": sankeyChartUsage,
   "tree-chart": treeChartUsage,
   "network-chart": networkChartUsage,
+  "gantt-chart": ganttChartUsage,
+  "heatmap-chart": heatmapChartUsage,
+  "waffle-chart": waffleChartUsage,
   sparkline: sparklineUsage,
   drawer: drawerUsage,
   "navigation-menu": navigationMenuUsage,

@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-12T02:56:44.138Z",
+  "generatedAt": "2026-12-12T02:57:51.157Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -1620,6 +1620,227 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "GanttChart",
+      "codeName": "GanttChart",
+      "codePath": "packages/svelte-charts/src/lib/components/GanttChart/GanttChart.svelte",
+      "framework": "svelte",
+      "importStatement": "import { GanttChart } from '@ui-organized/svelte-charts';",
+      "reactName": "GanttChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per task, in the order they read down the chart."
+        },
+        {
+          "name": "dateFormat",
+          "type": "GanttDateFormat",
+          "required": false,
+          "description": "How the readout and the table write a time: Intl date options, or a function of the `Date`."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "[]"
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false,
+          "defaultValue": "chart"
+        },
+        {
+          "name": "description",
+          "type": "string | Snippet",
+          "required": false,
+          "description": "A sentence under the label: the period, the unit, the takeaway."
+        },
+        {
+          "name": "durationLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "empty",
+          "type": "Snippet",
+          "required": false,
+          "description": "Shown in the plot's place when `data` is empty."
+        },
+        {
+          "name": "end",
+          "type": "string",
+          "required": true,
+          "description": "The field holding when each task ends, as `start`."
+        },
+        {
+          "name": "endLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false,
+          "description": "Gridlines at the time axis' ticks."
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "required": false,
+          "description": "The field grouping the tasks: each group takes a colour and a legend entry, in the order they first appear."
+        },
+        {
+          "name": "groupLabel",
+          "type": "string",
+          "required": false,
+          "description": "Names for the fields, in the readout and in the table."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "The least height of the plot, in px.",
+          "defaultValue": "CHART_HEIGHT"
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Groups whose bars are not drawn; their tasks keep their rows.",
+          "defaultValue": "$bindable()"
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each task."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false,
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "defaultValue": "auto"
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false,
+          "description": "The legend's accessible name."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Dims a drawn chart while it reloads; a first load shows a skeleton."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onHiddenSeriesChange",
+          "type": "(hidden: string[]) => void",
+          "required": false
+        },
+        {
+          "name": "onViewChange",
+          "type": "(view: ChartView) => void",
+          "required": false
+        },
+        {
+          "name": "references",
+          "type": "readonly ChartReference[]",
+          "required": false,
+          "description": "Times to read the tasks against: a \"Today\" line, a code-freeze band."
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "required": true,
+          "description": "The field holding when each task starts: a `Date`, a number of ms since the epoch, or a date string."
+        },
+        {
+          "name": "startLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer the table toggle."
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false,
+          "description": "The toggle's text."
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false,
+          "description": "Hover readouts."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false,
+          "description": "`\"chart\"` draws the plot; `\"table\"` shows the same data as a table.",
+          "defaultValue": "$bindable()"
+        }
+      ],
+      "usageSnippet": "<GanttChart data={/* readonly ChartDatum[] */} end={/* string */} index={/* string */} label={/* string */} start={/* string */} />",
+      "propSignatureHash": "sha256:0f286080fb564b92",
+      "lastSyncedAt": "2026-12-12T02:57:51.157Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "GaugeChart",
       "codeName": "GaugeChart",
       "codePath": "packages/svelte-charts/src/lib/components/GaugeChart/GaugeChart.svelte",
@@ -1827,6 +2048,194 @@
       "usageSnippet": "<GaugeChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:37e7ded26e2e5893",
       "lastSyncedAt": "2026-12-12T01:35:56.757Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "HeatmapChart",
+      "codeName": "HeatmapChart",
+      "codePath": "packages/svelte-charts/src/lib/components/HeatmapChart/HeatmapChart.svelte",
+      "framework": "svelte",
+      "importStatement": "import { HeatmapChart } from '@ui-organized/svelte-charts';",
+      "reactName": "HeatmapChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "colorScale",
+          "type": "ChartScaleKind",
+          "required": false,
+          "description": "`sequential` (the default) shades amounts in 7 steps from the least to the most; `diverging` shades signed values in 9 steps either side of 0."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per cell: its column, its row and its value."
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false,
+          "defaultValue": "chart"
+        },
+        {
+          "name": "description",
+          "type": "string | Snippet",
+          "required": false,
+          "description": "A sentence under the label: the period, the unit, the takeaway."
+        },
+        {
+          "name": "empty",
+          "type": "Snippet",
+          "required": false,
+          "description": "Shown in the plot's place when `data` is empty."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px.",
+          "defaultValue": "CHART_HEIGHT"
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false,
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "defaultValue": "auto"
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false,
+          "description": "The legend's accessible name."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Dims a drawn chart while it reloads; a first load shows a skeleton."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onViewChange",
+          "type": "(view: ChartView) => void",
+          "required": false
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer the table toggle."
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false,
+          "description": "The toggle's text."
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false,
+          "description": "Hover readouts."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding each cell's value."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the scale legend, the table and the readout call the value."
+        },
+        {
+          "name": "valueLabels",
+          "type": "boolean",
+          "required": false,
+          "description": "Each cell's value written in it, where it fits."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false,
+          "description": "`\"chart\"` draws the plot; `\"table\"` shows the same data as a table.",
+          "defaultValue": "$bindable()"
+        },
+        {
+          "name": "x",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each cell's column."
+        },
+        {
+          "name": "xFormat",
+          "type": "ChartIndexFormat",
+          "required": false,
+          "description": "How column names are written on the axis, in the table and in the readout."
+        },
+        {
+          "name": "y",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each cell's row."
+        },
+        {
+          "name": "yFormat",
+          "type": "ChartIndexFormat",
+          "required": false,
+          "description": "How row names are written."
+        },
+        {
+          "name": "yLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header, naming the rows."
+        }
+      ],
+      "usageSnippet": "<HeatmapChart data={/* readonly ChartDatum[] */} label={/* string */} value={/* string */} x={/* string */} y={/* string */} />",
+      "propSignatureHash": "sha256:10409e17992d7c7e",
+      "lastSyncedAt": "2026-12-12T02:57:51.157Z",
       "status": "draft"
     },
     {
@@ -3793,6 +4202,201 @@
       "usageSnippet": "<TreeChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} />",
       "propSignatureHash": "sha256:8a1a21c70f8277d4",
       "lastSyncedAt": "2026-12-12T02:56:44.138Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "WaffleChart",
+      "codeName": "WaffleChart",
+      "codePath": "packages/svelte-charts/src/lib/components/WaffleChart/WaffleChart.svelte",
+      "framework": "svelte",
+      "importStatement": "import { WaffleChart } from '@ui-organized/svelte-charts';",
+      "reactName": "WaffleChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per part."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "[]"
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false,
+          "defaultValue": "chart"
+        },
+        {
+          "name": "description",
+          "type": "string | Snippet",
+          "required": false,
+          "description": "A sentence under the label: the period, the unit, the takeaway."
+        },
+        {
+          "name": "empty",
+          "type": "Snippet",
+          "required": false,
+          "description": "Shown in the plot's place when `data` is empty."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px.",
+          "defaultValue": "CHART_HEIGHT"
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Part names not drawn.",
+          "defaultValue": "$bindable()"
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each part."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false,
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "defaultValue": "auto"
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false,
+          "description": "The legend's accessible name."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Dims a drawn chart while it reloads; a first load shows a skeleton."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onHiddenSeriesChange",
+          "type": "(hidden: string[]) => void",
+          "required": false
+        },
+        {
+          "name": "onViewChange",
+          "type": "(view: ChartView) => void",
+          "required": false
+        },
+        {
+          "name": "otherLabel",
+          "type": "string",
+          "required": false,
+          "description": "The part that collects everything past the seventh, when there are more than eight.",
+          "defaultValue": "OTHER_LABEL"
+        },
+        {
+          "name": "shareLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's share column header."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer the table toggle."
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false,
+          "description": "The toggle's text."
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false,
+          "description": "Hover readouts."
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "required": false,
+          "description": "What the whole grid of 100 squares stands for."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding each part's size."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's value column header."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false,
+          "description": "`\"chart\"` draws the plot; `\"table\"` shows the same data as a table.",
+          "defaultValue": "$bindable()"
+        }
+      ],
+      "usageSnippet": "<WaffleChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
+      "propSignatureHash": "sha256:b2456ffee5ab5965",
+      "lastSyncedAt": "2026-12-12T02:57:51.157Z",
       "status": "draft"
     },
     {

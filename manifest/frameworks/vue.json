@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-12T02:56:44.138Z",
+  "generatedAt": "2026-12-12T02:57:51.157Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -1360,6 +1360,193 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "GanttChart",
+      "codeName": "GanttChart",
+      "codePath": "packages/vue-charts/src/components/GanttChart/GanttChart.vue",
+      "framework": "vue",
+      "importStatement": "import { GanttChart } from '@ui-organized/vue-charts';",
+      "reactName": "GanttChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per task, in the order they read down the chart."
+        },
+        {
+          "name": "dateFormat",
+          "type": "GanttDateFormat",
+          "required": false,
+          "description": "How the readout and the table write a time: Intl date options, or a function of the `Date`."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "() => []"
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "durationLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "end",
+          "type": "string",
+          "required": true,
+          "description": "The field holding when each task ends, as `start`."
+        },
+        {
+          "name": "endLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false,
+          "description": "Gridlines at the time axis' ticks."
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "required": false,
+          "description": "The field grouping the tasks: each group takes a colour and a legend entry, in the order they first appear."
+        },
+        {
+          "name": "groupLabel",
+          "type": "string",
+          "required": false,
+          "description": "Names for the fields, in the readout and in the table."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "The least height of the plot, in px."
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Groups whose bars are not drawn: `v-model:hidden-series`; their tasks keep their rows."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each task."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "references",
+          "type": "readonly ChartReference[]",
+          "required": false,
+          "description": "Times to read the tasks against: a \"Today\" line, a code-freeze band."
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "required": true,
+          "description": "The field holding when each task starts: a `Date`, a number of ms since the epoch, or a date string."
+        },
+        {
+          "name": "startLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<GanttChart :data=\"/* readonly ChartDatum[] */\" :end=\"/* string */\" :index=\"/* string */\" :label=\"/* string */\" :start=\"/* string */\">…</GanttChart>",
+      "propSignatureHash": "sha256:0326edc188d53de2",
+      "lastSyncedAt": "2026-12-12T02:57:51.157Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "GaugeChart",
       "codeName": "GaugeChart",
       "codePath": "packages/vue-charts/src/components/GaugeChart/GaugeChart.vue",
@@ -1532,6 +1719,166 @@
       "usageSnippet": "<GaugeChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</GaugeChart>",
       "propSignatureHash": "sha256:ff3b7221ed5f21f9",
       "lastSyncedAt": "2026-12-12T01:35:56.757Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "HeatmapChart",
+      "codeName": "HeatmapChart",
+      "codePath": "packages/vue-charts/src/components/HeatmapChart/HeatmapChart.vue",
+      "framework": "vue",
+      "importStatement": "import { HeatmapChart } from '@ui-organized/vue-charts';",
+      "reactName": "HeatmapChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "colorScale",
+          "type": "ChartScaleKind",
+          "required": false,
+          "description": "`sequential` (the default) shades amounts in 7 steps from the least to the most; `diverging` shades signed values in 9 steps either side of 0."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per cell: its column, its row and its value."
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding each cell's value."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the scale legend, the table and the readout call the value."
+        },
+        {
+          "name": "valueLabels",
+          "type": "boolean",
+          "required": false,
+          "description": "Each cell's value written in it, where it fits."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "x",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each cell's column."
+        },
+        {
+          "name": "xFormat",
+          "type": "ChartIndexFormat",
+          "required": false,
+          "description": "How column names are written on the axis, in the table and in the readout."
+        },
+        {
+          "name": "y",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each cell's row."
+        },
+        {
+          "name": "yFormat",
+          "type": "ChartIndexFormat",
+          "required": false,
+          "description": "How row names are written."
+        },
+        {
+          "name": "yLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header, naming the rows."
+        }
+      ],
+      "usageSnippet": "<HeatmapChart :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :value=\"/* string */\" :x=\"/* string */\" :y=\"/* string */\">…</HeatmapChart>",
+      "propSignatureHash": "sha256:a59178ff9dfc2414",
+      "lastSyncedAt": "2026-12-12T02:57:51.157Z",
       "status": "draft"
     },
     {
@@ -3203,6 +3550,167 @@
       "usageSnippet": "<TreeChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\">…</TreeChart>",
       "propSignatureHash": "sha256:00403334d71994b9",
       "lastSyncedAt": "2026-12-12T02:56:44.138Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "WaffleChart",
+      "codeName": "WaffleChart",
+      "codePath": "packages/vue-charts/src/components/WaffleChart/WaffleChart.vue",
+      "framework": "vue",
+      "importStatement": "import { WaffleChart } from '@ui-organized/vue-charts';",
+      "reactName": "WaffleChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per part."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "() => []"
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Part names not drawn."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each part."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "otherLabel",
+          "type": "string",
+          "required": false,
+          "description": "The part that collects everything past the seventh, when there are more than eight.",
+          "defaultValue": "OTHER_LABEL"
+        },
+        {
+          "name": "shareLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's share column header."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "required": false,
+          "description": "What the whole grid of 100 squares stands for."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding each part's size."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's value column header."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<WaffleChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</WaffleChart>",
+      "propSignatureHash": "sha256:12eaf5ae5e468462",
+      "lastSyncedAt": "2026-12-12T02:57:51.157Z",
       "status": "draft"
     },
     {

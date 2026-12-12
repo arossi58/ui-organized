@@ -63,6 +63,9 @@ import { histogramChartExamples } from "./histogram-chart";
 import { sankeyChartExamples } from "./sankey-chart";
 import { treeChartExamples } from "./tree-chart";
 import { networkChartExamples } from "./network-chart";
+import { ganttChartExamples } from "./gantt-chart";
+import { heatmapChartExamples } from "./heatmap-chart";
+import { waffleChartExamples } from "./waffle-chart";
 import { sparklineExamples } from "./sparkline";
 import { drawerExamples } from "./drawer";
 import { navigationMenuExamples } from "./navigation-menu";
@@ -191,6 +194,9 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "sankey-chart": sankeyChartExamples,
   "tree-chart": treeChartExamples,
   "network-chart": networkChartExamples,
+  "gantt-chart": ganttChartExamples,
+  "heatmap-chart": heatmapChartExamples,
+  "waffle-chart": waffleChartExamples,
   sparkline: sparklineExamples,
   drawer: drawerExamples,
   "navigation-menu": navigationMenuExamples,

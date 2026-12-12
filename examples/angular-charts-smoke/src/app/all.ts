@@ -11,6 +11,8 @@ import {
   UioFunnelChart,
   UioGaugeChart,
   UioHistogramChart,
+  UioGanttChart,
+  UioHeatmapChart,
   UioLineChart,
   UioMapChart,
   UioRadarChart,
@@ -20,6 +22,7 @@ import {
   UioScatterChart,
   UioSparkline,
   UioTreeChart,
+  UioWaffleChart,
   UioWaterfallChart,
 } from "@ui-organized/angular-charts";
 import { worldCountries } from "@ui-organized/charts-core/maps";
@@ -47,6 +50,9 @@ import { worldCountries } from "@ui-organized/charts-core/maps";
     UioSankeyChart,
     UioTreeChart,
     UioNetworkChart,
+    UioHeatmapChart,
+    UioWaffleChart,
+    UioGanttChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -222,6 +228,33 @@ import { worldCountries } from "@ui-organized/charts-core/maps";
         target="to"
         locale="en-US"
       ></figure>
+      <figure
+        uioHeatmapChart
+        label="Visits by day"
+        [data]="visits"
+        x="slot"
+        y="day"
+        value="visits"
+        locale="en-US"
+      ></figure>
+      <figure
+        uioWaffleChart
+        label="Members by plan"
+        [data]="plans"
+        index="plan"
+        value="members"
+        locale="en-US"
+      ></figure>
+      <figure
+        uioGanttChart
+        label="Release plan"
+        [data]="tasks"
+        index="task"
+        start="start"
+        end="end"
+        group="team"
+        locale="en-US"
+      ></figure>
       <div uioStat label="Revenue" value="$190K">
         <div uioStatChart>
           <div
@@ -361,6 +394,30 @@ export class AllCharts {
     { from: "Ana", to: "Bo" },
     { from: "Di", to: "Ed" },
     { from: "Bo", to: "Di" },
+  ];
+  /** Visits by day and time of day; Tuesday evening's count is missing. */
+  protected readonly visits = [
+    { day: "Mon", slot: "Morning", visits: 40 },
+    { day: "Mon", slot: "Evening", visits: 90 },
+    { day: "Tue", slot: "Morning", visits: 55 },
+    { day: "Tue", slot: "Evening", visits: null },
+  ];
+  /** Members by plan: shares that don't fall on whole squares. */
+  protected readonly plans = [
+    { plan: "Annual", members: 482 },
+    { plan: "Monthly", members: 315 },
+    { plan: "Trial", members: 146 },
+  ];
+  /** A release plan by team, in epoch ms, with a launch that ends as it starts. */
+  protected readonly tasks = [
+    { task: "Design", team: "Product", start: Date.UTC(2026, 2, 2), end: Date.UTC(2026, 2, 9) },
+    { task: "Build", team: "Engineering", start: Date.UTC(2026, 2, 9), end: Date.UTC(2026, 2, 23) },
+    {
+      task: "Launch",
+      team: "Engineering",
+      start: Date.UTC(2026, 2, 24),
+      end: Date.UTC(2026, 2, 24),
+    },
   ];
   protected readonly composedSeries = [
     { key: "revenue", label: "Revenue", type: "bar" },

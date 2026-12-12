@@ -737,3 +737,91 @@ export const REVIEWS = [
   { from: "Nia", to: "Ben", reviews: 3 },
   { from: "Nia", to: "Hal", reviews: 2 },
 ];
+
+/** The days of a week and its two-hour slots, as a heatmap's rows and columns. */
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const SLOTS = [
+  "12am",
+  "2am",
+  "4am",
+  "6am",
+  "8am",
+  "10am",
+  "12pm",
+  "2pm",
+  "4pm",
+  "6pm",
+  "8pm",
+  "10pm",
+];
+
+/**
+ * Store sessions in a typical week, by day and two-hour slot: quiet overnight,
+ * a morning rise and an evening peak, lighter at the weekend.
+ */
+export const WEEK_SESSIONS = WEEKDAYS.flatMap((day, d) =>
+  SLOTS.map((slot, s) => {
+    const hour = s * 2 + 1;
+    const weekend = d >= 5;
+    const shape =
+      0.12 +
+      (weekend ? 0.55 : 0.45) * Math.exp(-((hour - (weekend ? 12 : 10)) ** 2) / 10) +
+      (weekend ? 0.5 : 0.85) * Math.exp(-((hour - 20) ** 2) / 8);
+    return { day, slot, sessions: Math.round(420 * shape * (1 + Math.sin(d * 1.3) * 0.08)) };
+  }),
+);
+
+/**
+ * Revenue against the same month last year, by region, July to December: a
+ * share, signed. The Middle East and Africa's December is not in yet.
+ */
+export const REGION_CHANGE = (
+  [
+    ["North America", [0.06, 0.08, 0.04, 0.11, 0.14, 0.18]],
+    ["Europe", [-0.03, -0.05, 0.01, 0.03, 0.02, 0.07]],
+    ["Asia Pacific", [0.12, 0.15, 0.21, 0.19, 0.24, 0.22]],
+    ["Latin America", [-0.08, -0.12, -0.06, -0.02, 0.03, 0.05]],
+    ["Middle East and Africa", [-0.15, -0.18, -0.09, -0.11, -0.04, null]],
+  ] as const
+).flatMap(([region, changes]) =>
+  changes.map((change, i) => ({ region, month: MONTHS[6 + i]!, change })),
+);
+
+/** A signed share: "+12%", "-5%", "0%". */
+export const SIGNED_PERCENT = {
+  style: "percent",
+  signDisplay: "exceptZero",
+  maximumFractionDigits: 0,
+} as const;
+
+/** Members by plan: shares that don't fall on whole hundredths, for a waffle. */
+export const MEMBER_PLANS = [
+  { plan: "Annual", members: 4_820 },
+  { plan: "Monthly", members: 3_150 },
+  { plan: "Trial", members: 1_460 },
+  { plan: "Team", members: 790 },
+];
+
+/** This year's renewals, out of the memberships that came up for renewal. */
+export const RENEWALS = [{ status: "Renewed", members: 1_732 }];
+export const RENEWALS_DUE = 2_310;
+
+const spring = (month: number, day: number) => new Date(2026, month - 1, day);
+
+/**
+ * A spring release plan, each task with the team that owns it: overlapping
+ * work, and two milestones that start and end on one day.
+ */
+export const RELEASE_PLAN = [
+  { task: "Discovery", team: "Design", start: spring(3, 2), end: spring(3, 13) },
+  { task: "Wireframes", team: "Design", start: spring(3, 9), end: spring(3, 20) },
+  { task: "API", team: "Engineering", start: spring(3, 16), end: spring(4, 10) },
+  { task: "Web app", team: "Engineering", start: spring(3, 23), end: spring(4, 24) },
+  { task: "Beta", team: "Engineering", start: spring(4, 27), end: spring(4, 27) },
+  { task: "Launch campaign", team: "Marketing", start: spring(4, 13), end: spring(5, 8) },
+  { task: "Launch", team: "Marketing", start: spring(5, 11), end: spring(5, 11) },
+];
+
+/** The plan's "Today" and its code freeze, fixed so the stories never move. */
+export const PLAN_TODAY = spring(4, 6);
+export const CODE_FREEZE = { from: spring(4, 27), to: spring(5, 8) };

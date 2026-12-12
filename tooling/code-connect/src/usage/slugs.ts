@@ -64,7 +64,9 @@ export const COMPONENT_SLUGS = [
   "footer",
   "funnel-chart",
   "gauge-chart",
+  "gantt-chart",
   "header-nav",
+  "heatmap-chart",
   "hero",
   "histogram-chart",
   "hover-card",
@@ -138,6 +140,7 @@ export const COMPONENT_SLUGS = [
   "tree-chart",
   "tree-view",
   "video-embed",
+  "waffle-chart",
   "waterfall-chart",
 ] as const;
 

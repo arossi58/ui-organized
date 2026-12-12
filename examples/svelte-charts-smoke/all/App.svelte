@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Stat } from "@ui-organized/svelte";
-  import { AreaChart, BarChart, CandlestickChart, ComposedChart, DistributionChart, DonutChart, DotChart, FunnelChart, GaugeChart, HistogramChart, LineChart, MapChart, NetworkChart, RadarChart, RadialChart, SankeyChart, ScatterChart, Sparkline, TreeChart, WaterfallChart } from "@ui-organized/svelte-charts";
+  import { AreaChart, BarChart, CandlestickChart, ComposedChart, DistributionChart, DonutChart, DotChart, FunnelChart, GanttChart, GaugeChart, HeatmapChart, HistogramChart, LineChart, MapChart, NetworkChart, RadarChart, RadialChart, SankeyChart, ScatterChart, Sparkline, TreeChart, WaffleChart, WaterfallChart } from "@ui-organized/svelte-charts";
   import { worldCountries } from "@ui-organized/charts-core/maps";
 
   const MONTHS = [
@@ -129,6 +129,25 @@
     { from: "Di", to: "Ed" },
     { from: "Bo", to: "Di" },
   ];
+  /** Visits by day and time of day; Tuesday evening's count is missing. */
+  const VISITS = [
+    { day: "Mon", slot: "Morning", visits: 40 },
+    { day: "Mon", slot: "Evening", visits: 90 },
+    { day: "Tue", slot: "Morning", visits: 55 },
+    { day: "Tue", slot: "Evening", visits: null },
+  ];
+  /** Members by plan: shares that don't fall on whole squares. */
+  const PLANS = [
+    { plan: "Annual", members: 482 },
+    { plan: "Monthly", members: 315 },
+    { plan: "Trial", members: 146 },
+  ];
+  /** A release plan by team, in epoch ms, with a launch that ends as it starts. */
+  const TASKS = [
+    { task: "Design", team: "Product", start: Date.UTC(2026, 2, 2), end: Date.UTC(2026, 2, 9) },
+    { task: "Build", team: "Engineering", start: Date.UTC(2026, 2, 9), end: Date.UTC(2026, 2, 23) },
+    { task: "Launch", team: "Engineering", start: Date.UTC(2026, 2, 24), end: Date.UTC(2026, 2, 24) },
+  ];
   const COMPOSED_SERIES = [
     { key: "revenue", label: "Revenue", type: "bar" },
     { key: "costs", label: "Costs", type: "line" },
@@ -160,5 +179,8 @@
   <SankeyChart label="Pricing page visits in June" data={FLOWS} source="from" target="to" value="visits" locale="en-US" />
   <TreeChart label="Teams by who they report to" data={TEAMS} index="team" locale="en-US" />
   <NetworkChart label="Ticket handoffs in June" data={AGENTS} links={HANDOFFS} index="name" group="shift" source="from" target="to" locale="en-US" />
+  <HeatmapChart label="Visits by day" data={VISITS} x="slot" y="day" value="visits" locale="en-US" />
+  <WaffleChart label="Members by plan" data={PLANS} index="plan" value="members" locale="en-US" />
+  <GanttChart label="Release plan" data={TASKS} index="task" start="start" end="end" group="team" locale="en-US" />
   <Stat label="Revenue" value="$190K" chart={spark} />
 </main>

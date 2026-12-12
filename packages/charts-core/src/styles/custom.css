@@ -683,3 +683,49 @@ circle.chart__distribution-median {
 .chart__network-node.chart__mark--active .chart__network-dot {
   stroke: var(--color-content-primary);
 }
+
+/* ── Cells (heatmap, waffle) ───────────────────────────────────────────── */
+
+/* A missing value: an outline in the gridline grey, so it reads as empty
+   rather than as the lowest step. */
+.chart__cell-fill--empty {
+  fill: none;
+  stroke: var(--color-chart-grid);
+  stroke-width: 1px;
+}
+
+/* A value written in its cell, in the value labels' type: the body's text
+   colour near the surface, the inverse on the scale's strong steps. */
+.chart__cell-label {
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body-emphasis);
+  font-variant-numeric: tabular-nums;
+  fill: var(--color-content-primary);
+  pointer-events: none;
+}
+
+.chart__cell-label--inverse {
+  fill: var(--color-content-inverse);
+}
+
+/* A heatmap's cell under the pointer or picked out by a step: ringed in the
+   body's text colour, the rest left as they are, since every cell is a value. */
+.chart__cell.chart__mark--active:not(.chart__waffle-cell) .chart__cell-fill {
+  stroke: var(--color-content-primary);
+  stroke-width: 2px;
+}
+
+/* A waffle's part under the pointer or picked out by a step keeps its
+   colour; the other parts' squares, and the unfilled ones, step back. */
+.chart__plot:has(.chart__mark--active) .chart__waffle-cell:not(.chart__mark--active) {
+  opacity: 0.35;
+}
+
+/* ── Gantt ─────────────────────────────────────────────────────────────── */
+
+/* The task a step or the pointer picked out keeps its colour; the other bars
+   step back. Fill opacity, because Unovis sets each bar's opacity inline. */
+.chart__plot:has(.chart__mark--active) .chart__gantt-bar:not(.chart__mark--active) {
+  fill-opacity: 0.35;
+}

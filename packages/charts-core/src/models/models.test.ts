@@ -10,6 +10,7 @@ import { scaleLegend } from "../scales.js";
 import { composedChartModel, type ComposedChartInput } from "./composed.js";
 import { distributionChartModel, type DistributionChartInput } from "./distribution.js";
 import { donutChartModel } from "./donut.js";
+import { divColorVar, seqColorVar } from "../scales.js";
 import { dotChartModel, type DotChartInput } from "./dot.js";
 import { funnelChartModel, type FunnelChartInput } from "./funnel.js";
 import { mapChartModel, type MapChartInput } from "./map.js";
@@ -19,9 +20,12 @@ import { radialChartModel, type RadialChartInput } from "./radial.js";
 import { histogramChartModel, type HistogramChartInput } from "./histogram.js";
 import { networkChartModel, type NetworkChartInput } from "./network.js";
 import { sankeyChartModel, type SankeyChartInput } from "./sankey.js";
+import { ganttChartModel, GANTT_ROW_HEIGHT, type GanttChartInput } from "./gantt.js";
+import { heatmapChartModel, type HeatmapChartInput } from "./heatmap.js";
 import { scatterChartModel, type ScatterChartInput } from "./scatter.js";
 import { sparklineModel } from "./sparkline.js";
 import { treeChartModel, type TreeChartInput } from "./tree.js";
+import { waffleChartModel, type WaffleChartInput } from "./waffle.js";
 import { waterfallChartModel, type WaterfallChartInput } from "./waterfall.js";
 import { xyChartModel, type XYChartInput } from "./xy.js";
 
@@ -1118,5 +1122,237 @@ describe("networkChartModel", () => {
     expect(model.nextHidden("Design")).toEqual(["Docs", "Design"]);
     expect(model.nextHidden("Docs")).toEqual([]);
     expect(networkChartModel({ ...NETWORK, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("heatmapChartModel", () => {
+  const HEATMAP: HeatmapChartInput = {
+    data: [
+      { day: "Mon", slot: "Morning", visits: 120 },
+      { day: "Mon", slot: "Evening", visits: 40 },
+      { day: "Tue", slot: "Morning", visits: 80 },
+      // Tuesday evening has no row, and Wednesday morning no number.
+      { day: "Wed", slot: "Morning", visits: null },
+      { day: "Wed", slot: "Evening", visits: 0 },
+    ],
+    x: "slot",
+    y: "day",
+    value: "visits",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables the grid as a matrix, rows by columns, with a dash for each missing cell", () => {
+    const model = heatmapChartModel({ ...HEATMAP, yLabel: "Day" }, []);
+    expect(model.table.indexLabel).toBe("Day");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Morning", "Evening"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Mon", "120", "40"],
+      ["Tue", "80", "–"],
+      ["Wed", "–", "0"],
+    ]);
+    expect(model.legendItems).toBeNull();
+    expect(model.nextHidden("visits")).toBeNull();
+    expect(model.readouts).toBe(true);
+  });
+
+  it("keys its colour with a sequential scale legend over the values", () => {
+    const model = heatmapChartModel({ ...HEATMAP, valueLabel: "Visits" }, []);
+    expect(model.scale).toEqual({
+      kind: "sequential",
+      label: "Visits",
+      colors: [1, 2, 3, 4, 5, 6, 7].map(seqColorVar),
+      low: "0",
+      high: "120",
+    });
+    expect(heatmapChartModel({ ...HEATMAP, legend: false }, []).scale).toBeNull();
+  });
+
+  it("runs a diverging scale either side of 0, as far as the furthest value", () => {
+    const data = [
+      { region: "North", month: "Jan", change: -0.1 },
+      { region: "North", month: "Feb", change: 0.4 },
+    ];
+    const model = heatmapChartModel(
+      {
+        ...HEATMAP,
+        data,
+        x: "month",
+        y: "region",
+        value: "change",
+        colorScale: "diverging",
+        valueFormat: { style: "percent" },
+      },
+      [],
+    );
+    expect(model.scale?.colors).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9].map(divColorVar));
+    expect([model.scale?.low, model.scale?.middle, model.scale?.high]).toEqual([
+      "-40%",
+      "0%",
+      "40%",
+    ]);
+    expect(model.spec.colorScale).toBe("diverging");
+  });
+
+  it("is empty with no rows, and shows no scale or readouts", () => {
+    const model = heatmapChartModel({ ...HEATMAP, data: [] }, []);
+    expect(model.isEmpty).toBe(true);
+    expect(model.scale).toBeNull();
+    expect(model.readouts).toBe(false);
+    expect(heatmapChartModel({ ...HEATMAP, tooltip: false }, []).readouts).toBe(false);
+  });
+});
+
+describe("waffleChartModel", () => {
+  const WAFFLE: WaffleChartInput = {
+    data: [
+      { plan: "Annual", members: 60 },
+      { plan: "Monthly", members: 30 },
+      { plan: "Trial", members: 10 },
+    ],
+    index: "plan",
+    value: "members",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("lists each part's value and its share of the whole", () => {
+    const model = waffleChartModel(WAFFLE, []);
+    expect(model.table.indexLabel).toBe("plan");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["members", "Share"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Annual", "60", "60%"],
+      ["Monthly", "30", "30%"],
+      ["Trial", "10", "10%"],
+    ]);
+    expect(model.legendItems?.map((i) => [i.label, i.shape])).toEqual([
+      ["Annual", "rect"],
+      ["Monthly", "rect"],
+      ["Trial", "rect"],
+    ]);
+    expect(model.scale).toBeUndefined();
+    expect(model.readouts).toBe(true);
+  });
+
+  it("gives shares of a total, and leaves a single part's legend out", () => {
+    const model = waffleChartModel(
+      { ...WAFFLE, data: [{ plan: "Renewed", members: 73 }], total: 200, shareLabel: "Of all" },
+      [],
+    );
+    expect(model.table.columns.map((c) => c.label)).toEqual(["members", "Of all"]);
+    expect(model.table.rows[0]!.cells).toEqual(["73", "36.5%"]);
+    expect(model.legendItems).toBeNull();
+    expect(model.spec.total).toBe(200);
+  });
+
+  it("drops a hidden part from the table, shares among the rest, and keeps one shown", () => {
+    const model = waffleChartModel(WAFFLE, ["Annual"]);
+    expect(model.table.rows.map((r) => [r.header, r.cells[1]])).toEqual([
+      ["Monthly", "75%"],
+      ["Trial", "25%"],
+    ]);
+    expect(model.spec.hidden).toEqual(["Annual"]);
+    expect(model.nextHidden("Annual")).toEqual([]);
+    expect(waffleChartModel(WAFFLE, ["Annual", "Monthly"]).nextHidden("Trial")).toBeNull();
+  });
+
+  it("is empty with no rows, and has no readouts", () => {
+    const model = waffleChartModel({ ...WAFFLE, data: [] }, []);
+    expect(model.isEmpty).toBe(true);
+    expect(model.readouts).toBe(false);
+    expect(waffleChartModel({ ...WAFFLE, tooltip: false }, []).readouts).toBe(false);
+  });
+});
+
+describe("ganttChartModel", () => {
+  const day = (d: number) => new Date(2026, 2, d).getTime();
+  const GANTT: GanttChartInput = {
+    data: [
+      { task: "Research", start: day(2), end: day(6), team: "Design" },
+      { task: "Build", start: day(9), end: day(23), team: "Engineering" },
+      { task: "Launch notes", start: null, end: day(27), team: "Marketing" },
+    ],
+    index: "task",
+    start: "start",
+    end: "end",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("lists each task's start, end and duration, with a dash for what it lacks", () => {
+    const model = ganttChartModel(GANTT, []);
+    expect(model.table.indexLabel).toBe("task");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Start", "End", "Duration"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Research", "Mar 2, 2026", "Mar 6, 2026", "4 days"],
+      ["Build", "Mar 9, 2026", "Mar 23, 2026", "14 days"],
+      ["Launch notes", "–", "Mar 27, 2026", "–"],
+    ]);
+    expect(model.legendItems).toBeNull();
+    expect(model.readouts).toBe(true);
+    expect(model.height).toBe(240);
+  });
+
+  it("adds the group as a column and a legend, keyed by squares", () => {
+    const model = ganttChartModel(
+      { ...GANTT, group: "team", groupLabel: "Team", indexLabel: "Task", startLabel: "From" },
+      [],
+    );
+    expect(model.table.indexLabel).toBe("Task");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Team", "From", "End", "Duration"]);
+    expect(model.table.rows[0]!.cells[0]).toBe("Design");
+    expect(model.legendItems?.map((i) => [i.label, i.shape])).toEqual([
+      ["Design", "rect"],
+      ["Engineering", "rect"],
+      ["Marketing", "rect"],
+    ]);
+  });
+
+  it("drops a hidden group's tasks from the table, and keeps one group shown", () => {
+    const model = ganttChartModel({ ...GANTT, group: "team" }, ["Design"]);
+    expect(model.table.rows.map((r) => r.header)).toEqual(["Build", "Launch notes"]);
+    expect(model.spec.hidden).toEqual(["Design"]);
+    expect(model.nextHidden("Design")).toEqual([]);
+    expect(
+      ganttChartModel({ ...GANTT, group: "team" }, ["Design", "Engineering"]).nextHidden(
+        "Marketing",
+      ),
+    ).toBeNull();
+  });
+
+  it("lists references as footnotes, writing their times as the table does", () => {
+    const model = ganttChartModel(
+      {
+        ...GANTT,
+        references: [
+          { label: "Today", value: "2026-03-12" },
+          { label: "Freeze", from: day(19), to: day(23) },
+        ],
+      },
+      [],
+    );
+    expect(model.table.footnotes).toEqual([
+      { key: "0", header: "Today", text: "Mar 12, 2026" },
+      { key: "1", header: "Freeze", text: "Mar 19, 2026–Mar 23, 2026" },
+    ]);
+  });
+
+  it("grows past its height to give every task a row", () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({
+      task: `T${i}`,
+      start: day(1),
+      end: day(2),
+    }));
+    const model = ganttChartModel({ ...GANTT, data: many }, []);
+    expect(model.height).toBe(12 * GANTT_ROW_HEIGHT + 32);
+    expect(model.spec.height).toBe(model.height);
+    expect(ganttChartModel({ ...GANTT, data: many, height: 600 }, []).height).toBe(600);
+  });
+
+  it("is empty with no rows, and has no readouts", () => {
+    const model = ganttChartModel({ ...GANTT, data: [] }, []);
+    expect(model.isEmpty).toBe(true);
+    expect(model.readouts).toBe(false);
+    expect(ganttChartModel({ ...GANTT, tooltip: false }, []).readouts).toBe(false);
   });
 });

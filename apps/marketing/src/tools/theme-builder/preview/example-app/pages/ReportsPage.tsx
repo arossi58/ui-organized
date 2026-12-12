@@ -8,6 +8,7 @@ import {
   LineChart,
   RadialChart,
   NetworkChart,
+  WaffleChart,
   WaterfallChart,
 } from "@ui-organized/react-charts";
 import { ME } from "../data";
@@ -21,6 +22,7 @@ import {
   COMPOST_PRICE,
   COSTS,
   COST_SERIES,
+  DELIVERY_MIX,
   FORECAST,
   LINES_YEAR_ON_YEAR,
   LINE_SERIES,
@@ -255,6 +257,20 @@ export function ReportsPage() {
             linkedToLabel="Products"
             locale="en-US"
             height={300}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.delivery}>
+          <WaffleChart
+            label="November orders by delivery"
+            description="Each square is 1% of the month's orders"
+            data={DELIVERY_MIX}
+            index="method"
+            indexLabel="Delivery"
+            value="orders"
+            valueLabel="Orders"
+            locale="en-US"
+            height={240}
           />
         </Card>
       </div>

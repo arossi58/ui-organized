@@ -73,6 +73,9 @@ import { HistogramChartFixture } from "./histogram-chart.fixture.js";
 import { SankeyChartFixture } from "./sankey-chart.fixture.js";
 import { TreeChartFixture } from "./tree-chart.fixture.js";
 import { NetworkChartFixture } from "./network-chart.fixture.js";
+import { GanttChartFixture } from "./gantt-chart.fixture.js";
+import { HeatmapChartFixture } from "./heatmap-chart.fixture.js";
+import { WaffleChartFixture } from "./waffle-chart.fixture.js";
 import { LineChartFixture } from "./line-chart.fixture.js";
 import { SparklineFixture } from "./sparkline.fixture.js";
 import { ItemFixture, ItemGroupFixture } from "./item.fixture.js";
@@ -209,6 +212,9 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   SankeyChart: SankeyChartFixture,
   TreeChart: TreeChartFixture,
   NetworkChart: NetworkChartFixture,
+  GanttChart: GanttChartFixture,
+  HeatmapChart: HeatmapChartFixture,
+  WaffleChart: WaffleChartFixture,
   Sparkline: SparklineFixture,
   Item: ItemFixture,
   ItemGroup: ItemGroupFixture,

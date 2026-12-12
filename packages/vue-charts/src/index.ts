@@ -16,9 +16,12 @@ export { RadialChart } from "./components/RadialChart/index.js";
 export { HistogramChart } from "./components/HistogramChart/index.js";
 export { NetworkChart } from "./components/NetworkChart/index.js";
 export { SankeyChart } from "./components/SankeyChart/index.js";
+export { GanttChart } from "./components/GanttChart/index.js";
+export { HeatmapChart } from "./components/HeatmapChart/index.js";
 export { ScatterChart } from "./components/ScatterChart/index.js";
 export { Sparkline } from "./components/Sparkline/index.js";
 export { TreeChart } from "./components/TreeChart/index.js";
+export { WaffleChart } from "./components/WaffleChart/index.js";
 export { WaterfallChart } from "./components/WaterfallChart/index.js";
 export type {
   AreaChartProps,
@@ -44,6 +47,7 @@ export type {
   ChartRadialVariant,
   ChartReference,
   ChartScatterVariant,
+  ChartScaleKind,
   ChartSeries,
   ChartSeriesBand,
   ChartTopology,
@@ -56,6 +60,9 @@ export type {
   FunnelChartProps,
   GaugeChartProps,
   HistogramChartProps,
+  GanttChartProps,
+  GanttDateFormat,
+  HeatmapChartProps,
   LineChartProps,
   MapChartProps,
   RadarChartProps,
@@ -66,6 +73,7 @@ export type {
   SparklineColor,
   SparklineProps,
   TreeChartProps,
+  WaffleChartProps,
   WaterfallChartProps,
   XYChartProps,
 } from "./types.js";

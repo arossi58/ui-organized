@@ -1,12 +1,12 @@
 # Charts
 
-Line, area, bar, donut, scatter, dot, composed, waterfall, funnel, candlestick and histogram charts and a sparkline, drawn by
+Line, area, bar, donut, scatter, dot, composed, waterfall, funnel, candlestick, histogram, heatmap, waffle and Gantt charts and a sparkline, drawn by
 [Unovis](https://unovis.dev) 1.8.1, in one core and one adapter per library:
 
 | Package                        | What it holds                                                                                                                                                                     |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@ui-organized/charts-core`    | The one Unovis mount every adapter shares, the series and colour model, formatters, the table-view and legend models, the hover readout, and the entire stylesheet. No framework. |
-| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`, `WaterfallChart`, `FunnelChart`, `CandlestickChart`, `HistogramChart`, `Sparkline`.                |
+| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`, `WaterfallChart`, `FunnelChart`, `CandlestickChart`, `HistogramChart`, `HeatmapChart`, `WaffleChart`, `GanttChart`, `Sparkline`.                |
 | `@ui-organized/svelte-charts`  | The same eleven, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                  |
 | `@ui-organized/vue-charts`     | The same eleven, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                 |
 | `@ui-organized/angular-charts` | The same eleven, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                           |
@@ -1151,6 +1151,121 @@ is.
   when there is one. A link is listed under both its ends, so the table
   holds every link without a second table.
 
+### Heatmaps
+
+`HeatmapChart` shows a value for each pair of two categories as a grid of
+cells shaded by the value: sessions by weekday and hour, or change by region
+and month. Each row of `data` is one cell, naming its column (`x`), its row
+(`y`) and its `value`. Columns and rows take the order their names first appear
+in.
+
+- **The marks are ours: `GridCells` (`src/custom/cells.ts`), an
+  `XYComponentCore`**, built as `WaterfallSteps` is: the renderer sets both
+  domains, cells sit at whole column and row positions, and they are not
+  clipped. Unovis' own `Heatmap` fills a GitHub-style calendar from a flat list
+  and draws its own labels, left-aligned to the cells, with no value labels.
+  - Each cell fills its column and row less a 2px gap, so the surface parts
+    neighbours as it parts bars. The column names run along the x axis and the
+    row names down the y axis, with no gridlines or axis lines.
+  - A missing cell, a pair with no row or a row with no number, is an outline
+    in the gridline grey, so it reads as empty rather than low. The table and
+    the readout write it "–".
+- **Colour is graded, never categorical.** The sequential scale's 7 steps run
+  from the least value to the most. `colorScale="diverging"` takes the
+  diverging scale's 9 steps instead, mirrored either side of 0, for signed
+  values. The steps are equal bins of the domain, and the frame's scale legend
+  (`.chart__scale`, see The scales) shows them with the domain's ends and, for
+  diverging, its middle. `legend={false}` leaves it out.
+- **Value labels** (`valueLabels`, off by default) write each value in its
+  cell, where it fits with room around it. On the strong steps (the three
+  strongest sequential ones and the outer two at each diverging end) they take
+  the inverse text colour, which reads in both themes because those steps are
+  the ones furthest from the surface.
+- **The pointer reads the cell under it**, outlined in the primary text colour.
+  The readout names the row and the column and gives the value under
+  `valueLabel`. A click pins it, and the keyboard steps through every cell row
+  by row, missing ones included, as the table lists them.
+- **The table** is the matrix: a row per row, a column per column, under
+  `yLabel` (default `y`).
+
+### Waffle charts
+
+`WaffleChart` shows parts of one whole as a 10 × 10 grid of squares, each a
+hundredth of it, so a share reads as a count: 3 squares in every 10. Each row
+of `data` is a part, named by `index` and sized by `value`, as a donut's
+slices are.
+
+- **The marks are the heatmap's `GridCells`**, with square cells
+  (`square: true`) centred in the plot and no axes. The squares fill row by
+  row from the top left, part by part in the data's order, so sort the data
+  first if size order is what you want.
+- **Shares are rounded to whole squares by the largest remainder**
+  (`largestRemainder`), so the squares always number exactly 100: each part
+  takes its share's whole squares, and those left over go one each to the
+  parts with the largest fractions, ties to the earlier part. A negative or
+  missing value counts as 0.
+- **`total` makes the grid a fixed whole,** for one share against it: 73 of
+  100 members renewed. The squares past the parts are left unfilled, an
+  outline in the gridline grey as a heatmap's missing cell is, and the rest
+  takes part in the rounding, so filled and unfilled still make 100. A total
+  below the parts' sum is ignored.
+- **Colours and folding are the donut's** (`donutCategories`): palette slots
+  in the data's order, and past eight parts the smallest fold into one Other
+  in the other grey. The legend keys each part and hides it; without `total`
+  the shown parts then share the grid, as a donut's slices share the ring.
+- **The pointer reads the part under it**, and every other part's squares
+  step back to 35%. The readout gives the part with its exact share and its
+  value. A click pins it, and the keyboard steps through the parts in table
+  order. An unfilled square reads nothing.
+- **The table** lists each shown part's value and its exact share of the
+  whole, under `valueLabel` and `shareLabel` ("Share").
+
+### Gantt charts
+
+`GanttChart` shows tasks as bars across time, a row each, from when each
+starts to when it ends: a project plan, a release schedule, a rota. Each row of
+`data` is a task, named by `index`, with its `start` and `end` fields: a
+`Date`, a number of ms since the epoch, or a date string. A date alone
+(`"2026-03-03"`) is that day's local midnight, not UTC's, so it never lands on
+the day before west of Greenwich (`toTime`, `src/time.ts`).
+
+- **The marks are Unovis' `Timeline`**, subclassed as `GanttBars`
+  (`src/custom/gantt-bars.ts`). Timeline is built as a chart of its own, with
+  its own row labels, striped rows and a scrollbar; here its rows fill the
+  plot (`rowHeight: 0`), so nothing scrolls, and the subclass hides the row
+  backgrounds and the scrollbar, clips nothing, takes no room past the plot,
+  and draws a bar 60% of its row thick, up to the bar cap (24px), with the
+  theme's bar radius instead of a pill. Unovis 1.8.1 keeps a bar's length,
+  thickness and corners in private methods, which the subclass replaces on
+  the instance; a bar's length is never below 0, so a plot with no width yet
+  stays quiet.
+- **Tasks read down in the data's order**, the names on a category axis on the
+  left. `end` is the moment a task ends, so 3 to 7 March is four days. A task
+  that ends as it starts is a milestone, drawn as a square on its date. A task
+  missing either end, or ending before it starts, keeps its row with no bar,
+  and the table writes what it lacks as "–".
+- **The time axis is ticked on whole intervals** in the reader's time zone
+  (`timeTicks`): hours, days, Mondays, months or years, the finest that puts
+  at most six ticks on it, each written to its interval ("Mar 3", "Mar",
+  "2026"). It spans every task's bar and the references.
+- **`group` colours tasks by palette slot**, in the order the groups first
+  appear, with a legend. Hiding a group hides its bars and drops its tasks
+  from the table, but its rows and the time axis stay, so nothing else moves.
+- **The plot grows with the tasks.** `height` is the least it takes; past
+  32px a task (`GANTT_ROW_HEIGHT`), with room for the axis and any reference
+  labels, the model's height grows instead, so every adapter's frame takes the
+  taller box before anything is drawn.
+- **References mark times**, a line at one ("Today") or a band between two,
+  each a time as `start` takes. They sit across the plot with their labels in
+  a row above it, and the table lists them as footnotes in its date format.
+- **The pointer reads the task whose row it is in**, wherever along it, and
+  the other bars step back. The readout names the task and gives its group,
+  start, end and duration ("4 days", "6 hours"). Times are written in the
+  medium date style, with the hour when any task's time is not a midnight, or
+  in `dateFormat`. A click pins it, and the keyboard steps through the tasks
+  with bars in the data's order.
+- **The table** lists each shown task's group, start, end and duration.
+
 ### Statistics
 
 What a statistical or stacked chart works out before anything is drawn lives
@@ -1427,10 +1542,17 @@ Malachite scored higher than aqua in the sequential search, with a weakest step
 of 11.8. Aqua was chosen anyway: it is slot 1's hue and the diverging scale's
 high end, so more looks the same in every chart, and it clears every gate.
 
-Nothing draws with the scales yet. They are for the charts that colour by
-value, which will show the steps and their values in a scale legend. Once one
-does, the tokens join charts-core's token contract as optional, each with a
-fallback, so a theme made before them still passes.
+The heatmap is the first chart to draw with the scales. A chart that colours
+by value sets the model's `scale` (`scaleLegend` builds one from the domain and
+a formatter), and every frame shows it where the legend goes: the value's
+name, the steps as a ramp hidden from assistive tech, and the domain's ends
+(and a diverging scale's middle) as text. `scaleStep` and `scaleColorVar` give
+a value's step and colour, in equal bins, so the marks and the ramp agree.
+
+The steps reach a chart as inline `var()`s, each with a fallback mixed from the
+series colours, so a theme made before the scale tokens still draws. The token
+contract is derived from the stylesheets, which never name them, so they are
+not in it yet; adding them to its optional map is owed.
 
 `chartPalette.test.ts` holds the scales to these gates too, and the ones that
 depend on the surface under every neutral and tint strength.

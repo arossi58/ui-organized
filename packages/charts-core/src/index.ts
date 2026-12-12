@@ -133,6 +133,9 @@ export { sankeyRenderer, type SankeyChartSpec } from "./renderers/sankey.js";
 export { treeRenderer, type TreeChartSpec } from "./renderers/tree.js";
 export type { TreeOrientation } from "./custom/tree.js";
 export { networkRenderer, type NetworkChartSpec } from "./renderers/network.js";
+export { ganttRenderer, type GanttChartSpec, type GanttDateFormat } from "./renderers/gantt.js";
+export { heatmapRenderer, type HeatmapChartSpec } from "./renderers/heatmap.js";
+export { waffleRenderer, type WaffleChartSpec } from "./renderers/waffle.js";
 export { type ChartModel, type ChartModelBuilder } from "./models/model.js";
 export { xyChartModel, type XYChartInput } from "./models/xy.js";
 export { donutChartModel, type DonutChartInput } from "./models/donut.js";
@@ -154,5 +157,8 @@ export { histogramChartModel, type HistogramChartInput } from "./models/histogra
 export { sankeyChartModel, type SankeyChartInput } from "./models/sankey.js";
 export { treeChartModel, type TreeChartInput } from "./models/tree.js";
 export { networkChartModel, type NetworkChartInput } from "./models/network.js";
+export { ganttChartModel, type GanttChartInput } from "./models/gantt.js";
+export { heatmapChartModel, type HeatmapChartInput } from "./models/heatmap.js";
+export { waffleChartModel, type WaffleChartInput } from "./models/waffle.js";
 export { sparklineModel, type SparklineInput, type SparklineModel } from "./models/sparkline.js";
 export { serializeChartSvg, type SerializeChartSvgOptions } from "./interaction/export.js";

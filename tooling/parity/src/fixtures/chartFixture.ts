@@ -306,3 +306,45 @@ export const REVIEW_LINKS = [
   { from: "Hal", to: "Ada", reviews: 6 },
   { from: "Hal", to: "Eli", reviews: 1 },
 ];
+
+/**
+ * Visits by day and time of day, as a heatmap's cells: Tuesday evening has no
+ * row and Wednesday morning no number, so two cells are missing.
+ */
+export const DAY_VISITS = [
+  { day: "Mon", slot: "Morning", visits: 120 },
+  { day: "Mon", slot: "Afternoon", visits: 64 },
+  { day: "Mon", slot: "Evening", visits: 210 },
+  { day: "Tue", slot: "Morning", visits: 96 },
+  { day: "Tue", slot: "Afternoon", visits: 58 },
+  { day: "Wed", slot: "Morning", visits: null },
+  { day: "Wed", slot: "Afternoon", visits: 71 },
+  { day: "Wed", slot: "Evening", visits: 188 },
+];
+
+/** Change against last year by region and quarter, signed, as a diverging heatmap's cells. */
+export const REGION_CHANGE = [
+  { region: "North", quarter: "Q1", change: 0.12 },
+  { region: "North", quarter: "Q2", change: -0.04 },
+  { region: "South", quarter: "Q1", change: -0.2 },
+  { region: "South", quarter: "Q2", change: 0.03 },
+];
+
+const march = (day: number) => new Date(2026, 2, day).getTime();
+
+/**
+ * A release plan in March, as epoch ms: overlapping tasks by team, a
+ * milestone that ends as it starts, and a task with no start yet.
+ */
+export const TASKS = [
+  { task: "Research", team: "Design", start: march(2), end: march(6) },
+  { task: "Designs", team: "Design", start: march(5), end: march(13) },
+  { task: "Build", team: "Engineering", start: march(9), end: march(24) },
+  { task: "Beta", team: "Engineering", start: march(24), end: march(24) },
+  { task: "Launch notes", team: "Marketing", start: null, end: march(27) },
+];
+/** A "Today" line and a freeze band across the plan. */
+export const PLAN_REFERENCES = [
+  { label: "Today", value: march(12) },
+  { label: "Freeze", from: march(20), to: march(24) },
+];

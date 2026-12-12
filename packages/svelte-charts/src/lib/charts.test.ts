@@ -22,6 +22,8 @@ import {
   MapChart,
   GaugeChart,
   HistogramChart,
+  GanttChart,
+  HeatmapChart,
   LineChart,
   RadarChart,
   RadialChart,
@@ -30,6 +32,7 @@ import {
   ScatterChart,
   Sparkline,
   TreeChart,
+  WaffleChart,
   WaterfallChart,
 } from "./index.js";
 import Chart from "./internal/Chart.svelte";
@@ -479,6 +482,161 @@ describe("GaugeChart", () => {
       ["Tickets", "38", "45", "84.4%"],
       ["Reviews", "9", "12", "75%"],
     ]);
+  });
+});
+
+describe("HeatmapChart", () => {
+  const VISITS = [
+    { day: "Mon", slot: "Morning", visits: 0 },
+    { day: "Mon", slot: "Evening", visits: 70 },
+    { day: "Tue", slot: "Morning", visits: 35 },
+    { day: "Wed", slot: "Morning", visits: null },
+    { day: "Wed", slot: "Evening", visits: 69 },
+  ];
+
+  it("shades a cell per pair, keys its scale, and tables the grid as a matrix", async () => {
+    const el = await render(HeatmapChart as never, {
+      label: "Visits by day",
+      data: VISITS,
+      x: "slot",
+      y: "day",
+      value: "visits",
+      yLabel: "Day",
+      valueLabel: "Visits",
+      locale: "en-US",
+    });
+    const figure = el.querySelector("figure.chart.chart--heatmap")!;
+    expect(figure.querySelectorAll(".chart__cell")).toHaveLength(6);
+    expect(figure.querySelectorAll(".chart__cell-fill--empty")).toHaveLength(2);
+    expect(figure.querySelector(".chart__legend")).toBeNull();
+    const scale = figure.querySelector(".chart__controls > .chart__scale--sequential")!;
+    expect(scale.querySelector(".chart__scale-label")!.textContent).toBe("Visits");
+    expect(scale.querySelectorAll(".chart__scale-step")).toHaveLength(7);
+    expect(
+      [...scale.querySelectorAll(".chart__scale-low, .chart__scale-high")].map(
+        (e) => e.textContent,
+      ),
+    ).toEqual(["0", "70"]);
+    expect(
+      [...figure.querySelectorAll(".chart__table thead th")].map((th) => th.textContent?.trim()),
+    ).toEqual(["Day", "Morning", "Evening"]);
+    const rows = [...figure.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent?.trim()),
+    );
+    expect(rows).toEqual([
+      ["Mon", "0", "70"],
+      ["Tue", "35", "–"],
+      ["Wed", "–", "69"],
+    ]);
+  });
+});
+
+describe("WaffleChart", () => {
+  const PLANS = [
+    { plan: "Annual", members: 1 },
+    { plan: "Monthly", members: 1 },
+    { plan: "Trial", members: 1 },
+  ];
+
+  it("shares a hundred squares among the parts, legends them, and tables each share", async () => {
+    const el = await render(WaffleChart as never, {
+      label: "Members by plan",
+      data: PLANS,
+      index: "plan",
+      value: "members",
+      locale: "en-US",
+    });
+    const figure = el.querySelector("figure.chart.chart--waffle")!;
+    const squares = [...figure.querySelectorAll(".chart__waffle-cell .chart__cell-fill")];
+    expect(squares).toHaveLength(100);
+    // A third each: the spare square goes to the first part.
+    const counts = new Map<string | null, number>();
+    for (const s of squares) {
+      const fill = s.getAttribute("fill");
+      counts.set(fill, (counts.get(fill) ?? 0) + 1);
+    }
+    expect([...counts.values()]).toEqual([34, 33, 33]);
+    expect(figure.querySelectorAll(".chart__legend-item")).toHaveLength(3);
+    expect(figure.querySelector(".chart__scale")).toBeNull();
+    const rows = [...figure.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent?.trim()),
+    );
+    expect(rows).toEqual([
+      ["Annual", "1", "33.3%"],
+      ["Monthly", "1", "33.3%"],
+      ["Trial", "1", "33.3%"],
+    ]);
+  });
+
+  it("leaves the rest of a total unfilled", async () => {
+    const el = await render(WaffleChart as never, {
+      label: "Renewals",
+      data: [{ plan: "Renewed", members: 73 }],
+      index: "plan",
+      value: "members",
+      total: 100,
+      locale: "en-US",
+    });
+    expect(el.querySelectorAll(".chart__cell-fill--empty")).toHaveLength(27);
+    expect(el.querySelector(".chart__legend")).toBeNull();
+  });
+});
+
+describe("GanttChart", () => {
+  const day = (d: number) => new Date(2026, 2, d).getTime();
+  const PLAN = [
+    { task: "Research", start: day(2), end: day(6), team: "Design" },
+    { task: "Build", start: day(9), end: day(23), team: "Engineering" },
+    { task: "Launch", start: day(27), end: day(27), team: "Marketing" },
+  ];
+
+  it("draws a bar per task, legends the groups, and tables each task's times", async () => {
+    const onHiddenSeriesChange = vi.fn();
+    const el = await render(GanttChart as never, {
+      label: "Release plan",
+      data: PLAN,
+      index: "task",
+      start: "start",
+      end: "end",
+      group: "team",
+      references: [{ label: "Today", value: day(12) }],
+      onHiddenSeriesChange,
+      locale: "en-US",
+    });
+    const figure = el.querySelector("figure.chart.chart--gantt")!;
+    expect(figure.querySelectorAll(".chart__gantt-bar")).toHaveLength(3);
+    expect(figure.querySelectorAll(".chart__legend-item")).toHaveLength(3);
+    const rows = [...figure.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent?.trim()),
+    );
+    expect(rows).toEqual([
+      ["Research", "Design", "Mar 2, 2026", "Mar 6, 2026", "4 days"],
+      ["Build", "Engineering", "Mar 9, 2026", "Mar 23, 2026", "14 days"],
+      ["Launch", "Marketing", "Mar 27, 2026", "Mar 27, 2026", "0 days"],
+    ]);
+    el.querySelector<HTMLButtonElement>('.chart__legend-item[data-series="Design"]')!.click();
+    flushSync();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(onHiddenSeriesChange).toHaveBeenCalledWith(["Design"]);
+    const bars = [...figure.querySelectorAll<SVGGElement>(".chart__gantt-bar")];
+    expect(bars.map((b) => b.style.display)).toEqual(["none", "", ""]);
+  });
+
+  it("grows its plot to give every task a row", async () => {
+    const many = Array.from({ length: 10 }, (_, i) => ({
+      task: `Task ${i + 1}`,
+      start: day(1 + i),
+      end: day(3 + i),
+    }));
+    const el = await render(GanttChart as never, {
+      label: "Sprint",
+      data: many,
+      index: "task",
+      start: "start",
+      end: "end",
+    });
+    const figure = el.querySelector<HTMLElement>("figure.chart")!;
+    expect(figure.style.getPropertyValue("--chart-height")).toBe("352px");
   });
 });
 

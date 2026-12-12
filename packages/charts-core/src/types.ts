@@ -113,6 +113,8 @@ export type ChartKind =
   | "funnel"
   | "gauge"
   | "histogram"
+  | "gantt"
+  | "heatmap"
   | "map"
   | "network"
   | "radar"
@@ -121,6 +123,7 @@ export type ChartKind =
   | "scatter"
   | "sparkline"
   | "tree"
+  | "waffle"
   | "waterfall";
 /**
  * The kinds drawn inside a frame (caption, legend, table view): every kind but

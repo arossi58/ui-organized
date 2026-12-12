@@ -325,6 +325,45 @@ const NETWORK = {
   ],
 };
 
+/** Visits by day and time of day: a cell per pair, Tuesday evening's missing, shaded on a scale. */
+const HEATMAP = {
+  label: "Visits by day",
+  checks: [
+    FOCUS,
+    { name: "it keys its shades on a scale", selector: ".chart__scale", count: 1 },
+    { name: "so it needs no series legend", selector: ".chart__legend-item", count: 0 },
+    { name: "its table has a row per day", selector: ".chart__table tbody tr", count: 2 },
+    { name: "it drew a cell per day and time", selector: ".chart__plot .chart__cell", count: 4 },
+    {
+      name: "and the missing one as an empty outline",
+      selector: ".chart__plot .chart__cell-fill--empty",
+      count: 1,
+    },
+  ],
+};
+
+/** Members by plan: a hundred squares shared among the plans, a legend entry each. */
+const WAFFLE = {
+  label: "Members by plan",
+  checks: [
+    FOCUS,
+    { name: "its legend lists its plans", selector: ".chart__legend-item", count: 3 },
+    { name: "its table has a row per plan", selector: ".chart__table tbody tr", count: 3 },
+    { name: "it drew a hundred squares", selector: ".chart__plot .chart__waffle-cell", count: 100 },
+  ],
+};
+
+/** A release plan: a bar per task, in its team's colour, a legend entry per team. */
+const GANTT = {
+  label: "Release plan",
+  checks: [
+    FOCUS,
+    { name: "its legend lists its teams", selector: ".chart__legend-item", count: 2 },
+    { name: "its table has a row per task", selector: ".chart__table tbody tr", count: 3 },
+    { name: "it drew a bar per task", selector: ".chart__plot .chart__gantt-bar", count: 3 },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -356,6 +395,9 @@ export const EXPECT = {
       SANKEY,
       TREE,
       NETWORK,
+      HEATMAP,
+      WAFFLE,
+      GANTT,
     ],
     images: [SPARKLINE],
   },

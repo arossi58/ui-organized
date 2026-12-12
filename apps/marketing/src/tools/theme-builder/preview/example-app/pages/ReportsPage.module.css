@@ -42,6 +42,11 @@
   grid-column: span 6;
 }
 
+.delivery {
+  grid-column: span 3;
+  align-self: stretch;
+}
+
 /* ── Reflow ────────────────────────────────────────────────────────────── */
 
 @container page (max-width: 1120px) {
@@ -49,6 +54,10 @@
   .costs,
   .lines,
   .products {
+    grid-column: span 6;
+  }
+
+  .delivery {
     grid-column: span 6;
   }
 }

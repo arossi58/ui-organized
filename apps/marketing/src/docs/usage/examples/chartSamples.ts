@@ -623,3 +623,50 @@ export const SUPPORT_CROWD_HANDOFFS = SUPPORT_CROWD.flatMap((_, i) =>
     tickets: 1 + ((i * step) % 9),
   })),
 );
+
+/** Revenue against the same quarter last year, by region: a share, signed. */
+export const REGION_QUARTERS = (
+  [
+    ["North", [0.08, 0.12, 0.05, 0.14]],
+    ["South", [-0.04, -0.09, -0.02, 0.03]],
+    ["East", [0.16, 0.11, 0.2, 0.18]],
+    ["West", [-0.12, -0.18, -0.07, -0.03]],
+  ] as const
+).flatMap(([region, changes]) =>
+  changes.map((change, i) => ({ region, quarter: `Q${i + 1}`, change })),
+);
+
+/** Support tickets opened in a week, by day and part of the day. Wednesday's are missing. */
+export const TICKET_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].flatMap((day, d) =>
+  (["Morning", "Afternoon", "Evening"] as const).map((part, p) => ({
+    day,
+    part,
+    tickets: day === "Wed" ? null : Math.round((d < 5 ? 40 : 18) * [1.2, 1, 0.55][p]! + d * 3),
+  })),
+);
+
+/** Orders by day and hour: a week of 24 hours each. */
+export const ORDER_HOURS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].flatMap((day, d) =>
+  Array.from({ length: 24 }, (_, hour) => ({
+    day,
+    hour: `${hour}:00`,
+    orders: Math.round(20 + 60 * Math.exp(-((hour - 13) ** 2) / 18) + d * 2),
+  })),
+);
+
+/** A year's renewals, out of the memberships that came up for renewal: one share of a known whole. */
+export const RENEWED = [{ status: "Renewed", members: 1_732 }];
+export const RENEWALS_DUE = 2_310;
+
+const sprint = (day: number) => new Date(2026, 2, day);
+
+/** A short project plan in March, by team, with a launch milestone that ends as it starts. */
+export const PROJECT_PLAN = [
+  { task: "Research", team: "Design", start: sprint(2), end: sprint(6) },
+  { task: "Designs", team: "Design", start: sprint(5), end: sprint(13) },
+  { task: "Build", team: "Engineering", start: sprint(9), end: sprint(24) },
+  { task: "Testing", team: "Engineering", start: sprint(19), end: sprint(27) },
+  { task: "Launch", team: "Marketing", start: sprint(30), end: sprint(30) },
+];
+/** The plan's "today", fixed so the examples never move. */
+export const PLAN_TODAY = sprint(16);

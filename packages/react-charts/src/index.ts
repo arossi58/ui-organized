@@ -22,6 +22,9 @@ export { GaugeChart, type GaugeChartProps } from "./components/GaugeChart/index.
 export { RadarChart, type RadarChartProps } from "./components/RadarChart/index.js";
 export { RadialChart, type RadialChartProps } from "./components/RadialChart/index.js";
 export { HistogramChart, type HistogramChartProps } from "./components/HistogramChart/index.js";
+export { GanttChart, type GanttChartProps } from "./components/GanttChart/index.js";
+export { HeatmapChart, type HeatmapChartProps } from "./components/HeatmapChart/index.js";
+export { WaffleChart, type WaffleChartProps } from "./components/WaffleChart/index.js";
 export {
   WaterfallChart,
   type WaterfallChartProps,
@@ -51,12 +54,14 @@ export type {
   ChartRadialVariant,
   ChartReference,
   ChartScatterVariant,
+  ChartScaleKind,
   ChartSeries,
   ChartSeriesBand,
   ChartTopology,
   ChartValueFormat,
   ChartView,
   ChartWaterfallKind,
+  GanttDateFormat,
   SparklineColor,
   XYChartProps,
 } from "./types.js";

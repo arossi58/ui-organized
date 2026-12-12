@@ -23,6 +23,7 @@ import type {
   ChartOrientation,
   ChartReference,
   ChartScatterVariant,
+  ChartScaleKind,
   ChartSeries,
   ChartSeriesBand,
   ChartSparklineVariant,
@@ -31,6 +32,7 @@ import type {
   ChartView,
   ChartWaterfallKind,
   DistributionLabels,
+  GanttDateFormat,
   SparklineColor,
   TreeOrientation,
 } from "@ui-organized/charts-core";
@@ -550,6 +552,113 @@ export interface TreeChartProps extends ChartFrameProps {
   orientation?: TreeOrientation;
 }
 
+export interface GanttChartProps extends ChartFrameProps {
+  /** One row per task, in the order they read down the chart. */
+  data: readonly ChartDatum[];
+  /** The field naming each task. */
+  index: string;
+  /**
+   * The field holding when each task starts: a `Date`, a number of ms since
+   * the epoch, or a date string. A date alone (`"2026-03-03"`) is that day's
+   * local midnight.
+   */
+  start: string;
+  /**
+   * The field holding when each task ends, as `start`. A task from 3 March
+   * to 7 March lasts four days; one that ends as it starts is a milestone. A
+   * task missing either end, or ending before it starts, keeps its row with
+   * no bar.
+   */
+  end: string;
+  /** The field grouping the tasks: each group takes a colour and a legend entry, in the order they first appear. */
+  group?: string;
+  /**
+   * The least height of the plot, in px. Default 240. With more tasks than
+   * it holds at 32px a row, the plot grows to fit them.
+   */
+  height?: number;
+  /** The table's first column header. Default: `index`. */
+  indexLabel?: string;
+  /** Names for the fields, in the readout and in the table. Default: `group`, "Start", "End" and "Duration". */
+  groupLabel?: string;
+  startLabel?: string;
+  endLabel?: string;
+  durationLabel?: string;
+  /**
+   * How the readout and the table write a time: Intl date options, or a
+   * function of the `Date`. Default: the medium date, with the hour when any
+   * task's time is not a midnight. The axis writes its ticks to their
+   * interval ("Mar 3", "Mar", "2026").
+   */
+  dateFormat?: GanttDateFormat;
+  /** Gridlines at the time axis' ticks. Default true. */
+  grid?: boolean;
+  /**
+   * Times to read the tasks against: a "Today" line, a code-freeze band.
+   * Each takes a time as `start` does, is drawn across the plot with its
+   * label above it, and is listed under the table.
+   */
+  references?: readonly ChartReference[];
+  /** Groups whose bars are not drawn; their tasks keep their rows. The legend toggles them. */
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+  onHiddenSeriesChange?: (hidden: string[]) => void;
+}
+
+export interface HeatmapChartProps extends ChartFrameProps {
+  /** One row per cell: its column, its row and its value. */
+  data: readonly ChartDatum[];
+  /** The field naming each cell's column. Columns take the order their names first appear in. */
+  x: string;
+  /** The field naming each cell's row. Rows take the order their names first appear in. */
+  y: string;
+  /** The field holding each cell's value. A cell with no number is drawn empty. */
+  value: string;
+  /** The table's first column header, naming the rows. Default: `y`. */
+  yLabel?: string;
+  /** What the scale legend, the table and the readout call the value. Default: `value`. */
+  valueLabel?: string;
+  /**
+   * `sequential` (the default) shades amounts in 7 steps from the least to the
+   * most; `diverging` shades signed values in 9 steps either side of 0.
+   */
+  colorScale?: ChartScaleKind;
+  /** Each cell's value written in it, where it fits. Default false. */
+  valueLabels?: boolean;
+  /** How column names are written on the axis, in the table and in the readout. */
+  xFormat?: ChartIndexFormat;
+  /** How row names are written. */
+  yFormat?: ChartIndexFormat;
+}
+
+export interface WaffleChartProps extends ChartFrameProps {
+  /** One row per part. */
+  data: readonly ChartDatum[];
+  /** The field naming each part. */
+  index: string;
+  /** The field holding each part's size. */
+  value: string;
+  /**
+   * What the whole grid of 100 squares stands for. Default: the parts' sum.
+   * Above it, the squares past the parts are left unfilled, for one share
+   * against its whole: 73 of 100 members renewed. A total below the sum is
+   * ignored.
+   */
+  total?: number;
+  /** The table's first column header. Default: `index`. */
+  indexLabel?: string;
+  /** The table's value column header. Default: `value`. */
+  valueLabel?: string;
+  /** The table's share column header. Default "Share". */
+  shareLabel?: string;
+  /** The part that collects everything past the seventh, when there are more than eight. Default "Other". */
+  otherLabel?: string;
+  /** Part names not drawn. The legend toggles them. */
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+  onHiddenSeriesChange?: (hidden: string[]) => void;
+}
+
 export interface WaterfallChartProps extends ChartFrameProps {
   /** One row per step, in order. */
   data: readonly ChartDatum[];
@@ -748,11 +857,13 @@ export type {
   ChartRadialVariant,
   ChartReference,
   ChartScatterVariant,
+  ChartScaleKind,
   ChartSeries,
   ChartSeriesBand,
   ChartTopology,
   ChartValueFormat,
   ChartView,
   ChartWaterfallKind,
+  GanttDateFormat,
   SparklineColor,
 };
