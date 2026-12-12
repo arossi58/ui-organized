@@ -24,6 +24,7 @@ import {
   UioSankeyChart,
   UioScatterChart,
   UioSparkline,
+  UioTreeChart,
   UioWaterfallChart,
 } from "../../dist/fesm2022/ui-organized-angular-charts.mjs";
 
@@ -298,5 +299,70 @@ describe("UioSankeyChart", () => {
       ["Social", "Product page", "300"],
       ["Product page", "Checkout", "450"],
     ]);
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [UioTreeChart],
+  template: `
+    <figure
+      uioTreeChart
+      id="tree"
+      label="Teams"
+      [data]="teams"
+      index="team"
+      parent="lead"
+      value="people"
+      parentLabel="Reports to"
+      locale="en-US"
+    ></figure>
+    <figure
+      uioTreeChart
+      id="org"
+      label="Teams"
+      [data]="teams"
+      index="team"
+      parent="lead"
+      orientation="vertical"
+    ></figure>
+  `,
+})
+class TreeHost {
+  teams = [
+    { team: "Design systems" },
+    { team: "Platform", lead: "Design systems", people: 5 },
+    { team: "Tokens", lead: "Platform", people: 3 },
+    { team: "Docs", lead: "Design systems", people: 2 },
+  ];
+}
+
+describe("UioTreeChart", () => {
+  it("draws a tree's dots and an org chart's boxes, and tables the nodes depth first", async () => {
+    TestBed.configureTestingModule({
+      imports: [TreeHost],
+      providers: [provideZonelessChangeDetection()],
+    });
+    const fixture = TestBed.createComponent(TreeHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((r) => setTimeout(r, 50));
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector("#tree")!.classList.contains("chart--tree")).toBe(true);
+    expect(root.querySelectorAll("#tree .chart__tree-dot")).toHaveLength(4);
+    expect(root.querySelectorAll("#tree .chart__tree-link")).toHaveLength(3);
+    expect(root.querySelectorAll("#tree .chart__legend-item")).toHaveLength(0);
+    expect(
+      [...root.querySelectorAll("#tree .chart__table tbody tr")].map((tr) =>
+        [...tr.children].map((c) => c.textContent),
+      ),
+    ).toEqual([
+      ["Design systems", "–", "1", "7"],
+      ["Platform", "Design systems", "2", "5"],
+      ["Tokens", "Platform", "3", "3"],
+      ["Docs", "Design systems", "2", "2"],
+    ]);
+    expect(root.querySelectorAll("#org .chart__tree-box")).toHaveLength(4);
+    expect(root.querySelectorAll("#org .chart__tree-dot")).toHaveLength(0);
   });
 });

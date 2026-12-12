@@ -187,6 +187,27 @@ const SANKEY = {
   ],
 };
 
+/** A studio's teams: a dot per team, joined to the one it reports to. */
+const TREE = {
+  label: "Teams by who they report to",
+  checks: [
+    FOCUS,
+    { name: "its one series takes no legend", selector: ".chart__legend-item", count: 0 },
+    { name: "its table has a row per team", selector: ".chart__table tbody tr", count: 5 },
+    { name: "it drew a dot per team", selector: ".chart__plot .chart__tree-dot", count: 5 },
+    {
+      name: "a link per team that reports to one",
+      selector: ".chart__plot .chart__tree-link",
+      count: 4,
+    },
+    {
+      name: "and named each team",
+      selector: ".chart__plot .chart__tree-label:not(:empty)",
+      count: 5,
+    },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -198,7 +219,7 @@ const SPARKLINE = {
 export const EXPECT = {
   core: { figures: [LINE, BAR, DONUT], images: [SPARKLINE] },
   all: {
-    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL, SANKEY],
+    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL, SANKEY, TREE],
     images: [SPARKLINE],
   },
 };

@@ -12,6 +12,7 @@ import { funnelChartModel, type FunnelChartInput } from "./funnel.js";
 import { sankeyChartModel, type SankeyChartInput } from "./sankey.js";
 import { scatterChartModel, type ScatterChartInput } from "./scatter.js";
 import { sparklineModel } from "./sparkline.js";
+import { treeChartModel, type TreeChartInput } from "./tree.js";
 import { waterfallChartModel, type WaterfallChartInput } from "./waterfall.js";
 import { xyChartModel, type XYChartInput } from "./xy.js";
 
@@ -459,5 +460,56 @@ describe("sankeyChartModel", () => {
     ]);
     expect(keyed.nextHidden("Search")).toBeNull();
     expect(sankeyChartModel({ ...SANKEY, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("treeChartModel", () => {
+  const TREE: TreeChartInput = {
+    data: [
+      { team: "Design systems" },
+      { team: "Platform", lead: "Design systems", people: 5 },
+      { team: "Docs", lead: "Design systems", people: 2 },
+      { team: "Tokens", lead: "Platform", people: 3 },
+      // Its lead names no team: left out, so not in the table.
+      { team: "Research", lead: "Studio", people: 4 },
+    ],
+    index: "team",
+    parent: "lead",
+    value: "people",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables the nodes depth first, each with its parent, level and value", () => {
+    const model = treeChartModel(
+      { ...TREE, indexLabel: "Team", parentLabel: "Reports to", valueLabel: "People" },
+      [],
+    );
+    expect(model.table.indexLabel).toBe("Team");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Reports to", "Level", "People"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Design systems", "–", "1", "7"],
+      ["Platform", "Design systems", "2", "5"],
+      ["Tokens", "Platform", "3", "3"],
+      ["Docs", "Design systems", "2", "2"],
+    ]);
+    expect(model.spec.labels).toEqual({ parent: "Reports to", level: "Level" });
+    expect(model.readouts).toBe(true);
+  });
+
+  it("leaves the value column out without a value field", () => {
+    const model = treeChartModel({ ...TREE, value: undefined }, []);
+    expect(model.table.indexLabel).toBe("team");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Parent", "Level"]);
+  });
+
+  it("shows a legend of its one series only when asked, keyed as its nodes are drawn", () => {
+    expect(treeChartModel(TREE, []).legendItems).toBeNull();
+    const dots = treeChartModel({ ...TREE, legend: true }, []).legendItems;
+    expect(dots?.map((i) => [i.shape, i.colorVar])).toEqual([["point", "var(--color-chart-1)"]]);
+    const boxes = treeChartModel({ ...TREE, legend: true, orientation: "vertical" }, []);
+    expect(boxes.legendItems?.[0]?.shape).toBe("rect");
+    expect(boxes.nextHidden("team")).toBeNull();
+    expect(treeChartModel({ ...TREE, data: [] }, []).isEmpty).toBe(true);
   });
 });

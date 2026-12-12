@@ -55,7 +55,8 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
  * (ScatterChart: React 144, Svelte 120 and Vue 126 KB; DotChart: Angular
  * 160 KB). SankeyChart brings d3-sankey, and the d3-array@2 and d3-shape@1
  * it depends on, to the `all` apps only: React 196, Svelte 168 and Vue
- * 175 KB, from 170, 146 and 152 measured.
+ * 175 KB, from 170, 146 and 152 measured. TreeChart brings d3-hierarchy:
+ * Angular 219 KB, from 190 measured.
  */
 const FRAMEWORKS = {
   react: {
@@ -102,7 +103,7 @@ const FRAMEWORKS = {
         script: "build:all",
         dist: "dist/angular-charts-smoke-all/browser",
         assets: ".",
-        budgetKb: 184,
+        budgetKb: 219,
       },
     },
   },

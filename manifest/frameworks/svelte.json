@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-11T23:05:44.180Z",
+  "generatedAt": "2026-12-12T01:42:22.356Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -1907,6 +1907,188 @@
       "usageSnippet": "<Sparkline data={/* readonly ChartDatum[] */} label={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:4e0bacfa45f70e65",
       "lastSyncedAt": "2026-12-01T01:52:29.680Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "TreeChart",
+      "codeName": "TreeChart",
+      "codePath": "packages/svelte-charts/src/lib/components/TreeChart/TreeChart.svelte",
+      "framework": "svelte",
+      "importStatement": "import { TreeChart } from '@ui-organized/svelte-charts';",
+      "reactName": "TreeChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per node, naming its parent."
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false,
+          "defaultValue": "chart"
+        },
+        {
+          "name": "description",
+          "type": "string | Snippet",
+          "required": false,
+          "description": "A sentence under the label: the period, the unit, the takeaway."
+        },
+        {
+          "name": "empty",
+          "type": "Snippet",
+          "required": false,
+          "description": "Shown in the plot's place when `data` is empty."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px.",
+          "defaultValue": "CHART_HEIGHT"
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each node."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false,
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "defaultValue": "auto"
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false,
+          "description": "The legend's accessible name."
+        },
+        {
+          "name": "levelLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call how deep a node is, 1 for a root."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Dims a drawn chart while it reloads; a first load shows a skeleton."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onViewChange",
+          "type": "(view: ChartView) => void",
+          "required": false
+        },
+        {
+          "name": "orientation",
+          "type": "TreeOrientation",
+          "required": false,
+          "description": "`horizontal` (the default) runs the levels left to right, each node a dot with its name beside it."
+        },
+        {
+          "name": "parent",
+          "type": "string",
+          "required": false,
+          "description": "The field naming each node's parent."
+        },
+        {
+          "name": "parentLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the readout and the table call a node's parent."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer the table toggle."
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false,
+          "description": "The toggle's text."
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false,
+          "description": "Hover readouts."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "A numeric field, for the readout and the table."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call the value."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false,
+          "description": "`\"chart\"` draws the plot; `\"table\"` shows the same data as a table.",
+          "defaultValue": "$bindable()"
+        }
+      ],
+      "usageSnippet": "<TreeChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} />",
+      "propSignatureHash": "sha256:8a1a21c70f8277d4",
+      "lastSyncedAt": "2026-12-12T01:42:22.356Z",
       "status": "draft"
     },
     {

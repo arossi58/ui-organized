@@ -293,3 +293,39 @@ export const VISIT_FLOWS = [
   { from: "Blog", to: "Signed up", visits: 300 },
   { from: "Blog", to: "Left", visits: 1_700 },
 ];
+
+/**
+ * What a design system is made of: its sections, their parts, and the docs
+ * pages each part has. A parent's pages are its parts' sum.
+ */
+export const SYSTEM_PARTS = [
+  { part: "UI Organized" },
+  { part: "Foundations", parent: "UI Organized" },
+  { part: "Color", parent: "Foundations", pages: 4 },
+  { part: "Typography", parent: "Foundations", pages: 3 },
+  { part: "Spacing", parent: "Foundations", pages: 2 },
+  { part: "Components", parent: "UI Organized" },
+  { part: "Forms", parent: "Components" },
+  { part: "Button", parent: "Forms", pages: 3 },
+  { part: "Input", parent: "Forms", pages: 4 },
+  { part: "Select", parent: "Forms", pages: 3 },
+  { part: "Overlays", parent: "Components" },
+  { part: "Dialog", parent: "Overlays", pages: 3 },
+  { part: "Tooltip", parent: "Overlays", pages: 2 },
+  { part: "Charts", parent: "UI Organized" },
+  { part: "Line chart", parent: "Charts", pages: 5 },
+  { part: "Sankey chart", parent: "Charts", pages: 3 },
+  { part: "Tree chart", parent: "Charts", pages: 3 },
+];
+
+/** Who works on a design system: each team, the team it reports to, and how many are on it. */
+export const ORG_TEAMS = [
+  { team: "UI Organized" },
+  { team: "Design", parent: "UI Organized" },
+  { team: "Product design", parent: "Design", people: 4 },
+  { team: "Brand", parent: "Design", people: 2 },
+  { team: "Engineering", parent: "UI Organized" },
+  { team: "Web", parent: "Engineering", people: 5 },
+  { team: "Native", parent: "Engineering", people: 3 },
+  { team: "Docs", parent: "UI Organized", people: 2 },
+];

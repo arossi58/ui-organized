@@ -127,6 +127,7 @@ export const COMPONENT_SLUGS = [
   "tooltip",
   "tour",
   "trace",
+  "tree-chart",
   "tree-view",
   "video-embed",
   "waterfall-chart",

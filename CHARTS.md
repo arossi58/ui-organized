@@ -748,6 +748,48 @@ Each row of `data` is a flow. `source` and `target` name its two ends and
   (`targetLabel`) and value (`valueLabel`), built by `flowTable`
   (`src/tables/flow.ts`).
 
+### Tree charts
+
+`TreeChart` shows how things nest: teams under the team they report to, pages
+under their sections. Each row of `data` is a node. `index` names it and
+`parent` (default `"parent"`) names its parent's row; a row with no parent is a
+root, and more than one root makes a forest. `value`, when given, is a number
+for the readout and the table.
+
+- **The rows become a hierarchy in `hierarchyOf`** (`src/hierarchy.ts`), the
+  parser every hierarchy chart shares. A row with no name, a name already
+  taken, a parent no row names, or a parent that loops back to it is left
+  out, with every row under it, and listed in its `problems`; the chart draws
+  the rest and never warns. A parent without a value takes its children's
+  sum, or its own when that is larger.
+- **The marks are our own `Tree`** (`src/custom/tree.ts`), a Unovis component
+  like `Geo`, placed by d3-hierarchy's tidy layout. There is no randomness, so
+  the same rows lay out the same way every time.
+  - `orientation="horizontal"` (the default) runs the levels left to right,
+    each node a dot. A parent's name sits to its left and a leaf's to its
+    right, so names keep off the links between their own column and the next.
+    Each column is as wide as the names it holds need, and spare room widens
+    the links.
+  - `orientation="vertical"` is an org chart: the levels top to bottom, each
+    node a box with its name inside, joined by elbow links. Levels sit no
+    further apart than three boxes' height.
+- **Names fit or go.** Every name is measured. When the widest don't fit,
+  every name is cut at its end to one width, the widest that does, with an
+  ellipsis; below a few characters' room they are left out. A horizontal
+  tree's name that would overlap the one above it in its column is left out
+  too. The readout and the table always give every name in full.
+- **One colour.** Every node is the first palette slot and the links are
+  hairlines in the axis colour: the shape is the data, so nothing is coloured
+  by depth or branch. No legend by default; `legend={true}` shows the one
+  series, keyed as a dot or, for an org chart, a square.
+- **The pointer reads the node it is on**, or the nearest within reach: its
+  parent (`parentLabel`), its level, 1 for a root (`levelLabel`), and its value
+  (`valueLabel`). The node is picked out with its ancestors and the links down
+  to it, and the rest step back. A click pins it, and the keyboard steps
+  through the nodes depth first, each before its children.
+- **The table** lists the nodes in the same order: each name
+  (`indexLabel`), its parent, its level and, with a `value`, its value.
+
 ### Statistics
 
 What a statistical or stacked chart works out before anything is drawn lives

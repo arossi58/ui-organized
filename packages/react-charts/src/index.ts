@@ -16,6 +16,7 @@ export {
 export { SankeyChart, type SankeyChartProps } from "./components/SankeyChart/index.js";
 export { ScatterChart, type ScatterChartProps } from "./components/ScatterChart/index.js";
 export { Sparkline, type SparklineProps } from "./components/Sparkline/index.js";
+export { TreeChart, type TreeChartProps } from "./components/TreeChart/index.js";
 export type {
   ChartColor,
   ChartComposedMark,

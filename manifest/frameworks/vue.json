@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-11T23:05:44.180Z",
+  "generatedAt": "2026-12-12T01:42:22.356Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -1609,6 +1609,160 @@
       "usageSnippet": "<Sparkline :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :value=\"/* string */\">…</Sparkline>",
       "propSignatureHash": "sha256:d37ad514dd36ffbb",
       "lastSyncedAt": "2026-12-01T01:52:29.680Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "TreeChart",
+      "codeName": "TreeChart",
+      "codePath": "packages/vue-charts/src/components/TreeChart/TreeChart.vue",
+      "framework": "vue",
+      "importStatement": "import { TreeChart } from '@ui-organized/vue-charts';",
+      "reactName": "TreeChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per node, naming its parent."
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each node."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "levelLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call how deep a node is, 1 for a root."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "orientation",
+          "type": "TreeOrientation",
+          "required": false,
+          "description": "`horizontal` (the default) runs the levels left to right, each node a dot with its name beside it."
+        },
+        {
+          "name": "parent",
+          "type": "string",
+          "required": false,
+          "description": "The field naming each node's parent."
+        },
+        {
+          "name": "parentLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the readout and the table call a node's parent."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "A numeric field, for the readout and the table."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call the value."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false
+        }
+      ],
+      "usageSnippet": "<TreeChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\">…</TreeChart>",
+      "propSignatureHash": "sha256:00403334d71994b9",
+      "lastSyncedAt": "2026-12-12T01:42:22.356Z",
       "status": "draft"
     },
     {

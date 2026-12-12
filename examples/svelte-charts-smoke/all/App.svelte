@@ -2,6 +2,7 @@
   import { Stat } from "@ui-organized/svelte";
   import { AreaChart, BarChart, ComposedChart, DonutChart, DotChart, FunnelChart, LineChart, ScatterChart, Sparkline, WaterfallChart } from "@ui-organized/svelte-charts";
   import { SankeyChart } from "@ui-organized/svelte-charts";
+  import { TreeChart } from "@ui-organized/svelte-charts";
 
   const MONTHS = [
     { month: "Jan", revenue: 120, costs: 80, refunds: 9 },
@@ -59,6 +60,13 @@
     { from: "Pricing", to: "Trial", visits: 500 },
     { from: "Pricing", to: "Left", visits: 400 },
   ];
+  const TEAMS = [
+    { team: "Studio" },
+    { team: "Design", parent: "Studio" },
+    { team: "Engineering", parent: "Studio" },
+    { team: "Web", parent: "Engineering" },
+    { team: "Native", parent: "Engineering" },
+  ];
   const COMPOSED_SERIES = [
     { key: "revenue", label: "Revenue", type: "bar" },
     { key: "costs", label: "Costs", type: "line" },
@@ -81,5 +89,6 @@
   <WaterfallChart label="Profit in June" data={STEPS} index="line" value="amount" total="total" locale="en-US" />
   <FunnelChart label="Sign-ups in June" data={STAGES} index="stage" value="people" locale="en-US" />
   <SankeyChart label="Pricing page visits in June" data={FLOWS} source="from" target="to" value="visits" locale="en-US" />
+  <TreeChart label="Teams by who they report to" data={TEAMS} index="team" locale="en-US" />
   <Stat label="Revenue" value="$190K" chart={spark} />
 </main>

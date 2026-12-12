@@ -10,6 +10,7 @@ export { FunnelChart } from "./components/FunnelChart/index.js";
 export { SankeyChart } from "./components/SankeyChart/index.js";
 export { ScatterChart } from "./components/ScatterChart/index.js";
 export { Sparkline } from "./components/Sparkline/index.js";
+export { TreeChart } from "./components/TreeChart/index.js";
 export { WaterfallChart } from "./components/WaterfallChart/index.js";
 export type {
   AreaChartProps,
@@ -38,6 +39,7 @@ export type {
   ScatterChartProps,
   SparklineColor,
   SparklineProps,
+  TreeChartProps,
   WaterfallChartProps,
   XYChartProps,
 } from "./types.js";

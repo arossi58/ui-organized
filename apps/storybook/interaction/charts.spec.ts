@@ -36,6 +36,10 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  * - A Sankey reads a node's totals in and out and a flow's value under the
  *   pointer, steps through the flows in the table's order, setting back the
  *   rest, and keeps every node's name inside the plot and clear of the others.
+ * - A tree reads a node's parent, level and value under the pointer, steps
+ *   through the nodes depth first, picking out the path down to each, and
+ *   keeps every name inside the plot and clear of the others and the dots; an
+ *   org chart's boxes hold their names and never overlap.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -1611,5 +1615,169 @@ storyTest(
         expect(apart, JSON.stringify({ n, m })).toBe(true);
       }
     }
+  },
+);
+
+const TREE_NODES = ".chart__plot .chart__tree-node";
+
+/**
+ * Each drawn name's box on screen, from its advance: Firefox's box for an SVG
+ * text takes in the font's whole em and side bearings, past the glyphs.
+ */
+const treeNames = (page: Page) =>
+  page.locator(".chart__plot .chart__tree-label").evaluateAll((texts) =>
+    texts
+      .filter((t) => t.textContent)
+      .map((t) => {
+        const text = t as SVGTextElement;
+        const bbox = text.getBBox();
+        const ctm = text.getScreenCTM()!;
+        const width = text.getComputedTextLength();
+        const anchor = text.getAttribute("text-anchor");
+        const x =
+          anchor === "end"
+            ? bbox.x + bbox.width - width
+            : anchor === "middle"
+              ? bbox.x + (bbox.width - width) / 2
+              : bbox.x;
+        const a = new DOMPoint(x, bbox.y).matrixTransform(ctm);
+        const b = new DOMPoint(x + width, bbox.y + bbox.height).matrixTransform(ctm);
+        return { text: text.textContent!, left: a.x, right: b.x, top: a.y, bottom: b.y };
+      }),
+  );
+
+/** A node's dot or box, found by its name. */
+const treeMark = (page: Page, name: string) =>
+  page
+    .locator(TREE_NODES)
+    .filter({ has: page.locator(".chart__tree-label", { hasText: new RegExp(`^${name}$`) }) })
+    .locator(".chart__tree-dot, .chart__tree-box");
+
+storyTest(
+  "components-charts-tree-chart--tree",
+  "reads a node's parent, level and pages under the pointer, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(TREE_NODES)).toHaveCount(17);
+    await expect(page.locator(".chart__plot .chart__tree-link")).toHaveCount(16);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(0);
+    const forms = (await treeMark(page, "Forms").boundingBox())!;
+    await settleOn(page, forms.x + forms.width / 2, forms.y + forms.height / 2);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Forms");
+    await expect(readout).toContainText("ComponentsParent");
+    await expect(readout).toContainText("3Level");
+    await expect(readout).toContainText("10Pages");
+    // Near a dot, not on it, still reads it.
+    const input = (await treeMark(page, "Input").boundingBox())!;
+    await settleOn(page, input.x + input.width / 2 + 8, input.y + input.height / 2 + 4);
+    await expect(readout).toContainText("Input");
+    await page.mouse.click(input.x + input.width / 2 + 8, input.y + input.height / 2 + 4);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await expect(page.locator(`${TREE_NODES}.chart__mark--active`)).toHaveCount(1);
+    const box = (await plot(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height + 60);
+    await expect(readout).toContainText("Input");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-tree-chart--tree",
+  "steps through the nodes depth first, picking out the path down to each",
+  async (page) => {
+    await expect(page.locator(TREE_NODES)).toHaveCount(17);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("UI Organized. Level: 1, Pages: 35");
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText("Foundations. Parent: UI Organized, Level: 2, Pages: 9");
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Tree chart. Parent: Charts, Level: 3, Pages: 3");
+    // The readout sits by the node's dot, in every engine.
+    const dot = await treeMark(page, "Tree chart").evaluate((c) => {
+      const circle = c as SVGCircleElement;
+      const at = new DOMPoint(0, 0).matrixTransform(circle.getScreenCTM()!);
+      return { x: at.x, y: at.y };
+    });
+    const readout = (await page.locator(".chart-readout").boundingBox())!;
+    const dx = Math.max(readout.x - dot.x, 0, dot.x - readout.x - readout.width);
+    const dy = Math.max(readout.y - dot.y, 0, dot.y - readout.y - readout.height);
+    expect(Math.hypot(dx, dy)).toBeLessThan(24);
+    // Its ancestors and the links down to it keep their colour.
+    const path = await page
+      .locator(`${TREE_NODES}.chart__tree-path .chart__tree-label`)
+      .allTextContents();
+    expect(path).toEqual(["UI Organized", "Charts"]);
+    await expect(page.locator(".chart__plot .chart__tree-link.chart__tree-path")).toHaveCount(2);
+    const opacities = await page
+      .locator(TREE_NODES)
+      .evaluateAll((nodes) => nodes.map((n) => getComputedStyle(n).opacity));
+    expect(opacities.filter((o) => o === "1")).toHaveLength(3);
+  },
+);
+
+storyTest(
+  "components-charts-tree-chart--tree",
+  "keeps every name inside the plot, clear of the others and of the dots",
+  async (page) => {
+    await expect(page.locator(TREE_NODES)).toHaveCount(17);
+    const box = (await plot(page).boundingBox())!;
+    const names = await treeNames(page);
+    expect(names).toHaveLength(17);
+    const dots = await page
+      .locator(".chart__plot .chart__tree-dot")
+      .evaluateAll((circles) => circles.map((c) => c.getBoundingClientRect()));
+    for (const n of names) {
+      expect(n.left, n.text).toBeGreaterThanOrEqual(box.x - 1);
+      expect(n.right, n.text).toBeLessThanOrEqual(box.x + box.width + 1);
+      for (const m of names) {
+        if (m === n) continue;
+        const apart =
+          n.right <= m.left || n.left >= m.right || n.bottom <= m.top || n.top >= m.bottom;
+        expect(apart, JSON.stringify({ n, m })).toBe(true);
+      }
+      for (const d of dots) {
+        const apart =
+          n.right <= d.left || n.left >= d.right || n.bottom <= d.top || n.top >= d.bottom;
+        expect(apart, n.text).toBe(true);
+      }
+    }
+  },
+);
+
+storyTest(
+  "components-charts-tree-chart--org-chart",
+  "draws each team as a box holding its name, no two boxes overlapping, and reads who it reports to",
+  async (page) => {
+    await expect(page.locator(TREE_NODES)).toHaveCount(8);
+    await expect(page.locator(".chart__plot .chart__tree-dot")).toHaveCount(0);
+    const boxes = await page
+      .locator(TREE_NODES)
+      .evaluateAll((nodes) =>
+        nodes.map((n) => n.querySelector(".chart__tree-box")!.getBoundingClientRect()),
+      );
+    const names = await treeNames(page);
+    expect(names).toHaveLength(8);
+    names.forEach((n, i) => {
+      const b = boxes[i]!;
+      expect(n.left, n.text).toBeGreaterThanOrEqual(b.left);
+      expect(n.right, n.text).toBeLessThanOrEqual(b.right);
+    });
+    for (const a of boxes) {
+      for (const b of boxes) {
+        if (a === b) continue;
+        const apart =
+          a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom;
+        expect(apart).toBe(true);
+      }
+    }
+    const web = (await treeMark(page, "Web").boundingBox())!;
+    await settleOn(page, web.x + web.width / 2, web.y + web.height / 2);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toContainText("EngineeringReports to");
+    await expect(readout).toContainText("5People");
   },
 );

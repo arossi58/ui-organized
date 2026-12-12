@@ -11,6 +11,7 @@ import {
   UioSankeyChart,
   UioScatterChart,
   UioSparkline,
+  UioTreeChart,
   UioWaterfallChart,
 } from "@ui-organized/angular-charts";
 
@@ -28,6 +29,7 @@ import {
     UioWaterfallChart,
     UioFunnelChart,
     UioSankeyChart,
+    UioTreeChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -124,6 +126,13 @@ import {
         value="visits"
         locale="en-US"
       ></figure>
+      <figure
+        uioTreeChart
+        label="Teams by who they report to"
+        [data]="teams"
+        index="team"
+        locale="en-US"
+      ></figure>
       <div uioStat label="Revenue" value="$190K">
         <div uioStatChart>
           <div
@@ -194,6 +203,13 @@ export class AllCharts {
     { from: "Social", to: "Pricing", visits: 300 },
     { from: "Pricing", to: "Trial", visits: 500 },
     { from: "Pricing", to: "Left", visits: 400 },
+  ];
+  protected readonly teams = [
+    { team: "Studio" },
+    { team: "Design", parent: "Studio" },
+    { team: "Engineering", parent: "Studio" },
+    { team: "Web", parent: "Engineering" },
+    { team: "Native", parent: "Engineering" },
   ];
   protected readonly composedSeries = [
     { key: "revenue", label: "Revenue", type: "bar" },

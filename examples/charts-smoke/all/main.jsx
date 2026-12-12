@@ -14,6 +14,7 @@ import {
   SankeyChart,
   ScatterChart,
   Sparkline,
+  TreeChart,
   WaterfallChart,
 } from "@ui-organized/react-charts";
 import "@ui-organized/tokens/variables.css";
@@ -62,6 +63,13 @@ const FLOWS = [
   { from: "Social", to: "Pricing", visits: 300 },
   { from: "Pricing", to: "Trial", visits: 500 },
   { from: "Pricing", to: "Left", visits: 400 },
+];
+const TEAMS = [
+  { team: "Studio" },
+  { team: "Design", parent: "Studio" },
+  { team: "Engineering", parent: "Studio" },
+  { team: "Web", parent: "Engineering" },
+  { team: "Native", parent: "Engineering" },
 ];
 const CHANNELS = [
   { channel: "Search", visits: 52 },
@@ -167,6 +175,7 @@ createRoot(document.getElementById("root")).render(
       value="visits"
       locale="en-US"
     />
+    <TreeChart label="Teams by who they report to" data={TEAMS} index="team" locale="en-US" />
     <Stat
       label="Revenue"
       value="$190K"

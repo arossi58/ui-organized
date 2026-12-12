@@ -15,6 +15,7 @@ import {
   SankeyChart,
   ScatterChart,
   Sparkline,
+  TreeChart,
   WaterfallChart,
 } from "./index.js";
 
@@ -438,5 +439,57 @@ describe("SankeyChart", () => {
       ["Social", "Product page", "300"],
       ["Product page", "Checkout", "450"],
     ]);
+  });
+});
+
+describe("TreeChart", () => {
+  const TEAMS = [
+    { team: "Design systems" },
+    { team: "Platform", lead: "Design systems", people: 5 },
+    { team: "Tokens", lead: "Platform", people: 3 },
+    { team: "Docs", lead: "Design systems", people: 2 },
+  ];
+
+  it("draws a dot per node and a link per child, and tables the nodes depth first", async () => {
+    await render(
+      <TreeChart
+        label="Teams"
+        data={TEAMS}
+        index="team"
+        parent="lead"
+        value="people"
+        indexLabel="Team"
+        parentLabel="Reports to"
+        valueLabel="People"
+        locale="en-US"
+      />,
+    );
+    expect(host.querySelector("figure")?.classList.contains("chart--tree")).toBe(true);
+    expect(host.querySelectorAll(".chart__tree-dot")).toHaveLength(4);
+    expect(host.querySelectorAll(".chart__tree-link")).toHaveLength(3);
+    expect(host.querySelectorAll(".chart__legend-item")).toHaveLength(0);
+    expect([...host.querySelectorAll(".chart__table thead th")].map((c) => c.textContent)).toEqual([
+      "Team",
+      "Reports to",
+      "Level",
+      "People",
+    ]);
+    const rows = [...host.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["Design systems", "–", "1", "7"],
+      ["Platform", "Design systems", "2", "5"],
+      ["Tokens", "Platform", "3", "3"],
+      ["Docs", "Design systems", "2", "2"],
+    ]);
+  });
+
+  it("draws an org chart's nodes as boxes", async () => {
+    await render(
+      <TreeChart label="Teams" data={TEAMS} index="team" parent="lead" orientation="vertical" />,
+    );
+    expect(host.querySelectorAll(".chart__tree-box")).toHaveLength(4);
+    expect(host.querySelectorAll(".chart__tree-dot")).toHaveLength(0);
   });
 });

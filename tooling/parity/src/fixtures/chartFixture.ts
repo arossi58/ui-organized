@@ -124,3 +124,15 @@ export const VISIT_FLOWS = [
   { from: "Pricing", to: "Left", visits: 30 },
   { from: "Blog", to: "Left", visits: 160 },
 ];
+
+/** Who works on a design system: each team, the team it reports to, and how many are on it. */
+export const TEAM_TREE = [
+  { team: "UI Organized" },
+  { team: "Design", parent: "UI Organized" },
+  { team: "Product design", parent: "Design", people: 4 },
+  { team: "Brand", parent: "Design", people: 2 },
+  { team: "Engineering", parent: "UI Organized" },
+  { team: "Web", parent: "Engineering", people: 5 },
+  { team: "Native", parent: "Engineering", people: 3 },
+  { team: "Docs", parent: "UI Organized", people: 2 },
+];

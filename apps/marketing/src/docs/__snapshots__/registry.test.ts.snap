@@ -116,6 +116,7 @@ Toolbar → Toolbar (component)
 Tooltip → Tooltip (component)
 Tour → Tour (component)
 Trace → TraceStep (component)
+Tree Chart → TreeChart (component)
 TreeView → TreeView (component)
 VideoEmbed → VideoEmbed (component)
 Waterfall Chart → WaterfallChart (component)"

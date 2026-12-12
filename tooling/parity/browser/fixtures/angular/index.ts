@@ -64,6 +64,7 @@ import { ScatterChartFixture } from "./scatter-chart.fixture.js";
 import { WaterfallChartFixture } from "./waterfall-chart.fixture.js";
 import { FunnelChartFixture } from "./funnel-chart.fixture.js";
 import { SankeyChartFixture } from "./sankey-chart.fixture.js";
+import { TreeChartFixture } from "./tree-chart.fixture.js";
 import { LineChartFixture } from "./line-chart.fixture.js";
 import { SparklineFixture } from "./sparkline.fixture.js";
 import { ItemFixture, ItemGroupFixture } from "./item.fixture.js";
@@ -191,6 +192,7 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   WaterfallChart: WaterfallChartFixture,
   FunnelChart: FunnelChartFixture,
   SankeyChart: SankeyChartFixture,
+  TreeChart: TreeChartFixture,
   Sparkline: SparklineFixture,
   Item: ItemFixture,
   ItemGroup: ItemGroupFixture,

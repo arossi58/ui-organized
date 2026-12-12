@@ -175,3 +175,36 @@ export const CAMPAIGN_FLOWS = [
   { from, to: "Trial", visits: Math.round((visits as number) * 0.4) },
   { from, to: "Left", visits: Math.round((visits as number) * 0.6) },
 ]);
+
+/** A help center's sections and their articles: three sections, ten articles. */
+export const HELP_SECTIONS = [
+  { page: "Help center" },
+  { page: "Billing", parent: "Help center" },
+  { page: "Invoices", parent: "Billing", views: 1_840 },
+  { page: "Refunds", parent: "Billing", views: 960 },
+  { page: "Plans", parent: "Billing", views: 1_420 },
+  { page: "Taxes", parent: "Billing", views: 380 },
+  { page: "Account", parent: "Help center" },
+  { page: "Password", parent: "Account", views: 2_610 },
+  { page: "Sign-in", parent: "Account", views: 1_150 },
+  { page: "Profile", parent: "Account", views: 540 },
+  { page: "Teams", parent: "Help center" },
+  { page: "Invites", parent: "Teams", views: 870 },
+  { page: "Roles", parent: "Teams", views: 430 },
+  { page: "Single sign-on", parent: "Teams", views: 690 },
+];
+
+/** The same help center, each article named by its full title. */
+export const HELP_TITLES = [
+  { page: "Help center" },
+  { page: "Billing and plans", parent: "Help center" },
+  { page: "Download your invoices", parent: "Billing and plans", views: 1_840 },
+  { page: "Ask for a refund", parent: "Billing and plans", views: 960 },
+  { page: "Change your plan", parent: "Billing and plans", views: 1_420 },
+  { page: "Your account", parent: "Help center" },
+  { page: "Reset your password", parent: "Your account", views: 2_610 },
+  { page: "Fix sign-in problems", parent: "Your account", views: 1_150 },
+  { page: "Working in teams", parent: "Help center" },
+  { page: "Invite people to your team", parent: "Working in teams", views: 870 },
+  { page: "Set up single sign-on", parent: "Working in teams", views: 690 },
+];

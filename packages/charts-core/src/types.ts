@@ -114,6 +114,7 @@ export type ChartKind =
   | "sankey"
   | "scatter"
   | "sparkline"
+  | "tree"
   | "waterfall";
 /**
  * The kinds drawn inside a frame (caption, legend, table view): every kind but
