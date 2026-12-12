@@ -37,7 +37,11 @@
     onViewChange?.(next);
   }
 
-  const model = $derived(build(input, hidden));
+  // The palette is a frame prop, but a chart that folds its categories to the
+  // palette's size (a donut, a waffle) reads it in its model too.
+  const model = $derived(
+    build(frame.palette ? { ...input, palette: frame.palette } : input, hidden),
+  );
 </script>
 
 <ChartFrame

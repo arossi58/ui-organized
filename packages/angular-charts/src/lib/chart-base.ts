@@ -27,6 +27,7 @@ import {
   type ChartModel,
   type ChartRenderer,
   type ChartTextSize,
+  type ChartPalette,
   type ChartValueFormat,
   type ChartView,
   type MountedChart,
@@ -187,6 +188,15 @@ export abstract class UioChartBase {
    * caption, readout and table keep their sizes. Default "md".
    */
   readonly textSize = input<ChartTextSize>("md");
+  /**
+   * Which colours the series take. `"categorical"`, the default, is the
+   * fourteen-colour palette, led by the brand. `"brand"` is four shades of the
+   * brand, for a chart that should read as the brand: a fifth series and on
+   * are grey, a donut folds past its fourth slice, and a chart coloured by
+   * value uses the brand's hue. Keep to `"categorical"` when the reader
+   * compares more than four series.
+   */
+  readonly palette = input<ChartPalette>("categorical");
   readonly legend = input<boolean | "auto">("auto");
   readonly legendLabel = input<string>(CHART_TEXT.legendLabel);
   readonly view = model<ChartView | undefined>(undefined);
@@ -223,7 +233,9 @@ export abstract class UioChartBase {
   // React uses useId() here; this is Angular's equivalent.
   protected readonly hintId = `chart:${nextMachineId()}:hint`;
   protected readonly shownView = computed(() => this.view() ?? this.defaultView());
-  protected readonly rootClass = computed(() => chartRootClass(this.kind, this.textSize()));
+  protected readonly rootClass = computed(() =>
+    chartRootClass(this.kind, this.textSize(), this.palette()),
+  );
   protected readonly captionClass = computed(() =>
     this.captionVisible() ? CHART_CLASS.caption : `${CHART_CLASS.caption} ${CHART_CLASS.srOnly}`,
   );

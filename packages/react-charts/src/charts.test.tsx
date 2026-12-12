@@ -141,6 +141,37 @@ describe("textSize", () => {
   });
 });
 
+describe("palette", () => {
+  it("marks the figure for the brand palette, and nothing for the categorical default", () => {
+    const figure = (props: { palette?: "categorical" | "brand" }) =>
+      new DOMParser()
+        .parseFromString(
+          renderToString(<LineChart label="Revenue" data={DATA} index="month" series={SERIES} {...props} />),
+          "text/html",
+        )
+        .querySelector("figure")!.className;
+    expect(figure({})).toBe("chart chart--line");
+    expect(figure({ palette: "categorical" })).toBe("chart chart--line");
+    expect(figure({ palette: "brand" })).toBe("chart chart--line chart--palette-brand");
+  });
+
+  it("folds a branded donut past its fourth slice, where the brand palette ends", async () => {
+    const data = ["Direct", "Search", "Social", "Email", "Referral", "Display"].map((channel, i) => ({
+      channel,
+      visits: 60 - i * 10,
+    }));
+    await render(
+      <DonutChart label="Visits" data={data} index="channel" value="visits" palette="brand" />,
+    );
+    expect([...host.querySelectorAll(".chart__table tbody th")].map((th) => th.textContent)).toEqual([
+      "Direct",
+      "Search",
+      "Social",
+      "Other",
+    ]);
+  });
+});
+
 describe("legend", () => {
   it("hides a series on click, keeps the other's colour, and drops it from the table", async () => {
     const onChange = vi.fn();

@@ -57,6 +57,7 @@ export class UioWaffleChart extends UioSeriesChartBase {
         valueLabel: this.valueLabel(),
         shareLabel: this.shareLabel(),
         otherLabel: this.otherLabel(),
+        palette: this.palette(),
         legend: this.legend(),
         valueFormat: this.valueFormat(),
         locale: this.locale(),

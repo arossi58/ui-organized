@@ -634,6 +634,64 @@ describe("textSize", () => {
   });
 });
 
+@Component({
+  standalone: true,
+  imports: [UioBarChart, UioDonutChart],
+  template: `
+    <figure
+      uioBarChart
+      id="bar"
+      label="Revenue"
+      [data]="data"
+      index="month"
+      [series]="series"
+      [palette]="palette()"
+    ></figure>
+    <figure
+      uioDonutChart
+      id="donut"
+      label="Visits"
+      [data]="visits"
+      index="channel"
+      value="visits"
+      palette="brand"
+    ></figure>
+  `,
+})
+class PaletteHost {
+  data = DATA;
+  series = SERIES;
+  visits = ["Direct", "Search", "Social", "Email", "Referral", "Display"].map((channel, i) => ({
+    channel,
+    visits: 60 - i * 10,
+  }));
+  palette = signal<"categorical" | "brand">("categorical");
+}
+
+describe("palette", () => {
+  it("marks the figure for the brand palette, follows the input, and folds a branded donut past its fourth slice", async () => {
+    TestBed.configureTestingModule({
+      imports: [PaletteHost],
+      providers: [provideZonelessChangeDetection()],
+    });
+    const fixture = TestBed.createComponent(PaletteHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const bar = root.querySelector("#bar")!;
+    expect(bar.className).toBe("chart chart--bar");
+    fixture.componentInstance.palette.set("brand");
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(bar.className).toBe("chart chart--bar chart--palette-brand");
+    expect(
+      [...root.querySelectorAll("#donut .chart__table tbody th")].map((th) =>
+        th.textContent?.trim(),
+      ),
+    ).toEqual(["Direct", "Search", "Social", "Other"]);
+  });
+});
+
 /** Two boxes, by id, each named: the least a map needs. */
 const BOXES = {
   type: "Topology",
