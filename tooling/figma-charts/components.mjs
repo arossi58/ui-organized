@@ -2,8 +2,9 @@
  * The chart components to build in Figma, and the stories each variant is
  * drawn from. A component's `props` are its Figma variant properties, named
  * after the code prop where one prop makes the difference; `stories` maps a
- * story's name to that variant's values. A component with no `props` is a
- * single component, not a set.
+ * story's name to that variant's values. extract.mjs adds `textSize` to every
+ * component's props and draws each story at sm, md and lg, so every chart is a
+ * set, even one drawn from a single story.
  *
  * `description` is the story's one-sentence docs intro, which is also the
  * docs page's lede; `slug` is the docs page, `https://uiorganized.com/docs/<slug>`.

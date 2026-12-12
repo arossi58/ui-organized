@@ -10,6 +10,11 @@
 // so its paint is bound to that variable and its text set in the matching text
 // style. Gridlines go in a `grid` group, the readout in a `hover` group, and
 // both, with the caption parts, are shown and hidden by boolean properties.
+//
+// Each variant has a `textSize`, as the code's prop does: the plot's own text
+// comes styled from the SVG, and the legend, scale legend and Table toggle are
+// set here to that size's styles. The caption and the readout keep theirs.
+// The variants form a grid, a row per story and a column per size, md first.
 
 const PARTS = { legend: "2686:14", tooltip: "2686:37", scale: "2901:195", sectionRef: "2690:2" };
 const DOC_FILL = "VariableID:335:1215";
@@ -26,6 +31,7 @@ const report = {
   opacityMoved: 0,
   opacitySplit: 0,
   ungrouped: 0,
+  restyled: 0,
   variants: [],
 };
 
@@ -51,15 +57,34 @@ const style = (name) => {
   if (!s) throw new Error(`no text style ${name}`);
   return s;
 };
-for (const s of [
+// The text styles each size sets: the legend's, the Table toggle's and the
+// scale legend's label (--chart-text-legend), and the scale's ends
+// (--chart-text-plot), as charts-core's chart.css maps them.
+const LEGEND_STYLE = {
+  sm: "default/body-small",
+  md: "default/body-medium",
+  lg: "default/body-large",
+};
+const PLOT_STYLE = { sm: "default/caption", md: "default/body-small", lg: "default/body-medium" };
+for (const s of new Set([
   "strong/body-medium",
   "default/body-small",
   "strong/body-small",
   "default/caption",
   "emphasis/caption",
-]) {
+  ...Object.values(LEGEND_STYLE),
+  ...Object.values(PLOT_STYLE),
+])) {
   await figma.loadFontAsync(style(s).fontName);
 }
+// A part's text set to a size's style, unless its main component already has it.
+const restyle = async (node, styleName) => {
+  if (!node) return;
+  const s = style(styleName);
+  if (node.textStyleId === s.id) return;
+  await node.setTextStyleIdAsync(s.id);
+  report.restyled++;
+};
 const text = (name, chars, styleName, fill) => {
   const t = figma.createText();
   t.name = name;
@@ -106,6 +131,7 @@ const SIZE = {
   "--type-size-caption": "caption",
   "--type-size-body-small": "body-small",
   "--type-size-body-medium": "body-medium",
+  "--type-size-body-large": "body-large",
 };
 const parse = (name) =>
   Object.fromEntries(
@@ -262,6 +288,7 @@ const toBind = {
   grid: [],
 };
 for (const v of DATA.variants) {
+  const size = v.variant.textSize ?? "md";
   const svgFrame = page.children.find((n) => n.type === "FRAME" && n.name === v.frame);
   if (!svgFrame) throw new Error(`no imported frame ${v.frame}`);
   const c = figma.createComponent();
@@ -304,6 +331,8 @@ for (const v of DATA.variants) {
         [propKey(scaleSet, "high")]: v.scale.high ?? "",
         ...(v.scale.middle != null ? { [propKey(scaleSet, "middle")]: v.scale.middle } : {}),
       });
+      for (const t of s.findAll((n) => n.type === "TEXT"))
+        await restyle(t, t.name === "label" ? LEGEND_STYLE[size] : PLOT_STYLE[size]);
       toBind.legend.push(s);
     }
     if (v.legend.length) {
@@ -319,6 +348,10 @@ for (const v of DATA.variants) {
         const inst = main.createInstance();
         legend.appendChild(inst);
         inst.setProperties({ [propKey(legendSet, "label")]: item.label });
+        await restyle(
+          inst.findOne((n) => n.type === "TEXT" && n.name === "legend-label"),
+          LEGEND_STYLE[size],
+        );
         const color = firstVar(item.color);
         const key = inst.findOne((n) => n.name === "key");
         if (item.pressed && color) {
@@ -333,7 +366,7 @@ for (const v of DATA.variants) {
       toggle.paddingTop = toggle.paddingBottom = 2;
       toggle.paddingLeft = toggle.paddingRight = 8;
       toggle.appendChild(
-        text("view-toggle-label", "Table", "default/body-small", "--color-content-secondary"),
+        text("view-toggle-label", "Table", LEGEND_STYLE[size], "--color-content-secondary"),
       );
       controls.appendChild(toggle);
       toBind.tableToggle.push(toggle);
@@ -399,7 +432,9 @@ for (const v of DATA.variants) {
 let node;
 if (comps.length > 1) {
   node = figma.combineAsVariants(comps, section);
-  const cols = comps.length <= 2 ? comps.length : comps.length <= 4 ? 2 : 3;
+  // A row per story and a column per text size; md, the default, top left.
+  const sized = DATA.props.includes("textSize");
+  const cols = sized ? 3 : comps.length <= 2 ? comps.length : comps.length <= 4 ? 2 : 3;
   let y = 24;
   for (let i = 0; i < comps.length; i += cols) {
     const row = comps.slice(i, i + cols);
