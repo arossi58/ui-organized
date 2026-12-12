@@ -62,9 +62,10 @@ export const Inspect: Story = {
 
 /** A choropleth: each country filled by its rate from the sequential scale; a country with no data keeps the grey. */
 export const Choropleth: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <MapChart
+        textSize={textSize}
         label="Trial conversion by country"
         description="Share of trial teams that went on to pay, last 12 months"
         topology={worldCountries}
@@ -84,9 +85,10 @@ export const Choropleth: Story = {
 
 /** `variant="bubble"`: a circle at each city, its area in proportion to the count. */
 export const BubbleMap: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <MapChart
+        textSize={textSize}
         label="Teams by city"
         description="Teams on UI Organized in each city"
         topology={worldCountries}
@@ -105,9 +107,10 @@ export const BubbleMap: Story = {
 
 /** `variant="routes"`: a great-circle arc between two data regions, wider for more data. */
 export const RouteMap: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <MapChart
+        textSize={textSize}
         label="Replication between data regions"
         description="Data copied from one region to another, GB a day"
         topology={worldCountries}
@@ -130,9 +133,10 @@ export const RouteMap: Story = {
 
 /** `projection="globe"`: drag it, press Shift and an arrow key, or step to a country to turn it. */
 export const Globe: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <MapChart
+        textSize={textSize}
         label="Trial conversion by country"
         description="Share of trial teams that went on to pay, last 12 months"
         topology={worldCountries}
@@ -154,9 +158,10 @@ export const Globe: Story = {
 
 /** `variant="vectors"`: an arrow at each point, pointing where the wind blows, longer for a stronger wind. */
 export const VectorField: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <MapChart
+        textSize={textSize}
         label="Prevailing surface winds"
         description="Where the wind blows in each belt of latitude, m/s"
         topology={worldCountries}

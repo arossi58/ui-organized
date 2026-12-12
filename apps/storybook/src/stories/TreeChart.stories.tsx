@@ -42,9 +42,10 @@ export const Inspect: Story = {
 
 /** A design system's sections and their parts, levels running left to right: a parent's name to its left, a part's to its right. */
 export const Tree: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <TreeChart
+        textSize={textSize}
         label="What UI Organized is made of"
         description="Its sections, their parts, and the docs pages each has"
         data={SYSTEM_PARTS}
@@ -61,9 +62,10 @@ export const Tree: Story = {
 
 /** The same shape top down, as an org chart: each team a box with its name, joined to the team it reports to. */
 export const OrgChart: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <TreeChart
+        textSize={textSize}
         label="Who works on UI Organized"
         description="Each team, the team it reports to, and how many people are on it"
         data={ORG_TEAMS}

@@ -43,9 +43,10 @@ export const Inspect: Story = {
 
 /** A dot plot: each store's score last year and this, on its row's line. The axis starts where the scores do, not at zero. */
 export const Default: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 640 }}>
       <DotChart
+        textSize={textSize}
         label="Customer satisfaction by store"
         description="Out of 100, last year and this"
         data={STORES}
@@ -60,9 +61,10 @@ export const Default: Story = {
 
 /** `variant="lollipop"`: a dot on a stem from zero, a lighter bar chart for many rows. */
 export const Lollipop: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 640 }}>
       <DotChart
+        textSize={textSize}
         label="Units sold by product"
         description="Last month"
         data={PRODUCTS}
@@ -79,9 +81,10 @@ export const Lollipop: Story = {
 
 /** `variant="dumbbell"`: each store's two scores joined, so the change reads as the bar between them. Chicago is the one that fell. */
 export const Dumbbell: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 640 }}>
       <DotChart
+        textSize={textSize}
         label="Change in customer satisfaction"
         description="Out of 100, last year to this"
         data={STORES}

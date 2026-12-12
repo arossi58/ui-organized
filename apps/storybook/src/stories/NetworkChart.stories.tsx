@@ -47,9 +47,10 @@ export const Inspect: Story = {
 
 /** Fourteen people on four teams, each joined to everyone whose pull requests they reviewed: the more reviews, the wider the line. */
 export const Network: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <NetworkChart
+        textSize={textSize}
         label="Who reviewed whose work in November"
         description="Each person by team, joined to everyone whose pull requests they reviewed"
         data={REVIEWERS}

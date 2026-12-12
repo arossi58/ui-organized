@@ -64,9 +64,10 @@ export const Inspect: Story = {
 };
 
 export const Grouped: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <BarChart
+        textSize={textSize}
         label="Revenue by region"
         description="Millions of US dollars"
         data={REGIONS}
@@ -83,9 +84,10 @@ export const Grouped: Story = {
 
 /** Stacked bars add series into one bar; only the end of the stack is rounded. */
 export const Stacked: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <BarChart
+        textSize={textSize}
         label="Revenue by month"
         data={REVENUE}
         index="month"
@@ -100,9 +102,10 @@ export const Stacked: Story = {
 
 /** Horizontal bars, for category names too long to sit under a column. */
 export const Horizontal: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <BarChart
+        textSize={textSize}
         label="Q4 revenue by region"
         data={REGIONS}
         index="region"
@@ -116,9 +119,10 @@ export const Horizontal: Story = {
 
 /** Negative values grow down from the same baseline, rounded at their own end. */
 export const Negative: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <BarChart
+        textSize={textSize}
         label="Profit by source"
         description="Thousands of US dollars"
         data={PROFIT}
@@ -136,9 +140,10 @@ export const Negative: Story = {
 
 /** Each bar's value at its end, in the axis labels' type, for when the exact amounts matter. */
 export const ValueLabels: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <BarChart
+        textSize={textSize}
         label="Revenue by region"
         description="Millions of US dollars"
         data={REGIONS}
@@ -156,9 +161,10 @@ export const ValueLabels: Story = {
 
 /** Expanded bars stack each row to 100%, so the bars compare shares rather than totals. */
 export const Expanded: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <BarChart
+        textSize={textSize}
         label="Revenue mix by month"
         data={REVENUE}
         index="month"
@@ -176,9 +182,10 @@ export const Expanded: Story = {
  * to the right, and the neutral middle split across the line.
  */
 export const Diverging: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <BarChart
+        textSize={textSize}
         label="How teams rated the design system"
         description="Share of respondents"
         data={SURVEY}

@@ -45,9 +45,10 @@ export const Inspect: Story = {
  * remainder, so the squares always number 100.
  */
 export const Default: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 560 }}>
       <WaffleChart
+        textSize={textSize}
         label="Members by plan"
         description="Active memberships this month"
         data={MEMBER_PLANS}
@@ -66,9 +67,10 @@ export const Default: Story = {
  * unfilled, and a single part needs no legend.
  */
 export const ShareOfTotal: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 560 }}>
       <WaffleChart
+        textSize={textSize}
         label="Renewals this year"
         description={`Of ${RENEWALS_DUE.toLocaleString("en-US")} memberships due for renewal`}
         data={RENEWALS}

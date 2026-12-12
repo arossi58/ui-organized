@@ -45,9 +45,10 @@ export const Inspect: Story = {
 
 /** A day's tickets, hour by hour round the clock: weekdays peak mid-morning, weekends spread into the evening. */
 export const Radial: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 640 }}>
       <RadialChart
+        textSize={textSize}
         label="Support tickets by hour"
         description="Average tickets opened in each hour"
         data={TICKETS_BY_HOUR}
@@ -63,9 +64,10 @@ export const Radial: Story = {
 
 /** The same day as lines closed round the dial, so the two cycles' shapes compare at a glance. */
 export const Lines: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 640 }}>
       <RadialChart
+        textSize={textSize}
         label="Support tickets by hour"
         description="Average tickets opened in each hour"
         data={TICKETS_BY_HOUR}

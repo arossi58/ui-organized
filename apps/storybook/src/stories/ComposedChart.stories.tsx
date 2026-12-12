@@ -51,9 +51,10 @@ export const Inspect: Story = {
  * gridlines, and the legend says which series it reads.
  */
 export const Default: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 640 }}>
       <ComposedChart
+        textSize={textSize}
         label="Sessions and conversion"
         description="Store sessions a month, and the share that ordered"
         data={SESSIONS}
@@ -73,9 +74,10 @@ export const Default: Story = {
 /** Bars and a line on one axis, in the same units: each month's revenue and its three-month average. */
 export const OneAxis: Story = {
   name: "One axis",
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 640 }}>
       <ComposedChart
+        textSize={textSize}
         label="Subscription revenue"
         description="Each month, and the average of the three months to it"
         data={SUBSCRIPTIONS}
