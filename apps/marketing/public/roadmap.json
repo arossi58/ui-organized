@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-11-25T14:47:42.485Z",
+  "syncedAt": "2026-12-12T04:32:48.974Z",
   "projectUrl": "https://github.com/users/arossi58/projects/2",
   "doneOverflowUrl": "https://github.com/users/arossi58/projects/2/views/1?filterQuery=status%3ADone",
   "columns": [
@@ -7,13 +7,6 @@
       "id": "backlog",
       "title": "Backlog",
       "items": [
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzgwNd-A",
-          "title": "Data Visualization",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/3",
-          "labels": []
-        },
         {
           "id": "PVTI_lAHOAd2RT84BaZqpzgwNeYE",
           "title": "Class manager and MCP Plugin",
@@ -32,6 +25,13 @@
           "title": "Additional Components",
           "type": "design",
           "url": "https://github.com/arossi58/ui-organized/issues/11",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzgwNd-A",
+          "title": "Data Visualization",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/3",
           "labels": []
         }
       ]
