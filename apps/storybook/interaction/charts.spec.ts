@@ -36,6 +36,9 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  * - A radar reads every series at the spoke nearest the pointer, steps
  *   through its spokes, keeps each polygon inside the rim and each spoke's
  *   name inside the plot.
+ * - A radial chart reads every series in the wedge under the pointer, steps
+ *   through its rows and picks out each one's bars, and keeps its bars round
+ *   the centre, inside the rim.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -1587,6 +1590,145 @@ storyTest(
     expect(geometry.rim).toBeGreaterThan(40);
     for (const r of geometry.reach) expect(r).toBeLessThanOrEqual(geometry.rim + 0.5);
     expect(geometry.labels).toHaveLength(6);
+    for (const label of geometry.labels) {
+      expect(label.left, JSON.stringify(label)).toBeGreaterThanOrEqual(geometry.box.left - 0.5);
+      expect(label.right, JSON.stringify(label)).toBeLessThanOrEqual(geometry.box.right + 0.5);
+      expect(label.top, JSON.stringify(label)).toBeGreaterThanOrEqual(geometry.box.top - 0.5);
+      expect(label.bottom, JSON.stringify(label)).toBeLessThanOrEqual(geometry.box.bottom + 0.5);
+    }
+  },
+);
+
+const RADIAL_SECTORS = ".chart__plot .chart__radial-sector";
+
+/** A viewport point a fraction of the way out along the radial chart's spoke `i`. */
+const alongRadialSpoke = (page: Page, i: number, fraction: number) =>
+  page
+    .locator(".chart__plot .chart__radial-spoke")
+    .nth(i)
+    .evaluate((line, f) => {
+      const spoke = line as SVGLineElement;
+      const n = (name: string) => Number(spoke.getAttribute(name));
+      const svg = spoke.ownerSVGElement!;
+      const point = svg.createSVGPoint();
+      point.x = n("x1") + (n("x2") - n("x1")) * f;
+      point.y = n("y1") + (n("y2") - n("y1")) * f;
+      const screen = point.matrixTransform(spoke.getScreenCTM()!);
+      return { x: screen.x, y: screen.y };
+    }, fraction);
+
+storyTest(
+  "components-charts-radial-chart--radial",
+  "reads every series in the wedge under the pointer, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(RADIAL_SECTORS)).toHaveCount(24);
+    await expect(page.locator(".chart__plot .chart__radial-bar")).toHaveCount(48);
+    // Out along 09:00's spoke, between its two bars: the wedge reads the row.
+    const point = await alongRadialSpoke(page, 9, 0.7);
+    await page.mouse.move(point.x, point.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout.locator(".chart-readout__title")).toHaveText("09:00");
+    await expect(readout.locator(".chart-readout__label")).toHaveText(["Weekdays", "Weekends"]);
+    await expect(readout.locator(".chart-readout__value")).toHaveText(["62", "19"]);
+    await page.mouse.click(point.x, point.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await expect(page.locator(`${RADIAL_SECTORS}.chart__mark--active`)).toHaveCount(1);
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(500);
+    await expect(readout.locator(".chart-readout__title")).toHaveText("09:00");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-radial-chart--radial",
+  "steps through the rows from the keyboard, picking out each one's bars",
+  async (page) => {
+    await expect(page.locator(RADIAL_SECTORS)).toHaveCount(24);
+    const live = page.locator(".chart__live");
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    await expect(live).toHaveText("00:00. Weekdays: 6, Weekends: 9");
+    const opacities = (selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .locator(".chart__radial-bar")
+        .evaluateAll((bars) => bars.map((b) => getComputedStyle(b).opacity));
+    await expect.poll(() => opacities(`${RADIAL_SECTORS}.chart__mark--active`)).toEqual(["1", "1"]);
+    await expect
+      .poll(() => opacities(`${RADIAL_SECTORS}:not(.chart__mark--active)`))
+      .toEqual(["0.35", "0.35"]);
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("23:00. Weekdays: 9, Weekends: 12");
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".chart-readout")).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-radial-chart--radial",
+  "keeps every bar round the centre and inside the rim, and every name inside the plot",
+  async (page) => {
+    await expect(page.locator(".chart__plot .chart__radial-bar")).toHaveCount(48);
+    // Let the bars grow to their values before they are measured.
+    await page.waitForTimeout(1000);
+    const geometry = await page.locator(".chart__plot svg").evaluate((svg) => {
+      const spoke = svg.querySelector(".chart__radial-spoke")!;
+      const m = spoke.getScreenCTM()!;
+      const at = (x: number, y: number) => ({ x: m.a * x + m.e, y: m.d * y + m.f });
+      const centre = at(Number(spoke.getAttribute("x1")), Number(spoke.getAttribute("y1")));
+      const rimPoint = at(Number(spoke.getAttribute("x2")), Number(spoke.getAttribute("y2")));
+      // The top spoke runs from the hole to the rim: the hole's edge is not the centre.
+      const top = svg.querySelector(".chart__radial-ring")!;
+      const ring = top.getBoundingClientRect();
+      const middle = { x: ring.left + ring.width / 2, y: ring.top + ring.height / 2 };
+      const rim = Math.hypot(rimPoint.x - middle.x, rimPoint.y - middle.y);
+      const bars = [...svg.querySelectorAll(".chart__radial-bar")].map((bar) => {
+        const b = bar.getBoundingClientRect();
+        return { left: b.left, right: b.right, top: b.top, bottom: b.bottom };
+      });
+      const box = svg.getBoundingClientRect();
+      const labels = [...svg.querySelectorAll<SVGTextElement>(".chart__radial-label")].map((t) => {
+        const b = t.getBBox();
+        const tm = t.getScreenCTM()!;
+        return {
+          text: t.textContent,
+          left: tm.a * b.x + tm.e,
+          right: tm.a * (b.x + b.width) + tm.e,
+          top: tm.d * b.y + tm.f,
+          bottom: tm.d * (b.y + b.height) + tm.f,
+        };
+      });
+      return {
+        centre,
+        middle,
+        rim,
+        bars,
+        labels,
+        box: { left: box.left, right: box.right, top: box.top, bottom: box.bottom },
+      };
+    });
+    expect(geometry.rim).toBeGreaterThan(40);
+    expect(Math.abs(geometry.middle.x - geometry.centre.x)).toBeLessThan(1);
+    for (const bar of geometry.bars) {
+      const out = { geometry: geometry.middle, bar };
+      expect(bar.left, JSON.stringify(out)).toBeGreaterThanOrEqual(
+        geometry.middle.x - geometry.rim - 1,
+      );
+      expect(bar.right, JSON.stringify(out)).toBeLessThanOrEqual(
+        geometry.middle.x + geometry.rim + 1,
+      );
+      expect(bar.top, JSON.stringify(out)).toBeGreaterThanOrEqual(
+        geometry.middle.y - geometry.rim - 1,
+      );
+      expect(bar.bottom, JSON.stringify(out)).toBeLessThanOrEqual(
+        geometry.middle.y + geometry.rim + 1,
+      );
+    }
+    expect(geometry.labels.length).toBeGreaterThanOrEqual(12);
     for (const label of geometry.labels) {
       expect(label.left, JSON.stringify(label)).toBeGreaterThanOrEqual(geometry.box.left - 0.5);
       expect(label.right, JSON.stringify(label)).toBeLessThanOrEqual(geometry.box.right + 0.5);

@@ -731,6 +731,35 @@ drawn as a polygon through its values.
 - **The table** is the line chart's: a row per spoke and a column per series
   shown.
 
+### Radial charts
+
+`RadialChart` puts values round a clock face: each row of `data` is a spoke,
+clockwise from the top, so a cycle such as the hours of a day or the months of
+a year reads as it turns, and the last row sits beside the first.
+
+- **The marks are ours: `Radial` (`src/custom/radial.ts`), a `ComponentCore`**
+  in a SingleContainer, sharing the radar's polar geometry
+  (`src/custom/polar.ts`). Unovis' `CircularBar` was read and passed over: it
+  draws one series of petals with no rings, ticks or sectors to step through.
+  - `variant="bar"` (the default) puts each row's series side by side in its
+    wedge, growing out from a hole a fifth of the radius wide, so a full dial's
+    narrow inner ends keep room. d3's `arc` keeps a 2px gap between two bars
+    the same width all the way out, and rounds their corners as a bar chart's.
+  - `variant="line"` closes a 2px line per series round the dial; `"area"`
+    adds the area chart's 10% wash.
+  - Rings fall on a value axis' ticks, with their values beside the top spoke,
+    thinned to every second or more where the rings crowd, counted in from
+    the rim so its value is always written. `max` fixes the rim.
+  - Row names sit beyond the rim, thinned to every second spoke or fewer where
+    they would crowd, so a small dial of 24 hours names every second hour.
+- **The pointer reads the row whose wedge it is in**, with every series'
+  value. The row's bars keep their colour while the others step back to 35%,
+  or a line's points show. A click pins it, and the keyboard steps through
+  the rows in table order.
+- **The legend** keys bars with a square and lines with a line. It hides a
+  series and, under the pointer, sets back the others.
+- **The table** is the bar chart's: a row per spoke, a column per series.
+
 ### Statistics
 
 What a statistical or stacked chart works out before anything is drawn lives

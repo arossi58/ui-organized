@@ -6,7 +6,7 @@ import { Component, provideZonelessChangeDetection, signal } from "@angular/core
 import { TestBed } from "@angular/core/testing";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { installChartTestDom } from "@ui-organized/charts-core/testing";
-import { UioRadarChart } from "../../dist/fesm2022/ui-organized-angular-charts.mjs";
+import { UioRadarChart, UioRadialChart } from "../../dist/fesm2022/ui-organized-angular-charts.mjs";
 
 beforeAll(() => installChartTestDom(window));
 afterEach(() => TestBed.resetTestingModule());
@@ -18,7 +18,7 @@ const rowsOf = (el: Element) =>
 
 @Component({
   standalone: true,
-  imports: [UioRadarChart],
+  imports: [UioRadarChart, UioRadialChart],
   template: `
     <figure
       uioRadarChart
@@ -28,6 +28,16 @@ const rowsOf = (el: Element) =>
       index="skill"
       [series]="players"
       [(hiddenSeries)]="hidden"
+      locale="en-US"
+    ></figure>
+    <figure
+      uioRadialChart
+      id="radial"
+      label="Orders by hour"
+      [data]="hours"
+      index="hour"
+      [series]="channels"
+      [variant]="variant()"
       locale="en-US"
     ></figure>
   `,
@@ -43,6 +53,17 @@ class Host {
     { key: "b", label: "Beta" },
   ];
   hidden = signal<readonly string[] | undefined>(undefined);
+  hours = [
+    { hour: "00", web: 4, app: 2 },
+    { hour: "06", web: 9, app: 5 },
+    { hour: "12", web: 14, app: 11 },
+    { hour: "18", web: 10, app: 7 },
+  ];
+  channels = [
+    { key: "web", label: "Web" },
+    { key: "app", label: "App" },
+  ];
+  variant = signal<"bar" | "line" | "area">("bar");
 }
 
 async function render() {
@@ -79,5 +100,25 @@ describe("angular polar charts", () => {
         a.getAttribute("unovis-series-key"),
       ),
     ).toEqual(["key:b"]);
+  });
+
+  it("draw a radial chart's bars and table, and its lines through [variant]", async () => {
+    const fixture = await render();
+    const radial = (fixture.nativeElement as HTMLElement).querySelector("#radial")!;
+    expect(radial.classList.contains("chart--radial")).toBe(true);
+    expect(radial.querySelectorAll(".chart__radial-sector")).toHaveLength(4);
+    expect(radial.querySelectorAll(".chart__radial-bar")).toHaveLength(8);
+    expect(rowsOf(radial)).toEqual([
+      ["00", "4", "2"],
+      ["06", "9", "5"],
+      ["12", "14", "11"],
+      ["18", "10", "7"],
+    ]);
+    fixture.componentInstance.variant.set("line");
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(radial.querySelectorAll(".chart__radial-bar")).toHaveLength(0);
+    expect(radial.querySelectorAll(".chart__radial-line")).toHaveLength(2);
   });
 });

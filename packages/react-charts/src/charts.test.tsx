@@ -13,6 +13,7 @@ import {
   FunnelChart,
   LineChart,
   RadarChart,
+  RadialChart,
   ScatterChart,
   Sparkline,
   WaterfallChart,
@@ -433,6 +434,43 @@ describe("RadarChart", () => {
       "Skill",
       "Beta",
     ]);
+  });
+});
+
+describe("RadialChart", () => {
+  it("draws a bar per series in a sector per row, and lines for `line`", async () => {
+    const data = [
+      { hour: "00", web: 4, app: 2 },
+      { hour: "06", web: 9, app: 5 },
+      { hour: "12", web: 14, app: 11 },
+    ];
+    const series = [
+      { key: "web", label: "Web" },
+      { key: "app", label: "App" },
+    ];
+    const { root } = await render(
+      <RadialChart label="Orders" data={data} index="hour" series={series} />,
+    );
+    expect(host.querySelector("figure")?.classList.contains("chart--radial")).toBe(true);
+    expect(host.querySelectorAll(".chart__radial-sector")).toHaveLength(3);
+    expect(host.querySelectorAll(".chart__radial-bar")).toHaveLength(6);
+    expect(host.querySelectorAll(".chart__legend-item .chart__key--rect")).toHaveLength(2);
+    const rows = [...host.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["00", "4", "2"],
+      ["06", "9", "5"],
+      ["12", "14", "11"],
+    ]);
+    await act(async () =>
+      root.render(
+        <RadialChart label="Orders" data={data} index="hour" series={series} variant="line" />,
+      ),
+    );
+    await act(() => new Promise((r) => setTimeout(r, 50)));
+    expect(host.querySelectorAll(".chart__radial-bar")).toHaveLength(0);
+    expect(host.querySelectorAll(".chart__radial-line")).toHaveLength(2);
   });
 });
 

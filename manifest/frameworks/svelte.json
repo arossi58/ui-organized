@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-11T23:00:31.839Z",
+  "generatedAt": "2026-12-12T01:07:02.145Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -1591,6 +1591,194 @@
       "usageSnippet": "<RadarChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
       "propSignatureHash": "sha256:54eeb0e3d0777961",
       "lastSyncedAt": "2026-12-11T23:00:31.839Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "RadialChart",
+      "codeName": "RadialChart",
+      "codePath": "packages/svelte-charts/src/lib/components/RadialChart/RadialChart.svelte",
+      "framework": "svelte",
+      "importStatement": "import { RadialChart } from '@ui-organized/svelte-charts';",
+      "reactName": "RadialChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the caption."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per spoke, clockwise from the top, as the hours of a day run round a clock."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "[]"
+        },
+        {
+          "name": "defaultView",
+          "type": "ChartView",
+          "required": false,
+          "defaultValue": "chart"
+        },
+        {
+          "name": "description",
+          "type": "string | Snippet",
+          "required": false,
+          "description": "A sentence under the label: the period, the unit, the takeaway."
+        },
+        {
+          "name": "empty",
+          "type": "Snippet",
+          "required": false,
+          "description": "Shown in the plot's place when `data` is empty."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px.",
+          "defaultValue": "CHART_HEIGHT"
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Keys of series not drawn.",
+          "defaultValue": "$bindable()"
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each row, such as the hour or the month."
+        },
+        {
+          "name": "indexFormat",
+          "type": "ChartIndexFormat",
+          "required": false,
+          "description": "How row names are written beyond the rim, in the table and in the readout."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "boolean | \"auto\"",
+          "required": false,
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "defaultValue": "auto"
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false,
+          "description": "The legend's accessible name."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Dims a drawn chart while it reloads; a first load shows a skeleton."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "description": "The value at the rim."
+        },
+        {
+          "name": "onHiddenSeriesChange",
+          "type": "(hidden: string[]) => void",
+          "required": false
+        },
+        {
+          "name": "onViewChange",
+          "type": "(view: ChartView) => void",
+          "required": false
+        },
+        {
+          "name": "series",
+          "type": "readonly ChartSeries[]",
+          "required": true,
+          "description": "The series to plot, in colour and legend order."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer the table toggle."
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false,
+          "description": "The toggle's text."
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false,
+          "description": "Hover readouts."
+        },
+        {
+          "name": "valueFormat",
+          "type": "ChartValueFormat",
+          "required": false
+        },
+        {
+          "name": "variant",
+          "type": "ChartRadialVariant",
+          "required": false,
+          "description": "`bar` (the default): each row's series side by side in its wedge, growing out from a small hole."
+        },
+        {
+          "name": "view",
+          "type": "ChartView",
+          "required": false,
+          "description": "`\"chart\"` draws the plot; `\"table\"` shows the same data as a table.",
+          "defaultValue": "$bindable()"
+        }
+      ],
+      "usageSnippet": "<RadialChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
+      "propSignatureHash": "sha256:2fedc5cf6e815a0d",
+      "lastSyncedAt": "2026-12-12T01:07:02.145Z",
       "status": "draft"
     },
     {

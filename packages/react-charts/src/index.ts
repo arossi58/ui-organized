@@ -10,6 +10,7 @@ export { DonutChart, type DonutChartProps } from "./components/DonutChart/index.
 export { DotChart, type DotChartProps } from "./components/DotChart/index.js";
 export { FunnelChart, type FunnelChartProps } from "./components/FunnelChart/index.js";
 export { RadarChart, type RadarChartProps } from "./components/RadarChart/index.js";
+export { RadialChart, type RadialChartProps } from "./components/RadialChart/index.js";
 export {
   WaterfallChart,
   type WaterfallChartProps,
@@ -26,6 +27,7 @@ export type {
   ChartDotVariant,
   ChartFrameProps,
   ChartIndexFormat,
+  ChartRadialVariant,
   ChartReference,
   ChartSeries,
   ChartSeriesBand,

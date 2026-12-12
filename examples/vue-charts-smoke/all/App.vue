@@ -2,6 +2,7 @@
 import { Stat } from "@ui-organized/vue";
 import { AreaChart, BarChart, ComposedChart, DonutChart, DotChart, FunnelChart, LineChart, ScatterChart, Sparkline, WaterfallChart } from "@ui-organized/vue-charts";
 import { RadarChart } from "@ui-organized/vue-charts";
+import { RadialChart } from "@ui-organized/vue-charts";
 
 const MONTHS = [
   { month: "Jan", revenue: 120, costs: 80, refunds: 9 },
@@ -59,6 +60,17 @@ const SCORE_SERIES = [
   { key: "v1", label: "Version 1" },
   { key: "v2", label: "Version 2" },
 ];
+/** Orders in each part of the day, on the web and in the app. */
+const PARTS = [
+  { part: "Night", web: 12, app: 8 },
+  { part: "Morning", web: 46, app: 31 },
+  { part: "Afternoon", web: 58, app: 44 },
+  { part: "Evening", web: 37, app: 52 },
+];
+const PART_SERIES = [
+  { key: "web", label: "Web" },
+  { key: "app", label: "App" },
+];
 const STAGES = [
   { stage: "Visited", people: 1200 },
   { stage: "Signed up", people: 480 },
@@ -83,6 +95,7 @@ const COMPOSED_SERIES = [
     <WaterfallChart label="Profit in June" :data="STEPS" index="line" value="amount" total="total" locale="en-US" />
     <FunnelChart label="Sign-ups in June" :data="STAGES" index="stage" value="people" locale="en-US" />
     <RadarChart label="Release scores" :data="SCORES" index="measure" :series="SCORE_SERIES" :max="5" locale="en-US" />
+    <RadialChart label="Orders through the day" :data="PARTS" index="part" :series="PART_SERIES" locale="en-US" />
     <Stat label="Revenue" value="$190K">
       <template #chart><Sparkline label="Revenue, last 6 months" :data="MONTHS" value="revenue" locale="en-US" /></template>
     </Stat>

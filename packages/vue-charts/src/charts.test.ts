@@ -12,6 +12,7 @@ import {
   FunnelChart,
   LineChart,
   RadarChart,
+  RadialChart,
   ScatterChart,
   Sparkline,
   WaterfallChart,
@@ -267,6 +268,37 @@ describe("RadarChart", () => {
       ["Speed", "3", "5"],
       ["Reach", "4", "2"],
       ["Power", "5", "1"],
+    ]);
+  });
+});
+
+describe("RadialChart", () => {
+  it("draws a bar per series in a sector per row, and tables both", async () => {
+    const el = await render(RadialChart, {
+      label: "Orders",
+      data: [
+        { hour: "00", web: 4, app: 2 },
+        { hour: "06", web: 9, app: 5 },
+        { hour: "12", web: 14, app: 11 },
+      ],
+      index: "hour",
+      series: [
+        { key: "web", label: "Web" },
+        { key: "app", label: "App" },
+      ],
+      locale: "en-US",
+    });
+    expect(el.querySelector("figure")?.classList.contains("chart--radial")).toBe(true);
+    expect(el.querySelectorAll(".chart__radial-sector")).toHaveLength(3);
+    expect(el.querySelectorAll(".chart__radial-bar")).toHaveLength(6);
+    expect(el.querySelectorAll(".chart__legend-item")).toHaveLength(2);
+    const rows = [...el.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["00", "4", "2"],
+      ["06", "9", "5"],
+      ["12", "14", "11"],
     ]);
   });
 });

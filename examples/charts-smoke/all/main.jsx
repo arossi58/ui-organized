@@ -12,6 +12,7 @@ import {
   FunnelChart,
   LineChart,
   RadarChart,
+  RadialChart,
   ScatterChart,
   Sparkline,
   WaterfallChart,
@@ -68,6 +69,17 @@ const SCORES = [
 const SCORE_SERIES = [
   { key: "v1", label: "Version 1" },
   { key: "v2", label: "Version 2" },
+];
+/** Orders in each part of the day, on the web and in the app. */
+const PARTS = [
+  { part: "Night", web: 12, app: 8 },
+  { part: "Morning", web: 46, app: 31 },
+  { part: "Afternoon", web: 58, app: 44 },
+  { part: "Evening", web: 37, app: 52 },
+];
+const PART_SERIES = [
+  { key: "web", label: "Web" },
+  { key: "app", label: "App" },
 ];
 const CHANNELS = [
   { channel: "Search", visits: 52 },
@@ -171,6 +183,13 @@ createRoot(document.getElementById("root")).render(
       index="measure"
       series={SCORE_SERIES}
       max={5}
+      locale="en-US"
+    />
+    <RadialChart
+      label="Orders through the day"
+      data={PARTS}
+      index="part"
+      series={PART_SERIES}
       locale="en-US"
     />
     <Stat

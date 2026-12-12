@@ -125,3 +125,18 @@ export const SCORE_SERIES = [
   { key: "v1", label: "Version 1" },
   { key: "v2", label: "Version 2" },
 ];
+
+/** Orders in each quarter of the day, on the web and in the app: a radial chart's dial. */
+export const DAY_ORDERS = [
+  { part: "Night", web: 12, app: 8 },
+  { part: "Morning", web: 46, app: 31 },
+  { part: "Afternoon", web: 58, app: 44 },
+  { part: "Evening", web: 37, app: 52 },
+  { part: "Late", web: 21, app: 27 },
+  { part: "Small hours", web: 6, app: 9 },
+];
+
+export const DAY_ORDER_SERIES = [
+  { key: "web", label: "Web" },
+  { key: "app", label: "App" },
+];

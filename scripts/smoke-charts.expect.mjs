@@ -182,6 +182,18 @@ const RADAR = {
   ],
 };
 
+/** Orders in each part of the day, on the web and in the app: a bar per channel in a wedge per part. */
+const RADIAL = {
+  label: "Orders through the day",
+  checks: [
+    FOCUS,
+    { name: "its legend lists its series", selector: ".chart__legend-item", count: 2 },
+    { name: "its table has a row per part", selector: ".chart__table tbody tr", count: 4 },
+    { name: "it drew a wedge per row", selector: ".chart__plot .chart__radial-sector", count: 4 },
+    { name: "and a bar per series in each", selector: ".chart__plot .chart__radial-bar", count: 8 },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -193,7 +205,7 @@ const SPARKLINE = {
 export const EXPECT = {
   core: { figures: [LINE, BAR, DONUT], images: [SPARKLINE] },
   all: {
-    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL, RADAR],
+    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL, RADAR, RADIAL],
     images: [SPARKLINE],
   },
 };

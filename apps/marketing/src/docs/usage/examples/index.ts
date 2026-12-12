@@ -54,6 +54,7 @@ import { composedChartExamples } from "./composed-chart";
 import { waterfallChartExamples } from "./waterfall-chart";
 import { funnelChartExamples } from "./funnel-chart";
 import { radarChartExamples } from "./radar-chart";
+import { radialChartExamples } from "./radial-chart";
 import { sparklineExamples } from "./sparkline";
 import { drawerExamples } from "./drawer";
 import { navigationMenuExamples } from "./navigation-menu";
@@ -173,6 +174,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "waterfall-chart": waterfallChartExamples,
   "funnel-chart": funnelChartExamples,
   "radar-chart": radarChartExamples,
+  "radial-chart": radialChartExamples,
   sparkline: sparklineExamples,
   drawer: drawerExamples,
   "navigation-menu": navigationMenuExamples,

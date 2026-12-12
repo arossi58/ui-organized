@@ -191,3 +191,72 @@ export const RELEASE_RATINGS_ALL = [
   last: Math.round((3 + Math.sin(i * 1.3) * 0.9) * 10) / 10,
   now: Math.round((3.6 + Math.cos(i * 0.9) * 0.8) * 10) / 10,
 }));
+
+/** Support tickets opened in each hour of an average day: a radial chart's clock. */
+export const HOURLY_TICKETS = [
+  [6, 9],
+  [4, 7],
+  [3, 5],
+  [2, 4],
+  [3, 3],
+  [6, 3],
+  [14, 5],
+  [28, 8],
+  [46, 13],
+  [62, 19],
+  [58, 24],
+  [54, 27],
+  [41, 29],
+  [49, 28],
+  [53, 26],
+  [50, 24],
+  [44, 22],
+  [35, 21],
+  [24, 20],
+  [19, 21],
+  [17, 22],
+  [15, 20],
+  [12, 16],
+  [9, 12],
+].map(([weekday, weekend], hour) => ({
+  hour: `${String(hour).padStart(2, "0")}:00`,
+  weekday,
+  weekend,
+}));
+
+export const HOURLY_TICKET_SERIES = [
+  { key: "weekday", label: "Weekdays" },
+  { key: "weekend", label: "Weekends" },
+];
+
+/** The same day's tickets by channel: four series, too many for a radial chart's bars. */
+export const HOURLY_CHANNELS = HOURLY_TICKETS.map(({ hour, weekday }, i) => ({
+  hour,
+  email: Math.round(weekday * 0.4),
+  chat: Math.round(weekday * 0.3 + (i % 5)),
+  phone: Math.round(weekday * 0.2),
+  social: Math.round(weekday * 0.1 + (i % 3)),
+}));
+
+export const HOURLY_CHANNEL_SERIES = [
+  { key: "email", label: "Email" },
+  { key: "chat", label: "Chat" },
+  { key: "phone", label: "Phone" },
+  { key: "social", label: "Social" },
+];
+
+/** The same day's tickets, each hour named in full. */
+export const HOURLY_TICKETS_LONG = HOURLY_TICKETS.map((row, hour) => ({
+  ...row,
+  hour: `From ${hour % 12 || 12} ${hour < 12 ? "am" : "pm"} to ${(hour + 1) % 12 || 12} ${hour + 1 < 12 || hour + 1 === 24 ? "am" : "pm"}`,
+}));
+
+/** Tickets by product: rows with no cycle to put round a dial. */
+export const PRODUCT_TICKETS = [
+  { product: "Billing", weekday: 48, weekend: 12 },
+  { product: "Exports", weekday: 22, weekend: 6 },
+  { product: "Search", weekday: 35, weekend: 18 },
+  { product: "Mobile app", weekday: 41, weekend: 33 },
+  { product: "Integrations", weekday: 29, weekend: 4 },
+  { product: "Sign-in", weekday: 57, weekend: 21 },
+];

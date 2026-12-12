@@ -191,3 +191,30 @@ export const NOVEMBER_PROFIT = [
   { line: "Overheads", amount: -lastCosts.overheads },
   { line: "Operating profit", subtotal: true },
 ];
+
+// ─── The year round ───────────────────────────────────────────────────────────
+
+/**
+ * Units sold in each month of the year, last year beside this one, round a
+ * dial so December sits beside January: the holiday peak, the summer lull.
+ * This year runs to November.
+ */
+export const SEASON = [
+  { month: "Jan", last: 1_840, now: 2_310 },
+  { month: "Feb", last: 1_620, now: 2_050 },
+  { month: "Mar", last: 1_980, now: 2_420 },
+  { month: "Apr", last: 2_150, now: 2_690 },
+  { month: "May", last: 2_060, now: 2_580 },
+  { month: "Jun", last: 1_710, now: 2_240 },
+  { month: "Jul", last: 1_530, now: 1_990 },
+  { month: "Aug", last: 1_660, now: 2_120 },
+  { month: "Sep", last: 2_240, now: 2_830 },
+  { month: "Oct", last: 2_870, now: 3_460 },
+  { month: "Nov", last: 3_920, now: 4_610 },
+  { month: "Dec", last: 4_480, now: null },
+];
+
+export const SEASON_SERIES = [
+  { key: "last", label: "2025" },
+  { key: "now", label: "2026" },
+];

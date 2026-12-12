@@ -111,6 +111,7 @@ export type ChartKind =
   | "funnel"
   | "map"
   | "radar"
+  | "radial"
   | "scatter"
   | "sparkline"
   | "waterfall";
@@ -183,6 +184,15 @@ export type ChartDonutShape = "donut" | "pie";
  * - `half`: the top half, flat side down, in half the height.
  */
 export type ChartDonutAngle = "full" | "half";
+/**
+ * How a radial chart draws its values round the dial.
+ *
+ * - `bar`: a bar per series side by side in each row's wedge, growing out
+ *   from a small hole, for counts in separate periods, such as each hour's.
+ * - `line`: a line per series, closed round the dial, for a cycle's shape.
+ * - `area`: the line over a wash.
+ */
+export type ChartRadialVariant = "bar" | "line" | "area";
 
 /**
  * A sparkline's colour: a palette slot, or `"brand"` for the theme's brand

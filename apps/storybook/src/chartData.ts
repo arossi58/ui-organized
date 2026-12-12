@@ -289,3 +289,36 @@ export const RELEASE_SERIES = [
   { key: "v5", label: "Version 5" },
   { key: "v6", label: "Version 6" },
 ];
+
+/** Support tickets opened in each hour of an average day, on weekdays and at weekends: a radial chart's clock. */
+export const TICKETS_BY_HOUR = [
+  { hour: "00:00", weekday: 6, weekend: 9 },
+  { hour: "01:00", weekday: 4, weekend: 7 },
+  { hour: "02:00", weekday: 3, weekend: 5 },
+  { hour: "03:00", weekday: 2, weekend: 4 },
+  { hour: "04:00", weekday: 3, weekend: 3 },
+  { hour: "05:00", weekday: 6, weekend: 3 },
+  { hour: "06:00", weekday: 14, weekend: 5 },
+  { hour: "07:00", weekday: 28, weekend: 8 },
+  { hour: "08:00", weekday: 46, weekend: 13 },
+  { hour: "09:00", weekday: 62, weekend: 19 },
+  { hour: "10:00", weekday: 58, weekend: 24 },
+  { hour: "11:00", weekday: 54, weekend: 27 },
+  { hour: "12:00", weekday: 41, weekend: 29 },
+  { hour: "13:00", weekday: 49, weekend: 28 },
+  { hour: "14:00", weekday: 53, weekend: 26 },
+  { hour: "15:00", weekday: 50, weekend: 24 },
+  { hour: "16:00", weekday: 44, weekend: 22 },
+  { hour: "17:00", weekday: 35, weekend: 21 },
+  { hour: "18:00", weekday: 24, weekend: 20 },
+  { hour: "19:00", weekday: 19, weekend: 21 },
+  { hour: "20:00", weekday: 17, weekend: 22 },
+  { hour: "21:00", weekday: 15, weekend: 20 },
+  { hour: "22:00", weekday: 12, weekend: 16 },
+  { hour: "23:00", weekday: 9, weekend: 12 },
+];
+
+export const TICKET_DAYS = [
+  { key: "weekday", label: "Weekdays" },
+  { key: "weekend", label: "Weekends" },
+];

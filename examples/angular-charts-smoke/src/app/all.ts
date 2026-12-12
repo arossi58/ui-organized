@@ -9,6 +9,7 @@ import {
   UioFunnelChart,
   UioLineChart,
   UioRadarChart,
+  UioRadialChart,
   UioScatterChart,
   UioSparkline,
   UioWaterfallChart,
@@ -28,6 +29,7 @@ import {
     UioWaterfallChart,
     UioFunnelChart,
     UioRadarChart,
+    UioRadialChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -124,6 +126,14 @@ import {
         [max]="5"
         locale="en-US"
       ></figure>
+      <figure
+        uioRadialChart
+        label="Orders through the day"
+        [data]="parts"
+        index="part"
+        [series]="partSeries"
+        locale="en-US"
+      ></figure>
       <div uioStat label="Revenue" value="$190K">
         <div uioStatChart>
           <div
@@ -194,6 +204,16 @@ export class AllCharts {
   protected readonly scoreSeries = [
     { key: "v1", label: "Version 1" },
     { key: "v2", label: "Version 2" },
+  ];
+  protected readonly parts = [
+    { part: "Night", web: 12, app: 8 },
+    { part: "Morning", web: 46, app: 31 },
+    { part: "Afternoon", web: 58, app: 44 },
+    { part: "Evening", web: 37, app: 52 },
+  ];
+  protected readonly partSeries = [
+    { key: "web", label: "Web" },
+    { key: "app", label: "App" },
   ];
   protected readonly stages = [
     { stage: "Visited", people: 1200 },

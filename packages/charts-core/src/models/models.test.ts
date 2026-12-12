@@ -10,6 +10,7 @@ import { donutChartModel } from "./donut.js";
 import { dotChartModel, type DotChartInput } from "./dot.js";
 import { funnelChartModel, type FunnelChartInput } from "./funnel.js";
 import { radarChartModel, type RadarChartInput } from "./radar.js";
+import { radialChartModel, type RadialChartInput } from "./radial.js";
 import { scatterChartModel, type ScatterChartInput } from "./scatter.js";
 import { sparklineModel } from "./sparkline.js";
 import { waterfallChartModel, type WaterfallChartInput } from "./waterfall.js";
@@ -449,5 +450,52 @@ describe("radarChartModel", () => {
     // One series needs no legend.
     expect(radarChartModel({ ...RADAR, series: [RADAR.series[0]!] }, []).legendItems).toBeNull();
     expect(radarChartModel({ ...RADAR, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("radialChartModel", () => {
+  const RADIAL: RadialChartInput = {
+    data: [
+      { hour: "00", a: 2, b: 1 },
+      { hour: "06", a: 8, b: 5 },
+      { hour: "12", a: 6, b: 9 },
+      { hour: "18", a: 5, b: 4 },
+    ],
+    index: "hour",
+    series: [
+      { key: "a", label: "Alpha" },
+      { key: "b", label: "Beta" },
+    ],
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables a row per spoke and a column per series shown", () => {
+    const model = radialChartModel({ ...RADIAL, indexLabel: "Hour" }, ["a"]);
+    expect(model.table.indexLabel).toBe("Hour");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Beta"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["00", "1"],
+      ["06", "5"],
+      ["12", "9"],
+      ["18", "4"],
+    ]);
+    expect(model.spec).toMatchObject({ kind: "radial", hidden: ["a"], index: "hour" });
+  });
+
+  it("keys bars with a square and lines with a line, and hands `variant` and `max` to the plot", () => {
+    const bars = radialChartModel(RADIAL, []);
+    expect(bars.legendItems?.map((i) => i.shape)).toEqual(["rect", "rect"]);
+    const lines = radialChartModel({ ...RADIAL, variant: "area", max: 20 }, ["b"]);
+    expect(lines.legendItems?.map((i) => [i.key, i.shape, i.hidden, i.locked])).toEqual([
+      ["a", "line", false, true],
+      ["b", "line", true, false],
+    ]);
+    expect(lines.nextHidden("a")).toBeNull();
+    expect(lines.nextHidden("b")).toEqual([]);
+    expect(lines.spec).toMatchObject({ variant: "area", max: 20 });
+    // One series needs no legend.
+    expect(radialChartModel({ ...RADIAL, series: [RADIAL.series[0]!] }, []).legendItems).toBeNull();
+    expect(radialChartModel({ ...RADIAL, data: [] }, []).isEmpty).toBe(true);
   });
 });
