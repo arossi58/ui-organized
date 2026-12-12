@@ -9,6 +9,7 @@ export { DotChart } from "./components/DotChart/index.js";
 export { FunnelChart } from "./components/FunnelChart/index.js";
 export { ScatterChart } from "./components/ScatterChart/index.js";
 export { Sparkline } from "./components/Sparkline/index.js";
+export { TreemapChart } from "./components/TreemapChart/index.js";
 export { WaterfallChart } from "./components/WaterfallChart/index.js";
 export type {
   AreaChartProps,
@@ -36,6 +37,7 @@ export type {
   ScatterChartProps,
   SparklineColor,
   SparklineProps,
+  TreemapChartProps,
   WaterfallChartProps,
   XYChartProps,
 } from "./types.js";

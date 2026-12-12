@@ -33,6 +33,11 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  * - A funnel reads the stage in the pointer's row, wherever along it, steps
  *   through the stages with both shares, and keeps every value and share
  *   clear of the bars.
+ * - A treemap reads the tile under the pointer with its path and both shares,
+ *   steps through every node in the table's order, a parent picking out its
+ *   tiles, sizes each tile by its value with a gap round it, and writes a name
+ *   or a value only where it fits whole; nested, each parent's strip sits
+ *   above its tiles.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -1469,5 +1474,205 @@ storyTest(
     for (const m of middles) expect(m).toBeCloseTo(middles[0]!, 0);
     const lefts = bars.map((b) => b.x);
     expect(lefts).toEqual([...lefts].sort((a, b) => a - b));
+  },
+);
+
+const TREEMAP_TILES = ".chart__plot .chart__treemap-tile";
+
+/** Each tile's branch and box, in the plot's own coordinates. */
+const treemapTiles = (page: Page) =>
+  page.locator(TREEMAP_TILES).evaluateAll((rects) =>
+    rects.map((r) => {
+      const n = (name: string) => Number(r.getAttribute(name));
+      return {
+        branch: r.parentElement!.getAttribute("unovis-series-key"),
+        x: n("x"),
+        y: n("y"),
+        width: n("width"),
+        height: n("height"),
+      };
+    }),
+  );
+
+/**
+ * Each name and value drawn in a tile or a strip, its box from its advance (as
+ * the funnel's), beside the box of the rect it belongs to.
+ */
+const treemapTexts = (page: Page) =>
+  page
+    .locator(
+      ".chart__plot .chart__treemap-label, .chart__plot .chart__treemap-detail, .chart__plot .chart__treemap-header-label",
+    )
+    .evaluateAll((texts) =>
+      texts.map((t) => {
+        const text = t as SVGTextElement;
+        const x = Number(text.getAttribute("x"));
+        const y = Number(text.getAttribute("y"));
+        const size = parseFloat(getComputedStyle(text).fontSize);
+        const header = text.classList.contains("chart__treemap-header-label");
+        const rect = text.parentElement!.querySelector(
+          header ? ".chart__treemap-header" : ".chart__treemap-tile",
+        )!;
+        const n = (name: string) => Number(rect.getAttribute(name));
+        return {
+          text: text.textContent,
+          left: x,
+          right: x + text.getComputedTextLength(),
+          top: y - size / 2,
+          bottom: y + size / 2,
+          box: {
+            left: n("x"),
+            right: n("x") + n("width"),
+            top: n("y"),
+            bottom: n("y") + n("height"),
+          },
+        };
+      }),
+    );
+
+/** Every name and value lies whole inside its own tile or strip. */
+async function expectTreemapTextInside(page: Page) {
+  // Settled: the last text has faded in.
+  await expect
+    .poll(() =>
+      page
+        .locator(".chart__plot .chart__treemap-node text")
+        .last()
+        .evaluate((t) => getComputedStyle(t).opacity),
+    )
+    .toBe("1");
+  const texts = await treemapTexts(page);
+  expect(texts.length).toBeGreaterThan(0);
+  for (const t of texts) {
+    const inside =
+      t.left >= t.box.left &&
+      t.right <= t.box.right &&
+      t.top >= t.box.top &&
+      t.bottom <= t.box.bottom;
+    expect(inside, JSON.stringify(t)).toBe(true);
+  }
+}
+
+storyTest(
+  "components-charts-treemap-chart--treemap",
+  "reads the tile under the pointer with its path and both shares, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(TREEMAP_TILES)).toHaveCount(13);
+    // Data, Engineering's third team.
+    const data = page.locator(".chart__plot .chart__treemap-node", { hasText: "Data" });
+    const box = (await data.locator(".chart__treemap-tile").boundingBox())!;
+    const at = { x: box.x + box.width / 2, y: box.y + box.height - 12 };
+    await page.mouse.move(at.x, at.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Engineering / Data");
+    await expect(readout).toContainText("$210,000");
+    await expect(readout).toContainText("19.1%");
+    await expect(readout).toContainText("8.6%");
+
+    await page.mouse.click(at.x, at.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await expect(page.locator(".chart__plot .chart__treemap-node.chart__mark--active")).toHaveCount(
+      1,
+    );
+    const plotBox = (await plot(page).boundingBox())!;
+    await page.mouse.move(plotBox.x + plotBox.width / 2, plotBox.y + plotBox.height + 60);
+    await expect(readout).toContainText("Engineering / Data");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-treemap-chart--treemap",
+  "steps through every node in the table's order, a department picking out its teams",
+  async (page) => {
+    await expect(page.locator(TREEMAP_TILES)).toHaveCount(13);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("Engineering. Spend: $1,100,000, Share of total: 45%");
+    // Engineering's four tiles stay; every other tile steps back.
+    const opacities = await page
+      .locator(".chart__plot .chart__treemap-node:has(.chart__treemap-tile)")
+      .evaluateAll((nodes) =>
+        nodes.map((n) => [n.getAttribute("unovis-series-key"), getComputedStyle(n).opacity]),
+      );
+    for (const [branch, opacity] of opacities)
+      expect(opacity).toBe(branch === "key:Engineering" ? "1" : "0.35");
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText(
+      "Engineering / Platform. Spend: $420,000, Share of parent: 38.2%, Share of total: 17.2%",
+    );
+    await page.keyboard.press("End");
+    await expect(live).toHaveText(
+      "Operations / Legal. Spend: $60,000, Share of parent: 22.6%, Share of total: 2.5%",
+    );
+  },
+);
+
+storyTest(
+  "components-charts-treemap-chart--treemap",
+  "sizes each tile by its value, keeps a gap round it, and writes text only where it fits",
+  async (page) => {
+    await expect(page.locator(TREEMAP_TILES)).toHaveCount(13);
+    await expectTreemapTextInside(page);
+    const tiles = await treemapTiles(page);
+    // Platform (420,000) against Legal (60,000): 7 to 1, give or take the
+    // whole pixels and gaps.
+    const area = (t: (typeof tiles)[number]) => t.width * t.height;
+    const sorted = tiles.map(area).sort((a, b) => b - a);
+    expect(sorted[0]! / sorted.at(-1)!).toBeGreaterThan(6);
+    expect(sorted[0]! / sorted.at(-1)!).toBeLessThan(8.5);
+    for (const a of tiles) {
+      for (const b of tiles) {
+        if (a === b) continue;
+        const apart =
+          a.x + a.width <= b.x - 2 ||
+          b.x + b.width <= a.x - 2 ||
+          a.y + a.height <= b.y - 2 ||
+          b.y + b.height <= a.y - 2;
+        expect(apart, JSON.stringify({ a, b })).toBe(true);
+      }
+    }
+    // A legend entry under the pointer sets back every other department.
+    await page.locator('.chart__legend-item[data-series="Sales"]').hover();
+    const muted = await page
+      .locator(".chart__plot .chart__treemap-node.chart__mark--muted")
+      .evaluateAll((nodes) => [...new Set(nodes.map((n) => n.getAttribute("unovis-series-key")))]);
+    expect(muted.sort()).toEqual(["key:Engineering", "key:Marketing", "key:Operations"]);
+  },
+);
+
+storyTest(
+  "components-charts-treemap-chart--nested",
+  "puts each parent's strip above its tiles, and its name inside the strip",
+  async (page) => {
+    await expect(page.locator(TREEMAP_TILES)).toHaveCount(16);
+    await expectTreemapTextInside(page);
+    const headers = await page
+      .locator(".chart__plot .chart__treemap-header-label")
+      .allTextContents();
+    expect(headers).toEqual(
+      expect.arrayContaining(["Americas", "United States", "Europe", "Germany", "Asia Pacific"]),
+    );
+    // Germany's strip sits above Berlin's and Munich's tiles.
+    const strip = (await page
+      .locator(".chart__plot .chart__treemap-node", {
+        has: page.locator("text", { hasText: /^Germany$/ }),
+      })
+      .locator(".chart__treemap-header")
+      .boundingBox())!;
+    for (const city of ["Berlin", "Munich"]) {
+      const tile = (await page
+        .locator(".chart__plot .chart__treemap-node", {
+          has: page.locator("text", { hasText: new RegExp(`^${city}$`) }),
+        })
+        .locator(".chart__treemap-tile")
+        .boundingBox())!;
+      expect(tile.y).toBeGreaterThanOrEqual(strip.y + strip.height - 0.5);
+      expect(tile.x).toBeGreaterThanOrEqual(strip.x - 0.5);
+      expect(tile.x + tile.width).toBeLessThanOrEqual(strip.x + strip.width + 0.5);
+    }
   },
 );

@@ -127,6 +127,7 @@ export const COMPONENT_SLUGS = [
   "tour",
   "trace",
   "tree-view",
+  "treemap-chart",
   "video-embed",
   "waterfall-chart",
 ] as const;

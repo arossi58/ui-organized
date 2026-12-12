@@ -12,6 +12,7 @@ import {
   LineChart,
   ScatterChart,
   Sparkline,
+  TreemapChart,
   WaterfallChart,
 } from "./index.js";
 
@@ -213,6 +214,43 @@ describe("FunnelChart", () => {
       ["Signed up", "500", "25%", "25%"],
       ["Paid", "100", "20%", "5%"],
     ]);
+  });
+});
+
+describe("TreemapChart", () => {
+  it("tiles each leaf in its branch's colour, tables every node, and hides a branch", async () => {
+    const el = await render(TreemapChart as never, {
+      label: "Spend by team",
+      data: [
+        { team: "Engineering" },
+        { team: "Platform", parent: "Engineering", spend: 40 },
+        { team: "Product", parent: "Engineering", spend: 30 },
+        { team: "Sales", spend: 30 },
+      ],
+      index: "team",
+      value: "spend",
+      valueLabel: "Spend",
+      locale: "en-US",
+    });
+    expect(el.querySelector("figure")?.classList.contains("chart--treemap")).toBe(true);
+    expect(el.querySelectorAll(".chart__treemap-tile")).toHaveLength(3);
+    const legend = [...el.querySelectorAll<HTMLButtonElement>(".chart__legend-item")];
+    expect(legend.map((b) => b.textContent?.trim())).toEqual(["Engineering", "Sales"]);
+    const rows = () =>
+      [...el.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+        [...tr.children].map((c) => c.textContent),
+      );
+    expect(rows()).toEqual([
+      ["Engineering", "–", "70", "–", "70%"],
+      ["Platform", "Engineering", "40", "57.1%", "40%"],
+      ["Product", "Engineering", "30", "42.9%", "30%"],
+      ["Sales", "–", "30", "–", "30%"],
+    ]);
+    legend[1]!.click();
+    flushSync();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(el.querySelectorAll(".chart__treemap-tile")).toHaveLength(2);
+    expect(rows().map((r) => r[4])).toEqual(["100%", "57.1%", "42.9%"]);
   });
 });
 

@@ -170,6 +170,21 @@ const FUNNEL = {
   ],
 };
 
+/** June's spend by team: a tile per team, in its department's colour. */
+const TREEMAP = {
+  label: "Spend by team in June",
+  checks: [
+    FOCUS,
+    { name: "its legend lists the departments", selector: ".chart__legend-item", count: 2 },
+    {
+      name: "its table has a row per department and team",
+      selector: ".chart__table tbody tr",
+      count: 5,
+    },
+    { name: "it drew a tile per team", selector: ".chart__plot .chart__treemap-tile", count: 3 },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -181,7 +196,7 @@ const SPARKLINE = {
 export const EXPECT = {
   core: { figures: [LINE, BAR, DONUT], images: [SPARKLINE] },
   all: {
-    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL],
+    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL, TREEMAP],
     images: [SPARKLINE],
   },
 };

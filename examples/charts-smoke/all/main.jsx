@@ -13,6 +13,7 @@ import {
   LineChart,
   ScatterChart,
   Sparkline,
+  TreemapChart,
   WaterfallChart,
 } from "@ui-organized/react-charts";
 import "@ui-organized/tokens/variables.css";
@@ -55,6 +56,13 @@ const STAGES = [
   { stage: "Visited", people: 1200 },
   { stage: "Signed up", people: 480 },
   { stage: "Paid", people: 96 },
+];
+const TEAMS = [
+  { team: "Engineering" },
+  { team: "Platform", parent: "Engineering", spend: 42 },
+  { team: "Product", parent: "Engineering", spend: 38 },
+  { team: "Sales" },
+  { team: "Field", parent: "Sales", spend: 34 },
 ];
 const CHANNELS = [
   { channel: "Search", visits: 52 },
@@ -150,6 +158,13 @@ createRoot(document.getElementById("root")).render(
       data={STAGES}
       index="stage"
       value="people"
+      locale="en-US"
+    />
+    <TreemapChart
+      label="Spend by team in June"
+      data={TEAMS}
+      index="team"
+      value="spend"
       locale="en-US"
     />
     <Stat

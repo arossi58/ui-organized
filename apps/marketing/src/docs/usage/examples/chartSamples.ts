@@ -136,3 +136,47 @@ export const CHECKOUT_FIELDS = [
   "Review",
   "Paid",
 ].map((stage, i) => ({ stage, people: Math.round(5_000 * 0.92 ** i) }));
+
+/** A year's spend by department and team, in US dollars: a department is the sum of its teams. */
+export const TEAM_SPEND = [
+  { team: "Engineering" },
+  { team: "Platform", parent: "Engineering", spend: 420_000 },
+  { team: "Product", parent: "Engineering", spend: 380_000 },
+  { team: "Data", parent: "Engineering", spend: 210_000 },
+  { team: "Sales" },
+  { team: "Field", parent: "Sales", spend: 340_000 },
+  { team: "Inside", parent: "Sales", spend: 180_000 },
+  { team: "Partners", parent: "Sales", spend: 120_000 },
+  { team: "Marketing" },
+  { team: "Growth", parent: "Marketing", spend: 210_000 },
+  { team: "Brand", parent: "Marketing", spend: 150_000 },
+  { team: "Events", parent: "Marketing", spend: 80_000 },
+];
+
+/** The same spend, split down to every squad: forty small parts. */
+export const SQUAD_SPEND = Object.entries({
+  Engineering: 1_010_000,
+  Sales: 640_000,
+  Marketing: 440_000,
+}).flatMap(([department, spend], d) => [
+  { team: department },
+  ...Array.from({ length: [18, 12, 10][d]! }, (_, i) => ({
+    team: `${department} squad ${i + 1}`,
+    parent: department,
+    spend: Math.round((spend * 0.12 * 0.88 ** i) / 1_000) * 1_000,
+  })),
+]);
+
+/** A year's revenue by region, country and city, in US dollars: three levels deep in places. */
+export const MARKET_REVENUE = [
+  { market: "Americas" },
+  { market: "United States", parent: "Americas" },
+  { market: "New York", parent: "United States", revenue: 380_000 },
+  { market: "Chicago", parent: "United States", revenue: 140_000 },
+  { market: "Canada", parent: "Americas", revenue: 190_000 },
+  { market: "Europe" },
+  { market: "Germany", parent: "Europe" },
+  { market: "Berlin", parent: "Germany", revenue: 150_000 },
+  { market: "Munich", parent: "Germany", revenue: 110_000 },
+  { market: "France", parent: "Europe", revenue: 130_000 },
+];

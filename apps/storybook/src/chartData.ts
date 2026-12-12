@@ -274,3 +274,58 @@ export const HIRING = [
   { stage: "Offered", candidates: 14 },
   { stage: "Hired", candidates: 11 },
 ];
+
+/**
+ * A year's spend by department and team: a treemap's rows. A department has
+ * no value of its own; it is the sum of its teams.
+ */
+export const SPEND = [
+  { team: "Engineering" },
+  { team: "Platform", parent: "Engineering", spend: 420_000 },
+  { team: "Product", parent: "Engineering", spend: 380_000 },
+  { team: "Data", parent: "Engineering", spend: 210_000 },
+  { team: "Security", parent: "Engineering", spend: 90_000 },
+  { team: "Sales" },
+  { team: "Field", parent: "Sales", spend: 340_000 },
+  { team: "Inside", parent: "Sales", spend: 180_000 },
+  { team: "Partners", parent: "Sales", spend: 120_000 },
+  { team: "Marketing" },
+  { team: "Growth", parent: "Marketing", spend: 210_000 },
+  { team: "Brand", parent: "Marketing", spend: 150_000 },
+  { team: "Events", parent: "Marketing", spend: 80_000 },
+  { team: "Operations" },
+  { team: "People", parent: "Operations", spend: 110_000 },
+  { team: "Finance", parent: "Operations", spend: 95_000 },
+  { team: "Legal", parent: "Operations", spend: 60_000 },
+];
+
+/**
+ * A year's revenue by region, country and city: rows three levels deep in
+ * places, two in others, where a country is counted whole.
+ */
+export const MARKETS = [
+  { market: "Americas" },
+  { market: "United States", parent: "Americas" },
+  { market: "New York", parent: "United States", revenue: 380_000 },
+  { market: "San Francisco", parent: "United States", revenue: 310_000 },
+  { market: "Chicago", parent: "United States", revenue: 140_000 },
+  { market: "Canada", parent: "Americas" },
+  { market: "Toronto", parent: "Canada", revenue: 120_000 },
+  { market: "Vancouver", parent: "Canada", revenue: 70_000 },
+  { market: "Brazil", parent: "Americas", revenue: 90_000 },
+  { market: "Europe" },
+  { market: "United Kingdom", parent: "Europe", revenue: 260_000 },
+  { market: "Germany", parent: "Europe" },
+  { market: "Berlin", parent: "Germany", revenue: 150_000 },
+  { market: "Munich", parent: "Germany", revenue: 110_000 },
+  { market: "France", parent: "Europe", revenue: 130_000 },
+  { market: "Netherlands", parent: "Europe", revenue: 80_000 },
+  { market: "Asia Pacific" },
+  { market: "Japan", parent: "Asia Pacific" },
+  { market: "Tokyo", parent: "Japan", revenue: 180_000 },
+  { market: "Osaka", parent: "Japan", revenue: 60_000 },
+  { market: "Australia", parent: "Asia Pacific" },
+  { market: "Sydney", parent: "Australia", revenue: 90_000 },
+  { market: "Melbourne", parent: "Australia", revenue: 60_000 },
+  { market: "Singapore", parent: "Asia Pacific", revenue: 70_000 },
+];

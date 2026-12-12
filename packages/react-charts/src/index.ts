@@ -15,6 +15,7 @@ export {
 } from "./components/WaterfallChart/index.js";
 export { ScatterChart, type ScatterChartProps } from "./components/ScatterChart/index.js";
 export { Sparkline, type SparklineProps } from "./components/Sparkline/index.js";
+export { TreemapChart, type TreemapChartProps } from "./components/TreemapChart/index.js";
 export type {
   ChartColor,
   ChartComposedMark,

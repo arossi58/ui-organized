@@ -151,6 +151,62 @@
   opacity: 0.35;
 }
 
+/* ── Treemap ───────────────────────────────────────────────────────────── */
+
+/* A leaf's tile is solid, in its branch's colour; the 2px between tiles is
+   left unpainted, so it reads as the surface, as the gap between bars does. */
+.chart__treemap-tile {
+  stroke: none;
+}
+
+/* A parent is an outline nothing paints: the readout is placed by it. */
+.chart__treemap-area {
+  fill: none;
+  stroke: none;
+  pointer-events: none;
+}
+
+/* With `nested`, a parent's strip takes the pointer for it. */
+.chart__treemap-header {
+  fill: transparent;
+}
+
+/* A tile's name and value, in text colours over a halo in the surface
+   colour, so they read on any slot: never in the branch's own colour. */
+.chart__treemap-label,
+.chart__treemap-detail {
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body-emphasis);
+  fill: var(--color-content-primary);
+  paint-order: stroke;
+  stroke: var(--chart-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* Proportional figures: tiles' values never line up in a column, and the
+   canvas that measures them for fit has no tabular figures. */
+.chart__treemap-detail {
+  font-weight: var(--type-weight-body-default);
+}
+
+/* A parent's name in its strip, on the surface, as an axis labels a tick. */
+.chart__treemap-header-label {
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body-emphasis);
+  fill: var(--color-content-secondary);
+  pointer-events: none;
+}
+
+/* The node a step or the pointer picked out keeps its colour, with
+   everything under it; the rest step back. */
+.chart__plot:has(.chart__mark--active) .chart__treemap-node:not(.chart__mark--active) {
+  opacity: 0.35;
+}
+
 /* ── Map ───────────────────────────────────────────────────────────────── */
 
 /* Every area starts in the no-data fill; one with a value takes its step of

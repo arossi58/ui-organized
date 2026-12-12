@@ -111,3 +111,17 @@ export const COMPOSED_SERIES = [
   { key: "costs", label: "Costs", type: "line" },
   { key: "refunds", label: "Refunds", type: "line", axis: "secondary" },
 ];
+
+/**
+ * A budget by department and team, as a hierarchy's flat rows: a department
+ * with no value is the sum of its teams, and Marketing is a team of its own.
+ */
+export const BUDGET = [
+  { team: "Engineering" },
+  { team: "Platform", parent: "Engineering", spend: 420 },
+  { team: "Product", parent: "Engineering", spend: 380 },
+  { team: "Sales" },
+  { team: "Field", parent: "Sales", spend: 340 },
+  { team: "Inside", parent: "Sales", spend: 180 },
+  { team: "Marketing", spend: 210 },
+];

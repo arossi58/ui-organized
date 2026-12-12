@@ -11,6 +11,7 @@ import { dotChartModel, type DotChartInput } from "./dot.js";
 import { funnelChartModel, type FunnelChartInput } from "./funnel.js";
 import { scatterChartModel, type ScatterChartInput } from "./scatter.js";
 import { sparklineModel } from "./sparkline.js";
+import { treemapChartModel, type TreemapChartInput } from "./treemap.js";
 import { waterfallChartModel, type WaterfallChartInput } from "./waterfall.js";
 import { xyChartModel, type XYChartInput } from "./xy.js";
 
@@ -405,5 +406,93 @@ describe("funnelChartModel", () => {
     ]);
     expect(keyed.nextHidden("people")).toBeNull();
     expect(funnelChartModel({ ...FUNNEL, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("treemapChartModel", () => {
+  const BUDGET: TreemapChartInput = {
+    data: [
+      { team: "Company" },
+      { team: "Engineering", parent: "Company" },
+      { team: "Platform", parent: "Engineering", spend: 40 },
+      { team: "Product", parent: "Engineering", spend: 30 },
+      { team: "Sales", parent: "Company", spend: 50 },
+    ],
+    index: "team",
+    value: "spend",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables every node, parent first, with its parent, value and both shares", () => {
+    const model = treemapChartModel({ ...BUDGET, indexLabel: "Team", valueLabel: "Spend" }, []);
+    expect(model.table.indexLabel).toBe("Team");
+    expect(model.table.columns.map((c) => c.label)).toEqual([
+      "Parent",
+      "Spend",
+      "Share of parent",
+      "Share of total",
+    ]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Company", "–", "120", "–", "100%"],
+      ["Engineering", "Company", "70", "58.3%", "58.3%"],
+      ["Platform", "Engineering", "40", "57.1%", "33.3%"],
+      ["Product", "Engineering", "30", "42.9%", "25%"],
+      ["Sales", "Company", "50", "41.7%", "41.7%"],
+    ]);
+  });
+
+  it("keys the lone root's children in the legend, and hides them as a donut hides slices", () => {
+    const model = treemapChartModel(BUDGET, []);
+    expect(model.legendItems?.map((i) => [i.key, i.shape, i.colorVar])).toEqual([
+      ["Engineering", "rect", "var(--color-chart-1)"],
+      ["Sales", "rect", "var(--color-chart-2)"],
+    ]);
+    expect(model.nextHidden("Sales")).toEqual(["Sales"]);
+    // Not a branch: nothing to hide.
+    expect(model.nextHidden("Platform")).toBeNull();
+    const hidden = treemapChartModel(BUDGET, ["Sales"]);
+    expect(hidden.table.rows.map((r) => r.header)).toEqual([
+      "Company",
+      "Engineering",
+      "Platform",
+      "Product",
+    ]);
+    // The whole is what is left.
+    expect(hidden.table.rows[0]!.cells).toEqual(["–", "70", "–", "100%"]);
+    expect(hidden.legendItems?.map((i) => [i.hidden, i.locked])).toEqual([
+      [false, true],
+      [true, false],
+    ]);
+    expect(hidden.nextHidden("Engineering")).toBeNull();
+    expect(hidden.nextHidden("Sales")).toEqual([]);
+  });
+
+  it("names the shares and the parent column as asked, and passes nested through", () => {
+    const model = treemapChartModel(
+      {
+        ...BUDGET,
+        parentLabel: "Department",
+        parentShareLabel: "Of department",
+        totalShareLabel: "Of budget",
+        nested: true,
+      },
+      [],
+    );
+    expect(model.table.columns.map((c) => c.label)).toEqual([
+      "Department",
+      "spend",
+      "Of department",
+      "Of budget",
+    ]);
+    expect(model.spec).toMatchObject({
+      kind: "treemap",
+      nested: true,
+      parentShareLabel: "Of department",
+      totalShareLabel: "Of budget",
+    });
+    expect(model.readouts).toBe(true);
+    expect(treemapChartModel({ ...BUDGET, tooltip: false }, []).readouts).toBe(false);
+    expect(treemapChartModel({ ...BUDGET, data: [] }, []).isEmpty).toBe(true);
   });
 });

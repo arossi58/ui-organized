@@ -5,6 +5,7 @@ import {
   DonutChart,
   DotChart,
   LineChart,
+  TreemapChart,
   WaterfallChart,
 } from "@ui-organized/react-charts";
 import { ME } from "../data";
@@ -18,6 +19,7 @@ import {
   FORECAST,
   LINES_YEAR_ON_YEAR,
   LINE_SERIES,
+  NOVEMBER_BY_PRODUCT,
   NOVEMBER_PROFIT,
   QUARTER_CHANNELS,
   QUARTER_TOTAL,
@@ -198,6 +200,22 @@ export function ReportsPage() {
             valueFormat={ONE_DECIMAL}
             locale="en-US"
             height={240}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.byProduct}>
+          <TreemapChart
+            label="November revenue by product"
+            description="Each product line, and the products in it"
+            data={NOVEMBER_BY_PRODUCT}
+            index="item"
+            indexLabel="Line or product"
+            parentLabel="Line"
+            value="revenue"
+            valueLabel="Revenue"
+            valueFormat={USD_COMPACT}
+            locale="en-US"
+            height={260}
           />
         </Card>
       </div>

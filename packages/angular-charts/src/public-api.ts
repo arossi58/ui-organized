@@ -15,4 +15,5 @@ export { UioDotChart } from "./lib/dot-chart";
 export { UioFunnelChart } from "./lib/funnel-chart";
 export { UioScatterChart } from "./lib/scatter-chart";
 export { UioSparkline } from "./lib/sparkline";
+export { UioTreemapChart } from "./lib/treemap-chart";
 export { UioWaterfallChart } from "./lib/waterfall-chart";

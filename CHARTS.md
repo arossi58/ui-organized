@@ -705,6 +705,63 @@ order people pass through them, and `value` holds how many reached it.
   `valueLabel`, `conversionLabel` ("Conversion") and `overallLabel`
   ("Overall").
 
+### Treemap charts
+
+`TreemapChart` shows parts of a whole, and the parts of those, as tiles whose
+areas are their values: spend by department and team, or revenue by region,
+country and city.
+
+- **A hierarchy comes in as flat rows,** the convention the hierarchy charts
+  share. `index` names each node, uniquely across the hierarchy. `parent`
+  (default `"parent"`) names the field holding its parent's name, and a
+  missing, null or empty parent makes a root. `value` sizes each leaf: a
+  missing or negative one counts as 0. A parent without a value is the sum of
+  its children; one with more than their sum keeps it, and what its children
+  don't fill is left empty.
+  - `hierarchyOf` (`src/hierarchy.ts`) does the parsing, once per data. It
+    leaves out a row with no name, a repeated name (the first is kept), a
+    parent no row has, or a cycle, with everything under it, and lists each in
+    `problems`. The chart says which in a development warning and never
+    throws.
+  - A lone root with children is the whole: it is listed first in the table,
+    but drawn as nothing but the plot, and its children are the branches.
+    Otherwise every root is a branch.
+- **The marks are ours: `TreemapTiles` (`src/custom/treemap.ts`), a
+  `ComponentCore`** in a SingleContainer, laid out by d3-hierarchy's squarified
+  treemap. `d3-hierarchy` is a dependency of charts-core, at the version Unovis
+  already resolves. Unovis' own `Treemap` was not used because:
+  - it builds the hierarchy from a list of layer accessors of one depth, so
+    branches of uneven depth, and a parent's own value, need filler rows;
+  - it draws each parent as a tile under its children;
+  - it picks each label's colour by testing the tile's lightness against
+    `document.body`, outside the tokens.
+- **Colour follows the branch.** Every tile takes its top-level branch's
+  palette slot, so a branch reads as one colour made of parts, each 2px of
+  surface from the next. Tiles keep the data's order; nothing is sorted.
+- **The legend lists the branches** and hides one as a donut's hides a slice:
+  it and everything under it leave the plot and the table, the rest are laid
+  out again over the whole plot, and the shares of the whole are of what is
+  left. The last branch shown can't be hidden.
+- **Labels.** `labels` (on by default) writes a tile's name in its top corner,
+  at the emphasis weight, and its value under it, each only where it fits
+  whole inside the tile. Both are measured on a canvas in the face and the
+  weight tokens they are drawn in, so values use proportional figures: the
+  canvas has no tabular ones. Text is in the primary text colour over a
+  surface halo, never in the branch's colour.
+- **`nested`** gives each parent a strip across the top of its area, its name
+  on it in the secondary text colour and its tiles below, so the levels under
+  the branches read too.
+- **The pointer reads a tile**, or with `nested` a parent's strip: its path
+  ("Engineering / Platform"), its value, its share of its parent and its share
+  of the whole. A click pins it. The keyboard steps through every node in the
+  table's order, and a parent's step picks out every tile under it while the
+  rest step back to 35%.
+- **The table** is a hierarchy table: each node's name, parent, value, share of
+  its parent and share of the whole, under `indexLabel`, `parentLabel`
+  ("Parent"), `valueLabel`, `parentShareLabel` ("Share of parent") and
+  `totalShareLabel` ("Share of total"). A branch's share of its parent is a
+  dash, unless there is a whole.
+
 ### Statistics
 
 What a statistical or stacked chart works out before anything is drawn lives

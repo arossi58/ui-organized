@@ -191,3 +191,32 @@ export const NOVEMBER_PROFIT = [
   { line: "Overheads", amount: -lastCosts.overheads },
   { line: "Operating profit", subtotal: true },
 ];
+
+// ─── Revenue by product ───────────────────────────────────────────────────────
+
+/** How each line's November revenue splits across its products. */
+const PRODUCT_SHARES: Record<string, number> = {
+  "pod-2": 0.7,
+  "pod-max": 0.3,
+  "herb-pack": 0.5,
+  "salad-pack": 0.3,
+  "chili-pack": 0.2,
+  "light-bar": 1,
+  nutrients: 0.55,
+  planter: 0.3,
+  "wall-kit": 0.15,
+  "soil-sensor": 1,
+};
+
+/**
+ * November's revenue by product line and product, as a hierarchy's flat rows:
+ * each line's share from the year-apart chart, split across its products.
+ */
+export const NOVEMBER_BY_PRODUCT = LINES.flatMap((line) => [
+  { item: line.label },
+  ...PRODUCTS.filter((p) => p.category === line.label).map((p) => ({
+    item: p.name,
+    parent: line.label,
+    revenue: round100(november * line.now * PRODUCT_SHARES[p.id]!),
+  })),
+]);
