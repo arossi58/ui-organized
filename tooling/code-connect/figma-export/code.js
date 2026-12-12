@@ -13,6 +13,11 @@
  * Which components count matches `libraryComponents` in src/figma/sync.ts: a set
  * or a component that isn't a variant, isn't inside another component, and isn't
  * private (a leading `_`).
+ *
+ * A component's properties include those of the instances it exposes (a chart's
+ * `_Chart/Caption`: `label`, `description`, `description-text`), read from its
+ * default variant, because Figma shows them on the component's own panel and the
+ * resolver reads them as its own (`exposedInstances` in src/figma/resolve.ts).
  */
 
 figma.showUI(__html__, { width: 440, height: 300 });
@@ -25,12 +30,37 @@ function isLibraryComponent(node) {
   return true;
 }
 
-function propertiesOf(node) {
+function definitionsOf(node) {
   const properties = {};
   for (const [name, definition] of Object.entries(node.componentPropertyDefinitions)) {
     properties[name] = definition.variantOptions
       ? { type: definition.type, variantOptions: definition.variantOptions }
       : { type: definition.type };
+  }
+  return properties;
+}
+
+/** Exposed instances directly in `root`, not inside another instance. */
+function exposedIn(root) {
+  return root.findAll((n) => {
+    if (n.type !== "INSTANCE" || !n.isExposedInstance) return false;
+    for (let parent = n.parent; parent && parent !== root; parent = parent.parent) {
+      if (parent.type === "INSTANCE") return false;
+    }
+    return true;
+  });
+}
+
+async function propertiesOf(node) {
+  const properties = definitionsOf(node);
+  const sample = node.type === "COMPONENT_SET" ? node.defaultVariant : node;
+  for (const instance of exposedIn(sample)) {
+    const main = await instance.getMainComponentAsync();
+    const owner = main && main.parent && main.parent.type === "COMPONENT_SET" ? main.parent : main;
+    if (!owner) continue;
+    for (const [name, definition] of Object.entries(definitionsOf(owner))) {
+      if (!(name in properties)) properties[name] = definition;
+    }
   }
   return properties;
 }
@@ -42,7 +72,7 @@ async function main() {
   for (const node of figma.root.findAllWithCriteria({ types: ["COMPONENT_SET", "COMPONENT"] })) {
     if (!isLibraryComponent(node)) continue;
     try {
-      components.push({ key: node.key, name: node.name, properties: propertiesOf(node) });
+      components.push({ key: node.key, name: node.name, properties: await propertiesOf(node) });
     } catch (error) {
       // A set with conflicting variants throws on its property definitions.
       problems.push(`${node.name}: ${error instanceof Error ? error.message : String(error)}`);

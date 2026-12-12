@@ -36,6 +36,8 @@ export interface FigmaNode {
   characters?: string;
   componentId?: string;
   componentProperties?: Record<string, FigmaComponentProperty>;
+  /** An instance whose properties its containing component shows as its own (a chart's caption). */
+  isExposedInstance?: boolean;
   componentPropertyDefinitions?: Record<string, FigmaPropertyDefinition>;
   layoutMode?: "NONE" | "HORIZONTAL" | "VERTICAL";
   itemSpacing?: number;

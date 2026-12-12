@@ -189,6 +189,79 @@ describe("resolveFrame", () => {
     expect(out.warnings).toContain('Button: choose the "icon" value yourself; Figma uses "lucide/trash".');
     expect(out.warnings.join()).not.toContain("button__slot");
   });
+
+  describe("an exposed instance", () => {
+    const chart = entry("LineChart", "set-chart", [
+      { name: "label", type: "string", required: true },
+      { name: "description", type: "React.ReactNode", required: false },
+      { name: "textSize", type: '"sm" | "md" | "lg"', required: false, defaultValue: "md" },
+      { name: "tooltip", type: "boolean", required: false, defaultValue: "false" },
+    ]);
+    const chartCtx: ResolveContext = { ...ctx, byKey: (key) => (key === "set-chart" ? chart : ctx.byKey(key)) };
+    const chartDoc = (node: FigmaNode): FigmaDocument => {
+      const base = doc(node);
+      return {
+        ...base,
+        components: {
+          ...base.components,
+          "5:1": { key: "chart-variant", name: "textSize=md", componentSetId: "5:0" },
+          "6:1": { key: "caption-key", name: "_Chart/Caption" },
+          "7:1": { key: "legend-key", name: "_Chart/Legend" },
+        },
+        componentSets: { ...base.componentSets, "5:0": { key: "set-chart", name: "LineChart" } },
+      };
+    };
+    const caption = (exposed: boolean): FigmaNode => ({
+      id: "cap",
+      name: "caption",
+      type: "INSTANCE",
+      componentId: "6:1",
+      isExposedInstance: exposed,
+      componentProperties: {
+        "label#2:0": { type: "TEXT", value: "Revenue by month" },
+        "description#2:1": { type: "BOOLEAN", value: true },
+        "description-text#2:2": { type: "TEXT", value: "In US dollars" },
+      },
+    });
+    const lineChart = (own: FigmaNode["componentProperties"], children: FigmaNode[]): FigmaNode => ({
+      id: "lc",
+      name: "LineChart",
+      type: "INSTANCE",
+      componentId: "5:1",
+      componentProperties: own,
+      children,
+    });
+    const legend: FigmaNode = {
+      id: "lg",
+      name: "legend",
+      type: "INSTANCE",
+      componentId: "7:1",
+      componentProperties: { "label#3:0": { type: "TEXT", value: "Q3" } },
+    };
+
+    it("resolves as the component's own properties, as Figma's panel shows them", () => {
+      const node = lineChart({ textSize: { type: "VARIANT", value: "lg" }, "tooltip#1:1": { type: "BOOLEAN", value: true } }, [
+        { id: "controls", name: "controls", type: "FRAME", children: [legend] },
+        caption(true),
+      ]);
+      const out = resolveFrame(chartDoc(node), chartCtx);
+      expect(out.code).toContain('<LineChart description="In US dollars" label="Revenue by month" textSize="lg" tooltip />');
+      // The legend item is an instance too, but not exposed: its text is the chart's data.
+      expect(out.code).not.toContain("Q3");
+    });
+
+    it("leaves an unexposed instance's properties to it", () => {
+      const out = resolveFrame(chartDoc(lineChart({}, [caption(false)])), chartCtx);
+      expect(out.code).toContain("<LineChart />");
+    });
+
+    it("yields to the component's own property of the same name", () => {
+      const node = lineChart({ "label#9:9": { type: "TEXT", value: "Own label" } }, [caption(true)]);
+      const out = resolveFrame(chartDoc(node), chartCtx);
+      expect(out.code).toContain('label="Own label"');
+      expect(out.code).not.toContain("Revenue by month");
+    });
+  });
 });
 
 describe("resolveProps", () => {
