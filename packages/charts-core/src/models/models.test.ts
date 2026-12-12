@@ -218,6 +218,15 @@ describe("scatterChartModel", () => {
     });
   });
 
+  it("gives a field the plot draws by twice one column", () => {
+    const table = scatterChartModel(
+      { ...SCATTER, index: "name", size: "revenue", yLabel: "Revenue", sizeLabel: "Revenue" },
+      [],
+    ).table;
+    expect(table.columns.map((c) => c.key)).toEqual(["spend", "revenue"]);
+    expect(table.rows[0]).toMatchObject({ header: "Spring sale", cells: ["1,200", "4,800"] });
+  });
+
   it("keys a legend entry per group with a dot, and leaves a hidden group out of the table", () => {
     const shown = scatterChartModel({ ...SCATTER, group: "channel" }, []);
     expect(shown.legendItems?.map((i) => [i.key, i.shape, i.colorVar])).toEqual([

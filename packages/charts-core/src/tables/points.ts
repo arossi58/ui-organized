@@ -24,10 +24,18 @@ export interface PointsTableOptions {
   columns: readonly PointsTableColumn[];
 }
 
+/**
+ * A field the plot draws by twice (a bubble sized by the value it is placed
+ * up by) is still one field, so it gets one column: the first. Two columns
+ * with one key would also collide in every library's keyed table rows.
+ */
 export function pointsTable(
   rows: readonly ChartDatum[],
-  { indexLabel, header, columns }: PointsTableOptions,
+  { indexLabel, header, columns: requested }: PointsTableOptions,
 ): ChartTableModel {
+  const columns = requested.filter(
+    (column, i) => requested.findIndex((other) => other.key === column.key) === i,
+  );
   return {
     indexLabel,
     columns: columns.map(({ key, label }) => ({ key, label })),
