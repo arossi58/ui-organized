@@ -47,6 +47,10 @@
   align-self: stretch;
 }
 
+.channelLines {
+  grid-column: span 6;
+}
+
 /* ── Reflow ────────────────────────────────────────────────────────────── */
 
 @container page (max-width: 1120px) {

@@ -72,6 +72,7 @@ export const COMPONENT_SLUGS = [
   "line-chart",
   "listbox",
   "logo-cloud",
+  "marimekko-chart",
   "marker",
   "marquee",
   "menu",

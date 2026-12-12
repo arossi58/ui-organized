@@ -8,6 +8,7 @@ import {
   UioDotChart,
   UioFunnelChart,
   UioLineChart,
+  UioMarimekkoChart,
   UioScatterChart,
   UioSparkline,
   UioSunburstChart,
@@ -30,6 +31,7 @@ import {
     UioFunnelChart,
     UioTreemapChart,
     UioSunburstChart,
+    UioMarimekkoChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -131,6 +133,14 @@ import {
         [data]="teams"
         index="team"
         value="spend"
+        locale="en-US"
+      ></figure>
+      <figure
+        uioMarimekkoChart
+        label="Costs and refunds by month"
+        [data]="months"
+        index="month"
+        [series]="series.slice(1)"
         locale="en-US"
       ></figure>
       <div uioStat label="Revenue" value="$190K">

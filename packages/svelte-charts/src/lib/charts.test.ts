@@ -10,6 +10,7 @@ import {
   DotChart,
   FunnelChart,
   LineChart,
+  MarimekkoChart,
   ScatterChart,
   Sparkline,
   SunburstChart,
@@ -289,6 +290,43 @@ describe("SunburstChart", () => {
     await new Promise((r) => setTimeout(r, 50));
     expect(el.querySelectorAll(".chart__sunburst-arc")).toHaveLength(3);
     expect(rows().map((r) => r[4])).toEqual(["100%", "57.1%", "42.9%"]);
+  });
+});
+
+describe("MarimekkoChart", () => {
+  it("draws a cell per series in each column, tables every cell, and hides a series", async () => {
+    const el = await render(MarimekkoChart as never, {
+      label: "Revenue by channel",
+      data: [
+        { channel: "Online", gardens: 60, pods: 40 },
+        { channel: "Retail", gardens: 50, pods: 0 },
+      ],
+      index: "channel",
+      series: [
+        { key: "gardens", label: "Gardens" },
+        { key: "pods", label: "Seed pods" },
+      ],
+      locale: "en-US",
+    });
+    expect(el.querySelector("figure")?.classList.contains("chart--marimekko")).toBe(true);
+    expect(el.querySelectorAll(".chart__marimekko-cell")).toHaveLength(3);
+    const legend = [...el.querySelectorAll<HTMLButtonElement>(".chart__legend-item")];
+    expect(legend.map((b) => b.textContent?.trim())).toEqual(["Gardens", "Seed pods"]);
+    const rows = () =>
+      [...el.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+        [...tr.children].map((c) => c.textContent),
+      );
+    expect(rows()).toEqual([
+      ["Online", "Gardens", "60", "60%", "40%"],
+      ["Online", "Seed pods", "40", "40%", "26.7%"],
+      ["Retail", "Gardens", "50", "100%", "33.3%"],
+      ["Retail", "Seed pods", "0", "0%", "0%"],
+    ]);
+    legend[0]!.click();
+    flushSync();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(el.querySelectorAll(".chart__marimekko-cell")).toHaveLength(1);
+    expect(rows().map((r) => r[4])).toEqual(["100%", "0%"]);
   });
 });
 

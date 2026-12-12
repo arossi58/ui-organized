@@ -201,3 +201,56 @@ export const STORE_REVENUE = MARKET_REVENUE.flatMap((row) => {
     }),
   ];
 });
+
+/** A year's revenue by sales channel and product line, in US dollars: a marimekko's columns and cells. */
+export const CHANNEL_SALES = [
+  { channel: "Online", gardens: 420_000, pods: 260_000, lights: 160_000 },
+  { channel: "Retail", gardens: 240_000, pods: 80_000, lights: 180_000 },
+  { channel: "Resellers", gardens: 160_000, pods: 90_000, lights: 70_000 },
+  { channel: "Wholesale", gardens: 120_000, pods: 80_000, lights: 0 },
+];
+
+export const PRODUCT_LINES = [
+  { key: "gardens", label: "Gardens" },
+  { key: "pods", label: "Seed pods" },
+  { key: "lights", label: "Lighting" },
+];
+
+/** The same lines by quarter: four columns of about the same revenue. */
+export const QUARTER_SALES = [
+  { quarter: "Q1", gardens: 230_000, pods: 120_000, lights: 90_000 },
+  { quarter: "Q2", gardens: 240_000, pods: 130_000, lights: 85_000 },
+  { quarter: "Q3", gardens: 225_000, pods: 135_000, lights: 100_000 },
+  { quarter: "Q4", gardens: 245_000, pods: 125_000, lights: 135_000 },
+];
+
+/** The same revenue by every store: fourteen columns, most of them small. */
+export const STORE_SALES = Array.from({ length: 14 }, (_, i) => {
+  const total = 360_000 * 0.72 ** i;
+  const part = (share: number) => Math.round((total * share) / 1_000) * 1_000;
+  return { channel: `Store ${i + 1}`, gardens: part(0.5), pods: part(0.3), lights: part(0.2) };
+});
+
+/** The same channels cut into eight product lines, most of them small. */
+export const MANY_PRODUCT_LINES = [
+  { key: "gardens", label: "Gardens" },
+  { key: "pods", label: "Seed pods" },
+  { key: "lights", label: "Lighting" },
+  { key: "food", label: "Plant food" },
+  { key: "pots", label: "Pots" },
+  { key: "tools", label: "Tools" },
+  { key: "kits", label: "Kits" },
+  { key: "gifts", label: "Gift cards" },
+];
+
+export const CHANNEL_LINE_SALES = CHANNEL_SALES.map(({ channel, gardens, pods, lights }) => ({
+  channel,
+  gardens: gardens * 0.6,
+  pods: pods * 0.7,
+  lights,
+  food: gardens * 0.15,
+  pots: gardens * 0.1,
+  tools: gardens * 0.08,
+  kits: pods * 0.2,
+  gifts: pods * 0.1,
+}));

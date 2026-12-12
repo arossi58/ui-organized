@@ -9,6 +9,7 @@ import { composedChartModel, type ComposedChartInput } from "./composed.js";
 import { donutChartModel } from "./donut.js";
 import { dotChartModel, type DotChartInput } from "./dot.js";
 import { funnelChartModel, type FunnelChartInput } from "./funnel.js";
+import { marimekkoChartModel, type MarimekkoChartInput } from "./marimekko.js";
 import { scatterChartModel, type ScatterChartInput } from "./scatter.js";
 import { sparklineModel } from "./sparkline.js";
 import { treemapChartModel, type TreemapChartInput } from "./treemap.js";
@@ -528,5 +529,64 @@ describe("sunburstChartModel", () => {
     expect(model.nextHidden("Engineering")).toEqual(["Engineering"]);
     expect(sunburstChartModel({ ...BUDGET, labels: false }, []).spec.labels).toBe(false);
     expect(sunburstChartModel({ ...BUDGET, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("marimekkoChartModel", () => {
+  const CHANNELS: MarimekkoChartInput = {
+    data: [
+      { channel: "Online", gardens: 60, pods: 40 },
+      { channel: "Retail", gardens: 50, pods: 0 },
+    ],
+    index: "channel",
+    series: [
+      { key: "gardens", label: "Gardens" },
+      { key: "pods", label: "Seed pods" },
+    ],
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables every cell with its shares, and keys every series in the legend", () => {
+    const model = marimekkoChartModel({ ...CHANNELS, indexLabel: "Channel" }, []);
+    expect(model.spec.kind).toBe("marimekko");
+    expect(model.table.indexLabel).toBe("Channel");
+    expect(model.table.columns.map((c) => c.label)).toEqual([
+      "Series",
+      "Value",
+      "Share of column",
+      "Share of total",
+    ]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Online", "Gardens", "60", "60%", "40%"],
+      ["Online", "Seed pods", "40", "40%", "26.7%"],
+      ["Retail", "Gardens", "50", "100%", "33.3%"],
+      ["Retail", "Seed pods", "0", "0%", "0%"],
+    ]);
+    expect(model.legendItems?.map((i) => [i.key, i.shape, i.colorVar])).toEqual([
+      ["gardens", "rect", "var(--color-chart-1)"],
+      ["pods", "rect", "var(--color-chart-2)"],
+    ]);
+    expect(model.readouts).toBe(true);
+    expect(marimekkoChartModel({ ...CHANNELS, data: [] }, []).isEmpty).toBe(true);
+  });
+
+  it("leaves a hidden series out of the table and works the shares out again", () => {
+    const model = marimekkoChartModel(
+      { ...CHANNELS, seriesLabel: "Line", valueLabel: "Revenue", columnShareLabel: "Of channel" },
+      ["gardens"],
+    );
+    expect(model.table.columns.map((c) => c.label)).toEqual([
+      "Line",
+      "Revenue",
+      "Of channel",
+      "Share of total",
+    ]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Online", "Seed pods", "40", "100%", "100%"],
+      ["Retail", "Seed pods", "0", "–", "0%"],
+    ]);
+    expect(model.nextHidden("pods")).toBeNull();
+    expect(model.nextHidden("gardens")).toEqual([]);
   });
 });

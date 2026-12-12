@@ -9,6 +9,7 @@ export { ComposedChart, type ComposedChartProps } from "./components/ComposedCha
 export { DonutChart, type DonutChartProps } from "./components/DonutChart/index.js";
 export { DotChart, type DotChartProps } from "./components/DotChart/index.js";
 export { FunnelChart, type FunnelChartProps } from "./components/FunnelChart/index.js";
+export { MarimekkoChart, type MarimekkoChartProps } from "./components/MarimekkoChart/index.js";
 export {
   WaterfallChart,
   type WaterfallChartProps,

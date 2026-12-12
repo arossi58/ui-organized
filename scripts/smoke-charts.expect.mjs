@@ -204,6 +204,25 @@ const SUNBURST = {
   ],
 };
 
+/** Costs and refunds as a marimekko: a column per month, a cell per series in each. */
+const MARIMEKKO = {
+  label: "Costs and refunds by month",
+  checks: [
+    FOCUS,
+    { name: "its legend lists both series", selector: ".chart__legend-item", count: 2 },
+    {
+      name: "its table has a row per month and series",
+      selector: ".chart__table tbody tr",
+      count: 12,
+    },
+    {
+      name: "it drew a cell per month and series",
+      selector: ".chart__plot .chart__marimekko-cell",
+      count: 12,
+    },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -215,7 +234,20 @@ const SPARKLINE = {
 export const EXPECT = {
   core: { figures: [LINE, BAR, DONUT], images: [SPARKLINE] },
   all: {
-    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL, TREEMAP, SUNBURST],
+    figures: [
+      LINE,
+      AREA,
+      BAR,
+      DONUT,
+      SCATTER,
+      DOT,
+      COMPOSED,
+      WATERFALL,
+      FUNNEL,
+      TREEMAP,
+      SUNBURST,
+      MARIMEKKO,
+    ],
     images: [SPARKLINE],
   },
 };

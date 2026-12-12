@@ -243,3 +243,43 @@ export const NOVEMBER_COSTS = COST_SERIES.flatMap(({ key, label }) => [
     amount: round100(Number(lastCosts[key as keyof typeof lastCosts]) * share),
   })),
 ]);
+
+// ─── Channels by product line ─────────────────────────────────────────────────
+
+/**
+ * How each smaller channel's November revenue splits across the product
+ * lines. The online store's is what they leave of each line's November total,
+ * so the lines add up to the year-apart chart's.
+ */
+const CHANNEL_LINES: [SalesChannel, Record<string, number>][] = [
+  ["Marketplace", { gardens: 0.5, seedPods: 0.3, lighting: 0.1, accessories: 0.07, sensors: 0.03 }],
+  ["Retail", { gardens: 0.7, seedPods: 0.1, lighting: 0.08, accessories: 0.1, sensors: 0.02 }],
+  ["Wholesale", { gardens: 0.4, seedPods: 0.45, lighting: 0.1, accessories: 0.05, sensors: 0 }],
+];
+
+const novemberByChannel = totals(daysIn(...monthSpan("2026-11"))).byChannel;
+
+const smallerChannels = CHANNEL_LINES.map(([channel, shares]) => ({
+  channel,
+  lines: Object.fromEntries(
+    LINES.map((l) => [l.key, round100(novemberByChannel[channel] * (shares[l.key] ?? 0))]),
+  ),
+}));
+
+/**
+ * November's revenue by channel, biggest first, and by product line within
+ * each: a marimekko's columns and cells.
+ */
+export const NOVEMBER_CHANNEL_LINES = [
+  {
+    channel: "Online store",
+    ...Object.fromEntries(
+      LINES.map((l) => [
+        l.key,
+        round100(november * l.now) -
+          smallerChannels.reduce((sum, { lines }) => sum + lines[l.key]!, 0),
+      ]),
+    ),
+  },
+  ...smallerChannels.map(({ channel, lines }) => ({ channel, ...lines })),
+];

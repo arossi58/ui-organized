@@ -42,6 +42,10 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  *   shares, steps through every node as the treemap does, sits centred in
  *   its plot, and writes a name only where it fits whole inside its arc,
  *   turned to read upright.
+ * - A marimekko reads the cell under the pointer with its value and both
+ *   shares, steps through every cell drawn, sizes each column by its total
+ *   and each cell by its share of the column with a gap round it, and writes
+ *   a share only where it fits whole.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -1841,5 +1845,151 @@ storyTest(
       .locator(".chart__plot .chart__sunburst-node.chart__mark--muted")
       .evaluateAll((nodes) => [...new Set(nodes.map((n) => n.getAttribute("unovis-series-key")))]);
     expect(muted.sort()).toEqual(["key:Americas", "key:Asia Pacific"]);
+  },
+);
+
+const MARIMEKKO_CELLS = ".chart__plot .chart__marimekko-cell";
+
+/** Each cell's series, its column's key and its box, in the plot's own coordinates. */
+const marimekkoCells = (page: Page) =>
+  page.locator(MARIMEKKO_CELLS).evaluateAll((rects) =>
+    rects.map((r) => {
+      const n = (name: string) => Number(r.getAttribute(name));
+      const group = r.parentElement as Element & { __data__: { key: string } };
+      return {
+        key: group.__data__.key,
+        series: group.getAttribute("unovis-series-key"),
+        x: n("x"),
+        y: n("y"),
+        width: n("width"),
+        height: n("height"),
+      };
+    }),
+  );
+
+storyTest(
+  "components-charts-marimekko-chart--marimekko",
+  "reads the cell under the pointer with its value and both shares, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(MARIMEKKO_CELLS)).toHaveCount(19);
+    // Retail's seed pods.
+    const cell = page.locator(".chart__plot .chart__marimekko-segment").nth(5);
+    const box = (await cell.locator(".chart__marimekko-cell").boundingBox())!;
+    const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    await page.mouse.move(at.x, at.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Retail");
+    await expect(readout).toContainText("Seed pods");
+    await expect(readout).toContainText("$80,000");
+    await expect(readout).toContainText("16%");
+    await expect(readout).toContainText("4.1%");
+
+    await page.mouse.click(at.x, at.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await expect(
+      page.locator(".chart__plot .chart__marimekko-segment.chart__mark--active"),
+    ).toHaveCount(1);
+    const plotBox = (await plot(page).boundingBox())!;
+    await page.mouse.move(plotBox.x + plotBox.width / 2, plotBox.y + plotBox.height + 60);
+    await expect(readout).toContainText("$80,000");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-marimekko-chart--marimekko",
+  "steps through every cell drawn, column by column, the rest stepping back",
+  async (page) => {
+    await expect(page.locator(MARIMEKKO_CELLS)).toHaveCount(19);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText(
+      "Online. Gardens: $420,000, Share of column: 50%, Share of total: 21.4%",
+    );
+    const opacities = await page
+      .locator(".chart__plot .chart__marimekko-segment")
+      .evaluateAll((groups) => groups.map((g) => getComputedStyle(g).opacity));
+    expect(opacities[0]).toBe("1");
+    expect(opacities.slice(1).every((o) => o === "0.35")).toBe(true);
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText(
+      "Online. Seed pods: $260,000, Share of column: 31%, Share of total: 13.3%",
+    );
+    await page.keyboard.press("End");
+    await expect(live).toHaveText(
+      "Partners. Accessories: $20,000, Share of column: 20%, Share of total: 1%",
+    );
+  },
+);
+
+storyTest(
+  "components-charts-marimekko-chart--marimekko",
+  "sizes each column by its total and each cell by its share, with a gap round it",
+  async (page) => {
+    await expect(page.locator(MARIMEKKO_CELLS)).toHaveCount(19);
+    // Settled: the last share has faded in.
+    await expect
+      .poll(() =>
+        page
+          .locator(".chart__plot .chart__marimekko-label")
+          .last()
+          .evaluate((t) => getComputedStyle(t).opacity),
+      )
+      .toBe("1");
+    const cells = await marimekkoCells(page);
+    const width = (key: string) => cells.find((c) => c.key === key)!.width + 2;
+    // Online's 840,000 against Partners' 100,000.
+    expect(width("0:gardens") / width("4:gardens")).toBeGreaterThan(8);
+    expect(width("0:gardens") / width("4:gardens")).toBeLessThan(8.8);
+    // Each column fills the plot's height: its cells' heights, with their
+    // gaps, add up to the same in every column.
+    const heights = [0, 1, 2, 3, 4].map((col) =>
+      cells.filter((c) => c.key.startsWith(`${col}:`)).reduce((sum, c) => sum + c.height + 2, 0),
+    );
+    for (const h of heights) expect(h).toBeCloseTo(heights[0]!, 0);
+    for (const a of cells) {
+      for (const b of cells) {
+        if (a === b) continue;
+        const apart =
+          a.x + a.width <= b.x - 2 + 0.01 ||
+          b.x + b.width <= a.x - 2 + 0.01 ||
+          a.y + a.height <= b.y - 2 + 0.01 ||
+          b.y + b.height <= a.y - 2 + 0.01;
+        expect(apart, JSON.stringify({ a, b })).toBe(true);
+      }
+    }
+    // Each share lies whole inside its own cell.
+    const labels = await page.locator(".chart__plot .chart__marimekko-label").evaluateAll((texts) =>
+      texts.map((t) => {
+        const text = t as SVGTextElement;
+        const rect = text.parentElement!.querySelector(".chart__marimekko-cell")!;
+        const n = (name: string) => Number(rect.getAttribute(name));
+        const x = Number(text.getAttribute("x"));
+        const y = Number(text.getAttribute("y"));
+        const half = text.getComputedTextLength() / 2;
+        const size = parseFloat(getComputedStyle(text).fontSize) / 2;
+        return {
+          text: text.textContent,
+          inside:
+            x - half >= n("x") &&
+            x + half <= n("x") + n("width") &&
+            y - size >= n("y") &&
+            y + size <= n("y") + n("height"),
+        };
+      }),
+    );
+    expect(labels.map((l) => l.text)).toEqual(expect.arrayContaining(["50%", "62%"]));
+    for (const l of labels) expect(l.inside, JSON.stringify(l)).toBe(true);
+    // A legend entry under the pointer sets back every other line.
+    await page.locator('.chart__legend-item[data-series="pods"]').hover();
+    const muted = await page
+      .locator(".chart__plot .chart__marimekko-segment.chart__mark--muted")
+      .evaluateAll((groups) => [
+        ...new Set(groups.map((g) => g.getAttribute("unovis-series-key"))),
+      ]);
+    expect(muted.sort()).toEqual(["key:accessories", "key:gardens", "key:lighting"]);
   },
 );

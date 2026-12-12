@@ -105,6 +105,7 @@ export { waterfallRenderer, type WaterfallChartSpec } from "./renderers/waterfal
 export { funnelRenderer, type FunnelChartSpec } from "./renderers/funnel.js";
 export { treemapRenderer, type TreemapChartSpec } from "./renderers/treemap.js";
 export { sunburstRenderer, type SunburstChartSpec } from "./renderers/sunburst.js";
+export { marimekkoRenderer, type MarimekkoChartSpec } from "./renderers/marimekko.js";
 export { type ChartModel, type ChartModelBuilder } from "./models/model.js";
 export { xyChartModel, type XYChartInput } from "./models/xy.js";
 export { donutChartModel, type DonutChartInput } from "./models/donut.js";
@@ -115,6 +116,7 @@ export { waterfallChartModel, type WaterfallChartInput } from "./models/waterfal
 export { funnelChartModel, type FunnelChartInput } from "./models/funnel.js";
 export { treemapChartModel, type TreemapChartInput } from "./models/treemap.js";
 export { sunburstChartModel, type SunburstChartInput } from "./models/sunburst.js";
+export { marimekkoChartModel, type MarimekkoChartInput } from "./models/marimekko.js";
 export { sparklineModel, type SparklineInput, type SparklineModel } from "./models/sparkline.js";
 export { serializeChartSvg, type SerializeChartSvgOptions } from "./interaction/export.js";
 export {

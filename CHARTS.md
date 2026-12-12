@@ -105,8 +105,9 @@ hexagons, violins) on `XYComponentCore`. What it showed:
     read it can't prove free of side effects, and the class with it: Angular's
     core bundle carried the treemap and the sunburst, about 4 KB gzip, until
     their class names became plain objects exported beside the classes
-    (`TREEMAP_SELECTORS`, `SUNBURST_SELECTORS`). Read them inside functions, or
-    export them apart.
+    (`TREEMAP_SELECTORS`, `SUNBURST_SELECTORS`; the marimekko's
+    `MARIMEKKO_SELECTORS` were written that way). Read them inside functions,
+    or export them apart.
 - Used, it costs about 1.8 KB gzip, measured in Angular's every-chart app,
   which also builds it for production with a quiet console.
 - Subclassing reaches Unovis internals (`_render`, `g`, `_width`, `_height`,
@@ -808,6 +809,50 @@ treemap's rows, props, colours, legend, readout, keyboard and table, and
 - **Arcs move by angle and radius.** A change of data or a hidden branch tweens
   each arc's sweep and ring, so arcs slide round the circle rather than
   morphing point by point.
+
+### Marimekko charts
+
+`MarimekkoChart` is a 100% stacked bar whose columns vary in width: a whole
+split two ways at once, such as revenue by channel and by product line within
+each. Each row of `data` is a column, named by `index`, as wide as its share
+of the whole; each of `series` is a cell in it, as tall as its share of the
+column. So a cell's area is its share of the whole. It takes a stacked bar
+chart's `data`, `index` and `series`, and its legend.
+
+- **The marks are ours: `MarimekkoSegments` (`src/custom/marimekko.ts`), an
+  `XYComponentCore`.** Unovis' `StackedBar` was not used because its bars are
+  all one width, set by the band each sits in (`barWidth` is one number for
+  the chart), so a column's width can't carry a value of its own; a
+  `GroupedBar` is the same. The renderer gives the XYContainer both domains
+  outright, 0 to 1 each way, and each cell its edges as shares
+  (`stats/marimekko.ts`), so the marks take no part in the domains.
+  - Columns sit left to right in the data's order and fill the plot edge to
+    edge; a column's cells sit bottom to top in the series' order, as a
+    stacked bar's do.
+  - A missing, negative or non-numeric value counts as 0: a share of a whole
+    has no negative part. A cell worth 0 is not drawn and is not a step, but
+    the table lists it. A column worth 0 has no width and no name on the axis.
+- **Colours follow the series**, palette slot by slot, so a series reads
+  across the columns. Cells keep 2px of surface between them, as stacked bars
+  do, with the donut's corner radius.
+- **Axes.** Each column's name sits under its middle, and a name that would
+  overlap the one beside it is left out (a narrow column's name is still in
+  the readout and the table). The share axis runs 0% to 100% by quarters, with
+  gridlines across it unless `grid` is false.
+- **Labels.** `labels` (on by default) writes each cell's share of its column
+  at its centre, only where it fits whole, in a text colour over a halo in the
+  surface colour, never in the series' colour.
+- **The pointer reads the cell at it**, and hovering doesn't dim. Its readout
+  gives the column, then the series' value, its share of the column and its
+  share of the total (`columnShareLabel`, `totalShareLabel`). A click pins it,
+  and the keyboard steps through the cells drawn in table order; a step or a
+  pin keeps the cell's colour and sets the rest back to 35%.
+- **The legend** hides a series, and the columns are laid out again from what
+  is left: widths, heights and shares all change, so the table follows the
+  legend. Under the pointer, a legend entry sets back the other series.
+- **The table** lists a row per column and series shown: the column, the
+  series (`seriesLabel`), the value (`valueLabel`), its share of the column
+  and its share of the total.
 
 ### Statistics
 

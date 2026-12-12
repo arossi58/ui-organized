@@ -11,6 +11,7 @@ import {
   DotChart,
   FunnelChart,
   LineChart,
+  MarimekkoChart,
   ScatterChart,
   Sparkline,
   SunburstChart,
@@ -173,6 +174,13 @@ createRoot(document.getElementById("root")).render(
       data={TEAMS}
       index="team"
       value="spend"
+      locale="en-US"
+    />
+    <MarimekkoChart
+      label="Costs and refunds by month"
+      data={MONTHS}
+      index="month"
+      series={SERIES.slice(1)}
       locale="en-US"
     />
     <Stat

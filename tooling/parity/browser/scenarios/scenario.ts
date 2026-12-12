@@ -249,6 +249,7 @@ export const ANGULAR_COMPONENTS = new Set([
   "FunnelChart",
   "TreemapChart",
   "SunburstChart",
+  "MarimekkoChart",
   "Sparkline",
   "Item",
   "ItemGroup",

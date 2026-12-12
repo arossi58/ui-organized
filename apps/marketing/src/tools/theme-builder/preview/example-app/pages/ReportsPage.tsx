@@ -5,6 +5,7 @@ import {
   DonutChart,
   DotChart,
   LineChart,
+  MarimekkoChart,
   SunburstChart,
   TreemapChart,
   WaterfallChart,
@@ -21,6 +22,7 @@ import {
   LINES_YEAR_ON_YEAR,
   LINE_SERIES,
   NOVEMBER_BY_PRODUCT,
+  NOVEMBER_CHANNEL_LINES,
   NOVEMBER_COSTS,
   NOVEMBER_PROFIT,
   QUARTER_CHANNELS,
@@ -231,6 +233,22 @@ export function ReportsPage() {
             parentLabel="Type"
             value="amount"
             valueLabel="Cost"
+            valueFormat={USD_COMPACT}
+            locale="en-US"
+            height={260}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.channelLines}>
+          <MarimekkoChart
+            label="November revenue by channel"
+            description="Each channel, and its product lines"
+            data={NOVEMBER_CHANNEL_LINES}
+            index="channel"
+            indexLabel="Channel"
+            series={LINE_SERIES}
+            seriesLabel="Line"
+            valueLabel="Revenue"
             valueFormat={USD_COMPACT}
             locale="en-US"
             height={260}

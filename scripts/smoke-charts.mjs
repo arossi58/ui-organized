@@ -53,7 +53,7 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
  * they are. The `all` budgets were 124, 101, 107 and 138 KB with C1's five
  * charts; a chart that grows one past its budget sets it again in its own PR
  * (ScatterChart: React 144, Svelte 120 and Vue 126 KB; DotChart: Angular
- * 160 KB).
+ * 160 KB; MarimekkoChart: Svelte 160 KB, from 139).
  */
 const FRAMEWORKS = {
   react: {
@@ -71,7 +71,7 @@ const FRAMEWORKS = {
     adapterDist: "dist/index.js",
     builds: {
       core: { script: "build", dist: "dist", budgetKb: 114 },
-      all: { script: "build:all", dist: "dist/all", budgetKb: 138 },
+      all: { script: "build:all", dist: "dist/all", budgetKb: 160 },
     },
   },
   vue: {

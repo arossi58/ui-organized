@@ -242,6 +242,34 @@
   opacity: 0.35;
 }
 
+/* ── Marimekko ─────────────────────────────────────────────────────────── */
+
+/* A cell is solid, in its series' colour; the 2px between cells is left
+   unpainted, so it reads as the surface, as the gap between stacked bars
+   does. */
+.chart__marimekko-cell {
+  stroke: none;
+}
+
+/* A cell's share of its column, in a text colour over a halo in the surface
+   colour, never in the series' own colour; as a treemap tile's value. */
+.chart__marimekko-label {
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body-default);
+  fill: var(--color-content-primary);
+  paint-order: stroke;
+  stroke: var(--chart-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* The cell a step or a pin picked out keeps its colour; the rest step back. */
+.chart__plot:has(.chart__mark--active) .chart__marimekko-segment:not(.chart__mark--active) {
+  opacity: 0.35;
+}
+
 /* ── Map ───────────────────────────────────────────────────────────────── */
 
 /* Every area starts in the no-data fill; one with a value takes its step of

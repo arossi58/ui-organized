@@ -329,3 +329,22 @@ export const MARKETS = [
   { market: "Melbourne", parent: "Australia", revenue: 60_000 },
   { market: "Singapore", parent: "Asia Pacific", revenue: 70_000 },
 ];
+
+/**
+ * A year's revenue by sales channel and product line: a marimekko's rows,
+ * one per channel, a value per line. Wholesale sells no accessories.
+ */
+export const CHANNEL_REVENUE = [
+  { channel: "Online", gardens: 420_000, pods: 260_000, lighting: 90_000, accessories: 70_000 },
+  { channel: "Retail", gardens: 310_000, pods: 80_000, lighting: 60_000, accessories: 50_000 },
+  { channel: "Resellers", gardens: 120_000, pods: 140_000, lighting: 20_000, accessories: 40_000 },
+  { channel: "Wholesale", gardens: 150_000, pods: 20_000, lighting: 30_000, accessories: 0 },
+  { channel: "Partners", gardens: 40_000, pods: 30_000, lighting: 10_000, accessories: 20_000 },
+];
+
+export const PRODUCT_LINE_SERIES = [
+  { key: "gardens", label: "Gardens" },
+  { key: "pods", label: "Seed pods" },
+  { key: "lighting", label: "Lighting" },
+  { key: "accessories", label: "Accessories" },
+];

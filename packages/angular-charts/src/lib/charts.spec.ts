@@ -21,6 +21,7 @@ import {
   UioDotChart,
   UioFunnelChart,
   UioLineChart,
+  UioMarimekkoChart,
   UioScatterChart,
   UioSparkline,
   UioSunburstChart,
@@ -60,6 +61,7 @@ const CHANNELS = [
     UioFunnelChart,
     UioTreemapChart,
     UioSunburstChart,
+    UioMarimekkoChart,
   ],
   template: `
     <figure
@@ -150,6 +152,15 @@ const CHANNELS = [
       locale="en-US"
     ></figure>
     <figure
+      uioMarimekkoChart
+      id="marimekko"
+      label="Revenue by channel"
+      [data]="channelRevenue"
+      index="channel"
+      [series]="lines"
+      locale="en-US"
+    ></figure>
+    <figure
       uioSunburstChart
       id="sunburst"
       label="Spend by team"
@@ -185,6 +196,14 @@ class Host {
     { team: "Platform", parent: "Engineering", spend: 40 },
     { team: "Product", parent: "Engineering", spend: 30 },
     { team: "Sales", spend: 30 },
+  ];
+  channelRevenue = [
+    { channel: "Online", gardens: 60, pods: 40 },
+    { channel: "Retail", gardens: 50, pods: 0 },
+  ];
+  lines = [
+    { key: "gardens", label: "Gardens" },
+    { key: "pods", label: "Seed pods" },
   ];
   hidden = signal<readonly string[] | undefined>(undefined);
   view = signal<"chart" | "table" | undefined>(undefined);
@@ -263,6 +282,17 @@ describe("angular charts", () => {
       ["Product", "Engineering", "30", "42.9%", "30%"],
       ["Sales", "–", "30", "–", "30%"],
     ]);
+    expect(root.querySelectorAll("#marimekko .chart__marimekko-cell")).toHaveLength(3);
+    expect(
+      [...root.querySelectorAll("#marimekko .chart__table tbody tr")].map((tr) =>
+        [...tr.children].map((c) => c.textContent),
+      ),
+    ).toEqual([
+      ["Online", "Gardens", "60", "60%", "40%"],
+      ["Online", "Seed pods", "40", "40%", "26.7%"],
+      ["Retail", "Gardens", "50", "100%", "33.3%"],
+      ["Retail", "Seed pods", "0", "0%", "0%"],
+    ]);
     expect(root.querySelectorAll("#sunburst .chart__sunburst-arc")).toHaveLength(4);
     expect(
       [...root.querySelectorAll("#sunburst .chart__legend-item")].map((b) => b.textContent?.trim()),
@@ -320,6 +350,22 @@ describe("angular charts", () => {
         (tr) => tr.lastElementChild!.textContent,
       ),
     ).toEqual(["100%", "57.1%", "42.9%"]);
+  });
+  it("hide a marimekko's series from its legend, and lay the columns out again", async () => {
+    const fixture = await render();
+    const marimekko = (fixture.nativeElement as HTMLElement).querySelector("#marimekko")!;
+    marimekko
+      .querySelector<HTMLButtonElement>('.chart__legend-item[data-series="gardens"]')!
+      .click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(marimekko.querySelectorAll(".chart__marimekko-cell")).toHaveLength(1);
+    expect(
+      [...marimekko.querySelectorAll(".chart__table tbody tr")].map(
+        (tr) => tr.lastElementChild!.textContent,
+      ),
+    ).toEqual(["100%", "0%"]);
   });
 
   it("toggle the table through [(view)]", async () => {
