@@ -1349,104 +1349,6 @@
           "$value": "#010500"
         }
       },
-      "lime": {
-        "100": {
-          "$type": "color",
-          "$value": "#fdfee8"
-        },
-        "200": {
-          "$type": "color",
-          "$value": "#f9fbdc"
-        },
-        "300": {
-          "$type": "color",
-          "$value": "#f6f8d0"
-        },
-        "400": {
-          "$type": "color",
-          "$value": "#f3f5c3"
-        },
-        "500": {
-          "$type": "color",
-          "$value": "#f0f2b7"
-        },
-        "600": {
-          "$type": "color",
-          "$value": "#edefaa"
-        },
-        "700": {
-          "$type": "color",
-          "$value": "#eaec9d"
-        },
-        "800": {
-          "$type": "color",
-          "$value": "#e7e990"
-        },
-        "900": {
-          "$type": "color",
-          "$value": "#e4e681"
-        },
-        "1000": {
-          "$type": "color",
-          "$value": "#e1e372"
-        },
-        "1100": {
-          "$type": "color",
-          "$value": "#dee062"
-        },
-        "1200": {
-          "$type": "color",
-          "$value": "#dcdc4f"
-        },
-        "1300": {
-          "$type": "color",
-          "$value": "#c8c801"
-        },
-        "1400": {
-          "$type": "color",
-          "$value": "#b3b300"
-        },
-        "1500": {
-          "$type": "color",
-          "$value": "#9e9e00"
-        },
-        "1600": {
-          "$type": "color",
-          "$value": "#8a8a00"
-        },
-        "1700": {
-          "$type": "color",
-          "$value": "#777600"
-        },
-        "1800": {
-          "$type": "color",
-          "$value": "#636300"
-        },
-        "1900": {
-          "$type": "color",
-          "$value": "#515100"
-        },
-        "2000": {
-          "$type": "color",
-          "$value": "#3f3f00"
-        },
-        "2100": {
-          "$type": "color",
-          "$value": "#2e2e00"
-        },
-        "2200": {
-          "$type": "color",
-          "$value": "#1e1e00"
-        },
-        "2300": {
-          "$type": "color",
-          "$value": "#0f0f00"
-        },
-        "2400": {
-          "$type": "color",
-          "$value": "#040400"
-        }
-      },
       "malachite": {
         "100": {
           "$type": "color",
@@ -1641,6 +1543,104 @@
         "2400": {
           "$type": "color",
           "$value": "#080200"
+        }
+      },
+      "midas": {
+        "100": {
+          "$type": "color",
+          "$value": "#fffcef"
+        },
+        "200": {
+          "$type": "color",
+          "$value": "#fef7d8"
+        },
+        "300": {
+          "$type": "color",
+          "$value": "#fbf2c7"
+        },
+        "400": {
+          "$type": "color",
+          "$value": "#f9ecb5"
+        },
+        "500": {
+          "$type": "color",
+          "$value": "#f6e7a3"
+        },
+        "600": {
+          "$type": "color",
+          "$value": "#f4e18f"
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#f1db7b"
+        },
+        "800": {
+          "$type": "color",
+          "$value": "#efd565"
+        },
+        "900": {
+          "$type": "color",
+          "$value": "#ecd04b"
+        },
+        "1000": {
+          "$type": "color",
+          "$value": "#e8ca39"
+        },
+        "1100": {
+          "$type": "color",
+          "$value": "#e2c431"
+        },
+        "1200": {
+          "$type": "color",
+          "$value": "#ddbf28"
+        },
+        "1300": {
+          "$type": "color",
+          "$value": "#c9ac00"
+        },
+        "1400": {
+          "$type": "color",
+          "$value": "#b49a00"
+        },
+        "1500": {
+          "$type": "color",
+          "$value": "#a08800"
+        },
+        "1600": {
+          "$type": "color",
+          "$value": "#8c7700"
+        },
+        "1700": {
+          "$type": "color",
+          "$value": "#786600"
+        },
+        "1800": {
+          "$type": "color",
+          "$value": "#655600"
+        },
+        "1900": {
+          "$type": "color",
+          "$value": "#534600"
+        },
+        "2000": {
+          "$type": "color",
+          "$value": "#413600"
+        },
+        "2100": {
+          "$type": "color",
+          "$value": "#302800"
+        },
+        "2200": {
+          "$type": "color",
+          "$value": "#201a00"
+        },
+        "2300": {
+          "$type": "color",
+          "$value": "#110d00"
+        },
+        "2400": {
+          "$type": "color",
+          "$value": "#050300"
         }
       },
       "neutral": {
@@ -2252,59 +2252,59 @@
       "chart": {
         "1": {
           "$type": "color",
-          "$value": "{primitive.color.aqua.1200}"
+          "$value": "{primitive.color.brand.1400}"
         },
         "2": {
           "$type": "color",
-          "$value": "{primitive.color.meteor.1300}"
+          "$value": "{primitive.color.aqua.1200}"
         },
         "3": {
           "$type": "color",
-          "$value": "{primitive.color.passion.1100}"
+          "$value": "{primitive.color.passion.700}"
         },
         "4": {
           "$type": "color",
-          "$value": "{primitive.color.scooter.1100}"
+          "$value": "{primitive.color.lapis.1100}"
         },
         "5": {
           "$type": "color",
-          "$value": "{primitive.color.emerald.1700}"
+          "$value": "{primitive.color.scooter.1100}"
         },
         "6": {
           "$type": "color",
-          "$value": "{primitive.color.lime.1400}"
+          "$value": "{primitive.color.purple.900}"
         },
         "7": {
           "$type": "color",
-          "$value": "{primitive.color.cinnabar.1400}"
+          "$value": "{primitive.color.eggplant.1400}"
         },
         "8": {
           "$type": "color",
-          "$value": "{primitive.color.malachite.1400}"
+          "$value": "{primitive.color.violet.1100}"
         },
         "9": {
           "$type": "color",
-          "$value": "{primitive.color.violet.1100}"
+          "$value": "{primitive.color.meteor.1700}"
         },
         "10": {
           "$type": "color",
-          "$value": "{primitive.color.eggplant.1400}"
+          "$value": "{primitive.color.malachite.1300}"
         },
         "11": {
           "$type": "color",
-          "$value": "{primitive.color.lapis.1100}"
+          "$value": "{primitive.color.emerald.1700}"
         },
         "12": {
           "$type": "color",
-          "$value": "{primitive.color.waterloo.1500}"
+          "$value": "{primitive.color.dove.1000}"
         },
         "13": {
           "$type": "color",
-          "$value": "{primitive.color.dove.1000}"
+          "$value": "{primitive.color.waterloo.1500}"
         },
         "14": {
           "$type": "color",
-          "$value": "{primitive.color.purple.900}"
+          "$value": "{primitive.color.midas.1300}"
         },
         "other": {
           "$type": "color",
@@ -2313,6 +2313,22 @@
         "brand": {
           "$type": "color",
           "$value": "{primitive.color.brand.1400}"
+        },
+        "brand-1": {
+          "$type": "color",
+          "$value": "{primitive.color.brand.1400}"
+        },
+        "brand-2": {
+          "$type": "color",
+          "$value": "{primitive.color.brand.500}"
+        },
+        "brand-3": {
+          "$type": "color",
+          "$value": "{primitive.color.brand.1800}"
+        },
+        "brand-4": {
+          "$type": "color",
+          "$value": "{primitive.color.brand.900}"
         },
         "grid": {
           "$type": "color",
@@ -2349,6 +2365,34 @@
         "seq-7": {
           "$type": "color",
           "$value": "{primitive.color.aqua.1900}"
+        },
+        "brand-seq-1": {
+          "$type": "color",
+          "$value": "{primitive.color.brand.300}"
+        },
+        "brand-seq-2": {
+          "$type": "color",
+          "$value": "{primitive.color.brand.600}"
+        },
+        "brand-seq-3": {
+          "$type": "color",
+          "$value": "{primitive.color.brand.900}"
+        },
+        "brand-seq-4": {
+          "$type": "color",
+          "$value": "{primitive.color.brand.1200}"
+        },
+        "brand-seq-5": {
+          "$type": "color",
+          "$value": "{primitive.color.brand.1400}"
+        },
+        "brand-seq-6": {
+          "$type": "color",
+          "$value": "{primitive.color.brand.1600}"
+        },
+        "brand-seq-7": {
+          "$type": "color",
+          "$value": "{primitive.color.brand.1800}"
         },
         "div-1": {
           "$type": "color",
@@ -2698,59 +2742,59 @@
       "chart": {
         "1": {
           "$type": "color",
-          "$value": "{primitive.color.aqua.1300}"
+          "$value": "{primitive.color.brand.1300}"
         },
         "2": {
           "$type": "color",
-          "$value": "{primitive.color.meteor.1400}"
+          "$value": "{primitive.color.aqua.1300}"
         },
         "3": {
           "$type": "color",
-          "$value": "{primitive.color.passion.1000}"
+          "$value": "{primitive.color.passion.900}"
         },
         "4": {
           "$type": "color",
-          "$value": "{primitive.color.scooter.1300}"
+          "$value": "{primitive.color.lapis.1100}"
         },
         "5": {
           "$type": "color",
-          "$value": "{primitive.color.emerald.1700}"
+          "$value": "{primitive.color.scooter.1300}"
         },
         "6": {
           "$type": "color",
-          "$value": "{primitive.color.lime.1500}"
+          "$value": "{primitive.color.purple.900}"
         },
         "7": {
           "$type": "color",
-          "$value": "{primitive.color.cinnabar.1400}"
+          "$value": "{primitive.color.eggplant.1400}"
         },
         "8": {
           "$type": "color",
-          "$value": "{primitive.color.malachite.1500}"
+          "$value": "{primitive.color.violet.1100}"
         },
         "9": {
           "$type": "color",
-          "$value": "{primitive.color.violet.1100}"
+          "$value": "{primitive.color.meteor.1600}"
         },
         "10": {
           "$type": "color",
-          "$value": "{primitive.color.eggplant.1400}"
+          "$value": "{primitive.color.malachite.1400}"
         },
         "11": {
           "$type": "color",
-          "$value": "{primitive.color.lapis.1100}"
+          "$value": "{primitive.color.emerald.1700}"
         },
         "12": {
           "$type": "color",
-          "$value": "{primitive.color.waterloo.1400}"
+          "$value": "{primitive.color.dove.1000}"
         },
         "13": {
           "$type": "color",
-          "$value": "{primitive.color.dove.1000}"
+          "$value": "{primitive.color.waterloo.1400}"
         },
         "14": {
           "$type": "color",
-          "$value": "{primitive.color.purple.900}"
+          "$value": "{primitive.color.midas.1400}"
         },
         "other": {
           "$type": "color",
@@ -2758,7 +2802,23 @@
         },
         "brand": {
           "$type": "color",
-          "$value": "{primitive.color.brand.1400}"
+          "$value": "{primitive.color.brand.1300}"
+        },
+        "brand-1": {
+          "$type": "color",
+          "$value": "{primitive.color.brand.1300}"
+        },
+        "brand-2": {
+          "$type": "color",
+          "$value": "{primitive.color.brand.400}"
+        },
+        "brand-3": {
+          "$type": "color",
+          "$value": "{primitive.color.brand.1700}"
+        },
+        "brand-4": {
+          "$type": "color",
+          "$value": "{primitive.color.brand.800}"
         },
         "grid": {
           "$type": "color",
@@ -2795,6 +2855,34 @@
         "seq-7": {
           "$type": "color",
           "$value": "{primitive.color.aqua.700}"
+        },
+        "brand-seq-1": {
+          "$type": "color",
+          "$value": "{primitive.color.brand.2100}"
+        },
+        "brand-seq-2": {
+          "$type": "color",
+          "$value": "{primitive.color.brand.1900}"
+        },
+        "brand-seq-3": {
+          "$type": "color",
+          "$value": "{primitive.color.brand.1700}"
+        },
+        "brand-seq-4": {
+          "$type": "color",
+          "$value": "{primitive.color.brand.1500}"
+        },
+        "brand-seq-5": {
+          "$type": "color",
+          "$value": "{primitive.color.brand.1300}"
+        },
+        "brand-seq-6": {
+          "$type": "color",
+          "$value": "{primitive.color.brand.1000}"
+        },
+        "brand-seq-7": {
+          "$type": "color",
+          "$value": "{primitive.color.brand.700}"
         },
         "div-1": {
           "$type": "color",

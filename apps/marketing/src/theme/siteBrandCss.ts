@@ -10,7 +10,7 @@
  */
 
 import { modeOverrideSelector, type ColorMode } from "@ui-organized/tokens";
-import { getCoreFamily, resolveSemanticColors } from "@ui-organized/utils";
+import { CHART_BRAND_TOKENS, getCoreFamily, resolveSemanticColors } from "@ui-organized/utils";
 import { getBrandOption } from "./brandOptions";
 
 /** The neutral family that drives surfaces, borders, and text. */
@@ -18,7 +18,8 @@ export const NEUTRAL_FAMILY = "grey";
 
 /**
  * The only semantic tokens the brand hue drives (per `semanticColorMap`): the
- * primary and tertiary interactive roles. Everything else is neutral/status and
+ * primary and tertiary interactive roles, and the chart colours (slot 1 is the
+ * brand and the rest are chosen for it). Everything else is neutral/status and
  * is left to the shipped `[data-theme]` cascade so its alpha is preserved.
  */
 export const BRAND_TOKEN_KEYS = [
@@ -33,6 +34,7 @@ export const BRAND_TOKEN_KEYS = [
   // Derived from the primary fill: near-black on light brands, so it must follow the brand.
   "--color-interactive-contents",
   "--brand",
+  ...CHART_BRAND_TOKENS,
 ] as const;
 
 const MODES: readonly ColorMode[] = ["light", "dark"];

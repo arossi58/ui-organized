@@ -68,6 +68,8 @@ export {
 
 export { CONTRAST_PAIRS, SURFACE_BEDS, type ContrastPair } from "./semanticContrastPairs.js";
 
+export { CHART_BRAND_TOKENS } from "./chartPalette.js";
+
 export {
   calculateTypeScale,
   getCanonicalTypeScale,

@@ -18,7 +18,7 @@
  */
 
 import { create } from "storybook/theming/create";
-import { getCoreFamily, resolveSemanticColors } from "@ui-organized/utils";
+import { CHART_BRAND_TOKENS, getCoreFamily, resolveSemanticColors } from "@ui-organized/utils";
 
 /** Matches the marketing site's ThemeProvider storage key/shape. */
 const STORAGE_KEY = "ui-org-site-theme";
@@ -53,6 +53,8 @@ export const BRAND_TOKEN_KEYS = [
   // Derived from the primary fill: near-black on light brands, so it must follow the brand.
   "--color-interactive-contents",
   "--brand",
+  // Charts: slot 1 is the brand and the rest of the palette is chosen for it.
+  ...CHART_BRAND_TOKENS,
 ] as const;
 
 /** Read the site's stored brand + mode, falling back to system scheme. */
