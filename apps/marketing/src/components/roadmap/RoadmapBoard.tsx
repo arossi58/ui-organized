@@ -9,9 +9,9 @@ import "./roadmap-board.css";
 /**
  * The kanban board (SITE.md §7.4). Renders from the load state machine:
  * skeleton while fetching, the three columns when ready, a friendly panel on
- * error or empty — never a blank region. The columns sit on a single
- * design-system `surface-secondary` panel, divided by hairline rules — the
- * Branding mockup's board.
+ * error or empty — never a blank region. The columns sit straight on the
+ * section, divided by hairline rules, and the cards carry the surface
+ * (`surface-primary`).
  *
  * On desktop all three columns show side by side. On mobile the board turns
  * into a single-column view with a segmented control (Backlog / In progress /

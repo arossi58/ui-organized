@@ -1,7 +1,7 @@
 /**
  * Roadmap card — the library `Card` recolored to the design system's own
- * tokens (the mockup's status-card): `interactive-secondary` fill,
- * `border-secondary` hairline, system radius. A soft lift, the secondary hover
+ * tokens (the mockup's status-card): `surface-primary` fill, `border-secondary`
+ * hairline, system radius. A soft lift, the secondary overlay laid over the
  * fill and a brand-orange edge on hover mark the whole card as a link to the
  * issue. Spacing/radius from system tokens.
  */
@@ -20,7 +20,7 @@
 }
 
 .roadmap-card {
-  background: var(--color-interactive-secondary-default);
+  background-color: var(--color-surface-primary);
   border: 1px solid var(--color-border-secondary);
   border-radius: var(--border-radius-06);
   transition:
@@ -30,9 +30,13 @@
     background-color 0.16s ease;
 }
 
-/* Outside the motion query: a color change, not movement. */
+/* Outside the motion query: a color change, not movement. The secondary
+   token is an overlay, so it's laid over the surface rather than replacing it. */
 .roadmap-card__link:hover .roadmap-card {
-  background: var(--color-interactive-secondary-hover);
+  background-image: linear-gradient(
+    var(--color-interactive-secondary-default),
+    var(--color-interactive-secondary-default)
+  );
 }
 
 @media (prefers-reduced-motion: no-preference) {
