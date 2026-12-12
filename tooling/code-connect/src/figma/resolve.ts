@@ -295,6 +295,23 @@ function visiblePaint(paints: FigmaPaint[] | undefined): FigmaPaint | undefined 
   return paints?.find((paint) => paint.visible !== false);
 }
 
+/**
+ * The instances a component exposes, as Figma's panel shows them: those marked exposed
+ * that aren't inside another instance of their own (whose internals are its business).
+ */
+export function exposedInstances(node: FigmaNode): FigmaNode[] {
+  const found: FigmaNode[] = [];
+  const walk = (child: FigmaNode): void => {
+    if (child.type === "INSTANCE") {
+      if (child.isExposedInstance) found.push(child);
+      return;
+    }
+    child.children?.forEach(walk);
+  };
+  node.children?.forEach(walk);
+  return found;
+}
+
 export function resolveFrame(doc: FigmaDocument, ctx: ResolveContext): Skeleton {
   const imports = new Set<string>();
   const unmapped = new Set<string>();
@@ -451,7 +468,17 @@ export function resolveFrame(doc: FigmaDocument, ctx: ResolveContext): Skeleton 
     }
     if (target) recordTarget(target);
     else imports.add(entry.codeName);
-    const fields = Object.entries(node.componentProperties ?? {});
+    // An exposed instance's properties sit on this instance's own panel in Figma (a chart's
+    // caption: `label`, `description`, `description-text`), so they resolve as its own.
+    // Where both have one by the same name, this instance's wins.
+    const own = Object.entries(node.componentProperties ?? {});
+    const ownNames = new Set(own.map(([raw]) => propertyName(raw)));
+    const fields = [
+      ...exposedInstances(node)
+        .flatMap((child) => Object.entries(child.componentProperties ?? {}))
+        .filter(([raw]) => !ownNames.has(propertyName(raw))),
+      ...own,
+    ];
     const properties = Object.fromEntries(fields.map(([name, property]) => [name, property.value]));
     const types = Object.fromEntries(fields.map(([name, property]) => [name, property.type]));
     // A swapped-in icon is one variant of a set (`size=16`); the set's name is the icon's.

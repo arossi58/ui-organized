@@ -54,7 +54,11 @@ export interface FigmaOverrides {
 /** Axes §7.1 folds across every component, handled by the resolver. */
 const FOLDED_PROPERTIES = new Set(["state", "icon-leading", "icon-trailing"]);
 
-/** Published-or-not component sets and standalone components, in document order. */
+/**
+ * Published-or-not component sets and standalone components, in document order.
+ * REST gives a set only its own property definitions, so an exposed instance's
+ * properties (a chart's caption) are missing here; the plugin export folds them in.
+ */
 export function libraryComponents(document: FigmaNode, keyOf: (node: FigmaNode) => string | undefined): FigmaLibraryComponent[] {
   const found: FigmaLibraryComponent[] = [];
   const walk = (node: FigmaNode): void => {

@@ -504,6 +504,8 @@ const PROPS = [
 ];
 for (const [prop, type, def, nodes] of PROPS) {
   if (!toBind[nodes].length || (type === "TEXT" && !def)) continue;
+  // A chart whose code always draws its gridlines gets no switch for them.
+  if (prop === "grid" && DATA.gridToggle === false) continue;
   const key = node.addComponentProperty(prop, type, def);
   const field = type === "TEXT" ? "characters" : "visible";
   for (const n of toBind[nodes])

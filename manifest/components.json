@@ -1535,7 +1535,7 @@
       }
     },
     {
-      "figmaComponentKey": "472a1453154a30da26089e48e5d79a86caad540d",
+      "figmaComponentKey": "34c4d9dd74ef964aa2932e960b116b31302c23a0",
       "figmaComponentName": "AreaChart",
       "codeName": "AreaChart",
       "codePath": "packages/react-charts/src/components/AreaChart/AreaChart.types.ts",
@@ -1644,7 +1644,8 @@
           "name": "layout",
           "type": "ChartAreaLayout",
           "required": false,
-          "description": "How series share the plot: `overlap` (the default) a light wash under each line, from zero; `stacked` solid bands, one on another, for parts of a total; `expanded` stacked to 100%, for shares; `stream` stacked around a moving centre line, for how a mix changes, with no value axis."
+          "description": "How series share the plot: `overlap` (the default) a light wash under each line, from zero; `stacked` solid bands, one on another, for parts of a total; `expanded` stacked to 100%, for shares; `stream` stacked around a moving centre line, for how a mix changes, with no value axis.",
+          "figmaVariantMapping": "layout"
         },
         {
           "name": "legend",
@@ -1710,7 +1711,8 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "tooltip",
@@ -1744,7 +1746,7 @@
       "status": "active"
     },
     {
-      "figmaComponentKey": "e412626b240ddb9fc67315e74b6a251e428bca55",
+      "figmaComponentKey": "84ca2d686ad29cf89079051a5dab5c8093362b69",
       "figmaComponentName": "BarChart",
       "codeName": "BarChart",
       "codePath": "packages/react-charts/src/components/BarChart/BarChart.types.ts",
@@ -1920,7 +1922,8 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "tooltip",
@@ -1939,7 +1942,8 @@
           "name": "valueLabels",
           "type": "boolean",
           "required": false,
-          "description": "Name each bar's value at its end; stacked, each stack's total."
+          "description": "Name each bar's value at its end; stacked, each stack's total.",
+          "figmaVariantMapping": "valueLabels"
         },
         {
           "name": "view",
@@ -1960,7 +1964,7 @@
       "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "eda32af1b15e47350eaaf7ea293f56cea9495d3b",
       "figmaComponentName": "CandlestickChart",
       "codeName": "CandlestickChart",
       "codePath": "packages/react-charts/src/components/CandlestickChart/CandlestickChart.types.ts",
@@ -1971,7 +1975,8 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "close",
@@ -2005,7 +2010,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "downLabel",
@@ -2023,7 +2029,8 @@
           "name": "grid",
           "type": "boolean",
           "required": false,
-          "description": "Gridlines across the value axis."
+          "description": "Gridlines across the value axis.",
+          "figmaVariantMapping": "grid"
         },
         {
           "name": "height",
@@ -2083,13 +2090,15 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "legend",
           "type": "boolean | \"auto\"",
           "required": false,
-          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "figmaVariantMapping": "legend"
         },
         {
           "name": "legendLabel",
@@ -2153,7 +2162,8 @@
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -2165,13 +2175,15 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "upLabel",
@@ -2201,10 +2213,10 @@
       "usageSnippet": "<CandlestickChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} />",
       "propSignatureHash": "sha256:341f865bce4b9316",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "91c91edb02b0271b1584289e85831ed0dabff172",
       "figmaComponentName": "ComposedChart",
       "codeName": "ComposedChart",
       "codePath": "packages/react-charts/src/components/ComposedChart/ComposedChart.types.ts",
@@ -2215,7 +2227,8 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "curve",
@@ -2242,7 +2255,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -2254,7 +2268,8 @@
           "name": "grid",
           "type": "boolean",
           "required": false,
-          "description": "Gridlines across the value axis."
+          "description": "Gridlines across the value axis.",
+          "figmaVariantMapping": "grid"
         },
         {
           "name": "height",
@@ -2302,13 +2317,15 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "legend",
           "type": "boolean | \"auto\"",
           "required": false,
-          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "figmaVariantMapping": "legend"
         },
         {
           "name": "legendLabel",
@@ -2366,7 +2383,8 @@
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -2378,13 +2396,15 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "valueFormat",
@@ -2408,10 +2428,10 @@
       "usageSnippet": "<ComposedChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartComposedSeries[] */} />",
       "propSignatureHash": "sha256:aaca33fe3fe51476",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "6fb4c029c661d8de19c0e2819b8c4c2bdf92a245",
       "figmaComponentName": "DistributionChart",
       "codeName": "DistributionChart",
       "codePath": "packages/react-charts/src/components/DistributionChart/DistributionChart.types.ts",
@@ -2422,7 +2442,8 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "data",
@@ -2439,7 +2460,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -2487,7 +2509,8 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "legend",
@@ -2529,7 +2552,8 @@
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -2541,13 +2565,15 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "value",
@@ -2571,7 +2597,8 @@
           "name": "variant",
           "type": "ChartDistributionVariant",
           "required": false,
-          "description": "How each group is drawn."
+          "description": "How each group is drawn.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "view",
@@ -2583,10 +2610,10 @@
       "usageSnippet": "<DistributionChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:8ce5d72e521f31bb",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "f0ae1d23f3fc8a60c1e41b34588627a7233845dd",
+      "figmaComponentKey": "d3db81a7591188b73b89d44443a71cc2931107dc",
       "figmaComponentName": "DonutChart",
       "codeName": "DonutChart",
       "codePath": "packages/react-charts/src/components/DonutChart/DonutChart.types.ts",
@@ -2597,7 +2624,8 @@
           "name": "angle",
           "type": "ChartDonutAngle",
           "required": false,
-          "description": "`full` (the default) is a circle; `half` the top half, flat side down, which fits a wide, short space."
+          "description": "`full` (the default) is a circle; `half` the top half, flat side down, which fits a wide, short space.",
+          "figmaVariantMapping": "angle"
         },
         {
           "name": "captionVisible",
@@ -2736,7 +2764,8 @@
           "name": "shape",
           "type": "ChartDonutShape",
           "required": false,
-          "description": "`donut` (the default) is a ring, its hole free for the total; `pie` is wedges with no hole, and no centre text."
+          "description": "`donut` (the default) is a ring, its hole free for the total; `pie` is wedges with no hole, and no centre text.",
+          "figmaVariantMapping": "shape"
         },
         {
           "name": "tableToggle",
@@ -2755,7 +2784,8 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "tooltip",
@@ -2795,7 +2825,7 @@
       "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "05b5afa5e44273e63c38b63e77f2989ef2296cef",
       "figmaComponentName": "DotChart",
       "codeName": "DotChart",
       "codePath": "packages/react-charts/src/components/DotChart/DotChart.types.ts",
@@ -2806,7 +2836,8 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "data",
@@ -2827,7 +2858,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -2839,7 +2871,8 @@
           "name": "grid",
           "type": "boolean",
           "required": false,
-          "description": "Gridlines across the value axis."
+          "description": "Gridlines across the value axis.",
+          "figmaVariantMapping": "grid"
         },
         {
           "name": "height",
@@ -2887,13 +2920,15 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "legend",
           "type": "boolean | \"auto\"",
           "required": false,
-          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "figmaVariantMapping": "legend"
         },
         {
           "name": "legendLabel",
@@ -2945,7 +2980,8 @@
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -2957,13 +2993,15 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "valueFormat",
@@ -2975,7 +3013,8 @@
           "name": "variant",
           "type": "ChartDotVariant",
           "required": false,
-          "description": "How each value is marked: `dot` (the default) a dot alone, for values read by position, where the axis need not start at zero; `lollipop` a dot on a stem from zero, a lighter bar chart for many rows; `dumbbell` each row's dots joined by a bar, for the gap between two values, such as before and after."
+          "description": "How each value is marked: `dot` (the default) a dot alone, for values read by position, where the axis need not start at zero; `lollipop` a dot on a stem from zero, a lighter bar chart for many rows; `dumbbell` each row's dots joined by a bar, for the gap between two values, such as before and after.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "view",
@@ -2993,10 +3032,10 @@
       "usageSnippet": "<DotChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
       "propSignatureHash": "sha256:34113336bd2637e1",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "f85f6506f7266c1af4dec05d63a344846709f048",
       "figmaComponentName": "FunnelChart",
       "codeName": "FunnelChart",
       "codePath": "packages/react-charts/src/components/FunnelChart/FunnelChart.types.ts",
@@ -3007,7 +3046,8 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "conversionLabel",
@@ -3036,7 +3076,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -3084,7 +3125,8 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "legend",
@@ -3119,7 +3161,8 @@
           "name": "orientation",
           "type": "ChartOrientation",
           "required": false,
-          "description": "`horizontal` (the default) lists the stages down the plot, each bar centred, so the whole narrows like a funnel; `vertical` runs them across."
+          "description": "`horizontal` (the default) lists the stages down the plot, each bar centred, so the whole narrows like a funnel; `vertical` runs them across.",
+          "figmaVariantMapping": "orientation"
         },
         {
           "name": "overallLabel",
@@ -3131,7 +3174,8 @@
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -3143,13 +3187,15 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "value",
@@ -3185,10 +3231,10 @@
       "usageSnippet": "<FunnelChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:f9a70cc3a2fac7c2",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "6e59cacd7f72bd37a21a4bad442cdb1fd82dfe57",
       "figmaComponentName": "GanttChart",
       "codeName": "GanttChart",
       "codePath": "packages/react-charts/src/components/GanttChart/GanttChart.types.ts",
@@ -3199,7 +3245,8 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "data",
@@ -3227,7 +3274,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "durationLabel",
@@ -3255,13 +3303,15 @@
           "name": "grid",
           "type": "boolean",
           "required": false,
-          "description": "Gridlines at the time axis' ticks."
+          "description": "Gridlines at the time axis' ticks.",
+          "figmaVariantMapping": "grid"
         },
         {
           "name": "group",
           "type": "string",
           "required": false,
-          "description": "The field grouping the tasks: each group takes a colour and a legend entry, in the order they first appear."
+          "description": "The field grouping the tasks: each group takes a colour and a legend entry, in the order they first appear.",
+          "figmaVariantMapping": "group"
         },
         {
           "name": "groupLabel",
@@ -3309,13 +3359,15 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "legend",
           "type": "boolean | \"auto\"",
           "required": false,
-          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "figmaVariantMapping": "legend"
         },
         {
           "name": "legendLabel",
@@ -3366,7 +3418,8 @@
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -3378,13 +3431,15 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "valueFormat",
@@ -3402,10 +3457,10 @@
       "usageSnippet": "<GanttChart data={/* readonly ChartDatum[] */} end={/* string */} index={/* string */} label={/* string */} start={/* string */} />",
       "propSignatureHash": "sha256:45a7765d1c8afc9b",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "ff5754929890f9adacdad380c3b93b97123d4f49",
       "figmaComponentName": "GaugeChart",
       "codeName": "GaugeChart",
       "codePath": "packages/react-charts/src/components/GaugeChart/GaugeChart.types.ts",
@@ -3416,7 +3471,8 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "centerLabel",
@@ -3449,7 +3505,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -3497,13 +3554,15 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "legend",
           "type": "boolean | \"auto\"",
           "required": false,
-          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "figmaVariantMapping": "legend"
         },
         {
           "name": "legendLabel",
@@ -3549,7 +3608,8 @@
           "name": "shape",
           "type": "ChartGaugeShape",
           "required": false,
-          "description": "`arc` (the default): three quarters of a turn, open at the foot, as a dial reads one value."
+          "description": "`arc` (the default): three quarters of a turn, open at the foot, as a dial reads one value.",
+          "figmaVariantMapping": "shape"
         },
         {
           "name": "shareLabel",
@@ -3561,7 +3621,8 @@
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -3573,13 +3634,15 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "value",
@@ -3609,10 +3672,10 @@
       "usageSnippet": "<GaugeChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:6693f5655748a4d8",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "465b0b8c5df25e04943a0418f97d5c7aa0cdd6fb",
       "figmaComponentName": "HeatmapChart",
       "codeName": "HeatmapChart",
       "codePath": "packages/react-charts/src/components/HeatmapChart/HeatmapChart.types.ts",
@@ -3623,13 +3686,15 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "colorScale",
           "type": "ChartScaleKind",
           "required": false,
-          "description": "`sequential` (the default) shades amounts in 7 steps from the least to the most; `diverging` shades signed values in 9 steps either side of 0."
+          "description": "`sequential` (the default) shades amounts in 7 steps from the least to the most; `diverging` shades signed values in 9 steps either side of 0.",
+          "figmaVariantMapping": "colorScale"
         },
         {
           "name": "data",
@@ -3646,7 +3711,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -3676,13 +3742,15 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "legend",
           "type": "boolean | \"auto\"",
           "required": false,
-          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "figmaVariantMapping": "legend"
         },
         {
           "name": "legendLabel",
@@ -3711,7 +3779,8 @@
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -3723,13 +3792,15 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "value",
@@ -3795,10 +3866,10 @@
       "usageSnippet": "<HeatmapChart data={/* readonly ChartDatum[] */} label={/* string */} value={/* string */} x={/* string */} y={/* string */} />",
       "propSignatureHash": "sha256:b48476bb86aaf33a",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "a9ec53015912144d398695b11edd67d986c30747",
       "figmaComponentName": "HistogramChart",
       "codeName": "HistogramChart",
       "codePath": "packages/react-charts/src/components/HistogramChart/HistogramChart.types.ts",
@@ -3821,7 +3892,8 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "data",
@@ -3843,7 +3915,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -3855,7 +3928,8 @@
           "name": "grid",
           "type": "boolean",
           "required": false,
-          "description": "Gridlines across the measure's axis."
+          "description": "Gridlines across the measure's axis.",
+          "figmaVariantMapping": "grid"
         },
         {
           "name": "group",
@@ -3891,13 +3965,15 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "legend",
           "type": "boolean | \"auto\"",
           "required": false,
-          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "figmaVariantMapping": "legend"
         },
         {
           "name": "legendLabel",
@@ -3937,7 +4013,8 @@
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -3949,13 +4026,15 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "value",
@@ -3979,7 +4058,8 @@
           "name": "variant",
           "type": "ChartHistogramVariant",
           "required": false,
-          "description": "How the values are spread."
+          "description": "How the values are spread.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "view",
@@ -3991,10 +4071,10 @@
       "usageSnippet": "<HistogramChart data={/* readonly ChartDatum[] */} label={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:71b0e26cb4e65027",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "5106e53a14d651f6830970c81a62fd54bbfc8976",
+      "figmaComponentKey": "583e4c51ce21e98c70d181f105fcbdd468e4eaf0",
       "figmaComponentName": "LineChart",
       "codeName": "LineChart",
       "codePath": "packages/react-charts/src/components/LineChart/LineChart.types.ts",
@@ -4181,7 +4261,8 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "tooltip",
@@ -4227,7 +4308,7 @@
       "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "49df6558d214df1b74727c090790d67289d2ff97",
       "figmaComponentName": "MapChart",
       "codeName": "MapChart",
       "codePath": "packages/react-charts/src/components/MapChart/MapChart.types.ts",
@@ -4238,7 +4319,8 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "center",
@@ -4261,7 +4343,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "direction",
@@ -4297,7 +4380,8 @@
           "name": "graticule",
           "type": "boolean",
           "required": false,
-          "description": "Lines of latitude and longitude every 10°, on a whole-world projection."
+          "description": "Lines of latitude and longitude every 10°, on a whole-world projection.",
+          "figmaVariantMapping": "grid"
         },
         {
           "name": "height",
@@ -4333,7 +4417,8 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "lat",
@@ -4349,7 +4434,8 @@
           "name": "legend",
           "type": "boolean | \"auto\"",
           "required": false,
-          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "figmaVariantMapping": "legend"
         },
         {
           "name": "legendLabel",
@@ -4408,13 +4494,15 @@
           "name": "projection",
           "type": "ChartMapProjection",
           "required": false,
-          "description": "How the sphere is laid flat: `equalEarth` (the default), `mercator`, `albersUsa` for the United States, or `globe`, which the reader turns by dragging, by Shift and the arrow keys, or by stepping to a value."
+          "description": "How the sphere is laid flat: `equalEarth` (the default), `mercator`, `albersUsa` for the United States, or `globe`, which the reader turns by dragging, by Shift and the arrow keys, or by stepping to a value.",
+          "figmaVariantMapping": "projection"
         },
         {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -4426,7 +4514,8 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "to",
@@ -4442,7 +4531,8 @@
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "topology",
@@ -4472,7 +4562,8 @@
           "name": "variant",
           "type": "ChartMapVariant",
           "required": false,
-          "description": "What the map draws."
+          "description": "What the map draws.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "view",
@@ -4484,10 +4575,10 @@
       "usageSnippet": "<MapChart data={/* readonly ChartDatum[] */} label={/* string */} topology={/* ChartTopology */} value={/* string */} />",
       "propSignatureHash": "sha256:3ff8537171e4e94c",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "49d7bbbe7f680564b705b4f89ba603a1b09849d3",
       "figmaComponentName": "MarimekkoChart",
       "codeName": "MarimekkoChart",
       "codePath": "packages/react-charts/src/components/MarimekkoChart/MarimekkoChart.types.ts",
@@ -4498,7 +4589,8 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "columnShareLabel",
@@ -4526,7 +4618,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -4538,7 +4631,8 @@
           "name": "grid",
           "type": "boolean",
           "required": false,
-          "description": "Gridlines across the share axis."
+          "description": "Gridlines across the share axis.",
+          "figmaVariantMapping": "grid"
         },
         {
           "name": "height",
@@ -4586,7 +4680,8 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "labels",
@@ -4598,7 +4693,8 @@
           "name": "legend",
           "type": "boolean | \"auto\"",
           "required": false,
-          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "figmaVariantMapping": "legend"
         },
         {
           "name": "legendLabel",
@@ -4644,7 +4740,8 @@
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -4656,13 +4753,15 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "totalShareLabel",
@@ -4692,10 +4791,10 @@
       "usageSnippet": "<MarimekkoChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
       "propSignatureHash": "sha256:08ae205abca874a9",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "ea4fba798c4d8625d0fbc1f161ae95110cb1d4e3",
       "figmaComponentName": "NetworkChart",
       "codeName": "NetworkChart",
       "codePath": "packages/react-charts/src/components/NetworkChart/NetworkChart.types.ts",
@@ -4706,7 +4805,8 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "data",
@@ -4728,7 +4828,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -4788,13 +4889,15 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "legend",
           "type": "boolean | \"auto\"",
           "required": false,
-          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "figmaVariantMapping": "legend"
         },
         {
           "name": "legendLabel",
@@ -4852,7 +4955,8 @@
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -4870,13 +4974,15 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "value",
@@ -4906,10 +5012,10 @@
       "usageSnippet": "<NetworkChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} links={/* readonly ChartDatum[] */} source={/* string */} target={/* string */} />",
       "propSignatureHash": "sha256:2d33f7cc12ebc124",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "79ca8e76700f1cd1ce50823796a202efae528d80",
       "figmaComponentName": "RadarChart",
       "codeName": "RadarChart",
       "codePath": "packages/react-charts/src/components/RadarChart/RadarChart.types.ts",
@@ -4920,7 +5026,8 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "data",
@@ -4942,7 +5049,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -4996,13 +5104,15 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "legend",
           "type": "boolean | \"auto\"",
           "required": false,
-          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "figmaVariantMapping": "legend"
         },
         {
           "name": "legendLabel",
@@ -5048,7 +5158,8 @@
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -5060,13 +5171,15 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "valueFormat",
@@ -5084,10 +5197,10 @@
       "usageSnippet": "<RadarChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
       "propSignatureHash": "sha256:5b48298875ed5e3c",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "a335252371cab481722520b25c4464b16916d403",
       "figmaComponentName": "RadialChart",
       "codeName": "RadialChart",
       "codePath": "packages/react-charts/src/components/RadialChart/RadialChart.types.ts",
@@ -5098,7 +5211,8 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "data",
@@ -5120,7 +5234,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -5174,13 +5289,15 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "legend",
           "type": "boolean | \"auto\"",
           "required": false,
-          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "figmaVariantMapping": "legend"
         },
         {
           "name": "legendLabel",
@@ -5226,7 +5343,8 @@
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -5238,13 +5356,15 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "valueFormat",
@@ -5256,7 +5376,8 @@
           "name": "variant",
           "type": "ChartRadialVariant",
           "required": false,
-          "description": "`bar` (the default): each row's series side by side in its wedge, growing out from a small hole."
+          "description": "`bar` (the default): each row's series side by side in its wedge, growing out from a small hole.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "view",
@@ -5268,10 +5389,10 @@
       "usageSnippet": "<RadialChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
       "propSignatureHash": "sha256:a34bc5295e7ebae4",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "6f97ef4463e4b5653ef8b38d236fc479fb94ccb5",
       "figmaComponentName": "SankeyChart",
       "codeName": "SankeyChart",
       "codePath": "packages/react-charts/src/components/SankeyChart/SankeyChart.types.ts",
@@ -5282,7 +5403,8 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "data",
@@ -5299,7 +5421,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -5335,7 +5458,8 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "legend",
@@ -5394,7 +5518,8 @@
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -5418,13 +5543,15 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "value",
@@ -5454,10 +5581,10 @@
       "usageSnippet": "<SankeyChart data={/* readonly ChartDatum[] */} label={/* string */} source={/* string */} target={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:5478832d821c83b1",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "47f21ff3d187f5d9b7c010528e8771ebecc71d7f",
       "figmaComponentName": "ScatterChart",
       "codeName": "ScatterChart",
       "codePath": "packages/react-charts/src/components/ScatterChart/ScatterChart.types.ts",
@@ -5468,7 +5595,8 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "countLabel",
@@ -5496,7 +5624,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -5508,7 +5637,8 @@
           "name": "grid",
           "type": "boolean",
           "required": false,
-          "description": "Gridlines across both axes."
+          "description": "Gridlines across both axes.",
+          "figmaVariantMapping": "grid"
         },
         {
           "name": "group",
@@ -5567,13 +5697,15 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "legend",
           "type": "boolean | \"auto\"",
           "required": false,
-          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "figmaVariantMapping": "legend"
         },
         {
           "name": "legendLabel",
@@ -5624,7 +5756,8 @@
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -5636,13 +5769,15 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "valueFormat",
@@ -5654,7 +5789,8 @@
           "name": "variant",
           "type": "ChartScatterVariant",
           "required": false,
-          "description": "`\"points\"` (the default) draws a point per row."
+          "description": "`\"points\"` (the default) draws a point per row.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "view",
@@ -5706,7 +5842,7 @@
       "usageSnippet": "<ScatterChart data={/* readonly ChartDatum[] */} label={/* string */} x={/* string */} y={/* string */} />",
       "propSignatureHash": "sha256:424348c2c5a505a1",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "f3c4725a1bb5a470dba513c658c7f4b8ec05aa31",
@@ -5781,7 +5917,7 @@
       "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "7a2af9244305b4c0df666da94ceb6a42d83c1d51",
       "figmaComponentName": "SunburstChart",
       "codeName": "SunburstChart",
       "codePath": "packages/react-charts/src/components/SunburstChart/SunburstChart.types.ts",
@@ -5792,7 +5928,8 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "data",
@@ -5814,7 +5951,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -5862,7 +6000,8 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "labels",
@@ -5874,7 +6013,8 @@
           "name": "legend",
           "type": "boolean | \"auto\"",
           "required": false,
-          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "figmaVariantMapping": "legend"
         },
         {
           "name": "legendLabel",
@@ -5926,7 +6066,8 @@
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -5938,13 +6079,15 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "totalShareLabel",
@@ -5980,10 +6123,10 @@
       "usageSnippet": "<SunburstChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:038ee1aedc2b4c27",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "15b7ecdf5588915dafd2397e117316fdf5aaf1b5",
       "figmaComponentName": "TreeChart",
       "codeName": "TreeChart",
       "codePath": "packages/react-charts/src/components/TreeChart/TreeChart.types.ts",
@@ -5994,7 +6137,8 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "data",
@@ -6011,7 +6155,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -6053,7 +6198,8 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "legend",
@@ -6094,7 +6240,8 @@
           "name": "orientation",
           "type": "TreeOrientation",
           "required": false,
-          "description": "`horizontal` (the default) runs the levels left to right, each node a dot with its name beside it."
+          "description": "`horizontal` (the default) runs the levels left to right, each node a dot with its name beside it.",
+          "figmaVariantMapping": "orientation"
         },
         {
           "name": "parent",
@@ -6112,7 +6259,8 @@
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -6124,13 +6272,15 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "value",
@@ -6160,10 +6310,10 @@
       "usageSnippet": "<TreeChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} />",
       "propSignatureHash": "sha256:4d1c43ab32256767",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "daef7cd379b369f7d9282d1adf93451b0ed30b1d",
       "figmaComponentName": "TreemapChart",
       "codeName": "TreemapChart",
       "codePath": "packages/react-charts/src/components/TreemapChart/TreemapChart.types.ts",
@@ -6174,7 +6324,8 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "data",
@@ -6196,7 +6347,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -6244,7 +6396,8 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "labels",
@@ -6256,7 +6409,8 @@
           "name": "legend",
           "type": "boolean | \"auto\"",
           "required": false,
-          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "figmaVariantMapping": "legend"
         },
         {
           "name": "legendLabel",
@@ -6280,7 +6434,8 @@
           "name": "nested",
           "type": "boolean",
           "required": false,
-          "description": "A strip across the top of each parent's area with its name, its tiles below, so groups under the top level read too."
+          "description": "A strip across the top of each parent's area with its name, its tiles below, so groups under the top level read too.",
+          "figmaVariantMapping": "nested"
         },
         {
           "name": "onHiddenSeriesChange",
@@ -6314,7 +6469,8 @@
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -6326,13 +6482,15 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "totalShareLabel",
@@ -6368,10 +6526,10 @@
       "usageSnippet": "<TreemapChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:225d4732098e2d0d",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "59597a9877ccda4b22a919c5287f7c447e5bc1ef",
       "figmaComponentName": "WaffleChart",
       "codeName": "WaffleChart",
       "codePath": "packages/react-charts/src/components/WaffleChart/WaffleChart.types.ts",
@@ -6382,7 +6540,8 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "data",
@@ -6404,7 +6563,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -6452,13 +6612,15 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "legend",
           "type": "boolean | \"auto\"",
           "required": false,
-          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "figmaVariantMapping": "legend"
         },
         {
           "name": "legendLabel",
@@ -6504,7 +6666,8 @@
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -6516,19 +6679,22 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "total",
           "type": "number",
           "required": false,
-          "description": "What the whole grid of 100 squares stands for."
+          "description": "What the whole grid of 100 squares stands for.",
+          "figmaVariantMapping": "total"
         },
         {
           "name": "value",
@@ -6558,10 +6724,10 @@
       "usageSnippet": "<WaffleChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:54831c84a7975d60",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "b8751304f03f7e4bb69980c8b4c23510c6740355",
       "figmaComponentName": "WaterfallChart",
       "codeName": "WaterfallChart",
       "codePath": "packages/react-charts/src/components/WaterfallChart/WaterfallChart.types.ts",
@@ -6572,7 +6738,8 @@
           "name": "captionVisible",
           "type": "boolean",
           "required": false,
-          "description": "Show the caption."
+          "description": "Show the caption.",
+          "figmaVariantMapping": "captionVisible"
         },
         {
           "name": "data",
@@ -6600,7 +6767,8 @@
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
-          "description": "A sentence under the label: the period, the unit, the takeaway."
+          "description": "A sentence under the label: the period, the unit, the takeaway.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -6612,7 +6780,8 @@
           "name": "grid",
           "type": "boolean",
           "required": false,
-          "description": "Gridlines across the value axis."
+          "description": "Gridlines across the value axis.",
+          "figmaVariantMapping": "grid"
         },
         {
           "name": "height",
@@ -6666,13 +6835,15 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the chart shows, as a short name (\"Revenue by month\")."
+          "description": "What the chart shows, as a short name (\"Revenue by month\").",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "legend",
           "type": "boolean | \"auto\"",
           "required": false,
-          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+          "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one.",
+          "figmaVariantMapping": "legend"
         },
         {
           "name": "legendLabel",
@@ -6706,7 +6877,8 @@
           "name": "orientation",
           "type": "ChartOrientation",
           "required": false,
-          "description": "`vertical` (the default) runs steps across with values up; `horizontal` lists them down the plot, which keeps long step names readable."
+          "description": "`vertical` (the default) runs steps across with values up; `horizontal` lists them down the plot, which keeps long step names readable.",
+          "figmaVariantMapping": "orientation"
         },
         {
           "name": "references",
@@ -6718,7 +6890,8 @@
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
-          "description": "Offer the table toggle."
+          "description": "Offer the table toggle.",
+          "figmaVariantMapping": "tableToggle"
         },
         {
           "name": "tableToggleLabel",
@@ -6730,13 +6903,15 @@
           "name": "textSize",
           "type": "ChartTextSize",
           "required": false,
-          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px).",
+          "figmaVariantMapping": "textSize"
         },
         {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
-          "description": "Hover readouts."
+          "description": "Hover readouts.",
+          "figmaVariantMapping": "tooltip"
         },
         {
           "name": "total",
@@ -6790,7 +6965,7 @@
       "usageSnippet": "<WaterfallChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:5618f9895f387a24",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "",
