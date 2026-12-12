@@ -5,7 +5,8 @@
    and exit animations run from CSS; inert (hidden + no pointer events) when
    closed. Only relevant ≤720px, where the desktop pill row is hidden.
 
-   `padding-top` clears the fixed nav pill so the link list starts below it.
+   `padding-top` clears the fixed nav notch (flush with the top of the
+   viewport) so the link list starts below it.
 
    z-index is scoped to the .site-nav stacking context (the header is z-index
    500, so this whole panel already sits above the page): 1 here + 2 on the pill
@@ -17,9 +18,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden; /* the inner scroll region owns any overflow */
-  padding-top: calc(
-    var(--spacing-space-04) * 2 + var(--spacing-space-02) * 2 + 34px
-  );
+  padding-top: calc(var(--spacing-space-04) + var(--spacing-space-02) * 2 + 34px);
   background: var(--color-surface-primary);
   color: var(--color-content-primary);
   /* Inert + off-screen until open. */

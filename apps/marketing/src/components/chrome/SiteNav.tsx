@@ -31,9 +31,9 @@ const NAV_LINKS: NavItem[] = [
 ];
 
 /**
- * The floating pill nav from the Branding mockup: logomark on the left, the
- * link row with the active route shown as a brand pill, and the theme menu
- * (brand color + dark mode) on the right.
+ * The nav: a notch hung from the top edge of the viewport, with the logomark
+ * on the left, the link row with the active route shown as a brand pill, and
+ * the theme menu (brand color + dark mode) on the right.
  */
 export function SiteNav({ variant = "overlay" }: SiteNavProps) {
   const { pathname } = useLocation();

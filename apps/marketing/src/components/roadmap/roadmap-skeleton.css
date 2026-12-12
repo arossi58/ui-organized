@@ -1,8 +1,8 @@
 .roadmap-skeleton-card {
   height: 92px;
-  border-radius: var(--border-radius-05);
-  border: 2px solid color-mix(in srgb, var(--site-ink) 12%, transparent);
-  background: var(--site-paper);
+  border-radius: var(--border-radius-06);
+  border: 1px solid var(--color-border-secondary);
+  background: var(--color-surface-primary);
 }
 
 /* Token-colored shimmer. Motion-gated: under reduced motion the cards are a

@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Button } from "@ui-organized/react";
+import { Button, Icon } from "@ui-organized/react";
+import { ChevronDown } from "lucide-react";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
 import type { ShowcaseEngine, ShowcaseLayout, Slot } from "../../lib/showcaseStageEngine";
 import { ShowcaseMockup } from "./showcase/ShowcaseMockup";
@@ -9,6 +10,7 @@ import { ShowcasePieces } from "./showcase/ShowcasePieces";
 import { pieceSpecsFor } from "./showcase/parts";
 import { snapshot, type SnapshotClip } from "./showcase/snapshot";
 import { ShowcaseProvider, useShowcase } from "./showcase/showcaseContext";
+import { HeroBurst } from "./HeroBurst";
 import "../gradient/dot-grid.css";
 import "./hero-showcase.css";
 
@@ -252,12 +254,18 @@ function HeroStage() {
       // The nav floats over the hero; the heading is centred in the space
       // between its bottom edge and the mockup (hero-showcase.css).
       const nav = document.querySelector(".site-nav__pill");
-      if (nav) {
-        const navBottom = Math.round(nav.getBoundingClientRect().bottom);
-        sticky.style.setProperty("--hero-nav-bottom", `${navBottom}px`);
-      }
+      const navBottom = nav ? Math.round(nav.getBoundingClientRect().bottom) : 0;
+      if (nav) sticky.style.setProperty("--hero-nav-bottom", `${navBottom}px`);
       const width = sticky.clientWidth;
       const available = Math.max(sticky.clientHeight - stage.offsetTop - SHADOW_ROOM, 320);
+      // Where the hover sunset and symbols go (hero-burst.css): the room
+      // between the mockup and the nav, and how far either side of centre the
+      // "Let's fix it" reaches.
+      stage.style.setProperty("--hero-nav-room", `${Math.max(0, stage.offsetTop - navBottom)}px`);
+      // The answer, not the whole title: the question sharing its grid cell
+      // is wider, and gone by the time anything pops up.
+      const answer = titleRef.current?.querySelector<HTMLElement>(".hero-showcase__line--answer");
+      if (answer) stage.style.setProperty("--hero-keepout", `${Math.ceil(answer.offsetWidth / 2) + 14}px`);
       if (width <= NARROW) {
         stage.style.setProperty("--showcase-scale", "1");
         stage.style.removeProperty("--showcase-w");
@@ -316,10 +324,14 @@ function HeroStage() {
       const centreOffset = () =>
         sticky.clientHeight / 2 - (head.offsetTop + title.offsetHeight / 2);
 
-      // The link can't take focus until it has faded in. (The mockup goes
-      // live when the engine hands off to it.)
-      const syncInert = (progress: number) =>
-        cta.toggleAttribute("inert", progress < CTA_AT + CTA_FADE / 2);
+      // The link can't take focus until it has faded in, and nothing pops up
+      // behind the mockup while it is hidden. (The mockup goes live when the
+      // engine hands off to it.)
+      const syncInert = (progress: number) => {
+        const hidden = progress < CTA_AT + CTA_FADE / 2;
+        cta.toggleAttribute("inert", hidden);
+        if (hidden) sticky.removeAttribute("data-cta-lit");
+      };
 
       const onScroll = (progress: number) => {
         syncInert(progress);
@@ -403,6 +415,63 @@ function HeroStage() {
       ctx.revert();
     };
   }, [reduced, setCode]);
+
+  // The heading and the chevron under it act as one control once the chevron
+  // is shown. A click anywhere on the heading follows the chevron's link to the
+  // next section (keyboard users have the link itself), and pointing at either
+  // (the chevron is inside the heading's block), or focusing the link from the
+  // keyboard, lights `data-cta-lit` on the sticky: HeroBurst's glow and symbols
+  // rise from behind the mockup. Set imperatively so a hover never re-renders
+  // the mockup.
+  useEffect(() => {
+    const sticky = stickyRef.current;
+    const head = headRef.current;
+    const cta = ctaRef.current;
+    if (!sticky || !head || !cta) return;
+
+    let hovering = false;
+    let focused = false;
+    const shown = () => !cta.hasAttribute("inert");
+    const update = () => sticky.toggleAttribute("data-cta-lit", (hovering || focused) && shown());
+
+    const onEnter = (event: PointerEvent) => {
+      // A tap has no hover to show, and it is about to scroll away anyway.
+      if (event.pointerType === "touch") return;
+      hovering = true;
+      update();
+    };
+    const onLeave = () => {
+      hovering = false;
+      update();
+    };
+    const onFocusIn = (event: FocusEvent) => {
+      focused = event.target instanceof Element && event.target.matches(":focus-visible");
+      update();
+    };
+    const onFocusOut = () => {
+      focused = false;
+      update();
+    };
+    const onClick = (event: MouseEvent) => {
+      // A click on the chevron itself already follows its link.
+      if (!shown() || (event.target instanceof Node && cta.contains(event.target))) return;
+      cta.querySelector("a")?.click();
+    };
+
+    head.addEventListener("pointerenter", onEnter);
+    head.addEventListener("pointerleave", onLeave);
+    cta.addEventListener("focusin", onFocusIn);
+    cta.addEventListener("focusout", onFocusOut);
+    head.addEventListener("click", onClick);
+    return () => {
+      head.removeEventListener("pointerenter", onEnter);
+      head.removeEventListener("pointerleave", onLeave);
+      cta.removeEventListener("focusin", onFocusIn);
+      cta.removeEventListener("focusout", onFocusOut);
+      head.removeEventListener("click", onClick);
+      sticky.removeAttribute("data-cta-lit");
+    };
+  }, []);
 
   // The physics. Restarted when the page changes, because the pieces are that
   // page's parts; a restart while the mockup is live is invisible (the engine
@@ -510,11 +579,14 @@ function HeroStage() {
             {!reduced && <SplitLine text={QUESTION} className="hero-showcase__line--question" />}
             <SplitLine text={ANSWER} className="hero-showcase__line--answer" />
           </h1>
-          {/* Inert until revealed, so the invisible link can't take focus. The
-              attribute is set imperatively by the timeline from then on. */}
+          {/* A ghost chevron directly under the heading, pointing on to the
+              next section. Absolutely placed (hero-showcase.css), so it takes
+              no room and nothing around it moves. Inert until revealed, so the
+              invisible link can't take focus: the timeline sets the attribute
+              imperatively from then on. */}
           <div className="hero-showcase__cta" ref={ctaRef} {...{ inert: "" }}>
-            <Button href="#overview" intent="primary" size="lg">
-              Get Started
+            <Button href="#overview" intent="ghost" size="lg" aria-label="Get started">
+              <Icon name={ChevronDown} size={30} className="hero-showcase__chevron" />
             </Button>
           </div>
         </div>
@@ -522,6 +594,7 @@ function HeroStage() {
         {/* Inert until the pieces hand off to it: nothing in the window is
             reachable while it is still an empty shell. */}
         <div className="hero-showcase__stage" ref={stageRef} {...(live ? {} : { inert: "" })}>
+          <HeroBurst />
           <div className="hero-showcase__scaler">
             <ShowcaseMockup ref={mockupRef} />
           </div>

@@ -1,20 +1,19 @@
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { Button, Icon, Tag } from "@ui-organized/react";
-import { ArrowRight } from "lucide-react";
+import { Icon, Tag } from "@ui-organized/react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { DOC_FRAMEWORKS, FRAMEWORK_INFO, type DocFramework } from "@ui-organized/code-connect/browser";
 // The state module directly, not the frameworks barrel, which would pull the
 // lazily loaded docs code into the homepage.
 import { FRAMEWORK_PARAM } from "../../docs/frameworks/frameworkState";
 import { FrameworkLogo } from "../FrameworkLogo";
 import { OverviewArtScene } from "./overview/OverviewArtScene";
-import type { Pillar, PillarCta, PillarLink } from "./overview/pillars";
+import type { Pillar, PillarLink } from "./overview/pillars";
 import { LINKS } from "../../lib/links";
 import { trackEvent } from "../../lib/analytics";
-import { useMediaQuery } from "../../hooks/useMediaQuery";
 
 /**
- * GA4 conversion events for the outbound buttons: the "leaving the site to try
+ * GA4 conversion events for the outbound cards: the "leaving the site to try
  * it" clicks that page views can't infer. Keyed by the exact LINKS value so
  * every place a destination appears reports the same event.
  */
@@ -37,41 +36,48 @@ function getStartedPath(framework: DocFramework): string {
 }
 
 /**
- * The library `Button`, rendered as a router `Link` in-site or a real `<a>`
- * elsewhere through its `render` prop.
+ * A link card: a router `Link` for a page on this site, or a real `<a>` that
+ * opens a new tab (with its own arrow, and said so to a screen reader).
  */
-function Cta({ cta, size }: { cta: PillarCta; size: "md" | "lg" }) {
-  const render = cta.external ? (
-    // Button supplies `cta.label` as the children at runtime.
-    // eslint-disable-next-line jsx-a11y/anchor-has-content
-    <a href={cta.href} target="_blank" rel="noreferrer" onClick={() => trackOutbound(cta.href)} />
-  ) : (
-    <Link to={cta.href} />
-  );
-  return (
-    <Button render={render} intent={cta.primary ? "primary" : "secondary"} size={size}>
-      {cta.label}
-    </Button>
-  );
-}
-
 function InfoCard({ link }: { link: PillarLink }) {
+  const content = (
+    <>
+      <span className="ov-panel__link-icon">
+        <Icon name={link.icon} size={20} />
+      </span>
+      <span className="ov-panel__link-title">
+        {link.title}
+        {link.badge && (
+          <Tag variant="info" size="sm" emphasized={false}>
+            {link.badge}
+          </Tag>
+        )}
+      </span>
+      <Icon
+        name={"to" in link ? ArrowRight : ArrowUpRight}
+        size={16}
+        className="ov-panel__link-arrow"
+      />
+    </>
+  );
   return (
-    <li>
-      <Link className="ov-panel__link" to={link.to}>
-        <span className="ov-panel__link-icon">
-          <Icon name={link.icon} size={20} />
-        </span>
-        <span className="ov-panel__link-title">
-          {link.title}
-          {link.badge && (
-            <Tag variant="info" size="sm" emphasized={false}>
-              {link.badge}
-            </Tag>
-          )}
-        </span>
-        <Icon name={ArrowRight} size={16} className="ov-panel__link-arrow" />
-      </Link>
+    <li className={link.wide ? "ov-panel__link-item--wide" : undefined}>
+      {"to" in link ? (
+        <Link className="ov-panel__link" to={link.to}>
+          {content}
+        </Link>
+      ) : (
+        <a
+          className="ov-panel__link"
+          href={link.href}
+          target="_blank"
+          rel="noreferrer"
+          onClick={() => trackOutbound(link.href)}
+        >
+          {content}
+          <span className="ov-panel__sr">(opens in a new tab)</span>
+        </a>
+      )}
     </li>
   );
 }
@@ -103,6 +109,9 @@ function FrameworkCards({ labelId }: { labelId: string }) {
   );
 }
 
+/** The selection box's handles: corners and edge midpoints. */
+const HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as const;
+
 interface OverviewPanelProps {
   pillar: Pillar;
   /** Position in the stack; each card sticks a little lower than the last. */
@@ -110,14 +119,12 @@ interface OverviewPanelProps {
 }
 
 /**
- * One pillar of the overview: a card that sticks below the nav while the next
- * slides up over it. Copy, features, links and buttons sit on the left and the
- * pillar's animation on the right, which plays once as the card scrolls in.
+ * One pillar of the overview: a frame that sticks below the nav while the next
+ * slides up over it. Copy and link cards sit on the left and the pillar's
+ * animation on the right, which plays once as the frame scrolls in.
  */
 export function OverviewPanel({ pillar, index }: OverviewPanelProps) {
   const headingId = `overview-${pillar.id}-heading`;
-  // The largest button for a finger, matching the hero's calls to action.
-  const touch = useMediaQuery("(max-width: 880px), (pointer: coarse)");
 
   return (
     <article
@@ -125,40 +132,29 @@ export function OverviewPanel({ pillar, index }: OverviewPanelProps) {
       aria-labelledby={headingId}
       style={{ "--ov-index": index } as CSSProperties}
     >
+      {/* A selection box, shown while the frame is on top of the stack
+          (overview-section.css). Decorative. */}
+      <span className="ov-panel__select" aria-hidden="true">
+        {HANDLES.map((handle) => (
+          <i key={handle} className={`ov-panel__handle ov-panel__handle--${handle}`} />
+        ))}
+      </span>
+
       <div className="ov-panel__body">
         <h3 className="ov-panel__heading" id={headingId}>
           {pillar.heading}
         </h3>
         <p className="ov-panel__lead">{pillar.lead}</p>
 
-        {pillar.features.length > 0 && (
-          <ul className="ov-panel__features">
-            {pillar.features.map((feature) => (
-              <li key={feature.title} className="ov-panel__feature">
-                <span className="ov-panel__feature-icon">
-                  <Icon name={feature.icon} size={22} />
-                </span>
-                <span className="ov-panel__feature-title">{feature.title}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <div className="ov-panel__ctas">
-          {pillar.ctas.map((cta) => (
-            <Cta key={cta.label} cta={cta} size={touch ? "lg" : "md"} />
-          ))}
-        </div>
+        {pillar.frameworks && <FrameworkCards labelId={`overview-${pillar.id}-frameworks`} />}
 
         {pillar.links.length > 0 && (
           <ul className="ov-panel__links">
             {pillar.links.map((link) => (
-              <InfoCard key={link.to} link={link} />
+              <InfoCard key={"to" in link ? link.to : link.href} link={link} />
             ))}
           </ul>
         )}
-
-        {pillar.frameworks && <FrameworkCards labelId={`overview-${pillar.id}-frameworks`} />}
       </div>
 
       <div className="ov-panel__stage">

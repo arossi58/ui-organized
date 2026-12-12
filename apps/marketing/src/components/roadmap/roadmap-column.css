@@ -8,7 +8,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-space-04);
-  /* Inset so cards clear the panel edge and the dividers between columns. */
+  /* Inset so cards clear the dividers between columns (the board steps out
+     by the same amount, roadmap-board.css). */
   padding: 0 var(--spacing-space-04);
 }
 

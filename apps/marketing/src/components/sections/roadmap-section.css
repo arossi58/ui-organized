@@ -1,6 +1,6 @@
 /**
- * Roadmap section — calm cream behind the design-system board panel (the panel
- * supplies its own surface, so the section stays quiet). Header mirrors the
+ * Roadmap section — the page's base surface, with the board's cards on the
+ * primary surface above it (no panel between). Header mirrors the
  * Branding mockup: editorial serif title + invite copy on the left, a live
  * "last updated" status badge on the right.
  */

@@ -1,16 +1,18 @@
 /**
- * Board — one design-system panel (`surface-primary`) holding three columns
- * split by hairline rules, the Branding "kanban-baord" frame. The panel owns a
- * generous min-height so it reads as a board even when sparsely filled; the
- * columns stretch to it, which lets the dividers run the full height.
+ * Board — three columns straight on the section, split by hairline rules, with
+ * the cards on `surface-primary` carrying the weight (no panel behind them).
+ * The board owns a generous min-height so it reads as a board even when
+ * sparsely filled; the columns stretch to it, which lets the dividers run the
+ * full height.
  */
 .roadmap-board {
   display: flex;
   flex-direction: column;
-  background: var(--color-surface-primary);
-  border-radius: var(--border-radius-08);
-  padding: var(--spacing-space-04);
   min-height: clamp(420px, 52vh, 620px);
+  /* Every column insets its cards from the dividers; with no panel to clear,
+     the board steps out by that inset so the outer cards meet the header's
+     edges and all three columns stay the same width. */
+  margin-inline: calc(-1 * var(--spacing-space-04));
 }
 
 .roadmap-board__columns {
@@ -111,6 +113,7 @@
      short column shouldn't leave a big void; a full one grows the board itself. */
   .roadmap-board {
     min-height: 0;
+    margin-inline: 0;
   }
 
   /* Single-column view: only the active column shows, no dividers. */
@@ -119,6 +122,9 @@
   }
   .roadmap-board__columns > * + * {
     border-left: none;
+  }
+  .roadmap-board__columns > .roadmap-column {
+    padding-inline: 0;
   }
   .roadmap-board__columns[data-active="backlog"]
     > .roadmap-column:not([data-column="backlog"]),

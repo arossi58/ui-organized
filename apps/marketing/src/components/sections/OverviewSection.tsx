@@ -3,6 +3,7 @@ import { SectionHeader } from "@ui-organized/react";
 import { Section } from "@ui-organized/react-blocks";
 import { Reveal } from "../Reveal";
 import { OverviewPanel } from "./OverviewPanel";
+import { OverviewBlueprint } from "./overview/OverviewBlueprint";
 import { PILLARS } from "./overview/pillars";
 import "./overview-section.css";
 
@@ -45,7 +46,8 @@ function revealFocus(stack: HTMLElement, target: EventTarget | null) {
 
 /**
  * Overview: the three pillars of UI Organized (Design, Tools, Code), each a
- * card that sticks below the nav as the next one stacks over it.
+ * card that sticks below the nav as the next one stacks over it, over a
+ * blueprint of the section's own construction (OverviewBlueprint).
  */
 export function OverviewSection() {
   const stackRef = useRef<HTMLDivElement>(null);
@@ -62,6 +64,7 @@ export function OverviewSection() {
 
   return (
     <Section tone="none" className="site-section overview" id="overview">
+      <OverviewBlueprint />
       <Reveal>
         <SectionHeader className="overview__head" title="An open source design system" />
       </Reveal>
