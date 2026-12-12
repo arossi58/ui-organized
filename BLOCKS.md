@@ -8,16 +8,30 @@ call to action, an FAQ, a logo cloud, testimonials, a comparison table, type for
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@ui-organized/blocks-core`  | The whole stylesheet, the class recipes (`blockSectionStyles`, `blockContainerStyles`, `blockGridStyles`, `blockSplitStyles`, `blockHeroStyles`, `blockFeatureGridStyles`, `featureSpanClass`, `blockPricingStyles`, `pricingColumns`, `blockMetricsStyles`, `metricsColumns`, `blockCallToActionStyles`, `blockFaqStyles`, `blockLogoCloudStyles`, `logoCloudColumns`, `blockTestimonialsStyles`, `testimonialsColumns`, `testimonialStars`, `testimonialRating`, `blockComparisonStyles`, `comparisonValue`, `blockProseStyles`, `blockFooterStyles`, `blockHeaderNavStyles`), `resolveTierPrice`, the breakpoints, widths and hooks, and the shared types. No framework. |
 | `@ui-organized/react-blocks` | `Section`, `Container`, `Grid`, `SplitSection`, `Hero`, `FeatureGrid`, `Pricing`, `Metrics`, `CallToAction`, `FAQ`, `LogoCloud`, `Testimonials`, `ComparisonTable`, `Prose`, `Footer`, `HeaderNav`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `@ui-organized/svelte-blocks` | The same blocks in Svelte 5, as they are ported: `Section`, `Container`, `Grid` so far.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `@ui-organized/vue-blocks`   | The same blocks in Vue 3.5, as they are ported: `Section`, `Container`, `Grid` so far.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `@ui-organized/angular-blocks` | The same blocks in Angular 21 as standalone attribute components, as they are ported: `UioSection`, `UioContainer`, `UioGrid` so far.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
-Both are in the 6.x lockstep: the `fixed` group in `.changeset/config.json`.
-The Svelte, Vue and Angular ports are board card B1. Until then, each block's
-components go in `REACT_ONLY` in `tooling/code-connect/test/scanner.test.ts`.
+Svelte, Vue and Angular have their own adapters, `@ui-organized/svelte-blocks`,
+`@ui-organized/vue-blocks` and `@ui-organized/angular-blocks`. Each renders the
+same markup as react-blocks from its own library's components, and the parity
+harness compares them (see [Ports](#ports)). A block a port doesn't ship yet goes
+in `REACT_ONLY` in `tooling/code-connect/test/scanner.test.ts`.
+
+All five packages are in the 6.x lockstep: the `fixed` group in
+`.changeset/config.json`.
 
 ```ts
 import "@ui-organized/tokens/variables.css";
 import "@ui-organized/react/styles";
 import "@ui-organized/react-blocks/styles"; // after the component styles
 ```
+
+Svelte and Vue import `@ui-organized/<framework>-blocks/styles.css` after
+`@ui-organized/<framework>/styles.css`. Angular lists
+`@ui-organized/angular-blocks/styles.css` in angular.json's `styles`, after the
+library's. Every one of them is blocks-core's stylesheet, copied by
+`scripts/copy-styles.mjs`.
 
 ## Rules every block follows
 
@@ -129,3 +143,45 @@ One PR per block, stacked. Each must:
 10. **Figma:** the block in the library file's `📁 Blocks` group, built from
     instances of the existing components, its axes as variants, every text layer
     on a text style and every fill on a variable.
+11. **Ports:** the block in svelte-blocks, vue-blocks and angular-blocks, by the
+    contract below, with a parity case (`tooling/parity/src/cases/<Block>.tsx`,
+    the Svelte and Vue fixtures it imports), a browser scenario
+    (`browser/scenarios/<Block>.ts`) and an Angular fixture
+    (`browser/fixtures/angular/<slug>.fixture.ts`, listed in that folder's
+    `index.ts`). Use it in each port's smoke app (`examples/<framework>-blocks-smoke`),
+    and take it out of `REACT_ONLY`.
+
+## Ports
+
+React is the reference: a port renders the same elements, classes and
+attributes, and the parity harness fails it on any difference it wasn't told to
+allow. A port takes blocks-core's recipes (`blockSectionStyles`, `cx` and the
+rest) and its own library's components, never its own CSS.
+
+| React | Svelte 5 | Vue 3.5 | Angular 21 |
+| --- | --- | --- | --- |
+| Where | `src/lib/components/<Block>/<Block>.svelte`, `.types.ts`, `index.ts` | `src/components/<Block>/<Block>.vue`, `.types.ts`, `index.ts` | `src/lib/<block>.ts`, exported as `Uio<Block>` |
+| Text props (`title`, `description`, `label`) | `string` | `string` | `string` input |
+| A slot (`media`, `actions`, `footer`, `children`) | `Snippet` prop (`children` for the default) | named slot (`#media`, default slot) | `<ng-content select="[uio<Block><Slot>]">` plus a marker directive per slot |
+| A per-item rich field (`item.media`) | `item<Field>?: Snippet<[item, index]>` on the block | scoped slot `#item-<field>="{ item, index }"` | `ng-template[uio<Block>Item<Field>]` with `let-item`, read by `contentChild` |
+| `render` (another host element) | `as?: string`, through `<svelte:element>` | `as?: string`, through `<component :is>` | one attribute selector per host the React docs name (`section[uioSection], footer[uioSection], main[uioSection]`) |
+| `BlockLink.render` / `renderLink` (a router link) | `href` (SvelteKit routes plain anchors), or a block-level `link?: Snippet<[BlockLink, props]>` | a block-level `linkAs` (`RouterLink`) with the link's `to`, like Item's `linkAs` | a block-level `ng-template[uioBlockLink] let-link`, so `routerLink` stays in the caller's template |
+| A callback (`onTierSelect`) | the same callback prop | an emit of the same name without `on` (`tierSelect`, heard as `@tier-select`) | an output of the same name without `on` (`(tierSelect)`) |
+| `className` | `class` | `class` (falls through) | `class` on the host |
+| `ref` | none, as the Svelte library has none | none, as the Vue library has none | the host element |
+
+Port rules:
+
+- **The data types live in blocks-core.** Item, link and tier shapes are defined
+  there with `string` text. React's own types widen the text fields to
+  `ReactNode`; a port re-exports blocks-core's shapes and adds its slot props.
+- **Defaults match React's exactly**, including the English defaults of
+  screen-reader `*Label` props.
+- **No new dependencies:** a port depends on blocks-core and peers on its own
+  library, nothing else.
+- **Angular:** standalone and zoneless. Host class bindings are literal strings.
+  A part's own `(click)` runs before the caller's, so a block that must react
+  after the caller uses the library's `controlled` modes.
+- **Parity cases** go beside the library's in `tooling/parity`, with the same
+  names as the React stories' variants, and an `rtl` scenario for any block with
+  a direction.

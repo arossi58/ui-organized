@@ -1,0 +1,79 @@
+{
+  "name": "@ui-organized/svelte-blocks",
+  "version": "6.3.0",
+  "description": "Svelte blocks for the ui-organized design system: marketing and app sections that lay out against their container, the same markup as @ui-organized/react-blocks, styled by @ui-organized/blocks-core.",
+  "keywords": [
+    "design-system",
+    "svelte",
+    "blocks",
+    "marketing",
+    "sections",
+    "layout"
+  ],
+  "license": "Apache-2.0",
+  "author": "arossi58 <arossi5861@gmail.com>",
+  "homepage": "https://github.com/arossi58/ui-organized/tree/main/packages/svelte-blocks#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arossi58/ui-organized.git",
+    "directory": "packages/svelte-blocks"
+  },
+  "bugs": {
+    "url": "https://github.com/arossi58/ui-organized/issues"
+  },
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "svelte": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "svelte": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./styles": "./dist/styles.css",
+    "./styles.css": "./dist/styles.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.fixture.*",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "svelte-package -i src/lib -o dist && node ../../scripts/check-svelte-declarations.mjs && node scripts/copy-styles.mjs",
+    "dev": "svelte-package -i src/lib -o dist --watch",
+    "test": "vitest run",
+    "lint": "eslint src/",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json",
+    "test:smoke": "node ../../scripts/smoke-blocks.mjs svelte"
+  },
+  "peerDependencies": {
+    "@ui-organized/svelte": ">=6.3.0",
+    "svelte": ">=5.20.0"
+  },
+  "dependencies": {
+    "@ui-organized/blocks-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@sveltejs/package": "^2.5.8",
+    "@sveltejs/vite-plugin-svelte": "^4.0.4",
+    "@types/node": "^20.0.0",
+    "@ui-organized/svelte": "workspace:*",
+    "@ui-organized/tsconfig": "workspace:*",
+    "jsdom": "^29.1.1",
+    "svelte": "^5.56.0",
+    "svelte-check": "^4.0.0",
+    "typescript": "^5.4.0",
+    "vite": "^5.0.0",
+    "vitest": "^2.0.0"
+  }
+}
