@@ -36,6 +36,7 @@ const KEY_SHAPE: Partial<Record<ChartKind, ChartLegendShape>> = {
   funnel: "rect",
   heatmap: "rect",
   scatter: "point",
+  waffle: "rect",
   waterfall: "rect",
 };
 

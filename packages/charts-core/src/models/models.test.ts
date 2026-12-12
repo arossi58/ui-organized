@@ -13,6 +13,7 @@ import { funnelChartModel, type FunnelChartInput } from "./funnel.js";
 import { heatmapChartModel, type HeatmapChartInput } from "./heatmap.js";
 import { scatterChartModel, type ScatterChartInput } from "./scatter.js";
 import { sparklineModel } from "./sparkline.js";
+import { waffleChartModel, type WaffleChartInput } from "./waffle.js";
 import { waterfallChartModel, type WaterfallChartInput } from "./waterfall.js";
 import { xyChartModel, type XYChartInput } from "./xy.js";
 
@@ -485,5 +486,66 @@ describe("heatmapChartModel", () => {
     expect(model.scale).toBeNull();
     expect(model.readouts).toBe(false);
     expect(heatmapChartModel({ ...HEATMAP, tooltip: false }, []).readouts).toBe(false);
+  });
+});
+
+describe("waffleChartModel", () => {
+  const WAFFLE: WaffleChartInput = {
+    data: [
+      { plan: "Annual", members: 60 },
+      { plan: "Monthly", members: 30 },
+      { plan: "Trial", members: 10 },
+    ],
+    index: "plan",
+    value: "members",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("lists each part's value and its share of the whole", () => {
+    const model = waffleChartModel(WAFFLE, []);
+    expect(model.table.indexLabel).toBe("plan");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["members", "Share"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Annual", "60", "60%"],
+      ["Monthly", "30", "30%"],
+      ["Trial", "10", "10%"],
+    ]);
+    expect(model.legendItems?.map((i) => [i.label, i.shape])).toEqual([
+      ["Annual", "rect"],
+      ["Monthly", "rect"],
+      ["Trial", "rect"],
+    ]);
+    expect(model.scale).toBeUndefined();
+    expect(model.readouts).toBe(true);
+  });
+
+  it("gives shares of a total, and leaves a single part's legend out", () => {
+    const model = waffleChartModel(
+      { ...WAFFLE, data: [{ plan: "Renewed", members: 73 }], total: 200, shareLabel: "Of all" },
+      [],
+    );
+    expect(model.table.columns.map((c) => c.label)).toEqual(["members", "Of all"]);
+    expect(model.table.rows[0]!.cells).toEqual(["73", "36.5%"]);
+    expect(model.legendItems).toBeNull();
+    expect(model.spec.total).toBe(200);
+  });
+
+  it("drops a hidden part from the table, shares among the rest, and keeps one shown", () => {
+    const model = waffleChartModel(WAFFLE, ["Annual"]);
+    expect(model.table.rows.map((r) => [r.header, r.cells[1]])).toEqual([
+      ["Monthly", "75%"],
+      ["Trial", "25%"],
+    ]);
+    expect(model.spec.hidden).toEqual(["Annual"]);
+    expect(model.nextHidden("Annual")).toEqual([]);
+    expect(waffleChartModel(WAFFLE, ["Annual", "Monthly"]).nextHidden("Trial")).toBeNull();
+  });
+
+  it("is empty with no rows, and has no readouts", () => {
+    const model = waffleChartModel({ ...WAFFLE, data: [] }, []);
+    expect(model.isEmpty).toBe(true);
+    expect(model.readouts).toBe(false);
+    expect(waffleChartModel({ ...WAFFLE, tooltip: false }, []).readouts).toBe(false);
   });
 });

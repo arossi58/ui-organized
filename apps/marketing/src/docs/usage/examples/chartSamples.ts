@@ -166,3 +166,7 @@ export const ORDER_HOURS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].fla
     orders: Math.round(20 + 60 * Math.exp(-((hour - 13) ** 2) / 18) + d * 2),
   })),
 );
+
+/** A year's renewals, out of the memberships that came up for renewal: one share of a known whole. */
+export const RENEWED = [{ status: "Renewed", members: 1_732 }];
+export const RENEWALS_DUE = 2_310;

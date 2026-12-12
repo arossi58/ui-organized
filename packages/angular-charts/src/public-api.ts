@@ -16,4 +16,5 @@ export { UioFunnelChart } from "./lib/funnel-chart";
 export { UioHeatmapChart } from "./lib/heatmap-chart";
 export { UioScatterChart } from "./lib/scatter-chart";
 export { UioSparkline } from "./lib/sparkline";
+export { UioWaffleChart } from "./lib/waffle-chart";
 export { UioWaterfallChart } from "./lib/waterfall-chart";

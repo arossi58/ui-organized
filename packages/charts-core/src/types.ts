@@ -114,6 +114,7 @@ export type ChartKind =
   | "radar"
   | "scatter"
   | "sparkline"
+  | "waffle"
   | "waterfall";
 /**
  * The kinds drawn inside a frame (caption, legend, table view): every kind but

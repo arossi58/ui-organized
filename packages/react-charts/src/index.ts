@@ -10,6 +10,7 @@ export { DonutChart, type DonutChartProps } from "./components/DonutChart/index.
 export { DotChart, type DotChartProps } from "./components/DotChart/index.js";
 export { FunnelChart, type FunnelChartProps } from "./components/FunnelChart/index.js";
 export { HeatmapChart, type HeatmapChartProps } from "./components/HeatmapChart/index.js";
+export { WaffleChart, type WaffleChartProps } from "./components/WaffleChart/index.js";
 export {
   WaterfallChart,
   type WaterfallChartProps,

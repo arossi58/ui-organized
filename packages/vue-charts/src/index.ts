@@ -10,6 +10,7 @@ export { FunnelChart } from "./components/FunnelChart/index.js";
 export { HeatmapChart } from "./components/HeatmapChart/index.js";
 export { ScatterChart } from "./components/ScatterChart/index.js";
 export { Sparkline } from "./components/Sparkline/index.js";
+export { WaffleChart } from "./components/WaffleChart/index.js";
 export { WaterfallChart } from "./components/WaterfallChart/index.js";
 export type {
   AreaChartProps,
@@ -39,6 +40,7 @@ export type {
   ScatterChartProps,
   SparklineColor,
   SparklineProps,
+  WaffleChartProps,
   WaterfallChartProps,
   XYChartProps,
 } from "./types.js";

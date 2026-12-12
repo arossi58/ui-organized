@@ -24,6 +24,7 @@ import {
   UioLineChart,
   UioScatterChart,
   UioSparkline,
+  UioWaffleChart,
   UioWaterfallChart,
 } from "../../dist/fesm2022/ui-organized-angular-charts.mjs";
 
@@ -58,6 +59,7 @@ const CHANNELS = [
     UioWaterfallChart,
     UioFunnelChart,
     UioHeatmapChart,
+    UioWaffleChart,
   ],
   template: `
     <figure
@@ -150,6 +152,15 @@ const CHANNELS = [
       colorScale="diverging"
       locale="en-US"
     ></figure>
+    <figure
+      uioWaffleChart
+      id="waffle"
+      label="Members by plan"
+      [data]="plans"
+      index="plan"
+      value="members"
+      locale="en-US"
+    ></figure>
     <div uioSparkline label="Revenue" [data]="data" value="revenue" locale="en-US"></div>
   `,
 })
@@ -175,6 +186,10 @@ class Host {
     { day: "Mon", slot: "Morning", visits: -40 },
     { day: "Mon", slot: "Evening", visits: 10 },
     { day: "Tue", slot: "Morning", visits: null },
+  ];
+  plans = [
+    { plan: "Annual", members: 2 },
+    { plan: "Monthly", members: 1 },
   ];
   hidden = signal<readonly string[] | undefined>(undefined);
   view = signal<"chart" | "table" | undefined>(undefined);
@@ -270,6 +285,18 @@ describe("angular charts", () => {
         step.style.getPropertyValue("--chart-key-color"),
       ),
     ).toHaveLength(9);
+    // Two thirds and a third of a hundred squares, the spare one to the larger part.
+    const squares = [...root.querySelectorAll("#waffle .chart__waffle-cell .chart__cell-fill")];
+    expect(squares).toHaveLength(100);
+    expect(squares.filter((s) => s.getAttribute("fill") === "var(--color-chart-1)")).toHaveLength(
+      67,
+    );
+    expect(
+      [...root.querySelectorAll("#waffle .chart__legend-item")].map((b) => b.textContent?.trim()),
+    ).toEqual(["Annual", "Monthly"]);
+    expect(
+      [...root.querySelectorAll("#waffle .chart__table tbody td")].map((td) => td.textContent),
+    ).toEqual(["2", "66.7%", "1", "33.3%"]);
   });
 
   it("hide a series through [(hiddenSeries)] and keep the other's colour", async () => {

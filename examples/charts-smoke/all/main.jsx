@@ -14,6 +14,7 @@ import {
   LineChart,
   ScatterChart,
   Sparkline,
+  WaffleChart,
   WaterfallChart,
 } from "@ui-organized/react-charts";
 import "@ui-organized/tokens/variables.css";
@@ -63,6 +64,12 @@ const VISITS = [
   { day: "Mon", slot: "Evening", visits: 90 },
   { day: "Tue", slot: "Morning", visits: 55 },
   { day: "Tue", slot: "Evening", visits: null },
+];
+/** Members by plan: shares that don't fall on whole squares. */
+const PLANS = [
+  { plan: "Annual", members: 482 },
+  { plan: "Monthly", members: 315 },
+  { plan: "Trial", members: 146 },
 ];
 const CHANNELS = [
   { channel: "Search", visits: 52 },
@@ -168,6 +175,7 @@ createRoot(document.getElementById("root")).render(
       value="visits"
       locale="en-US"
     />
+    <WaffleChart label="Members by plan" data={PLANS} index="plan" value="members" locale="en-US" />
     <Stat
       label="Revenue"
       value="$190K"

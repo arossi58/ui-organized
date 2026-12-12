@@ -187,6 +187,17 @@ const HEATMAP = {
   ],
 };
 
+/** Members by plan: a hundred squares shared among the plans, a legend entry each. */
+const WAFFLE = {
+  label: "Members by plan",
+  checks: [
+    FOCUS,
+    { name: "its legend lists its plans", selector: ".chart__legend-item", count: 3 },
+    { name: "its table has a row per plan", selector: ".chart__table tbody tr", count: 3 },
+    { name: "it drew a hundred squares", selector: ".chart__plot .chart__waffle-cell", count: 100 },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -198,7 +209,7 @@ const SPARKLINE = {
 export const EXPECT = {
   core: { figures: [LINE, BAR, DONUT], images: [SPARKLINE] },
   all: {
-    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL, HEATMAP],
+    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL, HEATMAP, WAFFLE],
     images: [SPARKLINE],
   },
 };

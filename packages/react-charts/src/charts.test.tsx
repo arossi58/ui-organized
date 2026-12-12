@@ -24,6 +24,7 @@ import {
   LineChart,
   ScatterChart,
   Sparkline,
+  WaffleChart,
   WaterfallChart,
 } from "./index.js";
 
@@ -444,13 +445,13 @@ describe("FunnelChart", () => {
 });
 
 describe("HeatmapChart", () => {
-const VISITS = [
-  { day: "Mon", slot: "Morning", visits: 0 },
-  { day: "Mon", slot: "Evening", visits: 70 },
-  { day: "Tue", slot: "Morning", visits: 35 },
-  { day: "Wed", slot: "Morning", visits: null },
-  { day: "Wed", slot: "Evening", visits: 69 },
-];
+  const VISITS = [
+    { day: "Mon", slot: "Morning", visits: 0 },
+    { day: "Mon", slot: "Evening", visits: 70 },
+    { day: "Tue", slot: "Morning", visits: 35 },
+    { day: "Wed", slot: "Morning", visits: null },
+    { day: "Wed", slot: "Evening", visits: 69 },
+  ];
 
   it("shades a cell per pair, keys its scale, and tables the grid as a matrix", async () => {
     const { host: el } = await render(
@@ -486,6 +487,61 @@ const VISITS = [
       ["Tue", "35", "–"],
       ["Wed", "–", "69"],
     ]);
+  });
+});
+
+describe("WaffleChart", () => {
+  const PLANS = [
+    { plan: "Annual", members: 1 },
+    { plan: "Monthly", members: 1 },
+    { plan: "Trial", members: 1 },
+  ];
+
+  it("shares a hundred squares among the parts, legends them, and tables each share", async () => {
+    const { host: el } = await render(
+      <WaffleChart
+        label="Members by plan"
+        data={PLANS}
+        index="plan"
+        value="members"
+        locale="en-US"
+      />,
+    );
+    const figure = el.querySelector("figure.chart.chart--waffle")!;
+    const squares = [...figure.querySelectorAll(".chart__waffle-cell .chart__cell-fill")];
+    expect(squares).toHaveLength(100);
+    // A third each: the spare square goes to the first part.
+    const counts = new Map<string | null, number>();
+    for (const s of squares) {
+      const fill = s.getAttribute("fill");
+      counts.set(fill, (counts.get(fill) ?? 0) + 1);
+    }
+    expect([...counts.values()]).toEqual([34, 33, 33]);
+    expect(figure.querySelectorAll(".chart__legend-item")).toHaveLength(3);
+    expect(figure.querySelector(".chart__scale")).toBeNull();
+    const rows = [...figure.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["Annual", "1", "33.3%"],
+      ["Monthly", "1", "33.3%"],
+      ["Trial", "1", "33.3%"],
+    ]);
+  });
+
+  it("leaves the rest of a total unfilled", async () => {
+    const { host: el } = await render(
+      <WaffleChart
+        label="Renewals"
+        data={[{ plan: "Renewed", members: 73 }]}
+        index="plan"
+        value="members"
+        total={100}
+        locale="en-US"
+      />,
+    );
+    expect(el.querySelectorAll(".chart__cell-fill--empty")).toHaveLength(27);
+    expect(el.querySelector(".chart__legend")).toBeNull();
   });
 });
 

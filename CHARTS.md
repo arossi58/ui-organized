@@ -1,12 +1,12 @@
 # Charts
 
-Line, area, bar, donut, scatter, dot, composed, waterfall, funnel and heatmap charts and a sparkline, drawn by
+Line, area, bar, donut, scatter, dot, composed, waterfall, funnel, heatmap and waffle charts and a sparkline, drawn by
 [Unovis](https://unovis.dev) 1.8.1, in one core and one adapter per library:
 
 | Package                        | What it holds                                                                                                                                                                     |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@ui-organized/charts-core`    | The one Unovis mount every adapter shares, the series and colour model, formatters, the table-view and legend models, the hover readout, and the entire stylesheet. No framework. |
-| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`, `WaterfallChart`, `FunnelChart`, `HeatmapChart`, `Sparkline`.                    |
+| `@ui-organized/react-charts`   | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `ScatterChart`, `DotChart`, `ComposedChart`, `WaterfallChart`, `FunnelChart`, `HeatmapChart`, `WaffleChart`, `Sparkline`.     |
 | `@ui-organized/svelte-charts`  | The same ten, as Svelte 5 components: `bind:hiddenSeries`, `bind:view`, and `description` / `empty` snippets.                                                                     |
 | `@ui-organized/vue-charts`     | The same ten, as Vue 3 components: `v-model:hidden-series`, `v-model:view`, and `description` / `empty` slots.                                                                    |
 | `@ui-organized/angular-charts` | The same ten, as standalone attribute components (`figure[uioLineChart]`, `div[uioSparkline]`): `[(hiddenSeries)]`, `[(view)]`, and `uioChartEmpty`.                              |
@@ -741,6 +741,38 @@ in.
   by row, missing ones included, as the table lists them.
 - **The table** is the matrix: a row per row, a column per column, under
   `yLabel` (default `y`).
+
+### Waffle charts
+
+`WaffleChart` shows parts of one whole as a 10 × 10 grid of squares, each a
+hundredth of it, so a share reads as a count: 3 squares in every 10. Each row
+of `data` is a part, named by `index` and sized by `value`, as a donut's
+slices are.
+
+- **The marks are the heatmap's `GridCells`**, with square cells
+  (`square: true`) centred in the plot and no axes. The squares fill row by
+  row from the top left, part by part in the data's order, so sort the data
+  first if size order is what you want.
+- **Shares are rounded to whole squares by the largest remainder**
+  (`largestRemainder`), so the squares always number exactly 100: each part
+  takes its share's whole squares, and those left over go one each to the
+  parts with the largest fractions, ties to the earlier part. A negative or
+  missing value counts as 0.
+- **`total` makes the grid a fixed whole,** for one share against it: 73 of
+  100 members renewed. The squares past the parts are left unfilled, an
+  outline in the gridline grey as a heatmap's missing cell is, and the rest
+  takes part in the rounding, so filled and unfilled still make 100. A total
+  below the parts' sum is ignored.
+- **Colours and folding are the donut's** (`donutCategories`): palette slots
+  in the data's order, and past eight parts the smallest fold into one Other
+  in the other grey. The legend keys each part and hides it; without `total`
+  the shown parts then share the grid, as a donut's slices share the ring.
+- **The pointer reads the part under it**, and every other part's squares
+  step back to 35%. The readout gives the part with its exact share and its
+  value. A click pins it, and the keyboard steps through the parts in table
+  order. An unfilled square reads nothing.
+- **The table** lists each shown part's value and its exact share of the
+  whole, under `valueLabel` and `shareLabel` ("Share").
 
 ### Statistics
 

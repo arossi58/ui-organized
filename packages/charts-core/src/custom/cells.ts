@@ -57,6 +57,8 @@ export interface GridCellsConfigInterface extends Partial<XYComponentConfigInter
   labelFont?: string;
   /** Their size in px: a label's height. */
   labelSize?: number;
+  /** A class each cell takes besides `chart__cell`, for a chart's own rules. */
+  cellClass?: string;
 }
 
 export const GridCellsDefaultConfig: GridCellsConfigInterface = {
@@ -173,6 +175,8 @@ export class GridCells extends XYComponentCore<GridCell, GridCellsConfigInterfac
       .join(
         (enter) => {
           const group = enter.append("g").attr("class", S.cell);
+          // Set once, as a cell enters, so a redraw keeps what the driver marked.
+          if (this.config.cellClass) group.classed(this.config.cellClass, true);
           group
             .append("rect")
             .attr("class", S.fill)

@@ -330,3 +330,15 @@ export const SIGNED_PERCENT = {
   signDisplay: "exceptZero",
   maximumFractionDigits: 0,
 } as const;
+
+/** Members by plan: shares that don't fall on whole hundredths, for a waffle. */
+export const MEMBER_PLANS = [
+  { plan: "Annual", members: 4_820 },
+  { plan: "Monthly", members: 3_150 },
+  { plan: "Trial", members: 1_460 },
+  { plan: "Team", members: 790 },
+];
+
+/** This year's renewals, out of the memberships that came up for renewal. */
+export const RENEWALS = [{ status: "Renewed", members: 1_732 }];
+export const RENEWALS_DUE = 2_310;

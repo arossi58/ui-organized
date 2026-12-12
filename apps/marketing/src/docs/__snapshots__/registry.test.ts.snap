@@ -118,5 +118,6 @@ Tour → Tour (component)
 Trace → TraceStep (component)
 TreeView → TreeView (component)
 VideoEmbed → VideoEmbed (component)
+Waffle Chart → WaffleChart (component)
 Waterfall Chart → WaterfallChart (component)"
 `;

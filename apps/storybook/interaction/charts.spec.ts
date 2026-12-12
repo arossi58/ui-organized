@@ -36,6 +36,9 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  * - A heatmap reads the cell under the pointer and rings it, steps through
  *   every cell row by row, writes each value inside its cell, leaves a
  *   missing one empty, and keys its shades with a scale legend.
+ * - A waffle's squares number 100 and stay square; it reads the part under
+ *   the pointer and sets back the rest, steps through the parts, and leaves
+ *   the squares past a total unfilled.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -1568,5 +1571,101 @@ storyTest(
     await page.locator(".chart__focus").focus();
     await page.keyboard.press("End");
     await expect(page.locator(".chart__live")).toHaveText("Middle East and Africa, Dec. Change: –");
+  },
+);
+
+const SQUARES = ".chart__plot .chart__waffle-cell";
+
+storyTest(
+  "components-charts-waffle-chart--default",
+  "reads the part under the pointer, sets back the others, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(SQUARES)).toHaveCount(100);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(4);
+    // 47 Annual squares, then Monthly's 31: the 61st square is Monthly's.
+    const square = page.locator(SQUARES).nth(60).locator(".chart__cell-fill");
+    const box = (await square.boundingBox())!;
+    const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    await page.mouse.move(at.x, at.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Monthly, 30.8%");
+    await expect(readout).toContainText("3,150");
+    await expect(page.locator(`${SQUARES}.chart__mark--active`)).toHaveCount(31);
+    const opacity = (i: number) =>
+      page
+        .locator(SQUARES)
+        .nth(i)
+        .evaluate((el) => getComputedStyle(el).opacity);
+    expect(await opacity(0)).toBe("0.35");
+    expect(await opacity(60)).toBe("1");
+
+    await page.mouse.click(at.x, at.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    const plotBox = (await plot(page).boundingBox())!;
+    await page.mouse.move(plotBox.x + plotBox.width / 2, plotBox.y + plotBox.height + 60);
+    await expect(readout).toContainText("Monthly, 30.8%");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-waffle-chart--default",
+  "keeps its squares square and centred, steps through the parts, and sets back the rest for a legend entry",
+  async (page) => {
+    await expect(page.locator(SQUARES)).toHaveCount(100);
+    const boxes = await page
+      .locator(`${SQUARES} .chart__cell-fill`)
+      .evaluateAll((rects) => rects.map((r) => r.getBoundingClientRect().toJSON() as DOMRect));
+    for (const b of boxes) {
+      expect(b.width).toBeCloseTo(boxes[0]!.width, 1);
+      expect(b.height).toBeCloseTo(b.width, 1);
+    }
+    // Ten across: the 11th starts the second row, under the first.
+    expect(boxes[10]!.x).toBeCloseTo(boxes[0]!.x, 1);
+    expect(boxes[10]!.y).toBeGreaterThan(boxes[0]!.y);
+    const plotBox = (await plot(page).boundingBox())!;
+    const middle = (boxes[0]!.x + boxes[9]!.x + boxes[9]!.width) / 2;
+    expect(middle).toBeCloseTo(plotBox.x + plotBox.width / 2, 0);
+
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("Annual, 47.2%: 4,820");
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Team, 7.7%: 790");
+    await page.keyboard.press("Escape");
+
+    await page.locator(".chart__legend-item", { hasText: "Trial" }).hover();
+    await expect(page.locator(`${SQUARES}.chart__mark--muted`)).toHaveCount(86);
+    await page.mouse.move(0, 0);
+    await expect(page.locator(`${SQUARES}.chart__mark--muted`)).toHaveCount(0);
+  },
+);
+
+storyTest(
+  "components-charts-waffle-chart--share-of-total",
+  "fills the share of its total and leaves the rest unfilled, with no legend",
+  async (page) => {
+    await expect(page.locator(SQUARES)).toHaveCount(100);
+    await expect(page.locator(".chart__plot .chart__cell-fill--empty")).toHaveCount(25);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(0);
+    const readout = page.locator(".chart-readout");
+    const centre = async (i: number) => {
+      const box = (await page.locator(SQUARES).nth(i).locator(".chart__cell-fill").boundingBox())!;
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    };
+    const filled = await centre(10);
+    await page.mouse.move(filled.x, filled.y);
+    await expect(readout).toContainText("Renewed, 75%");
+    await expect(readout).toContainText("1,732");
+    // An unfilled square is no part: nothing to read.
+    const empty = await centre(99);
+    await page.mouse.move(empty.x, empty.y);
+    await expect(readout).toBeHidden();
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("End");
+    await expect(page.locator(".chart__live")).toHaveText("Renewed, 75%: 1,732");
   },
 );

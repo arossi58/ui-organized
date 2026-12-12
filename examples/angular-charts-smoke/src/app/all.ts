@@ -11,6 +11,7 @@ import {
   UioLineChart,
   UioScatterChart,
   UioSparkline,
+  UioWaffleChart,
   UioWaterfallChart,
 } from "@ui-organized/angular-charts";
 
@@ -28,6 +29,7 @@ import {
     UioWaterfallChart,
     UioFunnelChart,
     UioHeatmapChart,
+    UioWaffleChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -124,6 +126,14 @@ import {
         value="visits"
         locale="en-US"
       ></figure>
+      <figure
+        uioWaffleChart
+        label="Members by plan"
+        [data]="plans"
+        index="plan"
+        value="members"
+        locale="en-US"
+      ></figure>
       <div uioStat label="Revenue" value="$190K">
         <div uioStatChart>
           <div
@@ -195,6 +205,12 @@ export class AllCharts {
     { day: "Mon", slot: "Evening", visits: 90 },
     { day: "Tue", slot: "Morning", visits: 55 },
     { day: "Tue", slot: "Evening", visits: null },
+  ];
+  /** Members by plan: shares that don't fall on whole squares. */
+  protected readonly plans = [
+    { plan: "Annual", members: 482 },
+    { plan: "Monthly", members: 315 },
+    { plan: "Trial", members: 146 },
   ];
   protected readonly composedSeries = [
     { key: "revenue", label: "Revenue", type: "bar" },

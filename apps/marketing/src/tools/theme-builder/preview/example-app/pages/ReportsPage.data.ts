@@ -191,3 +191,13 @@ export const NOVEMBER_PROFIT = [
   { line: "Overheads", amount: -lastCosts.overheads },
   { line: "Operating profit", subtotal: true },
 ];
+
+// ─── Delivery ─────────────────────────────────────────────────────────────────
+
+/** November's orders by how they reached the customer, largest first. */
+export const DELIVERY_MIX = [
+  { method: "Standard", orders: 2_418 },
+  { method: "Express", orders: 1_036 },
+  { method: "Click and collect", orders: 512 },
+  { method: "Same day", orders: 221 },
+];

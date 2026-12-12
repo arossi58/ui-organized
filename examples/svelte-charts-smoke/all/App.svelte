@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Stat } from "@ui-organized/svelte";
-  import { AreaChart, BarChart, ComposedChart, DonutChart, DotChart, FunnelChart, HeatmapChart, LineChart, ScatterChart, Sparkline, WaterfallChart } from "@ui-organized/svelte-charts";
+  import { AreaChart, BarChart, ComposedChart, DonutChart, DotChart, FunnelChart, HeatmapChart, LineChart, ScatterChart, Sparkline, WaffleChart, WaterfallChart } from "@ui-organized/svelte-charts";
 
   const MONTHS = [
     { month: "Jan", revenue: 120, costs: 80, refunds: 9 },
@@ -59,6 +59,12 @@
     { day: "Tue", slot: "Morning", visits: 55 },
     { day: "Tue", slot: "Evening", visits: null },
   ];
+  /** Members by plan: shares that don't fall on whole squares. */
+  const PLANS = [
+    { plan: "Annual", members: 482 },
+    { plan: "Monthly", members: 315 },
+    { plan: "Trial", members: 146 },
+  ];
   const COMPOSED_SERIES = [
     { key: "revenue", label: "Revenue", type: "bar" },
     { key: "costs", label: "Costs", type: "line" },
@@ -81,5 +87,6 @@
   <WaterfallChart label="Profit in June" data={STEPS} index="line" value="amount" total="total" locale="en-US" />
   <FunnelChart label="Sign-ups in June" data={STAGES} index="stage" value="people" locale="en-US" />
   <HeatmapChart label="Visits by day" data={VISITS} x="slot" y="day" value="visits" locale="en-US" />
+  <WaffleChart label="Members by plan" data={PLANS} index="plan" value="members" locale="en-US" />
   <Stat label="Revenue" value="$190K" chart={spark} />
 </main>

@@ -129,6 +129,7 @@ export const COMPONENT_SLUGS = [
   "trace",
   "tree-view",
   "video-embed",
+  "waffle-chart",
   "waterfall-chart",
 ] as const;
 

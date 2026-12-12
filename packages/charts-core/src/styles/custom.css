@@ -211,9 +211,15 @@
   fill: var(--color-content-inverse);
 }
 
-/* The cell under the pointer or picked out by a step: ringed in the body's
-   text colour, the rest left as they are, since every cell is a value. */
-.chart__cell.chart__mark--active .chart__cell-fill {
+/* A heatmap's cell under the pointer or picked out by a step: ringed in the
+   body's text colour, the rest left as they are, since every cell is a value. */
+.chart__cell.chart__mark--active:not(.chart__waffle-cell) .chart__cell-fill {
   stroke: var(--color-content-primary);
   stroke-width: 2px;
+}
+
+/* A waffle's part under the pointer or picked out by a step keeps its
+   colour; the other parts' squares, and the unfilled ones, step back. */
+.chart__plot:has(.chart__mark--active) .chart__waffle-cell:not(.chart__mark--active) {
+  opacity: 0.35;
 }
