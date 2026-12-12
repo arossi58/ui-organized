@@ -13,6 +13,7 @@ export { UioComposedChart } from "./lib/composed-chart";
 export { UioDonutChart } from "./lib/donut-chart";
 export { UioDotChart } from "./lib/dot-chart";
 export { UioFunnelChart } from "./lib/funnel-chart";
+export { UioGaugeChart } from "./lib/gauge-chart";
 export { UioRadarChart } from "./lib/radar-chart";
 export { UioRadialChart } from "./lib/radial-chart";
 export { UioScatterChart } from "./lib/scatter-chart";

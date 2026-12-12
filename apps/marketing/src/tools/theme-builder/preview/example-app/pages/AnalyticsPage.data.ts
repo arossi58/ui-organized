@@ -198,3 +198,15 @@ export const REVIEWED_PODS = [
   { key: "pod", label: "Pod" },
   { key: "max", label: "Pod Max" },
 ];
+
+// ─── Targets ──────────────────────────────────────────────────────────────────
+
+/**
+ * November against its targets, each ring filling toward its own: orders,
+ * first orders from new customers, and five-star reviews.
+ */
+export const NOVEMBER_TARGETS = [
+  { target: "Orders", done: 4_120, goal: 5_000 },
+  { target: "New customers", done: 1_310, goal: 1_500 },
+  { target: "Five-star reviews", done: 142, goal: 200 },
+];

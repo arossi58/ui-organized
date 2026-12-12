@@ -260,3 +260,26 @@ export const PRODUCT_TICKETS = [
   { product: "Integrations", weekday: 29, weekend: 4 },
   { product: "Sign-in", weekday: 57, weekend: 21 },
 ];
+
+/** A support team's day, each goal against its own target: a gauge's rings. */
+export const TEAM_DAY = [
+  { goal: "Orders packed", done: 412, target: 500 },
+  { goal: "Tickets closed", done: 38, target: 45 },
+  { goal: "Reviews answered", done: 9, target: 12 },
+];
+
+/** Six goals: too many rings for one gauge. */
+export const TEAM_WEEK = [
+  ...TEAM_DAY,
+  { goal: "Returns processed", done: 21, target: 30 },
+  { goal: "Calls returned", done: 17, target: 20 },
+  { goal: "Articles updated", done: 4, target: 10 },
+];
+
+/** Quarter revenue by channel, in thousands of dollars: items on one measure. */
+export const CHANNEL_REVENUE = [
+  { channel: "Web", revenue: 48 },
+  { channel: "Retail", revenue: 36 },
+  { channel: "Wholesale", revenue: 22 },
+  { channel: "Marketplace", revenue: 14 },
+];

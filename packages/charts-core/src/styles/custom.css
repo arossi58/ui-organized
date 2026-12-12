@@ -161,6 +161,34 @@
   fill-opacity: 0.1;
 }
 
+/* ── Gauge ─────────────────────────────────────────────────────────────── */
+
+/* Unovis' RadialBar (custom/gauge.ts): a ring's track in the gridline grey,
+   and the text in the middle as the donut's hole writes it, the value
+   leading. Set on the chart's root, with each dark twin, as vis.css sets
+   every Unovis variable. */
+.chart--gauge {
+  --vis-radial-bar-background-color: var(--color-chart-grid);
+  --vis-dark-radial-bar-background-color: var(--color-chart-grid);
+  --vis-radial-bar-bar-stroke-width: 0;
+  --vis-radial-bar-central-label-font-family: var(--type-font-body);
+  --vis-radial-bar-central-label-font-size: var(--type-size-heading-small);
+  --vis-radial-bar-central-label-font-weight: var(--type-weight-heading-strong);
+  --vis-radial-bar-central-label-text-color: var(--color-content-primary);
+  --vis-dark-radial-bar-central-label-text-color: var(--color-content-primary);
+  --vis-radial-bar-central-sub-label-font-family: var(--type-font-body);
+  --vis-radial-bar-central-sub-label-font-size: var(--type-size-body-small);
+  --vis-radial-bar-central-sub-label-font-weight: var(--type-weight-body-default);
+  --vis-radial-bar-central-sub-label-text-color: var(--color-content-secondary);
+  --vis-dark-radial-bar-central-sub-label-text-color: var(--color-content-secondary);
+}
+
+/* The ring a step or the pointer picked out keeps its colour; the others
+   step back. Unovis sets each ring's opacity inline, so it is the fill's. */
+.chart__plot:has(.chart__mark--active) .chart__gauge-ring:not(.chart__mark--active) {
+  fill-opacity: 0.35;
+}
+
 /* ── Dot ───────────────────────────────────────────────────────────────── */
 
 /* A value's dot, inside a 2px ring in the surface colour, as a scatter's

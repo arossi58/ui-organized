@@ -9,6 +9,7 @@ import { composedChartModel, type ComposedChartInput } from "./composed.js";
 import { donutChartModel } from "./donut.js";
 import { dotChartModel, type DotChartInput } from "./dot.js";
 import { funnelChartModel, type FunnelChartInput } from "./funnel.js";
+import { gaugeChartModel, type GaugeChartInput } from "./gauge.js";
 import { radarChartModel, type RadarChartInput } from "./radar.js";
 import { radialChartModel, type RadialChartInput } from "./radial.js";
 import { scatterChartModel, type ScatterChartInput } from "./scatter.js";
@@ -497,5 +498,49 @@ describe("radialChartModel", () => {
     // One series needs no legend.
     expect(radialChartModel({ ...RADIAL, series: [RADIAL.series[0]!] }, []).legendItems).toBeNull();
     expect(radialChartModel({ ...RADIAL, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("gaugeChartModel", () => {
+  const RINGS: GaugeChartInput = {
+    data: [
+      { goal: "Orders", done: 412, target: 500 },
+      { goal: "Tickets", done: 38, target: 45 },
+      { goal: "Reviews", done: 12, target: 12 },
+    ],
+    index: "goal",
+    value: "done",
+    max: "target",
+    shape: "ring",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables a row per ring shown, with its value, maximum and share", () => {
+    const model = gaugeChartModel({ ...RINGS, indexLabel: "Goal", valueLabel: "Done" }, [
+      "Tickets",
+    ]);
+    expect(model.table.indexLabel).toBe("Goal");
+    expect(model.table.columns.map((c) => c.label)).toEqual(["Done", "Max", "Share"]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Orders", "412", "500", "82.4%"],
+      ["Reviews", "12", "12", "100%"],
+    ]);
+    expect(model.spec).toMatchObject({ kind: "gauge", hidden: ["Tickets"], shape: "ring" });
+  });
+
+  it("keys each ring with a square, keeps the last one shown, and needs no legend for one", () => {
+    const model = gaugeChartModel(RINGS, ["Orders", "Tickets"]);
+    expect(model.legendItems?.map((i) => [i.key, i.shape, i.hidden, i.locked])).toEqual([
+      ["Orders", "rect", true, false],
+      ["Tickets", "rect", true, false],
+      ["Reviews", "rect", false, true],
+    ]);
+    expect(model.nextHidden("Reviews")).toBeNull();
+    expect(model.nextHidden("Orders")).toEqual(["Tickets"]);
+    const one = gaugeChartModel({ ...RINGS, data: [RINGS.data[0]!], max: 600 }, []);
+    expect(one.legendItems).toBeNull();
+    expect(one.table.rows[0]!.cells).toEqual(["412", "600", "68.7%"]);
+    expect(gaugeChartModel({ ...RINGS, data: [] }, []).isEmpty).toBe(true);
   });
 });

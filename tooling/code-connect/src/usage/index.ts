@@ -64,6 +64,7 @@ import { dotChartUsage } from "./guides/dot-chart.js";
 import { composedChartUsage } from "./guides/composed-chart.js";
 import { waterfallChartUsage } from "./guides/waterfall-chart.js";
 import { funnelChartUsage } from "./guides/funnel-chart.js";
+import { gaugeChartUsage } from "./guides/gauge-chart.js";
 import { radarChartUsage } from "./guides/radar-chart.js";
 import { radialChartUsage } from "./guides/radial-chart.js";
 import { drawerUsage } from "./guides/drawer.js";
@@ -190,6 +191,7 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   "composed-chart": composedChartUsage,
   "waterfall-chart": waterfallChartUsage,
   "funnel-chart": funnelChartUsage,
+  "gauge-chart": gaugeChartUsage,
   "radar-chart": radarChartUsage,
   "radial-chart": radialChartUsage,
   sparkline: sparklineUsage,

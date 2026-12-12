@@ -3,6 +3,7 @@
   import { AreaChart, BarChart, ComposedChart, DonutChart, DotChart, FunnelChart, LineChart, ScatterChart, Sparkline, WaterfallChart } from "@ui-organized/svelte-charts";
   import { RadarChart } from "@ui-organized/svelte-charts";
   import { RadialChart } from "@ui-organized/svelte-charts";
+  import { GaugeChart } from "@ui-organized/svelte-charts";
 
   const MONTHS = [
     { month: "Jan", revenue: 120, costs: 80, refunds: 9 },
@@ -76,6 +77,12 @@
     { key: "web", label: "Web" },
     { key: "app", label: "App" },
   ];
+  /** Three goals, each against its own target. */
+  const GOALS = [
+    { goal: "Packed", done: 412, target: 500 },
+    { goal: "Closed", done: 38, target: 45 },
+    { goal: "Answered", done: 9, target: 12 },
+  ];
   const COMPOSED_SERIES = [
     { key: "revenue", label: "Revenue", type: "bar" },
     { key: "costs", label: "Costs", type: "line" },
@@ -99,5 +106,6 @@
   <FunnelChart label="Sign-ups in June" data={STAGES} index="stage" value="people" locale="en-US" />
   <RadarChart label="Release scores" data={SCORES} index="measure" series={SCORE_SERIES} max={5} locale="en-US" />
   <RadialChart label="Orders through the day" data={PARTS} index="part" series={PART_SERIES} locale="en-US" />
+  <GaugeChart label="Today's goals" data={GOALS} index="goal" value="done" max="target" shape="ring" locale="en-US" />
   <Stat label="Revenue" value="$190K" chart={spark} />
 </main>

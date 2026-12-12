@@ -9,6 +9,7 @@ import {
   DonutChart,
   DotChart,
   FunnelChart,
+  GaugeChart,
   LineChart,
   RadarChart,
   RadialChart,
@@ -276,6 +277,36 @@ describe("RadialChart", () => {
       ["00", "4", "2"],
       ["06", "9", "5"],
       ["12", "14", "11"],
+    ]);
+  });
+});
+
+describe("GaugeChart", () => {
+  it("draws a ring per row over its track, and tables value, maximum and share", async () => {
+    const el = await render(GaugeChart as never, {
+      label: "Goals",
+      data: [
+        { goal: "Orders", done: 412, target: 500 },
+        { goal: "Tickets", done: 38, target: 45 },
+        { goal: "Reviews", done: 9, target: 12 },
+      ],
+      index: "goal",
+      value: "done",
+      max: "target",
+      shape: "ring",
+      locale: "en-US",
+    });
+    expect(el.querySelector("figure")?.classList.contains("chart--gauge")).toBe(true);
+    expect(el.querySelectorAll(".chart__gauge-ring")).toHaveLength(3);
+    expect(el.querySelectorAll(".chart__gauge-track")).toHaveLength(3);
+    expect(el.querySelectorAll(".chart__legend-item")).toHaveLength(3);
+    const rows = [...el.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["Orders", "412", "500", "82.4%"],
+      ["Tickets", "38", "45", "84.4%"],
+      ["Reviews", "9", "12", "75%"],
     ]);
   });
 });

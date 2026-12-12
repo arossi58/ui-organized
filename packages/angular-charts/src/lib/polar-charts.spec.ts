@@ -6,7 +6,11 @@ import { Component, provideZonelessChangeDetection, signal } from "@angular/core
 import { TestBed } from "@angular/core/testing";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { installChartTestDom } from "@ui-organized/charts-core/testing";
-import { UioRadarChart, UioRadialChart } from "../../dist/fesm2022/ui-organized-angular-charts.mjs";
+import {
+  UioGaugeChart,
+  UioRadarChart,
+  UioRadialChart,
+} from "../../dist/fesm2022/ui-organized-angular-charts.mjs";
 
 beforeAll(() => installChartTestDom(window));
 afterEach(() => TestBed.resetTestingModule());
@@ -18,7 +22,7 @@ const rowsOf = (el: Element) =>
 
 @Component({
   standalone: true,
-  imports: [UioRadarChart, UioRadialChart],
+  imports: [UioGaugeChart, UioRadarChart, UioRadialChart],
   template: `
     <figure
       uioRadarChart
@@ -38,6 +42,18 @@ const rowsOf = (el: Element) =>
       index="hour"
       [series]="channels"
       [variant]="variant()"
+      locale="en-US"
+    ></figure>
+    <figure
+      uioGaugeChart
+      id="gauge"
+      label="Goals"
+      [data]="goals"
+      index="goal"
+      value="done"
+      max="target"
+      shape="ring"
+      [(hiddenSeries)]="hiddenGoals"
       locale="en-US"
     ></figure>
   `,
@@ -64,6 +80,12 @@ class Host {
     { key: "app", label: "App" },
   ];
   variant = signal<"bar" | "line" | "area">("bar");
+  goals = [
+    { goal: "Orders", done: 412, target: 500 },
+    { goal: "Tickets", done: 38, target: 45 },
+    { goal: "Reviews", done: 9, target: 12 },
+  ];
+  hiddenGoals = signal<readonly string[] | undefined>(undefined);
 }
 
 async function render() {
@@ -120,5 +142,23 @@ describe("angular polar charts", () => {
     await new Promise((r) => setTimeout(r, 50));
     expect(radial.querySelectorAll(".chart__radial-bar")).toHaveLength(0);
     expect(radial.querySelectorAll(".chart__radial-line")).toHaveLength(2);
+  });
+
+  it("draw a gauge's rings and table, and hide a ring through [(hiddenSeries)]", async () => {
+    const fixture = await render();
+    const gauge = (fixture.nativeElement as HTMLElement).querySelector("#gauge")!;
+    expect(gauge.classList.contains("chart--gauge")).toBe(true);
+    expect(gauge.querySelectorAll(".chart__gauge-ring")).toHaveLength(3);
+    expect(rowsOf(gauge)).toEqual([
+      ["Orders", "412", "500", "82.4%"],
+      ["Tickets", "38", "45", "84.4%"],
+      ["Reviews", "9", "12", "75%"],
+    ]);
+    gauge.querySelector<HTMLButtonElement>('.chart__legend-item[data-series="Orders"]')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(fixture.componentInstance.hiddenGoals()).toEqual(["Orders"]);
+    expect(rowsOf(gauge).map((r) => r[0])).toEqual(["Tickets", "Reviews"]);
   });
 });

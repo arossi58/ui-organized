@@ -322,3 +322,13 @@ export const TICKET_DAYS = [
   { key: "weekday", label: "Weekdays" },
   { key: "weekend", label: "Weekends" },
 ];
+
+/** A month's revenue against its target: a gauge's one value. */
+export const REVENUE_TARGET = [{ measure: "Revenue", value: 186_400, target: 240_000 }];
+
+/** A support team's day, each goal against its own target: a gauge's rings. */
+export const TEAM_GOALS = [
+  { goal: "Orders packed", done: 412, target: 500 },
+  { goal: "Tickets closed", done: 38, target: 45 },
+  { goal: "Reviews answered", done: 9, target: 12 },
+];

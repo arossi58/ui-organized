@@ -39,6 +39,10 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  * - A radial chart reads every series in the wedge under the pointer, steps
  *   through its rows and picks out each one's bars, and keeps its bars round
  *   the centre, inside the rim.
+ * - A gauge reads a ring from the ring or its bare track, steps through its
+ *   rings and sets back the others, keeps every ring and its middle text
+ *   inside the plot, and its legend hides a ring and leaves the rest their
+ *   colours.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -1734,6 +1738,133 @@ storyTest(
       expect(label.right, JSON.stringify(label)).toBeLessThanOrEqual(geometry.box.right + 0.5);
       expect(label.top, JSON.stringify(label)).toBeGreaterThanOrEqual(geometry.box.top - 0.5);
       expect(label.bottom, JSON.stringify(label)).toBeLessThanOrEqual(geometry.box.bottom + 0.5);
+    }
+  },
+);
+
+const GAUGE_RINGS = ".chart__plot .chart__gauge-ring";
+
+/** A viewport point on ring `i`'s bare track, found along a ray from the centre at `degrees` clockwise from twelve. */
+const onTrack = (page: Page, i: number, degrees: number) =>
+  page.locator(".chart__plot svg").evaluate(
+    (svg, [index, deg]) => {
+      const tracks = [...svg.querySelectorAll(".chart__gauge-track")];
+      const track = tracks[index]!;
+      const box = tracks[0]!.getBoundingClientRect();
+      const cx = box.left + box.width / 2;
+      const cy = box.top + box.width / 2;
+      const a = (deg * Math.PI) / 180;
+      for (let r = 0; r < box.width / 2; r += 0.5) {
+        const x = cx + r * Math.sin(a);
+        const y = cy - r * Math.cos(a);
+        if (document.elementFromPoint(x, y) === track) return { x, y };
+      }
+      return null;
+    },
+    [i, degrees] as const,
+  );
+
+storyTest(
+  "components-charts-gauge-chart--ring",
+  "reads a ring from its bare track, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(GAUGE_RINGS)).toHaveCount(3);
+    // Reviews answered is three quarters round: its track is bare up to twelve.
+    const point = await onTrack(page, 2, 315);
+    expect(point).not.toBeNull();
+    await page.mouse.move(point!.x, point!.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout.locator(".chart-readout__title")).toHaveText("Reviews answered");
+    await expect(readout.locator(".chart-readout__label")).toHaveText(["Done", "Target", "Share"]);
+    await expect(readout.locator(".chart-readout__value")).toHaveText(["9", "12", "75%"]);
+    await page.mouse.click(point!.x, point!.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(500);
+    await expect(readout.locator(".chart-readout__title")).toHaveText("Reviews answered");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-gauge-chart--ring",
+  "steps through the rings from the keyboard, setting back the others",
+  async (page) => {
+    await expect(page.locator(GAUGE_RINGS)).toHaveCount(3);
+    const live = page.locator(".chart__live");
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    await expect(live).toHaveText("Orders packed. Done: 412, Target: 500, Share: 82.4%");
+    await expect(page.locator(`${GAUGE_RINGS}.chart__mark--active`)).toHaveCount(1);
+    await expect
+      .poll(() =>
+        page
+          .locator(GAUGE_RINGS)
+          .evaluateAll((rings) => rings.map((r) => getComputedStyle(r).fillOpacity)),
+      )
+      .toEqual(["1", "0.35", "0.35"]);
+    await page.keyboard.press("End");
+    await expect(live).toHaveText("Reviews answered. Done: 9, Target: 12, Share: 75%");
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".chart-readout")).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-gauge-chart--ring",
+  "hides a ring from the legend and leaves the others their colours",
+  async (page) => {
+    await expect(page.locator(GAUGE_RINGS)).toHaveCount(3);
+    await page.locator('.chart__legend-item[data-series="Orders packed"]').click();
+    await expect(page.locator(GAUGE_RINGS)).toHaveCount(2);
+    await expect
+      .poll(() =>
+        page
+          .locator(GAUGE_RINGS)
+          .evaluateAll((rings) =>
+            rings.map((r) => [r.getAttribute("unovis-series-key"), (r as SVGElement).style.fill]),
+          ),
+      )
+      .toEqual([
+        ["key:Tickets closed", "var(--color-chart-2)"],
+        ["key:Reviews answered", "var(--color-chart-3)"],
+      ]);
+  },
+);
+
+storyTest(
+  "components-charts-gauge-chart--gauge",
+  "keeps the arc inside the plot and its value inside the ring",
+  async (page) => {
+    await expect(page.locator(GAUGE_RINGS)).toHaveCount(1);
+    await page.waitForTimeout(1000);
+    const geometry = await page.locator(".chart__plot svg").evaluate((svg) => {
+      const rect = (el: Element) => {
+        const b = el.getBoundingClientRect();
+        return { left: b.left, right: b.right, top: b.top, bottom: b.bottom };
+      };
+      const track = svg.querySelector(".chart__gauge-track")!;
+      const texts = [...svg.querySelectorAll("text")].filter((t) => t.textContent);
+      return {
+        box: rect(svg),
+        track: rect(track),
+        texts: texts.map((t) => ({ text: t.textContent, ...rect(t) })),
+      };
+    });
+    const { box, track, texts } = geometry;
+    expect(track.left).toBeGreaterThanOrEqual(box.left - 0.5);
+    expect(track.right).toBeLessThanOrEqual(box.right + 0.5);
+    expect(track.top).toBeGreaterThanOrEqual(box.top - 0.5);
+    expect(track.bottom).toBeLessThanOrEqual(box.bottom + 0.5);
+    expect(texts.map((t) => t.text)).toEqual(["$186.4K", "Revenue"]);
+    // The text sits within the ring's hole, well clear of the track's band.
+    const cx = (track.left + track.right) / 2;
+    const r = (track.right - track.left) / 2;
+    for (const t of texts) {
+      expect(t.left, JSON.stringify(t)).toBeGreaterThan(cx - r * 0.75);
+      expect(t.right, JSON.stringify(t)).toBeLessThan(cx + r * 0.75);
     }
   },
 );

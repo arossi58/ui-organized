@@ -1,7 +1,7 @@
 # @ui-organized/angular-charts
 
 Angular charts for the ui-organized design system: line, area, bar, donut,
-scatter, dot, composed, waterfall, funnel, radar and radial charts and a sparkline, drawn by [Unovis](https://unovis.dev) through
+scatter, dot, composed, waterfall, funnel, radar, radial and gauge charts and a sparkline, drawn by [Unovis](https://unovis.dev) through
 [`@ui-organized/charts-core`](../charts-core). The same inputs and markup as
 [`@ui-organized/react-charts`](../react-charts).
 
@@ -76,6 +76,7 @@ export class Revenue {
 | `figure[uioFunnelChart]`    | `UioFunnelChart`    |
 | `figure[uioRadarChart]`     | `UioRadarChart`     |
 | `figure[uioRadialChart]`    | `UioRadialChart`    |
+| `figure[uioGaugeChart]`     | `UioGaugeChart`     |
 | `div[uioSparkline]`         | `UioSparkline`      |
 
 `hiddenSeries` and `view` are models, so `[(hiddenSeries)]` and `[(view)]` bind

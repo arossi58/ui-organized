@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-12T01:07:02.145Z",
+  "generatedAt": "2026-12-12T01:24:44.707Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -744,6 +744,196 @@
       "usageSnippet": "<!-- figure[uioFunnelChart] -->",
       "propSignatureHash": "sha256:0a7a78a913a05775",
       "lastSyncedAt": "2026-12-11T22:09:36.316Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ChartDatum": "Record<string, unknown>"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioGaugeChart",
+      "codeName": "UioGaugeChart",
+      "codePath": "packages/angular-charts/src/lib/gauge-chart.ts",
+      "framework": "angular",
+      "importStatement": "import { UioGaugeChart } from '@ui-organized/angular-charts';",
+      "selector": "figure[uioGaugeChart]",
+      "reactName": "GaugeChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true"
+        },
+        {
+          "name": "centerLabel",
+          "type": "string",
+          "required": false,
+          "description": "Text in the middle: a short label, and the figure it names."
+        },
+        {
+          "name": "centerValue",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per ring, the first outermost: a value against its maximum."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "[]"
+        },
+        {
+          "name": "defaultView",
+          "type": "\"chart\" | \"table\"",
+          "required": false,
+          "defaultValue": "chart"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "defaultValue": "CHART_HEIGHT"
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Two-way: bind with [(hiddenSeries)]."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each ring."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.keyboardHint",
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "false | true | \"auto\"",
+          "required": false,
+          "defaultValue": "auto"
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.legendLabel"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "max",
+          "type": "string | number",
+          "required": false,
+          "description": "Each ring's maximum, the value its track's end stands for: a number for every ring, or the field holding each ring's own, such as a goal."
+        },
+        {
+          "name": "maxLabel",
+          "type": "string",
+          "required": false,
+          "description": "The maximum column's header."
+        },
+        {
+          "name": "shape",
+          "type": "\"arc\" | \"ring\"",
+          "required": false,
+          "description": "`arc` (the default): three quarters of a turn, open at the foot, as a dial reads one value."
+        },
+        {
+          "name": "shareLabel",
+          "type": "string",
+          "required": false,
+          "description": "The share column's header."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true"
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.tableToggleLabel"
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding each ring's value."
+        },
+        {
+          "name": "valueFormat",
+          "type": "NumberFormatOptions | (value: number) => string",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "The value column's header, and its name in the readout."
+        },
+        {
+          "name": "view",
+          "type": "\"chart\" | \"table\"",
+          "required": false,
+          "description": "Two-way: bind with [(view)]."
+        }
+      ],
+      "usageSnippet": "<!-- figure[uioGaugeChart] -->",
+      "propSignatureHash": "sha256:30e17b89402abd97",
+      "lastSyncedAt": "2026-12-12T01:24:44.707Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"

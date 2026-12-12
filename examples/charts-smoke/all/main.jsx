@@ -10,6 +10,7 @@ import {
   DonutChart,
   DotChart,
   FunnelChart,
+  GaugeChart,
   LineChart,
   RadarChart,
   RadialChart,
@@ -80,6 +81,12 @@ const PARTS = [
 const PART_SERIES = [
   { key: "web", label: "Web" },
   { key: "app", label: "App" },
+];
+/** Three goals, each against its own target. */
+const GOALS = [
+  { goal: "Packed", done: 412, target: 500 },
+  { goal: "Closed", done: 38, target: 45 },
+  { goal: "Answered", done: 9, target: 12 },
 ];
 const CHANNELS = [
   { channel: "Search", visits: 52 },
@@ -190,6 +197,15 @@ createRoot(document.getElementById("root")).render(
       data={PARTS}
       index="part"
       series={PART_SERIES}
+      locale="en-US"
+    />
+    <GaugeChart
+      label="Today's goals"
+      data={GOALS}
+      index="goal"
+      value="done"
+      max="target"
+      shape="ring"
       locale="en-US"
     />
     <Stat

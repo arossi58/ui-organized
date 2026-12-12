@@ -140,3 +140,10 @@ export const DAY_ORDER_SERIES = [
   { key: "web", label: "Web" },
   { key: "app", label: "App" },
 ];
+
+/** A team's day, each goal against its own target: a gauge's rings. */
+export const GOALS = [
+  { goal: "Packed", done: 412, target: 500 },
+  { goal: "Closed", done: 38, target: 45 },
+  { goal: "Answered", done: 9, target: 12 },
+];

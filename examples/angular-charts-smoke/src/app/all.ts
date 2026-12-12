@@ -7,6 +7,7 @@ import {
   UioDonutChart,
   UioDotChart,
   UioFunnelChart,
+  UioGaugeChart,
   UioLineChart,
   UioRadarChart,
   UioRadialChart,
@@ -30,6 +31,7 @@ import {
     UioFunnelChart,
     UioRadarChart,
     UioRadialChart,
+    UioGaugeChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -134,6 +136,16 @@ import {
         [series]="partSeries"
         locale="en-US"
       ></figure>
+      <figure
+        uioGaugeChart
+        label="Today's goals"
+        [data]="goals"
+        index="goal"
+        value="done"
+        max="target"
+        shape="ring"
+        locale="en-US"
+      ></figure>
       <div uioStat label="Revenue" value="$190K">
         <div uioStatChart>
           <div
@@ -204,6 +216,11 @@ export class AllCharts {
   protected readonly scoreSeries = [
     { key: "v1", label: "Version 1" },
     { key: "v2", label: "Version 2" },
+  ];
+  protected readonly goals = [
+    { goal: "Packed", done: 412, target: 500 },
+    { goal: "Closed", done: 38, target: 45 },
+    { goal: "Answered", done: 9, target: 12 },
   ];
   protected readonly parts = [
     { part: "Night", web: 12, app: 8 },

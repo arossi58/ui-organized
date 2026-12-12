@@ -9,6 +9,7 @@ export { ComposedChart, type ComposedChartProps } from "./components/ComposedCha
 export { DonutChart, type DonutChartProps } from "./components/DonutChart/index.js";
 export { DotChart, type DotChartProps } from "./components/DotChart/index.js";
 export { FunnelChart, type FunnelChartProps } from "./components/FunnelChart/index.js";
+export { GaugeChart, type GaugeChartProps } from "./components/GaugeChart/index.js";
 export { RadarChart, type RadarChartProps } from "./components/RadarChart/index.js";
 export { RadialChart, type RadialChartProps } from "./components/RadialChart/index.js";
 export {
@@ -25,6 +26,7 @@ export type {
   ChartDonutAngle,
   ChartDonutShape,
   ChartDotVariant,
+  ChartGaugeShape,
   ChartFrameProps,
   ChartIndexFormat,
   ChartRadialVariant,

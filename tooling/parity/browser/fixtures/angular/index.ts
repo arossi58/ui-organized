@@ -63,6 +63,7 @@ import { DotChartFixture } from "./dot-chart.fixture.js";
 import { ScatterChartFixture } from "./scatter-chart.fixture.js";
 import { WaterfallChartFixture } from "./waterfall-chart.fixture.js";
 import { FunnelChartFixture } from "./funnel-chart.fixture.js";
+import { GaugeChartFixture } from "./gauge-chart.fixture.js";
 import { RadarChartFixture } from "./radar-chart.fixture.js";
 import { RadialChartFixture } from "./radial-chart.fixture.js";
 import { LineChartFixture } from "./line-chart.fixture.js";
@@ -191,6 +192,7 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   ScatterChart: ScatterChartFixture,
   WaterfallChart: WaterfallChartFixture,
   FunnelChart: FunnelChartFixture,
+  GaugeChart: GaugeChartFixture,
   RadarChart: RadarChartFixture,
   RadialChart: RadialChartFixture,
   Sparkline: SparklineFixture,

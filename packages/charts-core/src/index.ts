@@ -18,6 +18,7 @@ export type {
   ChartDonutAngle,
   ChartDonutShape,
   ChartDotVariant,
+  ChartGaugeShape,
   ChartWaterfallKind,
   ChartFrameKind,
   ChartIndexFormat,
@@ -93,6 +94,7 @@ export { dotRenderer, type DotChartSpec } from "./renderers/dot.js";
 export { sparklineRenderer } from "./renderers/sparkline.js";
 export { radarRenderer, type RadarChartSpec } from "./renderers/radar.js";
 export { radialRenderer, type RadialChartSpec } from "./renderers/radial.js";
+export { gaugeRenderer, type GaugeChartSpec } from "./renderers/gauge.js";
 export { mapRenderer, type MapChartSpec } from "./renderers/map.js";
 export type { GeoProjectionName as ChartMapProjection } from "./custom/geo.js";
 export {
@@ -115,5 +117,6 @@ export { waterfallChartModel, type WaterfallChartInput } from "./models/waterfal
 export { funnelChartModel, type FunnelChartInput } from "./models/funnel.js";
 export { radarChartModel, type RadarChartInput } from "./models/radar.js";
 export { radialChartModel, type RadialChartInput } from "./models/radial.js";
+export { gaugeChartModel, type GaugeChartInput } from "./models/gauge.js";
 export { sparklineModel, type SparklineInput, type SparklineModel } from "./models/sparkline.js";
 export { serializeChartSvg, type SerializeChartSvgOptions } from "./interaction/export.js";

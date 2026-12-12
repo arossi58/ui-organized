@@ -109,6 +109,7 @@ export type ChartKind =
   | "donut"
   | "dot"
   | "funnel"
+  | "gauge"
   | "map"
   | "radar"
   | "radial"
@@ -193,6 +194,15 @@ export type ChartDonutAngle = "full" | "half";
  * - `area`: the line over a wash.
  */
 export type ChartRadialVariant = "bar" | "line" | "area";
+/**
+ * How far a gauge's rings go round.
+ *
+ * - `arc`: three quarters of a turn, open at the foot, as a dial reads one
+ *   value against its maximum.
+ * - `ring`: a whole turn, for concentric rings each filling toward its own
+ *   goal.
+ */
+export type ChartGaugeShape = "arc" | "ring";
 
 /**
  * A sparkline's colour: a palette slot, or `"brand"` for the theme's brand

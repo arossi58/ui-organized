@@ -11,6 +11,7 @@ import {
   DonutChart,
   DotChart,
   FunnelChart,
+  GaugeChart,
   LineChart,
   RadarChart,
   RadialChart,
@@ -471,6 +472,50 @@ describe("RadialChart", () => {
     await act(() => new Promise((r) => setTimeout(r, 50)));
     expect(host.querySelectorAll(".chart__radial-bar")).toHaveLength(0);
     expect(host.querySelectorAll(".chart__radial-line")).toHaveLength(2);
+  });
+});
+
+describe("GaugeChart", () => {
+  it("draws a ring per row over its track, tables value, maximum and share, and hides a ring", async () => {
+    await render(
+      <GaugeChart
+        label="Goals"
+        data={[
+          { goal: "Orders", done: 412, target: 500 },
+          { goal: "Tickets", done: 38, target: 45 },
+          { goal: "Reviews", done: 9, target: 12 },
+        ]}
+        index="goal"
+        value="done"
+        max="target"
+        shape="ring"
+        valueLabel="Done"
+        locale="en-US"
+      />,
+    );
+    expect(host.querySelector("figure")?.classList.contains("chart--gauge")).toBe(true);
+    expect(host.querySelectorAll(".chart__gauge-ring")).toHaveLength(3);
+    expect(host.querySelectorAll(".chart__gauge-track")).toHaveLength(3);
+    expect(host.querySelectorAll(".chart__legend-item .chart__key--rect")).toHaveLength(3);
+    const rows = () =>
+      [...host.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+        [...tr.children].map((c) => c.textContent),
+      );
+    expect(rows()).toEqual([
+      ["Orders", "412", "500", "82.4%"],
+      ["Tickets", "38", "45", "84.4%"],
+      ["Reviews", "9", "12", "75%"],
+    ]);
+    await act(async () =>
+      (host.querySelector('[data-series="Tickets"]') as HTMLButtonElement).click(),
+    );
+    await act(() => new Promise((r) => setTimeout(r, 50)));
+    expect(
+      [...host.querySelectorAll(".chart__gauge-ring")].map((r) =>
+        r.getAttribute("unovis-series-key"),
+      ),
+    ).toEqual(["key:Orders", "key:Reviews"]);
+    expect(rows().map((r) => r[0])).toEqual(["Orders", "Reviews"]);
   });
 });
 

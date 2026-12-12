@@ -760,6 +760,36 @@ a year reads as it turns, and the last row sits beside the first.
   series and, under the pointer, sets back the others.
 - **The table** is the bar chart's: a row per spoke, a column per series.
 
+### Gauge charts
+
+`GaugeChart` reads a value against its maximum, as a ring filling its track.
+Each row of `data` is a ring, the first outermost: `value` names its value and
+`max` its maximum, either a number for every ring or the field holding each
+ring's own goal (100 where a row has none).
+
+- **The engine is Unovis' `RadialBar`**, subclassed as `GaugeRings`
+  (`src/custom/gauge.ts`) in a SingleContainer. `CircularBar` was read and
+  passed over: it draws petals round a centre, not rings against a goal.
+  - `shape="arc"` (the default) sweeps three quarters of a turn, open at the
+    foot, as a dial reads one value. `shape="ring"` sweeps a whole turn, for
+    up to four concentric rings, each filling toward its own goal.
+  - Each ring's width follows the space, worked out from the radius Unovis
+    will fit before it draws: a single ring takes 18% of the radius (10 to
+    24px), several share half of it (8 to 20px each), a space step apart.
+    Ends are round.
+  - The track is the gridline grey; a value past its maximum fills the track
+    and no more, and a missing value leaves it bare.
+  - A single ring names itself in the middle, its value leading in the
+    donut's type; `centerValue` and `centerLabel` replace them.
+- **The pointer reads the ring under it, or its bare track**, with its value,
+  maximum and share. The others step back; a click pins it, and the keyboard
+  steps through the rings from the outside in.
+- **The legend** shows for two rings or more, keyed with a square. It hides a
+  ring (the rest close up, their colours kept) and, under the pointer, sets
+  back the others.
+- **The table** is a row per ring shown, with its value, maximum and share
+  (`valueLabel`, `maxLabel`, `shareLabel`).
+
 ### Statistics
 
 What a statistical or stacked chart works out before anything is drawn lives

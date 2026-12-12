@@ -5,6 +5,7 @@ import {
   ComposedChart,
   DonutChart,
   FunnelChart,
+  GaugeChart,
   LineChart,
   RadarChart,
   ScatterChart,
@@ -18,6 +19,7 @@ import {
   DEVICES,
   FIGURES,
   FORTNIGHT,
+  NOVEMBER_TARGETS,
   POD_RANKS,
   POD_REVIEWS,
   POD_SERIES,
@@ -220,6 +222,23 @@ export function AnalyticsPage() {
             indexLabel="Rated on"
             series={REVIEWED_PODS}
             max={5}
+            locale="en-US"
+            height={280}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.targets}>
+          <GaugeChart
+            label="November targets"
+            description="Each against its own goal"
+            data={NOVEMBER_TARGETS}
+            index="target"
+            indexLabel="Target"
+            value="done"
+            valueLabel="Done"
+            max="goal"
+            maxLabel="Goal"
+            shape="ring"
             locale="en-US"
             height={280}
           />

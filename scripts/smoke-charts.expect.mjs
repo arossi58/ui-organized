@@ -194,6 +194,18 @@ const RADIAL = {
   ],
 };
 
+/** Three goals, each a ring against its own target, over a track. */
+const GAUGE = {
+  label: "Today's goals",
+  checks: [
+    FOCUS,
+    { name: "its legend lists its rings", selector: ".chart__legend-item", count: 3 },
+    { name: "its table has a row per ring", selector: ".chart__table tbody tr", count: 3 },
+    { name: "it drew a ring per row", selector: ".chart__plot .chart__gauge-ring", count: 3 },
+    { name: "each over its track", selector: ".chart__plot .chart__gauge-track", count: 3 },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -205,7 +217,20 @@ const SPARKLINE = {
 export const EXPECT = {
   core: { figures: [LINE, BAR, DONUT], images: [SPARKLINE] },
   all: {
-    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL, RADAR, RADIAL],
+    figures: [
+      LINE,
+      AREA,
+      BAR,
+      DONUT,
+      SCATTER,
+      DOT,
+      COMPOSED,
+      WATERFALL,
+      FUNNEL,
+      RADAR,
+      RADIAL,
+      GAUGE,
+    ],
     images: [SPARKLINE],
   },
 };
