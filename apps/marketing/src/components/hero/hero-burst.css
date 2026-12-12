@@ -1,0 +1,173 @@
+/**
+ * The hero's hover surprise (HeroBurst.tsx): a sunset glow under the heading,
+ * rising over the mockup's top edge, and code and design symbols that pop up
+ * either side of the heading while it or the chevron is hovered or focused.
+ *
+ * The layer sits inside .hero-showcase__stage at z-index -1. The stage is its
+ * own stacking context, so that is beneath the mockup and above the dot grid:
+ * everything waits hidden behind the opaque window and shows only once it
+ * clears the top edge, the sunset's horizon. HeroShowcase measures the room
+ * between that edge and the nav (`--hero-nav-room`) and how far either side of
+ * centre the heading and its chevron reach (`--hero-keepout`).
+ *
+ * The lit state is `[data-cta-lit]` on .hero-showcase__sticky. Each element's
+ * transition for that state lives on the lit rule (the rise) and its way back
+ * on the resting rule (the set), so the two can feel different.
+ */
+
+.hero-burst {
+  --keep: var(--hero-keepout, 240px);
+  --room: var(--hero-nav-room, 140px);
+  /* Sunset colours, all from the brand: gold at the horizon, rose above it
+     and a dusky violet at the edge of the sky. */
+  --brand: var(--color-interactive-primary-default);
+  --sun-gold: color-mix(in oklch, var(--brand) 55%, #ffc457);
+  --sun-rose: color-mix(in oklch, var(--brand) 60%, #e0407a);
+  --sun-dusk: color-mix(in oklch, var(--brand) 40%, #8a3ffc);
+  /* How strong each band is. Light mode's are about half dark mode's: on the
+     pale surface the same alphas read as a heavy wash. */
+  --sun-gold-a: 34%;
+  --sun-rose-a: 15%;
+  --sun-dusk-a: 7%;
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+[data-theme="dark"] .hero-burst {
+  --sun-gold-a: 65%;
+  --sun-rose-a: 30%;
+  --sun-dusk-a: 14%;
+}
+
+/* ── Sunset ───────────────────────────────────────────────────────────────── */
+
+/* The sky: a dome of glow standing on the mockup's top edge, wider than the
+   heading and fading out before the nav. */
+.hero-burst__sky {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: min(100%, calc(2 * var(--keep) + 280px));
+  height: var(--room);
+  margin-left: calc(min(100%, calc(2 * var(--keep) + 280px)) / -2);
+  background:
+    radial-gradient(
+      ellipse 50% 30% at 50% 100%,
+      color-mix(in srgb, var(--sun-gold) var(--sun-gold-a), transparent),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 34% 78% at 50% 100%,
+      color-mix(in srgb, var(--sun-rose) var(--sun-rose-a), transparent),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 50% 100% at 50% 100%,
+      color-mix(in srgb, var(--sun-dusk) var(--sun-dusk-a), transparent),
+      transparent
+    );
+  transform-origin: 50% 100%;
+  opacity: 0;
+  transform: scaleY(0.4);
+  transition:
+    opacity 0.45s ease,
+    transform 0.5s ease-in;
+}
+
+[data-cta-lit] .hero-burst__sky {
+  opacity: 1;
+  transform: scaleY(1);
+  transition:
+    opacity 0.6s ease,
+    transform 0.9s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* ── Symbols ──────────────────────────────────────────────────────────────── */
+
+/* Each tile waits behind the mockup at its landing column, a little in
+   towards the heading, and pops up and out to a spot beside it. */
+.hero-burst__tile {
+  position: absolute;
+  top: 0;
+  left: clamp(0px, calc(var(--x) - var(--s) / 2), calc(100% - var(--s)));
+  width: var(--s);
+  height: var(--s);
+  /* Faded as well as hidden: the outermost would otherwise peek out past the
+     mockup's rounded corners while they wait. */
+  opacity: 0;
+  transform: translate(var(--in), 20px) scale(0.55);
+  transition:
+    transform 0.32s cubic-bezier(0.55, 0, 0.85, 0.35),
+    opacity 0.18s linear 0.14s;
+}
+
+/* `--off` is measured out from the heading's edge (plus `--keep`'s margin). */
+.hero-burst__tile--left {
+  --x: calc(50% - var(--keep) - var(--off) - var(--s) / 2);
+  --in: 16px;
+}
+
+.hero-burst__tile--right {
+  --x: calc(50% + var(--keep) + var(--off) + var(--s) / 2);
+  --in: -16px;
+}
+
+/* Landed between 10px over the mockup (`--lift` 0) and 10px under the nav
+   (`--lift` 1). */
+[data-cta-lit] .hero-burst__tile {
+  opacity: 1;
+  transform: translate(
+      0,
+      calc(-1 * (var(--s) + 10px + var(--lift) * (var(--room) - var(--s) - 20px)))
+    )
+    rotate(var(--rot)) scale(1);
+  /* A springy overshoot, so each one pops rather than slides. */
+  transition:
+    transform 0.56s cubic-bezier(0.3, 1.6, 0.55, 1) var(--delay),
+    opacity 0.12s linear var(--delay);
+}
+
+/* The glyph itself, no tile behind it: just the brand colour. */
+.hero-burst__face {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--color-interactive-primary-default);
+  /* Once out, each one bobs on its own phase. */
+  animation: hero-burst-bob 2.6s ease-in-out infinite alternate;
+  animation-delay: calc(var(--delay) * -7);
+  animation-play-state: paused;
+}
+
+[data-cta-lit] .hero-burst__face {
+  animation-play-state: running;
+}
+
+@keyframes hero-burst-bob {
+  from {
+    translate: 0 0;
+    rotate: -4deg;
+  }
+  to {
+    translate: 0 -4px;
+    rotate: 4deg;
+  }
+}
+
+/* Under reduced motion the symbols stay out and the glow simply fades in
+   where it sits, without rising. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-burst__tile {
+    display: none;
+  }
+
+  .hero-burst__sky,
+  [data-cta-lit] .hero-burst__sky {
+    transform: none;
+    transition: opacity 0.4s ease;
+  }
+}

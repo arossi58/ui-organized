@@ -42,16 +42,16 @@
   padding-bottom: var(--spacing-space-08);
 }
 
-/* The dot lattice behind everything. It fades out over the bottom of the stage
-   so it dissolves into the plain surface instead of ending on a hard line. */
-.hero-showcase__dots {
+/* The dot lattice behind everything, running on unbroken into the overview
+   below: it is laid up from its bottom edge, which is where the overview
+   begins once the sticky releases, at the phase the overview's own lattice
+   publishes (OverviewBlueprint.tsx). */
+.hero-showcase__dots.dot-grid {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  --hero-dots-fade: min(40svh, 360px);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--hero-dots-fade)), transparent);
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--hero-dots-fade)), transparent);
+  background-position: left var(--ov-dots-x, 0px) bottom var(--ov-dots-b, 0px);
 }
 
 /* ── Heading + CTA ───────────────────────────────────────────────────────── */
@@ -114,9 +114,45 @@
   border: 0;
 }
 
+/* Once the chevron is shown, the whole heading is its target (HeroShowcase
+   forwards a click on it to the chevron's link). */
+.hero-showcase__head:has(> .hero-showcase__cta:not([inert])) .hero-showcase__title {
+  cursor: pointer;
+}
+
+/* A ghost chevron centred directly under the heading. Absolutely placed, so it
+   takes no room: neither the heading nor the mockup moves for it. It tucks up
+   into the space the line height leaves under the glyphs, and placed with
+   offsets, not a transform, which the timeline owns for its fade-in. */
 .hero-showcase__cta {
+  position: absolute;
+  top: calc(100% - 10px);
+  left: 50%;
+  margin-left: -24px;
+  /* No line box round the link, so the box is exactly the button's square. */
   display: flex;
-  justify-content: center;
+}
+
+/* Just the chevron: no fill at rest, on hover or when pressed (the ghost
+   intent's own hover and press fills are overridden here). The focus ring
+   still shows for the keyboard. */
+.hero-showcase__cta .btn {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: var(--border-radius-full);
+  background-color: transparent;
+}
+
+/* Pointing at the heading or the chevron nudges it the way it points. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-showcase__chevron {
+    transition: translate 0.2s ease;
+  }
+
+  .hero-showcase__sticky[data-cta-lit] .hero-showcase__chevron {
+    translate: 0 3px;
+  }
 }
 
 /* ── Mockup stage ────────────────────────────────────────────────────────── */
