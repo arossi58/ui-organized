@@ -42,9 +42,10 @@ export const Inspect: Story = {
 
 /** Two releases scored on six measures: where one polygon reaches past the other, that release scored higher. */
 export const Radar: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 640 }}>
       <RadarChart
+        textSize={textSize}
         label="How users rate each release"
         description="Average score out of 5, from 1,200 reviews"
         data={RELEASE_SCORES}

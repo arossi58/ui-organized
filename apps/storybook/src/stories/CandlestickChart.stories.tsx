@@ -42,9 +42,10 @@ export const Inspect: Story = {
 
 /** A month of trading days. A day that closed at or above its open is a hollow candle; one that closed below is filled. Weekends leave no gaps. */
 export const Default: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <CandlestickChart
+        textSize={textSize}
         label="Share price"
         description="March 2026, daily, US dollars"
         data={PRICES}
@@ -60,9 +61,10 @@ export const Default: Story = {
 
 /** A year of weekly candles. The axis names every tenth week, and the line marks the price the shares were offered at. */
 export const Weekly: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <CandlestickChart
+        textSize={textSize}
         label="Share price, week by week"
         description="2025, US dollars"
         data={WEEKLY_PRICES}

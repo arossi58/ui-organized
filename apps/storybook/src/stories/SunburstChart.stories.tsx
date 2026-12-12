@@ -46,9 +46,10 @@ export const Inspect: Story = {
 
 /** A year's revenue: regions innermost, then countries, then cities, each in its region's colour. */
 export const Sunburst: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <SunburstChart
+        textSize={textSize}
         label="Revenue by market"
         description="This year, by region, country and city"
         data={MARKETS}

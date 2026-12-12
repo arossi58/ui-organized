@@ -44,9 +44,10 @@ export const Inspect: Story = {
 
 /** A bar per $10 of order value, touching as the spans they count do: about half the orders came to $30–$70, and a thin tail of large baskets runs past $200. */
 export const Histogram: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <HistogramChart
+        textSize={textSize}
         label="Order values in November"
         description="400 orders, by what each came to"
         data={ORDER_VALUES}
@@ -62,9 +63,10 @@ export const Histogram: Story = {
 
 /** `variant="density"`: each channel's smoothed curve, overlapping, so their shapes compare whatever their sizes. */
 export const Density: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <HistogramChart
+        textSize={textSize}
         label="Order values in November"
         description="The spread of each channel's orders"
         data={ORDER_VALUES}
@@ -81,9 +83,10 @@ export const Density: Story = {
 
 /** `variant="ecdf"`: the share of each channel's orders at or below each value, rising to 100%; a median is where a line crosses 50%. */
 export const ECDF: Story = {
-  render: () => (
+  render: ({ textSize }) => (
     <Card padding="md" style={{ maxWidth: 720 }}>
       <HistogramChart
+        textSize={textSize}
         label="Order values in November"
         description="The share of each channel's orders at or below each value"
         data={ORDER_VALUES}
