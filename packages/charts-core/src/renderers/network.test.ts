@@ -143,6 +143,28 @@ describe("network layout", () => {
     expect(text.get("Left")!.side).toBe("right");
     expect(text.get("Right")!.text).toBe("");
   });
+
+  it("keeps a name on the top and bottom edges, whatever the text size", () => {
+    // Two nodes one above the other: each sits on an edge, and at 14px a
+    // line of text is 17.5px, taller than a dot's 7px margin.
+    const nodes: NetworkNode[] = ["Top", "Bottom"].map((id, i) => ({
+      id,
+      step: i,
+      colorVar: "red",
+      degree: 1,
+      x: 0,
+      y: i,
+    }));
+    const placed = placeNetwork(nodes, { x0: 0, y0: 0, x1: 0, y1: 1 }, 200, 120, {
+      labelSize: 14,
+      gap: 4,
+      radius: 5,
+      measure: (t) => t.length * 8,
+    });
+    expect(placed.map((p) => p.text)).toEqual(["Top", "Bottom"]);
+    expect(placed[0]!.y).toBe(9);
+    expect(placed[1]!.y).toBe(111);
+  });
 });
 
 describe("network chart", () => {
