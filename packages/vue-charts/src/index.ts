@@ -18,10 +18,13 @@ export { NetworkChart } from "./components/NetworkChart/index.js";
 export { SankeyChart } from "./components/SankeyChart/index.js";
 export { GanttChart } from "./components/GanttChart/index.js";
 export { HeatmapChart } from "./components/HeatmapChart/index.js";
+export { MarimekkoChart } from "./components/MarimekkoChart/index.js";
 export { ScatterChart } from "./components/ScatterChart/index.js";
 export { Sparkline } from "./components/Sparkline/index.js";
 export { TreeChart } from "./components/TreeChart/index.js";
 export { WaffleChart } from "./components/WaffleChart/index.js";
+export { SunburstChart } from "./components/SunburstChart/index.js";
+export { TreemapChart } from "./components/TreemapChart/index.js";
 export { WaterfallChart } from "./components/WaterfallChart/index.js";
 export type {
   AreaChartProps,
@@ -69,11 +72,14 @@ export type {
   RadialChartProps,
   NetworkChartProps,
   SankeyChartProps,
+  MarimekkoChartProps,
   ScatterChartProps,
   SparklineColor,
   SparklineProps,
   TreeChartProps,
   WaffleChartProps,
+  SunburstChartProps,
+  TreemapChartProps,
   WaterfallChartProps,
   XYChartProps,
 } from "./types.js";

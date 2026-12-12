@@ -19,10 +19,13 @@ import {
   UioRadialChart,
   UioNetworkChart,
   UioSankeyChart,
+  UioMarimekkoChart,
   UioScatterChart,
   UioSparkline,
   UioTreeChart,
   UioWaffleChart,
+  UioSunburstChart,
+  UioTreemapChart,
   UioWaterfallChart,
 } from "@ui-organized/angular-charts";
 import { worldCountries } from "@ui-organized/charts-core/maps";
@@ -53,6 +56,9 @@ import { worldCountries } from "@ui-organized/charts-core/maps";
     UioHeatmapChart,
     UioWaffleChart,
     UioGanttChart,
+    UioTreemapChart,
+    UioSunburstChart,
+    UioMarimekkoChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -255,6 +261,30 @@ import { worldCountries } from "@ui-organized/charts-core/maps";
         group="team"
         locale="en-US"
       ></figure>
+      <figure
+        uioTreemapChart
+        label="Spend by team in June"
+        [data]="teams"
+        index="team"
+        value="spend"
+        locale="en-US"
+      ></figure>
+      <figure
+        uioSunburstChart
+        label="Spend by team in July"
+        [data]="teams"
+        index="team"
+        value="spend"
+        locale="en-US"
+      ></figure>
+      <figure
+        uioMarimekkoChart
+        label="Costs and refunds by month"
+        [data]="months"
+        index="month"
+        [series]="series.slice(1)"
+        locale="en-US"
+      ></figure>
       <div uioStat label="Revenue" value="$190K">
         <div uioStatChart>
           <div
@@ -418,6 +448,13 @@ export class AllCharts {
       start: Date.UTC(2026, 2, 24),
       end: Date.UTC(2026, 2, 24),
     },
+  ];
+  protected readonly teams = [
+    { team: "Engineering" },
+    { team: "Platform", parent: "Engineering", spend: 42 },
+    { team: "Product", parent: "Engineering", spend: 38 },
+    { team: "Sales" },
+    { team: "Field", parent: "Sales", spend: 34 },
   ];
   protected readonly composedSeries = [
     { key: "revenue", label: "Revenue", type: "bar" },

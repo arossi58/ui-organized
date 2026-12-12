@@ -100,6 +100,14 @@ hexagons, violins) on `XYComponentCore`. What it showed:
   and a theme change redraws it like any other chart.
 - Unused, it costs nothing: each library's core smoke bundle was byte-identical
   with and without the export.
+  - That holds only while no module reads a mark's class names off its class
+    at the top level, `const S = Mark.selectors`. A bundler keeps a property
+    read it can't prove free of side effects, and the class with it: Angular's
+    core bundle carried the treemap and the sunburst, about 4 KB gzip, until
+    their class names became plain objects exported beside the classes
+    (`TREEMAP_SELECTORS`, `SUNBURST_SELECTORS`; the marimekko's
+    `MARIMEKKO_SELECTORS` were written that way). Read them inside functions,
+    or export them apart.
 - Used, it costs about 1.8 KB gzip, measured in Angular's every-chart app,
   which also builds it for production with a quiet console.
 - Subclassing reaches Unovis internals (`_render`, `g`, `_width`, `_height`,
@@ -1265,6 +1273,147 @@ the day before west of Greenwich (`toTime`, `src/time.ts`).
   in `dateFormat`. A click pins it, and the keyboard steps through the tasks
   with bars in the data's order.
 - **The table** lists each shown task's group, start, end and duration.
+
+### Treemap charts
+
+`TreemapChart` shows parts of a whole, and the parts of those, as tiles whose
+areas are their values: spend by department and team, or revenue by region,
+country and city.
+
+- **A hierarchy comes in as flat rows,** the convention the hierarchy charts
+  share. `index` names each node, uniquely across the hierarchy. `parent`
+  (default `"parent"`) names the field holding its parent's name, and a
+  missing, null or empty parent makes a root. `value` sizes each leaf: a
+  missing or negative one counts as 0. A parent without a value is the sum of
+  its children; one with more than their sum keeps it, and what its children
+  don't fill is left empty.
+  - `hierarchyOf` (`src/hierarchy.ts`) does the parsing, once per data. It
+    leaves out a row with no name, a repeated name (the first is kept), a
+    parent no row has, or a cycle, with everything under it, and lists each in
+    `problems`. The chart says which in a development warning and never
+    throws.
+  - A lone root with children is the whole: it is listed first in the table,
+    but drawn as nothing but the plot, and its children are the branches.
+    Otherwise every root is a branch.
+- **The marks are ours: `TreemapTiles` (`src/custom/treemap.ts`), a
+  `ComponentCore`** in a SingleContainer, laid out by d3-hierarchy's squarified
+  treemap. `d3-hierarchy` is a dependency of charts-core, at the version Unovis
+  already resolves. Unovis' own `Treemap` was not used because:
+  - it builds the hierarchy from a list of layer accessors of one depth, so
+    branches of uneven depth, and a parent's own value, need filler rows;
+  - it draws each parent as a tile under its children;
+  - it picks each label's colour by testing the tile's lightness against
+    `document.body`, outside the tokens.
+- **Colour follows the branch.** Every tile takes its top-level branch's
+  palette slot, so a branch reads as one colour made of parts, each 2px of
+  surface from the next. Tiles keep the data's order; nothing is sorted.
+- **The legend lists the branches** and hides one as a donut's hides a slice:
+  it and everything under it leave the plot and the table, the rest are laid
+  out again over the whole plot, and the shares of the whole are of what is
+  left. The last branch shown can't be hidden.
+- **Labels.** `labels` (on by default) writes a tile's name in its top corner,
+  at the emphasis weight, and its value under it, each only where it fits
+  whole inside the tile. Both are measured on a canvas in the face and the
+  weight tokens they are drawn in, so values use proportional figures: the
+  canvas has no tabular ones. Text is in the primary text colour over a
+  surface halo, never in the branch's colour.
+- **`nested`** gives each parent a strip across the top of its area, its name
+  on it in the secondary text colour and its tiles below, so the levels under
+  the branches read too.
+- **The pointer reads a tile**, or with `nested` a parent's strip: its path
+  ("Engineering / Platform"), its value, its share of its parent and its share
+  of the whole. A click pins it. The keyboard steps through every node in the
+  table's order, and a parent's step picks out every tile under it while the
+  rest step back to 35%.
+- **The table** is a hierarchy table: each node's name, parent, value, share of
+  its parent and share of the whole, under `indexLabel`, `parentLabel`
+  ("Parent"), `valueLabel`, `parentShareLabel` ("Share of parent") and
+  `totalShareLabel` ("Share of total"). A branch's share of its parent is a
+  dash, unless there is a whole.
+
+### Sunburst charts
+
+`SunburstChart` shows the same hierarchy as the treemap, as rings of arcs whose
+sweeps are their values, the top level innermost round a hole: revenue by
+region, country and city, read outwards from the centre. It takes the
+treemap's rows, props, colours, legend, readout, keyboard and table, and
+`labels`, and has no `nested`: its rings are its levels.
+
+- **The marks are ours: `SunburstArcs` (`src/custom/sunburst.ts`),** a
+  `ComponentCore` in a SingleContainer, laid out by d3-hierarchy's
+  `partition` and drawn with d3-shape's `arc`. Unovis' own `NestedDonut` lays
+  out the same partition but was not used because:
+  - it builds the hierarchy from layer accessors of one depth, as its Treemap
+    does, so leaves at different depths, and a parent's own value, need filler
+    rows;
+  - its labels along a ring never turn, so on the lower half they read upside
+    down;
+  - it picks their colour from a brightness test against two fixed colours,
+    outside the tokens;
+  - its arcs' classes end in `-segment`, which the donut's rules in `vis.css`
+    also match.
+- **One ring per level,** the circle as wide as the plot is tall and centred
+  across it, the hole 30% of the radius. Each arc's sweep is its value's share
+  of the visible whole, its children inside its sweep in the next ring out. A
+  parent worth more than its children leaves the rest of its sweep empty in
+  the rings outside it. Gaps are each arc's 2px stroke in the surface colour,
+  kept whole while an arc is set back.
+- **Labels.** `labels` (on by default) writes an arc's name in it, at the
+  emphasis weight, only where it fits whole: along the ring where the arc is
+  long enough, otherwise across it where the ring is deep enough. Each is
+  turned to read left to right, so no name is upside down. Values are left to
+  the readout: an arc's room is mostly its length, and a second line rarely
+  fits.
+- **Hovering doesn't dim.** A keyboard step or a pin picks out the node and
+  everything outside it in its sweep, and the rest step back to 35%, as on the
+  treemap and the donut.
+- **Arcs move by angle and radius.** A change of data or a hidden branch tweens
+  each arc's sweep and ring, so arcs slide round the circle rather than
+  morphing point by point.
+
+### Marimekko charts
+
+`MarimekkoChart` is a 100% stacked bar whose columns vary in width: a whole
+split two ways at once, such as revenue by channel and by product line within
+each. Each row of `data` is a column, named by `index`, as wide as its share
+of the whole; each of `series` is a cell in it, as tall as its share of the
+column. So a cell's area is its share of the whole. It takes a stacked bar
+chart's `data`, `index` and `series`, and its legend.
+
+- **The marks are ours: `MarimekkoSegments` (`src/custom/marimekko.ts`), an
+  `XYComponentCore`.** Unovis' `StackedBar` was not used because its bars are
+  all one width, set by the band each sits in (`barWidth` is one number for
+  the chart), so a column's width can't carry a value of its own; a
+  `GroupedBar` is the same. The renderer gives the XYContainer both domains
+  outright, 0 to 1 each way, and each cell its edges as shares
+  (`stats/marimekko.ts`), so the marks take no part in the domains.
+  - Columns sit left to right in the data's order and fill the plot edge to
+    edge; a column's cells sit bottom to top in the series' order, as a
+    stacked bar's do.
+  - A missing, negative or non-numeric value counts as 0: a share of a whole
+    has no negative part. A cell worth 0 is not drawn and is not a step, but
+    the table lists it. A column worth 0 has no width and no name on the axis.
+- **Colours follow the series**, palette slot by slot, so a series reads
+  across the columns. Cells keep 2px of surface between them, as stacked bars
+  do, with the donut's corner radius.
+- **Axes.** Each column's name sits under its middle, and a name that would
+  overlap the one beside it is left out (a narrow column's name is still in
+  the readout and the table). The share axis runs 0% to 100% by quarters, with
+  gridlines across it unless `grid` is false.
+- **Labels.** `labels` (on by default) writes each cell's share of its column
+  at its centre, only where it fits whole, in a text colour over a halo in the
+  surface colour, never in the series' colour.
+- **The pointer reads the cell at it**, and hovering doesn't dim. Its readout
+  gives the column, then the series' value, its share of the column and its
+  share of the total (`columnShareLabel`, `totalShareLabel`). A click pins it,
+  and the keyboard steps through the cells drawn in table order; a step or a
+  pin keeps the cell's colour and sets the rest back to 35%.
+- **The legend** hides a series, and the columns are laid out again from what
+  is left: widths, heights and shares all change, so the table follows the
+  legend. Under the pointer, a legend entry sets back the other series.
+- **The table** lists a row per column and series shown: the column, the
+  series (`seriesLabel`), the value (`valueLabel`), its share of the column
+  and its share of the total.
 
 ### Statistics
 

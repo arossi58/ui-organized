@@ -9,6 +9,9 @@ import {
   RadialChart,
   NetworkChart,
   WaffleChart,
+  MarimekkoChart,
+  SunburstChart,
+  TreemapChart,
   WaterfallChart,
 } from "@ui-organized/react-charts";
 import { ME } from "../data";
@@ -26,6 +29,9 @@ import {
   FORECAST,
   LINES_YEAR_ON_YEAR,
   LINE_SERIES,
+  NOVEMBER_BY_PRODUCT,
+  NOVEMBER_CHANNEL_LINES,
+  NOVEMBER_COSTS,
   NOVEMBER_PROFIT,
   QUARTER_CHANNELS,
   QUARTER_TOTAL,
@@ -271,6 +277,54 @@ export function ReportsPage() {
             valueLabel="Orders"
             locale="en-US"
             height={240}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.byProduct}>
+          <TreemapChart
+            label="November revenue by product"
+            description="Each product line, and the products in it"
+            data={NOVEMBER_BY_PRODUCT}
+            index="item"
+            indexLabel="Line or product"
+            parentLabel="Line"
+            value="revenue"
+            valueLabel="Revenue"
+            valueFormat={USD_COMPACT}
+            locale="en-US"
+            height={260}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.costParts}>
+          <SunburstChart
+            label="November costs"
+            description="Each type, and what it went on"
+            data={NOVEMBER_COSTS}
+            index="cost"
+            indexLabel="Type or part"
+            parentLabel="Type"
+            value="amount"
+            valueLabel="Cost"
+            valueFormat={USD_COMPACT}
+            locale="en-US"
+            height={260}
+          />
+        </Card>
+
+        <Card padding="lg" className={styles.channelLines}>
+          <MarimekkoChart
+            label="November revenue by channel"
+            description="Each channel, and its product lines"
+            data={NOVEMBER_CHANNEL_LINES}
+            index="channel"
+            indexLabel="Channel"
+            series={LINE_SERIES}
+            seriesLabel="Line"
+            valueLabel="Revenue"
+            valueFormat={USD_COMPACT}
+            locale="en-US"
+            height={260}
           />
         </Card>
       </div>

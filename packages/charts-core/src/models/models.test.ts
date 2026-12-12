@@ -22,10 +22,13 @@ import { networkChartModel, type NetworkChartInput } from "./network.js";
 import { sankeyChartModel, type SankeyChartInput } from "./sankey.js";
 import { ganttChartModel, GANTT_ROW_HEIGHT, type GanttChartInput } from "./gantt.js";
 import { heatmapChartModel, type HeatmapChartInput } from "./heatmap.js";
+import { marimekkoChartModel, type MarimekkoChartInput } from "./marimekko.js";
 import { scatterChartModel, type ScatterChartInput } from "./scatter.js";
 import { sparklineModel } from "./sparkline.js";
 import { treeChartModel, type TreeChartInput } from "./tree.js";
 import { waffleChartModel, type WaffleChartInput } from "./waffle.js";
+import { treemapChartModel, type TreemapChartInput } from "./treemap.js";
+import { sunburstChartModel } from "./sunburst.js";
 import { waterfallChartModel, type WaterfallChartInput } from "./waterfall.js";
 import { xyChartModel, type XYChartInput } from "./xy.js";
 
@@ -1354,5 +1357,185 @@ describe("ganttChartModel", () => {
     expect(model.isEmpty).toBe(true);
     expect(model.readouts).toBe(false);
     expect(ganttChartModel({ ...GANTT, tooltip: false }, []).readouts).toBe(false);
+  });
+});
+
+describe("treemapChartModel", () => {
+  const BUDGET: TreemapChartInput = {
+    data: [
+      { team: "Company" },
+      { team: "Engineering", parent: "Company" },
+      { team: "Platform", parent: "Engineering", spend: 40 },
+      { team: "Product", parent: "Engineering", spend: 30 },
+      { team: "Sales", parent: "Company", spend: 50 },
+    ],
+    index: "team",
+    value: "spend",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables every node, parent first, with its parent, value and both shares", () => {
+    const model = treemapChartModel({ ...BUDGET, indexLabel: "Team", valueLabel: "Spend" }, []);
+    expect(model.table.indexLabel).toBe("Team");
+    expect(model.table.columns.map((c) => c.label)).toEqual([
+      "Parent",
+      "Spend",
+      "Share of parent",
+      "Share of total",
+    ]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Company", "–", "120", "–", "100%"],
+      ["Engineering", "Company", "70", "58.3%", "58.3%"],
+      ["Platform", "Engineering", "40", "57.1%", "33.3%"],
+      ["Product", "Engineering", "30", "42.9%", "25%"],
+      ["Sales", "Company", "50", "41.7%", "41.7%"],
+    ]);
+  });
+
+  it("keys the lone root's children in the legend, and hides them as a donut hides slices", () => {
+    const model = treemapChartModel(BUDGET, []);
+    expect(model.legendItems?.map((i) => [i.key, i.shape, i.colorVar])).toEqual([
+      ["Engineering", "rect", "var(--color-chart-1)"],
+      ["Sales", "rect", "var(--color-chart-2)"],
+    ]);
+    expect(model.nextHidden("Sales")).toEqual(["Sales"]);
+    // Not a branch: nothing to hide.
+    expect(model.nextHidden("Platform")).toBeNull();
+    const hidden = treemapChartModel(BUDGET, ["Sales"]);
+    expect(hidden.table.rows.map((r) => r.header)).toEqual([
+      "Company",
+      "Engineering",
+      "Platform",
+      "Product",
+    ]);
+    // The whole is what is left.
+    expect(hidden.table.rows[0]!.cells).toEqual(["–", "70", "–", "100%"]);
+    expect(hidden.legendItems?.map((i) => [i.hidden, i.locked])).toEqual([
+      [false, true],
+      [true, false],
+    ]);
+    expect(hidden.nextHidden("Engineering")).toBeNull();
+    expect(hidden.nextHidden("Sales")).toEqual([]);
+  });
+
+  it("names the shares and the parent column as asked, and passes nested through", () => {
+    const model = treemapChartModel(
+      {
+        ...BUDGET,
+        parentLabel: "Department",
+        parentShareLabel: "Of department",
+        totalShareLabel: "Of budget",
+        nested: true,
+      },
+      [],
+    );
+    expect(model.table.columns.map((c) => c.label)).toEqual([
+      "Department",
+      "spend",
+      "Of department",
+      "Of budget",
+    ]);
+    expect(model.spec).toMatchObject({
+      kind: "treemap",
+      nested: true,
+      parentShareLabel: "Of department",
+      totalShareLabel: "Of budget",
+    });
+    expect(model.readouts).toBe(true);
+    expect(treemapChartModel({ ...BUDGET, tooltip: false }, []).readouts).toBe(false);
+    expect(treemapChartModel({ ...BUDGET, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("sunburstChartModel", () => {
+  const BUDGET: TreemapChartInput = {
+    data: [
+      { team: "Engineering" },
+      { team: "Platform", parent: "Engineering", spend: 40 },
+      { team: "Product", parent: "Engineering", spend: 30 },
+      { team: "Sales", spend: 50 },
+    ],
+    index: "team",
+    value: "spend",
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables every node as the treemap does, and keys every root in the legend", () => {
+    const model = sunburstChartModel({ ...BUDGET, valueLabel: "Spend" }, []);
+    expect(model.spec.kind).toBe("sunburst");
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Engineering", "–", "70", "–", "58.3%"],
+      ["Platform", "Engineering", "40", "57.1%", "33.3%"],
+      ["Product", "Engineering", "30", "42.9%", "25%"],
+      ["Sales", "–", "50", "–", "41.7%"],
+    ]);
+    expect(model.legendItems?.map((i) => [i.key, i.shape, i.colorVar])).toEqual([
+      ["Engineering", "rect", "var(--color-chart-1)"],
+      ["Sales", "rect", "var(--color-chart-2)"],
+    ]);
+    expect(model.nextHidden("Engineering")).toEqual(["Engineering"]);
+    expect(sunburstChartModel({ ...BUDGET, labels: false }, []).spec.labels).toBe(false);
+    expect(sunburstChartModel({ ...BUDGET, data: [] }, []).isEmpty).toBe(true);
+  });
+});
+
+describe("marimekkoChartModel", () => {
+  const CHANNELS: MarimekkoChartInput = {
+    data: [
+      { channel: "Online", gardens: 60, pods: 40 },
+      { channel: "Retail", gardens: 50, pods: 0 },
+    ],
+    index: "channel",
+    series: [
+      { key: "gardens", label: "Gardens" },
+      { key: "pods", label: "Seed pods" },
+    ],
+    height: 240,
+    locale: "en-US",
+  };
+
+  it("tables every cell with its shares, and keys every series in the legend", () => {
+    const model = marimekkoChartModel({ ...CHANNELS, indexLabel: "Channel" }, []);
+    expect(model.spec.kind).toBe("marimekko");
+    expect(model.table.indexLabel).toBe("Channel");
+    expect(model.table.columns.map((c) => c.label)).toEqual([
+      "Series",
+      "Value",
+      "Share of column",
+      "Share of total",
+    ]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Online", "Gardens", "60", "60%", "40%"],
+      ["Online", "Seed pods", "40", "40%", "26.7%"],
+      ["Retail", "Gardens", "50", "100%", "33.3%"],
+      ["Retail", "Seed pods", "0", "0%", "0%"],
+    ]);
+    expect(model.legendItems?.map((i) => [i.key, i.shape, i.colorVar])).toEqual([
+      ["gardens", "rect", "var(--color-chart-1)"],
+      ["pods", "rect", "var(--color-chart-2)"],
+    ]);
+    expect(model.readouts).toBe(true);
+    expect(marimekkoChartModel({ ...CHANNELS, data: [] }, []).isEmpty).toBe(true);
+  });
+
+  it("leaves a hidden series out of the table and works the shares out again", () => {
+    const model = marimekkoChartModel(
+      { ...CHANNELS, seriesLabel: "Line", valueLabel: "Revenue", columnShareLabel: "Of channel" },
+      ["gardens"],
+    );
+    expect(model.table.columns.map((c) => c.label)).toEqual([
+      "Line",
+      "Revenue",
+      "Of channel",
+      "Share of total",
+    ]);
+    expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
+      ["Online", "Seed pods", "40", "100%", "100%"],
+      ["Retail", "Seed pods", "0", "–", "0%"],
+    ]);
+    expect(model.nextHidden("pods")).toBeNull();
+    expect(model.nextHidden("gardens")).toEqual([]);
   });
 });

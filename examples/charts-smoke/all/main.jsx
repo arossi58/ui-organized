@@ -22,10 +22,13 @@ import {
   RadialChart,
   NetworkChart,
   SankeyChart,
+  MarimekkoChart,
   ScatterChart,
   Sparkline,
   TreeChart,
   WaffleChart,
+  SunburstChart,
+  TreemapChart,
   WaterfallChart,
 } from "@ui-organized/react-charts";
 import { worldCountries } from "@ui-organized/charts-core/maps";
@@ -165,6 +168,13 @@ const TASKS = [
   { task: "Design", team: "Product", start: Date.UTC(2026, 2, 2), end: Date.UTC(2026, 2, 9) },
   { task: "Build", team: "Engineering", start: Date.UTC(2026, 2, 9), end: Date.UTC(2026, 2, 23) },
   { task: "Launch", team: "Engineering", start: Date.UTC(2026, 2, 24), end: Date.UTC(2026, 2, 24) },
+];
+const TEAMS = [
+  { team: "Engineering" },
+  { team: "Platform", parent: "Engineering", spend: 42 },
+  { team: "Product", parent: "Engineering", spend: 38 },
+  { team: "Sales" },
+  { team: "Field", parent: "Sales", spend: 34 },
 ];
 const CHANNELS = [
   { channel: "Search", visits: 52 },
@@ -346,6 +356,27 @@ createRoot(document.getElementById("root")).render(
       start="start"
       end="end"
       group="team"
+      locale="en-US"
+    />
+    <TreemapChart
+      label="Spend by team in June"
+      data={TEAMS}
+      index="team"
+      value="spend"
+      locale="en-US"
+    />
+    <SunburstChart
+      label="Spend by team in July"
+      data={TEAMS}
+      index="team"
+      value="spend"
+      locale="en-US"
+    />
+    <MarimekkoChart
+      label="Costs and refunds by month"
+      data={MONTHS}
+      index="month"
+      series={SERIES.slice(1)}
       locale="en-US"
     />
     <Stat

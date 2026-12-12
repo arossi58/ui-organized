@@ -76,6 +76,9 @@ import { NetworkChartFixture } from "./network-chart.fixture.js";
 import { GanttChartFixture } from "./gantt-chart.fixture.js";
 import { HeatmapChartFixture } from "./heatmap-chart.fixture.js";
 import { WaffleChartFixture } from "./waffle-chart.fixture.js";
+import { TreemapChartFixture } from "./treemap-chart.fixture.js";
+import { SunburstChartFixture } from "./sunburst-chart.fixture.js";
+import { MarimekkoChartFixture } from "./marimekko-chart.fixture.js";
 import { LineChartFixture } from "./line-chart.fixture.js";
 import { SparklineFixture } from "./sparkline.fixture.js";
 import { ItemFixture, ItemGroupFixture } from "./item.fixture.js";
@@ -215,6 +218,9 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   GanttChart: GanttChartFixture,
   HeatmapChart: HeatmapChartFixture,
   WaffleChart: WaffleChartFixture,
+  TreemapChart: TreemapChartFixture,
+  SunburstChart: SunburstChartFixture,
+  MarimekkoChart: MarimekkoChartFixture,
   Sparkline: SparklineFixture,
   Item: ItemFixture,
   ItemGroup: ItemGroupFixture,

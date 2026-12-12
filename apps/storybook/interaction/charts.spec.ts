@@ -84,6 +84,19 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  * - A Gantt chart reads the task in the pointer's row, wherever along it,
  *   steps through the tasks with their dates and durations, keeps its rows
  *   even and a milestone square, and hides a group's bars but not its rows.
+ * - A treemap reads the tile under the pointer with its path and both shares,
+ *   steps through every node in the table's order, a parent picking out its
+ *   tiles, sizes each tile by its value with a gap round it, and writes a name
+ *   or a value only where it fits whole; nested, each parent's strip sits
+ *   above its tiles.
+ * - A sunburst reads the arc under the pointer with its path and both
+ *   shares, steps through every node as the treemap does, sits centred in
+ *   its plot, and writes a name only where it fits whole inside its arc,
+ *   turned to read upright.
+ * - A marimekko reads the cell under the pointer with its value and both
+ *   shares, steps through every cell drawn, sizes each column by its total
+ *   and each cell by its share of the column with a gap round it, and writes
+ *   a share only where it fits whole.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -3407,5 +3420,514 @@ storyTest(
     await expect(page.locator(".chart__live")).toHaveText(
       "API. Team: Engineering, Start: Mar 16, 2026, End: Apr 10, 2026, Duration: 25 days",
     );
+  },
+);
+
+const TREEMAP_TILES = ".chart__plot .chart__treemap-tile";
+
+/** Each tile's branch and box, in the plot's own coordinates. */
+const treemapTiles = (page: Page) =>
+  page.locator(TREEMAP_TILES).evaluateAll((rects) =>
+    rects.map((r) => {
+      const n = (name: string) => Number(r.getAttribute(name));
+      return {
+        branch: r.parentElement!.getAttribute("unovis-series-key"),
+        x: n("x"),
+        y: n("y"),
+        width: n("width"),
+        height: n("height"),
+      };
+    }),
+  );
+
+/**
+ * Each name and value drawn in a tile or a strip, its box from its advance (as
+ * the funnel's), beside the box of the rect it belongs to.
+ */
+const treemapTexts = (page: Page) =>
+  page
+    .locator(
+      ".chart__plot .chart__treemap-label, .chart__plot .chart__treemap-detail, .chart__plot .chart__treemap-header-label",
+    )
+    .evaluateAll((texts) =>
+      texts.map((t) => {
+        const text = t as SVGTextElement;
+        const x = Number(text.getAttribute("x"));
+        const y = Number(text.getAttribute("y"));
+        const size = parseFloat(getComputedStyle(text).fontSize);
+        const header = text.classList.contains("chart__treemap-header-label");
+        const rect = text.parentElement!.querySelector(
+          header ? ".chart__treemap-header" : ".chart__treemap-tile",
+        )!;
+        const n = (name: string) => Number(rect.getAttribute(name));
+        return {
+          text: text.textContent,
+          left: x,
+          right: x + text.getComputedTextLength(),
+          top: y - size / 2,
+          bottom: y + size / 2,
+          box: {
+            left: n("x"),
+            right: n("x") + n("width"),
+            top: n("y"),
+            bottom: n("y") + n("height"),
+          },
+        };
+      }),
+    );
+
+/** Every name and value lies whole inside its own tile or strip. */
+async function expectTreemapTextInside(page: Page) {
+  // Settled: the last text has faded in.
+  await expect
+    .poll(() =>
+      page
+        .locator(".chart__plot .chart__treemap-node text")
+        .last()
+        .evaluate((t) => getComputedStyle(t).opacity),
+    )
+    .toBe("1");
+  const texts = await treemapTexts(page);
+  expect(texts.length).toBeGreaterThan(0);
+  for (const t of texts) {
+    const inside =
+      t.left >= t.box.left &&
+      t.right <= t.box.right &&
+      t.top >= t.box.top &&
+      t.bottom <= t.box.bottom;
+    expect(inside, JSON.stringify(t)).toBe(true);
+  }
+}
+
+storyTest(
+  "components-charts-treemap-chart--treemap",
+  "reads the tile under the pointer with its path and both shares, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(TREEMAP_TILES)).toHaveCount(13);
+    // Data, Engineering's third team.
+    const data = page.locator(".chart__plot .chart__treemap-node", { hasText: "Data" });
+    const box = (await data.locator(".chart__treemap-tile").boundingBox())!;
+    const at = { x: box.x + box.width / 2, y: box.y + box.height - 12 };
+    await page.mouse.move(at.x, at.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Engineering / Data");
+    await expect(readout).toContainText("$210,000");
+    await expect(readout).toContainText("19.1%");
+    await expect(readout).toContainText("8.6%");
+
+    await page.mouse.click(at.x, at.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await expect(page.locator(".chart__plot .chart__treemap-node.chart__mark--active")).toHaveCount(
+      1,
+    );
+    const plotBox = (await plot(page).boundingBox())!;
+    await page.mouse.move(plotBox.x + plotBox.width / 2, plotBox.y + plotBox.height + 60);
+    await expect(readout).toContainText("Engineering / Data");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-treemap-chart--treemap",
+  "steps through every node in the table's order, a department picking out its teams",
+  async (page) => {
+    await expect(page.locator(TREEMAP_TILES)).toHaveCount(13);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("Engineering. Spend: $1,100,000, Share of total: 45%");
+    // Engineering's four tiles stay; every other tile steps back.
+    const opacities = await page
+      .locator(".chart__plot .chart__treemap-node:has(.chart__treemap-tile)")
+      .evaluateAll((nodes) =>
+        nodes.map((n) => [n.getAttribute("unovis-series-key"), getComputedStyle(n).opacity]),
+      );
+    for (const [branch, opacity] of opacities)
+      expect(opacity).toBe(branch === "key:Engineering" ? "1" : "0.35");
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText(
+      "Engineering / Platform. Spend: $420,000, Share of parent: 38.2%, Share of total: 17.2%",
+    );
+    await page.keyboard.press("End");
+    await expect(live).toHaveText(
+      "Operations / Legal. Spend: $60,000, Share of parent: 22.6%, Share of total: 2.5%",
+    );
+  },
+);
+
+storyTest(
+  "components-charts-treemap-chart--treemap",
+  "sizes each tile by its value, keeps a gap round it, and writes text only where it fits",
+  async (page) => {
+    await expect(page.locator(TREEMAP_TILES)).toHaveCount(13);
+    await expectTreemapTextInside(page);
+    const tiles = await treemapTiles(page);
+    // Platform (420,000) against Legal (60,000): 7 to 1, give or take the
+    // whole pixels and gaps.
+    const area = (t: (typeof tiles)[number]) => t.width * t.height;
+    const sorted = tiles.map(area).sort((a, b) => b - a);
+    expect(sorted[0]! / sorted.at(-1)!).toBeGreaterThan(6);
+    expect(sorted[0]! / sorted.at(-1)!).toBeLessThan(8.5);
+    for (const a of tiles) {
+      for (const b of tiles) {
+        if (a === b) continue;
+        const apart =
+          a.x + a.width <= b.x - 2 ||
+          b.x + b.width <= a.x - 2 ||
+          a.y + a.height <= b.y - 2 ||
+          b.y + b.height <= a.y - 2;
+        expect(apart, JSON.stringify({ a, b })).toBe(true);
+      }
+    }
+    // A legend entry under the pointer sets back every other department.
+    await page.locator('.chart__legend-item[data-series="Sales"]').hover();
+    const muted = await page
+      .locator(".chart__plot .chart__treemap-node.chart__mark--muted")
+      .evaluateAll((nodes) => [...new Set(nodes.map((n) => n.getAttribute("unovis-series-key")))]);
+    expect(muted.sort()).toEqual(["key:Engineering", "key:Marketing", "key:Operations"]);
+  },
+);
+
+storyTest(
+  "components-charts-treemap-chart--nested",
+  "puts each parent's strip above its tiles, and its name inside the strip",
+  async (page) => {
+    await expect(page.locator(TREEMAP_TILES)).toHaveCount(16);
+    await expectTreemapTextInside(page);
+    const headers = await page
+      .locator(".chart__plot .chart__treemap-header-label")
+      .allTextContents();
+    expect(headers).toEqual(
+      expect.arrayContaining(["Americas", "United States", "Europe", "Germany", "Asia Pacific"]),
+    );
+    // Germany's strip sits above Berlin's and Munich's tiles.
+    const strip = (await page
+      .locator(".chart__plot .chart__treemap-node", {
+        has: page.locator("text", { hasText: /^Germany$/ }),
+      })
+      .locator(".chart__treemap-header")
+      .boundingBox())!;
+    for (const city of ["Berlin", "Munich"]) {
+      const tile = (await page
+        .locator(".chart__plot .chart__treemap-node", {
+          has: page.locator("text", { hasText: new RegExp(`^${city}$`) }),
+        })
+        .locator(".chart__treemap-tile")
+        .boundingBox())!;
+      expect(tile.y).toBeGreaterThanOrEqual(strip.y + strip.height - 0.5);
+      expect(tile.x).toBeGreaterThanOrEqual(strip.x - 0.5);
+      expect(tile.x + tile.width).toBeLessThanOrEqual(strip.x + strip.width + 0.5);
+    }
+  },
+);
+
+const SUNBURST_ARCS = ".chart__plot .chart__sunburst-arc";
+
+interface SunburstDatum {
+  x0: number;
+  x1: number;
+  data: { mark: { key: string } };
+}
+
+/**
+ * A point inside a node's arc, in the page's coordinates: on the line from
+ * the centre through the middle of its sweep, halfway across its ring.
+ */
+const arcPoint = (page: Page, name: string) =>
+  page.locator(".chart__plot .chart__sunburst-node").evaluateAll((nodes, key) => {
+    const datum = (n: Element) => (n as unknown as { __data__: SunburstDatum }).__data__;
+    const node = nodes.find((n) => datum(n).data.mark.key === key)!;
+    const path = node.querySelector<SVGPathElement>(".chart__sunburst-arc")!;
+    const angle = (datum(node).x0 + datum(node).x1) / 2;
+    const along = (r: number) => new DOMPoint(r * Math.sin(angle), -r * Math.cos(angle));
+    const inside: number[] = [];
+    for (let r = 0; r < 1000; r += 1) if (path.isPointInFill(along(r))) inside.push(r);
+    const point = along((inside[0]! + inside.at(-1)!) / 2).matrixTransform(path.getScreenCTM()!);
+    return { x: point.x, y: point.y };
+  }, name);
+
+storyTest(
+  "components-charts-sunburst-chart--sunburst",
+  "reads the arc under the pointer with its path and both shares, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(SUNBURST_ARCS)).toHaveCount(24);
+    const at = await arcPoint(page, "Tokyo");
+    await page.mouse.move(at.x, at.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Asia Pacific / Japan / Tokyo");
+    await expect(readout).toContainText("$180,000");
+    await expect(readout).toContainText("75%");
+    await expect(readout).toContainText("7.8%");
+
+    await page.mouse.click(at.x, at.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await expect(
+      page.locator(".chart__plot .chart__sunburst-node.chart__mark--active"),
+    ).toHaveCount(1);
+    const plotBox = (await plot(page).boundingBox())!;
+    await page.mouse.move(plotBox.x + plotBox.width / 2, plotBox.y + plotBox.height + 60);
+    await expect(readout).toContainText("Asia Pacific / Japan / Tokyo");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-sunburst-chart--sunburst",
+  "steps through every node in the table's order, a region picking out its rings",
+  async (page) => {
+    await expect(page.locator(SUNBURST_ARCS)).toHaveCount(24);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText("Americas. Revenue: $1,110,000, Share of total: 48.3%");
+    // Every arc in the Americas stays; every other arc steps back.
+    const opacities = await page
+      .locator(".chart__plot .chart__sunburst-node")
+      .evaluateAll((nodes) =>
+        nodes.map((n) => [n.getAttribute("unovis-series-key"), getComputedStyle(n).opacity]),
+      );
+    for (const [branch, opacity] of opacities)
+      expect(opacity).toBe(branch === "key:Americas" ? "1" : "0.35");
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText(
+      "Americas / United States. Revenue: $830,000, Share of parent: 74.8%, Share of total: 36.1%",
+    );
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText(
+      "Americas / United States / New York. Revenue: $380,000, Share of parent: 45.8%, Share of total: 16.5%",
+    );
+    await page.keyboard.press("End");
+    await expect(live).toHaveText(
+      "Asia Pacific / Singapore. Revenue: $70,000, Share of parent: 15.2%, Share of total: 3%",
+    );
+  },
+);
+
+storyTest(
+  "components-charts-sunburst-chart--sunburst",
+  "sits centred in its plot, and writes a name only where it fits whole, upright",
+  async (page) => {
+    await expect(page.locator(SUNBURST_ARCS)).toHaveCount(24);
+    // Settled: the last name has faded in.
+    await expect
+      .poll(() =>
+        page
+          .locator(".chart__plot .chart__sunburst-label")
+          .last()
+          .evaluate((t) => getComputedStyle(t).opacity),
+      )
+      .toBe("1");
+    // Centred in the plot: the innermost ring, the regions, goes once round,
+    // so its box is the circle's. Every ring stays inside the plot's height.
+    const plotBox = (await plot(page).boundingBox())!;
+    const box = (depth?: number) =>
+      page.locator(SUNBURST_ARCS).evaluateAll((paths, only) => {
+        const rects = paths
+          .filter(
+            (p) =>
+              only === undefined ||
+              (p.parentElement as unknown as { __data__: { depth: number } }).__data__.depth ===
+                only,
+          )
+          .map((p) => p.getBoundingClientRect());
+        const left = Math.min(...rects.map((r) => r.left));
+        const right = Math.max(...rects.map((r) => r.right));
+        const top = Math.min(...rects.map((r) => r.top));
+        const bottom = Math.max(...rects.map((r) => r.bottom));
+        return {
+          x: (left + right) / 2,
+          y: (top + bottom) / 2,
+          width: right - left,
+          height: bottom - top,
+        };
+      }, depth);
+    const regions = await box(1);
+    expect(Math.abs(regions.x - (plotBox.x + plotBox.width / 2))).toBeLessThan(1.5);
+    expect(Math.abs(regions.y - (plotBox.y + plotBox.height / 2))).toBeLessThan(1.5);
+    const all = await box();
+    expect(all.height).toBeLessThanOrEqual(plotBox.height + 1);
+    expect(all.width).toBeLessThanOrEqual(plotBox.height + 1);
+    // Each name's box, from its advance and its size, turned with it, lies
+    // inside its own arc; and none reads upside down.
+    const labels = await page.locator(".chart__plot .chart__sunburst-label").evaluateAll((texts) =>
+      texts.map((t) => {
+        const text = t as SVGTextElement;
+        const path = text.parentElement!.querySelector<SVGPathElement>(".chart__sunburst-arc")!;
+        const half = text.getComputedTextLength() / 2;
+        const size = parseFloat(getComputedStyle(text).fontSize) / 2;
+        const toPath = path.getCTM()!.inverse().multiply(text.getCTM()!);
+        const corners = [
+          [-half, -size],
+          [half, -size],
+          [-half, size],
+          [half, size],
+        ].map(([x, y]) => path.isPointInFill(new DOMPoint(x, y).matrixTransform(toPath)));
+        const turn = Number(/rotate\((-?[\d.]+)\)/.exec(text.getAttribute("transform")!)![1]);
+        return { text: text.textContent, inside: corners.every(Boolean), turn };
+      }),
+    );
+    expect(labels.map((l) => l.text)).toEqual(
+      expect.arrayContaining(["Americas", "Europe", "Asia Pacific", "United States"]),
+    );
+    for (const l of labels) {
+      expect(l.inside, JSON.stringify(l)).toBe(true);
+      expect(Math.abs(l.turn), JSON.stringify(l)).toBeLessThanOrEqual(90);
+    }
+    // A legend entry under the pointer sets back every other region.
+    await page.locator('.chart__legend-item[data-series="Europe"]').hover();
+    const muted = await page
+      .locator(".chart__plot .chart__sunburst-node.chart__mark--muted")
+      .evaluateAll((nodes) => [...new Set(nodes.map((n) => n.getAttribute("unovis-series-key")))]);
+    expect(muted.sort()).toEqual(["key:Americas", "key:Asia Pacific"]);
+  },
+);
+
+const MARIMEKKO_CELLS = ".chart__plot .chart__marimekko-cell";
+
+/** Each cell's series, its column's key and its box, in the plot's own coordinates. */
+const marimekkoCells = (page: Page) =>
+  page.locator(MARIMEKKO_CELLS).evaluateAll((rects) =>
+    rects.map((r) => {
+      const n = (name: string) => Number(r.getAttribute(name));
+      const group = r.parentElement as Element & { __data__: { key: string } };
+      return {
+        key: group.__data__.key,
+        series: group.getAttribute("unovis-series-key"),
+        x: n("x"),
+        y: n("y"),
+        width: n("width"),
+        height: n("height"),
+      };
+    }),
+  );
+
+storyTest(
+  "components-charts-marimekko-chart--marimekko",
+  "reads the cell under the pointer with its value and both shares, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(MARIMEKKO_CELLS)).toHaveCount(19);
+    // Retail's seed pods.
+    const cell = page.locator(".chart__plot .chart__marimekko-segment").nth(5);
+    const box = (await cell.locator(".chart__marimekko-cell").boundingBox())!;
+    const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    await page.mouse.move(at.x, at.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Retail");
+    await expect(readout).toContainText("Seed pods");
+    await expect(readout).toContainText("$80,000");
+    await expect(readout).toContainText("16%");
+    await expect(readout).toContainText("4.1%");
+
+    await page.mouse.click(at.x, at.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await expect(
+      page.locator(".chart__plot .chart__marimekko-segment.chart__mark--active"),
+    ).toHaveCount(1);
+    const plotBox = (await plot(page).boundingBox())!;
+    await page.mouse.move(plotBox.x + plotBox.width / 2, plotBox.y + plotBox.height + 60);
+    await expect(readout).toContainText("$80,000");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-marimekko-chart--marimekko",
+  "steps through every cell drawn, column by column, the rest stepping back",
+  async (page) => {
+    await expect(page.locator(MARIMEKKO_CELLS)).toHaveCount(19);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText(
+      "Online. Gardens: $420,000, Share of column: 50%, Share of total: 21.4%",
+    );
+    const opacities = await page
+      .locator(".chart__plot .chart__marimekko-segment")
+      .evaluateAll((groups) => groups.map((g) => getComputedStyle(g).opacity));
+    expect(opacities[0]).toBe("1");
+    expect(opacities.slice(1).every((o) => o === "0.35")).toBe(true);
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText(
+      "Online. Seed pods: $260,000, Share of column: 31%, Share of total: 13.3%",
+    );
+    await page.keyboard.press("End");
+    await expect(live).toHaveText(
+      "Partners. Accessories: $20,000, Share of column: 20%, Share of total: 1%",
+    );
+  },
+);
+
+storyTest(
+  "components-charts-marimekko-chart--marimekko",
+  "sizes each column by its total and each cell by its share, with a gap round it",
+  async (page) => {
+    await expect(page.locator(MARIMEKKO_CELLS)).toHaveCount(19);
+    // Settled: the last share has faded in.
+    await expect
+      .poll(() =>
+        page
+          .locator(".chart__plot .chart__marimekko-label")
+          .last()
+          .evaluate((t) => getComputedStyle(t).opacity),
+      )
+      .toBe("1");
+    const cells = await marimekkoCells(page);
+    const width = (key: string) => cells.find((c) => c.key === key)!.width + 2;
+    // Online's 840,000 against Partners' 100,000.
+    expect(width("0:gardens") / width("4:gardens")).toBeGreaterThan(8);
+    expect(width("0:gardens") / width("4:gardens")).toBeLessThan(8.8);
+    // Each column fills the plot's height: its cells' heights, with their
+    // gaps, add up to the same in every column.
+    const heights = [0, 1, 2, 3, 4].map((col) =>
+      cells.filter((c) => c.key.startsWith(`${col}:`)).reduce((sum, c) => sum + c.height + 2, 0),
+    );
+    for (const h of heights) expect(h).toBeCloseTo(heights[0]!, 0);
+    for (const a of cells) {
+      for (const b of cells) {
+        if (a === b) continue;
+        const apart =
+          a.x + a.width <= b.x - 2 + 0.01 ||
+          b.x + b.width <= a.x - 2 + 0.01 ||
+          a.y + a.height <= b.y - 2 + 0.01 ||
+          b.y + b.height <= a.y - 2 + 0.01;
+        expect(apart, JSON.stringify({ a, b })).toBe(true);
+      }
+    }
+    // Each share lies whole inside its own cell.
+    const labels = await page.locator(".chart__plot .chart__marimekko-label").evaluateAll((texts) =>
+      texts.map((t) => {
+        const text = t as SVGTextElement;
+        const rect = text.parentElement!.querySelector(".chart__marimekko-cell")!;
+        const n = (name: string) => Number(rect.getAttribute(name));
+        const x = Number(text.getAttribute("x"));
+        const y = Number(text.getAttribute("y"));
+        const half = text.getComputedTextLength() / 2;
+        const size = parseFloat(getComputedStyle(text).fontSize) / 2;
+        return {
+          text: text.textContent,
+          inside:
+            x - half >= n("x") &&
+            x + half <= n("x") + n("width") &&
+            y - size >= n("y") &&
+            y + size <= n("y") + n("height"),
+        };
+      }),
+    );
+    expect(labels.map((l) => l.text)).toEqual(expect.arrayContaining(["50%", "62%"]));
+    for (const l of labels) expect(l.inside, JSON.stringify(l)).toBe(true);
+    // A legend entry under the pointer sets back every other line.
+    await page.locator('.chart__legend-item[data-series="pods"]').hover();
+    const muted = await page
+      .locator(".chart__plot .chart__marimekko-segment.chart__mark--muted")
+      .evaluateAll((groups) => [
+        ...new Set(groups.map((g) => g.getAttribute("unovis-series-key"))),
+      ]);
+    expect(muted.sort()).toEqual(["key:accessories", "key:gardens", "key:lighting"]);
   },
 );

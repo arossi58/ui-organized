@@ -628,6 +628,106 @@ export interface TreeChartProps extends ChartFrameProps {
   orientation?: TreeOrientation;
 }
 
+export interface MarimekkoChartProps extends ChartFrameProps {
+  /** One row per column, left to right: its name in `index`, and a value for each series. */
+  data: readonly ChartDatum[];
+  /** The field naming each column. */
+  index: string;
+  /** The table's first column header. Default: `index`. */
+  indexLabel?: string;
+  /**
+   * The series cut into each column, bottom to top, in colour and legend order.
+   * A column is as wide as the sum of its series' values, and each series'
+   * cell as tall as its share of that. A missing or negative value counts as 0.
+   */
+  series: readonly ChartSeries[];
+  /** Keys of series not drawn. A `v-model`; the legend toggles them, and the columns are laid out again from the rest. */
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+  /** How column names are written on the axis, in the table and in the readout. */
+  indexFormat?: ChartIndexFormat;
+  /** The table's series column header. Default "Series". */
+  seriesLabel?: string;
+  /** The table's value column header. Default "Value". */
+  valueLabel?: string;
+  /** What the readout and the table call a cell's share of its column. Default "Share of column". */
+  columnShareLabel?: string;
+  /** What they call its share of the whole. Default "Share of total". */
+  totalShareLabel?: string;
+  /** Each cell's share of its column inside it, where it fits whole. Default true. */
+  labels?: boolean;
+  /** Gridlines across the share axis. Default true. */
+  grid?: boolean;
+}
+
+export interface SunburstChartProps extends ChartFrameProps {
+  /**
+   * One row per node, flat: a parent and its children are rows alike, each
+   * naming its parent in the `parent` field. A row with no parent is a
+   * top-level branch; a single one with children is the whole, and its
+   * children are the branches.
+   */
+  data: readonly ChartDatum[];
+  /** The field naming each node. Names are unique across the whole hierarchy. */
+  index: string;
+  /** The field holding each node's parent's name. Default `"parent"`. */
+  parent?: string;
+  /** The field holding each leaf's size. A parent without one is the sum of its children. */
+  value: string;
+  /** The table's first column header. Default: `index`. */
+  indexLabel?: string;
+  /** The table's parent column header. Default "Parent". */
+  parentLabel?: string;
+  /** What the table and the readout call the value. Default: `value`. */
+  valueLabel?: string;
+  /** What they call a node's share of its parent's value. Default "Share of parent". */
+  parentShareLabel?: string;
+  /** What they call a node's share of the whole. Default "Share of total". */
+  totalShareLabel?: string;
+  /** Each arc's name inside it, along or across its ring, where it fits whole. Default true. */
+  labels?: boolean;
+  /** Top-level branches not drawn, by name. A `v-model`; the legend toggles them. */
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+}
+
+export interface TreemapChartProps extends ChartFrameProps {
+  /**
+   * One row per node, flat: a parent and its children are rows alike, each
+   * naming its parent in the `parent` field. A row with no parent is a
+   * top-level branch; a single one with children is the whole, and its
+   * children are the branches.
+   */
+  data: readonly ChartDatum[];
+  /** The field naming each node. Names are unique across the whole hierarchy. */
+  index: string;
+  /** The field holding each node's parent's name. Default `"parent"`. */
+  parent?: string;
+  /** The field holding each leaf's size. A parent without one is the sum of its children. */
+  value: string;
+  /** The table's first column header. Default: `index`. */
+  indexLabel?: string;
+  /** The table's parent column header. Default "Parent". */
+  parentLabel?: string;
+  /** What the table and the readout call the value. Default: `value`. */
+  valueLabel?: string;
+  /** What they call a node's share of its parent's value. Default "Share of parent". */
+  parentShareLabel?: string;
+  /** What they call a node's share of the whole. Default "Share of total". */
+  totalShareLabel?: string;
+  /** Each tile's name and value inside it, where they fit whole. Default true. */
+  labels?: boolean;
+  /**
+   * A strip across the top of each parent's area with its name, its tiles
+   * below, so groups under the top level read too. Off by default, when the
+   * branches' colours alone group the tiles.
+   */
+  nested?: boolean;
+  /** Top-level branches not drawn, by name. A `v-model`; the legend toggles them. */
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+}
+
 export interface WaterfallChartProps extends ChartFrameProps {
   /** One row per step, in order. */
   data: readonly ChartDatum[];

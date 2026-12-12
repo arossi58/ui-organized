@@ -364,6 +364,59 @@ const GANTT = {
   ],
 };
 
+/** June's spend by team: a tile per team, in its department's colour. */
+const TREEMAP = {
+  label: "Spend by team in June",
+  checks: [
+    FOCUS,
+    { name: "its legend lists the departments", selector: ".chart__legend-item", count: 2 },
+    {
+      name: "its table has a row per department and team",
+      selector: ".chart__table tbody tr",
+      count: 5,
+    },
+    { name: "it drew a tile per team", selector: ".chart__plot .chart__treemap-tile", count: 3 },
+  ],
+};
+
+/** The same spend as rings: an arc per department and per team. */
+const SUNBURST = {
+  label: "Spend by team in July",
+  checks: [
+    FOCUS,
+    { name: "its legend lists the departments", selector: ".chart__legend-item", count: 2 },
+    {
+      name: "its table has a row per department and team",
+      selector: ".chart__table tbody tr",
+      count: 5,
+    },
+    {
+      name: "it drew an arc per department and team",
+      selector: ".chart__plot .chart__sunburst-arc",
+      count: 5,
+    },
+  ],
+};
+
+/** Costs and refunds as a marimekko: a column per month, a cell per series in each. */
+const MARIMEKKO = {
+  label: "Costs and refunds by month",
+  checks: [
+    FOCUS,
+    { name: "its legend lists both series", selector: ".chart__legend-item", count: 2 },
+    {
+      name: "its table has a row per month and series",
+      selector: ".chart__table tbody tr",
+      count: 12,
+    },
+    {
+      name: "it drew a cell per month and series",
+      selector: ".chart__plot .chart__marimekko-cell",
+      count: 12,
+    },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -398,6 +451,9 @@ export const EXPECT = {
       HEATMAP,
       WAFFLE,
       GANTT,
+      TREEMAP,
+      SUNBURST,
+      MARIMEKKO,
     ],
     images: [SPARKLINE],
   },

@@ -77,6 +77,9 @@ import { treeChartUsage } from "./guides/tree-chart.js";
 import { ganttChartUsage } from "./guides/gantt-chart.js";
 import { heatmapChartUsage } from "./guides/heatmap-chart.js";
 import { waffleChartUsage } from "./guides/waffle-chart.js";
+import { treemapChartUsage } from "./guides/treemap-chart.js";
+import { sunburstChartUsage } from "./guides/sunburst-chart.js";
+import { marimekkoChartUsage } from "./guides/marimekko-chart.js";
 import { drawerUsage } from "./guides/drawer.js";
 import { navigationMenuUsage } from "./guides/navigation-menu.js";
 import { appShellUsage } from "./guides/app-shell.js";
@@ -214,6 +217,9 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   "gantt-chart": ganttChartUsage,
   "heatmap-chart": heatmapChartUsage,
   "waffle-chart": waffleChartUsage,
+  "treemap-chart": treemapChartUsage,
+  "sunburst-chart": sunburstChartUsage,
+  "marimekko-chart": marimekkoChartUsage,
   sparkline: sparklineUsage,
   drawer: drawerUsage,
   "navigation-menu": navigationMenuUsage,

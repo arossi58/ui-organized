@@ -29,10 +29,13 @@ import {
   RadialChart,
   NetworkChart,
   SankeyChart,
+  MarimekkoChart,
   ScatterChart,
   Sparkline,
   TreeChart,
   WaffleChart,
+  SunburstChart,
+  TreemapChart,
   WaterfallChart,
 } from "./index.js";
 import Chart from "./internal/Chart.svelte";
@@ -637,6 +640,117 @@ describe("GanttChart", () => {
     });
     const figure = el.querySelector<HTMLElement>("figure.chart")!;
     expect(figure.style.getPropertyValue("--chart-height")).toBe("352px");
+  });
+});
+
+describe("TreemapChart", () => {
+  it("tiles each leaf in its branch's colour, tables every node, and hides a branch", async () => {
+    const el = await render(TreemapChart as never, {
+      label: "Spend by team",
+      data: [
+        { team: "Engineering" },
+        { team: "Platform", parent: "Engineering", spend: 40 },
+        { team: "Product", parent: "Engineering", spend: 30 },
+        { team: "Sales", spend: 30 },
+      ],
+      index: "team",
+      value: "spend",
+      valueLabel: "Spend",
+      locale: "en-US",
+    });
+    expect(el.querySelector("figure")?.classList.contains("chart--treemap")).toBe(true);
+    expect(el.querySelectorAll(".chart__treemap-tile")).toHaveLength(3);
+    const legend = [...el.querySelectorAll<HTMLButtonElement>(".chart__legend-item")];
+    expect(legend.map((b) => b.textContent?.trim())).toEqual(["Engineering", "Sales"]);
+    const rows = () =>
+      [...el.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+        [...tr.children].map((c) => c.textContent),
+      );
+    expect(rows()).toEqual([
+      ["Engineering", "–", "70", "–", "70%"],
+      ["Platform", "Engineering", "40", "57.1%", "40%"],
+      ["Product", "Engineering", "30", "42.9%", "30%"],
+      ["Sales", "–", "30", "–", "30%"],
+    ]);
+    legend[1]!.click();
+    flushSync();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(el.querySelectorAll(".chart__treemap-tile")).toHaveLength(2);
+    expect(rows().map((r) => r[4])).toEqual(["100%", "57.1%", "42.9%"]);
+  });
+});
+
+describe("SunburstChart", () => {
+  it("draws an arc per node in its branch's colour, tables every node, and hides a branch", async () => {
+    const el = await render(SunburstChart as never, {
+      label: "Spend by team",
+      data: [
+        { team: "Engineering" },
+        { team: "Platform", parent: "Engineering", spend: 40 },
+        { team: "Product", parent: "Engineering", spend: 30 },
+        { team: "Sales", spend: 30 },
+      ],
+      index: "team",
+      value: "spend",
+      valueLabel: "Spend",
+      locale: "en-US",
+    });
+    expect(el.querySelector("figure")?.classList.contains("chart--sunburst")).toBe(true);
+    expect(el.querySelectorAll(".chart__sunburst-arc")).toHaveLength(4);
+    const legend = [...el.querySelectorAll<HTMLButtonElement>(".chart__legend-item")];
+    expect(legend.map((b) => b.textContent?.trim())).toEqual(["Engineering", "Sales"]);
+    const rows = () =>
+      [...el.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+        [...tr.children].map((c) => c.textContent),
+      );
+    expect(rows()).toEqual([
+      ["Engineering", "–", "70", "–", "70%"],
+      ["Platform", "Engineering", "40", "57.1%", "40%"],
+      ["Product", "Engineering", "30", "42.9%", "30%"],
+      ["Sales", "–", "30", "–", "30%"],
+    ]);
+    legend[1]!.click();
+    flushSync();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(el.querySelectorAll(".chart__sunburst-arc")).toHaveLength(3);
+    expect(rows().map((r) => r[4])).toEqual(["100%", "57.1%", "42.9%"]);
+  });
+});
+
+describe("MarimekkoChart", () => {
+  it("draws a cell per series in each column, tables every cell, and hides a series", async () => {
+    const el = await render(MarimekkoChart as never, {
+      label: "Revenue by channel",
+      data: [
+        { channel: "Online", gardens: 60, pods: 40 },
+        { channel: "Retail", gardens: 50, pods: 0 },
+      ],
+      index: "channel",
+      series: [
+        { key: "gardens", label: "Gardens" },
+        { key: "pods", label: "Seed pods" },
+      ],
+      locale: "en-US",
+    });
+    expect(el.querySelector("figure")?.classList.contains("chart--marimekko")).toBe(true);
+    expect(el.querySelectorAll(".chart__marimekko-cell")).toHaveLength(3);
+    const legend = [...el.querySelectorAll<HTMLButtonElement>(".chart__legend-item")];
+    expect(legend.map((b) => b.textContent?.trim())).toEqual(["Gardens", "Seed pods"]);
+    const rows = () =>
+      [...el.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+        [...tr.children].map((c) => c.textContent),
+      );
+    expect(rows()).toEqual([
+      ["Online", "Gardens", "60", "60%", "40%"],
+      ["Online", "Seed pods", "40", "40%", "26.7%"],
+      ["Retail", "Gardens", "50", "100%", "33.3%"],
+      ["Retail", "Seed pods", "0", "0%", "0%"],
+    ]);
+    legend[0]!.click();
+    flushSync();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(el.querySelectorAll(".chart__marimekko-cell")).toHaveLength(1);
+    expect(rows().map((r) => r[4])).toEqual(["100%", "0%"]);
   });
 });
 

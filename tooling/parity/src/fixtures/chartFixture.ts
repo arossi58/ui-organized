@@ -348,3 +348,30 @@ export const PLAN_REFERENCES = [
   { label: "Today", value: march(12) },
   { label: "Freeze", from: march(20), to: march(24) },
 ];
+
+/**
+ * A budget by department and team, as a hierarchy's flat rows: a department
+ * with no value is the sum of its teams, and Marketing is a team of its own.
+ */
+export const BUDGET = [
+  { team: "Engineering" },
+  { team: "Platform", parent: "Engineering", spend: 420 },
+  { team: "Product", parent: "Engineering", spend: 380 },
+  { team: "Sales" },
+  { team: "Field", parent: "Sales", spend: 340 },
+  { team: "Inside", parent: "Sales", spend: 180 },
+  { team: "Marketing", spend: 210 },
+];
+
+/** Revenue by channel and product line, for the marimekko: Wholesale sells no lighting. */
+export const CHANNEL_LINES = [
+  { channel: "Online", gardens: 420, pods: 260, lighting: 90 },
+  { channel: "Retail", gardens: 310, pods: 80, lighting: 60 },
+  { channel: "Wholesale", gardens: 150, pods: 50, lighting: 0 },
+];
+
+export const LINE_SERIES = [
+  { key: "gardens", label: "Gardens" },
+  { key: "pods", label: "Seed pods" },
+  { key: "lighting", label: "Lighting" },
+];

@@ -25,6 +25,7 @@ export { HistogramChart, type HistogramChartProps } from "./components/Histogram
 export { GanttChart, type GanttChartProps } from "./components/GanttChart/index.js";
 export { HeatmapChart, type HeatmapChartProps } from "./components/HeatmapChart/index.js";
 export { WaffleChart, type WaffleChartProps } from "./components/WaffleChart/index.js";
+export { MarimekkoChart, type MarimekkoChartProps } from "./components/MarimekkoChart/index.js";
 export {
   WaterfallChart,
   type WaterfallChartProps,
@@ -34,6 +35,8 @@ export { SankeyChart, type SankeyChartProps } from "./components/SankeyChart/ind
 export { ScatterChart, type ScatterChartProps } from "./components/ScatterChart/index.js";
 export { Sparkline, type SparklineProps } from "./components/Sparkline/index.js";
 export { TreeChart, type TreeChartProps } from "./components/TreeChart/index.js";
+export { SunburstChart, type SunburstChartProps } from "./components/SunburstChart/index.js";
+export { TreemapChart, type TreemapChartProps } from "./components/TreemapChart/index.js";
 export type {
   ChartCandlestickKind,
   ChartColor,

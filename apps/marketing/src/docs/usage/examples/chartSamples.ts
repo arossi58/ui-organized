@@ -670,3 +670,121 @@ export const PROJECT_PLAN = [
 ];
 /** The plan's "today", fixed so the examples never move. */
 export const PLAN_TODAY = sprint(16);
+
+/** A year's spend by department and team, in US dollars: a department is the sum of its teams. */
+export const TEAM_SPEND = [
+  { team: "Engineering" },
+  { team: "Platform", parent: "Engineering", spend: 420_000 },
+  { team: "Product", parent: "Engineering", spend: 380_000 },
+  { team: "Data", parent: "Engineering", spend: 210_000 },
+  { team: "Sales" },
+  { team: "Field", parent: "Sales", spend: 340_000 },
+  { team: "Inside", parent: "Sales", spend: 180_000 },
+  { team: "Partners", parent: "Sales", spend: 120_000 },
+  { team: "Marketing" },
+  { team: "Growth", parent: "Marketing", spend: 210_000 },
+  { team: "Brand", parent: "Marketing", spend: 150_000 },
+  { team: "Events", parent: "Marketing", spend: 80_000 },
+];
+
+/** The same spend, split down to every squad: forty small parts. */
+export const SQUAD_SPEND = Object.entries({
+  Engineering: 1_010_000,
+  Sales: 640_000,
+  Marketing: 440_000,
+}).flatMap(([department, spend], d) => [
+  { team: department },
+  ...Array.from({ length: [18, 12, 10][d]! }, (_, i) => ({
+    team: `${department} squad ${i + 1}`,
+    parent: department,
+    spend: Math.round((spend * 0.12 * 0.88 ** i) / 1_000) * 1_000,
+  })),
+]);
+
+/** A year's revenue by region, country and city, in US dollars: three levels deep in places. */
+export const MARKET_REVENUE = [
+  { market: "Americas" },
+  { market: "United States", parent: "Americas" },
+  { market: "New York", parent: "United States", revenue: 380_000 },
+  { market: "Chicago", parent: "United States", revenue: 140_000 },
+  { market: "Canada", parent: "Americas", revenue: 190_000 },
+  { market: "Europe" },
+  { market: "Germany", parent: "Europe" },
+  { market: "Berlin", parent: "Germany", revenue: 150_000 },
+  { market: "Munich", parent: "Germany", revenue: 110_000 },
+  { market: "France", parent: "Europe", revenue: 130_000 },
+];
+
+/**
+ * The same revenue, split down to every store: each city into two districts
+ * and each district into two stores, so five levels deep in places.
+ */
+export const STORE_REVENUE = MARKET_REVENUE.flatMap((row) => {
+  if (row.revenue === undefined) return [row];
+  const { revenue, ...place } = row;
+  return [
+    place,
+    ...["North", "South"].flatMap((side, d) => {
+      const district = `${row.market} ${side}`;
+      const share = revenue * [0.6, 0.4][d]!;
+      return [
+        { market: district, parent: row.market },
+        { market: `${district} 1`, parent: district, revenue: Math.round(share * 0.7) },
+        { market: `${district} 2`, parent: district, revenue: Math.round(share * 0.3) },
+      ];
+    }),
+  ];
+});
+
+/** A year's revenue by sales channel and product line, in US dollars: a marimekko's columns and cells. */
+export const CHANNEL_SALES = [
+  { channel: "Online", gardens: 420_000, pods: 260_000, lights: 160_000 },
+  { channel: "Retail", gardens: 240_000, pods: 80_000, lights: 180_000 },
+  { channel: "Resellers", gardens: 160_000, pods: 90_000, lights: 70_000 },
+  { channel: "Wholesale", gardens: 120_000, pods: 80_000, lights: 0 },
+];
+
+export const PRODUCT_LINES = [
+  { key: "gardens", label: "Gardens" },
+  { key: "pods", label: "Seed pods" },
+  { key: "lights", label: "Lighting" },
+];
+
+/** The same lines by quarter: four columns of about the same revenue. */
+export const QUARTER_SALES = [
+  { quarter: "Q1", gardens: 230_000, pods: 120_000, lights: 90_000 },
+  { quarter: "Q2", gardens: 240_000, pods: 130_000, lights: 85_000 },
+  { quarter: "Q3", gardens: 225_000, pods: 135_000, lights: 100_000 },
+  { quarter: "Q4", gardens: 245_000, pods: 125_000, lights: 135_000 },
+];
+
+/** The same revenue by every store: fourteen columns, most of them small. */
+export const STORE_SALES = Array.from({ length: 14 }, (_, i) => {
+  const total = 360_000 * 0.72 ** i;
+  const part = (share: number) => Math.round((total * share) / 1_000) * 1_000;
+  return { channel: `Store ${i + 1}`, gardens: part(0.5), pods: part(0.3), lights: part(0.2) };
+});
+
+/** The same channels cut into eight product lines, most of them small. */
+export const MANY_PRODUCT_LINES = [
+  { key: "gardens", label: "Gardens" },
+  { key: "pods", label: "Seed pods" },
+  { key: "lights", label: "Lighting" },
+  { key: "food", label: "Plant food" },
+  { key: "pots", label: "Pots" },
+  { key: "tools", label: "Tools" },
+  { key: "kits", label: "Kits" },
+  { key: "gifts", label: "Gift cards" },
+];
+
+export const CHANNEL_LINE_SALES = CHANNEL_SALES.map(({ channel, gardens, pods, lights }) => ({
+  channel,
+  gardens: gardens * 0.6,
+  pods: pods * 0.7,
+  lights,
+  food: gardens * 0.15,
+  pots: gardens * 0.1,
+  tools: gardens * 0.08,
+  kits: pods * 0.2,
+  gifts: pods * 0.1,
+}));

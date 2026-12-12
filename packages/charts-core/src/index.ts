@@ -136,6 +136,9 @@ export { networkRenderer, type NetworkChartSpec } from "./renderers/network.js";
 export { ganttRenderer, type GanttChartSpec, type GanttDateFormat } from "./renderers/gantt.js";
 export { heatmapRenderer, type HeatmapChartSpec } from "./renderers/heatmap.js";
 export { waffleRenderer, type WaffleChartSpec } from "./renderers/waffle.js";
+export { treemapRenderer, type TreemapChartSpec } from "./renderers/treemap.js";
+export { sunburstRenderer, type SunburstChartSpec } from "./renderers/sunburst.js";
+export { marimekkoRenderer, type MarimekkoChartSpec } from "./renderers/marimekko.js";
 export { type ChartModel, type ChartModelBuilder } from "./models/model.js";
 export { xyChartModel, type XYChartInput } from "./models/xy.js";
 export { donutChartModel, type DonutChartInput } from "./models/donut.js";
@@ -160,5 +163,16 @@ export { networkChartModel, type NetworkChartInput } from "./models/network.js";
 export { ganttChartModel, type GanttChartInput } from "./models/gantt.js";
 export { heatmapChartModel, type HeatmapChartInput } from "./models/heatmap.js";
 export { waffleChartModel, type WaffleChartInput } from "./models/waffle.js";
+export { treemapChartModel, type TreemapChartInput } from "./models/treemap.js";
+export { sunburstChartModel, type SunburstChartInput } from "./models/sunburst.js";
+export { marimekkoChartModel, type MarimekkoChartInput } from "./models/marimekko.js";
 export { sparklineModel, type SparklineInput, type SparklineModel } from "./models/sparkline.js";
 export { serializeChartSvg, type SerializeChartSvgOptions } from "./interaction/export.js";
+export {
+  HIERARCHY_PARENT,
+  hierarchyOf,
+  type ChartHierarchy,
+  type HierarchyFields,
+  type HierarchyNode,
+  type HierarchyProblem,
+} from "./hierarchy.js";

@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-12T02:57:51.157Z",
+  "generatedAt": "2026-12-12T03:00:18.264Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -535,7 +535,7 @@
         },
         {
           "name": "summaryLabels",
-          "type": "any",
+          "type": "Partial<DistributionLabels>",
           "required": false,
           "description": "Names for the summary's columns in the table and the readout: `count`, `min`, `q1`, `median`, `q3`, `max` and `outliers`."
         },
@@ -575,7 +575,7 @@
         },
         {
           "name": "variant",
-          "type": "any",
+          "type": "\"box\" | \"violin\" | \"ridgeline\" | \"beeswarm\"",
           "required": false,
           "description": "How each group is drawn."
         },
@@ -587,11 +587,12 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioDistributionChart] -->",
-      "propSignatureHash": "sha256:e8f1454394301658",
-      "lastSyncedAt": "2026-12-12T01:16:05.399Z",
+      "propSignatureHash": "sha256:ffb6055454a7224d",
+      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
       "status": "draft",
       "referencedTypes": {
-        "ChartDatum": "Record<string, unknown>"
+        "ChartDatum": "Record<string, unknown>",
+        "DistributionLabels": "{ count: string; min: string; q1: string; median: string; q3: string; max: string; outliers: string }"
       }
     },
     {
@@ -1161,7 +1162,7 @@
         },
         {
           "name": "dateFormat",
-          "type": "any",
+          "type": "DateTimeFormatOptions | (value: Date) => string",
           "required": false,
           "description": "How the readout and the table write a time: Intl date options, or a function of the `Date`."
         },
@@ -1330,8 +1331,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioGanttChart] -->",
-      "propSignatureHash": "sha256:64dc3c1a93942622",
-      "lastSyncedAt": "2026-12-12T02:57:51.157Z",
+      "propSignatureHash": "sha256:abae08d4d42ab109",
+      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -1471,7 +1472,7 @@
         },
         {
           "name": "shape",
-          "type": "any",
+          "type": "\"arc\" | \"ring\"",
           "required": false,
           "description": "`arc` (the default): three quarters of a turn, open at the foot, as a dial reads one value."
         },
@@ -1523,8 +1524,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioGaugeChart] -->",
-      "propSignatureHash": "sha256:ecafab2e1d78221a",
-      "lastSyncedAt": "2026-12-12T01:35:56.757Z",
+      "propSignatureHash": "sha256:30e17b89402abd97",
+      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -1548,7 +1549,7 @@
         },
         {
           "name": "colorScale",
-          "type": "any",
+          "type": "\"diverging\" | \"sequential\"",
           "required": false,
           "description": "`sequential` (the default) shades amounts in 7 steps from the least to the most; `diverging` shades signed values in 9 steps either side of 0."
         },
@@ -1696,8 +1697,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioHeatmapChart] -->",
-      "propSignatureHash": "sha256:986eaf19cfc7c8e0",
-      "lastSyncedAt": "2026-12-12T02:57:51.157Z",
+      "propSignatureHash": "sha256:54d15165543dc960",
+      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -1721,7 +1722,7 @@
         },
         {
           "name": "bins",
-          "type": "any",
+          "type": "number | { width: number; }",
           "required": false,
           "description": "The bins: about this many, at round edges, or `{ width }`, bins of exactly that width."
         },
@@ -1863,7 +1864,7 @@
         },
         {
           "name": "variant",
-          "type": "any",
+          "type": "\"histogram\" | \"density\" | \"ecdf\"",
           "required": false,
           "description": "How the values are spread."
         },
@@ -1875,8 +1876,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioHistogramChart] -->",
-      "propSignatureHash": "sha256:3aeb18d6533be08f",
-      "lastSyncedAt": "2026-12-12T01:39:56.922Z",
+      "propSignatureHash": "sha256:8722a9b880fc13ae",
+      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -2056,7 +2057,7 @@
         },
         {
           "name": "projection",
-          "type": "\"equalEarth\" | \"mercator\" | \"albersUsa\" | \"orthographic\"",
+          "type": "\"equalEarth\" | \"mercator\" | \"albersUsa\" | \"globe\"",
           "required": false,
           "description": "How the sphere is laid flat: `equalEarth` (the default), `mercator`, `albersUsa` for the United States, or `globe`, which the reader turns by dragging, by Shift and the arrow keys, or by stepping to a value."
         },
@@ -2114,7 +2115,7 @@
         },
         {
           "name": "variant",
-          "type": "any",
+          "type": "\"choropleth\" | \"bubble\" | \"routes\" | \"vectors\"",
           "required": false,
           "description": "What the map draws."
         },
@@ -2126,12 +2127,204 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioMapChart] -->",
-      "propSignatureHash": "sha256:e4576f0e10980763",
-      "lastSyncedAt": "2026-12-12T01:31:19.464Z",
+      "propSignatureHash": "sha256:cc5ed21b84e9550c",
+      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
       "status": "draft",
       "referencedTypes": {
         "ChartTopology": "{ type: string; objects: Record<string, { type: string }>; arcs: readonly unknown[]; transform?: { scale: readonly number[]; translate: readonly number[] }; bbox?: readonly number[] }",
         "ChartDatum": "Record<string, unknown>"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioMarimekkoChart",
+      "codeName": "UioMarimekkoChart",
+      "codePath": "packages/angular-charts/src/lib/marimekko-chart.ts",
+      "framework": "angular",
+      "importStatement": "import { UioMarimekkoChart } from '@ui-organized/angular-charts';",
+      "selector": "figure[uioMarimekkoChart]",
+      "reactName": "MarimekkoChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true"
+        },
+        {
+          "name": "columnShareLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the readout and the table call a cell's share of its column."
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per column, left to right: its name in `index`, and a value for each series."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "[]"
+        },
+        {
+          "name": "defaultView",
+          "type": "\"chart\" | \"table\"",
+          "required": false,
+          "defaultValue": "chart"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false,
+          "description": "Gridlines across the share axis."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "defaultValue": "CHART_HEIGHT"
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Two-way: bind with [(hiddenSeries)]."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each column."
+        },
+        {
+          "name": "indexFormat",
+          "type": "NumberFormatOptions | DateTimeFormatOptions | (value: unknown) => string",
+          "required": false,
+          "description": "How column names are written on the axis, in the table and in the readout."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.keyboardHint",
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "labels",
+          "type": "boolean",
+          "required": false,
+          "description": "Each cell's share of its column inside it, where it fits whole."
+        },
+        {
+          "name": "legend",
+          "type": "false | true | \"auto\"",
+          "required": false,
+          "defaultValue": "auto"
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.legendLabel"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "series",
+          "type": "readonly ChartSeries[]",
+          "required": true,
+          "description": "The series cut into each column, bottom to top, in colour and legend order."
+        },
+        {
+          "name": "seriesLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's series column header."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true"
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.tableToggleLabel"
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "totalShareLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call its share of the whole."
+        },
+        {
+          "name": "valueFormat",
+          "type": "NumberFormatOptions | (value: number) => string",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's value column header."
+        },
+        {
+          "name": "view",
+          "type": "\"chart\" | \"table\"",
+          "required": false,
+          "description": "Two-way: bind with [(view)]."
+        }
+      ],
+      "usageSnippet": "<!-- figure[uioMarimekkoChart] -->",
+      "propSignatureHash": "sha256:321acc3b77711c33",
+      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ChartDatum": "Record<string, unknown>",
+        "ChartSeries": "{ key: string; label: string; color?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | \"other\"; format?: NumberFormatOptions | (value: number) => string }"
       }
     },
     {
@@ -2641,7 +2834,7 @@
         },
         {
           "name": "variant",
-          "type": "any",
+          "type": "\"line\" | \"area\" | \"bar\"",
           "required": false,
           "description": "`bar` (the default): each row's series side by side in its wedge, growing out from a small hole."
         },
@@ -2653,8 +2846,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioRadialChart] -->",
-      "propSignatureHash": "sha256:e843fad056565eef",
-      "lastSyncedAt": "2026-12-12T01:35:56.757Z",
+      "propSignatureHash": "sha256:a39fa1459735794e",
+      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -3009,7 +3202,7 @@
         },
         {
           "name": "variant",
-          "type": "any",
+          "type": "\"points\" | \"hexbin\"",
           "required": false,
           "description": "`\"points\"` (the default) draws a point per row."
         },
@@ -3061,8 +3254,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioScatterChart] -->",
-      "propSignatureHash": "sha256:129336bacc04bfa6",
-      "lastSyncedAt": "2026-12-12T01:39:56.922Z",
+      "propSignatureHash": "sha256:55fade80e7f7f831",
+      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -3136,6 +3329,191 @@
       "usageSnippet": "<!-- div[uioSparkline] -->",
       "propSignatureHash": "sha256:4eb1ebd8502cbf78",
       "lastSyncedAt": "2026-12-10T17:47:37.023Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ChartDatum": "Record<string, unknown>"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioSunburstChart",
+      "codeName": "UioSunburstChart",
+      "codePath": "packages/angular-charts/src/lib/sunburst-chart.ts",
+      "framework": "angular",
+      "importStatement": "import { UioSunburstChart } from '@ui-organized/angular-charts';",
+      "selector": "figure[uioSunburstChart]",
+      "reactName": "SunburstChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true"
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per node, flat: a parent and its children are rows alike, each naming its parent in the `parent` field."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "[]"
+        },
+        {
+          "name": "defaultView",
+          "type": "\"chart\" | \"table\"",
+          "required": false,
+          "defaultValue": "chart"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "defaultValue": "CHART_HEIGHT"
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Two-way: bind with [(hiddenSeries)]."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each node."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.keyboardHint",
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "labels",
+          "type": "boolean",
+          "required": false,
+          "description": "Each arc's name inside it, along or across its ring, where it fits whole."
+        },
+        {
+          "name": "legend",
+          "type": "false | true | \"auto\"",
+          "required": false,
+          "defaultValue": "auto"
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.legendLabel"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "parent",
+          "type": "string",
+          "required": false,
+          "description": "The field holding each node's parent's name."
+        },
+        {
+          "name": "parentLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's parent column header."
+        },
+        {
+          "name": "parentShareLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call a node's share of its parent's value."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true"
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.tableToggleLabel"
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "totalShareLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call a node's share of the whole."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding each leaf's size."
+        },
+        {
+          "name": "valueFormat",
+          "type": "NumberFormatOptions | (value: number) => string",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table and the readout call the value."
+        },
+        {
+          "name": "view",
+          "type": "\"chart\" | \"table\"",
+          "required": false,
+          "description": "Two-way: bind with [(view)]."
+        }
+      ],
+      "usageSnippet": "<!-- figure[uioSunburstChart] -->",
+      "propSignatureHash": "sha256:75324c0c199830f1",
+      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -3243,7 +3621,7 @@
         },
         {
           "name": "orientation",
-          "type": "any",
+          "type": "\"vertical\" | \"horizontal\"",
           "required": false,
           "description": "`horizontal` (the default) runs the levels left to right; `vertical` is an org chart."
         },
@@ -3301,8 +3679,199 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioTreeChart] -->",
-      "propSignatureHash": "sha256:aa4769fc1140fc04",
-      "lastSyncedAt": "2026-12-12T02:56:44.138Z",
+      "propSignatureHash": "sha256:8e120b92ae9b49fd",
+      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ChartDatum": "Record<string, unknown>"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTreemapChart",
+      "codeName": "UioTreemapChart",
+      "codePath": "packages/angular-charts/src/lib/treemap-chart.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTreemapChart } from '@ui-organized/angular-charts';",
+      "selector": "figure[uioTreemapChart]",
+      "reactName": "TreemapChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true"
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per node, flat: a parent and its children are rows alike, each naming its parent in the `parent` field."
+        },
+        {
+          "name": "defaultHiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "[]"
+        },
+        {
+          "name": "defaultView",
+          "type": "\"chart\" | \"table\"",
+          "required": false,
+          "defaultValue": "chart"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "defaultValue": "CHART_HEIGHT"
+        },
+        {
+          "name": "hiddenSeries",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Two-way: bind with [(hiddenSeries)]."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each node."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.keyboardHint",
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "labels",
+          "type": "boolean",
+          "required": false,
+          "description": "Each tile's name and value inside it, where they fit whole."
+        },
+        {
+          "name": "legend",
+          "type": "false | true | \"auto\"",
+          "required": false,
+          "defaultValue": "auto"
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.legendLabel"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "nested",
+          "type": "boolean",
+          "required": false,
+          "description": "A strip across the top of each parent's area with its name, its tiles below, so groups under the top level read too."
+        },
+        {
+          "name": "parent",
+          "type": "string",
+          "required": false,
+          "description": "The field holding each node's parent's name."
+        },
+        {
+          "name": "parentLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's parent column header."
+        },
+        {
+          "name": "parentShareLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call a node's share of its parent's value."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true"
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.tableToggleLabel"
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "totalShareLabel",
+          "type": "string",
+          "required": false,
+          "description": "What they call a node's share of the whole."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding each leaf's size."
+        },
+        {
+          "name": "valueFormat",
+          "type": "NumberFormatOptions | (value: number) => string",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What the table and the readout call the value."
+        },
+        {
+          "name": "view",
+          "type": "\"chart\" | \"table\"",
+          "required": false,
+          "description": "Two-way: bind with [(view)]."
+        }
+      ],
+      "usageSnippet": "<!-- figure[uioTreemapChart] -->",
+      "propSignatureHash": "sha256:9979ecb863dc6294",
+      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"

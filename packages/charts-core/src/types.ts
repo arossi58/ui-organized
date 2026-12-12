@@ -117,6 +117,7 @@ export type ChartKind =
   | "heatmap"
   | "map"
   | "network"
+  | "marimekko"
   | "radar"
   | "radial"
   | "sankey"
@@ -124,6 +125,8 @@ export type ChartKind =
   | "sparkline"
   | "tree"
   | "waffle"
+  | "sunburst"
+  | "treemap"
   | "waterfall";
 /**
  * The kinds drawn inside a frame (caption, legend, table view): every kind but
