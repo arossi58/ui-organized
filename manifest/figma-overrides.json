@@ -40,6 +40,9 @@
     "ComparisonTable": [
       "descriptions"
     ],
+    "ComposedChart": [
+      "secondaryAxis"
+    ],
     "DataTable": [
       "body",
       "filters",
@@ -70,6 +73,9 @@
     ],
     "Kbd": [
       "keys"
+    ],
+    "LineChart": [
+      "type"
     ],
     "Menubar": [
       "size"
@@ -144,6 +150,9 @@
     },
     "Hero": {
       "content": "children"
+    },
+    "MapChart": {
+      "grid": "graticule"
     },
     "Marker": {
       "icon-glyph": "icon"
