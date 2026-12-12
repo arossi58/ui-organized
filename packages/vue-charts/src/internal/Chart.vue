@@ -6,6 +6,7 @@ import {
   type ChartFrameKind,
   type ChartModelBuilder,
   type ChartRenderer,
+  type ChartTextSize,
   type ChartView,
 } from "@ui-organized/charts-core";
 import ChartFrame from "./ChartFrame.vue";
@@ -23,6 +24,7 @@ const props = withDefaults(
     label: string;
     description?: string;
     captionVisible?: boolean;
+    textSize?: ChartTextSize;
     legendLabel?: string;
     view?: ChartView;
     defaultView?: ChartView;
@@ -37,6 +39,7 @@ const props = withDefaults(
   {
     description: undefined,
     captionVisible: true,
+    textSize: undefined,
     legendLabel: CHART_TEXT.legendLabel,
     view: undefined,
     defaultView: "chart",
@@ -83,6 +86,7 @@ function toggle(key: string) {
     :description="props.description"
     :caption-visible="props.captionVisible"
     :height="model.height"
+    :text-size="props.textSize"
     :legend-label="props.legendLabel"
     :view="view"
     :table-toggle="props.tableToggle"

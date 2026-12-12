@@ -13,6 +13,7 @@ import {
   type ChartRenderer,
   type ChartScaleLegend,
   type ChartTableModel,
+  type ChartTextSize,
   type ChartView,
 } from "@ui-organized/charts-core";
 import { usePlot } from "./usePlot.js";
@@ -26,6 +27,7 @@ const props = withDefaults(
     description?: string;
     captionVisible?: boolean;
     height: number;
+    textSize?: ChartTextSize;
     legendLabel?: string;
     view: ChartView;
     tableToggle?: boolean;
@@ -49,6 +51,7 @@ const props = withDefaults(
     keyboardHint: CHART_TEXT.keyboardHint,
     loading: false,
     scale: undefined,
+    textSize: undefined,
   },
 );
 const emit = defineEmits<{ viewChange: [view: ChartView]; legendToggle: [key: string] }>();
@@ -62,7 +65,7 @@ const hintId = `${useId()}hint`;
 
 <template>
   <figure
-    :class="chartRootClass(props.kind)"
+    :class="chartRootClass(props.kind, props.textSize)"
     :data-view="props.view"
     :aria-busy="props.loading ? 'true' : undefined"
     :style="{ '--chart-height': `${props.height}px` }"

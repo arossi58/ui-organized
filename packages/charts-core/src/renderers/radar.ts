@@ -65,8 +65,8 @@ function buildRadar(element: HTMLElement, spec: RadarChartSpec) {
     tickFormat: axisValueFormatter(max, spec.valueFormat, spec.locale),
     // Labels are drawn at the emphasis weight; measured a step heavier, so a
     // face that runs wide still fits.
-    labelFont: `600 ${theme.captionSize}px ${family}`,
-    labelSize: theme.captionSize,
+    labelFont: `600 ${theme.textSize}px ${family}`,
+    labelSize: theme.textSize,
     gap: theme.space2,
   };
   const rows = (i: number): ReadoutRow[] =>

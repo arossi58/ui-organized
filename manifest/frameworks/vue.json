@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-12T03:00:18.264Z",
+  "generatedAt": "2026-12-12T17:18:22.268Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -139,6 +139,12 @@
           "required": false
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -160,8 +166,8 @@
         }
       ],
       "usageSnippet": "<AreaChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</AreaChart>",
-      "propSignatureHash": "sha256:72b5e31473d28cfe",
-      "lastSyncedAt": "2026-12-10T16:04:10.856Z",
+      "propSignatureHash": "sha256:49269530118ecc8b",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -301,6 +307,12 @@
           "required": false
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -328,8 +340,8 @@
         }
       ],
       "usageSnippet": "<BarChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</BarChart>",
-      "propSignatureHash": "sha256:ceab12a461d10a5e",
-      "lastSyncedAt": "2026-12-10T16:04:10.856Z",
+      "propSignatureHash": "sha256:10fa0e973a883e53",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -514,6 +526,12 @@
           "required": false
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -542,8 +560,8 @@
         }
       ],
       "usageSnippet": "<CandlestickChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\">…</CandlestickChart>",
-      "propSignatureHash": "sha256:954b269bbd893a7b",
-      "lastSyncedAt": "2026-12-11T22:57:53.949Z",
+      "propSignatureHash": "sha256:9b6d3fcba63e7dac",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -691,6 +709,12 @@
           "required": false
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -712,8 +736,8 @@
         }
       ],
       "usageSnippet": "<ComposedChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartComposedSeries[] */\">…</ComposedChart>",
-      "propSignatureHash": "sha256:1bf08ed1132489ae",
-      "lastSyncedAt": "2026-12-11T20:37:20.391Z",
+      "propSignatureHash": "sha256:63494c73d5f32c65",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -827,6 +851,12 @@
           "required": false
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -861,8 +891,8 @@
         }
       ],
       "usageSnippet": "<DistributionChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</DistributionChart>",
-      "propSignatureHash": "sha256:2180d4ef749aa1af",
-      "lastSyncedAt": "2026-12-12T01:16:05.399Z",
+      "propSignatureHash": "sha256:f1345a56c0e71c77",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -999,6 +1029,12 @@
           "required": false
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -1025,8 +1061,8 @@
         }
       ],
       "usageSnippet": "<DonutChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</DonutChart>",
-      "propSignatureHash": "sha256:f9cc37b05cdaef67",
-      "lastSyncedAt": "2026-12-10T17:47:37.023Z",
+      "propSignatureHash": "sha256:e68c31cf8b753899",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -1161,6 +1197,12 @@
           "required": false
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -1188,8 +1230,8 @@
         }
       ],
       "usageSnippet": "<DotChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</DotChart>",
-      "propSignatureHash": "sha256:a5e0ccb67bc59329",
-      "lastSyncedAt": "2026-12-11T20:10:22.251Z",
+      "propSignatureHash": "sha256:68256f8f24261943",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -1320,6 +1362,12 @@
           "required": false
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -1354,8 +1402,8 @@
         }
       ],
       "usageSnippet": "<FunnelChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</FunnelChart>",
-      "propSignatureHash": "sha256:ff208fd184b5863b",
-      "lastSyncedAt": "2026-12-11T21:59:01.478Z",
+      "propSignatureHash": "sha256:3b27ae3cf6118a06",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -1525,6 +1573,12 @@
           "required": false
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -1541,8 +1595,8 @@
         }
       ],
       "usageSnippet": "<GanttChart :data=\"/* readonly ChartDatum[] */\" :end=\"/* string */\" :index=\"/* string */\" :label=\"/* string */\" :start=\"/* string */\">…</GanttChart>",
-      "propSignatureHash": "sha256:0326edc188d53de2",
-      "lastSyncedAt": "2026-12-12T02:57:51.157Z",
+      "propSignatureHash": "sha256:9f628d677858daeb",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -1689,6 +1743,12 @@
           "required": false
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -1717,8 +1777,8 @@
         }
       ],
       "usageSnippet": "<GaugeChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</GaugeChart>",
-      "propSignatureHash": "sha256:ff3b7221ed5f21f9",
-      "lastSyncedAt": "2026-12-12T01:35:56.757Z",
+      "propSignatureHash": "sha256:384d60a8f01724a9",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -1813,6 +1873,12 @@
           "required": false
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -1877,8 +1943,8 @@
         }
       ],
       "usageSnippet": "<HeatmapChart :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :value=\"/* string */\" :x=\"/* string */\" :y=\"/* string */\">…</HeatmapChart>",
-      "propSignatureHash": "sha256:a59178ff9dfc2414",
-      "lastSyncedAt": "2026-12-12T02:57:51.157Z",
+      "propSignatureHash": "sha256:52e6fd9e665ac663",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -2008,6 +2074,12 @@
           "required": false
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -2042,8 +2114,8 @@
         }
       ],
       "usageSnippet": "<HistogramChart :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :value=\"/* string */\">…</HistogramChart>",
-      "propSignatureHash": "sha256:8384f465e4c13c27",
-      "lastSyncedAt": "2026-12-12T01:39:56.922Z",
+      "propSignatureHash": "sha256:015b37517ebc3ed0",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -2195,6 +2267,12 @@
           "required": false
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -2228,8 +2306,8 @@
         }
       ],
       "usageSnippet": "<LineChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</LineChart>",
-      "propSignatureHash": "sha256:a496516b94234219",
-      "lastSyncedAt": "2026-12-10T16:38:00.411Z",
+      "propSignatureHash": "sha256:193c3a1bae7a8216",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -2412,6 +2490,12 @@
           "required": false
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "to",
           "type": "string",
           "required": false
@@ -2462,8 +2546,8 @@
         }
       ],
       "usageSnippet": "<MapChart :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :topology=\"/* ChartTopology */\" :value=\"/* string */\">…</MapChart>",
-      "propSignatureHash": "sha256:d2e2c101e055d5cd",
-      "lastSyncedAt": "2026-12-12T01:31:19.464Z",
+      "propSignatureHash": "sha256:8c8e38b7dfaf09b0",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -2611,6 +2695,12 @@
           "required": false
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -2639,8 +2729,8 @@
         }
       ],
       "usageSnippet": "<MarimekkoChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</MarimekkoChart>",
-      "propSignatureHash": "sha256:192432f264463b0e",
-      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
+      "propSignatureHash": "sha256:e3528ba6b1c0ba71",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -2795,6 +2885,12 @@
           "description": "The link field naming the other end."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -2823,8 +2919,8 @@
         }
       ],
       "usageSnippet": "<NetworkChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :links=\"/* readonly ChartDatum[] */\" :source=\"/* string */\" :target=\"/* string */\">…</NetworkChart>",
-      "propSignatureHash": "sha256:d9a8eff85af678d2",
-      "lastSyncedAt": "2026-12-12T02:56:44.138Z",
+      "propSignatureHash": "sha256:1daad540c4ea9ec5",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -2954,6 +3050,12 @@
           "required": false
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -2970,8 +3072,8 @@
         }
       ],
       "usageSnippet": "<RadarChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</RadarChart>",
-      "propSignatureHash": "sha256:6f3353966f8ad4b2",
-      "lastSyncedAt": "2026-12-12T01:35:56.757Z",
+      "propSignatureHash": "sha256:583d4a5059e4384e",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -3101,6 +3203,12 @@
           "required": false
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -3123,8 +3231,8 @@
         }
       ],
       "usageSnippet": "<RadialChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</RadialChart>",
-      "propSignatureHash": "sha256:427da247cf57a84a",
-      "lastSyncedAt": "2026-12-12T01:35:56.757Z",
+      "propSignatureHash": "sha256:790724ebcf961e72",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -3255,6 +3363,12 @@
           "description": "The table's column naming where each flow goes."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -3283,8 +3397,8 @@
         }
       ],
       "usageSnippet": "<SankeyChart :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :source=\"/* string */\" :target=\"/* string */\" :value=\"/* string */\">…</SankeyChart>",
-      "propSignatureHash": "sha256:37d39ee272352aa5",
-      "lastSyncedAt": "2026-12-12T02:56:44.138Z",
+      "propSignatureHash": "sha256:508098ce25782533",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -3441,6 +3555,12 @@
           "required": false
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -3503,8 +3623,8 @@
         }
       ],
       "usageSnippet": "<ScatterChart :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :x=\"/* string */\" :y=\"/* string */\">…</ScatterChart>",
-      "propSignatureHash": "sha256:2b70852f5917f6b5",
-      "lastSyncedAt": "2026-12-12T01:39:56.922Z",
+      "propSignatureHash": "sha256:8a2bcdbd94edefd7",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -3709,6 +3829,12 @@
           "required": false
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -3743,8 +3869,8 @@
         }
       ],
       "usageSnippet": "<SunburstChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</SunburstChart>",
-      "propSignatureHash": "sha256:5112a2b1710e5ed0",
-      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
+      "propSignatureHash": "sha256:46835aa4173b7bcf",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -3869,6 +3995,12 @@
           "required": false
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -3897,8 +4029,8 @@
         }
       ],
       "usageSnippet": "<TreeChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\">…</TreeChart>",
-      "propSignatureHash": "sha256:00403334d71994b9",
-      "lastSyncedAt": "2026-12-12T02:56:44.138Z",
+      "propSignatureHash": "sha256:4500f8ee46e8018b",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -4041,6 +4173,12 @@
           "required": false
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -4075,8 +4213,8 @@
         }
       ],
       "usageSnippet": "<TreemapChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</TreemapChart>",
-      "propSignatureHash": "sha256:2dce000146d054f7",
-      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
+      "propSignatureHash": "sha256:2416563a9bcd5f9a",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -4202,6 +4340,12 @@
           "required": false
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -4236,8 +4380,8 @@
         }
       ],
       "usageSnippet": "<WaffleChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</WaffleChart>",
-      "propSignatureHash": "sha256:12eaf5ae5e468462",
-      "lastSyncedAt": "2026-12-12T02:57:51.157Z",
+      "propSignatureHash": "sha256:60f2471f9c980c8f",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -4386,6 +4530,12 @@
           "required": false
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -4438,8 +4588,8 @@
         }
       ],
       "usageSnippet": "<WaterfallChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</WaterfallChart>",
-      "propSignatureHash": "sha256:b8b929185e77e25f",
-      "lastSyncedAt": "2026-12-11T21:30:21.763Z",
+      "propSignatureHash": "sha256:157f0fa78dbb3dc7",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {

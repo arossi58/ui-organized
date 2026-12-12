@@ -34,6 +34,7 @@ import type { ChartDatum, ChartIndexFormat } from "../types.js";
 import { PlacedTooltip } from "./held-tooltip.js";
 import { markActive } from "./mark-state.js";
 import { build_, duration, FIRST_FRAME, holder, part, type ChartSpecBase } from "./shared.js";
+import { SIDE_BY_SIDE_THINNING, stackedLabelThinning } from "./category-labels.js";
 
 export interface HeatmapChartSpec extends ChartSpecBase {
   kind: "heatmap";
@@ -180,11 +181,19 @@ function buildHeatmap(element: HTMLElement, spec: HeatmapChartSpec): HeatmapBuil
     return drawn;
   });
 
+  // Stacked category labels each name a row, so all are shown while the rows
+  // have room for them (see stackedLabelThinning).
+  const rowThinning = stackedLabelThinning(
+    layout.rows.map((_, r) => rowText(r)),
+    (spec.height - 48) / Math.max(layout.rows.length, 1),
+    theme.textSize,
+    Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.textSize),
+    `600 ${theme.textSize}px ${family}`,
+  );
   const category = {
     gridLine: false,
     tickLine: false,
     domainLine: false,
-    tickTextHideOverlapping: true,
   };
   return {
     cells,
@@ -192,21 +201,23 @@ function buildHeatmap(element: HTMLElement, spec: HeatmapChartSpec): HeatmapBuil
       gap: 2,
       // A cell is small, so it takes the small radius a donut slice does.
       radius: theme.donutRadius,
-      labelFont: `500 ${theme.captionSize}px ${family}`,
-      labelSize: theme.captionSize,
+      labelFont: `500 ${theme.textSize}px ${family}`,
+      labelSize: theme.textSize,
     },
     xAxis: {
       ...category,
+      ...SIDE_BY_SIDE_THINNING,
       tickFormat: (i: number) => columnText(Math.round(i)),
       tickValues: layout.columns.map((_, i) => i),
     },
     yAxis: {
       ...category,
+      ...rowThinning,
       tickFormat: (i: number) => rowText(Math.round(i)),
       tickValues: layout.rows.map((_, i) => i),
       // As on horizontal bars: a long row name wraps at a width in ems of the
       // axis labels, instead of Unovis measuring it short and cutting it off.
-      tickTextWidth: Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.captionSize),
+      tickTextWidth: Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.textSize),
     },
     container: {
       height: spec.height,

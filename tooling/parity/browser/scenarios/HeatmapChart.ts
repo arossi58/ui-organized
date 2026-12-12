@@ -30,6 +30,13 @@ const scenarios: BrowserScenario[] = [
     steps: [DRAWN],
     regions: ["#mount"],
   },
+  {
+    component: "HeatmapChart",
+    name: "large text, drawn",
+    props: { ...HEATMAP, textSize: "lg" },
+    steps: [DRAWN],
+    regions: ["#mount"],
+  },
   // Signed values either side of 0, each written in its cell, and the scale
   // legend's middle.
   {

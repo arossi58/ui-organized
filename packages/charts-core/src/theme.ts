@@ -23,8 +23,12 @@ export interface ChartTheme {
   space1: number;
   space2: number;
   space4: number;
-  /** The axis labels' size (`--type-size-caption`), which also scales how wide a category label grows before it wraps. */
-  captionSize: number;
+  /**
+   * The plot's text size (`--chart-text-plot`, which the chart's text size sets),
+   * for the labels charts-core measures and places; it also scales how wide a
+   * category label grows before it wraps.
+   */
+  textSize: number;
 }
 
 /** Each theme value: its token, and the value the plot used before it read tokens. */
@@ -34,7 +38,7 @@ const TOKENS: Record<keyof ChartTheme, readonly [string, number]> = {
   space1: ["--spacing-space-01", 4],
   space2: ["--spacing-space-02", 8],
   space4: ["--spacing-space-04", 16],
-  captionSize: ["--type-size-caption", 10],
+  textSize: ["--chart-text-plot", 12],
 };
 
 /**

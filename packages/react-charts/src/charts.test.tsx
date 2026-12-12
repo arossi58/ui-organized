@@ -109,6 +109,38 @@ describe("server render", () => {
   });
 });
 
+describe("textSize", () => {
+  it("marks the figure for a small or large size, and nothing for the default", () => {
+    const figure = (props: { textSize?: "sm" | "md" | "lg"; size?: string }) =>
+      new DOMParser()
+        .parseFromString(
+          renderToString(<LineChart label="Revenue" data={DATA} index="month" series={SERIES} {...props} />),
+          "text/html",
+        )
+        .querySelector("figure")!.className;
+    expect(figure({})).toBe("chart chart--line");
+    expect(figure({ textSize: "md" })).toBe("chart chart--line");
+    expect(figure({ textSize: "sm" })).toBe("chart chart--line chart--text-sm");
+    expect(figure({ textSize: "lg" })).toBe("chart chart--line chart--text-lg");
+  });
+
+  it("sits beside ScatterChart's size, which still names the field bubbles are sized by", () => {
+    const html = renderToString(
+      <ScatterChart
+        label="Spend and revenue"
+        data={[{ spend: 1, revenue: 2, orders: 3 }]}
+        x="spend"
+        y="revenue"
+        size="orders"
+        textSize="lg"
+      />,
+    );
+    const figure = new DOMParser().parseFromString(html, "text/html").querySelector("figure")!;
+    expect(figure.className).toBe("chart chart--scatter chart--text-lg");
+    expect([...figure.querySelectorAll(".chart__table thead th")].map((th) => th.textContent)).toContain("orders");
+  });
+});
+
 describe("legend", () => {
   it("hides a series on click, keeps the other's colour, and drops it from the table", async () => {
     const onChange = vi.fn();

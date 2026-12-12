@@ -577,6 +577,63 @@ describe("angular charts", () => {
   });
 });
 
+@Component({
+  standalone: true,
+  imports: [UioBarChart, UioScatterChart],
+  template: `
+    <figure
+      uioBarChart
+      id="bar"
+      label="Revenue"
+      [data]="data"
+      index="month"
+      [series]="series"
+      [textSize]="textSize()"
+    ></figure>
+    <figure
+      uioScatterChart
+      id="scatter"
+      label="Revenue and refunds"
+      [data]="data"
+      x="revenue"
+      y="refunds"
+      size="refunds"
+      textSize="lg"
+    ></figure>
+  `,
+})
+class TextSizeHost {
+  data = DATA;
+  series = SERIES;
+  textSize = signal<"sm" | "md" | "lg">("md");
+}
+
+describe("textSize", () => {
+  it("adds a class only for a size other than the default, and follows the input", async () => {
+    TestBed.configureTestingModule({
+      imports: [TextSizeHost],
+      providers: [provideZonelessChangeDetection()],
+    });
+    const fixture = TestBed.createComponent(TextSizeHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const bar = root.querySelector("#bar")!;
+    expect(bar.className).toBe("chart chart--bar");
+    fixture.componentInstance.textSize.set("sm");
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(bar.className).toBe("chart chart--bar chart--text-sm");
+    // ScatterChart's own `size`, the field that sizes its bubbles, is untouched.
+    expect(root.querySelector("#scatter")!.className).toBe("chart chart--scatter chart--text-lg");
+    expect(
+      [...root.querySelectorAll("#scatter .chart__table thead th")].map((th) =>
+        th.textContent?.trim(),
+      ),
+    ).toContain("refunds");
+  });
+});
+
 /** Two boxes, by id, each named: the least a map needs. */
 const BOXES = {
   type: "Topology",

@@ -29,6 +29,7 @@ import type { ChartDatum, ChartIndexFormat, ChartOrientation, ChartValueFormat }
 import { PlacedTooltip } from "./held-tooltip.js";
 import { markActive } from "./mark-state.js";
 import { build_, duration, FIRST_FRAME, holder, part, type ChartSpecBase } from "./shared.js";
+import { SIDE_BY_SIDE_THINNING, stackedLabelThinning } from "./category-labels.js";
 
 /** What a funnel calls its two rates, in the readout and the table. */
 export interface FunnelLabels {
@@ -147,7 +148,7 @@ function buildFunnel(element: HTMLElement, spec: FunnelChartSpec): FunnelBuild {
   const indexText = (value: unknown) => formatIndex(value, type, spec.indexFormat, spec.locale);
   const family =
     element.ownerDocument.defaultView?.getComputedStyle(element).fontFamily || "sans-serif";
-  const labelFont = `600 ${theme.captionSize}px ${family}`;
+  const labelFont = `600 ${theme.textSize}px ${family}`;
 
   const { stages: values, max } = funnelLayout(spec.data, spec.value);
   const valueLabels = spec.valueLabels ?? true;
@@ -176,25 +177,36 @@ function buildFunnel(element: HTMLElement, spec: FunnelChartSpec): FunnelBuild {
   const plotLength = horizontal ? SMALL_PLOT_WIDTH : spec.height - 48;
   for (const stage of stages) {
     if (!stage.label) continue;
-    const size = horizontal ? measureTextWidth(stage.label, labelFont) : theme.captionSize;
+    const size = horizontal ? measureTextWidth(stage.label, labelFont) : theme.textSize;
     const need = Math.ceil(size) + theme.space1;
     const slack = ((extent - stage.size) / extent) * (plotLength / 2);
     if (slack < need) room = Math.max(room, need);
   }
 
+  // Stacked category labels each name a row, so all are shown while the rows
+  // have room for them (see stackedLabelThinning).
+  const indexThinning = horizontal
+    ? stackedLabelThinning(
+        data.map((d) => indexText(d[spec.index])),
+        (spec.height - 48) / Math.max(data.length, 1),
+        theme.textSize,
+        Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.textSize),
+        `600 ${theme.textSize}px ${family}`,
+      )
+    : SIDE_BY_SIDE_THINNING;
   const axis = {
     tickFormat: (i: number) => indexText(data[Math.round(i)]?.[spec.index]),
     tickValues: data.map((_, i) => i),
     // As on horizontal bars: a long name wraps at a width in ems of the axis
     // labels, instead of Unovis measuring it short and cutting it off.
     ...(horizontal
-      ? { tickTextWidth: Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.captionSize) }
+      ? { tickTextWidth: Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.textSize) }
       : {}),
     gridLine: false,
     tickLine: false,
     // The bars are centred, so there is no baseline for an axis line to be.
     domainLine: false,
-    tickTextHideOverlapping: true,
+    ...indexThinning,
   };
 
   const readout = (i: number): ReadoutRow[] => {
@@ -235,7 +247,7 @@ function buildFunnel(element: HTMLElement, spec: FunnelChartSpec): FunnelBuild {
       gap: 2,
       labelGap: theme.space1,
       labelFont,
-      labelSize: theme.captionSize,
+      labelSize: theme.textSize,
     },
     axis,
     container: {

@@ -41,6 +41,9 @@ const spec: ParitySpec = {
     { name: "diverging", props: { ...XY, layout: "diverging" } },
     { name: "horizontal", props: { ...XY, orientation: "horizontal" } },
     { name: "value labels", props: { ...XY, valueLabels: true } },
+    // A class on the figure; the plot reads its sizes from the tokens it sets.
+    { name: "small text", props: { ...XY, textSize: "sm" } },
+    { name: "large text", props: { ...XY, textSize: "lg" } },
   ],
 };
 

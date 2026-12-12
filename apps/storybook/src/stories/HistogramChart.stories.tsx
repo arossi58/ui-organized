@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { HistogramChart } from "@ui-organized/react-charts";
-import { ORDER_VALUES, USD } from "../chartData";
+import { ORDER_VALUES, TEXT_SIZE_ARG, USD } from "../chartData";
 
 const meta: Meta<typeof HistogramChart> = {
   title: "Components/Charts/Histogram Chart",
@@ -15,6 +15,7 @@ const meta: Meta<typeof HistogramChart> = {
       },
     },
   },
+  argTypes: { textSize: TEXT_SIZE_ARG },
 };
 
 export default meta;

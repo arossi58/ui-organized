@@ -18,17 +18,17 @@ describe("readChartTheme", () => {
       space1: 4,
       space2: 8,
       space4: 16,
-      captionSize: 10,
+      textSize: 12,
     });
   });
 
-  it("reads radius, spacing and type from the tokens, in px or rem", () => {
+  it("reads radius, spacing and the chart's text size from its tokens, in px or rem", () => {
     document.documentElement.style.fontSize = "16px";
     const el = document.body.appendChild(document.createElement("div"));
     el.style.setProperty("--border-radius-02", "0px");
     el.style.setProperty("--spacing-space-04", "1.5rem");
-    el.style.setProperty("--type-size-caption", "12");
-    expect(readChartTheme(el)).toMatchObject({ barRadius: 0, space4: 24, captionSize: 12 });
+    el.style.setProperty("--chart-text-plot", "0.875rem");
+    expect(readChartTheme(el)).toMatchObject({ barRadius: 0, space4: 24, textSize: 14 });
   });
 
   it("changes its signature with the type family, which moves no number", () => {

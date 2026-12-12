@@ -13,6 +13,16 @@
      the marks and the gaps between them alike. */
   --chart-band: color-mix(in srgb, var(--color-content-primary) 6%, transparent);
   --chart-height: 240px;
+  /* The chart's text, by its text size ("md" unless the textSize prop says otherwise):
+     the plot's own text (axis ticks; data, reference, node and cell labels; a
+     scale legend's numbers), and the controls row (legend entries, a scale
+     legend's name, the Table toggle). The caption, readout and table keep
+     their body sizes at every size. charts-core's JS reads --chart-text-plot
+     too, to measure and fit the labels it places. */
+  --chart-text-plot: var(--type-size-body-small);
+  --chart-leading-plot: var(--type-leading-body-small);
+  --chart-text-legend: var(--type-size-body-medium);
+  --chart-leading-legend: var(--type-leading-body-medium);
 
   display: flex;
   flex-direction: column;
@@ -21,6 +31,22 @@
   margin: 0;
   font-family: var(--type-font-body);
   color: var(--color-content-primary);
+}
+
+/* For a dense dashboard: the sizes charts drew at before 6.4.0. */
+.chart--text-sm {
+  --chart-text-plot: var(--type-size-caption);
+  --chart-leading-plot: var(--type-leading-caption);
+  --chart-text-legend: var(--type-size-body-small);
+  --chart-leading-legend: var(--type-leading-body-small);
+}
+
+/* For a chart read from further away: a presentation, a wall display. */
+.chart--text-lg {
+  --chart-text-plot: var(--type-size-body-medium);
+  --chart-leading-plot: var(--type-leading-body-medium);
+  --chart-text-legend: var(--type-size-body-large);
+  --chart-leading-legend: var(--type-leading-body-large);
 }
 
 .chart__caption {
@@ -133,8 +159,8 @@
   background: transparent;
   color: var(--color-content-secondary);
   font: inherit;
-  font-size: var(--type-size-body-small);
-  line-height: var(--type-leading-body-small);
+  font-size: var(--chart-text-legend);
+  line-height: var(--chart-leading-legend);
   cursor: pointer;
 }
 

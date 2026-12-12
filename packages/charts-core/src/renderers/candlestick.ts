@@ -288,6 +288,8 @@ function buildCandlestick(element: HTMLElement, spec: CandlestickChartSpec): Can
     gridLine: false,
     tickLine: false,
     tickTextHideOverlapping: true,
+    // Every k-th label of an even set, not the greedy gaps hiding alone leaves.
+    tickTextAdaptiveSets: true,
   };
   const valueAxis = {
     tickFormat: valueTick,

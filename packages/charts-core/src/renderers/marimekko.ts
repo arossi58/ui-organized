@@ -178,8 +178,8 @@ function buildMarimekko(element: HTMLElement, spec: MarimekkoChartSpec) {
     gap: 2,
     radius: theme.donutRadius,
     padding: theme.space1,
-    labelFont: `${weight} ${theme.captionSize}px ${family}`,
-    labelSize: theme.captionSize,
+    labelFont: `${weight} ${theme.textSize}px ${family}`,
+    labelSize: theme.textSize,
   };
 
   // Each drawn column's name under its middle. A column too narrow for its
@@ -195,6 +195,8 @@ function buildMarimekko(element: HTMLElement, spec: MarimekkoChartSpec) {
     tickLine: false,
     domainLine: true,
     tickTextHideOverlapping: true,
+    // Every k-th label of an even set, not the greedy gaps hiding alone leaves.
+    tickTextAdaptiveSets: true,
   };
   const yAxis = {
     tickValues: SHARE_TICKS,

@@ -91,6 +91,8 @@ const spec: ParitySpec = {
     { name: "hexbin, fixed domains", props: { ...HEXBIN, xDomain: [0, 8], yDomain: [10, 50] } },
     { name: "hexbin, empty", props: { ...HEXBIN, data: [] } },
     { name: "hexbin, table view", props: { ...HEXBIN, defaultView: "table" } },
+    // `size` is the bubbles' field; `textSize` is the frame's, and neither touches the other.
+    { name: "bubbles, large text", props: { ...SCATTER, size: "orders", textSize: "lg" } },
   ],
 };
 

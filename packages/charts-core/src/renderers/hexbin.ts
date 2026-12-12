@@ -275,9 +275,7 @@ function buildHexbin(element: HTMLElement, spec: ScatterChartSpec): HexbinBuild 
     element.ownerDocument.defaultView?.getComputedStyle(element).fontFamily || "sans-serif";
   const lastX = xTicks?.at(-1) ?? xDomain?.[1];
   const lastTick =
-    lastX === undefined
-      ? 0
-      : measureTextWidth(xTick(lastX), `600 ${theme.captionSize}px ${family}`);
+    lastX === undefined ? 0 : measureTextWidth(xTick(lastX), `600 ${theme.textSize}px ${family}`);
 
   return {
     layout,
@@ -290,6 +288,8 @@ function buildHexbin(element: HTMLElement, spec: ScatterChartSpec): HexbinBuild 
       tickLine: false,
       domainLine: true,
       tickTextHideOverlapping: true,
+      // Every k-th label of an even set, not the greedy gaps hiding alone leaves.
+      tickTextAdaptiveSets: true,
     },
     yAxis: {
       label: texts.yLabel,

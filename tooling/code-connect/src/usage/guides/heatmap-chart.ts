@@ -1,5 +1,5 @@
 import type { UsageGuide } from "../types.js";
-import { CHART_ACCESSIBILITY } from "./line-chart.js";
+import { CHART_ACCESSIBILITY, CHART_TEXT_SIZE } from "./line-chart.js";
 
 const [NAMED, , KEYBOARD] = CHART_ACCESSIBILITY;
 
@@ -49,6 +49,7 @@ export const heatmapChartUsage: UsageGuide = {
     KEYBOARD!,
     "The scale legend's label and end values are text; its ramp of shades is hidden from screen readers, which read each value in the table.",
     "Shade never carries a value alone: each cell's value is in its readout and the table, and `valueLabels` writes it in the cell.",
+    CHART_TEXT_SIZE,
   ],
   content: [
     'Say what the value is with `valueLabel`, such as "Sessions", since the scale legend and the readout name it.',

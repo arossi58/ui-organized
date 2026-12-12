@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-12T03:00:18.264Z",
+  "generatedAt": "2026-12-12T17:18:22.268Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -168,6 +168,12 @@
           "description": "The toggle's text."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
@@ -192,8 +198,8 @@
         }
       ],
       "usageSnippet": "<AreaChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:4da6596527438289",
-      "lastSyncedAt": "2026-12-10T16:04:10.856Z",
+      "propSignatureHash": "sha256:18b347cb2aa83976",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -362,6 +368,12 @@
           "description": "The toggle's text."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
@@ -392,8 +404,8 @@
         }
       ],
       "usageSnippet": "<BarChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:3c4128e70eba23e5",
-      "lastSyncedAt": "2026-12-10T16:04:10.856Z",
+      "propSignatureHash": "sha256:9f672497e13bca66",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -609,6 +621,12 @@
           "description": "The toggle's text."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
@@ -640,8 +658,8 @@
         }
       ],
       "usageSnippet": "<CandlestickChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} />",
-      "propSignatureHash": "sha256:5cf50cf78edbb4ed",
-      "lastSyncedAt": "2026-12-11T22:57:53.949Z",
+      "propSignatureHash": "sha256:d1cc4c6d27759d3d",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -822,6 +840,12 @@
           "description": "The toggle's text."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
@@ -846,8 +870,8 @@
         }
       ],
       "usageSnippet": "<ComposedChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartComposedSeries[] */} />",
-      "propSignatureHash": "sha256:3cbfeb893a2c37d6",
-      "lastSyncedAt": "2026-12-11T20:37:20.391Z",
+      "propSignatureHash": "sha256:d7a10e5b71160ca5",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -986,6 +1010,12 @@
           "description": "The toggle's text."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
@@ -1023,8 +1053,8 @@
         }
       ],
       "usageSnippet": "<DistributionChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:27bfaf2470b24422",
-      "lastSyncedAt": "2026-12-12T01:16:05.399Z",
+      "propSignatureHash": "sha256:497961628be23ffe",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -1192,6 +1222,12 @@
           "description": "The toggle's text."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
@@ -1221,8 +1257,8 @@
         }
       ],
       "usageSnippet": "<DonutChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:f69f18aa0612c204",
-      "lastSyncedAt": "2026-12-10T17:47:37.023Z",
+      "propSignatureHash": "sha256:c602d55df3fb3c14",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -1390,6 +1426,12 @@
           "description": "The toggle's text."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
@@ -1420,8 +1462,8 @@
         }
       ],
       "usageSnippet": "<DotChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:78165c4e35d2972c",
-      "lastSyncedAt": "2026-12-11T20:10:22.251Z",
+      "propSignatureHash": "sha256:0d0b74192d1448ca",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -1577,6 +1619,12 @@
           "description": "The toggle's text."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
@@ -1614,8 +1662,8 @@
         }
       ],
       "usageSnippet": "<FunnelChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:7d60d42d334a278a",
-      "lastSyncedAt": "2026-12-11T21:59:01.478Z",
+      "propSignatureHash": "sha256:6a2fcf8518f57b51",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -1816,6 +1864,12 @@
           "description": "The toggle's text."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
@@ -1835,8 +1889,8 @@
         }
       ],
       "usageSnippet": "<GanttChart data={/* readonly ChartDatum[] */} end={/* string */} index={/* string */} label={/* string */} start={/* string */} />",
-      "propSignatureHash": "sha256:0f286080fb564b92",
-      "lastSyncedAt": "2026-12-12T02:57:51.157Z",
+      "propSignatureHash": "sha256:0c5ce6d4f7e876c0",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -2015,6 +2069,12 @@
           "description": "The toggle's text."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
@@ -2046,8 +2106,8 @@
         }
       ],
       "usageSnippet": "<GaugeChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:37e7ded26e2e5893",
-      "lastSyncedAt": "2026-12-12T01:35:56.757Z",
+      "propSignatureHash": "sha256:487fd4a2e76ed26f",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -2167,6 +2227,12 @@
           "description": "The toggle's text."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
@@ -2234,8 +2300,8 @@
         }
       ],
       "usageSnippet": "<HeatmapChart data={/* readonly ChartDatum[] */} label={/* string */} value={/* string */} x={/* string */} y={/* string */} />",
-      "propSignatureHash": "sha256:10409e17992d7c7e",
-      "lastSyncedAt": "2026-12-12T02:57:51.157Z",
+      "propSignatureHash": "sha256:571853d5d90417af",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -2397,6 +2463,12 @@
           "description": "The toggle's text."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
@@ -2434,8 +2506,8 @@
         }
       ],
       "usageSnippet": "<HistogramChart data={/* readonly ChartDatum[] */} label={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:c0f44e696f0e3988",
-      "lastSyncedAt": "2026-12-12T01:39:56.922Z",
+      "propSignatureHash": "sha256:716a4b5329117699",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -2616,6 +2688,12 @@
           "description": "The toggle's text."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
@@ -2652,8 +2730,8 @@
         }
       ],
       "usageSnippet": "<LineChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:41485a9da0dcb06d",
-      "lastSyncedAt": "2026-12-10T16:38:00.411Z",
+      "propSignatureHash": "sha256:8e5fdb56896669fb",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -2861,6 +2939,12 @@
           "description": "The toggle's text."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "to",
           "type": "string",
           "required": false
@@ -2914,8 +2998,8 @@
         }
       ],
       "usageSnippet": "<MapChart data={/* readonly ChartDatum[] */} label={/* string */} topology={/* ChartTopology */} value={/* string */} />",
-      "propSignatureHash": "sha256:d863bc4280e05003",
-      "lastSyncedAt": "2026-12-12T01:31:19.464Z",
+      "propSignatureHash": "sha256:7adaa7e1d02fb7d7",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -3095,6 +3179,12 @@
           "description": "The toggle's text."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
@@ -3126,8 +3216,8 @@
         }
       ],
       "usageSnippet": "<MarimekkoChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:4646f0a915f3d4c9",
-      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
+      "propSignatureHash": "sha256:6b8a53f67e678e2b",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -3313,6 +3403,12 @@
           "description": "The link field naming the other end."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
@@ -3344,8 +3440,8 @@
         }
       ],
       "usageSnippet": "<NetworkChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} links={/* readonly ChartDatum[] */} source={/* string */} target={/* string */} />",
-      "propSignatureHash": "sha256:cf9174cbd2c56dda",
-      "lastSyncedAt": "2026-12-12T02:56:44.138Z",
+      "propSignatureHash": "sha256:36cf5b63927aee91",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -3507,6 +3603,12 @@
           "description": "The toggle's text."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
@@ -3526,8 +3628,8 @@
         }
       ],
       "usageSnippet": "<RadarChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:54eeb0e3d0777961",
-      "lastSyncedAt": "2026-12-12T01:35:56.757Z",
+      "propSignatureHash": "sha256:ce79f7efc8788093",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -3689,6 +3791,12 @@
           "description": "The toggle's text."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
@@ -3714,8 +3822,8 @@
         }
       ],
       "usageSnippet": "<RadialChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:2fedc5cf6e815a0d",
-      "lastSyncedAt": "2026-12-12T01:35:56.757Z",
+      "propSignatureHash": "sha256:847ce3dfe4aed0c4",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -3871,6 +3979,12 @@
           "description": "The table's column naming where each flow goes."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
@@ -3902,8 +4016,8 @@
         }
       ],
       "usageSnippet": "<SankeyChart data={/* readonly ChartDatum[] */} label={/* string */} source={/* string */} target={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:a7ad2b29d9d5b74b",
-      "lastSyncedAt": "2026-12-12T02:56:44.138Z",
+      "propSignatureHash": "sha256:836d54fa0cc9b5bb",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -4092,6 +4206,12 @@
           "description": "The toggle's text."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
@@ -4157,8 +4277,8 @@
         }
       ],
       "usageSnippet": "<ScatterChart data={/* readonly ChartDatum[] */} label={/* string */} x={/* string */} y={/* string */} />",
-      "propSignatureHash": "sha256:b0d06df16c7ac7e2",
-      "lastSyncedAt": "2026-12-12T01:39:56.922Z",
+      "propSignatureHash": "sha256:dfd0f2de278489e5",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -4399,6 +4519,12 @@
           "description": "The toggle's text."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
@@ -4436,8 +4562,8 @@
         }
       ],
       "usageSnippet": "<SunburstChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:4038eab2527d7b0b",
-      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
+      "propSignatureHash": "sha256:46717d9dd549ad61",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -4587,6 +4713,12 @@
           "description": "The toggle's text."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
@@ -4618,8 +4750,8 @@
         }
       ],
       "usageSnippet": "<TreeChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} />",
-      "propSignatureHash": "sha256:8a1a21c70f8277d4",
-      "lastSyncedAt": "2026-12-12T02:56:44.138Z",
+      "propSignatureHash": "sha256:6995584786055899",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -4793,6 +4925,12 @@
           "description": "The toggle's text."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
@@ -4830,8 +4968,8 @@
         }
       ],
       "usageSnippet": "<TreemapChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:506b87040fb8d2f7",
-      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
+      "propSignatureHash": "sha256:fd77906c8f4be657",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -4988,6 +5126,12 @@
           "description": "The toggle's text."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
@@ -5025,8 +5169,8 @@
         }
       ],
       "usageSnippet": "<WaffleChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:b2456ffee5ab5965",
-      "lastSyncedAt": "2026-12-12T02:57:51.157Z",
+      "propSignatureHash": "sha256:8cb12ef9e873295e",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {
@@ -5206,6 +5350,12 @@
           "description": "The toggle's text."
         },
         {
+          "name": "textSize",
+          "type": "ChartTextSize",
+          "required": false,
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false,
@@ -5261,8 +5411,8 @@
         }
       ],
       "usageSnippet": "<WaterfallChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:cedb976c819fd791",
-      "lastSyncedAt": "2026-12-11T21:30:21.763Z",
+      "propSignatureHash": "sha256:17c2955c7999401e",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft"
     },
     {

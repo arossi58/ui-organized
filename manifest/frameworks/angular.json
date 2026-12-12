@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-12T03:00:18.264Z",
+  "generatedAt": "2026-12-12T17:18:22.268Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -190,6 +190,13 @@
           "defaultValue": "CHART_TEXT.tableToggleLabel"
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -219,8 +226,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioCandlestickChart] -->",
-      "propSignatureHash": "sha256:874086e6305f25d3",
-      "lastSyncedAt": "2026-12-11T22:57:53.949Z",
+      "propSignatureHash": "sha256:1e76f73cb45650ff",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -400,6 +407,13 @@
           "defaultValue": "CHART_TEXT.tableToggleLabel"
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -422,8 +436,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioComposedChart] -->",
-      "propSignatureHash": "sha256:0cd78fe326a6edf4",
-      "lastSyncedAt": "2026-12-11T20:37:20.391Z",
+      "propSignatureHash": "sha256:ac9b0a0731c93786",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -552,6 +566,13 @@
           "defaultValue": "CHART_TEXT.tableToggleLabel"
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -587,8 +608,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioDistributionChart] -->",
-      "propSignatureHash": "sha256:ffb6055454a7224d",
-      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
+      "propSignatureHash": "sha256:20e02fc9298f72ce",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -740,6 +761,13 @@
           "defaultValue": "CHART_TEXT.tableToggleLabel"
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -768,8 +796,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioDonutChart] -->",
-      "propSignatureHash": "sha256:7d61d568fc4d87ee",
-      "lastSyncedAt": "2026-12-10T17:47:37.023Z",
+      "propSignatureHash": "sha256:efe66dfe09ebb03e",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -920,6 +948,13 @@
           "defaultValue": "CHART_TEXT.tableToggleLabel"
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -948,8 +983,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioDotChart] -->",
-      "propSignatureHash": "sha256:0c2cff0e150ed443",
-      "lastSyncedAt": "2026-12-11T20:10:22.251Z",
+      "propSignatureHash": "sha256:bf363a71dcebef2c",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -1096,6 +1131,13 @@
           "defaultValue": "CHART_TEXT.tableToggleLabel"
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -1131,8 +1173,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioFunnelChart] -->",
-      "propSignatureHash": "sha256:0a7a78a913a05775",
-      "lastSyncedAt": "2026-12-11T22:09:36.316Z",
+      "propSignatureHash": "sha256:e2377cbf3f1e2e4f",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -1314,6 +1356,13 @@
           "defaultValue": "CHART_TEXT.tableToggleLabel"
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -1331,8 +1380,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioGanttChart] -->",
-      "propSignatureHash": "sha256:abae08d4d42ab109",
-      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
+      "propSignatureHash": "sha256:7354caebac074f11",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -1495,6 +1544,13 @@
           "defaultValue": "CHART_TEXT.tableToggleLabel"
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -1524,8 +1580,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioGaugeChart] -->",
-      "propSignatureHash": "sha256:30e17b89402abd97",
-      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
+      "propSignatureHash": "sha256:6d95dbd74ad21cc9",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -1632,6 +1688,13 @@
           "defaultValue": "CHART_TEXT.tableToggleLabel"
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -1697,8 +1760,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioHeatmapChart] -->",
-      "propSignatureHash": "sha256:54d15165543dc960",
-      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
+      "propSignatureHash": "sha256:248b3eb7c3ffc237",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -1841,6 +1904,13 @@
           "defaultValue": "CHART_TEXT.tableToggleLabel"
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -1876,8 +1946,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioHistogramChart] -->",
-      "propSignatureHash": "sha256:8722a9b880fc13ae",
-      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
+      "propSignatureHash": "sha256:7ef25f7f6a87b4d2",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -2074,6 +2144,13 @@
           "defaultValue": "CHART_TEXT.tableToggleLabel"
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "to",
           "type": "string",
           "required": false,
@@ -2127,8 +2204,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioMapChart] -->",
-      "propSignatureHash": "sha256:cc5ed21b84e9550c",
-      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
+      "propSignatureHash": "sha256:d4e9cb5ae263c213",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartTopology": "{ type: string; objects: Record<string, { type: string }>; arcs: readonly unknown[]; transform?: { scale: readonly number[]; translate: readonly number[] }; bbox?: readonly number[] }",
@@ -2290,6 +2367,13 @@
           "defaultValue": "CHART_TEXT.tableToggleLabel"
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -2319,8 +2403,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioMarimekkoChart] -->",
-      "propSignatureHash": "sha256:321acc3b77711c33",
-      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
+      "propSignatureHash": "sha256:cc28faa6eb28ffed",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -2488,6 +2572,13 @@
           "description": "The link field naming the other end."
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -2517,8 +2608,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioNetworkChart] -->",
-      "propSignatureHash": "sha256:89bd3b690cb3a722",
-      "lastSyncedAt": "2026-12-12T02:56:44.138Z",
+      "propSignatureHash": "sha256:00fc900736a1eb7f",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -2661,6 +2752,13 @@
           "defaultValue": "CHART_TEXT.tableToggleLabel"
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -2678,8 +2776,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioRadarChart] -->",
-      "propSignatureHash": "sha256:a34fbd92eaf94c0d",
-      "lastSyncedAt": "2026-12-12T01:35:56.757Z",
+      "propSignatureHash": "sha256:0e6674a7cd32d0de",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -2823,6 +2921,13 @@
           "defaultValue": "CHART_TEXT.tableToggleLabel"
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -2846,8 +2951,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioRadialChart] -->",
-      "propSignatureHash": "sha256:a39fa1459735794e",
-      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
+      "propSignatureHash": "sha256:384e2cfe148cf592",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -2991,6 +3096,13 @@
           "description": "The table's column naming where each flow goes."
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -3020,8 +3132,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioSankeyChart] -->",
-      "propSignatureHash": "sha256:f4746e2c681e5d94",
-      "lastSyncedAt": "2026-12-12T02:56:44.138Z",
+      "propSignatureHash": "sha256:9f1a76f7526751f2",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -3191,6 +3303,13 @@
           "defaultValue": "CHART_TEXT.tableToggleLabel"
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -3254,8 +3373,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioScatterChart] -->",
-      "propSignatureHash": "sha256:55fade80e7f7f831",
-      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
+      "propSignatureHash": "sha256:76597598f38e9fa8",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -3477,6 +3596,13 @@
           "defaultValue": "CHART_TEXT.tableToggleLabel"
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -3512,8 +3638,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioSunburstChart] -->",
-      "propSignatureHash": "sha256:75324c0c199830f1",
-      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
+      "propSignatureHash": "sha256:1c1a264b1f6f683b",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -3650,6 +3776,13 @@
           "defaultValue": "CHART_TEXT.tableToggleLabel"
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -3679,8 +3812,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioTreeChart] -->",
-      "propSignatureHash": "sha256:8e120b92ae9b49fd",
-      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
+      "propSignatureHash": "sha256:c4faf4724fcf622a",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -3835,6 +3968,13 @@
           "defaultValue": "CHART_TEXT.tableToggleLabel"
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -3870,8 +4010,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioTreemapChart] -->",
-      "propSignatureHash": "sha256:9979ecb863dc6294",
-      "lastSyncedAt": "2026-12-12T03:00:18.264Z",
+      "propSignatureHash": "sha256:2723ceab272be5d4",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -4009,6 +4149,13 @@
           "defaultValue": "CHART_TEXT.tableToggleLabel"
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -4044,8 +4191,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioWaffleChart] -->",
-      "propSignatureHash": "sha256:8a244a6975547c06",
-      "lastSyncedAt": "2026-12-12T02:57:51.157Z",
+      "propSignatureHash": "sha256:159854ab75d90a1a",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -4203,6 +4350,13 @@
           "defaultValue": "CHART_TEXT.tableToggleLabel"
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -4255,8 +4409,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioWaterfallChart] -->",
-      "propSignatureHash": "sha256:3aa62ce599a35ecd",
-      "lastSyncedAt": "2026-12-11T21:30:21.763Z",
+      "propSignatureHash": "sha256:21b0eb3c3e52948e",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -4415,6 +4569,13 @@
           "defaultValue": "CHART_TEXT.tableToggleLabel"
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -4437,8 +4598,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioAreaChart] -->",
-      "propSignatureHash": "sha256:645f552d53a7d705",
-      "lastSyncedAt": "2026-12-10T16:04:10.856Z",
+      "propSignatureHash": "sha256:f6bec94d623ac523",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -4598,6 +4759,13 @@
           "defaultValue": "CHART_TEXT.tableToggleLabel"
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -4627,8 +4795,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioBarChart] -->",
-      "propSignatureHash": "sha256:ac5a9062ce554da9",
-      "lastSyncedAt": "2026-12-10T16:42:02.335Z",
+      "propSignatureHash": "sha256:117d61bc71c0da7f",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -4802,6 +4970,13 @@
           "defaultValue": "CHART_TEXT.tableToggleLabel"
         },
         {
+          "name": "textSize",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+        },
+        {
           "name": "tooltip",
           "type": "boolean",
           "required": false
@@ -4837,8 +5012,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioLineChart] -->",
-      "propSignatureHash": "sha256:30f60d92642f4acf",
-      "lastSyncedAt": "2026-12-10T16:42:02.335Z",
+      "propSignatureHash": "sha256:0eec5e9265cff9ff",
+      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",

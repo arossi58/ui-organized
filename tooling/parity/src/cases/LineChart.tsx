@@ -42,6 +42,7 @@ const spec: ParitySpec = {
     { name: "a window", props: { ...XY, window: 2 } },
     // A column after revenue's, "–" where January has no range.
     { name: "a band, as a table column", props: { ...XY, data: BANDED, bands: BANDS } },
+    { name: "large text", props: { ...XY, textSize: "lg" } },
   ],
 };
 

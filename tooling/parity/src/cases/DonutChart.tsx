@@ -43,6 +43,7 @@ const spec: ParitySpec = {
     // Drawn in the plot, so the server render is the same frame and table.
     { name: "a pie", props: { ...DONUT, shape: "pie", centerValue: "100", centerLabel: "Visits" } },
     { name: "a half donut", props: { ...DONUT, angle: "half" } },
+    { name: "large text", props: { ...DONUT, textSize: "lg" } },
   ],
 };
 

@@ -257,9 +257,7 @@ function buildScatter(element: HTMLElement, spec: ScatterChartSpec): ScatterBuil
     element.ownerDocument.defaultView?.getComputedStyle(element).fontFamily || "sans-serif";
   const lastX = xType === "category" ? categories.size - 1 : (xTicks?.at(-1) ?? xDomain?.[1]);
   const lastTick =
-    lastX === undefined
-      ? 0
-      : measureTextWidth(xTick(lastX), `600 ${theme.captionSize}px ${family}`);
+    lastX === undefined ? 0 : measureTextWidth(xTick(lastX), `600 ${theme.textSize}px ${family}`);
 
   // Where an axis runs from negative to positive, zero is a solid line in the
   // axis colour, as on the other charts. Always a component, null when the
@@ -323,6 +321,8 @@ function buildScatter(element: HTMLElement, spec: ScatterChartSpec): ScatterBuil
       tickLine: false,
       domainLine: true,
       tickTextHideOverlapping: true,
+      // Every k-th label of an even set, not the greedy gaps hiding alone leaves.
+      tickTextAdaptiveSets: true,
     },
     yAxis: {
       label: fields.y.label,

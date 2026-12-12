@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { GaugeChart } from "@ui-organized/react-charts";
-import { REVENUE_TARGET, TEAM_GOALS } from "../chartData";
+import { REVENUE_TARGET, TEAM_GOALS, TEXT_SIZE_ARG } from "../chartData";
 
 const meta: Meta<typeof GaugeChart> = {
   title: "Components/Charts/Gauge Chart",
@@ -15,6 +15,7 @@ const meta: Meta<typeof GaugeChart> = {
       },
     },
   },
+  argTypes: { textSize: TEXT_SIZE_ARG },
 };
 
 export default meta;

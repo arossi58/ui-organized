@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { HeatmapChart } from "@ui-organized/react-charts";
-import { REGION_CHANGE, SIGNED_PERCENT, WEEK_SESSIONS } from "../chartData";
+import { REGION_CHANGE, SIGNED_PERCENT, TEXT_SIZE_ARG, WEEK_SESSIONS } from "../chartData";
 
 const meta: Meta<typeof HeatmapChart> = {
   title: "Components/Charts/Heatmap Chart",
@@ -15,6 +15,7 @@ const meta: Meta<typeof HeatmapChart> = {
       },
     },
   },
+  argTypes: { textSize: TEXT_SIZE_ARG },
 };
 
 export default meta;

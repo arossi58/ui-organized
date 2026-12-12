@@ -18,7 +18,7 @@
 .chart__radar-tick,
 .chart__radar-label {
   font-family: var(--type-font-body);
-  font-size: var(--type-size-caption);
+  font-size: var(--chart-text-plot);
   font-weight: var(--type-weight-body-emphasis);
   fill: var(--color-content-secondary);
 }
@@ -86,7 +86,7 @@
 .chart__radial-tick,
 .chart__radial-label {
   font-family: var(--type-font-body);
-  font-size: var(--type-size-caption);
+  font-size: var(--chart-text-plot);
   font-weight: var(--type-weight-body-emphasis);
   fill: var(--color-content-secondary);
 }
@@ -250,7 +250,7 @@
    weight lighter, so the stages' own values lead. */
 .chart__funnel-rate {
   font-family: var(--type-font-body);
-  font-size: var(--type-size-caption);
+  font-size: var(--chart-text-plot);
   font-weight: var(--type-weight-body-default);
   font-variant-numeric: tabular-nums;
   fill: var(--color-content-secondary);
@@ -432,7 +432,7 @@ circle.chart__distribution-median {
 .chart__treemap-label,
 .chart__treemap-detail {
   font-family: var(--type-font-body);
-  font-size: var(--type-size-caption);
+  font-size: var(--chart-text-plot);
   font-weight: var(--type-weight-body-emphasis);
   fill: var(--color-content-primary);
   paint-order: stroke;
@@ -451,7 +451,7 @@ circle.chart__distribution-median {
 /* A parent's name in its strip, on the surface, as an axis labels a tick. */
 .chart__treemap-header-label {
   font-family: var(--type-font-body);
-  font-size: var(--type-size-caption);
+  font-size: var(--chart-text-plot);
   font-weight: var(--type-weight-body-emphasis);
   fill: var(--color-content-secondary);
   pointer-events: none;
@@ -483,7 +483,7 @@ circle.chart__distribution-median {
    colour, never in the branch's own colour; as the treemap's. */
 .chart__sunburst-label {
   font-family: var(--type-font-body);
-  font-size: var(--type-size-caption);
+  font-size: var(--chart-text-plot);
   font-weight: var(--type-weight-body-emphasis);
   fill: var(--color-content-primary);
   paint-order: stroke;
@@ -511,7 +511,7 @@ circle.chart__distribution-median {
    colour, never in the series' own colour; as a treemap tile's value. */
 .chart__marimekko-label {
   font-family: var(--type-font-body);
-  font-size: var(--type-size-caption);
+  font-size: var(--chart-text-plot);
   font-weight: var(--type-weight-body-default);
   fill: var(--color-content-primary);
   paint-order: stroke;
@@ -717,7 +717,7 @@ circle.chart__distribution-median {
    primary text colour. */
 .chart__tree-label {
   font-family: var(--type-font-body);
-  font-size: var(--type-size-caption);
+  font-size: var(--chart-text-plot);
   font-weight: var(--type-weight-body-emphasis);
   fill: var(--color-content-secondary);
   paint-order: stroke;
@@ -770,7 +770,7 @@ circle.chart__distribution-median {
    a link runs behind it. */
 .chart__network-label {
   font-family: var(--type-font-body);
-  font-size: var(--type-size-caption);
+  font-size: var(--chart-text-plot);
   font-weight: var(--type-weight-body-emphasis);
   fill: var(--color-content-secondary);
   paint-order: stroke;
@@ -817,7 +817,7 @@ circle.chart__distribution-median {
    colour near the surface, the inverse on the scale's strong steps. */
 .chart__cell-label {
   font-family: var(--type-font-body);
-  font-size: var(--type-size-caption);
+  font-size: var(--chart-text-plot);
   font-weight: var(--type-weight-body-emphasis);
   font-variant-numeric: tabular-nums;
   fill: var(--color-content-primary);

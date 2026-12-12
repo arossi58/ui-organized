@@ -854,9 +854,10 @@ storyTest(
     await setToken("--spacing-space-04", "40px");
     await expect.poll(firstBarLeft).toBeGreaterThan(before + 20);
 
-    expect(await tickSize()).toBe("10px");
-    await setToken("--type-size-caption", "14px");
-    await expect.poll(tickSize).toBe("14px");
+    // The default text size sets plot labels in the body-small token.
+    expect(await tickSize()).toBe("12px");
+    await setToken("--type-size-body-small", "16px");
+    await expect.poll(tickSize).toBe("16px");
   },
 );
 
@@ -3916,14 +3917,17 @@ storyTest(
       cells.filter((c) => c.key.startsWith(`${col}:`)).reduce((sum, c) => sum + c.height + 2, 0),
     );
     for (const h of heights) expect(h).toBeCloseTo(heights[0]!, 0);
+    // A cell's position and size are each rounded to 0.01px, so an edge
+    // worked out from both, and the next cell's, can be 0.015px off the gap.
+    const slack = 0.02;
     for (const a of cells) {
       for (const b of cells) {
         if (a === b) continue;
         const apart =
-          a.x + a.width <= b.x - 2 + 0.01 ||
-          b.x + b.width <= a.x - 2 + 0.01 ||
-          a.y + a.height <= b.y - 2 + 0.01 ||
-          b.y + b.height <= a.y - 2 + 0.01;
+          a.x + a.width <= b.x - 2 + slack ||
+          b.x + b.width <= a.x - 2 + slack ||
+          a.y + a.height <= b.y - 2 + slack ||
+          b.y + b.height <= a.y - 2 + slack;
         expect(apart, JSON.stringify({ a, b })).toBe(true);
       }
     }

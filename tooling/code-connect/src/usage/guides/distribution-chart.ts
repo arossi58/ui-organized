@@ -1,5 +1,5 @@
 import type { UsageGuide } from "../types.js";
-import { CHART_ACCESSIBILITY } from "./line-chart.js";
+import { CHART_ACCESSIBILITY, CHART_TEXT_SIZE } from "./line-chart.js";
 
 export const distributionChartUsage: UsageGuide = {
   slug: "distribution-chart",
@@ -47,6 +47,7 @@ export const distributionChartUsage: UsageGuide = {
     CHART_ACCESSIBILITY[2]!,
     "Each step reads its group's count, least, quartiles, median, most and outliers, the same cells as its table row; a beeswarm's dots each read their own value.",
     "Colour carries no meaning: every group is drawn in one colour and named on the axis, in the readout and in the table.",
+    CHART_TEXT_SIZE,
   ],
   content: [
     'Name the measure with `valueLabel` and the groups with `indexLabel`, such as "Minutes" and "Day".',

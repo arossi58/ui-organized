@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T03:00:18.264Z",
+  "generatedAt": "2026-12-12T17:18:22.268Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -14,18 +14,18 @@
     "packages/react/src/components/AngleSlider/AngleSlider.types.ts::AngleSlider": "sha256:ef1fcefb10a0ea3f",
     "packages/react/src/components/AppShell/AppShell.types.ts::AppHeader": "sha256:198971d5fe03e80a",
     "packages/react/src/components/AppShell/AppShell.types.ts::AppShell": "sha256:7f9152a514815127",
-    "packages/react-charts/src/components/AreaChart/AreaChart.types.ts::AreaChart": "sha256:a4a335036b0d7261",
+    "packages/react-charts/src/components/AreaChart/AreaChart.types.ts::AreaChart": "sha256:645c42f9b2d3896a",
     "packages/react/src/components/Attachment/Attachment.types.ts::Attachment": "sha256:b3d681e3d3ab6771",
     "packages/react/src/components/Avatar/Avatar.types.ts::Avatar": "sha256:e833306dff1f0246",
     "packages/react/src/components/AvatarGroup/AvatarGroup.types.ts::AvatarGroup": "sha256:f97ac24b509c3966",
     "packages/react/src/components/AvatarLabel/AvatarLabel.types.ts::AvatarLabel": "sha256:a19a50ab3cf8d601",
-    "packages/react-charts/src/components/BarChart/BarChart.types.ts::BarChart": "sha256:5d468b0ced3898fa",
+    "packages/react-charts/src/components/BarChart/BarChart.types.ts::BarChart": "sha256:9162d61ba64c7cc7",
     "packages/react/src/components/Breadcrumb/Breadcrumb.types.ts::Breadcrumb": "sha256:9ec3fcb8186f9831",
     "packages/react/src/components/Message/Message.types.ts::Bubble": "sha256:df6f5269b4986c53",
     "packages/react/src/components/Button/Button.types.ts::Button": "sha256:f004b79877fd0a17",
     "packages/react/src/components/Calendar/Calendar.types.ts::Calendar": "sha256:442a5b39c1f980ce",
     "packages/react-blocks/src/components/CallToAction/CallToAction.types.ts::CallToAction": "sha256:ac0fc4755cf9f945",
-    "packages/react-charts/src/components/CandlestickChart/CandlestickChart.types.ts::CandlestickChart": "sha256:92d5066f87e6120f",
+    "packages/react-charts/src/components/CandlestickChart/CandlestickChart.types.ts::CandlestickChart": "sha256:341f865bce4b9316",
     "packages/react/src/components/Card/Card.types.ts::Card": "sha256:520564c416c01667",
     "packages/react/src/components/Card/Card.types.ts::CardBody": "sha256:8e43c867ebd12f85",
     "packages/react/src/components/Card/Card.types.ts::CardFooter": "sha256:8e43c867ebd12f85",
@@ -44,7 +44,7 @@
     "packages/react/src/components/Combobox/Combobox.types.ts::Combobox": "sha256:cc4796c046c537e1",
     "packages/react/src/components/CommandMenu/CommandMenu.types.ts::CommandMenu": "sha256:ee936c7daf517091",
     "packages/react-blocks/src/components/ComparisonTable/ComparisonTable.types.ts::ComparisonTable": "sha256:424a2c4ca08aace5",
-    "packages/react-charts/src/components/ComposedChart/ComposedChart.types.ts::ComposedChart": "sha256:5c7cdc4491140b84",
+    "packages/react-charts/src/components/ComposedChart/ComposedChart.types.ts::ComposedChart": "sha256:aaca33fe3fe51476",
     "packages/react-blocks/src/components/Container/Container.types.ts::Container": "sha256:269a603ea6d2f9b2",
     "packages/react/src/components/ContextMenu/ContextMenu.types.ts::ContextMenu": "sha256:45d508fd30c96523",
     "packages/react/src/components/ContextMenu/ContextMenu.types.ts::ContextMenuCheckboxItem": "sha256:a689780b8ecb2542",
@@ -71,10 +71,10 @@
     "packages/react/src/components/Dialog/Dialog.types.ts::DialogTitle": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Dialog/Dialog.types.ts::DialogTrigger": "sha256:36a696a8661c284e",
     "packages/react/src/context/DirectionContext.tsx::DirectionProvider": "sha256:e70c72cc3fcc0033",
-    "packages/react-charts/src/components/DistributionChart/DistributionChart.types.ts::DistributionChart": "sha256:079809180c911dca",
+    "packages/react-charts/src/components/DistributionChart/DistributionChart.types.ts::DistributionChart": "sha256:8ce5d72e521f31bb",
     "packages/react/src/components/Divider/Divider.types.ts::Divider": "sha256:61b596398a2dcd45",
-    "packages/react-charts/src/components/DonutChart/DonutChart.types.ts::DonutChart": "sha256:1c7290f77a384b89",
-    "packages/react-charts/src/components/DotChart/DotChart.types.ts::DotChart": "sha256:78603ac3f7a2104d",
+    "packages/react-charts/src/components/DonutChart/DonutChart.types.ts::DonutChart": "sha256:cca87f9d1c8c39b7",
+    "packages/react-charts/src/components/DotChart/DotChart.types.ts::DotChart": "sha256:34113336bd2637e1",
     "packages/react/src/components/Drawer/Drawer.types.ts::Drawer": "sha256:8e605567ead9a6fd",
     "packages/react/src/components/Drawer/Drawer.types.ts::DrawerClose": "sha256:36a696a8661c284e",
     "packages/react/src/components/Drawer/Drawer.types.ts::DrawerContent": "sha256:35db4ed976096d5a",
@@ -104,14 +104,14 @@
     "packages/react/src/components/FloatingPanel/FloatingPanel.types.ts::FloatingPanelTitle": "sha256:8e43c867ebd12f85",
     "packages/react/src/components/FloatingPanel/FloatingPanel.types.ts::FloatingPanelTrigger": "sha256:1ed85a7a7ad25c81",
     "packages/react-blocks/src/components/Footer/Footer.types.ts::Footer": "sha256:5dc2e599787b541d",
-    "packages/react-charts/src/components/FunnelChart/FunnelChart.types.ts::FunnelChart": "sha256:29d760665689855d",
-    "packages/react-charts/src/components/GanttChart/GanttChart.types.ts::GanttChart": "sha256:8ed778b8938bd493",
-    "packages/react-charts/src/components/GaugeChart/GaugeChart.types.ts::GaugeChart": "sha256:e7ae4d6d78d72f0d",
+    "packages/react-charts/src/components/FunnelChart/FunnelChart.types.ts::FunnelChart": "sha256:f9a70cc3a2fac7c2",
+    "packages/react-charts/src/components/GanttChart/GanttChart.types.ts::GanttChart": "sha256:45a7765d1c8afc9b",
+    "packages/react-charts/src/components/GaugeChart/GaugeChart.types.ts::GaugeChart": "sha256:6693f5655748a4d8",
     "packages/react-blocks/src/components/Grid/Grid.types.ts::Grid": "sha256:a3f9fdb1fb65921c",
     "packages/react-blocks/src/components/HeaderNav/HeaderNav.types.ts::HeaderNav": "sha256:ef65995d512c4ae0",
-    "packages/react-charts/src/components/HeatmapChart/HeatmapChart.types.ts::HeatmapChart": "sha256:a360052aa1aabce7",
+    "packages/react-charts/src/components/HeatmapChart/HeatmapChart.types.ts::HeatmapChart": "sha256:b48476bb86aaf33a",
     "packages/react-blocks/src/components/Hero/Hero.types.ts::Hero": "sha256:6ec08d911c1d6dbb",
-    "packages/react-charts/src/components/HistogramChart/HistogramChart.types.ts::HistogramChart": "sha256:a3ed4836968f4e52",
+    "packages/react-charts/src/components/HistogramChart/HistogramChart.types.ts::HistogramChart": "sha256:71b0e26cb4e65027",
     "packages/react/src/components/HoverCard/HoverCard.types.ts::HoverCard": "sha256:79017ced95806657",
     "packages/react/src/components/HoverCard/HoverCard.types.ts::HoverCardContent": "sha256:86cfcb7831e4bad1",
     "packages/react/src/components/HoverCard/HoverCard.types.ts::HoverCardTrigger": "sha256:36a696a8661c284e",
@@ -122,11 +122,11 @@
     "packages/react/src/components/Item/Item.types.ts::Item": "sha256:361166fd44b90e6a",
     "packages/react/src/components/Item/Item.types.ts::ItemGroup": "sha256:a3d721ccef08a163",
     "packages/react/src/components/Kbd/Kbd.types.ts::Kbd": "sha256:628ccf7b274eeef5",
-    "packages/react-charts/src/components/LineChart/LineChart.types.ts::LineChart": "sha256:8ffdf97be27289cf",
+    "packages/react-charts/src/components/LineChart/LineChart.types.ts::LineChart": "sha256:bc4fa4ac365b59d9",
     "packages/react/src/components/Listbox/Listbox.types.ts::Listbox": "sha256:c4aac84c484bb4e8",
     "packages/react-blocks/src/components/LogoCloud/LogoCloud.types.ts::LogoCloud": "sha256:4256bf8bddfdd0d9",
-    "packages/react-charts/src/components/MapChart/MapChart.types.ts::MapChart": "sha256:316cb4f97bd97268",
-    "packages/react-charts/src/components/MarimekkoChart/MarimekkoChart.types.ts::MarimekkoChart": "sha256:5663efe4703880f6",
+    "packages/react-charts/src/components/MapChart/MapChart.types.ts::MapChart": "sha256:3ff8537171e4e94c",
+    "packages/react-charts/src/components/MarimekkoChart/MarimekkoChart.types.ts::MarimekkoChart": "sha256:08ae205abca874a9",
     "packages/react/src/components/Marker/Marker.types.ts::Marker": "sha256:c60933c586c0ad7e",
     "packages/react/src/components/Marquee/Marquee.types.ts::Marquee": "sha256:5990e288f07f2275",
     "packages/react/src/components/Menu/Menu.types.ts::Menu": "sha256:45d508fd30c96523",
@@ -151,7 +151,7 @@
     "packages/react/src/components/Navigation/Navigation.types.ts::NavItem": "sha256:2b82cba802e18467",
     "packages/react/src/components/Navigation/NavContext.tsx::NavProvider": "sha256:c3f9c36951922c79",
     "packages/react/src/components/Navigation/Navigation.types.ts::NavSubItem": "sha256:71a4c5933abab159",
-    "packages/react-charts/src/components/NetworkChart/NetworkChart.types.ts::NetworkChart": "sha256:2cd22e69d0b2a3e3",
+    "packages/react-charts/src/components/NetworkChart/NetworkChart.types.ts::NetworkChart": "sha256:2d33f7cc12ebc124",
     "packages/react/src/components/NumberField/NumberField.types.ts::NumberField": "sha256:b91cfb22028b086d",
     "packages/react/src/components/PageHeader/PageHeader.types.ts::PageHeader": "sha256:a0a571d42ff635a8",
     "packages/react/src/components/Pagination/Pagination.types.ts::Pagination": "sha256:3db469cd143dd0c1",
@@ -168,14 +168,14 @@
     "packages/react/src/components/PromptInput/PromptInput.types.ts::PromptInput": "sha256:aa72319dd812a7ee",
     "packages/react-blocks/src/components/Prose/Prose.types.ts::Prose": "sha256:30c7bce1c7fccd62",
     "packages/react/src/components/QRCode/QRCode.types.ts::QRCode": "sha256:651243f891e80bbe",
-    "packages/react-charts/src/components/RadarChart/RadarChart.types.ts::RadarChart": "sha256:f37845f26d650f5a",
-    "packages/react-charts/src/components/RadialChart/RadialChart.types.ts::RadialChart": "sha256:4df2221bdfb00ee9",
+    "packages/react-charts/src/components/RadarChart/RadarChart.types.ts::RadarChart": "sha256:5b48298875ed5e3c",
+    "packages/react-charts/src/components/RadialChart/RadialChart.types.ts::RadialChart": "sha256:a34bc5295e7ebae4",
     "packages/react/src/components/RadioCardGroup/RadioCardGroup.types.ts::RadioCardGroup": "sha256:bb87d95212f5c458",
     "packages/react/src/components/Radio/Radio.types.ts::RadioGroup": "sha256:6b1a92c950305c6c",
     "packages/react/src/components/Range/Range.types.ts::Range": "sha256:0ffbd394cc54fdad",
     "packages/react/src/components/RatingGroup/RatingGroup.types.ts::RatingGroup": "sha256:f91adc6c16e05917",
-    "packages/react-charts/src/components/SankeyChart/SankeyChart.types.ts::SankeyChart": "sha256:8ad6ba63beff30a3",
-    "packages/react-charts/src/components/ScatterChart/ScatterChart.types.ts::ScatterChart": "sha256:3cd3a46eafa30e4f",
+    "packages/react-charts/src/components/SankeyChart/SankeyChart.types.ts::SankeyChart": "sha256:5478832d821c83b1",
+    "packages/react-charts/src/components/ScatterChart/ScatterChart.types.ts::ScatterChart": "sha256:424348c2c5a505a1",
     "packages/react/src/components/ScrollArea/ScrollArea.types.ts::ScrollArea": "sha256:206685e02d9d0872",
     "packages/react/src/components/SearchInput/SearchInput.types.ts::SearchInput": "sha256:102ee6860f02c5fa",
     "packages/react-blocks/src/components/Section/Section.types.ts::Section": "sha256:888ad1c9fb86ba5f",
@@ -199,7 +199,7 @@
     "packages/react/src/components/Splitter/Splitter.types.ts::Splitter": "sha256:333d3414459f7252",
     "packages/react/src/components/Stat/Stat.types.ts::Stat": "sha256:e89222de7ac9455f",
     "packages/react/src/components/Steps/Steps.types.ts::Steps": "sha256:ba967994bcab4048",
-    "packages/react-charts/src/components/SunburstChart/SunburstChart.types.ts::SunburstChart": "sha256:ae82c1529cf86d01",
+    "packages/react-charts/src/components/SunburstChart/SunburstChart.types.ts::SunburstChart": "sha256:038ee1aedc2b4c27",
     "packages/react/src/components/Switch/Switch.types.ts::Switch": "sha256:42ffb8903433d9dc",
     "packages/react-table/src/components/Table/Table.types.ts::Table": "sha256:2f00c389ec961ef4",
     "packages/react-table/src/components/TableToolbar/TableToolbar.types.ts::TableActions": "sha256:b512149875b19a53",
@@ -254,12 +254,12 @@
     "packages/react/src/components/Tour/Tour.types.ts::Tour": "sha256:ddac531493a6a344",
     "packages/react/src/components/Trace/Trace.types.ts::Trace": "sha256:8e43c867ebd12f85",
     "packages/react/src/components/Trace/Trace.types.ts::TraceStep": "sha256:a3caac60c459be1d",
-    "packages/react-charts/src/components/TreeChart/TreeChart.types.ts::TreeChart": "sha256:06640c2f8d58d052",
-    "packages/react-charts/src/components/TreemapChart/TreemapChart.types.ts::TreemapChart": "sha256:cfc2ea17b2635c8b",
+    "packages/react-charts/src/components/TreeChart/TreeChart.types.ts::TreeChart": "sha256:4d1c43ab32256767",
+    "packages/react-charts/src/components/TreemapChart/TreemapChart.types.ts::TreemapChart": "sha256:225d4732098e2d0d",
     "packages/react/src/components/TreeView/TreeView.types.ts::TreeView": "sha256:6fa3af288f279d38",
     "packages/react/src/components/VideoEmbed/VideoEmbed.types.ts::VideoEmbed": "sha256:ce5dc23be5f9ffe5",
-    "packages/react-charts/src/components/WaffleChart/WaffleChart.types.ts::WaffleChart": "sha256:0c3db9e341731aec",
-    "packages/react-charts/src/components/WaterfallChart/WaterfallChart.types.ts::WaterfallChart": "sha256:259a4224b2331ad6"
+    "packages/react-charts/src/components/WaffleChart/WaffleChart.types.ts::WaffleChart": "sha256:54831c84a7975d60",
+    "packages/react-charts/src/components/WaterfallChart/WaterfallChart.types.ts::WaterfallChart": "sha256:5618f9895f387a24"
   },
   "props": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": [
@@ -791,6 +791,12 @@
         "description": "The toggle's text."
       },
       {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+      },
+      {
         "name": "tooltip",
         "type": "boolean",
         "required": false,
@@ -1219,6 +1225,12 @@
         "type": "string",
         "required": false,
         "description": "The toggle's text."
+      },
+      {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
       },
       {
         "name": "tooltip",
@@ -1719,6 +1731,12 @@
         "type": "string",
         "required": false,
         "description": "The toggle's text."
+      },
+      {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
       },
       {
         "name": "tooltip",
@@ -2913,6 +2931,12 @@
         "description": "The toggle's text."
       },
       {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+      },
+      {
         "name": "tooltip",
         "type": "boolean",
         "required": false,
@@ -3890,6 +3914,12 @@
         "description": "The toggle's text."
       },
       {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+      },
+      {
         "name": "tooltip",
         "type": "boolean",
         "required": false,
@@ -4102,6 +4132,12 @@
         "description": "The toggle's text."
       },
       {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+      },
+      {
         "name": "tooltip",
         "type": "boolean",
         "required": false,
@@ -4283,6 +4319,12 @@
         "type": "string",
         "required": false,
         "description": "The toggle's text."
+      },
+      {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
       },
       {
         "name": "tooltip",
@@ -5388,6 +5430,12 @@
         "description": "The toggle's text."
       },
       {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+      },
+      {
         "name": "tooltip",
         "type": "boolean",
         "required": false,
@@ -5605,6 +5653,12 @@
         "description": "The toggle's text."
       },
       {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+      },
+      {
         "name": "tooltip",
         "type": "boolean",
         "required": false,
@@ -5780,6 +5834,12 @@
         "type": "string",
         "required": false,
         "description": "The toggle's text."
+      },
+      {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
       },
       {
         "name": "tooltip",
@@ -6030,6 +6090,12 @@
         "type": "string",
         "required": false,
         "description": "The toggle's text."
+      },
+      {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
       },
       {
         "name": "tooltip",
@@ -6313,6 +6379,12 @@
         "type": "string",
         "required": false,
         "description": "The toggle's text."
+      },
+      {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
       },
       {
         "name": "tooltip",
@@ -6972,6 +7044,12 @@
         "description": "The toggle's text."
       },
       {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+      },
+      {
         "name": "tooltip",
         "type": "boolean",
         "required": false,
@@ -7344,6 +7422,12 @@
         "description": "The toggle's text."
       },
       {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+      },
+      {
         "name": "to",
         "type": "string",
         "required": false
@@ -7554,6 +7638,12 @@
         "type": "string",
         "required": false,
         "description": "The toggle's text."
+      },
+      {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
       },
       {
         "name": "tooltip",
@@ -8566,6 +8656,12 @@
         "description": "The link field naming the other end."
       },
       {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+      },
+      {
         "name": "tooltip",
         "type": "boolean",
         "required": false,
@@ -9545,6 +9641,12 @@
         "description": "The toggle's text."
       },
       {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+      },
+      {
         "name": "tooltip",
         "type": "boolean",
         "required": false,
@@ -9703,6 +9805,12 @@
         "type": "string",
         "required": false,
         "description": "The toggle's text."
+      },
+      {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
       },
       {
         "name": "tooltip",
@@ -10239,6 +10347,12 @@
         "description": "The table's column naming where each flow goes."
       },
       {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+      },
+      {
         "name": "tooltip",
         "type": "boolean",
         "required": false,
@@ -10437,6 +10551,12 @@
         "type": "string",
         "required": false,
         "description": "The toggle's text."
+      },
+      {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
       },
       {
         "name": "tooltip",
@@ -11645,6 +11765,12 @@
         "type": "string",
         "required": false,
         "description": "The toggle's text."
+      },
+      {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
       },
       {
         "name": "tooltip",
@@ -13415,6 +13541,12 @@
         "description": "The toggle's text."
       },
       {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+      },
+      {
         "name": "tooltip",
         "type": "boolean",
         "required": false,
@@ -13597,6 +13729,12 @@
         "type": "string",
         "required": false,
         "description": "The toggle's text."
+      },
+      {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
       },
       {
         "name": "tooltip",
@@ -13918,6 +14056,12 @@
         "description": "The toggle's text."
       },
       {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
+      },
+      {
         "name": "tooltip",
         "type": "boolean",
         "required": false,
@@ -14112,6 +14256,12 @@
         "type": "string",
         "required": false,
         "description": "The toggle's text."
+      },
+      {
+        "name": "textSize",
+        "type": "ChartTextSize",
+        "required": false,
+        "description": "How large the chart's text is: `\"sm\"` for a dense dashboard (10px plot labels, 12px legend), `\"md\"` (12px and 14px) or `\"lg\"` for a chart read from further away (14px and 16px)."
       },
       {
         "name": "tooltip",

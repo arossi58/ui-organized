@@ -64,16 +64,16 @@ export function referenceParts(
     0,
     ...placed
       .filter((r) => axisOf(r) === "y")
-      .map((r) => measureTextWidth(r.label, `${theme.captionSize}px ${family}`)),
+      .map((r) => measureTextWidth(r.label, `${theme.textSize}px ${family}`)),
   );
   const gutter = widest ? Math.ceil(widest) + theme.space2 : 0;
   const labelRow = placed.some((r) => axisOf(r) === "x")
-    ? Math.ceil(theme.captionSize * 1.25) + theme.space1 + theme.space2
+    ? Math.ceil(theme.textSize * 1.25) + theme.space1 + theme.space2
     : 0;
   const reference = {
     x,
     excludeFromDomainCalculation: true,
-    labelSize: theme.captionSize,
+    labelSize: theme.textSize,
     labelColor: "var(--color-content-secondary)",
     labelOffsetX: theme.space1,
     labelOffsetY: theme.space1,

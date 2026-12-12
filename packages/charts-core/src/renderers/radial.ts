@@ -70,8 +70,8 @@ function buildRadial(element: HTMLElement, spec: RadialChartSpec) {
     tickFormat: axisValueFormatter(max, spec.valueFormat, spec.locale),
     // Names are drawn at the emphasis weight; measured a step heavier, so a
     // face that runs wide still fits.
-    labelFont: `600 ${theme.captionSize}px ${family}`,
-    labelSize: theme.captionSize,
+    labelFont: `600 ${theme.textSize}px ${family}`,
+    labelSize: theme.textSize,
     gap: theme.space2,
     barFraction: 1 - CHART_MARKS.groupPadding,
     radius: theme.donutRadius,

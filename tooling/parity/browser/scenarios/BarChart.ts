@@ -33,6 +33,20 @@ const scenarios: BrowserScenario[] = [
   { component: "BarChart", name: "grouped, drawn", props: XY, steps: [DRAWN], regions: ["#mount"] },
   {
     component: "BarChart",
+    name: "small text, drawn",
+    props: { ...XY, textSize: "sm" },
+    steps: [DRAWN],
+    regions: ["#mount"],
+  },
+  {
+    component: "BarChart",
+    name: "large text, drawn",
+    props: { ...XY, textSize: "lg" },
+    steps: [DRAWN],
+    regions: ["#mount"],
+  },
+  {
+    component: "BarChart",
     name: "stacked, drawn",
     props: { ...XY, layout: "stacked" },
     steps: [DRAWN],

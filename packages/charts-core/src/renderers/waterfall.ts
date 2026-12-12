@@ -51,6 +51,7 @@ import { PlacedTooltip } from "./held-tooltip.js";
 import { markActive, muteAllBut } from "./mark-state.js";
 import { referenceParts, zeroLinePart, type PlotPart } from "./reference-parts.js";
 import { build_, duration, FIRST_FRAME, holder, part, type ChartSpecBase } from "./shared.js";
+import { SIDE_BY_SIDE_THINNING, stackedLabelThinning } from "./category-labels.js";
 
 /** What a waterfall calls its kinds of step, in the legend, the readout and the table. */
 export interface WaterfallLabels {
@@ -183,7 +184,7 @@ function buildWaterfall(element: HTMLElement, spec: WaterfallChartSpec): Waterfa
   const indexText = (value: unknown) => formatIndex(value, type, spec.indexFormat, spec.locale);
   const family =
     element.ownerDocument.defaultView?.getComputedStyle(element).fontFamily || "sans-serif";
-  const labelFont = `600 ${theme.captionSize}px ${family}`;
+  const labelFont = `600 ${theme.textSize}px ${family}`;
 
   const { steps, extent } = waterfallLayout(spec.data, spec.value, spec.total);
   // Steps are categories in the data's order, whatever the index holds.
@@ -245,7 +246,7 @@ function buildWaterfall(element: HTMLElement, spec: WaterfallChartSpec): Waterfa
   const plotLength = horizontal ? SMALL_PLOT_WIDTH : (spec.height ?? CHART_HEIGHT) - 48;
   for (const bar of bars) {
     if (!bar.label || !valueDomain) continue;
-    const size = horizontal ? measureTextWidth(bar.label, labelFont) : theme.captionSize;
+    const size = horizontal ? measureTextWidth(bar.label, labelFont) : theme.textSize;
     const need = Math.ceil(size) + theme.space1;
     const up = bar.kind === "total" ? bar.end >= 0 : bar.end >= bar.start;
     const [min, max] = valueDomain;
@@ -257,20 +258,31 @@ function buildWaterfall(element: HTMLElement, spec: WaterfallChartSpec): Waterfa
   const baseline = room.down > 0 && valueDomain?.[0] === 0;
   const zero = zeroLinePart(position as never, horizontal ? "x" : "y", valueDomain, baseline);
 
+  // Stacked category labels each name a row, so all are shown while the rows
+  // have room for them (see stackedLabelThinning).
+  const indexThinning = horizontal
+    ? stackedLabelThinning(
+        data.map((d) => indexText(d[spec.index])),
+        (spec.height - 48) / Math.max(data.length, 1),
+        theme.textSize,
+        Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.textSize),
+        `600 ${theme.textSize}px ${family}`,
+      )
+    : SIDE_BY_SIDE_THINNING;
   const indexAxis = {
     tickFormat: (i: number) => indexText(data[Math.round(i)]?.[spec.index]),
     tickValues: data.map((_, i) => i),
     // As on horizontal bars: a long name wraps at a width in ems of the axis
     // labels, instead of Unovis measuring it short and cutting it off.
     ...(horizontal
-      ? { tickTextWidth: Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.captionSize) }
+      ? { tickTextWidth: Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.textSize) }
       : {}),
     gridLine: false,
     tickLine: false,
     // The axis line is the baseline totals stand on, as a bar chart's is,
     // unless the plot leaves room for labels below 0; the zero line is then.
     domainLine: !baseline,
-    tickTextHideOverlapping: true,
+    ...indexThinning,
   };
   const valueAxis = {
     tickFormat: valueTick,
@@ -313,7 +325,7 @@ function buildWaterfall(element: HTMLElement, spec: WaterfallChartSpec): Waterfa
       radius: theme.barRadius,
       labelGap: theme.space1,
       labelFont,
-      labelSize: theme.captionSize,
+      labelSize: theme.textSize,
     },
     parts: [...bands, zero, ...lines],
     xAxis: horizontal ? valueAxis : indexAxis,

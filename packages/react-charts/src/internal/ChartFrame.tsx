@@ -44,6 +44,7 @@ export function ChartFrame({
   description,
   captionVisible = true,
   height,
+  textSize,
   legendLabel = CHART_TEXT.legendLabel,
   view,
   onViewChange,
@@ -80,7 +81,7 @@ export function ChartFrame({
   return (
     <figure
       {...rest}
-      className={[chartRootClass(kind), className].filter(Boolean).join(" ")}
+      className={[chartRootClass(kind, textSize), className].filter(Boolean).join(" ")}
       data-view={view}
       aria-busy={loading || undefined}
       style={

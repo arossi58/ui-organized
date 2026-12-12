@@ -32,6 +32,13 @@ const scenarios: BrowserScenario[] = [
     steps: [DRAWN],
     regions: ["#mount"],
   },
+  {
+    component: "SankeyChart",
+    name: "large text, drawn",
+    props: { ...SANKEY, textSize: "lg" },
+    steps: [DRAWN],
+    regions: ["#mount"],
+  },
   // Each column in the order given, top to bottom.
   {
     component: "SankeyChart",

@@ -25,6 +25,7 @@ import type {
   ChartSeries,
   ChartSeriesBand,
   ChartSparklineVariant,
+  ChartTextSize,
   ChartTopology,
   ChartValueFormat,
   ChartView,
@@ -48,6 +49,14 @@ export interface ChartFrameProps {
   captionVisible?: boolean;
   /** Plot height in px. Default 240. */
   height?: number;
+  /**
+   * How large the chart's text is: `"sm"` for a dense dashboard (10px plot
+   * labels, 12px legend), `"md"` (12px and 14px) or `"lg"` for a chart read
+   * from further away (14px and 16px). The axis ticks, the data, reference,
+   * node and cell labels, the legend and the Table toggle follow it; the
+   * caption, readout and table keep their sizes. Default "md".
+   */
+  textSize?: ChartTextSize;
   legend?: boolean | "auto";
   legendLabel?: string;
   view?: ChartView;

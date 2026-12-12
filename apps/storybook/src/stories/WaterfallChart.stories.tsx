@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { WaterfallChart } from "@ui-organized/react-charts";
-import { CASH, INCOME, USD } from "../chartData";
+import { CASH, INCOME, TEXT_SIZE_ARG, USD } from "../chartData";
 
 const meta: Meta<typeof WaterfallChart> = {
   title: "Components/Charts/Waterfall Chart",
@@ -15,6 +15,7 @@ const meta: Meta<typeof WaterfallChart> = {
       },
     },
   },
+  argTypes: { textSize: TEXT_SIZE_ARG },
 };
 
 export default meta;

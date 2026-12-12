@@ -23,6 +23,7 @@ export type {
   ChartWaterfallKind,
   ChartCandlestickKind,
   ChartFrameKind,
+  ChartTextSize,
   ChartHistogramBins,
   ChartHistogramVariant,
   ChartScatterVariant,
