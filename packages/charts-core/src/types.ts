@@ -106,6 +106,7 @@ export type ChartKind =
   | "area"
   | "bar"
   | "composed"
+  | "distribution"
   | "donut"
   | "dot"
   | "funnel"
@@ -158,6 +159,20 @@ export type ChartOrientation = "vertical" | "horizontal";
  *   for the gap between two values: before and after, plan and actual.
  */
 export type ChartDotVariant = "dot" | "lollipop" | "dumbbell";
+/**
+ * How a distribution chart draws each group's values.
+ *
+ * - `box`: a box from the first quartile to the third with the median across
+ *   it, whiskers to the furthest values within 1.5 × the box's height, and a
+ *   dot for each value past them.
+ * - `violin`: the values' smoothed density, mirrored, with the quartiles and
+ *   the median marked inside, for the shape a box hides, such as two humps.
+ * - `ridgeline`: each group's density as a ridge in a row of its own, the rows
+ *   overlapping a little, for many groups compared by shape.
+ * - `beeswarm`: a dot per value, moved aside only as far as it must be to stop
+ *   overlapping, for a few hundred values or fewer, each seen.
+ */
+export type ChartDistributionVariant = "box" | "violin" | "ridgeline" | "beeswarm";
 /** What a waterfall's step is: a change up or down, or a total from 0. */
 export type ChartWaterfallKind = "increase" | "decrease" | "total";
 /**

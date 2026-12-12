@@ -74,13 +74,14 @@ export class Revenue {
 | `figure[uioComposedChart]`  | `UioComposedChart`  |
 | `figure[uioWaterfallChart]` | `UioWaterfallChart` |
 | `figure[uioFunnelChart]`    | `UioFunnelChart`    |
+| `figure[uioDistributionChart]` | `UioDistributionChart` |
 | `div[uioSparkline]`         | `UioSparkline`      |
 
 `hiddenSeries` and `view` are models, so `[(hiddenSeries)]` and `[(view)]` bind
 both ways. Left unbound, each starts from `defaultHiddenSeries` or
-`defaultView`. A funnel has one measure and nothing to hide, so it takes
-`[(view)]` alone. To replace the empty state, put your own content inside the
-chart with `uioChartEmpty` (import `UioChartEmpty`).
+`defaultView`. A funnel or a distribution chart has one measure and nothing to
+hide, so it takes `[(view)]` alone. To replace the empty state, put your own
+content inside the chart with `uioChartEmpty` (import `UioChartEmpty`).
 
 The charts work zoneless. Nothing is drawn on the server: the plot box keeps its
 height there and the chart draws after the first browser render. CHARTS.md in

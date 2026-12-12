@@ -9,6 +9,7 @@ import {
   BarChart,
   ComposedChart,
   DonutChart,
+  DistributionChart,
   DotChart,
   FunnelChart,
   LineChart,
@@ -388,6 +389,70 @@ describe("FunnelChart", () => {
       ["Signed up", "500", "25%", "25%"],
       ["Paid", "100", "20%", "5%"],
     ]);
+  });
+});
+
+/** Minutes a ticket waited, by weekday: Monday has one long wait. */
+const WAITS = [
+  ...[12, 14, 15, 15, 16, 18, 19, 21, 22, 48].map((minutes) => ({ day: "Mon", minutes })),
+  ...[8, 9, 11, 12, 12, 13, 15, 16].map((minutes) => ({ day: "Tue", minutes })),
+];
+
+describe("DistributionChart", () => {
+  it("draws a box per group, dots each outlier, and tables each group's summary", async () => {
+    await render(
+      <DistributionChart
+        label="Ticket waits"
+        data={WAITS}
+        index="day"
+        indexLabel="Day"
+        value="minutes"
+        locale="en-US"
+      />,
+    );
+    expect(host.querySelector("figure")?.classList.contains("chart--distribution")).toBe(true);
+    expect(host.querySelectorAll(".chart__distribution-box")).toHaveLength(2);
+    expect(host.querySelectorAll(".chart__distribution-outlier")).toHaveLength(1);
+    expect(host.querySelectorAll(".chart__legend-item")).toHaveLength(0);
+    const headers = [...host.querySelectorAll(".chart__table thead th")];
+    expect(headers.map((c) => c.textContent)).toEqual([
+      "Day",
+      "Count",
+      "Min",
+      "Q1",
+      "Median",
+      "Q3",
+      "Max",
+      "Outliers",
+    ]);
+    const rows = [...host.querySelectorAll(".chart__table tbody tr")].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    );
+    expect(rows).toEqual([
+      ["Mon", "10", "12", "15", "17", "20.5", "48", "1"],
+      ["Tue", "8", "8", "10.5", "12", "13.5", "16", "0"],
+    ]);
+  });
+
+  it("draws a violin, a ridge or a dot per value as its variant asks", async () => {
+    const chart = (variant: "violin" | "ridgeline" | "beeswarm") => (
+      <DistributionChart
+        label="Ticket waits"
+        data={WAITS}
+        index="day"
+        value="minutes"
+        variant={variant}
+        locale="en-US"
+      />
+    );
+    await render(chart("violin"));
+    expect(host.querySelectorAll(".chart__distribution-violin")).toHaveLength(2);
+    host.remove();
+    await render(chart("ridgeline"));
+    expect(host.querySelectorAll(".chart__distribution-ridge")).toHaveLength(2);
+    host.remove();
+    await render(chart("beeswarm"));
+    expect(host.querySelectorAll(".chart__distribution-dot")).toHaveLength(WAITS.length);
   });
 });
 

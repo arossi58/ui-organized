@@ -4,6 +4,7 @@ import {
   UioAreaChart,
   UioBarChart,
   UioComposedChart,
+  UioDistributionChart,
   UioDonutChart,
   UioDotChart,
   UioFunnelChart,
@@ -26,6 +27,7 @@ import {
     UioComposedChart,
     UioWaterfallChart,
     UioFunnelChart,
+    UioDistributionChart,
     UioSparkline,
     UioStat,
     UioStatChart,
@@ -113,6 +115,14 @@ import {
         value="people"
         locale="en-US"
       ></figure>
+      <figure
+        uioDistributionChart
+        label="Waits by day"
+        [data]="waits"
+        index="day"
+        value="minutes"
+        locale="en-US"
+      ></figure>
       <div uioStat label="Revenue" value="$190K">
         <div uioStatChart>
           <div
@@ -177,6 +187,10 @@ export class AllCharts {
     { stage: "Visited", people: 1200 },
     { stage: "Signed up", people: 480 },
     { stage: "Paid", people: 96 },
+  ];
+  protected readonly waits = [
+    ...[12, 14, 15, 16, 18, 60].map((minutes) => ({ day: "Mon", minutes })),
+    ...[8, 10, 11, 12, 13].map((minutes) => ({ day: "Tue", minutes })),
   ];
   protected readonly composedSeries = [
     { key: "revenue", label: "Revenue", type: "bar" },

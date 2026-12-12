@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T21:59:01.478Z",
+  "generatedAt": "2026-12-11T23:14:16.135Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -70,6 +70,7 @@
     "packages/react/src/components/Dialog/Dialog.types.ts::DialogTitle": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Dialog/Dialog.types.ts::DialogTrigger": "sha256:36a696a8661c284e",
     "packages/react/src/context/DirectionContext.tsx::DirectionProvider": "sha256:e70c72cc3fcc0033",
+    "packages/react-charts/src/components/DistributionChart/DistributionChart.types.ts::DistributionChart": "sha256:079809180c911dca",
     "packages/react/src/components/Divider/Divider.types.ts::Divider": "sha256:61b596398a2dcd45",
     "packages/react-charts/src/components/DonutChart/DonutChart.types.ts::DonutChart": "sha256:1c7290f77a384b89",
     "packages/react-charts/src/components/DotChart/DotChart.types.ts::DotChart": "sha256:78603ac3f7a2104d",
@@ -3525,6 +3526,163 @@
         "type": "\"ltr\" | \"rtl\"",
         "required": true,
         "description": "`\"ltr\"` (left to right) or `\"rtl\"` (right to left)."
+      }
+    ],
+    "packages/react-charts/src/components/DistributionChart/DistributionChart.types.ts::DistributionChart": [
+      {
+        "name": "captionVisible",
+        "type": "boolean",
+        "required": false,
+        "description": "Show the caption."
+      },
+      {
+        "name": "data",
+        "type": "readonly ChartDatum[]",
+        "required": true,
+        "description": "One row per value: its group in `index` and the value itself in `value`."
+      },
+      {
+        "name": "defaultView",
+        "type": "ChartView",
+        "required": false
+      },
+      {
+        "name": "description",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "A sentence under the label: the period, the unit, the takeaway."
+      },
+      {
+        "name": "empty",
+        "type": "React.ReactNode",
+        "required": false,
+        "description": "Shown in the plot's place when `data` is empty."
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "required": false,
+        "description": "Plot height in px."
+      },
+      {
+        "name": "index",
+        "type": "string",
+        "required": true,
+        "description": "The field naming each value's group."
+      },
+      {
+        "name": "indexFormat",
+        "type": "ChartIndexFormat",
+        "required": false,
+        "description": "How group names are written on the axis, in the table and in the readout."
+      },
+      {
+        "name": "indexLabel",
+        "type": "string",
+        "required": false,
+        "description": "The table's first column header."
+      },
+      {
+        "name": "keyboard",
+        "type": "boolean",
+        "required": false,
+        "description": "Make the plot a tab stop whose readouts the keyboard steps through: the arrow keys move from one to the next, Home and End jump to the ends, Enter pins one and Escape clears it, and each step is announced."
+      },
+      {
+        "name": "keyboardHint",
+        "type": "string",
+        "required": false,
+        "description": "What a screen reader says the keys do when the plot takes focus."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "What the chart shows, as a short name (\"Revenue by month\")."
+      },
+      {
+        "name": "legend",
+        "type": "boolean | \"auto\"",
+        "required": false,
+        "description": "`\"auto\"` (the default) shows a legend for two or more series and none for one."
+      },
+      {
+        "name": "legendLabel",
+        "type": "string",
+        "required": false,
+        "description": "The legend's accessible name."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "description": "Shows a skeleton in the plot's place and marks the figure busy."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "description": "Locale for every number and date."
+      },
+      {
+        "name": "onViewChange",
+        "type": "(view: ChartView) => void",
+        "required": false
+      },
+      {
+        "name": "summaryLabels",
+        "type": "Partial<DistributionLabels>",
+        "required": false,
+        "defaultValue": "its",
+        "description": "Names for the summary's columns in the table and the readout: `count`, `min`, `q1`, `median`, `q3`, `max` and `outliers`."
+      },
+      {
+        "name": "tableToggle",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer the table toggle."
+      },
+      {
+        "name": "tableToggleLabel",
+        "type": "string",
+        "required": false,
+        "description": "The toggle's text."
+      },
+      {
+        "name": "tooltip",
+        "type": "boolean",
+        "required": false,
+        "description": "Hover readouts."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "description": "The field holding the values: numbers."
+      },
+      {
+        "name": "valueFormat",
+        "type": "ChartValueFormat",
+        "required": false,
+        "description": "How values are written: Intl number options, or a function."
+      },
+      {
+        "name": "valueLabel",
+        "type": "string",
+        "required": false,
+        "description": "What a beeswarm dot's readout calls its value."
+      },
+      {
+        "name": "variant",
+        "type": "ChartDistributionVariant",
+        "required": false,
+        "description": "How each group is drawn."
+      },
+      {
+        "name": "view",
+        "type": "ChartView",
+        "required": false,
+        "description": "`\"chart\"` draws the plot; `\"table\"` shows the same data as a table in its place."
       }
     ],
     "packages/react/src/components/Divider/Divider.types.ts::Divider": [

@@ -705,6 +705,52 @@ order people pass through them, and `value` holds how many reached it.
   `valueLabel`, `conversionLabel` ("Conversion") and `overallLabel`
   ("Overall").
 
+### Distribution charts
+
+`DistributionChart` shows how the values of one measure spread within each
+group: reply times by day, or delivery times by warehouse. Each row of `data`
+is one value. `index` names its group and `value` holds the number. Groups
+come in the order they first appear. `variant` picks the drawing: `box` (the
+default), `violin`, `ridgeline` or `beeswarm`.
+
+- **The marks are ours: `DistributionMarks` (`src/custom/distribution.ts`), an
+  `XYComponentCore`**, built as `WaterfallSteps` is. Unovis' Boxplot takes
+  quartiles as given but draws no dot past the whiskers, and nothing in Unovis
+  draws a violin, a ridge or a swarm, so one component draws all four from one
+  geometry for a group's column.
+  - **Box.** A box from the first quartile to the third, tinted at 16% with a
+    2px edge, the median across it, whiskers out to the furthest value within
+    1.5 × IQR, capped, and a dot for each value past them, dodged so equal ones
+    sit side by side.
+  - **Violin.** The group's density, mirrored, trimmed to its least and most
+    value, with a 4px bar from the first quartile to the third and the median
+    as a hollow dot on it. Every violin shares one density scale, so each
+    encloses the same area.
+  - **Ridgeline.** A row per group down the plot, values across, each ridge an
+    area on the surface colour (so a ridge hides the one behind it), tinted at
+    24% under a 2px line. The tallest ridge rises a row and a half, into the
+    row above. A ridge runs three bandwidths past its group's least and most
+    value, not across the whole axis. Rows are at least 32px, so the model
+    makes the plot taller than `height` when the groups need it.
+  - **Beeswarm.** A dot per value, placed by `dodge`. A swarm wider than its
+    column is drawn narrower, its dots overlapping, rather than into its
+    neighbours.
+  - Box, violin and beeswarm stand upright, groups across. The value axis is
+    rounded out to a tick, so it starts at 0 only when the values do.
+- **One colour.** Every group takes palette slot 1: one measure, so one hue,
+  each group named by the index axis. `legend="auto"` leaves the legend out.
+- **Every number drawn is one the table gives.** Quartiles, whiskers and
+  outliers come from `boxSummary`, and the shapes from `kernelDensity` on a
+  fixed grid with Silverman's bandwidth.
+- **The pointer reads the group under it**, anywhere along its column (or its
+  row, on a ridgeline), and the other groups step back to 35%. The readout
+  gives the group's count, least value, quartiles, median, most and how many
+  outliers it has. On a beeswarm the pointer reads the dot nearest it, and the
+  other dots step back. A click pins the group. The keyboard steps through
+  the groups in table order.
+- **The table** lists each group's Count, Min, Q1, Median, Q3, Max and
+  Outliers. `summaryLabels` renames them, in the table and the readout.
+
 ### Statistics
 
 What a statistical or stacked chart works out before anything is drawn lives

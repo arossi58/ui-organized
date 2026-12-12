@@ -170,6 +170,27 @@ const FUNNEL = {
   ],
 };
 
+/** Waits by day as box plots: a box and a median per day, and a dot for the one wait past the whiskers. */
+const DISTRIBUTION = {
+  label: "Waits by day",
+  checks: [
+    FOCUS,
+    { name: "its one colour needs no legend", selector: ".chart__legend-item", count: 0 },
+    { name: "its table has a row per day", selector: ".chart__table tbody tr", count: 2 },
+    { name: "it drew a box per day", selector: ".chart__plot .chart__distribution-box", count: 2 },
+    {
+      name: "with a median across each",
+      selector: ".chart__plot .chart__distribution-median",
+      count: 2,
+    },
+    {
+      name: "and a dot for the one wait past the whiskers",
+      selector: ".chart__plot .chart__distribution-outlier",
+      count: 1,
+    },
+  ],
+};
+
 /** Charts with no frame, checked by the name they are read by. */
 const SPARKLINE = {
   name: "the sparkline in the Stat is named with its trend",
@@ -181,7 +202,7 @@ const SPARKLINE = {
 export const EXPECT = {
   core: { figures: [LINE, BAR, DONUT], images: [SPARKLINE] },
   all: {
-    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL],
+    figures: [LINE, AREA, BAR, DONUT, SCATTER, DOT, COMPOSED, WATERFALL, FUNNEL, DISTRIBUTION],
     images: [SPARKLINE],
   },
 };

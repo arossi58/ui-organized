@@ -136,3 +136,58 @@ export const CHECKOUT_FIELDS = [
   "Review",
   "Paid",
 ].map((stage, i) => ({ stage, people: Math.round(5_000 * 0.92 ** i) }));
+
+/**
+ * `count` values around `mean`, seeded so every render draws the same ones:
+ * a Park–Miller sequence, three draws summed for a hump rather than a flat run.
+ */
+function spread(seed: number, count: number, mean: number, width: number): number[] {
+  let state = seed * 104_729;
+  const next = () => (state = (state * 48_271) % 2_147_483_647) / 2_147_483_647;
+  return Array.from({ length: count }, () => {
+    const hump = (next() + next() + next()) / 3 - 0.5;
+    return Math.round((mean + hump * width) * 10) / 10;
+  });
+}
+
+/** Hours to deliver, by warehouse: a same-day hump and a next-day hump, which a box spans as one. */
+export const DELIVERIES = (
+  [
+    ["Portland", 22, 18],
+    ["Austin", 16, 24],
+    ["Denver", 20, 20],
+  ] as const
+).flatMap(([warehouse, sameDay, nextDay], i) =>
+  [...spread(11 + i, sameDay, 6, 8), ...spread(31 + i, nextDay, 26, 12)].map((hours) => ({
+    warehouse,
+    hours,
+  })),
+);
+
+/** Hours to a first review, by team: 24 pull requests each, few enough for a dot apiece. */
+export const REVIEWS = (
+  [
+    ["Web", 6],
+    ["Mobile", 9],
+    ["Data", 4],
+  ] as const
+).flatMap(([team, mean], i) => spread(51 + i, 24, mean, 10).map((hours) => ({ team, hours })));
+
+/** The same three teams with 300 pull requests each. */
+export const MANY_REVIEWS = (
+  [
+    ["Web", 6],
+    ["Mobile", 9],
+    ["Data", 4],
+  ] as const
+).flatMap(([team, mean], i) => spread(71 + i, 300, mean, 10).map((hours) => ({ team, hours })));
+
+/** Minutes to a first reply, by the day a ticket came in, slower towards the weekend. */
+export const REPLIES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].flatMap((day, i) =>
+  spread(91 + i, 16, 24 + i * 6, 24).map((minutes) => ({ day, minutes })),
+);
+
+/** The same replies in the order the tickets were closed, so the days arrive out of order. */
+export const REPLIES_AS_CLOSED = ["Thu", "Sun", "Tue", "Sat", "Mon", "Fri", "Wed"].flatMap((day) =>
+  REPLIES.filter((reply) => reply.day === day),
+);

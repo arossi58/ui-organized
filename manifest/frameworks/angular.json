@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-11T22:09:36.316Z",
+  "generatedAt": "2026-12-11T23:14:16.135Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -204,6 +204,168 @@
         "ChartReference": "ChartReferenceLine | ChartReferenceBand",
         "ChartReferenceLine": "{ label: string; axis?: \"value\" | \"index\"; value: string | number | Date }",
         "ChartReferenceBand": "{ label: string; axis?: \"value\" | \"index\"; from: string | number | Date; to: string | number | Date }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioDistributionChart",
+      "codeName": "UioDistributionChart",
+      "codePath": "packages/angular-charts/src/lib/distribution-chart.ts",
+      "framework": "angular",
+      "importStatement": "import { UioDistributionChart } from '@ui-organized/angular-charts';",
+      "selector": "figure[uioDistributionChart]",
+      "reactName": "DistributionChart",
+      "props": [
+        {
+          "name": "captionVisible",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true"
+        },
+        {
+          "name": "data",
+          "type": "readonly ChartDatum[]",
+          "required": true,
+          "description": "One row per value: its group in `index` and the value itself in `value`."
+        },
+        {
+          "name": "defaultView",
+          "type": "\"chart\" | \"table\"",
+          "required": false,
+          "defaultValue": "chart"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "defaultValue": "CHART_HEIGHT"
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "required": true,
+          "description": "The field naming each value's group."
+        },
+        {
+          "name": "indexFormat",
+          "type": "NumberFormatOptions | DateTimeFormatOptions | (value: unknown) => string",
+          "required": false,
+          "description": "How group names are written on the axis, in the table and in the readout."
+        },
+        {
+          "name": "indexLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table's first column header."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Make the plot a tab stop whose readouts the keyboard steps through: arrows, Home and End move, Enter pins, Escape clears, and each step is announced."
+        },
+        {
+          "name": "keyboardHint",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.keyboardHint",
+          "description": "What a screen reader says the keys do when the plot takes focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart shows (\"Revenue by month\")."
+        },
+        {
+          "name": "legend",
+          "type": "false | true | \"auto\"",
+          "required": false,
+          "defaultValue": "auto"
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.legendLabel"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "summaryLabels",
+          "type": "Partial<DistributionLabels>",
+          "required": false,
+          "description": "Names for the summary's columns in the table and the readout: `count`, `min`, `q1`, `median`, `q3`, `max` and `outliers`."
+        },
+        {
+          "name": "tableToggle",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true"
+        },
+        {
+          "name": "tableToggleLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.tableToggleLabel"
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The field holding the values: numbers."
+        },
+        {
+          "name": "valueFormat",
+          "type": "NumberFormatOptions | (value: number) => string",
+          "required": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "description": "What a beeswarm dot's readout calls its value."
+        },
+        {
+          "name": "variant",
+          "type": "\"box\" | \"violin\" | \"ridgeline\" | \"beeswarm\"",
+          "required": false,
+          "description": "How each group is drawn."
+        },
+        {
+          "name": "view",
+          "type": "\"chart\" | \"table\"",
+          "required": false,
+          "description": "Two-way: bind with [(view)]."
+        }
+      ],
+      "usageSnippet": "<!-- figure[uioDistributionChart] -->",
+      "propSignatureHash": "sha256:ffb6055454a7224d",
+      "lastSyncedAt": "2026-12-11T23:14:16.135Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ChartDatum": "Record<string, unknown>",
+        "DistributionLabels": "{ count: string; min: string; q1: string; median: string; q3: string; max: string; outliers: string }"
       }
     },
     {

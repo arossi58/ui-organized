@@ -6,6 +6,7 @@ export { BarChart } from "./components/BarChart/index.js";
 export { ComposedChart } from "./components/ComposedChart/index.js";
 export { DonutChart } from "./components/DonutChart/index.js";
 export { DotChart } from "./components/DotChart/index.js";
+export { DistributionChart } from "./components/DistributionChart/index.js";
 export { FunnelChart } from "./components/FunnelChart/index.js";
 export { ScatterChart } from "./components/ScatterChart/index.js";
 export { Sparkline } from "./components/Sparkline/index.js";
@@ -17,6 +18,7 @@ export type {
   ChartComposedMark,
   ChartComposedSeries,
   ChartDatum,
+  ChartDistributionVariant,
   ComposedChartProps,
   ChartDonutAngle,
   ChartDonutShape,
@@ -29,6 +31,7 @@ export type {
   ChartValueFormat,
   ChartView,
   ChartWaterfallKind,
+  DistributionChartProps,
   DonutChartProps,
   DotChartProps,
   FunnelChartProps,

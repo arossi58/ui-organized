@@ -151,6 +151,70 @@
   opacity: 0.35;
 }
 
+/* ── Distribution ──────────────────────────────────────────────────────── */
+
+/* A box and a violin: a tint of the chart's colour under a 2px edge in it, as
+   thin as the line marks, so the median and the whiskers read against it. */
+.chart__distribution-box,
+.chart__distribution-violin {
+  fill-opacity: 0.16;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+
+/* The median across a box, and the whiskers out to the furthest values
+   within 1.5 × the box's height, each with a cap. */
+line.chart__distribution-median,
+.chart__distribution-whisker {
+  fill: none;
+  stroke-width: 2px;
+}
+
+/* A violin's quartiles, solid inside it, and its median a hollow dot on them:
+   a ring in the chart's colour round the surface. */
+circle.chart__distribution-median {
+  fill: var(--chart-surface);
+  stroke-width: 2px;
+}
+
+/* A value past the whiskers, and each of a beeswarm's values: a dot inside a
+   2px ring in the surface colour, as a scatter's point, so dots that meet
+   stay apart. */
+.chart__distribution-outlier,
+.chart__distribution-dot {
+  stroke: var(--chart-surface);
+  stroke-width: 2px;
+}
+
+/* A ridge: a real fill, a tint over the surface colour, so the ridge in front
+   hides the one it overlaps, under a 2px line along its edge. */
+.chart__distribution-ridge-back {
+  fill: var(--chart-surface);
+}
+
+.chart__distribution-ridge {
+  fill-opacity: 0.24;
+}
+
+.chart__distribution-ridge-line {
+  fill: none;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+
+/* The group a step from the keyboard or the pointer picked out keeps its
+   colour; the others step back. */
+.chart__plot:has(.chart__distribution-group.chart__mark--active)
+  .chart__distribution-group:not(.chart__mark--active) {
+  opacity: 0.35;
+}
+
+/* On a beeswarm the pointer reads one dot: every other dot steps back. */
+.chart__plot:has(.chart__distribution-dot.chart__mark--active)
+  .chart__distribution-dot:not(.chart__mark--active) {
+  opacity: 0.35;
+}
+
 /* ── Map ───────────────────────────────────────────────────────────────── */
 
 /* Every area starts in the no-data fill; one with a value takes its step of

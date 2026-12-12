@@ -7,6 +7,7 @@ import {
   AreaChart,
   BarChart,
   ComposedChart,
+  DistributionChart,
   DonutChart,
   DotChart,
   FunnelChart,
@@ -55,6 +56,10 @@ const STAGES = [
   { stage: "Visited", people: 1200 },
   { stage: "Signed up", people: 480 },
   { stage: "Paid", people: 96 },
+];
+const WAITS = [
+  ...[12, 14, 15, 16, 18, 60].map((minutes) => ({ day: "Mon", minutes })),
+  ...[8, 10, 11, 12, 13].map((minutes) => ({ day: "Tue", minutes })),
 ];
 const CHANNELS = [
   { channel: "Search", visits: 52 },
@@ -150,6 +155,13 @@ createRoot(document.getElementById("root")).render(
       data={STAGES}
       index="stage"
       value="people"
+      locale="en-US"
+    />
+    <DistributionChart
+      label="Waits by day"
+      data={WAITS}
+      index="day"
+      value="minutes"
       locale="en-US"
     />
     <Stat

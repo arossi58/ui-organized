@@ -111,3 +111,10 @@ export const COMPOSED_SERIES = [
   { key: "costs", label: "Costs", type: "line" },
   { key: "refunds", label: "Refunds", type: "line", axis: "secondary" },
 ];
+
+/** Minutes a ticket waited for a reply, by weekday: Monday has one long wait past its whisker. */
+export const WAITS = [
+  ...[12, 14, 15, 15, 16, 18, 19, 21, 22, 48].map((minutes) => ({ day: "Mon", minutes })),
+  ...[8, 9, 11, 12, 12, 13, 15, 16].map((minutes) => ({ day: "Tue", minutes })),
+  ...[20, 22, 25, 27, 30, 31, 33, 35, 38].map((minutes) => ({ day: "Wed", minutes })),
+];

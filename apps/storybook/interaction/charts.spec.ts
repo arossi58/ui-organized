@@ -33,6 +33,11 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  * - A funnel reads the stage in the pointer's row, wherever along it, steps
  *   through the stages with both shares, and keeps every value and share
  *   clear of the bars.
+ * - A distribution chart reads the group in the pointer's column (a ridge's
+ *   row reaches up to the baseline above it), steps through the groups with
+ *   each one's summary, draws each outlier past its whiskers, mirrors each
+ *   violin, grows a ridgeline with its groups, and on a beeswarm reads the
+ *   dot at the pointer from a swarm in which no dot covers another.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -1469,5 +1474,211 @@ storyTest(
     for (const m of middles) expect(m).toBeCloseTo(middles[0]!, 0);
     const lefts = bars.map((b) => b.x);
     expect(lefts).toEqual([...lefts].sort((a, b) => a - b));
+  },
+);
+
+const GROUPS = ".chart__plot .chart__distribution-group";
+
+/** Each group's opacity, in order: 0.35 is set back, 1 is not. */
+const groupOpacities = (page: Page) =>
+  page.locator(GROUPS).evaluateAll((groups) => groups.map((g) => getComputedStyle(g).opacity));
+
+storyTest(
+  "components-charts-distribution-chart--box-plot",
+  "reads the day in the pointer's column, wherever along it, sets back the others, and pins it on a click",
+  async (page) => {
+    await expect(page.locator(GROUPS)).toHaveCount(7);
+    await expect(page.locator(".chart__legend-item")).toHaveCount(0);
+    // Sunday's column, high above its box.
+    const sun = (await page.locator(".chart__distribution-box").last().boundingBox())!;
+    const box = (await plot(page).boundingBox())!;
+    const above = { x: sun.x + sun.width / 2, y: box.y + 12 };
+    await page.mouse.move(above.x, above.y);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Sun");
+    await expect(readout).toContainText("55.5 min");
+    await expect(readout).toContainText("128 min");
+    await expect(readout).toContainText("Outliers");
+    expect(await groupOpacities(page)).toEqual([...Array(6).fill("0.35"), "1"]);
+
+    await page.mouse.click(above.x, above.y);
+    await expect(plot(page)).toHaveAttribute("data-pinned", "");
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height + 60);
+    await expect(readout).toContainText("Sun");
+    await page.keyboard.press("Escape");
+    await expect(readout).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-distribution-chart--box-plot",
+  "steps through the days with each one's count, five numbers and outliers",
+  async (page) => {
+    await expect(page.locator(GROUPS)).toHaveCount(7);
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    const live = page.locator(".chart__live");
+    await expect(live).toHaveText(
+      "Mon. Count: 30, Min: 21 min, Q1: 29 min, Median: 33 min, Q3: 41 min, Max: 96 min, Outliers: 2",
+    );
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText(
+      "Tue. Count: 30, Min: 13 min, Q1: 23 min, Median: 28.5 min, Q3: 34.8 min, Max: 52 min, Outliers: 0",
+    );
+    await page.keyboard.press("End");
+    await expect(live).toHaveText(
+      "Sun. Count: 30, Min: 25 min, Q1: 50 min, Median: 55.5 min, Q3: 71 min, Max: 128 min, Outliers: 1",
+    );
+  },
+);
+
+storyTest(
+  "components-charts-distribution-chart--box-plot",
+  "puts the median inside each box, and each outlier past its whiskers' caps",
+  async (page) => {
+    await expect(page.locator(GROUPS)).toHaveCount(7);
+    const groups = await page.locator(GROUPS).evaluateAll((els) =>
+      els.map((g) => {
+        const n = (el: Element, name: string) => Number(el.getAttribute(name));
+        const box = g.querySelector(".chart__distribution-box")!;
+        const median = g.querySelector(".chart__distribution-median")!;
+        const whisker = g.querySelector(".chart__distribution-whisker")!.getAttribute("d")!;
+        const ends = [...whisker.matchAll(/V(-?[\d.]+)/g)].map((m) => Number(m[1]));
+        return {
+          top: n(box, "y"),
+          bottom: n(box, "y") + n(box, "height"),
+          median: n(median, "y1"),
+          // Up is a smaller y: the whiskers' ends span from the highest to the lowest.
+          reach: [Math.min(...ends), Math.max(...ends)],
+          caps: [...whisker.matchAll(/M-?[\d.]+,(-?[\d.]+)H/g)].map((m) => Number(m[1])),
+          outliers: [...g.querySelectorAll(".chart__distribution-outlier")].map((c) => n(c, "cy")),
+        };
+      }),
+    );
+    // Two on Monday, one each on Thursday to Sunday.
+    expect(groups.map((g) => g.outliers.length)).toEqual([2, 0, 0, 1, 1, 1, 1]);
+    // Each end is rounded to 0.01px on its own, so a whisker that starts on
+    // its box's edge may read a hundredth inside it.
+    const px = 0.05;
+    for (const g of groups) {
+      expect(g.median).toBeGreaterThanOrEqual(g.top - px);
+      expect(g.median).toBeLessThanOrEqual(g.bottom + px);
+      expect(g.reach[0]).toBeLessThanOrEqual(g.top + px);
+      expect(g.reach[1]).toBeGreaterThanOrEqual(g.bottom - px);
+      const [high, low] = [Math.min(...g.caps), Math.max(...g.caps)];
+      for (const y of g.outliers) expect(y < high || y > low).toBe(true);
+    }
+  },
+);
+
+storyTest(
+  "components-charts-distribution-chart--violin",
+  "mirrors each violin about its quartiles' box, with the median on the box",
+  async (page) => {
+    await expect(page.locator(GROUPS)).toHaveCount(4);
+    const violins = await page.locator(GROUPS).evaluateAll((els) =>
+      els.map((g) => {
+        const n = (el: Element, name: string) => Number(el.getAttribute(name));
+        const d = g.querySelector(".chart__distribution-violin")!.getAttribute("d")!;
+        const points = [...d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((m) => [+m[1]!, +m[2]!]);
+        const inner = g.querySelector(".chart__distribution-inner")!;
+        const median = g.querySelector("circle.chart__distribution-median")!;
+        return {
+          points,
+          centre: n(inner, "x") + n(inner, "width") / 2,
+          top: n(inner, "y"),
+          bottom: n(inner, "y") + n(inner, "height"),
+          median: [n(median, "cx"), n(median, "cy")],
+        };
+      }),
+    );
+    for (const v of violins) {
+      const half = v.points.length / 2;
+      for (let i = 0; i < half; i++) {
+        const [x1, y1] = v.points[i]!;
+        const [x2, y2] = v.points[v.points.length - 1 - i]!;
+        expect(y1).toBeCloseTo(y2!, 1);
+        expect((x1! + x2!) / 2).toBeCloseTo(v.centre, 0);
+      }
+      expect(v.median[0]).toBeCloseTo(v.centre, 0);
+      expect(v.median[1]).toBeGreaterThanOrEqual(v.top);
+      expect(v.median[1]).toBeLessThanOrEqual(v.bottom);
+    }
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    await expect(page.locator(".chart__live")).toHaveText(
+      "Leeds. Count: 80, Min: 2.7 hr, Q1: 6.5 hr, Median: 8.7 hr, Q3: 21.8 hr, Max: 36.1 hr, Outliers: 0",
+    );
+  },
+);
+
+storyTest(
+  "components-charts-distribution-chart--ridgeline",
+  "grows to a row per month, top to bottom, and reads the lower ridge between two baselines",
+  async (page) => {
+    await expect(page.locator(GROUPS)).toHaveCount(12);
+    // Twelve rows of 32px and the first ridge's room: taller than the 240 asked for.
+    expect((await plot(page).boundingBox())!.height).toBeCloseTo(432, 0);
+    const baselines = await page
+      .locator(".chart__plot .chart__distribution-ridge")
+      .evaluateAll((paths) =>
+        paths.map((p) => {
+          const box = (p as SVGGraphicsElement).getBoundingClientRect();
+          return box.bottom;
+        }),
+      );
+    expect(baselines).toEqual([...baselines].sort((a, b) => a - b));
+    const x = (await plot(page).boundingBox())!.x + 120;
+    const readout = page.locator(".chart-readout");
+    // Just above December's baseline, and just below November's: both December's.
+    await page.mouse.move(x, baselines[11]! - 4);
+    await expect(readout).toContainText("Dec");
+    await page.mouse.move(x, baselines[10]! + 4);
+    await expect(readout).toContainText("Dec");
+    await page.mouse.move(x, baselines[10]! - 4);
+    await expect(readout).toContainText("Nov");
+    await expect(readout).toContainText("9°C");
+  },
+);
+
+storyTest(
+  "components-charts-distribution-chart--beeswarm",
+  "reads the dot at the pointer, from a swarm in which no dot covers another",
+  async (page) => {
+    await expect(page.locator(".chart__plot .chart__distribution-dot")).toHaveCount(96);
+    const dots = await page
+      .locator(".chart__plot .chart__distribution-dot")
+      .evaluateAll((circles) =>
+        circles.map((c) => [Number(c.getAttribute("cx")), Number(c.getAttribute("cy"))]),
+      );
+    for (let i = 0; i < dots.length; i++)
+      for (let j = i + 1; j < dots.length; j++)
+        expect(
+          Math.hypot(dots[i]![0]! - dots[j]![0]!, dots[i]![1]! - dots[j]![1]!),
+        ).toBeGreaterThan(8);
+
+    // Mobile's one slow review, the highest dot in its swarm.
+    const mobile = page.locator(GROUPS).nth(2).locator(".chart__distribution-dot");
+    const ys = await mobile.evaluateAll((cs) => cs.map((c) => Number(c.getAttribute("cy"))));
+    const slow = mobile.nth(ys.indexOf(Math.min(...ys)));
+    const at = (await slow.boundingBox())!;
+    await page.mouse.move(at.x + at.width / 2 + 3, at.y + at.height / 2);
+    const readout = page.locator(".chart-readout");
+    await expect(readout).toBeVisible();
+    await expect(readout).toContainText("Mobile");
+    await expect(readout).toContainText("10.5 hr");
+    await expect(slow).toHaveClass(/chart__mark--active/);
+    const opacities = await page
+      .locator(".chart__plot .chart__distribution-dot")
+      .evaluateAll((cs) => cs.map((c) => getComputedStyle(c).opacity));
+    expect(opacities.filter((o) => o === "1")).toHaveLength(1);
+
+    // The keyboard steps through the teams, each with its summary.
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("Home");
+    await expect(page.locator(".chart__live")).toHaveText(
+      "Platform. Count: 24, Min: 1 hr, Q1: 4.4 hr, Median: 5.8 hr, Q3: 8 hr, Max: 10.5 hr, Outliers: 0",
+    );
   },
 );
