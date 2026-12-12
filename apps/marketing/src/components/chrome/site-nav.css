@@ -1,8 +1,10 @@
+/* No padding on top: the pill hangs from the top edge of the viewport as a
+   notch. The bottom padding is the gap to the content in solid mode. */
 .site-nav {
   z-index: 500;
   display: flex;
   justify-content: center;
-  padding: var(--spacing-space-04) var(--section-px);
+  padding: 0 var(--section-px) var(--spacing-space-04);
 }
 
 /* Overlay: floats over the hero's pinned stage and stays pinned to the top of
@@ -20,9 +22,11 @@
   position: relative;
 }
 
-/* The floating pill (Branding mockup): translucent surface, hairline border,
-   slight backdrop blur, fully rounded. Surface + border come from the design
-   system, so the pill flips with light/dark mode. */
+/* The notch: a translucent bar hung from the top edge of the viewport, with
+   square top corners and rounded bottom ones. It has a hairline border on the
+   sides and bottom only, and a slight backdrop blur. Surface and border come
+   from the design system, so the notch flips with light/dark mode. The bottom
+   radius matches the curve of the old fully rounded pill (half its height). */
 .site-nav__pill {
   /* Sits above the mobile menu panel (which slides in behind it at z-index 1),
      so the logo + hamburger/X never move when the menu opens/closes. */
@@ -36,7 +40,8 @@
   padding: var(--spacing-space-02) var(--spacing-space-04);
   background: var(--site-nav-surface);
   border: 1px solid var(--site-nav-border);
-  border-radius: var(--border-radius-full);
+  border-top: 0;
+  border-radius: 0 0 var(--border-radius-09, 28px) var(--border-radius-09, 28px);
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
 }
