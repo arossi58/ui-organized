@@ -328,6 +328,12 @@ export const ANGULAR_COMPONENTS = new Set([
   "Banner",
   "Awards",
   "Integrations",
+  "Contact",
+  "Locations",
+  "Wizard",
+  "CookieConsent",
+  "StatusPage",
+  "Reviews",
 ]);
 
 export const FRUIT = [

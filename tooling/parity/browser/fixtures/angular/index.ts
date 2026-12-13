@@ -104,6 +104,12 @@ import { GalleryFixture } from "./gallery.fixture.js";
 import { BannerFixture } from "./banner.fixture.js";
 import { AwardsFixture } from "./awards.fixture.js";
 import { IntegrationsFixture } from "./integrations.fixture.js";
+import { ContactFixture } from "./contact.fixture.js";
+import { LocationsFixture } from "./locations.fixture.js";
+import { WizardFixture } from "./wizard.fixture.js";
+import { CookieConsentFixture } from "./cookie-consent.fixture.js";
+import { StatusPageFixture } from "./status-page.fixture.js";
+import { ReviewsFixture } from "./reviews.fixture.js";
 import { ItemFixture, ItemGroupFixture } from "./item.fixture.js";
 import { BubbleFixture, MessageFixture, MessageGroupFixture } from "./message.fixture.js";
 import { MarkerFixture } from "./marker.fixture.js";
@@ -328,6 +334,12 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   Banner: BannerFixture,
   Awards: AwardsFixture,
   Integrations: IntegrationsFixture,
+  Contact: ContactFixture,
+  Locations: LocationsFixture,
+  Wizard: WizardFixture,
+  CookieConsent: CookieConsentFixture,
+  StatusPage: StatusPageFixture,
+  Reviews: ReviewsFixture,
 };
 
 export function angularFixtureFor(component: string): Type<unknown> {
