@@ -1,2 +1,2 @@
-// Team: written in wave 1.
-export {};
+export { Team } from "./Team.js";
+export type { TeamMember, TeamMemberLink, TeamProps } from "./Team.types.js";

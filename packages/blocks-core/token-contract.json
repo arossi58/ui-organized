@@ -3,8 +3,10 @@
   "tokens": [
     "--border-radius-01",
     "--border-radius-02",
+    "--border-radius-04",
     "--border-radius-05",
     "--border-radius-06",
+    "--border-radius-full",
     "--color-border-primary",
     "--color-content-primary",
     "--color-content-secondary",
