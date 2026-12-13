@@ -35,7 +35,7 @@ export interface CookieConsentProps extends Omit<HTMLAttributes<HTMLElement>, "t
   onOpenChange?: (open: boolean) => void;
   /** A few words over the message. The `dialog` variant's heading, and its name. */
   title?: ReactNode;
-  /** What the cookies are for, set as one paragraph, usually with a link to the policy. */
+  /** What the cookies are for, in a sentence or two, usually with a link to the policy. */
   message: ReactNode;
   /**
    * The kinds of cookie, each with a switch. A `required` one is on and can't

@@ -9,7 +9,7 @@
  *       div.block-cookie-consent__layout
  *         div.block-cookie-consent__text
  *           p.block-cookie-consent__title             (if any)
- *           p.block-cookie-consent__message
+ *           div.block-cookie-consent__message         (a slot)
  *         div.block-cookie-consent__actions
  *           button.btn.block-cookie-consent__more     (customize, if anything is optional)
  *           div.block-cookie-consent__choices
@@ -29,7 +29,7 @@
  *     div.block-cookie-consent.block-cookie-consent--dialog
  *       div.block-cookie-consent__text
  *         h2.dialog__title.block-cookie-consent__title          (if any)
- *         p.dialog__description.block-cookie-consent__message
+ *         div.dialog__description.block-cookie-consent__message   (a slot)
  *       ul.block-cookie-consent__categories                     (if any)
  *       div.dialog__footer.block-cookie-consent__actions
  *         button.btn.block-cookie-consent__more       (save, if anything is optional)
@@ -72,6 +72,13 @@
 
 .block-cookie-consent .block-cookie-consent__message {
   color: var(--color-content-secondary);
+}
+
+/* A link in the message, usually to the policy. `:where()` weighs nothing, so
+   a page's own link styles still win. */
+.block-cookie-consent__message :where(a) {
+  color: var(--color-interactive-tertiary-default);
+  text-decoration: underline;
 }
 
 .block-cookie-consent__actions {

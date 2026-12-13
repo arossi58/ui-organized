@@ -230,7 +230,7 @@ export const CookieConsent = forwardRef<HTMLElement, CookieConsentProps>(functio
             {title != null && (
               <p className="block-cookie-consent__title text-strong-body-large">{title}</p>
             )}
-            <p className="block-cookie-consent__message text-default-body-medium">{message}</p>
+            <div className="block-cookie-consent__message text-default-body-medium">{message}</div>
           </div>
           <div className="block-cookie-consent__actions">
             {optional && customizeLabel != null && (

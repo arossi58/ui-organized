@@ -95,7 +95,7 @@ describe("CookieConsent, banner", () => {
     )!;
     const text = layout.querySelector(":scope > .block-cookie-consent__text")!;
     expect(text.querySelector("p.block-cookie-consent__title")!.textContent).toBe("Cookies");
-    expect(text.querySelector("p.block-cookie-consent__message")!.textContent).toBe(base.message);
+    expect(text.querySelector("div.block-cookie-consent__message")!.textContent).toBe(base.message);
 
     const actions = layout.querySelector(":scope > .block-cookie-consent__actions")!;
     expect([...actions.querySelectorAll("button")].map((b) => b.textContent)).toEqual([
