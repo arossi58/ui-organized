@@ -10,7 +10,7 @@
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { surfaceFromSources, type DocFramework, type FrameworkSurface } from "./frameworks.js";
+import { slotNamesOf, surfaceFromSources, type DocFramework, type FrameworkSurface } from "./frameworks.js";
 import type { ComponentManifest } from "./schema.js";
 
 export type OtherFramework = Exclude<DocFramework, "react">;
@@ -49,26 +49,6 @@ function angularSourcesIn(repo: string, dir: string, depths: Array<1 | 2>): stri
   return out;
 }
 
-/**
- * Every component `.vue` file under each `src`, by repo-relative path — the
- * files the docs site globs, without fixtures or a package's `internal/` parts.
- */
-function vueComponentsIn(repo: string, dirs: string[]): Record<string, string> {
-  const out: Record<string, string> = {};
-  const walk = (dir: string): void => {
-    for (const item of readdirSync(join(repo, dir), { withFileTypes: true })) {
-      const path = `${dir}/${item.name}`;
-      if (item.isDirectory()) {
-        if (item.name !== "internal" && item.name !== "node_modules") walk(path);
-      } else if (item.name.endsWith(".vue") && !item.name.endsWith(".fixture.vue")) {
-        out[path] = readFileSync(join(repo, path), "utf8");
-      }
-    }
-  };
-  for (const dir of dirs) if (existsSync(join(repo, dir))) walk(dir);
-  return out;
-}
-
 /** A library's own scan, when this checkout has one. */
 function scanOf(repo: string, fw: OtherFramework): ComponentManifest | undefined {
   const path = join(repo, "manifest/frameworks", `${fw}.json`);
@@ -77,7 +57,9 @@ function scanOf(repo: string, fw: OtherFramework): ComponentManifest | undefined
 
 /** The export surface of each library, built by the same function the docs site's framework switcher uses. */
 export function loadFrameworkSurfaces(repo: string): Record<OtherFramework, FrameworkSurface> {
+  // Svelte's and Vue's slots are recorded by their own scans.
   const svelteScan = scanOf(repo, "svelte");
+  const vueScan = scanOf(repo, "vue");
   return {
     svelte: surfaceFromSources("svelte", {
       barrels: source(repo, "packages/svelte/src/lib/index.ts"),
@@ -86,7 +68,7 @@ export function loadFrameworkSurfaces(repo: string): Record<OtherFramework, Fram
         { packageName: "@ui-organized/svelte-charts", barrels: source(repo, "packages/svelte-charts/src/lib/index.ts") },
         { packageName: "@ui-organized/svelte-blocks", barrels: source(repo, "packages/svelte-blocks/src/lib/index.ts") },
       ],
-      ...(svelteScan ? { manifest: svelteScan } : {}),
+      ...(svelteScan ? { slotNames: slotNamesOf(svelteScan) } : {}),
     }),
     vue: surfaceFromSources("vue", {
       barrels: source(repo, "packages/vue/src/index.ts"),
@@ -95,12 +77,7 @@ export function loadFrameworkSurfaces(repo: string): Record<OtherFramework, Fram
         { packageName: "@ui-organized/vue-charts", barrels: source(repo, "packages/vue-charts/src/index.ts") },
         { packageName: "@ui-organized/vue-blocks", barrels: source(repo, "packages/vue-blocks/src/index.ts") },
       ],
-      vueComponents: vueComponentsIn(repo, [
-        "packages/vue/src",
-        "packages/vue-table/src",
-        "packages/vue-charts/src",
-        "packages/vue-blocks/src",
-      ]),
+      ...(vueScan ? { slotNames: slotNamesOf(vueScan) } : {}),
     }),
     angular: surfaceFromSources("angular", {
       barrels: source(repo, "packages/angular/src/public-api.ts"),

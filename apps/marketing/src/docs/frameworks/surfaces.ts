@@ -38,11 +38,12 @@ import {
   type DocFramework,
   type FrameworkSurface,
   type FrameworkTarget,
-  type ScannedProps,
 } from "@ui-organized/code-connect/browser";
-// Svelte's own scan: its slots are the props it types as `Snippet`, and the
-// type is only known once the scanner has resolved it.
-import svelteScan from "../../../../../manifest/frameworks/svelte.json";
+// Svelte's and Vue's slots, as each library's own scan recorded them: Svelte's
+// `Snippet` props and Vue's `<slot>` tags. `?slots` reads just those names out
+// of the scan (framework-slots.ts), not the whole manifest.
+import svelteSlots from "../../../../../manifest/frameworks/svelte.json?slots";
+import vueSlots from "../../../../../manifest/frameworks/vue.json?slots";
 import { docsComponents, manifest } from "../registry";
 
 // The options have to be an inline object literal — Vite parses these calls
@@ -143,22 +144,6 @@ const angularTableSources = import.meta.glob<string>(
   { query: "?raw", import: "default", eager: true },
 );
 
-// Vue's slots, from the `<slot>` tags in each component's own template — the
-// scanner reads only the props a component declares, so nothing else records
-// that `CallToAction` takes `#actions`. Keyed by path, and each file is named
-// for the component it defines.
-const vueComponents = import.meta.glob<string>(
-  [
-    "../../../../../packages/vue/src/**/*.vue",
-    "../../../../../packages/vue-table/src/**/*.vue",
-    "../../../../../packages/vue-charts/src/**/*.vue",
-    "../../../../../packages/vue-blocks/src/**/*.vue",
-    "!**/*.fixture.vue",
-    "!**/internal/**",
-  ],
-  { query: "?raw", import: "default", eager: true },
-);
-
 const allAngularSources = [
   ...Object.values(angularSources),
   ...Object.values(angularTableSources),
@@ -190,7 +175,7 @@ export const frameworkSurfaces: Record<DocFramework, FrameworkSurface> = {
       { packageName: "@ui-organized/svelte-charts", barrels: Object.values(svelteChartsBarrel) },
       { packageName: "@ui-organized/svelte-blocks", barrels: Object.values(svelteBlocksBarrel) },
     ],
-    manifest: svelteScan as ScannedProps,
+    slotNames: svelteSlots,
   }),
   vue: surfaceFromSources("vue", {
     barrels: Object.values(vueBarrel),
@@ -199,7 +184,7 @@ export const frameworkSurfaces: Record<DocFramework, FrameworkSurface> = {
       { packageName: "@ui-organized/vue-charts", barrels: Object.values(vueChartsBarrel) },
       { packageName: "@ui-organized/vue-blocks", barrels: Object.values(vueBlocksBarrel) },
     ],
-    vueComponents,
+    slotNames: vueSlots,
   }),
   angular: surfaceFromSources("angular", {
     barrels: Object.values(angularBarrel),

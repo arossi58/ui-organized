@@ -317,6 +317,41 @@ describe("scanLibrary — Svelte and Vue, from their own source", () => {
     expect(header.codePath).toMatch(/CardHeader\.vue$/);
     expect(header.props).toEqual([]);
   });
+
+  it("records the slots each takes content in, by its own name for them", () => {
+    // Svelte's are `Snippet` props; Vue's are `<slot>` tags, the unnamed one `default`.
+    expect(byName(svelte, "CallToAction")!.slots).toEqual(expect.arrayContaining(["actions"]));
+    expect(byName(vue, "CallToAction")!.slots).toEqual(expect.arrayContaining(["actions"]));
+    expect(byName(vue, "Footer")!.slots).toEqual(expect.arrayContaining(["brand", "social"]));
+    // Divider's props live in `Divider.types.ts`; its slot is read from `Divider.vue`.
+    expect(byName(vue, "Divider")!.codePath).toMatch(/Divider\.types\.ts$/);
+    expect(byName(vue, "Divider")!.slots).toEqual(["default"]);
+    // A per-item template takes the item it is handed, so it isn't recorded.
+    expect(byName(svelte, "FeatureGrid")!.slots ?? []).not.toContain("itemMedia");
+    expect(byName(vue, "FeatureGrid")!.slots ?? []).not.toContain("item-media");
+    // A component that takes no content records no field at all.
+    expect(byName(svelte, "Spinner")!.slots).toBeUndefined();
+    // React's content is a prop: it records none.
+    expect(scanned.some((s) => s.slots)).toBe(false);
+  });
+
+  it("keeps slots out of the prop signature, and never carries old ones over", () => {
+    const now = "2026-07-02T00:00:00.000Z";
+    const first = reconcile(null, vue, now).manifest;
+    const later = "2026-07-03T00:00:00.000Z";
+    const fewer = vue.map((s) => (s.codeName === "CallToAction" ? { ...s, slots: ["actions"] } : s));
+    const { manifest, changes } = reconcile(first, fewer, later);
+    const entry = manifest.components.find((c) => c.codeName === "CallToAction")!;
+
+    expect(entry.slots).toEqual(["actions"]);
+    expect(entry.propSignatureHash).toBe(byName(vue, "CallToAction")!.propSignatureHash);
+    expect(entry.lastSyncedAt).toBe(now);
+    expect(changes.every((c) => c.kind === "unchanged")).toBe(true);
+    // Written last, after `referencedTypes`, the same on a created entry and a rewritten one.
+    expect(Object.keys(entry)).toEqual(Object.keys(first.components.find((c) => c.codeName === "CallToAction")!));
+    const gone = reconcile(first, vue.map(({ slots: _, ...s }) => s), later).manifest;
+    expect(gone.components.some((c) => c.slots)).toBe(false);
+  });
 });
 
 describe("scanAngular — signal inputs, through the type checker", async () => {

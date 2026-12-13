@@ -22,10 +22,12 @@ import {
   parseAngularSelectors,
   parseAngularSlots,
   parseBarrelExports,
-  parseSvelteSlots,
-  parseVueSlots,
   resolveTarget,
+  slotNamesOf,
+  slotsFromNames,
+  svelteSlotNames,
   unsupportedArgs,
+  vueSlotNames,
   type FrameworkSurface,
   type FrameworkTarget,
 } from "../src/frameworks.js";
@@ -482,48 +484,54 @@ const CTA_ARGS = { title: "Start building today", actions: NODE };
 
 describe("reading each framework's slots", () => {
   it("takes Svelte's Snippet props, alone or in a union, and nothing else", () => {
-    const slots = parseSvelteSlots({
-      components: [
-        {
-          codeName: "CallToAction",
-          props: [
-            { name: "actions", type: "Snippet" },
-            { name: "label", type: "string | Snippet" },
-            { name: "title", type: "string" },
-            // Its content depends on the props it is handed, which a placeholder can't use.
-            { name: "trigger", type: "Snippet<[DialogPropsFn]>" },
-          ],
-        },
-        { codeName: "Divider", props: [{ name: "orientation", type: "string" }] },
-      ],
-    });
-    expect(slots).toEqual({
-      CallToAction: { actions: { name: "actions" }, label: { name: "label" } },
-    });
+    expect(
+      svelteSlotNames([
+        { name: "actions", type: "Snippet" },
+        { name: "label", type: "string | Snippet" },
+        { name: "title", type: "string" },
+        // Its content depends on the props it is handed, which a placeholder can't use.
+        { name: "trigger", type: "Snippet<[DialogPropsFn]>" },
+      ]),
+    ).toEqual(["actions", "label"]);
+    expect(svelteSlotNames([{ name: "orientation", type: "string" }])).toEqual([]);
   });
 
-  it("reads Vue's from the template's slot tags, by file name", () => {
-    const slots = parseVueSlots({
-      "packages/vue-blocks/src/components/Hero/Hero.vue": `
-        <script setup lang="ts">
-        // An example in a comment is not a slot: <slot name="ghost" />
-        defineSlots<{ actions?: () => unknown }>();
-        </script>
-        <template>
-          <!-- <slot name="commented" /> -->
-          <slot name="start-addon" />
-          <div><slot name="actions"></slot></div>
-          <slot />
-          <slot name="item-media" :item="item" :index="index" />
-        </template>`,
-      "packages/vue/src/components/Divider/Divider.vue": "<template><hr /></template>",
+  it("reads Vue's from the template's slot tags", () => {
+    const hero = `
+      <script setup lang="ts">
+      // An example in a comment is not a slot: <slot name="ghost" />
+      defineSlots<{ actions?: () => unknown }>();
+      </script>
+      <template>
+        <!-- <slot name="commented" /> -->
+        <slot name="start-addon" />
+        <div><slot name="actions"></slot></div>
+        <slot />
+        <slot v-if="open" />
+        <slot name="item-media" :item="item" :index="index" />
+      </template>`;
+    expect(vueSlotNames(hero)).toEqual(["start-addon", "actions", "default"]);
+    expect(vueSlotNames("<template><hr /></template>")).toEqual([]);
+  });
+
+  it("files each library's recorded names under React's prop names", () => {
+    const vue = slotNamesOf({
+      components: [
+        { codeName: "Hero", slots: ["start-addon", "actions", "default"] },
+        { codeName: "Divider" },
+      ],
     });
-    expect(slots).toEqual({
+    expect(vue).toEqual({ Hero: ["start-addon", "actions", "default"] });
+    expect(slotsFromNames("vue", vue)).toEqual({
       Hero: {
         startAddon: { name: "start-addon" },
         actions: { name: "actions" },
         children: { name: "default" },
       },
+    });
+    // A Svelte snippet prop already has React's name.
+    expect(slotsFromNames("svelte", { CallToAction: ["actions", "children"] })).toEqual({
+      CallToAction: { actions: { name: "actions" }, children: { name: "children" } },
     });
   });
 

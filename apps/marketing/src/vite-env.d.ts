@@ -19,6 +19,15 @@ interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
 
+/**
+ * A Svelte or Vue scan's recorded slots, by component, through the
+ * `framework-slots` plugin (framework-slots.ts): `{ CallToAction: ["actions"] }`.
+ */
+declare module "*.json?slots" {
+  const slots: Readonly<Record<string, readonly string[]>>;
+  export default slots;
+}
+
 /** Minimal typing for the Cloudflare Turnstile global injected by its script. */
 interface TurnstileApi {
   render: (

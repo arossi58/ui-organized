@@ -286,65 +286,77 @@ function camelProp(name: string): string {
   return name.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase());
 }
 
-/** The least a scanned manifest has to carry for {@link parseSvelteSlots}. */
-export interface ScannedProps {
-  components: ReadonlyArray<{
-    codeName: string;
-    props: ReadonlyArray<{ name: string; type: string }>;
-  }>;
-}
-
 /**
- * Svelte's slots: the props its own scan (`manifest/frameworks/svelte.json`)
- * types as `Snippet`, alone or in a union (`string | Snippet`).
+ * Svelte's slots: the props a component types as `Snippet`, alone or in a
+ * union (`string | Snippet`). Read by the scanner from the props it has just
+ * resolved, and recorded as the entry's `slots` in
+ * `manifest/frameworks/svelte.json`.
  *
  * A snippet that takes arguments — `Snippet<[DialogPropsFn]>`, a trigger that
  * spreads the props it is handed — is left out: what goes in it depends on
  * those arguments, so a placeholder derived from a React node would be a
  * snippet that compiles and does nothing.
  */
-export function parseSvelteSlots(scan: ScannedProps): Record<string, Record<string, FrameworkSlot>> {
+export function svelteSlotNames(props: ReadonlyArray<{ name: string; type: string }>): string[] {
+  return props
+    .filter((prop) => prop.type.split("|").some((member) => member.trim() === "Snippet"))
+    .map((prop) => prop.name);
+}
+
+/**
+ * Vue's slots: the `<slot>` tags in a component's own template, by Vue's name
+ * for each (`default` for the unnamed one). Read by the scanner from the
+ * component's `.vue` file, and recorded as the entry's `slots` in
+ * `manifest/frameworks/vue.json`. `defineSlots` would be the other place to
+ * look, but only some components declare one, and every slot a component
+ * renders has a tag.
+ *
+ * A scoped slot (`<slot name="item-media" :item="item">`) is left out, for the
+ * reason {@link svelteSlotNames} leaves out a snippet with arguments.
+ */
+export function vueSlotNames(source: string): string[] {
+  // The template only: a `<slot>` in a script's comment or an HTML comment is
+  // documentation, not a slot.
+  const template = source.replace(/<script\b[\s\S]*?<\/script>/g, "").replace(/<!--[\s\S]*?-->/g, "");
+  const names = new Set<string>();
+  for (const [, attrs = ""] of template.matchAll(/<slot\b([^>]*?)\/?>/g)) {
+    // Anything bound — `:item`, `v-bind`, a dynamic `:name` — makes it scoped.
+    if (/(?:^|\s)(?::|v-bind)/.test(attrs)) continue;
+    names.add(/(?:^|\s)name="([\w-]+)"/.exec(attrs)?.[1] ?? "default");
+  }
+  return [...names];
+}
+
+/**
+ * Svelte's or Vue's slots, by component and then by React's prop name, from
+ * the names each scan recorded ({@link svelteSlotNames}, {@link vueSlotNames}).
+ * Vue's `default` is filed as `children` and `start-addon` as `startAddon`; a
+ * Svelte snippet prop already has React's name.
+ */
+export function slotsFromNames(
+  framework: "svelte" | "vue",
+  names: Readonly<Record<string, readonly string[]>>,
+): Record<string, Record<string, FrameworkSlot>> {
   const out: Record<string, Record<string, FrameworkSlot>> = {};
-  for (const component of scan.components) {
-    const slots = component.props.filter((prop) =>
-      prop.type.split("|").some((member) => member.trim() === "Snippet"),
+  for (const [component, slotNames] of Object.entries(names)) {
+    if (!slotNames.length) continue;
+    out[component] = Object.fromEntries(
+      slotNames.map((name) => {
+        const prop = framework === "svelte" ? name : name === "default" ? "children" : camelProp(name);
+        return [prop, { name }];
+      }),
     );
-    if (!slots.length) continue;
-    out[component.codeName] = Object.fromEntries(slots.map((prop) => [prop.name, { name: prop.name }]));
   }
   return out;
 }
 
-/**
- * Vue's slots: the `<slot>` tags in each component's own template, keyed by the
- * file's name (`CallToAction.vue` → `CallToAction`, the convention the scanner
- * relies on too). `defineSlots` would be the other place to look, but only some
- * components declare one, and every slot a component renders has a tag.
- *
- * A scoped slot (`<slot name="item-media" :item="item">`) is left out, for the
- * reason {@link parseSvelteSlots} leaves out a snippet with arguments. The
- * default slot is filed as `children`.
- */
-export function parseVueSlots(files: Record<string, string>): Record<string, Record<string, FrameworkSlot>> {
-  const out: Record<string, Record<string, FrameworkSlot>> = {};
-  for (const [path, source] of Object.entries(files)) {
-    const file = /([A-Za-z_$][\w$]*)\.vue$/.exec(path);
-    if (!file) continue;
-    // The template only: a `<slot>` in a script's comment or an HTML comment is
-    // documentation, not a slot.
-    const template = source
-      .replace(/<script\b[\s\S]*?<\/script>/g, "")
-      .replace(/<!--[\s\S]*?-->/g, "");
-    const slots: Record<string, FrameworkSlot> = {};
-    for (const [, attrs = ""] of template.matchAll(/<slot\b([^>]*?)\/?>/g)) {
-      const name = /(?:^|\s)name="([\w-]+)"/.exec(attrs)?.[1] ?? "default";
-      // Anything bound — `:item`, `v-bind`, a dynamic `:name` — makes it scoped.
-      if (/(?:^|\s)(?::|v-bind)/.test(attrs)) continue;
-      slots[name === "default" ? "children" : camelProp(name)] = { name };
-    }
-    if (Object.keys(slots).length) out[file[1]!] = slots;
-  }
-  return out;
+/** Each component's recorded `slots` in a library's scan, by component name. */
+export function slotNamesOf(scan: {
+  components: ReadonlyArray<{ codeName: string; slots?: readonly string[] }>;
+}): Record<string, readonly string[]> {
+  return Object.fromEntries(
+    scan.components.filter((c) => c.slots?.length).map((c) => [c.codeName, c.slots!] as const),
+  );
 }
 
 /**
@@ -359,7 +371,7 @@ export function parseVueSlots(files: Record<string, string>): Record<string, Rec
  *
  * A per-item template, `ng-template[uio<Block>Item<Field>]` (BLOCKS.md's
  * convention), is handed each item through `let-item`: it is the scoped slot
- * {@link parseVueSlots} leaves out, and is left out for the same reason.
+ * {@link vueSlotNames} leaves out, and is left out for the same reason.
  */
 export function parseAngularSlots(
   sources: Iterable<string>,
@@ -417,15 +429,11 @@ export function surfaceFromSources(
     /** Angular only: every directive source, for selectors, inputs, outputs and slots. */
     angularSources?: string[];
     /**
-     * Svelte only: the library's own scan, `manifest/frameworks/svelte.json`.
-     * Its `Snippet` props are the slots — see {@link parseSvelteSlots}.
+     * Svelte and Vue: each component's slots, by its own name for them, as the
+     * library's scan recorded them in `manifest/frameworks/<framework>.json` —
+     * see {@link slotNamesOf}. Angular's are read from `angularSources`.
      */
-    manifest?: ScannedProps;
-    /**
-     * Vue only: component files keyed by path, each `<Name>.vue`. Their
-     * `<slot>` tags are the slots — see {@link parseVueSlots}.
-     */
-    vueComponents?: Record<string, string>;
+    slotNames?: Readonly<Record<string, readonly string[]>>;
   },
 ): FrameworkSurface {
   const addOnExports = (sources.addOns ?? []).flatMap((addOn) =>
@@ -443,8 +451,7 @@ export function surfaceFromSources(
     surface.models = parseAngularModels(all);
     surface.slots = parseAngularSlots(all, surface.selectors);
   }
-  if (framework === "svelte" && sources.manifest) surface.slots = parseSvelteSlots(sources.manifest);
-  if (framework === "vue" && sources.vueComponents) surface.slots = parseVueSlots(sources.vueComponents);
+  if (framework !== "angular" && sources.slotNames) surface.slots = slotsFromNames(framework, sources.slotNames);
   return surface;
 }
 
@@ -500,8 +507,8 @@ export interface FrameworkSurface {
   /** Angular only — from {@link parseAngularModels}. */
   models?: Record<string, readonly string[]>;
   /**
-   * Each component's slots, by React's prop name — from {@link parseSvelteSlots},
-   * {@link parseVueSlots} or {@link parseAngularSlots}.
+   * Each component's slots, by React's prop name — from {@link slotsFromNames}
+   * for Svelte and Vue, or {@link parseAngularSlots}.
    */
   slots?: Record<string, Record<string, FrameworkSlot>>;
 }
