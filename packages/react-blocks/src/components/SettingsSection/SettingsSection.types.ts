@@ -53,11 +53,11 @@ export interface SettingsSectionProps extends Omit<HTMLAttributes<HTMLElement>, 
    */
   statusMessages?: BlockSettingsStatusMessagesData;
   /**
-   * `form` wraps the controls and the footer in a `<form>`, so Enter in a
-   * field saves. The submit is prevented, and reported through
-   * `onSettingsSave`.
+   * Wraps the controls and the footer in a `<form>`, so Enter in a field
+   * saves. The submit is prevented, and reported through `onSettingsSave`.
+   * Defaults to false.
    */
-  as?: "form";
+  form?: boolean;
   /**
    * At the start of the footer: a note such as "Changes apply to everyone".
    * In a `danger` section, the action itself: the caller's Button, which opens

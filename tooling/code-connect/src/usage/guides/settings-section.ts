@@ -43,7 +43,7 @@ export const settingsSectionUsage: UsageGuide = {
       dont: "Leave it at `idle`, which disables the save, or skip `saving`, so nothing says the press was heard.",
     },
     {
-      do: 'Set `as="form"` when the controls are text fields, so Enter saves, and pick `layout="stacked"` when the controls need the full width.',
+      do: 'Set `form` when the controls are text fields, so Enter saves, and pick `layout="stacked"` when the controls need the full width.',
       dont: "Nest the section in a form of your own as well. A form inside a form is not valid, and the inner save submits the outer one.",
     },
   ],
