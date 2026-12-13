@@ -54,11 +54,11 @@ import {
   type TagProps,
   type TraceStepStatus,
 } from "@ui-organized/react";
-import { Banner } from "@ui-organized/react-blocks";
+import { Banner, Reviews, type Review, type ReviewSummary } from "@ui-organized/react-blocks";
 import { useBuilderStore } from "../../../state/themeState";
 import { useExampleFrame } from "../frame";
 import { useAppIcon } from "../icons";
-import { COMPANY, PRODUCTS, TEAM, usd, usdCents, type Product, type ProductCategory } from "../data";
+import { COMPANY, PRODUCTS, TEAM, customerById, productById, usd, usdCents, type Product, type ProductCategory } from "../data";
 import { LIFESTYLE_PHOTOS, PRODUCT_PHOTOS, personPhoto, type Photo } from "../photos";
 import styles from "./StorePage.module.css";
 
@@ -308,6 +308,97 @@ function ProductCard({
     </Card>
   );
 }
+
+// ─── Reviews ──────────────────────────────────────────────────────────────────
+
+/** The store's bestseller, whose reviews the page shows under the products. */
+const REVIEWED = productById("pod-2");
+
+/**
+ * How Pod 2's ratings are spread, five stars first. They add up to the
+ * product's review count in `data.ts` and average to its rating.
+ */
+const REVIEW_SUMMARY: ReviewSummary = {
+  average: REVIEWED.rating,
+  count: REVIEWED.reviews,
+  distribution: [1081, 141, 36, 14, 12],
+};
+
+const review = (
+  customerId: string,
+  rating: number,
+  dateTime: string,
+  title: string,
+  body: string,
+  verified = true,
+): Review => {
+  const customer = customerById(customerId);
+  return {
+    id: `${customerId}-${dateTime}`,
+    author: {
+      name: customer.name,
+      description: `${customer.city}, ${customer.country}`,
+      avatar: personPhoto(customer.id),
+    },
+    rating,
+    title,
+    body,
+    dateTime,
+    date: new Date(`${dateTime}T00:00:00Z`).toLocaleDateString("en-US", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }),
+    badge: verified ? "Verified purchase" : undefined,
+  };
+};
+
+const PRODUCT_REVIEWS: Review[] = [
+  review(
+    "c03",
+    5,
+    "2026-11-21",
+    "Basil in a Toronto winter",
+    "My kitchen faces a brick wall, and I've cut basil every week since October. The light coming up with the sunrise is the nicest alarm I own.",
+  ),
+  review(
+    "c06",
+    5,
+    "2026-11-09",
+    "It really does run itself",
+    "I filled the tank, went away for twelve days and came home to mint taller than the arm. The app's Holiday mode did exactly what it said.",
+  ),
+  review(
+    "c11",
+    4,
+    "2026-10-30",
+    "Lovely, and I want three more pods",
+    "Everything sprouted inside a week. Three pods goes quickly once you start cooking with it, so I'd point a keen cook at Pod Max.",
+  ),
+  review(
+    "c09",
+    5,
+    "2026-10-12",
+    "Quieter than my fridge",
+    "The first Pod's pump hummed. This one I only notice when it tells me the tank is low, two days ahead, every time.",
+  ),
+  review(
+    "c02",
+    3,
+    "2026-09-27",
+    "Good garden, slow chives",
+    "The basil and the mint flew, and the chives took nearly seven weeks. The grow line sent a replacement pod without my asking twice.",
+  ),
+  review(
+    "c10",
+    5,
+    "2026-09-14",
+    "Bought one, then one for my mother",
+    "She has never kept a plant alive and is now giving parsley to the neighbours. Setting it up took her about five minutes.",
+    false,
+  ),
+];
 
 // ─── Quick view ───────────────────────────────────────────────────────────────
 
@@ -1298,6 +1389,44 @@ export function StorePage() {
         </ul>
       </div>
 
+      {/* What buyers say about the bestseller, with a way to see it for yourself. */}
+      <Reviews
+        tone="subtle"
+        layout="split"
+        align="start"
+        eyebrow="Reviews"
+        title={`What growers say about ${REVIEWED.name}`}
+        description="Every review is from someone who has grown on one for at least a month."
+        summary={REVIEW_SUMMARY}
+        summaryLabel={`Based on ${REVIEWED.reviews.toLocaleString("en-US")} reviews`}
+        reviews={PRODUCT_REVIEWS}
+        action={
+          <div className={styles.reviewActions}>
+            <Button icon={icon("eye")} onClick={() => openQuick(REVIEWED)}>
+              Look at {REVIEWED.name}
+            </Button>
+            <Button
+              intent="secondary"
+              icon={icon("edit")}
+              onClick={() =>
+                toast.add({
+                  title: "Reviews open a month after delivery",
+                  description: "We'll email you a link once your garden has had time to grow.",
+                  type: "info",
+                })
+              }
+            >
+              Write a review
+            </Button>
+          </div>
+        }
+        footer={
+          <p className={styles.reviewNote}>
+            Showing the {PRODUCT_REVIEWS.length} most helpful of {REVIEWED.reviews.toLocaleString("en-US")}.
+          </p>
+        }
+      />
+
       <footer className={styles.footer}>
         <p>
           © 2026 {COMPANY.name}. {COMPANY.tagline}
@@ -1309,8 +1438,11 @@ export function StorePage() {
           <Button intent="link-neutral" size="sm" onClick={() => go("blog")}>
             Growing guides
           </Button>
-          <Button intent="link-neutral" size="sm" onClick={() => go("landing")}>
+          <Button intent="link-neutral" size="sm" onClick={() => go("about")}>
             About {COMPANY.name}
+          </Button>
+          <Button intent="link-neutral" size="sm" onClick={() => go("contact")}>
+            Contact us
           </Button>
         </div>
       </footer>
