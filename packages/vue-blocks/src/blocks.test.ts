@@ -16,19 +16,33 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { registerIconSet, SectionHeader, type IconComponent } from "@ui-organized/vue";
 import {
   CallToAction,
+  ComparisonTable,
   Container,
+  FAQ,
   FeatureGrid,
   Footer,
   Grid,
+  HeaderNav,
   Hero,
+  LogoCloud,
   Metrics,
+  Pricing,
   Prose,
   Section,
   SplitSection,
+  Testimonials,
   type BlockLink,
+  type ComparisonGroup,
+  type ComparisonPlan,
+  type FAQItem,
   type FeatureItem,
   type FooterColumn,
+  type HeaderNavItem,
+  type LogoCloudItem,
   type MetricItem,
+  type PricingPeriod,
+  type PricingTier,
+  type TestimonialItem,
 } from "./index.js";
 import BlockHeader from "./internal/BlockHeader.vue";
 
@@ -367,13 +381,27 @@ const StubIcon = defineComponent({
   setup: (props) => () => h("svg", { "data-size": props.size }),
 });
 
-// Stat draws a trend's arrow from the registered set's system glyphs.
+// Stat draws a trend's arrow from the registered set's system glyphs, and the
+// interactive blocks' parts draw the rest: Pricing's checks, Testimonials'
+// stars, the Accordion's chevrons, the Carousel's arrows, the Marquee's pause
+// button, and HeaderNav's menu and the Sheet's close buttons.
 registerIconSet({
   library: "lucide",
-  outline: { "chevron-up": StubIcon, "chevron-down": StubIcon, minus: StubIcon } as Record<
-    string,
-    IconComponent
-  >,
+  outline: Object.fromEntries(
+    [
+      "chevron-up",
+      "chevron-down",
+      "chevron-left",
+      "chevron-right",
+      "minus",
+      "check",
+      "star",
+      "menu",
+      "close",
+      "pause",
+      "play",
+    ].map((name) => [name, StubIcon]),
+  ) as Record<string, IconComponent>,
   svgProps: (size) => ({ size }),
 } as Parameters<typeof registerIconSet>[0]);
 
@@ -1289,6 +1317,67 @@ describe.each([
     { variant: "inline", navLabel: "Site", links: [{ label: "A", href: "#a" }] },
   ],
   ["Prose", Prose, "div", { size: "lg" }],
+  [
+    "Pricing",
+    Pricing,
+    "section",
+    {
+      title: "T",
+      tiers: [{ id: "a", name: "A", price: { amount: "$1" }, action: { label: "Go", href: "#a" } }],
+      periods: [
+        { id: "m", label: "Monthly" },
+        { id: "y", label: "Yearly" },
+      ],
+      align: "start",
+      periodLabel: "Billed",
+    },
+  ],
+  [
+    "FAQ",
+    FAQ,
+    "section",
+    {
+      title: "T",
+      items: [{ id: "q", question: "Q?", answer: "A." }],
+      layout: "split",
+      accordionVariant: "bordered",
+    },
+  ],
+  [
+    "LogoCloud",
+    LogoCloud,
+    "section",
+    { title: "T", logos: [{ name: "A", href: "#a" }], columns: 3, align: "start" },
+  ],
+  [
+    "Testimonials",
+    Testimonials,
+    "section",
+    {
+      title: "T",
+      items: [{ quote: "Q", author: { name: "A B" }, rating: 4 }],
+      columns: 2,
+      ratingMax: 10,
+    },
+  ],
+  [
+    "ComparisonTable",
+    ComparisonTable,
+    "section",
+    {
+      title: "T",
+      plans: [{ id: "a", name: "A", action: { label: "Go", href: "#a" } }],
+      groups: [{ id: "g", title: "G", features: [{ id: "f", label: "F", values: { a: true } }] }],
+      caption: "C",
+      includedLabel: "Yes",
+    },
+  ],
+  [
+    "HeaderNav",
+    HeaderNav,
+    "header",
+    { collapseBelow: "lg", sticky: true, navLabel: "Site", menuLabel: "Menu", sheetTitle: "S" },
+  ],
 ] as const)("%s attributes", (_name, component, tag, ownProps) => {
   it("appends the caller's class and passes other attributes through", () => {
     const onClick = vi.fn();
@@ -1348,6 +1437,1356 @@ describe.each([
     app.mount(host);
     expect(warn).not.toHaveBeenCalled();
     expect(error).not.toHaveBeenCalled();
+    expect(host.innerHTML).toBe(before);
+  });
+});
+
+// ── The interactive blocks ──────────────────────────────────────────────────
+//
+// Pricing, FAQ, LogoCloud, Testimonials, ComparisonTable and HeaderNav. The
+// parity gate compares their markup with React's and the browser scenarios
+// drive their state; these cover each prop, slot, emit and default one at a
+// time, the link override, and the state jsdom can reach. A carousel's paging
+// is measured from the laid-out track, which jsdom never lays out, so paging is
+// the browser scenarios' to compare.
+
+// The machines measure with these on mount. Stubs, not polyfills: jsdom lays
+// nothing out, so a real one would only report zeroes.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as unknown as typeof ResizeObserver;
+globalThis.IntersectionObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return [];
+  }
+} as unknown as typeof IntersectionObserver;
+Element.prototype.scrollTo ??= function scrollTo() {};
+
+const settle = async () => {
+  await nextTick();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  await nextTick();
+};
+
+describe("Pricing", () => {
+  const PERIODS: PricingPeriod[] = [
+    { id: "month", label: "Monthly" },
+    { id: "year", label: "Yearly", badge: "Save 20%" },
+  ];
+  const TIERS: PricingTier[] = [
+    {
+      id: "starter",
+      name: "Starter",
+      description: "For one shop.",
+      price: {
+        month: { amount: "$0", unit: "/ month" },
+        year: { amount: "$0", unit: "/ month", note: "Free for good" },
+      },
+      features: ["One shop", "Live totals"],
+      action: { label: "Start free", href: "#starter" },
+    },
+    {
+      id: "growth",
+      name: "Growth",
+      badge: "Most popular",
+      highlighted: true,
+      price: { month: { amount: "$24" }, year: { amount: "$19", note: "Billed yearly" } },
+      action: { label: "Choose Growth", href: "#growth" },
+    },
+    {
+      id: "launch",
+      name: "Launch",
+      price: { month: { amount: "$9" } },
+      action: { label: "Claim", href: "#launch", intent: "tertiary" },
+    },
+  ];
+  const amounts = () =>
+    [...document.querySelectorAll(".block-pricing__tier")].map(
+      (li) => li.querySelector(".block-pricing__amount")?.textContent ?? null,
+    );
+  const segment = (id: string) =>
+    document.querySelector<HTMLElement>(`[data-part="item"][id$=":radio:${id}"]`)!;
+  const badge = () => document.querySelector(".block-pricing__period .tag");
+
+  it("defaults: centred, the first period, tiers one level under an h2 that names it", () => {
+    const el = render(Pricing, { title: "Plans", periods: PERIODS, tiers: TIERS });
+    expect(el.className).toBe(
+      "block-section block-section--default block-section--padding-md " +
+        "block-pricing block-pricing--align-center",
+    );
+    expect(classesOf(find(el, ".block-pricing__layout"))).toEqual([
+      "section-header section-header--lg section-header--center",
+      "block-pricing__period",
+      "block-grid block-grid--cols-3 block-grid--gap-md block-pricing__tiers",
+    ]);
+    expect(labelOf(el)!.textContent).toBe("Plans");
+    expect(labelOf(el)!.parentElement!.tagName).toBe("H2");
+    const group = find(el, '.block-pricing__period > [role="radiogroup"]')!;
+    expect(group.getAttribute("aria-label")).toBe("Billing period");
+    expect(segment("month").getAttribute("data-state")).toBe("checked");
+    // Monthly has no badge, so no Tag beside the switch.
+    expect(badge()).toBeNull();
+    expect([...el.querySelectorAll(".block-pricing__name")].map((n) => n.tagName)).toEqual([
+      "H3",
+      "H3",
+      "H3",
+    ]);
+    expect(amounts()).toEqual(["$0", "$24", "$9"]);
+  });
+
+  it("draws each tier's card: elevated when highlighted, its badge, price, features and button", () => {
+    render(Pricing, { title: "Plans", periods: PERIODS, tiers: TIERS });
+    const [starter, growth, launch] = [...document.querySelectorAll(".block-pricing__tier")];
+    expect(starter!.className).toBe("block-pricing__tier");
+    expect(growth!.className).toBe("block-pricing__tier block-pricing__tier--highlighted");
+    expect(find(starter!, ".card")!.className).toBe(
+      "card card--default card--padding-none block-pricing__card",
+    );
+    expect(find(growth!, ".card")!.className).toBe(
+      "card card--elevated card--padding-none block-pricing__card",
+    );
+    expect(classesOf(find(starter!, ".card"))).toEqual([
+      "block-pricing__header",
+      "block-pricing__price",
+      "block-pricing__features",
+      "block-pricing__action",
+    ]);
+    expect(find(starter!, ".block-pricing__description")!.textContent).toBe("For one shop.");
+    expect(find(starter!, ".block-pricing__unit")!.textContent).toBe("/ month");
+    expect(find(growth!, ".block-pricing__name-row .tag")!.textContent).toBe("Most popular");
+    expect(classesOf(find(starter!, ".block-pricing__features"))).toEqual([
+      "divider divider--horizontal divider--spacing-none",
+      "block-pricing__feature-list",
+    ]);
+    expect(
+      [...starter!.querySelectorAll(".block-pricing__feature")].map((f) => f.textContent),
+    ).toEqual(["One shop", "Live totals"]);
+    // No features, no features block.
+    expect(find(growth!, ".block-pricing__features")).toBeNull();
+    const button = (li: Element) => find(li, ".block-pricing__action > a")!;
+    expect(button(starter!).className).toBe("text-default-body-large btn btn--secondary btn--lg");
+    expect(button(growth!).className).toBe("text-default-body-large btn btn--primary btn--lg");
+    // An action's own intent wins.
+    expect(button(launch!).classList.contains("btn--tertiary")).toBe(true);
+    expect(button(starter!).getAttribute("href")).toBe("#starter");
+    expect(button(starter!).getAttribute("data-block-link")).toBe("");
+  });
+
+  it("switches period: the block holds it, and the prices, notes and badge follow", async () => {
+    const changes: string[] = [];
+    const models: string[] = [];
+    render(Pricing, {
+      title: "Plans",
+      periods: PERIODS,
+      tiers: TIERS,
+      onPeriodChange: (p: string) => changes.push(p),
+      "onUpdate:period": (p: string) => models.push(p),
+    });
+    segment("year").click();
+    await settle();
+    expect(changes).toEqual(["year"]);
+    expect(models).toEqual(["year"]);
+    expect(segment("year").getAttribute("data-state")).toBe("checked");
+    // Launch has no yearly price, so its card drops the price block.
+    expect(amounts()).toEqual(["$0", "$19", null]);
+    expect(document.querySelector(".block-pricing__note")!.textContent).toBe("Free for good");
+    expect(badge()!.className).toBe("tag tag--brand tag--sm tag--subdued tag--pill");
+    expect(badge()!.textContent).toBe("Save 20%");
+  });
+
+  it("defaultPeriod picks the first period shown", () => {
+    render(Pricing, { periods: PERIODS, tiers: TIERS, defaultPeriod: "year" });
+    expect(segment("year").getAttribute("data-state")).toBe("checked");
+    expect(amounts()).toEqual(["$0", "$19", null]);
+    expect(badge()!.textContent).toBe("Save 20%");
+  });
+
+  it("a controlled period stays until the caller changes it", async () => {
+    const period = ref("year");
+    const changes: string[] = [];
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    app = createApp({
+      render: () =>
+        h(Pricing, {
+          periods: PERIODS,
+          tiers: TIERS,
+          period: period.value,
+          onPeriodChange: (p: string) => changes.push(p),
+        }),
+    });
+    app.mount(host);
+    segment("month").click();
+    await settle();
+    expect(changes).toEqual(["month"]);
+    expect(amounts()).toEqual(["$0", "$19", null]);
+    period.value = "month";
+    await settle();
+    expect(amounts()).toEqual(["$0", "$24", "$9"]);
+    expect(segment("month").getAttribute("data-state")).toBe("checked");
+  });
+
+  it("v-model:period", async () => {
+    const period = ref("month");
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    app = createApp({
+      render: () =>
+        h(Pricing, {
+          periods: PERIODS,
+          tiers: TIERS,
+          period: period.value,
+          "onUpdate:period": (p: string) => (period.value = p),
+        }),
+    });
+    app.mount(host);
+    segment("year").click();
+    await settle();
+    expect(period.value).toBe("year");
+    expect(amounts()).toEqual(["$0", "$19", null]);
+  });
+
+  it.each([
+    ["one period", PERIODS.slice(0, 1)],
+    ["no periods", undefined],
+  ])("%s: no switch, and a record price reads its first entry", (_name, periods) => {
+    const el = render(Pricing, { title: "Plans", periods, tiers: TIERS });
+    expect(find(el, ".block-pricing__period")).toBeNull();
+    expect(amounts()).toEqual(["$0", "$24", "$9"]);
+  });
+
+  it("periodLabel names the switch", () => {
+    const el = render(Pricing, { periods: PERIODS, periodLabel: "Billed", tiers: TIERS });
+    expect(find(el, '[role="radiogroup"]')!.getAttribute("aria-label")).toBe("Billed");
+  });
+
+  it("reports the tier and period after the action's own click", async () => {
+    const order: string[] = [];
+    const selected: unknown[] = [];
+    render(Pricing, {
+      periods: PERIODS,
+      tiers: TIERS.map((tier) =>
+        tier.id === "growth"
+          ? {
+              ...tier,
+              action: {
+                ...tier.action,
+                onClick: (event: MouseEvent) => {
+                  event.preventDefault();
+                  order.push("action");
+                },
+              },
+            }
+          : tier,
+      ),
+      onTierSelect: (id: string, period: string | undefined) => {
+        order.push("tierSelect");
+        selected.push([id, period]);
+      },
+    });
+    document.querySelectorAll<HTMLElement>(".block-pricing__action > a")[1]!.click();
+    expect(order).toEqual(["action", "tierSelect"]);
+    expect(selected).toEqual([["growth", "month"]]);
+    segment("year").click();
+    await settle();
+    const starter = document.querySelector<HTMLElement>(".block-pricing__action > a")!;
+    starter.addEventListener("click", (event) => event.preventDefault());
+    starter.click();
+    expect(selected.at(-1)).toEqual(["starter", "year"]);
+  });
+
+  it("renders an action with a `to` through linkAs, and still reports the tier", () => {
+    const selected: string[] = [];
+    render(Pricing, {
+      linkAs: RouterLink,
+      tiers: [{ ...TIERS[0]!, action: { label: "Start", to: "/start" } }],
+      onTierSelect: (id: string) => selected.push(id),
+    });
+    const link = document.querySelector<HTMLElement>(".block-pricing__action > a")!;
+    expect(link.getAttribute("href")).toBe("/app/start");
+    expect(link.classList.contains("router-link")).toBe(true);
+    expect(link.classList.contains("btn--lg")).toBe(true);
+    link.click();
+    expect(navigated.splice(0)).toEqual(["/start"]);
+    expect(selected).toEqual(["starter"]);
+  });
+
+  it("without a title: no heading and no name, and the tiers at the section's level", () => {
+    const el = render(Pricing, { tiers: TIERS, headingLevel: 3 }, { actions: slot("actions") });
+    expect(find(el, ".section-header")).toBeNull();
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    expect(find(el, ".block-pricing__name")!.tagName).toBe("H3");
+  });
+
+  it("headingLevel, align, slots and the caller's name", () => {
+    const el = render(
+      Pricing,
+      { title: "Plans", tiers: TIERS, headingLevel: 6, align: "start", "aria-label": "Prices" },
+      { actions: slot("actions"), footer: slot("footer") },
+    );
+    expect(el.classList.contains("block-pricing--align-start")).toBe(true);
+    expect(find(el, ".section-header")!.className).toBe("section-header section-header--lg");
+    expect(find(el, "h6 > span")!.textContent).toBe("Plans");
+    expect(find(el, ".block-pricing__name")!.tagName).toBe("H6");
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    expect(el.getAttribute("aria-label")).toBe("Prices");
+    expect(find(el, ".section-header__actions > .slot")!.dataset.slot).toBe("actions");
+    expect(classesOf(find(el, ".block-pricing__layout")).at(-1)).toBe("block-pricing__footer");
+    expect(find(el, ".block-pricing__footer > .slot")!.dataset.slot).toBe("footer");
+  });
+});
+
+describe("FAQ", () => {
+  const ITEMS: FAQItem[] = [
+    { id: "free", question: "Is it free?", answer: "Yes." },
+    { id: "cancel", question: "How do I cancel?", answer: "From Settings." },
+    { id: "data", question: "Where is my data?", answer: "In the EU.", disabled: true },
+  ];
+  const trigger = (id: string) =>
+    document.querySelector<HTMLElement>(`[data-part="item-trigger"][data-controls$=":${id}"]`)!;
+  const state = (id: string) => trigger(id).getAttribute("data-state");
+
+  it("defaults: stacked and centred, an lg Accordion of every question, questions h3", () => {
+    const el = render(FAQ, { title: "Questions", items: ITEMS });
+    expect(el.className).toBe(
+      "block-section block-section--default block-section--padding-md block-faq block-faq--stacked",
+    );
+    const layout = find(el, ".block-section__inner > .block-faq__layout")!;
+    expect(classesOf(layout)).toEqual(["block-faq__intro", "block-faq__body"]);
+    expect(classesOf(find(layout, ".block-faq__intro"))).toEqual([
+      "section-header section-header--lg section-header--center",
+    ]);
+    const list = find(layout, ".block-faq__body > .accordion")!;
+    expect(list.className).toBe("accordion accordion--default accordion--lg block-faq__list");
+    expect([...list.querySelectorAll(".accordion__header")].map((h) => h.tagName)).toEqual([
+      "H3",
+      "H3",
+      "H3",
+    ]);
+    expect(labelOf(el)!.textContent).toBe("Questions");
+    expect(labelOf(el)!.parentElement!.tagName).toBe("H2");
+    expect(state("free")).toBe("closed");
+    expect(trigger("data").hasAttribute("disabled")).toBe(true);
+  });
+
+  /**
+   * The props the block hands its Accordion, read off the vnode tree. Opening
+   * a question is the browser scenarios' to drive: zag's accordion ignores a
+   * click in jsdom (the library's own Accordion doesn't open there either).
+   */
+  function accordionProps(): Record<string, unknown> {
+    const walk = (vnode: unknown): Record<string, unknown> | undefined => {
+      const node = vnode as {
+        props?: Record<string, unknown>;
+        component?: { subTree: unknown };
+        children?: unknown;
+      };
+      if (!node || typeof node !== "object") return undefined;
+      if (node.props?.class === "block-faq__list") return node.props;
+      if (node.component) return walk(node.component.subTree);
+      if (Array.isArray(node.children)) {
+        for (const child of node.children) {
+          const found = walk(child);
+          if (found) return found;
+        }
+      }
+      return undefined;
+    };
+    return walk(app!._instance!.subTree)!;
+  }
+
+  it("hands its Accordion the items, multiple (true unless said), size and heading level", () => {
+    render(FAQ, { title: "Q", items: ITEMS });
+    const props = accordionProps();
+    expect(props.multiple).toBe(true);
+    expect(props.size).toBe("lg");
+    expect(props["heading-level"]).toBe(3);
+    expect(props.items).toEqual([
+      { value: "free", title: "Is it free?", content: "Yes.", disabled: undefined },
+      {
+        value: "cancel",
+        title: "How do I cancel?",
+        content: "From Settings.",
+        disabled: undefined,
+      },
+      { value: "data", title: "Where is my data?", content: "In the EU.", disabled: true },
+    ]);
+    app!.unmount();
+    host!.remove();
+    render(FAQ, { title: "Q", items: ITEMS, multiple: false });
+    expect(accordionProps().multiple).toBe(false);
+  });
+
+  it("defaultOpen opens those questions", () => {
+    render(FAQ, { title: "Q", items: ITEMS, defaultOpen: ["cancel"] });
+    expect(state("cancel")).toBe("open");
+    expect(state("free")).toBe("closed");
+  });
+
+  it("reports the open ids as openChange and update:open", () => {
+    const changes: string[][] = [];
+    const models: string[][] = [];
+    render(FAQ, {
+      title: "Q",
+      items: ITEMS,
+      onOpenChange: (open: string[]) => changes.push(open),
+      "onUpdate:open": (open: string[]) => models.push(open),
+    });
+    (accordionProps().onValueChange as (value: string[]) => void)(["free", "cancel"]);
+    expect(changes).toEqual([["free", "cancel"]]);
+    expect(models).toEqual(changes);
+  });
+
+  it("hands `open` to the Accordion as its controlled value", () => {
+    render(FAQ, { title: "Q", items: ITEMS, open: ["cancel"] });
+    expect(accordionProps()["model-value"]).toEqual(["cancel"]);
+  });
+
+  // @ui-organized/vue's Accordion hands its `modelValue` to Ark as `value`,
+  // which Ark Vue's Accordion.Root doesn't read (it takes `modelValue`), so a
+  // controlled Accordion renders closed. This flips to passing when the
+  // library's Accordion.vue passes `modelValue`; then drop the `.fails`.
+  it.fails("open, controlled: the named questions show open", () => {
+    render(FAQ, { title: "Q", items: ITEMS, open: ["cancel"] });
+    expect(state("cancel")).toBe("open");
+  });
+
+  it("split: the heading at the start, the actions under it, the footer under the list", () => {
+    const el = render(
+      FAQ,
+      { title: "Q", items: ITEMS, layout: "split" },
+      { actions: slot("actions"), footer: slot("footer") },
+    );
+    expect(el.classList.contains("block-faq--split")).toBe(true);
+    expect(classesOf(find(el, ".block-faq__intro"))).toEqual([
+      "section-header section-header--lg",
+      "block-faq__actions",
+    ]);
+    expect(find(el, ".block-faq__actions > .slot")!.dataset.slot).toBe("actions");
+    // Not beside the title, where SectionHeader would put them.
+    expect(find(el, ".section-header__actions")).toBeNull();
+    expect(classesOf(find(el, ".block-faq__body"))).toEqual([
+      "accordion accordion--default accordion--lg block-faq__list",
+      "block-faq__footer",
+    ]);
+    expect(find(el, ".block-faq__footer > .slot")!.dataset.slot).toBe("footer");
+  });
+
+  it.each([
+    [3, "H3", "H4"],
+    [6, "H6", "H6"],
+  ] as const)("headingLevel %i", (headingLevel, title, question) => {
+    const el = render(FAQ, { title: "Q", items: ITEMS, headingLevel });
+    expect(labelOf(el)!.parentElement!.tagName).toBe(title);
+    expect(find(el, ".accordion__header")!.tagName).toBe(question);
+  });
+
+  it("accordionVariant, eyebrow and description", () => {
+    const el = render(FAQ, {
+      title: "Q",
+      eyebrow: "Support",
+      description: "D",
+      items: ITEMS,
+      accordionVariant: "separated",
+    });
+    expect(find(el, ".accordion")!.classList.contains("accordion--separated")).toBe(true);
+    expect(find(el, ".section-header__eyebrow")!.textContent).toBe("Support");
+    expect(find(el, ".section-header__description")!.textContent).toBe("D");
+  });
+
+  it("drops its aria-labelledby when the caller names it", () => {
+    const el = render(FAQ, { title: "Q", items: ITEMS, "aria-label": "Billing" });
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    expect(el.getAttribute("aria-label")).toBe("Billing");
+  });
+});
+
+describe("LogoCloud", () => {
+  const LOGOS: LogoCloudItem[] = ["Ottermill", "Quillworks", "Brightfern"].map((name) => ({
+    name,
+    logo: `${name}.svg`,
+  }));
+  const logoSlot = ({ item, index }: { item: LogoCloudItem; index: number }) =>
+    h("img", { alt: "", src: item.logo as string, "data-index": index });
+
+  it("defaults: a centred grid, a column a logo, each a picture named by its name", () => {
+    const el = render(LogoCloud, { title: "Trusted by", logos: LOGOS }, { "item-logo": logoSlot });
+    expect(el.className).toBe(
+      "block-section block-section--default block-section--padding-md " +
+        "block-logo-cloud block-logo-cloud--grid block-logo-cloud--align-center",
+    );
+    const layout = find(el, ".block-logo-cloud__layout")!;
+    expect(classesOf(layout)).toEqual([
+      "block-logo-cloud__title text-emphasis-body-large",
+      "block-logo-cloud__list block-logo-cloud__list--cols-3",
+    ]);
+    const title = labelOf(el)!;
+    expect(title.tagName).toBe("H2");
+    expect(title.className).toBe("block-logo-cloud__title text-emphasis-body-large");
+    expect(title.textContent).toBe("Trusted by");
+    const marks = [...el.querySelectorAll("li.block-logo-cloud__item > span")];
+    expect(marks.map((m) => m.outerHTML)).toEqual(
+      LOGOS.map(
+        (logo, index) =>
+          `<span class="block-logo-cloud__logo" role="img" aria-label="${logo.name}">` +
+          `<img alt="" src="${logo.logo}" data-index="${index}"></span>`,
+      ),
+    );
+  });
+
+  it.each([
+    [2, 2],
+    [6, 6],
+    [7, 4],
+    [8, 4],
+  ])("%i logos default to %i columns", (count, columns) => {
+    const logos = Array.from({ length: count }, (_, i) => ({ name: `L${i}` }));
+    const el = render(LogoCloud, { logos });
+    expect(find(el, "ul")!.className).toBe(
+      `block-logo-cloud__list block-logo-cloud__list--cols-${columns}`,
+    );
+  });
+
+  it("columns, align, headingLevel", () => {
+    const el = render(LogoCloud, {
+      title: "T",
+      logos: LOGOS,
+      columns: 5,
+      align: "start",
+      headingLevel: 3,
+    });
+    expect(el.classList.contains("block-logo-cloud--align-start")).toBe(true);
+    expect(find(el, "ul")!.classList.contains("block-logo-cloud__list--cols-5")).toBe(true);
+    expect(labelOf(el)!.tagName).toBe("H3");
+  });
+
+  it("without a title: no heading and no name", () => {
+    const el = render(LogoCloud, { logos: LOGOS });
+    expect(find(el, ".block-logo-cloud__title")).toBeNull();
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+  });
+
+  it("a logo with an href is a link-neutral Button around its picture", () => {
+    const el = render(
+      LogoCloud,
+      { logos: [{ ...LOGOS[0]!, href: "#ottermill" }, LOGOS[1]!] },
+      { "item-logo": logoSlot },
+    );
+    const [linked, plain] = [...el.querySelectorAll("li")];
+    const a = find(linked!, ":scope > a")!;
+    expect(a.className).toBe("text-default-body-large btn btn--link-neutral btn--md");
+    expect(a.getAttribute("href")).toBe("#ottermill");
+    expect(a.getAttribute("data-block-link")).toBe("");
+    expect(classesOf(a)).toEqual(["block-logo-cloud__logo"]);
+    expect(find(a, '[role="img"]')!.getAttribute("aria-label")).toBe("Ottermill");
+    expect(find(plain!, ":scope > a")).toBeNull();
+  });
+
+  it("a logo with a `to` links through linkAs; without linkAs it stays a picture", () => {
+    const onClick = vi.fn();
+    const logos = [{ name: "A", to: "/a", onClick }];
+    const el = render(LogoCloud, { logos, linkAs: RouterLink });
+    const a = find(el, "li > a")!;
+    expect(a.getAttribute("href")).toBe("/app/a");
+    a.click();
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(navigated.splice(0)).toEqual(["/a"]);
+    app!.unmount();
+    host!.remove();
+    expect(find(render(LogoCloud, { logos }), "li > a")).toBeNull();
+  });
+
+  it("marquee: every logo, its slot in every copy, never a link, and a pause button", async () => {
+    const seen: number[] = [];
+    const el = render(
+      LogoCloud,
+      { variant: "marquee", logos: LOGOS.map((logo) => ({ ...logo, href: "#x" })) },
+      {
+        "item-logo": (scope: { item: LogoCloudItem; index: number }) => {
+          seen.push(scope.index);
+          return logoSlot(scope);
+        },
+      },
+    );
+    expect(el.classList.contains("block-logo-cloud--marquee")).toBe(true);
+    expect(find(el, "ul")).toBeNull();
+    expect(find(el, "a")).toBeNull();
+    const marquee = find(el, ".block-logo-cloud__layout > .marquee")!;
+    expect(marquee.classList.contains("block-logo-cloud__marquee")).toBe(true);
+    expect(marquee.style.getPropertyValue("--marquee-spacing")).toBe(
+      "calc(var(--spacing-space-06) * 4)",
+    );
+    const copies = [...el.querySelectorAll(".marquee__content")];
+    expect(copies.length).toBeGreaterThanOrEqual(2);
+    for (const copy of copies) {
+      expect(
+        [...copy.querySelectorAll('.block-logo-cloud__logo[role="img"]')].map((m) =>
+          m.getAttribute("aria-label"),
+        ),
+      ).toEqual(["Ottermill", "Quillworks", "Brightfern"]);
+      expect(copy.querySelectorAll(".block-logo-cloud__logo > img")).toHaveLength(3);
+    }
+    expect(seen.length).toBe(3 * copies.length);
+    // Marquee's own labels: LogoCloud passes none.
+    const control = find(el, ".marquee__control")!;
+    expect(control.getAttribute("aria-label")).toBe("Pause marquee");
+    control.click();
+    await settle();
+    expect(control.getAttribute("aria-label")).toBe("Play marquee");
+    expect(marquee.hasAttribute("data-paused")).toBe(true);
+  });
+
+  it("drops its aria-labelledby when the caller names it", () => {
+    const el = render(LogoCloud, { title: "T", logos: LOGOS, "aria-label": "Customers" });
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    expect(el.getAttribute("aria-label")).toBe("Customers");
+  });
+});
+
+describe("Testimonials", () => {
+  const QUOTES: TestimonialItem[] = [
+    { quote: "Shipped early.", author: { name: "Rowan Hale", description: "Design" }, rating: 5 },
+    { quote: "Quieter handoffs.", author: { name: "Iris Okafor" }, rating: 3.6 },
+    { id: "sam", quote: "An afternoon.", author: { name: "Sam Whitby", avatar: "/s.png" } },
+    { quote: "Answers first.", author: { name: "Noor Haddad" }, logo: "quill.svg" },
+  ];
+  const logoSlot = ({ item }: { item: TestimonialItem }) =>
+    h("img", { alt: "", src: item.logo as string });
+  const figures = (root: ParentNode = document) => [
+    ...root.querySelectorAll<HTMLElement>("figure.block-testimonial"),
+  ];
+
+  it("defaults: a centred grid of cards, a figure each, with stars and the rating in words", () => {
+    const el = render(Testimonials, { title: "Loved", items: QUOTES });
+    expect(el.className).toBe(
+      "block-section block-section--default block-section--padding-md " +
+        "block-testimonials block-testimonials--grid block-testimonials--align-center",
+    );
+    expect(classesOf(find(el, ".block-testimonials__layout"))).toEqual([
+      "section-header section-header--lg section-header--center",
+      "block-grid block-grid--cols-2 block-grid--gap-md block-testimonials__list",
+    ]);
+    expect(labelOf(el)!.parentElement!.tagName).toBe("H2");
+    const items = [...el.querySelectorAll("li.block-testimonials__item")];
+    expect(items.map((li) => classesOf(li))).toEqual(
+      Array(4).fill(["card card--default card--padding-none block-testimonials__card"]),
+    );
+    const [first, second, third] = figures();
+    expect(first!.className).toBe("block-testimonial");
+    expect(classesOf(first)).toEqual([
+      "block-testimonial__rating",
+      "block-testimonial__quote text-default-body-large",
+      "block-testimonial__author",
+    ]);
+    expect(find(first!, "blockquote")!.innerHTML).toBe("<p>Shipped early.</p>");
+    const stars = [...first!.querySelectorAll(".block-testimonial__star")];
+    expect(stars).toHaveLength(5);
+    expect(find(first!, ".block-testimonial__stars")!.getAttribute("aria-hidden")).toBe("true");
+    expect(find(first!, ".block-testimonial__star svg")!.getAttribute("data-size")).toBe("20");
+    expect(find(first!, ".block-testimonial__sr")!.textContent).toBe("Rated 5 out of 5");
+    // Rounded to a whole star, in the stars and the words alike.
+    expect(second!.querySelectorAll(".block-testimonial__star--filled")).toHaveLength(4);
+    expect(find(second!, ".block-testimonial__sr")!.textContent).toBe("Rated 4 out of 5");
+    // No rating, no rating row.
+    expect(find(third!, ".block-testimonial__rating")).toBeNull();
+    const avatar = find(first!, "figcaption > .avatar-label")!;
+    expect(avatar.classList.contains("avatar-label--md")).toBe(true);
+    expect(avatar.textContent).toContain("Rowan Hale");
+    expect(avatar.textContent).toContain("Design");
+  });
+
+  it("columns default from the count, and columns beats it", () => {
+    const three = QUOTES.slice(0, 3);
+    expect(find(render(Testimonials, { items: three }), "ul")!.className).toContain("cols-3");
+    app!.unmount();
+    host!.remove();
+    expect(find(render(Testimonials, { items: three, columns: 2 }), "ul")!.className).toContain(
+      "cols-2",
+    );
+  });
+
+  it("ratingMax and ratingLabel", () => {
+    render(Testimonials, {
+      items: [{ ...QUOTES[0]!, rating: 7.6 }],
+      ratingMax: 10,
+      ratingLabel: (rating: number, max: number) => `${rating} of ${max} stars`,
+    });
+    expect(document.querySelectorAll(".block-testimonial__star")).toHaveLength(10);
+    expect(document.querySelectorAll(".block-testimonial__star--filled")).toHaveLength(8);
+    expect(document.querySelector(".block-testimonial__sr")!.textContent).toBe("8 of 10 stars");
+  });
+
+  it("runs #item-logo for the items with a logo, above the quote", () => {
+    const seen: number[] = [];
+    render(
+      Testimonials,
+      { items: QUOTES },
+      {
+        "item-logo": (scope: { item: TestimonialItem; index: number }) => {
+          seen.push(scope.index);
+          return logoSlot(scope);
+        },
+      },
+    );
+    expect(seen).toEqual([3]);
+    const fourth = figures()[3]!;
+    expect(classesOf(fourth)[0]).toBe("block-testimonial__logo");
+    expect(find(fourth, ".block-testimonial__logo > img")!.getAttribute("src")).toBe("quill.svg");
+    expect(find(figures()[0]!, ".block-testimonial__logo")).toBeNull();
+  });
+
+  it("draws no logo wrapper without #item-logo", () => {
+    render(Testimonials, { items: QUOTES });
+    expect(document.querySelector(".block-testimonial__logo")).toBeNull();
+  });
+
+  it("featured: each quote large, with no card, an lg avatar and larger stars", () => {
+    const el = render(
+      Testimonials,
+      { variant: "featured", items: QUOTES.slice(0, 2), align: "start" },
+      { "item-logo": logoSlot },
+    );
+    expect(el.classList.contains("block-testimonials--featured")).toBe(true);
+    expect(el.classList.contains("block-testimonials--align-start")).toBe(true);
+    const featured = find(el, ".block-testimonials__layout > .block-testimonials__featured")!;
+    expect(find(featured, ".card")).toBeNull();
+    for (const figure of figures(featured)) {
+      expect(figure.className).toBe("block-testimonial block-testimonial--featured");
+      expect(find(figure, "blockquote")!.className).toBe(
+        "block-testimonial__quote text-default-heading-medium",
+      );
+      expect(find(figure, ".avatar-label")!.classList.contains("avatar-label--lg")).toBe(true);
+      expect(find(figure, ".block-testimonial__star svg")!.getAttribute("data-size")).toBe("24");
+    }
+  });
+
+  it("carousel: a featured quote a slide by default, named Testimonials", () => {
+    const el = render(Testimonials, { variant: "carousel", items: QUOTES.slice(0, 3) });
+    const carousel = find(el, ".block-testimonials__layout > .carousel")!;
+    expect(carousel.classList.contains("block-testimonials__carousel")).toBe(true);
+    expect(carousel.getAttribute("aria-label")).toBe("Testimonials");
+    const slides = [...el.querySelectorAll(".carousel__item")];
+    expect(slides).toHaveLength(3);
+    for (const slide of slides) {
+      expect(classesOf(slide)).toEqual(["block-testimonials__slide block-testimonials__slide--1"]);
+      expect(figures(slide).map((f) => f.className)).toEqual([
+        "block-testimonial block-testimonial--featured",
+      ]);
+    }
+    expect(el.querySelectorAll('[data-part="indicator"]')).toHaveLength(3);
+    expect(find(el, '[data-part="next-trigger"]')).not.toBeNull();
+  });
+
+  it("carousel: perSlide cards a slide, a slide's id its items' keys joined", () => {
+    const el = render(
+      Testimonials,
+      { variant: "carousel", perSlide: 2, label: "Reviews", items: QUOTES.slice(0, 3) },
+      { footer: slot("footer") },
+    );
+    expect(find(el, ".carousel")!.getAttribute("aria-label")).toBe("Reviews");
+    const slides = [...el.querySelectorAll<HTMLElement>(".carousel__item")];
+    expect(slides).toHaveLength(2);
+    expect(classesOf(slides[0])).toEqual([
+      "block-testimonials__slide block-testimonials__slide--2",
+    ]);
+    expect(classesOf(find(slides[0]!, ".block-testimonials__slide"))).toEqual([
+      "card card--default card--padding-none block-testimonials__card",
+      "card card--default card--padding-none block-testimonials__card",
+    ]);
+    expect(figures(slides[1]!)).toHaveLength(1);
+    expect(figures(slides[0]!)[0]!.className).toBe("block-testimonial");
+    expect(find(el, ".block-testimonials__footer > .slot")!.dataset.slot).toBe("footer");
+  });
+
+  it("marquee: cards in every copy, its own speed and labels, paused from its button", async () => {
+    const el = render(
+      Testimonials,
+      { variant: "marquee", items: QUOTES },
+      { "item-logo": logoSlot },
+    );
+    const marquee = find(el, ".block-testimonials__layout > .marquee")!;
+    expect(marquee.classList.contains("block-testimonials__marquee")).toBe(true);
+    expect(marquee.style.getPropertyValue("--marquee-spacing")).toBe("var(--spacing-space-06)");
+    const copies = [...el.querySelectorAll(".marquee__content")];
+    expect(copies.length).toBeGreaterThanOrEqual(2);
+    for (const copy of copies) {
+      expect(copy.querySelectorAll(".block-testimonials__card > figure")).toHaveLength(4);
+      expect(copy.querySelectorAll(".block-testimonial__logo > img")).toHaveLength(1);
+    }
+    const control = find(el, ".marquee__control")!;
+    expect(control.getAttribute("aria-label")).toBe("Pause testimonials");
+    control.click();
+    await settle();
+    expect(control.getAttribute("aria-label")).toBe("Play testimonials");
+    expect(marquee.hasAttribute("data-paused")).toBe(true);
+  });
+
+  it("marquee: pauseLabel, playLabel and speed", async () => {
+    // The speed reaches the machine, which turns it into the animation's duration.
+    const duration = (speed?: number) => {
+      const el = render(Testimonials, {
+        variant: "marquee",
+        items: QUOTES,
+        pauseLabel: "Pause reviews",
+        playLabel: "Play reviews",
+        ...(speed ? { speed } : {}),
+      });
+      const value = find(el, ".marquee")!.style.getPropertyValue("--marquee-duration");
+      return { el, value };
+    };
+    const { el, value: atDefault } = duration();
+    const control = find(el, ".marquee__control")!;
+    expect(control.getAttribute("aria-label")).toBe("Pause reviews");
+    control.click();
+    await settle();
+    expect(control.getAttribute("aria-label")).toBe("Play reviews");
+    app!.unmount();
+    host!.remove();
+    expect(duration(30).value).toBe(atDefault);
+  });
+
+  it("headingLevel, slots and the caller's name", () => {
+    const el = render(
+      Testimonials,
+      { title: "Loved", items: QUOTES, headingLevel: 3, "aria-labelledby": "elsewhere" },
+      { actions: slot("actions"), footer: slot("footer") },
+    );
+    expect(find(el, "h3 > span")!.textContent).toBe("Loved");
+    expect(el.getAttribute("aria-labelledby")).toBe("elsewhere");
+    expect(find(el, ".section-header__actions > .slot")!.dataset.slot).toBe("actions");
+    expect(classesOf(find(el, ".block-testimonials__layout")).at(-1)).toBe(
+      "block-testimonials__footer",
+    );
+  });
+
+  it("without a title: no heading and no name", () => {
+    const el = render(Testimonials, { items: QUOTES }, { actions: slot("actions") });
+    expect(find(el, ".section-header")).toBeNull();
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+  });
+});
+
+describe("ComparisonTable", () => {
+  const PLANS: ComparisonPlan[] = [
+    { id: "starter", name: "Starter", description: "Free", action: { label: "Start", href: "#s" } },
+    {
+      id: "team",
+      name: "Team",
+      badge: "Most popular",
+      highlighted: true,
+      action: { label: "Try", href: "#t" },
+    },
+    { id: "studio", name: "Studio" },
+  ];
+  const GROUPS: ComparisonGroup[] = [
+    {
+      id: "basics",
+      features: [
+        { id: "projects", label: "Projects", values: { starter: "3", team: "Unlimited" } },
+      ],
+    },
+    {
+      id: "security",
+      title: "Security",
+      features: [
+        {
+          id: "sso",
+          label: "SSO",
+          description: "Single sign-on",
+          values: { starter: false, team: true },
+        },
+      ],
+    },
+  ];
+  const rows = (el: Element, selector: string) => [...el.querySelectorAll<HTMLElement>(selector)];
+
+  it("defaults: a scrolling group named by the caption, which is the title", () => {
+    const el = render(ComparisonTable, { title: "Compare", plans: PLANS, groups: GROUPS });
+    expect(el.className).toBe(
+      "block-section block-section--default block-section--padding-md " +
+        "block-comparison block-comparison--align-center",
+    );
+    expect(labelOf(el)!.parentElement!.tagName).toBe("H2");
+    const scroller = find(el, ".block-comparison__layout > .block-comparison__scroller")!;
+    expect(scroller.getAttribute("role")).toBe("group");
+    expect(scroller.getAttribute("tabindex")).toBe("0");
+    expect(scroller.hasAttribute("aria-label")).toBe(false);
+    const caption = document.getElementById(scroller.getAttribute("aria-labelledby")!)!;
+    expect(caption.tagName).toBe("CAPTION");
+    expect(caption.className).toBe("block-comparison__caption");
+    expect(caption.textContent!.trim()).toBe("Compare");
+    const table = find(scroller, "table")!;
+    expect(table.className).toBe("block-comparison__table");
+    expect(table.style.getPropertyValue("--block-comparison-plans")).toBe("3");
+  });
+
+  it("the head: a corner over every header row, the names, descriptions and actions", () => {
+    const el = render(ComparisonTable, { title: "Compare", plans: PLANS, groups: GROUPS });
+    const head = find(el, "thead")!;
+    expect(classesOf(head)).toEqual([
+      "block-comparison__names",
+      "block-comparison__descriptions",
+      "block-comparison__actions",
+    ]);
+    expect(find(head, ".block-comparison__corner")!.getAttribute("rowspan")).toBe("3");
+    const names = rows(head, "th");
+    expect(names.map((th) => th.getAttribute("scope"))).toEqual(["col", "col", "col"]);
+    expect(names.map((th) => th.className)).toEqual([
+      "block-comparison__plan",
+      "block-comparison__plan block-comparison__plan--highlighted",
+      "block-comparison__plan",
+    ]);
+    expect(find(names[1]!, ".tag")!.textContent).toBe("Most popular");
+    expect(
+      rows(head, ".block-comparison__plan-description").map((td) => td.textContent!.trim()),
+    ).toEqual(["Free", "", ""]);
+    const actions = rows(head, ".block-comparison__action");
+    expect(actions).toHaveLength(3);
+    // A plan without an action still gets its cell, empty.
+    expect(actions[2]!.children).toHaveLength(0);
+    expect(find(actions[0]!, ".block-comparison__action-inner > a")!.className).toBe(
+      "text-default-body-large btn btn--secondary btn--md",
+    );
+    expect(find(actions[1]!, "a")!.classList.contains("btn--primary")).toBe(true);
+    expect(actions[1]!.className).toBe(
+      "block-comparison__action block-comparison__action--highlighted",
+    );
+  });
+
+  it("names alone: one header row", () => {
+    const plans = PLANS.map(({ id, name }) => ({ id, name }));
+    const el = render(ComparisonTable, { plans, groups: GROUPS });
+    expect(classesOf(find(el, "thead"))).toEqual(["block-comparison__names"]);
+    expect(find(el, ".block-comparison__corner")!.getAttribute("rowspan")).toBe("1");
+  });
+
+  it("the groups: a titled group's row, then a row a feature, its values in words", () => {
+    const el = render(ComparisonTable, { title: "Compare", plans: PLANS, groups: GROUPS });
+    const [basics, security] = rows(el, "tbody.block-comparison__group");
+    expect(classesOf(basics)).toEqual(["block-comparison__row"]);
+    expect(classesOf(security)).toEqual(["block-comparison__group-row", "block-comparison__row"]);
+    const groupRow = find(security!, ".block-comparison__group-row")!;
+    const title = find(groupRow, "th")!;
+    expect(title.getAttribute("scope")).toBe("rowgroup");
+    expect(title.innerHTML).toBe('<span class="text-strong-body-medium">Security</span>');
+    expect(rows(groupRow, "td").map((td) => [td.className, td.innerHTML])).toEqual([
+      ["block-comparison__group-cell", ""],
+      ["block-comparison__group-cell block-comparison__group-cell--highlighted", ""],
+      ["block-comparison__group-cell", ""],
+    ]);
+    const projects = find(basics!, "tr")!;
+    expect(find(projects, "th")!.getAttribute("scope")).toBe("row");
+    expect(rows(projects, "td").map((td) => td.textContent)).toEqual([
+      "3",
+      "Unlimited",
+      "Not included",
+    ]);
+    expect(find(projects, "td > span")!.className).toBe("text-default-body-medium");
+    const sso = find(security!, ".block-comparison__row")!;
+    expect(classesOf(find(sso, "th"))).toEqual([
+      "block-comparison__feature-label text-default-body-medium",
+      "block-comparison__feature-description text-default-body-small",
+    ]);
+    const [no, yes, missing] = rows(sso, "td");
+    expect(classesOf(yes)).toEqual([
+      "block-comparison__mark block-comparison__mark--included",
+      "block-comparison__sr",
+    ]);
+    expect(yes!.className).toBe("block-comparison__value block-comparison__value--highlighted");
+    expect(find(yes!, ".block-comparison__mark")!.getAttribute("aria-hidden")).toBe("true");
+    expect(find(yes!, ".block-comparison__sr")!.textContent).toBe("Included");
+    expect(find(no!, ".block-comparison__mark--excluded")).not.toBeNull();
+    expect(find(no!, ".block-comparison__sr")!.textContent).toBe("Not included");
+    expect(find(missing!, ".block-comparison__sr")!.textContent).toBe("Not included");
+  });
+
+  it("includedLabel and excludedLabel", () => {
+    const el = render(ComparisonTable, {
+      plans: PLANS,
+      groups: GROUPS,
+      includedLabel: "Yes",
+      excludedLabel: "No",
+    });
+    expect(rows(el, ".block-comparison__sr").map((s) => s.textContent)).toEqual([
+      "No",
+      "No",
+      "Yes",
+      "No",
+    ]);
+  });
+
+  it("a caption names the table in place of the title", () => {
+    const el = render(ComparisonTable, {
+      title: "Compare",
+      caption: "Features by plan",
+      plans: PLANS,
+      groups: GROUPS,
+    });
+    expect(find(el, "caption")!.textContent!.trim()).toBe("Features by plan");
+    expect(labelOf(el)!.textContent).toBe("Compare");
+  });
+
+  it("neither: no caption, and the group is named by label", () => {
+    const el = render(ComparisonTable, { plans: PLANS, groups: GROUPS });
+    expect(find(el, "caption")).toBeNull();
+    const scroller = find(el, ".block-comparison__scroller")!;
+    expect(scroller.getAttribute("aria-label")).toBe("Plan comparison");
+    expect(scroller.hasAttribute("aria-labelledby")).toBe(false);
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    app!.unmount();
+    host!.remove();
+    const labelled = render(ComparisonTable, { plans: PLANS, groups: GROUPS, label: "Plans" });
+    expect(find(labelled, ".block-comparison__scroller")!.getAttribute("aria-label")).toBe("Plans");
+  });
+
+  it("an action's intent, and linkAs for an action with a `to`", () => {
+    const el = render(ComparisonTable, {
+      linkAs: RouterLink,
+      plans: [{ id: "a", name: "A", action: { label: "Go", to: "/a", intent: "tertiary" } }],
+      groups: GROUPS,
+    });
+    const link = find(el, ".block-comparison__action-inner > a")!;
+    expect(link.getAttribute("href")).toBe("/app/a");
+    expect(link.classList.contains("btn--tertiary")).toBe(true);
+    expect(link.getAttribute("data-block-link")).toBe("");
+  });
+
+  it("align, headingLevel and slots", () => {
+    const el = render(
+      ComparisonTable,
+      { title: "Compare", plans: PLANS, groups: GROUPS, align: "start", headingLevel: 3 },
+      { actions: slot("actions"), footer: slot("footer") },
+    );
+    expect(el.classList.contains("block-comparison--align-start")).toBe(true);
+    expect(find(el, "h3 > span")!.textContent).toBe("Compare");
+    expect(find(el, ".section-header__actions > .slot")!.dataset.slot).toBe("actions");
+    expect(classesOf(find(el, ".block-comparison__layout")).at(-1)).toBe(
+      "block-comparison__footer",
+    );
+  });
+});
+
+describe("HeaderNav", () => {
+  const ITEMS: HeaderNavItem[] = [
+    {
+      label: "Product",
+      columns: 2,
+      links: [
+        { label: "Reports", href: "#reports", icon: StubIcon, description: "Charts." },
+        { label: "Exports", href: "#exports" },
+      ],
+    },
+    { id: "res", label: "Resources", links: [{ label: "Guides", href: "#guides" }] },
+    { label: "Pricing", href: "#pricing", current: true },
+    { label: "About", href: "#about" },
+  ];
+  const actions = () => h("a", { href: "#sign-in", class: "slot", "data-slot": "actions" }, "In");
+  const sheet = () =>
+    document.querySelector<HTMLElement>('[data-scope="dialog"][data-part="content"]');
+  const isOpen = () => sheet()?.getAttribute("data-state") === "open";
+  const toggle = () => document.querySelector<HTMLElement>(".block-header-nav__toggle > button")!;
+
+  it("defaults: a <header> bar with the brand, the menu, the actions and a closed sheet", () => {
+    const el = render(
+      HeaderNav,
+      { items: ITEMS },
+      { brand: slot("brand"), actions: slot("actions") },
+    );
+    expect(el.tagName).toBe("HEADER");
+    expect(el.className).toBe(
+      "block-section block-section--default block-section--padding-none " +
+        "block-header-nav block-header-nav--collapse-md",
+    );
+    const bar = find(el, ".block-section__inner > .block-header-nav__bar")!;
+    expect(classesOf(bar)).toEqual([
+      "block-header-nav__brand",
+      "block-header-nav__menu",
+      "block-header-nav__actions block-header-nav__actions--fold",
+      "block-header-nav__toggle",
+    ]);
+    expect(find(bar, ".block-header-nav__brand > .slot")!.dataset.slot).toBe("brand");
+    const nav = find(bar, ".block-header-nav__menu > nav")!;
+    expect(nav.getAttribute("aria-label")).toBe("Main");
+    const button = toggle();
+    expect(button.className).toBe("btn btn--ghost btn--md btn--icon-only");
+    expect(button.getAttribute("aria-label")).toBe("Open navigation");
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(isOpen()).toBe(false);
+  });
+
+  it("the bar: each item a NavigationMenuItem valued by its place", () => {
+    const el = render(HeaderNav, { items: ITEMS });
+    const items = [
+      ...el.querySelectorAll<HTMLElement>('[data-scope="navigation-menu"][data-part="item"]'),
+    ];
+    expect(items.map((i) => i.dataset.value)).toEqual(["item-0", "item-1", "item-2", "item-3"]);
+    expect(find(items[0]!, '[data-part="trigger"]')!.textContent).toBe("Product");
+    const panel = find(items[0]!, '[data-part="content"]')!;
+    expect(panel.classList.contains("navigation-menu__content--columns-2")).toBe(true);
+    const reports = find(panel, "a")!;
+    expect(reports.getAttribute("href")).toBe("#reports");
+    expect(reports.getAttribute("data-block-link")).toBe("");
+    expect(find(reports, ".navigation-menu__link-icon")).not.toBeNull();
+    expect(find(reports, ".navigation-menu__link-description")!.textContent).toBe("Charts.");
+    // A bar link: the item holds the link alone.
+    expect(items[2]!.children).toHaveLength(1);
+    const pricing = items[2]!.firstElementChild as HTMLElement;
+    expect(pricing.tagName).toBe("A");
+    expect(pricing.getAttribute("href")).toBe("#pricing");
+    expect(pricing.getAttribute("aria-current")).toBe("page");
+    expect(pricing.getAttribute("data-block-link")).toBe("");
+    expect(items[3]!.firstElementChild!.hasAttribute("aria-current")).toBe(false);
+  });
+
+  it("no items: no nav, no toggle, no sheet, and actions that never fold", () => {
+    const el = render(HeaderNav, {}, { brand: slot("brand"), actions: slot("actions") });
+    expect(classesOf(find(el, ".block-header-nav__bar"))).toEqual([
+      "block-header-nav__brand",
+      "block-header-nav__actions",
+    ]);
+    expect(sheet()).toBeNull();
+  });
+
+  it("sticky, collapseBelow, as, tone and width", () => {
+    const el = render(HeaderNav, {
+      items: ITEMS,
+      sticky: true,
+      collapseBelow: "lg",
+      as: "div",
+      tone: "inverse",
+      width: "sm",
+    });
+    expect(el.tagName).toBe("DIV");
+    expect(el.classList.contains("block-header-nav--collapse-lg")).toBe(true);
+    expect(el.classList.contains("block-header-nav--sticky")).toBe(true);
+    expect(el.dataset.tone).toBe("inverse");
+    expect(find(el, ".block-container--sm")).not.toBeNull();
+  });
+
+  it("the menu button opens a sheet of the same links, the groups an accordion", async () => {
+    const changes: boolean[] = [];
+    const models: boolean[] = [];
+    render(
+      HeaderNav,
+      {
+        items: ITEMS,
+        onOpenChange: (open: boolean) => changes.push(open),
+        "onUpdate:open": (open: boolean) => models.push(open),
+      },
+      { actions },
+    );
+    toggle().click();
+    await settle();
+    expect(isOpen()).toBe(true);
+    expect(changes).toEqual([true]);
+    expect(models).toEqual([true]);
+    const content = sheet()!;
+    expect(content.className).toBe(
+      "sheet__popup sheet__popup--end sheet__popup--sm block-header-nav__sheet",
+    );
+    expect(classesOf(content)).toEqual([
+      "dialog__close",
+      "dialog__title text-strong-heading-small",
+      "block-header-nav__sheet-nav",
+      "dialog__footer sheet__footer block-header-nav__sheet-actions",
+    ]);
+    expect(find(content, ".dialog__title")!.textContent).toBe("Menu");
+    const nav = find(content, "nav")!;
+    expect(nav.getAttribute("aria-label")).toBe("Main");
+    expect(classesOf(nav)).toEqual([
+      "accordion accordion--default accordion--md",
+      "block-header-nav__sheet-links",
+    ]);
+    const groups = [...nav.querySelectorAll<HTMLElement>('[data-part="item"]')];
+    expect(groups.map((g) => g.id.split(":").at(-1))).toEqual(["Product", "res"]);
+    const links = [...nav.querySelectorAll<HTMLElement>(".block-header-nav__sheet-links > li > a")];
+    expect(links.map((a) => a.textContent)).toEqual([
+      "Reports",
+      "Exports",
+      "Guides",
+      "Pricing",
+      "About",
+    ]);
+    expect(links.at(-2)!.className).toBe(
+      "text-default-body-large btn btn--ghost btn--lg block-header-nav__sheet-link",
+    );
+    expect(links.at(-2)!.getAttribute("aria-current")).toBe("page");
+    // The actions slot, drawn in the bar and again at the sheet's foot.
+    expect(document.querySelectorAll('[data-slot="actions"]')).toHaveLength(2);
+    expect(find(content, ".sheet__footer > [data-slot='actions']")).not.toBeNull();
+  });
+
+  it("a link in the sheet closes it; an accordion trigger leaves it open", async () => {
+    const changes: boolean[] = [];
+    render(
+      HeaderNav,
+      { items: ITEMS, onOpenChange: (open: boolean) => changes.push(open) },
+      { actions },
+    );
+    toggle().click();
+    await settle();
+    const content = sheet()!;
+    find(content, '[data-part="item-trigger"]')!.click();
+    await settle();
+    expect(isOpen()).toBe(true);
+    const about = [...content.querySelectorAll<HTMLElement>(".block-header-nav__sheet-link")].at(
+      -1,
+    )!;
+    about.addEventListener("click", (event) => event.preventDefault());
+    about.click();
+    await settle();
+    expect(isOpen()).toBe(false);
+    expect(changes).toEqual([true, false]);
+    // An action that is a link closes it too.
+    toggle().click();
+    await settle();
+    const signIn = find(sheet()!, ".sheet__footer a")!;
+    signIn.addEventListener("click", (event) => event.preventDefault());
+    signIn.click();
+    await settle();
+    expect(isOpen()).toBe(false);
+  });
+
+  it("defaultOpen, navLabel, menuLabel and sheetTitle", () => {
+    render(HeaderNav, {
+      items: ITEMS,
+      defaultOpen: true,
+      navLabel: "Site",
+      menuLabel: "Open the menu",
+      sheetTitle: "Site menu",
+    });
+    expect(isOpen()).toBe(true);
+    expect(toggle().getAttribute("aria-label")).toBe("Open the menu");
+    expect(find(sheet()!, ".dialog__title")!.textContent).toBe("Site menu");
+    expect([...document.querySelectorAll("nav")].map((n) => n.getAttribute("aria-label"))).toEqual([
+      "Site",
+      "Site",
+    ]);
+  });
+
+  it("a controlled sheet follows `open`, and v-model:open", async () => {
+    const open = ref(true);
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    app = createApp({
+      render: () =>
+        h(HeaderNav, {
+          items: ITEMS,
+          open: open.value,
+          "onUpdate:open": (next: boolean) => (open.value = next),
+        }),
+    });
+    app.mount(host);
+    await settle();
+    expect(isOpen()).toBe(true);
+    open.value = false;
+    await settle();
+    expect(isOpen()).toBe(false);
+    toggle().click();
+    await settle();
+    expect(open.value).toBe(true);
+    expect(isOpen()).toBe(true);
+  });
+
+  it("closes an open sheet once the menu button is no longer laid out", async () => {
+    const observers: { callback: ResizeObserverCallback; target?: Element }[] = [];
+    const Original = globalThis.ResizeObserver;
+    globalThis.ResizeObserver = class {
+      entry: { callback: ResizeObserverCallback; target?: Element };
+      constructor(callback: ResizeObserverCallback) {
+        this.entry = { callback };
+        observers.push(this.entry);
+      }
+      observe(target: Element) {
+        this.entry.target = target;
+      }
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver;
+    try {
+      const el = render(HeaderNav, { items: ITEMS, defaultOpen: true });
+      await settle();
+      const watching = observers.find((o) => o.target === el)!;
+      expect(watching).toBeDefined();
+      // Laid out: the sheet stays.
+      const rects = vi
+        .spyOn(Element.prototype, "getClientRects")
+        .mockReturnValue([{}] as unknown as DOMRectList);
+      watching.callback([], {} as ResizeObserver);
+      await settle();
+      expect(isOpen()).toBe(true);
+      // Folded away (display: none has no boxes): it closes.
+      rects.mockReturnValue([] as unknown as DOMRectList);
+      watching.callback([], {} as ResizeObserver);
+      await settle();
+      expect(isOpen()).toBe(false);
+    } finally {
+      globalThis.ResizeObserver = Original;
+    }
+  });
+
+  it("renders links with a `to` through linkAs, in the bar and the sheet", async () => {
+    const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    render(HeaderNav, {
+      linkAs: RouterLink,
+      defaultOpen: true,
+      items: [
+        { label: "Docs", to: "/docs", onClick },
+        { label: "Status", href: "https://status.example.com" },
+      ],
+    });
+    await settle();
+    const bar = document.querySelector<HTMLElement>(".block-header-nav__menu a")!;
+    expect(bar.getAttribute("href")).toBe("/app/docs");
+    expect(bar.classList.contains("router-link")).toBe(true);
+    expect(bar.getAttribute("data-block-link")).toBe("");
+    bar.click();
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(navigated.splice(0)).toEqual(["/docs"]);
+    const [docs, status] = [
+      ...sheet()!.querySelectorAll<HTMLElement>(".block-header-nav__sheet-link"),
+    ];
+    expect(docs!.getAttribute("href")).toBe("/app/docs");
+    expect(docs!.classList.contains("btn--ghost")).toBe(true);
+    expect(status!.getAttribute("href")).toBe("https://status.example.com");
+    expect(status!.classList.contains("router-link")).toBe(false);
+  });
+
+  it("hydrates its server render; only the library's teleported Sheet may mismatch", async () => {
+    // @ui-organized/vue's Sheet doesn't hydrate cleanly on its own: Ark Vue's
+    // dialog renders its closed backdrop and positioner on the client but not
+    // in the teleport on the server. Everything the block itself draws must.
+    const view = () =>
+      createSSRApp({
+        render: () =>
+          h(HeaderNav, { items: ITEMS }, { brand: slot("brand"), actions: slot("actions") }),
+      });
+    const context: { teleports?: Record<string, string> } = {};
+    const html = await renderToString(view(), context);
+    host = document.createElement("div");
+    host.innerHTML = html;
+    document.body.appendChild(host);
+    const teleported = document.createElement("template");
+    teleported.innerHTML = context.teleports?.body ?? "";
+    document.body.append(teleported.content);
+    const before = host.innerHTML;
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    app = view();
+    app.mount(host);
+    const blocks = warn.mock.calls.filter(
+      (call) => !call.some((arg) => typeof arg === "string" && arg.includes('data-scope="dialog"')),
+    );
+    expect(blocks).toEqual([]);
+    // Vue's summary of the Sheet's mismatches, and nothing else.
+    expect(
+      error.mock.calls.filter((call) => call[0] !== "Hydration completed but contains mismatches."),
+    ).toEqual([]);
     expect(host.innerHTML).toBe(before);
   });
 });
