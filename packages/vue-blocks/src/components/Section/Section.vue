@@ -13,6 +13,7 @@ import {
   blockToneAttributes,
   cx,
 } from "@ui-organized/blocks-core";
+import { BlockHost } from "../../internal/BlockHost.js";
 import { hostAttrs } from "../../internal/host.js";
 import type { SectionProps } from "../../types.js";
 
@@ -39,7 +40,7 @@ const innerClass = computed(() =>
 </script>
 
 <template>
-  <component :is="as" v-bind="host"
+  <BlockHost :tag="as" v-bind="host"
     ><div :class="innerClass"><slot /></div
-  ></component>
+  ></BlockHost>
 </template>

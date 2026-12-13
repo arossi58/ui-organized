@@ -155,6 +155,32 @@ describe("Grid", () => {
   });
 });
 
+describe("`as` is a tag, never a registered component", () => {
+  // `<component :is="footer">` would resolve an app's global `Footer` before
+  // the element, and a global `Section` would make `<Container as="section">`
+  // render itself forever.
+  function mountWithGlobals(component: Component, props: Record<string, unknown>) {
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    app = createApp({ render: () => h(component, props, { default: content }) });
+    app.component("Footer", { render: () => h("nav", "app footer") });
+    app.component("Section", Section);
+    app.component("Ul", { render: () => h("ol") });
+    app.mount(host);
+    return host.firstElementChild as HTMLElement;
+  }
+
+  it.each([
+    ["Section", Section, "footer", "FOOTER"],
+    ["Container", Container, "section", "SECTION"],
+    ["Grid", Grid, "ul", "UL"],
+  ] as const)("%s as %s", (_name, component, as, tagName) => {
+    const el = mountWithGlobals(component, { as });
+    expect(el.tagName).toBe(tagName);
+    expect(el.textContent).toBe("Content");
+  });
+});
+
 describe.each([
   ["Section", Section, "section", { as: "aside", tone: "subtle", padding: "sm", width: "sm" }],
   ["Container", Container, "div", { as: "aside", width: "sm" }],

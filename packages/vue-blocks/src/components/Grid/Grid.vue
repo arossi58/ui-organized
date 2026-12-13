@@ -6,6 +6,7 @@
 <script setup lang="ts">
 import { computed, useAttrs } from "vue";
 import { blockGridStyles } from "@ui-organized/blocks-core";
+import { BlockHost } from "../../internal/BlockHost.js";
 import { hostAttrs } from "../../internal/host.js";
 import type { GridProps } from "../../types.js";
 
@@ -20,5 +21,5 @@ const host = computed(() =>
 </script>
 
 <template>
-  <component :is="as" v-bind="host"><slot /></component>
+  <BlockHost :tag="as" v-bind="host"><slot /></BlockHost>
 </template>
