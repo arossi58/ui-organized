@@ -15,8 +15,10 @@ export function Accordion({
   disabled,
   variant,
   size,
+  headingLevel = 3,
   className,
 }: AccordionProps) {
+  const Heading = `h${headingLevel}` as const;
   return (
     <ArkAccordion.Root
       multiple={multiple}
@@ -40,12 +42,12 @@ export function Accordion({
         >
           {/* Ark has no Header part — wrap the trigger in a heading ourselves so
               the trigger stays inside a heading for assistive tech. */}
-          <h3 className="accordion__header">
+          <Heading className="accordion__header">
             <ArkAccordion.ItemTrigger className="accordion__trigger">
               <span className="accordion__title">{item.title}</span>
               <Icon name={glyph("chevron-down")} size={20} className="accordion__icon" />
             </ArkAccordion.ItemTrigger>
-          </h3>
+          </Heading>
           <ArkAccordion.ItemContent className="accordion__panel text-default-body-medium">
             <div className="accordion__content">{item.content}</div>
           </ArkAccordion.ItemContent>

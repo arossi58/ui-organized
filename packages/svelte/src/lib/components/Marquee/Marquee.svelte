@@ -1,7 +1,9 @@
 <script lang="ts">
   import { Marquee as ArkMarquee } from "@ark-ui/svelte";
   import { clsx } from "clsx";
-  import { marqueeStyles } from "@ui-organized/core";
+  import { MARQUEE_PAUSE_LABEL, MARQUEE_PLAY_LABEL, marqueeStyles } from "@ui-organized/core";
+  import Button from "../Button/Button.svelte";
+  import { glyph } from "../../icons/glyph.js";
   import type { MarqueeProps } from "./Marquee.types.js";
   import "@ui-organized/core/components/Marquee/Marquee.css";
 
@@ -20,6 +22,25 @@
     vertical: "top",
   } as const;
 
+  /**
+   * zag clips on the root, with `overflow: hidden` and paint containment. The
+   * viewport clips the track instead (see Marquee.css), so the pause control
+   * can overhang a short row without losing its focus ring. Layout and style
+   * containment stay.
+   */
+  const ROOT_STYLE = "overflow: visible; contain: layout style";
+
+  /**
+   * zag puts half the spacing on each side of every item as an inline margin,
+   * on top of the gap Marquee.css sets, which put items two spacings apart. The
+   * gap is the spacing; this takes the margin back off, on the axis zag set it
+   * on.
+   */
+  const ITEM_STYLE = {
+    horizontal: "margin-inline: 0",
+    vertical: "margin-block: 0",
+  } as const;
+
   let {
     items,
     speed,
@@ -29,21 +50,52 @@
     spacing = DEFAULT_SPACING,
     autoFill = true,
     pauseOnInteraction,
-    defaultPaused,
+    defaultPaused = false,
     loopCount,
     showEdges = true,
+    pauseLabel = MARQUEE_PAUSE_LABEL,
+    playLabel = MARQUEE_PLAY_LABEL,
     class: className,
   }: MarqueeProps = $props();
 
+  /* Two reasons to be paused, kept apart. `held` is the control's: pressed, it
+     stays paused until pressed again. `interacting` is the machine's
+     `pauseOnInteraction`, which pauses on hover or focus and resumes when they
+     end. The control lives inside the root, so reaching it is itself an
+     interaction; with one flag, hovering the button would pause the marquee,
+     and pressing "Pause" would then resume it.
+
+     The machine is controlled with either, through a function binding rather
+     than a plain prop: Ark writes the machine's own pauses back into `paused`,
+     and an unbound prop would keep that write as a local override whenever
+     `held || interacting` did not itself change, so a marquee held paused would
+     resume when the pointer left it. */
+  // svelte-ignore state_referenced_locally
+  let held = $state(defaultPaused);
+  let interacting = $state(false);
+
+  function toggle() {
+    if (held) {
+      // Pressing play is a decision, and it beats the hover or focus that
+      // pressing it took: the marquee moves again under the pointer.
+      held = false;
+      interacting = false;
+    } else {
+      held = true;
+    }
+  }
+
   /* Reduced motion is handled entirely in Marquee.css, which drops the
      animation under `prefers-reduced-motion: reduce` — continuous motion with
-     no way to stop it is a WCAG 2.2.2 failure. Forcing `defaultPaused` here
-     instead would make the component disagree with its own stylesheet and
-     would leak a media query into SSR, where there is no media to query. */
+     no way to stop it is a WCAG 2.2.2 failure — and the control with it.
+     Forcing a pause here instead would make the component disagree with its
+     own stylesheet and would leak a media query into SSR, where there is no
+     media to query. */
 </script>
 
 <ArkMarquee.Root
   class={clsx(marqueeStyles({ orientation }), className)}
+  style={ROOT_STYLE}
   {speed}
   {delay}
   side={SIDE_BY_ORIENTATION[orientation]}
@@ -51,27 +103,45 @@
   {spacing}
   {autoFill}
   {pauseOnInteraction}
-  {defaultPaused}
+  bind:paused={() => held || interacting, (paused) => (interacting = paused ?? false)}
   {loopCount}
 >
   {#if showEdges}
     <ArkMarquee.Edge side="start" class="marquee__edge" />
     <ArkMarquee.Edge side="end" class="marquee__edge" />
   {/if}
+  <!-- Before the viewport, so a keyboard reaches it ahead of anything that
+       moves. Marquee.css places it in the trailing corner. -->
+  <Button
+    type="button"
+    intent="secondary"
+    size="sm"
+    icon={glyph(held ? "play" : "pause")}
+    aria-label={held ? playLabel : pauseLabel}
+    class="marquee__control"
+    onclick={toggle}
+  />
   <ArkMarquee.Viewport class="marquee__viewport">
     <!--
-      One Content, not one per copy. Ark's Content renders itself
-      `api.contentCount` times — the machine decides how many passes are needed
-      to fill the track from the measured content and `autoFill` — and tags
-      every duplicate `data-clone` so it stays out of the accessibility tree.
-      Looping here would duplicate the duplicates.
+      Every copy of the content, rendered here rather than by Ark's Content.
+      Ark's renders itself `contentCount` times with the same props on each, so
+      it has no way to mark the clones alone. They are `aria-hidden`, which keeps
+      them out of the accessibility tree but not out of the tab order: a link
+      inside one would still take focus, unnamed, once for every copy. `inert`
+      takes them out of both. The props are the machine's own.
     -->
-    <ArkMarquee.Content class="marquee__content">
-      {#each items as item (item.id)}
-        <ArkMarquee.Item class="marquee__item">
-          {#if typeof item.content === "string"}{item.content}{:else}{@render item.content?.()}{/if}
-        </ArkMarquee.Item>
-      {/each}
-    </ArkMarquee.Content>
+    <ArkMarquee.Context>
+      {#snippet render(marquee)}
+        {#each Array.from({ length: marquee().contentCount }) as _, index (index)}
+          <div {...marquee().getContentProps({ index })} class="marquee__content" inert={index > 0}>
+            {#each items as item (item.id)}
+              <ArkMarquee.Item class="marquee__item" style={ITEM_STYLE[orientation]}>
+                {#if typeof item.content === "string"}{item.content}{:else}{@render item.content?.()}{/if}
+              </ArkMarquee.Item>
+            {/each}
+          </div>
+        {/each}
+      {/snippet}
+    </ArkMarquee.Context>
   </ArkMarquee.Viewport>
 </ArkMarquee.Root>

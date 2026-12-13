@@ -46,6 +46,7 @@ export const accordionUsage: UsageGuide = {
     "Each heading is a button reporting whether its panel is open, so state is never carried by an icon alone.",
     "Content in a closed panel is out of reach of find-in-page, so nothing critical should be the only copy there.",
     "Keep headings short: they are read one after another before anything is expanded.",
+    "Each item's heading is level 3 by default. Set `headingLevel` to one below the heading the accordion sits under, so the page's outline holds.",
   ],
   content: [
     "Phrase headings as the question or the noun the reader has in mind.",

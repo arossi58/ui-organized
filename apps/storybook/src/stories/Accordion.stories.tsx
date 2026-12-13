@@ -38,6 +38,7 @@ const meta: Meta<typeof Accordion> = {
     variant: { control: "select", options: ["default", "bordered", "separated"] },
     size: { control: "select", options: ["sm", "md", "lg"] },
     multiple: { control: "boolean" },
+    headingLevel: { control: "select", options: [2, 3, 4, 5, 6] },
   },
 };
 
@@ -52,6 +53,45 @@ export const Inspect: Story = {
     </div>
   ),
   args: { items: ITEMS, multiple: true, variant: "default", size: "md", defaultValue: ["what"] },
+};
+
+export const HeadingLevel: Story = {
+  render: () => (
+    <section style={{ width: 480 }} aria-labelledby="accordion-billing">
+      <h3
+        id="accordion-billing"
+        className="text-emphasis-heading-small"
+        style={{ margin: "0 0 var(--spacing-space-04)" }}
+      >
+        Billing
+      </h3>
+      <Accordion
+        items={[
+          {
+            value: "when",
+            title: "When am I charged?",
+            content: "On the first of each month, for the month ahead.",
+          },
+          {
+            value: "change",
+            title: "Can I change plans?",
+            content: "Any time. The difference is prorated to the day.",
+          },
+        ]}
+        headingLevel={4}
+        defaultValue={["when"]}
+      />
+    </section>
+  ),
+  parameters: {
+    docs: {
+      source: {
+        code: `{/* Each item's heading sits one level below the one the accordion is under. */}
+<h3>Billing</h3>
+<Accordion items={BILLING} headingLevel={4} />`,
+      },
+    },
+  },
 };
 
 export const Variants: Story = {
