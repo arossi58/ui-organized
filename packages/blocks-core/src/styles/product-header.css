@@ -281,6 +281,9 @@
 }
 
 .block-product-header__option--button .segmented {
+  /* No column narrower than its label: the control's own `1fr` columns would
+     shrink under theirs and cut the labels short. */
+  grid-auto-columns: minmax(max-content, 1fr);
   max-inline-size: 100%;
   overflow-x: auto;
   scrollbar-width: thin;

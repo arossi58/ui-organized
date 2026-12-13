@@ -18,7 +18,7 @@ const base = {
   headingLevel: 3,
   title: "Ridge planter",
   quantityLabel: "Quantity",
-  addLabel: "Add to cart",
+  addLabel: "Add to order",
 } as const;
 
 export const productHeaderExamples: UsageExampleSet = {

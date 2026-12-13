@@ -38,14 +38,23 @@
  *       button.btn.block-category-filters__clear            (if a clearLabel and anything is chosen)
  *       button.btn.block-category-filters__apply            (closes the Sheet)
  *
- * The root is a `block-content` container, so the steps below follow the
- * block's own width, never an ancestor's. Given content, the panel takes a
- * column beside it from 45rem.
+ * A block with a step to take (`responsive`, or one given content) is a
+ * `block-content` container, so its steps follow its own width, never an
+ * ancestor's. Given content, the panel takes a column beside it from 45rem.
+ *
+ * An `inline` block with no content has no step, and is no container: a size
+ * container has no width of its own, so one would collapse to nothing in a
+ * slot that fits its content, such as a column of a flex row. For the same
+ * reason a block that is a container needs a slot that gives it a width.
  */
 
 .block-category-filters {
-  container: block-content / inline-size;
   color: var(--color-content-primary);
+}
+
+.block-category-filters--responsive,
+.block-category-filters--with-content {
+  container: block-content / inline-size;
 }
 
 .block-category-filters__layout {
