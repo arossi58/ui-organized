@@ -39,6 +39,14 @@ const RENDERED_BY: Record<string, { pkg: string; name: string }> = {
   "react/FeaturedIcon": { pkg: "@ui-organized/react-blocks", name: "FeatureGrid" },
   "react/Marquee": { pkg: "@ui-organized/react-blocks", name: "LogoCloud" },
   "react/Timer": { pkg: "@ui-organized/react-blocks", name: "Banner" },
+  // The Store's product list is a ProductGrid, which draws a ProductCard for each product.
+  "react-blocks/ProductCard": { pkg: "@ui-organized/react-blocks", name: "ProductGrid" },
+  // A product's gallery is ProductHeader's Carousel.
+  "react/Carousel": { pkg: "@ui-organized/react-blocks", name: "ProductHeader" },
+  // The Store's price filter is CategoryFilters' pair of Ranges.
+  "react/Range": { pkg: "@ui-organized/react-blocks", name: "CategoryFilters" },
+  // The stars on every product card are ProductGrid's read-only RatingGroup.
+  "react/RatingGroup": { pkg: "@ui-organized/react-blocks", name: "ProductGrid" },
 };
 
 const PACKAGES = ["react", "react-charts", "react-blocks"] as const;
