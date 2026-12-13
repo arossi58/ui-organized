@@ -1,0 +1,11 @@
+<script lang="ts">
+  import { Reviews } from "@ui-organized/svelte-blocks";
+  import type { ParitySlots } from "../../browser/fixtures/blockMarketing.js";
+  // The stars are a glyph, drawn from the stub icon set.
+  import "./svelteIcons.js";
+  import { slotProps } from "./svelteBlockSlots.js";
+  // `slots` is the fixture's to read, never the block's: see blockMarketing.ts.
+  let { slots, ...props }: { slots?: ParitySlots } & Record<string, any> = $props();
+</script>
+
+<Reviews {...props as any} {...slotProps(slots)} />

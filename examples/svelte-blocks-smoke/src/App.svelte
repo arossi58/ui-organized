@@ -5,7 +5,10 @@
     Banner,
     CallToAction,
     ComparisonTable,
+    Contact,
+    ContactDialog,
     Container,
+    CookieConsent,
     FAQ,
     FeatureGrid,
     FeatureTabs,
@@ -15,15 +18,19 @@
     HeaderNav,
     Hero,
     Integrations,
+    Locations,
     LogoCloud,
     Metrics,
     Pricing,
     Prose,
+    Reviews,
     Section,
     SplitSection,
+    StatusPage,
     Team,
     Testimonials,
     Timeline,
+    Wizard,
   } from "@ui-organized/svelte-blocks";
   import Spark from "./Spark.svelte";
 
@@ -31,7 +38,8 @@
 
   // The interactive blocks draw the components' own glyphs (Pricing's checks,
   // Testimonials' stars, ComparisonTable's marks, HeaderNav's menu button,
-  // Banner's dismiss, Integrations' search, Gallery's arrows)
+  // Banner's dismiss, Integrations' search, Gallery's arrows, Contact's select,
+  // StatusPage's not-found mark)
   // from an icon set. This app installs no icon library, so it passes a set of
   // its own, the provider's documented route, with Spark standing in for each.
   // A glyph a set leaves out renders nothing, silently.
@@ -44,6 +52,7 @@
       menu: Spark,
       close: Spark,
       search: Spark,
+      "chevron-down": Spark,
       "chevron-left": Spark,
       "chevron-right": Spark,
     },
@@ -288,6 +297,100 @@
     >
       {#snippet noResults()}<p>Nothing matches.</p>{/snippet}
     </Integrations>
+    <Contact
+      layout="split"
+      title="Talk to us"
+      description="We answer within a day."
+      fields={[
+        { name: "name", label: "Name", required: true, width: "half" },
+        { name: "email", label: "Email", type: "email", required: true, width: "half" },
+        { name: "message", label: "Message", type: "textarea", required: true },
+      ]}
+      topics={{
+        label: "Topic",
+        options: [
+          { value: "sales", label: "Sales" },
+          { value: "support", label: "Support" },
+        ],
+      }}
+      methods={[
+        {
+          title: "Email",
+          description: "For anything that can wait a day.",
+          action: { label: "hello@example.com", href: "mailto:hello@example.com" },
+        },
+      ]}
+      submitLabel="Send"
+      onContactSubmit={() => {}}
+    >
+      {#snippet note()}<p>We never share your address.</p>{/snippet}
+    </Contact>
+    <ContactDialog
+      title="Book a demo"
+      fields={[{ name: "email", label: "Email", type: "email", required: true }]}
+      submitLabel="Book"
+      onContactSubmit={() => {}}
+    >
+      {#snippet trigger(attrs)}<Button {...attrs()}>Book a demo</Button>{/snippet}
+    </ContactDialog>
+    <Locations
+      title="Where we are"
+      selectable
+      defaultSelected="harbour"
+      locations={[
+        {
+          id: "harbour",
+          name: "Harbour studio",
+          address: ["12 Quay Street", "Portside"],
+          details: [{ label: "Phone", value: "555 0100", href: "tel:5550100" }],
+          action: { label: "Directions", href: "/directions/harbour" },
+        },
+        { id: "old-town", name: "Old Town office", address: ["4 Mill Lane"] },
+      ]}
+    >
+      {#snippet map()}<div>A map of both places</div>{/snippet}
+    </Locations>
+    <Wizard
+      title="Set up your workspace"
+      label="Setup steps"
+      steps={[
+        { id: "name", title: "Name it", description: "What should we call it?" },
+        { id: "team", title: "Invite the team", optional: true },
+        { id: "done", title: "Finish" },
+      ]}
+      backLabel="Back"
+      nextLabel="Next"
+      completeLabel="Finish"
+      onWizardComplete={() => {}}
+    >
+      {#snippet stepContent(step)}<p>Step: {step.title}</p>{/snippet}
+    </Wizard>
+    <Reviews
+      title="Rated by customers"
+      summary={{ average: 4.5, count: 3 }}
+      reviews={[
+        {
+          id: "one",
+          rating: 5,
+          title: "Quiet handoffs",
+          body: "The blocks follow our theme.",
+          author: { name: "Rowan Hale" },
+          date: "March 2026",
+          badge: "Verified",
+        },
+        { id: "two", rating: 4, body: "Shipped a month early.", author: { name: "Iris Okafor" } },
+        { id: "three", rating: 5, body: "Dark mode in an afternoon.", author: { name: "Sam Whitby" } },
+      ]}
+    />
+    <StatusPage
+      status="not-found"
+      title="This page has moved"
+      description="The link you followed is out of date."
+      actions={[
+        { label: "Go home", href: "/" },
+        { label: "Contact support", href: "/support", intent: "secondary" },
+      ]}
+    />
     <Banner
       variant="card"
       tone="brand"
@@ -309,4 +412,19 @@
   >
     {#snippet brand()}<strong>Blocks</strong>{/snippet}
   </Footer>
+  <CookieConsent
+    title="Cookies"
+    acceptLabel="Accept all"
+    rejectLabel="Reject all"
+    customizeLabel="Choose"
+    saveLabel="Save choices"
+    preferencesTitle="Cookie choices"
+    categories={[
+      { id: "necessary", label: "Necessary", description: "Keeps you signed in.", required: true },
+      { id: "analytics", label: "Analytics", description: "Counts visits." },
+    ]}
+    onConsentChange={() => {}}
+  >
+    {#snippet message()}We use cookies to keep the site working. <a href="/privacy">Privacy</a>{/snippet}
+  </CookieConsent>
 </IconProvider>
