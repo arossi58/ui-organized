@@ -38,7 +38,8 @@
  * review's from `reviewStars`. The distribution renders only when the summary
  * has one, one row per `reviewDistribution` entry: the label (`aria-hidden`), a
  * Meter (`size="sm"`, `value={row.percent}`, named by the label through
- * `aria-label`) and the count.
+ * `aria-label`) and the count. `div.block-reviews__main` renders only when
+ * there is a review, a `noReviews` or a `footer` to put in it.
  */
 import type {
   BlockAlign,
@@ -157,7 +158,7 @@ export const REVIEWS_CASES: BlockCase<ReviewsCaseProps>[] = [
       slots: { noReviews: "Be the first", action: "Write a review" },
     },
   },
-  // An empty list with nothing to say: the main column is empty.
+  // An empty list with nothing to say: the main column isn't drawn at all.
   { name: "no reviews, nothing in their place", props: { title: "Reviews", reviews: [] } },
   // With reviews, noReviews is not shown.
   {

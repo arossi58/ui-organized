@@ -296,7 +296,16 @@ describe("Reviews", () => {
       "No reviews yet.",
     );
     const bare = await render(<Reviews aria-label="Reviews" reviews={[]} />);
-    expect(bare.querySelector(".block-reviews__main")!.children).toHaveLength(0);
+    // Nothing to put in the list's column: it isn't drawn.
+    expect(bare.querySelector(".block-reviews__main")).toBeNull();
+    expect(bare.querySelector(".block-reviews__body")!.children).toHaveLength(0);
+    // A footer alone still gets it.
+    const footed = await render(
+      <Reviews aria-label="Reviews" reviews={[]} footer={<a href="/reviews">All reviews</a>} />,
+    );
+    expect(
+      [...footed.querySelector(".block-reviews__main")!.children].map((c) => c.className),
+    ).toEqual(["block-reviews__footer"]);
     // With reviews, it isn't shown.
     const full = await render(
       <Reviews aria-label="Reviews" reviews={reviews} noReviews={<p>No reviews yet.</p>} />,

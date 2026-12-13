@@ -87,6 +87,8 @@ export const Reviews = forwardRef<HTMLElement, ReviewsProps>(function Reviews(
   const reviewLevel = (hasTitle ? Math.min(headingLevel + 1, 6) : headingLevel) as Level;
   const average = summary ? formatReviewAverage(summary.average) : "";
   const rows = summary?.distribution != null ? reviewDistribution(summary, max) : [];
+  // The list's column is drawn only when something goes in it.
+  const hasMain = reviews.length > 0 || noReviews != null || footer != null;
 
   return (
     <Section
@@ -153,68 +155,70 @@ export const Reviews = forwardRef<HTMLElement, ReviewsProps>(function Reviews(
               {action != null && <div className="block-reviews__action">{action}</div>}
             </div>
           )}
-          <div className="block-reviews__main">
-            {reviews.length > 0 ? (
-              <ul className="block-reviews__list">
-                {reviews.map((review) => (
-                  <li key={reviewKey(review)} className="block-review">
-                    <article className="block-review__article">
-                      <div className="block-review__header">
-                        <AvatarLabel
-                          className="block-review__author"
-                          name={review.author.name}
-                          description={review.author.description}
-                          src={review.author.avatar}
-                        />
-                        {review.badge != null && (
-                          <Tag
-                            className="block-review__badge"
-                            variant="neutral"
-                            appearance="subtle"
-                            size="sm"
-                          >
-                            {review.badge}
-                          </Tag>
-                        )}
-                      </div>
-                      <div className="block-review__meta">
-                        <Rating
-                          rating={review.rating}
-                          max={max}
-                          label={reviewRatingLabel(
-                            ratingLabel,
-                            reviewStars(review.rating, max),
-                            max,
+          {hasMain && (
+            <div className="block-reviews__main">
+              {reviews.length > 0 ? (
+                <ul className="block-reviews__list">
+                  {reviews.map((review) => (
+                    <li key={reviewKey(review)} className="block-review">
+                      <article className="block-review__article">
+                        <div className="block-review__header">
+                          <AvatarLabel
+                            className="block-review__author"
+                            name={review.author.name}
+                            description={review.author.description}
+                            src={review.author.avatar}
+                          />
+                          {review.badge != null && (
+                            <Tag
+                              className="block-review__badge"
+                              variant="neutral"
+                              appearance="subtle"
+                              size="sm"
+                            >
+                              {review.badge}
+                            </Tag>
                           )}
-                          size="sm"
-                        />
-                        {review.date != null && (
-                          <time
-                            className="block-review__date text-default-body-small"
-                            dateTime={review.dateTime}
-                          >
-                            {review.date}
-                          </time>
-                        )}
-                      </div>
-                      {review.title != null &&
-                        createElement(
-                          `h${reviewLevel}`,
-                          { className: "block-review__title text-strong-body-large" },
-                          review.title,
-                        )}
-                      <div className="block-review__body text-default-body-medium">
-                        {typeof review.body === "string" ? <p>{review.body}</p> : review.body}
-                      </div>
-                    </article>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              noReviews != null && <div className="block-reviews__empty">{noReviews}</div>
-            )}
-            {footer != null && <div className="block-reviews__footer">{footer}</div>}
-          </div>
+                        </div>
+                        <div className="block-review__meta">
+                          <Rating
+                            rating={review.rating}
+                            max={max}
+                            label={reviewRatingLabel(
+                              ratingLabel,
+                              reviewStars(review.rating, max),
+                              max,
+                            )}
+                            size="sm"
+                          />
+                          {review.date != null && (
+                            <time
+                              className="block-review__date text-default-body-small"
+                              dateTime={review.dateTime}
+                            >
+                              {review.date}
+                            </time>
+                          )}
+                        </div>
+                        {review.title != null &&
+                          createElement(
+                            `h${reviewLevel}`,
+                            { className: "block-review__title text-strong-body-large" },
+                            review.title,
+                          )}
+                        <div className="block-review__body text-default-body-medium">
+                          {typeof review.body === "string" ? <p>{review.body}</p> : review.body}
+                        </div>
+                      </article>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                noReviews != null && <div className="block-reviews__empty">{noReviews}</div>
+              )}
+              {footer != null && <div className="block-reviews__footer">{footer}</div>}
+            </div>
+          )}
         </div>
       </div>
     </Section>

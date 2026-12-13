@@ -19,7 +19,7 @@
  *                 div.meter.block-reviews__bar                 (Meter, sm: the score's share, 0 to 100)
  *                 span.block-reviews__row-count
  *             div.block-reviews__action                        (if an action)
- *           div.block-reviews__main
+ *           div.block-reviews__main                            (if any reviews, a noReviews or a footer)
  *             ul.block-reviews__list                           (if any reviews)
  *               li.block-review
  *                 article.block-review__article
