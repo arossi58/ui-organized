@@ -50,7 +50,9 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
  * Wave 2's six (Contact through Reviews) brought Steps, Switch, Select and
  * RatingGroup's machines with the Field controls, so it went to 188; and at
  * 172 KB when Wave 3's nine (CollectionHeader through PageLoader) brought Tabs'
- * filters, Breadcrumb and Progress, so it went to 198.
+ * filters, Breadcrumb and Progress, so it went to 198; and at 199 KB when
+ * Wave 4's six (ProductCard through Checkout) brought NumberField, Range,
+ * Checkbox, RadioGroup and RadioCardGroup's machines, so it went to 229.
  *
  * The ports' were first measured with Section, Container and Grid, which use
  * none of the library's components: Svelte 18, Vue 26 and Angular 37 KB. The
@@ -76,7 +78,7 @@ const FRAMEWORKS = {
     example: "blocks-smoke",
     pkg: "packages/react-blocks",
     adapterDist: "dist/index.mjs",
-    budgetKb: 198,
+    budgetKb: 229,
     markup: reactMarkup,
   },
   svelte: {
@@ -296,7 +298,7 @@ process.exit(failures === 0 ? 0 : 1);
  */
 function reactMarkup(doc) {
   const sections = [...doc.querySelectorAll("section.block-section")];
-  check("every Section renders as a section", sections.length === 31, `${sections.length} of 31`);
+  check("every Section renders as a section", sections.length === 35, `${sections.length} of 35`);
   check(
     "each around a centred inner column",
     sections.every((s) => s.firstElementChild?.matches(".block-container.block-section__inner")),
@@ -316,8 +318,8 @@ function reactMarkup(doc) {
   );
   check(
     "the library's components render inside",
-    doc.querySelectorAll(".section-header").length === 28 && !!doc.querySelector("button.btn"),
-    `${doc.querySelectorAll(".section-header").length} section headers of 28`,
+    doc.querySelectorAll(".section-header").length === 32 && !!doc.querySelector("button.btn"),
+    `${doc.querySelectorAll(".section-header").length} section headers of 32`,
   );
   const hero = doc.querySelector("section.block-hero.block-hero--center");
   const h1 = doc.querySelectorAll("h1");
@@ -754,6 +756,84 @@ function reactMarkup(doc) {
     loader?.querySelector(".block-page-loader__content")?.getAttribute("aria-busy") === "true" &&
       loader.querySelector(".block-page-loader__content").hasAttribute("inert") &&
       loader.querySelector("[role='status']")?.getAttribute("aria-label") === "Loading posts",
+  );
+  const card = doc.querySelector(".block-product-card");
+  check(
+    "a ProductCard says its price in words once, the old price struck through, and its rating beside a picture",
+    card
+      ?.querySelector(".block-product__price s.block-product__compare")
+      ?.textContent.includes("£150") &&
+      card.querySelector(".block-product__amount")?.textContent.includes("£120") &&
+      card.querySelector(".block-product__stars")?.getAttribute("aria-hidden") === "true" &&
+      card.querySelector(".block-product__stars").hasAttribute("inert") &&
+      card.querySelector(".block-product__rating .block-product__sr")?.textContent ===
+        "4.5 out of 5 stars",
+    card?.querySelector(".block-product__price")?.outerHTML,
+  );
+  const productGrid = doc.querySelector(".block-product-grid");
+  const gridCount = productGrid?.querySelector(".block-product-grid__count");
+  check(
+    "a ProductGrid lists its products, its count plain text, and a sold-out one's button disabled",
+    productGrid?.querySelectorAll(".block-product-card").length === 2 &&
+      gridCount?.textContent === "Products: 2" &&
+      !gridCount.hasAttribute("role") &&
+      [...productGrid.querySelectorAll(".block-product-card button.btn")]
+        .map((b) => `${b.textContent}:${b.disabled}`)
+        .join() === "Add to cart:false,Sold out:true",
+    [...(productGrid?.querySelectorAll(".block-product-card button.btn") ?? [])]
+      .map((b) => `${b.textContent}:${b.disabled}`)
+      .join(),
+  );
+  const productHeader = doc.querySelector(".block-product-header");
+  check(
+    "a ProductHeader's buy box is a form with its options, a quantity and one submit",
+    productHeader
+      ?.querySelector("form button[type='submit']")
+      ?.textContent.includes("Add to cart") &&
+      productHeader.querySelector("form [data-scope='segment-group'], form .segmented") !== null &&
+      productHeader.querySelector("form [data-scope='number-input'] input") !== null &&
+      productHeader.querySelector(".block-product__price--lg") !== null,
+  );
+  const filters = doc.querySelector(".block-category-filters");
+  check(
+    "CategoryFilters names its panel by its title, checks what the value says and lists it as a chip",
+    filters?.querySelector("[aria-labelledby] h2, h2[id]")?.textContent === "Filters" &&
+      filters.querySelectorAll(
+        "input[type='checkbox']:checked, [data-scope='checkbox'][data-state='checked'] input",
+      ).length >= 1 &&
+      [...filters.querySelectorAll("button[aria-label]")].some(
+        (b) => b.getAttribute("aria-label") === "Remove filter: Pods",
+      ) &&
+      filters.querySelectorAll("[role='slider'], input[type='range']").length >= 2,
+    [...(filters?.querySelectorAll("button[aria-label]") ?? [])]
+      .map((b) => b.getAttribute("aria-label"))
+      .join(),
+  );
+  const cart = doc.querySelector(".block-cart");
+  check(
+    "a Cart page names each line's quantity and remove button, keeps a status line, and links to checkout",
+    cart?.querySelector("button[aria-label='Remove Pod One']") !== null &&
+      cart.querySelector("p[role='status']") !== null &&
+      cart.querySelector("a[href='/checkout']")?.textContent.includes("Check out") &&
+      cart.textContent.includes("Quantity: Pod One"),
+    [...(cart?.querySelectorAll("button[aria-label]") ?? [])]
+      .map((b) => b.getAttribute("aria-label"))
+      .join(),
+  );
+  const checkout = doc.querySelector(".block-checkout");
+  const checkoutForm = checkout?.querySelector("form");
+  check(
+    "a Checkout's summary comes before its form, each section a fieldset, the choice's price in its label, payment a slot",
+    !!checkoutForm &&
+      !!(
+        checkout.querySelector(".block-checkout__summary").compareDocumentPosition(checkoutForm) & 4
+      ) &&
+      checkoutForm.querySelectorAll("fieldset").length >= 2 &&
+      checkoutForm.textContent.includes("Standard, £5") &&
+      checkoutForm.textContent.includes("Payment element") &&
+      checkoutForm.querySelector("input[autocomplete^='cc-']") === null &&
+      checkoutForm.querySelector("button[type='submit']")?.textContent.includes("Pay now"),
+    `${checkoutForm?.querySelectorAll("fieldset").length} fieldsets`,
   );
   const footer = doc.querySelector("footer.block-section.block-footer.block-footer--columns");
   const footerNav = footer?.querySelector("nav");

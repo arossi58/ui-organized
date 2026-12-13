@@ -39,6 +39,12 @@ import {
   Testimonials,
   Timeline,
   Wizard,
+  Cart,
+  CategoryFilters,
+  Checkout,
+  ProductCard,
+  ProductGrid,
+  ProductHeader,
 } from "@ui-organized/react-blocks";
 // The documented import order: tokens, the component library's styles, then
 // the blocks'. The third resolves through @ui-organized/react-blocks' `exports`
@@ -482,6 +488,100 @@ createRoot(document.getElementById("root")).render(
       <PageLoader label="Loading posts">
         <p>Posts</p>
       </PageLoader>
+      <ProductCard
+        layout="row"
+        product={{
+          id: "pod",
+          title: "Pod One",
+          href: "/pod",
+          price: { amount: "£120", compareAt: "£150" },
+          rating: { value: 4.5, count: 12 },
+          badges: [{ label: "Sale" }],
+        }}
+        addLabel="Add to cart"
+      />
+      <ProductGrid
+        title="Shop"
+        countLabel="Products: 2"
+        addLabel="Add to cart"
+        sort={{ label: "Sort", options: [{ value: "new", label: "Newest" }] }}
+        products={[
+          { id: "a", title: "Pod One", href: "/a", price: { amount: "£120" } },
+          { id: "b", title: "Seed kit", href: "/b", price: { amount: "£12" }, unavailable: true },
+        ]}
+        unavailableLabel="Sold out"
+      />
+      <ProductHeader
+        headingLevel={2}
+        title="Pod One"
+        price={{ amount: "£120", compareAt: "£150", note: "Free delivery" }}
+        rating={{ value: 4.5, count: 12 }}
+        options={[
+          {
+            name: "size",
+            label: "Size",
+            values: [
+              { value: "s", label: "Small" },
+              { value: "l", label: "Large" },
+            ],
+          },
+        ]}
+        quantityLabel="Quantity"
+        addLabel="Add to cart"
+      />
+      <CategoryFilters
+        variant="inline"
+        title="Filters"
+        clearLabel="Clear all"
+        defaultValue={{ kind: ["pods"] }}
+        groups={[
+          {
+            type: "checkbox",
+            id: "kind",
+            label: "Kind",
+            options: [
+              { value: "pods", label: "Pods", count: 4 },
+              { value: "seeds", label: "Seeds" },
+            ],
+          },
+          { type: "range", id: "price", label: "Price", min: 0, max: 200 },
+        ]}
+      />
+      <Cart
+        variant="page"
+        title="Your cart"
+        checkoutLabel="Check out"
+        checkoutHref="/checkout"
+        empty={<p>Nothing here yet.</p>}
+        lines={[
+          { id: "a", title: "Pod One", price: { amount: "£120" }, quantity: 2, total: "£240" },
+        ]}
+        summary={{
+          rows: [{ label: "Subtotal", value: "£240" }],
+          total: { label: "Total", value: "£240" },
+        }}
+      />
+      <Checkout
+        headingLevel={2}
+        title="Checkout"
+        summaryTitle="Order summary"
+        submitLabel="Pay now"
+        summary={{ total: { label: "Total", value: "£240" } }}
+        sections={[
+          {
+            id: "contact",
+            title: "Contact",
+            fields: [{ name: "email", label: "Email", type: "email", required: true }],
+          },
+          {
+            id: "delivery",
+            title: "Delivery",
+            name: "delivery",
+            choices: [{ value: "std", label: "Standard", price: "£5" }],
+          },
+          { id: "payment", title: "Payment", content: <p>Payment element</p> },
+        ]}
+      />
       <Section width="sm">
         <Prose size="lg" render={<article />}>
           <h2>Release notes</h2>
