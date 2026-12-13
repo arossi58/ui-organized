@@ -158,17 +158,17 @@ attributes, and the parity harness fails it on any difference it wasn't told to
 allow. A port takes blocks-core's recipes (`blockSectionStyles`, `cx` and the
 rest) and its own library's components, never its own CSS.
 
-| React                                             | Svelte 5                                                                                       | Vue 3.5                                                                          | Angular 21                                                                                                                    |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Where                                             | `src/lib/components/<Block>/<Block>.svelte`, `.types.ts`, `index.ts`                           | `src/components/<Block>/<Block>.vue`, `.types.ts`, `index.ts`                    | `src/lib/<block>.ts`, exported as `Uio<Block>`                                                                                |
-| Text props (`title`, `description`, `label`)      | `string`                                                                                       | `string`                                                                         | `string` input                                                                                                                |
-| A slot (`media`, `actions`, `footer`, `children`) | `Snippet` prop (`children` for the default)                                                    | named slot (`#media`, default slot)                                              | `<ng-content select="[uio<Block><Slot>]">` plus a marker directive per slot                                                   |
-| A per-item rich field (`item.media`)              | `item<Field>?: Snippet<[item, index]>` on the block                                            | scoped slot `#item-<field>="{ item, index }"`                                    | `ng-template[uio<Block>Item<Field>]` with `let-item`, read by `contentChild`                                                  |
-| `render` (another host element)                   | `as?: string`, through `<svelte:element>`                                                      | `as?: string`, through `<component :is>`                                         | the bare attribute selector (`[uioSection]`), so any element hosts it: React's `render={<footer />}` is `<footer uioSection>` |
-| `BlockLink.render` / `renderLink` (a router link) | `href` (SvelteKit routes plain anchors), or a block-level `link?: Snippet<[BlockLink, props]>` | a block-level `linkAs` (`RouterLink`) with the link's `to`, like Item's `linkAs` | a block-level `ng-template[uioBlockLink] let-link`, so `routerLink` stays in the caller's template                            |
-| A callback (`onTierSelect`)                       | the same callback prop                                                                         | an emit of the same name without `on` (`tierSelect`, heard as `@tier-select`)    | an output of the same name without `on` (`(tierSelect)`)                                                                      |
-| `className`                                       | `class`                                                                                        | `class` (falls through)                                                          | `class` on the host                                                                                                           |
-| `ref`                                             | none, as the Svelte library has none                                                           | none, as the Vue library has none                                                | the host element                                                                                                              |
+| React                                             | Svelte 5                                                                                           | Vue 3.5                                                                                                                                                    | Angular 21                                                                                                                    |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Where                                             | `src/lib/components/<Block>/<Block>.svelte` and `index.ts`; props in the shared `src/lib/types.ts` | `src/components/<Block>/<Block>.vue` and `index.ts`; props in the shared `src/types.ts`                                                                    | `src/lib/<block>.ts`, exported as `Uio<Block>`                                                                                |
+| Text props (`title`, `description`, `label`)      | `string`                                                                                           | `string`                                                                                                                                                   | `string` input                                                                                                                |
+| A slot (`media`, `actions`, `footer`, `children`) | `Snippet` prop (`children` for the default)                                                        | named slot (`#media`, default slot)                                                                                                                        | `<ng-content select="[uio<Block><Slot>]">` plus a marker directive per slot                                                   |
+| A per-item rich field (`item.media`)              | `item<Field>?: Snippet<[item, index]>` on the block                                                | scoped slot `#item-<field>="{ item, index }"`                                                                                                              | `ng-template[uio<Block>Item<Field>]` with `let-item`, read by `contentChild`                                                  |
+| `render` (another host element)                   | `as?: string`, through `<svelte:element>`                                                          | `as?: string`, through the internal `BlockHost`, which calls `h()` with the tag (never `<component :is>`, which would find an app's global `Footer` first) | the bare attribute selector (`[uioSection]`), so any element hosts it: React's `render={<footer />}` is `<footer uioSection>` |
+| `BlockLink.render` / `renderLink` (a router link) | `href` (SvelteKit routes plain anchors), or a block-level `link?: Snippet<[BlockLink, props]>`     | a block-level `linkAs` (`RouterLink`) with the link's `to`, like Item's `linkAs`                                                                           | a block-level `ng-template[uioBlockLink] let-link`, so `routerLink` stays in the caller's template                            |
+| A callback (`onTierSelect`)                       | the same callback prop                                                                             | an emit of the same name without `on` (`tierSelect`, heard as `@tier-select`)                                                                              | an output of the same name without `on` (`(tierSelect)`)                                                                      |
+| `className`                                       | `class`                                                                                            | `class` (falls through)                                                                                                                                    | `class` on the host                                                                                                           |
+| `ref`                                             | none, as the Svelte library has none                                                               | none, as the Vue library has none                                                                                                                          | the host element                                                                                                              |
 
 Port rules:
 
@@ -177,6 +177,11 @@ Port rules:
   `ReactNode`; a port re-exports blocks-core's shapes and adds its slot props.
 - **Defaults match React's exactly**, including the English defaults of
   screen-reader `*Label` props.
+- **A block's own attributes win over the caller's**, as in React's
+  `renderHost`: an inverse Section's `data-tone` beats a caller's. Vue blocks
+  set `inheritAttrs: false` and bind `hostAttrs()`, because Vue's own
+  fall-through would put the caller's last; Svelte spreads the rest props
+  first.
 - **No new dependencies:** a port depends on blocks-core and peers on its own
   library, nothing else.
 - **Angular:** standalone and zoneless. Host class bindings are literal strings.
@@ -186,6 +191,11 @@ Port rules:
   writes its classes in alphabetical order. Class order is not part of the
   contract: the parity harness sorts classes, so a raw-HTML diff that differs
   only in order is a pass.
+- **Server rendering in a port's own tests:** Svelte's jsdom suite can render a
+  block on the server only while it imports no other `.svelte` file. A block
+  built from library components leaves server rendering to the parity SSR
+  suite, or gets a node-environment test that loads it through Vite's
+  `ssrLoadModule`.
 - **Parity cases** go beside the library's in `tooling/parity`, with the same
   names as the React stories' variants, and an `rtl` scenario for any block with
   a direction.

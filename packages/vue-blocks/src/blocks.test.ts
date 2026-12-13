@@ -52,7 +52,9 @@ describe("Section", () => {
 
   it.each(["none", "sm", "md", "lg"] as const)("padding %s", (padding) => {
     const el = mount(Section, { padding });
-    expect(el.className).toBe(`block-section block-section--default block-section--padding-${padding}`);
+    expect(el.className).toBe(
+      `block-section block-section--default block-section--padding-${padding}`,
+    );
   });
 
   it.each(["sm", "md", "lg", "full"] as const)("width %s goes on the inner column", (width) => {
@@ -137,7 +139,9 @@ describe("Grid", () => {
   });
 
   it.each(["md", "lg"] as const)("gap %s", (gap) => {
-    expect(mount(Grid, { gap }).className).toBe(`block-grid block-grid--cols-3 block-grid--gap-${gap}`);
+    expect(mount(Grid, { gap }).className).toBe(
+      `block-grid block-grid--cols-3 block-grid--gap-${gap}`,
+    );
   });
 
   it("renders a list with `as`", () => {
@@ -145,7 +149,11 @@ describe("Grid", () => {
     document.body.appendChild(host);
     app = createApp({
       render: () =>
-        h(Grid, { as: "ul", columns: 2 }, { default: () => ["A", "B"].map((c) => h("li", { key: c }, c)) }),
+        h(
+          Grid,
+          { as: "ul", columns: 2 },
+          { default: () => ["A", "B"].map((c) => h("li", { key: c }, c)) },
+        ),
     });
     app.mount(host);
     const el = host.firstElementChild as HTMLElement;
@@ -271,7 +279,9 @@ describe("server render", () => {
 
   it("an inverse Section as a footer", async () => {
     expect(
-      withoutAnchors(await ssr(Section, { as: "footer", tone: "inverse", padding: "lg", width: "full" })),
+      withoutAnchors(
+        await ssr(Section, { as: "footer", tone: "inverse", padding: "lg", width: "full" }),
+      ),
     ).toBe(
       '<footer data-tone="inverse" class="block-section block-section--inverse block-section--padding-lg">' +
         '<div class="block-container block-container--full block-section__inner"><p>Content</p></div>' +
