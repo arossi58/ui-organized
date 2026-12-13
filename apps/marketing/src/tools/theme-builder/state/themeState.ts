@@ -136,6 +136,7 @@ export type ExampleId =
   | "schedule"
   | "store"
   | "landing"
+  | "about"
   | "blog"
   | "docs"
   | "style-guide"

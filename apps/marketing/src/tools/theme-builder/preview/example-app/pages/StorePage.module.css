@@ -26,43 +26,6 @@
   border: 0;
 }
 
-/* ── Announcement ──────────────────────────────────────────────────────── */
-
-.announce {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-space-01) var(--spacing-space-03);
-  padding: var(--spacing-space-02) var(--spacing-space-06);
-  background: var(--color-interactive-primary-default);
-  color: var(--color-interactive-contents);
-  font-size: var(--type-size-body-small);
-  line-height: var(--type-leading-body-small);
-  text-align: center;
-}
-
-.announceText {
-  margin: 0;
-}
-
-.announceText strong {
-  font-weight: var(--type-weight-body-strong);
-}
-
-/* The timer is drawn for a page surface; on the brand bar it takes the bar's ink. */
-.announceTimer :global(.timer__value),
-.announceTimer :global(.timer__separator) {
-  color: inherit;
-  font-size: var(--type-size-body-medium);
-  line-height: var(--type-leading-body-medium);
-  font-weight: var(--type-weight-body-strong);
-}
-
-.announceTimer :global(.timer__separator) {
-  opacity: 0.7;
-}
-
 /* ── Header ────────────────────────────────────────────────────────────── */
 
 .header {
