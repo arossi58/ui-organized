@@ -37,7 +37,7 @@
  * The live region (`p.block-careers__status[role=status]`) renders whenever a
  * filter does, empty until the first change after mount. A department's count
  * is a neutral, subtle, pill, sm Tag with `aria-hidden`, beside a visually
- * hidden span of `openingsLabel` (default "{count} openings"). A job's tags are
+ * hidden span of `openingsLabel` (default "Openings: {count}"). A job's tags are
  * brand, subtle, pill, sm Tags.
  */
 import type {

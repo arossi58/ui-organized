@@ -75,7 +75,7 @@ export const Integrations = forwardRef<HTMLElement, IntegrationsProps>(function 
     query,
     defaultQuery = "",
     onQueryChange,
-    resultsLabel = "{count} results",
+    resultsLabel = "Results: {count}",
     filterLabel = "Category",
     renderLink,
     className,

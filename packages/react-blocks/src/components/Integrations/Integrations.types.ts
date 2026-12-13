@@ -91,7 +91,7 @@ interface IntegrationsBaseProps extends BlockSectionProps, BlockHeadingProps {
   onQueryChange?: (query: string) => void;
   /**
    * What a screen reader hears after the filter or the search changes, with
-   * `{count}` in place of the number left. Defaults to "{count} results".
+   * `{count}` in place of the number left. The default is "Results: {count}".
    */
   resultsLabel?: string;
   /** The filter's accessible name. Defaults to "Category". */

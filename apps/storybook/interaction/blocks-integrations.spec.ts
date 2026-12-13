@@ -52,11 +52,11 @@ storyTest(
 
     await pick(page, "Files");
     await expect(names(page)).toHaveText(["Documents", "Uploads", "Exports"]);
-    await expect(status).toHaveText("3 results");
+    await expect(status).toHaveText("Results: 3");
 
     await pick(page, "All");
     await expect(names(page)).toHaveCount(8);
-    await expect(status).toHaveText("8 results");
+    await expect(status).toHaveText("Results: 8");
   },
 );
 
@@ -79,11 +79,11 @@ storyTest(
     await search.fill("data");
     // "Data" is a category's name, so its three members match.
     await expect(names(page)).toHaveText(["Exports", "Webhooks", "Directory"]);
-    await expect(page.getByRole("status")).toHaveText("3 results");
+    await expect(page.getByRole("status")).toHaveText("Results: 3");
 
     await pick(page, "Files");
     await expect(names(page)).toHaveText(["Exports"]);
-    await expect(page.getByRole("status")).toHaveText("1 results");
+    await expect(page.getByRole("status")).toHaveText("Results: 1");
   },
 );
 
@@ -95,7 +95,7 @@ storyTest(
     await search.fill("spreadsheet");
     await expect(page.locator(".block-integrations__list")).toHaveCount(0);
     await expect(page.getByText("No integrations match")).toBeVisible();
-    await expect(page.getByRole("status")).toHaveText("0 results");
+    await expect(page.getByRole("status")).toHaveText("Results: 0");
 
     await page.getByRole("button", { name: "Clear search" }).click();
     await expect(search).toHaveValue("");

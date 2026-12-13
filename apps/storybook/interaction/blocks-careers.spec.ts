@@ -56,7 +56,7 @@ storyTest(
       "Platform engineer",
       "Technical writer",
     ]);
-    await expect(status).toHaveText("3 results");
+    await expect(status).toHaveText("Results: 3");
     // The openings are the chosen tab's panel, and in the page once.
     const panel = page.getByRole("tabpanel");
     await expect(panel).toHaveCount(1);
@@ -65,7 +65,7 @@ storyTest(
 
     await page.getByRole("tab", { name: "All" }).click();
     await expect(titles(page)).toHaveCount(5);
-    await expect(status).toHaveText("5 results");
+    await expect(status).toHaveText("Results: 5");
   },
 );
 
@@ -82,7 +82,7 @@ storyTest(
     );
     await expect(page.locator(".block-careers__groups")).toHaveCount(0);
     await expect(page.getByRole("tabpanel").getByText("No openings here right now")).toBeVisible();
-    await expect(page.getByRole("status")).toHaveText("0 results");
+    await expect(page.getByRole("status")).toHaveText("Results: 0");
   },
 );
 
@@ -100,7 +100,7 @@ storyTest(
     const header = page.locator(".block-careers__group-header").nth(1);
     await expect(header.locator(".tag")).toHaveText("3");
     await expect(header.locator(".tag")).toHaveAttribute("aria-hidden", "true");
-    await expect(header.locator(".block-careers__count-label")).toHaveText("3 openings");
+    await expect(header.locator(".block-careers__count-label")).toHaveText("Openings: 3");
     await expect(page.locator(".block-careers__group").nth(1).getByRole("listitem")).toHaveCount(
       3 + 3 * 2,
     );
@@ -205,12 +205,12 @@ storyTest(
     await select.click();
     await page.getByRole("option", { name: "Design", exact: true }).click();
     await expect(titles(page)).toHaveText(["Product designer"]);
-    await expect(page.getByRole("status")).toHaveText("1 results");
+    await expect(page.getByRole("status")).toHaveText("Results: 1");
 
     await select.click();
     await page.getByRole("option", { name: "All departments" }).click();
     await expect(titles(page)).toHaveCount(5);
-    await expect(page.getByRole("status")).toHaveText("5 results");
+    await expect(page.getByRole("status")).toHaveText("Results: 5");
     // Its label names it without being drawn.
     const label = await box(page.locator(".block-careers__filter .field__label"));
     expect(label.width).toBeLessThanOrEqual(1);

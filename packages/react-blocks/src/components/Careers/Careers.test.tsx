@@ -150,7 +150,7 @@ describe("Careers", () => {
     const tag = count.querySelector(".tag")!;
     expect(tag.textContent).toBe("2");
     expect(tag.getAttribute("aria-hidden")).toBe("true");
-    expect(count.querySelector(".block-careers__count-label")!.textContent).toBe("2 openings");
+    expect(count.querySelector(".block-careers__count-label")!.textContent).toBe("Openings: 2");
     expect(group.querySelectorAll(":scope > ul.block-careers__list > li")).toHaveLength(2);
   });
 
@@ -212,7 +212,7 @@ describe("Careers", () => {
     expect(onDepartmentChange).toHaveBeenLastCalledWith("eng");
     expect(departments(el)).toEqual(["Engineering"]);
     expect(titles(el)).toEqual(["Platform engineer", "Web engineer"]);
-    expect(status(el)).toBe("2 results");
+    expect(status(el)).toBe("Results: 2");
     const panels = [...el.querySelectorAll(".tabs__panel")];
     expect(panels.map((panel) => panel.childElementCount)).toEqual([0, 0, 1, 0]);
 
@@ -221,12 +221,12 @@ describe("Careers", () => {
     expect(onDepartmentChange).toHaveBeenLastCalledWith("ops");
     expect(el.querySelector(".block-careers__groups")).toBeNull();
     expect(panels[3]!.querySelector(".block-careers__empty")!.textContent).toBe("No openings");
-    expect(status(el)).toBe("0 results");
+    expect(status(el)).toBe("Results: 0");
 
     await pick(el, "All");
     expect(onDepartmentChange).toHaveBeenLastCalledWith(null);
     expect(titles(el)).toHaveLength(3);
-    expect(status(el)).toBe("3 results");
+    expect(status(el)).toBe("Results: 3");
   });
 
   it("filters through a Select named by filterLabel, the openings under it", async () => {
@@ -331,7 +331,7 @@ describe("Careers", () => {
 
     await rerender(<Careers {...props} department="eng" />);
     expect(titles(el)).toEqual(["Platform engineer", "Web engineer"]);
-    expect(status(el)).toBe("2 results");
+    expect(status(el)).toBe("Results: 2");
     // A department the block doesn't list is all of them, in the filter and the list.
     await rerender(<Careers {...props} department="words" />);
     expect(titles(el)).toHaveLength(3);

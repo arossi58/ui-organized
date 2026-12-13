@@ -38,7 +38,7 @@ const props = withDefaults(defineProps<IntegrationsProps>(), {
   align: "start",
   defaultCategory: null,
   defaultQuery: "",
-  resultsLabel: "{count} results",
+  resultsLabel: "Results: {count}",
   filterLabel: "Category",
   as: "section",
 });

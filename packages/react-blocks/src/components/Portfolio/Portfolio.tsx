@@ -46,7 +46,7 @@ export const Portfolio = forwardRef<HTMLElement, PortfolioProps>(function Portfo
     defaultCategory = null,
     onCategoryChange,
     filterLabel = "Category",
-    resultsLabel = "{count} results",
+    resultsLabel = "Results: {count}",
     renderLink,
     className,
     ...props

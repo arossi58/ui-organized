@@ -71,7 +71,7 @@ interface PortfolioBaseProps extends BlockSectionProps, BlockHeadingProps {
   filterLabel?: string;
   /**
    * What a screen reader hears after the filter changes, with `{count}` in
-   * place of the number left. Defaults to "{count} results".
+   * place of the number left. The default is "Results: {count}".
    */
   resultsLabel?: string;
   /** A fallback for projects without a `render`, such as a router `<Link>`. */

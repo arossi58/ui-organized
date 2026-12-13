@@ -58,12 +58,12 @@ interface CareersBaseProps extends BlockSectionProps, BlockHeadingProps {
   filterLabel?: string;
   /**
    * What a screen reader hears after the filter changes, with `{count}` in
-   * place of the number of openings left. Defaults to "{count} results".
+   * place of the number of openings left. The default is "Results: {count}".
    */
   resultsLabel?: string;
   /**
    * What a screen reader hears for the number beside a department's name,
-   * with `{count}` in its place. Defaults to "{count} openings".
+   * with `{count}` in its place. The default is "Openings: {count}".
    */
   openingsLabel?: string;
   /**
