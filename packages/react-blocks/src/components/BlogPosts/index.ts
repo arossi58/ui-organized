@@ -1,2 +1,2 @@
-// BlogPosts: written in wave 3.
-export {};
+export { BlogPosts } from "./BlogPosts.js";
+export type { BlogPost, BlogPostsProps } from "./BlogPosts.types.js";

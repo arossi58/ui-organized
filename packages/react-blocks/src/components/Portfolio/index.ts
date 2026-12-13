@@ -1,2 +1,2 @@
-// Portfolio: written in wave 3.
-export {};
+export { Portfolio } from "./Portfolio.js";
+export type { PortfolioFilter, PortfolioItem, PortfolioProps } from "./Portfolio.types.js";

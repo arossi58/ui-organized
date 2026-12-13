@@ -168,6 +168,8 @@ import { cookieConsentUsage } from "./guides/cookie-consent.js";
 import { statusPageUsage } from "./guides/status-page.js";
 import { collectionHeaderUsage } from "./guides/collection-header.js";
 import { detailHeaderUsage } from "./guides/detail-header.js";
+import { blogPostsUsage } from "./guides/blog-posts.js";
+import { portfolioUsage } from "./guides/portfolio.js";
 
 /**
  * Keyed on `WrittenUsageSlug`, not `ComponentSlug` — every component that has a
@@ -324,6 +326,8 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   "status-page": statusPageUsage,
   "collection-header": collectionHeaderUsage,
   "detail-header": detailHeaderUsage,
+  "blog-posts": blogPostsUsage,
+  portfolio: portfolioUsage,
 };
 
 export function getUsageGuide(slug: string | undefined): UsageGuide | undefined {

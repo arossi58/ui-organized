@@ -153,6 +153,8 @@ import { cookieConsentExamples } from "./cookie-consent";
 import { statusPageExamples } from "./status-page";
 import { collectionHeaderExamples } from "./collection-header";
 import { detailHeaderExamples } from "./detail-header";
+import { blogPostsExamples } from "./blog-posts";
+import { portfolioExamples } from "./portfolio";
 
 const EXAMPLES: Record<string, UsageExampleSet> = {
   button: buttonExamples,
@@ -302,6 +304,8 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "status-page": statusPageExamples,
   "collection-header": collectionHeaderExamples,
   "detail-header": detailHeaderExamples,
+  "blog-posts": blogPostsExamples,
+  portfolio: portfolioExamples,
 };
 
 /** Empty for a component whose guidance is all text pairs. */
