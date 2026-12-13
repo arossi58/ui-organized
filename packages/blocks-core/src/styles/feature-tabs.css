@@ -1,1 +1,212 @@
-/* feature-tabs: written in wave 1. */
+/*
+ * FeatureTabs: a heading over a set of features, one shown at a time.
+ *
+ * tabs:
+ *
+ *   section.block-section.block-feature-tabs.block-feature-tabs--tabs.block-feature-tabs--media-{pos}.block-feature-tabs--align-{align}
+ *     div.block-section__inner
+ *       div.block-feature-tabs__layout
+ *         SectionHeader (lg)                          (if a title)
+ *         div.tabs.block-feature-tabs__tabs            (Tabs, underline)
+ *           div.tabs__list                             (scrolls when the tabs overflow)
+ *           div.tabs__panels > div.tabs__panel         (one per item)
+ *             div.block-feature-tabs__panel
+ *               div.block-feature-tabs__text
+ *                 h3.block-feature-tabs__title          (if any)
+ *                 p.block-feature-tabs__description     (if any)
+ *                 div.block-feature-tabs__action        (if any)
+ *               div.block-feature-tabs__media           (if any)
+ *
+ * accordion:
+ *
+ *   section.block-section.block-feature-tabs.block-feature-tabs--accordion…
+ *     div.block-section__inner
+ *       div.block-feature-tabs__layout
+ *         SectionHeader (lg)                          (if a title)
+ *         div.block-feature-tabs__split
+ *           div.accordion.block-feature-tabs__accordion (one item always open)
+ *             … div.accordion__content
+ *               div.block-feature-tabs__panel
+ *                 p.block-feature-tabs__description     (if any)
+ *                 div.block-feature-tabs__action        (if any)
+ *                 div.block-feature-tabs__media         (if any; below md only)
+ *           div.block-feature-tabs__aside              (if any item has media; from md only)
+ *             div.block-feature-tabs__media             (the open item's, if it has one)
+ *
+ * A tabs panel puts its text beside its media once the inner column is 45rem
+ * wide, the media in the second column for `end` and the first for `start`
+ * (by `order`, so the text stays first to read). Narrower, the media sits under
+ * the text for `end` and over it for `start`.
+ *
+ * An accordion puts its media column beside the list from 45rem: the open
+ * item's media, so the column always has something to show. Narrower, that
+ * column goes, and each item shows its media in its own panel instead. The
+ * media is in the document twice, and only one copy is ever displayed.
+ */
+
+.block-feature-tabs__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+}
+
+.block-feature-tabs__panel,
+.block-feature-tabs__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-03);
+  min-inline-size: 0;
+}
+
+.block-feature-tabs__title,
+.block-feature-tabs__description {
+  margin: 0;
+}
+
+.block-feature-tabs__description {
+  color: var(--color-content-secondary);
+}
+
+.block-feature-tabs__action {
+  display: flex;
+  padding-block-start: var(--spacing-space-02);
+}
+
+/* Media fills its column at its own aspect ratio. Crops and rounding are the
+   caller's, as in SplitSection. */
+.block-feature-tabs__media {
+  min-inline-size: 0;
+}
+
+.block-feature-tabs__media :where(img, picture, video, iframe, svg) {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+/* ─── tabs ─────────────────────────────────────────────────────────────── */
+
+/* The tabs keep to one line and the list scrolls when they don't fit. Its
+   rule is drawn inside the list, so the selected tab's bar still covers it
+   with nothing hanging out to scroll, and a focus ring is drawn inside the
+   tab, where the list's clipping can't cut it. */
+.block-feature-tabs .tabs__list {
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-block-end: none;
+  box-shadow: inset 0 -1px 0 var(--color-border-primary);
+  scrollbar-width: thin;
+}
+
+.block-feature-tabs .tabs__tab {
+  flex: none;
+  margin-block-end: 0;
+}
+
+.block-feature-tabs .tabs__tab:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Centred while the tabs fit, and from the start once they scroll: auto
+   margins take only the room that's left, where `justify-content: center`
+   would push the first tabs out of reach. */
+.block-feature-tabs--align-center .tabs__tab:first-child {
+  margin-inline-start: auto;
+}
+
+.block-feature-tabs--align-center .tabs__tab:last-child {
+  margin-inline-end: auto;
+}
+
+.block-feature-tabs .tabs__panel {
+  padding-block: var(--spacing-space-08) 0;
+}
+
+.block-feature-tabs__tabs .block-feature-tabs__panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--spacing-space-08);
+}
+
+.block-feature-tabs--media-start .block-feature-tabs__tabs .block-feature-tabs__media {
+  order: -1;
+}
+
+/* ─── accordion ────────────────────────────────────────────────────────── */
+
+.block-feature-tabs__split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--spacing-space-08);
+}
+
+.block-feature-tabs__aside {
+  display: none;
+  min-inline-size: 0;
+}
+
+/* The panel is a column that keeps its text and link to their own width, so
+   the media stretches back to the full width: left to shrink, a picture sized
+   `100%` of a box sized by the picture comes out 0 wide in Firefox. */
+.block-feature-tabs__accordion .block-feature-tabs__media {
+  align-self: stretch;
+  margin-block-start: var(--spacing-space-03);
+}
+
+/* A trigger's icon sits before its label, as a tab's does. */
+.block-feature-tabs__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-space-02);
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 45rem) {
+  .block-feature-tabs__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  .block-feature-tabs .tabs__panel {
+    padding-block-start: calc(var(--spacing-space-06) * 2);
+  }
+
+  /* One column, or two when the item has media: the text takes the whole
+     row when it is alone. */
+  .block-feature-tabs__tabs .block-feature-tabs__panel {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  /* The list alone, or the list and the media column side by side. */
+  .block-feature-tabs__split {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  .block-feature-tabs__aside {
+    display: block;
+  }
+
+  .block-feature-tabs--media-start .block-feature-tabs__aside {
+    order: -1;
+  }
+
+  .block-feature-tabs__accordion .block-feature-tabs__media {
+    display: none;
+  }
+}
+
+@container block-content (min-width: 60rem) {
+  .block-feature-tabs__tabs .block-feature-tabs__panel,
+  .block-feature-tabs__split {
+    gap: var(--spacing-space-16);
+  }
+}
