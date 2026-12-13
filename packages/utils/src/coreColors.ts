@@ -64,15 +64,23 @@ function toRamp(hexMap: Record<string, string>): ColorRamp {
   return ramp;
 }
 
-/** All core families as { hex, oklch } ramps, keyed by lowercase family name. */
-export const coreColors: Record<string, ColorRamp> = Object.fromEntries(
-  Object.entries(CORE_HEX).map(([name, hexMap]) => [name, toRamp(hexMap)]),
-);
+/**
+ * All core families as { hex, oklch } ramps, keyed by lowercase family name.
+ *
+ * Pure, in an IIFE: utils is one bundled file, so a bare module-level call ships
+ * every hex and its OKLCH maths to any consumer that imports anything from it
+ * (an Angular app with one icon). esbuild keeps a pure call's impure arguments,
+ * so the annotation goes on a closure, as in chartPalette.ts.
+ */
+export const coreColors: Record<string, ColorRamp> = /* @__PURE__ */ (() =>
+  Object.fromEntries(
+    Object.entries(CORE_HEX).map(([name, hexMap]) => [name, toRamp(hexMap)]),
+  ))();
 
 export type CoreFamilyName = keyof typeof CORE_HEX & string;
 
 /** Every family name (neutrals first, then brand hues), in palette order. */
-export const CORE_FAMILY_NAMES: string[] = Object.keys(CORE_HEX);
+export const CORE_FAMILY_NAMES: string[] = /* @__PURE__ */ Object.keys(CORE_HEX);
 
 /** Low-chroma tinted-grey families — drive surfaces, borders, and text. */
 export const NEUTRAL_FAMILY_NAMES: string[] = ["grey","dove","mythical","flint","waterloo","stone","cave","juniper","battleship","squirrel","hemp"];
@@ -81,7 +89,7 @@ export const NEUTRAL_FAMILY_NAMES: string[] = ["grey","dove","mythical","flint",
 export const BRAND_FAMILY_NAMES: string[] = ["passion","cerise","violet","eggplant","purple","lapis","persian","cerulean","aqua","damselfly","scooter","caribbean","emerald","malachite","lima","inchworm","lime","candlelight","midas","lightning","dough","meteor","mars","pumpkin","cinnabar","crimson"];
 
 /** The 24 ramp step keys, lightest → darkest. */
-export const CORE_STEPS: string[] = Object.keys(CORE_HEX.grey ?? {});
+export const CORE_STEPS: string[] = /* @__PURE__ */ (() => Object.keys(CORE_HEX.grey ?? {}))();
 
 /**
  * Look up a family ramp exactly as authored; falls back to grey if unknown.
