@@ -1,1 +1,204 @@
-/* cookie-consent: written in wave 2. */
+/*
+ * CookieConsent: asks a visitor which cookies a site may set, in a strip that
+ * doesn't block the page or in a modal dialog.
+ *
+ * banner:
+ *
+ *   div.block-cookie-consent.block-cookie-consent--banner[role=region]
+ *     div.block-cookie-consent__panel
+ *       div.block-cookie-consent__layout
+ *         div.block-cookie-consent__text
+ *           p.block-cookie-consent__title             (if any)
+ *           p.block-cookie-consent__message
+ *         div.block-cookie-consent__actions
+ *           button.btn.block-cookie-consent__more     (customize, if anything is optional)
+ *           div.block-cookie-consent__choices
+ *             button.btn + button.btn                 (reject, accept)
+ *
+ *   and, once customize is pressed, a library Dialog:
+ *
+ *   div.dialog__popup.block-cookie-consent__dialog.block-cookie-consent__preferences
+ *     h2.dialog__title
+ *     ul.block-cookie-consent__categories
+ *     div.dialog__footer.block-cookie-consent__actions
+ *       button.btn                                    (save)
+ *
+ * dialog:
+ *
+ *   div.dialog__popup.block-cookie-consent__dialog
+ *     div.block-cookie-consent.block-cookie-consent--dialog
+ *       div.block-cookie-consent__text
+ *         h2.dialog__title.block-cookie-consent__title          (if any)
+ *         p.dialog__description.block-cookie-consent__message
+ *       ul.block-cookie-consent__categories                     (if any)
+ *       div.dialog__footer.block-cookie-consent__actions
+ *         button.btn.block-cookie-consent__more       (save, if anything is optional)
+ *         div.block-cookie-consent__choices
+ *           button.btn + button.btn                   (reject, accept)
+ *
+ * each category:
+ *
+ *   li.block-cookie-consent__category
+ *     label.switch                                    (its name, and the switch)
+ *     p.block-cookie-consent__category-description    (if any)
+ *
+ * Not a section. Like a floating Banner, the strip is raised off the page
+ * with a border and a shadow and positions nothing itself: pinning it to the
+ * foot of the window is the page's own CSS.
+ *
+ * Reject and accept are one row of two equal columns, in the same Button
+ * intent and size, so refusing is never harder to find or to press than
+ * agreeing. Narrower than 45rem the strip stacks its text over its buttons,
+ * which then fill the row; from 45rem the buttons sit beside the text.
+ */
+
+.block-cookie-consent {
+  display: block;
+  /* Re-declared, not inherited, as a section's is. */
+  color: var(--color-content-primary);
+}
+
+.block-cookie-consent__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-01);
+  min-inline-size: 0;
+}
+
+.block-cookie-consent__title,
+.block-cookie-consent__message {
+  margin: 0;
+}
+
+.block-cookie-consent .block-cookie-consent__message {
+  color: var(--color-content-secondary);
+}
+
+.block-cookie-consent__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02);
+}
+
+/* Two equal columns, however long either label is. */
+.block-cookie-consent__choices {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-space-02);
+}
+
+.block-cookie-consent__actions > .block-cookie-consent__more {
+  flex: 1 1 auto;
+}
+
+/* ─── banner ───────────────────────────────────────────────────────────── */
+
+.block-cookie-consent--banner {
+  border: 1px solid var(--color-border-secondary);
+  border-radius: var(--border-radius-05);
+  background-color: var(--color-surface-primary);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+}
+
+.block-cookie-consent__panel {
+  container: block-content / inline-size;
+  padding: var(--spacing-space-04);
+}
+
+.block-cookie-consent__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+}
+
+/* ─── the dialogs ──────────────────────────────────────────────────────── */
+
+.block-cookie-consent--dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-05);
+}
+
+.block-cookie-consent--dialog .block-cookie-consent__text {
+  gap: var(--spacing-space-02);
+}
+
+/* The dialog variant has no close button for its title to keep clear of. */
+.block-cookie-consent--dialog .block-cookie-consent__title {
+  padding-inline-end: 0;
+}
+
+.block-cookie-consent__dialog .block-cookie-consent__actions {
+  margin-block-start: 0;
+}
+
+/* ─── categories ───────────────────────────────────────────────────────── */
+
+.block-cookie-consent__categories {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-cookie-consent__category {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-01);
+  padding-block: var(--spacing-space-03);
+}
+
+.block-cookie-consent__category + .block-cookie-consent__category {
+  border-block-start: 1px solid var(--color-border-secondary);
+}
+
+/* The name at the start and the switch at the end, the whole row its label. */
+.block-cookie-consent__category > .switch {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  gap: var(--spacing-space-04);
+}
+
+/* A disabled Switch fades as a whole, name included. Here the name still has
+   to be read, so only the switch itself fades. */
+.block-cookie-consent__category > .switch[data-disabled] {
+  opacity: 1;
+}
+
+.block-cookie-consent__category > .switch[data-disabled] > .switch__track {
+  opacity: 0.4;
+}
+
+.block-cookie-consent__category .switch__label {
+  font-weight: var(--type-weight-body-strong);
+}
+
+/* Clear of the switch above it: its 44px, and the gap before it. */
+.block-cookie-consent__category-description {
+  margin: 0;
+  padding-inline-end: calc(44px + var(--spacing-space-04));
+  color: var(--color-content-secondary);
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 45rem) {
+  .block-cookie-consent__layout {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--spacing-space-06);
+  }
+
+  .block-cookie-consent--banner .block-cookie-consent__text {
+    flex: 1;
+  }
+
+  .block-cookie-consent--banner .block-cookie-consent__actions {
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+  }
+}
