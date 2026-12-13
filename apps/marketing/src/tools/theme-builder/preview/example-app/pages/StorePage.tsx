@@ -44,7 +44,6 @@ import {
   SearchInput,
   Select,
   Tag,
-  Timer,
   Trace,
   TraceStep,
   useToastManager,
@@ -55,6 +54,7 @@ import {
   type TagProps,
   type TraceStepStatus,
 } from "@ui-organized/react";
+import { Banner } from "@ui-organized/react-blocks";
 import { useBuilderStore } from "../../../state/themeState";
 import { useExampleFrame } from "../frame";
 import { useAppIcon } from "../icons";
@@ -837,38 +837,29 @@ function SupportChat() {
 
 // ─── Announcement ─────────────────────────────────────────────────────────────
 
-/** Milliseconds to the shopper's next midnight: the sale ends tonight, wherever tonight is. */
-function untilMidnight() {
-  const now = new Date();
-  const midnight = new Date(now);
+/** The shopper's next midnight: the sale ends tonight, wherever tonight is. */
+function nextMidnight() {
+  const midnight = new Date();
   midnight.setHours(24, 0, 0, 0);
-  return midnight.getTime() - now.getTime();
+  return midnight.getTime();
 }
 
+/** The sale's bar over the shop: a Banner counting down to midnight, then saying it has ended. */
 function Announcement() {
-  const [remaining] = useState(untilMidnight);
+  const [endsAt] = useState(nextMidnight);
   const [ended, setEnded] = useState(false);
-  return (
-    <div className={styles.announce} role="region" aria-label="Winter sale">
-      {ended ? (
-        <p className={styles.announceText}>The winter sale has ended. Thanks for shopping with us.</p>
-      ) : (
-        <>
-          <p className={styles.announceText}>
-            <strong>Winter sale:</strong> up to 20% off lighting and chili pods. Ends in
-          </p>
-          <Timer
-            className={styles.announceTimer}
-            countdown
-            startMs={remaining}
-            targetMs={0}
-            autoStart
-            size="sm"
-            onComplete={() => setEnded(true)}
-          />
-        </>
-      )}
-    </div>
+  return ended ? (
+    <Banner tone="brand" dismissible regionLabel="Winter sale" message="The winter sale has ended. Thanks for shopping with us." />
+  ) : (
+    <Banner
+      tone="brand"
+      dismissible
+      regionLabel="Winter sale"
+      title="Winter sale:"
+      message="up to 20% off lighting and chili pods. Ends in"
+      countdown={{ to: endsAt, parts: ["hours", "minutes", "seconds"] }}
+      onCountdownComplete={() => setEnded(true)}
+    />
   );
 }
 
