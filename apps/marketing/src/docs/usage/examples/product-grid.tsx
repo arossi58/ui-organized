@@ -52,7 +52,7 @@ export const productGridExamples: UsageExampleSet = {
         countLabel="2 products"
       />
     ),
-    // A sentence where a count would do, read out on every change.
+    // A sentence where a count would do, read out in full on every change when it is announced.
     Dont: () => (
       <ProductGrid
         padding="sm"

@@ -31,7 +31,7 @@ export const productGridUsage: UsageGuide = {
   guidance: [
     {
       do: "Keep `countLabel` to the count, in a few words.",
-      dont: "Put a sentence about the filters and the order in the count, which is read aloud on every change.",
+      dont: "Put a sentence about the filters and the order in the count, which is read aloud in full on every change once `announceCount` is set.",
       example: "count",
     },
     {
@@ -50,7 +50,7 @@ export const productGridUsage: UsageGuide = {
   ],
   accessibility: [
     "The products are a list of articles, so a screen reader hears how many there are. Each title is a heading one level below the section's.",
-    "The count is a polite live region: nothing is said at first, and a change to `countLabel` is announced once.",
+    "The count is plain text unless `announceCount` makes it a polite live region, for a page where nothing else, such as CategoryFilters, announces the result.",
     "The sort is named by `sort.label`, which is not drawn. Choosing an order moves no focus.",
     "Each add button is described by its product's title. The section is named by its title, or by `aria-label` without one.",
   ],

@@ -41,7 +41,8 @@
  * `blockGridStyles` with `productGridColumns` and the `md` gap; a `list`'s
  * takes neither. The sort is a library Select, `sm`, labelled by `sort.label`,
  * with `sortValue` as its value and `defaultSortValue` as its default. The
- * count is a `<p role="status">` holding `countLabel` from the first render.
+ * count is a `<p>` holding `countLabel` from the first render, with
+ * `role="status"` only when `announceCount` is set.
  */
 import type {
   BlockGalleryAspectRatio,
@@ -84,6 +85,7 @@ export type ProductGridCaseProps = {
   sortValue?: string;
   defaultSortValue?: string;
   countLabel?: string;
+  announceCount?: boolean;
   ratingLabel?: string;
   reviewsLabel?: string;
   compareAtLabel?: string;
@@ -154,7 +156,18 @@ export const PRODUCT_GRID_CASES: BlockCase<ProductGridCaseProps>[] = [
     name: "addingId, unavailable",
     props: { title: "Shop", ...ADD, addingId: "throw", products: [PRODUCT_LAMP, PRODUCT_THROW] },
   },
+  // Plain text: no role.
   { name: "countLabel", props: { title: "Shop", countLabel: "5 products", products: PRODUCTS } },
+  // The count as a polite live region.
+  {
+    name: "countLabel, announceCount",
+    props: { title: "Shop", countLabel: "5 products", announceCount: true, products: PRODUCTS },
+  },
+  // Nothing to announce from without a count.
+  {
+    name: "announceCount, no countLabel",
+    props: { title: "Shop", announceCount: true, products: PRODUCTS },
+  },
   {
     name: "sort",
     props: { title: "Shop", sort: PRODUCT_SORT, defaultSortValue: "featured", products: PRODUCTS },

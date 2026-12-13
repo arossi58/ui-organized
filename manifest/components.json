@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-13T19:22:17.539Z",
+  "generatedAt": "2026-12-13T19:33:38.768Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -3605,6 +3605,12 @@
           "description": "Each card's add button text, such as \"Add to cart\"."
         },
         {
+          "name": "announceCount",
+          "type": "boolean",
+          "required": false,
+          "description": "Makes the count a polite live region (`role=\"status\"`), so a change to `countLabel` is announced."
+        },
+        {
           "name": "aspectRatio",
           "type": "BlockGalleryAspectRatio",
           "required": false,
@@ -3778,8 +3784,8 @@
         }
       ],
       "usageSnippet": "<ProductGrid products={/* Product[] */} />",
-      "propSignatureHash": "sha256:b1a3e3c52275c022",
-      "lastSyncedAt": "2026-12-13T19:22:17.539Z",
+      "propSignatureHash": "sha256:203c899dc57ad9ba",
+      "lastSyncedAt": "2026-12-13T19:33:38.768Z",
       "status": "draft",
       "referencedTypes": {
         "Product": "Omit<BlockProductData, \"title\" | \"description\"> & Pick<BlockLink, \"render\" | \"onClick\"> & { title: ReactNode; description?: ReactNode }",
