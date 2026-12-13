@@ -10,6 +10,7 @@
  */
 
 import type { BlockLinkData } from "./data.js";
+import type { BlockTone } from "./layout.js";
 
 // ── FeatureTabs ─────────────────────────────────────────────────────────────
 
@@ -133,6 +134,12 @@ export interface BlockGalleryImageData {
  */
 export type BlockBannerVariant = "bar" | "floating" | "card";
 
+/**
+ * A Banner's surface: a section's four tones, plus `brand`, the brand fill
+ * with its own label colour, for an announcement that should stand out.
+ */
+export type BlockBannerTone = BlockTone | "brand";
+
 /** A countdown a Banner shows, through Timer. */
 export interface BlockBannerCountdownData {
   /** When it ends: an ISO 8601 date-time, or milliseconds since the epoch. */
@@ -179,7 +186,7 @@ export type BlockIntegrationsColumns = 2 | 3 | 4;
 
 /** A category integrations can be filtered by. */
 export interface BlockIntegrationCategoryData {
-  /** The value an integration's `category` names. */
+  /** The value an integration lists in its `categories`. */
   id: string;
   /** The filter's visible text. */
   label: string;

@@ -1,14 +1,18 @@
 import type { HTMLAttributes, ReactElement, ReactNode } from "react";
 import type { IconComponent, IconName } from "@ui-organized/react";
-import type { BlockBannerCountdownData, BlockBannerVariant } from "@ui-organized/blocks-core";
-import type { BlockLink, BlockTone, BlockWidth, RenderLink } from "../../types.js";
+import type {
+  BlockBannerCountdownData,
+  BlockBannerTone,
+  BlockBannerVariant,
+} from "@ui-organized/blocks-core";
+import type { BlockLink, BlockWidth, RenderLink } from "../../types.js";
 
 /**
  * A Banner's surface: a section's four tones, plus `brand`, the brand fill
  * with its own label colour, which the link, the timer and the dismiss button
  * take too.
  */
-export type BannerTone = BlockTone | "brand";
+export type BannerTone = BlockBannerTone;
 
 /** When a Banner's countdown ends, and the units it shows. */
 export type BannerCountdown = BlockBannerCountdownData;
