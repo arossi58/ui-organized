@@ -1,1 +1,227 @@
-/* wizard: written in wave 2. */
+/*
+ * Wizard: a form split into steps, under an indicator of where the reader is.
+ *
+ *   section.block-section.block-wizard.block-wizard--{layout}.block-wizard--align-{align}[.block-wizard--linear]
+ *     div.block-section__inner
+ *       div.block-wizard__layout
+ *         SectionHeader (lg)                          (if a title)
+ *         div.block-wizard__body                      (if there are steps)
+ *           div.block-wizard__steps
+ *             div.steps                               (Steps, horizontal, without its panels)
+ *           form.block-wizard__form[novalidate]
+ *             div.block-wizard__step
+ *               h3.block-wizard__step-title[tabindex=-1]
+ *               p.block-wizard__step-description      (if any)
+ *             div.block-wizard__content               (the current step's fields)
+ *             div.block-wizard__footer
+ *               div.block-wizard__extra               (if a footer)
+ *               div.block-wizard__buttons
+ *                 button.btn--secondary               (back; not on the first step)
+ *                 button.btn--primary[type=submit]    (next, or complete on the last step)
+ *           p.block-wizard__status[role=status]       (visually hidden)
+ *
+ * The form keeps to a width it reads well at, and the indicator may run wider
+ * than it. `sidebar` sets the indicator down the side from 45rem: Steps takes
+ * its direction as a prop, which can't follow a container, so the block
+ * restyles the horizontal list instead. Below 45rem the indicator keeps its
+ * numbers and hides its titles, which a narrow row has no room for; the step's
+ * own title is right under it.
+ */
+
+.block-wizard__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+}
+
+.block-wizard__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: var(--block-width-md, 60rem);
+}
+
+.block-wizard--align-center .block-wizard__body {
+  margin-inline: auto;
+}
+
+/* ─── indicator ────────────────────────────────────────────────────────── */
+
+/* More steps than a phone can hold scroll sideways rather than push the page
+   wide. The padding, taken back by the margin, keeps a step's focus ring from
+   being clipped. */
+.block-wizard__steps {
+  min-inline-size: 0;
+  margin: calc(var(--spacing-space-01) * -1);
+  padding: var(--spacing-space-01);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+/* Each step takes the room its title needs and the rules share what is left,
+   where Steps' equal shares would wrap a long title beside a short one. */
+.block-wizard__steps .steps__item {
+  flex: 1 1 auto;
+}
+
+/* Nothing follows the last step, so no rule trails off it. */
+.block-wizard__steps .steps__item:last-child {
+  flex: none;
+}
+
+.block-wizard__steps .steps__item:last-child .steps__separator {
+  display: none;
+}
+
+/* Heard, not seen, until there is room: each step keeps its name. */
+.block-wizard__steps .steps__text {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The step a reader is on goes nowhere, and nor do the steps ahead of it in a
+   linear wizard, so neither invites a click. */
+.block-wizard__steps .steps__trigger[data-current],
+.block-wizard--linear .steps__trigger[data-incomplete] {
+  cursor: default;
+}
+
+/* ─── form ─────────────────────────────────────────────────────────────── */
+
+.block-wizard__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-06);
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.block-wizard--stacked .block-wizard__form {
+  max-inline-size: var(--block-width-sm, 40rem);
+}
+
+.block-wizard--stacked.block-wizard--align-center .block-wizard__form {
+  margin-inline: auto;
+}
+
+.block-wizard__step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+}
+
+.block-wizard__step-title,
+.block-wizard__step-description {
+  margin: 0;
+}
+
+.block-wizard__step-title {
+  color: var(--color-content-primary);
+  border-radius: var(--border-radius-02);
+  outline: none;
+}
+
+/* Focus lands here after each step change. */
+.block-wizard__step-title:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
+}
+
+.block-wizard__step-description {
+  color: var(--color-content-secondary);
+}
+
+.block-wizard__content {
+  min-inline-size: 0;
+}
+
+/* The way out at the start edge, the buttons at the end; they wrap apart
+   when a phone can't hold both. */
+.block-wizard__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-space-04);
+  padding-block-start: var(--spacing-space-06);
+  border-block-start: 1px solid var(--color-border-secondary);
+}
+
+.block-wizard__extra {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.block-wizard__buttons {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-03);
+  margin-inline-start: auto;
+}
+
+/* Heard, not seen: which step a change landed on. */
+.block-wizard__status {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 45rem) {
+  .block-wizard__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  .block-wizard__steps .steps__text {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+
+  .block-wizard--sidebar .block-wizard__body {
+    display: grid;
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+    align-items: start;
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  /* Steps' vertical list, written out: see the comment at the top. */
+  .block-wizard--sidebar .steps__list {
+    flex-direction: column;
+  }
+
+  .block-wizard--sidebar .steps__item {
+    flex: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .block-wizard--sidebar .steps__separator {
+    flex: none;
+    width: 1px;
+    min-width: 0;
+    height: var(--spacing-space-05);
+    margin-inline-start: calc(var(--spacing-space-06) / 2 + var(--spacing-space-01));
+  }
+}

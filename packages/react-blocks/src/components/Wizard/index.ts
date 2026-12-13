@@ -1,2 +1,2 @@
-// Wizard: written in wave 2.
-export {};
+export { Wizard } from "./Wizard.js";
+export type { WizardProps, WizardStep } from "./Wizard.types.js";

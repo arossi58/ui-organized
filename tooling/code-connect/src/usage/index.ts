@@ -161,6 +161,7 @@ import { splitterUsage } from "./guides/splitter.js";
 import { tourUsage } from "./guides/tour.js";
 import { galleryUsage } from "./guides/gallery.js";
 import { contactUsage } from "./guides/contact.js";
+import { wizardUsage } from "./guides/wizard.js";
 
 /**
  * Keyed on `WrittenUsageSlug`, not `ComponentSlug` — every component that has a
@@ -310,6 +311,7 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   tour: tourUsage,
   gallery: galleryUsage,
   contact: contactUsage,
+  wizard: wizardUsage,
 };
 
 export function getUsageGuide(slug: string | undefined): UsageGuide | undefined {

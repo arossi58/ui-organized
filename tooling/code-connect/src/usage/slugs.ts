@@ -153,6 +153,7 @@ export const COMPONENT_SLUGS = [
   "video-embed",
   "waffle-chart",
   "waterfall-chart",
+  "wizard",
 ] as const;
 
 export type ComponentSlug = (typeof COMPONENT_SLUGS)[number];

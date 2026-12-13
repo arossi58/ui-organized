@@ -146,6 +146,7 @@ import { splitterExamples } from "./splitter";
 import { tourExamples } from "./tour";
 import { galleryExamples } from "./gallery";
 import { contactExamples } from "./contact";
+import { wizardExamples } from "./wizard";
 
 const EXAMPLES: Record<string, UsageExampleSet> = {
   button: buttonExamples,
@@ -288,6 +289,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   tour: tourExamples,
   gallery: galleryExamples,
   contact: contactExamples,
+  wizard: wizardExamples,
 };
 
 /** Empty for a component whose guidance is all text pairs. */
