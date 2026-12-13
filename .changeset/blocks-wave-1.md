@@ -1,9 +1,12 @@
 ---
 "@ui-organized/blocks-core": minor
 "@ui-organized/react-blocks": minor
+"@ui-organized/svelte-blocks": minor
+"@ui-organized/vue-blocks": minor
+"@ui-organized/angular-blocks": minor
 ---
 
-Seven new blocks: FeatureTabs, Team, Timeline, Gallery, Banner, Awards and Integrations.
+Seven new blocks, in React, Svelte, Vue and Angular: FeatureTabs, Team, Timeline, Gallery, Banner, Awards and Integrations.
 
 - **FeatureTabs:** features as tabs or as an accordion beside one shared media area, each with its own title, description, link and media.
 - **Team:** people as a grid, cards, a list or an avatar wall, with links per person and a slot for an invitation in the last cell.

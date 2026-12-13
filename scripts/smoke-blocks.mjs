@@ -60,8 +60,10 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
  * machines React's budget grew for (segment group, accordion, navigation menu,
  * dialog, marquee and carousel), and Vue's and Angular's apps now register an
  * icon set as React's does: Svelte 91, Vue 98 and Angular 111 KB, so their
- * budgets are 105, 113 and 128 KB. A block that brings a zag machine
- * re-measures here and says why.
+ * budgets are 105, 113 and 128 KB. Wave 1's seven brought Tabs, Tooltip and
+ * Timer's machines with Avatar and SearchInput, as they did to React: Svelte
+ * 124, Vue 128 and Angular 128 KB, so their budgets are 143, 147 and 147 KB.
+ * A block that brings a zag machine re-measures here and says why.
  *
  * `markup` is the set of rendering checks for that app, below.
  */
@@ -77,14 +79,14 @@ const FRAMEWORKS = {
     example: "svelte-blocks-smoke",
     pkg: "packages/svelte-blocks",
     adapterDist: "dist/index.js",
-    budgetKb: 105,
+    budgetKb: 143,
     markup: portMarkup,
   },
   vue: {
     example: "vue-blocks-smoke",
     pkg: "packages/vue-blocks",
     adapterDist: "dist/index.js",
-    budgetKb: 113,
+    budgetKb: 147,
     markup: portMarkup,
   },
   angular: {
@@ -95,7 +97,7 @@ const FRAMEWORKS = {
     // <outputPath>/browser and keeps its JS and CSS beside index.html.
     dist: "dist/angular-blocks-smoke/browser",
     assets: ".",
-    budgetKb: 128,
+    budgetKb: 147,
     markup: portMarkup,
   },
 };
