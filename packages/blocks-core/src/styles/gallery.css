@@ -1,1 +1,245 @@
-/* gallery: written in wave 1. */
+/*
+ * Gallery: images under a heading, in a grid, a masonry or a carousel, each
+ * with its caption, and a lightbox to see them large.
+ *
+ *   section.block-section.block-gallery.block-gallery--{variant}.block-gallery--align-{align}.block-gallery--aspect-{ratio}
+ *     div.block-section__inner
+ *       div.block-gallery__layout
+ *         SectionHeader (lg)                                (if a title)
+ *         ul.block-gallery__list.block-gallery__list--{grid|masonry}.block-gallery__list--cols-{n}
+ *           li.block-gallery__item                          (grid and masonry)
+ *         div.carousel.block-gallery__carousel              (carousel: an image a slide)
+ *
+ *   and each image, in a list item or a slide:
+ *
+ *   figure.block-gallery__figure
+ *     img.block-gallery__image                              (or, with a lightbox:)
+ *     button.block-gallery__open[aria-haspopup=dialog] > img.block-gallery__image
+ *     figcaption.block-gallery__caption                     (if any)
+ *
+ *   and the lightbox, portalled to the page, only while it is open:
+ *
+ *   div.dialog__popup.dialog__popup--lg.block-gallery__lightbox[aria-label]
+ *     div.carousel.block-gallery__viewer
+ *       figure.block-gallery__view                          (a slide each)
+ *         img.block-gallery__view-image
+ *         figcaption.block-gallery__view-caption            (if any)
+ *
+ * A grid and a masonry have two columns at first, three from 45rem, and four
+ * from 60rem when they have them. A grid and a carousel crop each image to the
+ * block's aspect ratio; a masonry keeps each image's own. The lightbox shows
+ * each image whole, as large as the window lets it.
+ */
+
+.block-gallery__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+}
+
+/* ─── an image ─────────────────────────────────────────────────────────── */
+
+.block-gallery__figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+  margin: 0;
+  min-inline-size: 0;
+}
+
+/* The surface shows while the picture loads, so its space reads as a frame. */
+.block-gallery__image {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--border-radius-05);
+  background-color: var(--color-surface-secondary);
+}
+
+.block-gallery__caption {
+  margin: 0;
+  color: var(--color-content-secondary);
+}
+
+/* ─── the lightbox's buttons ───────────────────────────────────────────── */
+
+/* Each picture is the button: nothing around it but its focus ring. It
+   clips the picture, which leans in a little under the pointer. */
+.block-gallery__open {
+  display: block;
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--border-radius-05);
+  background: none;
+  color: inherit;
+  cursor: zoom-in;
+}
+
+.block-gallery__open .block-gallery__image {
+  transition: transform 200ms ease;
+}
+
+.block-gallery__open:hover .block-gallery__image {
+  transform: scale(1.03);
+}
+
+.block-gallery__open:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
+}
+
+/* A slide clips what hangs out of it, so in a carousel the ring is drawn
+   inside the picture. */
+.block-gallery__carousel .block-gallery__open:focus-visible {
+  outline-offset: -2px;
+}
+
+/* ─── grid and carousel: one shape ─────────────────────────────────────── */
+
+.block-gallery--grid .block-gallery__image,
+.block-gallery--carousel .block-gallery__image {
+  object-fit: cover;
+}
+
+.block-gallery--grid.block-gallery--aspect-landscape .block-gallery__image,
+.block-gallery--carousel.block-gallery--aspect-landscape .block-gallery__image {
+  aspect-ratio: 4 / 3;
+}
+
+.block-gallery--grid.block-gallery--aspect-square .block-gallery__image,
+.block-gallery--carousel.block-gallery--aspect-square .block-gallery__image {
+  aspect-ratio: 1;
+}
+
+.block-gallery--grid.block-gallery--aspect-portrait .block-gallery__image,
+.block-gallery--carousel.block-gallery--aspect-portrait .block-gallery__image {
+  aspect-ratio: 3 / 4;
+}
+
+/* ─── grid and masonry ─────────────────────────────────────────────────── */
+
+.block-gallery__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-gallery__list--grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-space-04);
+}
+
+.block-gallery__item {
+  min-inline-size: 0;
+}
+
+/* Columns the images flow down, each at its own height. The space under the
+   last image of each column is taken back, so the list ends at its images. */
+.block-gallery__list--masonry {
+  column-count: 2;
+  column-gap: var(--spacing-space-04);
+  margin-block-end: calc(var(--spacing-space-04) * -1);
+}
+
+.block-gallery__list--masonry > .block-gallery__item {
+  break-inside: avoid;
+  margin-block-end: var(--spacing-space-04);
+}
+
+/* ─── carousel ─────────────────────────────────────────────────────────── */
+
+.block-gallery__carousel {
+  min-inline-size: 0;
+}
+
+/* ─── the lightbox ─────────────────────────────────────────────────────── */
+
+/* Wider than the dialog's `lg`, as wide as the section's column, and clear
+   of the close button in its corner. */
+.block-gallery__lightbox.dialog__popup {
+  max-inline-size: 72.5rem;
+  padding-block-start: calc(var(--spacing-space-04) + 2.5rem);
+}
+
+/* Each image whole, centred in its slide, and short enough that the arrows,
+   the dots and its caption fit in the window under it. */
+.block-gallery__view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-space-03);
+  block-size: 100%;
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.block-gallery__view-image {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  max-block-size: calc(100vh - 14rem);
+  object-fit: contain;
+  border-radius: var(--border-radius-05);
+}
+
+.block-gallery__view-caption {
+  margin: 0;
+  color: var(--color-content-secondary);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block-gallery__open .block-gallery__image {
+    transition: none;
+  }
+
+  .block-gallery__open:hover .block-gallery__image {
+    transform: none;
+  }
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 45rem) {
+  .block-gallery__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  .block-gallery__list--grid {
+    gap: var(--spacing-space-06);
+  }
+
+  .block-gallery__list--masonry {
+    column-gap: var(--spacing-space-06);
+    margin-block-end: calc(var(--spacing-space-06) * -1);
+  }
+
+  .block-gallery__list--masonry > .block-gallery__item {
+    margin-block-end: var(--spacing-space-06);
+  }
+
+  .block-gallery__list--grid.block-gallery__list--cols-3,
+  .block-gallery__list--grid.block-gallery__list--cols-4 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .block-gallery__list--masonry.block-gallery__list--cols-3,
+  .block-gallery__list--masonry.block-gallery__list--cols-4 {
+    column-count: 3;
+  }
+}
+
+@container block-content (min-width: 60rem) {
+  .block-gallery__list--grid.block-gallery__list--cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .block-gallery__list--masonry.block-gallery__list--cols-4 {
+    column-count: 4;
+  }
+}

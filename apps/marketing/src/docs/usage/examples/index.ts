@@ -138,6 +138,7 @@ import { imageCropperExamples } from "./image-cropper";
 import { floatingPanelExamples } from "./floating-panel";
 import { splitterExamples } from "./splitter";
 import { tourExamples } from "./tour";
+import { galleryExamples } from "./gallery";
 
 const EXAMPLES: Record<string, UsageExampleSet> = {
   button: buttonExamples,
@@ -272,6 +273,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "floating-panel": floatingPanelExamples,
   splitter: splitterExamples,
   tour: tourExamples,
+  gallery: galleryExamples,
 };
 
 /** Empty for a component whose guidance is all text pairs. */
