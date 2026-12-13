@@ -147,7 +147,7 @@ export type {
 
 export { Tooltip, TooltipProvider } from "./components/Tooltip/index.js";
 export type {
-  TooltipProps, TooltipProviderProps, TooltipSide, TooltipAlign,
+  TooltipProps, TooltipPropsFn, TooltipProviderProps, TooltipSide, TooltipAlign,
 } from "./components/Tooltip/index.js";
 
 export { Select } from "./components/Select/index.js";

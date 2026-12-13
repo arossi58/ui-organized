@@ -6,7 +6,7 @@
   avatar is hidden beside the name it repeats; in a wall, where there is no
   name to read, each avatar is named for its person, and a link when their
   first link goes somewhere. An icon link is named by its label. React's Team
-  renders the same markup, but for a wall's tooltips: see `wallAvatar`.
+  renders the same markup.
 -->
 <script lang="ts">
   import { Avatar, AvatarLabel, Card, Tooltip } from "@ui-organized/svelte";
@@ -97,33 +97,31 @@
 {/snippet}
 
 <!--
-  A wall's avatar, named by its accessible name: a link to the member's first
-  link when that goes somewhere, a picture otherwise.
-
-  React names each in a Tooltip too, whose trigger is the link or the picture
-  itself. The Svelte library's Tooltip can only wrap its trigger in a button of
-  its own, which may hold the picture but never a link, so here a picture has
-  its Tooltip, inside that button, and a link has none. Once Tooltip can make
-  its child the trigger, both go straight in one, as React's do.
+  A wall's avatar, named in a Tooltip and by its accessible name: a link to
+  the member's first link when that goes somewhere, a picture otherwise. Either
+  is the Tooltip's trigger itself, not something inside a button of its.
 -->
 {#snippet wallAvatar(member: TeamMember)}
   {@const first = teamWallLink(member.links)}
-  {#if first}
-    <BlockLinkButton
-      link={first}
-      render={link}
-      class="block-team__wall-link"
-      aria-label={member.name}
-    >
-      {@render avatar(member)}
-    </BlockLinkButton>
-  {:else}
-    <Tooltip content={member.name}>
-      <div class="block-team__wall-avatar" role="img" aria-label={member.name}>
-        {@render avatar(member)}
-      </div>
-    </Tooltip>
-  {/if}
+  <Tooltip content={member.name}>
+    {#snippet asChild(props)}
+      {#if first}
+        <BlockLinkButton
+          link={first}
+          render={link}
+          class="block-team__wall-link"
+          aria-label={member.name}
+          attrs={props()}
+        >
+          {@render avatar(member)}
+        </BlockLinkButton>
+      {:else}
+        <div class="block-team__wall-avatar" role="img" aria-label={member.name} {...props()}>
+          {@render avatar(member)}
+        </div>
+      {/if}
+    {/snippet}
+  </Tooltip>
 {/snippet}
 
 <Section

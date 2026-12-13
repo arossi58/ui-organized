@@ -574,7 +574,9 @@ describe("Team", () => {
       [rowan, "Rowan Hale", "#rowan"],
       [iris, "Iris Okafor", "#iris"],
     ] as const) {
-      const link = cell!.querySelector("a.block-team__wall-link")!;
+      // The link is its Tooltip's trigger itself: nothing wraps it.
+      const link = cell!.querySelector(":scope > a.block-team__wall-link")!;
+      expect(link.matches(part("tooltip", "trigger"))).toBe(true);
       expect(link.getAttribute("aria-label")).toBe(name);
       expect(link.getAttribute("href")).toBe(href);
       expect(link.classList.contains("btn--link-neutral")).toBe(true);
@@ -588,15 +590,26 @@ describe("Team", () => {
       [noor, "Noor Haddad"],
     ] as const) {
       expect(cell!.querySelector("a")).toBeNull();
-      const picture = cell!.querySelector(".block-team__wall-avatar")!;
+      expect(cell!.querySelector("button")).toBeNull();
+      const picture = cell!.querySelector(":scope > .block-team__wall-avatar")!;
       expect(picture.getAttribute("role")).toBe("img");
       expect(picture.getAttribute("aria-label")).toBe(name);
       expect(picture.hasAttribute("tabindex")).toBe(false);
       expect(picture.querySelector(":scope > .avatar.block-team__avatar")).not.toBeNull();
-      // The library's Tooltip, its content the name.
-      expect(picture.closest(part("tooltip", "trigger"))).not.toBeNull();
+      // The picture is its Tooltip's trigger, the content the name.
+      expect(picture.matches(part("tooltip", "trigger"))).toBe(true);
     }
     expect(root.querySelector(".block-team__text, .block-team__links")).toBeNull();
+  });
+
+  it("still reports a wall link's click, beside its Tooltip's own", () => {
+    const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    const root = render(Team, {
+      variant: "wall",
+      members: [{ name: "Rowan Hale", links: [{ label: "Site", href: "#rowan", onClick }] }],
+    });
+    root.querySelector<HTMLElement>("a.block-team__wall-link")!.click();
+    expect(onClick).toHaveBeenCalledOnce();
   });
 
   it("takes columns for a grid and cards, headingLevel, an aria-label, tone and `as`", () => {

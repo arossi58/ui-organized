@@ -28,8 +28,20 @@
     class: className,
     icon,
     "aria-label": ariaLabel,
+    attrs,
     children,
   }: BlockLinkButtonProps = $props();
+
+  // The caller's listener and the link's own both run: a Tooltip's trigger
+  // closes on a click, and the link still reports it.
+  const extra = $derived.by(() => {
+    const { onclick: _onclick, ...others } = attrs ?? {};
+    return others as Record<string, unknown>;
+  });
+  function click(event: MouseEvent) {
+    (attrs?.onclick as ((event: MouseEvent) => void) | null | undefined)?.(event);
+    link.onClick?.(event);
+  }
 
   // Button's props always name `href`, `target`, `disabled` and the rest, unset
   // ones included. Spread after the caller's own `href`, an unset one would
@@ -44,6 +56,7 @@
 
 {#if icon != null && render}
   <Button
+    {...extra}
     {intent}
     {size}
     {icon}
@@ -51,12 +64,13 @@
     aria-label={ariaLabel}
     aria-current={link.current ? "page" : undefined}
     data-block-link=""
-    onclick={link.onClick}
+    onclick={attrs ? click : link.onClick}
   >
     {#snippet asChild(props, content)}{@render render(link, setOnly(props), content)}{/snippet}
   </Button>
 {:else if icon != null}
   <Button
+    {...extra}
     {intent}
     {size}
     {icon}
@@ -65,23 +79,25 @@
     aria-label={ariaLabel}
     aria-current={link.current ? "page" : undefined}
     data-block-link=""
-    onclick={link.onClick}
+    onclick={attrs ? click : link.onClick}
   />
 {:else if render}
   <Button
+    {...extra}
     {intent}
     {size}
     class={className}
     aria-label={ariaLabel}
     aria-current={link.current ? "page" : undefined}
     data-block-link=""
-    onclick={link.onClick}
+    onclick={attrs ? click : link.onClick}
   >
     {@render label()}
     {#snippet asChild(props, content)}{@render render(link, setOnly(props), content)}{/snippet}
   </Button>
 {:else}
   <Button
+    {...extra}
     {intent}
     {size}
     class={className}
@@ -89,7 +105,7 @@
     aria-label={ariaLabel}
     aria-current={link.current ? "page" : undefined}
     data-block-link=""
-    onclick={link.onClick}
+    onclick={attrs ? click : link.onClick}
   >
     {@render label()}
   </Button>
