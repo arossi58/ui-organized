@@ -5,7 +5,10 @@ import {
   Banner,
   CallToAction,
   ComparisonTable,
+  Contact,
+  ContactDialog,
   Container,
+  CookieConsent,
   FAQ,
   FeatureGrid,
   FeatureTabs,
@@ -15,18 +18,25 @@ import {
   HeaderNav,
   Hero,
   Integrations,
+  Locations,
   LogoCloud,
   Metrics,
   Pricing,
   Prose,
+  Reviews,
   Section,
   SplitSection,
+  StatusPage,
   Team,
   Testimonials,
   Timeline,
+  Wizard,
   type AwardItem,
   type ComparisonGroup,
   type ComparisonPlan,
+  type ConsentCategory,
+  type ContactField,
+  type ContactMethod,
   type FAQItem,
   type FeatureItem,
   type FeatureTabsItem,
@@ -35,13 +45,17 @@ import {
   type HeaderNavItem,
   type IntegrationItem,
   type IntegrationsFilter,
+  type Location,
   type LogoCloudItem,
   type MetricItem,
   type PricingPeriod,
   type PricingTier,
+  type Review,
+  type ReviewSummary,
   type TeamMember,
   type TestimonialItem,
   type TimelineItem,
+  type WizardStep,
 } from "@ui-organized/vue-blocks";
 
 const CELLS = ["Tokens", "Components", "Themes"];
@@ -221,6 +235,80 @@ const KINDS: IntegrationsFilter = {
     { id: "files", label: "Files" },
   ],
 };
+
+const FIELDS: ContactField[] = [
+  { name: "name", label: "Name", required: true, width: "half", autoComplete: "name" },
+  { name: "email", label: "Email", type: "email", required: true, width: "half" },
+  {
+    name: "size",
+    label: "Team size",
+    type: "select",
+    placeholder: "Choose a size",
+    options: [
+      { value: "small", label: "1 to 20" },
+      { value: "large", label: "More than 20" },
+    ],
+  },
+  { name: "message", label: "Message", type: "textarea" },
+];
+
+const METHODS: ContactMethod[] = [
+  {
+    title: "Email",
+    description: "We answer within a day.",
+    action: { label: "hello@example.com", href: "mailto:hello@example.com" },
+  },
+  { title: "Post", description: "12 Quay Street, Lisbon" },
+];
+
+const TOPICS = {
+  label: "What is this about?",
+  options: [
+    { value: "sales", label: "Sales" },
+    { value: "support", label: "Support" },
+  ],
+};
+
+const PLACES: Location[] = [
+  {
+    id: "lisbon",
+    name: "Lisbon",
+    address: ["12 Quay Street", "1100-001 Lisbon"],
+    details: [
+      { label: "Hours", value: "9 to 5, weekdays" },
+      { label: "Phone", value: "+351 555 0100", href: "tel:+3515550100" },
+    ],
+    action: { label: "Get directions", href: "#lisbon" },
+  },
+  { id: "leeds", name: "Leeds", address: ["4 Mill Lane", "Leeds LS1 1AA"] },
+];
+
+const STEPS: WizardStep[] = [
+  { id: "account", title: "Account", description: "Who you are." },
+  { id: "team", title: "Team", optional: true },
+  { id: "review", title: "Review" },
+];
+
+const COOKIES: ConsentCategory[] = [
+  { id: "necessary", label: "Necessary", description: "The site needs these.", required: true },
+  { id: "analytics", label: "Analytics", description: "How the site is used." },
+];
+
+const SUMMARY: ReviewSummary = { average: 4.6, count: 128, distribution: [90, 25, 8, 3, 2] };
+
+const REVIEWS: Review[] = [
+  {
+    id: "rowan",
+    author: { name: "Rowan Hale", description: "Design lead" },
+    rating: 5,
+    title: "Does what it says",
+    body: "Set up in an afternoon.",
+    date: "3 March 2026",
+    dateTime: "2026-03-03",
+    badge: "Verified",
+  },
+  { id: "iris", author: { name: "Iris Okafor" }, rating: 4, body: "Quiet handoffs." },
+];
 </script>
 
 <template>
@@ -314,6 +402,48 @@ const KINDS: IntegrationsFilter = {
         ><svg viewBox="0 0 96 32" width="96" height="32" aria-hidden="true"
       /></template>
     </Awards>
+    <Reviews title="What people say" layout="split" :summary="SUMMARY" :reviews="REVIEWS">
+      <template #action><Button intent="secondary">Write a review</Button></template>
+    </Reviews>
+    <Locations title="Find us" selectable default-selected="lisbon" :locations="PLACES">
+      <template #map><div class="smoke-media">Map</div></template>
+    </Locations>
+    <Wizard
+      title="Create your account"
+      :steps="STEPS"
+      back-label="Back"
+      next-label="Continue"
+      complete-label="Create account"
+    >
+      <template #step-content="{ step }"
+        ><p>{{ step.title }}</p></template
+      >
+    </Wizard>
+    <Contact
+      title="Talk to us"
+      description="Tell us what you are building."
+      :fields="FIELDS"
+      :topics="TOPICS"
+      :methods="METHODS"
+      submit-label="Send message"
+      honeypot="website"
+    >
+      <template #note>We only use your details to reply.</template>
+    </Contact>
+    <ContactDialog title="Contact sales" :fields="FIELDS" submit-label="Send">
+      <template #trigger><Button intent="secondary">Contact sales</Button></template>
+    </ContactDialog>
+    <StatusPage
+      status="maintenance"
+      :heading-level="2"
+      code="503"
+      title="Back shortly"
+      description="We are upgrading the workspace."
+      :actions="[
+        { label: 'Status', href: '#status' },
+        { label: 'Contact support', href: '#support' },
+      ]"
+    />
     <Section width="sm">
       <Prose>
         <h2>Release notes</h2>
@@ -324,4 +454,15 @@ const KINDS: IntegrationsFilter = {
       <template #brand>UI Organized</template>
     </Footer>
   </main>
+  <CookieConsent
+    title="Cookies"
+    :categories="COOKIES"
+    accept-label="Accept all"
+    reject-label="Reject all"
+    customize-label="Customize"
+    save-label="Save choices"
+    preferences-title="Cookie preferences"
+  >
+    <template #message>We use cookies to keep the site working.</template>
+  </CookieConsent>
 </template>
