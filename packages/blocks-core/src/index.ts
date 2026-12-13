@@ -47,6 +47,13 @@ import "./styles/product-header.css";
 import "./styles/category-filters.css";
 import "./styles/cart.css";
 import "./styles/checkout.css";
+import "./styles/auth-form.css";
+import "./styles/settings-section.css";
+import "./styles/billing-overview.css";
+import "./styles/profile-header.css";
+import "./styles/resource-page.css";
+import "./styles/dashboard-panel.css";
+import "./styles/service-status.css";
 import "./styles/heading.css";
 
 export {
@@ -195,3 +202,13 @@ export * from "./product-header.js";
 export * from "./category-filters.js";
 export * from "./cart.js";
 export * from "./checkout.js";
+
+// Wave 5: each block's shared types, then its recipe and pure logic.
+export type * from "./app.js";
+export * from "./auth-form.js";
+export * from "./settings-section.js";
+export * from "./billing-overview.js";
+export * from "./profile-header.js";
+export * from "./resource-page.js";
+export * from "./dashboard-panel.js";
+export * from "./service-status.js";
