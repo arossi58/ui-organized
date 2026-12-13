@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T14:03:44.770Z",
+  "generatedAt": "2026-12-13T14:55:25.089Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:3e39fed573b6f1cf",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -47,6 +47,8 @@
     "packages/react/src/components/CommandMenu/CommandMenu.types.ts::CommandMenu": "sha256:ee936c7daf517091",
     "packages/react-blocks/src/components/ComparisonTable/ComparisonTable.types.ts::ComparisonTable": "sha256:424a2c4ca08aace5",
     "packages/react-charts/src/components/ComposedChart/ComposedChart.types.ts::ComposedChart": "sha256:aaca33fe3fe51476",
+    "packages/react-blocks/src/components/Contact/Contact.types.ts::Contact": "sha256:ddb7050261e13682",
+    "packages/react-blocks/src/components/Contact/Contact.types.ts::ContactDialog": "sha256:40fd1ac7f10eaf94",
     "packages/react-blocks/src/components/Container/Container.types.ts::Container": "sha256:269a603ea6d2f9b2",
     "packages/react/src/components/ContextMenu/ContextMenu.types.ts::ContextMenu": "sha256:45d508fd30c96523",
     "packages/react/src/components/ContextMenu/ContextMenu.types.ts::ContextMenuCheckboxItem": "sha256:a689780b8ecb2542",
@@ -58,6 +60,7 @@
     "packages/react/src/components/ContextMenu/ContextMenu.types.ts::ContextMenuRadioItem": "sha256:b868f7539ba601cd",
     "packages/react/src/components/ContextMenu/ContextMenu.types.ts::ContextMenuSeparator": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/ContextMenu/ContextMenu.types.ts::ContextMenuTrigger": "sha256:4f53cda18c2baa0c",
+    "packages/react-blocks/src/components/CookieConsent/CookieConsent.types.ts::CookieConsent": "sha256:bdb5b522dda35642",
     "packages/react-table/src/DataTable/DataTable.types.ts::DataTable": "sha256:a769880d950878d9",
     "packages/react/src/components/DateInput/DateInput.types.ts::DateInput": "sha256:be543467ad5a668c",
     "packages/react/src/components/DatePicker/DatePicker.types.ts::DatePicker": "sha256:8201be7c1bd86fd5",
@@ -129,6 +132,7 @@
     "packages/react/src/components/Kbd/Kbd.types.ts::Kbd": "sha256:628ccf7b274eeef5",
     "packages/react-charts/src/components/LineChart/LineChart.types.ts::LineChart": "sha256:bc4fa4ac365b59d9",
     "packages/react/src/components/Listbox/Listbox.types.ts::Listbox": "sha256:c4aac84c484bb4e8",
+    "packages/react-blocks/src/components/Locations/Locations.types.ts::Locations": "sha256:2effbb72eaa8f6ef",
     "packages/react-blocks/src/components/LogoCloud/LogoCloud.types.ts::LogoCloud": "sha256:4256bf8bddfdd0d9",
     "packages/react-charts/src/components/MapChart/MapChart.types.ts::MapChart": "sha256:3ff8537171e4e94c",
     "packages/react-charts/src/components/MarimekkoChart/MarimekkoChart.types.ts::MarimekkoChart": "sha256:08ae205abca874a9",
@@ -179,6 +183,7 @@
     "packages/react/src/components/Radio/Radio.types.ts::RadioGroup": "sha256:6b1a92c950305c6c",
     "packages/react/src/components/Range/Range.types.ts::Range": "sha256:0ffbd394cc54fdad",
     "packages/react/src/components/RatingGroup/RatingGroup.types.ts::RatingGroup": "sha256:f91adc6c16e05917",
+    "packages/react-blocks/src/components/Reviews/Reviews.types.ts::Reviews": "sha256:83fd254ab9081c94",
     "packages/react-charts/src/components/SankeyChart/SankeyChart.types.ts::SankeyChart": "sha256:5478832d821c83b1",
     "packages/react-charts/src/components/ScatterChart/ScatterChart.types.ts::ScatterChart": "sha256:424348c2c5a505a1",
     "packages/react/src/components/ScrollArea/ScrollArea.types.ts::ScrollArea": "sha256:206685e02d9d0872",
@@ -203,6 +208,7 @@
     "packages/react-blocks/src/components/SplitSection/SplitSection.types.ts::SplitSection": "sha256:aa0412de2184bb35",
     "packages/react/src/components/Splitter/Splitter.types.ts::Splitter": "sha256:333d3414459f7252",
     "packages/react/src/components/Stat/Stat.types.ts::Stat": "sha256:e89222de7ac9455f",
+    "packages/react-blocks/src/components/StatusPage/StatusPage.types.ts::StatusPage": "sha256:76f343f6bb71a401",
     "packages/react/src/components/Steps/Steps.types.ts::Steps": "sha256:ba967994bcab4048",
     "packages/react-charts/src/components/SunburstChart/SunburstChart.types.ts::SunburstChart": "sha256:038ee1aedc2b4c27",
     "packages/react/src/components/Switch/Switch.types.ts::Switch": "sha256:42ffb8903433d9dc",
@@ -266,7 +272,8 @@
     "packages/react/src/components/TreeView/TreeView.types.ts::TreeView": "sha256:6fa3af288f279d38",
     "packages/react/src/components/VideoEmbed/VideoEmbed.types.ts::VideoEmbed": "sha256:ce5dc23be5f9ffe5",
     "packages/react-charts/src/components/WaffleChart/WaffleChart.types.ts::WaffleChart": "sha256:54831c84a7975d60",
-    "packages/react-charts/src/components/WaterfallChart/WaterfallChart.types.ts::WaterfallChart": "sha256:5618f9895f387a24"
+    "packages/react-charts/src/components/WaterfallChart/WaterfallChart.types.ts::WaterfallChart": "sha256:5618f9895f387a24",
+    "packages/react-blocks/src/components/Wizard/Wizard.types.ts::Wizard": "sha256:33ba797a0773de07"
   },
   "props": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": [
@@ -3164,6 +3171,345 @@
         "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
       }
     ],
+    "packages/react-blocks/src/components/Contact/Contact.types.ts::Contact": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons or links beside or under the heading."
+      },
+      {
+        "name": "align",
+        "type": "BlockAlign",
+        "required": false,
+        "description": "Whether the heading centres or starts at the edge."
+      },
+      {
+        "name": "captcha",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Between the fields and the button: a captcha widget."
+      },
+      {
+        "name": "defaultTopic",
+        "type": "string",
+        "required": false,
+        "defaultValue": "the",
+        "description": "The topic chosen at first."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "errorMessage",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The error Alert's message."
+      },
+      {
+        "name": "errors",
+        "type": "Record<string, string>",
+        "required": false,
+        "description": "Errors from the caller, such as a server's, by field name."
+      },
+      {
+        "name": "errorTitle",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The error Alert's title."
+      },
+      {
+        "name": "eyebrow",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+      },
+      {
+        "name": "fields",
+        "type": "ContactField[]",
+        "required": true,
+        "description": "The form's fields."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "The title's heading level."
+      },
+      {
+        "name": "honeypot",
+        "type": "string",
+        "required": false,
+        "description": "A field name."
+      },
+      {
+        "name": "layout",
+        "type": "BlockContactLayout",
+        "required": false,
+        "description": "`split` sets the heading, the methods and the media beside the form from the `md` breakpoint."
+      },
+      {
+        "name": "media",
+        "type": "ReactNode",
+        "required": false,
+        "description": "`split` only: beside the form, under the methods, such as a photo or a map."
+      },
+      {
+        "name": "messages",
+        "type": "BlockContactMessagesData",
+        "required": false,
+        "defaultValue": "This",
+        "description": "The block's own validation messages."
+      },
+      {
+        "name": "methods",
+        "type": "ContactMethod[]",
+        "required": false,
+        "description": "The other ways to get in touch."
+      },
+      {
+        "name": "note",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Under the button, such as a privacy line with a link."
+      },
+      {
+        "name": "onContactSubmit",
+        "type": "(submission: BlockContactSubmission) => void",
+        "required": false,
+        "description": "Runs with the trimmed values when the form submits and every field is valid."
+      },
+      {
+        "name": "onTopicChange",
+        "type": "(topic: string) => void",
+        "required": false,
+        "description": "Runs with a topic's value whenever the choice changes."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "renderLink",
+        "type": "RenderLink",
+        "required": false,
+        "description": "A fallback for method links without a `render`, such as a router `<Link>`."
+      },
+      {
+        "name": "status",
+        "type": "BlockContactStatus",
+        "required": false,
+        "description": "Where the form is in sending, which the caller sets."
+      },
+      {
+        "name": "submitLabel",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The submit button's text."
+      },
+      {
+        "name": "successMessage",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The success Alert's message."
+      },
+      {
+        "name": "successTitle",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The success Alert's title."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The section's title."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "topic",
+        "type": "string",
+        "required": false,
+        "description": "The chosen topic's value, controlled."
+      },
+      {
+        "name": "topics",
+        "type": "ContactTopics",
+        "required": false,
+        "description": "A question above the fields that sorts the message, such as \"What is this about?\"."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+      }
+    ],
+    "packages/react-blocks/src/components/Contact/Contact.types.ts::ContactDialog": [
+      {
+        "name": "captcha",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Between the fields and the button: a captcha widget."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Added to the dialog's popup."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Whether it starts open."
+      },
+      {
+        "name": "defaultTopic",
+        "type": "string",
+        "required": false,
+        "defaultValue": "the",
+        "description": "The topic chosen at first."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence under the title."
+      },
+      {
+        "name": "errorMessage",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The error Alert's message."
+      },
+      {
+        "name": "errors",
+        "type": "Record<string, string>",
+        "required": false,
+        "description": "Errors from the caller, such as a server's, by field name."
+      },
+      {
+        "name": "errorTitle",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The error Alert's title."
+      },
+      {
+        "name": "fields",
+        "type": "ContactField[]",
+        "required": true,
+        "description": "The form's fields, in order."
+      },
+      {
+        "name": "honeypot",
+        "type": "string",
+        "required": false,
+        "description": "A field name."
+      },
+      {
+        "name": "messages",
+        "type": "BlockContactMessagesData",
+        "required": false,
+        "defaultValue": "This",
+        "description": "The block's own validation messages."
+      },
+      {
+        "name": "note",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Under the button, such as a privacy line with a link."
+      },
+      {
+        "name": "onContactSubmit",
+        "type": "(submission: BlockContactSubmission) => void",
+        "required": false,
+        "description": "Runs with the trimmed values when the form submits and every field is valid."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": false,
+        "description": "Runs when the dialog opens or closes."
+      },
+      {
+        "name": "onTopicChange",
+        "type": "(topic: string) => void",
+        "required": false,
+        "description": "Runs with a topic's value whenever the choice changes."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "Whether the dialog is open, controlled."
+      },
+      {
+        "name": "status",
+        "type": "BlockContactStatus",
+        "required": false,
+        "description": "Where the form is in sending, which the caller sets."
+      },
+      {
+        "name": "submitLabel",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The submit button's text."
+      },
+      {
+        "name": "successMessage",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The success Alert's message."
+      },
+      {
+        "name": "successTitle",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The success Alert's title."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The dialog's heading, and its accessible name."
+      },
+      {
+        "name": "topic",
+        "type": "string",
+        "required": false,
+        "description": "The chosen topic's value, controlled."
+      },
+      {
+        "name": "topics",
+        "type": "ContactTopics",
+        "required": false,
+        "description": "A question above the fields that sorts the message, such as \"What is this about?\"."
+      },
+      {
+        "name": "trigger",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element that opens the dialog, such as a `<Button>`."
+      }
+    ],
     "packages/react-blocks/src/components/Container/Container.types.ts::Container": [
       {
         "name": "render",
@@ -3312,6 +3658,119 @@
     ],
     "packages/react/src/components/ContextMenu/ContextMenu.types.ts::ContextMenuSeparator": [],
     "packages/react/src/components/ContextMenu/ContextMenu.types.ts::ContextMenuTrigger": [],
+    "packages/react-blocks/src/components/CookieConsent/CookieConsent.types.ts::CookieConsent": [
+      {
+        "name": "acceptLabel",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The accept button's text, such as \"Accept all\"."
+      },
+      {
+        "name": "categories",
+        "type": "ConsentCategory[]",
+        "required": true,
+        "description": "The kinds of cookie, each with a switch."
+      },
+      {
+        "name": "consent",
+        "type": "Consent",
+        "required": false,
+        "description": "The switches' state (controlled)."
+      },
+      {
+        "name": "customizeLabel",
+        "type": "ReactNode",
+        "required": false,
+        "description": "`banner` only: the text of the button that opens the switches, such as \"Customize\"."
+      },
+      {
+        "name": "defaultConsent",
+        "type": "Consent",
+        "required": false,
+        "defaultValue": "the",
+        "description": "The switches' state to start from."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Whether it starts out showing."
+      },
+      {
+        "name": "message",
+        "type": "ReactNode",
+        "required": true,
+        "description": "What the cookies are for, in a sentence or two, usually with a link to the policy."
+      },
+      {
+        "name": "onConsentChange",
+        "type": "(consent: Consent) => void",
+        "required": false,
+        "description": "Runs when a switch is flipped, and when accept or reject changes what the switches show, with every category's choice."
+      },
+      {
+        "name": "onConsentSave",
+        "type": "(consent: Consent, source: ConsentSource) => void",
+        "required": false,
+        "description": "Runs when a visitor chooses: `accept` sends every category true, `reject` every optional one false, and `save` the switches as they are set."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": false,
+        "description": "Runs when the block closes itself, which it does after any of its three saves, always with `false`."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "Whether it is showing (controlled)."
+      },
+      {
+        "name": "preferencesTitle",
+        "type": "ReactNode",
+        "required": false,
+        "description": "`banner` only: the heading of the dialog its customize button opens, and that dialog's name."
+      },
+      {
+        "name": "regionLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Cookie",
+        "description": "The name of the banner's region, unless `aria-label` or `aria-labelledby` names it, and of a dialog with no heading."
+      },
+      {
+        "name": "rejectLabel",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The reject button's text, such as \"Reject all\"."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of the block's own `<div>`: the banner's region, or the `dialog` variant's body."
+      },
+      {
+        "name": "saveLabel",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The text of the button that saves the switches as set, such as \"Save choices\"."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A few words over the message."
+      },
+      {
+        "name": "variant",
+        "type": "BlockCookieConsentVariant",
+        "required": false,
+        "description": "`banner` is a strip that doesn't block the page, with the switches behind its customize button."
+      }
+    ],
     "packages/react-table/src/DataTable/DataTable.types.ts::DataTable": [
       {
         "name": "actions",
@@ -7573,6 +8032,129 @@
         "description": "Visual treatment."
       }
     ],
+    "packages/react-blocks/src/components/Locations/Locations.types.ts::Locations": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons or links beside or under the heading."
+      },
+      {
+        "name": "align",
+        "type": "BlockAlign",
+        "required": false,
+        "description": "Whether the heading centres or starts at the edge."
+      },
+      {
+        "name": "defaultSelected",
+        "type": "string | null",
+        "required": false,
+        "description": "The place selected at first, when uncontrolled."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "eyebrow",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "The title's heading level."
+      },
+      {
+        "name": "layout",
+        "type": "BlockLocationsLayout",
+        "required": false,
+        "description": "`split` sets the list beside the map from the md breakpoint, and stacks them below it."
+      },
+      {
+        "name": "locations",
+        "type": "Location[]",
+        "required": true,
+        "description": "The places, in reading order."
+      },
+      {
+        "name": "map",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The map: an image, an embed, or a map engine's own element."
+      },
+      {
+        "name": "mapLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Map",
+        "description": "The accessible name of the map's frame."
+      },
+      {
+        "name": "mapPosition",
+        "type": "BlockLocationsMapPosition",
+        "required": false,
+        "description": "`split` only: the side the map is on."
+      },
+      {
+        "name": "onLocationActivate",
+        "type": "(id: string) => void",
+        "required": false,
+        "description": "Called with a place's id (or its name) when its name is pressed, selected already or not."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "renderLink",
+        "type": "RenderLink",
+        "required": false,
+        "description": "A fallback for the places' actions without a `render`, such as a router `<Link>`."
+      },
+      {
+        "name": "selectable",
+        "type": "boolean",
+        "required": false,
+        "description": "Makes each place's name a button that says which place the map should show."
+      },
+      {
+        "name": "selected",
+        "type": "string | null",
+        "required": false,
+        "description": "The selected place's id (or its name, when it has no id), or `null` for none."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The section's title."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+      }
+    ],
     "packages/react-blocks/src/components/LogoCloud/LogoCloud.types.ts::LogoCloud": [
       {
         "name": "align",
@@ -10640,6 +11222,129 @@
         "description": "Color of the filled stars."
       }
     ],
+    "packages/react-blocks/src/components/Reviews/Reviews.types.ts::Reviews": [
+      {
+        "name": "action",
+        "type": "ReactNode",
+        "required": false,
+        "description": "In the summary, under the distribution, such as a \"Write a review\" button."
+      },
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons or links beside or under the heading."
+      },
+      {
+        "name": "align",
+        "type": "BlockAlign",
+        "required": false,
+        "description": "Whether the heading centres or starts at the edge."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "distributionLabel",
+        "type": "string",
+        "required": false,
+        "description": "A distribution row's label, with `{stars}` replaced: shown before the bar, and the bar's accessible name."
+      },
+      {
+        "name": "eyebrow",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Under the list, such as pagination or a \"Show more\" button."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "The title's heading level."
+      },
+      {
+        "name": "layout",
+        "type": "BlockReviewsLayout",
+        "required": false,
+        "description": "`stacked` puts the summary above the list, in a reading column."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": false,
+        "defaultValue": "5",
+        "description": "The scale the ratings are out of."
+      },
+      {
+        "name": "noReviews",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Shown in place of the list when there are no reviews."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "ratingLabel",
+        "type": "string",
+        "required": false,
+        "description": "Each rating in words, for a screen reader, with `{rating}` and `{max}` replaced."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "reviews",
+        "type": "Review[]",
+        "required": true,
+        "description": "The reviews, in reading order."
+      },
+      {
+        "name": "summary",
+        "type": "ReviewSummary",
+        "required": false,
+        "description": "The average, the number of ratings and how the scores are spread."
+      },
+      {
+        "name": "summaryLabel",
+        "type": "string",
+        "required": false,
+        "description": "The line under the average, such as \"Based on 128 reviews\"."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The section's title."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+      }
+    ],
     "packages/react-charts/src/components/SankeyChart/SankeyChart.types.ts::SankeyChart": [
       {
         "name": "captionVisible",
@@ -11969,6 +12674,111 @@
         "required": false,
         "defaultValue": "card",
         "description": "`card` on a Card's surface, `plain` with no frame."
+      }
+    ],
+    "packages/react-blocks/src/components/StatusPage/StatusPage.types.ts::StatusPage": [
+      {
+        "name": "actions",
+        "type": "StatusPageAction[]",
+        "required": false,
+        "description": "The ways out, as buttons under the text, such as \"Back to home\"."
+      },
+      {
+        "name": "align",
+        "type": "BlockAlign",
+        "required": false,
+        "description": "Where the text sits in its column: on its axis (`center`) or at its start edge (`start`)."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Anything under the actions, such as a search field or an error's id."
+      },
+      {
+        "name": "code",
+        "type": "string",
+        "required": false,
+        "description": "A large, quiet figure above the title, such as \"404\"."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "eyebrow",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "defaultValue": "1",
+        "description": "The title's heading level."
+      },
+      {
+        "name": "icon",
+        "type": "IconName | IconComponent",
+        "required": false,
+        "description": "An icon in place of the status's own."
+      },
+      {
+        "name": "layout",
+        "type": "BlockStatusPageLayout",
+        "required": false,
+        "description": "`centered` is one column, at most 40rem wide."
+      },
+      {
+        "name": "media",
+        "type": "ReactNode",
+        "required": false,
+        "description": "`split` only: an illustration beside the text."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "renderLink",
+        "type": "RenderLink",
+        "required": false,
+        "description": "A fallback for actions without a `render`, such as a router `<Link>`."
+      },
+      {
+        "name": "status",
+        "type": "BlockStatusPageStatus",
+        "required": false,
+        "description": "What the page reports: a page that wasn't found (`not-found`), something that failed (`error`), something that worked (`success`) or a planned outage (`maintenance`)."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": true,
+        "description": "What happened, as a heading at `headingLevel`."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
       }
     ],
     "packages/react/src/components/Steps/Steps.types.ts::Steps": [
@@ -14935,6 +15745,161 @@
         "type": "[number | undefined, number | undefined]",
         "required": false,
         "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
+      }
+    ],
+    "packages/react-blocks/src/components/Wizard/Wizard.types.ts::Wizard": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons or links beside or under the heading."
+      },
+      {
+        "name": "align",
+        "type": "BlockAlign",
+        "required": false,
+        "description": "Whether the heading and the steps centre or start at the edge."
+      },
+      {
+        "name": "backLabel",
+        "type": "string",
+        "required": true,
+        "description": "The back button's text, such as \"Back\"."
+      },
+      {
+        "name": "completeLabel",
+        "type": "string",
+        "required": true,
+        "description": "The forward button's text on the last step, such as \"Create account\"."
+      },
+      {
+        "name": "completing",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Shows the forward button loading, and holds the wizard still, while the caller submits."
+      },
+      {
+        "name": "defaultStep",
+        "type": "string",
+        "required": false,
+        "defaultValue": "the",
+        "description": "The step shown at first."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "eyebrow",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Beside the buttons, at the start edge: a way out, such as \"Save and exit\"."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "The title's heading level."
+      },
+      {
+        "name": "layout",
+        "type": "BlockWizardLayout",
+        "required": false,
+        "description": "`stacked` puts the step indicator across the top; `sidebar` puts it down the side from 45rem, and across the top below that."
+      },
+      {
+        "name": "linear",
+        "type": "boolean",
+        "required": false,
+        "description": "When true, the indicator's earlier steps go back and the later ones can't be jumped to."
+      },
+      {
+        "name": "nextLabel",
+        "type": "string",
+        "required": true,
+        "description": "The forward button's text on every step but the last, such as \"Continue\"."
+      },
+      {
+        "name": "onStepChange",
+        "type": "(step: string) => void",
+        "required": false,
+        "description": "Runs with a step's id whenever the wizard moves to it."
+      },
+      {
+        "name": "onWizardComplete",
+        "type": "() => void",
+        "required": false,
+        "description": "Runs when the last step's forward button passes `validateStep`."
+      },
+      {
+        "name": "optionalLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Optional",
+        "description": "Shown under an optional step's title in the indicator."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "step",
+        "type": "string",
+        "required": false,
+        "description": "The current step's id, controlled."
+      },
+      {
+        "name": "stepLabel",
+        "type": "string",
+        "required": false,
+        "description": "What a screen reader hears after each step change, before the step's title, with `{current}` and `{total}` in place of the numbers."
+      },
+      {
+        "name": "steps",
+        "type": "WizardStep[]",
+        "required": true,
+        "description": "The steps, in order."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The section's title."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "validateStep",
+        "type": "(step: string, direction: BlockWizardDirection) => boolean | Promise<boolean>",
+        "required": false,
+        "description": "Asked before the wizard leaves a step forwards: `next`, or `complete` on the last step."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
       }
     ]
   }

@@ -49,7 +49,7 @@ export interface BlockContactFieldData {
   autoComplete?: string;
   /** A `select` field's choices. */
   options?: BlockContactOptionData[];
-  /** Half the form's width from the `md` breakpoint, so two sit side by side. Defaults to `full`. */
+  /** Half the form's width where there is room, so two sit side by side. Defaults to `full`. */
   width?: "full" | "half";
   /** The value it starts with, and returns to when the form resets. */
   defaultValue?: string;
@@ -158,7 +158,10 @@ export interface BlockWizardStepData {
   optional?: boolean;
 }
 
-/** Which way a Wizard is moving when it asks whether it may leave a step. */
+/**
+ * Which way a Wizard is moving when it asks whether it may leave a step. Going
+ * `back` never asks today; the value is reserved.
+ */
 export type BlockWizardDirection = "next" | "back" | "complete";
 
 // ── CookieConsent ───────────────────────────────────────────────────────────
