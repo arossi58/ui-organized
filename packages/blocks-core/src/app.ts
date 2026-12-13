@@ -52,7 +52,10 @@ export type BlockAuthStatus = "idle" | "submitting" | "error" | "success";
  * One field of an AuthForm. Contact's field shape, so one renderer and one
  * set of validators serve both; `type` adds `password` and `code`.
  */
-export interface BlockAuthFieldData extends Omit<BlockContactFieldData, "type" | "options" | "width"> {
+export interface BlockAuthFieldData extends Omit<
+  BlockContactFieldData,
+  "type" | "options" | "width"
+> {
   /** `password` draws a PasswordInput; `code` draws a PinInput of `length` boxes. */
   type?: "text" | "email" | "password" | "code";
   /** `code` only: how many characters. Defaults to 6. */
@@ -198,7 +201,12 @@ export interface BlockPanelStatData {
 // ── ServiceStatus ───────────────────────────────────────────────────────────
 
 /** How a service, or everything together, is doing. */
-export type BlockServiceState = "operational" | "degraded" | "partial-outage" | "major-outage" | "maintenance";
+export type BlockServiceState =
+  | "operational"
+  | "degraded"
+  | "partial-outage"
+  | "major-outage"
+  | "maintenance";
 
 /** One day (or other slice) of a service's history, drawn as a tick. */
 export interface BlockUptimeTickData {
