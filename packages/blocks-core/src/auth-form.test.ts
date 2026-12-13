@@ -444,4 +444,8 @@ describe("strength", () => {
       "Mot de passe : Fort",
     );
   });
+
+  it("puts the word in as it is, whatever characters it holds", () => {
+    expect(authStrengthLabel({ label: "$& $1" })).toBe("Password strength: $& $1");
+  });
 });

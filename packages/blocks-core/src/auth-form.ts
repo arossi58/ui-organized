@@ -333,5 +333,5 @@ export function authStrengthLabel(
   strength: Pick<BlockPasswordStrengthData, "label">,
   template: string = AUTH_LABELS.strength,
 ): string {
-  return template.replaceAll("{label}", strength.label);
+  return template.split("{label}").join(strength.label);
 }
