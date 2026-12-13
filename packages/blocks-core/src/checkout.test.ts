@@ -10,8 +10,8 @@ import {
   checkoutSubmission,
   firstInvalidCheckoutField,
   validateCheckout,
-  type BlockCheckoutSectionData,
 } from "./checkout.js";
+import type { BlockCheckoutSectionData } from "./commerce.js";
 
 const CONTACT: BlockCheckoutSectionData = {
   id: "contact",

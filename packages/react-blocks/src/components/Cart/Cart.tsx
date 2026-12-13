@@ -29,7 +29,8 @@ import {
   nextCartFocus,
 } from "@ui-organized/blocks-core";
 import { blockLink } from "../../internal/link.js";
-import { OrderSummary, orderPrice } from "../../internal/order.js";
+import { OrderSummary } from "../../internal/order.js";
+import { ProductPrice } from "../../internal/product.js";
 import type { RenderLink } from "../../types.js";
 import { textOf } from "../Integrations/text.js";
 import { Section } from "../Section/Section.js";
@@ -375,9 +376,12 @@ function Line({
         )}
       </div>
       {line.total != null && (
-        <p className="block-cart__unit text-default-body-medium">
-          {orderPrice(line.price, labels)}
-        </p>
+        <ProductPrice
+          price={line.price}
+          size="sm"
+          className="block-cart__unit text-default-body-medium"
+          {...labels}
+        />
       )}
       <div className="block-cart__controls">
         <Quantity
@@ -394,9 +398,16 @@ function Line({
           onClick={() => onRemove(line.id)}
         />
       </div>
-      <p className="block-cart__money text-emphasis-body-medium">
-        {line.total ?? orderPrice(line.price, labels)}
-      </p>
+      {line.total != null ? (
+        <p className="block-cart__money text-emphasis-body-medium">{line.total}</p>
+      ) : (
+        <ProductPrice
+          price={line.price}
+          size="sm"
+          className="block-cart__money text-emphasis-body-medium"
+          {...labels}
+        />
+      )}
     </li>
   );
 }

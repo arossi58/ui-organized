@@ -89,24 +89,24 @@ storyTest(
   "the stars are a picture, and the rating and a reduced price are read in words",
   async (page) => {
     const first = page.getByRole("article").first();
-    const stars = first.locator(".block-product-card__stars");
+    const stars = first.locator(".block-product__stars");
     await expect(stars).toHaveAttribute("aria-hidden", "true");
     expect(await stars.evaluate((el) => (el as HTMLElement).inert)).toBe(true);
-    await expect(first.locator(".block-product-card__rating")).toHaveText(
+    await expect(first.locator(".block-product__rating")).toHaveText(
       /4\.6 out of 5 stars.*128.*Reviews: 128/,
     );
-    await expect(first.locator(".block-product-card__price")).toHaveText("Now $84.00Was $105.00");
+    await expect(first.locator(".block-product__price")).toHaveText("Now $84.00Was $105.00");
     // The words take no room: the amount and the struck price are all that show.
-    const words = first.locator(".block-product-card__price .block-product-card__sr");
+    const words = first.locator(".block-product__price .block-product__sr");
     await expect(words).toHaveCount(2);
     for (const word of await words.all()) expect((await box(word)).width).toBeLessThanOrEqual(1);
     expect(
       await first
-        .locator("s.block-product-card__compare")
+        .locator("s.block-product__compare")
         .evaluate((el) => getComputedStyle(el).textDecorationLine),
     ).toBe("line-through");
     // A plain price has no hidden words.
-    await expect(page.getByRole("article").nth(1).locator(".block-product-card__price")).toHaveText(
+    await expect(page.getByRole("article").nth(1).locator(".block-product__price")).toHaveText(
       "$16.00",
     );
   },

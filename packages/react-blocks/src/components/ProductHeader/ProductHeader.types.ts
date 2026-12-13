@@ -2,21 +2,17 @@ import type { ReactElement, ReactNode } from "react";
 import type {
   BlockAddToCartData,
   BlockImageData,
-  BlockProductData,
   BlockProductBadgeData,
   BlockProductHeaderMediaPosition,
   BlockProductOptionData,
+  BlockProductPriceData,
   BlockProductRatingData,
   BlockProductSelectionData,
 } from "@ui-organized/blocks-core";
 import type { BlockHeadingProps, BlockSectionProps, RenderLink } from "../../types.js";
 
-/**
- * A price as it is shown: the amount, the old price struck through, and a
- * note. The commerce blocks' `BlockPriceData`, read off `BlockProductData`
- * because blocks-core's index exports Pricing's older type under that name.
- */
-export type ProductHeaderPrice = BlockProductData["price"];
+/** A price as it is shown: the amount, the old price struck through, and a note. */
+export type ProductHeaderPrice = BlockProductPriceData;
 
 /** One picture in a ProductHeader's gallery. */
 export type ProductHeaderImage = BlockImageData;

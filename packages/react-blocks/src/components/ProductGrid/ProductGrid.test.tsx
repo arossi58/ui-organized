@@ -197,7 +197,7 @@ describe("ProductGrid", () => {
     expect(onProductAdd).toHaveBeenCalledWith("basil");
 
     expect(
-      [...basil!.querySelectorAll(".block-product-card__sr")].map((node) => node.textContent),
+      [...basil!.querySelectorAll(".block-product__sr")].map((node) => node.textContent),
     ).toEqual(["4.6 of 5", "128 reviews", "Now: ", "Before: "]);
   });
 
@@ -216,6 +216,25 @@ describe("ProductGrid", () => {
     expect(mint!.querySelector(".block-product-card__actions")).toBeNull();
   });
 
+  it("makes the count a polite live region with announceCount, and announces a change", async () => {
+    const { el, rerender } = await render(
+      <ProductGrid title="Shop" products={PRODUCTS} countLabel="3 products" announceCount />,
+    );
+    const count = el.querySelector("p.block-product-grid__count")!;
+    expect(count.getAttribute("role")).toBe("status");
+    // In the page from the first render, so nothing is said then.
+    expect(count.textContent).toBe("3 products");
+    await rerender(
+      <ProductGrid title="Shop" products={PRODUCTS} countLabel="2 products" announceCount />,
+    );
+    // The same element, so the change is announced.
+    expect(el.querySelector(".block-product-grid__count")).toBe(count);
+    expect(count.textContent).toBe("2 products");
+    // Without a count there is no region to announce from.
+    await rerender(<ProductGrid title="Shop" products={PRODUCTS} announceCount />);
+    expect(el.querySelector("[role='status']")).toBeNull();
+  });
+
   it("builds a toolbar from the count, the slot and the sort", async () => {
     const { el, rerender } = await render(
       <ProductGrid title="Shop" products={PRODUCTS} countLabel="3 products" />,
@@ -225,7 +244,9 @@ describe("ProductGrid", () => {
     const toolbar = body.querySelector(".block-product-grid__toolbar")!;
     expect(classes(toolbar)).toEqual(["block-product-grid__count"]);
     const count = toolbar.querySelector("p.block-product-grid__count")!;
-    expect(count.getAttribute("role")).toBe("status");
+    // Plain text unless asked: another block on the page may announce the result.
+    expect(count.hasAttribute("role")).toBe(false);
+    expect(el.querySelector("[role='status']")).toBeNull();
     expect(count.textContent).toBe("3 products");
 
     await rerender(
@@ -238,7 +259,6 @@ describe("ProductGrid", () => {
         defaultSortValue="featured"
       />,
     );
-    // The same element, so the change is announced.
     expect(el.querySelector(".block-product-grid__count")).toBe(count);
     expect(count.textContent).toBe("2 products");
     expect(classes(toolbar)).toEqual(["block-product-grid__count", "block-product-grid__tools"]);

@@ -62,9 +62,17 @@ export interface ProductGridProps extends BlockSectionProps, BlockHeadingProps, 
   onSortChange?: (value: string) => void;
   /**
    * Text at the toolbar's start, such as "24 products", in the caller's own
-   * words. A change to it is announced politely.
+   * words. Plain text: see `announceCount`.
    */
   countLabel?: string;
+  /**
+   * Makes the count a polite live region (`role="status"`), so a change to
+   * `countLabel` is announced. Off by default, because a page usually has
+   * something that already announces the result, such as CategoryFilters'
+   * `resultsLabel`, and the count would be heard twice. Set it when nothing
+   * else on the page does.
+   */
+  announceCount?: boolean;
   /** In the toolbar, before the sort: a button that opens the filters, a view switch. */
   toolbar?: ReactNode;
   /** Beside a product's add button: a wishlist toggle, a quick-view button. */

@@ -35,8 +35,9 @@
  *             div.block-checkout__submit
  *               button.btn[type=submit]
  *
- * A price in the money column is Cart's (cart.css): the old price struck
- * through, and each number read in words.
+ * A price in the money column is the commerce blocks' shared one
+ * (product.css), `p.block-product__price.block-product__price--sm.block-checkout__money`,
+ * set out as Cart's is (cart.css): the old price over the price.
  *
  * One column until 45rem, the order first, so it is read before it is paid
  * for. From 45rem `split` sets the order beside the form, at the end, where

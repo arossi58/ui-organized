@@ -20,15 +20,8 @@
  *           ul.block-product-header__badges                  (if any)
  *             li.block-product-header__badge > span.tag
  *           SectionHeader (lg, start)                        (the title; the eyebrow and description if any)
- *           div.block-product-header__rating                 (if a rating; a.btn with `ratingHref`)
- *             span.block-product-header__stars[aria-hidden][inert] > RatingGroup
- *             span.block-product-header__sr                  (the rating in words)
- *             span.block-product-header__reviews[aria-hidden]   (if a count)
- *             span.block-product-header__sr                  (the count in words)
- *           p.block-product-header__price
- *             span.block-product-header__amount              (with an old price: span.__sr + span[aria-hidden])
- *             s.block-product-header__compare-at             (if an old price: span.__sr + span[aria-hidden])
- *             span.block-product-header__price-note          (if any)
+ *           div.block-product__rating.block-product__rating--md   (if a rating; a.btn with `ratingHref`; product.css)
+ *           p.block-product__price.block-product__price--lg       (product.css)
  *           p.block-product-header__stock                    (if any)
  *           form.block-product-header__buy
  *             div.block-product-header__options              (if any)
@@ -42,7 +35,7 @@
  *                           label.block-product-header__swatch
  *                             input.block-product-header__swatch-input[type=radio]
  *                             span.block-product-header__swatch-chip[aria-hidden]   (style: --block-product-header-swatch)
- *                             span.block-product-header__sr  (the value's label)
+ *                             span.block-product__sr     (the value's label; product.css)
  *                 select: div.select                         (Select, with its own label)
  *             div.block-product-header__purchase
  *               div.number-field.block-product-header__quantity   (if the quantity shows)
@@ -163,74 +156,22 @@
   display: flex;
 }
 
-/* Positioned, so the hidden words are clipped where they are. */
-.block-product-header__rating {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-space-02);
-}
-
-.block-product-header__stars {
-  display: inline-flex;
-}
-
-/* The stars are shown, never set: no pointer of their own. Two classes, over
-   RatingGroup's cursor in either import order. */
-.block-product-header__stars .rating-group__item {
-  cursor: inherit;
-}
-
-.block-product-header__reviews {
+/* The shared rating and price (product.css), in this block's colours: a
+   shade darker than a card's, and the count in brackets. */
+.block-product-header .block-product__reviews,
+.block-product-header .block-product__compare,
+.block-product-header .block-product__note {
   color: var(--color-content-secondary);
 }
 
-.block-product-header__reviews::before {
+.block-product-header .block-product__reviews::before {
   content: "(";
 }
 
-.block-product-header__reviews::after {
+.block-product-header .block-product__reviews::after {
   content: ")";
 }
 
-.block-product-header__sr {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-
-.block-product-header__price {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--spacing-space-01) var(--spacing-space-03);
-  margin: 0;
-  font-family: var(--type-font-body);
-  color: var(--color-content-primary);
-}
-
-.block-product-header__amount {
-  font-family: var(--type-font-heading);
-  font-size: var(--type-size-heading-large);
-  font-weight: var(--type-weight-heading-strong);
-  line-height: var(--type-leading-heading-large);
-}
-
-.block-product-header__compare-at {
-  font-size: var(--type-size-body-large);
-  line-height: var(--type-leading-body-large);
-  color: var(--color-content-secondary);
-}
-
-.block-product-header__price-note,
 .block-product-header__stock {
   margin: 0;
   color: var(--color-content-secondary);

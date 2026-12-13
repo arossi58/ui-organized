@@ -7,7 +7,6 @@ import {
   blockOrderSummaryStyles,
   cartLineCount,
   cartLineMax,
-  cartPriceLabels,
   cartQuantity,
   formatCartLabel,
   nextCartFocus,
@@ -115,32 +114,12 @@ describe("nextCartFocus", () => {
   });
 });
 
-describe("cartPriceLabels", () => {
-  it("is null without a price struck through", () => {
-    expect(cartPriceLabels({ amount: "£24.00" })).toBeNull();
-    expect(cartPriceLabels({ amount: "£24.00", compareAt: "" })).toBeNull();
-  });
-
-  it("words both prices, with the English defaults", () => {
-    expect(cartPriceLabels({ amount: "£24.00", compareAt: "£30.00" })).toEqual({
-      compareAt: "Was £30.00",
-      amount: "Now £24.00",
-    });
+describe("CART_LABELS", () => {
+  it("words a reduced price as every commerce block does", () => {
     expect(CART_LABELS.compareAt).toBe("Was {price}");
     expect(CART_LABELS.price).toBe("Now {price}");
   });
 
-  it("takes the caller's words", () => {
-    expect(
-      cartPriceLabels(
-        { amount: "24 €", compareAt: "30 €" },
-        { compareAtLabel: "Avant {price}", priceLabel: "Maintenant {price}" },
-      ),
-    ).toEqual({ compareAt: "Avant 30 €", amount: "Maintenant 24 €" });
-  });
-});
-
-describe("CART_LABELS", () => {
   it("names a line's controls by its title", () => {
     expect(formatCartLabel(CART_LABELS.quantity, { title: "Basil pod" })).toBe(
       "Quantity: Basil pod",

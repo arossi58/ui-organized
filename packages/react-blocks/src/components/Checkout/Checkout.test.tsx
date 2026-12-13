@@ -263,11 +263,15 @@ describe("Checkout", () => {
       "Ships in 3 days",
     );
     const money = planter!.querySelector(".block-checkout__money")!;
-    expect([...money.querySelectorAll(".block-cart__sr")].map((n) => n.textContent)).toEqual([
-      "Was £30.00",
-      "Now £24.00",
-    ]);
-    expect(money.querySelector("s [aria-hidden='true']")!.textContent).toBe("£30.00");
+    expect(money.className).toBe(
+      "block-product__price block-product__price--sm block-checkout__money text-emphasis-body-medium",
+    );
+    expect(money.querySelector(".block-product__amount")!.innerHTML).toBe(
+      '<span class="block-product__sr">Now </span>£24.00',
+    );
+    expect(money.querySelector("s.block-product__compare")!.innerHTML).toBe(
+      '<span class="block-product__sr">Was </span>£30.00',
+    );
     expect(summary.querySelectorAll("input, button")).toHaveLength(0);
 
     const rows = [...summary.querySelectorAll("dl.block-order-summary > div")];
@@ -295,10 +299,8 @@ describe("Checkout", () => {
       />,
     );
     expect(el.querySelector(".block-checkout__line-quantity")!.textContent).toBe("Anzahl: 2");
-    expect([...el.querySelectorAll(".block-cart__sr")].map((n) => n.textContent)).toEqual([
-      "Vorher £30.00",
-      "Jetzt £24.00",
-    ]);
+    expect(el.querySelector(".block-product__amount")!.textContent).toBe("Jetzt £24.00");
+    expect(el.querySelector("s.block-product__compare")!.textContent).toBe("Vorher £30.00");
     expect(el.querySelector("a[data-router]")!.getAttribute("href")).toBe("/pods/basil");
     expect(el.querySelector(".selection-card__title")!.textContent).toBe("Standard (Free)");
   });

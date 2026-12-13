@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T19:22:17.539Z",
+  "generatedAt": "2026-12-13T19:33:38.768Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:3e39fed573b6f1cf",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -186,7 +186,7 @@
     "packages/react-blocks/src/components/Portfolio/Portfolio.types.ts::Portfolio": "sha256:4f53cda18c2baa0c",
     "packages/react-blocks/src/components/Pricing/Pricing.types.ts::Pricing": "sha256:0097c7fc74f0b281",
     "packages/react-blocks/src/components/ProductCard/ProductCard.types.ts::ProductCard": "sha256:7a07b8e9a005f3e3",
-    "packages/react-blocks/src/components/ProductGrid/ProductGrid.types.ts::ProductGrid": "sha256:b1a3e3c52275c022",
+    "packages/react-blocks/src/components/ProductGrid/ProductGrid.types.ts::ProductGrid": "sha256:203c899dc57ad9ba",
     "packages/react-blocks/src/components/ProductHeader/ProductHeader.types.ts::ProductHeader": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Progress/Progress.types.ts::Progress": "sha256:107504ef664f40a5",
     "packages/react/src/components/PromptInput/PromptInput.types.ts::PromptInput": "sha256:aa72319dd812a7ee",
@@ -11377,6 +11377,12 @@
         "type": "ReactNode",
         "required": false,
         "description": "Each card's add button text, such as \"Add to cart\"."
+      },
+      {
+        "name": "announceCount",
+        "type": "boolean",
+        "required": false,
+        "description": "Makes the count a polite live region (`role=\"status\"`), so a change to `countLabel` is announced."
       },
       {
         "name": "aspectRatio",

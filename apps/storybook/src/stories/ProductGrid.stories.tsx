@@ -120,6 +120,7 @@ function Shop() {
       unavailableLabel="Sold out"
       onProductAdd={() => setAdded((count) => count + 1)}
       countLabel={`6 products, ${added} in your cart`}
+      announceCount
       sort={SORT}
       sortValue={sort}
       onSortChange={setSort}

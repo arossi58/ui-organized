@@ -7,7 +7,7 @@
  *         SectionHeader (lg)                                (if a title)
  *         div.block-product-grid__body
  *           div.block-product-grid__toolbar                 (if a countLabel, a toolbar or a sort)
- *             p.block-product-grid__count[role=status]      (if a countLabel)
+ *             p.block-product-grid__count                   (if a countLabel; [role=status] with announceCount)
  *             div.block-product-grid__tools                 (if a toolbar or a sort)
  *               div.block-product-grid__toolbar-slot        (if a toolbar)
  *               div.block-product-grid__sort                (if a sort)
@@ -22,9 +22,11 @@
  * on a phone, two from 30rem (three and four columns) or 45rem (two), and all
  * of them from 45rem (60rem for four). `list` is a column of rows.
  *
- * The count is the caller's words and a polite live region: it is in the
- * page from the first render, so nothing is said then, and a change to it
- * (after a sort, a filter or a page) is announced once.
+ * The count is the caller's words, as plain text: a page with a
+ * CategoryFilters already hears the result from its live region. With
+ * `announceCount` the count is a polite live region itself: it is in the page
+ * from the first render, so nothing is said then, and a change to it (after a
+ * sort, a filter or a page) is announced once.
  */
 
 .block-product-grid__layout {

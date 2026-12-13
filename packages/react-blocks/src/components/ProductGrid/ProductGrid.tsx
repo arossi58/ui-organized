@@ -18,6 +18,8 @@ import type { ProductGridProps } from "./ProductGrid.types.js";
  * The products are a list, so a screen reader hears how many there are, and
  * each is a ProductCard whose title is a heading one level below the
  * section's. The toolbar holds the caller's count, a slot and a sort Select.
+ * The count is plain text unless `announceCount` makes it a live region, for a
+ * page where nothing else (a CategoryFilters, say) announces the result.
  * The block shows the products it is given: it doesn't fetch, sort, page or
  * filter them, and it reports the chosen order rather than applying it.
  */
@@ -41,6 +43,7 @@ export const ProductGrid = forwardRef<HTMLElement, ProductGridProps>(function Pr
     defaultSortValue,
     onSortChange,
     countLabel,
+    announceCount = false,
     toolbar,
     productActions,
     noProducts,
@@ -84,7 +87,10 @@ export const ProductGrid = forwardRef<HTMLElement, ProductGridProps>(function Pr
           {(countLabel != null || hasTools) && (
             <div className="block-product-grid__toolbar">
               {countLabel != null && (
-                <p className="block-product-grid__count text-default-body-medium" role="status">
+                <p
+                  className="block-product-grid__count text-default-body-medium"
+                  role={announceCount ? "status" : undefined}
+                >
                   {countLabel}
                 </p>
               )}

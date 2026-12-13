@@ -16,7 +16,8 @@ import {
 import { useFieldErrors } from "../../internal/errors.js";
 import { blockField } from "../../internal/field.js";
 import { blockLink } from "../../internal/link.js";
-import { OrderSummary, orderPrice } from "../../internal/order.js";
+import { OrderSummary } from "../../internal/order.js";
+import { ProductPrice } from "../../internal/product.js";
 import { Section } from "../Section/Section.js";
 import type { CheckoutProps, CheckoutSection } from "./Checkout.types.js";
 
@@ -224,9 +225,18 @@ export const Checkout = forwardRef<HTMLElement, CheckoutProps>(function Checkout
                         </p>
                       )}
                     </div>
-                    <p className="block-checkout__money text-emphasis-body-medium">
-                      {line.total ?? orderPrice(line.price, labels)}
-                    </p>
+                    {line.total != null ? (
+                      <p className="block-checkout__money text-emphasis-body-medium">
+                        {line.total}
+                      </p>
+                    ) : (
+                      <ProductPrice
+                        price={line.price}
+                        size="sm"
+                        className="block-checkout__money text-emphasis-body-medium"
+                        {...labels}
+                      />
+                    )}
                   </li>
                 ))}
               </ul>

@@ -225,6 +225,15 @@ writes SectionHeader's `lg` markup out, and a test in each package renders the
 library's SectionHeader beside it and fails on any difference but the span. A
 `title` slot on the libraries' SectionHeader would let it compose instead.
 
+The commerce blocks (ProductCard, ProductHeader, Cart, Checkout) share one
+price and one rating: blocks-core's `product.ts` holds their recipes
+(`blockProductPriceStyles`, `blockProductRatingStyles`), labels and logic,
+`styles/product.css` their markup and CSS under `block-product__*`, and React
+draws them from `internal/product.tsx` (`ProductPrice`, `ProductRating`). A
+port writes those two internals once. A block picks the size of the type with
+the recipe's `size`, and never restyles the pieces under a class of its own
+name.
+
 Angular specifics a later block meets: a static `title` on a host is a real
 tooltip, so titled blocks bind `[attr.title]="null"`; a slot used in more than
 one `@if` branch goes through an `ng-template`, because a repeated

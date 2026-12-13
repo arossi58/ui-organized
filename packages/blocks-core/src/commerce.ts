@@ -13,13 +13,16 @@
  * Blocks hold no cart, take no payment and never draw a card field.
  */
 
-import type { BlockLinkData } from "./data.js";
 import type { BlockImageData } from "./content.js";
+import type { BlockContactFieldData, BlockContactMessagesData } from "./forms.js";
 
 // ── Shared ──────────────────────────────────────────────────────────────────
 
-/** A price as it is shown. */
-export interface BlockPriceData {
+/**
+ * A product's price as it is shown. Not `BlockPriceData`, which is Pricing's
+ * shape (`data.ts`).
+ */
+export interface BlockProductPriceData {
   /** What the buyer pays, formatted, such as "£24.00". */
   amount: string;
   /** The price it was before a reduction, formatted. Drawn struck through. */
@@ -55,7 +58,7 @@ export interface BlockProductData {
   /** A line under the title, such as the variant or the category. */
   description?: string;
   image?: BlockImageData;
-  price: BlockPriceData;
+  price: BlockProductPriceData;
   rating?: BlockProductRatingData;
   badges?: BlockProductBadgeData[];
   /** A line about availability, such as "Only 3 left" or "Back in May". */
@@ -202,7 +205,7 @@ export interface BlockCartLineData {
   description?: string;
   image?: BlockImageData;
   /** One unit's price, formatted. */
-  price: BlockPriceData;
+  price: BlockProductPriceData;
   quantity: number;
   /** The most the buyer may set. Defaults to 99. */
   maxQuantity?: number;
@@ -250,5 +253,31 @@ export type BlockCheckoutLineData = Omit<BlockCartLineData, "maxQuantity">;
 /** Where a Checkout's request is. `error` shows the block's error message. */
 export type BlockCheckoutStatus = "idle" | "submitting" | "error";
 
-/** A link in a Checkout's small print, such as the terms. */
-export type BlockCheckoutLinkData = BlockLinkData;
+/**
+ * One group of a Checkout's form, as data: a `<fieldset>` named by its title.
+ * It holds `fields` (Contact's), or `choices` under a `name` (radio cards), or
+ * neither, when an adapter fills it from a slot. Each adapter widens the text
+ * and adds that slot.
+ */
+export interface BlockCheckoutSectionData {
+  /** A stable key, and what the adapters' per-section slot is matched by. */
+  id: string;
+  /** The group's `<legend>`. */
+  title: string;
+  /** A line under the title. */
+  description?: string;
+  /** The group's fields, drawn and checked as Contact's are. */
+  fields?: BlockContactFieldData[];
+  /** The group's choices, drawn as radio cards. Needs `name`. */
+  choices?: BlockCheckoutChoiceData[];
+  /** The key the chosen choice's value is stored under. */
+  name?: string;
+  /** Whether one of the `choices` must be chosen before the form submits. */
+  required?: boolean;
+}
+
+/** The messages a Checkout shows under a control it won't submit: Contact's, and one for choices. */
+export interface BlockCheckoutMessagesData extends BlockContactMessagesData {
+  /** Under a required group of choices with none chosen. Defaults to "Choose an option." */
+  choice?: string;
+}

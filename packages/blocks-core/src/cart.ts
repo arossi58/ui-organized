@@ -12,7 +12,8 @@
  * quantity.
  */
 import { cva, type VariantProps } from "class-variance-authority";
-import type { BlockCartLineData, BlockCartVariant, BlockPriceData } from "./commerce.js";
+import type { BlockCartLineData, BlockCartVariant } from "./commerce.js";
+import { PRODUCT_LABELS } from "./product.js";
 
 /** A Cart's root: the Sheet's popup (`drawer`), or the section (`page`). */
 export const blockCartStyles = cva("block-cart", {
@@ -50,10 +51,10 @@ export const CART_LABELS = {
   quantity: "Quantity: {title}",
   /** Names a line's remove button. `{title}` is the line's title. */
   remove: "Remove {title}",
-  /** Read in place of a struck-through price. `{price}` is the old price. */
-  compareAt: "Was {price}",
-  /** Read in place of the price beside a struck-through one. `{price}` is the price. */
-  price: "Now {price}",
+  /** Read with a struck-through price. `{price}` is the old price. */
+  compareAt: PRODUCT_LABELS.compareAt,
+  /** Read with the price beside a struck-through one. `{price}` is the price. */
+  price: PRODUCT_LABELS.price,
 } as const;
 
 /**
@@ -111,22 +112,4 @@ export function nextCartFocus(
   const index = lines.findIndex((line) => line.id === removedId);
   if (index === -1) return lines[0]?.id ?? null;
   return lines[index + 1]?.id ?? lines[index - 1]?.id ?? null;
-}
-
-/**
- * What a screen reader hears for a reduced price, in place of two bare
- * numbers: the old price's words and the price's. `null` when nothing is
- * struck through, and the amount is read as it is.
- */
-export function cartPriceLabels(
-  price: Pick<BlockPriceData, "amount" | "compareAt">,
-  labels: { compareAtLabel?: string; priceLabel?: string } = {},
-): { compareAt: string; amount: string } | null {
-  if (price.compareAt == null || price.compareAt === "") return null;
-  return {
-    compareAt: formatCartLabel(labels.compareAtLabel ?? CART_LABELS.compareAt, {
-      price: price.compareAt,
-    }),
-    amount: formatCartLabel(labels.priceLabel ?? CART_LABELS.price, { price: price.amount }),
-  };
 }

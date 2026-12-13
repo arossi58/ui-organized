@@ -1,0 +1,149 @@
+/*
+ * A product's price and its rating, as ProductCard, ProductHeader, Cart and
+ * Checkout all draw them. Imported before the four, so a block's own rule of
+ * the same weight wins.
+ *
+ *   p.block-product__price.block-product__price--{sm|md|lg}
+ *     span.block-product__amount                   (the price)
+ *       span.block-product__sr                     (reduced: the words before the price, if any)
+ *       (the amount, as text)
+ *       span.block-product__sr                     (reduced: the words after the price, if any)
+ *     s.block-product__compare                     (reduced: the old price, with its words the same way)
+ *     span.block-product__note                     (if a note)
+ *
+ *   div.block-product__rating.block-product__rating--{sm|md}     (a.btn when the rating is a link)
+ *     span.block-product__stars[aria-hidden][inert] > div.rating-group   (RatingGroup: read-only, halves, sm)
+ *     span.block-product__sr                       (the rating in words)
+ *     span.block-product__reviews[aria-hidden]     (if a count: the number)
+ *     span.block-product__sr                       (if a count: the count in words)
+ *
+ * A price is reduced when it has a `compareAt`. Only then are the hidden
+ * words drawn, around each amount, so the two are told apart by more than a
+ * line through one of them and each amount is written once.
+ *
+ * The size is the type's: `sm` takes the type of the line it is in (Cart,
+ * Checkout), `md` is a card's and `lg` a product page's. Where a block sets
+ * the pieces out another way (a cart line's money column), or colours them,
+ * the rule is in the block's own stylesheet.
+ */
+
+/* Words only a screen reader gets. */
+.block-product__sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ─── the rating ───────────────────────────────────────────────────────── */
+
+/* Positioned, so the hidden words are clipped where they are. */
+.block-product__rating {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-02);
+}
+
+.block-product__stars {
+  display: inline-flex;
+}
+
+/* The stars are shown, never set: no pointer of their own. Two classes, over
+   RatingGroup's cursor in either import order. */
+.block-product__stars .rating-group__item {
+  cursor: inherit;
+}
+
+.block-product__reviews {
+  font-family: var(--type-font-body);
+  font-weight: var(--type-weight-body-default);
+  color: var(--color-content-tertiary);
+}
+
+.block-product__rating--sm .block-product__reviews {
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+}
+
+.block-product__rating--md .block-product__reviews {
+  font-size: var(--type-size-body-medium);
+  line-height: var(--type-leading-body-medium);
+}
+
+/* ─── the price ────────────────────────────────────────────────────────── */
+
+.block-product__price {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--spacing-space-02);
+  margin: 0;
+  color: var(--color-content-primary);
+}
+
+.block-product__compare,
+.block-product__note {
+  color: var(--color-content-tertiary);
+}
+
+.block-product__note,
+.block-product__price--sm .block-product__compare,
+.block-product__price--md .block-product__compare {
+  font-weight: var(--type-weight-body-default);
+}
+
+.block-product__price--sm .block-product__note {
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+}
+
+.block-product__price--md,
+.block-product__price--lg {
+  font-family: var(--type-font-body);
+}
+
+.block-product__price--md .block-product__amount {
+  font-size: var(--type-size-body-large);
+  font-weight: var(--type-weight-body-strong);
+  line-height: var(--type-leading-body-large);
+}
+
+.block-product__price--md .block-product__compare {
+  font-size: var(--type-size-body-medium);
+  line-height: var(--type-leading-body-medium);
+}
+
+.block-product__price--md .block-product__note {
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+}
+
+.block-product__price--lg {
+  gap: var(--spacing-space-01) var(--spacing-space-03);
+}
+
+.block-product__price--lg .block-product__amount {
+  font-family: var(--type-font-heading);
+  font-size: var(--type-size-heading-large);
+  font-weight: var(--type-weight-heading-strong);
+  line-height: var(--type-leading-heading-large);
+}
+
+/* The old price keeps the weight of the text around the block. */
+.block-product__price--lg .block-product__compare {
+  font-size: var(--type-size-body-large);
+  line-height: var(--type-leading-body-large);
+}
+
+.block-product__price--lg .block-product__note {
+  font-size: var(--type-size-body-medium);
+  line-height: var(--type-leading-body-medium);
+}

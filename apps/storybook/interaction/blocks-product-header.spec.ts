@@ -138,10 +138,7 @@ storyTest(
     await expect(rating).toHaveAttribute("href", "#reviews");
     await expect(rating).toContainText("Reviews: 128");
     // The stars are a picture: nothing in them takes focus.
-    await expect(page.locator(".block-product-header__stars")).toHaveAttribute(
-      "aria-hidden",
-      "true",
-    );
+    await expect(page.locator(".block-product__stars")).toHaveAttribute("aria-hidden", "true");
     await expect(page.getByRole("heading", { level: 1, name: "Ridge planter" })).toBeVisible();
   },
 );
@@ -150,9 +147,9 @@ storyTest(
   "components-blocks-productheader--sale",
   "a reduced price says Now and Was, and the quantity stops at maxQuantity",
   async (page) => {
-    const price = page.locator(".block-product-header__price");
-    await expect(price.locator(".block-product-header__amount")).toHaveText("Now $24.00$24.00");
-    await expect(price.locator("s")).toHaveText("Was $32.00$32.00");
+    const price = page.locator(".block-product__price");
+    await expect(price.locator(".block-product__amount")).toHaveText("Now $24.00");
+    await expect(price.locator("s")).toHaveText("Was $32.00");
     await expect(price.locator("s")).toHaveCSS("text-decoration-line", "line-through");
 
     const quantity = page.getByRole("spinbutton", { name: "Quantity" });
@@ -170,7 +167,7 @@ storyTest(
   "components-blocks-productheader--controlled",
   "the caller's price follows the selection, and Enter in the quantity adds to the cart",
   async (page) => {
-    const amount = page.locator(".block-product-header__amount");
+    const amount = page.locator(".block-product__amount");
     await expect(amount).toHaveText("$24.00");
     await page
       .getByRole("radiogroup", { name: "Size" })
@@ -230,7 +227,7 @@ storyTest(
       return {
         surface: lum(getComputedStyle(el).backgroundColor),
         title: lum(getComputedStyle(el.querySelector("h1")!).color),
-        amount: lum(getComputedStyle(el.querySelector(".block-product-header__amount")!).color),
+        amount: lum(getComputedStyle(el.querySelector(".block-product__amount")!).color),
       };
     });
     expect(colours.surface).toBeLessThan(80);

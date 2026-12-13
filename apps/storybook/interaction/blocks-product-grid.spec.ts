@@ -10,7 +10,8 @@ import { storyTest } from "../shared/interaction";
  *   section.
  * - The sort is a Select named by a label that isn't drawn. Choosing an order
  *   reports it: the caller sorts, and the list follows.
- * - The count is a polite live region holding the caller's words.
+ * - The count is the caller's words: plain text, and a polite live region
+ *   only with `announceCount`.
  * - An add button reports its product, and a list's rows keep their picture
  *   at the start.
  */
@@ -96,8 +97,10 @@ storyTest(
   "the toolbar sets the count at the start and the sort at the end, and wraps on a phone",
   async (page) => {
     await resize(page, WIDE);
-    const count = page.getByRole("status");
+    // Plain text: the block announces nothing unless asked.
+    const count = page.locator(".block-product-grid__count");
     await expect(count).toHaveText("6 products");
+    await expect(page.getByRole("status")).toHaveCount(0);
     const sort = page.getByRole("combobox", { name: "Sort by" });
     await expect(sort).toHaveText("Featured");
     const c = await box(count);

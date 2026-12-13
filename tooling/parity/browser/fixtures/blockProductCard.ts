@@ -38,12 +38,14 @@
  *  - the title a heading with an id of the framework's own, holding the
  *    block's link Button (`link-neutral`, class `block-product-card__link`)
  *    when the product has an `href`;
- *  - the stars a read-only RatingGroup (`allowHalf`, `sm`, `count` from
- *    `productRatingMax`, `value` from `productCardStars`) in an `aria-hidden`,
- *    `inert` span, with the words from `productRatingLabel` and
- *    `productReviewsLabel` beside it;
+ *  - the rating and the price the commerce blocks' shared ones (blocks-core's
+ *    `product.ts`, markup at the top of `styles/product.css`), the rating
+ *    `sm` and the price `md`: the stars a read-only RatingGroup (`allowHalf`,
+ *    `sm`, `count` from `productRatingMax`, `value` from `productRatingStars`)
+ *    in an `aria-hidden`, `inert` span, with the words from
+ *    `productRatingLabel` and `productReviewsLabel` beside it;
  *  - the price's hidden words from `productPriceLabelParts`, drawn only
- *    beside a `compareAt`, and an empty part draws no span;
+ *    when `productPriceReduced`, and an empty part draws no span;
  *  - the add button a library Button, `sm`, with `aria-describedby` naming
  *    the title's id: primary, and `loading` while `adding`; or `secondary` and
  *    `disabled` for an `unavailable` product, saying `unavailableLabel` (or
