@@ -151,6 +151,8 @@ import { contactExamples } from "./contact";
 import { wizardExamples } from "./wizard";
 import { cookieConsentExamples } from "./cookie-consent";
 import { statusPageExamples } from "./status-page";
+import { blogPostsExamples } from "./blog-posts";
+import { portfolioExamples } from "./portfolio";
 
 const EXAMPLES: Record<string, UsageExampleSet> = {
   button: buttonExamples,
@@ -298,6 +300,8 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   wizard: wizardExamples,
   "cookie-consent": cookieConsentExamples,
   "status-page": statusPageExamples,
+  "blog-posts": blogPostsExamples,
+  portfolio: portfolioExamples,
 };
 
 /** Empty for a component whose guidance is all text pairs. */
