@@ -273,8 +273,9 @@ describe("scanLibrary — Svelte and Vue, from their own source", () => {
   it("covers the same component set as React, bar React-only plumbing and the blocks", () => {
     const react = new Set(scanned.map((s) => s.codeName));
     // The marketing blocks ship for React first (BLOCKS.md); each block PR adds
-    // its components here, and the ports (board card B1) empty the list.
-    const REACT_ONLY = ["Section", "Container", "Grid", "SplitSection", "Hero", "FeatureGrid", "Metrics", "CallToAction", "FAQ", "LogoCloud", "Testimonials", "ComparisonTable", "Prose", "Pricing", "Footer", "HeaderNav"];
+    // its components here, and each port (svelte-blocks, vue-blocks) takes its
+    // blocks out as it ships them, until the list is empty.
+    const REACT_ONLY = ["SplitSection", "Hero", "FeatureGrid", "Metrics", "CallToAction", "FAQ", "LogoCloud", "Testimonials", "ComparisonTable", "Prose", "Pricing", "Footer", "HeaderNav"];
     for (const list of [svelte, vue]) {
       const missing = [...react].filter((n) => !list.some((s) => s.codeName === n));
       expect(missing.sort()).toEqual(["TableProvider", ...REACT_ONLY].sort());

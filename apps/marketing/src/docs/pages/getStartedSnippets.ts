@@ -57,9 +57,9 @@ export interface FrameworkSetup {
   charts: { install: string; styles: string; stylesLanguage?: string; note?: string };
   /**
    * The marketing blocks' install and stylesheet, as `examples/blocks-smoke`
-   * sets them up. React only for now (BLOCKS.md), so absent for the others.
+   * and `examples/*-blocks-smoke` set them up.
    */
-  blocks?: { install: string; styles: string };
+  blocks: { install: string; styles: string; stylesLanguage?: string };
 }
 
 const TOKENS_WHY =
@@ -235,6 +235,10 @@ registerIcons({ ChevronDown, RefreshCw, Trash })`,
       install: `npm install @ui-organized/svelte-charts`,
       styles: `import '@ui-organized/svelte-charts/styles.css'   // after the component styles`,
     },
+    blocks: {
+      install: `npm install @ui-organized/svelte-blocks`,
+      styles: `import '@ui-organized/svelte-blocks/styles.css'   // after the component styles`,
+    },
   },
 
   vue: {
@@ -320,6 +324,10 @@ import { Button, Card, Input } from '@ui-organized/vue'
     charts: {
       install: `npm install @ui-organized/vue-charts`,
       styles: `import '@ui-organized/vue-charts/styles.css'   // after the component styles`,
+    },
+    blocks: {
+      install: `npm install @ui-organized/vue-blocks`,
+      styles: `import '@ui-organized/vue-blocks/styles.css'   // after the component styles`,
     },
   },
 
@@ -425,6 +433,11 @@ export class App {}`,
       stylesLanguage: "json",
       styles: `"@ui-organized/angular-charts/styles.css",   // in angular.json "styles", after the component styles`,
       note: `Unovis, which draws the charts, sanitises SVG with striptags, a CommonJS package. Add "striptags" to allowedCommonJsDependencies in angular.json, or ng build warns about it on every build.`,
+    },
+    blocks: {
+      install: `npm install @ui-organized/angular-blocks`,
+      stylesLanguage: "json",
+      styles: `"@ui-organized/angular-blocks/styles.css",   // in angular.json "styles", after the component styles`,
     },
   },
 };

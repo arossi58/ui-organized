@@ -154,7 +154,9 @@ export function aiContextInputFor(
       setupImports: setupImportsFor(framework, {
         table: component.slug === "data-table",
         charts: entry.codePath.startsWith("packages/react-charts/"),
-        blocks: entry.codePath.startsWith("packages/react-blocks/"),
+        // Any library's blocks package, not just React's: every one ships the
+        // same blocks-core stylesheet, and a port's entry lives in its own.
+        blocks: /^packages\/[a-z]+-blocks\//.test(entry.codePath),
       }),
       siteUrl: `${SITE_ORIGIN}/docs/${component.slug}${query}`,
       docUrl: `${SITE_ORIGIN}${aiSpecPath(framework, entry.codeName)}`,

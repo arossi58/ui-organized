@@ -16,7 +16,7 @@ Storybook, a theme builder, and a marketing site.
 | `@ui-organized/{react,svelte,vue,angular}-table` | The data table for each library |
 | `@ui-organized/{react,svelte,vue,angular}-charts` | Line, area, bar and donut charts and a sparkline for each library, drawn by Unovis |
 | `@ui-organized/charts-core` | The framework-neutral half of the charts: the shared Unovis mount and the stylesheet |
-| [`@ui-organized/react-blocks`](packages/react-blocks) | Marketing blocks for React: sections, containers and grids that lay out against their container |
+| `@ui-organized/{react,svelte,vue,angular}-blocks` | Marketing blocks for each library, laid out against their container. React has every block; Svelte, Vue and Angular have Section, Container and Grid so far |
 | [`@ui-organized/blocks-core`](packages/blocks-core) | The framework-neutral half of the blocks: the stylesheet and class recipes |
 | [`@ui-organized/core`](packages/core) | The framework-neutral stylesheets and variant recipes all four share |
 | [`@ui-organized/tokens`](packages/tokens) | Design tokens (typed exports + generated CSS variables) |
