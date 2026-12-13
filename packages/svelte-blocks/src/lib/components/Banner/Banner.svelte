@@ -6,27 +6,20 @@
   Not a section: a region named "Announcement" (`regionLabel`), so a screen
   reader can find it and skip it. Dismissed, it hides itself; remembering
   that is the caller's, in `onDismiss`. Its countdown reads the clock only once
-  mounted: the server's markup and the first render hold its place with an
-  invisible Timer at zero, never started, so no time is printed that the
-  reader's clock then changes. React's Banner renders the same markup.
+  mounted (internal/BlockCountdown.svelte, which DetailHeader shares): the
+  server's markup and the first render hold its place with an invisible Timer
+  at zero, never started, so no time is printed that the reader's clock then
+  changes. React's Banner renders the same markup.
 -->
 <script lang="ts">
-  import { untrack } from "svelte";
+  import { Button, FeaturedIcon, Icon, internalGlyph as glyph } from "@ui-organized/svelte";
   import {
-    Button,
-    FeaturedIcon,
-    Icon,
-    internalGlyph as glyph,
-    Timer,
-  } from "@ui-organized/svelte";
-  import {
-    BANNER_COUNTDOWN_PARTS,
-    bannerRemaining,
     blockBannerStyles,
     blockContainerStyles,
     blockToneAttributes,
     cx,
   } from "@ui-organized/blocks-core";
+  import BlockCountdown from "../../internal/BlockCountdown.svelte";
   import BlockLinkButton from "../../internal/BlockLinkButton.svelte";
   import type { BannerProps } from "../../types.js";
 
@@ -54,22 +47,6 @@
   let dismissed = $state(false);
   const card = $derived(variant === "card");
   const named = $derived(rest["aria-label"] != null || rest["aria-labelledby"] != null);
-
-  // The time left when the page loaded, or `null` before it has: an effect
-  // never runs on the server. Read again only when the end changes. Ended on
-  // arrival, the countdown renders nothing and reports it once.
-  const to = $derived(countdown?.to);
-  const parts = $derived([...(countdown?.parts ?? BANNER_COUNTDOWN_PARTS)]);
-  let startMs = $state<number | null>(null);
-  $effect(() => {
-    if (to === undefined) {
-      startMs = null;
-      return;
-    }
-    const remaining = bannerRemaining(to, Date.now());
-    startMs = remaining;
-    if (remaining === 0) untrack(() => onCountdownComplete?.());
-  });
 </script>
 
 {#if !dismissed}
@@ -110,24 +87,14 @@
             </p>
           {/if}
         </div>
-        {#if countdown != null && startMs !== 0}
-          <div class="block-banner__countdown">
-            {#if startMs === null}
-              <span class="block-banner__placeholder" aria-hidden="true">
-                <Timer {parts} size={card ? "md" : "sm"} />
-              </span>
-            {:else}
-              <Timer
-                countdown
-                {startMs}
-                targetMs={0}
-                autoStart
-                {parts}
-                size={card ? "md" : "sm"}
-                onComplete={() => onCountdownComplete?.()}
-              />
-            {/if}
-          </div>
+        {#if countdown != null}
+          <BlockCountdown
+            {countdown}
+            class="block-banner__countdown"
+            placeholderClass="block-banner__placeholder"
+            size={card ? "md" : "sm"}
+            onComplete={onCountdownComplete}
+          />
         {/if}
         {#if action != null}
           <div class="block-banner__action">

@@ -11,7 +11,9 @@
   nothing else, which would leave Button's `content()` empty.
 
   With an `icon` the link is the icon alone, so the Button gets no body at
-  all: any body, even an empty one, would stop it collapsing to a square.
+  all: any body, even an empty one, would stop it collapsing to a square. A
+  `startIcon` is the Button's icon before the content instead, as a LinkPage's
+  stacked link has.
 
   `data-block-link` marks it for blocks that react to a link being followed,
   such as HeaderNav closing its sheet.
@@ -27,6 +29,7 @@
     size,
     class: className,
     icon,
+    startIcon,
     "aria-label": ariaLabel,
     attrs,
     children,
@@ -86,6 +89,7 @@
     {...extra}
     {intent}
     {size}
+    icon={startIcon}
     class={className}
     aria-label={ariaLabel}
     aria-current={link.current ? "page" : undefined}
@@ -100,6 +104,7 @@
     {...extra}
     {intent}
     {size}
+    icon={startIcon}
     class={className}
     href={link.href}
     aria-label={ariaLabel}

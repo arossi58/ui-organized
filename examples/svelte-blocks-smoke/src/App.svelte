@@ -3,12 +3,18 @@
   import {
     Awards,
     Banner,
+    BlogPosts,
     CallToAction,
+    Careers,
+    Changelog,
+    CollectionHeader,
     ComparisonTable,
     Contact,
     ContactDialog,
     Container,
     CookieConsent,
+    DetailHeader,
+    Events,
     FAQ,
     FeatureGrid,
     FeatureTabs,
@@ -18,9 +24,12 @@
     HeaderNav,
     Hero,
     Integrations,
+    LinkPage,
     Locations,
     LogoCloud,
     Metrics,
+    PageLoader,
+    Portfolio,
     Pricing,
     Prose,
     Reviews,
@@ -39,7 +48,8 @@
   // The interactive blocks draw the components' own glyphs (Pricing's checks,
   // Testimonials' stars, ComparisonTable's marks, HeaderNav's menu button,
   // Banner's dismiss, Integrations' search, Gallery's arrows, Contact's select,
-  // StatusPage's not-found mark)
+  // StatusPage's not-found mark, CollectionHeader's search, Careers' select,
+  // Changelog's change links)
   // from an icon set. This app installs no icon library, so it passes a set of
   // its own, the provider's documented route, with Spark standing in for each.
   // A glyph a set leaves out renders nothing, silently.
@@ -55,6 +65,7 @@
       "chevron-down": Spark,
       "chevron-left": Spark,
       "chevron-right": Spark,
+      "arrow-up": Spark,
     },
     svgProps: (size) => ({ size }),
   };
@@ -391,6 +402,159 @@
         { label: "Contact support", href: "/support", intent: "secondary" },
       ]}
     />
+    <CollectionHeader
+      eyebrow="Journal"
+      title="Notes from the team"
+      headingLevel={2}
+      categories={[
+        { id: "guides", label: "Guides" },
+        { id: "news", label: "News" },
+      ]}
+      allLabel="All"
+      search={{ placeholder: "Search posts" }}
+      onCategoryChange={() => {}}
+      onQueryChange={() => {}}
+    >
+      {#snippet featured()}<p>The post we would read first.</p>{/snippet}
+    </CollectionHeader>
+    <BlogPosts
+      variant="featured"
+      title="Latest posts"
+      posts={[
+        {
+          title: "Laying out a page",
+          href: "/blog/layout",
+          excerpt: "Why every block steps the same way.",
+          image: { src: "/layout.png", alt: "", width: 800, height: 450 },
+          tags: ["Guide"],
+          author: { name: "Rowan Hale" },
+          date: "3 March 2026",
+          dateTime: "2026-03-03",
+          detail: "6 min read",
+        },
+        { title: "Release notes", href: "/blog/releases", date: "1 March 2026" },
+      ]}
+    />
+    <DetailHeader
+      layout="split"
+      headingLevel={2}
+      title="Laying out a page"
+      description="Why every block steps the same way."
+      breadcrumbs={[
+        { label: "Home", href: "/" },
+        { label: "Journal", href: "/blog" },
+        { label: "Laying out a page", href: "/blog/layout" },
+      ]}
+      tags={["Guide"]}
+      byline={{ author: { name: "Rowan Hale" }, date: "3 March 2026", dateTime: "2026-03-03" }}
+      meta={[
+        { label: "Client", value: "Ottermill", href: "/work/ottermill" },
+        { label: "Year", value: "2026" },
+      ]}
+      countdown={{ to: "2030-01-01T00:00:00Z" }}
+    >
+      {#snippet actions()}<Button>Register</Button>{/snippet}
+      {#snippet media()}<img src="/cover.png" alt="" width="1600" height="900" />{/snippet}
+    </DetailHeader>
+    <Portfolio
+      title="Selected work"
+      filter={{
+        allLabel: "All work",
+        categories: [
+          { id: "brand", label: "Brand" },
+          { id: "product", label: "Product" },
+        ],
+      }}
+      items={[
+        {
+          title: "Ottermill",
+          href: "/work/ottermill",
+          description: "A new identity.",
+          image: { src: "/ottermill.png", alt: "", width: 800, height: 600 },
+          categories: ["brand"],
+          tags: ["2026"],
+        },
+        {
+          title: "Quillworks",
+          image: { src: "/quillworks.png", alt: "", width: 800, height: 600 },
+          categories: ["product"],
+        },
+      ]}
+    >
+      {#snippet noResults()}<p>Nothing in this category yet.</p>{/snippet}
+    </Portfolio>
+    <Careers
+      title="Open roles"
+      filter="select"
+      allLabel="All departments"
+      departments={[
+        { id: "design", label: "Design" },
+        { id: "engineering", label: "Engineering" },
+      ]}
+      jobs={[
+        {
+          title: "Product designer",
+          href: "/careers/designer",
+          department: "design",
+          location: "Lisbon",
+          type: "Full-time",
+          tags: ["New"],
+        },
+        { title: "Frontend engineer", href: "/careers/frontend", department: "engineering" },
+      ]}
+    >
+      {#snippet noJobs()}<p>No openings right now.</p>{/snippet}
+    </Careers>
+    <Events
+      variant="cards"
+      title="Coming up"
+      events={[
+        {
+          title: "Office hours",
+          href: "/events/office-hours",
+          day: "14",
+          month: "Mar",
+          date: "14 March 2026, 18:00",
+          dateTime: "2026-03-14T18:00",
+          location: "Online",
+          action: { label: "Register", href: "/events/office-hours/register" },
+        },
+        { title: "Meetup", day: "2", month: "Apr", date: "2 April 2026" },
+      ]}
+    />
+    <Changelog
+      title="Changelog"
+      releases={[
+        {
+          version: "6.4.0",
+          date: "3 March 2026",
+          dateTime: "2026-03-03",
+          badge: "Latest",
+          changes: [
+            { type: "added", text: "Radar chart.", href: "/pull/136" },
+            { type: "fixed", text: "Tabs keep their indicator." },
+          ],
+        },
+        { version: "6.3.0", date: "9 February 2026" },
+      ]}
+    />
+    <LinkPage
+      fill={false}
+      headingLevel={2}
+      name="Rowan Hale"
+      description="Design lead"
+      links={[
+        { label: "Read the docs", href: "/docs", featured: true },
+        { label: "Theme Builder", href: "/builder", description: "Pick a colour", icon: Spark },
+      ]}
+      socials={[
+        { label: "Email", href: "mailto:hello@example.com", icon: Spark },
+        { label: "Newsletter", href: "/newsletter" },
+      ]}
+    />
+    <PageLoader label="Loading the dashboard" showLabel>
+      <p>The dashboard.</p>
+    </PageLoader>
     <Banner
       variant="card"
       tone="brand"
