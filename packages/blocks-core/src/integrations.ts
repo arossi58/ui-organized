@@ -4,6 +4,7 @@
  * four frameworks.
  */
 import { cva, type VariantProps } from "class-variance-authority";
+import { normalizeFilterText } from "./filter.js";
 import type {
   BlockIntegrationCategoryData,
   BlockIntegrationsColumns,
@@ -50,17 +51,10 @@ export interface IntegrationsFilterState {
 }
 
 /**
- * The category the filter shows as chosen: `category` when the filter lists
- * it, or `null`, every category, when it doesn't. The list and the filter
- * then agree, rather than an unknown id emptying the list under "all".
+ * The category the filter shows as chosen. `resolveFilterId` under the name
+ * the four Integrations ports import.
  */
-export function resolveIntegrationsCategory(
-  categories: readonly BlockIntegrationCategoryData[],
-  category: string | null | undefined,
-): string | null {
-  if (category == null) return null;
-  return categories.some((entry) => entry.id === category) ? category : null;
-}
+export { resolveFilterId as resolveIntegrationsCategory } from "./filter.js";
 
 /** The text an integration is searched by. Anything that isn't a string is skipped. */
 export interface IntegrationSearchFields {
@@ -69,13 +63,8 @@ export interface IntegrationSearchFields {
   categories?: readonly string[];
 }
 
-/**
- * Text as a search compares it: lower case, accents dropped ("é" matches "e"),
- * and every run of white space one space.
- */
-export function normalizeIntegrationText(text: string): string {
-  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
-}
+/** `normalizeFilterText`, under Integrations' name. */
+export { normalizeFilterText as normalizeIntegrationText } from "./filter.js";
 
 /**
  * Whether one integration is in the narrowed list: in `category` (when one is
@@ -89,14 +78,14 @@ export function integrationMatches(
   categories: readonly BlockIntegrationCategoryData[] = [],
 ): boolean {
   if (category != null && !(item.categories ?? []).includes(category)) return false;
-  const terms = normalizeIntegrationText(query ?? "")
+  const terms = normalizeFilterText(query ?? "")
     .split(" ")
     .filter(Boolean);
   if (terms.length === 0) return true;
   const labels = (item.categories ?? []).map(
     (id) => categories.find((entry) => entry.id === id)?.label,
   );
-  const haystack = normalizeIntegrationText(
+  const haystack = normalizeFilterText(
     [item.name, item.description, ...labels]
       .filter((text): text is string => typeof text === "string")
       .join(" "),
@@ -116,7 +105,8 @@ export function filterIntegrations<T extends IntegrationSearchFields>(
   return items.filter((item) => integrationMatches(item, state, categories));
 }
 
-/** The live region's words for `count` results: every `{count}` in `template` replaced. */
-export function integrationsResultsLabel(template: string, count: number): string {
-  return template.split("{count}").join(String(count));
-}
+/**
+ * The live region's words for `count` results. `filterCountLabel` under the
+ * name the four Integrations ports import.
+ */
+export { filterCountLabel as integrationsResultsLabel } from "./filter.js";

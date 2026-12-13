@@ -5,7 +5,7 @@
  */
 import { cva, type VariantProps } from "class-variance-authority";
 import type { BlockBlogPostsColumns, BlockBlogPostsVariant } from "./content.js";
-import { normalizeIntegrationText } from "./integrations.js";
+import { normalizeFilterText } from "./filter.js";
 
 // ── The entry card, shared with Portfolio ───────────────────────────────────
 
@@ -114,11 +114,11 @@ export interface BlogPostSearchFields {
  * `integrationMatches` does. An empty query matches every post.
  */
 export function blogPostMatches(post: BlogPostSearchFields, query?: string | null): boolean {
-  const terms = normalizeIntegrationText(query ?? "")
+  const terms = normalizeFilterText(query ?? "")
     .split(" ")
     .filter(Boolean);
   if (terms.length === 0) return true;
-  const haystack = normalizeIntegrationText(
+  const haystack = normalizeFilterText(
     [post.title, post.excerpt, ...(post.tags ?? []), post.author?.name]
       .filter((text): text is string => typeof text === "string")
       .join(" "),

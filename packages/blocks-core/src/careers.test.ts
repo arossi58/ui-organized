@@ -1,15 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  CAREERS_ALL,
   blockCareersStyles,
   careersCount,
-  careersCountLabel,
   careersFilter,
-  careersFilterDepartment,
-  careersFilterValue,
   careersJobKey,
   groupCareers,
-  resolveCareersDepartment,
 } from "./careers.js";
 import * as core from "./index.js";
 import type { BlockCareersJobData, BlockCategoryData } from "./content.js";
@@ -49,13 +44,8 @@ describe("blockCareersStyles", () => {
     expect(core.blockCareersStyles).toBe(blockCareersStyles);
     expect(core.groupCareers).toBe(groupCareers);
     expect(core.careersCount).toBe(careersCount);
-    expect(core.careersCountLabel).toBe(careersCountLabel);
     expect(core.careersFilter).toBe(careersFilter);
-    expect(core.careersFilterValue).toBe(careersFilterValue);
-    expect(core.careersFilterDepartment).toBe(careersFilterDepartment);
     expect(core.careersJobKey).toBe(careersJobKey);
-    expect(core.resolveCareersDepartment).toBe(resolveCareersDepartment);
-    expect(core.CAREERS_ALL).toBe("all");
   });
 });
 
@@ -69,35 +59,6 @@ describe("careersFilter", () => {
   it("is none when there is nothing to narrow", () => {
     expect(careersFilter("tabs", [], 4)).toBe("none");
     expect(careersFilter("select", DEPARTMENTS, 0)).toBe("none");
-  });
-});
-
-describe("resolveCareersDepartment", () => {
-  it("keeps a department the block lists", () => {
-    expect(resolveCareersDepartment(DEPARTMENTS, "eng")).toBe("eng");
-  });
-
-  it("is every department for none, or for one the block doesn't list", () => {
-    expect(resolveCareersDepartment(DEPARTMENTS, null)).toBeNull();
-    expect(resolveCareersDepartment(DEPARTMENTS, undefined)).toBeNull();
-    expect(resolveCareersDepartment(DEPARTMENTS, "words")).toBeNull();
-  });
-});
-
-describe("careersFilterValue and careersFilterDepartment", () => {
-  it("name a department by its position, and every department as all", () => {
-    expect(careersFilterValue(DEPARTMENTS, null)).toBe(CAREERS_ALL);
-    expect(careersFilterValue(DEPARTMENTS, "design")).toBe("0");
-    expect(careersFilterValue(DEPARTMENTS, "ops")).toBe("2");
-    expect(careersFilterValue(DEPARTMENTS, "words")).toBe(CAREERS_ALL);
-  });
-
-  it("turn a value back into the department", () => {
-    expect(careersFilterDepartment(DEPARTMENTS, CAREERS_ALL)).toBeNull();
-    expect(careersFilterDepartment(DEPARTMENTS, "1")).toBe("eng");
-    // Tabs hands back a number when it was given one.
-    expect(careersFilterDepartment(DEPARTMENTS, 2)).toBe("ops");
-    expect(careersFilterDepartment(DEPARTMENTS, "9")).toBeNull();
   });
 });
 
@@ -168,13 +129,5 @@ describe("careersJobKey", () => {
     expect(careersJobKey({ title: "Writer" })).toBe("Writer");
     // A title that is markup has no text to key by.
     expect(careersJobKey({ title: { markup: true } })).toBe("");
-  });
-});
-
-describe("careersCountLabel", () => {
-  it("puts the count wherever the template names it", () => {
-    expect(careersCountLabel("{count} results", 3)).toBe("3 results");
-    expect(careersCountLabel("{count} of {count}", 0)).toBe("0 of 0");
-    expect(careersCountLabel("Openings", 2)).toBe("Openings");
   });
 });

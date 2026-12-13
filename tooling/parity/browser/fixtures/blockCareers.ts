@@ -31,7 +31,7 @@
  * `careersFilter`): a department listed and a job open. `tabs` is the library
  * Tabs (underline, default size), `select` the library Select (default
  * variant, `label` = `filterLabel`, default "Department"). Their values are
- * "all" and each department's position ("0", "1", …), from `careersFilterValue`.
+ * "all" and each department's position ("0", "1", …), from `filterTabValue`.
  * With Tabs every tab has a panel, and only the chosen tab's panel holds the
  * openings; the others are empty. The grouping is blocks-core's `groupCareers`.
  * The live region (`p.block-careers__status[role=status]`) renders whenever a

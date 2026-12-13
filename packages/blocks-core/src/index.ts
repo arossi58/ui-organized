@@ -140,6 +140,9 @@ export type {
   BlockTestimonialItemData,
 } from "./data.js";
 
+// The category filter Integrations, Portfolio, Careers and CollectionHeader share.
+export * from "./filter.js";
+
 // Wave 1: each block's shared types, then its recipe and pure logic.
 export type * from "./showcase.js";
 export * from "./feature-tabs.js";

@@ -1,12 +1,12 @@
 import { forwardRef, useId, useState } from "react";
 import { SearchInput, SectionHeader, Tabs } from "@ui-organized/react";
 import {
-  COLLECTION_HEADER_ALL,
+  FILTER_ALL,
   blockCollectionHeaderStyles,
-  collectionCategoryTab,
-  collectionTabCategory,
   cx,
-  resolveCollectionCategory,
+  filterTabId,
+  filterTabValue,
+  resolveFilterId,
 } from "@ui-organized/blocks-core";
 import { Section } from "../Section/Section.js";
 import type { CollectionHeaderProps } from "./CollectionHeader.types.js";
@@ -52,7 +52,7 @@ export const CollectionHeader = forwardRef<HTMLElement, CollectionHeaderProps>(
     const [ownCategory, setOwnCategory] = useState<string | null>(defaultCategory);
     const [ownQuery, setOwnQuery] = useState(defaultQuery);
     const chosen = categories
-      ? resolveCollectionCategory(categories, category !== undefined ? category : ownCategory)
+      ? resolveFilterId(categories, category !== undefined ? category : ownCategory)
       : null;
     const searched = query ?? ownQuery;
 
@@ -98,17 +98,15 @@ export const CollectionHeader = forwardRef<HTMLElement, CollectionHeaderProps>(
                 >
                   <Tabs
                     tabs={[
-                      { value: COLLECTION_HEADER_ALL, label: allLabel, content: null },
+                      { value: FILTER_ALL, label: allLabel, content: null },
                       ...categories.map((entry, index) => ({
                         value: String(index),
                         label: entry.label,
                         content: null,
                       })),
                     ]}
-                    value={collectionCategoryTab(categories, chosen)}
-                    onValueChange={(next) =>
-                      chooseCategory(collectionTabCategory(categories, next))
-                    }
+                    value={filterTabValue(categories, chosen)}
+                    onValueChange={(next) => chooseCategory(filterTabId(categories, next))}
                   />
                 </div>
               )}
