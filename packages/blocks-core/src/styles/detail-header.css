@@ -53,6 +53,18 @@
   max-inline-size: 100%;
 }
 
+/* A crumb the caller renders as a button (a router with no href) keeps the
+   link's look: nothing of the browser's button but its focus ring. */
+.block-detail-header__breadcrumbs button.breadcrumb__link {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
 .block-detail-header__heading {
   display: flex;
   flex-direction: column;
