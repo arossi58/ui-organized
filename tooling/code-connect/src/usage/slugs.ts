@@ -23,6 +23,7 @@ export const COMPONENT_SLUGS = [
   "avatar-group",
   "avatar-label",
   "awards",
+  "banner",
   "bar-chart",
   "breadcrumb",
   "button",
@@ -135,6 +136,7 @@ export const COMPONENT_SLUGS = [
   "team",
   "testimonials",
   "text-area",
+  "timeline",
   "timer",
   "toast",
   "toggle",
@@ -173,7 +175,6 @@ export type PendingUsageSlug = (typeof PENDING_USAGE_SLUGS)[number];
 
 /** Every slug that must have a guide — the total the `Record` below is keyed on. */
 export type WrittenUsageSlug = Exclude<ComponentSlug, PendingUsageSlug>;
-
 
 /**
  * `date-range-input` → `DateRangeInput`.

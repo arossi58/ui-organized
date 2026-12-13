@@ -1,1 +1,262 @@
-/* banner: written in wave 1. */
+/*
+ * Banner: a short announcement, in a strip across the page, floating over it,
+ * or in a card between sections.
+ *
+ *   div.block-banner.block-banner--{variant}.block-banner--tone-{tone}(.block-banner--dismissible)[role=region]
+ *       (card: also .block-container.block-container--{width})
+ *     div.block-banner__panel
+ *       div.block-banner__content
+ *         span.block-banner__icon > .featured-icon      (card, if any)
+ *         div.block-banner__text
+ *           p.block-banner__message                     (bar, floating)
+ *             > span.block-banner__icon + strong.block-banner__title + text
+ *           h{n}.block-banner__title + p.block-banner__message      (card)
+ *         div.block-banner__countdown                   (if any)
+ *           span.block-banner__placeholder > div.timer  (until the page has a clock)
+ *           div.timer                                   (after)
+ *         div.block-banner__action                      (if any: a link)
+ *       button.btn.block-banner__dismiss                (if dismissible)
+ *
+ * Not a section: a bar goes above the page's header, a floating banner over
+ * the page, and a card between sections or inside one. So it pads nothing
+ * above or below itself, and positions nothing either: where a floating banner
+ * floats (`position: fixed` at the foot of the window, say) is the page's own
+ * CSS.
+ *
+ * `tone` is the banner's surface, painted on the strip (bar, floating) or the
+ * card's panel: the page's (`default`), its secondary (`subtle`), the other
+ * mode's (`inverse`), none (`none`), or the brand fill with its own label
+ * colour (`brand`), which the links, the timer and the dismiss button take too.
+ *
+ * In a strip (bar, floating) the icon opens the sentence, inline, so it
+ * stays on the first line however the text wraps, and the countdown and the
+ * link follow the text, on the next line when there isn't room. A bar centres
+ * its content once the strip is 30rem wide inside, keeping a space the dismiss
+ * button's width at the start so it stays centred beside the button;
+ * narrower, and in a floating banner, everything starts at the edge. A card stacks its text over
+ * the countdown and the link, then sets them in a row once its panel is 45rem
+ * wide inside.
+ *
+ * The countdown's Timer runs only once the page has a clock to read. Until
+ * then an invisible Timer at zero, never started, holds its place, so the
+ * strip doesn't move when the running one arrives.
+ */
+
+.block-banner {
+  /* The dismiss button's side, which a centred bar mirrors at its start. */
+  --block-banner-dismiss: var(--control-height-sm);
+  --block-banner-surface: var(--color-surface-primary);
+
+  display: block;
+  /* Re-declared, not inherited, as a section's is: an inverse banner must not
+     keep the page's computed colour. */
+  color: var(--color-content-primary);
+}
+
+/* ─── tone ─────────────────────────────────────────────────────────────── */
+
+.block-banner--tone-subtle {
+  --block-banner-surface: var(--color-surface-secondary);
+}
+
+/* `inverse` needs no colour of its own: its `data-tone="inverse"` gives this
+   element the page's other mode, where the default surface resolves. */
+
+.block-banner--tone-none {
+  --block-banner-surface: transparent;
+}
+
+.block-banner--tone-brand {
+  --block-banner-surface: var(--color-interactive-primary-default);
+
+  color: var(--color-interactive-contents);
+}
+
+.block-banner:not(.block-banner--card),
+.block-banner--card > .block-banner__panel {
+  background-color: var(--block-banner-surface);
+}
+
+/* ─── the panel ────────────────────────────────────────────────────────── */
+
+.block-banner__panel {
+  container: block-content / inline-size;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-03);
+}
+
+.block-banner__content {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02) var(--spacing-space-04);
+  min-inline-size: 0;
+}
+
+.block-banner__icon {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--color-interactive-tertiary-default);
+}
+
+/* Inline in a strip's sentence, centred on its first line's capitals. */
+.block-banner__message > .block-banner__icon {
+  display: inline-flex;
+  vertical-align: -0.3em;
+  margin-inline-end: var(--spacing-space-02);
+}
+
+.block-banner__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-01);
+  min-inline-size: 0;
+}
+
+.block-banner__title,
+.block-banner__message {
+  margin: 0;
+}
+
+.block-banner__message > .block-banner__title {
+  font-weight: var(--type-weight-body-strong);
+}
+
+.block-banner__countdown {
+  display: flex;
+  flex-shrink: 0;
+}
+
+/* A Timer at zero, never started, holding the running one's place; never seen. */
+.block-banner__placeholder {
+  display: flex;
+  visibility: hidden;
+}
+
+.block-banner__action {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.block-banner__dismiss {
+  flex-shrink: 0;
+}
+
+/* ─── bar ──────────────────────────────────────────────────────────────── */
+
+.block-banner--bar.block-banner--tone-default,
+.block-banner--bar.block-banner--tone-none {
+  border-block-end: 1px solid var(--color-border-secondary);
+}
+
+/* The gutter a Container has: 20px, and 32px once the strip is 45rem wide. */
+.block-banner--bar > .block-banner__panel {
+  padding-block: var(--spacing-space-02);
+  padding-inline: var(
+    --block-gutter,
+    clamp(var(--spacing-space-05), (100% - 45rem + 0.01px) * 10000, var(--spacing-space-08))
+  );
+}
+
+/* ─── floating ─────────────────────────────────────────────────────────── */
+
+.block-banner--floating {
+  border-radius: var(--border-radius-05);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+}
+
+.block-banner--floating.block-banner--tone-default,
+.block-banner--floating.block-banner--tone-none {
+  border: 1px solid var(--color-border-secondary);
+}
+
+.block-banner--floating > .block-banner__panel {
+  padding: var(--spacing-space-03) var(--spacing-space-04);
+}
+
+/* ─── card ─────────────────────────────────────────────────────────────── */
+
+/* 24px, then 32px once the banner is 45rem wide: `(100% - 45rem + 0.01px) *
+   10000` is far below the minimum until then, then far above the maximum. */
+.block-banner--card > .block-banner__panel {
+  align-items: flex-start;
+  padding: clamp(var(--spacing-space-06), (100% - 45rem + 0.01px) * 10000, var(--spacing-space-08));
+  border-radius: var(--border-radius-06);
+}
+
+.block-banner--card.block-banner--tone-default > .block-banner__panel,
+.block-banner--card.block-banner--tone-none > .block-banner__panel {
+  border: 1px solid var(--color-border-secondary);
+}
+
+.block-banner--card .block-banner__content {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-04);
+}
+
+.block-banner--card .block-banner__title {
+  color: inherit;
+}
+
+.block-banner--card:not(.block-banner--tone-brand) .block-banner__title + .block-banner__message {
+  color: var(--color-content-secondary);
+}
+
+/* ─── brand ────────────────────────────────────────────────────────────── */
+
+/* On the brand fill, everything takes the fill's label colour: the link
+   underlined so it stands apart from the message, the timer, the icon, the
+   dismiss button and every focus ring. */
+.block-banner--tone-brand .block-banner__icon,
+.block-banner--tone-brand .block-banner__action .btn,
+.block-banner--tone-brand .block-banner__dismiss,
+.block-banner--tone-brand .timer__value,
+.block-banner--tone-brand .timer__separator {
+  color: inherit;
+}
+
+.block-banner--tone-brand .block-banner__action .btn {
+  text-decoration: underline;
+}
+
+.block-banner--tone-brand .block-banner__dismiss:where(:hover) {
+  background-color: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.block-banner--tone-brand .btn:focus-visible {
+  outline-color: currentColor;
+}
+
+.block-banner--tone-brand .featured-icon {
+  --featured-icon-tint: color-mix(in srgb, currentColor 16%, transparent);
+  --featured-icon-ink: currentColor;
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 30rem) {
+  .block-banner--bar .block-banner__content {
+    justify-content: center;
+    text-align: center;
+  }
+
+  /* The dismiss button's width and the gap before it, mirrored at the start. */
+  .block-banner--bar.block-banner--dismissible .block-banner__content {
+    padding-inline-start: calc(var(--block-banner-dismiss) + var(--spacing-space-03));
+  }
+}
+
+@container block-content (min-width: 45rem) {
+  .block-banner--card .block-banner__content {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--spacing-space-06);
+  }
+
+  .block-banner--card .block-banner__text {
+    flex: 1;
+  }
+}

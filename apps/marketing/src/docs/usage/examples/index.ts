@@ -134,6 +134,8 @@ import { chipExamples } from "./chip";
 import { clipboardExamples } from "./clipboard";
 import { qrCodeExamples } from "./qr-code";
 import { timerExamples } from "./timer";
+import { timelineExamples } from "./timeline";
+import { bannerExamples } from "./banner";
 import { marqueeExamples } from "./marquee";
 import { fileUploadExamples } from "./file-upload";
 import { imageCropperExamples } from "./image-cropper";
@@ -271,6 +273,8 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   clipboard: clipboardExamples,
   "qr-code": qrCodeExamples,
   timer: timerExamples,
+  timeline: timelineExamples,
+  banner: bannerExamples,
   marquee: marqueeExamples,
   "file-upload": fileUploadExamples,
   "image-cropper": imageCropperExamples,

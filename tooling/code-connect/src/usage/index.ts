@@ -149,6 +149,8 @@ import { chipUsage } from "./guides/chip.js";
 import { clipboardUsage } from "./guides/clipboard.js";
 import { qrCodeUsage } from "./guides/qr-code.js";
 import { timerUsage } from "./guides/timer.js";
+import { timelineUsage } from "./guides/timeline.js";
+import { bannerUsage } from "./guides/banner.js";
 import { marqueeUsage } from "./guides/marquee.js";
 import { fileUploadUsage } from "./guides/file-upload.js";
 import { imageCropperUsage } from "./guides/image-cropper.js";
@@ -293,6 +295,8 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   clipboard: clipboardUsage,
   "qr-code": qrCodeUsage,
   timer: timerUsage,
+  timeline: timelineUsage,
+  banner: bannerUsage,
   marquee: marqueeUsage,
   "file-upload": fileUploadUsage,
   "image-cropper": imageCropperUsage,
