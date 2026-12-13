@@ -1,1 +1,453 @@
-/* cart: written in wave 4. */
+/*
+ * Cart: the lines of an order, each with its quantity and a remove button,
+ * over the order's sums and the way to pay. In a Sheet (`drawer`) or as a
+ * section of a page (`page`).
+ *
+ *   drawer, only while open (the trigger alone otherwise):
+ *
+ *   div.dialog__popup… .sheet__popup.sheet__popup--end.sheet__popup--md.block-cart.block-cart--drawer
+ *     button.dialog__close                          (the Sheet's own)
+ *     div.block-cart__header
+ *       h2.dialog__title
+ *       p.dialog__description                       (if a description)
+ *     {body}
+ *
+ *   page:
+ *
+ *   section.block-section.block-cart.block-cart--page
+ *     div.block-section__inner
+ *       div.block-cart__layout
+ *         SectionHeader (lg)
+ *         div.block-cart__body
+ *           {body}
+ *
+ *   {body}, with lines:
+ *
+ *   div.block-cart__main
+ *     ul.block-cart__lines
+ *       li.block-cart__line[data-cart-line]
+ *         div.block-cart__media > img.block-cart__image   (if an image)
+ *         div.block-cart__text
+ *           h3.block-cart__title                    (its text, or a.btn.block-cart__link)
+ *           p.block-cart__description               (if any)
+ *           p.block-cart__note                      (if any)
+ *         p.block-cart__unit                        (if the line has a total: the unit price)
+ *         div.block-cart__controls
+ *           div.block-cart__quantity > div.field    (NumberField, sm)
+ *           button.btn.block-cart__remove           (icon only)
+ *         p.block-cart__money                       (the total, or the unit price without one)
+ *   div.block-cart__aside
+ *     div.block-cart__note-slot                     (if a note)
+ *     dl.block-order-summary                        (if a summary)
+ *     div.block-cart__actions
+ *       a|button.btn.block-cart__checkout
+ *       a|button.btn.block-cart__continue           (if a continue label)
+ *     div.block-cart__footer                        (if a footer)
+ *   p.block-cart__status[role=status]
+ *
+ *   {body}, without lines:
+ *
+ *   div.block-cart__empty[tabindex=-1]
+ *   p.block-cart__status[role=status]
+ *
+ * A price, wherever one is drawn (a unit price, or the money column without a
+ * total). Reduced, the old price is struck through and each number is read in
+ * words:
+ *
+ *   s.block-cart__compare-at                        (if a compareAt)
+ *     span.block-cart__sr + span[aria-hidden]
+ *   span.block-cart__amount
+ *     span.block-cart__sr + span[aria-hidden]       (with a compareAt; else the text alone)
+ *   span.block-cart__price-note                     (if a note)
+ *
+ * The order summary, here and in Checkout:
+ *
+ *   dl.block-order-summary
+ *     div.block-order-summary__row                  (one per row)
+ *       dt.block-order-summary__label
+ *         span.block-order-summary__detail          (if a detail)
+ *       dd.block-order-summary__value
+ *     div.block-order-summary__row.block-order-summary__row--total
+ *
+ * A line is the picture, its text and its money in a row, with the controls
+ * under the text. A `page` from 45rem sets all of it on one row, with the unit
+ * price in a column of its own, and from 60rem sets the sums beside the lines.
+ * A drawer has no block container around it, so it keeps the narrow line at
+ * any width.
+ */
+
+/* ─── order summary ────────────────────────────────────────────────────── */
+
+.block-order-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-03);
+  margin: 0;
+  padding: 0;
+}
+
+.block-order-summary__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-space-04);
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-body-medium);
+  line-height: var(--type-leading-body-medium);
+  color: var(--color-content-secondary);
+}
+
+.block-order-summary__label,
+.block-order-summary__value {
+  margin: 0;
+  font-weight: var(--type-weight-body-default);
+}
+
+.block-order-summary__label {
+  min-inline-size: 0;
+}
+
+.block-order-summary__value {
+  flex: none;
+  color: var(--color-content-primary);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.block-order-summary__detail {
+  display: block;
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+  color: var(--color-content-tertiary);
+}
+
+.block-order-summary__row--total {
+  padding-block-start: var(--spacing-space-03);
+  border-block-start: 1px solid var(--color-border-primary);
+  font-size: var(--type-size-body-large);
+  line-height: var(--type-leading-body-large);
+  color: var(--color-content-primary);
+}
+
+.block-order-summary__row--total > .block-order-summary__label,
+.block-order-summary__row--total > .block-order-summary__value {
+  font-weight: var(--type-weight-body-strong);
+}
+
+/* The total alone needs no rule over it. */
+.block-order-summary__row--total:first-child {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+/* ─── drawer ───────────────────────────────────────────────────────────── */
+
+/* The lines scroll and the sums stay in view: the popup is a column the lines
+   take the slack of. On a screen too short for both, the popup scrolls as any
+   Sheet does. Two classes, over the Sheet's own in either import order. */
+.block-cart.sheet__popup {
+  gap: var(--spacing-space-05);
+}
+
+.block-cart__header {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+}
+
+.block-cart--drawer > .block-cart__main {
+  flex: 1 1 auto;
+  min-block-size: 8rem;
+  /* Out to the popup's edges, so the scrollbar sits there and a focus ring at
+     either end of a line is not cut. */
+  margin-inline: calc(var(--spacing-space-06) * -1);
+  padding-inline: var(--spacing-space-06);
+  overflow-y: auto;
+}
+
+.block-cart--drawer > .block-cart__aside {
+  flex: none;
+  padding-block-start: var(--spacing-space-05);
+  border-block-start: 1px solid var(--color-border-primary);
+}
+
+.block-cart--drawer > .block-cart__empty {
+  flex: 1 1 auto;
+}
+
+/* ─── page ─────────────────────────────────────────────────────────────── */
+
+.block-cart__layout,
+.block-cart__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+  min-inline-size: 0;
+}
+
+.block-cart__body > .block-cart__aside {
+  padding: var(--spacing-space-06);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--border-radius-05);
+  background-color: var(--color-surface-secondary);
+}
+
+/* ─── lines ────────────────────────────────────────────────────────────── */
+
+.block-cart__main {
+  min-inline-size: 0;
+}
+
+.block-cart__lines {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-cart__line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "media text money"
+    "media controls controls";
+  align-items: start;
+  gap: var(--spacing-space-03) var(--spacing-space-04);
+  padding-block: var(--spacing-space-05);
+  border-block-end: 1px solid var(--color-border-primary);
+}
+
+.block-cart__line:first-child {
+  padding-block-start: 0;
+}
+
+.block-cart__line:last-child {
+  padding-block-end: 0;
+  border-block-end: 0;
+}
+
+.block-cart__media {
+  grid-area: media;
+  inline-size: calc(var(--spacing-space-08) * 2);
+  overflow: hidden;
+  border-radius: var(--border-radius-04);
+  background-color: var(--color-surface-secondary);
+}
+
+.block-cart__image {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.block-cart__text {
+  display: flex;
+  grid-area: text;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-01);
+  min-inline-size: 0;
+}
+
+.block-cart__title,
+.block-cart__description,
+.block-cart__note,
+.block-cart__unit,
+.block-cart__money {
+  margin: 0;
+}
+
+.block-cart__title {
+  max-inline-size: 100%;
+  color: var(--color-content-primary);
+  overflow-wrap: anywhere;
+}
+
+/* The title's link reads as the title: its type, wrapping as text does. Two
+   classes, over the Button's own in either import order. */
+.block-cart__title > .block-cart__link {
+  display: inline;
+  block-size: auto;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  white-space: normal;
+  text-align: start;
+}
+
+.block-cart__description {
+  color: var(--color-content-secondary);
+}
+
+.block-cart__note {
+  color: var(--color-content-tertiary);
+}
+
+.block-cart__unit,
+.block-cart__money {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+/* One column for money here, and the line's total has it. */
+.block-cart__unit {
+  display: none;
+  color: var(--color-content-secondary);
+}
+
+.block-cart__money {
+  grid-area: money;
+  color: var(--color-content-primary);
+}
+
+.block-cart__compare-at {
+  margin-inline-end: var(--spacing-space-02);
+  color: var(--color-content-tertiary);
+  font-weight: var(--type-weight-body-default);
+}
+
+/* In the money column the old price sits over the price, so the column is one
+   price wide on every line and the controls beside it line up. */
+.block-cart__money > .block-cart__compare-at,
+.block-checkout__money > .block-cart__compare-at {
+  display: block;
+  margin-inline-end: 0;
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+}
+
+.block-cart__price-note {
+  display: block;
+  font-size: var(--type-size-body-small);
+  font-weight: var(--type-weight-body-default);
+  line-height: var(--type-leading-body-small);
+  color: var(--color-content-tertiary);
+}
+
+.block-cart__controls {
+  display: flex;
+  grid-area: controls;
+  align-items: center;
+  gap: var(--spacing-space-02);
+  min-inline-size: 0;
+}
+
+/* The field's label names the line for a screen reader and is not drawn: the
+   stepper under a line's title says what it counts. Two classes, over the
+   Field's own label in either import order. */
+.block-cart__quantity .field__label,
+.block-cart__status,
+.block-cart__sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.block-cart__quantity > .field {
+  inline-size: calc(var(--spacing-space-16) + var(--spacing-space-11));
+}
+
+/* ─── aside ────────────────────────────────────────────────────────────── */
+
+.block-cart__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-05);
+  min-inline-size: 0;
+}
+
+.block-cart__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+}
+
+/* Each button is as wide as the sums over it. */
+.block-cart__actions > .btn {
+  inline-size: 100%;
+  box-sizing: border-box;
+}
+
+/* The caller's own content: the block's type, whatever the page's is. */
+.block-cart__note-slot,
+.block-cart__footer {
+  font-family: var(--type-font-body);
+  color: var(--color-content-secondary);
+}
+
+.block-cart__note-slot {
+  font-size: var(--type-size-body-medium);
+  line-height: var(--type-leading-body-medium);
+}
+
+.block-cart__footer {
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+}
+
+.block-cart__note-slot > :where(p),
+.block-cart__footer > :where(p) {
+  margin: 0;
+}
+
+/* ─── empty ────────────────────────────────────────────────────────────── */
+
+/* The target of focus when the last line goes, not a control. */
+.block-cart__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 0;
+  outline: none;
+}
+
+.block-cart__empty:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
+  border-radius: var(--border-radius-04);
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 45rem) {
+  .block-cart--page .block-cart__line {
+    grid-template-columns: auto minmax(0, 1fr) auto auto minmax(5rem, auto);
+    grid-template-areas: "media text unit controls money";
+    align-items: center;
+    column-gap: var(--spacing-space-06);
+  }
+
+  .block-cart--page .block-cart__media {
+    inline-size: calc(var(--spacing-space-06) * 4);
+  }
+
+  .block-cart--page .block-cart__unit {
+    display: block;
+    grid-area: unit;
+    min-inline-size: 5rem;
+  }
+}
+
+@container block-content (min-width: 60rem) {
+  .block-cart__body:has(> .block-cart__aside) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    align-items: start;
+    column-gap: calc(var(--spacing-space-06) * 2);
+  }
+}

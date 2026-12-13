@@ -1,24 +1,21 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Alert, Button, Input, SegmentedControl, Select, TextArea } from "@ui-organized/react";
+import { Alert, Button, SegmentedControl } from "@ui-organized/react";
 import {
   contactFields,
   contactFirstInvalid,
   contactInitialValues,
   contactSubmission,
   cx,
-  mergeContactErrors,
   resolveContactTopic,
   validateContact,
 } from "@ui-organized/blocks-core";
+import { useFieldErrors } from "../../internal/errors.js";
+import { blockField } from "../../internal/field.js";
 import type { ContactField, ContactFormProps } from "./Contact.types.js";
 
 interface FormProps extends ContactFormProps {
   submitLabel?: ReactNode;
 }
-
-/** The caller's errors as a value, so a new object with the same errors is not news. */
-const errorsKey = (errors: Record<string, string> | undefined) =>
-  JSON.stringify(Object.entries(errors ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 
 /**
  * The form `Contact` and `ContactDialog` share: it holds the values, validates
@@ -56,19 +53,8 @@ export function ContactForm({
   const chosen = resolveContactTopic(topics, topic !== undefined ? topic : ownTopic);
   const options = topics?.options ?? [];
 
-  // The block's own errors, from its last submit, and which of the caller's
-  // the reader has since answered by changing the field.
-  const [ownErrors, setOwnErrors] = useState<Record<string, string>>({});
-  const callerKey = errorsKey(errors);
-  const [dismissed, setDismissed] = useState<{ key: string; names: string[] }>({
-    key: callerKey,
-    names: [],
-  });
-  const shown = mergeContactErrors(
-    ownErrors,
-    errors,
-    dismissed.key === callerKey ? dismissed.names : [],
-  );
+  // The block's own errors, from its last submit, with the caller's over them.
+  const { shown, setOwn: setOwnErrors, answer } = useFieldErrors(errors);
 
   const form = useRef<HTMLFormElement>(null);
   const alert = useRef<HTMLDivElement>(null);
@@ -83,17 +69,7 @@ export function ContactForm({
 
   const change = (name: string, value: string) => {
     setValues((current) => ({ ...current, [name]: value }));
-    setOwnErrors((current) => {
-      if (!(name in current)) return current;
-      const { [name]: _cleared, ...rest } = current;
-      return rest;
-    });
-    setDismissed((current) => {
-      const names = current.key === callerKey ? current.names : [];
-      return names.includes(name) && current.key === callerKey
-        ? current
-        : { key: callerKey, names: [...names, name] };
-    });
+    answer(name);
   };
 
   const chooseTopic = (next: string) => {
@@ -153,48 +129,13 @@ export function ContactForm({
         ? { variant: "error" as const, title: errorTitle, body: errorMessage }
         : null;
 
-  const control = (field: ContactField) => {
-    const shared = {
-      label: field.label,
-      helperText: field.description,
+  const control = (field: ContactField) =>
+    blockField(field, {
+      value: valueOf(field),
       error: shown[field.name],
-      required: field.required,
-      name: field.name,
-      placeholder: field.placeholder,
       disabled: busy,
-    };
-    switch (field.type) {
-      case "select":
-        return (
-          <Select
-            {...shared}
-            options={field.options ?? []}
-            value={valueOf(field)}
-            onValueChange={(value) => change(field.name, value)}
-          />
-        );
-      case "textarea":
-        return (
-          <TextArea
-            {...shared}
-            resize="vertical"
-            autoComplete={field.autoComplete}
-            value={valueOf(field)}
-            onChange={(event) => change(field.name, event.target.value)}
-          />
-        );
-      default:
-        return (
-          <Input
-            {...shared}
-            type={field.type ?? "text"}
-            autoComplete={field.autoComplete}
-            value={valueOf(field)}
-            onChange={(event) => change(field.name, event.target.value)}
-          />
-        );
-    }
-  };
+      onValueChange: (value) => change(field.name, value),
+    });
 
   return (
     <form ref={form} className="block-contact__form" noValidate onSubmit={submit}>

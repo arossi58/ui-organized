@@ -162,6 +162,8 @@ import { linkPageExamples } from "./link-page";
 import { pageLoaderExamples } from "./page-loader";
 import { productCardExamples } from "./product-card";
 import { productGridExamples } from "./product-grid";
+import { cartExamples } from "./cart";
+import { checkoutExamples } from "./checkout";
 
 const EXAMPLES: Record<string, UsageExampleSet> = {
   button: buttonExamples,
@@ -320,6 +322,8 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "page-loader": pageLoaderExamples,
   "product-card": productCardExamples,
   "product-grid": productGridExamples,
+  cart: cartExamples,
+  checkout: checkoutExamples,
 };
 
 /** Empty for a component whose guidance is all text pairs. */
