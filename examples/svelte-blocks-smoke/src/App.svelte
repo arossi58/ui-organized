@@ -6,7 +6,10 @@
     BlogPosts,
     CallToAction,
     Careers,
+    Cart,
+    CategoryFilters,
     Changelog,
+    Checkout,
     CollectionHeader,
     ComparisonTable,
     Contact,
@@ -31,6 +34,9 @@
     PageLoader,
     Portfolio,
     Pricing,
+    ProductCard,
+    ProductGrid,
+    ProductHeader,
     Prose,
     Reviews,
     Section,
@@ -45,11 +51,41 @@
 
   const CELLS = ["Plan", "Build", "Ship"];
 
+  const PRODUCTS = [
+    {
+      id: "meadow",
+      title: "Meadow print",
+      href: "/prints/meadow",
+      description: "A3, unframed",
+      image: { src: "/meadow.png", alt: "", width: 800, height: 800 },
+      price: { amount: "$24.00", compareAt: "$30.00" },
+      rating: { value: 4.5, count: 12 },
+      badges: [{ label: "Sale" }],
+    },
+    { id: "coast", title: "Coast print", price: { amount: "$68.00" }, unavailable: true },
+  ];
+  const LINES = [
+    {
+      id: "meadow",
+      title: "Meadow print",
+      href: "/prints/meadow",
+      price: { amount: "$24.00" },
+      quantity: 2,
+      total: "$48.00",
+    },
+    { id: "coast", title: "Coast print", price: { amount: "$68.00" }, quantity: 1 },
+  ];
+  const SUMMARY = {
+    rows: [{ label: "Subtotal", value: "$116.00" }],
+    total: { label: "Total", value: "$116.00" },
+  };
+
   // The interactive blocks draw the components' own glyphs (Pricing's checks,
   // Testimonials' stars, ComparisonTable's marks, HeaderNav's menu button,
   // Banner's dismiss, Integrations' search, Gallery's arrows, Contact's select,
   // StatusPage's not-found mark, CollectionHeader's search, Careers' select,
-  // Changelog's change links)
+  // Changelog's change links, the commerce blocks' steppers, chips and remove
+  // buttons)
   // from an icon set. This app installs no icon library, so it passes a set of
   // its own, the provider's documented route, with Spark standing in for each.
   // A glyph a set leaves out renders nothing, silently.
@@ -66,6 +102,8 @@
       "chevron-left": Spark,
       "chevron-right": Spark,
       "arrow-up": Spark,
+      plus: Spark,
+      trash: Spark,
     },
     svgProps: (size) => ({ size }),
   };
@@ -564,6 +602,135 @@
       countdown={{ to: "2030-01-01T00:00:00Z" }}
       dismissible
     />
+    <ProductCard product={PRODUCTS[0]!} headingLevel={2} addLabel="Add to cart" />
+    <ProductGrid
+      title="Prints"
+      products={PRODUCTS}
+      addLabel="Add to cart"
+      unavailableLabel="Sold out"
+      countLabel="2 products"
+      sort={{
+        label: "Sort by",
+        options: [
+          { value: "new", label: "Newest" },
+          { value: "price", label: "Price" },
+        ],
+      }}
+      defaultSortValue="new"
+    />
+    <ProductHeader
+      headingLevel={2}
+      title="Meadow print"
+      description="A meadow at dusk, printed on cotton paper."
+      price={{ amount: "$24.00", compareAt: "$30.00" }}
+      rating={{ value: 4.5, count: 12 }}
+      ratingHref="#reviews"
+      images={[
+        { src: "/meadow-1.png", alt: "The print, framed", width: 1200, height: 1200 },
+        { src: "/meadow-2.png", alt: "The print, close up", width: 1200, height: 1200 },
+      ]}
+      options={[
+        {
+          name: "size",
+          label: "Size",
+          values: [
+            { value: "a3", label: "A3" },
+            { value: "a2", label: "A2" },
+          ],
+        },
+        {
+          name: "paper",
+          label: "Paper",
+          type: "swatch",
+          values: [
+            { value: "white", label: "White", color: "#ffffff" },
+            { value: "cream", label: "Cream", color: "#f3e9d2" },
+          ],
+        },
+        {
+          name: "frame",
+          label: "Frame",
+          type: "select",
+          values: [
+            { value: "none", label: "No frame" },
+            { value: "oak", label: "Oak" },
+          ],
+        },
+      ]}
+      quantityLabel="Quantity"
+      addLabel="Add to cart"
+    />
+    <CategoryFilters
+      title="Filters"
+      triggerLabel="Filters"
+      applyLabel="Show results"
+      clearLabel="Clear all"
+      resultsLabel="2 products"
+      defaultValue={{ subject: ["meadow"] }}
+      groups={[
+        {
+          id: "subject",
+          label: "Subject",
+          type: "checkbox",
+          options: [
+            { value: "meadow", label: "Meadow", count: 1 },
+            { value: "coast", label: "Coast", count: 1 },
+          ],
+        },
+        {
+          id: "rating",
+          label: "Rating",
+          type: "radio",
+          options: [{ value: "4", label: "4 stars and up" }],
+        },
+        { id: "price", label: "Price", type: "range", min: 0, max: 100, step: 5 },
+      ]}
+    >
+      <p>The products.</p>
+    </CategoryFilters>
+    <Cart
+      variant="page"
+      title="Your cart"
+      lines={LINES}
+      summary={SUMMARY}
+      checkoutLabel="Checkout"
+      checkoutHref="/checkout"
+      continueLabel="Keep shopping"
+    >
+      {#snippet empty()}<p>Your cart is empty.</p>{/snippet}
+    </Cart>
+    <Cart title="Your cart" lines={LINES} summary={SUMMARY} checkoutLabel="Checkout">
+      {#snippet trigger(props)}<Button intent="secondary" {...props()}>Open cart</Button>{/snippet}
+    </Cart>
+    <Checkout
+      headingLevel={2}
+      title="Checkout"
+      summaryTitle="Order summary"
+      submitLabel="Pay now"
+      lines={LINES}
+      summary={SUMMARY}
+      sections={[
+        {
+          id: "contact",
+          title: "Contact",
+          fields: [{ name: "email", label: "Email", type: "email", required: true }],
+        },
+        {
+          id: "delivery",
+          title: "Delivery",
+          name: "delivery",
+          required: true,
+          choices: [
+            { value: "standard", label: "Standard", price: "Free" },
+            { value: "express", label: "Express", price: "$9.00" },
+          ],
+        },
+        { id: "payment", title: "Payment", content: true },
+      ]}
+      onCheckoutSubmit={() => {}}
+    >
+      {#snippet sectionContent()}<p>Your payment provider's element goes here.</p>{/snippet}
+    </Checkout>
   </main>
   <Footer
     tagline="Sections for marketing pages."

@@ -3,9 +3,15 @@ import type { HTMLAttributes } from "svelte/elements";
 import type { ButtonProps, TimerProps } from "@ui-organized/svelte";
 import type {
   BlockAlign,
+  BlockContactFieldData,
   BlockCountdownData,
   BlockEntryLayout,
   BlockImageData,
+  BlockOrderSummaryData,
+  BlockProductPriceData,
+  BlockProductPriceVariants,
+  BlockProductRatingData,
+  BlockProductRatingVariants,
 } from "@ui-organized/blocks-core";
 import type { BlockLink, BlockLinkSnippet } from "../types.js";
 
@@ -29,6 +35,11 @@ export interface BlockLinkButtonProps {
    * stacked link. Ignored with `icon`.
    */
   startIcon?: ButtonProps["icon"];
+  /**
+   * Shows the link loading, as the library Button does: busy, with no `href`
+   * to follow. A Cart's checkout link while the caller's request runs.
+   */
+  loading?: boolean;
   /** The link's accessible name, when its content isn't one: an icon or an avatar. */
   "aria-label"?: string;
   /**
@@ -87,4 +98,50 @@ export interface BlockEntryProps {
   render?: BlockLinkSnippet;
   /** What follows the text: a post's byline. */
   children?: Snippet;
+}
+
+/** BlockField's props: one field of a form built from data, and what the form says about it. */
+export interface BlockFieldProps {
+  field: BlockContactFieldData;
+  /** The field's value now. */
+  value: string;
+  /** What is wrong with it, shown under the control. */
+  error?: string;
+  /** Whether the control takes no input, as while a form is sending. */
+  disabled?: boolean;
+  /** Runs with the new value whenever the reader changes it. */
+  onValueChange: (value: string) => void;
+}
+
+/** ProductPrice's props: a price, the size of its type, and its hidden words. */
+export interface ProductPriceProps {
+  price: BlockProductPriceData;
+  /** The size of its type: a cart line's (`sm`), a card's (`md`) or a product page's (`lg`). */
+  size: NonNullable<BlockProductPriceVariants["size"]>;
+  /** Read with the price beside a struck-through one. `{price}` is the price. */
+  priceLabel?: string;
+  /** Read with a struck-through price. `{price}` is the old price. */
+  compareAtLabel?: string;
+  /** The block's own class on the price's root, after the shared ones. */
+  class?: string;
+}
+
+/** ProductRating's props: a rating, the size of its count, and its words. */
+export interface ProductRatingProps {
+  rating: BlockProductRatingData;
+  /** The size of its count: a card's (`sm`) or a product page's (`md`). */
+  size: NonNullable<BlockProductRatingVariants["size"]>;
+  /** The rating in words. `{value}` is the rating and `{max}` its scale. */
+  ratingLabel?: string;
+  /** The count in words. `{count}` is the number. */
+  reviewsLabel?: string;
+  /** Where the rating leads, such as the reviews. With it, the rating is a link. */
+  href?: string;
+  /** The block's `link` snippet, for a rating that is a link. */
+  render?: BlockLinkSnippet;
+}
+
+/** OrderSummary's props: an order's sums. */
+export interface OrderSummaryProps {
+  summary: BlockOrderSummaryData;
 }
