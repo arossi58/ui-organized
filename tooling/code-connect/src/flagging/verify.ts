@@ -42,9 +42,24 @@ const PACKAGES = {
     "@ui-organized/react-charts",
     "@ui-organized/react-blocks",
   ],
-  svelte: ["@ui-organized/svelte", "@ui-organized/svelte-table", "@ui-organized/svelte-charts"],
-  vue: ["@ui-organized/vue", "@ui-organized/vue-table", "@ui-organized/vue-charts"],
-  angular: ["@ui-organized/angular", "@ui-organized/angular-table", "@ui-organized/angular-charts"],
+  svelte: [
+    "@ui-organized/svelte",
+    "@ui-organized/svelte-table",
+    "@ui-organized/svelte-charts",
+    "@ui-organized/svelte-blocks",
+  ],
+  vue: [
+    "@ui-organized/vue",
+    "@ui-organized/vue-table",
+    "@ui-organized/vue-charts",
+    "@ui-organized/vue-blocks",
+  ],
+  angular: [
+    "@ui-organized/angular",
+    "@ui-organized/angular-table",
+    "@ui-organized/angular-charts",
+    "@ui-organized/angular-blocks",
+  ],
 } as const;
 type Library = keyof typeof PACKAGES;
 

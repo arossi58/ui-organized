@@ -21,6 +21,9 @@
       "@ui-organized/angular-charts",
       "@ui-organized/blocks-core",
       "@ui-organized/react-blocks",
+      "@ui-organized/svelte-blocks",
+      "@ui-organized/vue-blocks",
+      "@ui-organized/angular-blocks",
       "@ui-organized/mcp"
     ]
   ],

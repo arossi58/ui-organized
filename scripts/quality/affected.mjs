@@ -175,12 +175,15 @@ const CHARTS = [
 ];
 
 /**
- * The marketing blocks are two packages (BLOCKS.md). blocks-core styles every
- * block and react-blocks' shared types and link helper reach all of them, so a
- * change anywhere in either can reach any block. Section's page covers
- * Container and Grid too. Each block PR adds its slug here.
+ * The marketing blocks are five packages (BLOCKS.md): blocks-core and one
+ * adapter per framework. blocks-core styles every block and each adapter's
+ * shared types and link helper reach all of its blocks, so a change anywhere
+ * in any of them can reach any block. Section's page covers Container and Grid
+ * too. Each block PR adds its slug here. The ports' smoke apps
+ * (`examples/<framework>-blocks-smoke`) are `examples/`, as React's
+ * `examples/blocks-smoke` is: no component gate, but the smoke gate runs.
  */
-const BLOCKS = /^packages\/(blocks-core|react-blocks)\//;
+const BLOCKS = /^packages\/(blocks-core|react-blocks|svelte-blocks|vue-blocks|angular-blocks)\//;
 const BLOCK_SLUGS = [
   "section",
   "split-section",

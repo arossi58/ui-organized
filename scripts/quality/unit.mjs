@@ -74,9 +74,12 @@ const PACKAGES = [
   "@ui-organized/vue-charts",
   "@ui-organized/angular-charts",
   // The marketing blocks too (BLOCKS.md): the framework-free layout and its
-  // stylesheet, and React's blocks.
+  // stylesheet, and one adapter per framework.
   "@ui-organized/blocks-core",
   "@ui-organized/react-blocks",
+  "@ui-organized/svelte-blocks",
+  "@ui-organized/vue-blocks",
+  "@ui-organized/angular-blocks",
   "@ui-organized/marketing",
   // The SSR half of the cross-framework parity gate. The browser half needs a
   // browser, so it is a matrix entry of its own in ci.yml.
