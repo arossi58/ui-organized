@@ -86,6 +86,31 @@ describe("checkoutControls", () => {
     expect(checkoutSectionFields([CONTACT, again], CONTACT)).toEqual(CONTACT.fields);
   });
 
+  it("draws a field once when two sections share the very same field, or one repeats a name", () => {
+    const same = { id: "same", title: "Same", fields: CONTACT.fields };
+    expect(checkoutSectionFields([CONTACT, same], 0)).toEqual(CONTACT.fields);
+    expect(checkoutSectionFields([CONTACT, same], 1)).toEqual([]);
+    expect(checkoutSectionFields([CONTACT, same], same)).toEqual([]);
+    const twice = {
+      id: "twice",
+      title: "Twice",
+      fields: [
+        { name: "phone", label: "Phone" },
+        { name: "phone", label: "Phone again" },
+      ],
+    };
+    expect(checkoutSectionFields([twice], 0).map((field) => field.label)).toEqual(["Phone"]);
+    // A name a group of choices took is taken too, and a section that is not one of them has none.
+    const clash = {
+      id: "clash",
+      title: "Clash",
+      fields: [{ name: "delivery", label: "Delivery" }],
+    };
+    expect(checkoutSectionFields([DELIVERY, clash], 1)).toEqual([]);
+    expect(checkoutSectionFields([clash, DELIVERY], 0)).toEqual(clash.fields);
+    expect(checkoutSectionFields([CONTACT], 4)).toEqual([]);
+  });
+
   it("skips choices that have no name to store a value under", () => {
     expect(checkoutControls([{ ...DELIVERY, name: undefined }])).toEqual([]);
     expect(checkoutControls([{ ...DELIVERY, name: "" }])).toEqual([]);

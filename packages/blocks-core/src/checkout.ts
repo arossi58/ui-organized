@@ -115,16 +115,30 @@ export function checkoutControls(sections: readonly SectionShape[]): CheckoutCon
   return controls;
 }
 
-/** The group's fields the form draws: those `checkoutControls` kept, in order. */
+/**
+ * The fields the form draws for one of `sections`, named by its position (or
+ * by the object itself): its own, less any whose name an earlier control took,
+ * or an earlier field of its own. A position is the safer way to ask where a
+ * framework hands a component a proxy of its props, which is not the object.
+ */
 export function checkoutSectionFields<F extends Pick<BlockContactFieldData, "name">>(
   sections: readonly (SectionShape & { fields?: readonly F[] })[],
-  section: { fields?: readonly F[] },
+  section: number | { fields?: readonly F[] },
 ): F[] {
-  const kept = new Set<unknown>();
-  for (const control of checkoutControls(sections)) {
-    if (control.kind === "field") kept.add(control.field);
+  const taken = new Set<string>();
+  for (const [index, each] of sections.entries()) {
+    if (each.fields != null) {
+      const kept = (each.fields as readonly F[]).filter((field) => {
+        if (taken.has(field.name)) return false;
+        taken.add(field.name);
+        return true;
+      });
+      if (index === section || each === section) return kept;
+    } else if (each.choices != null && each.name != null && each.name !== "") {
+      taken.add(each.name);
+    }
   }
-  return (section.fields ?? []).filter((field) => kept.has(field));
+  return [];
 }
 
 /**

@@ -112,11 +112,11 @@ export const Checkout = forwardRef<HTMLElement, CheckoutProps>(function Checkout
     onCheckoutSubmit?.(checkoutSubmission(sections, current));
   };
 
-  const group = (section: CheckoutSection) => {
+  const group = (section: CheckoutSection, index: number) => {
     if (section.fields != null) {
       return (
         <div className="block-checkout__fields">
-          {checkoutSectionFields(sections, section).map((field) => (
+          {checkoutSectionFields(sections, index).map((field) => (
             <div
               key={field.name}
               className={cx(
@@ -237,7 +237,7 @@ export const Checkout = forwardRef<HTMLElement, CheckoutProps>(function Checkout
             <OrderSummary summary={summary} />
           </div>
           <form ref={form} className="block-checkout__form" noValidate onSubmit={submit}>
-            {sections.map((section) => (
+            {sections.map((section, index) => (
               <fieldset
                 key={section.id}
                 className="block-checkout__section"
@@ -251,7 +251,7 @@ export const Checkout = forwardRef<HTMLElement, CheckoutProps>(function Checkout
                     {section.description}
                   </p>
                 )}
-                {group(section)}
+                {group(section, index)}
               </fieldset>
             ))}
             {terms != null && <div className="block-checkout__terms">{terms}</div>}
