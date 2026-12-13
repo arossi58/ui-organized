@@ -44,7 +44,9 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
  * three more (the NavigationMenu, the Sheet's dialog with its focus trap, and
  * the sheet's Accordion), so it went to 112; at 102 KB when LogoCloud
  * brought Marquee's, so it went to 117; and at 111 KB when Testimonials
- * brought Carousel's, so it went to 128.
+ * brought Carousel's, so it went to 128; and at 137 KB when Wave 1's seven
+ * (FeatureTabs through Integrations) brought Tabs, Tooltip and Timer's
+ * machines with Avatar and SearchInput, so it went to 158.
  *
  * The ports' were first measured with Section, Container and Grid, which use
  * none of the library's components: Svelte 18, Vue 26 and Angular 37 KB. The
@@ -68,7 +70,7 @@ const FRAMEWORKS = {
     example: "blocks-smoke",
     pkg: "packages/react-blocks",
     adapterDist: "dist/index.mjs",
-    budgetKb: 128,
+    budgetKb: 158,
     markup: reactMarkup,
   },
   svelte: {
@@ -288,7 +290,7 @@ process.exit(failures === 0 ? 0 : 1);
  */
 function reactMarkup(doc) {
   const sections = [...doc.querySelectorAll("section.block-section")];
-  check("every Section renders as a section", sections.length === 13, `${sections.length} of 13`);
+  check("every Section renders as a section", sections.length === 19, `${sections.length} of 19`);
   check(
     "each around a centred inner column",
     sections.every((s) => s.firstElementChild?.matches(".block-container.block-section__inner")),
@@ -308,7 +310,7 @@ function reactMarkup(doc) {
   );
   check(
     "the library's components render inside",
-    doc.querySelectorAll(".section-header").length === 10 && !!doc.querySelector("button.btn"),
+    doc.querySelectorAll(".section-header").length === 16 && !!doc.querySelector("button.btn"),
   );
   const hero = doc.querySelector("section.block-hero.block-hero--center");
   const h1 = doc.querySelectorAll("h1");
@@ -511,6 +513,75 @@ function reactMarkup(doc) {
     "with a named menu button for the sheet, which starts shut",
     header?.querySelector(".block-header-nav__toggle button")?.getAttribute("aria-label") ===
       "Open navigation" && !doc.querySelector("[role='dialog'][data-state='open']"),
+  );
+  const banner = doc.querySelector(".block-banner.block-banner--card[role='region']");
+  check(
+    "a Banner is a region named for what it is, with its title, its link and a named dismiss button",
+    banner?.getAttribute("aria-label") === "Announcement" &&
+      banner.querySelector("h2.block-banner__title")?.textContent === "Winter sale" &&
+      banner.querySelector("a[data-block-link]")?.getAttribute("href") === "/pricing" &&
+      banner.querySelector("button[aria-label='Dismiss']") !== null,
+  );
+  const featureTabs = doc.querySelector("section.block-feature-tabs");
+  check(
+    "a FeatureTabs is a tab list, the first tab chosen and its panel one heading below the title",
+    [...(featureTabs?.querySelectorAll("[role='tab']") ?? [])]
+      .map((t) => `${t.textContent}:${t.getAttribute("aria-selected")}`)
+      .join() === "Tokens:true,Themes:false" &&
+      featureTabs.querySelector("[role='tabpanel']:not([hidden]) h3")?.textContent ===
+        "Every value has a name",
+  );
+  const integrations = doc.querySelector("section.block-integrations");
+  check(
+    "an Integrations lists every tool under a named filter and search, with a status region",
+    integrations?.querySelectorAll("li.block-integration").length === 2 &&
+      integrations.querySelector("[role='radiogroup'][aria-label='Category']") !== null &&
+      integrations.querySelector("input[aria-label='Search']") !== null &&
+      integrations.querySelector("p.block-integrations__status[role='status']") !== null &&
+      integrations.querySelector("a.block-integration__tile")?.getAttribute("href") ===
+        "/integrations/github",
+  );
+  const team = doc.querySelector("section.block-team");
+  check(
+    "a Team lists its members by name, each avatar hidden from assistive tech",
+    [...(team?.querySelectorAll("li.block-team__item .block-team__name") ?? [])]
+      .map((n) => n.textContent)
+      .join() === "Rowan Hale,Iris Okafor" &&
+      [...team.querySelectorAll(".block-team__avatar")].every(
+        (a) => a.getAttribute("aria-hidden") === "true",
+      ),
+  );
+  const timeline = doc.querySelector("section.block-timeline");
+  check(
+    "a Timeline is an ordered list, each entry a machine-readable date over its heading",
+    [...(timeline?.querySelectorAll("ol.block-timeline__list > li") ?? [])]
+      .map(
+        (li) =>
+          `${li.querySelector("time")?.getAttribute("datetime")}:${li.querySelector("h3")?.textContent}`,
+      )
+      .join() === "2024:First release,2026:Four frameworks",
+  );
+  const gallery = doc.querySelector("section.block-gallery");
+  check(
+    "a Gallery is a list of figures, each image a button that opens the viewer, which starts shut",
+    gallery?.querySelectorAll("ul.block-gallery__list > li figure.block-gallery__figure").length ===
+      2 &&
+      [...gallery.querySelectorAll("button.block-gallery__open")]
+        .map((b) => `${b.getAttribute("aria-haspopup")}:${b.querySelector("img")?.alt}`)
+        .join() === "dialog:A dashboard,dialog:A storefront" &&
+      gallery.querySelector("figcaption")?.textContent === "Dashboard" &&
+      !doc.querySelector(".block-gallery__lightbox"),
+  );
+  const awards = doc.querySelector("section.block-awards");
+  check(
+    "an Awards lists each award with its issuer and year, a linked one through its title",
+    [...(awards?.querySelectorAll("ul.block-awards__list > li") ?? [])]
+      .map(
+        (li) =>
+          `${li.querySelector(".block-awards__title")?.textContent}|${li.querySelector(".block-awards__issuer")?.textContent}|${li.querySelector(".block-awards__year")?.textContent}`,
+      )
+      .join() === "Best design system|Pixel Awards|2026,Top library|DevWeekly|2025" &&
+      awards.querySelector("li.block-awards__item--linked a")?.getAttribute("href") === "/press",
   );
   const footer = doc.querySelector("footer.block-section.block-footer.block-footer--columns");
   const footerNav = footer?.querySelector("nav");

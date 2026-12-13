@@ -1,22 +1,29 @@
 import { createRoot } from "react-dom/client";
 import { Button, SectionHeader } from "@ui-organized/react";
 import {
+  Awards,
+  Banner,
   CallToAction,
   ComparisonTable,
   Container,
   FAQ,
   FeatureGrid,
+  FeatureTabs,
   Footer,
+  Gallery,
   Grid,
   HeaderNav,
   Hero,
+  Integrations,
   LogoCloud,
   Metrics,
   Pricing,
   Prose,
   Section,
   SplitSection,
+  Team,
   Testimonials,
+  Timeline,
 } from "@ui-organized/react-blocks";
 // The documented import order: tokens, the component library's styles, then
 // the blocks'. The third resolves through @ui-organized/react-blocks' `exports`
@@ -177,6 +184,77 @@ createRoot(document.getElementById("root")).render(
               { id: "exports", label: "Exports", values: { free: false, pro: true } },
             ],
           },
+        ]}
+      />
+      <Banner
+        variant="card"
+        title="Winter sale"
+        message="Every plan is a third off this week."
+        action={{ label: "See plans", href: "/pricing" }}
+        dismissible
+      />
+      <FeatureTabs
+        title="One system"
+        items={[
+          {
+            id: "tokens",
+            label: "Tokens",
+            title: "Every value has a name",
+            description: "Change one and the whole theme follows.",
+            media: <img src="data:," alt="" />,
+          },
+          { id: "themes", label: "Themes", title: "Dark mode included" },
+        ]}
+      />
+      <Integrations
+        title="Works with your tools"
+        filter={{
+          allLabel: "All",
+          categories: [
+            { id: "design", label: "Design" },
+            { id: "code", label: "Code" },
+          ],
+        }}
+        search={{ placeholder: "Search integrations" }}
+        noResults="Nothing matches."
+        items={[
+          { id: "figma", name: "Figma", categories: ["design"], icon: "star" },
+          {
+            id: "github",
+            name: "GitHub",
+            categories: ["code"],
+            icon: "star",
+            action: { label: "Connect", href: "/integrations/github" },
+          },
+        ]}
+      />
+      <Team
+        title="The team"
+        members={[
+          { id: "rowan", name: "Rowan Hale", role: "Design" },
+          { id: "iris", name: "Iris Okafor", role: "Engineering" },
+        ]}
+      />
+      <Timeline
+        title="How we got here"
+        items={[
+          { id: "a", date: "2024", dateTime: "2024", title: "First release" },
+          { id: "b", date: "2026", dateTime: "2026", title: "Four frameworks", icon: "star" },
+        ]}
+      />
+      <Gallery
+        title="In the wild"
+        lightbox
+        images={[
+          { src: "data:,", alt: "A dashboard", width: 800, height: 600, caption: "Dashboard" },
+          { src: "data:,", alt: "A storefront", width: 800, height: 600 },
+        ]}
+      />
+      <Awards
+        title="Recognition"
+        items={[
+          { id: "a", title: "Best design system", issuer: "Pixel Awards", year: "2026" },
+          { id: "b", title: "Top library", issuer: "DevWeekly", year: "2025", href: "/press" },
         ]}
       />
       <Section width="sm">
