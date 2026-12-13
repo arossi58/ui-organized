@@ -6823,6 +6823,202 @@
       "crossBrowser": {
         "status": "none"
       }
+    },
+    "feature-tabs": {
+      "name": "FeatureTabs",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "team": {
+      "name": "Team",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "timeline": {
+      "name": "Timeline",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "gallery": {
+      "name": "Gallery",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "banner": {
+      "name": "Banner",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "awards": {
+      "name": "Awards",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "integrations": {
+      "name": "Integrations",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
     }
   }
 }

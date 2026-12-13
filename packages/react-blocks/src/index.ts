@@ -51,13 +51,40 @@ export {
   type HeaderNavLink,
   type HeaderNavProps,
 } from "./components/HeaderNav/index.js";
-export * from "./components/FeatureTabs/index.js";
-export * from "./components/Team/index.js";
-export * from "./components/Timeline/index.js";
-export * from "./components/Gallery/index.js";
-export * from "./components/Banner/index.js";
-export * from "./components/Awards/index.js";
-export * from "./components/Integrations/index.js";
+export {
+  FeatureTabs,
+  type FeatureTabsItem,
+  type FeatureTabsProps,
+} from "./components/FeatureTabs/index.js";
+export {
+  Team,
+  type TeamMember,
+  type TeamMemberLink,
+  type TeamProps,
+} from "./components/Team/index.js";
+export { Timeline, type TimelineItem, type TimelineProps } from "./components/Timeline/index.js";
+export {
+  Gallery,
+  type BlockGalleryAspectRatio,
+  type BlockGalleryColumns,
+  type BlockGalleryVariant,
+  type GalleryImage,
+  type GalleryProps,
+} from "./components/Gallery/index.js";
+export {
+  Banner,
+  type BannerCountdown,
+  type BannerProps,
+  type BannerTone,
+} from "./components/Banner/index.js";
+export { Awards, type AwardItem, type AwardsProps } from "./components/Awards/index.js";
+export {
+  Integrations,
+  type IntegrationItem,
+  type IntegrationsFilter,
+  type IntegrationsProps,
+  type IntegrationsSearch,
+} from "./components/Integrations/index.js";
 export { BLOCK_BREAKPOINTS, BLOCK_WIDTHS } from "@ui-organized/blocks-core";
 export type {
   BlockAlign,
