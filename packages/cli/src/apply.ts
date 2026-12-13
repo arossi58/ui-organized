@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import {
   DEFAULT_ICON_SETTINGS,
@@ -67,32 +67,42 @@ export function planApply(bundle: Bundle, project: Project, options: PlanOptions
     ? join(project.root, options.out, THEME_CSS)
     : (existing ?? join(project.root, "src", "styles", THEME_CSS));
 
-  // The code artifacts sit beside the app's source, not beside the stylesheet:
-  // `fonts.ts` and `icons.ts` are modules you import, and burying them in a
-  // styles folder makes for odd import paths.
-  const codeDir = options.out
-    ? join(project.root, options.out)
-    : project.entry
-      ? dirname(project.entry)
-      : join(project.root, "src");
+  const codeDir = options.out ? join(project.root, options.out) : codeDirFor(project, existing);
 
-  const writes: PlannedWrite[] = [plan(themeCssPath, bundle.files.get(THEME_CSS)!)];
+  const writes: PlannedWrite[] = [planWrite(themeCssPath, bundle.files.get(THEME_CSS)!)];
 
   const fonts = bundle.files.get(FONTS_TS);
-  if (fonts) writes.push(plan(join(codeDir, FONTS_TS), fonts));
+  if (fonts) writes.push(planWrite(join(codeDir, FONTS_TS), fonts));
 
   // Every library's: it imports nothing once normalised (see normaliseIcons).
   const icons = bundle.files.get(ICONS_TS);
   const iconsTsPath = icons ? join(codeDir, ICONS_TS) : undefined;
-  if (icons && iconsTsPath) writes.push(plan(iconsTsPath, normaliseIcons(icons)));
+  if (icons && iconsTsPath) writes.push(planWrite(iconsTsPath, normaliseIcons(icons)));
 
   // theme.json is the canonical config and the thing the Figma plugin reads.
   // Kept next to the stylesheet so a re-export has an obvious home, but only
   // when the bundle carries one.
   const json = bundle.files.get(THEME_JSON);
-  if (json) writes.push(plan(join(dirname(themeCssPath), THEME_JSON), json));
+  if (json) writes.push(planWrite(join(dirname(themeCssPath), THEME_JSON), json));
 
   return iconsTsPath ? { writes, themeCssPath, iconsTsPath } : { writes, themeCssPath };
+}
+
+/**
+ * Where `fonts.ts` and `icons.ts` go.
+ *
+ * Beside the app's source by default, not beside the stylesheet: they are
+ * modules you import, and burying them in a styles folder makes for odd import
+ * paths. But a project that already keeps them beside its theme.css, as the
+ * starters do with the whole bundle in `src/theme/`, keeps them there, the same
+ * way an existing theme.css decides where the new one goes.
+ */
+export function codeDirFor(project: Project, existingThemeCss: string | undefined): string {
+  if (existingThemeCss) {
+    const dir = dirname(existingThemeCss);
+    if (existsSync(join(dir, FONTS_TS)) || existsSync(join(dir, ICONS_TS))) return dir;
+  }
+  return project.entry ? dirname(project.entry) : join(project.root, "src");
 }
 
 /** Is `path` inside `dir`? False for an undefined path or a non-directory source. */
@@ -105,7 +115,8 @@ function isInside(path: string | undefined, dir: string): boolean {
   return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
 }
 
-function plan(path: string, content: string): PlannedWrite {
+/** A write of `content` to `path`, with whether it creates, changes or matches the file. */
+export function planWrite(path: string, content: string): PlannedWrite {
   let existing: string | undefined;
   try {
     existing = readFileSync(path, "utf8");
