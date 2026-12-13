@@ -1,1 +1,214 @@
-/* locations: written in wave 2. */
+/*
+ * Locations: the places a business can be found, beside or under a map.
+ *
+ *   section.block-section.block-locations.block-locations--{layout}.block-locations--map-{mapPosition}
+ *          .block-locations--align-{align}.block-locations--{with-map|no-map}
+ *     div.block-section__inner
+ *       div.block-locations__layout
+ *         SectionHeader (lg)                                  (if a title)
+ *         div.block-locations__body
+ *           div.block-locations__map[role=group][aria-label]  (if a map, and first: `stacked`, or `mapPosition="start"`)
+ *           ul.block-locations__list                          (a grid, block-grid.block-grid--cols-{n}, except beside a map)
+ *             li.block-location                               (selected: also block-location--selected)
+ *               div.card.block-location__card
+ *                 div.block-location__body
+ *                   h3.block-location__name                   (one level below the title)
+ *                     button.block-location__select[aria-pressed]   (if selectable; else the name as text)
+ *                   address.block-location__address           (if an address)
+ *                     span.block-location__line               (one a line)
+ *                   dl.description-list.block-location__details     (if details; DescriptionList, sm)
+ *                     div.description-list__item > dt, dd     (dd holds a.block-location__detail-link when the detail has an href)
+ *                   div.block-location__action                (if an action: a.btn)
+ *           div.block-locations__map[role=group][aria-label]  (if a map, and last: `split` with `mapPosition="end"`)
+ *
+ * The map comes in the order it is seen, so the tab order follows the page.
+ * The frame gives the caller's map a size and rounded corners: whatever is put
+ * in it fills it. `split` sets the list beside the map from 45rem, where the
+ * map stays in view as a long list scrolls; below that the two stack in the
+ * same order. With no map the places are a grid across the full width.
+ */
+
+.block-locations__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+}
+
+.block-locations__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-06);
+  min-inline-size: 0;
+}
+
+/* ─── the map's frame ──────────────────────────────────────────────────── */
+
+.block-locations__map {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  min-inline-size: 0;
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--border-radius-06);
+  background: var(--color-surface-secondary);
+}
+
+/* Whatever the caller puts in fills the frame: an image is cropped to it, an
+   embed or a map engine's own element gets its whole box. */
+.block-locations__map > * {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+  object-fit: cover;
+}
+
+/* ─── the places ───────────────────────────────────────────────────────── */
+
+.block-locations__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Beside a map the list is no Grid, so it spaces its own cards. */
+.block-locations__list:not(.block-grid) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+}
+
+.block-location {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+/* The Card fills its cell, so a row of cards shares one height. Two classes,
+   to hold in either import order. */
+.block-locations .block-location__card {
+  flex: 1;
+}
+
+.block-location__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-03);
+  padding: var(--spacing-space-06);
+}
+
+.block-location__name {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The name as a button: the heading's own type, and nothing of a button's
+   but its cursor and its focus ring. */
+.block-location__select {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--border-radius-02);
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.block-location__select:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.block-location__select:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
+}
+
+.block-location__select[aria-pressed="true"] {
+  color: var(--color-interactive-primary-default);
+}
+
+/* The selected place: a ring in the colour of its name, drawn inside the
+   card's own border so the list doesn't shift. */
+.block-locations .block-location--selected .block-location__card {
+  border-color: var(--color-interactive-primary-default);
+  box-shadow: inset 0 0 0 1px var(--color-interactive-primary-default);
+}
+
+.block-location__address {
+  display: flex;
+  flex-direction: column;
+  color: var(--color-content-secondary);
+  font-style: normal;
+}
+
+.block-location__details {
+  inline-size: 100%;
+}
+
+.block-location__detail-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  border-radius: var(--border-radius-02);
+}
+
+.block-location__detail-link:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
+}
+
+/* Last in the card, and pushed to its foot, so the links of a row of cards
+   line up whatever is above them. */
+.block-location__action {
+  display: flex;
+  margin-block-start: auto;
+  padding-block-start: var(--spacing-space-02);
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 30rem) {
+  .block-locations__map {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@container block-content (min-width: 45rem) {
+  .block-locations__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  .block-locations--stacked .block-locations__body {
+    gap: var(--spacing-space-08);
+  }
+
+  .block-locations--stacked .block-locations__map {
+    aspect-ratio: 21 / 9;
+  }
+
+  /* The list is the narrower side, whichever side it is on. */
+  .block-locations--split.block-locations--with-map .block-locations__body {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: var(--spacing-space-08);
+  }
+
+  .block-locations--split.block-locations--with-map.block-locations--map-start
+    .block-locations__body {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .block-locations--split .block-locations__map {
+    position: sticky;
+    inset-block-start: var(--spacing-space-06);
+    aspect-ratio: 4 / 3;
+  }
+}
