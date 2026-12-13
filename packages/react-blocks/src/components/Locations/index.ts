@@ -1,2 +1,2 @@
-// Locations: written in wave 2.
-export {};
+export { Locations } from "./Locations.js";
+export type { Location, LocationDetail, LocationsProps } from "./Locations.types.js";

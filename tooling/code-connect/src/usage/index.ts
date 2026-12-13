@@ -130,6 +130,8 @@ import { iconUsage } from "./guides/icon.js";
 import { pinInputUsage } from "./guides/pin-input.js";
 import { tagsInputUsage } from "./guides/tags-input.js";
 import { teamUsage } from "./guides/team.js";
+import { locationsUsage } from "./guides/locations.js";
+import { reviewsUsage } from "./guides/reviews.js";
 import { editableUsage } from "./guides/editable.js";
 import { emptyStateUsage } from "./guides/empty-state.js";
 import { faqUsage } from "./guides/faq.js";
@@ -282,6 +284,8 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   "pin-input": pinInputUsage,
   "tags-input": tagsInputUsage,
   team: teamUsage,
+  locations: locationsUsage,
+  reviews: reviewsUsage,
   editable: editableUsage,
   "empty-state": emptyStateUsage,
   faq: faqUsage,

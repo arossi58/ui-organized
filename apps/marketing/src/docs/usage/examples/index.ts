@@ -115,6 +115,8 @@ import { iconExamples } from "./icon";
 import { pinInputExamples } from "./pin-input";
 import { tagsInputExamples } from "./tags-input";
 import { teamExamples } from "./team";
+import { locationsExamples } from "./locations";
+import { reviewsExamples } from "./reviews";
 import { editableExamples } from "./editable";
 import { emptyStateExamples } from "./empty-state";
 import { faqExamples } from "./faq";
@@ -260,6 +262,8 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "pin-input": pinInputExamples,
   "tags-input": tagsInputExamples,
   team: teamExamples,
+  locations: locationsExamples,
+  reviews: reviewsExamples,
   editable: editableExamples,
   "empty-state": emptyStateExamples,
   faq: faqExamples,
