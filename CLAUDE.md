@@ -64,6 +64,9 @@ regenerates `graph.json`, `GRAPH_REPORT.md` and `graph.html` from it.
   DOM parity harness), `storybook-inspector`, `figma-*` plugins, `eslint-config`, `tsconfig`.
 - `examples/` — real consumers used as **release gates**: built for real and their rendered
   output asserted, the only thing that catches tree-shaking regressions.
+- `templates/` — the four starters `uiorg create` copies out, one per library. Changing the theme
+  touches only their `src/theme/`; see `templates/README.md` for the `uiorg:with` extras markers
+  and the gates that hold them (`scripts/smoke-starters.mjs`, in `pnpm smoke`).
 - `manifest/` — generated: `components.json`, `latest-hashes.json`, `test-status.json`.
 
 Every workspace package is `@ui-organized/<dir>`, except `apps/figma-plugin` =
@@ -84,7 +87,7 @@ pnpm check:tarballs                  # pack every publishable package, assert it
 pnpm check:published                 # every publishable package@version is on npm (release.yml runs it after a publish)
 pnpm check:ark-current               # the lockfile's Ark UI is the newest npm has in each declared range (release.yml runs it before versioning or publishing)
 pnpm local-registry                  # build + check:tarballs, publish all to a Verdaccio on 127.0.0.1 (never npm: ~/.npmrc is never read), serve until Ctrl+C for a test app to install from
-pnpm smoke                           # release smoke, 25 suites: cli + mcp (packed tarballs), each library's icons, Svelte's and Vue's per-component CSS, the four tables + Get Started's Angular CLI app, the four libraries' charts twice (core and every chart), and the four libraries' blocks (production builds)
+pnpm smoke                           # release smoke, 29 suites: cli + mcp (packed tarballs), each library's icons, Svelte's and Vue's per-component CSS, the four tables + Get Started's Angular CLI app, the four libraries' charts twice (core and every chart), the four libraries' blocks, and the four starters (production builds)
 ```
 
 Lint, unit, a11y and interaction block — including the `:frameworks` pair, which

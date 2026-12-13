@@ -29,6 +29,17 @@ import { markedPage } from "./page.js";
 import { display, FRAMEWORKS, inspectProject, LABELS, LIBRARIES, type Framework } from "./project.js";
 import { pageForTheme, runSync, SyncUsageError } from "./sync.js";
 
+/** For `uiorg create` (and the starter gate, which renders the minimal variant itself). */
+export {
+  readManifest,
+  renderTemplate,
+  stripBlocks,
+  TemplateError,
+  type RenderOptions,
+  type TemplateExtra,
+  type TemplateManifest,
+} from "./template.js";
+
 /**
  * `uiorg` — apply a UI Organized theme bundle, and check it actually works.
  *

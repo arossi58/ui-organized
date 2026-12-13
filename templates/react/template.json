@@ -1,0 +1,15 @@
+{
+  "framework": "react",
+  "extras": {
+    "table": {
+      "description": "A data table: sorting, selection and column settings (@ui-organized/react-table)",
+      "dependencies": ["@ui-organized/react-table"],
+      "files": ["src/extras/TableDemo.tsx"]
+    },
+    "charts": {
+      "description": "Charts drawn with your theme's chart colours (@ui-organized/react-charts)",
+      "dependencies": ["@ui-organized/react-charts"],
+      "files": ["src/extras/ChartsDemo.tsx"]
+    }
+  }
+}

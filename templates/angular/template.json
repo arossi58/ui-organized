@@ -1,0 +1,20 @@
+{
+  "framework": "angular",
+  "extras": {
+    "table": {
+      "description": "A data table: sorting, selection and column settings (@ui-organized/angular-table)",
+      "dependencies": ["@ui-organized/angular-table"],
+      "files": ["src/app/extras/table-demo.ts"],
+      "angular": { "styles": ["@ui-organized/angular-table/styles.css"] }
+    },
+    "charts": {
+      "description": "Charts drawn with your theme's chart colours (@ui-organized/angular-charts)",
+      "dependencies": ["@ui-organized/angular-charts"],
+      "files": ["src/app/extras/charts-demo.ts"],
+      "angular": {
+        "styles": ["@ui-organized/angular-charts/styles.css"],
+        "allowedCommonJsDependencies": ["striptags"]
+      }
+    }
+  }
+}
