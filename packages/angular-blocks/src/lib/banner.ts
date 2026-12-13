@@ -2,15 +2,12 @@ import {
   Component,
   ElementRef,
   Injector,
-  afterNextRender,
   computed,
   contentChild,
-  effect,
   inject,
   input,
   output,
   signal,
-  untracked,
 } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import {
@@ -18,12 +15,9 @@ import {
   UioButton,
   UioFeaturedIcon,
   UioIcon,
-  UioTimer,
   internalGlyph as glyph,
 } from "@ui-organized/angular";
 import {
-  BANNER_COUNTDOWN_PARTS,
-  bannerRemaining,
   blockBannerStyles,
   blockContainerStyles,
   blockToneAttributes,
@@ -31,6 +25,7 @@ import {
   type BlockBannerVariant,
   type BlockWidth,
 } from "@ui-organized/blocks-core";
+import { BlockCountdown, blockCountdownClock } from "./block-countdown";
 import { UioBlockLink, UioBlockLinkButton, blockLinkEntries } from "./block-link";
 import type { BannerCountdown, BannerTone, BlockHeadingLevel, BlockLink } from "./types";
 
@@ -55,7 +50,14 @@ import type { BannerCountdown, BannerTone, BlockHeadingLevel, BlockLink } from "
   selector: "[uioBanner]",
   standalone: true,
   providers: [HostPresence],
-  imports: [NgTemplateOutlet, UioBlockLinkButton, UioButton, UioFeaturedIcon, UioIcon, UioTimer],
+  imports: [
+    BlockCountdown,
+    NgTemplateOutlet,
+    UioBlockLinkButton,
+    UioButton,
+    UioFeaturedIcon,
+    UioIcon,
+  ],
   template: `
     @if (!dismissed()) {
       <div class="block-banner__panel">
@@ -105,28 +107,15 @@ import type { BannerCountdown, BannerTone, BlockHeadingLevel, BlockLink } from "
               </p>
             }
           </div>
-          @if (countdown() != null && remaining() !== 0) {
-            <div class="block-banner__countdown">
-              @if (remaining() === null) {
-                <!-- Holds the countdown's place until the clock is read: at zero, never started. -->
-                <span class="block-banner__placeholder" aria-hidden="true">
-                  <div uioTimer [parts]="parts()" [size]="timerSize()"></div>
-                </span>
-              } @else {
-                @for (start of [remaining()!]; track start) {
-                  <div
-                    uioTimer
-                    [countdown]="true"
-                    [startMs]="start"
-                    [targetMs]="0"
-                    [autoStart]="true"
-                    [parts]="parts()"
-                    [size]="timerSize()"
-                    (complete)="countdownComplete.emit()"
-                  ></div>
-                }
-              }
-            </div>
+          @if (countdown() != null && clock.remaining() !== 0) {
+            <div
+              uioBlockCountdown
+              class="block-banner__countdown"
+              [placeholderClass]="'block-banner__placeholder'"
+              [clock]="clock"
+              [size]="timerSize()"
+              (complete)="countdownComplete.emit()"
+            ></div>
           }
           @if (actionEntry(); as link) {
             <div class="block-banner__action">
@@ -265,38 +254,14 @@ export class UioBanner {
 
   // ── Countdown ─────────────────────────────────────────────────────────────
 
-  protected readonly parts = computed(() => [
-    ...(this.countdown()?.parts ?? BANNER_COUNTDOWN_PARTS),
-  ]);
   protected readonly timerSize = computed(() => (this.card() ? "md" : "sm"));
-  /**
-   * What is left, in milliseconds: `null` until the page has loaded and the
-   * clock is read, and 0 once the countdown is over, which renders nothing.
-   */
-  protected readonly remaining = signal<number | null>(null);
-  private readonly mounted = signal(false);
-  private readonly end = computed(() => this.countdown()?.to);
+  /** Read once the page has loaded, and again when the end changes. */
+  protected readonly clock = blockCountdownClock(this.countdown, () =>
+    this.countdownComplete.emit(),
+  );
 
   /** The region's name as this last wrote it, to tell it from a caller's. */
   private written: string | null = null;
-
-  constructor() {
-    afterNextRender(() => this.mounted.set(true));
-    // The clock is read after mount, and again when the end changes.
-    effect(() => {
-      const end = this.end();
-      if (!this.mounted()) return;
-      untracked(() => {
-        if (end === undefined) {
-          this.remaining.set(null);
-          return;
-        }
-        const remaining = bannerRemaining(end, Date.now());
-        this.remaining.set(remaining);
-        if (remaining === 0) this.countdownComplete.emit();
-      });
-    });
-  }
 
   /**
    * A caller's `aria-label` or `aria-labelledby` names the region; otherwise
