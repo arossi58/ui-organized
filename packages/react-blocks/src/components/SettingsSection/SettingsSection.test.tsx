@@ -250,7 +250,7 @@ describe("SettingsSection", () => {
 
   it("wraps the controls and footer in a form when asked, so Enter saves", async () => {
     const onSettingsSave = vi.fn();
-    const ui = (status: BlockSettingsStatus) => saving({ as: "form", status, onSettingsSave });
+    const ui = (status: BlockSettingsStatus) => saving({ form: true, status, onSettingsSave });
     const { el, rerender } = await render(ui("dirty"));
     const form = el.querySelector<HTMLFormElement>("form.block-settings-section__main")!;
     expect(form.noValidate).toBe(true);
@@ -351,7 +351,7 @@ describe("SettingsSection", () => {
   });
 
   it("renders the same markup under a right-to-left page", () => {
-    const ui = saving({ variant: "card", status: "dirty", as: "form", footer: <p>Note</p> });
+    const ui = saving({ variant: "card", status: "dirty", form: true, footer: <p>Note</p> });
     const ltr = renderToStaticMarkup(ui);
     const rtl = renderToStaticMarkup(<DirectionProvider dir="rtl">{ui}</DirectionProvider>);
     // Nothing in it is told a direction: the page's own `dir` does the rest.
@@ -362,7 +362,7 @@ describe("SettingsSection", () => {
   it("hydrates its server markup without a mismatch", async () => {
     const cases: Partial<SettingsSectionProps>[] = [
       {},
-      { variant: "card", status: "dirty", as: "form", footer: <p>Note</p> },
+      { variant: "card", status: "dirty", form: true, footer: <p>Note</p> },
       { variant: "card", layout: "stacked", status: "error", actions: <span>On</span> },
       { variant: "danger", footer: <button type="button">Delete</button> },
     ];

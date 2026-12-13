@@ -17,13 +17,14 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type {
   BlockAuthFieldData,
   BlockAuthLayout,
+  BlockAuthMessagesData,
   BlockAuthMode,
   BlockAuthSubmission,
   BlockPasswordStrengthData,
 } from "./app.js";
 import { CONTACT_MESSAGES, isContactEmail } from "./contact.js";
-import type { BlockContactMessagesData } from "./forms.js";
 import type { BlockMediaPosition } from "./layout.js";
+import { blockCountLabel } from "./shared.js";
 
 /**
  * An AuthForm's root, on top of the section classes: a card in the middle or a
@@ -57,20 +58,6 @@ export const blockAuthFormStyles = cva("block-auth-form", {
 
 export type BlockAuthFormVariants = VariantProps<typeof blockAuthFormStyles>;
 
-/**
- * The messages an AuthForm shows under a field it won't submit: Contact's two,
- * and one each for a value that is too short, a confirmation that differs and
- * a code with boxes left empty.
- */
-export interface BlockAuthMessagesData extends BlockContactMessagesData {
-  /** Under a field shorter than its `minLength`. `{count}` is that length. Defaults to "Use {count} or more characters." */
-  minLength?: string;
-  /** Under the confirm field when it differs from the password. Defaults to "The passwords do not match." */
-  mismatch?: string;
-  /** Under a `code` field with boxes left empty. Defaults to "Enter the whole code." */
-  code?: string;
-}
-
 /** The validation messages an AuthForm shows when the caller gives none. */
 export const AUTH_MESSAGES: Required<BlockAuthMessagesData> = {
   ...CONTACT_MESSAGES,
@@ -94,17 +81,11 @@ export const AUTH_CODE_LENGTH = 6;
  */
 export const AUTH_CONFIRM_FIELD = "confirm";
 
-/**
- * What the logic reads of a field: blocks-core's `BlockAuthFieldData`, and a
- * `minLength` an adapter's own field type may add.
- */
+/** What the logic reads of a field. */
 export type AuthFieldShape = Pick<
   BlockAuthFieldData,
-  "name" | "type" | "required" | "length" | "defaultValue"
-> & {
-  /** The fewest characters the field takes. */
-  minLength?: number;
-};
+  "name" | "type" | "required" | "length" | "defaultValue" | "minLength" | "matches"
+>;
 
 /**
  * The fields a mode has when the caller gives none, each required and carrying
@@ -142,7 +123,11 @@ export function authDefaultFields(
     case "reset-password":
       return [
         field("password", { type: "password", autoComplete: "new-password" }),
-        field(AUTH_CONFIRM_FIELD, { type: "password", autoComplete: "new-password" }),
+        field(AUTH_CONFIRM_FIELD, {
+          type: "password",
+          autoComplete: "new-password",
+          matches: "password",
+        }),
       ];
     case "verify":
       return [
@@ -247,11 +232,6 @@ export function authLinkedField(
   return fields.find((field) => field.type === "password")?.name ?? null;
 }
 
-/** Put a number into a message's `{count}`. */
-function withCount(template: string, count: number): string {
-  return template.replaceAll("{count}", String(count));
-}
-
 /**
  * Each invalid field's message, by name; an empty object when the form may
  * submit. In order, a field fails on the first of these it meets:
@@ -261,7 +241,9 @@ function withCount(template: string, count: number): string {
  *  - an `email` that isn't an address's shape;
  *  - a `code` with fewer characters than its boxes;
  *  - fewer characters than its `minLength`;
- *  - the confirm field differing from the password it repeats.
+ *  - differing from the field its `matches` names; or, without `matches`, the
+ *    field named `confirm` differing from the password it repeats
+ *    (`authConfirmTarget`).
  *
  * There are no password rules beyond those: what makes a password strong
  * enough is the caller's to say, through `errors` and `passwordStrength`.
@@ -274,6 +256,9 @@ export function validateAuth(
   const errors: Record<string, string> = {};
   const say = (key: keyof BlockAuthMessagesData) => messages?.[key] ?? AUTH_MESSAGES[key];
   const target = authConfirmTarget(fields);
+  // The field's own `matches`, or the fallback for a field named `confirm`.
+  const matchTarget = (field: AuthFieldShape) =>
+    field.matches ?? (field.name === AUTH_CONFIRM_FIELD ? target : null);
   for (const field of fields) {
     const raw = values[field.name] ?? "";
     const value = isAuthSecret(field) ? raw : raw.trim();
@@ -284,12 +269,8 @@ export function validateAuth(
     } else if (field.type === "code" && value.length < authCodeLength(field)) {
       errors[field.name] = say("code");
     } else if (field.minLength != null && value.length < field.minLength) {
-      errors[field.name] = withCount(say("minLength"), field.minLength);
-    } else if (
-      field.name === AUTH_CONFIRM_FIELD &&
-      target != null &&
-      value !== (values[target] ?? "")
-    ) {
+      errors[field.name] = blockCountLabel(say("minLength"), field.minLength);
+    } else if (matchTarget(field) != null && value !== (values[matchTarget(field)!] ?? "")) {
       errors[field.name] = say("mismatch");
     }
   }

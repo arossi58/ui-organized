@@ -12,16 +12,15 @@
  * its request goes.
  */
 import { cva, type VariantProps } from "class-variance-authority";
-import type { BlockSettingsStatus, BlockSettingsVariant } from "./app.js";
-
-/** How a SettingsSection arranges itself: the heading beside its controls where there is room (`side`), or always above them (`stacked`). */
-export type BlockSettingsLayout = "side" | "stacked";
+import type {
+  BlockSettingsLayout,
+  BlockSettingsStatus,
+  BlockSettingsStatusMessagesData,
+  BlockSettingsVariant,
+} from "./app.js";
 
 /** The statuses a SettingsSection's footer has a line for. `idle` and `saving` say nothing. */
-export type BlockSettingsMessageKey = "dirty" | "saved" | "error";
-
-/** The footer's line for each status that has one. There are no defaults: a status without a message says nothing. */
-export type BlockSettingsStatusMessages = Partial<Record<BlockSettingsMessageKey, string>>;
+export type BlockSettingsMessageKey = keyof BlockSettingsStatusMessagesData;
 
 /** A SettingsSection's root: plain, in a card, or a card in the destructive colours; and where its heading sits. */
 export const blockSettingsSectionStyles = cva("block-settings-section", {
@@ -97,7 +96,7 @@ export function settingsCanSave(status: BlockSettingsStatus | undefined): boolea
  */
 export function settingsStatusLines(
   status: BlockSettingsStatus | undefined,
-  messages?: BlockSettingsStatusMessages | null,
+  messages?: BlockSettingsStatusMessagesData | null,
 ): { polite: string; assertive: string } {
   const now = status ?? "idle";
   return {

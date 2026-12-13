@@ -10,6 +10,7 @@ import type {
   BlockProductGridColumns,
   BlockProductGridVariant,
 } from "./commerce.js";
+import { blockHeadingLevelBelow, type BlockHeadingLevel } from "./shared.js";
 
 /** A ProductGrid's root, on top of the section classes: cards in a grid, or a row each. */
 export const blockProductGridStyles = cva("block-product-grid", {
@@ -39,8 +40,8 @@ export function productGridCardLayout(variant?: BlockProductGridVariant): BlockP
  * title, or the section's own level when it has no title. Never past 6.
  */
 export function productGridCardLevel(
-  headingLevel: 1 | 2 | 3 | 4 | 5 | 6,
+  headingLevel: BlockHeadingLevel,
   hasTitle: boolean,
-): 1 | 2 | 3 | 4 | 5 | 6 {
-  return (hasTitle ? Math.min(headingLevel + 1, 6) : headingLevel) as 1 | 2 | 3 | 4 | 5 | 6;
+): BlockHeadingLevel {
+  return blockHeadingLevelBelow(headingLevel, hasTitle);
 }

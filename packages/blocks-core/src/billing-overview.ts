@@ -8,6 +8,7 @@
  */
 import { cva, type VariantProps } from "class-variance-authority";
 import type { BlockUsageMeterData } from "./app.js";
+import { blockHeadingLevelBelow, type BlockHeadingLevel } from "./shared.js";
 
 /** How many columns a BillingOverview's cards sit in at their widest. */
 export type BlockBillingColumns = 1 | 2;
@@ -46,10 +47,10 @@ export function billingColumns(
  * has one, and the block's own level when it doesn't. Never past 6.
  */
 export function billingCardHeadingLevel(
-  headingLevel: 1 | 2 | 3 | 4 | 5 | 6,
+  headingLevel: BlockHeadingLevel,
   hasTitle: boolean,
-): 1 | 2 | 3 | 4 | 5 | 6 {
-  return Math.min(6, headingLevel + (hasTitle ? 1 : 0)) as 1 | 2 | 3 | 4 | 5 | 6;
+): BlockHeadingLevel {
+  return blockHeadingLevelBelow(headingLevel, hasTitle);
 }
 
 /** A usage meter's key in a list: its `id`, or its label. */

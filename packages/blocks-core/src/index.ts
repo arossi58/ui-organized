@@ -155,6 +155,9 @@ export type {
   BlockTestimonialItemData,
 } from "./data.js";
 
+// What several blocks' logic shares: the heading level under a title, a label with a count.
+export * from "./shared.js";
+
 // The category filter Integrations, Portfolio, Careers and CollectionHeader share.
 export * from "./filter.js";
 

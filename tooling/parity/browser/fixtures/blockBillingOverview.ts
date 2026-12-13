@@ -24,7 +24,7 @@
 import type {
   BlockBillingColumns,
   BlockBillingPlanData,
-  BlockBillingRowData,
+  BlockBillingUpcomingData,
   BlockPadding,
   BlockPaymentMethodData,
   BlockTone,
@@ -44,12 +44,7 @@ export type BillingOverviewCaseProps = {
   usageTitle?: string;
   paymentMethod?: BlockPaymentMethodData;
   paymentTitle?: string;
-  upcoming?: {
-    title: string;
-    rows?: BlockBillingRowData[];
-    total: BlockBillingRowData;
-    note?: string;
-  };
+  upcoming?: BlockBillingUpcomingData;
   invoicesTitle?: string;
   columns?: BlockBillingColumns;
   tone?: BlockTone;

@@ -41,7 +41,7 @@ export const SettingsSection = forwardRef<HTMLElement, SettingsSectionProps>(
       resetLabel,
       onSettingsReset,
       statusMessages,
-      as,
+      form = false,
       footer,
       render,
       className,
@@ -52,7 +52,6 @@ export const SettingsSection = forwardRef<HTMLElement, SettingsSectionProps>(
     const titleId = useId();
     const named = props["aria-label"] != null || props["aria-labelledby"] != null;
     const saves = settingsHasSave(variant, saveLabel != null);
-    const isForm = as === "form";
     const lines = settingsStatusLines(status, statusMessages);
 
     const save = () => {
@@ -106,10 +105,10 @@ export const SettingsSection = forwardRef<HTMLElement, SettingsSectionProps>(
                   </Button>
                 )}
                 <Button
-                  type={isForm ? "submit" : "button"}
+                  type={form ? "submit" : "button"}
                   disabled={settingsSaveDisabled(status)}
                   loading={settingsSaving(status)}
-                  onClick={isForm ? undefined : save}
+                  onClick={form ? undefined : save}
                 >
                   {saveLabel}
                 </Button>
@@ -137,7 +136,7 @@ export const SettingsSection = forwardRef<HTMLElement, SettingsSectionProps>(
           </div>
           {actions != null && <div className="block-settings-section__actions">{actions}</div>}
         </div>
-        {isForm ? (
+        {form ? (
           <form className="block-settings-section__main" noValidate onSubmit={submit}>
             {main}
           </form>
