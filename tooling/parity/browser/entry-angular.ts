@@ -14,6 +14,8 @@ import "@ui-organized/angular/overlay.css";
 import "@ui-organized/angular-table/styles";
 // The charts, the same way.
 import "@ui-organized/angular-charts/styles";
+// The blocks, the same way.
+import "@ui-organized/angular-blocks/styles";
 import { applyDirection, caseFromUrl, mountPoint, registerSettle, signalReady } from "./harness.js";
 import { PARITY_PROPS } from "./fixtures/angular/parity-props.js";
 import { angularFixtureFor } from "./fixtures/angular/index.js";
