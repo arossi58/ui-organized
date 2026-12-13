@@ -23,6 +23,7 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [disabled]="p['disabled'] ?? false"
       [variant]="p['variant'] ?? 'default'"
       [size]="p['size'] ?? 'md'"
+      [headingLevel]="p['headingLevel'] ?? 3"
     ></div>
   `,
 })

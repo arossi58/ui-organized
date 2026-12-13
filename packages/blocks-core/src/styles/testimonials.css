@@ -8,9 +8,7 @@
  *         ul.block-grid.block-testimonials__list > li.block-testimonials__item   (grid)
  *         div.carousel.block-testimonials__carousel           (carousel: a slide a group)
  *           div.block-testimonials__slide.block-testimonials__slide--{n}
- *         div.block-testimonials__track                       (marquee)
- *           div.block-testimonials__controls                  (the pause button)
- *           div.marquee.block-testimonials__marquee
+ *         div.marquee.block-testimonials__marquee             (marquee: its own pause button)
  *         div.block-testimonials__featured                    (featured)
  *         div.block-testimonials__footer                      (if any)
  *
@@ -27,9 +25,9 @@
  * carousel slide with two or three quotes steps the same way. A featured
  * quote, or a carousel's one to a slide, is set large with no card.
  *
- * A marquee can be paused from its button, and pauses while hovered. For
- * readers who prefer less motion it does not move at all, so its quotes wrap
- * into rows instead, where every one can be read.
+ * A marquee can be paused from its button, which is the Marquee's own, and
+ * pauses while hovered. For readers who prefer less motion it does not move at
+ * all, so its quotes wrap into rows instead, where every one can be read.
  */
 
 .block-testimonials__layout {
@@ -202,22 +200,8 @@
 
 /* ─── marquee ──────────────────────────────────────────────────────────── */
 
-.block-testimonials__track {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-space-04);
+.block-testimonials__marquee {
   min-inline-size: 0;
-}
-
-.block-testimonials__controls {
-  display: flex;
-  justify-content: flex-end;
-}
-
-/* The button pauses the track as hovering does, by holding the animation
-   where it is, so playing again does not jump. */
-.block-testimonials__track[data-paused] .marquee__content {
-  animation-play-state: paused;
 }
 
 .block-testimonials__marquee .marquee__item {
@@ -232,12 +216,12 @@
   --marquee-edge-color: var(--color-surface-secondary);
 }
 
-/* Marquee stops for readers who prefer less motion, which would leave the
-   quotes past the edge out of reach. Here the copies go, the one set wraps
-   into rows, and there is nothing to pause. zag writes each copy's `display`
-   inline, so a copy is taken out of the flow and hidden instead. */
+/* Marquee stops for readers who prefer less motion, and hides its pause
+   button, which would leave the quotes past the edge out of reach. Here the
+   copies go and the one set wraps into rows. zag writes each copy's `display`
+   inline, so a copy is taken out of the flow and hidden instead; the viewport
+   it is positioned in clips it. */
 @media (prefers-reduced-motion: reduce) {
-  .block-testimonials__controls,
   .block-testimonials__marquee .marquee__edge {
     display: none;
   }

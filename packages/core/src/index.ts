@@ -180,7 +180,11 @@ export { inputFieldStyles } from "./components/Input/Input.styles.js";
 export type { InputVariants } from "./components/Input/Input.styles.js";
 export { listboxStyles } from "./components/Listbox/Listbox.styles.js";
 export type { ListboxVariants } from "./components/Listbox/Listbox.styles.js";
-export { marqueeStyles } from "./components/Marquee/Marquee.styles.js";
+export {
+  marqueeStyles,
+  MARQUEE_PAUSE_LABEL,
+  MARQUEE_PLAY_LABEL,
+} from "./components/Marquee/Marquee.styles.js";
 export type { MarqueeVariants } from "./components/Marquee/Marquee.styles.js";
 export { meterStyles } from "./components/Meter/Meter.styles.js";
 export type { MeterVariants } from "./components/Meter/Meter.styles.js";

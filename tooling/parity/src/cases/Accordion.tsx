@@ -26,6 +26,11 @@ const spec: ParitySpec = {
         props: { items, variant },
       })),
       ...SIZES.map((size) => ({ name: `size/${size}`, props: { items, size } })),
+      // Every level the heading can take; 3, the default, is every case above.
+      ...([2, 4, 5, 6] as const).map((headingLevel) => ({
+        name: `heading level/${headingLevel}`,
+        props: { items, headingLevel },
+      })),
       {
         name: "numeric values",
         props: { items: [{ value: 1, title: "One", content: "First" }] },

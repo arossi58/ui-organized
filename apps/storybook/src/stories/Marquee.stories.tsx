@@ -58,12 +58,26 @@ export const Inspect: Story = {
   },
 };
 
+export const PauseButton: Story = {
+  // The one story that moves: it shows the button as a moving marquee has it,
+  // and the interaction gate presses it.
+  render: () => <Marquee items={LOGOS} pauseLabel="Pause logos" playLabel="Play logos" />,
+  parameters: {
+    docs: {
+      source: {
+        code: `{/* Every marquee has a pause button (WCAG 2.2.2). Name it for what it stops. */}
+<Marquee items={LOGOS} pauseLabel="Pause logos" playLabel="Play logos" />`,
+      },
+    },
+  },
+};
+
 export const PauseOnHover: Story = {
   render: () => <Marquee items={TAGS} pauseOnInteraction defaultPaused speed={40} />,
   parameters: {
     docs: {
       source: {
-        code: `{/* pauseOnInteraction gives people a way to stop the motion (WCAG 2.2.2). */}
+        code: `{/* pauseOnInteraction also stops the motion while the row is hovered or focused. */}
 <Marquee items={TAGS} pauseOnInteraction speed={40} />`,
       },
     },

@@ -8,7 +8,7 @@
  *           SectionHeader (lg)
  *           div.block-faq__actions          (if any)
  *         div.block-faq__body
- *           div.accordion.block-faq__list   (each question an h3 holding its button)
+ *           div.accordion.block-faq__list   (each question a heading one level below the title, holding its button)
  *           div.block-faq__footer           (if any)
  *
  * `stacked` centres the heading over the list, and keeps the list to a

@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-12T17:18:22.268Z",
+  "generatedAt": "2026-12-13T02:15:36.608Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -5854,6 +5854,13 @@
           "description": "Whether the entire accordion is disabled."
         },
         {
+          "name": "headingLevel",
+          "type": "2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "3",
+          "description": "The level of the heading each item's trigger sits in, so a screen reader can move through the items by heading."
+        },
+        {
           "name": "items",
           "type": "AccordionItem[]",
           "required": true,
@@ -5888,8 +5895,8 @@
         }
       ],
       "usageSnippet": "<Accordion :items=\"/* AccordionItem[] */\">…</Accordion>",
-      "propSignatureHash": "sha256:3ac8a092096c1eba",
-      "lastSyncedAt": "2026-11-09T18:50:58.301Z",
+      "propSignatureHash": "sha256:fb9d8d12b5963d47",
+      "lastSyncedAt": "2026-12-13T02:14:53.552Z",
       "status": "draft",
       "referencedTypes": {
         "AccordionItem": "{ value: string | number; title: string | Component; content: string | Component; disabled?: boolean }"
@@ -10201,7 +10208,7 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "false",
-          "description": "Starts paused."
+          "description": "Starts paused, as if its pause button had been pressed: it stays still until the button plays it."
         },
         {
           "name": "delay",
@@ -10231,11 +10238,25 @@
           "description": "Scroll direction."
         },
         {
+          "name": "pauseLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Pause",
+          "description": "The pause button's accessible name while the marquee moves."
+        },
+        {
           "name": "pauseOnInteraction",
           "type": "boolean",
           "required": false,
           "defaultValue": "false",
-          "description": "Pauses while hovered or focused."
+          "description": "Also pauses while hovered or focused, and plays again when that ends."
+        },
+        {
+          "name": "playLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Play",
+          "description": "The same button's name while the marquee is paused."
         },
         {
           "name": "reverse",
@@ -10267,8 +10288,8 @@
         }
       ],
       "usageSnippet": "<Marquee :items=\"/* MarqueeItem[] */\">…</Marquee>",
-      "propSignatureHash": "sha256:94938b9a2ea18354",
-      "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "propSignatureHash": "sha256:70c6b8d1ed21b2fc",
+      "lastSyncedAt": "2026-12-13T02:15:36.608Z",
       "status": "draft",
       "referencedTypes": {
         "MarqueeItem": "{ id: string; content?: string | Component }"
