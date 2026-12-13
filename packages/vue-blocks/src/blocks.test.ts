@@ -15,23 +15,46 @@ import { renderToString } from "vue/server-renderer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { registerIconSet, SectionHeader, type IconComponent } from "@ui-organized/vue";
 import {
+  blockAwardsStyles,
+  blockBannerStyles,
+  blockFeatureTabsStyles,
+  blockGalleryListStyles,
+  blockGalleryStyles,
+  blockIntegrationsStyles,
+  blockTeamStyles,
+  blockTimelineStyles,
+} from "@ui-organized/blocks-core";
+import {
+  Awards,
+  Banner,
   CallToAction,
   ComparisonTable,
   Container,
   FAQ,
   FeatureGrid,
+  FeatureTabs,
   Footer,
+  Gallery,
   Grid,
   HeaderNav,
   Hero,
+  Integrations,
   LogoCloud,
   Metrics,
   Pricing,
   Prose,
   Section,
   SplitSection,
+  Team,
   Testimonials,
+  Timeline,
+  type AwardItem,
   type BlockLink,
+  type FeatureTabsItem,
+  type GalleryImage,
+  type IntegrationItem,
+  type TeamMember,
+  type TimelineItem,
   type ComparisonGroup,
   type ComparisonPlan,
   type FAQItem,
@@ -1378,6 +1401,98 @@ describe.each([
     "header",
     { collapseBelow: "lg", sticky: true, navLabel: "Site", menuLabel: "Menu", sheetTitle: "S" },
   ],
+  [
+    "FeatureTabs",
+    FeatureTabs,
+    "section",
+    {
+      title: "T",
+      items: [{ label: "A", media: "a" }, { label: "B" }],
+      variant: "accordion",
+      mediaPosition: "start",
+      defaultValue: "B",
+    },
+  ],
+  [
+    "Team",
+    Team,
+    "section",
+    {
+      title: "T",
+      members: [{ name: "A B", links: [{ label: "Site", href: "#a" }] }],
+      variant: "cards",
+      columns: 2,
+    },
+  ],
+  [
+    "Timeline",
+    Timeline,
+    "section",
+    {
+      title: "T",
+      items: [{ date: "2024", title: "A", media: "a" }],
+      orientation: "horizontal",
+      alternate: true,
+      // Not `true`: the reveal marks entries once mounted, as it should.
+      reveal: false,
+      label: "L",
+    },
+  ],
+  [
+    "Gallery",
+    Gallery,
+    "section",
+    {
+      title: "T",
+      images: [{ src: "a.png", alt: "A", caption: "C" }],
+      // Not `carousel`: the library Carousel's track takes a tabindex once mounted.
+      variant: "masonry",
+      columns: 2,
+      aspectRatio: "square",
+      lightbox: true,
+      lightboxLabel: "Viewer",
+      label: "L",
+    },
+  ],
+  [
+    "Banner",
+    Banner,
+    "div",
+    {
+      message: "M",
+      variant: "card",
+      title: "T",
+      dismissible: true,
+      dismissLabel: "Close",
+      countdown: { to: "2999-01-01T00:00:00Z" },
+      headingLevel: 3,
+      regionLabel: "News",
+      action: { label: "Go", href: "#a" },
+    },
+  ],
+  [
+    "Awards",
+    Awards,
+    "section",
+    { title: "T", items: [{ title: "A", href: "#a", logo: "a" }], variant: "list", columns: 3 },
+  ],
+  [
+    "Integrations",
+    Integrations,
+    "section",
+    {
+      title: "T",
+      items: [{ name: "A", logo: "a", action: { label: "Go", href: "#a" } }],
+      variant: "cards",
+      columns: 2,
+      filter: { allLabel: "All", categories: [{ id: "c", label: "C" }] },
+      search: { placeholder: "Find" },
+      defaultCategory: null,
+      defaultQuery: "",
+      resultsLabel: "{count}",
+      filterLabel: "Kind",
+    },
+  ],
 ] as const)("%s attributes", (_name, component, tag, ownProps) => {
   it("appends the caller's class and passes other attributes through", () => {
     const onClick = vi.fn();
@@ -1420,6 +1535,10 @@ describe.each([
       actions: () => h("p", "Actions"),
       footer: () => h("p", "Footer"),
       brand: () => h("p", "Brand"),
+      invite: () => h("p", "Invite"),
+      "no-results": () => h("p", "None"),
+      "item-media": () => h("p", "Item media"),
+      "item-logo": () => h("p", "Item logo"),
     };
     const props = { ...ownProps, class: "extra" };
     const block = component as Component;
@@ -2784,5 +2903,1680 @@ describe("HeaderNav", () => {
       error.mock.calls.filter((call) => call[0] !== "Hydration completed but contains mismatches."),
     ).toEqual([]);
     expect(host.innerHTML).toBe(before);
+  });
+});
+
+// ── Wave 1 ──────────────────────────────────────────────────────────────────
+//
+// FeatureTabs, Team, Timeline, Gallery, Banner, Awards and Integrations. As
+// above: the parity gate compares their markup with React's and the browser
+// scenarios drive their state; these cover each prop, slot, emit and default
+// one at a time, the link override, and the state jsdom can reach.
+
+/**
+ * The props a block hands the library component it gave `className`, read off
+ * the vnode tree. zag's tabs, accordion and segment group ignore a click in
+ * jsdom, so a test calls the handler the block passed instead; the browser
+ * scenarios drive the real thing.
+ */
+function handedTo(className: string): Record<string, any> {
+  const walk = (vnode: unknown): Record<string, unknown> | undefined => {
+    const node = vnode as {
+      props?: Record<string, unknown>;
+      component?: { subTree: unknown };
+      children?: unknown;
+    };
+    if (!node || typeof node !== "object") return undefined;
+    if (node.component && node.props?.class === className) return node.props;
+    if (node.component) return walk(node.component.subTree);
+    if (Array.isArray(node.children)) {
+      for (const child of node.children) {
+        const found = walk(child);
+        if (found) return found;
+      }
+    }
+    return undefined;
+  };
+  const found = walk(app!._instance!.subTree);
+  if (!found) throw new Error(`nothing was handed the class ${className}`);
+  return camelKeys(found);
+}
+
+/** A vnode's props under the names the component declares: a template's `model-value` is `modelValue`. */
+const camelKeys = (props: Record<string, unknown>): Record<string, any> =>
+  Object.fromEntries(
+    Object.entries(props).map(([key, value]) => [
+      key.startsWith("aria-")
+        ? key
+        : key.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase()),
+      value,
+    ]),
+  );
+
+const SECTION = "block-section block-section--default block-section--padding-md";
+
+/** A scoped slot's content: an element that says which item it was given. */
+const itemSlot =
+  (name: string, read: (item: any) => unknown) =>
+  ({ item, index }: { item: unknown; index: number }) =>
+    h("div", { class: "slot", "data-slot": name, "data-index": index }, String(read(item)));
+
+describe("FeatureTabs", () => {
+  const ITEMS: FeatureTabsItem[] = [
+    {
+      id: "reports",
+      label: "Reports",
+      icon: StubIcon,
+      title: "Numbers you can act on",
+      description: "Totals by day.",
+      action: { label: "See a report", href: "#reports" },
+      media: "chart.png",
+    },
+    { id: "tasks", label: "Tasks", title: "One list", description: "Assign a task." },
+    { label: "Live files", description: "Find any file.", media: "files.png" },
+  ];
+  const mediaSlot = itemSlot("item-media", (item: FeatureTabsItem) => item.media);
+  const tabs = (el: Element) => [...el.querySelectorAll<HTMLElement>('[role="tab"]')];
+  const selectedTab = (el: Element) =>
+    tabs(el).findIndex((tab) => tab.getAttribute("aria-selected") === "true");
+
+  it("defaults: underline tabs keyed by position, the first selected, media at the end", () => {
+    const el = render(
+      FeatureTabs,
+      { title: "Features", items: ITEMS },
+      { "item-media": mediaSlot },
+    );
+    expect(el.className).toBe(
+      `${SECTION} ${blockFeatureTabsStyles({ variant: "tabs", mediaPosition: "end", align: "start" })}`,
+    );
+    expect(el.className).toContain(
+      "block-feature-tabs--tabs block-feature-tabs--media-end block-feature-tabs--align-start",
+    );
+    expect(labelOf(el)!.textContent).toBe("Features");
+    expect(labelOf(el)!.parentElement!.tagName).toBe("H2");
+    const root = find(el, ".block-feature-tabs__layout > .tabs")!;
+    expect(root.className).toBe(
+      "tabs tabs--horizontal tabs--default tabs--underline block-feature-tabs__tabs",
+    );
+    expect(tabs(el).map((tab) => tab.getAttribute("data-value"))).toEqual(["0", "1", "2"]);
+    expect(selectedTab(el)).toBe(0);
+    expect(handedTo("block-feature-tabs__tabs").modelValue).toBe("0");
+
+    // The label: the icon at 20, then the text.
+    const label = find(tabs(el)[0]!, ".block-feature-tabs__label")!;
+    expect(find(label, "svg")!.getAttribute("data-size")).toBe("20");
+    expect(label.textContent).toBe("Reports");
+    expect(find(tabs(el)[1]!, ".block-feature-tabs__label svg")).toBeNull();
+
+    const panel = find(el, ".tabs__panel > .block-feature-tabs__panel")!;
+    expect(classesOf(panel)).toEqual(["block-feature-tabs__text", "block-feature-tabs__media"]);
+    const text = find(panel, ".block-feature-tabs__text")!;
+    expect(classesOf(text)).toEqual([
+      "block-feature-tabs__title text-strong-heading-medium",
+      "block-feature-tabs__description text-default-body-large",
+      "block-feature-tabs__action",
+    ]);
+    expect(text.firstElementChild!.tagName).toBe("H3");
+    const link = find(text, ".block-feature-tabs__action > a")!;
+    expect(link.getAttribute("href")).toBe("#reports");
+    expect(link.classList.contains("btn--link")).toBe(true);
+    expect(find(panel, ".block-feature-tabs__media > .slot")!.textContent).toBe("chart.png");
+  });
+
+  it.each([
+    [{ variant: "accordion" }, "block-feature-tabs--accordion"],
+    [{ mediaPosition: "start" }, "block-feature-tabs--media-start"],
+    [{ align: "center" }, "block-feature-tabs--align-center"],
+  ] as const)("%o", (props, className) => {
+    const el = render(FeatureTabs, { title: "T", items: ITEMS, ...props });
+    expect(el.classList.contains(className)).toBe(true);
+    if ("align" in props) {
+      expect(find(el, ".section-header")!.classList.contains("section-header--center")).toBe(true);
+    }
+  });
+
+  it("without a title: no header, panel titles at the section's own level, named by the caller", () => {
+    const el = render(FeatureTabs, { items: ITEMS, headingLevel: 3, "aria-label": "Features" });
+    expect(find(el, ".section-header")).toBeNull();
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    expect(el.getAttribute("aria-label")).toBe("Features");
+    expect(find(el, ".block-feature-tabs__title")!.tagName).toBe("H3");
+  });
+
+  it("panel titles sit one level under the title, and no deeper than h6", () => {
+    const el = render(FeatureTabs, { title: "T", items: ITEMS, headingLevel: 6 });
+    expect(labelOf(el)!.parentElement!.tagName).toBe("H6");
+    expect(find(el, ".block-feature-tabs__title")!.tagName).toBe("H6");
+  });
+
+  it("leaves its aria-labelledby off when the caller names the section", () => {
+    const el = render(FeatureTabs, { title: "T", items: ITEMS, "aria-labelledby": "other" });
+    expect(el.getAttribute("aria-labelledby")).toBe("other");
+  });
+
+  it("draws #item-media only for the items that have media, and #actions beside the heading", () => {
+    const seen: number[] = [];
+    const el = render(
+      FeatureTabs,
+      { title: "T", items: ITEMS },
+      {
+        actions: slot("actions"),
+        "item-media": (scope: { item: FeatureTabsItem; index: number }) => {
+          seen.push(scope.index);
+          return mediaSlot(scope);
+        },
+      },
+    );
+    expect(find(el, ".section-header__actions > .slot")!.dataset.slot).toBe("actions");
+    expect([...new Set(seen)].sort()).toEqual([0, 2]);
+    expect(el.querySelectorAll(".block-feature-tabs__media")).toHaveLength(2);
+  });
+
+  it("draws no media wrapper without #item-media, and no actions without #actions", () => {
+    const el = render(FeatureTabs, { title: "T", items: ITEMS });
+    expect(find(el, ".block-feature-tabs__media")).toBeNull();
+    expect(find(el, ".section-header__actions")).toBeNull();
+  });
+
+  it("defaultValue names an item by its id, or by its label without one", () => {
+    expect(selectedTab(render(FeatureTabs, { items: ITEMS, defaultValue: "tasks" }))).toBe(1);
+    app!.unmount();
+    expect(selectedTab(render(FeatureTabs, { items: ITEMS, defaultValue: "Live files" }))).toBe(2);
+    app!.unmount();
+    // An id no item has selects the first.
+    expect(selectedTab(render(FeatureTabs, { items: ITEMS, defaultValue: "nope" }))).toBe(0);
+  });
+
+  it("uncontrolled: selecting a tab moves it, and emits the item's value twice over", async () => {
+    const onUpdate = vi.fn();
+    const onValueChange = vi.fn();
+    const el = render(FeatureTabs, { items: ITEMS, "onUpdate:value": onUpdate, onValueChange });
+    handedTo("block-feature-tabs__tabs").onValueChange("2");
+    await settle();
+    expect(onUpdate.mock.calls).toEqual([["Live files"]]);
+    expect(onValueChange.mock.calls).toEqual([["Live files"]]);
+    expect(selectedTab(el)).toBe(2);
+    // The selected one again says nothing.
+    handedTo("block-feature-tabs__tabs").onValueChange("2");
+    expect(onUpdate).toHaveBeenCalledOnce();
+  });
+
+  it("controlled: `value` holds the selection until the caller moves it", async () => {
+    const value = ref("tasks");
+    const onUpdate = vi.fn();
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    app = createApp({
+      render: () =>
+        h(FeatureTabs, { items: ITEMS, value: value.value, "onUpdate:value": onUpdate }),
+    });
+    app.mount(host);
+    expect(selectedTab(host)).toBe(1);
+    handedTo("block-feature-tabs__tabs").onValueChange("0");
+    await settle();
+    expect(onUpdate.mock.calls).toEqual([["reports"]]);
+    expect(handedTo("block-feature-tabs__tabs").modelValue).toBe("1");
+    value.value = "reports";
+    await settle();
+    expect(handedTo("block-feature-tabs__tabs").modelValue).toBe("0");
+    expect(selectedTab(host)).toBe(0);
+  });
+
+  describe("accordion", () => {
+    it("an lg single Accordion beside the open item's media, its triggers one level under the title", () => {
+      const el = render(
+        FeatureTabs,
+        { title: "T", variant: "accordion", items: ITEMS },
+        { "item-media": mediaSlot },
+      );
+      const split = find(el, ".block-feature-tabs__layout > .block-feature-tabs__split")!;
+      expect(classesOf(split)).toEqual([
+        "accordion accordion--default accordion--lg block-feature-tabs__accordion",
+        "block-feature-tabs__aside",
+      ]);
+      const handed = handedTo("block-feature-tabs__accordion");
+      expect(handed.multiple).toBe(false);
+      expect(handed.modelValue).toEqual(["0"]);
+      expect([...split.querySelectorAll(".accordion__header")].map((h) => h.tagName)).toEqual([
+        "H3",
+        "H3",
+        "H3",
+      ]);
+      expect(find(split, ".accordion__title > .block-feature-tabs__label")!.textContent).toBe(
+        "Reports",
+      );
+      // A panel: the description a step smaller, the action, then the media. No title.
+      const panel = find(split, ".accordion__content > .block-feature-tabs__panel")!;
+      expect(classesOf(panel)).toEqual([
+        "block-feature-tabs__description text-default-body-medium",
+        "block-feature-tabs__action",
+        "block-feature-tabs__media",
+      ]);
+      expect(find(split, ".block-feature-tabs__title")).toBeNull();
+      expect(
+        find(split, ".block-feature-tabs__aside > .block-feature-tabs__media > .slot")!.textContent,
+      ).toBe("chart.png");
+    });
+
+    it("the aside follows the selection, and an item with no media leaves it empty", async () => {
+      const el = render(
+        FeatureTabs,
+        { variant: "accordion", items: ITEMS, defaultValue: "Live files" },
+        { "item-media": mediaSlot },
+      );
+      const aside = () => find(el, ".block-feature-tabs__aside")!;
+      expect(aside().textContent).toBe("files.png");
+      handedTo("block-feature-tabs__accordion").onValueChange(["1"]);
+      await settle();
+      expect(aside().children).toHaveLength(0);
+    });
+
+    it("has no aside when no item has media, or the block no #item-media", () => {
+      const bare = ITEMS.map(({ media: _media, ...item }) => item);
+      const el = render(
+        FeatureTabs,
+        { variant: "accordion", items: bare },
+        { "item-media": mediaSlot },
+      );
+      expect(find(el, ".block-feature-tabs__aside")).toBeNull();
+      app!.unmount();
+      expect(
+        find(
+          render(FeatureTabs, { variant: "accordion", items: ITEMS }),
+          ".block-feature-tabs__aside",
+        ),
+      ).toBeNull();
+    });
+
+    it("never closes: closing the open item is ignored, and another opens in its place", async () => {
+      const onValueChange = vi.fn();
+      render(FeatureTabs, { variant: "accordion", items: ITEMS, onValueChange });
+      handedTo("block-feature-tabs__accordion").onValueChange([]);
+      await settle();
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(handedTo("block-feature-tabs__accordion").modelValue).toEqual(["0"]);
+      handedTo("block-feature-tabs__accordion").onValueChange(["1"]);
+      await settle();
+      expect(onValueChange.mock.calls).toEqual([["tasks"]]);
+      expect(handedTo("block-feature-tabs__accordion").modelValue).toEqual(["1"]);
+    });
+
+    it("triggers stay at h2 under an untitled level 1 section, and follow headingLevel otherwise", () => {
+      render(FeatureTabs, { variant: "accordion", items: ITEMS, headingLevel: 1 });
+      expect(handedTo("block-feature-tabs__accordion").headingLevel).toBe(2);
+      app!.unmount();
+      render(FeatureTabs, { title: "T", variant: "accordion", items: ITEMS, headingLevel: 4 });
+      expect(handedTo("block-feature-tabs__accordion").headingLevel).toBe(5);
+    });
+  });
+
+  it("renders an action with a `to` through linkAs", () => {
+    const el = render(FeatureTabs, {
+      linkAs: RouterLink,
+      items: [{ label: "A", action: { label: "Read", to: "/a" } }],
+    });
+    const link = find(el, ".block-feature-tabs__action > a")!;
+    expect(link.getAttribute("href")).toBe("/app/a");
+    expect(link.classList.contains("router-link")).toBe(true);
+    expect(link.classList.contains("btn--link")).toBe(true);
+  });
+});
+
+describe("Team", () => {
+  const MEMBERS: TeamMember[] = [
+    {
+      name: "Rowan Hale",
+      role: "Design lead",
+      bio: "Draws the system.",
+      links: [
+        { label: "Rowan Hale's site", href: "#rowan", icon: StubIcon },
+        { label: "Writing", href: "#writing" },
+      ],
+    },
+    { id: "sam", name: "Sam Whitby" },
+    // A first link with nowhere to go.
+    { name: "Noor Haddad", role: "PM", links: [{ label: "Noor" }, { label: "Email", href: "#n" }] },
+  ];
+  const items = (el: Element) => [...el.querySelectorAll<HTMLElement>(".block-team__item")];
+
+  it("defaults: a centred grid of four columns, an xl avatar over each name and role", () => {
+    const el = render(Team, { title: "The team", members: MEMBERS });
+    expect(el.className).toBe(
+      `${SECTION} ${blockTeamStyles({ variant: "grid", align: "center" })}`,
+    );
+    expect(el.className).toContain("block-team--grid block-team--align-center");
+    expect(labelOf(el)!.textContent).toBe("The team");
+    expect(find(el, ".section-header")!.classList.contains("section-header--center")).toBe(true);
+    const list = find(el, ".block-team__layout > ul")!;
+    expect(list.className).toBe(
+      "block-grid block-grid--cols-4 block-grid--gap-lg block-team__list",
+    );
+    expect(items(el)).toHaveLength(3);
+    const first = items(el)[0]!;
+    expect(classesOf(first)).toEqual([
+      "avatar avatar--xl avatar--circle block-team__avatar",
+      "block-team__text",
+    ]);
+    const avatar = find(first, ".avatar")!;
+    expect(avatar.getAttribute("aria-hidden")).toBe("true");
+    expect(avatar.textContent).toBe("RH");
+    expect(classesOf(find(first, ".block-team__text"))).toEqual([
+      "block-team__name text-strong-body-large",
+      "block-team__role text-default-body-medium",
+    ]);
+    // No role: no paragraph for it. A grid draws no bio and no links.
+    expect(classesOf(find(items(el)[1]!, ".block-team__text"))).toEqual([
+      "block-team__name text-strong-body-large",
+    ]);
+    expect(find(el, ".block-team__bio, .block-team__links, .block-team__item--invite")).toBeNull();
+  });
+
+  it("cards: three columns of Cards, each with a bio and its links", () => {
+    const el = render(Team, { variant: "cards", align: "start", members: MEMBERS });
+    expect(el.className).toContain("block-team--cards block-team--align-start");
+    expect(find(el, "ul")!.className).toBe(
+      "block-grid block-grid--cols-3 block-grid--gap-md block-team__list",
+    );
+    const card = find(items(el)[0]!, ":scope > .card")!;
+    expect(card.className).toBe("card card--default card--padding-none block-team__card");
+    expect(classesOf(find(card, ".block-team__body"))).toEqual([
+      "avatar avatar--xl avatar--circle block-team__avatar",
+      "block-team__text",
+      "block-team__bio text-default-body-medium",
+      "block-team__links",
+    ]);
+    const [icon, text] = [...card.querySelectorAll<HTMLElement>(".block-team__links > li > a")];
+    // An icon link: the icon alone, named by its label.
+    expect(icon!.className).toBe("text-default-body-medium btn btn--ghost btn--sm btn--icon-only");
+    expect(icon!.getAttribute("aria-label")).toBe("Rowan Hale's site");
+    expect(icon!.getAttribute("href")).toBe("#rowan");
+    expect(icon!.textContent).toBe("");
+    expect(find(icon!, "svg")).not.toBeNull();
+    // A text link.
+    expect(text!.classList.contains("btn--link-neutral")).toBe(true);
+    expect(text!.hasAttribute("aria-label")).toBe(false);
+    expect(text!.textContent).toBe("Writing");
+    // No links: no list.
+    expect(find(items(el)[1]!, ".block-team__links")).toBeNull();
+  });
+
+  it("list: an lg AvatarLabel a row, the role its description, then the bio and links", () => {
+    const el = render(Team, { variant: "list", members: MEMBERS });
+    expect(find(el, "ul")!.className).toBe("block-team__list");
+    expect(classesOf(items(el)[0])).toEqual([
+      "avatar-label avatar-label--lg block-team__person",
+      "block-team__bio text-default-body-medium",
+      "block-team__links",
+    ]);
+    expect(find(items(el)[0]!, ".avatar-label__description")!.textContent).toBe("Design lead");
+    expect(classesOf(items(el)[1])).toEqual(["avatar-label avatar-label--lg block-team__person"]);
+  });
+
+  it("wall: each avatar in a Tooltip, a link when the first link goes somewhere, a picture otherwise", () => {
+    const el = render(Team, { variant: "wall", members: MEMBERS });
+    expect(find(el, "ul")!.className).toBe("block-team__list");
+    const link = find(items(el)[0]!, "a.block-team__wall-link")!;
+    expect(link.getAttribute("href")).toBe("#rowan");
+    expect(link.getAttribute("aria-label")).toBe("Rowan Hale");
+    expect(link.classList.contains("btn--link-neutral")).toBe(true);
+    expect(find(link, ".avatar.block-team__avatar")!.getAttribute("aria-hidden")).toBe("true");
+    // The first link's icon is its own business: a wall draws the avatar.
+    expect(find(link, "svg")).toBeNull();
+    for (const index of [1, 2]) {
+      expect(find(items(el)[index]!, "a")).toBeNull();
+      const picture = find(items(el)[index]!, ".block-team__wall-avatar")!;
+      expect(picture.getAttribute("role")).toBe("img");
+      expect(picture.getAttribute("aria-label")).toBe(MEMBERS[index]!.name);
+      expect(picture.hasAttribute("tabindex")).toBe(false);
+    }
+    // The link or the picture is itself the Tooltip's trigger: no button around it.
+    expect(find(el, "button, .tooltip__trigger")).toBeNull();
+    for (const item of items(el)) {
+      const trigger = find(item, '[data-scope="tooltip"][data-part="trigger"]')!;
+      expect(trigger.matches("a.block-team__wall-link, div.block-team__wall-avatar")).toBe(true);
+      expect(trigger.parentElement).toBe(item);
+    }
+    expect(find(el, ".block-team__name")).toBeNull();
+  });
+
+  it.each([
+    [{ columns: 2 }, "block-grid--cols-2"],
+    [{ variant: "cards", columns: 4 }, "block-grid--cols-4"],
+  ] as const)("%o", (props, className) => {
+    const el = render(Team, { members: MEMBERS, ...props });
+    expect(find(el, "ul")!.classList.contains(className)).toBe(true);
+  });
+
+  it("#invite is the last cell, in a Card for cards", () => {
+    const el = render(Team, { members: MEMBERS }, { invite: slot("invite"), actions: slot("a") });
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    const last = items(el).at(-1)!;
+    expect(last.className).toBe("block-team__item block-team__item--invite");
+    expect(find(last, ":scope > .block-team__invite > .slot")!.dataset.slot).toBe("invite");
+    app!.unmount();
+    const cards = render(Team, { variant: "cards", members: MEMBERS }, { invite: slot("invite") });
+    const cell = items(cards).at(-1)!;
+    expect(
+      find(cell, ":scope > .card.block-team__card > .block-team__invite > .slot"),
+    ).not.toBeNull();
+  });
+
+  it("#actions goes beside the heading", () => {
+    const el = render(Team, { title: "T", members: MEMBERS }, { actions: slot("actions") });
+    expect(find(el, ".section-header__actions > .slot")!.dataset.slot).toBe("actions");
+  });
+
+  it("renders member links with a `to` through linkAs: a text link, and an icon link by its label", () => {
+    const el = render(Team, {
+      variant: "cards",
+      linkAs: RouterLink,
+      members: [
+        {
+          name: "Rowan Hale",
+          links: [
+            { label: "Profile", to: "/rowan" },
+            { label: "Posts", to: "/posts", icon: StubIcon },
+            { label: "Site", href: "#site", icon: StubIcon },
+          ],
+        },
+      ],
+    });
+    const [profile, posts, site] = [...el.querySelectorAll<HTMLElement>(".block-team__links a")];
+    expect(profile!.getAttribute("href")).toBe("/app/rowan");
+    expect(profile!.classList.contains("router-link")).toBe(true);
+    expect(profile!.classList.contains("btn--link-neutral")).toBe(true);
+    // Button draws no icon for an asChild link, so this one reads its label.
+    expect(posts!.getAttribute("href")).toBe("/app/posts");
+    expect(posts!.textContent).toBe("Posts");
+    expect(posts!.classList.contains("btn--ghost")).toBe(true);
+    expect(site!.classList.contains("btn--icon-only")).toBe(true);
+  });
+
+  it("wall: a first link with a `to` is a link only with a linkAs", () => {
+    const members = [{ name: "Rowan Hale", links: [{ label: "Profile", to: "/rowan" }] }];
+    const el = render(Team, { variant: "wall", members });
+    expect(find(el, "a")).toBeNull();
+    expect(find(el, ".block-team__wall-avatar")).not.toBeNull();
+    app!.unmount();
+    const routed = render(Team, { variant: "wall", members, linkAs: RouterLink });
+    const link = find(routed, "a.block-team__wall-link")!;
+    expect(link.getAttribute("href")).toBe("/app/rowan");
+    expect(link.getAttribute("aria-label")).toBe("Rowan Hale");
+  });
+
+  it("a member's key is its id, or its name", () => {
+    const members = ref<TeamMember[]>([{ id: "a", name: "Same Name" }, { name: "Same Name" }]);
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    const error = vi.spyOn(console, "warn").mockImplementation(() => {});
+    app = createApp({ render: () => h(Team, { members: members.value }) });
+    app.mount(host);
+    expect(items(host)).toHaveLength(2);
+    expect(error).not.toHaveBeenCalled();
+  });
+});
+
+describe("Timeline", () => {
+  const ITEMS: TimelineItem[] = [
+    {
+      date: "March 2022",
+      dateTime: "2022-03",
+      title: "First release",
+      description: "Twelve components.",
+      icon: StubIcon,
+      media: "release.png",
+    },
+    { id: "dark", date: "October 2022", title: "Dark mode" },
+  ];
+  const entries = (el: Element) => [...el.querySelectorAll<HTMLElement>(".block-timeline__entry")];
+  const mediaSlot = itemSlot("item-media", (item: TimelineItem) => item.media);
+
+  it("defaults: a vertical ordered list, each date a <time> and each title an h3", () => {
+    const el = render(Timeline, { title: "History", items: ITEMS }, { "item-media": mediaSlot });
+    expect(el.className).toBe(
+      `${SECTION} ${blockTimelineStyles({ orientation: "vertical", alternate: false, align: "start" })}`,
+    );
+    expect(el.className).toContain("block-timeline--vertical");
+    expect(el.className).not.toContain("alternate");
+    expect(labelOf(el)!.textContent).toBe("History");
+    const list = find(el, ".block-timeline__layout > ol.block-timeline__list")!;
+    expect(list).not.toBeNull();
+    expect(find(el, ".block-timeline__scroller")).toBeNull();
+    const [first, second] = entries(el);
+    expect(classesOf(first)).toEqual(["block-timeline__marker", "block-timeline__body"]);
+    // An icon in a small FeaturedIcon, or a dot.
+    expect(find(first!, ".block-timeline__marker > .featured-icon")!.className).toContain(
+      "featured-icon--sm",
+    );
+    expect(classesOf(find(second!, ".block-timeline__marker"))).toEqual(["block-timeline__dot"]);
+    expect(classesOf(find(first!, ".block-timeline__body"))).toEqual([
+      "block-timeline__date text-emphasis-body-small",
+      "block-timeline__title text-strong-heading-small",
+      "block-timeline__description text-default-body-medium",
+      "block-timeline__media",
+    ]);
+    const time = find(first!, "time")!;
+    expect(time.getAttribute("datetime")).toBe("2022-03");
+    expect(time.textContent).toBe("March 2022");
+    expect(find(second!, "time")!.hasAttribute("datetime")).toBe(false);
+    expect(find(first!, ".block-timeline__title")!.tagName).toBe("H3");
+    expect(find(first!, ".block-timeline__media > .slot")!.textContent).toBe("release.png");
+    // No description, no media: neither wrapper.
+    expect(classesOf(find(second!, ".block-timeline__body"))).toEqual([
+      "block-timeline__date text-emphasis-body-small",
+      "block-timeline__title text-strong-heading-small",
+    ]);
+  });
+
+  it("alternate takes for a vertical timeline only, and align centres the heading", () => {
+    const el = render(Timeline, { title: "T", items: ITEMS, alternate: true, align: "center" });
+    expect(el.className).toContain(
+      blockTimelineStyles({ orientation: "vertical", alternate: true, align: "center" }),
+    );
+    expect(find(el, ".section-header")!.classList.contains("section-header--center")).toBe(true);
+    app!.unmount();
+    const across = render(Timeline, { items: ITEMS, orientation: "horizontal", alternate: true });
+    expect(across.className).toBe(
+      `${SECTION} ${blockTimelineStyles({ orientation: "horizontal", alternate: true })}`,
+    );
+    expect(across.className).toContain("block-timeline--horizontal");
+  });
+
+  it("horizontal: the list in a focusable group named by the title", () => {
+    const el = render(Timeline, { title: "The road", items: ITEMS, orientation: "horizontal" });
+    const scroller = find(el, ".block-timeline__layout > .block-timeline__scroller")!;
+    expect(scroller.getAttribute("role")).toBe("group");
+    expect(scroller.getAttribute("tabindex")).toBe("0");
+    expect(scroller.getAttribute("aria-labelledby")).toBe(el.getAttribute("aria-labelledby"));
+    expect(scroller.hasAttribute("aria-label")).toBe(false);
+    expect(classesOf(scroller)).toEqual(["block-timeline__list"]);
+  });
+
+  it("horizontal, untitled: the group is named by `label`, Timeline by default", () => {
+    const el = render(Timeline, {
+      items: ITEMS,
+      orientation: "horizontal",
+      "aria-label": "History",
+    });
+    const scroller = find(el, ".block-timeline__scroller")!;
+    expect(scroller.getAttribute("aria-label")).toBe("Timeline");
+    expect(scroller.hasAttribute("aria-labelledby")).toBe(false);
+    expect(el.getAttribute("aria-label")).toBe("History");
+    app!.unmount();
+    const named = render(Timeline, {
+      items: ITEMS,
+      orientation: "horizontal",
+      label: "Milestones",
+    });
+    expect(find(named, ".block-timeline__scroller")!.getAttribute("aria-label")).toBe("Milestones");
+  });
+
+  it("without a title, entries take the section's own level", () => {
+    const el = render(Timeline, { items: ITEMS, headingLevel: 3 });
+    expect(find(el, ".section-header")).toBeNull();
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    expect(find(el, ".block-timeline__title")!.tagName).toBe("H3");
+  });
+
+  it("draws #item-media only for items with media, and no wrapper without the slot", () => {
+    const seen: number[] = [];
+    const el = render(
+      Timeline,
+      { title: "T", items: ITEMS },
+      {
+        actions: slot("actions"),
+        "item-media": (scope: { item: TimelineItem; index: number }) => {
+          seen.push(scope.index);
+          return mediaSlot(scope);
+        },
+      },
+    );
+    expect(seen).toEqual([0]);
+    expect(find(el, ".section-header__actions > .slot")).not.toBeNull();
+    app!.unmount();
+    expect(find(render(Timeline, { items: ITEMS }), ".block-timeline__media")).toBeNull();
+  });
+
+  describe("reveal", () => {
+    type Watched = { targets: Element[]; disconnected: boolean };
+    let observers: Watched[] = [];
+    /** Entries below the fold, so the reveal has something to hide. */
+    function belowTheFold() {
+      observers = [];
+      vi.stubGlobal(
+        "IntersectionObserver",
+        class {
+          watched: Watched = { targets: [], disconnected: false };
+          constructor() {
+            observers.push(this.watched);
+          }
+          observe(target: Element) {
+            this.watched.targets.push(target);
+          }
+          unobserve() {}
+          disconnect() {
+            this.watched.disconnected = true;
+          }
+        },
+      );
+      vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({
+        top: 10_000,
+      } as DOMRect);
+    }
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("the server's markup carries no reveal attributes", async () => {
+      const html = await renderToString(
+        createSSRApp({ render: () => h(Timeline, { items: ITEMS, reveal: true }) }),
+      );
+      expect(html).not.toContain("data-reveal");
+    });
+
+    it("watches the list once mounted, and stops when unmounted", () => {
+      belowTheFold();
+      const el = render(Timeline, { items: ITEMS, reveal: true });
+      const list = find(el, ".block-timeline__list")!;
+      expect(list.hasAttribute("data-revealing")).toBe(true);
+      expect(observers).toHaveLength(1);
+      expect(observers[0]!.targets).toEqual(entries(el));
+      app!.unmount();
+      app = undefined;
+      expect(observers[0]!.disconnected).toBe(true);
+    });
+
+    it("does nothing without `reveal`", () => {
+      belowTheFold();
+      const el = render(Timeline, { items: ITEMS });
+      expect(find(el, ".block-timeline__list")!.hasAttribute("data-revealing")).toBe(false);
+      expect(observers).toHaveLength(0);
+    });
+
+    it("starts and stops with the prop, and watches again when the entries change", async () => {
+      belowTheFold();
+      const reveal = ref(false);
+      const list = ref(ITEMS);
+      host = document.createElement("div");
+      document.body.appendChild(host);
+      app = createApp({ render: () => h(Timeline, { items: list.value, reveal: reveal.value }) });
+      app.mount(host);
+      const ol = () => find(host!, ".block-timeline__list")!;
+      expect(observers).toHaveLength(0);
+      reveal.value = true;
+      await settle();
+      expect(observers).toHaveLength(1);
+      expect(ol().hasAttribute("data-revealing")).toBe(true);
+      list.value = [...ITEMS, { date: "Today", title: "Blocks" }];
+      await settle();
+      expect(observers).toHaveLength(2);
+      expect(observers[0]!.disconnected).toBe(true);
+      expect(observers[1]!.targets).toHaveLength(3);
+      reveal.value = false;
+      await settle();
+      expect(observers[1]!.disconnected).toBe(true);
+      expect(ol().hasAttribute("data-revealing")).toBe(false);
+    });
+  });
+});
+
+describe("Gallery", () => {
+  const IMAGES: GalleryImage[] = [
+    {
+      id: "dawn",
+      src: "dawn.png",
+      alt: "Hills at dawn",
+      caption: "First light",
+      width: 400,
+      height: 300,
+    },
+    { src: "day.png", alt: "Ridges at midday" },
+    { id: "dusk", src: "dusk.png", alt: "Hills at dusk", caption: "Dusk" },
+  ];
+  const figures = (el: Element) => [...el.querySelectorAll<HTMLElement>(".block-gallery__figure")];
+  const lightbox = () => document.querySelector<HTMLElement>(".block-gallery__lightbox");
+
+  it("defaults: a centred grid of three columns, each image a lazy figure with its caption", () => {
+    const el = render(Gallery, { title: "A year", images: IMAGES });
+    expect(el.className).toBe(
+      `${SECTION} ${blockGalleryStyles({ variant: "grid", align: "center", aspectRatio: "landscape" })}`,
+    );
+    expect(labelOf(el)!.textContent).toBe("A year");
+    expect(find(el, ".section-header")!.classList.contains("section-header--center")).toBe(true);
+    const list = find(el, ".block-gallery__layout > ul")!;
+    expect(list.className).toBe(blockGalleryListStyles({ variant: "grid", columns: 3 }));
+    expect(list.className).toContain("block-gallery__list");
+    expect(classesOf(list)).toEqual(Array(3).fill("block-gallery__item"));
+    const [first, second] = figures(el);
+    expect(classesOf(first)).toEqual([
+      "block-gallery__image",
+      "block-gallery__caption text-default-body-small",
+    ]);
+    const img = find(first!, "img")!;
+    expect(img.getAttribute("src")).toBe("dawn.png");
+    expect(img.getAttribute("alt")).toBe("Hills at dawn");
+    expect(img.getAttribute("width")).toBe("400");
+    expect(img.getAttribute("height")).toBe("300");
+    expect(img.getAttribute("loading")).toBe("lazy");
+    expect(img.getAttribute("decoding")).toBe("async");
+    expect(find(first!, "figcaption")!.textContent!.trim()).toBe("First light");
+    // No caption, no size: no figcaption and no attributes for them.
+    expect(classesOf(second)).toEqual(["block-gallery__image"]);
+    expect(find(second!, "img")!.hasAttribute("width")).toBe(false);
+    expect(find(el, "button")).toBeNull();
+  });
+
+  it.each([
+    [
+      { variant: "masonry", columns: 4 },
+      blockGalleryListStyles({ variant: "masonry", columns: 4 }),
+    ],
+    [{ columns: 2 }, blockGalleryListStyles({ variant: "grid", columns: 2 })],
+  ] as const)("%o", (props, className) => {
+    const el = render(Gallery, { images: IMAGES, ...props });
+    expect(find(el, "ul")!.className).toBe(className);
+  });
+
+  it("aspectRatio and align go on the root", () => {
+    const el = render(Gallery, {
+      title: "T",
+      images: IMAGES,
+      aspectRatio: "portrait",
+      align: "start",
+    });
+    expect(el.className).toBe(
+      `${SECTION} ${blockGalleryStyles({ variant: "grid", align: "start", aspectRatio: "portrait" })}`,
+    );
+    expect(find(el, ".section-header")!.classList.contains("section-header--center")).toBe(false);
+  });
+
+  it("carousel: the library Carousel, a slide an image, named Gallery by default", () => {
+    const el = render(
+      Gallery,
+      { variant: "carousel", images: IMAGES },
+      { actions: slot("actions") },
+    );
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    expect(find(el, ".section-header")).toBeNull();
+    const carousel = find(el, ".block-gallery__layout > .carousel")!;
+    expect(carousel.classList.contains("block-gallery__carousel")).toBe(true);
+    expect(carousel.getAttribute("aria-label")).toBe("Gallery");
+    const slides = [...el.querySelectorAll(".carousel__item")];
+    expect(slides).toHaveLength(3);
+    for (const slide of slides) expect(classesOf(slide)).toEqual(["block-gallery__figure"]);
+    expect(find(el, "ul")).toBeNull();
+    app!.unmount();
+    const named = render(Gallery, { variant: "carousel", images: IMAGES, label: "The hills" });
+    expect(find(named, ".carousel")!.getAttribute("aria-label")).toBe("The hills");
+  });
+
+  it("#actions goes beside the heading", () => {
+    const el = render(Gallery, { title: "T", images: IMAGES }, { actions: slot("actions") });
+    expect(find(el, ".section-header__actions > .slot")!.dataset.slot).toBe("actions");
+  });
+
+  it("lightbox: each image in a button, its caption outside it, and no dialog until one is pressed", () => {
+    const el = render(Gallery, { images: IMAGES, lightbox: true });
+    for (const figure of figures(el)) {
+      const button = find(figure, ":scope > button.block-gallery__open")!;
+      expect(button.getAttribute("type")).toBe("button");
+      expect(button.getAttribute("aria-haspopup")).toBe("dialog");
+      expect(button.hasAttribute("tabindex")).toBe(false);
+      expect(classesOf(button)).toEqual(["block-gallery__image"]);
+      expect(find(button, "figcaption")).toBeNull();
+    }
+    expect(classesOf(figures(el)[0])).toEqual([
+      "block-gallery__open",
+      "block-gallery__caption text-default-body-small",
+    ]);
+    expect(lightbox()).toBeNull();
+  });
+
+  it("carousel lightbox: only the current slide's button is in the tab order", () => {
+    const el = render(Gallery, { variant: "carousel", images: IMAGES, lightbox: true });
+    expect(
+      [...el.querySelectorAll(".block-gallery__open")].map((button) =>
+        button.getAttribute("tabindex"),
+      ),
+    ).toEqual([null, "-1", "-1"]);
+  });
+
+  it("pressing an image opens the dialog on it: a viewer of every image, moved by the keys", async () => {
+    const el = render(Gallery, { images: IMAGES, lightbox: true });
+    el.querySelectorAll<HTMLElement>(".block-gallery__open")[2]!.click();
+    await settle();
+    const dialog = lightbox()!;
+    expect(dialog.getAttribute("role")).toBe("dialog");
+    expect(dialog.getAttribute("aria-label")).toBe("Image viewer");
+    expect(dialog.className).toContain("dialog__popup--lg");
+    const viewer = find(dialog, ".carousel.block-gallery__viewer")!;
+    expect(viewer.hasAttribute("aria-label")).toBe(false);
+    const views = [
+      ...viewer.querySelectorAll<HTMLElement>(".carousel__item > .block-gallery__view"),
+    ];
+    expect(views).toHaveLength(3);
+    expect(classesOf(views[0])).toEqual([
+      "block-gallery__view-image",
+      "block-gallery__view-caption text-default-body-medium",
+    ]);
+    expect(classesOf(views[1])).toEqual(["block-gallery__view-image"]);
+    expect(find(views[2]!, "img")!.getAttribute("alt")).toBe("Hills at dusk");
+    // The arrows move from anywhere in it. (That it opens at the image pressed
+    // is the browser scenarios': with no layout, zag's carousel reports page 0
+    // as it mounts.)
+    dialog.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "End", bubbles: true, cancelable: true }),
+    );
+    await settle();
+    expect(handedTo("block-gallery__viewer").page).toBe(2);
+    dialog.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Home", bubbles: true, cancelable: true }),
+    );
+    await settle();
+    expect(handedTo("block-gallery__viewer").page).toBe(0);
+    const arrow = new KeyboardEvent("keydown", {
+      key: "ArrowRight",
+      bubbles: true,
+      cancelable: true,
+    });
+    dialog.dispatchEvent(arrow);
+    await settle();
+    expect(arrow.defaultPrevented).toBe(true);
+    expect(handedTo("block-gallery__viewer").page).toBe(1);
+    // A key something inside has already handled is left alone.
+    const handled = new KeyboardEvent("keydown", { key: "End", bubbles: true, cancelable: true });
+    handled.preventDefault();
+    dialog.dispatchEvent(handled);
+    await settle();
+    expect(handedTo("block-gallery__viewer").page).toBe(1);
+
+    handedTo("block-gallery__viewer").onPageChange(2);
+    await settle();
+    expect(handedTo("block-gallery__viewer").page).toBe(2);
+  });
+
+  it("lightboxLabel names the dialog", async () => {
+    const el = render(Gallery, { images: IMAGES, lightbox: true, lightboxLabel: "Pictures" });
+    find(el, ".block-gallery__open")!.click();
+    await settle();
+    expect(lightbox()!.getAttribute("aria-label")).toBe("Pictures");
+  });
+
+  it("renders no dialog on the server, and hydrates a carousel without a mismatch", async () => {
+    const view = () =>
+      createSSRApp({
+        render: () =>
+          h(Gallery, { title: "T", variant: "carousel", lightbox: true, images: IMAGES }),
+      });
+    const html = await renderToString(view());
+    expect(html).not.toContain("block-gallery__lightbox");
+    expect(html).not.toContain('data-scope="dialog"');
+    host = document.createElement("div");
+    host.innerHTML = html;
+    document.body.appendChild(host);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    app = view();
+    app.mount(host);
+    expect(warn).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+  });
+});
+
+describe("Banner", () => {
+  const MESSAGE = "Charts now ship in every library.";
+  const FAR = "2999-01-01T00:00:00Z";
+
+  it("defaults: a bar, a region named Announcement, its message one paragraph", () => {
+    const el = render(Banner, { message: MESSAGE });
+    expect(el.tagName).toBe("DIV");
+    expect(el.getAttribute("role")).toBe("region");
+    expect(el.getAttribute("aria-label")).toBe("Announcement");
+    expect(el.className).toBe(blockBannerStyles({ variant: "bar", tone: "default" }));
+    expect(el.className).toBe("block-banner block-banner--bar block-banner--tone-default");
+    expect(el.hasAttribute("data-tone")).toBe(false);
+    expect(classesOf(el)).toEqual(["block-banner__panel"]);
+    expect(classesOf(find(el, ".block-banner__panel"))).toEqual(["block-banner__content"]);
+    expect(classesOf(find(el, ".block-banner__content"))).toEqual(["block-banner__text"]);
+    const message = find(el, ".block-banner__text > p")!;
+    expect(message.className).toBe("block-banner__message text-default-body-medium");
+    expect(message.textContent!.trim()).toBe(MESSAGE);
+    expect(message.children).toHaveLength(0);
+  });
+
+  it("bar: the icon and a bold title sit in the message's first line", () => {
+    const el = render(Banner, { message: MESSAGE, title: "New:", icon: StubIcon });
+    const message = find(el, "p.block-banner__message")!;
+    expect(classesOf(message)).toEqual(["block-banner__icon", "block-banner__title"]);
+    expect(find(message, ".block-banner__icon svg")!.getAttribute("data-size")).toBe("20");
+    expect(find(message, ".block-banner__icon .featured-icon")).toBeNull();
+    expect(find(message, ".block-banner__title")!.tagName).toBe("STRONG");
+    expect(message.textContent!.trim()).toBe(`New: ${MESSAGE}`);
+    // width and headingLevel are a card's.
+    expect(el.className).not.toContain("block-container");
+    expect(find(el, "h1, h2, h3")).toBeNull();
+  });
+
+  it("floating is a strip too", () => {
+    const el = render(Banner, { message: MESSAGE, variant: "floating", title: "New:" });
+    expect(el.className).toBe("block-banner block-banner--floating block-banner--tone-default");
+    expect(find(el, "strong.block-banner__title")).not.toBeNull();
+  });
+
+  it("card: an lg column, a FeaturedIcon before the text, the title a heading over the message", () => {
+    const el = render(Banner, {
+      message: MESSAGE,
+      variant: "card",
+      title: "Office hours",
+      icon: StubIcon,
+    });
+    expect(el.className).toBe(
+      "block-banner block-banner--card block-banner--tone-default block-container block-container--lg",
+    );
+    expect(classesOf(find(el, ".block-banner__content"))).toEqual([
+      "block-banner__icon",
+      "block-banner__text",
+    ]);
+    expect(find(el, ".block-banner__icon > .featured-icon")!.className).toContain(
+      "featured-icon--md",
+    );
+    const text = find(el, ".block-banner__text")!;
+    expect(classesOf(text)).toEqual([
+      "block-banner__title text-strong-heading-small",
+      "block-banner__message text-default-body-medium",
+    ]);
+    expect(text.firstElementChild!.tagName).toBe("H2");
+    expect(find(text, "p")!.children).toHaveLength(0);
+  });
+
+  it("card: width and headingLevel", () => {
+    const el = render(Banner, {
+      message: MESSAGE,
+      variant: "card",
+      title: "T",
+      width: "sm",
+      headingLevel: 4,
+    });
+    expect(el.className).toContain("block-container block-container--sm");
+    expect(find(el, ".block-banner__title")!.tagName).toBe("H4");
+  });
+
+  it.each(["default", "subtle", "none", "brand"] as const)("tone %s is a class only", (tone) => {
+    const el = render(Banner, { message: MESSAGE, tone, "data-tone": "light" });
+    expect(el.classList.contains(`block-banner--tone-${tone}`)).toBe(true);
+    expect(el.getAttribute("data-tone")).toBe("light");
+  });
+
+  it("an inverse tone's data-tone wins over the caller's", () => {
+    const el = render(Banner, { message: MESSAGE, tone: "inverse", "data-tone": "light" });
+    expect(el.classList.contains("block-banner--tone-inverse")).toBe(true);
+    expect(el.getAttribute("data-tone")).toBe("inverse");
+  });
+
+  it("regionLabel names the region, unless the caller does", () => {
+    expect(
+      render(Banner, { message: MESSAGE, regionLabel: "News" }).getAttribute("aria-label"),
+    ).toBe("News");
+    app!.unmount();
+    const labelled = render(Banner, { message: MESSAGE, "aria-label": "Release" });
+    expect(labelled.getAttribute("aria-label")).toBe("Release");
+    app!.unmount();
+    const by = render(Banner, { message: MESSAGE, "aria-labelledby": "other" });
+    expect(by.hasAttribute("aria-label")).toBe(false);
+    expect(by.getAttribute("aria-labelledby")).toBe("other");
+    expect(by.getAttribute("role")).toBe("region");
+  });
+
+  it("renders another host element with `as`", () => {
+    const el = render(Banner, { message: MESSAGE, as: "aside" });
+    expect(el.tagName).toBe("ASIDE");
+    expect(el.getAttribute("role")).toBe("region");
+  });
+
+  it("the action is a `link` Button after the text: sm in a strip, md in a card", () => {
+    const action = { label: "See what's new", href: "#new" };
+    const el = render(Banner, { message: MESSAGE, action });
+    expect(classesOf(find(el, ".block-banner__content"))).toEqual([
+      "block-banner__text",
+      "block-banner__action",
+    ]);
+    const link = find(el, ".block-banner__action > a")!;
+    expect(link.getAttribute("href")).toBe("#new");
+    expect(link.classList.contains("btn--link")).toBe(true);
+    expect(link.classList.contains("btn--sm")).toBe(true);
+    app!.unmount();
+    const card = render(Banner, { message: MESSAGE, variant: "card", action });
+    expect(find(card, ".block-banner__action > a")!.classList.contains("btn--md")).toBe(true);
+  });
+
+  it("renders an action with a `to` through linkAs", () => {
+    const el = render(Banner, {
+      message: MESSAGE,
+      linkAs: RouterLink,
+      action: { label: "Go", to: "/new" },
+    });
+    const link = find(el, ".block-banner__action > a")!;
+    expect(link.getAttribute("href")).toBe("/app/new");
+    expect(link.classList.contains("btn--link")).toBe(true);
+  });
+
+  it("dismissible: a ghost icon button that hides the banner, then says so", async () => {
+    const onDismiss = vi.fn();
+    const el = render(Banner, { message: MESSAGE, dismissible: true, onDismiss });
+    expect(el.classList.contains("block-banner--dismissible")).toBe(true);
+    expect(classesOf(find(el, ".block-banner__panel"))).toEqual([
+      "block-banner__content",
+      "text-default-body-medium btn btn--ghost btn--sm btn--icon-only block-banner__dismiss",
+    ]);
+    const button = find(el, "button.block-banner__dismiss")!;
+    expect(button.getAttribute("aria-label")).toBe("Dismiss");
+    expect(button.getAttribute("type")).toBe("button");
+    button.click();
+    await nextTick();
+    expect(onDismiss).toHaveBeenCalledOnce();
+    expect(host!.querySelector(".block-banner")).toBeNull();
+    expect(host!.children).toHaveLength(0);
+  });
+
+  it("dismissLabel names the button, and there is none by default", () => {
+    const el = render(Banner, { message: MESSAGE, dismissible: true, dismissLabel: "Close" });
+    expect(find(el, ".block-banner__dismiss")!.getAttribute("aria-label")).toBe("Close");
+    app!.unmount();
+    expect(find(render(Banner, { message: MESSAGE }), "button")).toBeNull();
+  });
+
+  describe("countdown", () => {
+    it("the server holds its place with a hidden Timer at zero, never started", async () => {
+      const html = withoutAnchors(
+        await renderToString(
+          createSSRApp({ render: () => h(Banner, { message: MESSAGE, countdown: { to: FAR } }) }),
+        ),
+      );
+      host = document.createElement("div");
+      host.innerHTML = html;
+      const countdown = find(host, ".block-banner__content > .block-banner__countdown")!;
+      expect(classesOf(countdown)).toEqual(["block-banner__placeholder"]);
+      const placeholder = find(countdown, "span.block-banner__placeholder")!;
+      expect(placeholder.getAttribute("aria-hidden")).toBe("true");
+      expect(find(placeholder, ".timer")!.className).toBe("timer timer--sm timer--default");
+      expect(
+        [...placeholder.querySelectorAll(".timer__value")].map((value) => value.textContent),
+      ).toEqual(["00", "00", "00", "00"]);
+    });
+
+    it("once mounted: the running Timer in its place, days to seconds, sm in a strip", async () => {
+      const onCountdownComplete = vi.fn();
+      const el = render(Banner, { message: MESSAGE, countdown: { to: FAR }, onCountdownComplete });
+      await settle();
+      const countdown = find(el, ".block-banner__countdown")!;
+      expect(classesOf(countdown)).toEqual(["timer timer--sm timer--default"]);
+      expect(find(el, ".block-banner__placeholder")).toBeNull();
+      expect(
+        [...countdown.querySelectorAll('[data-part="item"]')].map((item) =>
+          item.getAttribute("data-type"),
+        ),
+      ).toEqual(["days", "hours", "minutes", "seconds"]);
+      expect(countdown.textContent).not.toMatch(/^[0:\s]*$/);
+      expect(onCountdownComplete).not.toHaveBeenCalled();
+      // Between the text and the action.
+      app!.unmount();
+      const both = render(Banner, {
+        message: MESSAGE,
+        countdown: { to: FAR },
+        action: { label: "Go", href: "#" },
+      });
+      expect(classesOf(find(both, ".block-banner__content"))).toEqual([
+        "block-banner__text",
+        "block-banner__countdown",
+        "block-banner__action",
+      ]);
+    });
+
+    it("its own parts, and md in a card", async () => {
+      const el = render(Banner, {
+        message: MESSAGE,
+        variant: "card",
+        countdown: { to: Date.now() + 3_600_000, parts: ["hours", "minutes"] },
+      });
+      await settle();
+      const timer = find(el, ".block-banner__countdown > .timer")!;
+      expect(timer.className).toBe("timer timer--md timer--default");
+      expect(
+        [...timer.querySelectorAll('[data-part="item"]')].map((item) =>
+          item.getAttribute("data-type"),
+        ),
+      ).toEqual(["hours", "minutes"]);
+    });
+
+    it("ended on arrival: no countdown, and countdownComplete once", async () => {
+      const onCountdownComplete = vi.fn();
+      const el = render(Banner, { message: MESSAGE, countdown: { to: 0 }, onCountdownComplete });
+      await settle();
+      expect(find(el, ".block-banner__countdown")).toBeNull();
+      expect(onCountdownComplete).toHaveBeenCalledOnce();
+    });
+
+    it("reads the clock again when `to` changes", async () => {
+      const to = ref<string | number>(FAR);
+      const onCountdownComplete = vi.fn();
+      host = document.createElement("div");
+      document.body.appendChild(host);
+      app = createApp({
+        render: () =>
+          h(Banner, { message: MESSAGE, countdown: { to: to.value }, onCountdownComplete }),
+      });
+      app.mount(host);
+      await settle();
+      expect(find(host, ".block-banner__countdown > .timer")).not.toBeNull();
+      to.value = 0;
+      await settle();
+      expect(find(host, ".block-banner__countdown")).toBeNull();
+      expect(onCountdownComplete).toHaveBeenCalledOnce();
+    });
+
+    it("hydrates the placeholder without a mismatch", async () => {
+      const view = () =>
+        createSSRApp({ render: () => h(Banner, { message: MESSAGE, countdown: { to: FAR } }) });
+      host = document.createElement("div");
+      host.innerHTML = await renderToString(view());
+      document.body.appendChild(host);
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      app = view();
+      app.mount(host);
+      await settle();
+      expect(warn).not.toHaveBeenCalled();
+      expect(error).not.toHaveBeenCalled();
+      expect(find(host, ".block-banner__placeholder")).toBeNull();
+      expect(find(host, ".block-banner__countdown > .timer")).not.toBeNull();
+    });
+  });
+});
+
+describe("Awards", () => {
+  const ITEMS: AwardItem[] = [
+    {
+      title: "Best developer tool",
+      issuer: "Product Awards",
+      year: "2025",
+      href: "#tool",
+      logo: "trophy.svg",
+    },
+    { id: "design", title: "Design of the year", issuer: "Interface Prize", logo: "medal.svg" },
+    { title: "Editor's pick", year: "2023" },
+  ];
+  const items = (el: Element) => [...el.querySelectorAll<HTMLElement>(".block-awards__item")];
+  const logoSlot = itemSlot("item-logo", (item: AwardItem) => item.logo);
+
+  it("defaults: a centred grid, a column an award, the badge over its title, issuer and year", () => {
+    const el = render(Awards, { title: "Awards", items: ITEMS }, { "item-logo": logoSlot });
+    expect(el.className).toBe(
+      `${SECTION} ${blockAwardsStyles({ variant: "grid", align: "center" })}`,
+    );
+    expect(el.className).toContain("block-awards--grid block-awards--align-center");
+    expect(labelOf(el)!.textContent).toBe("Awards");
+    expect(find(el, ".block-awards__layout > ul")!.className).toBe(
+      "block-awards__list block-awards__list--cols-3",
+    );
+    const [linked, plain, bare] = items(el);
+    expect(classesOf(plain)).toEqual([
+      "block-awards__logo block-logo-cloud__logo",
+      "block-awards__text",
+    ]);
+    expect(plain!.className).toBe("block-awards__item");
+    const logo = find(plain!, ".block-awards__logo")!;
+    expect(logo.getAttribute("aria-hidden")).toBe("true");
+    expect(find(logo, ".slot")!.textContent).toBe("medal.svg");
+    expect(classesOf(find(plain!, ".block-awards__text"))).toEqual([
+      "block-awards__title text-strong-body-large",
+      "block-awards__issuer text-default-body-medium",
+    ]);
+    expect(find(plain!, ".block-awards__title")!.textContent!.trim()).toBe("Design of the year");
+    expect(find(plain!, "a")).toBeNull();
+    // No logo, no issuer: the title, then the year.
+    expect(classesOf(bare)).toEqual([
+      "block-awards__text",
+      "block-awards__year text-default-body-medium",
+    ]);
+    expect(classesOf(find(bare!, ".block-awards__text"))).toEqual([
+      "block-awards__title text-strong-body-large",
+    ]);
+    // A link: the title is the link, and the item says so.
+    expect(linked!.className).toBe("block-awards__item block-awards__item--linked");
+    const link = find(linked!, "p.block-awards__title > a")!;
+    expect(link.className).toContain("btn--link-neutral");
+    expect(link.classList.contains("block-awards__link")).toBe(true);
+    expect(link.getAttribute("href")).toBe("#tool");
+    expect(link.textContent).toBe("Best developer tool");
+  });
+
+  it("list has no columns; `columns` sets a grid's; align starts the heading", () => {
+    const list = render(Awards, { title: "T", items: ITEMS, variant: "list", align: "start" });
+    expect(list.className).toContain("block-awards--list block-awards--align-start");
+    expect(find(list, "ul")!.className).toBe("block-awards__list");
+    expect(find(list, ".section-header")!.classList.contains("section-header--center")).toBe(false);
+    app!.unmount();
+    const grid = render(Awards, { items: ITEMS, columns: 5 });
+    expect(find(grid, "ul")!.className).toBe("block-awards__list block-awards__list--cols-5");
+    expect(grid.hasAttribute("aria-labelledby")).toBe(false);
+  });
+
+  it("past six awards, the columns that leave the fullest last row", () => {
+    const seven = Array.from({ length: 7 }, (_, i) => ({ title: `Award ${i}` }));
+    expect(find(render(Awards, { items: seven }), "ul")!.className).toBe(
+      "block-awards__list block-awards__list--cols-4",
+    );
+  });
+
+  it("draws #item-logo only for items with a logo, no wrapper without the slot, and #actions", () => {
+    const seen: number[] = [];
+    const el = render(
+      Awards,
+      { title: "T", items: ITEMS },
+      {
+        actions: slot("actions"),
+        "item-logo": (scope: { item: AwardItem; index: number }) => {
+          seen.push(scope.index);
+          return logoSlot(scope);
+        },
+      },
+    );
+    expect(seen).toEqual([0, 1]);
+    expect(find(el, ".section-header__actions > .slot")).not.toBeNull();
+    app!.unmount();
+    expect(find(render(Awards, { items: ITEMS }), ".block-awards__logo")).toBeNull();
+  });
+
+  it("an award with a `to` is a link through linkAs, and not a link without one", () => {
+    const onClick = vi.fn();
+    const awards = [{ title: "Best tool", to: "/tool", onClick }];
+    const el = render(Awards, { items: awards, linkAs: RouterLink });
+    const link = find(el, ".block-awards__title > a")!;
+    expect(link.getAttribute("href")).toBe("/app/tool");
+    expect(link.classList.contains("block-awards__link")).toBe(true);
+    expect(items(el)[0]!.classList.contains("block-awards__item--linked")).toBe(true);
+    link.click();
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(navigated).toEqual(["/tool"]);
+    navigated.length = 0;
+    app!.unmount();
+    const plain = render(Awards, { items: awards });
+    expect(find(plain, "a")).toBeNull();
+    expect(items(plain)[0]!.className).toBe("block-awards__item");
+  });
+
+  it("runs a linked award's onClick", () => {
+    const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    const el = render(Awards, { items: [{ title: "A", href: "#a", onClick }] });
+    find(el, "a")!.click();
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+});
+
+describe("Integrations", () => {
+  const ITEMS: IntegrationItem[] = [
+    {
+      id: "email",
+      name: "Email",
+      description: "A summary on a schedule.",
+      categories: ["messages"],
+      icon: StubIcon,
+      action: { label: "Set up email", href: "#email" },
+    },
+    { name: "Calendar", description: "Due dates.", categories: ["messages"], logo: "calendar.svg" },
+    { name: "Exports", description: "A file every morning.", categories: ["files", "data"] },
+  ];
+  const FILTER = {
+    allLabel: "All",
+    categories: [
+      { id: "messages", label: "Messages" },
+      { id: "files", label: "Files" },
+      { id: "data", label: "Data" },
+    ],
+  };
+  const entries = (el: Element) => [...el.querySelectorAll<HTMLElement>(".block-integration")];
+  const names = (el: Element) =>
+    [...el.querySelectorAll(".block-integration__name")].map((name) => name.textContent);
+  const logoSlot = itemSlot("item-logo", (item: IntegrationItem) => item.logo);
+  const status = (el: Element) => find(el, ".block-integrations__status");
+  /** The props handed to the filter, which has no class of its own. */
+  const filterProps = () => {
+    const walk = (vnode: any): Record<string, any> | undefined => {
+      if (!vnode || typeof vnode !== "object") return undefined;
+      if (vnode.component && Array.isArray(vnode.props?.items) && "onValueChange" in vnode.props)
+        return vnode.props;
+      if (vnode.component) return walk(vnode.component.subTree);
+      if (Array.isArray(vnode.children)) {
+        for (const child of vnode.children) {
+          const found = walk(child);
+          if (found) return found;
+        }
+      }
+      return undefined;
+    };
+    return camelKeys(walk(app!._instance!.subTree)!);
+  };
+  const type = async (el: Element, text: string) => {
+    const input = find(el, ".block-integrations__search input")! as HTMLInputElement;
+    input.value = text;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await settle();
+  };
+
+  it("defaults: four columns of tiles, a tile with an action one link, and no controls", () => {
+    const el = render(
+      Integrations,
+      { title: "Integrations", items: ITEMS },
+      { "item-logo": logoSlot },
+    );
+    expect(el.className).toBe(
+      `${SECTION} ${blockIntegrationsStyles({ variant: "grid", align: "start" })}`,
+    );
+    expect(el.className).toContain("block-integrations--grid block-integrations--align-start");
+    expect(labelOf(el)!.textContent).toBe("Integrations");
+    expect(classesOf(find(el, ".block-integrations__layout > .block-integrations__body"))).toEqual([
+      "block-integrations__list block-integrations__list--cols-4",
+    ]);
+    expect(status(el)).toBeNull();
+    const [linked, logo, bare] = entries(el);
+    // The whole tile is the action's link, named by the integration's name.
+    const tile = find(linked!, ":scope > a.block-integration__tile")!;
+    expect(tile.getAttribute("href")).toBe("#email");
+    expect(tile.classList.contains("btn--link-neutral")).toBe(true);
+    expect(classesOf(tile)).toEqual([
+      "block-integration__logo",
+      "block-integration__name text-emphasis-body-medium",
+    ]);
+    expect(tile.textContent).toBe("Email");
+    const mark = find(tile, "span.block-integration__logo")!;
+    expect(mark.getAttribute("aria-hidden")).toBe("true");
+    expect(find(mark, ".featured-icon")!.className).toContain("featured-icon--lg");
+    // No action: a div. A logo is drawn by #item-logo.
+    const plain = find(logo!, ":scope > div.block-integration__tile")!;
+    expect(find(plain, ".block-integration__logo > .slot")!.textContent).toBe("calendar.svg");
+    expect(find(plain, ".block-integration__name")!.tagName).toBe("SPAN");
+    // Neither a logo nor an icon: no mark.
+    expect(classesOf(find(bare!, ".block-integration__tile"))).toEqual([
+      "block-integration__name text-emphasis-body-medium",
+    ]);
+    expect(find(el, ".block-integration__description")).toBeNull();
+  });
+
+  it("cards: three columns of Cards, the name a heading, then the description and the action", () => {
+    const el = render(
+      Integrations,
+      { title: "T", variant: "cards", items: ITEMS },
+      { "item-logo": logoSlot },
+    );
+    expect(el.className).toContain("block-integrations--cards");
+    expect(find(el, "ul")!.className).toBe(
+      "block-grid block-grid--cols-3 block-grid--gap-md block-integrations__list",
+    );
+    const card = find(entries(el)[0]!, ":scope > .card")!;
+    expect(card.className).toBe("card card--default card--padding-none block-integration__card");
+    expect(classesOf(card)).toEqual([
+      "block-integration__header",
+      "block-integration__description text-default-body-medium",
+      "block-integration__action",
+    ]);
+    expect(classesOf(find(card, ".block-integration__header"))).toEqual([
+      "block-integration__logo",
+      "block-integration__name text-strong-heading-small",
+    ]);
+    expect(find(card, ".block-integration__name")!.tagName).toBe("H3");
+    const link = find(card, ".block-integration__action > a")!;
+    expect(link.classList.contains("btn--link")).toBe(true);
+    expect(link.textContent).toBe("Set up email");
+    expect(find(entries(el)[1]!, ".block-integration__action")).toBeNull();
+    expect(find(entries(el)[1]!, ".block-integration__logo > .slot")).not.toBeNull();
+  });
+
+  it("names sit at the section's own level without a title; columns and align", () => {
+    const el = render(Integrations, {
+      variant: "cards",
+      items: ITEMS,
+      columns: 2,
+      align: "center",
+      headingLevel: 4,
+    });
+    expect(find(el, ".block-integration__name")!.tagName).toBe("H4");
+    expect(find(el, "ul")!.classList.contains("block-grid--cols-2")).toBe(true);
+    expect(el.classList.contains("block-integrations--align-center")).toBe(true);
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    app!.unmount();
+    const tiles = render(Integrations, { items: ITEMS, columns: 3 });
+    expect(find(tiles, "ul")!.className).toBe(
+      "block-integrations__list block-integrations__list--cols-3",
+    );
+  });
+
+  it("without #item-logo a logo's item falls back to its icon, or to no mark; #actions", () => {
+    const el = render(
+      Integrations,
+      {
+        title: "T",
+        items: [
+          { name: "A", logo: "a.svg", icon: StubIcon },
+          { name: "B", logo: "b.svg" },
+        ],
+      },
+      { actions: slot("actions") },
+    );
+    expect(find(entries(el)[0]!, ".block-integration__logo > .featured-icon")).not.toBeNull();
+    expect(find(entries(el)[1]!, ".block-integration__logo")).toBeNull();
+    expect(find(el, ".section-header__actions > .slot")).not.toBeNull();
+  });
+
+  it("filter: a SegmentedControl of All and each category by position, and an empty live region", () => {
+    const el = render(
+      Integrations,
+      { items: ITEMS, filter: FILTER },
+      { "no-results": slot("none") },
+    );
+    expect(classesOf(find(el, ".block-integrations__body"))).toEqual([
+      "block-integrations__controls",
+      "block-integrations__status",
+      "block-integrations__list block-integrations__list--cols-4",
+    ]);
+    expect(classesOf(find(el, ".block-integrations__controls"))).toEqual([
+      "block-integrations__filter",
+    ]);
+    const handed = filterProps();
+    expect(handed["aria-label"]).toBe("Category");
+    expect(handed.items).toEqual([
+      { value: "all", label: "All" },
+      { value: "0", label: "Messages" },
+      { value: "1", label: "Files" },
+      { value: "2", label: "Data" },
+    ]);
+    expect(handed.modelValue).toBe("all");
+    expect(find(el, '.block-integrations__filter [aria-label="Category"]')).not.toBeNull();
+    expect(status(el)!.getAttribute("role")).toBe("status");
+    expect(status(el)!.textContent).toBe("");
+    expect(names(el)).toEqual(["Email", "Calendar", "Exports"]);
+  });
+
+  it("choosing a category narrows the list, says how many are left, and emits its id", async () => {
+    const onUpdate = vi.fn();
+    const onCategoryChange = vi.fn();
+    const el = render(
+      Integrations,
+      {
+        items: ITEMS,
+        filter: FILTER,
+        filterLabel: "Kind",
+        "onUpdate:category": onUpdate,
+        onCategoryChange,
+      },
+      { "no-results": slot("none") },
+    );
+    expect(filterProps()["aria-label"]).toBe("Kind");
+    filterProps().onValueChange("2");
+    await settle();
+    expect(names(el)).toEqual(["Exports"]);
+    expect(status(el)!.textContent).toBe("1 results");
+    expect(onUpdate.mock.calls).toEqual([["data"]]);
+    expect(onCategoryChange.mock.calls).toEqual([["data"]]);
+    expect(filterProps().modelValue).toBe("2");
+    // The chosen one again says nothing; All is `null`.
+    filterProps().onValueChange("2");
+    expect(onUpdate).toHaveBeenCalledOnce();
+    filterProps().onValueChange("all");
+    await settle();
+    expect(onUpdate.mock.calls[1]).toEqual([null]);
+    expect(names(el)).toHaveLength(3);
+    expect(status(el)!.textContent).toBe("3 results");
+  });
+
+  it("defaultCategory narrows from the start, silently; one the filter doesn't list is All", () => {
+    const el = render(Integrations, { items: ITEMS, filter: FILTER, defaultCategory: "messages" });
+    expect(names(el)).toEqual(["Email", "Calendar"]);
+    expect(filterProps().modelValue).toBe("0");
+    expect(status(el)!.textContent).toBe("");
+    app!.unmount();
+    const unknown = render(Integrations, { items: ITEMS, filter: FILTER, defaultCategory: "nope" });
+    expect(names(unknown)).toHaveLength(3);
+    expect(filterProps().modelValue).toBe("all");
+  });
+
+  it("a category narrows nothing without the filter", () => {
+    const el = render(Integrations, {
+      items: ITEMS,
+      defaultCategory: "files",
+      defaultQuery: "email",
+    });
+    expect(names(el)).toHaveLength(3);
+  });
+
+  it("search: a SearchInput named Search, and typing narrows by name, description or category", async () => {
+    const onUpdate = vi.fn();
+    const onQueryChange = vi.fn();
+    const el = render(
+      Integrations,
+      {
+        items: ITEMS,
+        filter: FILTER,
+        search: { placeholder: "Search integrations" },
+        resultsLabel: "{count} shown",
+        "onUpdate:query": onUpdate,
+        onQueryChange,
+      },
+      { "no-results": slot("none") },
+    );
+    expect(classesOf(find(el, ".block-integrations__controls"))).toEqual([
+      "block-integrations__filter",
+      "block-integrations__search",
+    ]);
+    const input = find(el, ".block-integrations__search input")! as HTMLInputElement;
+    expect(input.getAttribute("type")).toBe("search");
+    expect(input.getAttribute("aria-label")).toBe("Search");
+    expect(input.getAttribute("placeholder")).toBe("Search integrations");
+    expect(input.value).toBe("");
+    await type(el, "every MORNING");
+    expect(names(el)).toEqual(["Exports"]);
+    expect(status(el)!.textContent).toBe("1 shown");
+    expect(onUpdate.mock.calls).toEqual([["every MORNING"]]);
+    expect(onQueryChange.mock.calls).toEqual([["every MORNING"]]);
+    // A category's label matches too.
+    await type(el, "messages");
+    expect(names(el)).toEqual(["Email", "Calendar"]);
+    expect(status(el)!.textContent).toBe("2 shown");
+  });
+
+  it("search.label names the box, and defaultQuery fills it", () => {
+    const el = render(Integrations, {
+      items: ITEMS,
+      search: { label: "Find" },
+      defaultQuery: "due",
+    });
+    const input = find(el, ".block-integrations__search input")! as HTMLInputElement;
+    expect(input.getAttribute("aria-label")).toBe("Find");
+    expect(input.value).toBe("due");
+    expect(names(el)).toEqual(["Calendar"]);
+    expect(status(el)!.textContent).toBe("");
+    expect(find(el, ".block-integrations__filter")).toBeNull();
+  });
+
+  it("nothing left: #no-results in place of the list, or nothing without the slot", async () => {
+    const el = render(
+      Integrations,
+      { items: ITEMS, search: {}, defaultQuery: "spreadsheet" },
+      { "no-results": slot("none") },
+    );
+    expect(find(el, "ul")).toBeNull();
+    expect(
+      find(el, ".block-integrations__body > .block-integrations__empty > .slot")!.dataset.slot,
+    ).toBe("none");
+    await type(el, "");
+    expect(find(el, ".block-integrations__empty")).toBeNull();
+    expect(names(el)).toHaveLength(3);
+    app!.unmount();
+    const bare = render(Integrations, { items: ITEMS, search: {}, defaultQuery: "spreadsheet" });
+    expect(classesOf(find(bare, ".block-integrations__body"))).toEqual([
+      "block-integrations__controls",
+      "block-integrations__status",
+    ]);
+  });
+
+  it("controlled: `category` and `query` hold until the caller moves them", async () => {
+    const category = ref<string | null>("messages");
+    const query = ref("");
+    const onCategory = vi.fn();
+    const onQuery = vi.fn();
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    app = createApp({
+      render: () =>
+        h(Integrations, {
+          items: ITEMS,
+          filter: FILTER,
+          search: {},
+          category: category.value,
+          query: query.value,
+          "onUpdate:category": onCategory,
+          "onUpdate:query": onQuery,
+        }),
+    });
+    app.mount(host);
+    expect(names(host)).toEqual(["Email", "Calendar"]);
+    filterProps().onValueChange("1");
+    await type(host, "exports");
+    expect(onCategory.mock.calls).toEqual([["files"]]);
+    expect(onQuery.mock.calls).toEqual([["exports"]]);
+    expect(names(host)).toEqual(["Email", "Calendar"]);
+    expect(status(host)!.textContent).toBe("");
+    category.value = null;
+    query.value = "exports";
+    await settle();
+    expect(names(host)).toEqual(["Exports"]);
+    expect(status(host)!.textContent).toBe("1 results");
+    expect((find(host, ".block-integrations__search input") as HTMLInputElement).value).toBe(
+      "exports",
+    );
+  });
+
+  it("#item-logo is given the item's place in `items`, whatever the list is narrowed to", () => {
+    const seen: number[] = [];
+    render(
+      Integrations,
+      { items: ITEMS, search: {}, defaultQuery: "calendar" },
+      {
+        "item-logo": (scope: { item: IntegrationItem; index: number }) => {
+          seen.push(scope.index);
+          return logoSlot(scope);
+        },
+      },
+    );
+    expect(seen).toEqual([1]);
+  });
+
+  it("renders actions with a `to` through linkAs: the tile itself, and a card's link", () => {
+    const routed = [{ name: "Email", action: { label: "Set up", to: "/email" } }];
+    const el = render(Integrations, { items: routed, linkAs: RouterLink });
+    const tile = find(el, "a.block-integration__tile")!;
+    expect(tile.getAttribute("href")).toBe("/app/email");
+    expect(tile.classList.contains("router-link")).toBe(true);
+    expect(find(tile, ".block-integration__name")!.textContent).toBe("Email");
+    app!.unmount();
+    const cards = render(Integrations, { variant: "cards", items: routed, linkAs: RouterLink });
+    expect(find(cards, ".block-integration__action > a")!.getAttribute("href")).toBe("/app/email");
   });
 });

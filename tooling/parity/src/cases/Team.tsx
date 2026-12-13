@@ -14,6 +14,7 @@ const spec: ParitySpec = {
   react: ({ slots, ...p }) => <RTeam {...(p as any)} {...slotProps(slots)} />,
   svelte: TeamFixture as unknown as ComponentType<any>,
   vue: VueTeamFixture as unknown as ComponentType<any>,
+  exclude: '[data-scope="tooltip"][data-part="positioner"]',
   cases: TEAM_CASES,
 };
 
