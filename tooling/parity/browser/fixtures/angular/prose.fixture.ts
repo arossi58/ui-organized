@@ -28,11 +28,11 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       </blockquote>
     </ng-template>
     @if (p["as"] === "article") {
-      <article uioProse [size]="p['size'] ?? 'md'" [class]="p['className']">
+      <article uioProse [size]="p['size'] ?? 'md'" [class]="p['class'] ?? ''">
         <ng-container [ngTemplateOutlet]="article" />
       </article>
     } @else {
-      <div uioProse [size]="p['size'] ?? 'md'" [class]="p['className']">
+      <div uioProse [size]="p['size'] ?? 'md'" [class]="p['class'] ?? ''">
         <ng-container [ngTemplateOutlet]="article" />
       </div>
     }
