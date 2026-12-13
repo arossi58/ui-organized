@@ -146,3 +146,12 @@ export {
   type ReviewSummary,
   type ReviewsProps,
 } from "./components/Reviews/index.js";
+export * from "./components/CollectionHeader/index.js";
+export * from "./components/DetailHeader/index.js";
+export * from "./components/BlogPosts/index.js";
+export * from "./components/Portfolio/index.js";
+export * from "./components/Careers/index.js";
+export * from "./components/Events/index.js";
+export * from "./components/Changelog/index.js";
+export * from "./components/LinkPage/index.js";
+export * from "./components/PageLoader/index.js";
