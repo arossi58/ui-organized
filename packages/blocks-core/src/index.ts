@@ -32,6 +32,7 @@ import "./styles/status-page.css";
 import "./styles/reviews.css";
 import "./styles/collection-header.css";
 import "./styles/detail-header.css";
+import "./styles/entry.css";
 import "./styles/blog-posts.css";
 import "./styles/portfolio.css";
 import "./styles/careers.css";
@@ -140,6 +141,12 @@ export type {
   BlockTestimonialItemData,
 } from "./data.js";
 
+// The category filter Integrations, Portfolio, Careers and CollectionHeader share.
+export * from "./filter.js";
+
+// The countdown Banner and DetailHeader share.
+export * from "./countdown.js";
+
 // Wave 1: each block's shared types, then its recipe and pure logic.
 export type * from "./showcase.js";
 export * from "./feature-tabs.js";
@@ -163,6 +170,7 @@ export * from "./reviews.js";
 export type * from "./content.js";
 export * from "./collection-header.js";
 export * from "./detail-header.js";
+export * from "./entry.js";
 export * from "./blog-posts.js";
 export * from "./portfolio.js";
 export * from "./careers.js";

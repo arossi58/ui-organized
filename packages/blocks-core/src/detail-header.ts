@@ -1,8 +1,7 @@
 /**
  * DetailHeader: its class recipe, and the few decisions every adapter makes
- * the same way: whether a cover is drawn, and which crumbs are links. The
- * countdown's arithmetic is Banner's (`bannerRemaining`,
- * `BANNER_COUNTDOWN_PARTS`).
+ * the same way: whether a cover is drawn, and which crumbs are links. Its
+ * countdown is the shared one (`countdown.ts`).
  */
 import { cva, type VariantProps } from "class-variance-authority";
 import type { BlockBreadcrumbData, BlockDetailHeaderLayout } from "./content.js";

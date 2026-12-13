@@ -4,11 +4,14 @@
  *
  * The recipe for the block's root and its pure logic, shared by every adapter,
  * so a department groups and narrows the same openings in all four frameworks.
+ * Which department is chosen, the filter's values and the count labels are
+ * the shared filter's (`filter.ts`).
  * The markup each adapter renders is written out at the top of
  * `styles/careers.css`.
  */
 import { cva, type VariantProps } from "class-variance-authority";
 import type { BlockCareersFilter, BlockCareersJobData, BlockCategoryData } from "./content.js";
+import { resolveFilterId } from "./filter.js";
 import type { BlockAlign } from "./layout.js";
 
 /**
@@ -33,9 +36,6 @@ export const blockCareersStyles = cva("block-careers", {
 
 export type BlockCareersVariants = VariantProps<typeof blockCareersStyles>;
 
-/** The value the filter's first option carries, which shows every department. */
-export const CAREERS_ALL = "all";
-
 /**
  * The filter an adapter draws: `filter`, or `none` when there is nothing to
  * narrow, because no department is listed or no job is open. The root's class
@@ -47,41 +47,6 @@ export function careersFilter(
   jobCount: number,
 ): BlockCareersFilter {
   return departments.length === 0 || jobCount === 0 ? "none" : (filter ?? "tabs");
-}
-
-/**
- * The department the filter shows as chosen: `department` when the block lists
- * it, or `null`, every department, when it doesn't. The list and the filter
- * then agree, rather than an unknown id emptying the list under "all".
- */
-export function resolveCareersDepartment(
-  departments: readonly BlockCategoryData[],
-  department: string | null | undefined,
-): string | null {
-  if (department == null) return null;
-  return departments.some((entry) => entry.id === department) ? department : null;
-}
-
-/**
- * The filter's value for a department: its position among `departments` as a
- * string, or `CAREERS_ALL` for `null`. Positions, because an id may hold
- * anything and the Tabs and the Select build element ids out of their values.
- */
-export function careersFilterValue(
-  departments: readonly BlockCategoryData[],
-  department: string | null,
-): string {
-  const index = department == null ? -1 : departments.findIndex((d) => d.id === department);
-  return index === -1 ? CAREERS_ALL : String(index);
-}
-
-/** The department a filter value names: the reverse of `careersFilterValue`. */
-export function careersFilterDepartment(
-  departments: readonly BlockCategoryData[],
-  value: string | number,
-): string | null {
-  if (String(value) === CAREERS_ALL) return null;
-  return departments[Number(value)]?.id ?? null;
 }
 
 /** One department's openings. */
@@ -108,7 +73,7 @@ export function groupCareers<Job extends Pick<BlockCareersJobData, "department">
   departments: readonly BlockCategoryData[],
   department?: string | null,
 ): CareersGroup<Job>[] {
-  const chosen = resolveCareersDepartment(departments, department);
+  const chosen = resolveFilterId(departments, department);
   const groups: CareersGroup<Job>[] = [];
   const listed = new Set<string>();
   for (const entry of departments) {
@@ -134,9 +99,4 @@ export function careersCount(groups: readonly { jobs: readonly unknown[] }[]): n
 /** A job's key in a list: its `id`, then its `href`, then its title. */
 export function careersJobKey(job: { id?: string; href?: string; title?: unknown }): string {
   return job.id ?? job.href ?? (typeof job.title === "string" ? job.title : "");
-}
-
-/** The words for `count` of something: every `{count}` in `template` replaced. */
-export function careersCountLabel(template: string, count: number): string {
-  return template.split("{count}").join(String(count));
 }

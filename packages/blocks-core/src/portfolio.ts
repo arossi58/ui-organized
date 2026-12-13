@@ -1,11 +1,11 @@
 /**
  * Portfolio: its class recipes, and the filtering every adapter shares, so a
  * category finds the same projects in all four frameworks. Its projects are
- * drawn as the entry card BlogPosts defines (`blockEntryStyles`).
+ * drawn as the entry card (`entry.ts`).
  */
 import { cva, type VariantProps } from "class-variance-authority";
-import { entryKey, type EntryKeyFields } from "./blog-posts.js";
 import type { BlockPortfolioColumns, BlockPortfolioVariant } from "./content.js";
+import { entryKey, type EntryKeyFields } from "./entry.js";
 import type { BlockGalleryAspectRatio } from "./gallery.js";
 
 /**

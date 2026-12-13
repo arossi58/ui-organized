@@ -218,7 +218,7 @@ describe("Portfolio", () => {
     await pick(el, "Websites");
     expect(onCategoryChange).toHaveBeenLastCalledWith("web");
     expect(titles(el)).toEqual(["Harbour", "Atlas Maps"]);
-    expect(status(el)).toBe("2 results");
+    expect(status(el)).toBe("Results: 2");
     const after = [...el.querySelectorAll(".tabs__panel")];
     expect(after[2]!.querySelector(":scope > ul.block-portfolio__list")).not.toBeNull();
     expect(after[0]!.childElementCount).toBe(0);
@@ -226,7 +226,7 @@ describe("Portfolio", () => {
     await pick(el, "All work");
     expect(onCategoryChange).toHaveBeenLastCalledWith(null);
     expect(titles(el)).toHaveLength(3);
-    expect(status(el)).toBe("3 results");
+    expect(status(el)).toBe("Results: 3");
   });
 
   it("shows noResults in the panel of a category that holds nothing", async () => {
@@ -274,7 +274,7 @@ describe("Portfolio", () => {
 
     await rerender(<Portfolio {...props} category="brand" />);
     expect(titles(el)).toEqual(["Harbour"]);
-    expect(status(el)).toBe("1 results");
+    expect(status(el)).toBe("Results: 1");
     // A category the filter doesn't list is all of them, in the tabs and the list.
     await rerender(<Portfolio {...props} category="film" />);
     expect(titles(el)).toHaveLength(3);

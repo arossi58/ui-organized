@@ -1,10 +1,7 @@
 import {
   cloneElement,
   forwardRef,
-  useEffect,
   useId,
-  useRef,
-  useState,
   type MouseEvent,
   type MouseEventHandler,
   type ReactElement,
@@ -18,25 +15,19 @@ import {
   internalGlyph as glyph,
   SectionHeader,
   Tag,
-  Timer,
 } from "@ui-organized/react";
 import {
-  BANNER_COUNTDOWN_PARTS,
   DETAIL_HEADER_COVER_THEME,
-  bannerRemaining,
   blockDetailHeaderStyles,
   cx,
   detailHeaderCrumbKey,
   detailHeaderCrumbKind,
   detailHeaderIsCover,
 } from "@ui-organized/blocks-core";
+import { Countdown } from "../../internal/countdown.js";
 import { blockLink } from "../../internal/link.js";
 import { Section } from "../Section/Section.js";
-import type {
-  DetailHeaderBreadcrumb,
-  DetailHeaderCountdown,
-  DetailHeaderProps,
-} from "./DetailHeader.types.js";
+import type { DetailHeaderBreadcrumb, DetailHeaderProps } from "./DetailHeader.types.js";
 
 /**
  * The trail, in the library Breadcrumb's own markup and classes, written out
@@ -122,56 +113,6 @@ function CrumbLink({
     element as ReactElement<Record<string, unknown>>,
     { className: cx("breadcrumb__link", own.className), onClick },
     crumb.label,
-  );
-}
-
-/**
- * The countdown, which reads the clock only once mounted, as Banner's does:
- * the server's markup and the first render hold its place with an invisible
- * Timer at zero, never started, so no time is printed that the reader's clock
- * then changes. Ended on arrival, it calls `onComplete` once and renders
- * nothing.
- */
-function Countdown({
-  countdown,
-  onComplete,
-}: {
-  countdown: DetailHeaderCountdown;
-  onComplete?: () => void;
-}) {
-  const parts = [...(countdown.parts ?? BANNER_COUNTDOWN_PARTS)];
-  const [startMs, setStartMs] = useState<number | null>(null);
-  // The latest callback, so a new one each render doesn't restart the clock.
-  const complete = useRef(onComplete);
-  complete.current = onComplete;
-
-  useEffect(() => {
-    const remaining = bannerRemaining(countdown.to, Date.now());
-    setStartMs(remaining);
-    if (remaining === 0) complete.current?.();
-  }, [countdown.to]);
-
-  if (startMs === 0) return null;
-  return (
-    <div className="block-detail-header__countdown">
-      {startMs === null ? (
-        <span key="placeholder" className="block-detail-header__placeholder" aria-hidden="true">
-          <Timer parts={parts} size="lg" variant="boxed" />
-        </span>
-      ) : (
-        <Timer
-          key="countdown"
-          countdown
-          startMs={startMs}
-          targetMs={0}
-          autoStart
-          parts={parts}
-          size="lg"
-          variant="boxed"
-          onComplete={() => complete.current?.()}
-        />
-      )}
-    </div>
   );
 }
 
@@ -295,7 +236,13 @@ export const DetailHeader = forwardRef<HTMLElement, DetailHeaderProps>(function 
             </DescriptionList>
           )}
           {countdown != null && (
-            <Countdown countdown={countdown} onComplete={onCountdownComplete} />
+            <Countdown
+              countdown={countdown}
+              className="block-detail-header__countdown"
+              placeholderClassName="block-detail-header__placeholder"
+              timer={{ size: "lg", variant: "boxed" }}
+              onComplete={onCountdownComplete}
+            />
           )}
           {actions != null && <div className="block-detail-header__actions">{actions}</div>}
         </div>

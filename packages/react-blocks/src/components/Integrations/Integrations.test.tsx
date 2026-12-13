@@ -230,12 +230,12 @@ describe("Integrations", () => {
     await pick(el, "Storage");
     expect(onCategoryChange).toHaveBeenLastCalledWith("files");
     expect(names(el)).toEqual(["Vault"]);
-    expect(status(el)).toBe("1 results");
+    expect(status(el)).toBe("Results: 1");
 
     await pick(el, "All");
     expect(onCategoryChange).toHaveBeenLastCalledWith(null);
     expect(names(el)).toEqual(["Relay", "Vault", "Beacon New"]);
-    expect(status(el)).toBe("3 results");
+    expect(status(el)).toBe("Results: 3");
   });
 
   it("searches names, descriptions and category labels, and shows noResults for none", async () => {
@@ -319,7 +319,7 @@ describe("Integrations", () => {
 
     await rerender(<Integrations {...props} category="chat" query="relay" />);
     expect(names(el)).toEqual(["Relay"]);
-    expect(status(el)).toBe("1 results");
+    expect(status(el)).toBe("Results: 1");
     // A category the filter doesn't list is all of them, in the filter and the list.
     await rerender(<Integrations {...props} category="billing" query="" />);
     expect(names(el)).toEqual(["Relay", "Vault", "Beacon New"]);

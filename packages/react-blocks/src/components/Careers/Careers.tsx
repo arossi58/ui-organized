@@ -9,17 +9,17 @@ import {
 } from "react";
 import { SectionHeader, Select, Tabs, Tag } from "@ui-organized/react";
 import {
-  CAREERS_ALL,
+  FILTER_ALL,
   blockCareersStyles,
   careersCount,
-  careersCountLabel,
   careersFilter,
-  careersFilterDepartment,
-  careersFilterValue,
   careersJobKey,
   cx,
+  filterCountLabel,
+  filterTabId,
+  filterTabValue,
   groupCareers,
-  resolveCareersDepartment,
+  resolveFilterId,
   type CareersGroup,
 } from "@ui-organized/blocks-core";
 import { blockLink } from "../../internal/link.js";
@@ -57,8 +57,8 @@ export const Careers = forwardRef<HTMLElement, CareersProps>(function Careers(
     defaultDepartment = null,
     onDepartmentChange,
     filterLabel = "Department",
-    resultsLabel = "{count} results",
-    openingsLabel = "{count} openings",
+    resultsLabel = "Results: {count}",
+    openingsLabel = "Openings: {count}",
     noJobs,
     footer,
     renderLink,
@@ -79,15 +79,12 @@ export const Careers = forwardRef<HTMLElement, CareersProps>(function Careers(
   const chosen =
     filter === "none"
       ? null
-      : resolveCareersDepartment(
-          departments,
-          department !== undefined ? department : ownDepartment,
-        );
+      : resolveFilterId(departments, department !== undefined ? department : ownDepartment);
   const groups = groupCareers(jobs, departments, chosen);
   const count = careersCount(groups);
 
   const choose = (value: string | number) => {
-    const next = careersFilterDepartment(departments, value);
+    const next = filterTabId(departments, value);
     if (next === chosen) return;
     if (department === undefined) setOwnDepartment(next);
     onDepartmentChange?.(next);
@@ -100,7 +97,7 @@ export const Careers = forwardRef<HTMLElement, CareersProps>(function Careers(
   useEffect(() => {
     if (lastChosen.current === chosen) return;
     lastChosen.current = chosen;
-    setAnnouncement(careersCountLabel(resultsLabel, count));
+    setAnnouncement(filterCountLabel(resultsLabel, count));
   }, [chosen, resultsLabel, count]);
 
   const openings =
@@ -121,9 +118,9 @@ export const Careers = forwardRef<HTMLElement, CareersProps>(function Careers(
       <div className="block-careers__empty">{noJobs}</div>
     );
 
-  const value = careersFilterValue(departments, chosen);
+  const value = filterTabValue(departments, chosen);
   const options = [
-    { value: CAREERS_ALL, label: allLabel ?? "" },
+    { value: FILTER_ALL, label: allLabel ?? "" },
     ...departments.map((entry, index) => ({ value: String(index), label: entry.label })),
   ];
 
@@ -216,7 +213,7 @@ function Group({
               {group.jobs.length}
             </Tag>
             <span className="block-careers__count-label">
-              {careersCountLabel(openingsLabel, group.jobs.length)}
+              {filterCountLabel(openingsLabel, group.jobs.length)}
             </span>
           </span>
         </div>

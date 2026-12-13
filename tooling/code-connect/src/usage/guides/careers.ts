@@ -46,7 +46,7 @@ export const careersUsage: UsageGuide = {
   ],
   accessibility: [
     "With tabs, the openings are the chosen tab's panel. With a Select, the control is named by `filterLabel`, Department by default.",
-    "After the filter changes a polite live region reads `resultsLabel` with the count, such as 3 results.",
+    "After the filter changes a polite live region reads `resultsLabel` with the count, such as Results: 3.",
     "Each department is a heading one level below the section's, its count read as `openingsLabel`, and each job title is a heading one level below that.",
     "A job with an `href` is one link named by its title, and a click anywhere on its row follows it.",
   ],

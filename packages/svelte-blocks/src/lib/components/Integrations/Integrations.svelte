@@ -46,7 +46,7 @@
     query = $bindable(),
     defaultQuery = "",
     onQueryChange,
-    resultsLabel = "{count} results",
+    resultsLabel = "Results: {count}",
     filterLabel = "Category",
     itemLogo,
     link,

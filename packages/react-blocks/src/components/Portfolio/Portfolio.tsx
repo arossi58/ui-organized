@@ -1,22 +1,22 @@
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
 import { SectionHeader, Tabs } from "@ui-organized/react";
 import {
+  FILTER_ALL,
   blockPortfolioListStyles,
   blockPortfolioStyles,
   cx,
+  filterCountLabel,
   filterPortfolio,
-  integrationsResultsLabel,
+  filterTabId,
+  filterTabValue,
   portfolioKey,
-  resolveIntegrationsCategory,
+  resolveFilterId,
 } from "@ui-organized/blocks-core";
 import { Entry } from "../BlogPosts/Entry.js";
 import { Section } from "../Section/Section.js";
 import type { PortfolioProps } from "./Portfolio.types.js";
 
 type Level = 1 | 2 | 3 | 4 | 5 | 6;
-
-/** The filter's first tab, which shows every category. Categories go by position. */
-const ALL = "all";
 
 /**
  * A heading over projects, in equal cells or a masonry, with a category
@@ -46,7 +46,7 @@ export const Portfolio = forwardRef<HTMLElement, PortfolioProps>(function Portfo
     defaultCategory = null,
     onCategoryChange,
     filterLabel = "Category",
-    resultsLabel = "{count} results",
+    resultsLabel = "Results: {count}",
     renderLink,
     className,
     ...props
@@ -63,7 +63,7 @@ export const Portfolio = forwardRef<HTMLElement, PortfolioProps>(function Portfo
   const [ownCategory, setOwnCategory] = useState<string | null>(defaultCategory);
   // A category narrows the list only while the filter is shown.
   const chosen = filter
-    ? resolveIntegrationsCategory(categories, category !== undefined ? category : ownCategory)
+    ? resolveFilterId(categories, category !== undefined ? category : ownCategory)
     : null;
   const shown = filterPortfolio(items, chosen);
 
@@ -80,7 +80,7 @@ export const Portfolio = forwardRef<HTMLElement, PortfolioProps>(function Portfo
   useEffect(() => {
     if (lastChosen.current === chosen) return;
     lastChosen.current = chosen;
-    setAnnouncement(integrationsResultsLabel(resultsLabel, shown.length));
+    setAnnouncement(filterCountLabel(resultsLabel, shown.length));
   }, [chosen, resultsLabel, shown.length]);
 
   const list =
@@ -106,8 +106,8 @@ export const Portfolio = forwardRef<HTMLElement, PortfolioProps>(function Portfo
       noResults != null && <div className="block-portfolio__empty">{noResults}</div>
     );
 
-  const selected =
-    chosen == null ? ALL : String(categories.findIndex((entry) => entry.id === chosen));
+  // The filter's first tab shows every category. Categories go by position.
+  const selected = filterTabValue(categories, chosen);
 
   return (
     <Section
@@ -135,13 +135,11 @@ export const Portfolio = forwardRef<HTMLElement, PortfolioProps>(function Portfo
                 <Tabs
                   className="block-portfolio__tabs"
                   value={selected}
-                  onValueChange={(next) =>
-                    chooseCategory(next === ALL ? null : (categories[Number(next)]?.id ?? null))
-                  }
+                  onValueChange={(next) => chooseCategory(filterTabId(categories, next))}
                   // Only the chosen tab's panel holds the list: the others are
                   // hidden, and stay empty.
                   tabs={[
-                    { value: ALL, label: filter.allLabel },
+                    { value: FILTER_ALL, label: filter.allLabel },
                     ...categories.map((entry, index) => ({
                       value: String(index),
                       label: entry.label,

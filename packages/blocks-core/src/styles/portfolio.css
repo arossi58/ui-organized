@@ -1,6 +1,6 @@
 /*
  * Portfolio: a heading over projects, with a category filter to narrow them.
- * Each project is an entry card (blog-posts.css).
+ * Each project is an entry card (entry.css).
  *
  *   section.block-section.block-portfolio.block-portfolio--{variant}.block-portfolio--align-{align}.block-portfolio--aspect-{ratio}
  *     div.block-section__inner

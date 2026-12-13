@@ -31,13 +31,13 @@
  * `careersFilter`): a department listed and a job open. `tabs` is the library
  * Tabs (underline, default size), `select` the library Select (default
  * variant, `label` = `filterLabel`, default "Department"). Their values are
- * "all" and each department's position ("0", "1", …), from `careersFilterValue`.
+ * "all" and each department's position ("0", "1", …), from `filterTabValue`.
  * With Tabs every tab has a panel, and only the chosen tab's panel holds the
  * openings; the others are empty. The grouping is blocks-core's `groupCareers`.
  * The live region (`p.block-careers__status[role=status]`) renders whenever a
  * filter does, empty until the first change after mount. A department's count
  * is a neutral, subtle, pill, sm Tag with `aria-hidden`, beside a visually
- * hidden span of `openingsLabel` (default "{count} openings"). A job's tags are
+ * hidden span of `openingsLabel` (default "Openings: {count}"). A job's tags are
  * brand, subtle, pill, sm Tags.
  */
 import type {

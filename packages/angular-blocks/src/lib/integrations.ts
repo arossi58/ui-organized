@@ -343,9 +343,9 @@ export class UioIntegrations extends TitledBlockSection {
   /**
    * What the live region says after the filter or the search changes, with
    * `{count}` standing for how many integrations are left. Defaults to
-   * "{count} results".
+   * "Results: {count}".
    */
-  readonly resultsLabel = input("{count} results");
+  readonly resultsLabel = input("Results: {count}");
   /** The filter's accessible name. Defaults to "Category". */
   readonly filterLabel = input("Category");
 

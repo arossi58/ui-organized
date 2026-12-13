@@ -15,13 +15,16 @@ import {
   SegmentedControl,
 } from "@ui-organized/react";
 import {
+  FILTER_ALL,
   blockGridStyles,
   blockIntegrationsStyles,
   cx,
+  filterCountLabel,
+  filterTabId,
+  filterTabValue,
   integrationMatches,
   integrationsColumns,
-  integrationsResultsLabel,
-  resolveIntegrationsCategory,
+  resolveFilterId,
 } from "@ui-organized/blocks-core";
 import { blockLink } from "../../internal/link.js";
 import { Section } from "../Section/Section.js";
@@ -29,9 +32,6 @@ import { textOf } from "./text.js";
 import type { IntegrationItem, IntegrationsProps } from "./Integrations.types.js";
 
 type Level = 1 | 2 | 3 | 4 | 5 | 6;
-
-/** The filter's first option, which shows every category. Categories go by position. */
-const ALL = "all";
 
 const key = (item: IntegrationItem, index: number) =>
   item.id ?? (typeof item.name === "string" ? item.name : String(index));
@@ -75,7 +75,7 @@ export const Integrations = forwardRef<HTMLElement, IntegrationsProps>(function 
     query,
     defaultQuery = "",
     onQueryChange,
-    resultsLabel = "{count} results",
+    resultsLabel = "Results: {count}",
     filterLabel = "Category",
     renderLink,
     className,
@@ -94,7 +94,7 @@ export const Integrations = forwardRef<HTMLElement, IntegrationsProps>(function 
   const [ownQuery, setOwnQuery] = useState(defaultQuery);
   // Each narrows the list only while its control is shown.
   const chosen = filter
-    ? resolveIntegrationsCategory(categories, category !== undefined ? category : ownCategory)
+    ? resolveFilterId(categories, category !== undefined ? category : ownCategory)
     : null;
   const searched = search ? (query ?? ownQuery) : "";
 
@@ -130,7 +130,7 @@ export const Integrations = forwardRef<HTMLElement, IntegrationsProps>(function 
   useEffect(() => {
     if (lastNarrowedBy.current === narrowedBy) return;
     lastNarrowedBy.current = narrowedBy;
-    setAnnouncement(integrationsResultsLabel(resultsLabel, shown.length));
+    setAnnouncement(filterCountLabel(resultsLabel, shown.length));
   }, [narrowedBy, resultsLabel, shown.length]);
 
   const controls = filter != null || search != null;
@@ -162,20 +162,15 @@ export const Integrations = forwardRef<HTMLElement, IntegrationsProps>(function 
                   <SegmentedControl
                     aria-label={filterLabel}
                     items={[
-                      { value: ALL, label: filter.allLabel },
+                      { value: FILTER_ALL, label: filter.allLabel },
                       ...categories.map((entry, index) => ({
                         value: String(index),
                         label: entry.label,
                       })),
                     ]}
-                    value={
-                      chosen == null
-                        ? ALL
-                        : String(categories.findIndex((entry) => entry.id === chosen))
-                    }
-                    onValueChange={(next) =>
-                      chooseCategory(next === ALL ? null : (categories[Number(next)]?.id ?? null))
-                    }
+                    // The first option shows every category. Categories go by position.
+                    value={filterTabValue(categories, chosen)}
+                    onValueChange={(next) => chooseCategory(filterTabId(categories, next))}
                   />
                 </div>
               )}

@@ -42,7 +42,7 @@ export const integrationsUsage: UsageGuide = {
   ],
   accessibility: [
     "The filter is a radio group named by `filterLabel`, Category by default, and the search field is named by `search.label`.",
-    "After each change a polite live region reads `resultsLabel` with the count, such as 3 results.",
+    "After each change a polite live region reads `resultsLabel` with the count, such as Results: 3.",
     "A tile with an `action` is one link named by its integration, and a tile without one is plain text.",
     "Each card's name is a heading one level below the section's. Set `headingLevel` to the section title's level.",
   ],

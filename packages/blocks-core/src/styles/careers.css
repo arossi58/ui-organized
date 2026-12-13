@@ -26,7 +26,7 @@
  *         h3.block-careers__department
  *         span.block-careers__count
  *           span.tag[aria-hidden]                             (the number)
- *           span.block-careers__count-label                   (visually hidden: "3 openings")
+ *           span.block-careers__count-label                   (visually hidden: "Openings: 3")
  *       ul.block-careers__list
  *         li.block-careers__job[.block-careers__job--linked]
  *           div.block-careers__main

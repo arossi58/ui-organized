@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-13T15:19:25.954Z",
+  "generatedAt": "2026-12-13T16:01:05.558Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -2080,7 +2080,7 @@
           "type": "string",
           "required": false,
           "description": "What a screen reader hears after the filter or the search changes, with `{count}` in place of the number left.",
-          "defaultValue": "{count} results"
+          "defaultValue": "Results: {count}"
         },
         {
           "name": "search",
@@ -2115,8 +2115,8 @@
         }
       ],
       "usageSnippet": "<Integrations items={/* Item[] */} />",
-      "propSignatureHash": "sha256:99499f22b650ae01",
-      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "propSignatureHash": "sha256:66c09ccc0949935f",
+      "lastSyncedAt": "2026-12-13T16:01:05.558Z",
       "status": "draft",
       "referencedTypes": {
         "IntegrationsFilter": "{ categories: BlockIntegrationCategoryData[]; allLabel: string }",

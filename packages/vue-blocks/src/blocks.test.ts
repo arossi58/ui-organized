@@ -4552,7 +4552,7 @@ describe("Integrations", () => {
     filterProps().onValueChange("2");
     await settle();
     expect(names(el)).toEqual(["Exports"]);
-    expect(status(el)!.textContent).toBe("1 results");
+    expect(status(el)!.textContent).toBe("Results: 1");
     expect(onUpdate.mock.calls).toEqual([["data"]]);
     expect(onCategoryChange.mock.calls).toEqual([["data"]]);
     expect(filterProps().modelValue).toBe("2");
@@ -4563,7 +4563,7 @@ describe("Integrations", () => {
     await settle();
     expect(onUpdate.mock.calls[1]).toEqual([null]);
     expect(names(el)).toHaveLength(3);
-    expect(status(el)!.textContent).toBe("3 results");
+    expect(status(el)!.textContent).toBe("Results: 3");
   });
 
   it("defaultCategory narrows from the start, silently; one the filter doesn't list is All", () => {
@@ -4687,7 +4687,7 @@ describe("Integrations", () => {
     query.value = "exports";
     await settle();
     expect(names(host)).toEqual(["Exports"]);
-    expect(status(host)!.textContent).toBe("1 results");
+    expect(status(host)!.textContent).toBe("Results: 1");
     expect((find(host, ".block-integrations__search input") as HTMLInputElement).value).toBe(
       "exports",
     );

@@ -57,14 +57,14 @@ storyTest(
     await tab(page, "Print").click();
     await expect(tab(page, "Print")).toHaveAttribute("aria-selected", "true");
     await expect(titles(page)).toHaveText(["Larkspur Quarterly", "Copperleaf"]);
-    await expect(status).toHaveText("2 results");
+    await expect(status).toHaveText("Results: 2");
     // The chosen tab's panel is the one that holds the list.
     const panel = page.getByRole("tabpanel", { name: "Print" });
     await expect(panel.locator(".block-portfolio__list > li")).toHaveCount(2);
 
     await tab(page, "All work").click();
     await expect(titles(page)).toHaveCount(6);
-    await expect(status).toHaveText("6 results");
+    await expect(status).toHaveText("Results: 6");
   },
 );
 
@@ -80,7 +80,7 @@ storyTest(
     await expect(tab(page, "Film")).toHaveAttribute("aria-selected", "true");
     await expect(page.locator(".block-portfolio__list")).toHaveCount(0);
     await expect(page.getByText("Nothing here yet")).toBeVisible();
-    await expect(page.getByRole("status")).toHaveText("0 results");
+    await expect(page.getByRole("status")).toHaveText("Results: 0");
   },
 );
 

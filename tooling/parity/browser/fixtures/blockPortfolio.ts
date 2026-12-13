@@ -32,13 +32,14 @@
  * `stacked`), with its tags after its description. The filter is the library
  * Tabs (underline, default size) in a `div.block-portfolio__filter[role=group]`
  * named by `filterLabel` (default "Category"). Its tabs' values are "all" and
- * each category's position ("0", "1", …), it is always controlled, and only
+ * each category's position ("0", "1", …), from blocks-core's `filterTabValue`
+ * and `filterTabId`; it is always controlled, and only
  * the chosen tab's panel has content: the list, or `noResults`. The other
  * panels render empty. Filtering is blocks-core's `filterPortfolio`, after
- * `resolveIntegrationsCategory`. The live region
+ * `resolveFilterId`. The live region
  * (`p.block-portfolio__status[role=status]`) follows the group whenever there
  * is a filter, empty until the first change after mount, and then
- * `integrationsResultsLabel(resultsLabel, count)`.
+ * `filterCountLabel(resultsLabel, count)`.
  */
 import type {
   BlockAlign,

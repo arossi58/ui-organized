@@ -1,65 +1,15 @@
-import { createElement, forwardRef, useEffect, useRef, useState } from "react";
-import { Button, FeaturedIcon, Icon, internalGlyph as glyph, Timer } from "@ui-organized/react";
+import { createElement, forwardRef, useState } from "react";
+import { Button, FeaturedIcon, Icon, internalGlyph as glyph } from "@ui-organized/react";
 import {
-  BANNER_COUNTDOWN_PARTS,
-  bannerRemaining,
   blockBannerStyles,
   blockContainerStyles,
   blockToneAttributes,
   cx,
 } from "@ui-organized/blocks-core";
+import { Countdown } from "../../internal/countdown.js";
 import { renderHost } from "../../internal/host.js";
 import { blockLink } from "../../internal/link.js";
-import type { BannerCountdown, BannerProps } from "./Banner.types.js";
-
-interface CountdownProps {
-  countdown: BannerCountdown;
-  size: "sm" | "md";
-  onComplete?: () => void;
-}
-
-/**
- * The countdown, which reads the clock only once mounted: the server's markup
- * and the first render hold its place with an invisible Timer at zero, never
- * started, so no time is printed that the reader's clock then changes, and the
- * running Timer arrives at the same size. Ended on arrival, it calls
- * `onComplete` once and renders nothing.
- */
-function Countdown({ countdown, size, onComplete }: CountdownProps) {
-  const parts = [...(countdown.parts ?? BANNER_COUNTDOWN_PARTS)];
-  const [startMs, setStartMs] = useState<number | null>(null);
-  // The latest callback, so a new one each render doesn't restart the clock.
-  const complete = useRef(onComplete);
-  complete.current = onComplete;
-
-  useEffect(() => {
-    const remaining = bannerRemaining(countdown.to, Date.now());
-    setStartMs(remaining);
-    if (remaining === 0) complete.current?.();
-  }, [countdown.to]);
-
-  if (startMs === 0) return null;
-  return (
-    <div className="block-banner__countdown">
-      {startMs === null ? (
-        <span key="placeholder" className="block-banner__placeholder" aria-hidden="true">
-          <Timer parts={parts} size={size} />
-        </span>
-      ) : (
-        <Timer
-          key="countdown"
-          countdown
-          startMs={startMs}
-          targetMs={0}
-          autoStart
-          parts={parts}
-          size={size}
-          onComplete={() => complete.current?.()}
-        />
-      )}
-    </div>
-  );
-}
+import type { BannerProps } from "./Banner.types.js";
 
 /**
  * A short announcement: a strip across the top of the page, a raised strip
@@ -153,7 +103,9 @@ export const Banner = forwardRef<HTMLElement, BannerProps>(function Banner(
         {countdown != null && (
           <Countdown
             countdown={countdown}
-            size={card ? "md" : "sm"}
+            className="block-banner__countdown"
+            placeholderClassName="block-banner__placeholder"
+            timer={{ size: card ? "md" : "sm" }}
             onComplete={onCountdownComplete}
           />
         )}

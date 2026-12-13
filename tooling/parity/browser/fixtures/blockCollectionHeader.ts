@@ -31,7 +31,7 @@
  * `div.block-collection-header__filter[role=group]`, named by `filterLabel`
  * (default "Category") through `aria-label`. Its tabs' values are "all" and
  * each category's position ("0", "1", …): blocks-core's
- * `collectionCategoryTab` and `collectionTabCategory`. Every tab's panel is
+ * `filterTabValue` and `filterTabId`. Every tab's panel is
  * empty, and the stylesheet hides the panels. The search is a SearchInput
  * named by `search.label` (default "Search") through `aria-label`. There is no
  * live region: the block owns no list.
