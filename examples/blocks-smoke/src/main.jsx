@@ -45,6 +45,13 @@ import {
   ProductCard,
   ProductGrid,
   ProductHeader,
+  AuthForm,
+  BillingOverview,
+  DashboardPanel,
+  ProfileHeader,
+  ResourcePage,
+  ServiceStatus,
+  SettingsSection,
 } from "@ui-organized/react-blocks";
 // The documented import order: tokens, the component library's styles, then
 // the blocks'. The third resolves through @ui-organized/react-blocks' `exports`
@@ -580,6 +587,96 @@ createRoot(document.getElementById("root")).render(
             choices: [{ value: "std", label: "Standard", price: "£5" }],
           },
           { id: "payment", title: "Payment", content: <p>Payment element</p> },
+        ]}
+      />
+      <AuthForm
+        mode="sign-in"
+        headingLevel={2}
+        title="Sign in"
+        labels={{ email: "Email", password: "Password" }}
+        submitLabel="Sign in"
+        remember={{ label: "Remember me" }}
+        fieldLink={{ label: "Forgot password?", href: "/forgot" }}
+      />
+      <SettingsSection
+        title="Profile"
+        description="How you appear."
+        saveLabel="Save"
+        status="dirty"
+        statusMessages={{ dirty: "Unsaved changes" }}
+      >
+        <p>Controls</p>
+      </SettingsSection>
+      <BillingOverview
+        title="Billing"
+        plan={{ name: "Team", price: "£24", period: "per month", features: ["10 seats"] }}
+        usage={[{ label: "Seats", value: 10, max: 10, valueLabel: "10 of 10 seats" }]}
+        paymentMethod={{ label: "Visa ending 4242", detail: "Expires 08/27" }}
+        paymentTitle="Payment method"
+        upcoming={{ title: "Next invoice", total: { label: "Total", value: "£24" } }}
+      />
+      <ProfileHeader
+        headingLevel={2}
+        profile={{ name: "Rowan Hale", handle: "@rowan", badge: "Admin" }}
+        stats={[{ label: "Orders", value: "128", href: "/orders" }]}
+      />
+      <ResourcePage
+        headingLevel={2}
+        title="Orders"
+        views={[
+          { id: "all", label: "All", count: 12 },
+          { id: "unpaid", label: "Unpaid", count: 2 },
+        ]}
+        search={{ placeholder: "Search orders" }}
+        selectedCount={2}
+        bulkActions={<button type="button">Archive</button>}
+        clearSelectionLabel="Clear selection"
+        table={
+          <table>
+            <tbody>
+              <tr>
+                <td>Order 1</td>
+              </tr>
+            </tbody>
+          </table>
+        }
+      />
+      <DashboardPanel
+        title="Revenue"
+        stats={[{ label: "This week", value: "£4,200", change: "+12%", trend: "up" }]}
+        range={{
+          label: "Range",
+          options: [
+            { value: "7d", label: "7 days" },
+            { value: "30d", label: "30 days" },
+          ],
+        }}
+        state="loading"
+      >
+        <p>Chart</p>
+      </DashboardPanel>
+      <ServiceStatus
+        title="Status"
+        overall={{ state: "degraded", title: "Some systems are degraded" }}
+        stateLabels={{
+          operational: "Operational",
+          degraded: "Degraded",
+          "partial-outage": "Partial outage",
+          "major-outage": "Major outage",
+          maintenance: "Maintenance",
+        }}
+        services={[
+          {
+            id: "api",
+            name: "API",
+            state: "degraded",
+            uptime: "99.9%",
+            ticks: [
+              { state: "operational", label: "1 March: no incidents" },
+              { state: "degraded", label: "2 March: 14 minutes degraded" },
+            ],
+          },
+          { id: "web", name: "Website", state: "operational" },
         ]}
       />
       <Section width="sm">
