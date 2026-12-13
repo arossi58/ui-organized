@@ -32,12 +32,21 @@ const card = (value: string) =>
   `${field("delivery")} ${part("radio-group", "item")}:has(input[value="${value}"])`;
 const ALERT = ".block-checkout__alert";
 
-/** Submit, and wait until `name`, the first invalid field, is marked and focused. */
-const submitInvalid = (name: string, target = control(name)): Step[] => [
+/** A choice section's error: the group is described by it, and marks no control invalid. */
+const CHOICE_ERROR = `${field("delivery")} .selection-card-group__error`;
+
+/** Submit, and wait until `name`, the first invalid control, is marked and focused. */
+const submitInvalid = (
+  name: string,
+  target = control(name),
+  marked = `${field(name)} [aria-invalid="true"]`,
+): Step[] => [
   { do: "click", target: SUBMIT },
-  { do: "wait", target: `${field(name)} [aria-invalid="true"]` },
+  { do: "wait", target: marked },
   { do: "awaitFocus", target },
 ];
+
+const submitNoChoice = submitInvalid("delivery", radio("standard"), CHOICE_ERROR);
 
 /** Every Checkout scenario may hold a Select: see HIDDEN_SELECT_TEXT. */
 const checkout = (
@@ -106,7 +115,7 @@ const scenarios: BrowserScenario[] = [
     // The fields are filled, so focus skips them for the first radio.
     name: "submitted with no choice: focus on the first radio",
     props: CHECKOUT_SENDS.choiceFirst,
-    steps: submitInvalid("delivery", radio("standard")),
+    steps: submitNoChoice,
   }),
   checkout({
     name: "submitted empty: focus on a Select's trigger",
@@ -128,10 +137,10 @@ const scenarios: BrowserScenario[] = [
     name: "a choice section's error leaves when a card is chosen",
     props: CHECKOUT_SENDS.choiceFirst,
     steps: [
-      ...submitInvalid("delivery", radio("standard")),
+      ...submitNoChoice,
       { do: "click", target: card("collect") },
       { do: "wait", target: `${card("collect")}${CLICKED}` },
-      { do: "awaitHidden", target: `${field("delivery")} [aria-invalid="true"]` },
+      { do: "awaitHidden", target: CHOICE_ERROR },
     ],
   }),
   checkout({
