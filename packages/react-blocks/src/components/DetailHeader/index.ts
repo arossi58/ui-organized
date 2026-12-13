@@ -1,2 +1,8 @@
-// DetailHeader: written in wave 3.
-export {};
+export { DetailHeader } from "./DetailHeader.js";
+export type {
+  DetailHeaderBreadcrumb,
+  DetailHeaderByline,
+  DetailHeaderCountdown,
+  DetailHeaderMetaItem,
+  DetailHeaderProps,
+} from "./DetailHeader.types.js";

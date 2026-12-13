@@ -1,2 +1,2 @@
-// CollectionHeader: written in wave 3.
-export {};
+export { CollectionHeader } from "./CollectionHeader.js";
+export type { CollectionHeaderProps, CollectionHeaderSearch } from "./CollectionHeader.types.js";

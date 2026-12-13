@@ -19,6 +19,7 @@
     "--color-interactive-tertiary-default",
     "--color-interactive-ui-hover",
     "--color-interactive-ui-selected",
+    "--color-surface-curtain",
     "--color-surface-overlay-primary",
     "--color-surface-primary",
     "--color-surface-secondary",

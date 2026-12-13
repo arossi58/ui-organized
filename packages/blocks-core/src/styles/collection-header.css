@@ -1,1 +1,106 @@
-/* collection-header: written in wave 3. */
+/*
+ * CollectionHeader: the top of a listing page. Its heading, one featured
+ * entry, and the controls that narrow the list the page puts under it.
+ *
+ *   section.block-section.block-collection-header.block-collection-header--align-{align}
+ *     div.block-section__inner
+ *       div.block-collection-header__layout
+ *         SectionHeader (lg)                                   (if a title)
+ *         div.block-collection-header__featured                (if any)
+ *         div.block-collection-header__controls                (if categories or a search)
+ *           div.block-collection-header__filter[role=group]    (if categories; scrolls when it overflows)
+ *             div.tabs                                         (Tabs, "all" first; its panels are not drawn)
+ *           div.block-collection-header__search                (if a search)
+ *             div.field                                        (SearchInput)
+ *
+ * The block owns no list, so it draws no live region and no panel: the tabs
+ * are the filter alone, and the list block under it says what a change left.
+ *
+ * `start` sets the tabs along the row with the search at its end once the
+ * column is 45rem wide, and the search under the tabs below that. `center`
+ * centres the heading and stacks the tabs over the search at every width.
+ */
+
+.block-collection-header__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+  min-inline-size: 0;
+}
+
+.block-collection-header__featured {
+  min-inline-size: 0;
+}
+
+/* ─── controls ─────────────────────────────────────────────────────────── */
+
+.block-collection-header__controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+  min-inline-size: 0;
+}
+
+/* The tabs keep every category on one line, and scroll sideways when they
+   don't fit rather than wrapping under their own rule. */
+.block-collection-header__filter {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+/* A tab is as wide as its label; the list's rule runs the filter's width, or
+   the tabs' own when they are wider and scroll. */
+.block-collection-header__filter .tabs__list {
+  inline-size: max-content;
+  min-inline-size: 100%;
+}
+
+/* The tabs choose what the page's list shows; they have no panels of their
+   own to switch between. Two classes, to hold in either import order. */
+.block-collection-header__filter .tabs__panels {
+  display: none;
+}
+
+.block-collection-header__search {
+  min-inline-size: 0;
+}
+
+/* ─── center ───────────────────────────────────────────────────────────── */
+
+.block-collection-header--align-center .block-collection-header__controls {
+  align-items: center;
+}
+
+/* Centred, the rule is only as wide as the tabs. */
+.block-collection-header--align-center .block-collection-header__filter .tabs__list {
+  min-inline-size: 0;
+}
+
+.block-collection-header--align-center .block-collection-header__search {
+  inline-size: 100%;
+  max-inline-size: 22rem;
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 45rem) {
+  .block-collection-header__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  .block-collection-header--align-start .block-collection-header__controls {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--spacing-space-06);
+  }
+
+  .block-collection-header--align-start .block-collection-header__filter {
+    flex: 1 1 0;
+  }
+
+  .block-collection-header--align-start .block-collection-header__search {
+    flex: 0 1 20rem;
+  }
+}
