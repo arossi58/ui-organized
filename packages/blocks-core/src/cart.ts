@@ -12,7 +12,7 @@
  * quantity.
  */
 import { cva, type VariantProps } from "class-variance-authority";
-import type { BlockCartLineData, BlockCartVariant, BlockPriceData } from "./commerce.js";
+import type { BlockCartLineData, BlockCartVariant, BlockProductPriceData } from "./commerce.js";
 
 /** A Cart's root: the Sheet's popup (`drawer`), or the section (`page`). */
 export const blockCartStyles = cva("block-cart", {
@@ -119,7 +119,7 @@ export function nextCartFocus(
  * struck through, and the amount is read as it is.
  */
 export function cartPriceLabels(
-  price: Pick<BlockPriceData, "amount" | "compareAt">,
+  price: Pick<BlockProductPriceData, "amount" | "compareAt">,
   labels: { compareAtLabel?: string; priceLabel?: string } = {},
 ): { compareAt: string; amount: string } | null {
   if (price.compareAt == null || price.compareAt === "") return null;

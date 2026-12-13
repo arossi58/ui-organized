@@ -8,7 +8,7 @@ import {
   productRatingLabel,
   productRatingMax,
   productReviewsLabel,
-  type BlockProductData,
+  type BlockProductPriceData,
   type BlockProductRatingData,
 } from "@ui-organized/blocks-core";
 import { renderHost } from "../../internal/host.js";
@@ -22,11 +22,7 @@ import type { ProductCardProps } from "./ProductCard.types.js";
  */
 const INERT = (Number.parseInt(version, 10) >= 19 ? { inert: true } : { inert: "" }) as object;
 
-/**
- * A product's price. Taken off the product, because the index's
- * `BlockPriceData` is Pricing's older shape of the same name.
- */
-type ProductPrice = BlockProductData["price"];
+type ProductPrice = BlockProductPriceData;
 
 /** Words only a screen reader gets. Nothing is drawn for an empty string. */
 function Sr({ children }: { children: string }): ReactNode {

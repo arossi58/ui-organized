@@ -18,8 +18,11 @@ import type { BlockImageData } from "./content.js";
 
 // ── Shared ──────────────────────────────────────────────────────────────────
 
-/** A price as it is shown. */
-export interface BlockPriceData {
+/**
+ * A product's price as it is shown. Not `BlockPriceData`, which is Pricing's
+ * shape (`data.ts`).
+ */
+export interface BlockProductPriceData {
   /** What the buyer pays, formatted, such as "£24.00". */
   amount: string;
   /** The price it was before a reduction, formatted. Drawn struck through. */
@@ -55,7 +58,7 @@ export interface BlockProductData {
   /** A line under the title, such as the variant or the category. */
   description?: string;
   image?: BlockImageData;
-  price: BlockPriceData;
+  price: BlockProductPriceData;
   rating?: BlockProductRatingData;
   badges?: BlockProductBadgeData[];
   /** A line about availability, such as "Only 3 left" or "Back in May". */
@@ -202,7 +205,7 @@ export interface BlockCartLineData {
   description?: string;
   image?: BlockImageData;
   /** One unit's price, formatted. */
-  price: BlockPriceData;
+  price: BlockProductPriceData;
   quantity: number;
   /** The most the buyer may set. Defaults to 99. */
   maxQuantity?: number;

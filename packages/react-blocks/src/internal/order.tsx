@@ -3,16 +3,12 @@ import {
   blockOrderSummaryRowStyles,
   blockOrderSummaryStyles,
   cartPriceLabels,
-  type BlockCartLineData,
   type BlockOrderSummaryData,
+  type BlockProductPriceData,
   type BlockSummaryRowData,
 } from "@ui-organized/blocks-core";
 
-/**
- * A commerce price. Reached through a line, because the package's own
- * `BlockPriceData` export is Pricing's shape of the same name.
- */
-type OrderPrice = BlockCartLineData["price"];
+type OrderPrice = BlockProductPriceData;
 
 function Row({ row, total }: { row: BlockSummaryRowData; total?: boolean }): ReactElement {
   return (
