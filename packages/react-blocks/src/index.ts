@@ -181,9 +181,41 @@ export {
   type LinkPageSocial,
 } from "./components/LinkPage/index.js";
 export { PageLoader, type PageLoaderProps } from "./components/PageLoader/index.js";
-export * from "./components/ProductCard/index.js";
-export * from "./components/ProductGrid/index.js";
-export * from "./components/ProductHeader/index.js";
-export * from "./components/CategoryFilters/index.js";
-export * from "./components/Cart/index.js";
-export * from "./components/Checkout/index.js";
+export {
+  ProductCard,
+  type Product,
+  type ProductCardProps,
+  type ProductLabelProps,
+} from "./components/ProductCard/index.js";
+export {
+  ProductGrid,
+  type ProductGridProps,
+  type ProductGridSort,
+} from "./components/ProductGrid/index.js";
+export {
+  ProductHeader,
+  type ProductHeaderAddToCart,
+  type ProductHeaderImage,
+  type ProductHeaderOption,
+  type ProductHeaderPrice,
+  type ProductHeaderProps,
+  type ProductHeaderSelection,
+} from "./components/ProductHeader/index.js";
+export {
+  CategoryFilters,
+  type CategoryFiltersGroup,
+  type CategoryFiltersProps,
+  type CategoryFiltersValue,
+} from "./components/CategoryFilters/index.js";
+export { Cart, type CartLine, type CartProps } from "./components/Cart/index.js";
+export {
+  Checkout,
+  type CheckoutChoice,
+  type CheckoutChoicesSection,
+  type CheckoutContentSection,
+  type CheckoutField,
+  type CheckoutFieldsSection,
+  type CheckoutLine,
+  type CheckoutProps,
+  type CheckoutSection,
+} from "./components/Checkout/index.js";
