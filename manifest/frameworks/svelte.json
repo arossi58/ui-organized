@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-13T03:09:04.792Z",
+  "generatedAt": "2026-12-13T13:52:04.921Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -105,6 +105,144 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "ComparisonTable",
+      "codeName": "ComparisonTable",
+      "codePath": "packages/svelte-blocks/src/lib/components/ComparisonTable/ComparisonTable.svelte",
+      "framework": "svelte",
+      "importStatement": "import { ComparisonTable } from '@ui-organized/svelte-blocks';",
+      "reactName": "ComparisonTable",
+      "props": [
+        {
+          "name": "actions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading centres or starts at the edge.",
+          "defaultValue": "center"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "required": false,
+          "defaultValue": "the",
+          "description": "The table's name, read before its rows, and the name of the group it scrolls in."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "excludedLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Not",
+          "description": "What a screen reader hears for a dash."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "footer",
+          "type": "Snippet",
+          "required": false,
+          "description": "Content under the table, such as a note on taxes or a link to every feature."
+        },
+        {
+          "name": "groups",
+          "type": "ComparisonGroup[]",
+          "required": true,
+          "description": "The features, in groups."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "includedLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Included",
+          "description": "What a screen reader hears for a check."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Plan",
+          "description": "The scrolling group's name when there is no caption or title."
+        },
+        {
+          "name": "link",
+          "type": "BlockLinkSnippet",
+          "required": false,
+          "description": "Renders every plan's action your own way, such as a router link."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "plans",
+          "type": "ComparisonPlan[]",
+          "required": true,
+          "description": "The plans, in reading order: a column each."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<ComparisonTable groups={/* ComparisonGroup[] */} plans={/* ComparisonPlan[] */} />",
+      "propSignatureHash": "sha256:c864482e8c08b214",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ComparisonPlan": "Omit<BlockComparisonPlanData, \"action\"> & { action?: ComparisonAction }",
+        "ComparisonAction": "BlockActionData & { onClick?: (event: MouseEvent) => void }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "Container",
       "codeName": "Container",
       "codePath": "packages/svelte-blocks/src/lib/components/Container/Container.svelte",
@@ -140,6 +278,132 @@
       "usageSnippet": "<Container>…</Container>",
       "propSignatureHash": "sha256:9fd08c154b15c8d0",
       "lastSyncedAt": "2026-12-13T01:52:20.009Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "FAQ",
+      "codeName": "FAQ",
+      "codePath": "packages/svelte-blocks/src/lib/components/FAQ/FAQ.svelte",
+      "framework": "svelte",
+      "importStatement": "import { FAQ } from '@ui-organized/svelte-blocks';",
+      "reactName": "FAQ",
+      "props": [
+        {
+          "name": "accordionVariant",
+          "type": "\"default\" | \"bordered\" | \"separated\"",
+          "required": false,
+          "description": "The Accordion's look: rules between questions, a bordered box, or a card each."
+        },
+        {
+          "name": "actions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons or links under the heading, in its column, such as \"Visit the help centre\"."
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "defaultOpen",
+          "type": "string[]",
+          "required": false,
+          "description": "The ids of the questions open at first."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "footer",
+          "type": "Snippet",
+          "required": false,
+          "description": "Content under the questions, such as where to ask one that isn't here."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "items",
+          "type": "FAQItem[]",
+          "required": true,
+          "description": "The questions, in the order a reader would ask them."
+        },
+        {
+          "name": "layout",
+          "type": "BlockFaqLayout",
+          "required": false,
+          "description": "`stacked` centres the heading over the questions.",
+          "defaultValue": "stacked"
+        },
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether several answers can be open at once."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: string[]) => void",
+          "required": false,
+          "description": "Runs with the ids of the open questions whenever one opens or closes."
+        },
+        {
+          "name": "open",
+          "type": "string[]",
+          "required": false,
+          "description": "The ids of the open questions.",
+          "defaultValue": "$bindable()"
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The section's heading."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<FAQ items={/* FAQItem[] */} title={/* string */} />",
+      "propSignatureHash": "sha256:cdc99a989f62c3f4",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
       "status": "draft"
     },
     {
@@ -433,6 +697,130 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "HeaderNav",
+      "codeName": "HeaderNav",
+      "codePath": "packages/svelte-blocks/src/lib/components/HeaderNav/HeaderNav.svelte",
+      "framework": "svelte",
+      "importStatement": "import { HeaderNav } from '@ui-organized/svelte-blocks';",
+      "reactName": "HeaderNav",
+      "props": [
+        {
+          "name": "actions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons at the end, such as Sign in."
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<header>`.",
+          "defaultValue": "header"
+        },
+        {
+          "name": "brand",
+          "type": "Snippet",
+          "required": false,
+          "description": "The site's mark at the start, usually a link home."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "collapseBelow",
+          "type": "BlockHeaderNavCollapse",
+          "required": false,
+          "description": "Fold the links behind a menu button below this breakpoint of the bar's width.",
+          "defaultValue": "md"
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Whether the sheet is open at first, when `open` isn't given."
+        },
+        {
+          "name": "items",
+          "type": "HeaderNavItem[]",
+          "required": false,
+          "description": "The links and groups, in the bar where it has room and in a sheet where it hasn't.",
+          "defaultValue": "[]"
+        },
+        {
+          "name": "link",
+          "type": "BlockLinkSnippet",
+          "required": false,
+          "description": "Renders the sheet's links your own way, such as a router link."
+        },
+        {
+          "name": "menuLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Open",
+          "description": "The menu button's accessible name."
+        },
+        {
+          "name": "navLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Main",
+          "description": "The nav's accessible name, in the bar and in the sheet."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Called when the sheet opens or closes, including when a link in it is followed."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the sheet is open.",
+          "defaultValue": "$bindable()"
+        },
+        {
+          "name": "sheetTitle",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Menu",
+          "description": "The sheet's title."
+        },
+        {
+          "name": "sticky",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Stick to the top of the page as it scrolls."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<HeaderNav />",
+      "propSignatureHash": "sha256:3809611c04ada2ad",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft",
+      "referencedTypes": {
+        "HeaderNavItem": "HeaderNavLink | HeaderNavGroup",
+        "HeaderNavLink": "Omit<BlockHeaderNavLinkData, \"icon\"> & BlockLinkData & { onClick?: (event: MouseEvent) => void; icon?: IconName | IconComponent }",
+        "HeaderNavGroup": "Omit<BlockHeaderNavGroupData, \"links\"> & { links: HeaderNavLink[] }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "Hero",
       "codeName": "Hero",
       "codePath": "packages/svelte-blocks/src/lib/components/Hero/Hero.svelte",
@@ -524,6 +912,109 @@
       "usageSnippet": "<Hero title={/* string */}>…</Hero>",
       "propSignatureHash": "sha256:de500a0fbc376ce3",
       "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "LogoCloud",
+      "codeName": "LogoCloud",
+      "codePath": "packages/svelte-blocks/src/lib/components/LogoCloud/LogoCloud.svelte",
+      "framework": "svelte",
+      "importStatement": "import { LogoCloud } from '@ui-organized/svelte-blocks';",
+      "reactName": "LogoCloud",
+      "props": [
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "`center` centres the title over the logos.",
+          "defaultValue": "center"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "columns",
+          "type": "BlockLogoCloudColumns",
+          "required": false,
+          "defaultValue": "one",
+          "description": "The grid's columns at its widest: two across at first, three from sm, and these from md."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "itemLogo",
+          "type": "Snippet<[Item, number]>",
+          "required": true,
+          "description": "Each logo's picture: an `<img>` with an empty `alt`, an inline SVG, or a styled wordmark, called with the logo and its index."
+        },
+        {
+          "name": "link",
+          "type": "BlockLinkSnippet",
+          "required": false,
+          "description": "Renders a linked logo your own way, such as a router link."
+        },
+        {
+          "name": "logos",
+          "type": "Item[]",
+          "required": true,
+          "description": "The logos, in the order to show them."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "defaultValue": "Marquee",
+          "description": "A marquee's speed, in pixels a second."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "A line saying who the logos are, such as \"Trusted by 4,000 teams\", as a heading at `headingLevel`."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockLogoCloudVariant",
+          "required": false,
+          "description": "`grid` sets the logos in equal cells that wrap; `marquee` scrolls them in one row, and pauses while hovered or focused.",
+          "defaultValue": "grid"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<LogoCloud itemLogo={/* Snippet<[Item, number]> */} logos={/* Item[] */} />",
+      "propSignatureHash": "sha256:027de9c7ca1d99ef",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
       "status": "draft"
     },
     {
@@ -633,6 +1124,149 @@
       "propSignatureHash": "sha256:a8d296df975c1f23",
       "lastSyncedAt": "2026-12-13T02:51:57.763Z",
       "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Pricing",
+      "codeName": "Pricing",
+      "codePath": "packages/svelte-blocks/src/lib/components/Pricing/Pricing.svelte",
+      "framework": "svelte",
+      "importStatement": "import { Pricing } from '@ui-organized/svelte-blocks';",
+      "reactName": "Pricing",
+      "props": [
+        {
+          "name": "actions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading and the switch centre or start at the edge.",
+          "defaultValue": "center"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "defaultPeriod",
+          "type": "string",
+          "required": false,
+          "defaultValue": "the",
+          "description": "The period chosen at first, when `period` isn't given."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "footer",
+          "type": "Snippet",
+          "required": false,
+          "description": "Content under the tiers, such as a note on taxes or a link to compare plans."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "link",
+          "type": "BlockLinkSnippet",
+          "required": false,
+          "description": "Renders every tier's action your own way, such as a router link."
+        },
+        {
+          "name": "onPeriodChange",
+          "type": "(period: string) => void",
+          "required": false,
+          "description": "Called with the period's id when the visitor switches."
+        },
+        {
+          "name": "onTierSelect",
+          "type": "(tierId: string, period: string | undefined) => void",
+          "required": false,
+          "description": "Called when a tier's button is pressed, with the tier's id and the period chosen then, after the action's own `onClick`."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "period",
+          "type": "string",
+          "required": false,
+          "description": "The chosen period's id.",
+          "defaultValue": "$bindable()"
+        },
+        {
+          "name": "periodLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Billing",
+          "description": "The period switch's accessible name."
+        },
+        {
+          "name": "periods",
+          "type": "PricingPeriod[]",
+          "required": false,
+          "description": "The billing periods."
+        },
+        {
+          "name": "tiers",
+          "type": "PricingTier[]",
+          "required": true,
+          "description": "The plans, in reading order: one column each, up to four."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Pricing tiers={/* PricingTier[] */} />",
+      "propSignatureHash": "sha256:f984521d45fe6e74",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft",
+      "referencedTypes": {
+        "PricingTier": "Omit<BlockPricingTierData, \"action\"> & { action: PricingAction }",
+        "PricingAction": "BlockActionData & { onClick?: (event: MouseEvent) => void }"
+      }
     },
     {
       "figmaComponentKey": "",
@@ -825,6 +1459,169 @@
       "usageSnippet": "<SplitSection media={/* Snippet */} title={/* string */}>…</SplitSection>",
       "propSignatureHash": "sha256:7fae547eef870f39",
       "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Testimonials",
+      "codeName": "Testimonials",
+      "codePath": "packages/svelte-blocks/src/lib/components/Testimonials/Testimonials.svelte",
+      "framework": "svelte",
+      "importStatement": "import { Testimonials } from '@ui-organized/svelte-blocks';",
+      "reactName": "Testimonials",
+      "props": [
+        {
+          "name": "actions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading, and a featured quote, centre or start at the edge.",
+          "defaultValue": "center"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "columns",
+          "type": "BlockTestimonialsColumns",
+          "required": false,
+          "defaultValue": "two",
+          "description": "The grid's columns at its widest: one at first, two from md, and three from lg when set."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "footer",
+          "type": "Snippet",
+          "required": false,
+          "description": "Content under the quotes, such as a link to every review."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "itemLogo",
+          "type": "Snippet<[Item, number]>",
+          "required": false,
+          "description": "A quote's company logo, above it: called with the item and its index, only for items whose `logo` is set."
+        },
+        {
+          "name": "items",
+          "type": "Item[]",
+          "required": true,
+          "description": "The quotes, in reading order."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Testimonials",
+          "description": "What a screen reader calls the carousel."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "pauseLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Pause",
+          "description": "The marquee's pause button, while it moves."
+        },
+        {
+          "name": "perSlide",
+          "type": "1 | 2 | 3",
+          "required": false,
+          "defaultValue": "1",
+          "description": "A carousel's quotes to a slide."
+        },
+        {
+          "name": "playLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Play",
+          "description": "The marquee's button, while it is paused."
+        },
+        {
+          "name": "ratingLabel",
+          "type": "(rating: number, max: number) => string",
+          "required": false,
+          "defaultValue": "Rated",
+          "description": "The rating in words, which a screen reader hears in place of the stars."
+        },
+        {
+          "name": "ratingMax",
+          "type": "number",
+          "required": false,
+          "defaultValue": "5",
+          "description": "The most stars a rating has."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "defaultValue": "30",
+          "description": "A marquee's speed, in pixels a second."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockTestimonialsVariant",
+          "required": false,
+          "description": "`grid` puts each quote in a card, in rows.",
+          "defaultValue": "grid"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Testimonials items={/* Item[] */} />",
+      "propSignatureHash": "sha256:b322732f59d51eeb",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
       "status": "draft"
     },
     {

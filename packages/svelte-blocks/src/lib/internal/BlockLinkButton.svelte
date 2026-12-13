@@ -2,8 +2,13 @@
   A block's link, as the library's Button (`link-neutral` unless the block says
   otherwise): a plain `<a href>`, or the caller's own element through the
   block's `link` snippet, which takes the Button's props the way Button's own
-  `asChild` hands them over. React's `blockLink()` (react-blocks'
-  internal/link.tsx) renders the same markup.
+  `asChild` hands them over, and the Button's content to put inside. React's
+  `blockLink()` (react-blocks' internal/link.tsx) renders the same markup.
+
+  The content is the link's label, or what the block gives as `children`, such
+  as a LogoCloud's logo. It goes in the Button's body beside the `asChild`
+  snippet: Svelte passes a body that is only a `{#snippet}` as that snippet and
+  nothing else, which would leave Button's `content()` empty.
 
   `data-block-link` marks it for blocks that react to a link being followed,
   such as HeaderNav closing its sheet.
@@ -12,7 +17,14 @@
   import { Button, type ButtonPropsFn } from "@ui-organized/svelte";
   import type { BlockLinkButtonProps } from "./types.js";
 
-  let { link, render, intent = "link-neutral", size }: BlockLinkButtonProps = $props();
+  let {
+    link,
+    render,
+    intent = "link-neutral",
+    size,
+    class: className,
+    children,
+  }: BlockLinkButtonProps = $props();
 
   // Button's props always name `href`, `target`, `disabled` and the rest, unset
   // ones included. Spread after the caller's own `href`, an unset one would
@@ -23,25 +35,30 @@
       Object.fromEntries(Object.entries(props()).filter(([, value]) => value !== undefined));
 </script>
 
+{#snippet label()}{#if children}{@render children()}{:else}{link.label}{/if}{/snippet}
+
 {#if render}
   <Button
     {intent}
     {size}
+    class={className}
     aria-current={link.current ? "page" : undefined}
     data-block-link=""
     onclick={link.onClick}
   >
-    {#snippet asChild(props)}{@render render(link, setOnly(props))}{/snippet}
+    {@render label()}
+    {#snippet asChild(props, content)}{@render render(link, setOnly(props), content)}{/snippet}
   </Button>
 {:else}
   <Button
     {intent}
     {size}
+    class={className}
     href={link.href}
     aria-current={link.current ? "page" : undefined}
     data-block-link=""
     onclick={link.onClick}
   >
-    {link.label}
+    {@render label()}
   </Button>
 {/if}

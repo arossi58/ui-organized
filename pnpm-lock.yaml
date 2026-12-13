@@ -318,6 +318,9 @@ importers:
       '@angular/platform-browser':
         specifier: ^21.2.20
         version: 21.2.22(@angular/common@21.2.22(@angular/core@21.2.22(@angular/compiler@21.2.22)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@21.2.22(@angular/compiler@21.2.22)(rxjs@7.8.2)(zone.js@0.15.1))
+      '@ng-icons/lucide':
+        specifier: ^34.0.0
+        version: 34.0.0
       '@ui-organized/angular':
         specifier: workspace:*
         version: link:../../packages/angular
@@ -787,6 +790,9 @@ importers:
 
   examples/vue-blocks-smoke:
     dependencies:
+      '@lucide/vue':
+        specifier: ^1.33.0
+        version: 1.43.0(vue@3.5.42(typescript@5.9.3))
       '@ui-organized/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens

@@ -29,7 +29,7 @@ const rootClass = computed(() =>
 );
 const rootProps = computed(() =>
   definedOnly({
-    value: props.modelValue?.map(String),
+    modelValue: props.modelValue?.map(String),
     defaultValue: props.defaultValue?.map(String),
     disabled: props.disabled,
   }),

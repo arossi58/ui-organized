@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@lucide/vue": "^1.33.0",
     "@ui-organized/tokens": "workspace:*",
     "@ui-organized/vue": "workspace:*",
     "@ui-organized/vue-blocks": "workspace:*",

@@ -104,10 +104,25 @@ export {
 export { resolveTierPrice, type BlockPriceShape } from "./pricing.js";
 
 export type {
+  BlockActionData,
+  BlockButtonIntent,
+  BlockComparisonFeatureData,
+  BlockComparisonGroupData,
+  BlockComparisonPlanData,
+  BlockFaqItemData,
   BlockFeatureItemData,
   BlockFooterColumnData,
+  BlockHeaderNavGroupData,
+  BlockHeaderNavItemData,
+  BlockHeaderNavLinkData,
   BlockLinkData,
+  BlockLogoCloudItemData,
   BlockMetricItemData,
+  BlockPriceData,
+  BlockPricingPeriodData,
+  BlockPricingTierData,
+  BlockTestimonialAuthorData,
+  BlockTestimonialItemData,
 } from "./data.js";
 
 // Wave 1: each block's shared types, then its recipe and pure logic.
