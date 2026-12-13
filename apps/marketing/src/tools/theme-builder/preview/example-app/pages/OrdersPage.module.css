@@ -105,3 +105,32 @@
     padding-bottom: var(--spacing-space-10);
   }
 }
+
+/* ── The block's slots ─────────────────────────────────────────────────── */
+
+/* Rows of a table that is still on its way. */
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+}
+
+/* The edit sheet's fields. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-05);
+}
+
+/* An error's words, then its way out on a line of its own. */
+.retry {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-03);
+}
+
+/* The block's own gutter would inset it a second time inside the root's padding. */
+.page {
+  --block-gutter: 0px;
+}

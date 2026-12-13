@@ -1,19 +1,23 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
+  Alert,
   Attachment,
   Button,
   DescriptionList,
-  Meter,
   NumberField,
   RadioCardGroup,
   SignaturePad,
   Tag,
   useToastManager,
 } from "@ui-organized/react";
+import { BillingOverview, SettingsSection } from "@ui-organized/react-blocks";
+import { DataTable, type TableColumn } from "@ui-organized/react-table";
 import { useBuilderStore } from "../../../../state/themeState";
 import { useAppIcon, type AppIcon } from "../../icons";
 import { COMPANY, ME, TEAM, usd, usdCents } from "../../data";
-import { SettingsPage, SettingsSection } from "./SettingsSection";
+import { SettingsPage } from "./SettingsPage";
+import { scrollIntoMain } from "../SiteChrome";
+import { useSettingsSave } from "./useSettingsSave";
 import shared from "./settings.module.css";
 import styles from "./BillingSettings.module.css";
 
@@ -74,6 +78,15 @@ const monthly = (plan: Plan, seats: number) =>
   plan.price + Math.max(0, seats - plan.included) * EXTRA_SEAT;
 
 const ADDRESS = "2045 SE Division St, Portland, OR 97202, United States";
+
+/** What the plan allows besides seats. The sales channels are all in use. */
+const ALLOWANCES = {
+  gardens: { used: 3_412, max: 4_000 },
+  readings: { used: 41.2, max: 60 },
+  channels: { used: 4, max: 4 },
+};
+
+const count = new Intl.NumberFormat("en-US");
 
 interface Invoice {
   id: string;
@@ -139,12 +152,61 @@ function invoiceFile(invoice: Invoice) {
   return { href: `data:application/pdf;base64,${btoa(body)}`, size: body.length, total };
 }
 
+/** A type, so it satisfies the table's row constraint. */
+type InvoiceRow = {
+  id: string;
+  period: string;
+  issued: string;
+  seats: number;
+  href: string;
+  size: number;
+  total: number;
+};
+
+const INVOICE_COLUMNS: TableColumn<InvoiceRow>[] = [
+  { accessorKey: "period", header: "Period", meta: { primary: true } },
+  { accessorKey: "issued", header: "Issued" },
+  {
+    accessorKey: "seats",
+    header: "Plan",
+    cell: ({ row }) => `Growth, ${row.original.seats} seats`,
+  },
+  {
+    accessorKey: "total",
+    header: "Amount",
+    meta: { align: "end" },
+    cell: ({ row }) => <span className={styles.amount}>{usdCents.format(row.original.total)}</span>,
+  },
+  {
+    id: "status",
+    header: "Status",
+    cell: () => (
+      <Tag variant="success" appearance="subtle" size="sm">
+        Paid
+      </Tag>
+    ),
+  },
+  {
+    id: "download",
+    header: "Download",
+    cell: ({ row }) => (
+      <Attachment
+        variant="chip"
+        name={`${row.original.id}.pdf`}
+        size={row.original.size}
+        href={row.original.href}
+      />
+    ),
+  },
+];
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export function BillingSettings() {
   const icon = useAppIcon();
   const toast = useToastManager();
   const go = useBuilderStore((s) => s.setActiveExample);
+  const planRef = useRef<HTMLDivElement>(null);
 
   const [currentPlan, setCurrentPlan] = useState<PlanId>("growth");
   const [choice, setChoice] = useState<PlanId>("growth");
@@ -153,15 +215,24 @@ export function BillingSettings() {
 
   const plan = planById(currentPlan);
   const chosen = planById(choice);
-  const planChanged = choice !== currentPlan;
-  const seatsChanged = seats !== savedSeats;
   const nextInvoice = monthly(plan, savedSeats);
+  const paidSeats = Math.max(0, savedSeats - plan.included);
 
   const [signed, setSigned] = useState(false);
   const [hasInk, setHasInk] = useState(false);
   const [signError, setSignError] = useState<string | undefined>();
 
-  const invoices = useMemo(() => INVOICES.map((inv) => ({ ...inv, file: invoiceFile(inv) })), []);
+  const invoices = useMemo<InvoiceRow[]>(
+    () =>
+      INVOICES.map((inv) => {
+        const file = invoiceFile(inv);
+        return { ...inv, href: file.href, size: file.size, total: file.total };
+      }),
+    [],
+  );
+
+  const seatsWord = (n: number) => `${n} ${n === 1 ? "seat" : "seats"}`;
+  const extra = Math.max(0, seats - plan.included);
 
   const planOptions = PLANS.map((p) => {
     const tooSmall = p.max < SEATS_USED;
@@ -176,123 +247,250 @@ export function BillingSettings() {
     };
   });
 
-  const switchPlan = () => {
-    const nextSeats = Math.min(Math.max(savedSeats, SEATS_USED), chosen.max);
-    setCurrentPlan(choice);
-    setSeats(nextSeats);
-    setSavedSeats(nextSeats);
-    toast.add({
-      title: `You're on ${chosen.name} now`,
-      description: `Your next invoice, on Dec 1, is ${usdCents.format(monthly(chosen, nextSeats))}.`,
-      type: "success",
-    });
-  };
+  const planSave = useSettingsSave({
+    dirty: choice !== currentPlan,
+    changeKey: choice,
+    commit: () => {
+      const nextSeats = Math.min(Math.max(savedSeats, SEATS_USED), chosen.max);
+      setCurrentPlan(choice);
+      setSeats(nextSeats);
+      setSavedSeats(nextSeats);
+    },
+  });
 
-  const seatsWord = (n: number) => `${n} ${n === 1 ? "seat" : "seats"}`;
-  const extra = Math.max(0, seats - plan.included);
+  const seatSave = useSettingsSave({
+    dirty: seats !== savedSeats,
+    changeKey: String(seats),
+    commit: () => setSavedSeats(seats),
+  });
+
+  const signSave = useSettingsSave({
+    dirty: hasInk && !signed,
+    changeKey: String(hasInk),
+    validate: () => {
+      if (hasInk) return true;
+      setSignError("Sign in the box to accept the order form.");
+      return false;
+    },
+    commit: () => setSigned(true),
+  });
 
   return (
     <SettingsPage title="Billing" description={`${COMPANY.name}'s plan, seats and invoices.`}>
-      <SettingsSection
-        title="Plan"
-        description="Every plan includes the online store, orders and customer records. Change plans at any time."
-        footerNote={
-          planChanged
-            ? `${chosen.name} with ${seatsWord(Math.max(savedSeats, SEATS_USED))} is ${usd.format(monthly(chosen, Math.max(savedSeats, SEATS_USED)))} a month, from today.`
-            : `Renews on Dec 1, 2026 at ${usd.format(nextInvoice)} a month.`
+      <BillingOverview
+        aria-label="Billing overview"
+        // On the page's own surface and to its edges: the settings column
+        // already has the page's padding.
+        tone="none"
+        className={shared.flush}
+        notice={
+          <Alert variant="warning" title="Your card expires next month">
+            The Visa ending 4242 runs out on Dec 31, 2026. Update it before the January invoice, or
+            the store pauses after three failed charges.
+          </Alert>
         }
-        footer={
-          planChanged ? (
-            <>
-              <Button intent="secondary" onClick={() => setChoice(currentPlan)}>
-                Cancel
-              </Button>
-              <Button onClick={switchPlan}>Switch to {chosen.name}</Button>
-            </>
-          ) : undefined
-        }
-      >
-        <RadioCardGroup
-          className={styles.plans}
-          label="Choose a plan"
-          columns={3}
-          size="sm"
-          options={planOptions}
-          value={choice}
-          onValueChange={(value) => setChoice(value as PlanId)}
-        />
-      </SettingsSection>
-
-      <SettingsSection
-        title="Seats"
-        description={`Everyone who signs in to ${COMPANY.name} uses a seat, and so does each invitation until it's accepted.`}
-        footerNote={
-          seatsChanged
-            ? `${seatsWord(seats)} brings your plan to ${usd.format(monthly(plan, seats))} a month.`
-            : `${plan.name} includes ${seatsWord(plan.included)}. Each extra seat is ${usd.format(EXTRA_SEAT)} a month.`
-        }
-        footer={
+        plan={{
+          name: plan.name,
+          badge: "Current plan",
+          badgeTone: "success",
+          price: usd.format(nextInvoice),
+          period: "a month",
+          description: `Renews on Dec 1, 2026. ${plan.pitch}`,
+          features: [
+            `${seatsWord(plan.included)} included, up to ${plan.max}`,
+            "The online store, orders and customer records",
+            plan.id === "starter"
+              ? "Email support"
+              : "Wholesale, marketplaces and the shared inbox",
+          ],
+        }}
+        planActions={
           <>
             <Button
               intent="secondary"
-              disabled={!seatsChanged}
-              onClick={() => setSeats(savedSeats)}
-            >
-              Cancel
-            </Button>
-            <Button
-              disabled={!seatsChanged}
+              size="sm"
               onClick={() => {
-                const added = seats - savedSeats;
-                setSavedSeats(seats);
-                toast.add({
-                  title: "Seats updated",
-                  description:
-                    added > 0
-                      ? `${seatsWord(added)} added. Invite people from the Workspace page.`
-                      : `${seatsWord(-added)} removed from Dec 1.`,
-                  type: "success",
-                });
+                scrollIntoMain(planRef.current);
+                planRef.current?.querySelector<HTMLElement>("input:checked")?.focus();
               }}
             >
-              Update seats
+              Change plan
+            </Button>
+            <Button intent="ghost" size="sm" onClick={() => go("settings-workspace")}>
+              Manage members
             </Button>
           </>
         }
+        usageTitle="Usage this month"
+        usage={[
+          {
+            id: "seats",
+            label: "Seats",
+            value: SEATS_USED,
+            max: savedSeats,
+            valueLabel: `${SEATS_USED} of ${savedSeats}`,
+            description: "Six members and one invitation waiting to be accepted.",
+          },
+          {
+            id: "gardens",
+            label: "Connected gardens",
+            value: ALLOWANCES.gardens.used,
+            max: ALLOWANCES.gardens.max,
+            valueLabel: `${count.format(ALLOWANCES.gardens.used)} of ${count.format(ALLOWANCES.gardens.max)}`,
+          },
+          {
+            id: "readings",
+            label: "Sensor readings",
+            value: ALLOWANCES.readings.used,
+            max: ALLOWANCES.readings.max,
+            valueLabel: `${ALLOWANCES.readings.used} million of ${ALLOWANCES.readings.max} million`,
+            description: "Resets on Dec 1.",
+          },
+          {
+            id: "channels",
+            label: "Sales channels",
+            value: ALLOWANCES.channels.used,
+            max: ALLOWANCES.channels.max,
+            valueLabel: `${ALLOWANCES.channels.used} of ${ALLOWANCES.channels.max}`,
+            description: "Every channel is in use. Scale has no limit.",
+          },
+        ]}
+        paymentTitle="Payment method"
+        paymentMethod={{
+          label: "Visa ending 4242",
+          detail: "Expires 12/2026",
+          icon: icon("billing"),
+          badge: "Expiring soon",
+          badgeTone: "caution",
+        }}
+        paymentActions={
+          <Button
+            intent="secondary"
+            size="sm"
+            onClick={() =>
+              toast.add({
+                title: "Check your email",
+                description: `We sent ${ME.email} a link to our payment provider's page, where you can change the card.`,
+              })
+            }
+          >
+            Update card
+          </Button>
+        }
+        upcoming={{
+          title: "Next invoice",
+          rows: [
+            {
+              label: `${plan.name} plan`,
+              detail: `${seatsWord(plan.included)} included`,
+              value: usdCents.format(plan.price),
+            },
+            ...(paidSeats > 0
+              ? [
+                  {
+                    label: `${paidSeats} extra ${paidSeats === 1 ? "seat" : "seats"}`,
+                    detail: `${usdCents.format(EXTRA_SEAT)} each`,
+                    value: usdCents.format(paidSeats * EXTRA_SEAT),
+                  },
+                ]
+              : []),
+          ],
+          total: { label: "Due Dec 1, 2026", value: usdCents.format(nextInvoice) },
+          note: "Charged to the card on file. Tax is added where it applies.",
+        }}
+        invoicesTitle="Invoices"
+        invoices={
+          <DataTable<InvoiceRow>
+            label="Invoices"
+            captionVisible={false}
+            columns={INVOICE_COLUMNS}
+            data={invoices}
+            getRowId={(row) => row.id}
+            sortable={false}
+            filterable={false}
+            searchable={false}
+            size="sm"
+          />
+        }
+      />
+
+      <div ref={planRef}>
+        <SettingsSection
+          variant="card"
+          layout="stacked"
+          title="Plan"
+          description="Every plan includes the online store, orders and customer records. Change plans at any time."
+          status={planSave.status}
+          saveLabel={`Switch to ${chosen.name}`}
+          onSettingsSave={planSave.save}
+          resetLabel="Cancel"
+          onSettingsReset={() => {
+            setChoice(currentPlan);
+            planSave.reset();
+          }}
+          statusMessages={{
+            dirty: `${chosen.name} with ${seatsWord(Math.max(savedSeats, SEATS_USED))} is ${usd.format(monthly(chosen, Math.max(savedSeats, SEATS_USED)))} a month, from today.`,
+            saved: `You're on ${plan.name} now. Your next invoice, on Dec 1, is ${usdCents.format(nextInvoice)}.`,
+            error: "We couldn't change your plan. You have not been charged: try again.",
+          }}
+        >
+          <RadioCardGroup
+            className={styles.plans}
+            label="Choose a plan"
+            columns={3}
+            size="sm"
+            options={planOptions}
+            value={choice}
+            onValueChange={(value) => setChoice(value as PlanId)}
+          />
+        </SettingsSection>
+      </div>
+
+      <SettingsSection
+        variant="card"
+        title="Seats"
+        description={`Everyone who signs in to ${COMPANY.name} uses a seat, and so does each invitation until it's accepted.`}
+        status={seatSave.status}
+        saveLabel="Update seats"
+        onSettingsSave={seatSave.save}
+        resetLabel="Cancel"
+        onSettingsReset={() => {
+          setSeats(savedSeats);
+          seatSave.reset();
+        }}
+        statusMessages={{
+          dirty: `${seatsWord(seats)} brings your plan to ${usd.format(monthly(plan, seats))} a month.`,
+          saved: `Saved. You have ${seatsWord(savedSeats)} from Dec 1.`,
+          error: "We couldn't update your seats. Try again.",
+        }}
+        footer={
+          <p>
+            {plan.name} includes {seatsWord(plan.included)}. Each extra seat is{" "}
+            {usd.format(EXTRA_SEAT)} a month.
+          </p>
+        }
       >
-        <div className={styles.seats}>
-          <div className={styles.seatField}>
-            <NumberField
-              label="Seats"
-              value={seats}
-              onValueChange={(value) => value != null && setSeats(value)}
-              min={SEATS_USED}
-              max={plan.max}
-              helperText={`Between ${SEATS_USED}, the seats in use, and ${plan.max} on ${plan.name}.`}
-            />
-          </div>
-          <div className={shared.tightStack}>
-            <Meter
-              label={`${SEATS_USED} of ${seatsWord(seats)} in use`}
-              value={SEATS_USED}
-              max={seats}
-              variant={SEATS_USED >= seats ? "warning" : "default"}
-            />
-            <p className={shared.muted}>
-              {extra > 0
-                ? `${seatsWord(plan.included)} included, ${extra} extra at ${usd.format(EXTRA_SEAT)} each.`
-                : `All ${seatsWord(seats)} are included in ${plan.name}.`}{" "}
-              <Button intent="link" size="sm" onClick={() => go("settings-workspace")}>
-                Manage members
-              </Button>
-            </p>
-          </div>
+        <div className={shared.narrow}>
+          <NumberField
+            label="Seats"
+            value={seats}
+            onValueChange={(value) => value != null && setSeats(value)}
+            min={SEATS_USED}
+            max={plan.max}
+            helperText={`Between ${SEATS_USED}, the seats in use, and ${plan.max} on ${plan.name}.`}
+          />
         </div>
+        <p className={shared.muted}>
+          {extra > 0
+            ? `${seatsWord(plan.included)} included, ${extra} extra at ${usd.format(EXTRA_SEAT)} each.`
+            : `All ${seatsWord(seats)} are included in ${plan.name}.`}
+        </p>
       </SettingsSection>
 
       <SettingsSection
+        variant="card"
         title="Billing details"
-        description="What appears on every invoice, and the card we charge."
+        description="What appears on every invoice."
       >
         <DescriptionList
           divided
@@ -301,42 +499,12 @@ export function BillingSettings() {
             { term: "Address", details: ADDRESS },
             { term: "Invoices go to", details: ME.email },
             { term: "Tax ID", details: "US EIN 93-4417702" },
-            { term: "Payment method", details: "Visa ending 4242, expires 08/2028" },
-            { term: "Next invoice", details: `${usdCents.format(nextInvoice)} on Dec 1, 2026` },
           ]}
         />
       </SettingsSection>
 
       <SettingsSection
-        title="Invoices"
-        description="Download any invoice as a PDF for your accountant."
-      >
-        <ul className={styles.invoices}>
-          {invoices.map((invoice) => (
-            <li key={invoice.id} className={styles.invoice}>
-              <div className={styles.invoiceText}>
-                <span className={shared.strong}>{invoice.period}</span>
-                <span className={shared.muted}>
-                  Issued {invoice.issued} · Growth, {seatsWord(invoice.seats)}
-                </span>
-              </div>
-              <span className={styles.amount}>{usdCents.format(invoice.file.total)}</span>
-              <Tag className={styles.status} variant="success" appearance="subtle" size="sm">
-                Paid
-              </Tag>
-              <Attachment
-                className={styles.download}
-                variant="chip"
-                name={`${invoice.id}.pdf`}
-                size={invoice.file.size}
-                href={invoice.file.href}
-              />
-            </li>
-          ))}
-        </ul>
-      </SettingsSection>
-
-      <SettingsSection
+        variant="card"
         title="Switch to yearly billing"
         description="Pay for ten months and get twelve. Sign the order form to move to yearly billing from your next invoice."
         actions={
@@ -346,27 +514,17 @@ export function BillingSettings() {
             </Tag>
           ) : undefined
         }
-        footerNote={`${plan.name}, ${seatsWord(savedSeats)}: ${usd.format(nextInvoice * 10)} a year, billed on Dec 1, 2026.`}
+        // Once it is signed there is nothing left to save, so the save footer goes.
+        status={signed ? "idle" : signSave.status === "idle" ? "dirty" : signSave.status}
+        saveLabel={signed ? undefined : "Sign the order form"}
+        onSettingsSave={signSave.save}
+        statusMessages={{ error: "We couldn't record your signature. Try again." }}
         footer={
-          signed ? undefined : (
-            <Button
-              icon={icon("check")}
-              onClick={() => {
-                if (!hasInk) {
-                  setSignError("Sign in the box to accept the order form.");
-                  return;
-                }
-                setSigned(true);
-                toast.add({
-                  title: "Order form signed",
-                  description: `A countersigned copy is on its way to ${ME.email}.`,
-                  type: "success",
-                });
-              }}
-            >
-              Sign the order form
-            </Button>
-          )
+          <p>
+            {signed ? `A countersigned copy is on its way to ${ME.email}. ` : null}
+            {plan.name}, {seatsWord(savedSeats)}: {usd.format(nextInvoice * 10)} a year, billed on
+            Dec 1, 2026.
+          </p>
         }
       >
         <SignaturePad

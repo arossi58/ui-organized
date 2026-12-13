@@ -47,6 +47,10 @@ const RENDERED_BY: Record<string, { pkg: string; name: string }> = {
   "react/Range": { pkg: "@ui-organized/react-blocks", name: "CategoryFilters" },
   // The stars on every product card are ProductGrid's read-only RatingGroup.
   "react/RatingGroup": { pkg: "@ui-organized/react-blocks", name: "ProductGrid" },
+  // The message under the Sign in page's code boxes (verify mode) is the
+  // FieldError AuthForm draws beside its PinInput. Security settings no
+  // longer draws one of its own: the Password section's errors are its fields'.
+  "react/FieldError": { pkg: "@ui-organized/react-blocks", name: "AuthForm" },
 };
 
 const PACKAGES = ["react", "react-charts", "react-blocks"] as const;

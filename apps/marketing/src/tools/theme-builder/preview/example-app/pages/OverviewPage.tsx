@@ -4,8 +4,8 @@ import {
   Avatar,
   AvatarGroup,
   Button,
-  Card,
   DateRangeInput,
+  EmptyState,
   Icon,
   Item,
   ItemGroup,
@@ -22,8 +22,6 @@ import {
   Meter,
   PageHeader,
   Progress,
-  SectionHeader,
-  SegmentedControl,
   Skeleton,
   Stat,
   Tag,
@@ -31,10 +29,11 @@ import {
   useToastManager,
   type DateRangeValue,
 } from "@ui-organized/react";
+import { DashboardPanel, type DashboardPanelStat } from "@ui-organized/react-blocks";
 import { AreaChart, BarChart, DonutChart, LineChart, Sparkline, type ChartValueFormat } from "@ui-organized/react-charts";
 import { useBuilderStore } from "../../../state/themeState";
 import { useAppIcon } from "../icons";
-import { ME, ORDERS, TEAM, customerById, shortDate, usd, usdCents, type OrderStatus } from "../data";
+import { ME, ORDERS, TEAM, customerById, shortDate, usd, usdCents, type Order, type OrderStatus } from "../data";
 import { personPhoto } from "../photos";
 import {
   CHANNELS,
@@ -56,8 +55,10 @@ import styles from "./OverviewPage.module.css";
 
 /**
  * Mossway's dashboard, and the app's front door: how the business is doing over
- * a period, with the goals, capacity and people behind it. The period control
- * really changes every figure on the page, through a short reload.
+ * a period, with the goals, capacity and people behind it. Every card is a
+ * DashboardPanel around the page's own chart or list. The period control on
+ * the sessions panel really changes every figure on the page, through a short
+ * reload that the panels show as their loading state.
  */
 
 // ─── Period ───────────────────────────────────────────────────────────────────
@@ -67,6 +68,10 @@ const PRESETS = [
   { value: "30d", label: "30d", days: 30 },
   { value: "90d", label: "90d", days: 90 },
 ] as const;
+
+/** The presets as a panel's range control takes them. */
+const PERIODS = PRESETS.map(({ value, label }) => ({ value, label }));
+const CUSTOM_PERIOD = { value: "custom", label: "Custom" };
 
 const lastDays = (days: number): DateRangeValue => ({ start: addDays(TODAY, -(days - 1)), end: TODAY });
 
@@ -94,6 +99,7 @@ const RELOAD_MS = 600;
 const USD_WHOLE = { style: "currency", currency: "USD", maximumFractionDigits: 0 } as const;
 const USD_COMPACT = { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 } as const;
 const PERCENT = { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 } as const;
+const PERCENT_WHOLE = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 0 });
 const DAY_AXIS = { month: "short", day: "numeric" } as const;
 const compactUsd = new Intl.NumberFormat("en-US", USD_COMPACT);
 const count = new Intl.NumberFormat("en-US");
@@ -112,6 +118,22 @@ function pointChange(now: number, before: number): { delta: string; trend: Trend
   if (Math.abs(pts) < 0.005) return { delta: "0.00 pts", trend: "flat" };
   return { delta: `${pts > 0 ? "+" : "-"}${Math.abs(pts).toFixed(2)} pts`, trend: pts > 0 ? "up" : "down" };
 }
+
+/** A change as a panel's stat takes it. `upIsBad` is for a cost. */
+function moved(
+  { delta, trend }: { delta: string; trend: Trend },
+  upIsBad = false,
+): Pick<DashboardPanelStat, "change" | "trend" | "sentiment"> {
+  const good = upIsBad ? "down" : "up";
+  return {
+    change: delta,
+    trend,
+    sentiment: trend === "flat" ? "neutral" : trend === good ? "positive" : "negative",
+  };
+}
+
+const ratio = (part: number, whole: number) => (whole ? part / whole : 0);
+const rate = (part: number, whole: number) => `${(ratio(part, whole) * 100).toFixed(2)}%`;
 
 function rangeLabel(r: DateRangeValue): string {
   return r.start === r.end ? shortDay(r.start) : `${shortDay(r.start)} – ${shortDay(r.end)}`;
@@ -262,8 +284,12 @@ const GOALS = [
 
 function GoalsCard() {
   return (
-    <Card padding="lg" className={styles.goals}>
-      <SectionHeader title="Q4 goals" description="October to December, 31 days left" size="sm" />
+    <DashboardPanel
+      className={styles.goals}
+      headingLevel={2}
+      title="Q4 goals"
+      description="October to December, 31 days left"
+    >
       <div className={styles.goalList}>
         {GOALS.map((goal) => (
           <div key={goal.id} className={styles.goal}>
@@ -272,7 +298,7 @@ function GoalsCard() {
           </div>
         ))}
       </div>
-    </Card>
+    </DashboardPanel>
   );
 }
 
@@ -283,60 +309,150 @@ const PAYMENT_TAG: Record<OrderStatus, "success" | "caution" | "neutral" | "erro
   Failed: "error",
 };
 
-function RecentOrdersCard() {
-  const go = useBuilderStore((s) => s.setActiveExample);
+function OrderItem({ order }: { order: Order }) {
+  const customer = customerById(order.customerId);
   return (
-    <Card padding="lg" className={styles.recent}>
-      <SectionHeader
-        title="Recent orders"
-        description="The latest five, from every channel"
-        size="sm"
-        actions={
-          <Button intent="link" size="sm" onClick={() => go("orders")}>
-            View all
-          </Button>
-        }
-      />
-      <ItemGroup>
-        {ORDERS.slice(0, 5).map((order) => {
-          const customer = customerById(order.customerId);
-          return (
-            <Item
-              key={order.id}
-              size="sm"
-              media={<Avatar name={customer.name} src={personPhoto(customer.name)} size="sm" />}
-              title={customer.name}
-              description={`${order.id} · ${shortDate(order.date)}`}
-              actions={
-                <span className={styles.orderEnd}>
-                  <span className={styles.orderTotal}>{usd.format(order.total)}</span>
-                  <Tag variant={PAYMENT_TAG[order.payment]} appearance="subtle" size="sm">
-                    {order.payment}
-                  </Tag>
-                </span>
-              }
-            />
-          );
-        })}
-      </ItemGroup>
-    </Card>
+    <Item
+      size="sm"
+      media={<Avatar name={customer.name} src={personPhoto(customer.name)} size="sm" />}
+      title={customer.name}
+      description={`${order.id} · ${shortDate(order.date)}`}
+      actions={
+        <span className={styles.orderEnd}>
+          <span className={styles.orderTotal}>{usd.format(order.total)}</span>
+          <Tag variant={PAYMENT_TAG[order.payment]} appearance="subtle" size="sm">
+            {order.payment}
+          </Tag>
+        </span>
+      }
+    />
   );
 }
 
-function CloudCard() {
+function RecentOrdersCard() {
   const go = useBuilderStore((s) => s.setActiveExample);
   return (
-    <Card padding="lg">
-      <SectionHeader
-        title="Device cloud"
-        description="This month's usage, resets Dec 1"
-        size="sm"
-        actions={
-          <Button intent="link" size="sm" onClick={() => go("settings-billing")}>
-            Billing
-          </Button>
-        }
-      />
+    <DashboardPanel
+      className={styles.recent}
+      headingLevel={2}
+      title="Recent orders"
+      description="The latest five, from every channel"
+      footer={
+        <Button intent="link" size="sm" onClick={() => go("orders")}>
+          View all orders
+        </Button>
+      }
+    >
+      <ItemGroup>
+        {ORDERS.slice(0, 5).map((order) => (
+          <OrderItem key={order.id} order={order} />
+        ))}
+      </ItemGroup>
+    </DashboardPanel>
+  );
+}
+
+const RETURN_RANGES = [
+  { value: "1", label: "Today" },
+  { value: "7", label: "7 days" },
+  { value: "30", label: "30 days" },
+];
+
+/**
+ * Returns over a period of its own, which the panel's control picks and this
+ * card holds. Nothing came back today, so it opens on its empty state; seven
+ * days shows one return and thirty shows two.
+ */
+function ReturnsCard() {
+  const icon = useAppIcon();
+  const [days, setDays] = useState("1");
+  const since = addDays(TODAY, -(Number(days) - 1));
+  const returned = ORDERS.filter((o) => o.fulfilment === "Returned" && o.date >= since);
+  const refunded = returned.reduce((sum, o) => sum + o.total, 0);
+
+  return (
+    <DashboardPanel
+      className={styles.returns}
+      headingLevel={2}
+      title="Returns"
+      description="Parcels that came back to the warehouse"
+      range={{ label: "Returns period", options: RETURN_RANGES }}
+      rangeValue={days}
+      onRangeChange={setDays}
+      stats={
+        returned.length
+          ? [
+              { label: "Returned", value: String(returned.length) },
+              { label: "Refunded", value: usd.format(refunded) },
+            ]
+          : undefined
+      }
+      state={returned.length ? "ready" : "empty"}
+      empty={
+        <EmptyState
+          size="sm"
+          headingLevel={3}
+          icon={icon("undo")}
+          title={days === "1" ? "No returns today" : `No returns in ${days} days`}
+          description="A parcel shows up here when the warehouse scans it back in."
+        />
+      }
+    >
+      <ItemGroup>
+        {returned.map((order) => (
+          <OrderItem key={order.id} order={order} />
+        ))}
+      </ItemGroup>
+    </DashboardPanel>
+  );
+}
+
+/**
+ * The device cloud's usage, which this card "fetches" by itself. The first
+ * request fails, and only the first, so the panel's error state and its retry
+ * can be seen: Try again loads for a moment and then shows the meters.
+ */
+function CloudCard() {
+  const go = useBuilderStore((s) => s.setActiveExample);
+  const [state, setState] = useState<"error" | "loading" | "ready">("error");
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const panelRef = useRef<HTMLElement>(null);
+
+  const retry = () => {
+    // The button goes with the error it sits in: keep focus on the panel.
+    panelRef.current?.focus();
+    setState("loading");
+    timer.current = window.setTimeout(() => setState("ready"), RELOAD_MS);
+  };
+
+  return (
+    <DashboardPanel
+      ref={panelRef}
+      tabIndex={-1}
+      className={styles.cloud}
+      headingLevel={2}
+      title="Device cloud"
+      description="This month's usage, resets Dec 1"
+      actions={
+        <Button intent="link" size="sm" onClick={() => go("settings-billing")}>
+          Billing
+        </Button>
+      }
+      state={state}
+      skeletonHeight={112}
+      error={
+        <Alert variant="error" title="We couldn't reach the device cloud">
+          <span className={styles.retry}>
+            The usage figures did not load. Your gardens are still connected.
+            <Button intent="secondary" size="sm" onClick={retry}>
+              Try again
+            </Button>
+          </span>
+        </Alert>
+      }
+    >
       <div className={styles.goalList}>
         <div className={styles.goal}>
           <Meter label="Connected gardens" value={3_412} max={4_000} variant="warning" />
@@ -347,7 +463,7 @@ function CloudCard() {
           <p className={styles.note}>41.2 million of 60 million</p>
         </div>
       </div>
-    </Card>
+    </DashboardPanel>
   );
 }
 
@@ -357,22 +473,23 @@ function TeamCard() {
   const online = here.filter((m) => m.status === "online").map((m) => firstName(m.name));
   const elsewhere = here.filter((m) => m.status !== "online").map((m) => `${firstName(m.name)} is ${m.status}`);
   return (
-    <Card padding="lg">
-      <SectionHeader
-        title="Team online"
-        description={`${here.length} of ${TEAM.length} signed in`}
-        size="sm"
-        actions={
-          <Button intent="link" size="sm" onClick={() => go("settings-workspace")}>
-            Invite
-          </Button>
-        }
-      />
-      <AvatarGroup items={here.map((m) => ({ name: m.name, src: personPhoto(m.name) }))} max={5} size="md" label="Teammates signed in" />
-      <p className={styles.note}>
-        {listNames(online)} are online. {elsewhere.join(", ")}.
-      </p>
-    </Card>
+    <DashboardPanel
+      headingLevel={2}
+      title="Team online"
+      description={`${here.length} of ${TEAM.length} signed in`}
+      actions={
+        <Button intent="link" size="sm" onClick={() => go("settings-workspace")}>
+          Invite
+        </Button>
+      }
+    >
+      <div className={styles.goal}>
+        <AvatarGroup items={here.map((m) => ({ name: m.name, src: personPhoto(m.name) }))} max={5} size="md" label="Teammates signed in" />
+        <p className={styles.note}>
+          {listNames(online)} are online. {elsewhere.join(", ")}.
+        </p>
+      </div>
+    </DashboardPanel>
   );
 }
 
@@ -443,6 +560,12 @@ export function OverviewPage() {
   ];
 
   const channels = CHANNELS.map((channel) => ({ channel, revenue: now.byChannel[channel] }));
+  const topChannel = channels.reduce((top, c) => (c.revenue > top.revenue ? c : top));
+  const preset = presetOf(range);
+  const custom = preset === "";
+  const panelState = loading ? "loading" : "ready";
+  const lastMonth = MONTHS[MONTHS.length - 1]!;
+  const monthBefore = MONTHS[MONTHS.length - 2]!;
 
   return (
     <div className={styles.root}>
@@ -451,16 +574,6 @@ export function OverviewPage() {
         description="How Mossway is selling across the store, retail partners, marketplaces and wholesale."
         actions={
           <div className={styles.actions}>
-            <SegmentedControl
-              aria-label="Reporting period"
-              size="sm"
-              items={PRESETS.map(({ value, label }) => ({ value, label }))}
-              value={presetOf(range)}
-              onValueChange={(value) => {
-                const preset = PRESETS.find((p) => p.value === value);
-                if (preset) apply(lastDays(preset.days));
-              }}
-            />
             <DateRangeInput
               className={styles.range}
               size="sm"
@@ -519,26 +632,62 @@ export function OverviewPage() {
       </section>
 
       <div className={styles.grid}>
-        <Card padding="lg" className={styles.sessions}>
+        <DashboardPanel
+          className={styles.sessions}
+          headingLevel={2}
+          title="Store sessions"
+          description={`Visits to mossway.co, ${period}. ${grain}.`}
+          // The page's period, which the date inputs in the header set too. A
+          // range typed there matches none of the presets, so it gets a choice
+          // of its own for as long as it lasts.
+          range={{ label: "Reporting period", options: custom ? [...PERIODS, CUSTOM_PERIOD] : PERIODS }}
+          rangeValue={custom ? CUSTOM_PERIOD.value : preset}
+          onRangeChange={(value) => {
+            const next = PRESETS.find((p) => p.value === value);
+            if (next) apply(lastDays(next.days));
+          }}
+          stats={[
+            { label: "Sessions", value: count.format(now.sessions), ...moved(change(now.sessions, before.sessions)) },
+            { label: "A day", value: count.format(Math.round(now.sessions / length)) },
+            {
+              label: "On a phone",
+              value: PERCENT_WHOLE.format(now.sessions ? now.mobileSessions / now.sessions : 0),
+            },
+          ]}
+          state={panelState}
+          skeletonHeight={240}
+        >
           <AreaChart
             label="Store sessions"
-            description={`Visits to mossway.co, ${period}. ${grain}.`}
+            captionVisible={false}
             data={points}
             index="date"
             indexLabel={weekly ? "Week of" : "Day"}
             indexFormat={DAY_AXIS}
             series={[{ key: "sessions", label: "Sessions" }]}
             valueFormat={{ maximumFractionDigits: 0 }}
-            loading={loading}
             locale="en-US"
             height={240}
           />
-        </Card>
+        </DashboardPanel>
 
-        <Card padding="lg" className={styles.channels}>
+        <DashboardPanel
+          className={styles.channels}
+          headingLevel={2}
+          title="Sales by channel"
+          description={`Revenue, ${period}`}
+          stats={[
+            {
+              label: topChannel.channel,
+              value: PERCENT_WHOLE.format(now.revenue ? topChannel.revenue / now.revenue : 0),
+            },
+          ]}
+          state={panelState}
+          skeletonHeight={200}
+        >
           <DonutChart
             label="Sales by channel"
-            description={`Revenue, ${period}`}
+            captionVisible={false}
             data={channels}
             index="channel"
             value="revenue"
@@ -547,16 +696,26 @@ export function OverviewPage() {
             centerValue={compactUsd.format(now.revenue)}
             centerLabel="Revenue"
             valueFormat={USD_WHOLE}
-            loading={loading}
             locale="en-US"
             height={200}
           />
-        </Card>
+        </DashboardPanel>
 
-        <Card padding="lg" className={styles.conversion}>
+        <DashboardPanel
+          className={styles.conversion}
+          headingLevel={2}
+          title="Conversion rate"
+          description={`Online store orders per session, by device. ${grain}.`}
+          stats={[
+            { label: "Desktop", value: rate(now.desktopOrders, now.desktopSessions), ...moved(pointChange(ratio(now.desktopOrders, now.desktopSessions), ratio(before.desktopOrders, before.desktopSessions))) },
+            { label: "Mobile", value: rate(now.mobileOrders, now.mobileSessions), ...moved(pointChange(ratio(now.mobileOrders, now.mobileSessions), ratio(before.mobileOrders, before.mobileSessions))) },
+          ]}
+          state={panelState}
+          skeletonHeight={200}
+        >
           <LineChart
             label="Conversion rate"
-            description={`Online store orders per session, by device. ${grain}.`}
+            captionVisible={false}
             data={points}
             index="date"
             indexLabel={weekly ? "Week of" : "Day"}
@@ -566,16 +725,25 @@ export function OverviewPage() {
               { key: "mobile", label: "Mobile" },
             ]}
             valueFormat={PERCENT}
-            loading={loading}
             locale="en-US"
             height={200}
           />
-        </Card>
+        </DashboardPanel>
 
-        <Card padding="lg" className={styles.revenue}>
+        <DashboardPanel
+          className={styles.revenue}
+          headingLevel={2}
+          title="Revenue and costs"
+          description="By month since June. Costs are goods, fulfilment and ads."
+          stats={[
+            { label: `${lastMonth.month} revenue`, value: compactUsd.format(lastMonth.revenue), ...moved(change(lastMonth.revenue, monthBefore.revenue)) },
+            // Costs going up is the bad direction, so the same arrow reads as bad news.
+            { label: `${lastMonth.month} costs`, value: compactUsd.format(lastMonth.costs), ...moved(change(lastMonth.costs, monthBefore.costs), true) },
+          ]}
+        >
           <BarChart
             label="Revenue and costs"
-            description="By month since June. Costs are goods, fulfilment and ads."
+            captionVisible={false}
             data={MONTHS}
             index="month"
             indexLabel="Month"
@@ -587,10 +755,11 @@ export function OverviewPage() {
             locale="en-US"
             height={200}
           />
-        </Card>
+        </DashboardPanel>
 
         <GoalsCard />
         <RecentOrdersCard />
+        <ReturnsCard />
         <div className={styles.side}>
           <CloudCard />
           <TeamCard />
