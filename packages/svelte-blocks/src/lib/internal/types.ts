@@ -3,6 +3,7 @@ import type { HTMLAttributes } from "svelte/elements";
 import type { ButtonProps, TimerProps } from "@ui-organized/svelte";
 import type {
   BlockAlign,
+  BlockAuthFieldData,
   BlockContactFieldData,
   BlockCountdownData,
   BlockEntryLayout,
@@ -102,7 +103,7 @@ export interface BlockEntryProps {
 
 /** BlockField's props: one field of a form built from data, and what the form says about it. */
 export interface BlockFieldProps {
-  field: BlockContactFieldData;
+  field: BlockContactFieldData | BlockAuthFieldData;
   /** The field's value now. */
   value: string;
   /** What is wrong with it, shown under the control. */
@@ -111,6 +112,8 @@ export interface BlockFieldProps {
   disabled?: boolean;
   /** Runs with the new value whenever the reader changes it. */
   onValueChange: (value: string) => void;
+  /** A `code` field only: runs with the value once every box is filled. */
+  onValueComplete?: (value: string) => void;
 }
 
 /** ProductPrice's props: a price, the size of its type, and its hidden words. */
