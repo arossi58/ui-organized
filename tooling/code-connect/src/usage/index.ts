@@ -160,6 +160,7 @@ import { floatingPanelUsage } from "./guides/floating-panel.js";
 import { splitterUsage } from "./guides/splitter.js";
 import { tourUsage } from "./guides/tour.js";
 import { galleryUsage } from "./guides/gallery.js";
+import { wizardUsage } from "./guides/wizard.js";
 
 /**
  * Keyed on `WrittenUsageSlug`, not `ComponentSlug` — every component that has a
@@ -308,6 +309,7 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   splitter: splitterUsage,
   tour: tourUsage,
   gallery: galleryUsage,
+  wizard: wizardUsage,
 };
 
 export function getUsageGuide(slug: string | undefined): UsageGuide | undefined {

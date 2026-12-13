@@ -49,8 +49,15 @@
 
 /* ─── indicator ────────────────────────────────────────────────────────── */
 
+/* More steps than a phone can hold scroll sideways rather than push the page
+   wide. The padding, taken back by the margin, keeps a step's focus ring from
+   being clipped. */
 .block-wizard__steps {
   min-inline-size: 0;
+  margin: calc(var(--spacing-space-01) * -1);
+  padding: var(--spacing-space-01);
+  overflow-x: auto;
+  scrollbar-width: thin;
 }
 
 /* Each step takes the room its title needs and the rules share what is left,
