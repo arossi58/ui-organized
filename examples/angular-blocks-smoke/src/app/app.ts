@@ -7,7 +7,13 @@ import {
   UioCallToAction,
   UioCallToActionActions,
   UioCareers,
+  UioCart,
+  UioCartEmpty,
+  UioCartTrigger,
+  UioCategoryFilters,
   UioChangelog,
+  UioCheckout,
+  UioCheckoutSectionContent,
   UioCollectionHeader,
   UioComparisonTable,
   UioContact,
@@ -43,6 +49,9 @@ import {
   UioPageLoader,
   UioPortfolio,
   UioPricing,
+  UioProductCard,
+  UioProductGrid,
+  UioProductHeader,
   UioProse,
   UioReviews,
   UioSection,
@@ -59,7 +68,12 @@ import {
   type BlockCategoryData,
   type BlockLink,
   type BlogPost,
+  type BlockOrderSummaryData,
   type CareersJob,
+  type CartLine,
+  type CartLineQuantityChange,
+  type CategoryFiltersGroup,
+  type CheckoutSection,
   type ChangelogRelease,
   type ComparisonGroup,
   type ComparisonPlan,
@@ -88,6 +102,10 @@ import {
   type PortfolioItem,
   type PricingPeriod,
   type PricingTier,
+  type Product,
+  type ProductGridSort,
+  type ProductHeaderImage,
+  type ProductHeaderOption,
   type Review,
   type ReviewSummary,
   type StatusPageAction,
@@ -106,7 +124,9 @@ import {
  * Contact form with a ContactDialog's trigger, a StatusPage, a CallToAction,
  * Prose, then the content pages' blocks (a CollectionHeader, BlogPosts, a
  * DetailHeader, a Portfolio, Careers, Events, a Changelog, a LinkPage and a
- * PageLoader), a Footer and a CookieConsent banner. The smoke gate renders the
+ * PageLoader), the shop's (a ProductHeader, CategoryFilters around a
+ * ProductGrid, a ProductCard on its own, a Cart on the page and one in a
+ * drawer, and a Checkout), a Footer and a CookieConsent banner. The smoke gate renders the
  * production build and checks the classes,
  * `data-tone` and the styles.
  *
@@ -119,6 +139,15 @@ import {
   standalone: true,
   imports: [
     UioButton,
+    UioCart,
+    UioCartEmpty,
+    UioCartTrigger,
+    UioCategoryFilters,
+    UioCheckout,
+    UioCheckoutSectionContent,
+    UioProductCard,
+    UioProductGrid,
+    UioProductHeader,
     UioBanner,
     UioFeatureTabs,
     UioFeatureTabsItemMedia,
@@ -348,6 +377,86 @@ import {
       <span uioLinkPageFooter>Made with the blocks.</span>
     </div>
     <div uioPageLoader label="Loading the feed" [showLabel]="true"></div>
+    <section
+      uioProductHeader
+      title="Clay planter"
+      eyebrow="Planters"
+      description="Hand thrown, with a drainage hole."
+      [headingLevel]="2"
+      [images]="productImages"
+      [price]="{ amount: '$24', compareAt: '$32' }"
+      [rating]="{ value: 4.5, count: 128 }"
+      ratingHref="#reviews"
+      [badges]="[{ label: 'New', variant: 'brand' }]"
+      stock="In stock"
+      [options]="productOptions"
+      quantityLabel="Quantity"
+      addLabel="Add to cart"
+    ></section>
+    <div
+      uioCategoryFilters
+      title="Filters"
+      triggerLabel="Filters"
+      applyLabel="Show results"
+      clearLabel="Clear all"
+      [headingLevel]="3"
+      [groups]="filterGroups"
+      [defaultValue]="{ material: ['clay'] }"
+      resultsLabel="2 products"
+    ></div>
+    <section
+      uioProductGrid
+      title="Planters"
+      [products]="products"
+      addLabel="Add to cart"
+      unavailableLabel="Sold out"
+      countLabel="2 products"
+      [sort]="productSort"
+      defaultSortValue="new"
+    ></section>
+    <article uioProductCard [product]="products[0]!" layout="row" addLabel="Add to cart"></article>
+    <section
+      uioCart
+      variant="page"
+      title="Your cart"
+      [lines]="cartLines"
+      [summary]="orderSummary"
+      checkoutLabel="Checkout"
+      checkoutHref="/checkout"
+      continueLabel="Keep shopping"
+      continueHref="/shop"
+      (lineQuantityChange)="setQuantity($event)"
+      (lineRemove)="removeLine($event)"
+    >
+      <p uioCartEmpty>Your cart is empty.</p>
+    </section>
+    <button uioButton intent="secondary" [uioCartTrigger]="drawerCart">Open the cart</button>
+    <div
+      uioCart
+      #drawerCart="uioCart"
+      title="Your cart"
+      [lines]="cartLines"
+      [summary]="orderSummary"
+      checkoutLabel="Checkout"
+      (lineQuantityChange)="setQuantity($event)"
+      (lineRemove)="removeLine($event)"
+    >
+      <p uioCartEmpty>Your cart is empty.</p>
+    </div>
+    <section
+      uioCheckout
+      title="Checkout"
+      [headingLevel]="2"
+      [sections]="checkoutSections"
+      [lines]="cartLines"
+      [summary]="orderSummary"
+      summaryTitle="Order summary"
+      submitLabel="Pay $60"
+    >
+      <ng-template uioCheckoutSectionContent>
+        <p>Your payment provider's fields go here.</p>
+      </ng-template>
+    </section>
     <footer
       uioFooter
       legal="© 2026 UI Organized"
@@ -741,6 +850,146 @@ export class App {
   protected readonly socials: LinkPageSocial[] = [
     { label: "Email", href: "mailto:hello@example.com" },
   ];
+
+  protected readonly productImages: ProductHeaderImage[] = [
+    { src: "/planter-front.png", alt: "The planter from the front", width: 800, height: 800 },
+    { src: "/planter-side.png", alt: "The planter from the side", width: 800, height: 800 },
+  ];
+
+  protected readonly productOptions: ProductHeaderOption[] = [
+    {
+      name: "size",
+      label: "Size",
+      values: [
+        { value: "s", label: "Small" },
+        { value: "l", label: "Large" },
+      ],
+    },
+    {
+      name: "glaze",
+      label: "Glaze",
+      type: "swatch",
+      values: [
+        { value: "clay", label: "Clay", color: "#b4532a" },
+        { value: "sage", label: "Sage", color: "#8a9a5b" },
+      ],
+    },
+    {
+      name: "saucer",
+      label: "Saucer",
+      type: "select",
+      values: [
+        { value: "with", label: "With a saucer" },
+        { value: "without", label: "Without" },
+      ],
+    },
+  ];
+
+  protected readonly filterGroups: CategoryFiltersGroup[] = [
+    {
+      type: "checkbox",
+      id: "material",
+      label: "Material",
+      options: [
+        { value: "clay", label: "Clay", count: 12 },
+        { value: "steel", label: "Steel", count: 4 },
+      ],
+    },
+    {
+      type: "radio",
+      id: "size",
+      label: "Size",
+      options: [
+        { value: "s", label: "Small" },
+        { value: "l", label: "Large" },
+      ],
+    },
+    { type: "range", id: "price", label: "Price", min: 0, max: 100, step: 5 },
+  ];
+
+  protected readonly products: Product[] = [
+    {
+      id: "planter",
+      title: "Clay planter",
+      href: "/products/planter",
+      description: "Hand thrown.",
+      image: { src: "/planter-front.png", alt: "", width: 800, height: 800 },
+      price: { amount: "$24", compareAt: "$32" },
+      rating: { value: 4.5, count: 128 },
+      badges: [{ label: "New", variant: "brand" }],
+      stock: "In stock",
+    },
+    { id: "can", title: "Watering can", price: { amount: "$30" }, unavailable: true },
+  ];
+
+  protected readonly productSort: ProductGridSort = {
+    label: "Sort by",
+    options: [
+      { value: "new", label: "Newest" },
+      { value: "price", label: "Price" },
+    ],
+  };
+
+  protected cartLines: CartLine[] = [
+    {
+      id: "planter",
+      title: "Clay planter",
+      href: "/products/planter",
+      description: "Large, clay",
+      price: { amount: "$24", compareAt: "$32" },
+      quantity: 2,
+      total: "$48",
+    },
+    { id: "trowel", title: "Trowel", price: { amount: "$12" }, quantity: 1 },
+  ];
+
+  protected readonly orderSummary: BlockOrderSummaryData = {
+    rows: [
+      { label: "Subtotal", value: "$60" },
+      { label: "Shipping", value: "Free", detail: "Standard" },
+    ],
+    total: { label: "Total", value: "$60" },
+  };
+
+  protected readonly checkoutSections: CheckoutSection[] = [
+    {
+      id: "contact",
+      title: "Contact",
+      fields: [
+        { name: "email", label: "Email", type: "email", required: true },
+        { name: "name", label: "Name", width: "half" },
+        {
+          name: "country",
+          label: "Country",
+          type: "select",
+          width: "half",
+          options: [
+            { value: "ca", label: "Canada" },
+            { value: "pt", label: "Portugal" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "delivery",
+      title: "Delivery",
+      name: "delivery",
+      required: true,
+      choices: [
+        { value: "standard", label: "Standard", price: "Free", description: "5 working days" },
+        { value: "express", label: "Express", price: "$12" },
+      ],
+    },
+    { id: "payment", title: "Payment", content: true },
+  ];
+
+  protected setQuantity({ id, quantity }: CartLineQuantityChange): void {
+    this.cartLines = this.cartLines.map((line) => (line.id === id ? { ...line, quantity } : line));
+  }
+
+  protected removeLine(id: string): void {
+    this.cartLines = this.cartLines.filter((line) => line.id !== id);
+  }
 
   protected readonly consentCategories: ConsentCategory[] = [
     { id: "necessary", label: "Necessary", required: true },
