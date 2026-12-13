@@ -79,20 +79,45 @@ storyTest(
 
 storyTest(
   "components-blocks-banner--default",
-  "wraps rather than overflowing a narrow window",
+  "wraps rather than overflowing a narrow window, the link under the text",
   async (page) => {
     await resize(page, 360);
     const fits = await page.locator('[data-testid="banner-bar"]').evaluate((root) => {
       const strip = root.getBoundingClientRect();
+      const box = (selector: string) => root.querySelector(selector)!.getBoundingClientRect();
+      const gutter = Math.round(box(".block-banner__content").left - strip.left);
       return {
         pageOverflow: document.documentElement.scrollWidth > window.innerWidth,
         inside: [...root.querySelectorAll(".block-banner__content > *")].every((el) => {
           const r = el.getBoundingClientRect();
           return r.left >= strip.left - 1 && r.right <= strip.right + 1;
         }),
+        // Narrower than 30rem, the bar starts at the edge rather than centring.
+        gutter,
+        linkUnder: box(".block-banner__action").top >= box(".block-banner__text").bottom,
       };
     });
-    expect(fits).toEqual({ pageOverflow: false, inside: true });
+    expect(fits).toEqual({ pageOverflow: false, inside: true, gutter: 20, linkUnder: true });
+  },
+);
+
+storyTest(
+  "components-blocks-banner--floating",
+  "keeps the icon beside the text however narrow, on its first line",
+  async (page) => {
+    await resize(page, 360);
+    const layout = await page.locator('[data-testid="banner-floating"]').evaluate((root) => {
+      const box = (selector: string) => root.querySelector(selector)!.getBoundingClientRect();
+      const icon = box(".block-banner__icon");
+      const text = box(".block-banner__message");
+      return {
+        // On the sentence's first line, at its start.
+        beside: Math.abs(icon.left - text.left) <= 1 && icon.top - text.top < 21,
+        lines: Math.round(text.height / 21),
+      };
+    });
+    expect(layout.beside).toBe(true);
+    expect(layout.lines).toBeGreaterThan(1);
   },
 );
 

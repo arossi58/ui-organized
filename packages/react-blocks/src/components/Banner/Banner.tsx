@@ -111,7 +111,13 @@ export const Banner = forwardRef<HTMLElement, BannerProps>(function Banner(
       <p className="block-banner__message text-default-body-medium">{message}</p>
     </>
   ) : (
+    // The icon sits in the sentence's first line, so the two never part.
     <p className="block-banner__message text-default-body-medium">
+      {icon != null && (
+        <span className="block-banner__icon">
+          <Icon name={icon} size={20} />
+        </span>
+      )}
       {title != null && (
         <>
           <strong className="block-banner__title">{title}</strong>{" "}
@@ -138,9 +144,9 @@ export const Banner = forwardRef<HTMLElement, BannerProps>(function Banner(
     },
     <div className="block-banner__panel">
       <div className="block-banner__content">
-        {icon != null && (
+        {card && icon != null && (
           <span className="block-banner__icon">
-            {card ? <FeaturedIcon icon={icon} size="md" /> : <Icon name={icon} size={20} />}
+            <FeaturedIcon icon={icon} size="md" />
           </span>
         )}
         <div className="block-banner__text">{text}</div>

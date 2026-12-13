@@ -76,12 +76,14 @@ describe("Banner", () => {
     );
     const content = el.querySelector(".block-banner__content")!;
     expect([...content.children].map((c) => c.className)).toEqual([
-      "block-banner__icon",
       "block-banner__text",
       "block-banner__action",
     ]);
+    // In a strip, the icon opens the sentence, so it never parts from its first line.
+    const message = content.querySelector(".block-banner__text > p.block-banner__message")!;
+    expect(message.firstElementChild!.className).toBe("block-banner__icon");
     expect(
-      content.querySelector(".block-banner__icon > .icon > svg[data-icon=megaphone]"),
+      message.querySelector(".block-banner__icon > .icon > svg[data-icon=megaphone]"),
     ).not.toBeNull();
     expect(content.querySelector(".block-banner__icon .featured-icon")).toBeNull();
     const link = content.querySelector(".block-banner__action > a")!;
@@ -124,7 +126,9 @@ describe("Banner", () => {
     expect(text.querySelector("h3")!.className).toBe(
       "block-banner__title text-strong-heading-small",
     );
-    const icon = root.querySelector(".block-banner__icon > .featured-icon")!;
+    const content = root.querySelector(".block-banner__content")!;
+    expect(content.firstElementChild!.className).toBe("block-banner__icon");
+    const icon = content.querySelector(":scope > .block-banner__icon > .featured-icon")!;
     expect(icon.classList.contains("featured-icon--md")).toBe(true);
     expect(icon.getAttribute("aria-hidden")).toBe("true");
   });

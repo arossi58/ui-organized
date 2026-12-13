@@ -6,9 +6,10 @@
  *       (card: also .block-container.block-container--{width})
  *     div.block-banner__panel
  *       div.block-banner__content
- *         span.block-banner__icon                       (if any: an Icon, a FeaturedIcon in a card)
+ *         span.block-banner__icon > .featured-icon      (card, if any)
  *         div.block-banner__text
- *           p.block-banner__message > strong.block-banner__title   (bar, floating)
+ *           p.block-banner__message                     (bar, floating)
+ *             > span.block-banner__icon + strong.block-banner__title + text
  *           h{n}.block-banner__title + p.block-banner__message      (card)
  *         div.block-banner__countdown                   (if any)
  *           span.block-banner__placeholder > div.timer  (until the page has a clock)
@@ -27,9 +28,12 @@
  * mode's (`inverse`), none (`none`), or the brand fill with its own label
  * colour (`brand`), which the links, the timer and the dismiss button take too.
  *
- * A bar centres its content on the strip, and keeps a space the dismiss
- * button's width at the start so it stays centred beside the button. A
- * floating banner and a card start at the edge. A card stacks its text over
+ * In a strip (bar, floating) the icon opens the sentence, inline, so it
+ * stays on the first line however the text wraps, and the countdown and the
+ * link follow the text, on the next line when there isn't room. A bar centres
+ * its content once the strip is 30rem wide inside, keeping a space the dismiss
+ * button's width at the start so it stays centred beside the button;
+ * narrower, and in a floating banner, everything starts at the edge. A card stacks its text over
  * the countdown and the link, then sets them in a row once its panel is 45rem
  * wide inside.
  *
@@ -97,6 +101,13 @@
   color: var(--color-interactive-tertiary-default);
 }
 
+/* Inline in a strip's sentence, centred on its first line's capitals. */
+.block-banner__message > .block-banner__icon {
+  display: inline-flex;
+  vertical-align: -0.3em;
+  margin-inline-end: var(--spacing-space-02);
+}
+
 .block-banner__text {
   display: flex;
   flex-direction: column;
@@ -147,17 +158,6 @@
     --block-gutter,
     clamp(var(--spacing-space-05), (100% - 45rem + 0.01px) * 10000, var(--spacing-space-08))
   );
-}
-
-.block-banner--bar .block-banner__content {
-  justify-content: center;
-  text-align: center;
-}
-
-.block-banner--bar.block-banner--dismissible > .block-banner__panel::before {
-  content: "";
-  flex-shrink: 0;
-  inline-size: var(--block-banner-dismiss);
 }
 
 /* ─── floating ─────────────────────────────────────────────────────────── */
@@ -236,6 +236,18 @@
 }
 
 /* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 30rem) {
+  .block-banner--bar .block-banner__content {
+    justify-content: center;
+    text-align: center;
+  }
+
+  /* The dismiss button's width and the gap before it, mirrored at the start. */
+  .block-banner--bar.block-banner--dismissible .block-banner__content {
+    padding-inline-start: calc(var(--block-banner-dismiss) + var(--spacing-space-03));
+  }
+}
 
 @container block-content (min-width: 45rem) {
   .block-banner--card .block-banner__content {
