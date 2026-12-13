@@ -1,7 +1,145 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-12T17:18:22.268Z",
+  "generatedAt": "2026-12-13T01:52:20.009Z",
   "components": [
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Container",
+      "codeName": "Container",
+      "codePath": "packages/svelte-blocks/src/lib/components/Container/Container.svelte",
+      "framework": "svelte",
+      "importStatement": "import { Container } from '@ui-organized/svelte-blocks';",
+      "reactName": "Container",
+      "props": [
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<div>`.",
+          "defaultValue": "div"
+        },
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`.",
+          "defaultValue": "lg"
+        }
+      ],
+      "usageSnippet": "<Container>…</Container>",
+      "propSignatureHash": "sha256:9fd08c154b15c8d0",
+      "lastSyncedAt": "2026-12-13T01:52:20.009Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Grid",
+      "codeName": "Grid",
+      "codePath": "packages/svelte-blocks/src/lib/components/Grid/Grid.svelte",
+      "framework": "svelte",
+      "importStatement": "import { Grid } from '@ui-organized/svelte-blocks';",
+      "reactName": "Grid",
+      "props": [
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<div>`, such as `\"ul\"`.",
+          "defaultValue": "div"
+        },
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "columns",
+          "type": "BlockGridColumns",
+          "required": false,
+          "defaultValue": "3",
+          "description": "Columns at the widest."
+        },
+        {
+          "name": "gap",
+          "type": "BlockGridGap",
+          "required": false,
+          "description": "The space between cells: 24px (`md`) or 32px (`lg`).",
+          "defaultValue": "md"
+        }
+      ],
+      "usageSnippet": "<Grid>…</Grid>",
+      "propSignatureHash": "sha256:e43b782308fec303",
+      "lastSyncedAt": "2026-12-13T01:52:20.009Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Section",
+      "codeName": "Section",
+      "codePath": "packages/svelte-blocks/src/lib/components/Section/Section.svelte",
+      "framework": "svelte",
+      "importStatement": "import { Section } from '@ui-organized/svelte-blocks';",
+      "reactName": "Section",
+      "props": [
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`, such as `\"footer\"` or `\"aside\"`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider.",
+          "defaultValue": "md"
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface.",
+          "defaultValue": "default"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`.",
+          "defaultValue": "lg"
+        }
+      ],
+      "usageSnippet": "<Section>…</Section>",
+      "propSignatureHash": "sha256:51c38599c43e8fb3",
+      "lastSyncedAt": "2026-12-13T01:52:20.009Z",
+      "status": "draft"
+    },
     {
       "figmaComponentKey": "",
       "figmaComponentName": "AreaChart",

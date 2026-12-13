@@ -138,14 +138,16 @@ export function parseAngularSelectors(sources: Iterable<string>): Record<string,
       const attributeForm = attributeSelector.exec(first);
       if (attributeForm) {
         const attribute = attributeForm[2]!;
-        // A bare `[uioCard]` matches any element; `div` is the neutral choice and
-        // the one the library's own docs use.
+        // A bare `[uioCard]` matches any element. The sample uses the element the
+        // directive's own html example puts it on (`<section uioSection>`), and
+        // `div`, the neutral choice, when the source has no example.
+        const bare = documentedHost(source, attribute) ?? "div";
         const elements = alternatives.flatMap((part) => {
           const form = attributeSelector.exec(part);
-          return form && form[2] === attribute ? [form[1] || "div"] : [];
+          return form && form[2] === attribute ? [form[1] || bare] : [];
         });
         out[m[2]!] = {
-          element: attributeForm[1] || "div",
+          element: attributeForm[1] || bare,
           attribute,
           ...(elements.length > 1 ? { elements } : {}),
         };
@@ -159,6 +161,21 @@ export function parseAngularSelectors(sources: Iterable<string>): Record<string,
   }
 
   return out;
+}
+
+/**
+ * The element a bare attribute directive's ```html example puts it on: `section`
+ * for `<section uioSection tone="subtle">`. Prose mentions outside the fence
+ * (`<footer uioSection>` as an alternative) don't count.
+ */
+function documentedHost(source: string, attribute: string): string | undefined {
+  const fences = source.matchAll(/```html\s*\n([\s\S]*?)```/g);
+  const tag = new RegExp(`<([a-z][\\w-]*)\\s[^>]*?(?<![\\w-])${attribute}(?![\\w-])`);
+  for (const [, body] of fences) {
+    const hit = tag.exec(body!.replace(/^\s*\*/gm, ""));
+    if (hit) return hit[1];
+  }
+  return undefined;
 }
 
 /**
