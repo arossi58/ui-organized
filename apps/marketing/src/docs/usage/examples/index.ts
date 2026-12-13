@@ -160,6 +160,8 @@ import { portfolioExamples } from "./portfolio";
 import { changelogExamples } from "./changelog";
 import { linkPageExamples } from "./link-page";
 import { pageLoaderExamples } from "./page-loader";
+import { productHeaderExamples } from "./product-header";
+import { categoryFiltersExamples } from "./category-filters";
 
 const EXAMPLES: Record<string, UsageExampleSet> = {
   button: buttonExamples,
@@ -316,6 +318,8 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   changelog: changelogExamples,
   "link-page": linkPageExamples,
   "page-loader": pageLoaderExamples,
+  "product-header": productHeaderExamples,
+  "category-filters": categoryFiltersExamples,
 };
 
 /** Empty for a component whose guidance is all text pairs. */
