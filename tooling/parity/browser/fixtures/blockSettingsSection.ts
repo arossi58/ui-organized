@@ -56,7 +56,12 @@
  * `settingsSaveDisabled`, and `type="submit"` in a form). A save is reported
  * only when `settingsCanSave` allows it, from the button or from the form.
  */
-import type { BlockSettingsStatus, BlockSettingsVariant } from "@ui-organized/blocks-core";
+import type {
+  BlockSettingsLayout,
+  BlockSettingsStatus,
+  BlockSettingsStatusMessagesData,
+  BlockSettingsVariant,
+} from "@ui-organized/blocks-core";
 import type { BlockCase, ParitySlots } from "./blockMarketing.js";
 
 type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
@@ -67,11 +72,11 @@ export type SettingsSectionCaseProps = {
   description?: string;
   headingLevel?: HeadingLevel;
   variant?: BlockSettingsVariant;
-  layout?: "side" | "stacked";
+  layout?: BlockSettingsLayout;
   status?: BlockSettingsStatus;
   saveLabel?: string;
   resetLabel?: string;
-  statusMessages?: { dirty?: string; saved?: string; error?: string };
+  statusMessages?: BlockSettingsStatusMessagesData;
   as?: "form";
   "aria-label"?: string;
   slots?: ParitySlots;

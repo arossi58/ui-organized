@@ -7,10 +7,7 @@
  * `styles/resource-page.css`.
  */
 import { cva, type VariantProps } from "class-variance-authority";
-import type { BlockResourcePanel, BlockResourceViewData } from "./app.js";
-
-/** What a ResourcePage's table region shows: the table, or a slot in its place. */
-export type BlockResourcePageState = "ready" | "loading" | "empty" | "error";
+import type { BlockResourcePageState, BlockResourcePanel, BlockResourceViewData } from "./app.js";
 
 /** A ResourcePage's root, on top of the section classes: what its table region shows. */
 export const blockResourcePageStyles = cva("block-resource-page", {

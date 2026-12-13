@@ -76,8 +76,8 @@ import type { BlockCase, ParitySlots } from "./blockMarketing.js";
 
 type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
-/** A field as a case holds it: blocks-core's, and the shortest value it takes. */
-export type AuthFormCaseField = BlockAuthFieldData & { minLength?: number };
+/** A field as a case holds it: blocks-core's. */
+export type AuthFormCaseField = BlockAuthFieldData;
 
 /**
  * Slots: `logo`, `media`, `providers`, `terms`, `errorMessage`,

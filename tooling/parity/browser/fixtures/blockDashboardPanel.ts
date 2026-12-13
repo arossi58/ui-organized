@@ -29,8 +29,8 @@ import type {
   BlockDashboardPanelPadding,
   BlockDashboardPanelState,
   BlockDashboardRangeControl,
+  BlockDashboardRangeData,
   BlockPanelStatData,
-  BlockRangeOptionData,
 } from "@ui-organized/blocks-core";
 import type { BlockCase, HeadingLevel, ParitySlots } from "./blockMarketing.js";
 
@@ -41,7 +41,7 @@ export type DashboardPanelCaseProps = {
   headingLevel?: HeadingLevel;
   stats?: BlockPanelStatData[];
   changeLabels?: Partial<Record<"up" | "down" | "flat", string>>;
-  range?: { options: BlockRangeOptionData[]; label: string };
+  range?: BlockDashboardRangeData;
   rangeValue?: string;
   defaultRangeValue?: string;
   rangeControl?: BlockDashboardRangeControl;

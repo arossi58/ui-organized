@@ -2,7 +2,7 @@ import type { HTMLAttributes, ReactElement, ReactNode } from "react";
 import type {
   BlockSettingsLayout,
   BlockSettingsStatus,
-  BlockSettingsStatusMessages,
+  BlockSettingsStatusMessagesData,
   BlockSettingsVariant,
 } from "@ui-organized/blocks-core";
 
@@ -51,7 +51,7 @@ export interface SettingsSectionProps extends Omit<HTMLAttributes<HTMLElement>, 
    * changes". There are no defaults: a status without a message says nothing.
    * Each is announced when it arrives, an `error` at once.
    */
-  statusMessages?: BlockSettingsStatusMessages;
+  statusMessages?: BlockSettingsStatusMessagesData;
   /**
    * `form` wraps the controls and the footer in a `<form>`, so Enter in a
    * field saves. The submit is prevented, and reported through

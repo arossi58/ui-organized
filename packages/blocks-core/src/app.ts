@@ -17,12 +17,16 @@
  */
 
 import type { BlockLinkData, BlockTestimonialAuthorData } from "./data.js";
-import type { BlockContactFieldData } from "./forms.js";
+import type { BlockContactFieldData, BlockContactMessagesData } from "./forms.js";
 import type { BlockSummaryRowData } from "./commerce.js";
 
 // ── Shared ──────────────────────────────────────────────────────────────────
 
-/** A status and the colour it is drawn in. */
+/**
+ * A status and the colour it is drawn in. The words are the library Tag's
+ * `variant`. The library Meter's word for the caution colour is `warning`,
+ * which is what `usageMeterTone` returns: its result is for a Meter, not a Tag.
+ */
 export type BlockStatusTone = "neutral" | "info" | "success" | "caution" | "error";
 
 /** A figure with its label, such as "Followers" and "1,284". */
@@ -33,6 +37,12 @@ export interface BlockStatItemData {
   /** Makes the figure a link. */
   href?: string;
 }
+
+/**
+ * What a block's body shows: its content (`ready`), a skeleton or a slot while
+ * it loads, an empty state, or an error.
+ */
+export type BlockContentState = "ready" | "loading" | "empty" | "error";
 
 // ── AuthForm ────────────────────────────────────────────────────────────────
 
@@ -62,6 +72,28 @@ export interface BlockAuthFieldData extends Omit<
   length?: number;
   /** `password` only: shows a strength meter under the field, from the block's `passwordStrength`. */
   strength?: boolean;
+  /** The fewest characters the field takes. Shorter, it shows the `minLength` message. */
+  minLength?: number;
+  /**
+   * The name of the field this one must equal, such as `password` on a confirm
+   * field. Differing, it shows the `mismatch` message. Without it, a field
+   * named `confirm` must equal the form's first other `password` field.
+   */
+  matches?: string;
+}
+
+/**
+ * The messages an AuthForm shows under a field it won't submit: Contact's two,
+ * and one each for a value that is too short, a confirmation that differs and
+ * a code with boxes left empty.
+ */
+export interface BlockAuthMessagesData extends BlockContactMessagesData {
+  /** Under a field shorter than its `minLength`. `{count}` is that length. Defaults to "Use {count} or more characters." */
+  minLength?: string;
+  /** Under the confirm field when it differs from the password. Defaults to "The passwords do not match." */
+  mismatch?: string;
+  /** Under a `code` field with boxes left empty. Defaults to "Enter the whole code." */
+  code?: string;
 }
 
 /** A link beside an AuthForm's fields or under its button, such as "Forgot password?". */
@@ -75,9 +107,10 @@ export interface BlockPasswordStrengthData {
   label: string;
 }
 
-/** What an AuthForm hands the caller on submit: its mode and the trimmed values by field name. */
+/** What an AuthForm hands the caller on submit: its mode and the values by field name. */
 export interface BlockAuthSubmission {
   mode: BlockAuthMode;
+  /** Trimmed, except a password or a code, which is handed over exactly as typed. */
   values: Record<string, string>;
   /** The "remember me" box, when the form has one. */
   remember?: boolean;
@@ -93,6 +126,20 @@ export type BlockSettingsVariant = "default" | "card" | "danger";
 
 /** Where a SettingsSection's save is: nothing to save, unsaved changes, saving, saved, or failed. */
 export type BlockSettingsStatus = "idle" | "dirty" | "saving" | "saved" | "error";
+
+/** How a SettingsSection arranges itself: the heading beside its controls where there is room (`side`), or always above them (`stacked`). */
+export type BlockSettingsLayout = "side" | "stacked";
+
+/**
+ * A SettingsSection footer's line for each status that has one. `idle` and
+ * `saving` say nothing. There are no defaults: a status without a message says
+ * nothing.
+ */
+export interface BlockSettingsStatusMessagesData {
+  dirty?: string;
+  saved?: string;
+  error?: string;
+}
 
 // ── BillingOverview ─────────────────────────────────────────────────────────
 
@@ -121,7 +168,7 @@ export interface BlockUsageMeterData {
   value: number;
   /** The allowance, as a number. Without it the meter is not drawn, only the text. */
   max?: number;
-  /** The same as text, such as "8 of 10 seats". */
+  /** The same as text, such as "8 of 10 seats". Always shown, with or without the meter. */
   valueLabel: string;
   /** A line under the meter, such as "Resets on 1 May". */
   description?: string;
@@ -143,6 +190,18 @@ export interface BlockPaymentMethodData {
 /** An amount due or coming, as rows. The order summary's row shape. */
 export type BlockBillingRowData = BlockSummaryRowData;
 
+/** The next invoice: its rows, its total and a line under them. */
+export interface BlockBillingUpcomingData {
+  /** The card's title, such as "Next invoice". */
+  title: string;
+  /** What makes the total up, in the order it is read. */
+  rows?: BlockBillingRowData[];
+  /** The last row, drawn heavier. */
+  total: BlockBillingRowData;
+  /** A line under the total, such as "Charged on 1 May to the card on file". */
+  note?: string;
+}
+
 // ── ProfileHeader ───────────────────────────────────────────────────────────
 
 /** How a ProfileHeader is drawn: an avatar over a cover image (`cover`) or on its own (`plain`). */
@@ -163,6 +222,9 @@ export interface BlockProfileData extends BlockTestimonialAuthorData {
 
 // ── ResourcePage ────────────────────────────────────────────────────────────
 
+/** What a ResourcePage's table region shows: the table, or a slot in its place. */
+export type BlockResourcePageState = BlockContentState;
+
 /** Which panel of a ResourcePage is open over the list. */
 export type BlockResourcePanel = "none" | "edit" | "delete";
 
@@ -177,11 +239,19 @@ export interface BlockResourceViewData {
 // ── DashboardPanel ──────────────────────────────────────────────────────────
 
 /** What a DashboardPanel's body shows: its content, a skeleton, an empty state, or an error. */
-export type BlockDashboardPanelState = "ready" | "loading" | "empty" | "error";
+export type BlockDashboardPanelState = BlockContentState;
 
 /** One choice of a DashboardPanel's range control, such as "7 days". */
 export interface BlockRangeOptionData {
   value: string;
+  label: string;
+}
+
+/** A DashboardPanel's range control: its choices, and its accessible name. */
+export interface BlockDashboardRangeData {
+  /** The choices, such as "7 days", "30 days" and "12 months". */
+  options: BlockRangeOptionData[];
+  /** The control's accessible name, such as "Period". Not drawn. */
   label: string;
 }
 
@@ -192,9 +262,9 @@ export interface BlockPanelStatData {
   value: string;
   /** How it moved, formatted, such as "+12%". */
   change?: string;
-  /** Which way is good, for the change's colour and icon. */
+  /** The direction it moved, for the change's icon and its hidden word. */
   trend?: "up" | "down" | "flat";
-  /** Whether that movement is good news. Defaults to `up` being good. */
+  /** Whether that movement is good news, for the change's colour. Defaults to `up` being good. */
   sentiment?: "positive" | "negative" | "neutral";
 }
 
