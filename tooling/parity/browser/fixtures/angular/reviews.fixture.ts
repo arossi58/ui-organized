@@ -33,7 +33,7 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [max]="p['max'] ?? 5"
       [summaryLabel]="p['summaryLabel']"
       [ratingLabel]="p['ratingLabel'] ?? '{rating} out of {max} stars'"
-      [distributionLabel]="p['distributionLabel'] ?? '{stars} stars'"
+      [distributionLabel]="p['distributionLabel'] ?? '{stars}-star'"
       [align]="p['align'] ?? 'center'"
       [tone]="p['tone'] ?? 'default'"
     >

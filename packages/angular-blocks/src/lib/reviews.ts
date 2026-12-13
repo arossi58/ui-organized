@@ -295,9 +295,9 @@ export class UioReviews extends TitledBlockSection {
   readonly ratingLabel = input("{rating} out of {max} stars");
   /**
    * A distribution row's label and its meter's name, with `{stars}` standing
-   * for the score. Defaults to "{stars} stars".
+   * for the score. Defaults to "{stars}-star".
    */
-  readonly distributionLabel = input("{stars} stars");
+  readonly distributionLabel = input("{stars}-star");
   /** Whether the heading centres or starts at the edge. Defaults to `center`. */
   readonly align = input<BlockAlign>("center");
 

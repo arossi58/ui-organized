@@ -138,11 +138,11 @@ describe("Reviews", () => {
     );
     const labels = rows.map((row) => row.querySelector(".block-reviews__row-label")!);
     expect(labels.map((l) => l.textContent)).toEqual([
-      "5 stars",
-      "4 stars",
-      "3 stars",
-      "2 stars",
-      "1 stars",
+      "5-star",
+      "4-star",
+      "3-star",
+      "2-star",
+      "1-star",
     ]);
     // The meter says the label, so the visible one is hidden from a screen reader.
     expect(labels.every((l) => l.getAttribute("aria-hidden") === "true")).toBe(true);

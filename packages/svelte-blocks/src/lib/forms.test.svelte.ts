@@ -2103,11 +2103,11 @@ describe("Reviews", () => {
     const rows = all(root, "ul.block-reviews__distribution > li.block-reviews__row");
     expect(rows).toHaveLength(5);
     expect(rows.map((row) => text(row.querySelector(".block-reviews__row-label")))).toEqual([
-      "5 stars",
-      "4 stars",
-      "3 stars",
-      "2 stars",
-      "1 stars",
+      "5-star",
+      "4-star",
+      "3-star",
+      "2-star",
+      "1-star",
     ]);
     const [first] = rows;
     expect(childClasses(first)).toEqual([
@@ -2121,7 +2121,7 @@ describe("Reviews", () => {
     const meter = first!.querySelector(".meter.block-reviews__bar")!;
     expect(meter.classList.contains("meter--sm")).toBe(true);
     const named = meter.matches("[aria-label]") ? meter : meter.querySelector("[aria-label]")!;
-    expect(named.getAttribute("aria-label")).toBe("5 stars");
+    expect(named.getAttribute("aria-label")).toBe("5-star");
     expect(root.querySelector("[role='meter']")!.getAttribute("aria-valuenow")).toBe("70");
     const count = first!.querySelector("span.block-reviews__row-count")!;
     expect(count.hasAttribute("aria-hidden")).toBe(false);

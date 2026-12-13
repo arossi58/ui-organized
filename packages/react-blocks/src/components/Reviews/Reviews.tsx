@@ -71,7 +71,7 @@ export const Reviews = forwardRef<HTMLElement, ReviewsProps>(function Reviews(
     max = 5,
     summaryLabel,
     ratingLabel = "{rating} out of {max} stars",
-    distributionLabel = "{stars} stars",
+    distributionLabel = "{stars}-star",
     action,
     footer,
     noReviews,

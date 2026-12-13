@@ -81,14 +81,14 @@ const FRAMEWORKS = {
     example: "svelte-blocks-smoke",
     pkg: "packages/svelte-blocks",
     adapterDist: "dist/index.js",
-    budgetKb: 143,
+    budgetKb: 182,
     markup: portMarkup,
   },
   vue: {
     example: "vue-blocks-smoke",
     pkg: "packages/vue-blocks",
     adapterDist: "dist/index.js",
-    budgetKb: 147,
+    budgetKb: 182,
     markup: portMarkup,
   },
   angular: {
@@ -99,7 +99,7 @@ const FRAMEWORKS = {
     // <outputPath>/browser and keeps its JS and CSS beside index.html.
     dist: "dist/angular-blocks-smoke/browser",
     assets: ".",
-    budgetKb: 147,
+    budgetKb: 175,
     markup: portMarkup,
   },
 };

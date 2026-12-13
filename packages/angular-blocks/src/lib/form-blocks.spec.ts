@@ -541,11 +541,11 @@ describe("UioReviews", () => {
     expect(text(el(".block-reviews__summary .block-reviews__sr"))).toBe("4.6 out of 5 stars");
     // A row for every score, the highest first; one the summary leaves out counts none.
     expect(all(".block-reviews__row-label").map(text)).toEqual([
-      "5 stars",
-      "4 stars",
-      "3 stars",
-      "2 stars",
-      "1 stars",
+      "5-star",
+      "4-star",
+      "3-star",
+      "2-star",
+      "1-star",
     ]);
     expect(all(".block-reviews__row-count").map(text)).toEqual(["86", "30", "0", "0", "12"]);
     expect(all(".block-reviews__bar").map((bar) => bar.getAttribute("aria-label"))).toEqual(
