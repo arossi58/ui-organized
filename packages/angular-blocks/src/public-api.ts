@@ -33,8 +33,63 @@ export {
 } from "./lib/call-to-action";
 export { UioProse } from "./lib/prose";
 export { UioFooter, UioFooterBrand, UioFooterNewsletter, UioFooterSocial } from "./lib/footer";
+export { UioPricing, UioPricingActions, UioPricingFooter } from "./lib/pricing";
+export { UioFAQ, UioFAQActions, UioFAQFooter } from "./lib/faq";
+export { UioLogoCloud, UioLogoCloudItemLogo } from "./lib/logo-cloud";
+export {
+  UioTestimonials,
+  UioTestimonialsActions,
+  UioTestimonialsFooter,
+  UioTestimonialsItemLogo,
+} from "./lib/testimonials";
+export {
+  UioComparisonTable,
+  UioComparisonTableActions,
+  UioComparisonTableFooter,
+} from "./lib/comparison-table";
+export {
+  UioHeaderNav,
+  UioHeaderNavActions,
+  UioHeaderNavBrand,
+  UioHeaderNavLink,
+  UioHeaderNavMenuLink,
+  type HeaderNavLinkContext,
+} from "./lib/header-nav";
 export { UioBlockLink, UioBlockLinkButton } from "./lib/block-link";
 export type {
+  BlockActionData,
+  BlockButtonIntent,
+  BlockComparisonFeatureData,
+  BlockComparisonGroupData,
+  BlockComparisonPlanData,
+  BlockFaqItemData,
+  BlockHeaderNavGroupData,
+  BlockHeaderNavItemData,
+  BlockHeaderNavLinkData,
+  BlockLogoCloudItemData,
+  BlockPriceData,
+  BlockPricingPeriodData,
+  BlockPricingTierData,
+  BlockTestimonialAuthorData,
+  BlockTestimonialItemData,
+  ComparisonAction,
+  ComparisonFeature,
+  ComparisonGroup,
+  ComparisonPlan,
+  FAQItem,
+  HeaderNavGroup,
+  HeaderNavItem,
+  HeaderNavLink,
+  LogoCloudItem,
+  LogoCloudItemContext,
+  PricingAction,
+  PricingPeriod,
+  PricingPrice,
+  PricingTier,
+  PricingTierSelect,
+  TestimonialAuthor,
+  TestimonialItem,
+  TestimonialItemContext,
   BlockAlign,
   BlockCallToActionVariant,
   BlockFaqLayout,

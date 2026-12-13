@@ -1,12 +1,15 @@
 import {
   Component,
   Directive,
+  ElementRef,
   InjectionToken,
   Injector,
+  Renderer2,
   TemplateRef,
   inject,
   input,
 } from "@angular/core";
+import { NgTemplateOutlet } from "@angular/common";
 import { UioButton, type ButtonIntent } from "@ui-organized/angular";
 import type { BlockLink, BlockLinkContext } from "./types";
 
@@ -17,6 +20,20 @@ interface BlockLinkState {
   link: BlockLink;
   intent: ButtonIntent;
   size: ButtonSize;
+  /** A class of the block's own on the Button, beside its recipe's, such as HeaderNav's `block-header-nav__sheet-link`. */
+  className?: string;
+  /**
+   * What the Button holds in place of the label: LogoCloud's logo. A function,
+   * read as the Button renders, because the block's template is a view query
+   * that resolves after the links are built.
+   */
+  content?: () => BlockLinkContent | undefined;
+}
+
+/** A template and the context to render it with. */
+export interface BlockLinkContent {
+  template: TemplateRef<unknown>;
+  context: object;
 }
 
 /** Provided per link by the block, for the `uioBlockLinkButton` it renders the link with. */
@@ -25,14 +42,17 @@ const BLOCK_LINK = new InjectionToken<BlockLinkState>("ui-organized block link")
 /**
  * Renders a block's links your way, such as router links: an `ng-template`
  * inside the block, given each link as `let-link`. It replaces the block's
- * `<a href>` for every link the block renders (Footer's, and FeatureGrid's
- * item actions), so `routerLink` stays in your template.
+ * `<a href>` for every Button link the block renders (Footer's, FeatureGrid's
+ * item actions, Pricing's and ComparisonTable's plan buttons, LogoCloud's
+ * linked logos and HeaderNav's sheet), so `routerLink` stays in your template.
+ * HeaderNav's bar is a NavigationMenu, whose links take
+ * `ng-template[uioHeaderNavLink]` instead.
  *
  * Put `uioBlockLinkButton` on the element it renders. That makes it the
  * block's Button, with the classes, `aria-current="page"` for a `current` link
- * and `data-block-link` it would have had, and its text is the link's label
- * unless you give it your own. A link's `onClick` runs before the element's
- * own click handlers.
+ * and `data-block-link` it would have had, and it holds what the block's would
+ * (the link's label, or LogoCloud's logo) unless you give it your own. A
+ * link's `onClick` runs before the element's own click handlers.
  *
  * ```html
  * <footer uioFooter [links]="links">
@@ -63,13 +83,20 @@ export class UioBlockLink {
  * ```
  *
  * It extends `UioButton`, so don't add `uioButton` beside it. It renders the
- * label and nothing else: no icon, and no spinner for `loading`, which only
- * marks it busy.
+ * label (or the block's own content, such as a logo) and nothing else: no
+ * icon, and no spinner for `loading`, which only marks it busy.
  */
 @Component({
   selector: "a[uioBlockLinkButton], button[uioBlockLinkButton]",
   standalone: true,
-  template: `<ng-content>{{ blockLink.link.label }}</ng-content>`,
+  imports: [NgTemplateOutlet],
+  template: `<ng-content>
+    @if (content(); as own) {
+      <ng-container [ngTemplateOutlet]="own.template" [ngTemplateOutletContext]="own.context" />
+    } @else {
+      {{ blockLink.link.label }}
+    }
+  </ng-content>`,
   host: {
     "[attr.aria-current]": "blockLink.link.current ? 'page' : null",
     "data-block-link": "",
@@ -81,6 +108,19 @@ export class UioBlockLinkButton extends UioButton {
   override readonly intent = input<ButtonIntent>(this.blockLink.intent);
   /** The block's: `md` unless it asks for another, such as Footer's `sm`. */
   override readonly size = input<ButtonSize>(this.blockLink.size);
+
+  /** The block's own content for the Button, when it has some. */
+  protected content(): BlockLinkContent | undefined {
+    return this.blockLink.content?.();
+  }
+
+  constructor() {
+    super();
+    const className = this.blockLink.className;
+    if (className) {
+      inject(Renderer2).addClass(inject(ElementRef).nativeElement, className);
+    }
+  }
 
   /** Button's own (a busy link swallows the click), then the link's `onClick`. */
   protected override onClick(event: Event): void {
@@ -112,13 +152,18 @@ export interface BlockLinkEntry {
 export function blockLinkEntries(
   links: readonly BlockLink[] | undefined,
   parent: Injector,
-  button: { intent?: ButtonIntent; size?: ButtonSize } = {},
+  button: Omit<Partial<BlockLinkState>, "link"> = {},
 ): BlockLinkEntry[] {
-  const { intent = "link-neutral", size = "md" } = button;
+  const { intent = "link-neutral", size = "md", className, content } = button;
   return (links ?? []).map((link) => ({
     link,
     injector: Injector.create({
-      providers: [{ provide: BLOCK_LINK, useValue: { link, intent, size } }],
+      providers: [
+        {
+          provide: BLOCK_LINK,
+          useValue: { link, intent, size, className, content } satisfies BlockLinkState,
+        },
+      ],
       parent,
     }),
   }));

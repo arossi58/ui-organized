@@ -91,6 +91,12 @@ import { MetricsFixture } from "./metrics.fixture.js";
 import { CallToActionFixture } from "./call-to-action.fixture.js";
 import { ProseFixture } from "./prose.fixture.js";
 import { FooterFixture } from "./footer.fixture.js";
+import { PricingFixture } from "./pricing.fixture.js";
+import { FAQFixture } from "./faq.fixture.js";
+import { LogoCloudFixture } from "./logo-cloud.fixture.js";
+import { TestimonialsFixture } from "./testimonials.fixture.js";
+import { ComparisonTableFixture } from "./comparison-table.fixture.js";
+import { HeaderNavFixture } from "./header-nav.fixture.js";
 import { ItemFixture, ItemGroupFixture } from "./item.fixture.js";
 import { BubbleFixture, MessageFixture, MessageGroupFixture } from "./message.fixture.js";
 import { MarkerFixture } from "./marker.fixture.js";
@@ -302,6 +308,12 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   CallToAction: CallToActionFixture,
   Prose: ProseFixture,
   Footer: FooterFixture,
+  Pricing: PricingFixture,
+  FAQ: FAQFixture,
+  LogoCloud: LogoCloudFixture,
+  Testimonials: TestimonialsFixture,
+  ComparisonTable: ComparisonTableFixture,
+  HeaderNav: HeaderNavFixture,
 };
 
 export function angularFixtureFor(component: string): Type<unknown> {
