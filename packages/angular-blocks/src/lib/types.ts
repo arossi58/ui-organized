@@ -9,7 +9,13 @@ import type {
   BlockActionData,
   BlockAwardItemData,
   BlockBannerCountdownData,
+  BlockBlogPostData,
   BlockButtonIntent,
+  BlockBylineData,
+  BlockCareersJobData,
+  BlockCategoryData,
+  BlockChangelogChangeData,
+  BlockChangelogReleaseData,
   BlockComparisonFeatureData,
   BlockComparisonGroupData,
   BlockComparisonPlanData,
@@ -19,6 +25,8 @@ import type {
   BlockContactFieldData,
   BlockContactMethodData,
   BlockContactTopicsData,
+  BlockDetailCountdownData,
+  BlockEventData,
   BlockFaqItemData,
   BlockFeatureItemData,
   BlockFeatureTabsItemData,
@@ -30,10 +38,14 @@ import type {
   BlockIntegrationCategoryData,
   BlockIntegrationItemData,
   BlockLinkData,
+  BlockLinkPageItemData,
+  BlockLinkPageSocialData,
   BlockLocationData,
   BlockLocationDetailData,
   BlockLogoCloudItemData,
+  BlockMetaItemData,
   BlockMetricItemData,
+  BlockPortfolioItemData,
   BlockPriceData,
   BlockPricingPeriodData,
   BlockPricingTierData,
@@ -45,6 +57,37 @@ import type {
   BlockTimelineItemData,
   BlockTone,
   BlockWizardStepData,
+} from "@ui-organized/blocks-core";
+
+export type {
+  BlockBlogPostData,
+  BlockBlogPostsColumns,
+  BlockBlogPostsVariant,
+  BlockBreadcrumbData,
+  BlockBylineData,
+  BlockCareersFilter,
+  BlockCareersJobData,
+  BlockCategoryData,
+  BlockChangelogChangeData,
+  BlockChangelogChangeType,
+  BlockChangelogReleaseData,
+  BlockChangelogVariant,
+  BlockCollectionHeaderAlign,
+  BlockCountdownData,
+  BlockDetailCountdownData,
+  BlockDetailHeaderLayout,
+  BlockDetailHeaderMediaPosition,
+  BlockEventData,
+  BlockEventsColumns,
+  BlockEventsVariant,
+  BlockImageData,
+  BlockLinkPageItemData,
+  BlockLinkPageSocialData,
+  BlockMetaItemData,
+  BlockPageLoaderVariant,
+  BlockPortfolioColumns,
+  BlockPortfolioItemData,
+  BlockPortfolioVariant,
 } from "@ui-organized/blocks-core";
 
 export type {
@@ -548,3 +591,119 @@ export type ReviewSummary = BlockReviewSummaryData;
 
 /** One review. */
 export type Review = BlockReviewItemData;
+
+// ── CollectionHeader ────────────────────────────────────────────────────────
+
+/** The search box beside a CollectionHeader's filter. */
+export interface CollectionHeaderSearch {
+  /** The box's placeholder, such as "Search posts". */
+  placeholder?: string;
+  /** The box's accessible name. It isn't shown. Defaults to "Search". */
+  label?: string;
+}
+
+// ── DetailHeader ────────────────────────────────────────────────────────────
+
+/** One step of the trail above a DetailHeader's title. The last is the current page. */
+export type DetailHeaderBreadcrumb = BlockLink;
+
+/** Who wrote or is hosting the entry, and when. */
+export type DetailHeaderByline = BlockBylineData;
+
+/** When a DetailHeader's countdown ends, and the units it shows. */
+export type DetailHeaderCountdown = BlockDetailCountdownData;
+
+/** A label and a value in a DetailHeader's row of facts. */
+export interface DetailHeaderMetaItem extends BlockMetaItemData {
+  /** Runs when the value's link is followed, before any handler its link element has of its own. */
+  onClick?: (event: MouseEvent) => void;
+}
+
+/**
+ * What an `ng-template[uioDetailHeaderCrumb]` gets: the crumb, as `let-crumb`,
+ * and its place in the trail, as `let-index="index"`.
+ */
+export interface DetailHeaderCrumbContext {
+  $implicit: DetailHeaderBreadcrumb;
+  index: number;
+}
+
+// ── BlogPosts ───────────────────────────────────────────────────────────────
+
+/** One post. Its title is the link to it. */
+export interface BlogPost extends BlockBlogPostData {
+  /** Runs on a linked post's click, before any handler its link element has of its own. */
+  onClick?: (event: MouseEvent) => void;
+}
+
+// ── Portfolio ───────────────────────────────────────────────────────────────
+
+/** One project. Its title is the link to it. */
+export interface PortfolioItem extends BlockPortfolioItemData {
+  /** Runs on a linked project's click, before any handler its link element has of its own. */
+  onClick?: (event: MouseEvent) => void;
+}
+
+/** The category filter over a Portfolio. */
+export interface PortfolioFilter {
+  /** The categories, in order. A project names the ones it belongs to by `id`. */
+  categories: BlockCategoryData[];
+  /** The first tab, which shows every category, such as "All". */
+  allLabel: string;
+}
+
+// ── Careers ─────────────────────────────────────────────────────────────────
+
+/** One opening. Its title is the link to it. */
+export interface CareersJob extends BlockCareersJobData {
+  /** Runs on a linked job's click, before any handler its link element has of its own. */
+  onClick?: (event: MouseEvent) => void;
+}
+
+// ── Events ──────────────────────────────────────────────────────────────────
+
+/** One event. Its title is the link to it. */
+export interface EventItem extends Omit<BlockEventData, "action"> {
+  /** The button beside or under the event, such as "Register". */
+  action?: BlockLink;
+  /** Runs on a linked event's click, before any handler its link element has of its own. */
+  onClick?: (event: MouseEvent) => void;
+}
+
+// ── Changelog ───────────────────────────────────────────────────────────────
+
+/** One line in a release. */
+export type ChangelogChange = BlockChangelogChangeData;
+
+/** One release. */
+export interface ChangelogRelease extends BlockChangelogReleaseData {
+  /**
+   * What the block's `ng-template[uioChangelogItemContent]` draws under the
+   * summary: longer prose, upgrade notes, an image. A release without it gets
+   * none, and neither does any release while the block has no template.
+   */
+  content?: unknown;
+}
+
+/**
+ * What an `ng-template[uioChangelogItemContent]` gets: the release, as
+ * `let-item`, and its place in the list, as `let-index="index"`.
+ */
+export interface ChangelogItemContext {
+  $implicit: ChangelogRelease;
+  index: number;
+}
+
+// ── LinkPage ────────────────────────────────────────────────────────────────
+
+/** One of a LinkPage's stacked links. */
+export interface LinkPageItem extends BlockLinkPageItemData {
+  /** Runs on click, before any handler the link's element has of its own. */
+  onClick?: (event: MouseEvent) => void;
+}
+
+/** One of the icon links under a LinkPage's stack, such as a social profile. */
+export interface LinkPageSocial extends BlockLinkPageSocialData {
+  /** Runs on click, before any handler the link's element has of its own. */
+  onClick?: (event: MouseEvent) => void;
+}
