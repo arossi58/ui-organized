@@ -24,6 +24,7 @@ import type {
 } from "./app.js";
 import { CONTACT_MESSAGES, isContactEmail } from "./contact.js";
 import type { BlockMediaPosition } from "./layout.js";
+import { blockCountLabel } from "./shared.js";
 
 /**
  * An AuthForm's root, on top of the section classes: a card in the middle or a
@@ -231,11 +232,6 @@ export function authLinkedField(
   return fields.find((field) => field.type === "password")?.name ?? null;
 }
 
-/** Put a number into a message's `{count}`. */
-function withCount(template: string, count: number): string {
-  return template.replaceAll("{count}", String(count));
-}
-
 /**
  * Each invalid field's message, by name; an empty object when the form may
  * submit. In order, a field fails on the first of these it meets:
@@ -273,7 +269,7 @@ export function validateAuth(
     } else if (field.type === "code" && value.length < authCodeLength(field)) {
       errors[field.name] = say("code");
     } else if (field.minLength != null && value.length < field.minLength) {
-      errors[field.name] = withCount(say("minLength"), field.minLength);
+      errors[field.name] = blockCountLabel(say("minLength"), field.minLength);
     } else if (matchTarget(field) != null && value !== (values[matchTarget(field)!] ?? "")) {
       errors[field.name] = say("mismatch");
     }
