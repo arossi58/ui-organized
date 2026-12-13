@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BANNER_COUNTDOWN_PARTS, bannerRemaining, blockBannerStyles } from "./banner.js";
+import { COUNTDOWN_PARTS, countdownRemaining } from "./countdown.js";
 
 describe("blockBannerStyles", () => {
   it("defaults to a bar on the page's surface", () => {
@@ -18,37 +19,9 @@ describe("blockBannerStyles", () => {
   });
 });
 
-describe("bannerRemaining", () => {
-  const now = Date.UTC(2026, 11, 12, 12, 0, 0);
-
-  it("counts down to milliseconds since the epoch", () => {
-    expect(bannerRemaining(now + 90_000, now)).toBe(90_000);
-  });
-
-  it("reads an ISO 8601 date-time", () => {
-    expect(bannerRemaining("2026-12-13T12:00:00Z", now)).toBe(86_400_000);
-    expect(bannerRemaining("2026-12-12T13:30:00+01:00", now)).toBe(30 * 60_000);
-  });
-
-  it("never goes below none once the end has passed", () => {
-    expect(bannerRemaining(now - 1, now)).toBe(0);
-    expect(bannerRemaining(now, now)).toBe(0);
-    expect(bannerRemaining("2020-01-01T00:00:00Z", now)).toBe(0);
-  });
-
-  it("drops a fraction of a millisecond, so Timer starts from a whole number", () => {
-    expect(bannerRemaining(now + 1500.75, now)).toBe(1500);
-  });
-
-  it("treats a date it can't read as ended", () => {
-    expect(bannerRemaining("next Tuesday", now)).toBe(0);
-    expect(bannerRemaining(Number.NaN, now)).toBe(0);
-    expect(bannerRemaining(now + 1000, Number.NaN)).toBe(0);
-  });
-});
-
-describe("BANNER_COUNTDOWN_PARTS", () => {
-  it("shows days, hours, minutes and seconds", () => {
-    expect(BANNER_COUNTDOWN_PARTS).toEqual(["days", "hours", "minutes", "seconds"]);
+describe("the countdown's names", () => {
+  it("are the shared countdown's, as the ports import them", () => {
+    expect(bannerRemaining).toBe(countdownRemaining);
+    expect(BANNER_COUNTDOWN_PARTS).toBe(COUNTDOWN_PARTS);
   });
 });

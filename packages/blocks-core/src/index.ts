@@ -144,6 +144,9 @@ export type {
 // The category filter Integrations, Portfolio, Careers and CollectionHeader share.
 export * from "./filter.js";
 
+// The countdown Banner and DetailHeader share.
+export * from "./countdown.js";
+
 // Wave 1: each block's shared types, then its recipe and pure logic.
 export type * from "./showcase.js";
 export * from "./feature-tabs.js";

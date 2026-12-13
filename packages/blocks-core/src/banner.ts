@@ -1,8 +1,8 @@
 /**
- * Banner: its class recipe, and the countdown's arithmetic.
+ * Banner: its class recipe. Its countdown is the shared one (`countdown.ts`).
  */
 import { cva, type VariantProps } from "class-variance-authority";
-import type { BlockBannerCountdownData, BlockBannerVariant } from "./showcase.js";
+import type { BlockBannerVariant } from "./showcase.js";
 
 /**
  * A Banner's root: how it sits on the page, its surface, and whether it has a
@@ -37,26 +37,9 @@ export const blockBannerStyles = cva("block-banner", {
 
 export type BlockBannerVariants = VariantProps<typeof blockBannerStyles>;
 
-type CountdownPart = NonNullable<BlockBannerCountdownData["parts"]>[number];
-
-/** The units a countdown shows when it names none: days, hours, minutes and seconds. */
-export const BANNER_COUNTDOWN_PARTS: readonly CountdownPart[] = [
-  "days",
-  "hours",
-  "minutes",
-  "seconds",
-];
-
-/**
- * The milliseconds from `now` until `to`, never less than none.
- *
- * `to` is an ISO 8601 date-time (`Date.parse` reads it) or milliseconds since
- * the epoch, as `BlockBannerCountdownData` says. One that can't be read, or is
- * past, gives 0: the countdown has ended. A fraction of a millisecond is
- * dropped, so the result is a whole number Timer can start from.
- */
-export function bannerRemaining(to: string | number, now: number): number {
-  const end = typeof to === "number" ? to : Date.parse(to);
-  if (!Number.isFinite(end) || !Number.isFinite(now)) return 0;
-  return Math.max(Math.floor(end - now), 0);
-}
+// The countdown's units and arithmetic, under the names the three ports'
+// Banners import. They are the shared countdown's (`countdown.ts`).
+export {
+  COUNTDOWN_PARTS as BANNER_COUNTDOWN_PARTS,
+  countdownRemaining as bannerRemaining,
+} from "./countdown.js";
