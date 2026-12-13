@@ -15,6 +15,7 @@ import type {
   BlockUptimeTickData,
 } from "./app.js";
 import { galleryKeyIndex, type GalleryKey } from "./gallery.js";
+import { blockHeadingLevelBelow, type BlockHeadingLevel } from "./shared.js";
 
 /** A tick's state: a service's, or no data for that slice. */
 export type BlockServiceTickState = BlockServiceState | "no-data";
@@ -166,8 +167,6 @@ export function serviceLegendStates(
   return states;
 }
 
-type Level = 1 | 2 | 3 | 4 | 5 | 6;
-
 /**
  * The heading levels under the section's: a group's title (Services,
  * Incidents, Maintenance) one below the section's title, or at the section's
@@ -177,10 +176,12 @@ type Level = 1 | 2 | 3 | 4 | 5 | 6;
 export function serviceHeadingLevels(
   headingLevel: number,
   hasTitle: boolean,
-): { group: Level; incident: (hasGroupTitle: boolean) => Level } {
-  const clamp = (level: number) => Math.min(Math.max(level, 1), 6) as Level;
-  const group = clamp(hasTitle ? headingLevel + 1 : headingLevel);
-  return { group, incident: (hasGroupTitle) => clamp(hasGroupTitle ? group + 1 : group) };
+): {
+  group: BlockHeadingLevel;
+  incident: (hasGroupTitle: boolean) => BlockHeadingLevel;
+} {
+  const group = blockHeadingLevelBelow(headingLevel, hasTitle);
+  return { group, incident: (hasGroupTitle) => blockHeadingLevelBelow(group, hasGroupTitle) };
 }
 
 /**

@@ -7,10 +7,8 @@
  * `styles/resource-page.css`.
  */
 import { cva, type VariantProps } from "class-variance-authority";
-import type { BlockResourcePanel, BlockResourceViewData } from "./app.js";
-
-/** What a ResourcePage's table region shows: the table, or a slot in its place. */
-export type BlockResourcePageState = "ready" | "loading" | "empty" | "error";
+import type { BlockResourcePageState, BlockResourcePanel, BlockResourceViewData } from "./app.js";
+import { blockCountLabel } from "./shared.js";
 
 /** A ResourcePage's root, on top of the section classes: what its table region shows. */
 export const blockResourcePageStyles = cva("block-resource-page", {
@@ -59,7 +57,7 @@ export const RESOURCE_PAGE_LABELS = {
 
 /** The selection's count in words: every `{count}` in `template` replaced. */
 export function resourceSelectedLabel(template: string, count: number): string {
-  return template.split("{count}").join(String(count));
+  return blockCountLabel(template, count);
 }
 
 /** Whether the bulk bar shows: only for a whole count over 0. */

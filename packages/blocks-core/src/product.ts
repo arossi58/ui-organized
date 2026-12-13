@@ -10,6 +10,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import type { BlockProductPriceData, BlockProductRatingData } from "./commerce.js";
 import { reviewStars } from "./reviews.js";
+import { blockCountLabel } from "./shared.js";
 
 /**
  * A price's root, and the size of its type: `sm` is a line of a Cart or a
@@ -99,7 +100,7 @@ export function productRatingLabel(
 
 /** How many reviews a rating is the average of, in words: every `{count}` in `template` replaced. */
 export function productReviewsLabel(template: string, count: number): string {
-  return template.split("{count}").join(String(count));
+  return blockCountLabel(template, count);
 }
 
 /**

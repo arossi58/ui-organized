@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T21:05:01.790Z",
+  "generatedAt": "2026-12-13T21:13:34.689Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:3e39fed573b6f1cf",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -214,7 +214,7 @@
     "packages/react/src/components/SegmentedControl/SegmentedControl.types.ts::SegmentedControl": "sha256:f727abc048f7e838",
     "packages/react/src/components/Select/Select.types.ts::Select": "sha256:336f1cbad4a05d1c",
     "packages/react-blocks/src/components/ServiceStatus/ServiceStatus.types.ts::ServiceStatus": "sha256:8f574e24cab1b9ba",
-    "packages/react-blocks/src/components/SettingsSection/SettingsSection.types.ts::SettingsSection": "sha256:f317865bf2cd6faf",
+    "packages/react-blocks/src/components/SettingsSection/SettingsSection.types.ts::SettingsSection": "sha256:bc27644cf2d654c0",
     "packages/react/src/components/Sheet/Sheet.types.ts::Sheet": "sha256:8e605567ead9a6fd",
     "packages/react/src/components/Sheet/Sheet.types.ts::SheetClose": "sha256:36a696a8661c284e",
     "packages/react/src/components/Sheet/Sheet.types.ts::SheetContent": "sha256:02fe60a7b50369d9",
@@ -13877,12 +13877,6 @@
         "description": "Beside the heading: a status tag, or one small action."
       },
       {
-        "name": "as",
-        "type": "\"form\"",
-        "required": false,
-        "description": "`form` wraps the controls and the footer in a `<form>`, so Enter in a field saves."
-      },
-      {
         "name": "children",
         "type": "ReactNode",
         "required": false,
@@ -13899,6 +13893,13 @@
         "type": "ReactNode",
         "required": false,
         "description": "At the start of the footer: a note such as \"Changes apply to everyone\"."
+      },
+      {
+        "name": "form",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Wraps the controls and the footer in a `<form>`, so Enter in a field saves."
       },
       {
         "name": "headingLevel",
@@ -13951,7 +13952,7 @@
       },
       {
         "name": "statusMessages",
-        "type": "BlockSettingsStatusMessages",
+        "type": "BlockSettingsStatusMessagesData",
         "required": false,
         "description": "The footer's line for `dirty`, `saved` and `error`, such as \"Unsaved changes\"."
       },

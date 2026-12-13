@@ -5,9 +5,8 @@
  * `.vue` file, and no value from a package.
  *
  * Text is passed as strings: `title`, `description`, `saveLabel`,
- * `resetLabel` and the `statusMessages`. A swapped host (React's `render`) is
- * not in these cases, because this block's own `as` means something else: see
- * below. The ports' unit tests cover it.
+ * `resetLabel` and the `statusMessages`. A swapped host (React's `render`,
+ * the ports' `as`) is not in these cases. The ports' unit tests cover it.
  *
  * ── Slot content ────────────────────────────────────────────────────────────
  *
@@ -36,11 +35,11 @@
  *    a plain element, not the library's Input, so a scenario has somewhere to
  *    press Enter. A case has `input` or `slots.children`, never both.
  *
- * ── `as` is the block's own prop here ──────────────────────────────────────
+ * ── `form` ────────────────────────────────────────────────────────────────
  *
- * In the other block cases `as` stands for React's `render`. Here it is
- * SettingsSection's own `as="form"`, which wraps the controls and the footer
- * in a form so that Enter saves. Every port passes it to the block as it is.
+ * The block's own prop, the same in all four: it wraps the controls and the
+ * footer in a form so that Enter saves. It is not the host swap, which Svelte
+ * and Vue call `as` and React `render`, and which these cases leave out.
  *
  * ── What every port has to match ───────────────────────────────────────────
  *
@@ -56,7 +55,12 @@
  * `settingsSaveDisabled`, and `type="submit"` in a form). A save is reported
  * only when `settingsCanSave` allows it, from the button or from the form.
  */
-import type { BlockSettingsStatus, BlockSettingsVariant } from "@ui-organized/blocks-core";
+import type {
+  BlockSettingsLayout,
+  BlockSettingsStatus,
+  BlockSettingsStatusMessagesData,
+  BlockSettingsVariant,
+} from "@ui-organized/blocks-core";
 import type { BlockCase, ParitySlots } from "./blockMarketing.js";
 
 type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
@@ -67,12 +71,12 @@ export type SettingsSectionCaseProps = {
   description?: string;
   headingLevel?: HeadingLevel;
   variant?: BlockSettingsVariant;
-  layout?: "side" | "stacked";
+  layout?: BlockSettingsLayout;
   status?: BlockSettingsStatus;
   saveLabel?: string;
   resetLabel?: string;
-  statusMessages?: { dirty?: string; saved?: string; error?: string };
-  as?: "form";
+  statusMessages?: BlockSettingsStatusMessagesData;
+  form?: boolean;
   "aria-label"?: string;
   slots?: ParitySlots;
   respond?: "saving" | "saved" | "error";
@@ -127,9 +131,9 @@ export const SETTINGS_SECTION_CASES: BlockCase<SettingsSectionCaseProps>[] = [
     name: "status, no save",
     props: { ...BASE, status: "error", statusMessages: SETTINGS_MESSAGES },
   },
-  { name: "as/form", props: { ...SAVES, as: "form", status: "dirty" } },
+  { name: "form", props: { ...SAVES, form: true, status: "dirty" } },
   // A form with nothing to save is still a form.
-  { name: "as/form, no save", props: { ...BASE, as: "form" } },
+  { name: "form, no save", props: { ...BASE, form: true } },
   {
     name: "footer",
     props: {
@@ -165,9 +169,9 @@ export const SETTINGS_SECTION_SENDS = {
   saved: { ...FIELD, status: "dirty", respond: "saved" },
   /** From `saved`, so the failure shows in the buttons: reset comes back. */
   error: { ...FIELD, status: "saved", respond: "error" },
-  form: { ...FIELD, as: "form", status: "dirty", respond: "saved" },
+  form: { ...FIELD, form: true, status: "dirty", respond: "saved" },
   /** Nothing to save: a press and an Enter report nothing. */
-  idle: { ...FIELD, as: "form", status: "idle", respond: "saved" },
+  idle: { ...FIELD, form: true, status: "idle", respond: "saved" },
   /** After a failure the same button tries again. */
   retry: { ...FIELD, status: "error", respond: "saved" },
 } satisfies Record<string, SettingsSectionCaseProps>;

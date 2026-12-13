@@ -14,10 +14,7 @@ import type { BlockLink, BlockSectionProps, RenderLink } from "../../types.js";
  * One field of an AuthForm: Contact's field, drawn and checked the same way,
  * with `password` (a PasswordInput) and `code` (a PinInput) among its types.
  */
-export interface AuthField extends BlockAuthFieldData {
-  /** The fewest characters the field takes. Shorter, it shows the `minLength` message. */
-  minLength?: number;
-}
+export type AuthField = BlockAuthFieldData;
 
 /** A link beside an AuthForm's fields or under its button. */
 export type AuthLink = BlockLink;

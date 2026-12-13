@@ -337,6 +337,27 @@ describe("validateAuth", () => {
     );
   });
 
+  it("holds a field to the one its `matches` names, before the `confirm` fallback", () => {
+    // The default confirm field says what it repeats.
+    expect(reset.find((field) => field.name === "confirm")?.matches).toBe("password");
+    const fields: AuthFieldShape[] = [
+      { name: "email", type: "email" },
+      { name: "again", type: "email", matches: "email" },
+      { name: "first", type: "password" },
+      { name: "second", type: "password" },
+      { name: "confirm", type: "password", matches: "second" },
+    ];
+    const values = { email: "a@b.co", again: "a@b.co", first: "one", second: "two" };
+    expect(validateAuth(fields, { ...values, confirm: "two" })).toEqual({});
+    // Without `matches`, `confirm` would have been held to `first`.
+    expect(validateAuth(fields, { ...values, confirm: "one" })).toEqual({
+      confirm: AUTH_MESSAGES.mismatch,
+    });
+    expect(validateAuth(fields, { ...values, again: "c@d.co", confirm: "two" })).toEqual({
+      again: AUTH_MESSAGES.mismatch,
+    });
+  });
+
   it("wants every box of a code filled", () => {
     expect(validateAuth(verify, { code: "" })).toEqual({ code: AUTH_MESSAGES.required });
     expect(validateAuth(verify, { code: "12345" })).toEqual({ code: AUTH_MESSAGES.code });
@@ -422,5 +443,9 @@ describe("strength", () => {
     expect(authStrengthLabel({ label: "Fort" }, "Mot de passe : {label}")).toBe(
       "Mot de passe : Fort",
     );
+  });
+
+  it("puts the word in as it is, whatever characters it holds", () => {
+    expect(authStrengthLabel({ label: "$& $1" })).toBe("Password strength: $& $1");
   });
 });

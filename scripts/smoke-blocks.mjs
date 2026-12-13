@@ -52,7 +52,9 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
  * 172 KB when Wave 3's nine (CollectionHeader through PageLoader) brought Tabs'
  * filters, Breadcrumb and Progress, so it went to 198; and at 199 KB when
  * Wave 4's six (ProductCard through Checkout) brought NumberField, Range,
- * Checkbox, RadioGroup and RadioCardGroup's machines, so it went to 229.
+ * Checkbox, RadioGroup and RadioCardGroup's machines, so it went to 229; and
+ * at 212 KB when Wave 5's seven (AuthForm through ServiceStatus) brought
+ * PasswordInput, PinInput, Meter and AlertDialog, so it went to 244.
  *
  * The ports' were first measured with Section, Container and Grid, which use
  * none of the library's components: Svelte 18, Vue 26 and Angular 37 KB. The
@@ -81,7 +83,7 @@ const FRAMEWORKS = {
     example: "blocks-smoke",
     pkg: "packages/react-blocks",
     adapterDist: "dist/index.mjs",
-    budgetKb: 229,
+    budgetKb: 244,
     markup: reactMarkup,
   },
   svelte: {
@@ -301,7 +303,7 @@ process.exit(failures === 0 ? 0 : 1);
  */
 function reactMarkup(doc) {
   const sections = [...doc.querySelectorAll("section.block-section")];
-  check("every Section renders as a section", sections.length === 35, `${sections.length} of 35`);
+  check("every Section renders as a section", sections.length === 39, `${sections.length} of 39`);
   check(
     "each around a centred inner column",
     sections.every((s) => s.firstElementChild?.matches(".block-container.block-section__inner")),
@@ -321,8 +323,8 @@ function reactMarkup(doc) {
   );
   check(
     "the library's components render inside",
-    doc.querySelectorAll(".section-header").length === 32 && !!doc.querySelector("button.btn"),
-    `${doc.querySelectorAll(".section-header").length} section headers of 32`,
+    doc.querySelectorAll(".section-header").length === 35 && !!doc.querySelector("button.btn"),
+    `${doc.querySelectorAll(".section-header").length} section headers of 35`,
   );
   const hero = doc.querySelector("section.block-hero.block-hero--center");
   const h1 = doc.querySelectorAll("h1");
@@ -837,6 +839,73 @@ function reactMarkup(doc) {
       checkoutForm.querySelector("input[autocomplete^='cc-']") === null &&
       checkoutForm.querySelector("button[type='submit']")?.textContent.includes("Pay now"),
     `${checkoutForm?.querySelectorAll("fieldset").length} fieldsets`,
+  );
+  const auth = doc.querySelector(".block-auth-form");
+  check(
+    "an AuthForm's sign-in form asks for an email and a current password, with its link and one submit",
+    auth?.querySelector("form input[type='email']") !== null &&
+      auth.querySelector("form input[autocomplete='current-password']") !== null &&
+      auth.querySelector("form a[href='/forgot']")?.textContent === "Forgot password?" &&
+      auth.querySelector("form button[type='submit']")?.textContent.includes("Sign in"),
+    [...(auth?.querySelectorAll("form input") ?? [])]
+      .map((i) => `${i.type}:${i.autocomplete}`)
+      .join(),
+  );
+  const settings = doc.querySelector(".block-settings-section");
+  check(
+    "a SettingsSection keeps both status lines in the page and enables save when there are changes",
+    settings?.tagName === "SECTION" &&
+      settings.querySelector("p[role='status']") !== null &&
+      settings.querySelector("p[role='alert']") !== null &&
+      [...settings.querySelectorAll("button")].some(
+        (b) => b.textContent.includes("Save") && !b.disabled,
+      ),
+  );
+  const billing = doc.querySelector(".block-billing-overview");
+  check(
+    "a BillingOverview names each meter, says its value in words, and draws no field",
+    billing?.querySelector("[role='meter']")?.getAttribute("aria-label") === "Seats" &&
+      billing.textContent.includes("10 of 10 seats") &&
+      billing.textContent.includes("Visa ending 4242") &&
+      billing.querySelector("input") === null,
+    billing?.querySelector("[role='meter']")?.outerHTML.slice(0, 200),
+  );
+  const profile = doc.querySelector(".block-profile-header");
+  check(
+    "a ProfileHeader is a header with the name as its heading, a decorative avatar and its stats in a named group",
+    profile?.tagName === "HEADER" &&
+      profile.querySelector("h2")?.textContent.includes("Rowan Hale") &&
+      profile.querySelector("[role='group'][aria-label='Stats'] dl a[href='/orders']") !== null,
+  );
+  const resource = doc.querySelector(".block-resource-page");
+  check(
+    "a ResourcePage names its table region by its title, lists its views as tabs and announces the selection",
+    resource?.querySelector("section[aria-label='Orders'] table") !== null &&
+      resource.querySelectorAll("[role='tab']").length === 2 &&
+      resource.textContent.includes("Selected: 2") &&
+      [...resource.querySelectorAll("button")].some((b) => b.textContent === "Clear selection"),
+    resource?.querySelector("section[aria-label]")?.getAttribute("aria-label"),
+  );
+  const panel = doc.querySelector(".block-dashboard-panel");
+  check(
+    "a loading DashboardPanel marks its body busy, holds back its content and keeps its range control",
+    panel?.querySelector("[aria-busy='true']") !== null &&
+      !panel.textContent.includes("Chart") &&
+      panel.querySelector("[aria-label='Range']") !== null &&
+      panel.querySelector("h3")?.textContent.includes("Revenue"),
+  );
+  const status = doc.querySelector(".block-service-status");
+  const ticks = [...(status?.querySelectorAll("ol button") ?? [])];
+  check(
+    "a ServiceStatus says each service's state in words and gives a row of ticks one tab stop",
+    status?.textContent.includes("Degraded") &&
+      status.textContent.includes("Operational") &&
+      ticks.length === 2 &&
+      ticks.filter((t) => t.tabIndex === 0).length === 1 &&
+      ticks.some((t) =>
+        (t.getAttribute("aria-label") ?? t.textContent).includes("14 minutes degraded"),
+      ),
+    ticks.map((t) => `${t.tabIndex}:${t.getAttribute("aria-label")}`).join(),
   );
   const footer = doc.querySelector("footer.block-section.block-footer.block-footer--columns");
   const footerNav = footer?.querySelector("nav");

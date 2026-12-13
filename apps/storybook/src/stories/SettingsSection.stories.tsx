@@ -144,14 +144,14 @@ export const Inspect: Story = {
 
 /** The heading beside the controls. Change a field and the footer says so; save it, and it says that too. */
 export const Default: Story = {
-  render: () => <Profile data-testid="settings-default" as="form" />,
+  render: () => <Profile data-testid="settings-default" form />,
 };
 
 /** `card`: the same group in a Card, as a page of several reads best. */
 export const InCard: Story = {
   render: () => (
     <div style={stack}>
-      <Profile data-testid="settings-card" variant="card" as="form" />
+      <Profile data-testid="settings-card" variant="card" form />
       <SettingsSection
         variant="card"
         title="Notifications"

@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-13T21:05:01.790Z",
+  "generatedAt": "2026-12-13T21:13:34.689Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -378,7 +378,7 @@
       "referencedTypes": {
         "BillingPaymentMethod": "Omit<BlockPaymentMethodData, \"detail\" | \"icon\"> & { detail?: ReactNode; icon?: IconName | IconComponent }",
         "BillingPlan": "Omit<BlockBillingPlanData, \"description\"> & { description?: ReactNode }",
-        "BillingUpcoming": "{ title: ReactNode; rows?: BlockBillingRowData[]; total: BlockBillingRowData; note?: ReactNode }",
+        "BillingUpcoming": "Omit<BlockBillingUpcomingData, \"title\" | \"note\"> & { title: ReactNode; note?: ReactNode }",
         "BillingUsageMeter": "Omit<BlockUsageMeterData, \"description\"> & { description?: ReactNode }"
       }
     },
@@ -1982,7 +1982,6 @@
       "lastSyncedAt": "2026-12-13T21:05:01.790Z",
       "status": "draft",
       "referencedTypes": {
-        "DashboardPanelRange": "{ options: BlockRangeOptionData[]; label: string }",
         "DashboardPanelStat": "Omit<BlockPanelStatData, \"label\" | \"value\" | \"change\"> & { label: string; value: ReactNode; change?: ReactNode }"
       }
     },
@@ -4590,12 +4589,6 @@
           "description": "Beside the heading: a status tag, or one small action."
         },
         {
-          "name": "as",
-          "type": "\"form\"",
-          "required": false,
-          "description": "`form` wraps the controls and the footer in a `<form>`, so Enter in a field saves."
-        },
-        {
           "name": "children",
           "type": "ReactNode",
           "required": false,
@@ -4612,6 +4605,13 @@
           "type": "ReactNode",
           "required": false,
           "description": "At the start of the footer: a note such as \"Changes apply to everyone\"."
+        },
+        {
+          "name": "form",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Wraps the controls and the footer in a `<form>`, so Enter in a field saves."
         },
         {
           "name": "headingLevel",
@@ -4664,7 +4664,7 @@
         },
         {
           "name": "statusMessages",
-          "type": "BlockSettingsStatusMessages",
+          "type": "BlockSettingsStatusMessagesData",
           "required": false,
           "description": "The footer's line for `dirty`, `saved` and `error`, such as \"Unsaved changes\"."
         },
@@ -4682,8 +4682,8 @@
         }
       ],
       "usageSnippet": "<SettingsSection title={/* ReactNode */}>…</SettingsSection>",
-      "propSignatureHash": "sha256:f317865bf2cd6faf",
-      "lastSyncedAt": "2026-12-13T21:05:01.790Z",
+      "propSignatureHash": "sha256:bc27644cf2d654c0",
+      "lastSyncedAt": "2026-12-13T21:13:34.689Z",
       "status": "draft"
     },
     {

@@ -90,7 +90,7 @@ const scenarios: BrowserScenario[] = [
   }),
   settingsSection({
     // Enter in a field saves, through the section's form.
-    name: "as/form: Enter in a field saves",
+    name: "form: Enter in a field saves",
     props: SETTINGS_SECTION_SENDS.form,
     steps: [
       { do: "focus", target: INPUT },
@@ -101,7 +101,7 @@ const scenarios: BrowserScenario[] = [
   }),
   settingsSection({
     // Nothing to wait on, which is the point: the buttons stay as they were.
-    name: "as/form: Enter with nothing to save reports nothing",
+    name: "form: Enter with nothing to save reports nothing",
     props: SETTINGS_SECTION_SENDS.idle,
     steps: [
       { do: "focus", target: INPUT },

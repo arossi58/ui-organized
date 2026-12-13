@@ -3,7 +3,7 @@ import type { IconComponent, IconName } from "@ui-organized/react";
 import type {
   BlockBillingColumns,
   BlockBillingPlanData,
-  BlockBillingRowData,
+  BlockBillingUpcomingData,
   BlockPaymentMethodData,
   BlockUsageMeterData,
 } from "@ui-organized/blocks-core";
@@ -33,13 +33,9 @@ export interface BillingPaymentMethod extends Omit<BlockPaymentMethodData, "deta
 }
 
 /** The next invoice: its rows, its total and a line under them. */
-export interface BillingUpcoming {
+export interface BillingUpcoming extends Omit<BlockBillingUpcomingData, "title" | "note"> {
   /** The card's title, such as "Next invoice". */
   title: ReactNode;
-  /** What makes the total up, in the order it is read. */
-  rows?: BlockBillingRowData[];
-  /** The last row, drawn heavier. */
-  total: BlockBillingRowData;
   /** A line under the total, such as "Charged on 1 May to the card on file". */
   note?: ReactNode;
 }

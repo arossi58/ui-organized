@@ -2,9 +2,9 @@ import type { HTMLAttributes, ReactElement, ReactNode } from "react";
 import type {
   BlockDashboardPanelPadding,
   BlockDashboardPanelState,
+  BlockDashboardRangeData,
   BlockDashboardRangeControl,
   BlockPanelStatData,
-  BlockRangeOptionData,
 } from "@ui-organized/blocks-core";
 
 /** A headline figure in a DashboardPanel's header. */
@@ -18,12 +18,7 @@ export interface DashboardPanelStat extends Omit<BlockPanelStatData, "label" | "
 }
 
 /** A DashboardPanel's range control: its choices, and its accessible name. */
-export interface DashboardPanelRange {
-  /** The choices, such as "7 days", "30 days" and "12 months". */
-  options: BlockRangeOptionData[];
-  /** The control's accessible name, such as "Period". Not drawn. */
-  label: string;
-}
+export type DashboardPanelRange = BlockDashboardRangeData;
 
 export interface DashboardPanelProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   /**
