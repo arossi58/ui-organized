@@ -40,6 +40,7 @@ import "./styles/events.css";
 import "./styles/changelog.css";
 import "./styles/link-page.css";
 import "./styles/page-loader.css";
+import "./styles/product.css";
 import "./styles/product-card.css";
 import "./styles/product-grid.css";
 import "./styles/product-header.css";
@@ -187,6 +188,7 @@ export * from "./page-loader.js";
 
 // Wave 4: each block's shared types, then its recipe and pure logic.
 export type * from "./commerce.js";
+export * from "./product.js";
 export * from "./product-card.js";
 export * from "./product-grid.js";
 export * from "./product-header.js";

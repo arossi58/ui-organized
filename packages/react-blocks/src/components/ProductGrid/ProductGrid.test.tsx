@@ -197,7 +197,7 @@ describe("ProductGrid", () => {
     expect(onProductAdd).toHaveBeenCalledWith("basil");
 
     expect(
-      [...basil!.querySelectorAll(".block-product-card__sr")].map((node) => node.textContent),
+      [...basil!.querySelectorAll(".block-product__sr")].map((node) => node.textContent),
     ).toEqual(["4.6 of 5", "128 reviews", "Now: ", "Before: "]);
   });
 

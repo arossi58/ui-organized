@@ -246,7 +246,7 @@ storyTest(
     await postcode.fill("97201");
     await expect(postcode).not.toHaveAttribute("aria-invalid", "true");
     // The old price in the order is read in words.
-    await expect(section.locator(".block-checkout__money s")).toHaveText("Was $80.00$80.00");
+    await expect(section.locator(".block-checkout__money s")).toHaveText("Was $80.00");
   },
 );
 

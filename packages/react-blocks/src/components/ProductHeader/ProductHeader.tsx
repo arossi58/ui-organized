@@ -1,55 +1,33 @@
-import {
-  forwardRef,
-  useId,
-  useState,
-  version,
-  type CSSProperties,
-  type FormEvent,
-  type ReactNode,
-} from "react";
+import { forwardRef, useId, useState, type CSSProperties, type FormEvent } from "react";
 import {
   Button,
   Carousel,
   NumberField,
-  RatingGroup,
   SectionHeader,
   SegmentedControl,
   Select,
   Tag,
 } from "@ui-organized/react";
 import {
+  PRODUCT_LABELS,
   PRODUCT_MAX_QUANTITY,
   blockProductHeaderStyles,
   clampQuantity,
   cx,
   defaultProductSelection,
-  productHeaderPriceLabel,
-  productHeaderRatingLabel,
-  productHeaderRatingMax,
-  productHeaderReviewsLabel,
-  productHeaderStars,
   productImageKey,
   productImageLabel,
   productOptionType,
   productOptionValueLabel,
-  type BlockProductRatingData,
 } from "@ui-organized/blocks-core";
-import { blockLink } from "../../internal/link.js";
+import { ProductPrice, ProductRating } from "../../internal/product.js";
 import { Section } from "../Section/Section.js";
 import type {
   ProductHeaderImage,
   ProductHeaderOption,
-  ProductHeaderPrice,
   ProductHeaderProps,
   ProductHeaderSelection,
 } from "./ProductHeader.types.js";
-
-/**
- * `inert` on the stars. React 19 knows the attribute as a boolean; 18 does
- * not, and passes it through as a string, where an empty one is the attribute
- * being present. As in Reviews.
- */
-const INERT = (Number.parseInt(version, 10) >= 19 ? { inert: true } : { inert: "" }) as object;
 
 /** A picture. Lazy, with its `width` and `height` holding its space until it loads. */
 function Picture({ image, className }: { image: ProductHeaderImage; className: string }) {
@@ -63,94 +41,6 @@ function Picture({ image, className }: { image: ProductHeaderImage; className: s
       loading="lazy"
       decoding="async"
     />
-  );
-}
-
-/**
- * The price: what the buyer pays, the old price struck through, and a note.
- * With an old price each amount is read in words ("Now £24.00", "Was
- * £30.00"), because a screen reader says nothing for a strike-through.
- */
-function Price({
-  price,
-  priceLabel,
-  compareAtLabel,
-}: {
-  price: ProductHeaderPrice;
-  priceLabel: string;
-  compareAtLabel: string;
-}) {
-  const reduced = price.compareAt != null;
-  return (
-    <p className="block-product-header__price">
-      <span className="block-product-header__amount">
-        {reduced ? (
-          <>
-            <span className="block-product-header__sr">
-              {productHeaderPriceLabel(priceLabel, price.amount)}
-            </span>
-            <span aria-hidden="true">{price.amount}</span>
-          </>
-        ) : (
-          price.amount
-        )}
-      </span>
-      {reduced && (
-        <s className="block-product-header__compare-at">
-          <span className="block-product-header__sr">
-            {productHeaderPriceLabel(compareAtLabel, price.compareAt!)}
-          </span>
-          <span aria-hidden="true">{price.compareAt}</span>
-        </s>
-      )}
-      {price.note != null && (
-        <span className="block-product-header__price-note text-default-body-medium">
-          {price.note}
-        </span>
-      )}
-    </p>
-  );
-}
-
-/**
- * The rating: RatingGroup's stars, to the nearest half, and the count. Both
- * are a picture (`aria-hidden`, and the stars `inert`, since a read-only
- * RatingGroup still takes focus); the words beside them say it once.
- */
-function ratingContent(
-  rating: BlockProductRatingData,
-  ratingLabel: string,
-  reviewsLabel: string,
-): ReactNode {
-  const max = productHeaderRatingMax(rating.max);
-  return (
-    <>
-      <span className="block-product-header__stars" aria-hidden="true" {...INERT}>
-        <RatingGroup
-          readOnly
-          allowHalf
-          count={max}
-          value={productHeaderStars(rating.value, max)}
-          size="sm"
-        />
-      </span>
-      <span className="block-product-header__sr">
-        {productHeaderRatingLabel(ratingLabel, rating.value, max)}
-      </span>
-      {rating.count != null && (
-        <>
-          <span
-            className="block-product-header__reviews text-default-body-medium"
-            aria-hidden="true"
-          >
-            {rating.count}
-          </span>
-          <span className="block-product-header__sr">
-            {productHeaderReviewsLabel(reviewsLabel, rating.count)}
-          </span>
-        </>
-      )}
-    </>
   );
 }
 
@@ -223,7 +113,7 @@ function Option({
                     : undefined
                 }
               />
-              <span className="block-product-header__sr">{entry.label}</span>
+              <span className="block-product__sr">{entry.label}</span>
             </label>
           ))}
         </div>
@@ -297,10 +187,10 @@ export const ProductHeader = forwardRef<HTMLElement, ProductHeaderProps>(functio
     actions,
     details,
     children,
-    ratingLabel = "{value} out of {max} stars",
-    reviewsLabel = "Reviews: {count}",
-    compareAtLabel = "Was {price}",
-    priceLabel = "Now {price}",
+    ratingLabel = PRODUCT_LABELS.rating,
+    reviewsLabel = PRODUCT_LABELS.reviews,
+    compareAtLabel = PRODUCT_LABELS.compareAt,
+    priceLabel = PRODUCT_LABELS.price,
     renderLink,
     className,
     ...props
@@ -420,19 +310,22 @@ export const ProductHeader = forwardRef<HTMLElement, ProductHeaderProps>(functio
             description={description}
             headingLevel={headingLevel}
           />
-          {rating != null &&
-            (ratingHref != null ? (
-              blockLink(
-                { href: ratingHref, label: ratingContent(rating, ratingLabel, reviewsLabel) },
-                renderLink,
-                { className: "block-product-header__rating" },
-              )
-            ) : (
-              <div className="block-product-header__rating">
-                {ratingContent(rating, ratingLabel, reviewsLabel)}
-              </div>
-            ))}
-          <Price price={price} priceLabel={priceLabel} compareAtLabel={compareAtLabel} />
+          {rating != null && (
+            <ProductRating
+              rating={rating}
+              size="md"
+              ratingLabel={ratingLabel}
+              reviewsLabel={reviewsLabel}
+              href={ratingHref}
+              renderLink={renderLink}
+            />
+          )}
+          <ProductPrice
+            price={price}
+            size="lg"
+            priceLabel={priceLabel}
+            compareAtLabel={compareAtLabel}
+          />
           {stock != null && (
             <p className="block-product-header__stock text-default-body-medium">{stock}</p>
           )}

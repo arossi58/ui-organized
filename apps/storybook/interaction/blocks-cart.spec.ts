@@ -159,12 +159,16 @@ storyTest(
     const first = line(page, "meadow");
     await expect(first.locator(".block-cart__unit")).toHaveCount(0);
     const money = first.locator(".block-cart__money");
-    await expect(money.locator("s")).toHaveText("Was $30.00$30.00");
-    await expect(money.locator(".block-cart__amount")).toHaveText("Now $24.00$24.00");
+    await expect(money.locator("s")).toHaveText("Was $30.00");
+    await expect(money.locator(".block-product__amount")).toHaveText("Now $24.00");
     // The words are for a screen reader: a pixel each.
-    const words = await box(money.locator(".block-cart__sr").first());
+    const words = await box(money.locator(".block-product__sr").first());
     expect(words.width).toBeLessThanOrEqual(1);
-    // The old price sits over the price, so every line's controls line up.
+    // The old price sits over the price, though it follows it in the document,
+    // so every line's controls line up.
+    const old = await box(money.locator("s"));
+    const now = await box(money.locator(".block-product__amount"));
+    expect(old.y + old.height).toBeLessThanOrEqual(now.y + 1);
     await resize(page, 1280);
     const edges = await Promise.all(
       (await page.locator(".block-cart__controls").all()).map(async (el) =>

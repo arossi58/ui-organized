@@ -5,11 +5,6 @@ import {
   blockProductHeaderStyles,
   clampQuantity,
   defaultProductSelection,
-  productHeaderPriceLabel,
-  productHeaderRatingLabel,
-  productHeaderRatingMax,
-  productHeaderReviewsLabel,
-  productHeaderStars,
   productImageKey,
   productImageLabel,
   productOptionType,
@@ -174,40 +169,5 @@ describe("productImageKey and productImageLabel", () => {
     expect(productImageLabel("Show image {index} of {count}", 0, 4)).toBe("Show image 1 of 4");
     expect(productImageLabel("{count}: {index}, {index}", 3, 4)).toBe("4: 4, 4");
     expect(productImageLabel("Picture", 1, 2)).toBe("Picture");
-  });
-});
-
-describe("the rating and price helpers", () => {
-  it("fills stars to the nearest half, within the scale", () => {
-    expect(productHeaderStars(4.6)).toBe(4.5);
-    expect(productHeaderStars(4.8)).toBe(5);
-    expect(productHeaderStars(4.2)).toBe(4);
-    expect(productHeaderStars(7)).toBe(5);
-    expect(productHeaderStars(-1)).toBe(0);
-    expect(productHeaderStars(Number.NaN)).toBe(0);
-    expect(productHeaderStars(8.4, 10)).toBe(8.5);
-  });
-
-  it("scales out of 5 unless told", () => {
-    expect(productHeaderRatingMax()).toBe(5);
-    expect(productHeaderRatingMax(10)).toBe(10);
-    expect(productHeaderRatingMax(4.9)).toBe(4);
-    expect(productHeaderRatingMax(-3)).toBe(0);
-  });
-
-  it("says a rating as it is given, not as its stars round it", () => {
-    expect(productHeaderRatingLabel("{value} out of {max} stars", 4.6)).toBe("4.6 out of 5 stars");
-    expect(productHeaderRatingLabel("{value}/{max}", "4,6", 10)).toBe("4,6/10");
-  });
-
-  it("says how many reviews", () => {
-    expect(productHeaderReviewsLabel("Reviews: {count}", 128)).toBe("Reviews: 128");
-    expect(productHeaderReviewsLabel("Reviews: {count}", 0)).toBe("Reviews: 0");
-  });
-
-  it("puts a price in its words without touching it", () => {
-    expect(productHeaderPriceLabel("Was {price}", "£30.00")).toBe("Was £30.00");
-    expect(productHeaderPriceLabel("Now {price}", "1.299,00 €")).toBe("Now 1.299,00 €");
-    expect(productHeaderPriceLabel("Reduced", "£1")).toBe("Reduced");
   });
 });

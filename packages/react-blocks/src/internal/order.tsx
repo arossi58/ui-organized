@@ -1,14 +1,10 @@
-import type { ReactElement, ReactNode } from "react";
+import type { ReactElement } from "react";
 import {
   blockOrderSummaryRowStyles,
   blockOrderSummaryStyles,
-  cartPriceLabels,
   type BlockOrderSummaryData,
-  type BlockProductPriceData,
   type BlockSummaryRowData,
 } from "@ui-organized/blocks-core";
-
-type OrderPrice = BlockProductPriceData;
 
 function Row({ row, total }: { row: BlockSummaryRowData; total?: boolean }): ReactElement {
   return (
@@ -34,39 +30,5 @@ export function OrderSummary({ summary }: { summary: BlockOrderSummaryData }): R
       ))}
       <Row row={summary.total} total />
     </dl>
-  );
-}
-
-/**
- * A price as Cart and Checkout draw it, for inside the element that holds it.
- * Reduced, the old price is struck through and each number is read in words
- * ("Was £30.00", "Now £24.00"), since a struck-through number alone says
- * nothing to a screen reader.
- */
-export function orderPrice(
-  price: OrderPrice,
-  labels: { compareAtLabel?: string; priceLabel?: string },
-): ReactNode {
-  const words = cartPriceLabels(price, labels);
-  return (
-    <>
-      {words != null && (
-        <s className="block-cart__compare-at">
-          <span className="block-cart__sr">{words.compareAt}</span>
-          <span aria-hidden="true">{price.compareAt}</span>
-        </s>
-      )}
-      <span className="block-cart__amount">
-        {words != null ? (
-          <>
-            <span className="block-cart__sr">{words.amount}</span>
-            <span aria-hidden="true">{price.amount}</span>
-          </>
-        ) : (
-          price.amount
-        )}
-      </span>
-      {price.note != null && <span className="block-cart__price-note">{price.note}</span>}
-    </>
   );
 }

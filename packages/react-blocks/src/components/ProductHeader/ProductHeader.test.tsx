@@ -198,22 +198,30 @@ describe("ProductHeader", () => {
 
   it("shows a plain price as it is given", async () => {
     const { el } = await render(<ProductHeader {...BASE} price={{ amount: "£24.00" }} />);
-    const price = el.querySelector("p.block-product-header__price")!;
-    expect(price.innerHTML).toBe('<span class="block-product-header__amount">£24.00</span>');
+    const price = el.querySelector("p.block-product__price")!;
+    expect(price.innerHTML).toBe('<span class="block-product__amount">£24.00</span>');
+    expect(price.className).toBe("block-product__price block-product__price--lg");
   });
 
   it("reads a reduced price in words, and strikes the old one through", async () => {
     const { el } = await render(
       <ProductHeader {...BASE} price={{ amount: "£24.00", compareAt: "£30.00", note: "each" }} />,
     );
-    const price = el.querySelector(".block-product-header__price")!;
-    const amount = price.querySelector(".block-product-header__amount")!;
-    expect(text(amount.querySelector(".block-product-header__sr"))).toBe("Now £24.00");
-    expect(text(amount.querySelector("[aria-hidden='true']"))).toBe("£24.00");
-    const old = price.querySelector("s.block-product-header__compare-at")!;
-    expect(text(old.querySelector(".block-product-header__sr"))).toBe("Was £30.00");
-    expect(text(old.querySelector("[aria-hidden='true']"))).toBe("£30.00");
-    expect(text(price.querySelector(".block-product-header__price-note"))).toBe("each");
+    const price = el.querySelector(".block-product__price")!;
+    expect([...price.children].map((child) => `${child.tagName}.${child.className}`)).toEqual([
+      "SPAN.block-product__amount",
+      "S.block-product__compare",
+      "SPAN.block-product__note",
+    ]);
+    // The hidden words sit around each amount, which is written once.
+    expect(price.querySelector(".block-product__amount")!.innerHTML).toBe(
+      '<span class="block-product__sr">Now </span>£24.00',
+    );
+    expect(price.querySelector("s.block-product__compare")!.innerHTML).toBe(
+      '<span class="block-product__sr">Was </span>£30.00',
+    );
+    expect(text(price)).toBe("Now £24.00Was £30.00each");
+    expect(text(price.querySelector(".block-product__note"))).toBe("each");
   });
 
   it("takes the price's words from the caller", async () => {
@@ -225,20 +233,24 @@ describe("ProductHeader", () => {
         compareAtLabel="Vorher {price}"
       />,
     );
-    const said = [...el.querySelectorAll(".block-product-header__price .block-product-header__sr")];
-    expect(said.map(text)).toEqual(["Jetzt 24 €", "Vorher 30 €"]);
+    const price = el.querySelector(".block-product__price")!;
+    const said = [...price.querySelectorAll(".block-product__sr")];
+    expect(said.map(text)).toEqual(["Jetzt", "Vorher"]);
+    expect(text(price.querySelector(".block-product__amount"))).toBe("Jetzt 24 €");
+    expect(text(price.querySelector("s"))).toBe("Vorher 30 €");
   });
 
   it("draws the rating as stars that are a picture, and says it once in words", async () => {
     const { el } = await render(<ProductHeader {...BASE} rating={{ value: 4.6, count: 128 }} />);
-    const rating = el.querySelector("div.block-product-header__rating")!;
-    const stars = rating.querySelector(".block-product-header__stars")!;
+    const rating = el.querySelector("div.block-product__rating")!;
+    const stars = rating.querySelector(".block-product__stars")!;
     expect(stars.getAttribute("aria-hidden")).toBe("true");
     expect(stars.hasAttribute("inert")).toBe(true);
     expect(stars.querySelectorAll(".rating-group__item")).toHaveLength(5);
-    const said = [...rating.querySelectorAll(".block-product-header__sr")].map(text);
+    const said = [...rating.querySelectorAll(".block-product__sr")].map(text);
     expect(said).toEqual(["4.6 out of 5 stars", "Reviews: 128"]);
-    const count = rating.querySelector(".block-product-header__reviews")!;
+    expect(rating.className).toBe("block-product__rating block-product__rating--md");
+    const count = rating.querySelector(".block-product__reviews")!;
     expect(count.textContent).toBe("128");
     expect(count.getAttribute("aria-hidden")).toBe("true");
   });
@@ -247,24 +259,23 @@ describe("ProductHeader", () => {
     const { el } = await render(
       <ProductHeader
         {...BASE}
-        rating={{ value: 8.4, max: 10 }}
+        rating={{ value: 8.44, max: 10 }}
         ratingLabel="{value} von {max}"
         reviewsLabel="{count} Bewertungen"
       />,
     );
-    const rating = el.querySelector(".block-product-header__rating")!;
+    const rating = el.querySelector(".block-product__rating")!;
     expect(rating.querySelectorAll(".rating-group__item")).toHaveLength(10);
-    expect([...rating.querySelectorAll(".block-product-header__sr")].map(text)).toEqual([
-      "8.4 von 10",
-    ]);
-    expect(rating.querySelector(".block-product-header__reviews")).toBeNull();
+    // The words hold the value to one decimal.
+    expect([...rating.querySelectorAll(".block-product__sr")].map(text)).toEqual(["8.4 von 10"]);
+    expect(rating.querySelector(".block-product__reviews")).toBeNull();
   });
 
   it("makes the rating a link with ratingHref, through renderLink when given", async () => {
     const { el, rerender } = await render(
       <ProductHeader {...BASE} rating={{ value: 4, count: 2 }} ratingHref="#reviews" />,
     );
-    const link = el.querySelector("a.block-product-header__rating")!;
+    const link = el.querySelector("a.block-product__rating")!;
     expect(link.getAttribute("href")).toBe("#reviews");
     expect(text(link)).toContain("4 out of 5 stars");
 
@@ -277,7 +288,7 @@ describe("ProductHeader", () => {
         renderLink={(l) => <a href={`/app${l.href}`} data-router="" />}
       />,
     );
-    const routed = el.querySelector(".block-product-header__rating")!;
+    const routed = el.querySelector(".block-product__rating")!;
     expect(routed.getAttribute("href")).toBe("/app#reviews");
     expect(routed.hasAttribute("data-router")).toBe(true);
   });
@@ -327,7 +338,7 @@ describe("ProductHeader", () => {
     expect(radios[2]!.disabled).toBe(true);
     expect(
       [...group.querySelectorAll("label")].map((label) =>
-        text(label.querySelector(".block-product-header__sr")),
+        text(label.querySelector(".block-product__sr")),
       ),
     ).toEqual(["Moss", "Clay", "Sand"]);
     const chip = group.querySelector<HTMLElement>(".block-product-header__swatch-chip")!;

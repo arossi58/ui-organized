@@ -51,14 +51,14 @@
  *   p.block-cart__status[role=status]
  *
  * A price, wherever one is drawn (a unit price, or the money column without a
- * total). Reduced, the old price is struck through and each number is read in
- * words:
+ * total), is the commerce blocks' shared one (product.css), with the line's
+ * own class on its root:
  *
- *   s.block-cart__compare-at                        (if a compareAt)
- *     span.block-cart__sr + span[aria-hidden]
- *   span.block-cart__amount
- *     span.block-cart__sr + span[aria-hidden]       (with a compareAt; else the text alone)
- *   span.block-cart__price-note                     (if a note)
+ *   p.block-product__price.block-product__price--sm.block-cart__unit
+ *   p.block-product__price.block-product__price--sm.block-cart__money
+ *
+ * The old price follows the price in the document and is drawn before it:
+ * beside it in the unit column, over it in the money column.
  *
  * The order summary, here and in Checkout:
  *
@@ -307,28 +307,41 @@
   color: var(--color-content-primary);
 }
 
-.block-cart__compare-at {
+/* A unit price: the old price, then the price, on one row at the column's
+   end, and the note under both. A grid, so the old price can be drawn first
+   while it comes second in the document, and the column is as wide as the
+   wider row, never the two together. The space between the two is the old
+   price's margin, so a price alone has none. */
+.block-cart__unit > .block-product__compare {
+  grid-row: 1;
+  grid-column: 1;
   margin-inline-end: var(--spacing-space-02);
-  color: var(--color-content-tertiary);
-  font-weight: var(--type-weight-body-default);
+}
+
+.block-cart__unit > .block-product__amount {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+.block-cart__unit > .block-product__note {
+  grid-row: 2;
+  grid-column: 1 / -1;
 }
 
 /* In the money column the old price sits over the price, so the column is one
    price wide on every line and the controls beside it line up. */
-.block-cart__money > .block-cart__compare-at,
-.block-checkout__money > .block-cart__compare-at {
-  display: block;
-  margin-inline-end: 0;
-  font-size: var(--type-size-body-small);
-  line-height: var(--type-leading-body-small);
+.block-cart__money.block-product__price,
+.block-checkout__money.block-product__price {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: flex-end;
 }
 
-.block-cart__price-note {
-  display: block;
+.block-cart__money > .block-product__compare,
+.block-checkout__money > .block-product__compare {
+  order: -1;
   font-size: var(--type-size-body-small);
-  font-weight: var(--type-weight-body-default);
   line-height: var(--type-leading-body-small);
-  color: var(--color-content-tertiary);
 }
 
 .block-cart__controls {
@@ -343,8 +356,7 @@
    stepper under a line's title says what it counts. Two classes, over the
    Field's own label in either import order. */
 .block-cart__quantity .field__label,
-.block-cart__status,
-.block-cart__sr {
+.block-cart__status {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
@@ -437,8 +449,12 @@
   }
 
   .block-cart--page .block-cart__unit {
-    display: block;
+    display: grid;
     grid-area: unit;
+    grid-template-columns: auto auto;
+    column-gap: 0;
+    align-items: baseline;
+    justify-content: end;
     min-inline-size: 5rem;
   }
 }

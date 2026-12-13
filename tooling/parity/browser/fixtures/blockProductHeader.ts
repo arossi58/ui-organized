@@ -29,6 +29,7 @@ import type {
   BlockProductBadgeData,
   BlockProductHeaderMediaPosition,
   BlockProductOptionData,
+  BlockProductPriceData,
   BlockProductRatingData,
   BlockProductSelectionData,
   BlockTone,
@@ -46,7 +47,7 @@ export type ProductHeaderCaseProps = {
   galleryLabel?: string;
   imageLabel?: string;
   mediaPosition?: BlockProductHeaderMediaPosition;
-  price: { amount: string; compareAt?: string; note?: string };
+  price: BlockProductPriceData;
   rating?: BlockProductRatingData;
   ratingHref?: string;
   badges?: BlockProductBadgeData[];

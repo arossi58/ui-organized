@@ -55,7 +55,7 @@ const PLAIN: Product = { id: "mint", title: "Mint pod", price: { amount: "£8.00
 
 const classes = (el: Element) => [...el.children].map((child) => child.className.split(" ")[0]);
 const sr = (el: Element) =>
-  [...el.querySelectorAll(":scope > .block-product-card__sr")].map((node) => node.textContent);
+  [...el.querySelectorAll(":scope > .block-product__sr")].map((node) => node.textContent);
 
 describe("ProductCard", () => {
   it("draws a product as an article: image, badges, title, description, rating, price, stock", async () => {
@@ -86,8 +86,8 @@ describe("ProductCard", () => {
       "block-product-card__badges",
       "block-product-card__title",
       "block-product-card__description",
-      "block-product-card__rating",
-      "block-product-card__price",
+      "block-product__rating",
+      "block-product__price",
       "block-product-card__stock",
     ]);
     const tags = [...body.querySelectorAll("ul.block-product-card__badges > li > .tag")];
@@ -106,14 +106,15 @@ describe("ProductCard", () => {
 
   it("shows the stars as a picture, and says the rating and its count once, in words", async () => {
     const { el } = await render(<ProductCard product={FULL} />);
-    const rating = el.querySelector(".block-product-card__rating")!;
+    const rating = el.querySelector(".block-product__rating")!;
+    expect(rating.className).toBe("block-product__rating block-product__rating--sm");
     expect(classes(rating)).toEqual([
-      "block-product-card__stars",
-      "block-product-card__sr",
-      "block-product-card__reviews",
-      "block-product-card__sr",
+      "block-product__stars",
+      "block-product__sr",
+      "block-product__reviews",
+      "block-product__sr",
     ]);
-    const stars = rating.querySelector(".block-product-card__stars")!;
+    const stars = rating.querySelector(".block-product__stars")!;
     expect(stars.getAttribute("aria-hidden")).toBe("true");
     expect(stars.hasAttribute("inert")).toBe(true);
     const group = stars.querySelector(".rating-group")!;
@@ -123,7 +124,7 @@ describe("ProductCard", () => {
     expect(group.querySelectorAll(".rating-group__item[data-highlighted]")).toHaveLength(5);
     expect(group.querySelectorAll(".rating-group__item[data-half]")).toHaveLength(1);
     expect(sr(rating)).toEqual(["4.6 out of 5 stars", "Reviews: 128"]);
-    const count = rating.querySelector(".block-product-card__reviews")!;
+    const count = rating.querySelector(".block-product__reviews")!;
     expect(count.getAttribute("aria-hidden")).toBe("true");
     expect(count.textContent).toBe("128");
   });
@@ -136,25 +137,26 @@ describe("ProductCard", () => {
         reviewsLabel="{count} avis"
       />,
     );
-    const rating = el.querySelector(".block-product-card__rating")!;
+    const rating = el.querySelector(".block-product__rating")!;
     expect(rating.querySelectorAll(".rating-group__item")).toHaveLength(10);
     expect(sr(rating)).toEqual(["7.3 sur 10"]);
-    expect(rating.querySelector(".block-product-card__reviews")).toBeNull();
+    expect(rating.querySelector(".block-product__reviews")).toBeNull();
   });
 
   it("reads a reduced price as now and was, and a plain price bare", async () => {
     const { el, rerender } = await render(<ProductCard product={FULL} />);
-    const price = el.querySelector("p.block-product-card__price")!;
+    const price = el.querySelector("p.block-product__price")!;
+    expect(price.className).toBe("block-product__price block-product__price--md");
     expect([...price.children].map((child) => `${child.tagName}.${child.className}`)).toEqual([
-      "SPAN.block-product-card__amount text-strong-body-large",
-      "S.block-product-card__compare text-default-body-medium",
-      "SPAN.block-product-card__note text-default-body-small",
+      "SPAN.block-product__amount",
+      "S.block-product__compare",
+      "SPAN.block-product__note",
     ]);
-    expect(price.querySelector(".block-product-card__amount")!.innerHTML).toBe(
-      '<span class="block-product-card__sr">Now </span>£24.00',
+    expect(price.querySelector(".block-product__amount")!.innerHTML).toBe(
+      '<span class="block-product__sr">Now </span>£24.00',
     );
     expect(price.querySelector("s")!.innerHTML).toBe(
-      '<span class="block-product-card__sr">Was </span>£30.00',
+      '<span class="block-product__sr">Was </span>£30.00',
     );
     expect(price.textContent).toBe("Now £24.00Was £30.00for nine");
 
@@ -166,18 +168,16 @@ describe("ProductCard", () => {
         compareAtLabel="au lieu de {price},"
       />,
     );
-    expect(price.querySelector(".block-product-card__amount")!.innerHTML).toBe(
-      '£24.00<span class="block-product-card__sr"> maintenant</span>',
+    expect(price.querySelector(".block-product__amount")!.innerHTML).toBe(
+      '£24.00<span class="block-product__sr"> maintenant</span>',
     );
     expect(price.querySelector("s")!.innerHTML).toBe(
-      '<span class="block-product-card__sr">au lieu de </span>£30.00<span class="block-product-card__sr">,</span>',
+      '<span class="block-product__sr">au lieu de </span>£30.00<span class="block-product__sr">,</span>',
     );
 
     await rerender(<ProductCard product={PLAIN} />);
-    const bare = el.querySelector("p.block-product-card__price")!;
-    expect(bare.innerHTML).toBe(
-      '<span class="block-product-card__amount text-strong-body-large">£8.00</span>',
-    );
+    const bare = el.querySelector("p.block-product__price")!;
+    expect(bare.innerHTML).toBe('<span class="block-product__amount">£8.00</span>');
   });
 
   it("makes a product with an href one link, its title, and leaves another plain", async () => {
@@ -216,7 +216,7 @@ describe("ProductCard", () => {
     expect(article.querySelector(".block-product-card__media")).toBeNull();
     expect(classes(article.querySelector(".block-product-card__body")!)).toEqual([
       "block-product-card__title",
-      "block-product-card__price",
+      "block-product__price",
     ]);
   });
 

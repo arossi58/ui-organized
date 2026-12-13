@@ -227,31 +227,44 @@ describe("Cart, as a page", () => {
     const basil = line(el, "basil");
     expect(basil.querySelector(".block-cart__money")!.textContent).toBe("£8.00");
     const unit = basil.querySelector(".block-cart__unit")!;
-    // A reduced price: the old one struck through, and each read in words.
-    const old = unit.querySelector("s.block-cart__compare-at")!;
-    expect(old.querySelector(".block-cart__sr")!.textContent).toBe("Was £5.00");
-    expect(old.querySelector("[aria-hidden='true']")!.textContent).toBe("£5.00");
-    const amount = unit.querySelector(".block-cart__amount")!;
-    expect(amount.querySelector(".block-cart__sr")!.textContent).toBe("Now £4.00");
-    expect(amount.querySelector("[aria-hidden='true']")!.textContent).toBe("£4.00");
-    expect(unit.querySelector(".block-cart__price-note")!.textContent).toBe("each");
+    expect(unit.tagName).toBe("P");
+    expect(unit.className).toBe(
+      "block-product__price block-product__price--sm block-cart__unit text-default-body-medium",
+    );
+    // A reduced price: the old one struck through, and each read in words
+    // around the amount, which is written once.
+    expect(unit.querySelector(".block-product__amount")!.innerHTML).toBe(
+      '<span class="block-product__sr">Now </span>£4.00',
+    );
+    expect(unit.querySelector("s.block-product__compare")!.innerHTML).toBe(
+      '<span class="block-product__sr">Was </span>£5.00',
+    );
+    expect(unit.querySelector(".block-product__note")!.textContent).toBe("each");
 
     // Without a total the money column holds the price, and there is no unit.
     const mint = line(el, "mint");
     expect(mint.querySelector(".block-cart__unit")).toBeNull();
     expect(mint.querySelector(".block-cart__money")!.textContent).toBe("£3.50");
+    expect(mint.querySelector(".block-cart__money")!.className).toBe(
+      "block-product__price block-product__price--sm block-cart__money text-emphasis-body-medium",
+    );
+    expect(basil.querySelector(".block-cart__money")!.className).toBe(
+      "block-cart__money text-emphasis-body-medium",
+    );
     expect(mint.querySelector(".block-cart__money s")).toBeNull();
-    expect(mint.querySelector(".block-cart__money .block-cart__sr")).toBeNull();
+    expect(mint.querySelector(".block-cart__money .block-product__sr")).toBeNull();
   });
 
   it("words a reduced price the caller's way", async () => {
     const { el } = await render(
       <Cart {...BASE} variant="page" compareAtLabel="Avant {price}" priceLabel="Soit {price}" />,
     );
-    const words = [...line(el, "basil").querySelectorAll(".block-cart__sr")].map(
-      (node) => node.textContent,
-    );
-    expect(words).toEqual(["Avant £5.00", "Soit £4.00"]);
+    const unit = line(el, "basil").querySelector(".block-cart__unit")!;
+    expect(unit.querySelector(".block-product__amount")!.textContent).toBe("Soit £4.00");
+    expect(unit.querySelector("s")!.textContent).toBe("Avant £5.00");
+    expect(
+      [...unit.querySelectorAll(".block-product__sr")].map((node) => node.textContent),
+    ).toEqual(["Soit ", "Avant "]);
   });
 
   it("draws a line's picture lazily, at its own size", async () => {

@@ -4,8 +4,9 @@
  *
  * The recipe for the block's root and its pure logic, shared by every adapter,
  * so a selection defaults, a quantity clamps and a label reads the same in all
- * four frameworks. The markup each adapter renders is written out at the top
- * of `styles/product-header.css`.
+ * four frameworks. Its price and its rating are the commerce blocks' shared
+ * ones (`product.ts`). The markup each adapter renders is written out at the
+ * top of `styles/product-header.css`.
  *
  * Money is text here as everywhere in the commerce blocks: nothing in this
  * file reads, formats or adds a price.
@@ -121,55 +122,4 @@ export function productImageLabel(template: string, index: number, count: number
     .join(String(index + 1))
     .split("{count}")
     .join(String(count));
-}
-
-/* ── Shared with ProductCard ──────────────────────────────────────────────────
- *
- * The four helpers below are the price and rating presentation ProductCard
- * has too. They carry ProductHeader's name so the two files can be written
- * apart; one shared module should replace both sets.
- */
-
-/** The scale a rating is out of: `max`, or 5. A whole number, none at the least. */
-export function productHeaderRatingMax(max?: number): number {
-  return Math.max(Math.trunc(max ?? 5) || 0, 0);
-}
-
-/**
- * The stars a rating fills: rounded to the nearest half and held between none
- * and `max`, so 4.6 fills four and a half. Reviews' `reviewStars`, by the
- * same arithmetic.
- */
-export function productHeaderStars(value: number, max?: number): number {
-  const halves = Math.round((Number.isFinite(value) ? value : 0) * 2) / 2;
-  return Math.min(Math.max(halves, 0), productHeaderRatingMax(max));
-}
-
-/**
- * A rating in words: every `{value}` and `{max}` in `template` replaced. The
- * value goes in as it is given, so 4.6 reads "4.6", not the 4.5 its stars show.
- */
-export function productHeaderRatingLabel(
-  template: string,
-  value: number | string,
-  max?: number,
-): string {
-  return template
-    .split("{value}")
-    .join(String(value))
-    .split("{max}")
-    .join(String(productHeaderRatingMax(max)));
-}
-
-/** How many reviews, in words: every `{count}` in `template` replaced. */
-export function productHeaderReviewsLabel(template: string, count: number): string {
-  return template.split("{count}").join(String(count));
-}
-
-/**
- * A price in words, for the two a reduced price shows ("Was £30.00", "Now
- * £24.00"): every `{price}` in `template` replaced by the formatted amount.
- */
-export function productHeaderPriceLabel(template: string, price: string): string {
-  return template.split("{price}").join(price);
 }
