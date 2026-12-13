@@ -7,15 +7,20 @@
  */
 import type {
   BlockActionData,
+  BlockAddToCartData,
   BlockAwardItemData,
   BlockBannerCountdownData,
   BlockBlogPostData,
   BlockButtonIntent,
   BlockBylineData,
   BlockCareersJobData,
+  BlockCartLineData,
   BlockCategoryData,
   BlockChangelogChangeData,
   BlockChangelogReleaseData,
+  BlockCheckoutChoiceData,
+  BlockCheckoutLineData,
+  BlockCheckoutSectionData,
   BlockComparisonFeatureData,
   BlockComparisonGroupData,
   BlockComparisonPlanData,
@@ -30,11 +35,14 @@ import type {
   BlockFaqItemData,
   BlockFeatureItemData,
   BlockFeatureTabsItemData,
+  BlockFilterGroupData,
+  BlockFiltersValueData,
   BlockFooterColumnData,
   BlockGalleryImageData,
   BlockHeaderNavGroupData,
   BlockHeaderNavLinkData,
   BlockIconLinkData,
+  BlockImageData,
   BlockIntegrationCategoryData,
   BlockIntegrationItemData,
   BlockLinkData,
@@ -49,8 +57,13 @@ import type {
   BlockPriceData,
   BlockPricingPeriodData,
   BlockPricingTierData,
+  BlockProductData,
+  BlockProductOptionData,
+  BlockProductPriceData,
+  BlockProductSelectionData,
   BlockReviewItemData,
   BlockReviewSummaryData,
+  BlockSortOptionData,
   BlockTeamMemberData,
   BlockTestimonialAuthorData,
   BlockTestimonialItemData,
@@ -706,4 +719,141 @@ export interface LinkPageItem extends BlockLinkPageItemData {
 export interface LinkPageSocial extends BlockLinkPageSocialData {
   /** Runs on click, before any handler the link's element has of its own. */
   onClick?: (event: MouseEvent) => void;
+}
+
+// The commerce blocks' shapes and unions, as blocks-core has them.
+export type {
+  BlockActiveFilterData,
+  BlockAddToCartData,
+  BlockCartLineData,
+  BlockCartVariant,
+  BlockCategoryFiltersVariant,
+  BlockCheckoutChoiceData,
+  BlockCheckoutLayout,
+  BlockCheckoutLineData,
+  BlockCheckoutMessagesData,
+  BlockCheckoutSectionData,
+  BlockCheckoutStatus,
+  BlockFilterChoiceGroupData,
+  BlockFilterGroupData,
+  BlockFilterOptionData,
+  BlockFilterRangeGroupData,
+  BlockFilterSingleGroupData,
+  BlockFiltersValueData,
+  BlockOrderSummaryData,
+  BlockProductBadgeData,
+  BlockProductCardLayout,
+  BlockProductData,
+  BlockProductGridColumns,
+  BlockProductGridVariant,
+  BlockProductHeaderMediaPosition,
+  BlockProductOptionData,
+  BlockProductOptionValueData,
+  BlockProductPriceData,
+  BlockProductRatingData,
+  BlockProductSelectionData,
+  BlockSortOptionData,
+  BlockSummaryRowData,
+} from "@ui-organized/blocks-core";
+
+// ── ProductCard and ProductGrid ─────────────────────────────────────────────
+
+/** A product, as ProductCard draws it. Its title is the link to it. */
+export interface Product extends BlockProductData {
+  /** Runs on a linked product's click, before any handler its link element has of its own. */
+  onClick?: (event: MouseEvent) => void;
+}
+
+/** A product in a ProductGrid. */
+export interface ProductGridProduct extends Product {
+  /**
+   * What the grid's `ng-template[uioProductGridProductActions]` draws beside
+   * this product's add button: a flag, an id, or anything else the template
+   * reads. A product without it gets no more actions, and neither does any
+   * product while the grid has no template.
+   */
+  actions?: unknown;
+}
+
+/** The sort Select in a ProductGrid's toolbar. */
+export interface ProductGridSort {
+  /** The orders to choose between. */
+  options: BlockSortOptionData[];
+  /** The Select's label, such as "Sort by". It names the Select and isn't shown. */
+  label: string;
+}
+
+/**
+ * What an `ng-template[uioProductGridProductActions]` gets: the product, as
+ * `let-product`, and its place in the list, as `let-index="index"`.
+ */
+export interface ProductGridProductContext {
+  $implicit: ProductGridProduct;
+  index: number;
+}
+
+// ── ProductHeader ───────────────────────────────────────────────────────────
+
+/** A product's price, as text: the amount, the price it was, and a note. */
+export type ProductHeaderPrice = BlockProductPriceData;
+
+/** One of a product's pictures. */
+export type ProductHeaderImage = BlockImageData;
+
+/** Something the buyer chooses between: buttons, swatches or a Select. */
+export type ProductHeaderOption = BlockProductOptionData;
+
+/** What is chosen, by option name. */
+export type ProductHeaderSelection = BlockProductSelectionData;
+
+/** What a ProductHeader's buy box reports: what is chosen, and how many. */
+export type ProductHeaderAddToCart = BlockAddToCartData;
+
+// ── CategoryFilters ─────────────────────────────────────────────────────────
+
+/** A group of filters: checkboxes, radios or a range. */
+export type CategoryFiltersGroup = BlockFilterGroupData;
+
+/** What is chosen, by group id: option values, or a range's two ends. */
+export type CategoryFiltersValue = BlockFiltersValueData;
+
+// ── Cart ────────────────────────────────────────────────────────────────────
+
+/** One line of a cart. Every amount is the text to show. */
+export type CartLine = BlockCartLineData;
+
+/** What `(lineQuantityChange)` reports: the line, and the quantity asked for. */
+export interface CartLineQuantityChange {
+  id: string;
+  quantity: number;
+}
+
+// ── Checkout ────────────────────────────────────────────────────────────────
+
+/** One field of a Checkout section: Contact's field. */
+export type CheckoutField = BlockContactFieldData;
+
+/** One of a section's radio cards, such as a delivery method. */
+export type CheckoutChoice = BlockCheckoutChoiceData;
+
+/** One titled group of a Checkout's form: fields, radio cards, or your own content. */
+export interface CheckoutSection extends BlockCheckoutSectionData {
+  /**
+   * For a section with neither `fields` nor `choices`: what the block's
+   * `ng-template[uioCheckoutSectionContent]` draws in it, such as the key a
+   * payment provider's element mounts with. The block draws no card field.
+   */
+  content?: unknown;
+}
+
+/** One line of the order a Checkout pays for. */
+export type CheckoutLine = BlockCheckoutLineData;
+
+/**
+ * What an `ng-template[uioCheckoutSectionContent]` gets: the section, as
+ * `let-section`, and its place in the form, as `let-index="index"`.
+ */
+export interface CheckoutSectionContext {
+  $implicit: CheckoutSection;
+  index: number;
 }

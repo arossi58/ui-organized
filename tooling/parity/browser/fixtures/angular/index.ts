@@ -119,6 +119,12 @@ import { EventsFixture } from "./events.fixture.js";
 import { ChangelogFixture } from "./changelog.fixture.js";
 import { LinkPageFixture } from "./link-page.fixture.js";
 import { PageLoaderFixture } from "./page-loader.fixture.js";
+import { ProductCardFixture } from "./product-card.fixture.js";
+import { ProductGridFixture } from "./product-grid.fixture.js";
+import { ProductHeaderFixture } from "./product-header.fixture.js";
+import { CategoryFiltersFixture } from "./category-filters.fixture.js";
+import { CartFixture } from "./cart.fixture.js";
+import { CheckoutFixture } from "./checkout.fixture.js";
 import { ItemFixture, ItemGroupFixture } from "./item.fixture.js";
 import { BubbleFixture, MessageFixture, MessageGroupFixture } from "./message.fixture.js";
 import { MarkerFixture } from "./marker.fixture.js";
@@ -358,6 +364,12 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   Changelog: ChangelogFixture,
   LinkPage: LinkPageFixture,
   PageLoader: PageLoaderFixture,
+  ProductCard: ProductCardFixture,
+  ProductGrid: ProductGridFixture,
+  ProductHeader: ProductHeaderFixture,
+  CategoryFilters: CategoryFiltersFixture,
+  Cart: CartFixture,
+  Checkout: CheckoutFixture,
 };
 
 export function angularFixtureFor(component: string): Type<unknown> {
