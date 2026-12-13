@@ -8,17 +8,18 @@
 -->
 <script lang="ts">
   import { untrack } from "svelte";
-  import { Alert, Button, Input, SegmentedControl, Select, TextArea } from "@ui-organized/svelte";
+  import { Alert, Button, SegmentedControl } from "@ui-organized/svelte";
   import {
     contactFields,
     contactFirstInvalid,
     contactInitialValues,
     contactSubmission,
     cx,
-    mergeContactErrors,
     resolveContactTopic,
     validateContact,
   } from "@ui-organized/blocks-core";
+  import BlockField from "../../internal/BlockField.svelte";
+  import { fieldErrors } from "../../internal/errors.svelte.js";
   import type { ContactField, ContactFormProps } from "../../types.js";
 
   let {
@@ -41,10 +42,6 @@
     submitLabel,
   }: ContactFormProps & { submitLabel?: string } = $props();
 
-  /** The caller's errors as a value, so a new object with the same errors is not news. */
-  const errorsKey = (given: Record<string, string> | undefined) =>
-    JSON.stringify(Object.entries(given ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
-
   const fields = $derived(contactFields(allFields, topics));
   const busy = $derived(status === "submitting");
 
@@ -61,15 +58,9 @@
   const chosen = $derived(resolveContactTopic(topics, topic !== undefined ? topic : initialTopic));
   const options = $derived(topics?.options ?? []);
 
-  // The block's own errors, from its last submit, and which of the caller's
-  // the reader has since answered by changing the field.
-  let ownErrors = $state<Record<string, string>>({});
-  const callerKey = $derived(errorsKey(errors));
-  // svelte-ignore state_referenced_locally
-  let dismissed = $state<{ key: string; names: string[] }>({ key: callerKey, names: [] });
-  const shown = $derived(
-    mergeContactErrors(ownErrors, errors, dismissed.key === callerKey ? dismissed.names : []),
-  );
+  // The block's own errors, from its last submit, with the caller's over
+  // them; either leaves its field when the reader changes it.
+  const problems = fieldErrors(() => errors);
 
   let form: HTMLFormElement | undefined = $state();
   let alert: HTMLDivElement | undefined = $state();
@@ -84,14 +75,7 @@
 
   function change(name: string, value: string) {
     values = { ...values, [name]: value };
-    if (name in ownErrors) {
-      const { [name]: _cleared, ...others } = ownErrors;
-      ownErrors = others;
-    }
-    const names = dismissed.key === callerKey ? dismissed.names : [];
-    if (!(names.includes(name) && dismissed.key === callerKey)) {
-      dismissed = { key: callerKey, names: [...names, name] };
-    }
+    problems.answer(name);
   }
 
   function chooseTopic(next: string) {
@@ -112,7 +96,7 @@
     if (busy) return;
     const current = Object.fromEntries(fields.map((field) => [field.name, valueOf(field)]));
     const found = validateContact(fields, current, messages);
-    ownErrors = found;
+    problems.setOwn(found);
     const first = contactFirstInvalid(fields, found);
     if (first != null) {
       focusField(first);
@@ -130,7 +114,7 @@
   // and focus on the message that says so. An error keeps what was typed.
   function reset() {
     values = contactInitialValues(fields, topics);
-    ownErrors = {};
+    problems.setOwn({});
     if (!givenTopic) topic = undefined;
     if (trap) trap.value = "";
   }
@@ -185,11 +169,6 @@
       />
     </div>
   {/if}
-  <!--
-    Each control's value is bound to the form's own, through a getter and a
-    setter: a library field that is only handed its value keeps what was typed
-    into it, so a reset would never reach it.
-  -->
   <div class="block-contact__fields">
     {#each fields as field (field.name)}
       <div
@@ -199,45 +178,13 @@
         )}
         data-contact-field={field.name}
       >
-        {#if field.type === "select"}
-          <Select
-            label={field.label}
-            helperText={field.description}
-            error={shown[field.name]}
-            required={field.required}
-            name={field.name}
-            placeholder={field.placeholder}
-            disabled={busy}
-            options={field.options ?? []}
-            bind:value={() => valueOf(field), (value) => change(field.name, value)}
-          />
-        {:else if field.type === "textarea"}
-          <TextArea
-            label={field.label}
-            helperText={field.description}
-            error={shown[field.name]}
-            required={field.required}
-            name={field.name}
-            placeholder={field.placeholder}
-            disabled={busy}
-            resize="vertical"
-            autocomplete={field.autoComplete as never}
-            bind:value={() => valueOf(field), (value) => change(field.name, String(value ?? ""))}
-          />
-        {:else}
-          <Input
-            label={field.label}
-            helperText={field.description}
-            error={shown[field.name]}
-            required={field.required}
-            name={field.name}
-            placeholder={field.placeholder}
-            disabled={busy}
-            type={field.type ?? "text"}
-            autocomplete={field.autoComplete as never}
-            bind:value={() => valueOf(field), (value) => change(field.name, String(value ?? ""))}
-          />
-        {/if}
+        <BlockField
+          {field}
+          value={valueOf(field)}
+          error={problems.shown[field.name]}
+          disabled={busy}
+          onValueChange={(value) => change(field.name, value)}
+        />
       </div>
     {/each}
   </div>

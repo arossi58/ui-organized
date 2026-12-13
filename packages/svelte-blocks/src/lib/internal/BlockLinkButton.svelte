@@ -30,6 +30,7 @@
     class: className,
     icon,
     startIcon,
+    loading,
     "aria-label": ariaLabel,
     attrs,
     children,
@@ -63,6 +64,7 @@
     {intent}
     {size}
     {icon}
+    {loading}
     class={className}
     aria-label={ariaLabel}
     aria-current={link.current ? "page" : undefined}
@@ -77,6 +79,7 @@
     {intent}
     {size}
     {icon}
+    {loading}
     class={className}
     href={link.href}
     aria-label={ariaLabel}
@@ -90,6 +93,7 @@
     {intent}
     {size}
     icon={startIcon}
+    {loading}
     class={className}
     aria-label={ariaLabel}
     aria-current={link.current ? "page" : undefined}
@@ -105,6 +109,7 @@
     {intent}
     {size}
     icon={startIcon}
+    {loading}
     class={className}
     href={link.href}
     aria-label={ariaLabel}
