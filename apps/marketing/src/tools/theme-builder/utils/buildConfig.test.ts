@@ -190,39 +190,43 @@ describe("tinted neutral export", () => {
 });
 
 describe("buildIconsModule", () => {
-  it("emits an IconProvider snippet reflecting the current config", () => {
+  it("carries the current icon settings", () => {
     state().setIcons({ library: "heroicons", baseSize: 20, baseStroke: 2, style: "solid" });
     const src = buildIconsModule(state());
-    expect(src).toContain("IconProvider");
     expect(src).toContain('library: "heroicons"');
+    expect(src).toContain('style: "solid"');
     expect(src).toContain("baseSize: 20");
-    expect(src).toContain("@heroicons/react");
   });
 
-  it("compiles under noUnusedLocals — no unused value imports", () => {
-    // The generated file used to open with `import { IconProvider }` and never
-    // use it, which is a hard error under the Vite React template's default
-    // `noUnusedLocals`. The usage example belongs in the doc comment.
+  it("imports nothing, so every library can take it", () => {
+    // It used to import IconConfig's type from @ui-organized/react, which failed
+    // svelte-check, vue-tsc and ng build the moment the file was dropped into a
+    // Svelte, Vue or Angular app. Before that it opened with an unused value
+    // import, a hard error under the Vite React template's noUnusedLocals.
     const src = buildIconsModule(state());
-    const valueImports = src.match(/^import (?!type )/gm) ?? [];
-    expect(valueImports).toEqual([]);
+    const code = src.replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(code).not.toMatch(/^import\b/m);
+    expect(code).not.toContain("@ui-organized/react");
   });
 
   it("types the config instead of freezing it", () => {
     // `as const` gives literal types, so `useState(iconConfig.strokeAdjustment)`
     // infers useState<true> and rejects a (checked: boolean) => void handler.
-    // Annotating also validates the generated object against the real interface.
     const src = buildIconsModule(state());
-    expect(src).toContain('import type { IconConfig } from "@ui-organized/react"');
-    expect(src).toContain("export const iconConfig: IconConfig = {");
+    expect(src).toContain("export interface ThemeIconConfig {");
+    expect(src).toContain("export const iconConfig: ThemeIconConfig = {");
     expect(src).not.toContain("as const");
   });
 
-  it("tells you to register the icon set for the chosen library", () => {
+  it("shows each library's mount, and the register line for the chosen set", () => {
     // The library imports no icon package itself, so the subpath import is not
-    // optional advice — without it <Icon> renders nothing.
+    // optional advice: without it <Icon> renders nothing.
     state().setIcons({ library: "tabler" });
-    expect(buildIconsModule(state())).toContain('import "@ui-organized/react/icons/tabler"');
+    const src = buildIconsModule(state());
+    expect(src).toContain('import "@ui-organized/<react|svelte|vue|angular>/icons/tabler"');
+    expect(src).toContain("<IconProvider {...iconConfig}>");
+    expect(src).toContain(':icon-style="iconConfig.style"');
+    expect(src).toContain("provideIconConfig(iconConfig)");
   });
 });
 
