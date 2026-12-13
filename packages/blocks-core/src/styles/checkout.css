@@ -1,1 +1,283 @@
-/* checkout: written in wave 4. */
+/*
+ * Checkout: a form in titled groups, and the order it pays for.
+ *
+ *   section.block-section.block-checkout.block-checkout--{layout}
+ *     div.block-section__inner
+ *       div.block-checkout__layout
+ *         SectionHeader (lg)                        (if a title)
+ *         div.block-checkout__body
+ *           div.block-checkout__summary[role=group] (named by its title)
+ *             h2.block-checkout__summary-title
+ *             ul.block-checkout__lines              (if lines)
+ *               li.block-checkout__line
+ *                 div.block-checkout__media > img.block-checkout__image   (if an image)
+ *                 div.block-checkout__text
+ *                   p.block-checkout__line-title    (its text, or a.btn.block-checkout__link)
+ *                   p.block-checkout__line-description   (if any)
+ *                   p.block-checkout__line-quantity
+ *                   p.block-checkout__line-note     (if any)
+ *                 p.block-checkout__money           (the total, or the unit price without one)
+ *             div.block-checkout__summary-note      (if any)
+ *             dl.block-order-summary                (cart.css)
+ *           form.block-checkout__form[novalidate]
+ *             fieldset.block-checkout__section[data-checkout-section]   (one per section)
+ *               legend.block-checkout__legend
+ *               p.block-checkout__section-description   (if any)
+ *               div.block-checkout__fields          (a section of fields)
+ *                 div.block-checkout__field.block-checkout__field--{full|half}[data-checkout-field]
+ *                   div.field                       (Input, TextArea or Select)
+ *               div.block-checkout__choices[data-checkout-field]   (a section of choices)
+ *                 div.selection-card-group          (RadioCardGroup)
+ *               div.block-checkout__content         (a section that is a slot)
+ *             div.block-checkout__terms             (if any)
+ *             div.block-checkout__alert             (status error, with a message)
+ *               div.alert
+ *             div.block-checkout__submit
+ *               button.btn[type=submit]
+ *
+ * A price in the money column is Cart's (cart.css): the old price struck
+ * through, and each number read in words.
+ *
+ * One column until 45rem, the order first, so it is read before it is paid
+ * for. From 45rem `split` sets the order beside the form, at the end, where
+ * it stays in view as the form scrolls. `stacked` keeps one column, held to a
+ * reading width.
+ */
+
+.block-checkout__layout,
+.block-checkout__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+  min-inline-size: 0;
+}
+
+.block-checkout--stacked .block-checkout__body {
+  inline-size: 100%;
+  max-inline-size: 40rem;
+}
+
+/* ─── the order ────────────────────────────────────────────────────────── */
+
+.block-checkout__summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-05);
+  min-inline-size: 0;
+  padding: var(--spacing-space-06);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--border-radius-05);
+  background-color: var(--color-surface-secondary);
+}
+
+.block-checkout__summary-title {
+  margin: 0;
+  color: var(--color-content-primary);
+}
+
+.block-checkout__lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+  margin: 0;
+  padding: 0;
+  padding-block-end: var(--spacing-space-05);
+  border-block-end: 1px solid var(--color-border-primary);
+  list-style: none;
+}
+
+.block-checkout__line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-space-04);
+  min-inline-size: 0;
+}
+
+.block-checkout__media {
+  flex: none;
+  inline-size: var(--spacing-space-16);
+  overflow: hidden;
+  border-radius: var(--border-radius-04);
+  background-color: var(--color-surface-primary);
+}
+
+.block-checkout__image {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.block-checkout__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  min-inline-size: 0;
+}
+
+.block-checkout__line-title,
+.block-checkout__line-description,
+.block-checkout__line-quantity,
+.block-checkout__line-note,
+.block-checkout__money {
+  margin: 0;
+}
+
+.block-checkout__line-title {
+  max-inline-size: 100%;
+  color: var(--color-content-primary);
+  overflow-wrap: anywhere;
+}
+
+/* The title's link reads as the title. Two classes, over the Button's own in
+   either import order. */
+.block-checkout__line-title > .block-checkout__link {
+  display: inline;
+  block-size: auto;
+  min-block-size: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  white-space: normal;
+  text-align: start;
+}
+
+.block-checkout__line-description,
+.block-checkout__line-quantity {
+  color: var(--color-content-secondary);
+}
+
+.block-checkout__line-note {
+  color: var(--color-content-tertiary);
+}
+
+.block-checkout__money {
+  flex: none;
+  color: var(--color-content-primary);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+/* ─── the form ─────────────────────────────────────────────────────────── */
+
+.block-checkout__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+  min-inline-size: 0;
+  margin: 0;
+}
+
+/* A fieldset keeps its group for a screen reader and none of its own box. */
+.block-checkout__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-05);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* A legend is laid out by the fieldset, never by its flex column: the space
+   under it is its own. */
+.block-checkout__legend {
+  margin: 0;
+  padding: 0;
+  padding-block-end: var(--spacing-space-01);
+  color: var(--color-content-primary);
+}
+
+.block-checkout__section-description {
+  margin: 0;
+  color: var(--color-content-secondary);
+}
+
+/* Contact's fields: a half-width field asks for half the row less the gap,
+   and no less than 13rem, so two share a row wherever they fit. */
+.block-checkout__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-05);
+  min-inline-size: 0;
+}
+
+.block-checkout__field {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+}
+
+.block-checkout__field--half {
+  flex: 1 1 calc(50% - var(--spacing-space-05));
+  min-inline-size: min(100%, 13rem);
+}
+
+/* Each control fills its cell. Two classes, over the libraries' own widths. */
+.block-checkout__field > .field,
+.block-checkout__field .select-field__trigger {
+  inline-size: 100%;
+}
+
+.block-checkout__field .textarea-field__control {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+}
+
+.block-checkout__choices,
+.block-checkout__content {
+  min-inline-size: 0;
+}
+
+.block-checkout__terms {
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+  color: var(--color-content-secondary);
+}
+
+.block-checkout__terms > :where(p) {
+  margin: 0;
+}
+
+/* A link in the small print reads as part of the line. */
+.block-checkout__terms :where(a) {
+  color: var(--color-content-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.block-checkout__submit {
+  display: flex;
+}
+
+.block-checkout__submit > .btn {
+  inline-size: 100%;
+  box-sizing: border-box;
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 45rem) {
+  .block-checkout--split .block-checkout__body {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+    column-gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  /* The order is first in the source and at the end of the row. */
+  .block-checkout--split .block-checkout__summary {
+    position: sticky;
+    inset-block-start: var(--spacing-space-06);
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .block-checkout--split .block-checkout__form {
+    grid-row: 1;
+    grid-column: 1;
+  }
+}
