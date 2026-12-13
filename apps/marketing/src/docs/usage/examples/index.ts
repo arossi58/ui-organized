@@ -145,6 +145,7 @@ import { floatingPanelExamples } from "./floating-panel";
 import { splitterExamples } from "./splitter";
 import { tourExamples } from "./tour";
 import { galleryExamples } from "./gallery";
+import { contactExamples } from "./contact";
 
 const EXAMPLES: Record<string, UsageExampleSet> = {
   button: buttonExamples,
@@ -286,6 +287,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   splitter: splitterExamples,
   tour: tourExamples,
   gallery: galleryExamples,
+  contact: contactExamples,
 };
 
 /** Empty for a component whose guidance is all text pairs. */

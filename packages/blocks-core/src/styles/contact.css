@@ -1,1 +1,311 @@
-/* contact: written in wave 2. */
+/*
+ * Contact: a form, and the other ways to get in touch.
+ *
+ *   section.block-section.block-contact.block-contact--{layout}.block-contact--align-{align}
+ *     div.block-section__inner
+ *       div.block-contact__layout
+ *         div.block-contact__intro                  (if a title; in split, also for methods or media)
+ *           SectionHeader (lg)                      (if a title)
+ *           ul.block-contact__methods               (split only, if methods)
+ *           div.block-contact__media                (split only, if media)
+ *         ul.block-contact__methods                 (cards, if methods: before the form)
+ *         div.block-contact__panel                  (if fields)
+ *           form.block-contact__form
+ *         ul.block-contact__methods                 (stacked, if methods: after the form)
+ *
+ * A method, in every layout (in `cards` the li holds a Card, and the Card
+ * holds these):
+ *
+ *   li.block-contact__method
+ *     [div.card.block-contact__card]                (cards only)
+ *       span.featured-icon.block-contact__method-icon   (if an icon)
+ *       div.block-contact__method-text
+ *         h3.block-contact__method-title
+ *         p.block-contact__method-description       (if any)
+ *         div.block-contact__method-action          (if an action: a.btn.btn--link)
+ *
+ * The form, here and in ContactDialog:
+ *
+ *   form.block-contact__form[novalidate]
+ *     div.block-contact__alert[tabindex=-1]         (success or error, if it has a title or a message)
+ *       div.alert                                   (Alert; the wrapper is role=status for success)
+ *     div.block-contact__topics                     (if topics)
+ *       div.segmented                               (SegmentedControl)
+ *     div.block-contact__fields
+ *       div.block-contact__field.block-contact__field--{full|half}[data-contact-field]
+ *         div.field                                 (Input, TextArea or Select)
+ *     div.block-contact__trap[aria-hidden]          (if a honeypot: an input, visually hidden)
+ *     div.block-contact__captcha                    (if any)
+ *     div.block-contact__submit
+ *       button.btn[type=submit]
+ *     div.block-contact__note.text-default-body-small   (if any)
+ *
+ *   div.dialog__popup.dialog__popup--md.block-contact-dialog
+ *     div.block-contact-dialog__header
+ *       h2.dialog__title
+ *       p.dialog__description                       (if any)
+ *     form.block-contact__form
+ *
+ * `split` sets the intro beside the form from 45rem. `stacked` and `cards` are
+ * one column, the form held to a reading width. Half-width fields pair up
+ * wherever the form itself has the room for two, which no container query can
+ * measure: the same form sits in a dialog, where there is no block container.
+ */
+
+.block-contact__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+}
+
+.block-contact__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+  min-inline-size: 0;
+}
+
+.block-contact__panel {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+/* One column: the form keeps to a width a line of text reads at, under the
+   heading it follows. */
+.block-contact--stacked .block-contact__panel,
+.block-contact--cards .block-contact__panel {
+  max-inline-size: 36rem;
+}
+
+.block-contact--stacked.block-contact--align-center .block-contact__panel,
+.block-contact--cards.block-contact--align-center .block-contact__panel {
+  margin-inline: auto;
+}
+
+/* ─── media ────────────────────────────────────────────────────────────── */
+
+.block-contact__media {
+  overflow: hidden;
+  border-radius: var(--border-radius-05);
+}
+
+.block-contact__media > :where(img, video, picture) {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+/* ─── methods ──────────────────────────────────────────────────────────── */
+
+.block-contact__methods {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-06);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A row of as many as fit, each at least a short line wide. */
+.block-contact--stacked .block-contact__methods,
+.block-contact--cards .block-contact__methods {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+.block-contact--stacked .block-contact__methods {
+  inline-size: 100%;
+  max-inline-size: 36rem;
+  padding-block-start: var(--spacing-space-08);
+  border-block-start: 1px solid var(--color-border-primary);
+}
+
+.block-contact--stacked.block-contact--align-center .block-contact__methods {
+  margin-inline: auto;
+}
+
+.block-contact__method {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-space-04);
+  min-inline-size: 0;
+}
+
+.block-contact__method-icon {
+  flex: none;
+}
+
+.block-contact__method-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-01);
+  min-inline-size: 0;
+}
+
+.block-contact__method-title,
+.block-contact__method-description {
+  margin: 0;
+}
+
+.block-contact__method-title {
+  color: var(--color-content-primary);
+}
+
+.block-contact__method-description {
+  color: var(--color-content-secondary);
+}
+
+.block-contact__method-action {
+  display: flex;
+  max-inline-size: 100%;
+}
+
+/* An address is one long word: it breaks rather than push the column wide. */
+.block-contact .block-contact__method-action > .btn {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+/* The Card fills its cell, so a row of cards shares one height. Two classes,
+   to hold in either import order. */
+.block-contact .block-contact__card {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-04);
+  min-inline-size: 0;
+  padding: var(--spacing-space-06);
+}
+
+/* ─── form ─────────────────────────────────────────────────────────────── */
+
+.block-contact__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-06);
+  min-inline-size: 0;
+  margin: 0;
+}
+
+/* The target of focus when a message arrives, not a control: the Alert in it
+   is what shows. */
+.block-contact__alert {
+  outline: none;
+}
+
+.block-contact__alert:focus-visible > .alert {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
+}
+
+/* The topics keep to one line, and scroll sideways when they don't fit. */
+.block-contact__topics {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+/* Twelve tracks would need a query to fold. Instead a half-width field asks
+   for half the row less the gap, and no less than 13rem: where two of those
+   fit they share a row, and where they don't each takes its own. */
+.block-contact__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-05);
+  min-inline-size: 0;
+}
+
+.block-contact__field {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+}
+
+.block-contact__field--half {
+  flex: 1 1 calc(50% - var(--spacing-space-05));
+  min-inline-size: min(100%, 13rem);
+}
+
+/* Each control fills its cell. Two classes, over the libraries' own widths. */
+.block-contact__field > .field,
+.block-contact__field .select-field__trigger {
+  inline-size: 100%;
+}
+
+/* The libraries' textarea is as wide as its field plus its own padding unless
+   the page resets box-sizing, which a block can't count on. */
+.block-contact__field .textarea-field__control {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+}
+
+/* For scripts, which fill in every field they find. Out of sight, out of the
+   tab order and out of the accessibility tree, but not `display: none`, which
+   a script can read as easily as a person can't. */
+.block-contact__trap {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.block-contact__submit {
+  display: flex;
+}
+
+.block-contact__note {
+  color: var(--color-content-secondary);
+}
+
+.block-contact__note > :where(p) {
+  margin: 0;
+}
+
+/* A link in the note, such as one to a privacy page, reads as part of the
+   line: the line's colour, underlined. */
+.block-contact__note :where(a) {
+  color: var(--color-content-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ─── dialog ───────────────────────────────────────────────────────────── */
+
+.block-contact-dialog.dialog__popup {
+  gap: var(--spacing-space-06);
+}
+
+.block-contact-dialog__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+}
+
+/* In a dialog the one button is the dialog's action, at its end. */
+.block-contact-dialog .block-contact__submit {
+  justify-content: flex-end;
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 45rem) {
+  .block-contact__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  /* Beside the form only when there is one: without fields the intro is all
+     there is, and keeps the full width. */
+  .block-contact--split .block-contact__layout:has(> .block-contact__panel) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--spacing-space-16);
+  }
+}
