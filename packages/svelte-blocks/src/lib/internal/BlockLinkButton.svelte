@@ -10,6 +10,9 @@
   snippet: Svelte passes a body that is only a `{#snippet}` as that snippet and
   nothing else, which would leave Button's `content()` empty.
 
+  With an `icon` the link is the icon alone, so the Button gets no body at
+  all: any body, even an empty one, would stop it collapsing to a square.
+
   `data-block-link` marks it for blocks that react to a link being followed,
   such as HeaderNav closing its sheet.
 -->
@@ -23,6 +26,8 @@
     intent = "link-neutral",
     size,
     class: className,
+    icon,
+    "aria-label": ariaLabel,
     children,
   }: BlockLinkButtonProps = $props();
 
@@ -37,11 +42,37 @@
 
 {#snippet label()}{#if children}{@render children()}{:else}{link.label}{/if}{/snippet}
 
-{#if render}
+{#if icon != null && render}
+  <Button
+    {intent}
+    {size}
+    {icon}
+    class={className}
+    aria-label={ariaLabel}
+    aria-current={link.current ? "page" : undefined}
+    data-block-link=""
+    onclick={link.onClick}
+  >
+    {#snippet asChild(props, content)}{@render render(link, setOnly(props), content)}{/snippet}
+  </Button>
+{:else if icon != null}
+  <Button
+    {intent}
+    {size}
+    {icon}
+    class={className}
+    href={link.href}
+    aria-label={ariaLabel}
+    aria-current={link.current ? "page" : undefined}
+    data-block-link=""
+    onclick={link.onClick}
+  />
+{:else if render}
   <Button
     {intent}
     {size}
     class={className}
+    aria-label={ariaLabel}
     aria-current={link.current ? "page" : undefined}
     data-block-link=""
     onclick={link.onClick}
@@ -55,6 +86,7 @@
     {size}
     class={className}
     href={link.href}
+    aria-label={ariaLabel}
     aria-current={link.current ? "page" : undefined}
     data-block-link=""
     onclick={link.onClick}

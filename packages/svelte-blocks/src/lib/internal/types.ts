@@ -13,6 +13,13 @@ export interface BlockLinkButtonProps {
   size?: ButtonProps["size"];
   /** Added to the Button's classes, as React's `blockLink` takes a `className`. */
   class?: string;
+  /**
+   * An icon drawn in place of the label, as an icon-only Button: a Team
+   * member's profile link. Name the link with `aria-label`.
+   */
+  icon?: ButtonProps["icon"];
+  /** The link's accessible name, when its content isn't one: an icon or an avatar. */
+  "aria-label"?: string;
   /** What the link holds in place of its label, such as a LogoCloud's logo. */
   children?: Snippet;
 }
