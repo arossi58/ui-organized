@@ -73,7 +73,8 @@ interface MemberEntry {
  * Member links render as links: give the block an `ng-template[uioBlockLink]`
  * to render them as router links. A wall's avatar rendered that way has no
  * Tooltip unless the template's element takes one itself
- * (`[uioTooltip]="link.label"`), since a Tooltip is a directive on its trigger.
+ * (`[uioTooltip]="link.label" [triggerClass]="false"`), since a Tooltip is a
+ * directive on its trigger.
  *
  * ```html
  * <section uioTeam title="The people behind it" [members]="people">
@@ -162,6 +163,7 @@ interface MemberEntry {
                       role="img"
                       [attr.aria-label]="entry.member.name"
                       [uioTooltip]="entry.member.name"
+                      [triggerClass]="false"
                     >
                       <ng-container
                         [ngTemplateOutlet]="avatar"
@@ -256,7 +258,7 @@ interface MemberEntry {
 
     <!-- A wall's link: the avatar, named in a Tooltip and by the link's own name. -->
     <ng-template #wallLink let-link>
-      <a uioBlockLinkButton [href]="link.href" [uioTooltip]="link.label"></a>
+      <a uioBlockLinkButton [href]="link.href" [uioTooltip]="link.label" [triggerClass]="false"></a>
     </ng-template>
   `,
 })

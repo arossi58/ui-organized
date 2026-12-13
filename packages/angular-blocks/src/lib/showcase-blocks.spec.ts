@@ -207,6 +207,14 @@ describe("UioFeatureTabs", () => {
     expect(el(".section-header").classList).not.toContain("section-header--center");
     expectHasClasses(el(".block-feature-tabs__tabs"), "tabs tabs--underline");
     expect(all(".tabs__tab").map(text)).toEqual(["Reports", "Tasks", "Files"]);
+    // Each label in its own span, the item's icon before the text when it has one.
+    const labels = all(".tabs__tab > .block-feature-tabs__label");
+    expect(labels).toHaveLength(3);
+    expect(labels.map((l) => l.querySelector("svg[data-glyph]") != null)).toEqual([
+      true,
+      false,
+      false,
+    ]);
     expect(selectedTabs(all)).toEqual([true, false, false]);
     const panels = all(".block-feature-tabs__panel");
     expect(panels).toHaveLength(3);
@@ -307,6 +315,10 @@ describe("UioFeatureTabs", () => {
     // One level under the section's own heading.
     expect(all(".accordion__header").map((h) => h.tagName)).toEqual(["H3", "H3", "H3"]);
     expect(all(".accordion__title").map(text)).toEqual(["Reports", "Tasks", "Files"]);
+    const labels = all(".accordion__title > .block-feature-tabs__label");
+    expect(labels).toHaveLength(3);
+    expect(labels[0]!.querySelector("svg[data-glyph]")).not.toBeNull();
+    expect(labels[1]!.querySelector("svg[data-glyph]")).toBeNull();
     expect(openItems(all)).toEqual([true, false, false]);
     const triggers = all(".accordion__trigger");
     await click(triggers[1]!);
@@ -448,6 +460,8 @@ describe("UioTeam", () => {
     expect(link!.getAttribute("href")).toBe("#rowan");
     expect(link!.getAttribute("aria-label")).toBe("Rowan Hale");
     expect(link!.getAttribute("data-scope")).toBe("tooltip");
+    // Already a Button: no Tooltip trigger styling on it, as in React.
+    expect(link!.classList).not.toContain("tooltip__trigger");
     expect(link!.querySelector(".block-team__avatar")).not.toBeNull();
     const pictures = all(".block-team__wall-avatar");
     expect(pictures.map((p) => p.getAttribute("aria-label"))).toEqual([
@@ -456,6 +470,7 @@ describe("UioTeam", () => {
     ]);
     expect(pictures.every((p) => p.getAttribute("role") === "img")).toBe(true);
     expect(pictures.every((p) => p.getAttribute("data-scope") === "tooltip")).toBe(true);
+    expect(pictures.every((p) => !p.classList.contains("tooltip__trigger"))).toBe(true);
   });
 
   it("takes columns, align, heading levels and tone, and no title", async () => {

@@ -14,6 +14,7 @@ import {
 import { NgTemplateOutlet } from "@angular/common";
 import {
   UioAccordion,
+  UioIcon,
   UioSectionHeaderActions,
   UioTabs,
   type AccordionItem,
@@ -74,9 +75,8 @@ export class UioFeatureTabsItemMedia {
  * `value` is two-way: unbound, the block keeps the selected item itself,
  * starting from `defaultValue`; `[(value)]` keeps it in yours.
  *
- * A tab's and a trigger's label is the item's `label` as text. The library's
- * Tabs and Accordion take a label as a string, so an item's `icon` is not
- * drawn beside it.
+ * A tab's and a trigger's label is the item's `label`, with its `icon` before
+ * it when it has one.
  *
  * ```html
  * <section uioFeatureTabs title="One place for the whole team" [items]="features">
@@ -93,6 +93,7 @@ export class UioFeatureTabsItemMedia {
     NgTemplateOutlet,
     UioAccordion,
     UioBlockLinkButton,
+    UioIcon,
     UioSectionHeaderActions,
     UioTabs,
   ],
@@ -227,6 +228,18 @@ export class UioFeatureTabsItemMedia {
       </div>
     </div>
 
+    <!-- One template a label: the item's icon before its text. -->
+    @for (entry of entries(); track entry.key) {
+      <ng-template [uioBlockItemView]="'label:' + entry.key">
+        <span class="block-feature-tabs__label">
+          @if (entry.item.icon; as icon) {
+            <span uioIcon [name]="icon" [size]="20"></span>
+          }
+          {{ entry.item.label }}</span
+        >
+      </ng-template>
+    }
+
     <!-- The item's link, under its description. -->
     <ng-template #action let-entry>
       @if (entry.action; as link) {
@@ -347,7 +360,7 @@ export class UioFeatureTabs extends TitledBlockSection {
     const templates = itemViews(this.views);
     return this.entries().map((entry) => ({
       value: entry.key,
-      label: entry.item.label,
+      label: templates.get(`label:${entry.key}`) ?? entry.item.label,
       content: templates.get(entry.key),
     }));
   });
@@ -355,7 +368,7 @@ export class UioFeatureTabs extends TitledBlockSection {
     const templates = itemViews(this.views);
     return this.entries().map((entry) => ({
       value: entry.key,
-      title: entry.item.label,
+      title: templates.get(`label:${entry.key}`) ?? entry.item.label,
       content: templates.get(entry.key),
     }));
   });
