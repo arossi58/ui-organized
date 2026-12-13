@@ -105,6 +105,7 @@ import { breadcrumbExamples } from "./breadcrumb";
 import { paginationExamples } from "./pagination";
 import { navigationExamples } from "./navigation";
 import { cardExamples } from "./card";
+import { careersExamples } from "./careers";
 import { dividerExamples } from "./divider";
 import { scrollAreaExamples } from "./scroll-area";
 import { avatarExamples } from "./avatar";
@@ -119,6 +120,7 @@ import { locationsExamples } from "./locations";
 import { reviewsExamples } from "./reviews";
 import { editableExamples } from "./editable";
 import { emptyStateExamples } from "./empty-state";
+import { eventsExamples } from "./events";
 import { faqExamples } from "./faq";
 import { featuredIconExamples } from "./featured-icon";
 import { ratingGroupExamples } from "./rating-group";
@@ -252,6 +254,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   pagination: paginationExamples,
   navigation: navigationExamples,
   card: cardExamples,
+  careers: careersExamples,
   divider: dividerExamples,
   "scroll-area": scrollAreaExamples,
   avatar: avatarExamples,
@@ -266,6 +269,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   reviews: reviewsExamples,
   editable: editableExamples,
   "empty-state": emptyStateExamples,
+  events: eventsExamples,
   faq: faqExamples,
   "featured-icon": featuredIconExamples,
   "rating-group": ratingGroupExamples,

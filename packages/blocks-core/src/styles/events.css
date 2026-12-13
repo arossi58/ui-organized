@@ -1,1 +1,337 @@
-/* events: written in wave 3. */
+/*
+ * Events: what is coming up, as a row each beside a date block, or a card
+ * each.
+ *
+ *   section.block-section.block-events.block-events--{variant}.block-events--align-{align}
+ *     div.block-section__inner
+ *       div.block-events__layout
+ *         SectionHeader (lg)                                  (if a title)
+ *         ul.block-events__list                               (if any event; cards: also block-grid.block-grid--cols-{n})
+ *           li.block-events__item
+ *             article.block-event[.block-event--linked]
+ *         div.block-events__empty                             (if no event, and a noEvents)
+ *         div.block-events__footer                            (if any)
+ *
+ * Each event, by variant:
+ *
+ *   list   article.block-event
+ *            div.block-event__date[aria-hidden]
+ *              span.block-event__day
+ *              span.block-event__month
+ *            div.block-event__body
+ *            div.block-event__action                          (if any)
+ *
+ *   cards  article.block-event
+ *            div.card.block-event__card
+ *              div.block-event__media[.block-event__media--image]
+ *                img.block-event__image                       (if any)
+ *                div.block-event__date[aria-hidden]
+ *              div.block-event__body
+ *              div.block-event__action                        (if any)
+ *
+ *   and in both, div.block-event__body holds:
+ *
+ *     h3.block-event__title                                   (its text, or a.btn.block-event__link)
+ *     div.block-event__tags > span.tag                        (if any)
+ *     ul.block-event__facts
+ *       li.block-event__fact.block-event__fact--date > time
+ *       li.block-event__fact.block-event__fact--location      (if any)
+ *     p.block-event__description                              (if any)
+ *
+ * The date block is the day over the month, for the eye: it is hidden from a
+ * screen reader, which reads the whole date from the `<time>` instead. A
+ * `list` sets it at the row's start, and from 45rem the action at the row's
+ * end. `cards` put the picture on top with the date block over its corner, or
+ * the date block alone when there is no picture.
+ *
+ * An event with a link is one link, its title, stretched over the whole row
+ * or card by its `::after`. The action sits above that, so it is still its
+ * own button.
+ */
+
+.block-events__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+}
+
+.block-events__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-events__item {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.block-event {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* ─── the date block ───────────────────────────────────────────────────── */
+
+.block-event__date {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: calc(var(--spacing-space-08) * 2);
+  block-size: calc(var(--spacing-space-08) * 2);
+  background-color: var(--color-surface-secondary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--border-radius-05);
+  color: var(--color-content-primary);
+  text-align: center;
+}
+
+.block-event__month {
+  color: var(--color-content-secondary);
+}
+
+/* ─── the details ──────────────────────────────────────────────────────── */
+
+.block-event__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-02);
+  min-inline-size: 0;
+}
+
+.block-event__title,
+.block-event__description {
+  margin: 0;
+}
+
+.block-event__title {
+  max-inline-size: 100%;
+  color: var(--color-content-primary);
+  overflow-wrap: anywhere;
+}
+
+.block-event__description {
+  color: var(--color-content-secondary);
+}
+
+.block-event__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-02);
+}
+
+.block-event__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-01) var(--spacing-space-04);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  color: var(--color-content-secondary);
+}
+
+/* A dot between two facts on one line, in the middle of the gap. Drawn, not
+   written, so it is never read out. It hangs in the gap before its fact, so
+   on a fact that wraps to a new line it falls outside the list, which clips
+   it. In the flow, not positioned: a positioned fact would paint over the
+   stretched link and take its clicks. */
+.block-event__fact + .block-event__fact::before {
+  display: inline-block;
+  inline-size: var(--spacing-space-01);
+  block-size: var(--spacing-space-01);
+  margin-inline: calc((var(--spacing-space-04) + var(--spacing-space-01)) / -2)
+    calc((var(--spacing-space-04) - var(--spacing-space-01)) / 2);
+  border-radius: var(--border-radius-full);
+  background-color: var(--color-content-tertiary);
+  vertical-align: middle;
+  content: "";
+}
+
+/* Over the stretched link, so the action is still its own button. */
+.block-event__action {
+  display: flex;
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── a linked event ───────────────────────────────────────────────────── */
+
+.block-event--linked {
+  position: relative;
+}
+
+/* The title is the link, set as the title rather than as a button: it wraps,
+   and keeps the title's type and colour. Two classes, over Button's own. */
+.block-events .block-event__link {
+  display: inline;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  white-space: normal;
+}
+
+.block-event__link::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--border-radius-05);
+  content: "";
+}
+
+.block-event--linked:hover .block-event__link {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* The focus ring goes round the whole event the link covers. */
+.block-events .block-event__link:focus-visible {
+  outline: none;
+}
+
+.block-event__link:focus-visible::after {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: -2px;
+}
+
+/* ─── list ─────────────────────────────────────────────────────────────── */
+
+.block-events--list .block-events__list {
+  border-block-start: 1px solid var(--color-border-primary);
+}
+
+.block-events--list .block-events__item {
+  border-block-end: 1px solid var(--color-border-primary);
+}
+
+/* The date block beside the details, and the action under them: it wraps to
+   a line of its own, indented to the details' edge. */
+.block-events--list .block-event {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--spacing-space-04);
+  padding-block: var(--spacing-space-05);
+}
+
+.block-events--list .block-event__link::after {
+  inset-inline: calc(var(--spacing-space-03) * -1);
+}
+
+.block-events--list .block-event__action {
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  padding-inline-start: calc(var(--spacing-space-08) * 2 + var(--spacing-space-04));
+}
+
+/* ─── cards ────────────────────────────────────────────────────────────── */
+
+/* The Card fills its cell, so a row of cards shares one height. Two classes,
+   to hold in either import order. */
+.block-events .block-event__card {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.block-event__media {
+  display: flex;
+  position: relative;
+  padding: var(--spacing-space-06) var(--spacing-space-06) 0;
+}
+
+.block-event__media--image {
+  padding: 0;
+}
+
+.block-event__image {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 16 / 9;
+  background-color: var(--color-surface-secondary);
+  object-fit: cover;
+}
+
+/* Over the picture's corner, on the card's own surface so it reads on any
+   picture. */
+.block-event__media--image > .block-event__date {
+  position: absolute;
+  inset-block-start: var(--spacing-space-04);
+  inset-inline-start: var(--spacing-space-04);
+  background-color: var(--color-surface-primary);
+}
+
+.block-event__card > .block-event__body {
+  padding: var(--spacing-space-06);
+}
+
+/* Last in the card, and pushed to its foot, so the buttons of a row line up. */
+.block-event__card > .block-event__action {
+  margin-block-start: auto;
+  padding: 0 var(--spacing-space-06) var(--spacing-space-06);
+}
+
+.block-event__card > .block-event__body:has(+ .block-event__action) {
+  padding-block-end: var(--spacing-space-05);
+}
+
+/* The Card clips what hangs out of it, so the ring is drawn inside. */
+.block-events--cards .block-event__link::after {
+  border-radius: var(--border-radius-06);
+}
+
+/* ─── empty, footer ────────────────────────────────────────────────────── */
+
+.block-events__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-space-03);
+  padding-block: var(--spacing-space-08);
+  color: var(--color-content-secondary);
+  text-align: center;
+}
+
+.block-events__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-03);
+  min-inline-size: 0;
+}
+
+.block-events--align-center .block-events__footer {
+  align-items: center;
+  text-align: center;
+}
+
+.block-events__footer > :where(p, h2, h3, h4, h5, h6),
+.block-events__empty > :where(p, h2, h3, h4, h5, h6) {
+  margin: 0;
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 45rem) {
+  .block-events__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  /* One line: the date block, the details, and the action at the end. */
+  .block-events--list .block-event {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--spacing-space-06);
+  }
+
+  .block-events--list .block-event__action {
+    flex: none;
+    padding-inline-start: 0;
+  }
+}
