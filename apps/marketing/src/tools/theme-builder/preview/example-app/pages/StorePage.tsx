@@ -1498,14 +1498,6 @@ export function StorePage() {
         .slice(0, 3)
     : [];
 
-  // ProductHeader types `unavailable` as a literal that decides whether
-  // `unavailableLabel` is required, so a plain boolean doesn't fit: the two
-  // cases are spelled out.
-  const availability =
-    product?.stock === 0
-      ? ({ unavailable: true, unavailableLabel: "Sold out" } as const)
-      : ({ unavailable: false } as const);
-
   const shopping = view.name === "shop" || view.name === "product";
 
   return (
@@ -1675,7 +1667,6 @@ export function StorePage() {
               <ProductGrid
                 ref={resultsRef}
                 aria-label="Products"
-                className={styles.grid}
                 tone="none"
                 padding="none"
                 width="full"
@@ -1838,12 +1829,13 @@ export function StorePage() {
                   addToCart(product, order.selection, order.quantity);
                 });
               }}
-              {...availability}
+              unavailable={product.stock === 0}
+              unavailableLabel="Sold out"
               actions={
                 <>
                   {product.stock === 0 && (
                     <Button type="button" intent="secondary" size="lg" icon={icon("mail")} onClick={() => notify(product)}>
-                      Notify me
+                      Email me when it's back
                     </Button>
                   )}
                   {saveButton(product, "lg")}

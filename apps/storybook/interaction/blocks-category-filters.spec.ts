@@ -4,8 +4,11 @@ import { storyTest } from "../shared/interaction";
 /**
  * CategoryFilters: what a screenshot cannot show.
  *
- * - The panel is in place where the block is 45rem wide, beside the content
+ * - The panel is in place where the block is 60rem wide, beside the content
  *   it was given; narrower, the block is a button that opens a Sheet.
+ * - A ProductGrid in the content starts at the block's own edge, and beside
+ *   the panel it is never one product across.
+ * - A range's two fills meet: the low end's runs from its thumb to the end.
  * - The Sheet exists only while it is open, takes focus, and hands it back to
  *   the button when it closes.
  * - A removed chip hands focus to the next one, and "clear" to the title.
@@ -42,12 +45,14 @@ storyTest(
     expect(Math.abs(wide.panel.y - wide.content.y)).toBeLessThan(2);
     expect(Math.round(wide.panel.width)).toBe(288);
 
-    // 45rem of block, plus the story's own gutter.
-    await resize(page, 800);
+    // 60rem of block, plus the story's own gutter.
+    await resize(page, 1010);
     await expect(panel(page)).toBeVisible();
     expect(Math.round((await box(panel(page))).width)).toBe(256);
+    // What is left for the content: room for two columns of a ProductGrid.
+    expect((await box(content(page))).width).toBeGreaterThanOrEqual(41 * 16);
 
-    for (const width of [700, 390, 340]) {
+    for (const width of [1000, 800, 390, 340]) {
       await resize(page, width);
       await expect(panel(page)).toBeHidden();
       await expect(trigger(page)).toBeVisible();
@@ -59,6 +64,85 @@ storyTest(
     }
   },
 );
+
+storyTest(
+  "components-blocks-categoryfilters--with-products",
+  "a ProductGrid in the content starts at the block's edge, and is two across beside the panel",
+  async (page) => {
+    const list = page.locator(".block-product-grid__list");
+    const across = async () => {
+      const lefts = await list
+        .locator(".block-product-grid__item")
+        .evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().x)));
+      return new Set(lefts).size;
+    };
+
+    // Beside the panel, from the step up: never one very large card across.
+    for (const [width, columns] of [
+      [1280, 3],
+      [1060, 2],
+      [1010, 2],
+    ] as const) {
+      await resize(page, width);
+      await expect(panel(page)).toBeVisible();
+      const edges = { content: await box(content(page)), list: await box(list) };
+      expect(Math.abs(edges.list.x - edges.content.x)).toBeLessThan(1);
+      expect(Math.abs(edges.list.width - edges.content.width)).toBeLessThan(1);
+      expect(await across()).toBe(columns);
+    }
+
+    // Under the button: the grid's edge is the button's, with no gutter of its own.
+    for (const [width, columns] of [
+      [1000, 3],
+      [700, 2],
+      [390, 1],
+    ] as const) {
+      await resize(page, width);
+      await expect(trigger(page)).toBeVisible();
+      const edges = { trigger: await box(trigger(page)), list: await box(list) };
+      expect(Math.abs(edges.list.x - edges.trigger.x)).toBeLessThan(1);
+      expect(await across()).toBe(columns);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      ).toBe(true);
+    }
+  },
+);
+
+for (const dir of ["ltr", "rtl"] as const) {
+  storyTest(
+    "components-blocks-categoryfilters--default",
+    `the range's two fills read as one range: low from its thumb to the end (${dir})`,
+    async (page) => {
+      await resize(page, 1280);
+      const ranges = page.locator(".block-category-filters__range .range");
+      await expect(ranges).toHaveCount(2);
+      const parts = async (index: number) => {
+        const range = ranges.nth(index);
+        return {
+          track: await box(range.locator(".range__track")),
+          fill: await box(range.locator(".range__indicator")),
+          thumb: await box(range.locator(".range__thumb")),
+        };
+      };
+      const start = (b: { x: number; width: number }) => (dir === "rtl" ? b.x + b.width : b.x);
+      const end = (b: { x: number; width: number }) => (dir === "rtl" ? b.x : b.x + b.width);
+      const middle = (b: { x: number; width: number }) => b.x + b.width / 2;
+
+      // $10 to $60 of $0 to $80.
+      const low = await parts(0);
+      expect(Math.abs(end(low.fill) - end(low.track))).toBeLessThan(1);
+      expect(Math.abs(start(low.fill) - middle(low.thumb))).toBeLessThan(low.thumb.width / 2);
+      expect(low.fill.width / low.track.width).toBeCloseTo(7 / 8, 1);
+
+      const high = await parts(1);
+      expect(Math.abs(start(high.fill) - start(high.track))).toBeLessThan(1);
+      expect(Math.abs(end(high.fill) - middle(high.thumb))).toBeLessThan(high.thumb.width / 2);
+      expect(high.fill.width / high.track.width).toBeCloseTo(6 / 8, 1);
+    },
+    { dir },
+  );
+}
 
 storyTest(
   "components-blocks-categoryfilters--narrow",

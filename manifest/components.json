@@ -3621,7 +3621,7 @@
           "type": "BlockProductGridColumns",
           "required": false,
           "defaultValue": "3",
-          "description": "The columns of a `grid` at the widest: one at first, then as Grid steps them."
+          "description": "The columns of a `grid` at the widest: one at first, two from 30rem, then as Grid steps them."
         },
         {
           "name": "compareAtLabel",

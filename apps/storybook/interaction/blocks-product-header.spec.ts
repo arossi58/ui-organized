@@ -11,6 +11,8 @@ import { storyTest } from "../shared/interaction";
  * - Each kind of option is a radio group or a Select that a keyboard works,
  *   and an unavailable value can't be chosen.
  * - The buy box is a form: Enter in the quantity field adds to the cart.
+ * - The buy row is one wrapping row: the quantity, the add button, then the
+ *   caller's actions, the same whether or not the product is in stock.
  * - The price and the rating are read in words.
  */
 
@@ -235,3 +237,49 @@ storyTest(
     expect(colours.amount).toBeGreaterThan(180);
   },
 );
+
+/**
+ * The row reads quantity, add, actions: each item is on its neighbour's line,
+ * after it, or on a line under it. As a box of its own the actions wrapped
+ * inside themselves: the add button over the action, the quantity beside both.
+ */
+for (const [story, add, action] of [
+  ["components-blocks-productheader--default", "Add to cart", "Buy now"],
+  ["components-blocks-productheader--unavailable", "Sold out", "Tell me when it is back"],
+] as const) {
+  storyTest(story, "the buy row wraps as one row, and never runs out of the page", async (page) => {
+    const row = page.locator(".block-product-header__purchase");
+    const items = [
+      row.locator(".block-product-header__quantity"),
+      row.getByRole("button", { name: add }),
+      row.getByRole("button", { name: action }),
+    ];
+    // 821: the page the row first broke on. 320: the narrowest a block is asked to fit.
+    for (const width of [1280, 821, 760, 600, 390, 320]) {
+      await resize(page, width);
+      const bounds = await box(row);
+      const boxes = await Promise.all(items.map(box));
+      for (const [index, item] of boxes.entries()) {
+        expect(item.x, `${width}: starts inside`).toBeGreaterThanOrEqual(bounds.x - 0.5);
+        expect(item.x + item.width, `${width}: ends inside`).toBeLessThanOrEqual(
+          bounds.x + bounds.width + 0.5,
+        );
+        const before = boxes[index - 1];
+        if (!before) continue;
+        const sameLine = Math.abs(item.y + item.height - (before.y + before.height)) < 1;
+        if (sameLine) expect(item.x, `${width}: in order`).toBeGreaterThan(before.x);
+        else
+          expect(item.y, `${width}: on a line under`).toBeGreaterThanOrEqual(
+            before.y + before.height,
+          );
+      }
+      // Wide, all three share a line, and fill it.
+      if (width === 1280) {
+        expect(new Set(boxes.map((b) => Math.round(b.y + b.height))).size).toBe(1);
+        const last = boxes[2]!;
+        expect(Math.abs(last.x + last.width - (bounds.x + bounds.width))).toBeLessThan(1);
+      }
+      expect(await fits(page)).toBe(true);
+    }
+  });
+}
