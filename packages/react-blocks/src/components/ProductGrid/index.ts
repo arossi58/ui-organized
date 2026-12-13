@@ -1,2 +1,2 @@
-// ProductGrid: written in wave 4.
-export {};
+export { ProductGrid } from "./ProductGrid.js";
+export type { ProductGridProps, ProductGridSort } from "./ProductGrid.types.js";

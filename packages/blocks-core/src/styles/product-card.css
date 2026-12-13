@@ -1,1 +1,275 @@
-/* product-card: written in wave 4. */
+/*
+ * ProductCard: one product. Not a section: ProductGrid draws these, and a
+ * page can place one alone.
+ *
+ *   article.block-product-card.block-product-card--{layout}.block-product-card--aspect-{ratio}
+ *           [.block-product-card--linked][.block-product-card--media]
+ *     div.card.block-product-card__card                    (Card, no padding)
+ *       div.block-product-card__media                      (if an image)
+ *         img.block-product-card__image
+ *       div.block-product-card__body
+ *         ul.block-product-card__badges > li > span.tag    (if any; Tag, solid, sm)
+ *         h3.block-product-card__title[id]                 (its text, or a.btn.block-product-card__link)
+ *         p.block-product-card__description                (if any)
+ *         div.block-product-card__rating                   (if a rating)
+ *           span.block-product-card__stars[aria-hidden][inert] > div.rating-group   (RatingGroup: read-only, halves, sm)
+ *           span.block-product-card__sr                    (the rating in words)
+ *           span.block-product-card__reviews[aria-hidden]  (if a count: the number)
+ *           span.block-product-card__sr                    (if a count: the count in words)
+ *         p.block-product-card__price
+ *           span.block-product-card__amount                (the price; with a compareAt, hidden words around it)
+ *           s.block-product-card__compare                  (if a compareAt, with hidden words around it)
+ *           span.block-product-card__note                  (if a note)
+ *         p.block-product-card__stock                      (if a stock line)
+ *         div.block-product-card__actions                  (if an addLabel or actions)
+ *           button.btn.block-product-card__add[aria-describedby]   (if an addLabel; Button, sm)
+ *           div.block-product-card__extra                  (if actions)
+ *
+ * `stacked` sets the image over the text. `row` sets it at the card's start,
+ * at every width: a product row reads as a thumbnail and its facts, and a
+ * card has no container of its own to step from.
+ *
+ * A product with a link is one link, its title, stretched over the whole card
+ * by its `::after`. The actions sit above it, so a button in the card still
+ * works. With an image, the badges sit on its corner; without one they lead
+ * the text.
+ */
+
+.block-product-card {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+/* The Card fills its cell, so a row of products shares one height. Two
+   classes, to hold in either import order. */
+.block-product-card .block-product-card__card {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* The surface shows while the picture loads, so its space reads as a frame. */
+.block-product-card__media {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  background-color: var(--color-surface-secondary);
+}
+
+.block-product-card__image {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.block-product-card--aspect-landscape .block-product-card__image {
+  aspect-ratio: 4 / 3;
+}
+
+.block-product-card--aspect-portrait .block-product-card__image {
+  aspect-ratio: 3 / 4;
+}
+
+.block-product-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+  min-inline-size: 0;
+  padding: var(--spacing-space-04);
+}
+
+.block-product-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-02);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-product-card__badges > li {
+  display: flex;
+  min-inline-size: 0;
+}
+
+/* On the image's corner when there is one. The image is at the card's start
+   in both layouts, so the card's own corner is the image's. */
+.block-product-card--media .block-product-card__badges {
+  position: absolute;
+  inset-block-start: var(--spacing-space-03);
+  inset-inline-start: var(--spacing-space-03);
+  max-inline-size: calc(100% - var(--spacing-space-03) * 2);
+}
+
+.block-product-card__title,
+.block-product-card__description,
+.block-product-card__price,
+.block-product-card__stock {
+  margin: 0;
+}
+
+.block-product-card__title {
+  color: var(--color-content-primary);
+  overflow-wrap: anywhere;
+}
+
+.block-product-card__description,
+.block-product-card__stock {
+  color: var(--color-content-secondary);
+}
+
+/* ─── the rating ───────────────────────────────────────────────────────── */
+
+.block-product-card__rating {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-02);
+}
+
+.block-product-card__stars {
+  display: inline-flex;
+}
+
+/* The stars are shown, never set: no pointer, as on any picture. Two classes,
+   over RatingGroup's own cursor in either import order. */
+.block-product-card__stars .rating-group__item {
+  cursor: default;
+}
+
+.block-product-card__reviews {
+  color: var(--color-content-tertiary);
+}
+
+.block-product-card__sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ─── the price ────────────────────────────────────────────────────────── */
+
+.block-product-card__price {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--spacing-space-02);
+  color: var(--color-content-primary);
+}
+
+.block-product-card__compare,
+.block-product-card__note {
+  color: var(--color-content-tertiary);
+}
+
+/* ─── the actions ──────────────────────────────────────────────────────── */
+
+/* At the card's foot, so the buttons of a row of cards line up, and above the
+   stretched link, so they take their own clicks. */
+.block-product-card__actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02);
+  margin-block-start: auto;
+  padding-block-start: var(--spacing-space-03);
+}
+
+.block-product-card__extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02);
+}
+
+/* ─── a linked product ─────────────────────────────────────────────────── */
+
+/* The title is the link, set as the title rather than as a button: it wraps,
+   and keeps the title's type and colour. Two classes, over Button's own. */
+.block-product-card .block-product-card__link {
+  display: inline;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  white-space: normal;
+}
+
+.block-product-card__link::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--border-radius-06);
+  content: "";
+}
+
+/* The focus ring goes round the whole card the link covers. */
+.block-product-card .block-product-card__link:focus-visible {
+  outline: none;
+}
+
+.block-product-card__link:focus-visible::after {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
+}
+
+/* The picture leans in a little under the pointer. */
+.block-product-card--linked .block-product-card__image {
+  transition: transform 200ms ease;
+}
+
+.block-product-card--linked:hover .block-product-card__image {
+  transform: scale(1.03);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block-product-card--linked .block-product-card__image {
+    transition: none;
+  }
+
+  .block-product-card--linked:hover .block-product-card__image {
+    transform: none;
+  }
+}
+
+/* ─── row ──────────────────────────────────────────────────────────────── */
+
+.block-product-card--row .block-product-card__card {
+  flex-direction: row;
+}
+
+/* A third of the card and never wider than a thumbnail, however wide the row.
+   The picture fills its side, however tall the text makes it, and is never
+   shallower than its own shape. */
+.block-product-card--row .block-product-card__media {
+  flex: 0 0 min(36%, 12rem);
+  aspect-ratio: 1;
+}
+
+.block-product-card--row.block-product-card--aspect-landscape .block-product-card__media {
+  aspect-ratio: 4 / 3;
+}
+
+.block-product-card--row.block-product-card--aspect-portrait .block-product-card__media {
+  aspect-ratio: 3 / 4;
+}
+
+.block-product-card--row .block-product-card__image {
+  position: absolute;
+  inset: 0;
+  block-size: 100%;
+  aspect-ratio: auto;
+}

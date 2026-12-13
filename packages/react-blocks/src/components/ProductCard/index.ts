@@ -1,2 +1,2 @@
-// ProductCard: written in wave 4.
-export {};
+export { ProductCard } from "./ProductCard.js";
+export type { Product, ProductCardProps, ProductLabelProps } from "./ProductCard.types.js";
