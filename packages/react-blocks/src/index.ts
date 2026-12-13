@@ -51,6 +51,13 @@ export {
   type HeaderNavLink,
   type HeaderNavProps,
 } from "./components/HeaderNav/index.js";
+export * from "./components/FeatureTabs/index.js";
+export * from "./components/Team/index.js";
+export * from "./components/Timeline/index.js";
+export * from "./components/Gallery/index.js";
+export * from "./components/Banner/index.js";
+export * from "./components/Awards/index.js";
+export * from "./components/Integrations/index.js";
 export { BLOCK_BREAKPOINTS, BLOCK_WIDTHS } from "@ui-organized/blocks-core";
 export type {
   BlockAlign,

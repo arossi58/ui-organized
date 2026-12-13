@@ -17,6 +17,13 @@ import "./styles/comparison.css";
 import "./styles/prose.css";
 import "./styles/footer.css";
 import "./styles/header-nav.css";
+import "./styles/feature-tabs.css";
+import "./styles/team.css";
+import "./styles/timeline.css";
+import "./styles/gallery.css";
+import "./styles/banner.css";
+import "./styles/awards.css";
+import "./styles/integrations.css";
 import "./styles/heading.css";
 
 export {
@@ -102,3 +109,13 @@ export type {
   BlockLinkData,
   BlockMetricItemData,
 } from "./data.js";
+
+// Wave 1: each block's shared types, then its recipe and pure logic.
+export type * from "./showcase.js";
+export * from "./feature-tabs.js";
+export * from "./team.js";
+export * from "./timeline.js";
+export * from "./gallery.js";
+export * from "./banner.js";
+export * from "./awards.js";
+export * from "./integrations.js";
