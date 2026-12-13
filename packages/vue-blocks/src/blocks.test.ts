@@ -13,7 +13,13 @@ import {
 } from "vue";
 import { renderToString } from "vue/server-renderer";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Breadcrumb, registerIconSet, SectionHeader, type IconComponent } from "@ui-organized/vue";
+import {
+  Breadcrumb,
+  internalGlyph as glyph,
+  registerIconSet,
+  SectionHeader,
+  type IconComponent,
+} from "@ui-organized/vue";
 import {
   blockAwardsStyles,
   blockBannerStyles,
@@ -41,8 +47,27 @@ import {
   blockProductCardStyles,
   blockProductGridStyles,
   blockProductHeaderStyles,
+  blockAuthFormStyles,
+  blockBillingOverviewStyles,
+  blockDashboardPanelStyles,
+  blockProfileHeaderStyles,
+  blockResourceBulkStyles,
+  blockResourcePageStyles,
+  blockServiceOverallStyles,
+  blockServiceStatusStyles,
+  blockServiceSwatchStyles,
+  blockServiceTickStyles,
+  blockSettingsSectionStyles,
 } from "@ui-organized/blocks-core";
 import {
+  AuthForm,
+  BillingOverview,
+  DashboardPanel,
+  ProfileHeader,
+  ResourcePage,
+  ServiceStatus,
+  SettingsSection,
+  worstServiceState,
   Awards,
   Banner,
   BlogPosts,
@@ -8657,28 +8682,19 @@ function handedAll(match: (props: Record<string, any>) => boolean): Record<strin
 }
 /**
  * Mounts `view` over its own server render, and fails on anything Vue says
- * about the block's own markup. Two of @ui-organized/vue's components don't
- * hydrate cleanly by themselves, and those two reports are let through:
- * NumberField's label names its input by an id the server and the client count
- * differently, and Select teleports its closed popup, which this harness (like
- * HeaderNav's Sheet above) has no server render of in `document.body`.
+ * about the block's own markup. One of @ui-organized/vue's components doesn't
+ * hydrate cleanly by itself, and its reports are let through: Select teleports
+ * its closed popup, which this harness (like HeaderNav's Sheet above) has no
+ * server render of in `document.body`.
  */
 async function hydratesButForTheLibrary(view: () => App) {
   const result = await hydrate(view);
   const text = (arg: unknown) =>
     arg instanceof Element ? arg.outerHTML : typeof arg === "string" ? arg : "";
-  const libraries = (call: unknown[]) => {
-    const said = call.map(text).join(" ");
-    const numberFieldLabel =
-      String(call[0]).includes("Hydration attribute mismatch") &&
-      call[1] instanceof Element &&
-      call[1].matches('label[data-scope="field"][data-part="label"]') &&
-      /rendered on server: for=/.test(said);
-    // Every report about the popup names the part it was hydrating.
-    const selectPopup =
-      /Hydration \w+ mismatch/.test(String(call[0])) && said.includes("<SelectPositioner");
-    return numberFieldLabel || selectPopup;
-  };
+  // Every report about the popup names the part it was hydrating.
+  const libraries = (call: unknown[]) =>
+    /Hydration \w+ mismatch/.test(String(call[0])) &&
+    call.map(text).join(" ").includes("<SelectPositioner");
   expect(result.warn.mock.calls.filter((call) => !libraries(call))).toEqual([]);
   expect(
     result.error.mock.calls.filter(
@@ -10736,6 +10752,2261 @@ describe("Checkout", () => {
               "error-message": slot("errorMessage"),
               "section-content": slot("item-content"),
             },
+          ),
+      }),
+    );
+  });
+});
+
+// ── Wave 5: app blocks ──────────────────────────────────────────────────────
+//
+// AuthForm, SettingsSection, BillingOverview, ProfileHeader, DashboardPanel,
+// ResourcePage and ServiceStatus. The parity gate compares their markup with
+// React's, and the browser scenarios drive their focus and keys; these cover
+// each prop, slot, emit and default, the link override, and what a mount
+// changes.
+
+/** The block's own emits, heard as `on<Name>` props: what each was called with. */
+function listen(...names: string[]) {
+  const heard: Record<string, unknown[][]> = {};
+  const handlers: Record<string, (...args: unknown[]) => void> = {};
+  for (const name of names) {
+    heard[name] = [];
+    handlers[`on${name[0]!.toUpperCase()}${name.slice(1)}`] = (...args) => heard[name]!.push(args);
+  }
+  return { heard, handlers };
+}
+
+describe("AuthForm", () => {
+  const SIGN_IN = {
+    mode: "sign-in" as const,
+    title: "Sign in",
+    labels: { email: "Email", password: "Password" },
+    submitLabel: "Sign in",
+  };
+  const cell = (el: Element, name: string) => find(el, `[data-auth-field="${name}"]`)!;
+  const control = (el: Element, name: string) =>
+    cell(el, name).querySelector<HTMLInputElement>(".field__control")!;
+  const errorOf = (el: Element, name: string) =>
+    find(cell(el, name), ".field-error")?.textContent?.trim();
+  const submitButton = (el: Element) =>
+    find(el, ".block-auth-form__submit > button") as HTMLButtonElement;
+  const pin = () => handedWhere((props) => "length" in props && "otp" in props);
+
+  it("renders a titled section with a card in its middle, and nothing it wasn't given", () => {
+    const el = render(AuthForm, SIGN_IN);
+    expect(el.tagName).toBe("SECTION");
+    expect(el.className).toBe(
+      `block-section block-section--default block-section--padding-none ${blockAuthFormStyles({ layout: "centered", mode: "sign-in", mediaPosition: "end", fill: false })}`,
+    );
+    expect(find(el, ".block-section__inner")!.className).toContain("block-container--full");
+    expect(labelOf(el)!.textContent).toBe("Sign in");
+    expect(labelOf(el)!.parentElement!.tagName).toBe("H1");
+    expect(find(el, ".section-header")!.className).toContain("section-header--center");
+    const panel = find(el, ".block-auth-form__main > .block-auth-form__panel")!;
+    expect(panel.className).toContain("card");
+    expect(classesOf(panel)).toEqual(["block-auth-form__header", "block-auth-form__form"]);
+    expect(find(el, "form")!.hasAttribute("novalidate")).toBe(true);
+    expect(submitButton(el).type).toBe("submit");
+    expect(submitButton(el).textContent!.trim()).toBe("Sign in");
+    for (const part of ["logo", "alert", "remember", "terms", "providers", "footer", "media"]) {
+      expect(find(el, `.block-auth-form__${part}`)).toBeNull();
+    }
+  });
+
+  it.each([
+    ["sign-in", ["email", "password"]],
+    ["sign-up", ["name", "email", "password"]],
+    ["forgot-password", ["email"]],
+    ["reset-password", ["password", "confirm"]],
+    ["verify", ["code"]],
+  ] as const)("%s has its own fields, labelled by the caller", (mode, names) => {
+    const labels = Object.fromEntries(names.map((name) => [name, `L ${name}`]));
+    const el = render(AuthForm, { mode, title: "T", labels, submitLabel: "Go" });
+    const cells = [...el.querySelectorAll<HTMLElement>("[data-auth-field]")];
+    expect(cells.map((c) => c.dataset.authField)).toEqual(names);
+    expect(el.className).toContain(`block-auth-form--${mode}`);
+    for (const c of cells) expect(c.textContent).toContain(`L ${c.dataset.authField}`);
+  });
+
+  it("gives each control its type and autofill token, and a code its boxes", () => {
+    const el = render(AuthForm, SIGN_IN);
+    expect(control(el, "email").type).toBe("email");
+    expect(control(el, "email").getAttribute("autocomplete")).toBe("username");
+    expect(control(el, "password").type).toBe("password");
+    expect(control(el, "password").getAttribute("autocomplete")).toBe("current-password");
+    expect(cell(el, "password").className).toBe(
+      "block-auth-form__field block-auth-form__field--password",
+    );
+    app!.unmount();
+    render(AuthForm, { mode: "verify", title: "T", labels: { code: "Code" }, submitLabel: "Go" });
+    expect(pin().length).toBe(6);
+    expect(pin().otp).toBe(true);
+  });
+
+  it("draws the caller's fields instead, relabelled by name", () => {
+    const el = render(AuthForm, {
+      ...SIGN_IN,
+      labels: { handle: "Your handle" },
+      fields: [
+        { name: "handle", label: "Handle", required: true },
+        { name: "pin", label: "PIN", type: "code", length: 4 },
+      ],
+    });
+    expect(cell(el, "handle").textContent).toContain("Your handle");
+    expect(cell(el, "pin").className).toContain("block-auth-form__field--code");
+    expect(pin().length).toBe(4);
+    expect(pin().otp).toBe(false);
+  });
+
+  it("shows what is wrong under each field, focuses the first, and submits nothing", async () => {
+    const { heard, handlers } = listen("authSubmit");
+    const el = render(AuthForm, { ...SIGN_IN, ...handlers });
+    await submit(el);
+    expect(errorOf(el, "email")).toBe("This field is required.");
+    expect(errorOf(el, "password")).toBe("This field is required.");
+    expect(document.activeElement).toBe(control(el, "email"));
+    expect(heard.authSubmit).toEqual([]);
+    await type(control(el, "email"), "nope");
+    expect(errorOf(el, "email")).toBeUndefined();
+    await submit(el);
+    expect(errorOf(el, "email")).toBe("Enter a valid email address.");
+  });
+
+  it("hands over the mode and the values, text trimmed and the password as typed", async () => {
+    const { heard, handlers } = listen("authSubmit", "valuesChange", "update:values");
+    const el = render(AuthForm, {
+      mode: "sign-up",
+      title: "Join",
+      labels: { name: "Name", email: "Email", password: "Password" },
+      submitLabel: "Join",
+      ...handlers,
+    });
+    await type(control(el, "name"), "  Ada ");
+    await type(control(el, "email"), "ada@example.com");
+    await type(control(el, "password"), " secret ");
+    expect(heard.valuesChange!.at(-1)).toEqual([
+      { name: "  Ada ", email: "ada@example.com", password: " secret " },
+    ]);
+    expect(heard["update:values"]).toEqual(heard.valuesChange);
+    await submit(el);
+    expect(heard.authSubmit).toEqual([
+      [
+        {
+          mode: "sign-up",
+          values: { name: "Ada", email: "ada@example.com", password: " secret " },
+        },
+      ],
+    ]);
+  });
+
+  it("holds a field to its minLength and the confirm field to the password", async () => {
+    const el = render(AuthForm, {
+      mode: "reset-password",
+      title: "T",
+      labels: { password: "New", confirm: "Again" },
+      fields: [
+        { name: "password", label: "", type: "password", required: true, minLength: 8 },
+        { name: "confirm", label: "", type: "password", required: true, matches: "password" },
+      ],
+      submitLabel: "Go",
+    });
+    await type(control(el, "password"), "short");
+    await type(control(el, "confirm"), "other");
+    await submit(el);
+    expect(errorOf(el, "password")).toBe("Use 8 or more characters.");
+    expect(errorOf(el, "confirm")).toBe("The passwords do not match.");
+    // `matches` is the block's, never the input's.
+    expect(control(el, "confirm").hasAttribute("matches")).toBe(false);
+  });
+
+  it("follows the caller's values when it holds them", async () => {
+    const values = ref<Record<string, string>>({ email: "a@b.co", password: "pw" });
+    const el = renderWith(() =>
+      h(AuthForm, {
+        ...SIGN_IN,
+        values: values.value,
+        "onUpdate:values": (next: Record<string, string>) => (values.value = next),
+      }),
+    ).firstElementChild!;
+    await settle();
+    expect(control(el, "email").value).toBe("a@b.co");
+    expect(control(el, "password").value).toBe("pw");
+    values.value = { email: "c@d.co", password: "" };
+    await settle();
+    expect(control(el, "email").value).toBe("c@d.co");
+  });
+
+  it("never writes a password or a code into markup a server renders", async () => {
+    const signIn = await ssr(AuthForm, {
+      ...SIGN_IN,
+      defaultValues: { email: "ada@example.com", password: "hunter2" },
+    });
+    expect(signIn).toContain("ada@example.com");
+    expect(signIn).not.toContain("hunter2");
+    const controlled = await ssr(AuthForm, {
+      ...SIGN_IN,
+      values: { email: "x@y.co", password: "hunter2" },
+    });
+    expect(controlled).not.toContain("hunter2");
+    const code = await ssr(AuthForm, {
+      mode: "verify",
+      title: "T",
+      labels: { code: "Code" },
+      submitLabel: "Go",
+      values: { code: "123456" },
+    });
+    expect(code).not.toContain("123456");
+    expect(code).not.toMatch(/value="\d"/);
+  });
+
+  it("shows a controlled password once it has mounted", async () => {
+    const el = render(AuthForm, { ...SIGN_IN, values: { email: "x@y.co", password: "pw" } });
+    await settle();
+    expect(control(el, "password").value).toBe("pw");
+  });
+
+  it("shows the caller's errors over its own, until the field changes", async () => {
+    const el = render(AuthForm, { ...SIGN_IN, errors: { email: "Unknown account" } });
+    expect(errorOf(el, "email")).toBe("Unknown account");
+    await submit(el);
+    expect(errorOf(el, "email")).toBe("Unknown account");
+    await type(control(el, "email"), "a@b.co");
+    expect(errorOf(el, "email")).toBeUndefined();
+  });
+
+  it("offers to remember a sign-in only, and says whether it was asked to", async () => {
+    const { heard, handlers } = listen("authSubmit");
+    const el = render(AuthForm, {
+      ...SIGN_IN,
+      ...handlers,
+      remember: { label: "Keep me signed in" },
+    });
+    const box = find(el, ".block-auth-form__remember input")! as HTMLInputElement;
+    expect(box.name).toBe("remember");
+    expect(find(el, ".block-auth-form__remember")!.textContent).toContain("Keep me signed in");
+    await type(control(el, "email"), "a@b.co");
+    await type(control(el, "password"), "pw");
+    await submit(el);
+    expect((heard.authSubmit![0]![0] as { remember?: boolean }).remember).toBe(false);
+    box.click();
+    await settle();
+    await submit(el);
+    expect((heard.authSubmit![1]![0] as { remember?: boolean }).remember).toBe(true);
+    app!.unmount();
+    const up = render(AuthForm, {
+      mode: "sign-up",
+      title: "T",
+      labels: {},
+      submitLabel: "Go",
+      remember: { label: "Keep" },
+    });
+    expect(find(up, ".block-auth-form__remember")).toBeNull();
+  });
+
+  it("starts the remember box ticked when asked", () => {
+    const el = render(AuthForm, { ...SIGN_IN, remember: { label: "K", defaultChecked: true } });
+    expect((find(el, ".block-auth-form__remember input") as HTMLInputElement).checked).toBe(true);
+  });
+
+  it("puts the field link in the first password's cell, after its control", () => {
+    const el = render(AuthForm, {
+      ...SIGN_IN,
+      fieldLink: { label: "Forgot password?", href: "/forgot" },
+    });
+    const linked = cell(el, "password");
+    expect(linked.className).toContain("block-auth-form__field--linked");
+    expect(classesOf(linked).at(-1)).toBe("block-auth-form__field-link");
+    const link = find(linked, ".block-auth-form__field-link > a")!;
+    expect(link.getAttribute("href")).toBe("/forgot");
+    expect(link.className).toContain("btn--link");
+    expect(link.hasAttribute("data-block-link")).toBe(true);
+    expect(find(cell(el, "email"), ".block-auth-form__field-link")).toBeNull();
+  });
+
+  it("routes its links through linkAs when they have a `to`", () => {
+    const el = render(AuthForm, {
+      ...SIGN_IN,
+      linkAs: RouterLink,
+      fieldLink: { label: "Forgot?", to: "/forgot" },
+      footerLink: { text: "New here?", link: { label: "Join", to: "/join" } },
+    });
+    expect(find(el, ".block-auth-form__field-link a")!.getAttribute("href")).toBe("/app/forgot");
+    expect(find(el, ".block-auth-form__footer a")!.getAttribute("href")).toBe("/app/join");
+    expect(find(el, ".block-auth-form__footer a")!.className).toContain("router-link");
+  });
+
+  it("ends with the footer link, its words before it", () => {
+    const el = render(AuthForm, {
+      ...SIGN_IN,
+      footerLink: { text: "New here?", link: { label: "Create an account", href: "/join" } },
+    });
+    const footer = find(el, ".block-auth-form__panel > p.block-auth-form__footer")!;
+    expect(footer.className).toBe("block-auth-form__footer text-default-body-medium");
+    expect(classesOf(find(el, ".block-auth-form__panel")).at(-1)).toBe(
+      "block-auth-form__footer text-default-body-medium",
+    );
+    expect(find(footer, ".block-auth-form__footer-text")!.textContent).toBe("New here?");
+    expect(find(footer, "a")!.textContent).toBe("Create an account");
+    app!.unmount();
+    const bare = render(AuthForm, {
+      ...SIGN_IN,
+      footerLink: { link: { label: "Join", href: "/" } },
+    });
+    expect(find(bare, ".block-auth-form__footer-text")).toBeNull();
+  });
+
+  it("puts the caller's providers under a divider, after the form", () => {
+    const el = render(
+      AuthForm,
+      { ...SIGN_IN, providersLabel: "or" },
+      { providers: slot("providers"), logo: slot("logo"), terms: slot("terms") },
+    );
+    const providers = find(el, ".block-auth-form__providers")!;
+    expect(providers.previousElementSibling!.tagName).toBe("FORM");
+    expect(providers.firstElementChild!.textContent!.trim()).toBe("or");
+    expect(
+      find(providers, ".block-auth-form__providers-list [data-slot='providers']"),
+    ).not.toBeNull();
+    expect(
+      find(el, ".block-auth-form__header > .block-auth-form__logo [data-slot='logo']"),
+    ).not.toBeNull();
+    expect(find(el, "form > .block-auth-form__terms [data-slot='terms']")).not.toBeNull();
+    app!.unmount();
+    const label = render(AuthForm, { ...SIGN_IN, providersLabel: "or" });
+    expect(find(label, ".block-auth-form__providers")).toBeNull();
+  });
+
+  it("draws the caller's judgement of a password under a field that asks for it", () => {
+    const el = render(AuthForm, {
+      mode: "sign-up",
+      title: "T",
+      labels: { name: "N", email: "E", password: "P" },
+      submitLabel: "Go",
+      passwordStrength: { score: 2, label: "Fair" },
+    });
+    const strength = find(cell(el, "password"), ".block-auth-form__strength")!;
+    expect(strength.dataset.score).toBe("2");
+    const meter = find(strength, "[role='meter']")!;
+    expect(meter.getAttribute("aria-label")).toBe("Password strength: Fair");
+    const word = find(strength, ".block-auth-form__strength-label")!;
+    expect(word.getAttribute("aria-hidden")).toBe("true");
+    expect(word.textContent!.trim()).toBe("Fair");
+    app!.unmount();
+    const custom = render(AuthForm, {
+      mode: "sign-up",
+      title: "T",
+      labels: {},
+      submitLabel: "Go",
+      passwordStrength: { score: 4, label: "Strong" },
+      strengthLabel: "Strength {label}",
+    });
+    expect(find(custom, "[role='meter']")!.getAttribute("aria-label")).toBe("Strength Strong");
+    app!.unmount();
+    const signIn = render(AuthForm, { ...SIGN_IN, passwordStrength: { score: 4, label: "S" } });
+    expect(find(signIn, ".block-auth-form__strength")).toBeNull();
+  });
+
+  it("disables the form and loads the button while submitting, and sends nothing", async () => {
+    const { heard, handlers } = listen("authSubmit");
+    const el = render(AuthForm, {
+      ...SIGN_IN,
+      ...handlers,
+      status: "submitting",
+      defaultValues: { email: "a@b.co" },
+      remember: { label: "K" },
+    });
+    expect(control(el, "email").disabled).toBe(true);
+    expect(control(el, "password").disabled).toBe(true);
+    expect((find(el, ".block-auth-form__remember input") as HTMLInputElement).disabled).toBe(true);
+    expect(submitButton(el).getAttribute("aria-busy")).toBe("true");
+    await submit(el);
+    expect(heard.authSubmit).toEqual([]);
+  });
+
+  it("raises an alert first in the form and keeps what was typed when it fails", async () => {
+    const status = ref<"idle" | "error">("idle");
+    const el = renderWith(() =>
+      h(AuthForm, { ...SIGN_IN, status: status.value }, { "error-message": slot("error") }),
+    ).firstElementChild!;
+    await type(control(el, "email"), "a@b.co");
+    expect(find(el, ".block-auth-form__alert")).toBeNull();
+    status.value = "error";
+    await settle();
+    const alert = find(el, "form > .block-auth-form__alert:first-child")!;
+    expect(find(alert, ".alert--error [data-slot='error']")).not.toBeNull();
+    expect(control(el, "email").value).toBe("a@b.co");
+    app!.unmount();
+    const bare = render(AuthForm, { ...SIGN_IN, status: "error" });
+    expect(find(bare, ".block-auth-form__alert")).toBeNull();
+  });
+
+  it("puts the success message in the form's place, moves focus to it, and forgets the password", async () => {
+    const status = ref<"idle" | "success">("idle");
+    const el = renderWith(() =>
+      h(
+        AuthForm,
+        { ...SIGN_IN, status: status.value, footerLink: { link: { label: "Back", href: "/" } } },
+        { "success-message": slot("success"), providers: slot("providers") },
+      ),
+    ).firstElementChild!;
+    await type(control(el, "email"), "a@b.co");
+    await type(control(el, "password"), "pw");
+    status.value = "success";
+    await settle();
+    const result = find(el, ".block-auth-form__result")!;
+    expect(result.getAttribute("role")).toBe("status");
+    expect(result.getAttribute("tabindex")).toBe("-1");
+    expect(find(result, ".alert--success [data-slot='success']")).not.toBeNull();
+    expect(document.activeElement).toBe(result);
+    expect(find(el, "form")).toBeNull();
+    expect(find(el, ".block-auth-form__providers")).toBeNull();
+    expect(find(el, ".block-auth-form__footer")).not.toBeNull();
+    status.value = "idle";
+    await settle();
+    expect(control(el, "email").value).toBe("a@b.co");
+    expect(control(el, "password").value).toBe("");
+  });
+
+  it("does not move focus to a success it starts with, and needs a message for one", () => {
+    const el = render(
+      AuthForm,
+      { ...SIGN_IN, status: "success" },
+      { "success-message": slot("s") },
+    );
+    expect(find(el, ".block-auth-form__result")).not.toBeNull();
+    expect(document.activeElement).not.toBe(find(el, ".block-auth-form__result"));
+    app!.unmount();
+    const bare = render(AuthForm, { ...SIGN_IN, status: "success" });
+    expect(find(bare, "form")).not.toBeNull();
+  });
+
+  const VERIFY = {
+    mode: "verify" as const,
+    title: "T",
+    labels: { code: "Code" },
+    submitLabel: "Go",
+  };
+
+  it("submits a code by itself once the reader fills its last box", async () => {
+    const { heard, handlers } = listen("authSubmit");
+    render(AuthForm, { ...VERIFY, ...handlers });
+    pin().onValueChange("12345");
+    pin().onValueComplete("123456");
+    await settle();
+    expect(heard.authSubmit).toEqual([[{ mode: "verify", values: { code: "123456" } }]]);
+  });
+
+  it("waits for the button when autoSubmit is off, and wants every box filled", async () => {
+    const { heard, handlers } = listen("authSubmit");
+    const el = render(AuthForm, { ...VERIFY, ...handlers, autoSubmit: false });
+    pin().onValueChange("123");
+    await settle();
+    await submit(el);
+    expect(errorOf(el, "code")).toBe("Enter the whole code.");
+    expect(find(cell(el, "code"), ".field-error")!.getAttribute("role")).toBe("alert");
+    expect(cell(el, "code").querySelectorAll(".field-error")).toHaveLength(1);
+    expect(pin().error).toBe(true);
+    pin().onValueChange("123456");
+    pin().onValueComplete("123456");
+    await settle();
+    expect(heard.authSubmit).toEqual([]);
+    await submit(el);
+    expect(heard.authSubmit).toEqual([[{ mode: "verify", values: { code: "123456" } }]]);
+  });
+
+  it("does not submit a code the caller filled in", async () => {
+    const { heard, handlers } = listen("authSubmit");
+    render(AuthForm, { ...VERIFY, ...handlers, values: { code: "123456" } });
+    pin().onValueComplete("123456");
+    await settle();
+    expect(heard.authSubmit).toEqual([]);
+  });
+
+  it("offers a second action under a verify form's code", async () => {
+    const { heard, handlers } = listen("resend");
+    const el = render(AuthForm, {
+      ...VERIFY,
+      ...handlers,
+      resend: { label: "Send a new code", note: "Wait a minute" },
+    });
+    const resend = find(cell(el, "code"), ".block-auth-form__resend")!;
+    const button = find(resend, "button") as HTMLButtonElement;
+    expect(button.type).toBe("button");
+    expect(button.className).toContain("btn--link");
+    expect(button.textContent!.trim()).toBe("Send a new code");
+    expect(find(resend, ".block-auth-form__resend-note")!.textContent!.trim()).toBe(
+      "Wait a minute",
+    );
+    await press(button);
+    expect(heard.resend).toEqual([[]]);
+    app!.unmount();
+    const off = render(AuthForm, { ...VERIFY, resend: { label: "R", disabled: true } });
+    expect((find(off, ".block-auth-form__resend button") as HTMLButtonElement).disabled).toBe(true);
+    expect(find(off, ".block-auth-form__resend-note")).toBeNull();
+    app!.unmount();
+    const signIn = render(AuthForm, { ...SIGN_IN, resend: { label: "R" } });
+    expect(find(signIn, ".block-auth-form__resend")).toBeNull();
+  });
+
+  it("sets the form beside its media when split, with a plain panel, and ignores media centred", () => {
+    const el = render(
+      AuthForm,
+      { ...SIGN_IN, layout: "split", mediaPosition: "start" },
+      { media: slot("media") },
+    );
+    expect(el.className).toContain("block-auth-form--split");
+    expect(el.className).toContain("block-auth-form--media-start");
+    expect(classesOf(find(el, ".block-auth-form__layout"))).toEqual([
+      "block-auth-form__main",
+      "block-auth-form__media",
+    ]);
+    const panel = find(el, ".block-auth-form__panel")!;
+    expect(panel.tagName).toBe("DIV");
+    expect(panel.className).toBe("block-auth-form__panel");
+    expect(find(el, ".section-header")!.className).not.toContain("section-header--center");
+    app!.unmount();
+    const centred = render(AuthForm, SIGN_IN, { media: slot("media") });
+    expect(find(centred, ".block-auth-form__media")).toBeNull();
+  });
+
+  it("fills the window when asked, and takes a section's own props and a caller's name", () => {
+    const el = render(AuthForm, {
+      ...SIGN_IN,
+      fill: true,
+      tone: "inverse",
+      padding: "lg",
+      width: "sm",
+      as: "div",
+      class: "mine",
+      "aria-label": "Mine",
+      headingLevel: 2,
+    });
+    expect(el.tagName).toBe("DIV");
+    expect(el.className).toContain("block-auth-form--fill");
+    expect(el.className).toContain("block-section--padding-lg");
+    expect(el.className.split(" ").at(-1)).toBe("mine");
+    expect(el.getAttribute("data-tone")).toBe("inverse");
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    expect(el.getAttribute("aria-label")).toBe("Mine");
+    expect(find(el, "h2.section-header__title")).not.toBeNull();
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    await hydratesCleanly(() =>
+      createSSRApp({
+        render: () =>
+          h(
+            AuthForm,
+            {
+              ...SIGN_IN,
+              values: { email: "a@b.co", password: "pw" },
+              errors: { email: "Unknown" },
+              remember: { label: "K" },
+              fieldLink: { label: "Forgot?", href: "/f" },
+              footerLink: { text: "New?", link: { label: "Join", href: "/j" } },
+              providersLabel: "or",
+              status: "error",
+            },
+            {
+              logo: slot("logo"),
+              providers: slot("providers"),
+              terms: slot("terms"),
+              "error-message": slot("error"),
+            },
+          ),
+      }),
+    );
+    app!.unmount();
+    host!.remove();
+    await hydratesCleanly(() =>
+      createSSRApp({
+        render: () =>
+          h(AuthForm, {
+            ...VERIFY,
+            values: { code: "123456" },
+            errors: { code: "Expired" },
+            resend: { label: "R", note: "N" },
+          }),
+      }),
+    );
+  });
+});
+
+describe("SettingsSection", () => {
+  const BASE = { title: "Profile", description: "How others see you.", saveLabel: "Save" };
+  const buttons = (el: Element) => [
+    ...el.querySelectorAll<HTMLButtonElement>(".block-settings-section__buttons > button"),
+  ];
+  const lines = (el: Element) =>
+    [...el.querySelectorAll<HTMLElement>(".block-settings-section__status")].map((p) => [
+      p.getAttribute("role"),
+      p.textContent!.trim(),
+    ]);
+
+  it("renders a section named by its title, its heading before its controls", () => {
+    const el = render(SettingsSection, BASE, { actions: slot("actions"), default: content });
+    expect(el.tagName).toBe("SECTION");
+    expect(el.className).toBe(blockSettingsSectionStyles({ variant: "default", layout: "side" }));
+    const heading = labelOf(el)!;
+    expect(heading.tagName).toBe("H2");
+    expect(heading.className).toBe("block-settings-section__title text-strong-heading-small");
+    expect(heading.textContent).toBe("Profile");
+    const layout = el.firstElementChild!;
+    expect(layout.className).toBe("block-settings-section__layout");
+    expect(classesOf(layout)).toEqual([
+      "block-settings-section__header",
+      "block-settings-section__main",
+    ]);
+    expect(find(el, ".block-settings-section__description")!.textContent!.trim()).toBe(
+      "How others see you.",
+    );
+    expect(find(el, ".block-settings-section__actions [data-slot='actions']")).not.toBeNull();
+    expect(find(el, ".block-settings-section__controls")!.textContent).toBe("Content");
+    expect(find(el, ".block-settings-section__main")!.tagName).toBe("DIV");
+  });
+
+  it("renders only the parts it is given", () => {
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    app = createApp({ render: () => h(SettingsSection, { title: "T" }) });
+    app.mount(host);
+    const el = host.firstElementChild!;
+    expect(find(el, ".block-settings-section__description")).toBeNull();
+    expect(find(el, ".block-settings-section__actions")).toBeNull();
+    expect(find(el, ".block-settings-section__controls")).toBeNull();
+    expect(find(el, ".block-settings-section__footer")).toBeNull();
+  });
+
+  it.each([
+    ["default", "side", false],
+    ["card", "stacked", true],
+    ["danger", "side", true],
+  ] as const)("variant %s, layout %s", (variant, layout, card) => {
+    const el = render(SettingsSection, { title: "T", variant, layout, headingLevel: 3 });
+    expect(el.className).toBe(blockSettingsSectionStyles({ variant, layout }));
+    expect(el.firstElementChild!.classList.contains("card")).toBe(card);
+    expect(find(el, "h3")).not.toBeNull();
+  });
+
+  it("shows the save footer only with a save label, reset first", () => {
+    const el = render(SettingsSection, { ...BASE, resetLabel: "Cancel", status: "dirty" });
+    const footer = find(el, ".block-settings-section__main > .block-settings-section__footer")!;
+    expect(classesOf(footer)).toEqual([
+      "block-settings-section__note",
+      "block-settings-section__buttons",
+    ]);
+    const [reset, save] = buttons(el);
+    expect(reset!.textContent!.trim()).toBe("Cancel");
+    expect(reset!.type).toBe("button");
+    expect(reset!.className).toContain("btn--secondary");
+    expect(save!.textContent!.trim()).toBe("Save");
+    expect(save!.type).toBe("button");
+    app!.unmount();
+    const none = render(SettingsSection, { title: "T", resetLabel: "Cancel" });
+    expect(find(none, ".block-settings-section__footer")).toBeNull();
+  });
+
+  it.each([
+    ["idle", true, true, false],
+    ["dirty", false, false, false],
+    ["saving", true, true, true],
+    ["saved", true, false, false],
+    ["error", false, false, false],
+  ] as const)(
+    "status %s: reset disabled %s, save disabled %s, busy %s",
+    (status, reset, save, busy) => {
+      const el = render(SettingsSection, { ...BASE, resetLabel: "Cancel", status });
+      const [resetButton, saveButton] = buttons(el);
+      expect(resetButton!.disabled || resetButton!.getAttribute("aria-disabled") === "true").toBe(
+        reset,
+      );
+      expect(saveButton!.disabled || saveButton!.getAttribute("aria-disabled") === "true").toBe(
+        save,
+      );
+      expect(saveButton!.getAttribute("aria-busy") === "true").toBe(busy);
+    },
+  );
+
+  it("reports a save and a reset, and no save when there is nothing to save", async () => {
+    const { heard, handlers } = listen("settingsSave", "settingsReset");
+    const status = ref<"idle" | "dirty">("idle");
+    const el = renderWith(() =>
+      h(SettingsSection, { ...BASE, resetLabel: "Cancel", status: status.value, ...handlers }),
+    ).firstElementChild!;
+    await press(buttons(el)[1]);
+    expect(heard.settingsSave).toEqual([]);
+    status.value = "dirty";
+    await settle();
+    await press(buttons(el)[1]);
+    await press(buttons(el)[0]);
+    expect(heard.settingsSave).toEqual([[]]);
+    expect(heard.settingsReset).toEqual([[]]);
+  });
+
+  it("says each status in a live region that is there from the start", async () => {
+    const status = ref<"idle" | "dirty" | "saved" | "error" | "saving">("idle");
+    const el = renderWith(() =>
+      h(SettingsSection, {
+        ...BASE,
+        status: status.value,
+        statusMessages: { dirty: "Unsaved changes", saved: "Saved", error: "Could not save" },
+      }),
+    ).firstElementChild!;
+    const [polite, assertive] = [...el.querySelectorAll(".block-settings-section__status")];
+    expect(polite!.className).toBe("block-settings-section__status text-default-body-small");
+    expect(assertive!.className).toBe(
+      "block-settings-section__status block-settings-section__status--error text-default-body-small",
+    );
+    expect(lines(el)).toEqual([
+      ["status", ""],
+      ["alert", ""],
+    ]);
+    expect(polite!.childNodes.length === 0 || polite!.textContent === "").toBe(true);
+    for (const [now, expected] of [
+      [
+        "dirty",
+        [
+          ["status", "Unsaved changes"],
+          ["alert", ""],
+        ],
+      ],
+      [
+        "saving",
+        [
+          ["status", ""],
+          ["alert", ""],
+        ],
+      ],
+      [
+        "saved",
+        [
+          ["status", "Saved"],
+          ["alert", ""],
+        ],
+      ],
+      [
+        "error",
+        [
+          ["status", ""],
+          ["alert", "Could not save"],
+        ],
+      ],
+    ] as const) {
+      status.value = now;
+      await settle();
+      expect(lines(el)).toEqual(expected);
+    }
+    // The same two elements throughout.
+    expect(el.querySelectorAll(".block-settings-section__status")[0]).toBe(polite);
+  });
+
+  it("wraps the controls and footer in a form when asked, so Enter saves", async () => {
+    const { heard, handlers } = listen("settingsSave");
+    const el = render(SettingsSection, { ...BASE, form: true, status: "dirty", ...handlers });
+    const form = find(el, "form.block-settings-section__main")!;
+    expect(form.hasAttribute("novalidate")).toBe(true);
+    expect(buttons(el)[0]!.type).toBe("submit");
+    const event = await submit(form);
+    expect(event.defaultPrevented).toBe(true);
+    expect(heard.settingsSave).toEqual([[]]);
+  });
+
+  it("starts the footer with the caller's note, before the status", () => {
+    const el = render(SettingsSection, BASE, { footer: slot("footer") });
+    expect(classesOf(find(el, ".block-settings-section__note"))).toEqual([
+      "block-settings-section__footer-content text-default-body-small",
+      "block-settings-section__status text-default-body-small",
+      "block-settings-section__status block-settings-section__status--error text-default-body-small",
+    ]);
+    app!.unmount();
+    const alone = render(SettingsSection, { title: "T" }, { footer: slot("footer") });
+    expect(classesOf(find(alone, ".block-settings-section__footer"))).toEqual([
+      "block-settings-section__note",
+    ]);
+    expect(find(alone, ".block-settings-section__status")).toBeNull();
+  });
+
+  it("gives a danger section its action in the footer, and no save footer", () => {
+    const el = render(
+      SettingsSection,
+      { ...BASE, variant: "danger", resetLabel: "Cancel", status: "dirty" },
+      { footer: slot("footer") },
+    );
+    expect(find(el, ".block-settings-section__buttons")).toBeNull();
+    expect(find(el, ".block-settings-section__status")).toBeNull();
+    expect(find(el, ".block-settings-section__footer-content [data-slot='footer']")).not.toBeNull();
+  });
+
+  it("swaps its host, keeps the caller's class and name", () => {
+    const el = render(SettingsSection, { ...BASE, as: "div", class: "mine", "aria-label": "Mine" });
+    expect(el.tagName).toBe("DIV");
+    expect(el.className.split(" ").at(-1)).toBe("mine");
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    await hydratesCleanly(() =>
+      createSSRApp({
+        render: () =>
+          h(
+            SettingsSection,
+            {
+              ...BASE,
+              variant: "card",
+              form: true,
+              resetLabel: "Cancel",
+              status: "dirty",
+              statusMessages: { dirty: "Unsaved" },
+            },
+            { actions: slot("actions"), footer: slot("footer"), default: slot("children") },
+          ),
+      }),
+    );
+  });
+});
+
+describe("BillingOverview", () => {
+  const PLAN = {
+    name: "Team",
+    price: "$48",
+    period: "per month",
+    description: "For small teams.",
+    badge: "Current",
+    badgeTone: "success" as const,
+    features: ["10 seats", "Priority support"],
+  };
+  const USAGE = [
+    {
+      id: "seats",
+      label: "Seats",
+      value: 7,
+      max: 10,
+      valueLabel: "7 of 10",
+      description: "3 left",
+    },
+    { label: "Storage", value: 120, max: 100, valueLabel: "120 of 100 GB" },
+    { label: "Calls", value: 5, valueLabel: "5 calls" },
+  ];
+  const UPCOMING = {
+    title: "Next invoice",
+    rows: [{ label: "Team plan", value: "$48.00" }],
+    total: { label: "Total", value: "$48.00" },
+    note: "Charged on 1 March",
+  };
+
+  it("is a section with no padding and no width of its own, named by its title", () => {
+    const el = render(BillingOverview, { title: "Billing", plan: PLAN });
+    expect(el.tagName).toBe("SECTION");
+    expect(el.className).toBe(
+      `block-section block-section--default block-section--padding-none ${blockBillingOverviewStyles({ columns: 1 })}`,
+    );
+    expect(find(el, ".block-section__inner")!.className).toContain("block-container--full");
+    expect(labelOf(el)!.textContent).toBe("Billing");
+    expect(labelOf(el)!.parentElement!.tagName).toBe("H2");
+    app!.unmount();
+    const untitled = render(BillingOverview, { plan: PLAN });
+    expect(untitled.hasAttribute("aria-labelledby")).toBe(false);
+    expect(find(untitled, ".section-header")).toBeNull();
+  });
+
+  it("draws the plan: its name a heading under the title, a badge, a price and what it includes", () => {
+    const el = render(
+      BillingOverview,
+      { title: "Billing", plan: PLAN },
+      { "plan-actions": slot("pa") },
+    );
+    const plan = find(el, ".block-billing-overview__plan")!;
+    expect(plan.className).toContain("card");
+    const name = find(plan, ".block-billing-overview__plan-name")!;
+    expect(name.tagName).toBe("H3");
+    expect(name.textContent).toBe("Team");
+    const tag = find(plan, ".block-billing-overview__plan-title .tag")!;
+    expect(tag.className).toContain("tag--success");
+    expect(tag.textContent!.trim()).toBe("Current");
+    expect(find(plan, ".block-billing-overview__amount")!.textContent).toBe("$48");
+    expect(find(plan, ".block-billing-overview__period")!.textContent).toBe("per month");
+    expect(texts(plan, ".block-billing-overview__feature")).toEqual([
+      "10 seats",
+      "Priority support",
+    ]);
+    expect(plan.querySelectorAll(".block-billing-overview__feature-icon svg")).toHaveLength(2);
+    expect(find(plan, ".block-billing-overview__actions [data-slot='pa']")).not.toBeNull();
+  });
+
+  it("draws a plan of a name alone, with a neutral badge when it has no tone", () => {
+    const el = render(BillingOverview, { plan: { name: "Free", badge: "Trial" } });
+    const plan = find(el, ".block-billing-overview__plan")!;
+    expect(find(plan, ".block-billing-overview__plan-name")!.tagName).toBe("H2");
+    expect(find(plan, ".tag")!.className).toContain("tag--neutral");
+    for (const part of ["plan-description", "price", "features", "actions"]) {
+      expect(find(plan, `.block-billing-overview__${part}`)).toBeNull();
+    }
+  });
+
+  it("names each meter by its label on a 0 to 100 scale, beside its figure in words", () => {
+    const el = render(BillingOverview, { plan: PLAN, usage: USAGE, usageTitle: "Usage" });
+    const usage = find(el, ".block-billing-overview__usage")!;
+    expect(find(usage, ".block-billing-overview__card-title")!.textContent).toBe("Usage");
+    const items = [...usage.querySelectorAll(".block-billing-overview__meter")];
+    expect(
+      items.map((item) => find(item, ".block-billing-overview__meter-value")!.textContent),
+    ).toEqual(["7 of 10", "120 of 100 GB", "5 calls"]);
+    const bars = [...usage.querySelectorAll<HTMLElement>("[role='meter']")];
+    expect(
+      bars.map((bar) => [bar.getAttribute("aria-label"), bar.getAttribute("aria-valuenow")]),
+    ).toEqual([
+      ["Seats", "70"],
+      ["Storage", "100"],
+    ]);
+    expect(find(items[0]!, ".block-billing-overview__meter-description")!.textContent!.trim()).toBe(
+      "3 left",
+    );
+    app!.unmount();
+    const empty = render(BillingOverview, { plan: PLAN, usage: [] });
+    expect(find(empty, ".block-billing-overview__usage")).toBeNull();
+  });
+
+  it("shows the payment method as text, never a field, with its icon as decoration", () => {
+    const el = render(
+      BillingOverview,
+      {
+        plan: PLAN,
+        paymentTitle: "Payment",
+        paymentMethod: {
+          label: "Visa ending 4242",
+          detail: "Expires 04/28",
+          icon: StubIcon,
+          badge: "Default",
+        },
+      },
+      { "payment-actions": slot("update") },
+    );
+    expect(el.className).toContain("block-billing-overview--cols-2");
+    const card = find(el, ".block-billing-overview__payment")!;
+    expect(find(card, ".block-billing-overview__card-title")!.textContent).toBe("Payment");
+    expect(find(card, ".block-billing-overview__method-icon svg")!.getAttribute("data-size")).toBe(
+      "20",
+    );
+    expect(find(card, ".block-billing-overview__method-label > span")!.textContent).toBe(
+      "Visa ending 4242",
+    );
+    expect(find(card, ".block-billing-overview__method-label .tag")!.className).toContain(
+      "tag--neutral",
+    );
+    expect(find(card, ".block-billing-overview__method-detail")!.textContent!.trim()).toBe(
+      "Expires 04/28",
+    );
+    expect(find(card, ".block-billing-overview__actions [data-slot='update']")).not.toBeNull();
+    expect(find(el, "input, select, textarea")).toBeNull();
+  });
+
+  it("draws the payment card for its actions alone, with no method yet", () => {
+    const el = render(BillingOverview, { plan: PLAN }, { "payment-actions": slot("add") });
+    const card = find(el, ".block-billing-overview__payment")!;
+    expect(find(card, ".block-billing-overview__method")).toBeNull();
+    expect(el.className).toContain("block-billing-overview--cols-2");
+  });
+
+  it("draws the next invoice as the order summary, and its note", () => {
+    const el = render(BillingOverview, { plan: PLAN, upcoming: UPCOMING });
+    const card = find(el, ".block-billing-overview__upcoming")!;
+    expect(find(card, ".block-billing-overview__card-title")!.textContent).toBe("Next invoice");
+    expect(find(card, "dl.block-order-summary")).not.toBeNull();
+    expect(texts(card, "dt")).toEqual(["Team plan", "Total"]);
+    expect(find(card, ".block-billing-overview__note")!.textContent!.trim()).toBe(
+      "Charged on 1 March",
+    );
+  });
+
+  it("is one column without a payment method or a next invoice, whatever columns says", () => {
+    const el = render(BillingOverview, { plan: PLAN, columns: 2 });
+    expect(el.className).toContain("block-billing-overview--cols-1");
+    expect(el.querySelectorAll(".block-billing-overview__column")).toHaveLength(1);
+    app!.unmount();
+    const one = render(BillingOverview, { plan: PLAN, upcoming: UPCOMING, columns: 1 });
+    expect(one.className).toContain("block-billing-overview--cols-1");
+    expect(one.querySelectorAll(".block-billing-overview__column")).toHaveLength(2);
+  });
+
+  it("heads the page's invoices, draws the notice first, and the actions with a title", () => {
+    const el = render(
+      BillingOverview,
+      { title: "Billing", plan: PLAN, invoicesTitle: "Invoices" },
+      { invoices: slot("invoices"), notice: slot("notice"), actions: slot("actions") },
+    );
+    expect(classesOf(find(el, ".block-billing-overview__layout"))).toEqual([
+      "section-header section-header--lg",
+      "block-billing-overview__notice",
+      "block-billing-overview__grid",
+      "block-billing-overview__invoices",
+    ]);
+    const invoices = find(el, ".block-billing-overview__invoices")!;
+    expect(find(invoices, "h3.block-billing-overview__card-title")!.textContent).toBe("Invoices");
+    expect(find(el, ".section-header__actions [data-slot='actions']")).not.toBeNull();
+    app!.unmount();
+    const bare = render(BillingOverview, { plan: PLAN, invoicesTitle: "Invoices" });
+    expect(find(bare, ".block-billing-overview__invoices")).toBeNull();
+  });
+
+  it("steps its cards' headings under a deeper title, and never past h6", () => {
+    const el = render(BillingOverview, {
+      title: "B",
+      headingLevel: 6,
+      plan: PLAN,
+      usage: USAGE,
+      usageTitle: "U",
+    });
+    expect(find(el, ".block-billing-overview__plan-name")!.tagName).toBe("H6");
+    expect(find(el, ".block-billing-overview__card-title")!.tagName).toBe("H6");
+  });
+
+  it("takes a Section's padding, width, tone and host, and keeps the caller's class", () => {
+    const el = render(BillingOverview, {
+      plan: PLAN,
+      padding: "lg",
+      width: "md",
+      tone: "subtle",
+      as: "div",
+      class: "mine",
+    });
+    expect(el.tagName).toBe("DIV");
+    expect(el.className).toContain("block-section--padding-lg");
+    expect(el.className).toContain("block-section--subtle");
+    expect(find(el, ".block-section__inner")!.className).toContain("block-container--md");
+    expect(el.className.split(" ").at(-1)).toBe("mine");
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    await hydratesCleanly(() =>
+      createSSRApp({
+        render: () =>
+          h(
+            BillingOverview,
+            {
+              title: "Billing",
+              plan: PLAN,
+              usage: USAGE,
+              usageTitle: "Usage",
+              paymentMethod: { label: "Visa", detail: "04/28", badge: "Default" },
+              upcoming: UPCOMING,
+              invoicesTitle: "Invoices",
+            },
+            {
+              actions: slot("actions"),
+              notice: slot("notice"),
+              "plan-actions": slot("pa"),
+              "payment-actions": slot("pm"),
+              invoices: slot("invoices"),
+            },
+          ),
+      }),
+    );
+  });
+});
+
+describe("ProfileHeader", () => {
+  const PROFILE = {
+    name: "Ada Lovelace",
+    handle: "@ada",
+    description: "Analyst",
+    bio: "Wrote the first program.",
+    badge: "Pro",
+    details: [
+      { label: "London", icon: StubIcon },
+      { label: "ada.dev", href: "https://ada.dev" },
+      { label: "London" },
+    ],
+  };
+  const STATS = [
+    { label: "Followers", value: "1,284", href: "/followers" },
+    { label: "Posts", value: "42" },
+  ];
+
+  it("is a plain header at the start edge by default, with nothing it wasn't given", () => {
+    const el = render(ProfileHeader, { profile: { name: "Ada" } });
+    expect(el.tagName).toBe("HEADER");
+    expect(el.className).toBe(
+      blockProfileHeaderStyles({
+        layout: "plain",
+        align: "start",
+        tone: "default",
+        avatarSize: "xl",
+      }),
+    );
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    expect(el.hasAttribute("data-tone")).toBe(false);
+    expect(classesOf(el)).toEqual(["block-profile-header__inner"]);
+    expect(classesOf(find(el, ".block-profile-header__inner"))).toEqual([
+      "block-profile-header__main",
+    ]);
+    for (const part of [
+      "handle",
+      "description",
+      "actions",
+      "bio",
+      "details",
+      "stats",
+      "tabs",
+      "cover",
+    ]) {
+      expect(find(el, `.block-profile-header__${part}`)).toBeNull();
+    }
+  });
+
+  it("makes the name the page's h1, beside an avatar hidden from a screen reader", () => {
+    const el = render(ProfileHeader, { profile: PROFILE });
+    const name = find(el, ".block-profile-header__name")!;
+    expect(name.tagName).toBe("H1");
+    expect(name.className).toBe("block-profile-header__name text-strong-heading-large");
+    expect(name.textContent).toBe("Ada Lovelace");
+    const avatar = find(el, ".block-profile-header__avatar")!;
+    expect(avatar.getAttribute("aria-hidden")).toBe("true");
+    expect(avatar.textContent).toContain("AL");
+    expect(find(el, ".block-profile-header__title .tag")!.className).toContain("tag--neutral");
+    expect(find(el, ".block-profile-header__handle")!.textContent!.trim()).toBe("@ada");
+    expect(find(el, ".block-profile-header__description")!.textContent!.trim()).toBe("Analyst");
+    expect(find(el, ".block-profile-header__bio")!.className).toContain("text-default-body-large");
+  });
+
+  it("takes a heading level, an avatar size and a badge tone", () => {
+    const el = render(ProfileHeader, {
+      profile: { name: "Ada", badge: "Staff", badgeTone: "info" },
+      headingLevel: 2,
+      avatarSize: "lg",
+    });
+    expect(find(el, "h2.block-profile-header__name")).not.toBeNull();
+    expect(el.className).toContain("block-profile-header--avatar-lg");
+    expect(find(el, ".avatar")!.className).toContain("avatar--lg");
+    expect(find(el, ".tag")!.className).toContain("tag--info");
+  });
+
+  it("lists the details, each with its icon as decoration, and links the ones that go somewhere", () => {
+    const el = render(ProfileHeader, { profile: PROFILE });
+    const details = [...el.querySelectorAll(".block-profile-header__detail")];
+    expect(details).toHaveLength(3);
+    expect(
+      find(details[0]!, ".block-profile-header__detail-icon svg")!.getAttribute("data-size"),
+    ).toBe("16");
+    expect(find(details[0]!, ".block-profile-header__detail-label")!.textContent).toBe("London");
+    const link = find(details[1]!, "a.block-profile-header__link")!;
+    expect(link.getAttribute("href")).toBe("https://ada.dev");
+    expect(link.className).toContain("btn--link-neutral");
+    expect(link.hasAttribute("data-block-link")).toBe(true);
+    expect(find(details[2]!, ".block-profile-header__detail-icon")).toBeNull();
+  });
+
+  it("draws the stats as a description list in a named group, a linked figure named for both", () => {
+    const el = render(ProfileHeader, { profile: PROFILE, stats: STATS });
+    const group = find(el, ".block-profile-header__stats")!;
+    expect(group.getAttribute("role")).toBe("group");
+    expect(group.getAttribute("aria-label")).toBe("Stats");
+    const stats = [...group.querySelectorAll("dl.block-profile-header__stat-list > div")];
+    expect(stats.map((stat) => [...stat.children].map((child) => child.tagName))).toEqual([
+      ["DT", "DD"],
+      ["DT", "DD"],
+    ]);
+    const link = find(stats[0]!, "dd a.block-profile-header__link")!;
+    expect(link.getAttribute("aria-label")).toBe("1,284 Followers");
+    expect(link.getAttribute("href")).toBe("/followers");
+    expect(link.textContent).toBe("1,284");
+    expect(find(stats[1]!, "dd")!.textContent!.trim()).toBe("42");
+  });
+
+  it("names the stats as it is told, and draws none for an empty list", () => {
+    const el = render(ProfileHeader, { profile: PROFILE, stats: STATS, statsLabel: "Figures" });
+    expect(find(el, ".block-profile-header__stats")!.getAttribute("aria-label")).toBe("Figures");
+    app!.unmount();
+    const empty = render(ProfileHeader, { profile: { ...PROFILE, details: [] }, stats: [] });
+    expect(find(empty, ".block-profile-header__stats")).toBeNull();
+    expect(find(empty, ".block-profile-header__details")).toBeNull();
+  });
+
+  it("routes detail and stat links through linkAs, and runs their onClick", async () => {
+    const clicked: string[] = [];
+    navigated.length = 0;
+    const el = render(ProfileHeader, {
+      profile: { name: "Ada", details: [{ label: "Site", to: "/site" }] },
+      stats: [{ label: "Posts", value: "3", to: "/posts", onClick: () => clicked.push("posts") }],
+      linkAs: RouterLink,
+    });
+    const [site, posts] = [
+      ...el.querySelectorAll<HTMLAnchorElement>("a.block-profile-header__link"),
+    ];
+    expect(site!.getAttribute("href")).toBe("/app/site");
+    expect(posts!.getAttribute("href")).toBe("/app/posts");
+    expect(posts!.getAttribute("aria-label")).toBe("3 Posts");
+    await press(posts);
+    expect(navigated).toEqual(["/posts"]);
+    expect(clicked).toEqual(["posts"]);
+    app!.unmount();
+    // Without linkAs a `to` goes nowhere, so it is text.
+    const plain = render(ProfileHeader, {
+      profile: { name: "A", details: [{ label: "S", to: "/s" }] },
+    });
+    expect(find(plain, "a")).toBeNull();
+  });
+
+  it("draws a cover only in the cover layout, with the actions and the tabs in their places", () => {
+    const slots = { cover: slot("cover"), actions: slot("actions"), tabs: slot("tabs") };
+    const el = render(ProfileHeader, { profile: PROFILE, layout: "cover" }, slots);
+    expect(classesOf(el)).toEqual([
+      "block-profile-header__cover",
+      "block-profile-header__inner",
+      "block-profile-header__tabs",
+    ]);
+    expect(classesOf(find(el, ".block-profile-header__main")).at(-1)).toBe(
+      "block-profile-header__actions",
+    );
+    app!.unmount();
+    const plain = render(ProfileHeader, { profile: PROFILE }, slots);
+    expect(find(plain, ".block-profile-header__cover")).toBeNull();
+  });
+
+  it.each(["default", "subtle", "inverse", "none"] as const)("tone %s", (tone) => {
+    const el = render(ProfileHeader, { profile: PROFILE, tone, align: "center" });
+    expect(el.className).toBe(
+      blockProfileHeaderStyles({ layout: "plain", align: "center", tone, avatarSize: "xl" }),
+    );
+    expect(el.getAttribute("data-tone")).toBe(tone === "inverse" ? "inverse" : null);
+  });
+
+  it("swaps its host and keeps the caller's class and attributes", () => {
+    const el = render(ProfileHeader, {
+      profile: PROFILE,
+      as: "div",
+      class: "mine",
+      "aria-label": "Profile",
+      tone: "inverse",
+      "data-tone": "light",
+    });
+    expect(el.tagName).toBe("DIV");
+    expect(el.className.split(" ").at(-1)).toBe("mine");
+    expect(el.getAttribute("aria-label")).toBe("Profile");
+    expect(el.getAttribute("data-tone")).toBe("inverse");
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    await hydratesCleanly(() =>
+      createSSRApp({
+        render: () =>
+          h(
+            ProfileHeader,
+            {
+              profile: { ...PROFILE, details: PROFILE.details.slice(1) },
+              stats: STATS,
+              layout: "cover",
+            },
+            { cover: slot("cover"), actions: slot("actions"), tabs: slot("tabs") },
+          ),
+      }),
+    );
+  });
+});
+
+describe("DashboardPanel", () => {
+  const RANGE = {
+    label: "Period",
+    options: [
+      { value: "7d", label: "7 days" },
+      { value: "30d", label: "30 days" },
+      { value: "90d", label: "90 days" },
+    ],
+  };
+  const STATS = [
+    { label: "Revenue", value: "$12k", change: "+8%", trend: "up" as const },
+    {
+      label: "Churn",
+      value: "2%",
+      change: "-1%",
+      trend: "down" as const,
+      sentiment: "positive" as const,
+    },
+    { label: "Seats", value: "40" },
+  ];
+  const segmented = () => handedWhere((props) => Array.isArray(props.items));
+  const select = () => handedWhere((props) => Array.isArray(props.options));
+  const stats = () =>
+    handedAll((props) => props.variant === "plain" && "label" in props && "value" in props);
+
+  it("is a section named by its title, holding a card, with nothing it wasn't given", () => {
+    const el = render(DashboardPanel, { title: "Revenue" }, {});
+    expect(el.tagName).toBe("SECTION");
+    expect(el.className).toBe(blockDashboardPanelStyles({ state: "ready", padding: "md" }));
+    const heading = labelOf(el)!;
+    expect(heading.tagName).toBe("H3");
+    expect(heading.className).toBe("block-dashboard-panel__title text-strong-body-large");
+    const card = el.firstElementChild!;
+    expect(el.children).toHaveLength(1);
+    expect(card.className).toContain("card");
+    expect(card.className).toContain("block-dashboard-panel__card");
+    expect(classesOf(card)).toEqual([
+      "block-dashboard-panel__header",
+      "block-dashboard-panel__body",
+    ]);
+    const body = find(el, ".block-dashboard-panel__body")!;
+    expect(body.hasAttribute("aria-busy")).toBe(false);
+    expect(body.children).toHaveLength(0);
+    expect(find(el, ".block-dashboard-panel__controls")).toBeNull();
+  });
+
+  it("draws its header, stats, body and footer in that order", () => {
+    const el = render(
+      DashboardPanel,
+      { title: "Revenue", description: "Against last month", stats: STATS, range: RANGE },
+      { default: slot("body"), actions: slot("actions"), footer: slot("footer") },
+    );
+    expect(classesOf(el.firstElementChild)).toEqual([
+      "block-dashboard-panel__header",
+      "block-dashboard-panel__stats",
+      "block-dashboard-panel__body",
+      "block-dashboard-panel__footer",
+    ]);
+    expect(find(el, ".block-dashboard-panel__description")!.textContent!.trim()).toBe(
+      "Against last month",
+    );
+    expect(classesOf(find(el, ".block-dashboard-panel__controls"))).toEqual([
+      "block-dashboard-panel__range",
+      "block-dashboard-panel__actions",
+    ]);
+    expect(find(el, ".block-dashboard-panel__body [data-slot='body']")).not.toBeNull();
+  });
+
+  it("takes a heading level, and a name of its own in place of the title's", () => {
+    const el = render(DashboardPanel, { title: "R", headingLevel: 2, "aria-label": "Mine" });
+    expect(find(el, "h2")).not.toBeNull();
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    expect(el.getAttribute("aria-label")).toBe("Mine");
+  });
+
+  it("draws each stat as a plain small Stat, its change said in a hidden word", () => {
+    render(DashboardPanel, { title: "R", stats: STATS, changeLabels: { up: "Rose" } });
+    const handed = stats();
+    expect(
+      handed.map((s) => [s.label, s.value, s.delta, s.trend, s.sentiment, s.trendLabel, s.size]),
+    ).toEqual([
+      ["Revenue", "$12k", "+8%", "up", undefined, "Rose", "sm"],
+      ["Churn", "2%", "-1%", "down", "positive", "Down", "sm"],
+      ["Seats", "40", undefined, undefined, undefined, undefined, "sm"],
+    ]);
+  });
+
+  it("draws the range as a named segmented control, the first option chosen", () => {
+    render(DashboardPanel, { title: "R", range: RANGE });
+    const control = segmented();
+    expect(control.ariaLabel ?? control["aria-label"]).toBe("Period");
+    expect(control.size).toBe("sm");
+    expect(control.modelValue).toBe("7d");
+  });
+
+  it("draws no control for a range with nothing to choose from", () => {
+    const el = render(DashboardPanel, { title: "R", range: { label: "P", options: [] } });
+    expect(find(el, ".block-dashboard-panel__controls")).toBeNull();
+  });
+
+  it("holds the chosen range itself, and reports each change once", async () => {
+    const { heard, handlers } = listen("rangeChange", "update:rangeValue");
+    render(DashboardPanel, { title: "R", range: RANGE, defaultRangeValue: "30d", ...handlers });
+    expect(segmented().modelValue).toBe("30d");
+    segmented().onValueChange("30d");
+    segmented().onValueChange("90d");
+    await settle();
+    expect(segmented().modelValue).toBe("90d");
+    expect(heard.rangeChange).toEqual([["90d"]]);
+    expect(heard["update:rangeValue"]).toEqual([["90d"]]);
+  });
+
+  it("follows the page's range when it holds it, and falls back to the first for one it lacks", async () => {
+    const { heard, handlers } = listen("rangeChange");
+    const value = ref("unknown");
+    renderWith(() =>
+      h(DashboardPanel, { title: "R", range: RANGE, rangeValue: value.value, ...handlers }),
+    );
+    expect(segmented().modelValue).toBe("7d");
+    segmented().onValueChange("30d");
+    await settle();
+    expect(heard.rangeChange).toEqual([["30d"]]);
+    expect(segmented().modelValue).toBe("7d");
+    value.value = "90d";
+    await settle();
+    expect(segmented().modelValue).toBe("90d");
+  });
+
+  it("folds the range into a ghost select named by its label", async () => {
+    const { heard, handlers } = listen("rangeChange");
+    render(DashboardPanel, { title: "R", range: RANGE, rangeControl: "select", ...handlers });
+    const handed = select();
+    expect([handed.variant, handed.size, handed.label, handed.modelValue]).toEqual([
+      "ghost",
+      "sm",
+      "Period",
+      "7d",
+    ]);
+    handed.onValueChange("30d");
+    await settle();
+    expect(heard.rangeChange).toEqual([["30d"]]);
+    expect(select().modelValue).toBe("30d");
+  });
+
+  it("marks the body busy while loading, with a skeleton in place of the children", () => {
+    const el = render(DashboardPanel, { title: "R", state: "loading" }, { default: slot("body") });
+    const body = find(el, ".block-dashboard-panel__body")!;
+    expect(body.getAttribute("aria-busy")).toBe("true");
+    expect(find(body, "[data-slot='body']")).toBeNull();
+    const skeleton = find(body, ".skeleton")!;
+    expect(skeleton.getAttribute("style")).toContain("15rem");
+    app!.unmount();
+    const px = render(DashboardPanel, { title: "R", state: "loading", skeletonHeight: 120 });
+    expect(find(px, ".skeleton")!.getAttribute("style")).toContain("120px");
+    app!.unmount();
+    const own = render(
+      DashboardPanel,
+      { title: "R", state: "loading" },
+      { loading: slot("loading") },
+    );
+    expect(find(own, ".skeleton")).toBeNull();
+    expect(find(own, "[data-slot='loading']")).not.toBeNull();
+  });
+
+  it.each(["empty", "error"] as const)(
+    "draws the %s slot in place of the children, or nothing",
+    (state) => {
+      const slots = {
+        default: slot("body"),
+        empty: slot("empty"),
+        error: slot("error"),
+        loading: slot("loading"),
+      };
+      const el = render(DashboardPanel, { title: "R", state }, slots);
+      const body = find(el, ".block-dashboard-panel__body")!;
+      expect([...body.children].map((child) => child.getAttribute("data-slot"))).toEqual([state]);
+      expect(el.className).toContain(`block-dashboard-panel--${state}`);
+      app!.unmount();
+      const none = render(DashboardPanel, { title: "R", state }, { default: slot("body") });
+      expect(find(none, ".block-dashboard-panel__body")!.children).toHaveLength(0);
+    },
+  );
+
+  it("drops the body's padding, swaps its host and keeps the caller's class", () => {
+    const el = render(DashboardPanel, { title: "R", padding: "none", as: "div", class: "mine" });
+    expect(el.tagName).toBe("DIV");
+    expect(el.className).toBe(
+      `${blockDashboardPanelStyles({ state: "ready", padding: "none" })} mine`,
+    );
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    await hydratesCleanly(() =>
+      createSSRApp({
+        render: () =>
+          h(
+            DashboardPanel,
+            { title: "R", description: "D", stats: STATS, range: RANGE },
+            { default: slot("body"), actions: slot("actions"), footer: slot("footer") },
+          ),
+      }),
+    );
+  });
+});
+
+describe("ResourcePage", () => {
+  const VIEWS = [
+    { id: "all", label: "All", count: 12 },
+    { id: "open orders", label: "Open" },
+  ];
+  const BASE = { title: "Orders" };
+  const TABLE = { table: slot("table") };
+  const tabs = () => handedWhere((props) => Array.isArray(props.tabs));
+  const search = (el: Element) =>
+    find(el, ".block-resource-page__search input")! as HTMLInputElement;
+  const dialog = (part: "sheet" | "confirm") =>
+    document.querySelector<HTMLElement>(`.block-resource-page__${part}`);
+  const footerButtons = (part: "sheet" | "confirm") => [
+    ...dialog(part)!.querySelectorAll<HTMLButtonElement>(".dialog__footer > button"),
+  ];
+
+  it("is a section with no padding and a full-width column, a heading and the table's region", () => {
+    const el = render(ResourcePage, BASE, TABLE);
+    expect(el.tagName).toBe("SECTION");
+    expect(el.className).toBe(
+      `block-section block-section--default block-section--padding-none ${blockResourcePageStyles({ state: "ready" })}`,
+    );
+    expect(find(el, ".block-section__inner")!.className).toContain("block-container--full");
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    expect(find(el, ".page-header h1")!.textContent).toBe("Orders");
+    const region = find(el, "section.block-resource-page__region")!;
+    expect(region.getAttribute("aria-label")).toBe("Orders");
+    expect(region.hasAttribute("aria-busy")).toBe(false);
+    expect(classesOf(region)).toEqual(["block-resource-page__table"]);
+    expect(find(region, "[data-slot='table']")).not.toBeNull();
+    for (const part of ["eyebrow", "views", "toolbar", "bulk", "footer"]) {
+      expect(find(el, `.block-resource-page__${part}`)).toBeNull();
+    }
+  });
+
+  it("draws the eyebrow, the description and the actions, at the heading level asked for", () => {
+    const el = render(
+      ResourcePage,
+      {
+        ...BASE,
+        eyebrow: "Store",
+        description: "Every order",
+        headingLevel: 2,
+        tableLabel: "All orders",
+      },
+      { ...TABLE, actions: slot("actions") },
+    );
+    expect(classesOf(find(el, ".block-resource-page__header"))[0]).toBe(
+      "block-resource-page__eyebrow text-strong-body-small",
+    );
+    expect(find(el, ".page-header h2")!.textContent).toBe("Orders");
+    expect(find(el, ".page-header")!.textContent).toContain("Every order");
+    expect(find(el, ".page-header__actions [data-slot='actions']")).not.toBeNull();
+    expect(find(el, ".block-resource-page__region")!.getAttribute("aria-label")).toBe("All orders");
+  });
+
+  it("draws the views as tabs in a group named Views, the first chosen, by position", () => {
+    const el = render(ResourcePage, { ...BASE, views: VIEWS }, TABLE);
+    const group = find(el, ".page-header__tabs > .block-resource-page__views")!;
+    expect(group.getAttribute("role")).toBe("group");
+    expect(group.getAttribute("aria-label")).toBe("Views");
+    expect(
+      tabs().tabs.map((t: { value: string; label: string; count?: number }) => [
+        t.value,
+        t.label,
+        t.count,
+      ]),
+    ).toEqual([
+      ["0", "All", 12],
+      ["1", "Open", undefined],
+    ]);
+    expect(tabs().modelValue).toBe("0");
+  });
+
+  it("takes viewsLabel and defaultView, and draws no tabs for an empty list", () => {
+    const el = render(
+      ResourcePage,
+      { ...BASE, views: VIEWS, defaultView: "open orders", viewsLabel: "Saved" },
+      TABLE,
+    );
+    expect(find(el, ".block-resource-page__views")!.getAttribute("aria-label")).toBe("Saved");
+    expect(tabs().modelValue).toBe("1");
+    app!.unmount();
+    const none = render(ResourcePage, { ...BASE, views: [] }, TABLE);
+    expect(find(none, ".block-resource-page__views")).toBeNull();
+  });
+
+  it("reports a chosen view's id and moves, uncontrolled; a controlled view holds", async () => {
+    const { heard, handlers } = listen("viewChange", "update:view");
+    render(ResourcePage, { ...BASE, views: VIEWS, ...handlers }, TABLE);
+    tabs().onValueChange("0");
+    tabs().onValueChange("9");
+    tabs().onValueChange("1");
+    await settle();
+    expect(heard.viewChange).toEqual([["open orders"]]);
+    expect(heard["update:view"]).toEqual([["open orders"]]);
+    expect(tabs().modelValue).toBe("1");
+    app!.unmount();
+    const view = ref("all");
+    renderWith(() => h(ResourcePage, { ...BASE, views: VIEWS, view: view.value }, TABLE));
+    tabs().onValueChange("1");
+    await settle();
+    expect(tabs().modelValue).toBe("0");
+    view.value = "open orders";
+    await settle();
+    expect(tabs().modelValue).toBe("1");
+  });
+
+  it("draws the search before the tools, and only what it was given", () => {
+    const el = render(
+      ResourcePage,
+      { ...BASE, search: { placeholder: "Search orders" } },
+      { ...TABLE, toolbar: slot("toolbar") },
+    );
+    expect(classesOf(find(el, ".block-resource-page__toolbar"))).toEqual([
+      "block-resource-page__search",
+      "block-resource-page__tools",
+    ]);
+    expect(search(el).getAttribute("aria-label")).toBe("Search");
+    expect(search(el).placeholder).toBe("Search orders");
+    app!.unmount();
+    const tools = render(ResourcePage, BASE, { ...TABLE, toolbar: slot("toolbar") });
+    expect(classesOf(find(tools, ".block-resource-page__toolbar"))).toEqual([
+      "block-resource-page__tools",
+    ]);
+    app!.unmount();
+    const label = render(ResourcePage, { ...BASE, search: { label: "Find" } }, TABLE);
+    expect(search(label).getAttribute("aria-label")).toBe("Find");
+  });
+
+  it("reports the search text, uncontrolled and controlled", async () => {
+    const { heard, handlers } = listen("queryChange", "update:query");
+    const el = render(
+      ResourcePage,
+      { ...BASE, search: {}, defaultQuery: "mug", ...handlers },
+      TABLE,
+    );
+    expect(search(el).value).toBe("mug");
+    await type(search(el), "plate");
+    expect(heard.queryChange).toEqual([["plate"]]);
+    expect(heard["update:query"]).toEqual([["plate"]]);
+    expect(search(el).value).toBe("plate");
+    app!.unmount();
+    const query = ref("held");
+    const held = renderWith(() =>
+      h(ResourcePage, { ...BASE, search: {}, query: query.value }, TABLE),
+    );
+    expect(search(held).value).toBe("held");
+    query.value = "moved";
+    await settle();
+    expect(search(held).value).toBe("moved");
+  });
+
+  it("keeps an empty polite live region at a count of 0", () => {
+    const el = render(
+      ResourcePage,
+      { ...BASE, selectedCount: 0, clearSelectionLabel: "Clear" },
+      {
+        ...TABLE,
+        "bulk-actions": slot("bulk"),
+      },
+    );
+    const bar = find(el, ".block-resource-page__region > div:first-child")!;
+    expect(bar.className).toBe(blockResourceBulkStyles({ active: false }));
+    expect(classesOf(bar)).toEqual(["block-resource-page__count text-emphasis-body-medium"]);
+    const count = find(bar, "p")!;
+    expect(count.getAttribute("role")).toBe("status");
+    expect(count.textContent).toBe("");
+  });
+
+  it("says the count, holds the actions and the clear button once rows are selected", async () => {
+    const { heard, handlers } = listen("bulkClear");
+    const el = render(
+      ResourcePage,
+      { ...BASE, selectedCount: 3, clearSelectionLabel: "Clear selection", ...handlers },
+      { ...TABLE, "bulk-actions": slot("bulk") },
+    );
+    const bar = find(el, ".block-resource-page__bulk")!;
+    expect(bar.className).toBe(blockResourceBulkStyles({ active: true }));
+    expect(find(bar, "p")!.textContent!.trim()).toBe("Selected: 3");
+    expect(find(bar, ".block-resource-page__bulk-actions [data-slot='bulk']")).not.toBeNull();
+    const clear = find(bar, "button.block-resource-page__clear")!;
+    expect(clear.className).toContain("btn--ghost");
+    expect(clear.className).toContain("btn--sm");
+    await press(clear);
+    expect(heard.bulkClear).toEqual([[]]);
+  });
+
+  it("takes selectedLabel, and draws no clear button without its label", () => {
+    const el = render(
+      ResourcePage,
+      { ...BASE, selectedCount: 2, selectedLabel: "{count} picked" },
+      TABLE,
+    );
+    expect(find(el, ".block-resource-page__count")!.textContent!.trim()).toBe("2 picked");
+    expect(find(el, ".block-resource-page__clear")).toBeNull();
+  });
+
+  it.each(["loading", "empty", "error"] as const)(
+    "draws the %s slot in place of the table",
+    (state) => {
+      const el = render(ResourcePage, { ...BASE, state }, { ...TABLE, [state]: slot(state) });
+      expect(el.className).toContain(`block-resource-page--${state}`);
+      const region = find(el, ".block-resource-page__region")!;
+      expect(region.getAttribute("aria-busy")).toBe(state === "loading" ? "true" : null);
+      expect(classesOf(region)).toEqual([
+        `block-resource-page__state block-resource-page__state--${state}`,
+      ]);
+      expect(find(region, `[data-slot='${state}']`)).not.toBeNull();
+      app!.unmount();
+      const bare = render(ResourcePage, { ...BASE, state }, { ...TABLE, footer: slot("footer") });
+      const kept = find(bare, ".block-resource-page__region")!;
+      expect(classesOf(kept)).toEqual([
+        "block-resource-page__table",
+        "block-resource-page__footer",
+      ]);
+      expect(kept.getAttribute("aria-busy")).toBe(state === "loading" ? "true" : null);
+    },
+  );
+
+  describe("panels", () => {
+    const EDIT = {
+      title: "Edit order",
+      description: "Change it",
+      submitLabel: "Save",
+      cancelLabel: "Cancel",
+    };
+    const REMOVE = {
+      title: "Delete this order?",
+      description: "It can't be undone.",
+      confirmLabel: "Delete",
+      cancelLabel: "Keep",
+    };
+    /** A page that holds `panel`, with its own button to open it. */
+    function page(extra: Record<string, unknown> = {}) {
+      const panel = ref<"none" | "edit" | "delete">("none");
+      const { heard, handlers } = listen("editSubmit", "removeConfirm", "panelChange");
+      const root = renderWith(() =>
+        h(
+          ResourcePage,
+          {
+            ...BASE,
+            edit: EDIT,
+            remove: REMOVE,
+            panel: panel.value,
+            ...handlers,
+            "onUpdate:panel": (next: "none" | "edit" | "delete") => (panel.value = next),
+            ...extra,
+          },
+          {
+            ...TABLE,
+            actions: () => h("button", { type: "button", class: "opener" }, "Open"),
+            "edit-content": slot("form"),
+          },
+        ),
+      );
+      const opener = find(root, ".opener")!;
+      const open = async (which: "edit" | "delete") => {
+        opener.focus();
+        panel.value = which;
+        await settle();
+        await settle();
+      };
+      return { panel, heard, opener, open };
+    }
+
+    it("renders no panel while closed, and none in server markup even when open", async () => {
+      const { panel } = page();
+      expect(panel.value).toBe("none");
+      expect(dialog("sheet")).toBeNull();
+      expect(dialog("confirm")).toBeNull();
+      const html = await ssr(ResourcePage, { ...BASE, edit: EDIT, panel: "edit" });
+      expect(html).not.toContain("block-resource-page__sheet");
+      expect(html).not.toContain('role="dialog"');
+    });
+
+    it("opens the edit sheet: a titled dialog around the page's form, with two buttons", async () => {
+      const { open } = page();
+      await open("edit");
+      const sheet = dialog("sheet")!;
+      expect(sheet.getAttribute("role")).toBe("dialog");
+      expect(find(sheet, ".block-resource-page__sheet-head")!.textContent).toContain("Edit order");
+      expect(find(sheet, ".block-resource-page__sheet-head")!.textContent).toContain("Change it");
+      expect(find(sheet, ".block-resource-page__sheet-body [data-slot='form']")).not.toBeNull();
+      const [cancel, save] = footerButtons("sheet");
+      expect(cancel!.textContent!.trim()).toBe("Cancel");
+      expect(cancel!.className).toContain("btn--secondary");
+      expect(save!.textContent!.trim()).toBe("Save");
+      expect(save!.className).toContain("btn--primary");
+    });
+
+    it("reports a submit and stays open; the page closes it", async () => {
+      const { open, heard, panel } = page();
+      await open("edit");
+      await press(footerButtons("sheet")[1]);
+      expect(heard.editSubmit).toEqual([[]]);
+      expect(panel.value).toBe("edit");
+      expect(dialog("sheet")).not.toBeNull();
+    });
+
+    it("closes the sheet from Cancel, focus back on the opener", async () => {
+      const { open, heard, panel, opener } = page();
+      await open("edit");
+      await press(footerButtons("sheet")[0]);
+      expect(heard.panelChange).toEqual([["none"]]);
+      expect(panel.value).toBe("none");
+      await settle();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(dialog("sheet")).toBeNull();
+      expect(document.activeElement).toBe(opener);
+    });
+
+    it("opens the delete dialog: an alertdialog with a destructive action", async () => {
+      const { open } = page();
+      await open("delete");
+      const confirm = dialog("confirm")!;
+      expect(confirm.getAttribute("role")).toBe("alertdialog");
+      expect(confirm.textContent).toContain("Delete this order?");
+      expect(confirm.textContent).toContain("It can't be undone.");
+      const [keep, del] = footerButtons("confirm");
+      expect(keep!.className).toContain("btn--secondary");
+      expect(del!.className).toContain("btn--destructive");
+    });
+
+    it("reports a confirmed delete, then asks to close", async () => {
+      const { open, heard, panel } = page();
+      await open("delete");
+      await press(footerButtons("confirm")[1]);
+      expect(heard.removeConfirm).toEqual([[]]);
+      expect(heard.panelChange).toEqual([["none"]]);
+      expect(panel.value).toBe("none");
+    });
+
+    it("cancels a delete without confirming", async () => {
+      const { open, heard } = page();
+      await open("delete");
+      await press(footerButtons("confirm")[0]);
+      expect(heard.removeConfirm).toEqual([]);
+      expect(heard.panelChange).toEqual([["none"]]);
+    });
+
+    it("marks a busy panel's button", async () => {
+      const { open } = page({
+        edit: { ...EDIT, submitting: true },
+        remove: { ...REMOVE, confirming: true },
+      });
+      await open("edit");
+      expect(footerButtons("sheet")[1]!.getAttribute("aria-busy")).toBe("true");
+    });
+
+    it("opens a defaultPanel once mounted, and closes itself uncontrolled", async () => {
+      const { heard, handlers } = listen("panelChange");
+      render(ResourcePage, { ...BASE, edit: EDIT, defaultPanel: "edit", ...handlers }, TABLE);
+      await settle();
+      expect(dialog("sheet")).not.toBeNull();
+      await press(footerButtons("sheet")[0]);
+      await settle();
+      expect(heard.panelChange).toEqual([["none"]]);
+      expect(dialog("sheet")).toBeNull();
+    });
+
+    it("opens nothing for a panel it has no content for", async () => {
+      render(ResourcePage, { ...BASE, panel: "delete" }, TABLE);
+      await settle();
+      expect(dialog("confirm")).toBeNull();
+    });
+  });
+
+  it("swaps its host, keeps the caller's class, and hands tone on", () => {
+    const el = render(
+      ResourcePage,
+      { ...BASE, as: "div", class: "mine", tone: "inverse", padding: "lg", width: "md" },
+      TABLE,
+    );
+    expect(el.tagName).toBe("DIV");
+    expect(el.className.split(" ").at(-1)).toBe("mine");
+    expect(el.getAttribute("data-tone")).toBe("inverse");
+    expect(el.className).toContain("block-section--padding-lg");
+  });
+
+  it("hydrates its server markup without a mismatch", async () => {
+    await hydratesCleanly(() =>
+      createSSRApp({
+        render: () =>
+          h(
+            ResourcePage,
+            {
+              ...BASE,
+              eyebrow: "E",
+              description: "D",
+              views: VIEWS,
+              search: { placeholder: "S" },
+              selectedCount: 2,
+              clearSelectionLabel: "Clear",
+              edit: { title: "E", submitLabel: "S", cancelLabel: "C" },
+              defaultPanel: "edit",
+            },
+            {
+              ...TABLE,
+              actions: slot("actions"),
+              toolbar: slot("toolbar"),
+              footer: slot("footer"),
+              "bulk-actions": slot("bulk"),
+            },
+          ),
+      }),
+    );
+  });
+});
+
+/**
+ * Mounts `view` over its own server render, and fails on anything Vue says
+ * about the block's own markup. The library Tooltip teleports its closed
+ * positioner to the body, which a server sends apart from the page and this
+ * harness has no render of, so the reports about that one part (each names
+ * `TooltipPositioner` in its trail) are let through, as HeaderNav's Sheet's
+ * are above.
+ */
+async function hydratesButForTheTooltips(view: () => App) {
+  const result = await hydrate(view);
+  const tooltip = (call: unknown[]) =>
+    call.some((arg) => typeof arg === "string" && arg.includes("at <TooltipPositioner"));
+  expect(result.warn.mock.calls.filter((call) => !tooltip(call))).toEqual([]);
+  expect(
+    result.error.mock.calls.filter(
+      (call) => call[0] !== "Hydration completed but contains mismatches.",
+    ),
+  ).toEqual([]);
+  // The block's own markup is untouched by the mount.
+  expect(result.host.querySelector(".block-service-status")).not.toBeNull();
+}
+
+describe("ServiceStatus", () => {
+  const LABELS = {
+    operational: "Operational",
+    degraded: "Degraded",
+    "partial-outage": "Partial outage",
+    "major-outage": "Major outage",
+    maintenance: "Maintenance",
+  };
+  const TICKS = [
+    { state: "no-data" as const, label: "1 March: no data" },
+    { state: "operational" as const, label: "2 March: fine" },
+    { state: "degraded" as const, label: "3 March: slow" },
+    { state: "operational" as const, label: "4 March: fine" },
+  ];
+  const SERVICES = [
+    {
+      id: "api",
+      name: "API",
+      description: "REST",
+      state: "operational" as const,
+      uptime: "99.9%",
+      ticks: TICKS,
+    },
+    { id: "web", name: "Website", state: "major-outage" as const },
+  ];
+  const BASE = { services: SERVICES, stateLabels: LABELS };
+  const INCIDENT = {
+    id: "i1",
+    title: "Slow API",
+    state: "degraded" as const,
+    status: "Resolved",
+    services: ["API", "Website"],
+    updates: [
+      { status: "Resolved", text: "Fixed.", date: "3 March 10:00", dateTime: "2026-03-03T10:00Z" },
+      { status: "Investigating", text: "Looking.", date: "3 March 09:00" },
+    ],
+  };
+  const ticks = (el: Element) => [
+    ...el.querySelectorAll<HTMLButtonElement>(".block-service-status__ticks button"),
+  ];
+  const stops = (el: Element) => ticks(el).map((tick) => tick.getAttribute("tabindex"));
+  const key = (el: Element, keyName: string, init: KeyboardEventInit = {}) => {
+    const event = new KeyboardEvent("keydown", {
+      key: keyName,
+      bubbles: true,
+      cancelable: true,
+      ...init,
+    });
+    (document.activeElement ?? el).dispatchEvent(event);
+    return event;
+  };
+  const wait = () => new Promise((resolve) => setTimeout(resolve, 5));
+
+  it("is a padded section with the services as a list, and nothing it wasn't given", () => {
+    const el = render(ServiceStatus, { services: [SERVICES[1]], stateLabels: LABELS });
+    expect(el.tagName).toBe("SECTION");
+    expect(el.className).toBe(`${SECTION} ${blockServiceStatusStyles()}`);
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    expect(classesOf(find(el, ".block-service-status__layout"))).toEqual([
+      "block-service-status__group block-service-status__group--services",
+    ]);
+    const group = find(el, ".block-service-status__group--services")!;
+    expect(classesOf(group)).toEqual(["block-service-status__services"]);
+    const service = find(group, ".block-service-status__service")!;
+    expect(find(service, ".block-service-status__service-name")!.textContent!.trim()).toBe(
+      "Website",
+    );
+    for (const part of ["service-description", "ticks", "uptime"]) {
+      expect(find(service, `.block-service-status__${part}`)).toBeNull();
+    }
+  });
+
+  it("names the section by its title and steps the group titles one level under it", () => {
+    const el = render(
+      ServiceStatus,
+      {
+        ...BASE,
+        title: "Status",
+        eyebrow: "Acme",
+        servicesTitle: "Services",
+        incidents: [INCIDENT],
+        incidentsTitle: "Incidents",
+        maintenance: [{ ...INCIDENT, id: "m1", state: "maintenance" }],
+      },
+      { actions: slot("actions") },
+    );
+    expect(labelOf(el)!.textContent).toBe("Status");
+    expect(labelOf(el)!.parentElement!.tagName).toBe("H2");
+    expect(find(el, ".section-header__actions [data-slot='actions']")).not.toBeNull();
+    expect(
+      find(el, ".block-service-status__group--services > .block-service-status__group-title")!
+        .tagName,
+    ).toBe("H3");
+    expect(
+      find(el, ".block-service-status__group--incidents .block-service-status__group-title")!
+        .tagName,
+    ).toBe("H3");
+    expect(
+      find(el, ".block-service-status__group--incidents .block-service-status__incident-title")!
+        .tagName,
+    ).toBe("H4");
+    expect(
+      find(el, ".block-service-status__group--maintenance .block-service-status__incident-title")!
+        .tagName,
+    ).toBe("H3");
+  });
+
+  it("keeps a caller's own name, and starts at headingLevel without a title", () => {
+    const el = render(ServiceStatus, {
+      ...BASE,
+      "aria-label": "Status",
+      headingLevel: 1,
+      servicesTitle: "Services",
+    });
+    expect(el.getAttribute("aria-label")).toBe("Status");
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    expect(find(el, ".block-service-status__group-title")!.tagName).toBe("H1");
+  });
+
+  it("draws the banner in its state's tone, with an icon, the words and a time", () => {
+    const el = render(ServiceStatus, {
+      ...BASE,
+      overall: {
+        state: "partial-outage",
+        title: "Some systems down",
+        description: "We're on it",
+        updated: "2 minutes ago",
+        updatedDateTime: "2026-03-03T10:00Z",
+      },
+    });
+    const banner = find(el, ".block-service-status__overall")!;
+    expect(banner.className).toBe(blockServiceOverallStyles({ tone: "caution" }));
+    expect(find(banner, ".block-service-status__overall-icon svg")!.getAttribute("data-size")).toBe(
+      "24",
+    );
+    expect(find(banner, ".block-service-status__overall-title")!.textContent!.trim()).toBe(
+      "Some systems down",
+    );
+    const time = find(banner, ".block-service-status__updated > time")!;
+    expect(time.getAttribute("datetime")).toBe("2026-03-03T10:00Z");
+    expect(time.textContent).toBe("2 minutes ago");
+    app!.unmount();
+    const bare = render(ServiceStatus, {
+      ...BASE,
+      overall: { state: "operational", title: "Fine" },
+    });
+    expect(find(bare, ".block-service-status__overall")!.className).toBe(
+      blockServiceOverallStyles({ tone: "success" }),
+    );
+    expect(find(bare, ".block-service-status__overall-description")).toBeNull();
+    expect(find(bare, ".block-service-status__updated")).toBeNull();
+  });
+
+  it("re-exports worstServiceState for a page working out the banner's state", () => {
+    expect(worstServiceState(SERVICES)).toBe("major-outage");
+  });
+
+  it("says a service's state in words, in a Tag with an icon", () => {
+    const el = render(ServiceStatus, BASE);
+    const [api, web] = [...el.querySelectorAll(".block-service-status__service-head .tag")];
+    expect(api!.className).toContain("tag--success");
+    expect(api!.className).toContain("tag--subdued");
+    expect(api!.textContent!.trim()).toBe("Operational");
+    const handed = handedAll((props) => props.appearance === "subtle" && "icon" in props);
+    expect(handed.map((tag) => tag.icon)).toEqual([glyph("check-circle"), glyph("alert-circle")]);
+    expect(web!.className).toContain("tag--error");
+    expect(web!.textContent!.trim()).toBe("Major outage");
+  });
+
+  it("lists a service's history oldest first, each tick a button named by its label", () => {
+    const el = render(ServiceStatus, BASE);
+    const list = find(el, "ol.block-service-status__ticks")!;
+    expect(list.getAttribute("aria-label")).toBe("API");
+    expect(
+      ticks(el).map((tick) => [tick.type, tick.getAttribute("aria-label"), tick.className]),
+    ).toEqual(
+      TICKS.map((tick) => ["button", tick.label, blockServiceTickStyles({ state: tick.state })]),
+    );
+    expect(find(el, ".block-service-status__uptime")!.textContent!.trim()).toBe("99.9%");
+  });
+
+  it("is one tab stop, the newest tick, with the arrow keys, Home and End between ticks", async () => {
+    const el = render(ServiceStatus, BASE);
+    expect(stops(el)).toEqual(["-1", "-1", "-1", "0"]);
+    ticks(el)[3]!.focus();
+    const left = key(el, "ArrowLeft");
+    expect(left.defaultPrevented).toBe(true);
+    await wait();
+    expect(document.activeElement).toBe(ticks(el)[2]);
+    expect(stops(el)).toEqual(["-1", "-1", "0", "-1"]);
+    key(el, "Home");
+    await wait();
+    expect(document.activeElement).toBe(ticks(el)[0]);
+    const atEdge = key(el, "ArrowLeft");
+    expect(atEdge.defaultPrevented).toBe(false);
+    key(el, "ArrowRight");
+    await wait();
+    expect(document.activeElement).toBe(ticks(el)[1]);
+    key(el, "End");
+    await wait();
+    expect(document.activeElement).toBe(ticks(el)[3]);
+    const modified = key(el, "Home", { ctrlKey: true });
+    expect(modified.defaultPrevented).toBe(false);
+  });
+
+  it("leaves a tick before it arrives at the next, and keeps the stop while between them", async () => {
+    const el = render(ServiceStatus, BASE);
+    ticks(el)[3]!.focus();
+    key(el, "ArrowLeft");
+    await nextTick();
+    expect(document.activeElement).toBe(document.body);
+    expect(stops(el)).toEqual(["-1", "-1", "0", "-1"]);
+    await wait();
+    expect(document.activeElement).toBe(ticks(el)[2]);
+  });
+
+  it("follows a tick that takes focus, and goes back to the newest when focus leaves", async () => {
+    const el = render(ServiceStatus, BASE);
+    ticks(el)[1]!.focus();
+    await settle();
+    expect(stops(el)).toEqual(["-1", "0", "-1", "-1"]);
+    ticks(el)[1]!.blur();
+    await settle();
+    expect(stops(el)).toEqual(["-1", "-1", "-1", "0"]);
+  });
+
+  it("puts a word beside each colour the ticks use, best first, no data last", () => {
+    const el = render(ServiceStatus, { ...BASE, noDataLabel: "No data" });
+    const legend = find(
+      el,
+      ".block-service-status__group--services > ul.block-service-status__legend",
+    )!;
+    const items = [...legend.querySelectorAll(".block-service-status__legend-item")];
+    expect(items.map((item) => item.textContent!.trim())).toEqual([
+      "Operational",
+      "Degraded",
+      "No data",
+    ]);
+    expect(find(items[2]!, "span")!.className).toBe(blockServiceSwatchStyles({ state: "no-data" }));
+    expect(find(items[0]!, "span")!.getAttribute("aria-hidden")).toBe("true");
+    app!.unmount();
+    const unworded = render(ServiceStatus, BASE);
+    expect(texts(unworded, ".block-service-status__legend-item")).toEqual([
+      "Operational",
+      "Degraded",
+    ]);
+  });
+
+  it("draws no legend when told, nor when no service has ticks", () => {
+    expect(
+      find(render(ServiceStatus, { ...BASE, legend: false }), ".block-service-status__legend"),
+    ).toBeNull();
+    app!.unmount();
+    const none = render(ServiceStatus, {
+      services: [SERVICES[1]],
+      stateLabels: LABELS,
+      legend: true,
+    });
+    expect(find(none, ".block-service-status__legend")).toBeNull();
+  });
+
+  it("draws an incident as an article, its updates as Timeline's entries, newest first", () => {
+    const el = render(ServiceStatus, { ...BASE, incidents: [INCIDENT] });
+    const incident = find(
+      el,
+      ".block-service-status__incidents > li > article.block-service-status__incident",
+    )!;
+    expect(find(incident, ".block-service-status__incident-title")!.textContent).toBe("Slow API");
+    const tags = [...incident.querySelectorAll(".block-service-status__incident-tags .tag")];
+    expect(tags.map((tag) => tag.textContent!.trim())).toEqual(["Degraded", "Resolved"]);
+    expect(tags[1]!.className).toContain("tag--outline");
+    expect(find(incident, ".block-service-status__incident-services")!.textContent!.trim()).toBe(
+      "API, Website",
+    );
+    const entries = [
+      ...incident.querySelectorAll("ol.block-timeline__list > li.block-timeline__entry"),
+    ];
+    expect(entries.map((entry) => find(entry, ".block-timeline__title")!.textContent)).toEqual([
+      "Resolved",
+      "Investigating",
+    ]);
+    expect(find(entries[0]!, ".block-timeline__marker > .block-timeline__dot")).not.toBeNull();
+    expect(find(entries[0]!, "time")!.getAttribute("datetime")).toBe("2026-03-03T10:00Z");
+    expect(find(entries[1]!, "time")!.hasAttribute("datetime")).toBe(false);
+  });
+
+  it("leaves out an incident's status, services and updates when it has none", () => {
+    const el = render(ServiceStatus, {
+      ...BASE,
+      incidents: [{ id: "x", title: "X", state: "operational", updates: [] }],
+    });
+    expect(el.querySelectorAll(".block-service-status__incident-tags .tag")).toHaveLength(1);
+    expect(find(el, ".block-service-status__incident-services")).toBeNull();
+    expect(find(el, ".block-timeline__list")).toBeNull();
+  });
+
+  it("says there are no incidents in the page's words, or draws no group at all", () => {
+    const el = render(
+      ServiceStatus,
+      { ...BASE, incidents: [], incidentsTitle: "Incidents" },
+      {
+        "no-incidents": slot("none"),
+      },
+    );
+    const group = find(el, ".block-service-status__group--incidents")!;
+    expect(classesOf(group)).toEqual([
+      "block-service-status__group-title text-strong-heading-small",
+      "block-service-status__empty text-default-body-medium",
+    ]);
+    expect(find(group, "[data-slot='none']")).not.toBeNull();
+    app!.unmount();
+    const bare = render(ServiceStatus, { ...BASE, incidents: [], maintenance: [] });
+    expect(find(bare, ".block-service-status__group--incidents")).toBeNull();
+    expect(find(bare, ".block-service-status__group--maintenance")).toBeNull();
+  });
+
+  it("draws maintenance after the incidents, and the footer last", () => {
+    const el = render(
+      ServiceStatus,
+      {
+        ...BASE,
+        incidents: [INCIDENT],
+        maintenance: [{ ...INCIDENT, id: "m" }],
+        maintenanceTitle: "Planned",
+      },
+      { footer: slot("footer") },
+    );
+    expect(classesOf(find(el, ".block-service-status__layout"))).toEqual([
+      "block-service-status__group block-service-status__group--services",
+      "block-service-status__group block-service-status__group--incidents",
+      "block-service-status__group block-service-status__group--maintenance",
+      "block-service-status__footer",
+    ]);
+  });
+
+  it("takes a Section's props and host, and keeps the caller's class", () => {
+    const el = render(ServiceStatus, {
+      ...BASE,
+      as: "div",
+      class: "mine",
+      tone: "inverse",
+      padding: "sm",
+      width: "md",
+    });
+    expect(el.tagName).toBe("DIV");
+    expect(el.className.split(" ").at(-1)).toBe("mine");
+    expect(el.getAttribute("data-tone")).toBe("inverse");
+    expect(el.className).toContain("block-section--padding-sm");
+  });
+
+  it("hydrates its server markup; only the library's teleported Tooltips may mismatch", async () => {
+    await hydratesButForTheTooltips(() =>
+      createSSRApp({
+        render: () =>
+          h(
+            ServiceStatus,
+            {
+              ...BASE,
+              title: "Status",
+              overall: { state: "degraded", title: "Slow", updated: "now" },
+              noDataLabel: "No data",
+              incidents: [INCIDENT],
+              incidentsTitle: "Incidents",
+              maintenance: [{ ...INCIDENT, id: "m" }],
+            },
+            { actions: slot("actions"), footer: slot("footer") },
           ),
       }),
     );
