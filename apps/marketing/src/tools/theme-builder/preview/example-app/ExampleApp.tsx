@@ -68,8 +68,11 @@ const PAGE_COMPONENTS: Record<ExampleId, ComponentType> = {
   store: named(() => import("./pages/StorePage"), "StorePage"),
   landing: named(() => import("./pages/LandingPage"), "LandingPage"),
   about: named(() => import("./pages/AboutPage"), "AboutPage"),
+  contact: named(() => import("./pages/ContactPage"), "ContactPage"),
+  "get-started": named(() => import("./pages/GetStartedPage"), "GetStartedPage"),
   blog: named(() => import("./pages/BlogPage"), "BlogPage"),
   docs: named(() => import("./pages/DocsPage"), "DocsPage"),
+  "not-found": named(() => import("./pages/NotFoundPage"), "NotFoundPage"),
   "style-guide": named(() => import("./pages/StyleGuidePage"), "StyleGuidePage"),
   "settings-profile": named(() => import("./pages/settings/ProfileSettings"), "ProfileSettings"),
   "settings-workspace": named(() => import("./pages/settings/WorkspaceSettings"), "WorkspaceSettings"),
@@ -360,7 +363,9 @@ function ExampleShell({ frame }: { frame: HTMLElement }) {
     document.getElementById(mainId)?.scrollTo({ top: 0 });
   }, [active, mainId]);
 
-  const Page = PAGE_COMPONENTS[active];
+  // An id the app has no page for (a stale link, a command it no longer has)
+  // gets the site's own "page not found", as a route that matches nothing would.
+  const Page = PAGE_COMPONENTS[active] ?? PAGE_COMPONENTS["not-found"];
 
   return (
     <AppShell

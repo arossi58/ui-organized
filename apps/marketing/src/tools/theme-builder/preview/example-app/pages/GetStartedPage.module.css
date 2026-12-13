@@ -1,0 +1,53 @@
+/* mossway.co/start, a Wizard and the StatusPage it ends on. The blocks own the
+   steps and the buttons; this lays out each step's own fields. */
+
+.start {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--color-surface-primary);
+  color: var(--color-content-primary);
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-body-large);
+  line-height: var(--type-leading-body-large);
+}
+
+/* The flow takes the room the footer leaves, so a short step doesn't pull the
+   footer up the window. */
+.body {
+  flex: 1 0 auto;
+}
+
+/* The finished message takes focus from a script, never from Tab. */
+.body:focus {
+  outline: none;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-05);
+}
+
+.switches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-03);
+}
+
+/* What the last step learned on the way in. */
+.sunrise {
+  margin: 0;
+  padding: var(--spacing-space-03) var(--spacing-space-04);
+  border-radius: var(--border-radius-04);
+  background: var(--color-surface-secondary);
+  color: var(--color-content-secondary);
+  font-size: var(--type-size-body-medium);
+  line-height: var(--type-leading-body-medium);
+}
+
+/* The answers under the success message, read as a receipt: start-aligned in
+   a column that is centred. */
+.summary {
+  text-align: start;
+}
