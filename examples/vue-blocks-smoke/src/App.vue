@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { Button, Tag } from "@ui-organized/vue";
 import {
+  AuthForm,
+  BillingOverview,
+  DashboardPanel,
+  ProfileHeader,
+  ResourcePage,
+  ServiceStatus,
+  SettingsSection,
   Awards,
   Banner,
   BlogPosts,
@@ -78,6 +85,7 @@ import {
   type CartLine,
   type CategoryFiltersGroup,
   type CheckoutSection,
+  type ServiceStatusService,
   type ProductGridProduct,
   type ProductHeaderOption,
 } from "@ui-organized/vue-blocks";
@@ -531,6 +539,28 @@ const COOKIES: ConsentCategory[] = [
   { id: "analytics", label: "Analytics", description: "How the site is used." },
 ];
 
+const STATE_LABELS = {
+  operational: "Operational",
+  degraded: "Degraded",
+  "partial-outage": "Partial outage",
+  "major-outage": "Major outage",
+  maintenance: "Maintenance",
+};
+
+const SERVICES: ServiceStatusService[] = [
+  {
+    id: "api",
+    name: "API",
+    state: "degraded",
+    uptime: "99.9%",
+    ticks: [
+      { state: "operational", label: "1 March: no incidents" },
+      { state: "degraded", label: "2 March: 14 minutes degraded" },
+    ],
+  },
+  { id: "web", name: "Website", state: "operational" },
+];
+
 const SUMMARY: ReviewSummary = { average: 4.6, count: 128, distribution: [90, 25, 8, 3, 2] };
 
 const REVIEWS: Review[] = [
@@ -820,6 +850,79 @@ const REVIEWS: Review[] = [
       >
       <template #terms><p>By paying you accept the terms.</p></template>
     </Checkout>
+    <AuthForm
+      mode="sign-in"
+      :heading-level="2"
+      title="Sign in"
+      :labels="{ email: 'Email', password: 'Password' }"
+      submit-label="Sign in"
+      :remember="{ label: 'Remember me' }"
+      :field-link="{ label: 'Forgot password?', href: '/forgot' }"
+    />
+    <SettingsSection
+      title="Profile"
+      description="How you appear."
+      save-label="Save"
+      status="dirty"
+      :status-messages="{ dirty: 'Unsaved changes' }"
+    >
+      <p>Controls</p>
+    </SettingsSection>
+    <BillingOverview
+      title="Billing"
+      :plan="{ name: 'Team', price: '£24', period: 'per month', features: ['10 seats'] }"
+      :usage="[{ label: 'Seats', value: 10, max: 10, valueLabel: '10 of 10 seats' }]"
+      :payment-method="{ label: 'Visa ending 4242', detail: 'Expires 08/27' }"
+      payment-title="Payment method"
+      :upcoming="{ title: 'Next invoice', total: { label: 'Total', value: '£24' } }"
+    />
+    <ProfileHeader
+      :heading-level="2"
+      :profile="{ name: 'Rowan Hale', handle: '@rowan', badge: 'Admin' }"
+      :stats="[{ label: 'Orders', value: '128', href: '/orders' }]"
+    />
+    <ResourcePage
+      :heading-level="2"
+      title="Orders"
+      :views="[
+        { id: 'all', label: 'All', count: 12 },
+        { id: 'unpaid', label: 'Unpaid', count: 2 },
+      ]"
+      :search="{ placeholder: 'Search orders' }"
+      :selected-count="2"
+      clear-selection-label="Clear selection"
+    >
+      <template #bulk-actions><button type="button">Archive</button></template>
+      <template #table>
+        <table>
+          <tbody>
+            <tr>
+              <td>Order 1</td>
+            </tr>
+          </tbody>
+        </table>
+      </template>
+    </ResourcePage>
+    <DashboardPanel
+      title="Revenue"
+      :stats="[{ label: 'This week', value: '£4,200', change: '+12%', trend: 'up' }]"
+      :range="{
+        label: 'Range',
+        options: [
+          { value: '7d', label: '7 days' },
+          { value: '30d', label: '30 days' },
+        ],
+      }"
+      state="loading"
+    >
+      <p>Chart</p>
+    </DashboardPanel>
+    <ServiceStatus
+      title="Status"
+      :overall="{ state: 'degraded', title: 'Some systems are degraded' }"
+      :state-labels="STATE_LABELS"
+      :services="SERVICES"
+    />
     <Section width="sm">
       <Prose>
         <h2>Release notes</h2>
