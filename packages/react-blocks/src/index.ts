@@ -181,3 +181,9 @@ export {
   type LinkPageSocial,
 } from "./components/LinkPage/index.js";
 export { PageLoader, type PageLoaderProps } from "./components/PageLoader/index.js";
+export * from "./components/ProductCard/index.js";
+export * from "./components/ProductGrid/index.js";
+export * from "./components/ProductHeader/index.js";
+export * from "./components/CategoryFilters/index.js";
+export * from "./components/Cart/index.js";
+export * from "./components/Checkout/index.js";
