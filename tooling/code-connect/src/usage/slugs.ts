@@ -115,6 +115,8 @@ export const COMPONENT_SLUGS = [
   "popover",
   "portfolio",
   "pricing",
+  "product-card",
+  "product-grid",
   "progress",
   "prompt-input",
   "prose",
