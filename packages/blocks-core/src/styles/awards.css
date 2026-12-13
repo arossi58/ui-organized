@@ -1,1 +1,203 @@
-/* awards: written in wave 1. */
+/*
+ * Awards: the prizes and recognition a product has won.
+ *
+ *   section.block-section.block-awards.block-awards--{variant}.block-awards--align-{align}
+ *     div.block-section__inner
+ *       div.block-awards__layout
+ *         SectionHeader (lg)                                (if a title)
+ *         ul.block-awards__list[.block-awards__list--cols-{n}]   (cols: grid only)
+ *           li.block-awards__item[.block-awards__item--linked]
+ *             div.block-awards__logo.block-logo-cloud__logo[aria-hidden]   (if any)
+ *             div.block-awards__text
+ *               p.block-awards__title                       (its text, or a.btn.block-awards__link)
+ *               p.block-awards__issuer                      (if any)
+ *             p.block-awards__year                          (if any)
+ *
+ * `grid` stacks each award's badge, title, issuer and year in a cell: two
+ * across, three from 30rem and its `columns` from 45rem, the rows centred, so
+ * a short last row sits in the middle. With `align="start"` the rows, and each
+ * cell's badge and caption, start at the edge, under the heading.
+ * `list` is a row an award, with the year at the end.
+ *
+ * A logo is drawn by LogoCloud's own rule (`.block-logo-cloud__logo`, in
+ * logo-cloud.css): images and SVGs at one height, each at its own width. A
+ * grid sets that height, `--block-logo-size`, to twice a LogoCloud's, for
+ * badges; a list keeps a LogoCloud's.
+ *
+ * An award with a link is one link, its title, stretched over the whole cell
+ * or row by its `::after`, so a click anywhere follows it and a screen reader
+ * hears the title alone as the link's name.
+ */
+
+.block-awards__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+}
+
+.block-awards__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-awards__item {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.block-awards__logo {
+  flex: none;
+  color: var(--color-content-secondary);
+}
+
+.block-awards__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-01);
+  min-inline-size: 0;
+}
+
+.block-awards__title,
+.block-awards__issuer,
+.block-awards__year {
+  margin: 0;
+}
+
+.block-awards__issuer {
+  color: var(--color-content-secondary);
+}
+
+.block-awards__year {
+  color: var(--color-content-tertiary);
+}
+
+/* ─── a linked award ───────────────────────────────────────────────────── */
+
+.block-awards__item--linked {
+  position: relative;
+}
+
+/* The title is the link, set as the title rather than as a button: it wraps,
+   and keeps the title's type and colour, with no border to push it off the
+   line the issuer starts on. Two classes, over Button's own. */
+.block-awards .block-awards__link {
+  display: inline;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  white-space: normal;
+}
+
+.block-awards__link::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--border-radius-04);
+  content: "";
+}
+
+/* The focus ring goes round the whole award the link covers. */
+.block-awards .block-awards__link:focus-visible {
+  outline: none;
+}
+
+.block-awards__link:focus-visible::after {
+  outline: 2px solid var(--color-interactive-focus);
+}
+
+/* ─── grid ─────────────────────────────────────────────────────────────── */
+
+.block-awards--grid .block-awards__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spacing-space-08) var(--spacing-space-06);
+}
+
+.block-awards--grid.block-awards--align-start .block-awards__list {
+  justify-content: flex-start;
+}
+
+/* Each cell is a column's width, so the awards line up across rows. The
+   title, issuer and year sit close, as one caption under the badge. */
+.block-awards--grid .block-awards__item {
+  flex: 0 0 calc((100% - var(--spacing-space-06)) / 2);
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-space-01);
+  text-align: center;
+}
+
+.block-awards--grid.block-awards--align-start .block-awards__item {
+  align-items: flex-start;
+  text-align: start;
+}
+
+/* A badge, at twice a LogoCloud logo's height. Two classes, over the
+   LogoCloud rule's own value. */
+.block-awards--grid .block-awards__logo {
+  --block-logo-size: calc(var(--spacing-space-08) * 2);
+
+  margin-block-end: var(--spacing-space-03);
+}
+
+/* Room round the cell for the ring and the click target. */
+.block-awards--grid .block-awards__link::after {
+  inset: calc(var(--spacing-space-02) * -1);
+}
+
+/* ─── list ─────────────────────────────────────────────────────────────── */
+
+.block-awards--list .block-awards__list {
+  border-block-start: 1px solid var(--color-border-primary);
+}
+
+.block-awards--list .block-awards__item {
+  align-items: center;
+  gap: var(--spacing-space-04);
+  padding-block: var(--spacing-space-05);
+  border-block-end: 1px solid var(--color-border-primary);
+}
+
+/* The logos share one column, each at its start, so the titles beside them
+   line up. */
+.block-awards--list .block-awards__logo {
+  justify-content: flex-start;
+  inline-size: calc(var(--spacing-space-08) * 2);
+}
+
+.block-awards--list .block-awards__text {
+  flex: 1;
+}
+
+.block-awards--list .block-awards__year {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 30rem) {
+  .block-awards--grid .block-awards__list:not(.block-awards__list--cols-2) > .block-awards__item {
+    flex-basis: calc((100% - var(--spacing-space-06) * 2) / 3);
+  }
+}
+
+@container block-content (min-width: 45rem) {
+  .block-awards__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  .block-awards--grid .block-awards__list.block-awards__list--cols-4 > .block-awards__item {
+    flex-basis: calc((100% - var(--spacing-space-06) * 3) / 4);
+  }
+
+  .block-awards--grid .block-awards__list.block-awards__list--cols-5 > .block-awards__item {
+    flex-basis: calc((100% - var(--spacing-space-06) * 4) / 5);
+  }
+
+  .block-awards--grid .block-awards__list.block-awards__list--cols-6 > .block-awards__item {
+    flex-basis: calc((100% - var(--spacing-space-06) * 5) / 6);
+  }
+}

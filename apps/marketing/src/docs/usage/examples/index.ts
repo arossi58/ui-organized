@@ -108,9 +108,11 @@ import { scrollAreaExamples } from "./scroll-area";
 import { avatarExamples } from "./avatar";
 import { avatarGroupExamples } from "./avatar-group";
 import { avatarLabelExamples } from "./avatar-label";
+import { awardsExamples } from "./awards";
 import { iconExamples } from "./icon";
 import { pinInputExamples } from "./pin-input";
 import { tagsInputExamples } from "./tags-input";
+import { teamExamples } from "./team";
 import { editableExamples } from "./editable";
 import { emptyStateExamples } from "./empty-state";
 import { faqExamples } from "./faq";
@@ -243,9 +245,11 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   avatar: avatarExamples,
   "avatar-group": avatarGroupExamples,
   "avatar-label": avatarLabelExamples,
+  awards: awardsExamples,
   icon: iconExamples,
   "pin-input": pinInputExamples,
   "tags-input": tagsInputExamples,
+  team: teamExamples,
   editable: editableExamples,
   "empty-state": emptyStateExamples,
   faq: faqExamples,

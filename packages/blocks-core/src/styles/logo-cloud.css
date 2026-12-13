@@ -65,20 +65,26 @@
 
 /* A logo is a picture with a name. Images and SVGs are set to one height and
    keep their own width; `currentColor` in an SVG takes the muted text colour,
-   or a link's. */
+   or a link's.
+
+   The height is `--block-logo-size`, declared here, so a block that draws its
+   logos the same way takes this rule and sets only its own height: Awards
+   does, for its badges. */
 .block-logo-cloud__logo {
+  --block-logo-size: var(--spacing-space-08);
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
   max-inline-size: 100%;
-  min-block-size: var(--spacing-space-08);
+  min-block-size: var(--block-logo-size);
 }
 
 .block-logo-cloud__logo :where(img, svg) {
   display: block;
   inline-size: auto;
   max-inline-size: 100%;
-  block-size: var(--spacing-space-08);
+  block-size: var(--block-logo-size);
 }
 
 /* ─── marquee ──────────────────────────────────────────────────────────── */

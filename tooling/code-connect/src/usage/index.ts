@@ -123,9 +123,11 @@ import { scrollAreaUsage } from "./guides/scroll-area.js";
 import { avatarUsage } from "./guides/avatar.js";
 import { avatarGroupUsage } from "./guides/avatar-group.js";
 import { avatarLabelUsage } from "./guides/avatar-label.js";
+import { awardsUsage } from "./guides/awards.js";
 import { iconUsage } from "./guides/icon.js";
 import { pinInputUsage } from "./guides/pin-input.js";
 import { tagsInputUsage } from "./guides/tags-input.js";
+import { teamUsage } from "./guides/team.js";
 import { editableUsage } from "./guides/editable.js";
 import { emptyStateUsage } from "./guides/empty-state.js";
 import { faqUsage } from "./guides/faq.js";
@@ -265,9 +267,11 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   avatar: avatarUsage,
   "avatar-group": avatarGroupUsage,
   "avatar-label": avatarLabelUsage,
+  awards: awardsUsage,
   icon: iconUsage,
   "pin-input": pinInputUsage,
   "tags-input": tagsInputUsage,
+  team: teamUsage,
   editable: editableUsage,
   "empty-state": emptyStateUsage,
   faq: faqUsage,
