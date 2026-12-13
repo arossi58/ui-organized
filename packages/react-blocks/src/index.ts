@@ -111,3 +111,9 @@ export type {
   BlockWidth,
   RenderLink,
 } from "./types.js";
+export * from "./components/Contact/index.js";
+export * from "./components/Locations/index.js";
+export * from "./components/Wizard/index.js";
+export * from "./components/CookieConsent/index.js";
+export * from "./components/StatusPage/index.js";
+export * from "./components/Reviews/index.js";

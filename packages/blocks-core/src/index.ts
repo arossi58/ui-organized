@@ -24,6 +24,12 @@ import "./styles/gallery.css";
 import "./styles/banner.css";
 import "./styles/awards.css";
 import "./styles/integrations.css";
+import "./styles/contact.css";
+import "./styles/locations.css";
+import "./styles/wizard.css";
+import "./styles/cookie-consent.css";
+import "./styles/status-page.css";
+import "./styles/reviews.css";
 import "./styles/heading.css";
 
 export {
@@ -134,3 +140,12 @@ export * from "./gallery.js";
 export * from "./banner.js";
 export * from "./awards.js";
 export * from "./integrations.js";
+
+// Wave 2: each block's shared types, then its recipe and pure logic.
+export type * from "./forms.js";
+export * from "./contact.js";
+export * from "./locations.js";
+export * from "./wizard.js";
+export * from "./cookie-consent.js";
+export * from "./status-page.js";
+export * from "./reviews.js";
