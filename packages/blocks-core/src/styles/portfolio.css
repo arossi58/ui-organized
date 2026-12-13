@@ -1,1 +1,186 @@
-/* portfolio: written in wave 3. */
+/*
+ * Portfolio: a heading over projects, with a category filter to narrow them.
+ * Each project is an entry card (blog-posts.css).
+ *
+ *   section.block-section.block-portfolio.block-portfolio--{variant}.block-portfolio--align-{align}.block-portfolio--aspect-{ratio}
+ *     div.block-section__inner
+ *       div.block-portfolio__layout
+ *         SectionHeader (lg)                                (if a title)
+ *         div.block-portfolio__body
+ *
+ *   without a filter, the body holds the list:
+ *
+ *           ul.block-portfolio__list.block-portfolio__list--{variant}.block-portfolio__list--cols-{n}
+ *             li.block-portfolio__item
+ *               article.block-entry.block-entry--stacked
+ *
+ *   with one, the filter is a Tabs, "all" first, and the chosen tab's panel
+ *   holds the list, or what to show when nothing is left:
+ *
+ *           div.block-portfolio__filter[role=group][aria-label]
+ *             div.tabs.block-portfolio__tabs
+ *               div.tabs__list                              (scrolls when the tabs overflow)
+ *               div.tabs__panels > div.tabs__panel          (one per tab; only the chosen one is filled)
+ *                 ul.block-portfolio__list                  (if anything is left)
+ *                 div.block-portfolio__empty                (if nothing is left)
+ *           p.block-portfolio__status[role=status]          (visually hidden)
+ *
+ * Both lists have one column at first, two from 30rem, and three from 60rem
+ * when they have them. A `grid` crops each image to the block's aspect ratio;
+ * a `masonry` flows the cards down CSS columns, each image at its own shape.
+ */
+
+.block-portfolio__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+}
+
+.block-portfolio__body {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+/* ─── the filter ───────────────────────────────────────────────────────── */
+
+.block-portfolio__filter {
+  min-inline-size: 0;
+}
+
+/* The row scrolls sideways when the categories outgrow it, and the rule
+   under it is drawn inside, where the scroller can't clip it. */
+.block-portfolio .tabs__list {
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-block-end: none;
+  box-shadow: inset 0 -1px 0 var(--color-border-primary);
+  scrollbar-width: thin;
+}
+
+.block-portfolio .tabs__tab {
+  flex: none;
+  margin-block-end: 0;
+}
+
+.block-portfolio .tabs__tab:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Centred while the tabs fit, and from the start once they scroll: auto
+   margins take only the room that's left, where `justify-content: center`
+   would push the first tabs out of reach. */
+.block-portfolio--align-center .tabs__tab:first-child {
+  margin-inline-start: auto;
+}
+
+.block-portfolio--align-center .tabs__tab:last-child {
+  margin-inline-end: auto;
+}
+
+.block-portfolio .tabs__panel {
+  padding-block: var(--spacing-space-06) 0;
+}
+
+/* Heard, not seen: what a change of filter left. */
+.block-portfolio__status {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ─── the list ─────────────────────────────────────────────────────────── */
+
+.block-portfolio__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-portfolio__list--grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-space-06);
+}
+
+.block-portfolio__item {
+  display: flex;
+  min-inline-size: 0;
+}
+
+/* Columns the cards flow down, each at its own height. The space under the
+   last card of each column is taken back, so the list ends at its cards. */
+.block-portfolio__list--masonry {
+  column-count: 1;
+  column-gap: var(--spacing-space-06);
+  margin-block-end: calc(var(--spacing-space-06) * -1);
+}
+
+.block-portfolio__list--masonry > .block-portfolio__item {
+  break-inside: avoid;
+  margin-block-end: var(--spacing-space-06);
+}
+
+/* ─── the image's shape ────────────────────────────────────────────────── */
+
+.block-portfolio--grid.block-portfolio--aspect-landscape .block-entry__image {
+  aspect-ratio: 4 / 3;
+}
+
+.block-portfolio--grid.block-portfolio--aspect-square .block-entry__image {
+  aspect-ratio: 1;
+}
+
+.block-portfolio--grid.block-portfolio--aspect-portrait .block-entry__image {
+  aspect-ratio: 3 / 4;
+}
+
+.block-portfolio--masonry .block-entry__image {
+  aspect-ratio: auto;
+}
+
+/* ─── nothing left ─────────────────────────────────────────────────────── */
+
+.block-portfolio__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-space-03);
+  padding-block: var(--spacing-space-08);
+  color: var(--color-content-secondary);
+  text-align: center;
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 30rem) {
+  .block-portfolio__list--grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .block-portfolio__list--masonry {
+    column-count: 2;
+  }
+}
+
+@container block-content (min-width: 45rem) {
+  .block-portfolio__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+}
+
+@container block-content (min-width: 60rem) {
+  .block-portfolio__list--grid.block-portfolio__list--cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .block-portfolio__list--masonry.block-portfolio__list--cols-3 {
+    column-count: 3;
+  }
+}
