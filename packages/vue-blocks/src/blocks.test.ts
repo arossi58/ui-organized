@@ -6945,21 +6945,21 @@ describe("Reviews", () => {
       "block-reviews__row-count text-default-body-small",
     ]);
     const label = find(rows[0]!, ".block-reviews__row-label")!;
-    expect(label.textContent).toBe("5 stars");
+    expect(label.textContent).toBe("5-star");
     expect(label.getAttribute("aria-hidden")).toBe("true");
     const meter = find(rows[0]!, '[role="meter"]')!;
     expect(meter.className).toContain("meter--sm");
-    expect(meter.getAttribute("aria-label")).toBe("5 stars");
+    expect(meter.getAttribute("aria-label")).toBe("5-star");
     expect(meter.getAttribute("aria-valuenow")).toBe("63");
     const count = find(rows[0]!, ".block-reviews__row-count")!;
     expect(count.textContent).toBe("80");
     expect(count.hasAttribute("aria-hidden")).toBe(false);
     expect(rows.map((row) => find(row, ".block-reviews__row-label")!.textContent)).toEqual([
-      "5 stars",
-      "4 stars",
-      "3 stars",
-      "2 stars",
-      "1 stars",
+      "5-star",
+      "4-star",
+      "3-star",
+      "2-star",
+      "1-star",
     ]);
 
     const items = [...el.querySelectorAll<HTMLElement>(".block-reviews__list > li.block-review")];

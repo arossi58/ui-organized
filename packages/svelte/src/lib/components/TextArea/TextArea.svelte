@@ -45,7 +45,15 @@
     data-resize={resize}
     bind:value
     {...textareaProps}
-  />
+  >
+    <!-- A real <textarea>, so the server writes the value as the element's
+         text. Ark's own renders through a dynamic element, where a value is
+         an attribute a textarea ignores until the page hydrates. -->
+    {#snippet asChild(props)}
+      {@const { value: current, ...rest } = props() as Record<string, unknown>}
+      <textarea {...rest} value={(current as string | undefined) ?? ""}></textarea>
+    {/snippet}
+  </Field.Textarea>
   {#if helperText && !isInvalid}
     <Field.HelperText class="field__description">{helperText}</Field.HelperText>
   {/if}

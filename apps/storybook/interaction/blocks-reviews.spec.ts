@@ -91,11 +91,11 @@ storyTest(
     await expect(meters).toHaveCount(5);
     for (const [index, [name, share]] of (
       [
-        ["5 stars", "67"],
-        ["4 stars", "22"],
-        ["3 stars", "7"],
-        ["2 stars", "2"],
-        ["1 stars", "2"],
+        ["5-star", "67"],
+        ["4-star", "22"],
+        ["3-star", "7"],
+        ["2-star", "2"],
+        ["1-star", "2"],
       ] as const
     ).entries()) {
       await expect(meters.nth(index)).toHaveAccessibleName(name);

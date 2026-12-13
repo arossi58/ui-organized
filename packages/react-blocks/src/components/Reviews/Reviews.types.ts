@@ -47,7 +47,7 @@ export interface ReviewsProps extends BlockSectionProps, BlockHeadingProps {
   ratingLabel?: string;
   /**
    * A distribution row's label, with `{stars}` replaced: shown before the bar,
-   * and the bar's accessible name. Defaults to "{stars} stars".
+   * and the bar's accessible name. Defaults to "{stars}-star".
    */
   distributionLabel?: string;
   /** In the summary, under the distribution, such as a "Write a review" button. */

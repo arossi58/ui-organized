@@ -79,7 +79,7 @@
     class="select-field__control"
     {collection}
     {multiple}
-    value={multiple ? (value as string[] | undefined) : value != null ? [value as string] : undefined}
+    value={multiple ? (value as string[] | undefined) : value != null ? (value === "" ? [] : [value as string]) : undefined}
     defaultValue={multiple
       ? (defaultValue as string[] | undefined)
       : defaultValue != null

@@ -1,9 +1,12 @@
 ---
 "@ui-organized/blocks-core": minor
 "@ui-organized/react-blocks": minor
+"@ui-organized/svelte-blocks": minor
+"@ui-organized/vue-blocks": minor
+"@ui-organized/angular-blocks": minor
 ---
 
-Six new blocks: Contact (with ContactDialog), Locations, Wizard, CookieConsent, StatusPage and Reviews.
+Six new blocks, in React, Svelte, Vue and Angular: Contact (with ContactDialog), Locations, Wizard, CookieConsent, StatusPage and Reviews.
 
 - **Contact:** a form built from a list of fields, with topics, ways to get in touch, a captcha slot and a honeypot. It validates, moves focus to the first invalid field, and hands the caller the trimmed values; sending is the caller's. `ContactDialog` is the same form in a dialog.
 - **Locations:** places with addresses and details beside a slot for the caller's map. A selectable list tells the caller which place to show.

@@ -34,7 +34,7 @@ const props = withDefaults(defineProps<ReviewsProps>(), {
   layout: "stacked",
   max: 5,
   ratingLabel: "{rating} out of {max} stars",
-  distributionLabel: "{stars} stars",
+  distributionLabel: "{stars}-star",
   align: "center",
   as: "section",
 });

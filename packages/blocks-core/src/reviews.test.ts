@@ -82,7 +82,7 @@ describe("Reviews", () => {
     expect(reviewRatingLabel("{rating} out of {max} stars", "4.6", 5)).toBe("4.6 out of 5 stars");
     expect(reviewRatingLabel("{rating}/{max} ({rating})", 3, 10)).toBe("3/10 (3)");
     expect(reviewRatingLabel("Rated", 3, 5)).toBe("Rated");
-    expect(reviewDistributionLabel("{stars} stars", 5)).toBe("5 stars");
+    expect(reviewDistributionLabel("{stars}-star", 5)).toBe("5-star");
     expect(reviewDistributionLabel("{stars}", 1)).toBe("1");
   });
 
