@@ -46,7 +46,7 @@
           size="sm"
           appearance="subtle"
           icon={trend ? glyph(STAT_TREND_GLYPH[trend]) : undefined}
-        >{#if trend}<span class="stat__sr">{trendLabel ?? STAT_TREND_LABEL[trend]}, </span>{/if}{delta}</Tag>
+        >{#if trend}<span class="stat__sr">{trendLabel ?? STAT_TREND_LABEL[trend]}{", "}</span>{/if}{delta}</Tag>
       {/if}
       {#if description != null}<p class={clsx("stat__description", text.description)}>{description}</p>{/if}
     </div>
