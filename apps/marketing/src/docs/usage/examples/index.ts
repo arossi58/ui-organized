@@ -166,6 +166,9 @@ import { cartExamples } from "./cart";
 import { checkoutExamples } from "./checkout";
 import { productHeaderExamples } from "./product-header";
 import { categoryFiltersExamples } from "./category-filters";
+import { billingOverviewExamples } from "./billing-overview";
+import { profileHeaderExamples } from "./profile-header";
+import { dashboardPanelExamples } from "./dashboard-panel";
 
 const EXAMPLES: Record<string, UsageExampleSet> = {
   button: buttonExamples,
@@ -328,6 +331,9 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   checkout: checkoutExamples,
   "product-header": productHeaderExamples,
   "category-filters": categoryFiltersExamples,
+  "billing-overview": billingOverviewExamples,
+  "profile-header": profileHeaderExamples,
+  "dashboard-panel": dashboardPanelExamples,
 };
 
 /** Empty for a component whose guidance is all text pairs. */

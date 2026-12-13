@@ -1,1 +1,344 @@
-/* profile-header: written in wave 5. */
+/*
+ * ProfileHeader: the top of a person's or a team's page.
+ *
+ *   header.block-profile-header.block-profile-header--{layout}.block-profile-header--align-{align}
+ *         .block-profile-header--tone-{tone}.block-profile-header--avatar-{lg|xl}
+ *     div.block-profile-header__cover                      (`cover` with a cover)
+ *     div.block-profile-header__inner
+ *       div.block-profile-header__main
+ *         div.avatar.block-profile-header__avatar[aria-hidden]
+ *         div.block-profile-header__identity
+ *           div.block-profile-header__title
+ *             h*.block-profile-header__name
+ *             span.tag                                     (if a badge)
+ *           p.block-profile-header__handle                 (if any)
+ *           p.block-profile-header__description            (if any)
+ *         div.block-profile-header__actions                (if actions)
+ *       p.block-profile-header__bio                        (if any)
+ *       ul.block-profile-header__details                   (if details)
+ *         li.block-profile-header__detail
+ *           span.block-profile-header__detail-icon > svg   (if an icon)
+ *           span.block-profile-header__detail-label | a.btn.block-profile-header__link
+ *       div.block-profile-header__stats[role=group]        (if stats)
+ *         dl.block-profile-header__stat-list
+ *           div.block-profile-header__stat
+ *             dt.block-profile-header__stat-label
+ *             dd.block-profile-header__stat-value          (its text, or a.btn.block-profile-header__link)
+ *     div.block-profile-header__tabs                       (if tabs)
+ *
+ * Not a section band: the root is the size container (`block-content`), so
+ * the row steps against the header's own width. Plain and narrow, the avatar
+ * sits over the name and the actions under it; from 30rem they share a row,
+ * the actions at the end. With a cover, the avatar and the actions share the
+ * row under the picture at every width, and the name has the next. Centred,
+ * it is one column at every width.
+ *
+ * A header on the page's own surface (`default`, `none`) has no inset, so its
+ * text lines up with the page under it. One that paints a surface of its own
+ * (`subtle`, `inverse`) or carries a cover is inset on every side. The tabs
+ * sit at the foot with nothing under them, so their rule is the header's edge.
+ */
+
+.block-profile-header {
+  --block-profile-header-surface: var(--color-surface-primary);
+  --block-profile-header-inset: 0px;
+  --block-profile-header-avatar: 64px;
+
+  container: block-content / inline-size;
+  display: block;
+  margin: 0;
+  background-color: var(--block-profile-header-surface);
+  /* Re-declared, not inherited: an inherited colour is the page's computed
+     value, which an inverse header must not keep. */
+  color: var(--color-content-primary);
+}
+
+.block-profile-header--avatar-lg {
+  --block-profile-header-avatar: 48px;
+}
+
+.block-profile-header--tone-subtle {
+  --block-profile-header-surface: var(--color-surface-secondary);
+}
+
+/* `inverse` needs no colour of its own: its `data-tone="inverse"` gives this
+   element the page's other mode, where the default surface resolves. */
+
+.block-profile-header--tone-none {
+  --block-profile-header-surface: transparent;
+}
+
+.block-profile-header--tone-subtle,
+.block-profile-header--tone-inverse,
+.block-profile-header--cover {
+  --block-profile-header-inset: var(--spacing-space-05);
+}
+
+/* ─── the cover ────────────────────────────────────────────────────────── */
+
+.block-profile-header__cover {
+  display: block;
+  block-size: calc(var(--spacing-space-16) * 2);
+  overflow: hidden;
+  background-color: var(--color-surface-secondary);
+}
+
+/* Whatever the caller puts in it fills it: an image is cropped, not squashed. */
+.block-profile-header__cover > * {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* ─── the column ───────────────────────────────────────────────────────── */
+
+.block-profile-header__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+  padding: var(--block-profile-header-inset);
+}
+
+.block-profile-header__main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-04);
+  min-inline-size: 0;
+}
+
+.block-profile-header__avatar {
+  flex: none;
+}
+
+/* Over a cover the avatar rides up by half its height, ringed in the header's
+   surface so it reads against the picture. The column gives up its top inset
+   to it, and the avatar's row is: the avatar at the start, the actions at the
+   end under the picture's edge, and the name on a row of its own below. */
+.block-profile-header--cover .block-profile-header__inner {
+  padding-block-start: 0;
+}
+
+.block-profile-header--cover .block-profile-header__avatar {
+  align-self: flex-start;
+  margin-block-start: calc(var(--block-profile-header-avatar) / -2);
+  box-shadow: 0 0 0 var(--spacing-space-01) var(--block-profile-header-surface);
+}
+
+.block-profile-header--cover.block-profile-header--tone-none .block-profile-header__avatar {
+  box-shadow: none;
+}
+
+.block-profile-header--cover.block-profile-header--align-start .block-profile-header__main {
+  flex-flow: row wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing-space-03) var(--spacing-space-04);
+}
+
+.block-profile-header--cover.block-profile-header--align-start .block-profile-header__identity {
+  flex-basis: 100%;
+  order: 1;
+}
+
+.block-profile-header--cover.block-profile-header--align-start .block-profile-header__actions {
+  justify-content: flex-end;
+  padding-block-start: var(--spacing-space-03);
+}
+
+.block-profile-header--cover.block-profile-header--align-center .block-profile-header__avatar {
+  align-self: center;
+}
+
+.block-profile-header__identity {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-space-01);
+  min-inline-size: 0;
+}
+
+.block-profile-header__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02) var(--spacing-space-03);
+}
+
+.block-profile-header__name,
+.block-profile-header__handle,
+.block-profile-header__description,
+.block-profile-header__bio {
+  margin: 0;
+}
+
+.block-profile-header__name {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.block-profile-header__handle,
+.block-profile-header__description,
+.block-profile-header__details,
+.block-profile-header__stat-label {
+  color: var(--color-content-secondary);
+}
+
+.block-profile-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02) var(--spacing-space-03);
+}
+
+.block-profile-header__bio {
+  max-inline-size: 40rem;
+}
+
+.block-profile-header__details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02) var(--spacing-space-05);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-profile-header__detail {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-02);
+  min-inline-size: 0;
+}
+
+.block-profile-header__detail-icon {
+  display: flex;
+  flex: none;
+}
+
+.block-profile-header__stat-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-03) var(--spacing-space-08);
+  margin: 0;
+  padding: 0;
+}
+
+/* The label is the term and comes first in the markup; the figure is drawn
+   over it. */
+.block-profile-header__stat {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--spacing-space-005);
+}
+
+.block-profile-header__stat-label,
+.block-profile-header__stat-value {
+  margin: 0;
+}
+
+.block-profile-header__stat-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A detail or a figure that links keeps the type of the ones beside it, not a
+   button's, and its height: without Button's block borders it is exactly as
+   tall as the text beside it, so labels under linked figures stay level. A
+   figure keeps its colour too. Two classes, to outweigh Button's own rules
+   whatever order the stylesheets load in. */
+.block-profile-header .block-profile-header__link {
+  border-block-width: 0;
+  font: inherit;
+}
+
+.block-profile-header .block-profile-header__stat-value > .block-profile-header__link {
+  color: inherit;
+}
+
+/* ─── the tabs ─────────────────────────────────────────────────────────── */
+
+/* The tabs stay on one line, and scroll sideways when they don't fit rather
+   than wrapping under their own rule. */
+.block-profile-header__tabs {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding-inline: var(--block-profile-header-inset);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.block-profile-header__tabs .tabs__list {
+  inline-size: max-content;
+  min-inline-size: 100%;
+}
+
+/* The tabs choose what the page under the header shows. A library Tabs put
+   here has no panels of its own to draw, so its empty panels take no room and
+   the list's rule is the header's lower edge. */
+.block-profile-header__tabs .tabs__panels {
+  display: none;
+}
+
+/* The tabs close the header, so the column over them needs no foot of its own
+   beyond the gap. */
+.block-profile-header__inner:not(:last-child) {
+  padding-block-end: var(--spacing-space-04);
+}
+
+/* ─── centred ──────────────────────────────────────────────────────────── */
+
+.block-profile-header--align-center .block-profile-header__inner,
+.block-profile-header--align-center .block-profile-header__main {
+  align-items: center;
+  text-align: center;
+}
+
+.block-profile-header--align-center .block-profile-header__identity {
+  flex: none;
+  align-items: center;
+}
+
+.block-profile-header--align-center .block-profile-header__title,
+.block-profile-header--align-center .block-profile-header__actions,
+.block-profile-header--align-center .block-profile-header__details,
+.block-profile-header--align-center .block-profile-header__stat-list {
+  justify-content: center;
+}
+
+.block-profile-header--align-center .block-profile-header__stat {
+  align-items: center;
+}
+
+@container block-content (min-width: 30rem) {
+  .block-profile-header--plain.block-profile-header--align-start .block-profile-header__main {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .block-profile-header--plain.block-profile-header--align-start .block-profile-header__actions {
+    flex: none;
+    justify-content: flex-end;
+    max-inline-size: 50%;
+  }
+}
+
+@container block-content (min-width: 45rem) {
+  /* On the column and the tabs, not the root: a container can't answer its
+     own query. The avatar inherits it from the column. */
+  .block-profile-header--tone-subtle > .block-profile-header__inner,
+  .block-profile-header--tone-subtle > .block-profile-header__tabs,
+  .block-profile-header--tone-inverse > .block-profile-header__inner,
+  .block-profile-header--tone-inverse > .block-profile-header__tabs,
+  .block-profile-header--cover > .block-profile-header__inner,
+  .block-profile-header--cover > .block-profile-header__tabs {
+    --block-profile-header-inset: var(--spacing-space-06);
+  }
+
+  .block-profile-header__cover {
+    block-size: calc(var(--spacing-space-16) * 3);
+  }
+}

@@ -1,1 +1,135 @@
-/* dashboard-panel: written in wave 5. */
+/*
+ * DashboardPanel: one card of a dashboard.
+ *
+ *   section.block-dashboard-panel.block-dashboard-panel--{state}.block-dashboard-panel--padding-{md|none}
+ *     div.card.block-dashboard-panel__card
+ *       div.block-dashboard-panel__header
+ *         div.block-dashboard-panel__heading
+ *           h*.block-dashboard-panel__title
+ *           p.block-dashboard-panel__description          (if any)
+ *         div.block-dashboard-panel__controls             (if a range or actions)
+ *           div.block-dashboard-panel__range              (if a range with options: a SegmentedControl or a Select)
+ *           div.block-dashboard-panel__actions            (if actions)
+ *       ul.block-dashboard-panel__stats                   (if stats)
+ *         li.block-dashboard-panel__stat > div.stat.stat--plain.stat--sm
+ *       div.block-dashboard-panel__body[aria-busy]        (always drawn; aria-busy only while loading)
+ *         (ready: the children; loading, empty, error: that slot, or the
+ *          default span.skeleton while loading)
+ *       div.block-dashboard-panel__footer                 (if a footer)
+ *
+ * Not a section band: the root is the size container (`block-content`), so
+ * the header steps against the panel's own width, wherever a grid puts it.
+ * Narrow, the heading sits over its controls; from 30rem they share a row.
+ */
+
+.block-dashboard-panel {
+  container: block-content / inline-size;
+  display: block;
+  min-inline-size: 0;
+}
+
+/* Two classes, so the panel's own rhythm holds over the Card's padding
+   modifier whatever order the stylesheets load in. The card fills the root,
+   so panels in a grid row end level. */
+.block-dashboard-panel .block-dashboard-panel__card {
+  gap: var(--spacing-space-05);
+  block-size: 100%;
+  padding-block: var(--spacing-space-05);
+}
+
+.block-dashboard-panel__header,
+.block-dashboard-panel__stats,
+.block-dashboard-panel__footer,
+.block-dashboard-panel--padding-md .block-dashboard-panel__body {
+  padding-inline: var(--spacing-space-05);
+}
+
+.block-dashboard-panel__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-03);
+}
+
+.block-dashboard-panel__heading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-space-005);
+  min-inline-size: 0;
+}
+
+.block-dashboard-panel__title,
+.block-dashboard-panel__description {
+  margin: 0;
+}
+
+.block-dashboard-panel__description {
+  color: var(--color-content-secondary);
+}
+
+.block-dashboard-panel__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02) var(--spacing-space-03);
+  min-inline-size: 0;
+}
+
+.block-dashboard-panel__range {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.block-dashboard-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02);
+}
+
+.block-dashboard-panel__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-04) var(--spacing-space-08);
+  margin: 0;
+  list-style: none;
+}
+
+.block-dashboard-panel__stat {
+  display: flex;
+  min-inline-size: 0;
+}
+
+/* The body takes the room a taller neighbour leaves, so the footer sits at
+   the card's foot. */
+.block-dashboard-panel__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.block-dashboard-panel__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02) var(--spacing-space-04);
+  padding-block-start: var(--spacing-space-04);
+  border-block-start: 1px solid var(--color-border-secondary);
+  color: var(--color-content-secondary);
+}
+
+@container block-content (min-width: 30rem) {
+  .block-dashboard-panel__header {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-space-03) var(--spacing-space-05);
+  }
+
+  .block-dashboard-panel__controls {
+    flex: none;
+    justify-content: flex-end;
+    max-inline-size: 100%;
+  }
+}
