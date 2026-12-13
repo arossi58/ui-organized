@@ -11,19 +11,9 @@
   font-family: var(--type-font-body);
   font-size: var(--type-size-body-medium);
   line-height: var(--type-leading-body-medium);
-}
-
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
+  /* The blocks' widest column, set to this page's own (.main: 1280px less its
+     padding), so a block's content lines up with the crumbs and the header. */
+  --block-width-lg: 76rem;
 }
 
 /* ── Header ────────────────────────────────────────────────────────────── */
@@ -57,9 +47,7 @@
   color: var(--color-content-primary);
   cursor: pointer;
 }
-
 .wordmark:focus-visible,
-.nameButton:focus-visible,
 .crumb:focus-visible,
 .storeNavLink:focus-visible {
   outline: 2px solid var(--color-interactive-focus);
@@ -191,116 +179,27 @@
   line-height: var(--type-leading-body-large);
 }
 
-/* ── Layout ────────────────────────────────────────────────────────────── */
+/* ── Views ─────────────────────────────────────────────────────────────── */
 
-.layout {
-  display: grid;
-  grid-template-columns: 232px minmax(0, 1fr);
-  gap: var(--spacing-space-08);
-  align-items: start;
-}
-
-/* ── Filter rail ───────────────────────────────────────────────────────── */
-
-.rail {
+/* The shop, a product, the checkout or the confirmation. It takes focus when
+   the view changes, which is not something to draw a ring for. */
+.view {
   display: flex;
+  flex: 1 0 auto;
   flex-direction: column;
-  gap: var(--spacing-space-06);
+  outline: none;
 }
 
-.railHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: var(--control-height-sm);
-  padding-bottom: var(--spacing-space-03);
-  border-bottom: 1px solid var(--color-border-secondary);
+/* A link a block draws, rendered as a button so nothing navigates. The block
+   styles it as its own link; this only keeps it from looking like a form
+   button where the browser's defaults would show through. */
+.blockLink {
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
 }
 
-.railTitle {
-  margin: 0;
-  font-family: var(--type-font-heading);
-  font-size: var(--type-size-body-large);
-  line-height: var(--type-leading-body-large);
-  font-weight: var(--type-weight-heading-strong);
-}
-
-.filterGroup {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.legend {
-  margin-bottom: var(--spacing-space-03);
-  padding: 0;
-  font-size: var(--type-size-body-small);
-  line-height: var(--type-leading-body-small);
-  font-weight: var(--type-weight-body-strong);
-  color: var(--color-content-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.checkList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-space-02);
-}
-
-.checkRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-space-02);
-}
-
-.checkCount {
-  color: var(--color-content-tertiary);
-  font-size: var(--type-size-body-small);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ── Results ───────────────────────────────────────────────────────────── */
-
-.results {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-space-05);
-  min-width: 0;
-}
-
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--spacing-space-03) var(--spacing-space-06);
-}
-
-.resultCount {
-  margin: 0;
-  padding-bottom: var(--spacing-space-02);
-  color: var(--color-content-secondary);
-}
-
-.sort {
-  width: 220px;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-space-02);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--spacing-space-05);
-}
+/* ── Shop ──────────────────────────────────────────────────────────────── */
 
 .empty {
   padding-block: var(--spacing-space-12);
@@ -324,53 +223,13 @@
   font-size: var(--type-size-body-small);
 }
 
-/* ── Product card ──────────────────────────────────────────────────────── */
-
-/* The card rounds its corners with --border-radius-06 (Card.css). Anything
-   pinned into a corner, or padded up against one, insets by at least 0.3 of
-   that radius: a box whose corner sits 0.293r in from both edges touches the
-   curve, so it stays inside it at radius 0 and at the builder's maximum alike. */
-.card {
-  --card-radius: var(--border-radius-06);
-  --corner-clear: calc(var(--card-radius) * 0.3);
-  height: 100%;
-  transition: box-shadow 160ms ease, border-color 160ms ease;
+/* The grid sits in the filters' content column, which is already inside the
+   page's padding, so it gives up the gutter a section brings. */
+.grid {
+  --block-gutter: 0px;
 }
 
-.card:hover {
-  border-color: var(--color-content-tertiary);
-}
-
-.media {
-  position: relative;
-}
-
-.badge {
-  position: absolute;
-  top: max(var(--spacing-space-03), var(--corner-clear));
-  left: max(var(--spacing-space-03), var(--corner-clear));
-}
-
-.save {
-  position: absolute;
-  top: max(var(--spacing-space-02), var(--corner-clear));
-  right: max(var(--spacing-space-02), var(--corner-clear));
-}
-
-/* Over a photo, a see-through secondary button disappears into the darker
-   shots, so the controls pinned to the image get an opaque surface. The class
-   is doubled to outrank the button's own fill in every state. */
-.save.save,
-.quickButton.quickButton {
-  background-color: var(--color-surface-primary);
-  box-shadow: 0 1px 4px color-mix(in oklab, var(--color-content-dark) 22%, transparent);
-}
-
-.save.save:hover,
-.quickButton.quickButton:hover {
-  background-color: color-mix(in oklab, var(--color-surface-primary) 88%, var(--color-content-primary));
-}
-
+/* The save toggle, in a card's actions and beside a product's add button. */
 .save[data-saved] {
   color: var(--color-status-error);
 }
@@ -379,260 +238,19 @@
   fill: currentColor;
 }
 
-/* Shown on hover or focus. The product name opens the same view, so nothing
-   is reachable only from here. */
-.quickButton {
-  position: absolute;
-  left: 50%;
-  bottom: var(--spacing-space-03);
-  translate: -50% var(--spacing-space-02);
-  opacity: 0;
-  transition: opacity 160ms ease, translate 160ms ease;
-}
+/* ── Product ───────────────────────────────────────────────────────────── */
 
-.card:hover .quickButton,
-.quickButton:focus-visible {
-  opacity: 1;
-  translate: -50% 0;
-}
-
-.cardBody {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: var(--spacing-space-01);
-  padding: var(--spacing-space-04) var(--spacing-space-04) 0;
-}
-
-.cardCategory {
-  margin: 0;
-  color: var(--color-content-tertiary);
-  font-size: var(--type-size-caption);
-  line-height: var(--type-leading-caption);
-  font-weight: var(--type-weight-body-emphasis);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.cardName {
-  margin: 0;
-  font-family: var(--type-font-heading);
-  font-size: var(--type-size-body-large);
-  line-height: var(--type-leading-body-large);
-  font-weight: var(--type-weight-heading-strong);
-}
-
-.nameButton {
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-interactive);
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-
-.nameButton:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.cardFooter {
-  display: flex;
-  padding: max(var(--spacing-space-04), var(--corner-clear));
-}
-
-.cardFooter > * {
-  flex: 1 1 auto;
-}
-
-/* ── Rating, price, stock ──────────────────────────────────────────────── */
-
-.ratingRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-space-01) var(--spacing-space-02);
-  font-size: var(--type-size-body-small);
-  line-height: var(--type-leading-body-small);
-}
-
-/* The label is the readout for assistive tech; the stars and the number say it to the eye. */
-.rating :global(.field__label) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.ratingValue {
-  font-weight: var(--type-weight-body-strong);
-}
-
-.reviews {
-  color: var(--color-content-tertiary);
-}
-
-.price {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--spacing-space-02);
-  margin: var(--spacing-space-01) 0 0;
-}
-
-.priceNow {
-  font-size: var(--type-size-body-large);
-  line-height: var(--type-leading-body-large);
-  font-weight: var(--type-weight-body-strong);
-}
-
-.priceLarge .priceNow {
-  font-family: var(--type-font-heading);
-  font-size: var(--type-size-heading-medium);
-  line-height: var(--type-leading-heading-medium);
-  font-weight: var(--type-weight-heading-strong);
-}
-
-.compareAt {
-  color: var(--color-content-tertiary);
-}
-
-.saving {
-  color: var(--color-status-error-content);
-  font-size: var(--type-size-body-small);
-  font-weight: var(--type-weight-body-emphasis);
-}
-
-.stock {
-  margin: 0;
-  font-size: var(--type-size-body-small);
-  line-height: var(--type-leading-body-small);
-  font-weight: var(--type-weight-body-emphasis);
-}
-
-.stockLow {
-  color: var(--color-status-caution-content);
-}
-
-.stockOut {
-  color: var(--color-status-error-content);
-}
-
-/* ── Product photos ────────────────────────────────────────────────────── */
-/* A fixed 4:3 frame whatever the photo's own shape, so cards line up and keep
-   their size while an image loads. */
-.art {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  background: var(--color-surface-secondary);
-}
-
-.photo {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.slideArt {
-  border-radius: var(--border-radius-05);
-}
-
-.thumb {
-  width: 56px;
+/* The crumbs sit over the ProductHeader, which brings its own padding. */
+.productIntro {
   flex: none;
-  aspect-ratio: 1;
-  border-radius: var(--border-radius-04);
-}
-
-/* ── Quick view ────────────────────────────────────────────────────────── */
-
-/* The popup sizes itself to the window; inside the preview it has to fit the
-   frame, which its positioner fills. Two classes, to outrank the popup's own. */
-.quickView:global(.dialog__popup) {
-  max-width: min(760px, calc(100% - var(--spacing-space-08)));
-  max-height: calc(100% - var(--spacing-space-08));
-}
-
-.quickLayout {
-  container-type: inline-size;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--spacing-space-06);
-  align-items: start;
-}
-
-@container (max-width: 600px) {
-  /* Stacked, the gallery would sit under the close button; it starts below it. */
-  .quickLayout {
-    grid-template-columns: minmax(0, 1fr);
-    padding-top: var(--spacing-space-06);
-  }
-}
-
-.gallery {
-  min-width: 0;
-}
-
-.quickInfo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-space-04);
-  min-width: 0;
-}
-
-.quickHead {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-space-02);
-  padding-inline-end: var(--spacing-space-08);
-}
-
-.quickMeta {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-space-02);
-}
-
-.quickTitle {
-  margin: 0;
-  font-family: var(--type-font-heading);
-  font-size: var(--type-size-heading-large);
-  line-height: var(--type-leading-heading-large);
-  font-weight: var(--type-weight-heading-strong);
-}
-
-.quickBlurb {
-  margin: 0;
-  color: var(--color-content-secondary);
-}
-
-.quickBuy {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--spacing-space-03);
-}
-
-.quickQty {
-  width: 132px;
-}
-
-.quickAdd {
-  flex: 1 1 180px;
+  padding-bottom: 0;
 }
 
 .deliveryNote {
   display: flex;
   align-items: center;
   gap: var(--spacing-space-02);
-  margin: 0;
+  margin: 0 0 var(--spacing-space-04);
   color: var(--color-content-secondary);
   font-size: var(--type-size-body-small);
 }
@@ -642,95 +260,103 @@
   color: var(--color-content-secondary);
 }
 
-/* ── Cart ──────────────────────────────────────────────────────────────── */
-
-.cartDrawer {
-  width: 100%;
-  max-width: 600px;
-  margin-inline: auto;
+/* Takes focus when the rating's link is followed. */
+.reviewsSection {
+  outline: none;
 }
 
-.cartHead {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-space-01);
-  padding-inline-end: var(--spacing-space-08);
-}
-
-.cartLines {
-  margin-inline: calc(-1 * var(--spacing-space-03));
-}
-
-.lineActions {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-space-03);
-}
-
-.lineQty {
-  width: 112px;
-}
-
-.lineQty :global(.field__label) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.lineTotal {
-  min-width: 4.5ch;
-  text-align: end;
-  font-weight: var(--type-weight-body-strong);
-  font-variant-numeric: tabular-nums;
-}
-
-.totals {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-space-02);
-  margin: 0;
-}
-
-.totals > div {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--spacing-space-04);
-}
-
-.totals dt {
-  color: var(--color-content-secondary);
-}
-
-.totals dd {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.totalSaving dd {
-  color: var(--color-status-success-content);
-  font-weight: var(--type-weight-body-emphasis);
-}
-
-.grandTotal {
-  padding-top: var(--spacing-space-02);
-  font-size: var(--type-size-body-large);
-  line-height: var(--type-leading-body-large);
-}
-
-.grandTotal dt,
-.grandTotal dd {
-  color: var(--color-content-primary);
-  font-weight: var(--type-weight-body-strong);
-}
-
-.taxNote {
+.reviewNote {
   margin: 0;
   color: var(--color-content-tertiary);
   font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+}
+
+/* ── Cart ──────────────────────────────────────────────────────────────── */
+
+.cartNote {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-02);
+  margin: 0;
+  color: var(--color-content-secondary);
+  font-size: var(--type-size-body-small);
+}
+
+/* The Cart's Sheet caps its width at the viewport's. The preview is a frame
+   narrower than the viewport, so here it is capped at the frame's. Tripled to
+   outrank the Sheet's own size rule. */
+.cartSheet.cartSheet.cartSheet {
+  max-width: 100%;
+}
+
+/* ── Back in stock ─────────────────────────────────────────────────────── */
+
+.notify {
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+}
+
+.notifyForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-05);
+}
+
+/* ── Checkout ──────────────────────────────────────────────────────────── */
+
+.backToShop {
+  margin-inline-start: auto;
+}
+
+/* Where the payment provider's element would mount. Dashed, so it reads as a
+   place held for something and never as a field to type in. */
+.payment {
+  display: flex;
+  gap: var(--spacing-space-04);
+  align-items: flex-start;
+  padding: max(var(--spacing-space-05), calc(var(--border-radius-06) * 0.3));
+  border: 1px dashed var(--color-border-primary);
+  border-radius: var(--border-radius-06);
+  background: var(--color-surface-primary);
+}
+
+.paymentIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--color-content-secondary);
+}
+
+.paymentTitle {
+  margin: 0;
+  font-weight: var(--type-weight-body-strong);
+}
+
+.paymentText {
+  margin: var(--spacing-space-01) 0 0;
+  color: var(--color-content-secondary);
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+}
+
+.terms {
+  margin: 0;
+  color: var(--color-content-tertiary);
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+}
+
+.placed {
+  flex: 1 0 auto;
+}
+
+.placedSummary {
+  width: 100%;
+  max-width: 28rem;
+  margin-inline: auto;
+  text-align: start;
 }
 
 /* ── Promises and footer ───────────────────────────────────────────────── */
@@ -766,20 +392,6 @@
   font-size: var(--type-size-body-medium);
   line-height: var(--type-leading-body-medium);
   font-weight: var(--type-weight-body-strong);
-}
-
-/* The Reviews block's own slots: its two buttons, and the line under the list. */
-.reviewActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-space-03);
-}
-
-.reviewNote {
-  margin: 0;
-  color: var(--color-content-tertiary);
-  font-size: var(--type-size-body-small);
-  line-height: var(--type-leading-body-small);
 }
 
 .footer {
@@ -845,13 +457,6 @@
   min-height: 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .quickButton,
-  .card {
-    transition: none;
-  }
-}
-
 .quickReplies {
   display: flex;
   flex-wrap: wrap;
@@ -878,48 +483,7 @@
 }
 
 @container page (max-width: 1020px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .promises {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@container page (max-width: 840px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--spacing-space-06);
-  }
-
-  /* The rail becomes a band of filters above the grid. */
-  .rail {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    gap: var(--spacing-space-05) var(--spacing-space-06);
-    padding: max(var(--spacing-space-05), calc(var(--border-radius-06) * 0.3));
-    border-radius: var(--border-radius-06);
-    background: var(--color-surface-primary);
-    border: 1px solid var(--color-border-secondary);
-  }
-
-  .railHead {
-    grid-column: 1 / -1;
-  }
-
-  .filterGroup:first-of-type {
-    grid-row: span 2;
-  }
-
-  /* With the rail out of the way the grid has the full width again. */
-  .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@container page (max-width: 760px) {
-  .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -949,13 +513,5 @@
   .title {
     font-size: var(--type-size-heading-large);
     line-height: var(--type-leading-heading-large);
-  }
-
-  .cardBody {
-    padding: var(--spacing-space-03) var(--spacing-space-03) 0;
-  }
-
-  .cardFooter {
-    padding: max(var(--spacing-space-03), var(--corner-clear));
   }
 }
