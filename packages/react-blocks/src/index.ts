@@ -270,3 +270,10 @@ export {
   type ServiceStatusState,
   type ServiceStatusTick,
 } from "./components/ServiceStatus/index.js";
+export * from "./components/ActivityFeed/index.js";
+export * from "./components/CommentThread/index.js";
+export * from "./components/ChatPanel/index.js";
+export * from "./components/KanbanBoard/index.js";
+export * from "./components/TodoList/index.js";
+export * from "./components/EventCalendar/index.js";
+export * from "./components/OnboardingChecklist/index.js";

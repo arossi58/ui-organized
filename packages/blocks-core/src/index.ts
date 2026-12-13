@@ -54,6 +54,13 @@ import "./styles/profile-header.css";
 import "./styles/resource-page.css";
 import "./styles/dashboard-panel.css";
 import "./styles/service-status.css";
+import "./styles/activity-feed.css";
+import "./styles/comment-thread.css";
+import "./styles/chat-panel.css";
+import "./styles/kanban-board.css";
+import "./styles/todo-list.css";
+import "./styles/event-calendar.css";
+import "./styles/onboarding-checklist.css";
 import "./styles/heading.css";
 
 export {
@@ -215,3 +222,13 @@ export * from "./profile-header.js";
 export * from "./resource-page.js";
 export * from "./dashboard-panel.js";
 export * from "./service-status.js";
+
+// Wave 6: each block's shared types, then its recipe and pure logic.
+export type * from "./collab.js";
+export * from "./activity-feed.js";
+export * from "./comment-thread.js";
+export * from "./chat-panel.js";
+export * from "./kanban-board.js";
+export * from "./todo-list.js";
+export * from "./event-calendar.js";
+export * from "./onboarding-checklist.js";
