@@ -79,6 +79,64 @@ import type {
   BlockWizardLayout,
   BlockWizardStepData,
 } from "@ui-organized/blocks-core";
+import type {
+  BlockBlogPostData,
+  BlockBlogPostsColumns,
+  BlockBlogPostsVariant,
+  BlockBylineData,
+  BlockCareersFilter,
+  BlockCareersJobData,
+  BlockCategoryData,
+  BlockChangelogChangeData,
+  BlockChangelogChangeType,
+  BlockChangelogReleaseData,
+  BlockChangelogVariant,
+  BlockCollectionHeaderAlign,
+  BlockDetailCountdownData,
+  BlockDetailHeaderLayout,
+  BlockDetailHeaderMediaPosition,
+  BlockEventData,
+  BlockEventsColumns,
+  BlockEventsVariant,
+  BlockLinkPageItemData,
+  BlockLinkPageSocialData,
+  BlockMetaItemData,
+  BlockPageLoaderVariant,
+  BlockPortfolioColumns,
+  BlockPortfolioItemData,
+  BlockPortfolioVariant,
+} from "@ui-organized/blocks-core";
+
+export type {
+  BlockBlogPostData,
+  BlockBlogPostsColumns,
+  BlockBlogPostsVariant,
+  BlockBreadcrumbData,
+  BlockBylineData,
+  BlockCareersFilter,
+  BlockCareersJobData,
+  BlockCategoryData,
+  BlockChangelogChangeData,
+  BlockChangelogChangeType,
+  BlockChangelogReleaseData,
+  BlockChangelogVariant,
+  BlockCollectionHeaderAlign,
+  BlockCountdownData,
+  BlockDetailCountdownData,
+  BlockDetailHeaderLayout,
+  BlockDetailHeaderMediaPosition,
+  BlockEventData,
+  BlockEventsColumns,
+  BlockEventsVariant,
+  BlockImageData,
+  BlockLinkPageItemData,
+  BlockLinkPageSocialData,
+  BlockMetaItemData,
+  BlockPageLoaderVariant,
+  BlockPortfolioColumns,
+  BlockPortfolioItemData,
+  BlockPortfolioVariant,
+} from "@ui-organized/blocks-core";
 
 export type {
   BlockConsentCategoryData,
@@ -1667,5 +1725,520 @@ export interface ReviewsProps extends BlockSectionProps, BlockHeadingProps {
   /** Whether the heading centres or starts at the edge. Defaults to `center`. */
   align?: BlockAlign;
   /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── CollectionHeader ────────────────────────────────────────────────────────
+
+/** The search box. */
+export interface CollectionHeaderSearch {
+  /** The box's placeholder, such as "Search posts". */
+  placeholder?: string;
+  /** The box's accessible name. It isn't shown. Defaults to "Search". */
+  label?: string;
+}
+
+/**
+ * Slots: `actions` (buttons or links beside the heading) and `featured` (one
+ * highlighted entry, under the heading and above the controls: a BlogPosts
+ * with one post, or a card of the page's own).
+ *
+ * Emits `update:category` and `categoryChange` with a category's id, or
+ * `null` for all, whenever the filter changes, and `update:query` and
+ * `queryChange` with the search text whenever it changes, so
+ * `v-model:category` and `v-model:query` control them.
+ */
+export interface CollectionHeaderProps extends BlockSectionProps, BlockHeadingProps {
+  /** Whether the heading and the controls start at the edge or centre. Defaults to `start`. */
+  align?: BlockCollectionHeaderAlign;
+  /** The title's heading level. Defaults to 1: this block is usually the page's heading. */
+  headingLevel?: BlockHeadingLevel;
+  /**
+   * The categories the page's list can be narrowed to, in the order to show
+   * them: a tab for every category, after one that shows them all. Without
+   * them there is no filter.
+   */
+  categories?: BlockCategoryData[];
+  /** The first tab's text, which shows every entry, such as "All". Required with `categories`. */
+  allLabel?: string;
+  /** The chosen category's id, or `null` for all of them, controlled. Use `v-model:category`. */
+  category?: string | null;
+  /** The category chosen at first. Defaults to `null`, all of them. */
+  defaultCategory?: string | null;
+  /** Shows a search box beside the filter. The page narrows its own list by the text. */
+  search?: CollectionHeaderSearch;
+  /** The search text, controlled. Use `v-model:query`. */
+  query?: string;
+  /** The search text at first. Defaults to empty. */
+  defaultQuery?: string;
+  /** The filter's accessible name. Defaults to "Category". */
+  filterLabel?: string;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── DetailHeader ────────────────────────────────────────────────────────────
+
+/** One step of the trail above the title. The last is the current page. */
+export type DetailHeaderBreadcrumb = BlockLink;
+
+/** Who wrote or is hosting the entry, and when. */
+export type DetailHeaderByline = BlockBylineData;
+
+/** When the countdown ends, and the units it shows. */
+export type DetailHeaderCountdown = BlockDetailCountdownData;
+
+/** A label and a value in the row of facts. */
+export interface DetailHeaderMetaItem extends BlockMetaItemData {
+  /** Makes the value a link through the block's `linkAs`, such as `"/clients/ottermill"`. */
+  to?: string | object;
+  /** Runs when the value's link is followed. */
+  onClick?: (event: MouseEvent) => void;
+}
+
+/**
+ * Slots: `actions` (buttons under the text, such as Register and Share) and
+ * `media` (the cover image or video: an `<img>` with its `width` and
+ * `height`, or a `<video>`; in `cover` it is cropped to fill the panel).
+ *
+ * Emits `countdownComplete` when the countdown reaches zero, or on load when
+ * it already has.
+ */
+export interface DetailHeaderProps extends BlockSectionProps, Omit<BlockHeadingProps, "title"> {
+  /**
+   * `stacked` puts the media under the text. `split` puts it beside the text
+   * once the section is 45rem wide. `cover` lays the text over the media, on a
+   * scrim, in light text whatever the page's mode and the section's `tone`.
+   * Defaults to `stacked`.
+   */
+  layout?: BlockDetailHeaderLayout;
+  /** Whether the text starts at the edge or centres. Defaults to `start`. */
+  align?: BlockAlign;
+  /**
+   * The trail back to the entry's collection, from the root to this page. The
+   * last is the current page and is never a link. The others link through
+   * `linkAs` when they have a `to`, and as a plain `<a href>` otherwise.
+   */
+  breadcrumbs?: DetailHeaderBreadcrumb[];
+  /** The trail's accessible name. Defaults to "Breadcrumb". */
+  breadcrumbLabel?: string;
+  /** Short labels above the title, such as the entry's category. Drawn as Tags. */
+  tags?: string[];
+  /** The entry's title. */
+  title: string;
+  /** The title's heading level. Defaults to 1: this block is usually the page's heading. */
+  headingLevel?: BlockHeadingLevel;
+  /** The author as an AvatarLabel, then the date and a short fact such as the reading time. */
+  byline?: DetailHeaderByline;
+  /**
+   * A row of facts, each a label over its value: an event's date, place and
+   * price, or a case study's client, year and role.
+   */
+  meta?: DetailHeaderMetaItem[];
+  /**
+   * A countdown to a moment, such as an event's start, through Timer. It
+   * starts once the page has loaded, so the server never renders a time the
+   * reader's clock then changes; until then its space is held empty. Show days
+   * when the end may be more than a day away: without them the hours wrap at 24.
+   */
+  countdown?: DetailHeaderCountdown;
+  /** `split` only: the side the media sits on. Defaults to `end`. */
+  mediaPosition?: BlockDetailHeaderMediaPosition;
+  /** A router link for breadcrumbs and facts that have a `to`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── BlogPosts ───────────────────────────────────────────────────────────────
+
+/** One post. Its title is the link to it. */
+export interface BlogPost extends BlockBlogPostData {
+  /**
+   * Where the block's `linkAs` goes. With it and a `linkAs`, or with an
+   * `href`, the title is a link that covers the whole card; without either,
+   * the card is not a link.
+   */
+  to?: string | object;
+  /** Runs when the post's link is followed. */
+  onClick?: (event: MouseEvent) => void;
+}
+
+/**
+ * Slots: `actions` (buttons or links beside the heading), `no-posts` (shown
+ * in place of the list when `posts` is empty, such as a line and a link) and
+ * `footer` (under the list, such as a Pagination or a "Load more" button).
+ */
+export interface BlogPostsProps extends BlockSectionProps, BlockHeadingProps {
+  /** The posts, in the order to show them. The block doesn't sort, page or filter them. */
+  posts: BlogPost[];
+  /**
+   * `grid` sets the posts in equal cards. `list` gives each a row, with the
+   * image at the start from 45rem and above the text below it. `featured`
+   * draws the first post large, its image beside its text from 45rem, and the
+   * rest as a grid. Defaults to `grid`.
+   */
+  variant?: BlockBlogPostsVariant;
+  /**
+   * The columns of a `grid`, and of a `featured` block's rest, at the widest:
+   * one at first, then as Grid steps them. Defaults to 3.
+   */
+  columns?: BlockBlogPostsColumns;
+  /** Whether the heading centres or starts at the edge. Defaults to `start`. */
+  align?: BlockAlign;
+  /** A router link for posts that have a `to`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── Portfolio ───────────────────────────────────────────────────────────────
+
+/** One project. Its title is the link to it. */
+export interface PortfolioItem extends BlockPortfolioItemData {
+  /**
+   * Where the block's `linkAs` goes. With it and a `linkAs`, or with an
+   * `href`, the title is a link that covers the whole card; without either,
+   * the card is not a link.
+   */
+  to?: string | object;
+  /** Runs when the project's link is followed. */
+  onClick?: (event: MouseEvent) => void;
+}
+
+/** The category filter: an "all" tab, then a tab per category. */
+export interface PortfolioFilter {
+  /** The categories, in the order to show them. */
+  categories: BlockCategoryData[];
+  /** The first tab's text, which shows every project, such as "All work". */
+  allLabel: string;
+}
+
+/**
+ * Slots: `actions` (buttons or links beside the heading) and `no-results`
+ * (shown in place of the list when there is nothing to show, such as a line
+ * and a way back to all of them: give it whenever there is a `filter`).
+ *
+ * Emits `update:category` and `categoryChange` with a category's id, or
+ * `null` for all, whenever the filter changes, so `v-model:category` controls
+ * it.
+ */
+export interface PortfolioProps extends BlockSectionProps, BlockHeadingProps {
+  /** The projects, in the order to show them. */
+  items: PortfolioItem[];
+  /**
+   * `grid` sets the projects in equal cells, each image cropped to
+   * `aspectRatio`. `masonry` flows them down columns, each image at its own
+   * shape. Defaults to `grid`.
+   */
+  variant?: BlockPortfolioVariant;
+  /**
+   * The columns at the widest: one at first, two from 30rem, and three from
+   * 60rem. Defaults to 3.
+   */
+  columns?: BlockPortfolioColumns;
+  /** `grid` only: the shape each image is cropped to. Defaults to `landscape`, 4:3. */
+  aspectRatio?: BlockGalleryAspectRatio;
+  /** Whether the heading and the filter centre or start at the edge. Defaults to `start`. */
+  align?: BlockAlign;
+  /** Shows a category filter over the list, "all" first. */
+  filter?: PortfolioFilter;
+  /** The chosen category's id, or `null` for all of them, controlled. Use `v-model:category`. */
+  category?: string | null;
+  /** The category chosen at first. Defaults to `null`, all of them. */
+  defaultCategory?: string | null;
+  /** The filter's accessible name. Defaults to "Category". */
+  filterLabel?: string;
+  /**
+   * What a screen reader hears after the filter changes, with `{count}` in
+   * place of the number left. The default is "Results: {count}".
+   */
+  resultsLabel?: string;
+  /** A router link for projects that have a `to`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── Careers ─────────────────────────────────────────────────────────────────
+
+/** One opening. */
+export interface CareersJob extends BlockCareersJobData {
+  /**
+   * Where the block's `linkAs` goes. With it and a `linkAs`, or with an
+   * `href`, the whole row is one link, named by the title.
+   */
+  to?: string | object;
+  /** Runs when the job's link is followed. */
+  onClick?: (event: MouseEvent) => void;
+}
+
+/**
+ * Slots: `actions` (buttons or links beside the heading), `no-jobs` (shown in
+ * place of the openings when there are none: no job is open, or the chosen
+ * department has none; a line, or an EmptyState; always give it) and `footer`
+ * (under the openings, such as a line for readers who don't see their role).
+ *
+ * Emits `update:department` and `departmentChange` with a department's id, or
+ * `null` for all, whenever the filter changes, so `v-model:department`
+ * controls it.
+ */
+export interface CareersProps extends BlockSectionProps, BlockHeadingProps {
+  /** The openings, in the order to show them within each department. */
+  jobs: CareersJob[];
+  /**
+   * The departments, which name the groups, order them and fill the filter. A
+   * department with no opening draws no group, though the filter still lists
+   * it. A job whose `department` isn't here goes in a last group, headed by
+   * `otherLabel`.
+   */
+  departments: BlockCategoryData[];
+  /**
+   * The heading of the last group, which holds the jobs whose department isn't
+   * in `departments`, such as "Other". Needed only when there can be such
+   * jobs: without it that group has no heading and no count.
+   */
+  otherLabel?: string;
+  /** Whether the heading, the filter and the footer centre or start at the edge. Defaults to `start`. */
+  align?: BlockAlign;
+  /**
+   * How readers narrow the openings to one department: a row of `tabs`, or a
+   * `select`, which holds any number of departments in one line; `none` draws
+   * no filter, and `department` then narrows nothing. Defaults to `tabs`. The
+   * filter is drawn only while there is something to narrow: a department
+   * listed and a job open.
+   */
+  filter?: BlockCareersFilter;
+  /** The filter's first option, which shows every department, such as "All". Required unless `filter` is `none`. */
+  allLabel?: string;
+  /** The chosen department's id, or `null` for all of them, controlled. Use `v-model:department`. */
+  department?: string | null;
+  /** The department chosen at first. Defaults to `null`, all of them. */
+  defaultDepartment?: string | null;
+  /** The filter's accessible name. Defaults to "Department". */
+  filterLabel?: string;
+  /**
+   * What a screen reader hears after the filter changes, with `{count}` in
+   * place of the number of openings left. The default is "Results: {count}".
+   */
+  resultsLabel?: string;
+  /**
+   * What a screen reader hears for the number beside a department's name,
+   * with `{count}` in its place. The default is "Openings: {count}".
+   */
+  openingsLabel?: string;
+  /** A router link for jobs that have a `to`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── Events ──────────────────────────────────────────────────────────────────
+
+/** One event. */
+export interface EventItem extends Omit<BlockEventData, "action"> {
+  /**
+   * Where the block's `linkAs` goes. With it and a `linkAs`, or with an
+   * `href`, the whole row or card is one link, named by the title.
+   */
+  to?: string | object;
+  /** Runs when the event's link is followed. */
+  onClick?: (event: MouseEvent) => void;
+  /**
+   * The button beside or under the event, such as "Register". It stays its
+   * own button inside a linked event.
+   */
+  action?: BlockLink;
+}
+
+/**
+ * Slots: `actions` (buttons or links beside the heading), `no-events` (shown
+ * in place of the list when `events` is empty, such as a line or an
+ * EmptyState) and `footer` (under the list, such as a link to past events).
+ */
+export interface EventsProps extends BlockSectionProps, BlockHeadingProps {
+  /** The events, in the order to show them. The block doesn't sort them. */
+  events: EventItem[];
+  /**
+   * `list` gives each event a row beside its date block, with its action at
+   * the row's end. `cards` puts each in a Card, with its picture on top and
+   * the date block over the picture's corner. Defaults to `list`.
+   */
+  variant?: BlockEventsVariant;
+  /**
+   * `cards` only: the columns at the widest, one across at first and stepped
+   * as Grid steps them. Defaults to 3.
+   */
+  columns?: BlockEventsColumns;
+  /** Whether the heading and the footer centre or start at the edge. Defaults to `start`. */
+  align?: BlockAlign;
+  /** A router link for events and actions that have a `to`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── Changelog ───────────────────────────────────────────────────────────────
+
+/** One line in a release. */
+export interface ChangelogChange extends BlockChangelogChangeData {
+  /** Where the block's `linkAs` goes, for the link at the end of the line. */
+  to?: string | object;
+}
+
+/** One release. */
+export interface ChangelogRelease extends Omit<BlockChangelogReleaseData, "changes"> {
+  /**
+   * Longer prose under the summary, drawn by the block's `#release-content`
+   * slot, which is given the release: a Prose block of migration notes, say.
+   * Only a release with `content` gets the slot, so put whatever the slot
+   * reads here. The block styles nothing inside it.
+   */
+  content?: unknown;
+  changes?: ChangelogChange[];
+}
+
+/**
+ * Slots: `actions` (buttons or links beside the heading), `footer` (under the
+ * list, such as a link to older releases) and `release-content`, scoped with
+ * `{ release, index }`, for each release that has `content`.
+ */
+export interface ChangelogProps extends BlockSectionProps, BlockHeadingProps {
+  /**
+   * The releases, newest first: the block draws them in the order given, and
+   * sorts nothing.
+   */
+  releases: ChangelogRelease[];
+  /**
+   * `rail` sets each release's version, badge and date in a narrow column at
+   * the start once the section is 45rem wide, where they stay in view while
+   * the release scrolls, beside a line with a dot per release; narrower, it is
+   * `list`. `list` sets one release under another, the version and date as a
+   * heading line. Defaults to `rail`.
+   */
+  variant?: BlockChangelogVariant;
+  /**
+   * The Tag text of each kind of change. Defaults to "Added", "Changed",
+   * "Fixed", "Removed" and "Security"; name only the ones to replace.
+   */
+  changeLabels?: Partial<Record<BlockChangelogChangeType, string>>;
+  /**
+   * Gather a release's changes by kind, under one Tag per kind, in the order
+   * added, changed, fixed, removed, security, then those with no kind. False
+   * keeps the order given, with a Tag on each line. Defaults to true.
+   */
+  groupChanges?: boolean;
+  /**
+   * The name of the link at the end of a change that has an `href`, which is
+   * drawn as an icon. The change's text follows it, so each link's name is its
+   * own. Defaults to "View change".
+   */
+  changeLinkLabel?: string;
+  /** Whether the heading, and the column under it, centres or starts at the edge. Defaults to `start`. */
+  align?: BlockAlign;
+  /** A router link for changes that have a `to`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── LinkPage ────────────────────────────────────────────────────────────────
+
+/** One of the stacked links. */
+export interface LinkPageItem extends Omit<BlockLinkPageItemData, "icon">, BlockLink {
+  /** An icon before the label: a registered name, or an icon component. */
+  icon?: IconName | IconComponent;
+}
+
+/** One of the links under the stack. */
+export interface LinkPageSocial extends Omit<BlockLinkPageSocialData, "icon">, BlockLink {
+  /** An icon, drawn in place of the label, which then names the link. */
+  icon?: IconName | IconComponent;
+}
+
+/**
+ * Slot: `footer` (at the foot of the page, such as a "Made with" line). Other
+ * attributes, `class` included, fall through to the root element.
+ */
+export interface LinkPageProps {
+  /**
+   * Whose page it is: the page's heading, and the initials the avatar shows
+   * without a picture.
+   */
+  name: string;
+  /** A picture's URL, for the avatar. */
+  avatar?: string;
+  /** A line under the name. */
+  description?: string;
+  /**
+   * The links, one full-width button each, in the order given: `secondary`,
+   * or `primary` for one marked `featured`.
+   */
+  links: LinkPageItem[];
+  /** Links under the stack, such as social profiles: icons alone, each named by its label. */
+  socials?: LinkPageSocial[];
+  /**
+   * The page's surface, as a Section's: `default`, `subtle`, `inverse` (the
+   * page's other mode) or `none`. Defaults to `default`.
+   */
+  tone?: BlockTone;
+  /**
+   * At least as tall as the window, with the column centred in it, for a page
+   * that has nothing else on it. False makes it as tall as its content.
+   * Defaults to true.
+   */
+  fill?: boolean;
+  /** The name's heading level. Defaults to 1: the name is the page's heading. */
+  headingLevel?: BlockHeadingLevel;
+  /** The name of the links' navigation landmark. Defaults to "Links". */
+  linksLabel?: string;
+  /** The name of the list of `socials`. Defaults to "Social profiles". */
+  socialsLabel?: string;
+  /** A router link for links that have a `to`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /** The element to render instead of `<div>`, such as `"main"`. */
+  as?: string;
+}
+
+// ── PageLoader ──────────────────────────────────────────────────────────────
+
+/**
+ * Slot: the default, what is loading. Given, the loader wraps it: while the
+ * indicator shows it lies over the content, which is dimmed, `aria-busy` and
+ * `inert`. Without it the loader is the indicator alone. Other attributes,
+ * `class` included, fall through to the root element.
+ */
+export interface PageLoaderProps {
+  /**
+   * `spinner` turns in the middle of the loader's area. `bar` sweeps along its
+   * top edge. Defaults to `spinner`.
+   */
+  variant?: BlockPageLoaderVariant;
+  /**
+   * Whether the page is loading. False renders nothing, or the default slot
+   * alone when it wraps any. Defaults to true.
+   */
+  loading?: boolean;
+  /**
+   * How long to wait, in milliseconds, before showing anything, so a load
+   * that finishes sooner shows no flash. The wait starts once the page's
+   * script has run: the server renders a delayed loader as its empty wrapper.
+   * Defaults to 0.
+   */
+  delay?: number;
+  /**
+   * What is loading: the indicator's accessible name, and the text under the
+   * spinner with `showLabel`. Defaults to "Loading".
+   */
+  label?: string;
+  /** `spinner` only: show the label under the spinner. Defaults to false. */
+  showLabel?: boolean;
+  /**
+   * Cover the whole window, for a page that is loading. False fills the
+   * loader's container, at least 12rem tall, so it can stand in for one region
+   * of a page. Defaults to false.
+   */
+  fill?: boolean;
+  /** The element to render instead of `<div>`. */
   as?: string;
 }
