@@ -157,6 +157,9 @@ import { collectionHeaderExamples } from "./collection-header";
 import { detailHeaderExamples } from "./detail-header";
 import { blogPostsExamples } from "./blog-posts";
 import { portfolioExamples } from "./portfolio";
+import { changelogExamples } from "./changelog";
+import { linkPageExamples } from "./link-page";
+import { pageLoaderExamples } from "./page-loader";
 
 const EXAMPLES: Record<string, UsageExampleSet> = {
   button: buttonExamples,
@@ -310,6 +313,9 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "detail-header": detailHeaderExamples,
   "blog-posts": blogPostsExamples,
   portfolio: portfolioExamples,
+  changelog: changelogExamples,
+  "link-page": linkPageExamples,
+  "page-loader": pageLoaderExamples,
 };
 
 /** Empty for a component whose guidance is all text pairs. */

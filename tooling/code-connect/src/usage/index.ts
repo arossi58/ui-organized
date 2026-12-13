@@ -172,6 +172,9 @@ import { collectionHeaderUsage } from "./guides/collection-header.js";
 import { detailHeaderUsage } from "./guides/detail-header.js";
 import { blogPostsUsage } from "./guides/blog-posts.js";
 import { portfolioUsage } from "./guides/portfolio.js";
+import { changelogUsage } from "./guides/changelog.js";
+import { linkPageUsage } from "./guides/link-page.js";
+import { pageLoaderUsage } from "./guides/page-loader.js";
 
 /**
  * Keyed on `WrittenUsageSlug`, not `ComponentSlug` — every component that has a
@@ -332,6 +335,9 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   "detail-header": detailHeaderUsage,
   "blog-posts": blogPostsUsage,
   portfolio: portfolioUsage,
+  changelog: changelogUsage,
+  "link-page": linkPageUsage,
+  "page-loader": pageLoaderUsage,
 };
 
 export function getUsageGuide(slug: string | undefined): UsageGuide | undefined {

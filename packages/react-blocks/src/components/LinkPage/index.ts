@@ -1,2 +1,2 @@
-// LinkPage: written in wave 3.
-export {};
+export { LinkPage } from "./LinkPage.js";
+export type { LinkPageItem, LinkPageProps, LinkPageSocial } from "./LinkPage.types.js";

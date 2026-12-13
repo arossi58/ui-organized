@@ -1,1 +1,329 @@
-/* changelog: written in wave 3. */
+/*
+ * Changelog: a heading over a product's releases, newest first, each with its
+ * version, date and what changed.
+ *
+ *   section.block-section.block-changelog.block-changelog--{variant}.block-changelog--align-{align}
+ *     div.block-section__inner
+ *       div.block-changelog__layout
+ *         SectionHeader (lg)                                    (if a title)
+ *         ol.block-changelog__list
+ *           li.block-changelog__item
+ *             article.block-changelog__release#{id}
+ *               div.block-changelog__meta
+ *                 h{n}.block-changelog__version > a.block-changelog__anchor[href=#{id}]
+ *                 span.tag.block-changelog__badge                (if a badge)
+ *                 time.block-changelog__date                     (if a date)
+ *               div.block-changelog__body
+ *                 p.block-changelog__title                       (if a headline)
+ *                 p.block-changelog__summary                     (if a summary)
+ *                 div.block-changelog__content                   (if any: the caller's prose)
+ *                 grouped:
+ *                   ul.block-changelog__groups                   (if any changes)
+ *                     li.block-changelog__group
+ *                       span.tag.block-changelog__kind           (if the group has a kind)
+ *                       ul.block-changelog__changes
+ *                         li.block-changelog__change
+ *                           span.block-changelog__change-text
+ *                           a.btn.block-changelog__change-link   (if an href: an icon, named)
+ *                 not grouped:
+ *                   ul.block-changelog__changes.block-changelog__changes--flat
+ *                     li.block-changelog__change
+ *                       span.tag.block-changelog__kind           (if the change has a kind)
+ *                       span.block-changelog__change-text
+ *                       a.btn.block-changelog__change-link       (if an href)
+ *         div.block-changelog__footer                            (if any)
+ *
+ * `list` sets one release under another at a reading width, its version, badge
+ * and date on one line with the date at the end, and a rule between releases.
+ *
+ * `rail` is `list` until the section is 45rem wide. From there the version,
+ * badge and date sit in a narrow column at the start, which stays in view
+ * while its release scrolls past (`position: sticky`), and a line runs down
+ * between that column and the releases, with a dot where each one starts. The
+ * line is drawn a piece at a time, from one dot to the next and short of both,
+ * as Timeline's is, so nothing has to paint over it on any tone.
+ *
+ * The block styles nothing inside `content`: longer prose is the caller's own
+ * Prose block.
+ */
+
+.block-changelog__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+}
+
+.block-changelog__list {
+  /* The rail's column, the space between it and a release (which the line
+     runs down the middle of), the dot's size and the line's weight. */
+  --block-changelog-rail: 10rem;
+  --block-changelog-gap: calc(var(--spacing-space-06) * 2);
+  --block-changelog-dot: var(--spacing-space-03);
+  --block-changelog-line: 2px;
+  /* The dot's distance down, so it sits on the centre of the version's line. */
+  --block-changelog-dot-top: calc(
+    (var(--type-leading-heading-small) - var(--block-changelog-dot)) / 2
+  );
+
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-inline-size: 48rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-changelog__footer {
+  inline-size: 100%;
+  max-inline-size: 48rem;
+  min-inline-size: 0;
+}
+
+.block-changelog--align-center .block-changelog__list,
+.block-changelog--align-center .block-changelog__footer {
+  margin-inline: auto;
+}
+
+/* ─── a release ────────────────────────────────────────────────────────── */
+
+.block-changelog__item + .block-changelog__item {
+  margin-block-start: var(--spacing-space-08);
+  padding-block-start: var(--spacing-space-08);
+  border-block-start: 1px solid var(--color-border-secondary);
+}
+
+.block-changelog__release {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+  /* Clear of the window's edge when `#6.4.0` lands here. */
+  scroll-margin-block-start: var(--spacing-space-06);
+}
+
+.block-changelog__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02) var(--spacing-space-03);
+}
+
+.block-changelog__version {
+  margin: 0;
+  color: var(--color-content-primary);
+  /* Digits in a column of versions line up. */
+  font-variant-numeric: tabular-nums;
+}
+
+.block-changelog__anchor {
+  border-radius: var(--border-radius-01);
+  color: inherit;
+  text-decoration: none;
+}
+
+.block-changelog__anchor:hover {
+  text-decoration: underline;
+}
+
+.block-changelog__anchor:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
+}
+
+/* At the far end of the line, apart from the version and its badge. */
+.block-changelog__date {
+  margin-inline-start: auto;
+  color: var(--color-content-secondary);
+  white-space: nowrap;
+}
+
+.block-changelog__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-03);
+  min-inline-size: 0;
+}
+
+.block-changelog__title,
+.block-changelog__summary {
+  margin: 0;
+}
+
+.block-changelog__title {
+  color: var(--color-content-primary);
+}
+
+.block-changelog__summary {
+  color: var(--color-content-secondary);
+}
+
+.block-changelog__content {
+  min-inline-size: 0;
+}
+
+/* ─── its changes ──────────────────────────────────────────────────────── */
+
+.block-changelog__groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-05);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-changelog__group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-02);
+}
+
+.block-changelog__changes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-01);
+  align-self: stretch;
+  margin: 0;
+  padding-inline-start: var(--spacing-space-05);
+  color: var(--color-content-secondary);
+}
+
+/* A Tag a line, then its text: the Tags share a column as wide as the widest,
+   so every line's text starts at the same edge. A line with no kind starts
+   there too. */
+.block-changelog__changes--flat {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--spacing-space-02) var(--spacing-space-03);
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+.block-changelog__changes--flat > .block-changelog__change {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: start;
+}
+
+.block-changelog__changes--flat .block-changelog__kind {
+  grid-column: 1;
+  justify-self: start;
+  /* On the centre of its text's first line. */
+  margin-block-start: calc((var(--type-leading-body-medium) - var(--type-leading-body-small)) / 2);
+}
+
+.block-changelog__changes--flat .block-changelog__change-main {
+  grid-column: 2;
+}
+
+/* The link at the end of a line: a 24px square in the text's line, so a line
+   with one is no taller than one without. Two classes, to hold over Button's
+   own size in either import order. */
+.block-changelog .block-changelog__change-link {
+  inline-size: var(--spacing-space-06);
+  block-size: var(--spacing-space-06);
+  margin-block: calc((var(--type-leading-body-medium) - var(--spacing-space-06)) / 2);
+  margin-inline-start: var(--spacing-space-01);
+  padding: 0;
+  vertical-align: top;
+}
+
+/* The up arrow, turned to point out of the page: up and to the end. */
+.block-changelog .block-changelog__change-link .icon {
+  transform: rotate(45deg);
+}
+
+.block-changelog .block-changelog__change-link:dir(rtl) .icon {
+  transform: rotate(-45deg);
+}
+
+/* ─── rail ─────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 45rem) {
+  .block-changelog__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  .block-changelog--rail .block-changelog__list {
+    max-inline-size: calc(48rem + var(--block-changelog-rail) + var(--block-changelog-gap));
+  }
+
+  .block-changelog--rail .block-changelog__item {
+    position: relative;
+  }
+
+  .block-changelog--rail .block-changelog__item + .block-changelog__item {
+    margin-block-start: 0;
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  .block-changelog--rail .block-changelog__item:not(:last-child) {
+    padding-block-end: calc(var(--spacing-space-06) * 2);
+  }
+
+  /* The stretch of line from this release's dot to the next one's. */
+  .block-changelog--rail .block-changelog__item::before {
+    content: "";
+    position: absolute;
+    inset-block: calc(
+        var(--block-changelog-dot-top) + var(--block-changelog-dot) + var(--spacing-space-02)
+      )
+      calc(var(--spacing-space-02) - var(--block-changelog-dot-top));
+    inset-inline-start: calc(
+      var(--block-changelog-rail) + (var(--block-changelog-gap) - var(--block-changelog-line)) / 2
+    );
+    inline-size: var(--block-changelog-line);
+    border-radius: var(--border-radius-full);
+    background-color: var(--color-border-primary);
+  }
+
+  .block-changelog--rail .block-changelog__item:last-child::before {
+    display: none;
+  }
+
+  .block-changelog--rail .block-changelog__item::after {
+    content: "";
+    position: absolute;
+    inset-block-start: var(--block-changelog-dot-top);
+    inset-inline-start: calc(
+      var(--block-changelog-rail) + (var(--block-changelog-gap) - var(--block-changelog-dot)) / 2
+    );
+    inline-size: var(--block-changelog-dot);
+    block-size: var(--block-changelog-dot);
+    border-radius: var(--border-radius-full);
+    background-color: var(--color-interactive-primary-default);
+    box-shadow: 0 0 0 var(--spacing-space-015)
+      color-mix(in srgb, var(--color-interactive-primary-default) 20%, transparent);
+  }
+
+  .block-changelog--rail .block-changelog__release {
+    display: grid;
+    grid-template-columns: var(--block-changelog-rail) minmax(0, 1fr);
+    column-gap: var(--block-changelog-gap);
+    align-items: start;
+  }
+
+  /* In view while its release scrolls past, and no further than its end. */
+  .block-changelog--rail .block-changelog__meta {
+    position: sticky;
+    inset-block-start: var(--spacing-space-06);
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: var(--spacing-space-02);
+  }
+
+  .block-changelog--rail .block-changelog__date {
+    margin-inline-start: 0;
+  }
+
+  /* Down a little, so a headline's line sits on the version's centre. */
+  .block-changelog--rail .block-changelog__body {
+    padding-block-start: calc(
+      (var(--type-leading-heading-small) - var(--type-leading-body-large)) / 2
+    );
+  }
+}
