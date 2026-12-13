@@ -48,7 +48,9 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
  * (FeatureTabs through Integrations) brought Tabs, Tooltip and Timer's
  * machines with Avatar and SearchInput, so it went to 158; and at 163 KB when
  * Wave 2's six (Contact through Reviews) brought Steps, Switch, Select and
- * RatingGroup's machines with the Field controls, so it went to 188.
+ * RatingGroup's machines with the Field controls, so it went to 188; and at
+ * 172 KB when Wave 3's nine (CollectionHeader through PageLoader) brought Tabs'
+ * filters, Breadcrumb and Progress, so it went to 198.
  *
  * The ports' were first measured with Section, Container and Grid, which use
  * none of the library's components: Svelte 18, Vue 26 and Angular 37 KB. The
@@ -74,7 +76,7 @@ const FRAMEWORKS = {
     example: "blocks-smoke",
     pkg: "packages/react-blocks",
     adapterDist: "dist/index.mjs",
-    budgetKb: 188,
+    budgetKb: 198,
     markup: reactMarkup,
   },
   svelte: {
@@ -294,7 +296,7 @@ process.exit(failures === 0 ? 0 : 1);
  */
 function reactMarkup(doc) {
   const sections = [...doc.querySelectorAll("section.block-section")];
-  check("every Section renders as a section", sections.length === 24, `${sections.length} of 24`);
+  check("every Section renders as a section", sections.length === 31, `${sections.length} of 31`);
   check(
     "each around a centred inner column",
     sections.every((s) => s.firstElementChild?.matches(".block-container.block-section__inner")),
@@ -314,8 +316,8 @@ function reactMarkup(doc) {
   );
   check(
     "the library's components render inside",
-    doc.querySelectorAll(".section-header").length === 21 && !!doc.querySelector("button.btn"),
-    `${doc.querySelectorAll(".section-header").length} section headers of 21`,
+    doc.querySelectorAll(".section-header").length === 28 && !!doc.querySelector("button.btn"),
+    `${doc.querySelectorAll(".section-header").length} section headers of 28`,
   );
   const hero = doc.querySelector("section.block-hero.block-hero--center");
   const h1 = doc.querySelectorAll("h1");
@@ -675,6 +677,83 @@ function reactMarkup(doc) {
       consent.querySelector(".block-cookie-consent__message a")?.getAttribute("href") ===
         "/cookies" &&
       !doc.querySelector("[role='dialog'][data-state='open']"),
+  );
+  const collection = doc.querySelector("section.block-collection-header");
+  check(
+    "a CollectionHeader names its filter, starts on all, and labels its search",
+    collection?.querySelector("[role='group'][aria-label='Category']") !== null &&
+      [...collection.querySelectorAll("[role='tab']")]
+        .map((t) => `${t.textContent}:${t.getAttribute("aria-selected")}`)
+        .join() === "All:true,Guides:false,News:false" &&
+      collection.querySelector("input[aria-label='Search']") !== null,
+  );
+  const posts = doc.querySelector("section.block-blog-posts");
+  check(
+    "a BlogPosts draws each post as an article in a list, the first one featured, dated for machines",
+    posts?.querySelectorAll("ul > li > article.block-entry").length === 2 &&
+      posts.querySelector("li.block-blog-posts__item--featured a")?.getAttribute("href") ===
+        "/blog/basil" &&
+      posts.querySelector("time")?.getAttribute("datetime") === "2026-03-03" &&
+      posts.querySelector("img")?.getAttribute("loading") === "lazy",
+  );
+  const detail = doc.querySelector("section.block-detail-header.block-detail-header--stacked");
+  check(
+    "a DetailHeader has a named trail that ends on the current page, a byline and its facts",
+    detail?.querySelector("nav[aria-label='Breadcrumb'] [aria-current='page']")?.textContent ===
+      "Growing basil indoors" &&
+      detail.querySelector("nav a")?.getAttribute("href") === "/blog" &&
+      detail.querySelector("time")?.getAttribute("datetime") === "2026-03-03" &&
+      detail.querySelector("dl.block-detail-header__meta dt")?.textContent === "Level",
+  );
+  const portfolio = doc.querySelector("section.block-portfolio");
+  check(
+    "a Portfolio shows every project under all, with a status region that starts empty",
+    portfolio?.querySelectorAll("article.block-entry").length === 2 &&
+      portfolio.querySelector("[role='status']")?.textContent === "" &&
+      portfolio.querySelector("article a")?.getAttribute("href") === "/work/ottermill",
+  );
+  const careers = doc.querySelector("section.block-careers");
+  check(
+    "a Careers groups its openings by department, each count said in words",
+    [...(careers?.querySelectorAll(".block-careers__group") ?? [])].length === 2 &&
+      careers.textContent.includes("Openings: 1") &&
+      careers.querySelector("a[href='/jobs/fe']") !== null &&
+      careers.querySelector("[role='status']")?.textContent === "",
+  );
+  const events = doc.querySelector("section.block-events");
+  check(
+    "an Events hides its date block and says the whole date in a time element",
+    events?.querySelector(".block-event__date")?.getAttribute("aria-hidden") === "true" &&
+      events.querySelector("time")?.getAttribute("datetime") === "2026-03-14T18:00" &&
+      events.querySelector("time").textContent === "14 March 2026, 18:00" &&
+      events.querySelector("a.btn[href='/events/spring/register']") !== null,
+  );
+  const changelog = doc.querySelector("section.block-changelog");
+  check(
+    "a Changelog anchors each release by its version and groups its changes in the vocabulary's order",
+    [...(changelog?.querySelectorAll("ol > li > article") ?? [])].map((a) => a.id).join() ===
+      "6.4.0,6.3.0" &&
+      changelog.querySelector("article a[href='#6.4.0']") !== null &&
+      [...changelog.querySelectorAll("article[id='6.4.0'] .tag")]
+        .map((t) => t.textContent)
+        .join() === "Latest,Added,Fixed" &&
+      changelog.querySelector("a[aria-label='View change: A feature.']") !== null,
+  );
+  const linkPage = doc.querySelector(".block-link-page");
+  check(
+    "a LinkPage stacks its links in a named nav, the featured one primary, and names each social link",
+    [...(linkPage?.querySelectorAll("nav[aria-label='Links'] a") ?? [])]
+      .map((a) => `${a.getAttribute("href")}:${a.classList.contains("btn--primary")}`)
+      .join() === "/newsletter:true,/shop:false" &&
+      linkPage.querySelector("ul[aria-label='Social profiles'] a")?.getAttribute("aria-label") ===
+        "Mastodon",
+  );
+  const loader = doc.querySelector(".block-page-loader");
+  check(
+    "a PageLoader marks its content busy and inert under a named status",
+    loader?.querySelector(".block-page-loader__content")?.getAttribute("aria-busy") === "true" &&
+      loader.querySelector(".block-page-loader__content").hasAttribute("inert") &&
+      loader.querySelector("[role='status']")?.getAttribute("aria-label") === "Loading posts",
   );
   const footer = doc.querySelector("footer.block-section.block-footer.block-footer--columns");
   const footerNav = footer?.querySelector("nav");

@@ -3,11 +3,17 @@ import { Button, SectionHeader } from "@ui-organized/react";
 import {
   Awards,
   Banner,
+  BlogPosts,
   CallToAction,
+  Careers,
+  Changelog,
+  CollectionHeader,
   ComparisonTable,
   Contact,
   Container,
   CookieConsent,
+  DetailHeader,
+  Events,
   FAQ,
   FeatureGrid,
   FeatureTabs,
@@ -17,9 +23,12 @@ import {
   HeaderNav,
   Hero,
   Integrations,
+  LinkPage,
   Locations,
   LogoCloud,
   Metrics,
+  PageLoader,
+  Portfolio,
   Pricing,
   Prose,
   Reviews,
@@ -358,6 +367,121 @@ createRoot(document.getElementById("root")).render(
         saveLabel="Save choices"
         preferencesTitle="Cookie preferences"
       />
+      <CollectionHeader
+        headingLevel={2}
+        title="Journal"
+        categories={[
+          { id: "guides", label: "Guides" },
+          { id: "news", label: "News" },
+        ]}
+        allLabel="All"
+        search={{ placeholder: "Search posts" }}
+      />
+      <BlogPosts
+        title="Latest posts"
+        variant="featured"
+        posts={[
+          {
+            title: "Growing basil indoors",
+            href: "/blog/basil",
+            excerpt: "Light, water and patience.",
+            image: { src: "data:,", alt: "", width: 8, height: 6 },
+            tags: ["Guides"],
+            author: { name: "Rowan Hale" },
+            date: "3 March 2026",
+            dateTime: "2026-03-03",
+            detail: "6 min read",
+          },
+          { title: "What is new this spring", href: "/blog/spring" },
+        ]}
+      />
+      <DetailHeader
+        headingLevel={2}
+        title="Growing basil indoors"
+        breadcrumbs={[{ label: "Journal", href: "/blog" }, { label: "Growing basil indoors" }]}
+        tags={["Guides"]}
+        byline={{ author: { name: "Rowan Hale" }, date: "3 March 2026", dateTime: "2026-03-03" }}
+        meta={[{ label: "Level", value: "Beginner" }]}
+      />
+      <Portfolio
+        title="Selected work"
+        filter={{ categories: [{ id: "web", label: "Web" }], allLabel: "All" }}
+        noResults="Nothing here yet."
+        items={[
+          {
+            title: "Ottermill",
+            href: "/work/ottermill",
+            image: { src: "data:,", alt: "", width: 8, height: 6 },
+            categories: ["web"],
+          },
+          { title: "Fernway", image: { src: "data:,", alt: "", width: 8, height: 6 } },
+        ]}
+      />
+      <Careers
+        title="Open roles"
+        departments={[
+          { id: "eng", label: "Engineering" },
+          { id: "design", label: "Design" },
+        ]}
+        allLabel="All"
+        noJobs="No openings right now."
+        jobs={[
+          {
+            title: "Frontend engineer",
+            href: "/jobs/fe",
+            department: "eng",
+            location: "Remote",
+            type: "Full-time",
+          },
+          { title: "Product designer", href: "/jobs/pd", department: "design" },
+        ]}
+      />
+      <Events
+        title="Coming up"
+        events={[
+          {
+            title: "Spring workshop",
+            href: "/events/spring",
+            day: "14",
+            month: "Mar",
+            date: "14 March 2026, 18:00",
+            dateTime: "2026-03-14T18:00",
+            location: "Online",
+            action: { label: "Register", href: "/events/spring/register" },
+          },
+        ]}
+      />
+      <Changelog
+        title="Changelog"
+        releases={[
+          {
+            version: "6.4.0",
+            date: "1 March 2026",
+            dateTime: "2026-03-01",
+            badge: "Latest",
+            title: "Blocks",
+            changes: [
+              { type: "fixed", text: "A fix." },
+              { type: "added", text: "A feature.", href: "/pr/1" },
+            ],
+          },
+          { version: "6.3.0", changes: [{ text: "Housekeeping." }] },
+        ]}
+      />
+      <LinkPage
+        fill={false}
+        headingLevel={2}
+        name="Rowan Hale"
+        description="Grower and writer."
+        links={[
+          { label: "Newsletter", href: "/newsletter", featured: true },
+          { label: "Shop", href: "/shop", description: "Pods and seeds" },
+        ]}
+        socials={[{ label: "Mastodon", href: "/social", icon: "star" }]}
+      />
+      <PageLoader label="Loading posts">
+        <p>Posts</p>
+      </PageLoader>
       <Section width="sm">
         <Prose size="lg" render={<article />}>
           <h2>Release notes</h2>
