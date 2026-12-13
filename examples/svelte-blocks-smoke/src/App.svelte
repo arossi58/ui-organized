@@ -1,8 +1,10 @@
 <script lang="ts">
   import { Button, IconProvider, type IconSet } from "@ui-organized/svelte";
   import {
+    AuthForm,
     Awards,
     Banner,
+    BillingOverview,
     BlogPosts,
     CallToAction,
     Careers,
@@ -16,6 +18,7 @@
     ContactDialog,
     Container,
     CookieConsent,
+    DashboardPanel,
     DetailHeader,
     Events,
     FAQ,
@@ -37,9 +40,13 @@
     ProductCard,
     ProductGrid,
     ProductHeader,
+    ProfileHeader,
     Prose,
+    ResourcePage,
     Reviews,
     Section,
+    ServiceStatus,
+    SettingsSection,
     SplitSection,
     StatusPage,
     Team,
@@ -731,6 +738,127 @@
     >
       {#snippet sectionContent()}<p>Your payment provider's element goes here.</p>{/snippet}
     </Checkout>
+    <AuthForm
+      mode="sign-in"
+      title="Sign in"
+      labels={{ email: "Email", password: "Password" }}
+      submitLabel="Sign in"
+      remember={{ label: "Keep me signed in" }}
+      fieldLink={{ label: "Forgot password?", href: "/forgot" }}
+      footerLink={{ text: "New here?", link: { label: "Create an account", href: "/sign-up" } }}
+      onAuthSubmit={() => {}}
+    />
+    <AuthForm
+      mode="verify"
+      title="Check your email"
+      labels={{ code: "Code" }}
+      submitLabel="Verify"
+      resend={{ label: "Send a new code" }}
+      onResend={() => {}}
+    />
+    <SettingsSection
+      title="Profile"
+      description="How others see you."
+      variant="card"
+      saveLabel="Save"
+      resetLabel="Reset"
+      status="dirty"
+      statusMessages={{ dirty: "Unsaved changes", saved: "Saved" }}
+      form
+      onSettingsSave={() => {}}
+    >
+      <p>The page's own fields.</p>
+    </SettingsSection>
+    <BillingOverview
+      title="Billing"
+      plan={{
+        name: "Team",
+        price: "$48",
+        period: "per month",
+        badge: "Active",
+        badgeTone: "success",
+      }}
+      usage={[{ label: "Seats", value: 8, max: 10, valueLabel: "8 of 10 seats" }]}
+      usageTitle="Usage"
+      paymentTitle="Payment method"
+      paymentMethod={{ label: "Visa ending 4242", detail: "Expires 08/27" }}
+      upcoming={{
+        title: "Next invoice",
+        rows: [{ label: "Team plan", value: "$48.00" }],
+        total: { label: "Due 1 May", value: "$48.00" },
+      }}
+    />
+    <ProfileHeader
+      profile={{
+        name: "Rowan Hale",
+        handle: "@rowan",
+        badge: "Admin",
+        details: [{ label: "Lisbon" }, { label: "rowan.example", href: "/rowan" }],
+      }}
+      stats={[
+        { label: "Projects", value: "24" },
+        { label: "Followers", value: "1,284" },
+      ]}
+    />
+    <ResourcePage
+      title="Invoices"
+      views={[
+        { id: "all", label: "All", count: 12 },
+        { id: "unpaid", label: "Unpaid", count: 3 },
+      ]}
+      search={{ label: "Search invoices" }}
+      selectedCount={0}
+      clearSelectionLabel="Clear"
+      edit={{ title: "Edit invoice", submitLabel: "Save", cancelLabel: "Cancel" }}
+      remove={{
+        title: "Delete invoice?",
+        description: "It can't be undone.",
+        confirmLabel: "Delete",
+        cancelLabel: "Keep it",
+      }}
+      onEditSubmit={() => {}}
+      onRemoveConfirm={() => {}}
+    >
+      {#snippet table()}<p>The page's own table.</p>{/snippet}
+      {#snippet editContent()}<p>The page's own form.</p>{/snippet}
+    </ResourcePage>
+    <DashboardPanel
+      title="Revenue"
+      range={{
+        label: "Period",
+        options: [
+          { value: "7d", label: "7 days" },
+          { value: "30d", label: "30 days" },
+        ],
+      }}
+      stats={[
+        { label: "Revenue", value: "$12k", change: "+8%", trend: "up", sentiment: "positive" },
+      ]}
+    >
+      <p>The page's own chart.</p>
+    </DashboardPanel>
+    <ServiceStatus
+      title="System status"
+      overall={{ state: "operational", title: "All systems operational" }}
+      stateLabels={{
+        operational: "Operational",
+        maintenance: "Maintenance",
+        degraded: "Degraded",
+        "partial-outage": "Partial outage",
+        "major-outage": "Major outage",
+      }}
+      services={[
+        {
+          id: "api",
+          name: "API",
+          state: "operational",
+          ticks: [
+            { state: "operational", label: "1 May: operational" },
+            { state: "degraded", label: "2 May: degraded" },
+          ],
+        },
+      ]}
+    />
   </main>
   <Footer
     tagline="Sections for marketing pages."
