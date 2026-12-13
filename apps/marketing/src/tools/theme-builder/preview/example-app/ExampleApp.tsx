@@ -76,6 +76,8 @@ const PAGE_COMPONENTS: Record<ExampleId, ComponentType> = {
   careers: named(() => import("./pages/CareersPage"), "CareersPage"),
   changelog: named(() => import("./pages/ChangelogPage"), "ChangelogPage"),
   links: named(() => import("./pages/LinksPage"), "LinksPage"),
+  status: named(() => import("./pages/StatusPage"), "StatusPage"),
+  "sign-in": named(() => import("./pages/SignInPage"), "SignInPage"),
   docs: named(() => import("./pages/DocsPage"), "DocsPage"),
   "not-found": named(() => import("./pages/NotFoundPage"), "NotFoundPage"),
   "style-guide": named(() => import("./pages/StyleGuidePage"), "StyleGuidePage"),
@@ -263,7 +265,9 @@ function AppTopBar({ onSearch, onTour }: { onSearch: () => void; onTour: () => v
                 </MenuItem>
               </MenuGroup>
               <MenuSeparator />
-              <MenuItem icon={icon("logout")}>Sign out</MenuItem>
+              <MenuItem icon={icon("logout")} onSelect={() => go("sign-in")}>
+                Sign out
+              </MenuItem>
             </MenuContent>
           </Menu>
         </div>

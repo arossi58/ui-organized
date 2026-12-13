@@ -1,7 +1,6 @@
 import { useRef, useState, type CSSProperties } from "react";
 import {
   AngleSlider,
-  Avatar,
   Button,
   Combobox,
   Dialog,
@@ -18,13 +17,19 @@ import {
   FieldLabel,
   ImageCropper,
   Input,
+  Item,
+  ItemGroup,
   Select,
+  Tabs,
   TextArea,
   useToastManager,
 } from "@ui-organized/react";
-import { useAppIcon } from "../../icons";
+import { ProfileHeader, SettingsSection } from "@ui-organized/react-blocks";
+import { useBuilderStore } from "../../../../state/themeState";
+import { useAppIcon, type AppIcon } from "../../icons";
 import { COMPANY, ME, TEAM } from "../../data";
-import { SettingsPage, SettingsSection } from "./SettingsSection";
+import { SettingsPage } from "./SettingsPage";
+import { useSettingsSave } from "./useSettingsSave";
 import { ME_PHOTO_LARGE, personPhoto } from "../../photos";
 import shared from "./settings.module.css";
 import styles from "./ProfileSettings.module.css";
@@ -95,6 +100,62 @@ interface Region {
 }
 
 const INITIAL_REGION: Region = { timeZone: "America/Los_Angeles", language: "en-US" };
+
+// ─── Header ───────────────────────────────────────────────────────────────────
+
+type View = "details" | "preferences" | "activity";
+
+const VIEWS: { value: View; label: string }[] = [
+  { value: "details", label: "Details" },
+  { value: "preferences", label: "Preferences" },
+  { value: "activity", label: "Activity" },
+];
+
+const ACTIVITY: { id: string; icon: AppIcon; title: string; when: string }[] = [
+  { id: "a1", icon: "truck", title: "Marked order #10479 as shipped", when: "Today at 9:42 am" },
+  { id: "a2", icon: "chat", title: "Replied to ticket MW-2291", when: "Today at 8:15 am" },
+  { id: "a3", icon: "users", title: "Invited lena@mossway.co as a member", when: "Yesterday" },
+  { id: "a4", icon: "tag", title: "Changed the price of Pod Max", when: "Nov 27" },
+  { id: "a5", icon: "receipt", title: "Refunded order #10466", when: "Nov 25" },
+];
+
+/**
+ * The band across the top of the profile: rows of seedlings on the brand
+ * colour. Drawn here, so it follows the theme and asks the network for nothing.
+ */
+function Cover() {
+  return (
+    <svg
+      className={styles.cover}
+      viewBox="0 0 1200 240"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+    >
+      <rect className={styles.coverSky} width="1200" height="240" />
+      <circle className={styles.coverSun} cx="980" cy="70" r="46" />
+      <path
+        className={styles.coverHill}
+        d="M0 190 C 200 120 380 150 600 170 S 1000 110 1200 160 V240 H0Z"
+      />
+      <path
+        className={styles.coverSoil}
+        d="M0 214 C 240 180 420 204 640 206 S 1040 176 1200 200 V240 H0Z"
+      />
+      {Array.from({ length: 14 }, (_, i) => {
+        const x = 50 + i * 84;
+        const y = 208 - Math.sin(i * 1.3) * 8;
+        const h = 22 + (i % 3) * 8;
+        return (
+          <g key={i} className={styles.coverSprout}>
+            <path d={`M${x} ${y} v-${h}`} />
+            <path d={`M${x} ${y - h} q-14 -4 -16 -18 q14 2 16 18z`} />
+            <path d={`M${x} ${y - h + 6} q14 -4 16 -18 q-14 2 -16 18z`} />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
 
 // ─── Photo ────────────────────────────────────────────────────────────────────
 
@@ -203,8 +264,11 @@ function PhotoDialog({ onSave }: { onSave: (src: string) => void }) {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export function ProfileSettings() {
+  const icon = useAppIcon();
   const toast = useToastManager();
+  const go = useBuilderStore((s) => s.setActiveExample);
   const [photo, setPhoto] = useState<string | null>(null);
+  const [view, setView] = useState<View>("details");
 
   const [savedProfile, setSavedProfile] = useState(INITIAL_PROFILE);
   const [profile, setProfile] = useState(INITIAL_PROFILE);
@@ -219,76 +283,68 @@ export function ProfileSettings() {
       : !/^[a-z0-9-]+$/.test(handle)
         ? "Use lowercase letters, numbers and hyphens."
         : null;
-  const profileDirty = JSON.stringify(profile) !== JSON.stringify(savedProfile);
 
   const [savedRegion, setSavedRegion] = useState(INITIAL_REGION);
   const [region, setRegion] = useState(INITIAL_REGION);
-  const regionDirty =
-    region.timeZone !== savedRegion.timeZone || region.language !== savedRegion.language;
+  const savedZone =
+    TIME_ZONES.find((z) => z.value === savedRegion.timeZone)?.label.replace(/ \(.*\)$/, "") ??
+    "your time zone";
 
-  const saveProfile = () => {
-    if (!/^\S+@\S+\.\S+$/.test(profile.email.trim())) {
-      setEmailError("Enter an email address, like vinny@mossway.co.");
-      return;
-    }
-    if (usernameError) return;
-    setEmailError(undefined);
-    const emailChanged = profile.email.trim() !== savedProfile.email;
-    setSavedProfile(profile);
-    toast.add({
-      title: "Profile saved",
-      description: emailChanged
-        ? `We sent a link to ${profile.email.trim()} to confirm the new address.`
-        : "Your teammates see the changes straight away.",
-      type: "success",
-    });
-  };
+  const profileSave = useSettingsSave({
+    dirty: JSON.stringify(profile) !== JSON.stringify(savedProfile),
+    changeKey: JSON.stringify(profile),
+    validate: () => {
+      if (!/^\S+@\S+\.\S+$/.test(profile.email.trim())) {
+        setEmailError("Enter an email address, like vinny@mossway.co.");
+        return false;
+      }
+      return usernameError == null;
+    },
+    commit: () => setSavedProfile(profile),
+  });
 
-  const saveRegion = () => {
-    setSavedRegion(region);
-    const zone = TIME_ZONES.find((z) => z.value === region.timeZone)?.label ?? "your time zone";
-    toast.add({
-      title: "Preferences saved",
-      description: `Order times and the schedule now show in ${zone.replace(/ \(.*\)$/, "")}.`,
-      type: "success",
-    });
-  };
+  const regionSave = useSettingsSave({
+    dirty: region.timeZone !== savedRegion.timeZone || region.language !== savedRegion.language,
+    changeKey: `${region.timeZone}:${region.language}`,
+    commit: () => setSavedRegion(region),
+  });
 
   return (
     <SettingsPage
-      title="Profile"
-      description={`How you appear to the ${COMPANY.name} team, and the language and time zone the admin uses for you.`}
-    >
-      <SettingsSection
-        title="Personal information"
-        description="Your name and photo show beside your notes, replies and order changes."
-        footerNote={profileDirty ? "You have unsaved changes." : undefined}
-        footer={
-          <>
-            <Button
-              intent="secondary"
-              disabled={!profileDirty}
-              onClick={() => {
-                setProfile(savedProfile);
-                setEmailError(undefined);
-              }}
-            >
-              Cancel
-            </Button>
-            <Button onClick={saveProfile} disabled={usernameError != null}>
-              Save changes
-            </Button>
-          </>
-        }
-      >
-        <div className={styles.photoRow}>
-          <Avatar name={profile.name || ME.name} src={photo ?? personPhoto(ME.id)} size="xl" />
-          <div className={shared.tightStack}>
-            <h3 className={shared.groupHeading}>Profile photo</h3>
-            <p className={shared.muted}>
-              A square photo of at least 400 × 400 pixels looks sharpest.
-            </p>
-            <div className={styles.photoActions}>
+      header={
+        // The header shows the profile as saved: what teammates see, not what
+        // is half-typed in the form under it.
+        <ProfileHeader
+          layout="cover"
+          cover={<Cover />}
+          profile={{
+            name: savedProfile.name || ME.name,
+            handle: `@${savedProfile.username}`,
+            description: `${ME.role} at ${COMPANY.name}`,
+            bio: savedProfile.bio,
+            badge: "Owner",
+            badgeTone: "success",
+            avatar: photo ?? personPhoto(ME.id),
+            details: [
+              { label: "Portland, Oregon", icon: icon("mapPin") },
+              { label: "Joined March 2023", icon: icon("schedule") },
+              {
+                label: savedProfile.email,
+                icon: icon("mail"),
+                // A link that stays in the app: the inbox, not a mail client.
+                render: <button type="button" />,
+                onClick: () => go("inbox"),
+              },
+            ],
+          }}
+          stats={[
+            { label: "Orders handled", value: "1,284" },
+            { label: "Tickets closed", value: "342" },
+            { label: "Gardens set up", value: "57" },
+          ]}
+          statsLabel={`${ME.name.split(" ")[0]}'s figures`}
+          actions={
+            <>
               <PhotoDialog
                 onSave={(src) => {
                   setPhoto(src);
@@ -307,83 +363,116 @@ export function ProfileSettings() {
                     setPhoto(null);
                     toast.add({
                       title: "Profile photo removed",
-                      description: "Your initials show instead.",
+                      description: "The photo from your account shows instead.",
                     });
                   }}
                 >
-                  Remove
+                  Remove photo
                 </Button>
               )}
-            </div>
-          </div>
-        </div>
-
-        <div className={shared.grid}>
-          <Input
-            label="Full name"
-            value={profile.name}
-            onChange={(e) => edit({ name: e.target.value })}
-            autoComplete="name"
-            placeholder="Vinny Rossi"
-          />
-          <Input
-            label="Email"
-            type="email"
-            value={profile.email}
-            onChange={(e) => {
-              edit({ email: e.target.value });
-              setEmailError(undefined);
-            }}
-            autoComplete="email"
-            placeholder="name@mossway.co"
-            helperText="Changing it sends a link to confirm the new address."
-            error={emailError}
-          />
-        </div>
-
-        <Field invalid={usernameError != null} className={styles.username}>
-          <FieldLabel>Username</FieldLabel>
-          <FieldControl
-            value={profile.username}
-            onChange={(e) => edit({ username: e.target.value })}
-            placeholder="vinny"
-            autoComplete="username"
-            spellCheck={false}
-          />
-          <FieldDescription>
-            Teammates mention you as @{handle || "username"} in order notes and support tickets.
-          </FieldDescription>
-          <FieldErrorMessage>{usernameError}</FieldErrorMessage>
-        </Field>
-
-        <TextArea
-          label="Bio"
-          value={profile.bio}
-          onChange={(e) => edit({ bio: e.target.value.slice(0, BIO_LIMIT) })}
-          maxLength={BIO_LIMIT}
-          rows={3}
-          resize="vertical"
-          helperText={`${profile.bio.length} of ${BIO_LIMIT} characters. Shown on your team profile.`}
+            </>
+          }
+          tabs={
+            // The block hides the Tabs' own panels: the page draws the chosen
+            // view under the header itself.
+            <Tabs
+              value={view}
+              onValueChange={(value) => setView(value as View)}
+              tabs={VIEWS.map((v) => ({ ...v, content: null }))}
+            />
+          }
         />
-      </SettingsSection>
+      }
+    >
+      {view === "details" && (
+        <SettingsSection
+          variant="card"
+          title="Personal information"
+          description="Your name and photo show beside your notes, replies and order changes."
+          status={profileSave.status}
+          saveLabel="Save changes"
+          onSettingsSave={profileSave.save}
+          resetLabel="Cancel"
+          onSettingsReset={() => {
+            setProfile(savedProfile);
+            setEmailError(undefined);
+            profileSave.reset();
+          }}
+          statusMessages={{
+            dirty: "You have unsaved changes.",
+            saved: "Saved. Your teammates see the changes straight away.",
+            error: "We couldn't save your profile. Try again.",
+          }}
+        >
+          <div className={shared.grid}>
+            <Input
+              label="Full name"
+              value={profile.name}
+              onChange={(e) => edit({ name: e.target.value })}
+              autoComplete="name"
+              placeholder="Vinny Rossi"
+            />
+            <Input
+              label="Email"
+              type="email"
+              value={profile.email}
+              onChange={(e) => {
+                edit({ email: e.target.value });
+                setEmailError(undefined);
+              }}
+              autoComplete="email"
+              placeholder="name@mossway.co"
+              helperText="Changing it sends a link to confirm the new address."
+              error={emailError}
+            />
+          </div>
 
-      <SettingsSection
-        title="Language and region"
-        description="Sets the admin's language and the time zone every order time and event is shown in."
-        footer={
-          <>
-            <Button
-              intent="secondary"
-              disabled={!regionDirty}
-              onClick={() => setRegion(savedRegion)}
-            >
-              Cancel
-            </Button>
-            <Button onClick={saveRegion}>Save preferences</Button>
-          </>
-        }
-      >
-        <div className={shared.grid}>
+          <Field invalid={usernameError != null} className={styles.username}>
+            <FieldLabel>Username</FieldLabel>
+            <FieldControl
+              value={profile.username}
+              onChange={(e) => edit({ username: e.target.value })}
+              placeholder="vinny"
+              autoComplete="username"
+              spellCheck={false}
+            />
+            <FieldDescription>
+              Teammates mention you as @{handle || "username"} in order notes and support tickets.
+            </FieldDescription>
+            <FieldErrorMessage>{usernameError}</FieldErrorMessage>
+          </Field>
+
+          <TextArea
+            label="Bio"
+            value={profile.bio}
+            onChange={(e) => edit({ bio: e.target.value.slice(0, BIO_LIMIT) })}
+            maxLength={BIO_LIMIT}
+            rows={3}
+            resize="vertical"
+            helperText={`${profile.bio.length} of ${BIO_LIMIT} characters. Shown on your team profile.`}
+          />
+        </SettingsSection>
+      )}
+
+      {view === "preferences" && (
+        <SettingsSection
+          variant="card"
+          title="Language and region"
+          description="Sets the admin's language and the time zone every order time and event is shown in."
+          status={regionSave.status}
+          saveLabel="Save preferences"
+          onSettingsSave={regionSave.save}
+          resetLabel="Cancel"
+          onSettingsReset={() => {
+            setRegion(savedRegion);
+            regionSave.reset();
+          }}
+          statusMessages={{
+            dirty: "You have unsaved changes.",
+            saved: `Saved. Order times and the schedule now show in ${savedZone}.`,
+            error: "We couldn't save your preferences. Try again.",
+          }}
+        >
           <Combobox
             label="Time zone"
             options={TIME_ZONES}
@@ -400,8 +489,28 @@ export function ProfileSettings() {
             onValueChange={(language) => setRegion((r) => ({ ...r, language }))}
             helperText="Your store's language is set separately, per market."
           />
-        </div>
-      </SettingsSection>
+        </SettingsSection>
+      )}
+
+      {view === "activity" && (
+        <SettingsSection
+          variant="card"
+          title="Recent activity"
+          description="The last things you changed in Mossway. Only you and the workspace's admins see this."
+        >
+          <ItemGroup divided>
+            {ACTIVITY.map((entry) => (
+              <Item
+                key={entry.id}
+                size="sm"
+                icon={icon(entry.icon)}
+                title={entry.title}
+                description={entry.when}
+              />
+            ))}
+          </ItemGroup>
+        </SettingsSection>
+      )}
     </SettingsPage>
   );
 }

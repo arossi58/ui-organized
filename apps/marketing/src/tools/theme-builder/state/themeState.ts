@@ -145,6 +145,8 @@ export type ExampleId =
   | "careers"
   | "changelog"
   | "links"
+  | "status"
+  | "sign-in"
   | "docs"
   | "not-found"
   | "style-guide"

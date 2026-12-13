@@ -87,18 +87,25 @@
 
 .goals,
 .recent,
-.side {
+.returns {
   grid-column: span 2;
-}
-
-.goals,
-.recent {
   align-self: stretch;
 }
 
+/* The two cards that load by themselves share the last row. */
 .side {
   display: grid;
+  grid-column: span 6;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--spacing-space-04);
+}
+
+/* An error's words, then its way out on a line of its own. */
+.retry {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-03);
 }
 
 .goalList {
@@ -138,7 +145,7 @@
 @container page (max-width: 1120px) {
   .sessions,
   .revenue,
-  .side {
+  .returns {
     grid-column: span 6;
   }
 
@@ -147,10 +154,6 @@
   .goals,
   .recent {
     grid-column: span 3;
-  }
-
-  .side {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -185,4 +188,9 @@
   .range {
     order: 1;
   }
+}
+
+/* Focused from its own retry button only, so it needs no ring of its own. */
+.cloud:focus {
+  outline: none;
 }

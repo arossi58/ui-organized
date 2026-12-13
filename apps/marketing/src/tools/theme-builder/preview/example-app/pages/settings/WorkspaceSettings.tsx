@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogConfirm,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogTitle,
+  AlertDialogTrigger,
   Avatar,
   Button,
   ColorPicker,
@@ -13,12 +21,14 @@ import {
   Tag,
   useToastManager,
 } from "@ui-organized/react";
+import { SettingsSection } from "@ui-organized/react-blocks";
 import { TreeChart } from "@ui-organized/react-charts";
 import { useBuilderStore } from "../../../../state/themeState";
 import { useAppIcon } from "../../icons";
 import { COMPANY, ME, TEAM } from "../../data";
 import { personPhoto } from "../../photos";
-import { SettingsPage, SettingsSection } from "./SettingsSection";
+import { SettingsPage } from "./SettingsPage";
+import { useSettingsSave } from "./useSettingsSave";
 import shared from "./settings.module.css";
 import styles from "./WorkspaceSettings.module.css";
 
@@ -114,6 +124,24 @@ export function WorkspaceSettings() {
   const brandColor = brand ?? themeBrand;
   const nameError = details.name.trim() ? undefined : "Give the workspace a name.";
   const dirty = JSON.stringify(details) !== JSON.stringify(savedDetails) || brand !== savedBrand;
+  const [nameShown, setNameShown] = useState(false);
+
+  // The first save of this section fails, and only the first: the "server"
+  // drops it, so the section's error line and a retry can be seen. Press Save
+  // again and it goes through.
+  const general = useSettingsSave({
+    dirty,
+    changeKey: `${JSON.stringify(details)}:${brand}`,
+    validate: () => {
+      setNameShown(true);
+      return nameError == null;
+    },
+    failFirst: true,
+    commit: () => {
+      setSavedDetails(details);
+      setSavedBrand(brand);
+    },
+  });
 
   // ── Logo ──
   const [logoFiles, setLogoFiles] = useState<File[]>([]);
@@ -194,36 +222,24 @@ export function WorkspaceSettings() {
       description={`${COMPANY.name}'s name, brand and the people who run it.`}
     >
       <SettingsSection
+        variant="card"
         title="General"
         description="How the workspace introduces itself to customers on the store, in emails and on receipts."
-        footer={
-          <>
-            <Button
-              intent="secondary"
-              disabled={!dirty}
-              onClick={() => {
-                setDetails(savedDetails);
-                setBrand(savedBrand);
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              disabled={nameError != null}
-              onClick={() => {
-                setSavedDetails(details);
-                setSavedBrand(brand);
-                toast.add({
-                  title: "Workspace saved",
-                  description: "Customers see the changes on their next visit.",
-                  type: "success",
-                });
-              }}
-            >
-              Save changes
-            </Button>
-          </>
-        }
+        status={general.status}
+        saveLabel="Save changes"
+        onSettingsSave={general.save}
+        resetLabel="Cancel"
+        onSettingsReset={() => {
+          setDetails(savedDetails);
+          setBrand(savedBrand);
+          setNameShown(false);
+          general.reset();
+        }}
+        statusMessages={{
+          dirty: "You have unsaved changes.",
+          saved: "Saved. Customers see the changes on their next visit.",
+          error: "We couldn't reach Mossway to save this. Nothing was lost: try again.",
+        }}
       >
         <div className={shared.grid}>
           <Input
@@ -231,7 +247,7 @@ export function WorkspaceSettings() {
             value={details.name}
             onChange={(e) => setDetails((d) => ({ ...d, name: e.target.value }))}
             placeholder="Mossway"
-            error={nameError}
+            error={nameShown ? nameError : undefined}
           />
           <Input
             label="Support email"
@@ -335,6 +351,8 @@ export function WorkspaceSettings() {
       </SettingsSection>
 
       <SettingsSection
+        variant="card"
+        layout="stacked"
         title="Members"
         description="Admins can change settings and billing. Members run orders and the inbox. Viewers can only look."
         actions={
@@ -464,6 +482,8 @@ export function WorkspaceSettings() {
       </SettingsSection>
 
       <SettingsSection
+        variant="card"
+        layout="stacked"
         title="Reporting lines"
         description="Who each member reports to, from the founder down."
       >
@@ -480,6 +500,41 @@ export function WorkspaceSettings() {
           locale="en-US"
         />
       </SettingsSection>
+
+      <SettingsSection
+        variant="danger"
+        title="Delete this workspace"
+        description={`Closes the store and erases ${COMPANY.name}'s orders, customers and products for all ${TEAM.length} members. Invoices are kept for seven years, as the law asks.`}
+        footer={
+          <AlertDialog>
+            <AlertDialogTrigger render={<Button intent="destructive" />}>
+              Delete workspace
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogTitle>Delete the {COMPANY.name} workspace?</AlertDialogTitle>
+              <AlertDialogDescription>
+                The store goes offline at once and every member loses access. You have 30 days to
+                change your mind; after that nothing can be brought back.
+              </AlertDialogDescription>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Keep the workspace</AlertDialogCancel>
+                <AlertDialogConfirm
+                  intent="destructive"
+                  onClick={() =>
+                    toast.add({
+                      title: "Check your email",
+                      description: `We sent a link to ${ME.email}. The workspace is deleted once you confirm.`,
+                      type: "warning",
+                    })
+                  }
+                >
+                  Delete workspace
+                </AlertDialogConfirm>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        }
+      />
     </SettingsPage>
   );
 }
