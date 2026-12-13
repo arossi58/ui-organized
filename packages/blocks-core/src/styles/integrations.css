@@ -67,6 +67,13 @@
   scrollbar-width: thin;
 }
 
+/* The control sizes its segments as equal shares that may shrink, which would
+   cut each label short before the track ever scrolled. Its own widest label
+   sets the width instead. */
+.block-integrations__filter .segmented {
+  inline-size: max-content;
+}
+
 .block-integrations__search {
   flex: 1 1 14rem;
   min-inline-size: 0;

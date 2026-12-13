@@ -1,33 +1,47 @@
 <script setup lang="ts">
 import { Button, Tag } from "@ui-organized/vue";
 import {
+  Awards,
+  Banner,
   CallToAction,
   ComparisonTable,
   Container,
   FAQ,
   FeatureGrid,
+  FeatureTabs,
   Footer,
+  Gallery,
   Grid,
   HeaderNav,
   Hero,
+  Integrations,
   LogoCloud,
   Metrics,
   Pricing,
   Prose,
   Section,
   SplitSection,
+  Team,
   Testimonials,
+  Timeline,
+  type AwardItem,
   type ComparisonGroup,
   type ComparisonPlan,
   type FAQItem,
   type FeatureItem,
+  type FeatureTabsItem,
   type FooterColumn,
+  type GalleryImage,
   type HeaderNavItem,
+  type IntegrationItem,
+  type IntegrationsFilter,
   type LogoCloudItem,
   type MetricItem,
   type PricingPeriod,
   type PricingTier,
+  type TeamMember,
   type TestimonialItem,
+  type TimelineItem,
 } from "@ui-organized/vue-blocks";
 
 const CELLS = ["Tokens", "Components", "Themes"];
@@ -134,9 +148,90 @@ const COLUMNS: FooterColumn[] = [
   },
   { title: "Company", links: [{ label: "About", href: "#about" }] },
 ];
+
+const TABS: FeatureTabsItem[] = [
+  {
+    id: "reports",
+    label: "Reports",
+    title: "Numbers you can act on",
+    description: "Totals by day, week or month.",
+    action: { label: "See a report", href: "#reports" },
+    media: "reports",
+  },
+  { id: "tasks", label: "Tasks", title: "One list", description: "Assign, date and close." },
+];
+
+const MEMBERS: TeamMember[] = [
+  {
+    name: "Rowan Hale",
+    role: "Design lead",
+    bio: "Draws the system.",
+    links: [{ label: "Rowan Hale's site", href: "#rowan" }],
+  },
+  { name: "Iris Okafor", role: "Engineer" },
+  { name: "Sam Whitby", role: "Founder" },
+];
+
+const HISTORY: TimelineItem[] = [
+  {
+    date: "March 2022",
+    dateTime: "2022-03",
+    title: "First release",
+    description: "Twelve components.",
+  },
+  { date: "June 2024", dateTime: "2024-06", title: "Four frameworks", media: "frameworks" },
+];
+
+// Inline pictures, so the smoke build fetches nothing.
+const PICTURE =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'%3E%3C/svg%3E";
+const PICTURES: GalleryImage[] = [
+  {
+    id: "dawn",
+    src: PICTURE,
+    alt: "Hills at dawn",
+    caption: "First light",
+    width: 400,
+    height: 300,
+  },
+  { id: "noon", src: PICTURE, alt: "Ridges at midday", width: 400, height: 300 },
+  { id: "dusk", src: PICTURE, alt: "Hills at dusk", caption: "Dusk", width: 400, height: 300 },
+];
+
+const AWARDS: AwardItem[] = [
+  { title: "Best developer tool", issuer: "Product Awards", year: "2025", href: "#tool" },
+  { title: "Design of the year", issuer: "Interface Prize", year: "2024", logo: "medal" },
+];
+
+const INTEGRATIONS: IntegrationItem[] = [
+  {
+    name: "Email",
+    description: "A summary on a schedule.",
+    categories: ["messages"],
+    action: { label: "Set up email", href: "#email" },
+  },
+  { name: "Calendar", description: "Due dates.", categories: ["messages"], logo: "calendar" },
+  { name: "Exports", description: "A file every morning.", categories: ["files"] },
+];
+
+const KINDS: IntegrationsFilter = {
+  allLabel: "All",
+  categories: [
+    { id: "messages", label: "Messages" },
+    { id: "files", label: "Files" },
+  ],
+};
 </script>
 
 <template>
+  <Banner
+    tone="brand"
+    title="New:"
+    message="Blocks now ship in every library."
+    dismissible
+    :countdown="{ to: '2999-01-01T00:00:00Z' }"
+    :action="{ label: 'See what\'s new', href: '#new' }"
+  />
   <HeaderNav :items="NAV">
     <template #brand><a href="#top">Blocks</a></template>
     <template #actions><Button href="#signup">Sign up</Button></template>
@@ -173,6 +268,23 @@ const COLUMNS: FooterColumn[] = [
         ><svg viewBox="0 0 96 32" width="96" height="32" aria-hidden="true"
       /></template>
     </LogoCloud>
+    <FeatureTabs title="How it works" :items="TABS">
+      <template #item-media="{ item }"
+        ><div class="smoke-media">{{ item.media }}</div></template
+      >
+    </FeatureTabs>
+    <Integrations
+      title="Works with your tools"
+      variant="cards"
+      :items="INTEGRATIONS"
+      :filter="KINDS"
+      :search="{ placeholder: 'Search integrations' }"
+    >
+      <template #item-logo
+        ><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"
+      /></template>
+      <template #no-results><p>Nothing matches.</p></template>
+    </Integrations>
     <Metrics title="By the numbers" :items="METRICS" />
     <Pricing title="Plans" :periods="PERIODS" :tiers="TIERS" />
     <CallToAction title="Start building today" variant="card">
@@ -187,6 +299,21 @@ const COLUMNS: FooterColumn[] = [
       :items="QUOTES"
     />
     <ComparisonTable title="Compare plans" :plans="PLANS" :groups="GROUPS" />
+    <Team title="The team" variant="wall" :members="MEMBERS">
+      <template #invite><Button href="#jobs" intent="secondary">Join us</Button></template>
+    </Team>
+    <Team variant="cards" aria-label="The team, in full" :members="MEMBERS" />
+    <Timeline title="How we got here" reveal :items="HISTORY">
+      <template #item-media="{ item }"
+        ><div class="smoke-media">{{ item.media }}</div></template
+      >
+    </Timeline>
+    <Gallery title="A year in pictures" variant="carousel" lightbox :images="PICTURES" />
+    <Awards title="Recognition" :items="AWARDS">
+      <template #item-logo
+        ><svg viewBox="0 0 96 32" width="96" height="32" aria-hidden="true"
+      /></template>
+    </Awards>
     <Section width="sm">
       <Prose>
         <h2>Release notes</h2>

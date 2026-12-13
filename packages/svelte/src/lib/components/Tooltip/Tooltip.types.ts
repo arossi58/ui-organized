@@ -1,15 +1,41 @@
 import type { Snippet } from "svelte";
+import type { HTMLAttributes, HTMLButtonAttributes } from "svelte/elements";
 
 /** Side of the trigger to position the tooltip against. */
 export type TooltipSide = "top" | "right" | "bottom" | "left";
 /** Alignment along the chosen side. */
 export type TooltipAlign = "start" | "center" | "end";
 
+/**
+ * The trigger's props, as a function so they are spread at the point of use.
+ * Mirrors Ark's own `PropsFn` for its trigger, a button; see
+ * `CollapsibleTriggerPropsFn` for why it is declared here.
+ */
+export type TooltipPropsFn = (props?: HTMLButtonAttributes) => HTMLAttributes<HTMLElement>;
+
 export interface TooltipProps {
   /** Content shown in the tooltip bubble. A string, or a snippet. */
   content: string | Snippet;
-  /** The trigger. */
-  children: Snippet;
+  /**
+   * The trigger's content, set inside a button of the tooltip's own. Left out
+   * when `asChild` renders the trigger.
+   */
+  children?: Snippet;
+  /**
+   * Make an element of your own the trigger, in place of the tooltip's button:
+   * a link, a Button, a picture. Receives the trigger's props as a function, to
+   * spread on that element, the way Button's `asChild` and Ark's own do. The
+   * element should be focusable, or the tooltip opens on hover alone.
+   *
+   * ```svelte
+   * <Tooltip content="Rowan Hale">
+   *   {#snippet asChild(props)}
+   *     <a href="/team/rowan" {...props()}>RH</a>
+   *   {/snippet}
+   * </Tooltip>
+   * ```
+   */
+  asChild?: Snippet<[TooltipPropsFn]>;
   /** Side of the trigger to position against. Defaults to 'top'. */
   side?: TooltipSide;
   /** Alignment along the chosen side. Defaults to 'center'. */

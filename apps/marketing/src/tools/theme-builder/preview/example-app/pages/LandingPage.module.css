@@ -17,13 +17,6 @@
   line-height: var(--type-leading-body-large);
 }
 
-/* A plain Section's column: its header over what it introduces. */
-.stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-space-10);
-}
-
 .wordmark {
   display: inline-flex;
   flex: none;
@@ -244,61 +237,6 @@
 }
 
 /* ── Tour ──────────────────────────────────────────────────────────────── */
-
-.tabs :global(.tabs__list) {
-  align-self: center;
-  margin-inline: auto;
-}
-
-/* Each panel is a Grid of two, the text and the picture on their centres. Two
-   classes, so the margin outweighs the Grid's own reset whichever stylesheet
-   loads last. */
-.tabs .tourPanel {
-  align-items: center;
-  margin-top: var(--spacing-space-08);
-}
-
-.tourText {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-space-04);
-}
-
-.tourTitle {
-  margin: 0;
-  font-family: var(--type-font-heading);
-  font-size: var(--type-size-heading-large);
-  line-height: var(--type-leading-heading-large);
-  font-weight: var(--type-weight-heading-strong);
-}
-
-.tourBody {
-  margin: 0;
-  color: var(--color-content-secondary);
-}
-
-.checks {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-space-02);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--type-size-body-medium);
-  line-height: var(--type-leading-body-medium);
-}
-
-.checks li {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-space-02);
-}
-
-.checks li > :first-child {
-  flex: none;
-  margin-top: 2px;
-  color: var(--color-status-success);
-}
 
 .tourVisual {
   --corner-clear: calc(var(--border-radius-08) * 0.3);

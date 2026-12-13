@@ -27,6 +27,7 @@ export const PAGES: ExamplePage[] = [
   { id: "schedule", label: "Schedule", icon: "schedule", group: "workspace", keywords: ["calendar", "events"] },
   { id: "store", label: "Store", icon: "store", group: "sites", keywords: ["shop", "products", "ecommerce"] },
   { id: "landing", label: "Landing page", icon: "landing", group: "sites", keywords: ["marketing", "website"] },
+  { id: "about", label: "About", icon: "users", group: "sites", keywords: ["company", "team", "story"] },
   { id: "blog", label: "Blog", icon: "blog", group: "sites", keywords: ["journal", "posts"] },
   { id: "docs", label: "Docs", icon: "docs", group: "sites", keywords: ["developers", "api", "help"] },
   { id: "style-guide", label: "Style guide", icon: "styleGuide", group: "brand", keywords: ["brand", "tokens", "type"] },

@@ -121,17 +121,17 @@ export class UioTooltipSurface {
  *
  * ── The trigger class ───────────────────────────────────────────────────────
  *
- * `tooltip__trigger` is on the host unconditionally. React renders its own
- * button when the child is not an element and adds the class there; here the
- * caller's element always *is* the trigger, so the class always applies. It is
- * `display: inline-flex` and nothing else.
+ * `tooltip__trigger` is on the host by default. React renders its own button
+ * when the child is not an element and adds the class there; here the caller's
+ * element always *is* the trigger, so the class applies unless `triggerClass`
+ * is turned off. It is `display: inline-flex` and nothing else.
  */
 @Directive({
   selector: "[uioTooltip]",
   standalone: true,
   exportAs: "uioTooltip",
   host: {
-    class: "tooltip__trigger",
+    "[class.tooltip__trigger]": "triggerClass()",
     "[id]": "partId('trigger')",
     "[attr.data-ownedby]": "machine",
     "[attr.data-expanded]": "flag(open())",
@@ -154,6 +154,17 @@ export class UioTooltip extends UioPart implements OnInit, OnDestroy, TooltipSur
   readonly side = input<OverlaySide>("top");
   readonly align = input<OverlayAlign>("center");
   readonly sideOffset = input(6);
+  /**
+   * Whether the host carries `tooltip__trigger`, which lays it out as
+   * `inline-flex`. On by default. Turn it off on a host that is already a
+   * control with a layout of its own, or that should carry no trigger styling:
+   * what React renders when its Tooltip wraps an element.
+   *
+   * ```html
+   * <a uioButton href="/profile" uioTooltip="Profile" [triggerClass]="false">…</a>
+   * ```
+   */
+  readonly triggerClass = input(true, { transform: booleanAttribute });
   /**
    * No tooltip is attached and nothing opens.
    *

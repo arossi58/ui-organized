@@ -1,7 +1,219 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-13T13:52:04.921Z",
+  "generatedAt": "2026-12-13T14:41:21.436Z",
   "components": [
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Awards",
+      "codeName": "Awards",
+      "codePath": "packages/vue-blocks/src/components/Awards/Awards.vue",
+      "framework": "vue",
+      "importStatement": "import { Awards } from '@ui-organized/vue-blocks';",
+      "reactName": "Awards",
+      "props": [
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading, and a grid's rows, centre or start at the edge.",
+          "defaultValue": "center"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "columns",
+          "type": "BlockAwardsColumns",
+          "required": false,
+          "defaultValue": "one",
+          "description": "`grid` only: the columns at its widest, two across at first, three from sm and these from md."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "items",
+          "type": "AwardItem[]",
+          "required": true,
+          "description": "The awards, in the order to show them."
+        },
+        {
+          "name": "linkAs",
+          "type": "BlockLinkAs",
+          "required": false,
+          "description": "A router link for awards that have a `to`, such as `RouterLink`."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockAwardsVariant",
+          "required": false,
+          "description": "`grid` sets each award's badge over its title, issuer and year, in cells.",
+          "defaultValue": "grid"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Awards :items=\"/* AwardItem[] */\">…</Awards>",
+      "propSignatureHash": "sha256:e13aae60850c8c84",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft",
+      "referencedTypes": {
+        "AwardItem": "BlockAwardItemData & Pick<BlockLink, \"to\" | \"onClick\"> & { logo?: unknown }",
+        "BlockLink": "BlockLinkData & { to?: string | object; onClick?: (event: MouseEvent) => void }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Banner",
+      "codeName": "Banner",
+      "codePath": "packages/vue-blocks/src/components/Banner/Banner.vue",
+      "framework": "vue",
+      "importStatement": "import { Banner } from '@ui-organized/vue-blocks';",
+      "reactName": "Banner",
+      "props": [
+        {
+          "name": "action",
+          "type": "BlockLink",
+          "required": false,
+          "description": "A link after the message, such as \"Read the release notes\"."
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<div>`.",
+          "defaultValue": "div"
+        },
+        {
+          "name": "countdown",
+          "type": "BannerCountdown",
+          "required": false,
+          "description": "A countdown after the message, through Timer."
+        },
+        {
+          "name": "dismissible",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Show a button that hides the banner."
+        },
+        {
+          "name": "dismissLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Dismiss",
+          "description": "The dismiss button's name."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "`card` only: the title's heading level."
+        },
+        {
+          "name": "icon",
+          "type": "IconName | IconComponent",
+          "required": false,
+          "description": "An icon before the text: a registered name, or a component."
+        },
+        {
+          "name": "linkAs",
+          "type": "BlockLinkAs",
+          "required": false,
+          "description": "A router link for an action that has a `to`, such as `RouterLink`."
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "required": true,
+          "description": "The announcement: a sentence, set as one paragraph."
+        },
+        {
+          "name": "regionLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Announcement",
+          "description": "The name of the banner's region, unless `aria-label` or `aria-labelledby` names it."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "A few words before the message: bold in a `bar` or `floating` banner, and a heading over it in a `card`."
+        },
+        {
+          "name": "tone",
+          "type": "BannerTone",
+          "required": false,
+          "description": "The banner's surface: the page's (`default`), its secondary (`subtle`), the other mode's (`inverse`), none (`none`), or the brand fill (`brand`).",
+          "defaultValue": "default"
+        },
+        {
+          "name": "variant",
+          "type": "BlockBannerVariant",
+          "required": false,
+          "description": "`bar` is a full-width strip, for the top of the page.",
+          "defaultValue": "bar"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "`card` only: the widest the card gets, as a Section's column.",
+          "defaultValue": "lg"
+        }
+      ],
+      "usageSnippet": "<Banner :message=\"/* string */\">…</Banner>",
+      "propSignatureHash": "sha256:0ae270c270aae32a",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft",
+      "referencedTypes": {
+        "BlockLink": "BlockLinkData & { to?: string | object; onClick?: (event: MouseEvent) => void }"
+      }
+    },
     {
       "figmaComponentKey": "",
       "figmaComponentName": "CallToAction",
@@ -439,6 +651,121 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "FeatureTabs",
+      "codeName": "FeatureTabs",
+      "codePath": "packages/vue-blocks/src/components/FeatureTabs/FeatureTabs.vue",
+      "framework": "vue",
+      "importStatement": "import { FeatureTabs } from '@ui-organized/vue-blocks';",
+      "reactName": "FeatureTabs",
+      "props": [
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading, and the row of tabs, centre or start at the edge.",
+          "defaultValue": "start"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "defaultValue": "the",
+          "description": "The item selected at first."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "items",
+          "type": "FeatureTabsItem[]",
+          "required": true,
+          "description": "The features, in the order of the tabs or the accordion."
+        },
+        {
+          "name": "linkAs",
+          "type": "BlockLinkAs",
+          "required": false,
+          "description": "A router link for item actions that have a `to`, such as `RouterLink`."
+        },
+        {
+          "name": "mediaPosition",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "description": "The side the media takes once the section is 45rem wide: `end` or `start`.",
+          "defaultValue": "end"
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The selected item's id (or its label, without one), controlled."
+        },
+        {
+          "name": "variant",
+          "type": "BlockFeatureTabsVariant",
+          "required": false,
+          "description": "`tabs` sets a row of tabs over one panel of text and media, the row scrolling when it doesn't fit.",
+          "defaultValue": "tabs"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<FeatureTabs :items=\"/* FeatureTabsItem[] */\">…</FeatureTabs>",
+      "propSignatureHash": "sha256:32a78a896c406751",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft",
+      "referencedTypes": {
+        "FeatureTabsItem": "Omit<BlockFeatureTabsItemData, \"icon\" | \"action\"> & { icon?: IconName | IconComponent; action?: BlockLink; media?: unknown }",
+        "BlockLink": "BlockLinkData & { to?: string | object; onClick?: (event: MouseEvent) => void }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "Footer",
       "codeName": "Footer",
       "codePath": "packages/vue-blocks/src/components/Footer/Footer.vue",
@@ -536,6 +863,126 @@
         "FooterColumn": "BlockFooterColumnData & { links: BlockLink[] }",
         "BlockLink": "BlockLinkData & { to?: string | object; onClick?: (event: MouseEvent) => void }"
       }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Gallery",
+      "codeName": "Gallery",
+      "codePath": "packages/vue-blocks/src/components/Gallery/Gallery.vue",
+      "framework": "vue",
+      "importStatement": "import { Gallery } from '@ui-organized/vue-blocks';",
+      "reactName": "Gallery",
+      "props": [
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading centres or starts at the edge.",
+          "defaultValue": "center"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "aspectRatio",
+          "type": "BlockGalleryAspectRatio",
+          "required": false,
+          "description": "The shape a grid or carousel crops each image to: 1:1 (`square`), 4:3 (`landscape`) or 3:4 (`portrait`).",
+          "defaultValue": "landscape"
+        },
+        {
+          "name": "columns",
+          "type": "BlockGalleryColumns",
+          "required": false,
+          "defaultValue": "3",
+          "description": "The columns of a grid or masonry at its widest: two at first, three from md, and four from lg when set."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "images",
+          "type": "GalleryImage[]",
+          "required": true,
+          "description": "The images, in order."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Gallery",
+          "description": "What a screen reader calls a `carousel` Gallery's carousel."
+        },
+        {
+          "name": "lightbox",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Makes each image a button that opens it large in a dialog, with every image a slide in a carousel that the arrow keys move through."
+        },
+        {
+          "name": "lightboxLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Image",
+          "description": "What a screen reader calls the lightbox's dialog."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockGalleryVariant",
+          "required": false,
+          "description": "`grid` sets the images in equal cells, cropped to `aspectRatio`.",
+          "defaultValue": "grid"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Gallery :images=\"/* GalleryImage[] */\">…</Gallery>",
+      "propSignatureHash": "sha256:a0a21754480c9fca",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft"
     },
     {
       "figmaComponentKey": "",
@@ -739,6 +1186,162 @@
       "propSignatureHash": "sha256:a9a2ba69b706e4f2",
       "lastSyncedAt": "2026-12-13T02:51:57.763Z",
       "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Integrations",
+      "codeName": "Integrations",
+      "codePath": "packages/vue-blocks/src/components/Integrations/Integrations.vue",
+      "framework": "vue",
+      "importStatement": "import { Integrations } from '@ui-organized/vue-blocks';",
+      "reactName": "Integrations",
+      "props": [
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading and the controls centre or start at the edge.",
+          "defaultValue": "start"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "category",
+          "type": "string | null",
+          "required": false,
+          "description": "The chosen category's id, or `null` for all of them, controlled."
+        },
+        {
+          "name": "columns",
+          "type": "BlockIntegrationsColumns",
+          "required": false,
+          "defaultValue": "4",
+          "description": "The columns at the widest."
+        },
+        {
+          "name": "defaultCategory",
+          "type": "string | null",
+          "required": false,
+          "description": "The category chosen at first.",
+          "defaultValue": "null"
+        },
+        {
+          "name": "defaultQuery",
+          "type": "string",
+          "required": false,
+          "defaultValue": "empty",
+          "description": "The search text at first."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "filter",
+          "type": "IntegrationsFilter",
+          "required": false,
+          "description": "Shows a category filter over the list, \"all\" first."
+        },
+        {
+          "name": "filterLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Category",
+          "description": "The filter's accessible name."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "items",
+          "type": "IntegrationItem[]",
+          "required": true,
+          "description": "The integrations, in the order to show them."
+        },
+        {
+          "name": "linkAs",
+          "type": "BlockLinkAs",
+          "required": false,
+          "description": "A router link for item actions that have a `to`, such as `RouterLink`."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "query",
+          "type": "string",
+          "required": false,
+          "description": "The search text, controlled."
+        },
+        {
+          "name": "resultsLabel",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader hears after the filter or the search changes, with `{count}` in place of the number left.",
+          "defaultValue": "{count} results"
+        },
+        {
+          "name": "search",
+          "type": "IntegrationsSearch",
+          "required": false,
+          "description": "Shows a search box beside the filter."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockIntegrationsVariant",
+          "required": false,
+          "description": "`grid` sets each integration in a tile of logo and name; `cards` puts each in a Card with its description and link.",
+          "defaultValue": "grid"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Integrations :items=\"/* IntegrationItem[] */\">…</Integrations>",
+      "propSignatureHash": "sha256:9268a2ceba4ffb88",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft",
+      "referencedTypes": {
+        "IntegrationsFilter": "{ categories: BlockIntegrationCategoryData[]; allLabel: string }",
+        "IntegrationItem": "Omit<BlockIntegrationItemData, \"icon\" | \"action\"> & { logo?: unknown; icon?: IconName | IconComponent; action?: BlockLink }",
+        "IntegrationsSearch": "{ placeholder?: string; label?: string }",
+        "BlockLink": "BlockLinkData & { to?: string | object; onClick?: (event: MouseEvent) => void }"
+      }
     },
     {
       "figmaComponentKey": "",
@@ -1195,6 +1798,108 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "Team",
+      "codeName": "Team",
+      "codePath": "packages/vue-blocks/src/components/Team/Team.vue",
+      "framework": "vue",
+      "importStatement": "import { Team } from '@ui-organized/vue-blocks';",
+      "reactName": "Team",
+      "props": [
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading, and a wall's avatars, centre or start at the edge.",
+          "defaultValue": "center"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "columns",
+          "type": "BlockTeamColumns",
+          "required": false,
+          "defaultValue": "4",
+          "description": "`grid` and `cards` only: the columns at the widest."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "linkAs",
+          "type": "BlockLinkAs",
+          "required": false,
+          "description": "A router link for member links that have a `to`, such as `RouterLink`."
+        },
+        {
+          "name": "members",
+          "type": "TeamMember[]",
+          "required": true,
+          "description": "The people, in reading order."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockTeamVariant",
+          "required": false,
+          "description": "`grid` sets a large avatar over each name and role.",
+          "defaultValue": "grid"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Team :members=\"/* TeamMember[] */\">…</Team>",
+      "propSignatureHash": "sha256:39840c1fcbbbfb7c",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft",
+      "referencedTypes": {
+        "TeamMember": "Omit<BlockTeamMemberData, \"links\"> & { links?: TeamMemberLink[] }",
+        "TeamMemberLink": "BlockLinkData & { to?: string | object; onClick?: (event: MouseEvent) => void; icon?: IconName | IconComponent }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "Testimonials",
       "codeName": "Testimonials",
       "codePath": "packages/vue-blocks/src/components/Testimonials/Testimonials.vue",
@@ -1335,6 +2040,115 @@
       "status": "draft",
       "referencedTypes": {
         "TestimonialItem": "BlockTestimonialItemData & { logo?: unknown }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Timeline",
+      "codeName": "Timeline",
+      "codePath": "packages/vue-blocks/src/components/Timeline/Timeline.vue",
+      "framework": "vue",
+      "importStatement": "import { Timeline } from '@ui-organized/vue-blocks';",
+      "reactName": "Timeline",
+      "props": [
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading centres or starts at the edge.",
+          "defaultValue": "start"
+        },
+        {
+          "name": "alternate",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Vertical only: from 45rem, the line runs down the centre and the entries take turns either side of it, the first at the start."
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "items",
+          "type": "TimelineItem[]",
+          "required": true,
+          "description": "The entries, in the order they happened."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Timeline",
+          "description": "The name of a horizontal timeline's scrolling row when there is no `title`, which names it otherwise."
+        },
+        {
+          "name": "orientation",
+          "type": "BlockTimelineOrientation",
+          "required": false,
+          "description": "`vertical` runs down the column.",
+          "defaultValue": "vertical"
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "reveal",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Fade and raise each entry into place as it scrolls into view."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Timeline :items=\"/* TimelineItem[] */\">…</Timeline>",
+      "propSignatureHash": "sha256:a6a1cc7a134f23a7",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft",
+      "referencedTypes": {
+        "TimelineItem": "Omit<BlockTimelineItemData, \"icon\"> & { icon?: IconName | IconComponent; media?: unknown }"
       }
     },
     {
@@ -15206,6 +16020,12 @@
           "description": "Alignment along the chosen side."
         },
         {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "description": "Make the slot's own root element the trigger, instead of wrapping it in a `<button>`: for a trigger that is already a link or a button, which must not sit inside another, or one that should not be focusable."
+        },
+        {
           "name": "closeDelay",
           "type": "number",
           "required": false,
@@ -15263,8 +16083,8 @@
         }
       ],
       "usageSnippet": "<Tooltip :content=\"/* string | Component */\">…</Tooltip>",
-      "propSignatureHash": "sha256:cf1393a1e3917b69",
-      "lastSyncedAt": "2026-11-09T18:50:58.301Z",
+      "propSignatureHash": "sha256:9148bdfc04d27aa2",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
       "status": "draft"
     },
     {
