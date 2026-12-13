@@ -110,6 +110,15 @@ import { WizardFixture } from "./wizard.fixture.js";
 import { CookieConsentFixture } from "./cookie-consent.fixture.js";
 import { StatusPageFixture } from "./status-page.fixture.js";
 import { ReviewsFixture } from "./reviews.fixture.js";
+import { CollectionHeaderFixture } from "./collection-header.fixture.js";
+import { DetailHeaderFixture } from "./detail-header.fixture.js";
+import { BlogPostsFixture } from "./blog-posts.fixture.js";
+import { PortfolioFixture } from "./portfolio.fixture.js";
+import { CareersFixture } from "./careers.fixture.js";
+import { EventsFixture } from "./events.fixture.js";
+import { ChangelogFixture } from "./changelog.fixture.js";
+import { LinkPageFixture } from "./link-page.fixture.js";
+import { PageLoaderFixture } from "./page-loader.fixture.js";
 import { ItemFixture, ItemGroupFixture } from "./item.fixture.js";
 import { BubbleFixture, MessageFixture, MessageGroupFixture } from "./message.fixture.js";
 import { MarkerFixture } from "./marker.fixture.js";
@@ -340,6 +349,15 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   CookieConsent: CookieConsentFixture,
   StatusPage: StatusPageFixture,
   Reviews: ReviewsFixture,
+  CollectionHeader: CollectionHeaderFixture,
+  DetailHeader: DetailHeaderFixture,
+  BlogPosts: BlogPostsFixture,
+  Portfolio: PortfolioFixture,
+  Careers: CareersFixture,
+  Events: EventsFixture,
+  Changelog: ChangelogFixture,
+  LinkPage: LinkPageFixture,
+  PageLoader: PageLoaderFixture,
 };
 
 export function angularFixtureFor(component: string): Type<unknown> {

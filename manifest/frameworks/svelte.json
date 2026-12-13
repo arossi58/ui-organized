@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-13T16:01:05.558Z",
+  "generatedAt": "2026-12-13T18:52:49.756Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -245,6 +245,129 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "BlogPosts",
+      "codeName": "BlogPosts",
+      "codePath": "packages/svelte-blocks/src/lib/components/BlogPosts/BlogPosts.svelte",
+      "framework": "svelte",
+      "importStatement": "import { BlogPosts } from '@ui-organized/svelte-blocks';",
+      "reactName": "BlogPosts",
+      "props": [
+        {
+          "name": "actions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading centres or starts at the edge.",
+          "defaultValue": "start"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "columns",
+          "type": "BlockBlogPostsColumns",
+          "required": false,
+          "defaultValue": "3",
+          "description": "The columns of a `grid`, and of a `featured` block's rest, at the widest: one at first, then as Grid steps them."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "footer",
+          "type": "Snippet",
+          "required": false,
+          "description": "Under the list, such as a Pagination or a \"Load more\" button."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "link",
+          "type": "BlockLinkSnippet",
+          "required": false,
+          "description": "Renders every post's link your own way, such as a router link."
+        },
+        {
+          "name": "noPosts",
+          "type": "Snippet",
+          "required": false,
+          "description": "Shown in place of the list when `posts` is empty, such as a line and a link."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "posts",
+          "type": "BlogPost[]",
+          "required": true,
+          "description": "The posts, in the order to show them."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockBlogPostsVariant",
+          "required": false,
+          "description": "`grid` sets the posts in equal cards.",
+          "defaultValue": "grid"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<BlogPosts posts={/* BlogPost[] */} />",
+      "propSignatureHash": "sha256:7b3b77cba1c04d54",
+      "lastSyncedAt": "2026-12-13T18:52:49.756Z",
+      "status": "draft",
+      "referencedTypes": {
+        "BlogPost": "BlockBlogPostData & { onClick?: (event: MouseEvent) => void }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "CallToAction",
       "codeName": "CallToAction",
       "codePath": "packages/svelte-blocks/src/lib/components/CallToAction/CallToAction.svelte",
@@ -342,6 +465,172 @@
       "usageSnippet": "<CallToAction title={/* string */} />",
       "propSignatureHash": "sha256:c46e9c71200c2176",
       "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Careers",
+      "codeName": "Careers",
+      "codePath": "packages/svelte-blocks/src/lib/components/Careers/Careers.svelte",
+      "framework": "svelte",
+      "importStatement": "import { Careers } from '@ui-organized/svelte-blocks';",
+      "reactName": "Careers",
+      "props": [],
+      "usageSnippet": "<Careers />",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T18:52:49.756Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Changelog",
+      "codeName": "Changelog",
+      "codePath": "packages/svelte-blocks/src/lib/components/Changelog/Changelog.svelte",
+      "framework": "svelte",
+      "importStatement": "import { Changelog } from '@ui-organized/svelte-blocks';",
+      "reactName": "Changelog",
+      "props": [
+        {
+          "name": "actions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading, and the column under it, centres or starts at the edge.",
+          "defaultValue": "start"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "changeLabels",
+          "type": "Partial<Record<BlockChangelogChangeType, string>>",
+          "required": false,
+          "defaultValue": "Added",
+          "description": "The Tag text of each kind of change."
+        },
+        {
+          "name": "changeLinkLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "View",
+          "description": "The name of the link at the end of a change that has an `href`, which is drawn as an icon."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "footer",
+          "type": "Snippet",
+          "required": false,
+          "description": "Under the list, such as a link to older releases."
+        },
+        {
+          "name": "groupChanges",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Gather a release's changes by kind, under one Tag per kind, in the order added, changed, fixed, removed, security, then those with no kind."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "itemContent",
+          "type": "Snippet<[Release, number]>",
+          "required": false,
+          "description": "A release's longer prose, under its summary, such as a Prose block of migration notes."
+        },
+        {
+          "name": "link",
+          "type": "BlockLinkSnippet",
+          "required": false,
+          "description": "Renders every change's link your own way, such as a router link."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "releases",
+          "type": "Release[]",
+          "required": true,
+          "description": "The releases, newest first: the block draws them in the order given, and sorts nothing."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockChangelogVariant",
+          "required": false,
+          "description": "`rail` sets each release's version, badge and date in a narrow column at the start once the section is 45rem wide, where they stay in view while the release scrolls, beside a line with a dot per release; narrower, it is `list`.",
+          "defaultValue": "rail"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Changelog releases={/* Release[] */} />",
+      "propSignatureHash": "sha256:5aba75fe91eaa3ba",
+      "lastSyncedAt": "2026-12-13T18:52:49.756Z",
+      "status": "draft",
+      "referencedTypes": {
+        "Release": "ChangelogRelease & { content?: string }",
+        "ChangelogRelease": "BlockChangelogReleaseData & { content?: unknown }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "CollectionHeader",
+      "codeName": "CollectionHeader",
+      "codePath": "packages/svelte-blocks/src/lib/components/CollectionHeader/CollectionHeader.svelte",
+      "framework": "svelte",
+      "importStatement": "import { CollectionHeader } from '@ui-organized/svelte-blocks';",
+      "reactName": "CollectionHeader",
+      "props": [],
+      "usageSnippet": "<CollectionHeader />",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T18:52:49.756Z",
       "status": "draft"
     },
     {
@@ -1034,6 +1323,286 @@
       "propSignatureHash": "sha256:d58e28139001fa8a",
       "lastSyncedAt": "2026-12-13T15:19:25.954Z",
       "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "DetailHeader",
+      "codeName": "DetailHeader",
+      "codePath": "packages/svelte-blocks/src/lib/components/DetailHeader/DetailHeader.svelte",
+      "framework": "svelte",
+      "importStatement": "import { DetailHeader } from '@ui-organized/svelte-blocks';",
+      "reactName": "DetailHeader",
+      "props": [
+        {
+          "name": "actions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons under the text, such as Register and Share."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the text starts at the edge or centres.",
+          "defaultValue": "start"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "breadcrumbLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Breadcrumb",
+          "description": "The trail's accessible name."
+        },
+        {
+          "name": "breadcrumbs",
+          "type": "DetailHeaderBreadcrumb[]",
+          "required": false,
+          "description": "The trail back to the entry's collection, from the root to this page."
+        },
+        {
+          "name": "byline",
+          "type": "DetailHeaderByline",
+          "required": false,
+          "description": "The author as an AvatarLabel, then the date and a short fact such as the reading time."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "countdown",
+          "type": "DetailHeaderCountdown",
+          "required": false,
+          "description": "A countdown to a moment, such as an event's start, through Timer."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "layout",
+          "type": "BlockDetailHeaderLayout",
+          "required": false,
+          "description": "`stacked` puts the media under the text.",
+          "defaultValue": "stacked"
+        },
+        {
+          "name": "link",
+          "type": "BlockLinkSnippet",
+          "required": false,
+          "description": "Renders the breadcrumbs and the meta links your own way, such as a router link."
+        },
+        {
+          "name": "media",
+          "type": "Snippet",
+          "required": false,
+          "description": "The cover image or video: an `<img>` with its `width` and `height`, or a `<video>`."
+        },
+        {
+          "name": "mediaPosition",
+          "type": "BlockDetailHeaderMediaPosition",
+          "required": false,
+          "description": "`split` only: the side the media sits on.",
+          "defaultValue": "end"
+        },
+        {
+          "name": "meta",
+          "type": "DetailHeaderMetaItem[]",
+          "required": false,
+          "description": "A row of facts, each a label over its value: an event's date, place and price, or a case study's client, year and role."
+        },
+        {
+          "name": "onCountdownComplete",
+          "type": "() => void",
+          "required": false,
+          "description": "Runs when the countdown reaches zero, or on load when it already has."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "tags",
+          "type": "string[]",
+          "required": false,
+          "description": "Short labels above the title, such as the entry's category."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The entry's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<DetailHeader title={/* string */} />",
+      "propSignatureHash": "sha256:597bf0824ba8b472",
+      "lastSyncedAt": "2026-12-13T18:52:49.756Z",
+      "status": "draft",
+      "referencedTypes": {
+        "DetailHeaderBreadcrumb": "BlockLink",
+        "DetailHeaderMetaItem": "BlockMetaItemData & { onClick?: (event: MouseEvent) => void }",
+        "BlockLink": "BlockLinkData & { onClick?: (event: MouseEvent) => void }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Events",
+      "codeName": "Events",
+      "codePath": "packages/svelte-blocks/src/lib/components/Events/Events.svelte",
+      "framework": "svelte",
+      "importStatement": "import { Events } from '@ui-organized/svelte-blocks';",
+      "reactName": "Events",
+      "props": [
+        {
+          "name": "actions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading and the footer centre or start at the edge.",
+          "defaultValue": "start"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "columns",
+          "type": "BlockEventsColumns",
+          "required": false,
+          "defaultValue": "3",
+          "description": "`cards` only: the columns at the widest, one across at first and stepped as Grid steps them."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "events",
+          "type": "EventItem[]",
+          "required": true,
+          "description": "The events, in the order to show them."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "footer",
+          "type": "Snippet",
+          "required": false,
+          "description": "Under the list, such as a link to past events."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "link",
+          "type": "BlockLinkSnippet",
+          "required": false,
+          "description": "Renders every event's link and its action your own way, such as a router link."
+        },
+        {
+          "name": "noEvents",
+          "type": "Snippet",
+          "required": false,
+          "description": "Shown in place of the list when `events` is empty, such as a line or an EmptyState."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockEventsVariant",
+          "required": false,
+          "description": "`list` gives each event a row beside its date block, with its action at the row's end.",
+          "defaultValue": "list"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Events events={/* EventItem[] */} />",
+      "propSignatureHash": "sha256:5e9a3ff979b95dbe",
+      "lastSyncedAt": "2026-12-13T18:52:49.756Z",
+      "status": "draft",
+      "referencedTypes": {
+        "EventItem": "Omit<BlockEventData, \"action\"> & { onClick?: (event: MouseEvent) => void; action?: BlockLink }",
+        "BlockLink": "BlockLinkData & { onClick?: (event: MouseEvent) => void }"
+      }
     },
     {
       "figmaComponentKey": "",
@@ -2125,6 +2694,114 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "LinkPage",
+      "codeName": "LinkPage",
+      "codePath": "packages/svelte-blocks/src/lib/components/LinkPage/LinkPage.svelte",
+      "framework": "svelte",
+      "importStatement": "import { LinkPage } from '@ui-organized/svelte-blocks';",
+      "reactName": "LinkPage",
+      "props": [
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<div>`, such as `\"main\"`.",
+          "defaultValue": "div"
+        },
+        {
+          "name": "avatar",
+          "type": "string",
+          "required": false,
+          "description": "A picture's URL, for the avatar."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A line under the name."
+        },
+        {
+          "name": "fill",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "At least as tall as the window, with the column centred in it, for a page that has nothing else on it."
+        },
+        {
+          "name": "footer",
+          "type": "Snippet",
+          "required": false,
+          "description": "At the foot of the page, such as a \"Made with\" line."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The name's heading level."
+        },
+        {
+          "name": "link",
+          "type": "BlockLinkSnippet",
+          "required": false,
+          "description": "Renders every link your own way, such as a router link."
+        },
+        {
+          "name": "links",
+          "type": "LinkPageItem[]",
+          "required": true,
+          "description": "The links, one full-width button each, in the order given: `secondary`, or `primary` for one marked `featured`."
+        },
+        {
+          "name": "linksLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Links",
+          "description": "The name of the links' navigation landmark."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Whose page it is: the page's heading, and the initials the avatar shows without a picture."
+        },
+        {
+          "name": "socials",
+          "type": "LinkPageSocial[]",
+          "required": false,
+          "description": "Links under the stack, such as social profiles: icons alone, each named by its label."
+        },
+        {
+          "name": "socialsLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Social",
+          "description": "The name of the list of `socials`."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The page's surface, as a Section's: `default`, `subtle`, `inverse` (the page's other mode) or `none`.",
+          "defaultValue": "default"
+        }
+      ],
+      "usageSnippet": "<LinkPage links={/* LinkPageItem[] */} name={/* string */} />",
+      "propSignatureHash": "sha256:4ce8d4babe20a2ce",
+      "lastSyncedAt": "2026-12-13T18:52:49.756Z",
+      "status": "draft",
+      "referencedTypes": {
+        "LinkPageItem": "Omit<BlockLinkPageItemData, \"icon\"> & BlockLinkData & { onClick?: (event: MouseEvent) => void; icon?: IconName | IconComponent }",
+        "LinkPageSocial": "BlockLinkData & { onClick?: (event: MouseEvent) => void; icon?: IconName | IconComponent }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "Locations",
       "codeName": "Locations",
       "codePath": "packages/svelte-blocks/src/lib/components/Locations/Locations.svelte",
@@ -2484,6 +3161,95 @@
       "usageSnippet": "<Metrics items={/* MetricItem[] */} />",
       "propSignatureHash": "sha256:a8d296df975c1f23",
       "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "PageLoader",
+      "codeName": "PageLoader",
+      "codePath": "packages/svelte-blocks/src/lib/components/PageLoader/PageLoader.svelte",
+      "framework": "svelte",
+      "importStatement": "import { PageLoader } from '@ui-organized/svelte-blocks';",
+      "reactName": "PageLoader",
+      "props": [
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<div>`.",
+          "defaultValue": "div"
+        },
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false,
+          "description": "What is loading."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "delay",
+          "type": "number",
+          "required": false,
+          "defaultValue": "0",
+          "description": "How long to wait, in milliseconds, before showing anything, so a load that finishes sooner shows no flash."
+        },
+        {
+          "name": "fill",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Cover the whole window, for a page that is loading."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Loading",
+          "description": "What is loading: the indicator's accessible name, and the text under the spinner with `showLabel`."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether the page is loading."
+        },
+        {
+          "name": "showLabel",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "`spinner` only: show the label under the spinner."
+        },
+        {
+          "name": "variant",
+          "type": "BlockPageLoaderVariant",
+          "required": false,
+          "description": "`spinner` turns in the middle of the loader's area.",
+          "defaultValue": "spinner"
+        }
+      ],
+      "usageSnippet": "<PageLoader>…</PageLoader>",
+      "propSignatureHash": "sha256:bec8bfd30b404a79",
+      "lastSyncedAt": "2026-12-13T18:52:49.756Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Portfolio",
+      "codeName": "Portfolio",
+      "codePath": "packages/svelte-blocks/src/lib/components/Portfolio/Portfolio.svelte",
+      "framework": "svelte",
+      "importStatement": "import { Portfolio } from '@ui-organized/svelte-blocks';",
+      "reactName": "Portfolio",
+      "props": [],
+      "usageSnippet": "<Portfolio />",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T18:52:49.756Z",
       "status": "draft"
     },
     {

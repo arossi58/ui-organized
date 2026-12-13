@@ -13,10 +13,17 @@ import {
 } from "vue";
 import { renderToString } from "vue/server-renderer";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { registerIconSet, SectionHeader, type IconComponent } from "@ui-organized/vue";
+import { Breadcrumb, registerIconSet, SectionHeader, type IconComponent } from "@ui-organized/vue";
 import {
   blockAwardsStyles,
   blockBannerStyles,
+  blockBlogPostsStyles,
+  blockCareersStyles,
+  blockChangelogStyles,
+  blockCollectionHeaderStyles,
+  blockDetailHeaderStyles,
+  blockEventsStyles,
+  blockPortfolioStyles,
   blockContactStyles,
   blockFeatureTabsStyles,
   blockGalleryListStyles,
@@ -32,12 +39,18 @@ import {
 import {
   Awards,
   Banner,
+  BlogPosts,
   CallToAction,
+  Careers,
+  Changelog,
+  CollectionHeader,
   ComparisonTable,
   Contact,
   ContactDialog,
   Container,
   CookieConsent,
+  DetailHeader,
+  Events,
   FAQ,
   FeatureGrid,
   FeatureTabs,
@@ -47,9 +60,12 @@ import {
   HeaderNav,
   Hero,
   Integrations,
+  LinkPage,
   Locations,
   LogoCloud,
   Metrics,
+  PageLoader,
+  Portfolio,
   Pricing,
   Prose,
   Reviews,
@@ -61,6 +77,11 @@ import {
   Timeline,
   Wizard,
   type AwardItem,
+  type BlogPost,
+  type CareersJob,
+  type ChangelogRelease,
+  type EventItem,
+  type PortfolioItem,
   type BlockContactSubmission,
   type ConsentCategory,
   type ContactField,
@@ -7099,5 +7120,1495 @@ describe("Reviews", () => {
     const bare = render(Reviews, { title: "T", reviews: REVIEWS });
     expect(find(bare, ".section-header__actions")).toBeNull();
     expect(find(bare, ".block-reviews__footer")).toBeNull();
+  });
+});
+
+// ── Wave 3: content ─────────────────────────────────────────────────────────
+//
+// CollectionHeader, DetailHeader, BlogPosts, Portfolio, Careers, Events,
+// Changelog, LinkPage and PageLoader. The parity gate compares their markup
+// with React's; these cover each prop, slot, emit and default, the link
+// override, and what a mount changes.
+
+/** The props the block handed its library Tabs. */
+const tabsProps = () => handedWhere((props) => Array.isArray(props.tabs));
+const tabLabels = () => tabsProps().tabs.map((tab: { label: string }) => tab.label);
+const CATEGORIES = [
+  { id: "releases", label: "Releases" },
+  { id: "field notes", label: "Field notes" },
+];
+
+/** Mounts `view` over its own server render, and fails on anything Vue says. */
+async function hydratesCleanly(view: () => App) {
+  const result = await hydrate(view);
+  expect(result.warn).not.toHaveBeenCalled();
+  expect(result.error).not.toHaveBeenCalled();
+  return result;
+}
+
+describe("CollectionHeader", () => {
+  it("defaults: an h1 heading alone, named by its title, and no controls", () => {
+    const el = render(CollectionHeader, { eyebrow: "Blog", title: "Notes", description: "D" });
+    expect(el.tagName).toBe("SECTION");
+    expect(el.className).toBe(`${SECTION} ${blockCollectionHeaderStyles({ align: "start" })}`);
+    expect(labelOf(el)!.textContent).toBe("Notes");
+    expect(find(el, ".section-header__title")!.tagName).toBe("H1");
+    expect(classesOf(find(el, ".block-collection-header__layout"))).toEqual([
+      "section-header section-header--lg",
+    ]);
+    expect(find(el, '[role="status"]')).toBeNull();
+  });
+
+  it("align, headingLevel, tone and `as`; no title leaves the name to the caller", () => {
+    const el = render(CollectionHeader, {
+      title: "T",
+      align: "center",
+      headingLevel: 2,
+      tone: "inverse",
+      as: "header",
+    });
+    expect(el.tagName).toBe("HEADER");
+    expect(el.className).toContain("block-collection-header--align-center");
+    expect(el.getAttribute("data-tone")).toBe("inverse");
+    expect(find(el, ".section-header")!.classList.contains("section-header--center")).toBe(true);
+    expect(find(el, ".section-header__title")!.tagName).toBe("H2");
+    app!.unmount();
+    const bare = render(CollectionHeader, { "aria-label": "Blog", search: {} });
+    expect(find(bare, ".section-header")).toBeNull();
+    expect(bare.hasAttribute("aria-labelledby")).toBe(false);
+    expect(bare.getAttribute("aria-label")).toBe("Blog");
+    app!.unmount();
+    const named = render(CollectionHeader, { title: "T", "aria-labelledby": "x" });
+    expect(named.getAttribute("aria-labelledby")).toBe("x");
+  });
+
+  it("slots: actions in the header, featured between the heading and the controls", () => {
+    const el = render(
+      CollectionHeader,
+      { title: "T", search: {} },
+      { actions: slot("actions"), featured: slot("featured") },
+    );
+    expect(find(el, ".section-header__actions > .slot")).not.toBeNull();
+    expect(classesOf(find(el, ".block-collection-header__layout")).slice(1)).toEqual([
+      "block-collection-header__featured",
+      "block-collection-header__controls",
+    ]);
+    expect(find(el, ".block-collection-header__featured > .slot")).not.toBeNull();
+    app!.unmount();
+    expect(
+      find(render(CollectionHeader, { title: "T" }), ".block-collection-header__featured"),
+    ).toBeNull();
+  });
+
+  it("the filter: Tabs by position in a named group, reporting ids, and ignoring a re-select", async () => {
+    const onUpdate = vi.fn();
+    const onCategoryChange = vi.fn();
+    const el = render(CollectionHeader, {
+      title: "T",
+      categories: CATEGORIES,
+      allLabel: "All posts",
+      "onUpdate:category": onUpdate,
+      onCategoryChange,
+    });
+    const group = find(el, ".block-collection-header__filter")!;
+    expect(group.getAttribute("role")).toBe("group");
+    expect(group.getAttribute("aria-label")).toBe("Category");
+    expect(tabLabels()).toEqual(["All posts", "Releases", "Field notes"]);
+    expect(tabsProps().tabs.map((tab: { value: string }) => tab.value)).toEqual(["all", "0", "1"]);
+    expect(tabsProps().modelValue).toBe("all");
+    expect(
+      [...group.querySelectorAll('[role="tabpanel"]')].every((p) => p.textContent === ""),
+    ).toBe(true);
+    tabsProps().onValueChange("1");
+    await settle();
+    expect(onUpdate).toHaveBeenCalledWith("field notes");
+    expect(onCategoryChange).toHaveBeenCalledWith("field notes");
+    expect(tabsProps().modelValue).toBe("1");
+    tabsProps().onValueChange("1");
+    expect(onUpdate).toHaveBeenCalledOnce();
+    tabsProps().onValueChange("all");
+    expect(onUpdate.mock.calls[1]).toEqual([null]);
+  });
+
+  it("filterLabel, defaultCategory, a controlled category that holds, and an unknown one", async () => {
+    const el = render(CollectionHeader, {
+      categories: CATEGORIES,
+      allLabel: "All",
+      filterLabel: "Topic",
+      defaultCategory: "releases",
+    });
+    expect(find(el, ".block-collection-header__filter")!.getAttribute("aria-label")).toBe("Topic");
+    expect(tabsProps().modelValue).toBe("0");
+    app!.unmount();
+    const onCategoryChange = vi.fn();
+    render(CollectionHeader, {
+      categories: CATEGORIES,
+      allLabel: "All",
+      category: "field notes",
+      onCategoryChange,
+    });
+    tabsProps().onValueChange("0");
+    await settle();
+    expect(onCategoryChange).toHaveBeenCalledWith("releases");
+    expect(tabsProps().modelValue).toBe("1");
+    app!.unmount();
+    render(CollectionHeader, { categories: CATEGORIES, allLabel: "All", category: "gone" });
+    expect(tabsProps().modelValue).toBe("all");
+  });
+
+  it("the search: named Search, reporting each change; controlled, it holds", async () => {
+    const onUpdate = vi.fn();
+    const onQueryChange = vi.fn();
+    const el = render(CollectionHeader, {
+      search: { placeholder: "Find a post" },
+      defaultQuery: "tok",
+      "onUpdate:query": onUpdate,
+      onQueryChange,
+    });
+    const input = find(el, ".block-collection-header__search input") as HTMLInputElement;
+    expect(input.getAttribute("aria-label")).toBe("Search");
+    expect(input.getAttribute("placeholder")).toBe("Find a post");
+    expect(input.value).toBe("tok");
+    await type(input, "tokens");
+    expect(onUpdate).toHaveBeenCalledWith("tokens");
+    expect(onQueryChange).toHaveBeenCalledWith("tokens");
+    app!.unmount();
+    const held = render(CollectionHeader, { search: { label: "Search posts" }, query: "held" });
+    const box = find(held, "input") as HTMLInputElement;
+    expect(box.getAttribute("aria-label")).toBe("Search posts");
+    expect(box.value).toBe("held");
+  });
+
+  it("hydrates its filter and search without a mismatch", async () => {
+    await hydratesCleanly(() =>
+      createSSRApp({
+        render: () =>
+          h(
+            CollectionHeader,
+            { title: "T", categories: CATEGORIES, allLabel: "All", search: {} },
+            { featured: slot("featured") },
+          ),
+      }),
+    );
+  });
+});
+
+describe("DetailHeader", () => {
+  const CRUMBS = [
+    { label: "Home", href: "/" },
+    { label: "Archive" },
+    { label: "Blog", href: "/blog" },
+    { label: "Post", href: "/blog/post" },
+  ];
+  const FAR = "2999-01-01T00:00:00Z";
+
+  it("defaults: an h1 title alone, stacked, start, media-end, named by the title", () => {
+    const el = render(DetailHeader, { title: "Post" });
+    expect(el.className).toBe(
+      `${SECTION} ${blockDetailHeaderStyles({ layout: "stacked", align: "start", mediaPosition: "end", media: false })}`,
+    );
+    expect(labelOf(el)!.textContent).toBe("Post");
+    expect(find(el, ".section-header__title")!.tagName).toBe("H1");
+    expect(classesOf(find(el, ".block-detail-header__layout"))).toEqual([
+      "block-detail-header__body",
+    ]);
+    expect(classesOf(find(el, ".block-detail-header__body"))).toEqual([
+      "block-detail-header__heading",
+    ]);
+    expect(find(el, ".block-detail-header__body")!.hasAttribute("data-theme")).toBe(false);
+    app!.unmount();
+    const named = render(DetailHeader, { title: "Post", "aria-label": "Entry" });
+    expect(named.hasAttribute("aria-labelledby")).toBe(false);
+  });
+
+  it("every axis: layout, align, mediaPosition, headingLevel, eyebrow and description", () => {
+    const el = render(
+      DetailHeader,
+      {
+        title: "Post",
+        eyebrow: "Guide",
+        description: "Why",
+        layout: "split",
+        align: "center",
+        mediaPosition: "start",
+        headingLevel: 2,
+      },
+      { media: slot("media"), actions: slot("actions") },
+    );
+    for (const name of ["split", "align-center", "media-start", "has-media"])
+      expect(el.classList.contains(`block-detail-header--${name}`)).toBe(true);
+    expect(find(el, ".section-header__title")!.tagName).toBe("H2");
+    expect(find(el, ".section-header__eyebrow")!.textContent).toBe("Guide");
+    expect(find(el, ".section-header")!.classList.contains("section-header--center")).toBe(true);
+    expect(
+      find(el, ".block-detail-header__layout > .block-detail-header__media > .slot"),
+    ).not.toBeNull();
+    expect(
+      find(el, ".block-detail-header__body > .block-detail-header__actions > .slot"),
+    ).not.toBeNull();
+    expect(find(el, ".section-header__actions")).toBeNull();
+  });
+
+  it("a cover is dark only with media to cover", () => {
+    const el = render(DetailHeader, { title: "P", layout: "cover" }, { media: slot("media") });
+    expect(find(el, ".block-detail-header__body")!.getAttribute("data-theme")).toBe("dark");
+    app!.unmount();
+    const bare = render(DetailHeader, { title: "P", layout: "cover" });
+    expect(find(bare, ".block-detail-header__body")!.hasAttribute("data-theme")).toBe(false);
+    expect(bare.classList.contains("block-detail-header--has-media")).toBe(false);
+  });
+
+  it("the trail: links, plain text, and the last as the current page", () => {
+    const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    const el = render(DetailHeader, {
+      title: "Post",
+      breadcrumbLabel: "You are here",
+      breadcrumbs: [{ ...CRUMBS[0], onClick }, ...CRUMBS.slice(1)],
+    });
+    const nav = find(el, "nav")!;
+    expect(nav.className).toBe(
+      "breadcrumb text-default-body-medium block-detail-header__breadcrumbs",
+    );
+    expect(nav.getAttribute("aria-label")).toBe("You are here");
+    const items = [...nav.querySelectorAll("li.breadcrumb__item")];
+    expect(items.map((item) => item.firstElementChild!.tagName)).toEqual([
+      "A",
+      "SPAN",
+      "A",
+      "SPAN",
+    ]);
+    expect(items[0]!.firstElementChild!.getAttribute("href")).toBe("/");
+    expect(items[1]!.firstElementChild!.hasAttribute("aria-current")).toBe(false);
+    expect(items[3]!.firstElementChild!.getAttribute("aria-current")).toBe("page");
+    expect(items.map((item) => item.querySelectorAll(".breadcrumb__separator").length)).toEqual([
+      1, 1, 1, 0,
+    ]);
+    (items[0]!.firstElementChild as HTMLElement).click();
+    expect(onClick).toHaveBeenCalledOnce();
+    app!.unmount();
+    const none = render(DetailHeader, { title: "P", breadcrumbs: [], tags: [], meta: [] });
+    expect(find(none, "nav, ul, dl")).toBeNull();
+    expect(find(none, ".block-detail-header__breadcrumbs")).toBeNull();
+  });
+
+  it("writes the library Breadcrumb's own markup", async () => {
+    const linked = CRUMBS.filter((crumb) => crumb.href != null);
+    const normal = (html: string) =>
+      html
+        .replace(/<!--[\s\S]*?-->/g, "")
+        .replace(/>\s+</g, "><")
+        .replace(/>\s+|\s+</g, (m) => m.trim());
+    const library = await renderToString(
+      createSSRApp({
+        render: () => h(Breadcrumb, { items: linked, class: "block-detail-header__breadcrumbs" }),
+      }),
+    );
+    const block = await renderToString(
+      createSSRApp({ render: () => h(DetailHeader, { title: "T", breadcrumbs: linked }) }),
+    );
+    const trail = normal(block).match(/<nav[\s\S]*<\/nav>/)![0];
+    const sorted = (html: string) =>
+      html.replace(
+        /<nav([^>]*)>/,
+        (_, attrs: string) =>
+          `<nav ${attrs
+            .trim()
+            .split(/\s(?=[a-z-]+=)/)
+            .sort()
+            .join(" ")}>`,
+      );
+    expect(sorted(trail)).toBe(sorted(normal(library)));
+  });
+
+  it("a crumb with a `to` is the block's linkAs, with the crumb's class; plain text without one", () => {
+    const onClick = vi.fn();
+    const crumbs = [{ label: "Blog", to: "/blog", onClick }, { label: "Post" }];
+    const el = render(DetailHeader, { title: "P", breadcrumbs: crumbs, linkAs: RouterLink });
+    const link = find(el, ".breadcrumb__item > a")!;
+    expect(link.getAttribute("href")).toBe("/app/blog");
+    expect(link.classList.contains("breadcrumb__link")).toBe(true);
+    expect(link.classList.contains("router-link")).toBe(true);
+    expect(link.classList.contains("btn")).toBe(false);
+    expect(link.textContent).toBe("Blog");
+    link.click();
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(navigated).toEqual(["/blog"]);
+    navigated.length = 0;
+    app!.unmount();
+    const plain = render(DetailHeader, { title: "P", breadcrumbs: crumbs });
+    expect(find(plain, ".breadcrumb__item > a")).toBeNull();
+    expect(find(plain, ".breadcrumb__item > span.breadcrumb__current")!.textContent).toBe("Blog");
+  });
+
+  it("tags, the byline and its published line", () => {
+    const el = render(DetailHeader, {
+      title: "P",
+      tags: ["Guides", "Layout"],
+      byline: {
+        author: { name: "Ines Duarte", description: "Design engineer" },
+        date: "3 March 2026",
+        dateTime: "2026-03-03",
+        detail: "6 min read",
+      },
+    });
+    const tags = [...el.querySelectorAll(".block-detail-header__heading > ul > li > .tag")];
+    expect(tags.map((tag) => tag.textContent)).toEqual(["Guides", "Layout"]);
+    expect(tags[0]!.className).toContain("tag--brand");
+    const byline = find(el, ".block-detail-header__byline")!;
+    expect(find(byline, ".avatar-label")!.className).toContain("avatar-label--md");
+    const time = find(byline, "p.block-detail-header__published > time")!;
+    expect(time.getAttribute("datetime")).toBe("2026-03-03");
+    expect(time.textContent).toBe("3 March 2026");
+    expect(find(byline, ".block-detail-header__detail")!.textContent).toBe("6 min read");
+    app!.unmount();
+    const alone = render(DetailHeader, { title: "P", byline: { author: { name: "Ines" } } });
+    expect(find(alone, ".block-detail-header__published")).toBeNull();
+    app!.unmount();
+    const detail = render(DetailHeader, {
+      title: "P",
+      byline: { author: { name: "Ines" }, detail: "6 min" },
+    });
+    expect(classesOf(find(detail, ".block-detail-header__published"))).toEqual([
+      "block-detail-header__detail",
+    ]);
+  });
+
+  it("meta: a stacked list of facts, a linked one through the block's link or linkAs", () => {
+    const el = render(DetailHeader, {
+      title: "P",
+      linkAs: RouterLink,
+      meta: [
+        { label: "Client", value: "Ottermill", href: "#o" },
+        { label: "Year", value: "2026" },
+        { label: "Studio", value: "Lisbon", to: "/lisbon" },
+      ],
+    });
+    const list = find(el, ".block-detail-header__meta")!;
+    expect(list.tagName).toBe("DL");
+    const links = [...list.querySelectorAll("a")];
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["#o", "/app/lisbon"]);
+    expect(links[0]!.className).toContain("btn--link");
+    expect(links[0]!.hasAttribute("data-block-link")).toBe(true);
+    expect(list.textContent).toContain("2026");
+  });
+
+  describe("countdown", () => {
+    it("a placeholder on the server; once mounted, a running lg boxed Timer", async () => {
+      const html = await ssr(DetailHeader, { title: "P", countdown: { to: FAR } });
+      expect(html).toContain("block-detail-header__placeholder");
+      const el = render(DetailHeader, { title: "P", countdown: { to: FAR, parts: ["days"] } });
+      await settle();
+      expect(find(el, ".block-detail-header__placeholder")).toBeNull();
+      const timer = find(el, ".block-detail-header__countdown > .timer")!;
+      expect(timer.className).toBe("timer timer--lg timer--boxed");
+      expect(
+        [...timer.querySelectorAll('[data-part="item"]')].map((item) =>
+          item.getAttribute("data-type"),
+        ),
+      ).toEqual(["days"]);
+    });
+
+    it("ended on arrival: no countdown, and countdownComplete once", async () => {
+      const onCountdownComplete = vi.fn();
+      const el = render(DetailHeader, { title: "P", countdown: { to: 0 }, onCountdownComplete });
+      await settle();
+      expect(find(el, ".block-detail-header__countdown")).toBeNull();
+      expect(onCountdownComplete).toHaveBeenCalledOnce();
+    });
+
+    it("hydrates the placeholder without a mismatch", async () => {
+      const { host: root } = await hydratesCleanly(() =>
+        createSSRApp({
+          render: () =>
+            h(
+              DetailHeader,
+              { title: "P", countdown: { to: FAR }, breadcrumbs: CRUMBS, layout: "cover" },
+              { media: slot("media") },
+            ),
+        }),
+      );
+      expect(find(root!, ".block-detail-header__placeholder")).toBeNull();
+      expect(find(root!, ".block-detail-header__countdown > .timer")).not.toBeNull();
+    });
+  });
+});
+
+describe("BlogPosts", () => {
+  const POSTS: BlogPost[] = [
+    {
+      title: "Containers",
+      href: "#containers",
+      excerpt: "Why blocks step at their own width.",
+      image: { src: "a.png", alt: "", width: 800, height: 600 },
+      tags: ["Guides"],
+      author: { name: "Ines Duarte", description: "Design engineer" },
+      date: "3 March 2026",
+      dateTime: "2026-03-03",
+      detail: "6 min read",
+    },
+    { id: "plain", title: "Plain", date: "2 March 2026" },
+    { title: "Bare" },
+  ];
+  const entries = (el: Element) => [...el.querySelectorAll<HTMLElement>("article.block-entry")];
+
+  it("defaults: a start-aligned grid of three, each post an article one level down", () => {
+    const el = render(BlogPosts, { title: "Blog", posts: POSTS });
+    expect(el.className).toBe(
+      `${SECTION} ${blockBlogPostsStyles({ variant: "grid", align: "start" })}`,
+    );
+    expect(labelOf(el)!.textContent).toBe("Blog");
+    expect(find(el, "ul")!.className).toBe(
+      "block-grid block-grid--cols-3 block-grid--gap-md block-blog-posts__list",
+    );
+    const [full, plain, bare] = entries(el);
+    expect(full!.className).toBe("block-entry block-entry--stacked block-entry--linked");
+    expect(classesOf(find(full!, ".block-entry__card"))).toEqual([
+      "block-entry__media",
+      "block-entry__body",
+    ]);
+    const image = find(full!, "img.block-entry__image")!;
+    expect(image.getAttribute("loading")).toBe("lazy");
+    expect(image.getAttribute("width")).toBe("800");
+    expect(classesOf(find(full!, ".block-entry__body"))).toEqual([
+      "block-entry__tags",
+      "block-entry__title text-strong-heading-small",
+      "block-entry__text text-default-body-medium",
+      "block-entry__meta",
+    ]);
+    const heading = find(full!, ".block-entry__title")!;
+    expect(heading.tagName).toBe("H3");
+    const link = find(heading, "a")!;
+    expect(link.getAttribute("href")).toBe("#containers");
+    expect(link.classList.contains("block-entry__link")).toBe(true);
+    expect(link.className).toContain("btn--link-neutral");
+    expect(find(full!, ".block-entry__author")!.className).toContain("avatar-label--sm");
+    expect(find(full!, "time.block-entry__date")!.getAttribute("datetime")).toBe("2026-03-03");
+    expect(find(full!, ".block-entry__detail")!.textContent).toBe("6 min read");
+    // No machine date: a span. No link: plain text, and no linked class.
+    expect(plain!.className).toBe("block-entry block-entry--stacked");
+    expect(find(plain!, "span.block-entry__date")!.textContent).toBe("2 March 2026");
+    expect(find(plain!, "a")).toBeNull();
+    expect(classesOf(find(bare!, ".block-entry__body"))).toEqual([
+      "block-entry__title text-strong-heading-small",
+    ]);
+  });
+
+  it("variant, columns, align and headingLevel", () => {
+    const list = render(BlogPosts, { posts: POSTS, variant: "list", headingLevel: 3 });
+    expect(list.className).toContain("block-blog-posts--list");
+    expect(find(list, "ul")!.className).toBe("block-blog-posts__list");
+    expect(entries(list)[0]!.classList.contains("block-entry--row")).toBe(true);
+    expect(find(list, ".block-entry__title")!.tagName).toBe("H3");
+    expect(list.hasAttribute("aria-labelledby")).toBe(false);
+    app!.unmount();
+    const featured = render(BlogPosts, {
+      title: "T",
+      posts: POSTS,
+      variant: "featured",
+      columns: 2,
+      align: "center",
+      headingLevel: 6,
+    });
+    expect(featured.className).toContain(
+      "block-blog-posts--featured block-blog-posts--align-center",
+    );
+    expect(find(featured, "ul")!.className).toContain("block-grid--cols-2");
+    const items = [...featured.querySelectorAll("li.block-blog-posts__item")];
+    expect(items[0]!.className).toBe("block-blog-posts__item block-blog-posts__item--featured");
+    expect(items[1]!.className).toBe("block-blog-posts__item");
+    const first = entries(featured)[0]!;
+    expect(first.classList.contains("block-entry--feature")).toBe(true);
+    expect(find(first, ".block-entry__title")!.className).toContain("text-strong-heading-medium");
+    expect(find(first, ".block-entry__title")!.tagName).toBe("H6");
+  });
+
+  it("slots: actions, footer, and no-posts only in place of an empty list", () => {
+    const slots = { actions: slot("actions"), footer: slot("footer"), "no-posts": slot("noPosts") };
+    const el = render(BlogPosts, { title: "T", posts: POSTS }, slots);
+    expect(find(el, ".section-header__actions > .slot")).not.toBeNull();
+    expect(find(el, ".block-blog-posts__footer > .slot")).not.toBeNull();
+    expect(find(el, ".block-blog-posts__empty")).toBeNull();
+    app!.unmount();
+    const empty = render(BlogPosts, { posts: [] }, slots);
+    expect(find(empty, "ul")).toBeNull();
+    expect(find(empty, ".block-blog-posts__empty > .slot")).not.toBeNull();
+    app!.unmount();
+    const bare = render(BlogPosts, { posts: [] });
+    expect(classesOf(find(bare, ".block-blog-posts__layout"))).toEqual([]);
+  });
+
+  it("a post with a `to` is a link through linkAs, and not a link without one", () => {
+    const onClick = vi.fn();
+    const posts = [{ title: "Routed", to: "/routed", onClick }];
+    const el = render(BlogPosts, { posts, linkAs: RouterLink });
+    const link = find(el, ".block-entry__title > a")!;
+    expect(link.getAttribute("href")).toBe("/app/routed");
+    expect(link.classList.contains("block-entry__link")).toBe(true);
+    expect(entries(el)[0]!.classList.contains("block-entry--linked")).toBe(true);
+    link.click();
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(navigated).toEqual(["/routed"]);
+    navigated.length = 0;
+    app!.unmount();
+    const plain = render(BlogPosts, { posts });
+    expect(find(plain, "a")).toBeNull();
+    expect(entries(plain)[0]!.classList.contains("block-entry--linked")).toBe(false);
+  });
+
+  it.each(["grid", "list", "featured"] as const)(
+    "hydrates %s without a mismatch",
+    async (variant) => {
+      await hydratesCleanly(() =>
+        createSSRApp({ render: () => h(BlogPosts, { title: "T", posts: POSTS, variant }) }),
+      );
+    },
+  );
+});
+
+describe("Portfolio", () => {
+  const ITEMS: PortfolioItem[] = [
+    {
+      title: "Ottermill",
+      href: "#ottermill",
+      description: "Brand and site",
+      image: { src: "a.png", alt: "" },
+      categories: ["releases"],
+      tags: ["2026"],
+    },
+    { title: "Quill", image: { src: "b.png", alt: "Quill" }, categories: ["field notes"] },
+    { title: "Both", image: { src: "c.png", alt: "" }, categories: ["releases", "field notes"] },
+  ];
+  const FILTER = {
+    categories: [...CATEGORIES, { id: "empty", label: "Empty" }],
+    allLabel: "All work",
+  };
+  const titles = (el: Element) =>
+    [...el.querySelectorAll(".block-entry__title")].map((title) => title.textContent!.trim());
+  const status = (el: Element) => find(el, '.block-portfolio__status[role="status"]');
+
+  it("defaults: a landscape grid of three, no filter and no live region", () => {
+    const el = render(Portfolio, { title: "Work", items: ITEMS });
+    expect(el.className).toBe(
+      `${SECTION} ${blockPortfolioStyles({ variant: "grid", align: "start", aspectRatio: "landscape" })}`,
+    );
+    expect(labelOf(el)!.textContent).toBe("Work");
+    expect(find(el, ".block-portfolio__body > ul")!.className).toBe(
+      "block-portfolio__list block-portfolio__list--grid block-portfolio__list--cols-3",
+    );
+    expect(status(el)).toBeNull();
+    expect(find(el, '[role="tablist"]')).toBeNull();
+    const first = find(el, "article.block-entry")!;
+    expect(first.className).toBe("block-entry block-entry--stacked block-entry--linked");
+    // A project's tags follow its text.
+    expect(classesOf(find(first, ".block-entry__body"))).toEqual([
+      "block-entry__title text-strong-heading-small",
+      "block-entry__text text-default-body-medium",
+      "block-entry__tags",
+    ]);
+    expect(find(first, ".block-entry__title")!.tagName).toBe("H3");
+  });
+
+  it("variant, columns, aspectRatio, align and headingLevel", () => {
+    const el = render(Portfolio, {
+      items: ITEMS,
+      variant: "masonry",
+      columns: 2,
+      aspectRatio: "square",
+      align: "center",
+      headingLevel: 4,
+    });
+    expect(el.className).toContain(
+      "block-portfolio--masonry block-portfolio--align-center block-portfolio--aspect-square",
+    );
+    expect(find(el, "ul")!.className).toBe(
+      "block-portfolio__list block-portfolio__list--masonry block-portfolio__list--cols-2",
+    );
+    expect(find(el, ".block-entry__title")!.tagName).toBe("H4");
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+  });
+
+  it("the filter: the list in the chosen tab's panel, a live region only after a change", async () => {
+    const onUpdate = vi.fn();
+    const onCategoryChange = vi.fn();
+    const el = render(
+      Portfolio,
+      {
+        items: ITEMS,
+        filter: FILTER,
+        "onUpdate:category": onUpdate,
+        onCategoryChange,
+      },
+      { "no-results": slot("noResults") },
+    );
+    const group = find(el, ".block-portfolio__filter")!;
+    expect(group.getAttribute("role")).toBe("group");
+    expect(group.getAttribute("aria-label")).toBe("Category");
+    expect(find(group, ".tabs")!.classList.contains("block-portfolio__tabs")).toBe(true);
+    expect(tabLabels()).toEqual(["All work", "Releases", "Field notes", "Empty"]);
+    expect(titles(el)).toEqual(["Ottermill", "Quill", "Both"]);
+    expect(el.querySelectorAll("ul.block-portfolio__list")).toHaveLength(1);
+    expect(status(el)!.textContent).toBe("");
+    tabsProps().onValueChange("1");
+    await settle();
+    expect(onUpdate).toHaveBeenCalledWith("field notes");
+    expect(onCategoryChange).toHaveBeenCalledWith("field notes");
+    expect(titles(el)).toEqual(["Quill", "Both"]);
+    expect(status(el)!.textContent).toBe("Results: 2");
+    tabsProps().onValueChange("1");
+    expect(onUpdate).toHaveBeenCalledOnce();
+    tabsProps().onValueChange("2");
+    await settle();
+    expect(titles(el)).toEqual([]);
+    expect(find(el, ".block-portfolio__empty > .slot")).not.toBeNull();
+    expect(status(el)!.textContent).toBe("Results: 0");
+    tabsProps().onValueChange("all");
+    await settle();
+    expect(onUpdate.mock.calls.at(-1)).toEqual([null]);
+    expect(titles(el)).toHaveLength(3);
+  });
+
+  it("filterLabel, resultsLabel, defaultCategory, and a controlled category that holds", async () => {
+    const el = render(Portfolio, {
+      items: ITEMS,
+      filter: FILTER,
+      filterLabel: "Kind",
+      resultsLabel: "{count} shown",
+      defaultCategory: "releases",
+    });
+    expect(find(el, ".block-portfolio__filter")!.getAttribute("aria-label")).toBe("Kind");
+    expect(titles(el)).toEqual(["Ottermill", "Both"]);
+    expect(status(el)!.textContent).toBe("");
+    tabsProps().onValueChange("all");
+    await settle();
+    expect(status(el)!.textContent).toBe("3 shown");
+    app!.unmount();
+    const onCategoryChange = vi.fn();
+    const held = render(Portfolio, {
+      items: ITEMS,
+      filter: FILTER,
+      category: "releases",
+      onCategoryChange,
+    });
+    tabsProps().onValueChange("1");
+    await settle();
+    expect(onCategoryChange).toHaveBeenCalledWith("field notes");
+    expect(tabsProps().modelValue).toBe("0");
+    expect(titles(held)).toEqual(["Ottermill", "Both"]);
+    expect(status(held)!.textContent).toBe("");
+  });
+
+  it("a category narrows nothing without the filter; no-results stands in for no items", () => {
+    const el = render(Portfolio, { items: ITEMS, defaultCategory: "releases" });
+    expect(titles(el)).toHaveLength(3);
+    app!.unmount();
+    const empty = render(
+      Portfolio,
+      { items: [] },
+      { "no-results": slot("noResults"), actions: slot("actions") },
+    );
+    expect(find(empty, ".block-portfolio__body > .block-portfolio__empty > .slot")).not.toBeNull();
+    app!.unmount();
+    const bare = render(Portfolio, { title: "T", items: [] }, { actions: slot("actions") });
+    expect(find(bare, ".block-portfolio__empty")).toBeNull();
+    expect(find(bare, ".section-header__actions > .slot")).not.toBeNull();
+  });
+
+  it("a project with a `to` is a link through linkAs", () => {
+    const items = [{ title: "Routed", to: "/routed", image: { src: "a.png", alt: "" } }];
+    const el = render(Portfolio, { items, linkAs: RouterLink });
+    expect(find(el, ".block-entry__title > a")!.getAttribute("href")).toBe("/app/routed");
+    app!.unmount();
+    expect(find(render(Portfolio, { items }), "a")).toBeNull();
+  });
+
+  it("hydrates a filtered list without a mismatch, its live region empty", async () => {
+    const { html } = await hydratesCleanly(() =>
+      createSSRApp({
+        render: () =>
+          h(
+            Portfolio,
+            { title: "T", items: ITEMS, filter: FILTER, defaultCategory: "releases" },
+            { "no-results": slot("noResults") },
+          ),
+      }),
+    );
+    expect(html).toContain('<p class="block-portfolio__status" role="status"></p>');
+  });
+});
+
+describe("Careers", () => {
+  const DEPARTMENTS = [
+    { id: "design", label: "Design" },
+    { id: "engineering", label: "Engineering" },
+    { id: "support", label: "Support" },
+  ];
+  const JOBS: CareersJob[] = [
+    {
+      id: "designer",
+      title: "Product designer",
+      href: "#designer",
+      department: "design",
+      location: "Lisbon",
+      type: "Full-time",
+      description: "Shape the flows.",
+      tags: ["New"],
+    },
+    { id: "platform", title: "Platform engineer", href: "#platform", department: "engineering" },
+    { id: "writer", title: "Technical writer", department: "engineering", type: "Contract" },
+  ];
+  const BASE = { jobs: JOBS, departments: DEPARTMENTS, allLabel: "All" };
+  const noJobs = { "no-jobs": slot("noJobs") };
+  const groups = (el: Element) => [...el.querySelectorAll<HTMLElement>(".block-careers__group")];
+  const jobTitles = (el: Element) =>
+    [...el.querySelectorAll(".block-careers__title")].map((title) => title.textContent!.trim());
+  const status = (el: Element) => find(el, '.block-careers__status[role="status"]');
+
+  it("defaults: tabs, the openings in the chosen panel, grouped by department", () => {
+    const el = render(Careers, { title: "Open roles", ...BASE }, noJobs);
+    expect(el.className).toBe(
+      `${SECTION} ${blockCareersStyles({ filter: "tabs", align: "start" })}`,
+    );
+    expect(labelOf(el)!.textContent).toBe("Open roles");
+    expect(classesOf(find(el, ".block-careers__body"))[0]).toContain("block-careers__tabs");
+    expect(tabLabels()).toEqual(["All", "Design", "Engineering", "Support"]);
+    expect(el.querySelectorAll(".block-careers__groups")).toHaveLength(1);
+    expect(find(el, '[role="tabpanel"] .block-careers__groups')).not.toBeNull();
+    expect(status(el)!.textContent).toBe("");
+    const [design, engineering] = groups(el);
+    expect(groups(el)).toHaveLength(2);
+    const department = find(design!, ".block-careers__department")!;
+    expect(department.tagName).toBe("H3");
+    expect(department.textContent).toBe("Design");
+    const count = find(design!, ".block-careers__count")!;
+    expect(find(count, ".tag")!.getAttribute("aria-hidden")).toBe("true");
+    expect(find(count, ".tag")!.textContent).toBe("1");
+    expect(find(count, ".block-careers__count-label")!.textContent).toBe("Openings: 1");
+    expect(find(engineering!, ".block-careers__count-label")!.textContent).toBe("Openings: 2");
+    const [linked, , plain] = [...el.querySelectorAll<HTMLElement>(".block-careers__job")];
+    expect(linked!.className).toBe("block-careers__job block-careers__job--linked");
+    const heading = find(linked!, ".block-careers__title")!;
+    expect(heading.tagName).toBe("H4");
+    const link = find(heading, "a")!;
+    expect(link.getAttribute("href")).toBe("#designer");
+    expect(link.classList.contains("block-careers__link")).toBe(true);
+    expect(find(linked!, ".block-careers__tags > .tag")!.className).toContain("tag--brand");
+    expect(find(linked!, ".block-careers__description")!.textContent).toBe("Shape the flows.");
+    expect(classesOf(find(linked!, ".block-careers__facts"))).toEqual([
+      "block-careers__fact block-careers__fact--location",
+      "block-careers__fact block-careers__fact--type",
+    ]);
+    expect(plain!.className).toBe("block-careers__job");
+    expect(find(plain!, "a")).toBeNull();
+    expect(classesOf(find(plain!, ".block-careers__facts"))).toEqual([
+      "block-careers__fact block-careers__fact--type",
+    ]);
+  });
+
+  it("choosing a department narrows, reports and announces; a re-select does nothing", async () => {
+    const onUpdate = vi.fn();
+    const onDepartmentChange = vi.fn();
+    const el = render(
+      Careers,
+      { ...BASE, "onUpdate:department": onUpdate, onDepartmentChange },
+      noJobs,
+    );
+    tabsProps().onValueChange("1");
+    await settle();
+    expect(onUpdate).toHaveBeenCalledWith("engineering");
+    expect(onDepartmentChange).toHaveBeenCalledWith("engineering");
+    expect(jobTitles(el)).toEqual(["Platform engineer", "Technical writer"]);
+    expect(status(el)!.textContent).toBe("Results: 2");
+    tabsProps().onValueChange("1");
+    expect(onUpdate).toHaveBeenCalledOnce();
+    tabsProps().onValueChange("2");
+    await settle();
+    expect(find(el, ".block-careers__empty > .slot")).not.toBeNull();
+    expect(status(el)!.textContent).toBe("Results: 0");
+    tabsProps().onValueChange("all");
+    await settle();
+    expect(onUpdate.mock.calls.at(-1)).toEqual([null]);
+  });
+
+  it("filter select: a Select named by filterLabel, the openings after it", async () => {
+    const onDepartmentChange = vi.fn();
+    const el = render(
+      Careers,
+      {
+        ...BASE,
+        filter: "select",
+        filterLabel: "Team",
+        resultsLabel: "{count} left",
+        openingsLabel: "{count} open",
+        defaultDepartment: "design",
+        onDepartmentChange,
+      },
+      noJobs,
+    );
+    expect(el.className).toContain("block-careers--filter-select");
+    expect(classesOf(find(el, ".block-careers__body"))).toEqual([
+      "block-careers__controls",
+      "block-careers__status",
+      "block-careers__groups",
+    ]);
+    const select = handedWhere((props) => Array.isArray(props.options));
+    expect(select.label).toBe("Team");
+    expect(select.modelValue).toBe("0");
+    expect(select.options.map((option: { value: string }) => option.value)).toEqual([
+      "all",
+      "0",
+      "1",
+      "2",
+    ]);
+    expect(jobTitles(el)).toEqual(["Product designer"]);
+    expect(find(el, ".block-careers__count-label")!.textContent).toBe("1 open");
+    select.onValueChange("1");
+    await settle();
+    expect(onDepartmentChange).toHaveBeenCalledWith("engineering");
+    expect(status(el)!.textContent).toBe("2 left");
+  });
+
+  it("filter none, and nothing to narrow: no control, no live region, department ignored", () => {
+    const el = render(Careers, { ...BASE, filter: "none", department: "design" }, noJobs);
+    expect(el.className).toContain("block-careers--filter-none");
+    expect(classesOf(find(el, ".block-careers__body"))).toEqual(["block-careers__groups"]);
+    expect(jobTitles(el)).toHaveLength(3);
+    app!.unmount();
+    const empty = render(Careers, { ...BASE, jobs: [] }, noJobs);
+    expect(empty.className).toContain("block-careers--filter-none");
+    expect(find(empty, ".block-careers__body > .block-careers__empty > .slot")).not.toBeNull();
+    app!.unmount();
+    const unlisted = render(Careers, { jobs: JOBS, departments: [], allLabel: "All" }, noJobs);
+    expect(unlisted.className).toContain("block-careers--filter-none");
+  });
+
+  it("an unlisted department's jobs go last, headed by otherLabel or by nothing", () => {
+    const jobs = [...JOBS, { title: "Analyst", department: "finance" }];
+    const el = render(Careers, { ...BASE, jobs, otherLabel: "Other", headingLevel: 5 }, noJobs);
+    const last = groups(el).at(-1)!;
+    expect(find(last, ".block-careers__department")!.textContent).toBe("Other");
+    expect(find(last, ".block-careers__department")!.tagName).toBe("H5");
+    expect(find(last, ".block-careers__title")!.tagName).toBe("H6");
+    app!.unmount();
+    const bare = render(Careers, { ...BASE, jobs, title: "T" }, noJobs);
+    const group = groups(bare).at(-1)!;
+    expect(find(group, ".block-careers__group-header")).toBeNull();
+    // No heading over it: the job takes the group's level.
+    expect(find(group, ".block-careers__title")!.tagName).toBe("H3");
+  });
+
+  it("a controlled department holds; align, actions and footer", async () => {
+    const onDepartmentChange = vi.fn();
+    const el = render(
+      Careers,
+      { title: "T", ...BASE, align: "center", department: "design", onDepartmentChange },
+      { ...noJobs, actions: slot("actions"), footer: slot("footer") },
+    );
+    expect(el.className).toContain("block-careers--align-center");
+    tabsProps().onValueChange("1");
+    await settle();
+    expect(onDepartmentChange).toHaveBeenCalledWith("engineering");
+    expect(tabsProps().modelValue).toBe("0");
+    expect(jobTitles(el)).toEqual(["Product designer"]);
+    expect(find(el, ".section-header__actions > .slot")).not.toBeNull();
+    expect(find(el, ".block-careers__layout > .block-careers__footer > .slot")).not.toBeNull();
+    app!.unmount();
+    expect(find(render(Careers, BASE, noJobs), ".block-careers__footer")).toBeNull();
+  });
+
+  it("a job with a `to` is a link through linkAs, and not a link without one", () => {
+    const onClick = vi.fn();
+    const jobs = [{ title: "Routed", to: "/routed", department: "design", onClick }];
+    const el = render(Careers, { ...BASE, jobs, linkAs: RouterLink }, noJobs);
+    const link = find(el, ".block-careers__title > a")!;
+    expect(link.getAttribute("href")).toBe("/app/routed");
+    expect(link.classList.contains("block-careers__link")).toBe(true);
+    link.click();
+    expect(onClick).toHaveBeenCalledOnce();
+    navigated.length = 0;
+    app!.unmount();
+    const plain = render(Careers, { ...BASE, jobs }, noJobs);
+    expect(find(plain, ".block-careers__job a")).toBeNull();
+    expect(find(plain, ".block-careers__job")!.className).toBe("block-careers__job");
+  });
+
+  it("hydrates its tabs without a mismatch, the live region empty", async () => {
+    const { html } = await hydratesCleanly(() =>
+      createSSRApp({
+        render: () => h(Careers, { title: "T", ...BASE, defaultDepartment: "design" }, noJobs),
+      }),
+    );
+    expect(html).toContain('<p class="block-careers__status" role="status"></p>');
+  });
+});
+
+describe("Events", () => {
+  const EVENTS: EventItem[] = [
+    {
+      title: "Systems day",
+      href: "#systems",
+      day: "14",
+      month: "Mar",
+      date: "14 March 2026, 18:00",
+      dateTime: "2026-03-14T18:00",
+      location: "Lisbon studio",
+      description: "A day on design systems.",
+      image: { src: "a.png", alt: "", width: 800, height: 450 },
+      tags: ["Workshop"],
+      action: { label: "Register", href: "#register" },
+    },
+    { title: "Office hours", day: "2", month: "Apr", date: "2 April 2026" },
+  ];
+  const events = (el: Element) => [...el.querySelectorAll<HTMLElement>("article.block-event")];
+
+  it("defaults: rows, each a date block, the details and the action", () => {
+    const el = render(Events, { title: "Events", events: EVENTS });
+    expect(el.className).toBe(
+      `${SECTION} ${blockEventsStyles({ variant: "list", align: "start" })}`,
+    );
+    expect(labelOf(el)!.textContent).toBe("Events");
+    expect(find(el, "ul")!.className).toBe("block-events__list");
+    const [full, plain] = events(el);
+    expect(full!.className).toBe("block-event block-event--linked");
+    expect(classesOf(full)).toEqual([
+      "block-event__date",
+      "block-event__body",
+      "block-event__action",
+    ]);
+    const date = find(full!, ".block-event__date")!;
+    expect(date.getAttribute("aria-hidden")).toBe("true");
+    expect(date.textContent!.replace(/\s+/g, "")).toBe("14Mar");
+    expect(classesOf(find(full!, ".block-event__body"))).toEqual([
+      "block-event__title text-strong-body-large",
+      "block-event__tags",
+      "block-event__facts text-default-body-medium",
+      "block-event__description text-default-body-medium",
+    ]);
+    const heading = find(full!, ".block-event__title")!;
+    expect(heading.tagName).toBe("H3");
+    expect(find(heading, "a")!.getAttribute("href")).toBe("#systems");
+    expect(find(heading, "a")!.classList.contains("block-event__link")).toBe(true);
+    expect(find(full!, "time")!.getAttribute("datetime")).toBe("2026-03-14T18:00");
+    expect(find(full!, ".block-event__fact--location")!.textContent!.trim()).toBe("Lisbon studio");
+    const action = find(full!, ".block-event__action > a")!;
+    expect(action.className).toContain("btn--secondary");
+    expect(action.className).toContain("btn--sm");
+    expect(find(full!, "img")).toBeNull();
+    expect(plain!.className).toBe("block-event");
+    expect(classesOf(plain)).toEqual(["block-event__date", "block-event__body"]);
+    expect(find(plain!, "a")).toBeNull();
+    expect(find(plain!, "time")!.hasAttribute("datetime")).toBe(false);
+  });
+
+  it("cards: a Card each, the picture and date block in its media; columns, align, headingLevel", () => {
+    const el = render(Events, {
+      events: EVENTS,
+      variant: "cards",
+      columns: 2,
+      align: "center",
+      headingLevel: 4,
+    });
+    expect(el.className).toContain("block-events--cards block-events--align-center");
+    expect(find(el, "ul")!.className).toBe(
+      "block-grid block-grid--cols-2 block-grid--gap-md block-events__list",
+    );
+    const [full, plain] = events(el);
+    const card = find(full!, ".block-event__card")!;
+    expect(classesOf(card)).toEqual([
+      "block-event__media block-event__media--image",
+      "block-event__body",
+      "block-event__action",
+    ]);
+    expect(classesOf(find(card, ".block-event__media"))).toEqual([
+      "block-event__image",
+      "block-event__date",
+    ]);
+    expect(find(card, "img")!.getAttribute("loading")).toBe("lazy");
+    expect(find(plain!, ".block-event__media")!.className).toBe("block-event__media");
+    expect(find(full!, ".block-event__title")!.tagName).toBe("H4");
+    app!.unmount();
+    expect(find(render(Events, { events: EVENTS, variant: "cards" }), "ul")!.className).toContain(
+      "block-grid--cols-3",
+    );
+  });
+
+  it("slots: actions, footer, and no-events only in place of an empty list", () => {
+    const slots = {
+      actions: slot("actions"),
+      footer: slot("footer"),
+      "no-events": slot("noEvents"),
+    };
+    const el = render(Events, { title: "T", events: EVENTS }, slots);
+    expect(find(el, ".section-header__actions > .slot")).not.toBeNull();
+    expect(find(el, ".block-events__footer > .slot")).not.toBeNull();
+    expect(find(el, ".block-events__empty")).toBeNull();
+    app!.unmount();
+    const empty = render(Events, { events: [] }, slots);
+    expect(find(empty, "ul")).toBeNull();
+    expect(find(empty, ".block-events__empty > .slot")).not.toBeNull();
+    app!.unmount();
+    expect(classesOf(find(render(Events, { events: [] }), ".block-events__layout"))).toEqual([]);
+  });
+
+  it("an event and its action with a `to` go through linkAs", () => {
+    const onClick = vi.fn();
+    const routed = [
+      {
+        title: "Routed",
+        to: "/event",
+        onClick,
+        day: "1",
+        month: "May",
+        date: "1 May",
+        action: { label: "Register", to: "/register" },
+      },
+    ];
+    const el = render(Events, { events: routed, linkAs: RouterLink });
+    const link = find(el, ".block-event__title > a")!;
+    expect(link.getAttribute("href")).toBe("/app/event");
+    expect(find(el, ".block-event__action > a")!.getAttribute("href")).toBe("/app/register");
+    link.click();
+    expect(onClick).toHaveBeenCalledOnce();
+    navigated.length = 0;
+    app!.unmount();
+    const plain = render(Events, { events: routed });
+    expect(find(plain, ".block-event__title > a")).toBeNull();
+    expect(events(plain)[0]!.className).toBe("block-event");
+  });
+
+  it.each(["list", "cards"] as const)("hydrates %s without a mismatch", async (variant) => {
+    await hydratesCleanly(() =>
+      createSSRApp({ render: () => h(Events, { title: "T", events: EVENTS, variant }) }),
+    );
+  });
+});
+
+describe("Changelog", () => {
+  const RELEASES: ChangelogRelease[] = [
+    {
+      version: "3.2.0",
+      date: "12 May 2025",
+      dateTime: "2025-05-12",
+      badge: "Latest",
+      title: "Charts",
+      summary: "Line and bar.",
+      content: "notes",
+      changes: [
+        { type: "fixed", text: "Menus close.", href: "#409" },
+        { type: "added", text: "Charts." },
+        { text: "Housekeeping." },
+        { type: "added", text: "A palette." },
+      ],
+    },
+    { id: "v3-1", version: "3.1.0" },
+  ];
+  const contentSlot = ({ release, index }: { release: ChangelogRelease; index: number }) =>
+    h("div", { class: "slot", "data-index": index }, String(release.content));
+  const releases = (el: Element) => [
+    ...el.querySelectorAll<HTMLElement>("article.block-changelog__release"),
+  ];
+
+  it("defaults: a rail of releases, each anchored by its version, its changes grouped by kind", () => {
+    const el = render(Changelog, { title: "Changelog", releases: RELEASES });
+    expect(el.className).toBe(
+      `${SECTION} ${blockChangelogStyles({ variant: "rail", align: "start" })}`,
+    );
+    expect(labelOf(el)!.textContent).toBe("Changelog");
+    expect(find(el, ".block-changelog__layout > ol")!.className).toBe("block-changelog__list");
+    const [full, bare] = releases(el);
+    expect(full!.id).toBe("3.2.0");
+    expect(bare!.id).toBe("v3-1");
+    const version = find(full!, ".block-changelog__version")!;
+    expect(version.tagName).toBe("H3");
+    expect(find(version, "a.block-changelog__anchor")!.getAttribute("href")).toBe("#3.2.0");
+    expect(classesOf(find(full!, ".block-changelog__meta")).map((c) => c.split(" ")[0])).toEqual([
+      "block-changelog__version",
+      "tag",
+      "block-changelog__date",
+    ]);
+    expect(find(full!, ".block-changelog__badge")!.textContent).toBe("Latest");
+    expect(find(full!, "time")!.getAttribute("datetime")).toBe("2025-05-12");
+    // No `#release-content`: no wrapper for it.
+    expect(classesOf(find(full!, ".block-changelog__body")).map((c) => c.split(" ")[0])).toEqual([
+      "block-changelog__title",
+      "block-changelog__summary",
+      "block-changelog__groups",
+    ]);
+    const groups = [...full!.querySelectorAll(".block-changelog__group")];
+    expect(
+      groups.map((group) => find(group, ".block-changelog__kind")?.textContent ?? null),
+    ).toEqual(["Added", "Fixed", null]);
+    expect(find(groups[0]!, ".block-changelog__kind")!.className).toContain("tag--success");
+    expect(
+      [...groups[0]!.querySelectorAll(".block-changelog__change-text")].map((t) => t.textContent),
+    ).toEqual(["Charts.", "A palette."]);
+    const link = find(groups[1]!, "a.block-changelog__change-link")!;
+    expect(link.getAttribute("href")).toBe("#409");
+    expect(link.getAttribute("aria-label")).toBe("View change: Menus close.");
+    expect(link.className).toContain("btn--ghost");
+    expect(link.className).toContain("btn--icon-only");
+    expect(classesOf(find(bare!, ".block-changelog__meta")).map((c) => c.split(" ")[0])).toEqual([
+      "block-changelog__version",
+    ]);
+    expect(classesOf(find(bare!, ".block-changelog__body"))).toEqual([]);
+  });
+
+  it("groupChanges false keeps the order, a Tag a line; changeLabels and changeLinkLabel", () => {
+    const el = render(Changelog, {
+      releases: RELEASES,
+      groupChanges: false,
+      changeLabels: { added: "New" },
+      changeLinkLabel: "See",
+    });
+    const list = find(el, "ul.block-changelog__changes")!;
+    expect(list.className).toBe(
+      "block-changelog__changes block-changelog__changes--flat text-default-body-medium",
+    );
+    const lines = [...list.querySelectorAll(":scope > li.block-changelog__change")];
+    expect(lines.map((line) => find(line, ".block-changelog__kind")?.textContent ?? null)).toEqual([
+      "Fixed",
+      "New",
+      null,
+      "New",
+    ]);
+    expect(find(lines[0]!, ".block-changelog__change-main > a")!.getAttribute("aria-label")).toBe(
+      "See: Menus close.",
+    );
+    expect(find(el, ".block-changelog__groups")).toBeNull();
+  });
+
+  it("variant, align, headingLevel and `as`", () => {
+    const el = render(Changelog, {
+      releases: RELEASES,
+      variant: "list",
+      align: "center",
+      headingLevel: 4,
+      as: "div",
+    });
+    expect(el.tagName).toBe("DIV");
+    expect(el.className).toContain("block-changelog--list block-changelog--align-center");
+    expect(find(el, ".block-changelog__version")!.tagName).toBe("H4");
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+  });
+
+  it("draws #release-content only for releases with content, and #actions and #footer", () => {
+    const seen: number[] = [];
+    const el = render(
+      Changelog,
+      { title: "T", releases: RELEASES },
+      {
+        actions: slot("actions"),
+        footer: slot("footer"),
+        "release-content": (scope: { release: ChangelogRelease; index: number }) => {
+          seen.push(scope.index);
+          return contentSlot(scope);
+        },
+      },
+    );
+    expect(seen).toEqual([0]);
+    expect(
+      find(el, ".block-changelog__summary + .block-changelog__content > .slot")!.textContent,
+    ).toBe("notes");
+    expect(find(el, ".section-header__actions > .slot")).not.toBeNull();
+    expect(find(el, ".block-changelog__footer > .slot")).not.toBeNull();
+    app!.unmount();
+    expect(find(render(Changelog, { releases: RELEASES }), ".block-changelog__footer")).toBeNull();
+  });
+
+  it("a change with a `to` links through linkAs, named by the label", () => {
+    const releases = [{ version: "1.0.0", changes: [{ text: "Routed.", to: "/pull/1" }] }];
+    const el = render(Changelog, { releases, linkAs: RouterLink });
+    const link = find(el, "a.block-changelog__change-link")!;
+    expect(link.getAttribute("href")).toBe("/app/pull/1");
+    expect(link.textContent).toBe("View change: Routed.");
+    app!.unmount();
+    expect(find(render(Changelog, { releases }), "a.block-changelog__change-link")).toBeNull();
+  });
+
+  it("hydrates without a mismatch", async () => {
+    await hydratesCleanly(() =>
+      createSSRApp({
+        render: () =>
+          h(Changelog, { title: "T", releases: RELEASES }, { "release-content": contentSlot }),
+      }),
+    );
+  });
+});
+
+describe("LinkPage", () => {
+  const LINKS = [
+    { label: "Docs", href: "#docs", featured: true },
+    { label: "Builder", href: "#builder", description: "Pick a colour", icon: StubIcon },
+    { id: "new", label: "What's new", href: "#new" },
+  ];
+  const SOCIALS = [
+    { label: "Email", href: "#email", icon: StubIcon },
+    { label: "Newsletter", href: "#news" },
+  ];
+
+  it("defaults: a filled div, the name an h1 under a hidden avatar, the links a nav list", () => {
+    const el = render(LinkPage, { name: "Rowan Hale", links: LINKS });
+    expect(el.tagName).toBe("DIV");
+    expect(el.className).toBe(
+      "block-link-page block-link-page--tone-default block-link-page--fill",
+    );
+    expect(el.hasAttribute("data-tone")).toBe(false);
+    expect(classesOf(find(el, ".block-link-page__inner"))).toEqual([
+      "block-link-page__header",
+      "block-link-page__nav",
+    ]);
+    const avatar = find(el, ".block-link-page__avatar")!;
+    expect(avatar.getAttribute("aria-hidden")).toBe("true");
+    const name = find(el, ".block-link-page__name")!;
+    expect(name.tagName).toBe("H1");
+    expect(name.textContent).toBe("Rowan Hale");
+    expect(find(el, ".block-link-page__description")).toBeNull();
+    expect(find(el, "nav")!.getAttribute("aria-label")).toBe("Links");
+    const links = [...el.querySelectorAll<HTMLElement>("li.block-link-page__item > a")];
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["#docs", "#builder", "#new"]);
+    expect(links[0]!.className).toContain("btn--primary");
+    expect(links[1]!.className).toContain("btn--secondary");
+    expect(links.every((a) => a.classList.contains("block-link-page__link"))).toBe(true);
+    expect(links[0]!.className).toContain("btn--lg");
+    // An icon before the label, which stays.
+    expect(links[1]!.classList.contains("btn--icon-only")).toBe(false);
+    expect(classesOf(links[1]).length).toBe(2);
+    const [before, text] = [...links[1]!.children];
+    expect(before!.matches("svg") || before!.querySelector("svg") != null).toBe(true);
+    expect(text!.className).toBe("block-link-page__text");
+    expect(classesOf(find(links[1]!, ".block-link-page__text"))).toEqual([
+      "block-link-page__label",
+      "block-link-page__detail text-default-body-small",
+    ]);
+    expect(classesOf(find(links[0]!, ".block-link-page__text"))).toEqual([
+      "block-link-page__label",
+    ]);
+    expect(links[1]!.hasAttribute("aria-label")).toBe(false);
+  });
+
+  it("tone, fill, headingLevel, labels, description, `as`, and the caller's attributes", () => {
+    const el = render(LinkPage, {
+      name: "R",
+      description: "Design lead.",
+      links: LINKS,
+      socials: SOCIALS,
+      tone: "inverse",
+      fill: false,
+      headingLevel: 2,
+      linksLabel: "Elsewhere",
+      socialsLabel: "Profiles",
+      as: "main",
+      class: "page",
+      id: "me",
+    });
+    expect(el.tagName).toBe("MAIN");
+    expect(el.className).toBe("block-link-page block-link-page--tone-inverse page");
+    expect(el.getAttribute("data-tone")).toBe("inverse");
+    expect(el.id).toBe("me");
+    expect(find(el, ".block-link-page__name")!.tagName).toBe("H2");
+    expect(find(el, ".block-link-page__description")!.textContent!.trim()).toBe("Design lead.");
+    expect(find(el, "nav")!.getAttribute("aria-label")).toBe("Elsewhere");
+    expect(find(el, ".block-link-page__socials")!.getAttribute("aria-label")).toBe("Profiles");
+  });
+
+  it("socials: an icon named by its label, or a text link; none without links or socials", () => {
+    const el = render(
+      LinkPage,
+      { name: "R", links: LINKS, socials: SOCIALS },
+      { footer: slot("footer") },
+    );
+    const list = find(el, "ul.block-link-page__socials")!;
+    expect(list.getAttribute("aria-label")).toBe("Social profiles");
+    const [icon, text] = [...list.querySelectorAll<HTMLElement>("li > a")];
+    expect(icon!.getAttribute("aria-label")).toBe("Email");
+    expect(icon!.className).toContain("btn--ghost");
+    expect(icon!.className).toContain("btn--icon-only");
+    expect(text!.textContent).toBe("Newsletter");
+    expect(text!.className).toContain("btn--link-neutral");
+    expect(find(el, ".block-link-page__footer.text-default-body-small > .slot")).not.toBeNull();
+    app!.unmount();
+    const bare = render(LinkPage, { name: "R", links: [], socials: [] });
+    expect(classesOf(find(bare, ".block-link-page__inner"))).toEqual(["block-link-page__header"]);
+  });
+
+  it("links with a `to` go through linkAs, and run their onClick", () => {
+    const onClick = vi.fn();
+    const el = render(LinkPage, {
+      name: "R",
+      links: [{ label: "Routed", to: "/routed", description: "There", onClick }],
+      socials: [{ label: "Feed", to: "/feed" }],
+      linkAs: RouterLink,
+    });
+    const link = find(el, ".block-link-page__item > a")!;
+    expect(link.getAttribute("href")).toBe("/app/routed");
+    expect(link.classList.contains("block-link-page__link")).toBe(true);
+    expect(find(link, ".block-link-page__detail")!.textContent).toBe("There");
+    expect(find(el, ".block-link-page__socials a")!.getAttribute("href")).toBe("/app/feed");
+    link.click();
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(navigated).toEqual(["/routed"]);
+    navigated.length = 0;
+  });
+
+  it("hydrates without a mismatch", async () => {
+    await hydratesCleanly(() =>
+      createSSRApp({
+        render: () =>
+          h(LinkPage, { name: "R", links: LINKS, socials: SOCIALS }, { footer: slot("footer") }),
+      }),
+    );
+  });
+});
+
+describe("PageLoader", () => {
+  /** A loader whose props a test changes after mount. */
+  function loader(initial: Record<string, unknown>, slots: SlotFns = {}) {
+    const props = ref(initial);
+    renderWith(() => h(PageLoader, props.value, slots as unknown as Slots));
+    return { props, root: () => host!.firstElementChild as HTMLElement | null };
+  }
+  const indicator = (el: Element | null) =>
+    el ? find(el, ':scope > .block-page-loader__indicator[role="status"]') : null;
+
+  it("defaults: a spinner in a status named Loading, on the first render", () => {
+    const el = render(PageLoader);
+    expect(el.tagName).toBe("DIV");
+    expect(el.className).toBe(
+      "block-page-loader block-page-loader--spinner block-page-loader--active",
+    );
+    const status = indicator(el)!;
+    expect(status.getAttribute("aria-label")).toBe("Loading");
+    const spinner = find(status, ".spinner")!;
+    expect(spinner.className).toContain("spinner--xl");
+    expect(spinner.getAttribute("aria-hidden")).toBe("true");
+    expect(find(el, ".block-page-loader__label")).toBeNull();
+    expect(find(el, ".block-page-loader__content")).toBeNull();
+  });
+
+  it("label, showLabel, variant, fill, `as` and the caller's class", () => {
+    const shown = render(PageLoader, { label: "Loading posts", showLabel: true, fill: true });
+    expect(shown.className).toContain("block-page-loader--fill");
+    expect(indicator(shown)!.hasAttribute("aria-label")).toBe(false);
+    expect(find(shown, ".block-page-loader__label")!.textContent).toBe("Loading posts");
+    app!.unmount();
+    const bar = render(PageLoader, {
+      variant: "bar",
+      label: "Loading posts",
+      showLabel: true,
+      as: "main",
+      class: "mine",
+    });
+    expect(bar.tagName).toBe("MAIN");
+    expect(bar.className).toBe(
+      "block-page-loader block-page-loader--bar block-page-loader--active mine",
+    );
+    expect(indicator(bar)!.getAttribute("aria-label")).toBe("Loading posts");
+    const track = find(bar, ".block-page-loader__bar")!;
+    expect(track.getAttribute("aria-hidden")).toBe("true");
+    expect(find(track, ".progress")).not.toBeNull();
+    expect(find(bar, ".spinner, .block-page-loader__label")).toBeNull();
+  });
+
+  it("not loading: nothing alone, the content untouched when wrapping", async () => {
+    const alone = loader({ loading: false });
+    expect(alone.root()).toBeNull();
+    app!.unmount();
+    host!.remove();
+    const { props, root } = loader({ loading: false }, { default: content });
+    expect(root()!.className).toBe(
+      "block-page-loader block-page-loader--spinner block-page-loader--wrapping",
+    );
+    const box = find(root()!, ".block-page-loader__content")!;
+    expect(box.hasAttribute("aria-busy")).toBe(false);
+    expect(box.hasAttribute("inert")).toBe(false);
+    expect(indicator(root())).toBeNull();
+    props.value = { loading: true };
+    await settle();
+    expect(root()!.classList.contains("block-page-loader--active")).toBe(true);
+    // The same element: the content stays mounted.
+    expect(find(root()!, ".block-page-loader__content")).toBe(box);
+    expect(box.getAttribute("aria-busy")).toBe("true");
+    expect(box.hasAttribute("inert")).toBe(true);
+    expect(indicator(root())).not.toBeNull();
+    expect(box.textContent).toBe("Content");
+  });
+
+  describe("delay", () => {
+    it("nothing on the server or the first render; everything together once it passes", async () => {
+      vi.useFakeTimers();
+      try {
+        const html = await ssr(PageLoader, { delay: 200 });
+        expect(html).not.toContain("block-page-loader--active");
+        expect(html).not.toContain("block-page-loader__indicator");
+        expect(html).not.toContain("aria-busy");
+        const { root } = loader({ delay: 200 }, { default: content });
+        expect(root()!.classList.contains("block-page-loader--active")).toBe(false);
+        expect(indicator(root())).toBeNull();
+        vi.advanceTimersByTime(199);
+        await nextTick();
+        expect(indicator(root())).toBeNull();
+        vi.advanceTimersByTime(1);
+        await nextTick();
+        expect(root()!.classList.contains("block-page-loader--active")).toBe(true);
+        expect(indicator(root())).not.toBeNull();
+        const box = find(root()!, ".block-page-loader__content")!;
+        expect(box.getAttribute("aria-busy")).toBe("true");
+        expect(box.hasAttribute("inert")).toBe(true);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("a load that ends inside its delay never shows; a new load waits again", async () => {
+      vi.useFakeTimers();
+      try {
+        const { props, root } = loader({ delay: 200, loading: true }, { default: content });
+        vi.advanceTimersByTime(100);
+        props.value = { delay: 200, loading: false };
+        await nextTick();
+        vi.advanceTimersByTime(500);
+        await nextTick();
+        expect(indicator(root())).toBeNull();
+        props.value = { delay: 200, loading: true };
+        await nextTick();
+        vi.advanceTimersByTime(199);
+        await nextTick();
+        expect(indicator(root())).toBeNull();
+        vi.advanceTimersByTime(1);
+        await nextTick();
+        expect(indicator(root())).not.toBeNull();
+        // A changed delay waits again from the start.
+        props.value = { delay: 300, loading: true };
+        await nextTick();
+        expect(indicator(root())).toBeNull();
+        vi.advanceTimersByTime(300);
+        await nextTick();
+        expect(indicator(root())).not.toBeNull();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("clears its timer when it is destroyed", () => {
+      vi.useFakeTimers();
+      try {
+        loader({ delay: 200 });
+        expect(vi.getTimerCount()).toBe(1);
+        app!.unmount();
+        expect(vi.getTimerCount()).toBe(0);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
+
+  it("hydrates a delayed loader and an immediate one without a mismatch", async () => {
+    await hydratesCleanly(() =>
+      createSSRApp({ render: () => h(PageLoader, { delay: 600_000 }, { default: content }) }),
+    );
+    app!.unmount();
+    host!.remove();
+    await hydratesCleanly(() =>
+      createSSRApp({ render: () => h(PageLoader, { variant: "bar" }, { default: content }) }),
+    );
   });
 });

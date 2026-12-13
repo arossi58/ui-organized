@@ -334,6 +334,15 @@ export const ANGULAR_COMPONENTS = new Set([
   "CookieConsent",
   "StatusPage",
   "Reviews",
+  "CollectionHeader",
+  "DetailHeader",
+  "BlogPosts",
+  "Portfolio",
+  "Careers",
+  "Events",
+  "Changelog",
+  "LinkPage",
+  "PageLoader",
 ]);
 
 export const FRUIT = [

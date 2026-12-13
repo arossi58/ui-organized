@@ -192,7 +192,9 @@ for (const dir of ["ltr", "rtl"] as const) {
         .last()
         .evaluate((list, rtl) => {
           const box = list.getBoundingClientRect();
-          const edge = (r: DOMRect) => Math.round(rtl ? box.right - r.right : r.left - box.left);
+          // `+ 0` turns the -0 that rounding a tiny negative gives into 0.
+          const edge = (r: DOMRect) =>
+            Math.round(rtl ? box.right - r.right : r.left - box.left) + 0;
           return [...list.querySelectorAll(":scope > li")].map((li) => {
             const tag = li.querySelector(".block-changelog__kind")?.getBoundingClientRect();
             const text = li.querySelector(".block-changelog__change-main")!.getBoundingClientRect();

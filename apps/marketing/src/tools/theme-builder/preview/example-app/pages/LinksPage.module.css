@@ -1,0 +1,15 @@
+/* mossway.co/links. The LinkPage block is the page. Its own `fill` measures
+   the browser's window, and this page lives in the app's main area, so the
+   page fills that instead and centres the block in it. */
+
+.links {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  font-family: var(--type-font-body);
+}
+
+.page {
+  flex: 1 0 auto;
+  justify-content: center;
+}

@@ -90,6 +90,35 @@ export {
   UioReviewsNoReviews,
 } from "./lib/reviews";
 export { UioBlockLink, UioBlockLinkButton } from "./lib/block-link";
+export {
+  UioCollectionHeader,
+  UioCollectionHeaderActions,
+  UioCollectionHeaderFeatured,
+} from "./lib/collection-header";
+export {
+  UioDetailHeader,
+  UioDetailHeaderActions,
+  UioDetailHeaderCrumb,
+  UioDetailHeaderCrumbLink,
+  UioDetailHeaderMedia,
+} from "./lib/detail-header";
+export {
+  UioBlogPosts,
+  UioBlogPostsActions,
+  UioBlogPostsFooter,
+  UioBlogPostsNoPosts,
+} from "./lib/blog-posts";
+export { UioPortfolio, UioPortfolioActions, UioPortfolioNoResults } from "./lib/portfolio";
+export { UioCareers, UioCareersActions, UioCareersFooter, UioCareersNoJobs } from "./lib/careers";
+export { UioEvents, UioEventsActions, UioEventsFooter, UioEventsNoEvents } from "./lib/events";
+export {
+  UioChangelog,
+  UioChangelogActions,
+  UioChangelogFooter,
+  UioChangelogItemContent,
+} from "./lib/changelog";
+export { UioLinkPage, UioLinkPageFooter } from "./lib/link-page";
+export { UioPageLoader, UioPageLoaderContent } from "./lib/page-loader";
 export type {
   BlockConsentCategoryData,
   BlockConsentData,
@@ -229,4 +258,48 @@ export type {
   FeatureItem,
   FooterColumn,
   MetricItem,
+  BlockBlogPostData,
+  BlockBlogPostsColumns,
+  BlockBlogPostsVariant,
+  BlockBreadcrumbData,
+  BlockBylineData,
+  BlockCareersFilter,
+  BlockCareersJobData,
+  BlockCategoryData,
+  BlockChangelogChangeData,
+  BlockChangelogChangeType,
+  BlockChangelogReleaseData,
+  BlockChangelogVariant,
+  BlockCollectionHeaderAlign,
+  BlockCountdownData,
+  BlockDetailCountdownData,
+  BlockDetailHeaderLayout,
+  BlockDetailHeaderMediaPosition,
+  BlockEventData,
+  BlockEventsColumns,
+  BlockEventsVariant,
+  BlockImageData,
+  BlockLinkPageItemData,
+  BlockLinkPageSocialData,
+  BlockMetaItemData,
+  BlockPageLoaderVariant,
+  BlockPortfolioColumns,
+  BlockPortfolioItemData,
+  BlockPortfolioVariant,
+  BlogPost,
+  CareersJob,
+  ChangelogChange,
+  ChangelogItemContext,
+  ChangelogRelease,
+  CollectionHeaderSearch,
+  DetailHeaderBreadcrumb,
+  DetailHeaderByline,
+  DetailHeaderCountdown,
+  DetailHeaderCrumbContext,
+  DetailHeaderMetaItem,
+  EventItem,
+  LinkPageItem,
+  LinkPageSocial,
+  PortfolioFilter,
+  PortfolioItem,
 } from "./lib/types";
