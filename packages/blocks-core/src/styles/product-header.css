@@ -213,6 +213,7 @@
   align-items: baseline;
   gap: var(--spacing-space-01) var(--spacing-space-03);
   margin: 0;
+  font-family: var(--type-font-body);
   color: var(--color-content-primary);
 }
 

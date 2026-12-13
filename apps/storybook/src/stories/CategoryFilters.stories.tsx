@@ -47,6 +47,7 @@ const Results = ({ children = "The products go here" }: { children?: string }) =
       border: "1px dashed var(--color-border-primary)",
       borderRadius: "var(--border-radius-05)",
       color: "var(--color-content-secondary)",
+      fontFamily: "var(--type-font-body)",
     }}
   >
     {children}

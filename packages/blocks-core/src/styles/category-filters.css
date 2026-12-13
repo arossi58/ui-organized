@@ -130,10 +130,11 @@
   padding-inline: 0;
 }
 
+/* The checkboxes sit as far apart as RadioGroup sets its radios. */
 .block-category-filters__options {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-space-03);
+  gap: var(--spacing-space-02);
   margin: 0;
   padding: 0;
   list-style: none;

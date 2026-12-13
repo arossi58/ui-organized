@@ -455,6 +455,7 @@ export const ProductHeader = forwardRef<HTMLElement, ProductHeaderProps>(functio
                 <NumberField
                   className="block-product-header__quantity"
                   label={quantityLabel}
+                  size="lg"
                   value={emptied ? null : count}
                   onValueChange={changeQuantity}
                   min={1}
