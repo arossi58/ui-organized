@@ -63,6 +63,24 @@ import {
   UioTimeline,
   UioWizard,
   UioWizardStepContent,
+  UioAuthForm,
+  UioSettingsSection,
+  UioSettingsSectionContent,
+  UioBillingOverview,
+  UioProfileHeader,
+  UioResourcePage,
+  UioResourcePageTable,
+  UioDashboardPanel,
+  UioDashboardPanelContent,
+  UioServiceStatus,
+  type AuthFooterLink,
+  type BillingPlan,
+  type BillingUsageMeter,
+  type DashboardPanelRange,
+  type DashboardPanelStat,
+  type ProfileHeaderProfile,
+  type ResourcePageView,
+  type ServiceStatusService,
   type AwardItem,
   type BannerCountdown,
   type BlockCategoryData,
@@ -126,7 +144,9 @@ import {
  * DetailHeader, a Portfolio, Careers, Events, a Changelog, a LinkPage and a
  * PageLoader), the shop's (a ProductHeader, CategoryFilters around a
  * ProductGrid, a ProductCard on its own, a Cart on the page and one in a
- * drawer, and a Checkout), a Footer and a CookieConsent banner. The smoke gate renders the
+ * drawer, and a Checkout), the app's (a ProfileHeader, a ResourcePage, a
+ * DashboardPanel, a BillingOverview, a SettingsSection, an AuthForm and a
+ * ServiceStatus), a Footer and a CookieConsent banner. The smoke gate renders the
  * production build and checks the classes,
  * `data-tone` and the styles.
  *
@@ -201,6 +221,16 @@ import {
     UioLinkPage,
     UioLinkPageFooter,
     UioPageLoader,
+    UioAuthForm,
+    UioSettingsSection,
+    UioSettingsSectionContent,
+    UioBillingOverview,
+    UioProfileHeader,
+    UioResourcePage,
+    UioResourcePageTable,
+    UioDashboardPanel,
+    UioDashboardPanelContent,
+    UioServiceStatus,
   ],
   template: `
     <div
@@ -457,6 +487,58 @@ import {
         <p>Your payment provider's fields go here.</p>
       </ng-template>
     </section>
+    <header uioProfileHeader [profile]="profile" [stats]="profileStats" [headingLevel]="2"></header>
+    <section
+      uioResourcePage
+      title="Invoices"
+      [headingLevel]="2"
+      [views]="invoiceViews"
+      [search]="{ placeholder: 'Search invoices' }"
+    >
+      <table uioResourcePageTable>
+        <tbody>
+          <tr>
+            <td>INV-001</td>
+            <td>$24</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section
+      uioDashboardPanel
+      title="Revenue"
+      description="Last 30 days"
+      [stats]="panelStats"
+      [range]="panelRange"
+    >
+      <p uioDashboardPanelContent>Chart goes here.</p>
+    </section>
+    <section
+      uioBillingOverview
+      title="Billing"
+      [headingLevel]="2"
+      [plan]="plan"
+      [usage]="usage"
+      usageTitle="Usage"
+    ></section>
+    <section uioSettingsSection title="Profile" saveLabel="Save" resetLabel="Discard" form>
+      <input uioSettingsSectionContent aria-label="Display name" value="Rowan" />
+    </section>
+    <section
+      uioAuthForm
+      mode="sign-in"
+      title="Sign in"
+      [headingLevel]="2"
+      submitLabel="Sign in"
+      [labels]="{ email: 'Email', password: 'Password' }"
+      [footerLink]="authFooter"
+    ></section>
+    <section
+      uioServiceStatus
+      title="System status"
+      [services]="services"
+      [stateLabels]="stateLabels"
+    ></section>
     <footer
       uioFooter
       legal="© 2026 UI Organized"
@@ -990,6 +1072,66 @@ export class App {
   protected removeLine(id: string): void {
     this.cartLines = this.cartLines.filter((line) => line.id !== id);
   }
+
+  protected readonly profile: ProfileHeaderProfile = {
+    name: "Rowan Hale",
+    handle: "@rowan",
+    description: "Design lead",
+  };
+
+  protected readonly profileStats = [
+    { label: "Projects", value: "24" },
+    { label: "Followers", value: "1,284" },
+  ];
+
+  protected readonly invoiceViews: ResourcePageView[] = [
+    { id: "all", label: "All" },
+    { id: "open", label: "Open" },
+  ];
+
+  protected readonly panelStats: DashboardPanelStat[] = [
+    { label: "Revenue", value: "$48,200", change: "+12%", trend: "up" },
+    { label: "Orders", value: "1,284" },
+  ];
+
+  protected readonly panelRange: DashboardPanelRange = {
+    label: "Period",
+    options: [
+      { value: "7d", label: "7 days" },
+      { value: "30d", label: "30 days" },
+    ],
+  };
+
+  protected readonly plan: BillingPlan = { name: "Team", price: "$24", period: "per month" };
+
+  protected readonly usage: BillingUsageMeter[] = [
+    { label: "Seats", value: 8, max: 10, valueLabel: "8 of 10" },
+  ];
+
+  protected readonly authFooter: AuthFooterLink = {
+    text: "New here?",
+    link: { label: "Create an account", href: "/sign-up" },
+  };
+
+  protected readonly services: ServiceStatusService[] = [
+    {
+      id: "api",
+      name: "API",
+      state: "operational",
+      ticks: [
+        { state: "operational", label: "1 May: no downtime" },
+        { state: "operational", label: "2 May: no downtime" },
+      ],
+    },
+  ];
+
+  protected readonly stateLabels = {
+    operational: "Operational",
+    degraded: "Degraded",
+    "partial-outage": "Partial outage",
+    "major-outage": "Major outage",
+    maintenance: "Maintenance",
+  };
 
   protected readonly consentCategories: ConsentCategory[] = [
     { id: "necessary", label: "Necessary", required: true },
