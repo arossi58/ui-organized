@@ -2,6 +2,11 @@ import type { Component } from "vue";
 import type { IconComponent, IconName } from "@ui-organized/vue";
 import type {
   BlockAlign,
+  BlockAwardItemData,
+  BlockAwardsColumns,
+  BlockAwardsVariant,
+  BlockBannerCountdownData,
+  BlockBannerVariant,
   BlockButtonIntent,
   BlockCallToActionVariant,
   BlockComparisonFeatureData,
@@ -10,14 +15,24 @@ import type {
   BlockFaqItemData,
   BlockFaqLayout,
   BlockFeatureItemData,
+  BlockFeatureTabsItemData,
+  BlockFeatureTabsVariant,
   BlockFeatureVariant,
   BlockFooterColumnData,
   BlockFooterVariant,
+  BlockGalleryAspectRatio,
+  BlockGalleryColumns,
+  BlockGalleryImageData,
+  BlockGalleryVariant,
   BlockGridColumns,
   BlockGridGap,
   BlockHeaderNavCollapse,
   BlockHeaderNavGroupData,
   BlockHeaderNavLinkData,
+  BlockIntegrationCategoryData,
+  BlockIntegrationItemData,
+  BlockIntegrationsColumns,
+  BlockIntegrationsVariant,
   BlockLinkData,
   BlockLogoCloudColumns,
   BlockLogoCloudItemData,
@@ -30,12 +45,41 @@ import type {
   BlockPricingPeriodData,
   BlockPricingTierData,
   BlockProseSize,
+  BlockTeamColumns,
+  BlockTeamMemberData,
+  BlockTeamVariant,
   BlockTestimonialAuthorData,
   BlockTestimonialItemData,
   BlockTestimonialsColumns,
   BlockTestimonialsVariant,
+  BlockTimelineItemData,
+  BlockTimelineOrientation,
   BlockTone,
   BlockWidth,
+} from "@ui-organized/blocks-core";
+
+export type {
+  BlockAwardItemData,
+  BlockAwardsColumns,
+  BlockAwardsVariant,
+  BlockBannerCountdownData,
+  BlockBannerVariant,
+  BlockFeatureTabsItemData,
+  BlockFeatureTabsVariant,
+  BlockGalleryAspectRatio,
+  BlockGalleryColumns,
+  BlockGalleryImageData,
+  BlockGalleryVariant,
+  BlockIconLinkData,
+  BlockIntegrationCategoryData,
+  BlockIntegrationItemData,
+  BlockIntegrationsColumns,
+  BlockIntegrationsVariant,
+  BlockTeamColumns,
+  BlockTeamMemberData,
+  BlockTeamVariant,
+  BlockTimelineItemData,
+  BlockTimelineOrientation,
 } from "@ui-organized/blocks-core";
 
 export type {
@@ -689,5 +733,431 @@ export interface HeaderNavProps extends Omit<BlockSectionProps, "padding"> {
   /** The sheet's title. Defaults to "Menu". */
   sheetTitle?: string;
   /** The element to render instead of `<header>`. */
+  as?: string;
+}
+
+// ── FeatureTabs ─────────────────────────────────────────────────────────────
+
+/** One feature in a FeatureTabs block. */
+export interface FeatureTabsItem extends Omit<BlockFeatureTabsItemData, "icon" | "action"> {
+  /** An icon before the label: a registered icon's name, or a component. */
+  icon?: IconName | IconComponent;
+  /** A link under the description, such as "See how it works". */
+  action?: BlockLink;
+  /**
+   * A picture, video or component showing the feature, drawn by the block's
+   * `#item-media` slot, which is given the item: beside the text in `tabs`,
+   * and in the column beside the list in `accordion` while the item is open.
+   * Only an item with `media` gets the slot, so put whatever the slot reads
+   * here, such as an image's URL. An accordion also shows it in the item's own
+   * panel below 45rem, so it is in the document twice; only one copy is
+   * displayed at a time.
+   */
+  media?: unknown;
+}
+
+/**
+ * Slots: `actions` (buttons or links beside the heading) and `item-media`,
+ * scoped with `{ item, index }`, for each item that has `media`.
+ *
+ * Emits `update:value` and `valueChange` with the item's id whenever another
+ * item is selected, so `v-model:value` controls it.
+ */
+export interface FeatureTabsProps extends BlockSectionProps, BlockHeadingProps {
+  /** The features, in the order of the tabs or the accordion. */
+  items: FeatureTabsItem[];
+  /**
+   * `tabs` sets a row of tabs over one panel of text and media, the row
+   * scrolling when it doesn't fit. `accordion` sets the features in an
+   * Accordion, one always open, beside the open one's media. Defaults to
+   * `tabs`.
+   */
+  variant?: BlockFeatureTabsVariant;
+  /**
+   * The side the media takes once the section is 45rem wide: `end` or
+   * `start`. Narrower, a tab's media sits under its text for `end` and over it
+   * for `start`. Defaults to `end`.
+   */
+  mediaPosition?: "start" | "end";
+  /** Whether the heading, and the row of tabs, centre or start at the edge. Defaults to `start`. */
+  align?: BlockAlign;
+  /**
+   * The selected item's id (or its label, without one), controlled. Use
+   * `v-model:value`. An id no item has selects the first.
+   */
+  value?: string;
+  /** The item selected at first. Defaults to the first item. */
+  defaultValue?: string;
+  /** A router link for item actions that have a `to`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── Team ────────────────────────────────────────────────────────────────────
+
+/**
+ * One of a member's links, such as a profile, a site or an email address.
+ *
+ * With an `icon`, it is drawn as the icon alone, a ghost Button as in a
+ * Footer's social links, and its `label` is the link's accessible name.
+ * Without one, it is a text link reading `label`.
+ */
+export interface TeamMemberLink extends BlockLink {
+  /** The icon drawn in place of the label: a registered name, or an icon component. */
+  icon?: IconName | IconComponent;
+}
+
+/** One person in a Team block. */
+export interface TeamMember extends Omit<BlockTeamMemberData, "links"> {
+  /**
+   * Their profiles, as icon links when they have an icon. `cards` and `list`
+   * draw them all; a `wall` avatar follows the first, when it has an `href`,
+   * or a `to` and the block a `linkAs`; `grid` draws none.
+   */
+  links?: TeamMemberLink[];
+}
+
+/**
+ * Slots: `actions` (buttons or links beside the heading) and `invite` (a last
+ * cell after the people, such as a line on open roles and a link to them,
+ * laid out to match the variant: in a Card for `cards`, a row for `list`).
+ */
+export interface TeamProps extends BlockSectionProps, BlockHeadingProps {
+  /** The people, in reading order. */
+  members: TeamMember[];
+  /**
+   * `grid` sets a large avatar over each name and role. `cards` puts each
+   * person in a Card with their bio and links. `list` gives each a row: who
+   * they are, their bio, then their links. `wall` packs the avatars alone,
+   * each named in a Tooltip, for a group too big to introduce one by one.
+   * Defaults to `grid`.
+   */
+  variant?: BlockTeamVariant;
+  /**
+   * Whether the heading, and a wall's avatars, centre or start at the edge.
+   * A grid's people are always centred in their cells, and cards and rows
+   * always start at the edge. Defaults to `center`.
+   */
+  align?: BlockAlign;
+  /**
+   * `grid` and `cards` only: the columns at the widest. A grid goes two
+   * across at first, three from sm and these from md; cards step as Grid
+   * does. Defaults to 4, or 3 for `cards`.
+   */
+  columns?: BlockTeamColumns;
+  /** A router link for member links that have a `to`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── Timeline ────────────────────────────────────────────────────────────────
+
+/** One entry in a Timeline. */
+export interface TimelineItem extends Omit<BlockTimelineItemData, "icon"> {
+  /** An icon, drawn in a FeaturedIcon on the line in place of the dot: a registered name, or a component. */
+  icon?: IconName | IconComponent;
+  /**
+   * An image or component under the description, such as a photo of the day,
+   * drawn by the block's `#item-media` slot, which is given the item. Only an
+   * item with `media` gets the slot, so put whatever the slot reads here.
+   */
+  media?: unknown;
+}
+
+/**
+ * Slots: `actions` (buttons or links beside the heading) and `item-media`,
+ * scoped with `{ item, index }`, for each item that has `media`.
+ */
+export interface TimelineProps extends BlockSectionProps, BlockHeadingProps {
+  /** The entries, in the order they happened. */
+  items: TimelineItem[];
+  /**
+   * `vertical` runs down the column. `horizontal` lays the entries along a
+   * line once the section is 45rem wide, scrolling sideways when they don't
+   * fit, and runs down the column narrower. Defaults to `vertical`.
+   */
+  orientation?: BlockTimelineOrientation;
+  /**
+   * Vertical only: from 45rem, the line runs down the centre and the entries
+   * take turns either side of it, the first at the start. Defaults to false.
+   */
+  alternate?: boolean;
+  /**
+   * Fade and raise each entry into place as it scrolls into view. Entries
+   * already on screen show at once, the page shows them all before its script
+   * runs, and a reader who prefers reduced motion sees no movement at all.
+   * Defaults to false.
+   */
+  reveal?: boolean;
+  /** Whether the heading centres or starts at the edge. Defaults to `start`. */
+  align?: BlockAlign;
+  /**
+   * The name of a horizontal timeline's scrolling row when there is no
+   * `title`, which names it otherwise. Defaults to "Timeline".
+   */
+  label?: string;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── Gallery ─────────────────────────────────────────────────────────────────
+
+/** One image in a Gallery. */
+export type GalleryImage = BlockGalleryImageData;
+
+/** Slot: `actions` (buttons or links beside the heading). */
+export interface GalleryProps extends BlockSectionProps, BlockHeadingProps {
+  /**
+   * The images, in order. Each needs `alt` text unless it is decoration, and
+   * always with `lightbox`, where the alt names the button that opens it.
+   * Give each its `width` and `height`, so the page holds its space while it
+   * loads: the images load lazily, as they near the screen.
+   */
+  images: GalleryImage[];
+  /**
+   * `grid` sets the images in equal cells, cropped to `aspectRatio`.
+   * `masonry` sets them in columns, each at its own height. `carousel` shows
+   * one at a time, cropped to `aspectRatio`, with buttons and dots to move
+   * between them. Defaults to `grid`.
+   */
+  variant?: BlockGalleryVariant;
+  /**
+   * The columns of a grid or masonry at its widest: two at first, three from
+   * md, and four from lg when set. Defaults to 3.
+   */
+  columns?: BlockGalleryColumns;
+  /**
+   * The shape a grid or carousel crops each image to: 1:1 (`square`), 4:3
+   * (`landscape`) or 3:4 (`portrait`). Masonry keeps each image's own shape.
+   * Defaults to `landscape`.
+   */
+  aspectRatio?: BlockGalleryAspectRatio;
+  /** Whether the heading centres or starts at the edge. Defaults to `center`. */
+  align?: BlockAlign;
+  /**
+   * Makes each image a button that opens it large in a dialog, with every
+   * image a slide in a carousel that the arrow keys move through. Closing it
+   * puts focus on the button of the image it closed on. Defaults to false.
+   */
+  lightbox?: boolean;
+  /** What a screen reader calls the lightbox's dialog. Defaults to "Image viewer". */
+  lightboxLabel?: string;
+  /** What a screen reader calls a `carousel` Gallery's carousel. Defaults to "Gallery". */
+  label?: string;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── Banner ──────────────────────────────────────────────────────────────────
+
+/**
+ * A Banner's surface: a section's four tones, plus `brand`, the brand fill
+ * with its own label colour, which the link, the timer and the dismiss button
+ * take too.
+ */
+export type BannerTone = BlockTone | "brand";
+
+/** When a Banner's countdown ends, and the units it shows. */
+export type BannerCountdown = BlockBannerCountdownData;
+
+/**
+ * No slots. Other attributes, `class` included, fall through to the root
+ * element.
+ *
+ * Emits `dismiss` when the dismiss button is pressed, as the banner hides
+ * itself, and `countdownComplete` when the countdown reaches zero, or on load
+ * when it already has: swap the message (and drop the countdown) there.
+ */
+export interface BannerProps {
+  /**
+   * `bar` is a full-width strip, for the top of the page. `floating` is a
+   * rounded, raised strip; where it floats is the page's own CSS, such as
+   * `position: fixed` at the foot of the window. `card` sits between sections,
+   * or inside one, in a rounded panel. Defaults to `bar`.
+   */
+  variant?: BlockBannerVariant;
+  /**
+   * The banner's surface: the page's (`default`), its secondary (`subtle`),
+   * the other mode's (`inverse`), none (`none`), or the brand fill (`brand`).
+   * Defaults to `default`.
+   */
+  tone?: BannerTone;
+  /**
+   * A few words before the message: bold in a `bar` or `floating` banner, and
+   * a heading over it in a `card`.
+   */
+  title?: string;
+  /** The announcement: a sentence, set as one paragraph. */
+  message: string;
+  /** An icon before the text: a registered name, or a component. In a `card`, drawn in a FeaturedIcon. */
+  icon?: IconName | IconComponent;
+  /** A link after the message, such as "Read the release notes". */
+  action?: BlockLink;
+  /** A router link for an action that has a `to`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /**
+   * Show a button that hides the banner. Remembering that it was dismissed, so
+   * it stays hidden on the next page, is the caller's: do it on `dismiss`.
+   * Defaults to false.
+   */
+  dismissible?: boolean;
+  /** The dismiss button's name. Defaults to "Dismiss". */
+  dismissLabel?: string;
+  /**
+   * A countdown after the message, through Timer. It starts once the page has
+   * loaded, so the server never renders a time the reader's clock then
+   * changes; until then its space is held empty. Show days when the end may
+   * be more than a day away: without them the hours wrap at 24.
+   */
+  countdown?: BannerCountdown;
+  /** `card` only: the widest the card gets, as a Section's column. Defaults to `lg`. */
+  width?: BlockWidth;
+  /** `card` only: the title's heading level. Defaults to 2. */
+  headingLevel?: BlockHeadingLevel;
+  /**
+   * The name of the banner's region, unless `aria-label` or `aria-labelledby`
+   * names it. Defaults to "Announcement".
+   */
+  regionLabel?: string;
+  /** The element to render instead of `<div>`. */
+  as?: string;
+}
+
+// ── Awards ──────────────────────────────────────────────────────────────────
+
+/** One award. */
+export interface AwardItem extends BlockAwardItemData, Pick<BlockLink, "to" | "onClick"> {
+  /**
+   * The award's badge or the issuer's logo, drawn by the block's `#item-logo`
+   * slot, which is given the item: an `<img>` or an inline SVG, which the
+   * block sets to one height at its own width. Only an item with `logo` gets
+   * the slot, so put whatever the slot reads here, such as an image's URL. It
+   * is decoration, hidden from a screen reader, because the title and issuer
+   * already say what it shows.
+   */
+  logo?: unknown;
+}
+
+/**
+ * Slots: `actions` (buttons or links beside the heading) and `item-logo`,
+ * scoped with `{ item, index }`, for each item that has a `logo`.
+ */
+export interface AwardsProps extends BlockSectionProps, BlockHeadingProps {
+  /** The awards, in the order to show them. */
+  items: AwardItem[];
+  /**
+   * `grid` sets each award's badge over its title, issuer and year, in
+   * cells. `list` gives each a row, with the year at the end. Defaults to
+   * `grid`.
+   */
+  variant?: BlockAwardsVariant;
+  /**
+   * Whether the heading, and a grid's rows, centre or start at the edge. A
+   * grid's awards are always centred in their cells. Defaults to `center`.
+   */
+  align?: BlockAlign;
+  /**
+   * `grid` only: the columns at its widest, two across at first, three from
+   * sm and these from md. Defaults to one per award up to six; past six,
+   * whichever of six, five or four leaves the fullest last row, as a
+   * LogoCloud's.
+   */
+  columns?: BlockAwardsColumns;
+  /** A router link for awards that have a `to`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── Integrations ────────────────────────────────────────────────────────────
+
+/** One integration. */
+export interface IntegrationItem extends Omit<BlockIntegrationItemData, "icon" | "action"> {
+  /**
+   * The product's logo, drawn by the block's `#item-logo` slot, which is
+   * given the item: an `<img>` with an empty `alt`, or an inline SVG. The
+   * block sets it to 48px tall, and the name beside it names it. Only an item
+   * with `logo` gets the slot, so put whatever the slot reads here, such as
+   * an image's URL.
+   */
+  logo?: unknown;
+  /** An icon, drawn in a FeaturedIcon when there is no logo: a registered name, or a component. */
+  icon?: IconName | IconComponent;
+  /**
+   * Where to read about it or set it up. In `grid` the whole tile is this
+   * link, named by the integration's name; in `cards` it is the card's link,
+   * with its own label.
+   */
+  action?: BlockLink;
+}
+
+/** The category filter: an "all" option, then a segment per category. */
+export interface IntegrationsFilter {
+  /** The categories, in the order to show them. */
+  categories: BlockIntegrationCategoryData[];
+  /** The first option's text, which shows every integration, such as "All". */
+  allLabel: string;
+}
+
+/** The search box. */
+export interface IntegrationsSearch {
+  /** The box's placeholder, such as "Search integrations". */
+  placeholder?: string;
+  /** The box's accessible name. It isn't shown. Defaults to "Search". */
+  label?: string;
+}
+
+/**
+ * Slots: `actions` (buttons or links beside the heading), `no-results` (shown
+ * in place of the list when the filter and the search leave nothing, such as
+ * a line and a way to ask for an integration: give it whenever there is a
+ * `filter` or a `search`) and `item-logo`, scoped with `{ item, index }`, for
+ * each item that has a `logo`.
+ *
+ * Emits `update:category` and `categoryChange` with a category's id, or
+ * `null` for all, whenever the filter changes, and `update:query` and
+ * `queryChange` with the search text whenever it changes, so
+ * `v-model:category` and `v-model:query` control them.
+ */
+export interface IntegrationsProps extends BlockSectionProps, BlockHeadingProps {
+  /** The integrations, in the order to show them. */
+  items: IntegrationItem[];
+  /**
+   * `grid` sets each integration in a tile of logo and name; `cards` puts each
+   * in a Card with its description and link. Defaults to `grid`.
+   */
+  variant?: BlockIntegrationsVariant;
+  /**
+   * The columns at the widest. Tiles show two across, three from 30rem, and
+   * these from 45rem; cards one, two from 30rem, and these as Grid steps them.
+   * Defaults to 4, or 3 for `cards`.
+   */
+  columns?: BlockIntegrationsColumns;
+  /** Whether the heading and the controls centre or start at the edge. Defaults to `start`. */
+  align?: BlockAlign;
+  /** Shows a category filter over the list, "all" first. */
+  filter?: IntegrationsFilter;
+  /** Shows a search box beside the filter. */
+  search?: IntegrationsSearch;
+  /** The chosen category's id, or `null` for all of them, controlled. Use `v-model:category`. */
+  category?: string | null;
+  /** The category chosen at first. Defaults to `null`, all of them. */
+  defaultCategory?: string | null;
+  /** The search text, controlled. Use `v-model:query`. */
+  query?: string;
+  /** The search text at first. Defaults to empty. */
+  defaultQuery?: string;
+  /**
+   * What a screen reader hears after the filter or the search changes, with
+   * `{count}` in place of the number left. Defaults to "{count} results".
+   */
+  resultsLabel?: string;
+  /** The filter's accessible name. Defaults to "Category". */
+  filterLabel?: string;
+  /** A router link for item actions that have a `to`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /** The element to render instead of `<section>`. */
   as?: string;
 }
