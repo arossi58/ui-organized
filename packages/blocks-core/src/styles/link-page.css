@@ -1,1 +1,160 @@
-/* link-page: written in wave 3. */
+/*
+ * LinkPage: a "link in bio" page. An avatar, a name, a line, a stack of links
+ * and a row of social icons, in one narrow column.
+ *
+ *   div.block-link-page.block-link-page--tone-{tone}(.block-link-page--fill)
+ *     div.block-link-page__inner
+ *       header.block-link-page__header
+ *         div.avatar.block-link-page__avatar[aria-hidden]
+ *         h{n}.block-link-page__name
+ *         p.block-link-page__description                    (if any)
+ *       nav.block-link-page__nav[aria-label]                (if any links)
+ *         ul.block-link-page__links
+ *           li.block-link-page__item
+ *             a.btn.block-link-page__link
+ *               (the icon, if any)
+ *               span.block-link-page__text
+ *                 span.block-link-page__label
+ *                 span.block-link-page__detail              (if a description)
+ *       ul.block-link-page__socials[aria-label]             (if any)
+ *         li > a.btn                                        (an icon, named by its label; or a text link)
+ *       div.block-link-page__footer                         (if any)
+ *
+ * A whole small page, not a band in one, so it is not a section: it takes a
+ * section's `tone` for its surface and nothing else of one. `fill` makes it at
+ * least as tall as the window and centres the column in it, for a page with
+ * nothing else on it; without it, it is as tall as its content.
+ *
+ * The column is 26rem at its widest and never steps: a phone is the size it is
+ * made for, and a wider window only adds space either side.
+ */
+
+.block-link-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  padding-block: calc(var(--spacing-space-06) * 2);
+  padding-inline: var(--block-gutter, var(--spacing-space-05));
+  background-color: var(--color-surface-primary);
+  /* Re-declared, not inherited, as a section's is: an inverse page must not
+     keep the document's computed colour. */
+  color: var(--color-content-primary);
+}
+
+.block-link-page--fill {
+  justify-content: center;
+  min-block-size: 100svh;
+}
+
+.block-link-page--tone-subtle {
+  background-color: var(--color-surface-secondary);
+}
+
+/* `inverse` needs no colour of its own: its `data-tone="inverse"` gives this
+   element the page's other mode, where the default surface resolves. */
+
+.block-link-page--tone-none {
+  background-color: transparent;
+}
+
+.block-link-page__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-space-08);
+  inline-size: 100%;
+  max-inline-size: 26rem;
+}
+
+/* ─── who ──────────────────────────────────────────────────────────────── */
+
+.block-link-page__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-space-02);
+  text-align: center;
+}
+
+/* Larger than Avatar's largest, as Team's faces are. Two classes, to hold over
+   Avatar's own size in either import order. */
+.block-link-page .block-link-page__avatar {
+  inline-size: calc(var(--spacing-space-08) * 3);
+  block-size: calc(var(--spacing-space-08) * 3);
+  margin-block-end: var(--spacing-space-03);
+  font-size: var(--type-size-heading-large);
+}
+
+.block-link-page__name,
+.block-link-page__description {
+  margin: 0;
+}
+
+.block-link-page__name {
+  color: var(--color-content-primary);
+}
+
+.block-link-page__description {
+  color: var(--color-content-secondary);
+}
+
+/* ─── the links ────────────────────────────────────────────────────────── */
+
+.block-link-page__nav {
+  inline-size: 100%;
+}
+
+.block-link-page__links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-03);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The column's width, and as tall as its text: a label that wraps, or a line
+   under it, grows the button rather than spilling out of it. Two classes, to
+   hold over Button's own height in either import order. */
+.block-link-page .block-link-page__link {
+  gap: var(--spacing-space-03);
+  inline-size: 100%;
+  block-size: auto;
+  min-block-size: calc(var(--control-height-lg) + var(--spacing-space-02));
+  padding-block: var(--spacing-space-03);
+  padding-inline: var(--spacing-space-05);
+  white-space: normal;
+}
+
+.block-link-page__text {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  text-align: center;
+}
+
+/* Inherits the button's label colour, a little quieter, so it reads on the
+   primary fill as well as the secondary one. */
+.block-link-page__detail {
+  opacity: 0.8;
+}
+
+/* ─── socials, footer ──────────────────────────────────────────────────── */
+
+.block-link-page__socials {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-space-01) var(--spacing-space-03);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-link-page__footer {
+  min-inline-size: 0;
+  color: var(--color-content-secondary);
+  text-align: center;
+}

@@ -166,6 +166,9 @@ import { contactUsage } from "./guides/contact.js";
 import { wizardUsage } from "./guides/wizard.js";
 import { cookieConsentUsage } from "./guides/cookie-consent.js";
 import { statusPageUsage } from "./guides/status-page.js";
+import { changelogUsage } from "./guides/changelog.js";
+import { linkPageUsage } from "./guides/link-page.js";
+import { pageLoaderUsage } from "./guides/page-loader.js";
 
 /**
  * Keyed on `WrittenUsageSlug`, not `ComponentSlug` — every component that has a
@@ -320,6 +323,9 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   wizard: wizardUsage,
   "cookie-consent": cookieConsentUsage,
   "status-page": statusPageUsage,
+  changelog: changelogUsage,
+  "link-page": linkPageUsage,
+  "page-loader": pageLoaderUsage,
 };
 
 export function getUsageGuide(slug: string | undefined): UsageGuide | undefined {

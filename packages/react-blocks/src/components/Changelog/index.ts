@@ -1,2 +1,2 @@
-// Changelog: written in wave 3.
-export {};
+export { Changelog } from "./Changelog.js";
+export type { ChangelogChange, ChangelogProps, ChangelogRelease } from "./Changelog.types.js";
