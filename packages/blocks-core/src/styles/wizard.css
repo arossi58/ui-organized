@@ -20,11 +20,12 @@
  *                 button.btn--primary[type=submit]    (next, or complete on the last step)
  *           p.block-wizard__status[role=status]       (visually hidden)
  *
- * The body is one column a form reads well in. `sidebar` widens it and, from
- * 45rem, sets the indicator down the side: Steps takes its direction as a
- * prop, which can't follow a container, so the block restyles the horizontal
- * list instead. Below 30rem the indicator keeps its numbers and hides its
- * titles, which a phone has no room for; the step's own title is right under it.
+ * The form keeps to a width it reads well at, and the indicator may run wider
+ * than it. `sidebar` sets the indicator down the side from 45rem: Steps takes
+ * its direction as a prop, which can't follow a container, so the block
+ * restyles the horizontal list instead. Below 45rem the indicator keeps its
+ * numbers and hides its titles, which a narrow row has no room for; the step's
+ * own title is right under it.
  */
 
 .block-wizard__layout {
@@ -39,10 +40,6 @@
   gap: var(--spacing-space-08);
   inline-size: 100%;
   min-inline-size: 0;
-  max-inline-size: var(--block-width-sm, 40rem);
-}
-
-.block-wizard--sidebar .block-wizard__body {
   max-inline-size: var(--block-width-md, 60rem);
 }
 
@@ -54,6 +51,21 @@
 
 .block-wizard__steps {
   min-inline-size: 0;
+}
+
+/* Each step takes the room its title needs and the rules share what is left,
+   where Steps' equal shares would wrap a long title beside a short one. */
+.block-wizard__steps .steps__item {
+  flex: 1 1 auto;
+}
+
+/* Nothing follows the last step, so no rule trails off it. */
+.block-wizard__steps .steps__item:last-child {
+  flex: none;
+}
+
+.block-wizard__steps .steps__item:last-child .steps__separator {
+  display: none;
 }
 
 /* Heard, not seen, until there is room: each step keeps its name. */
@@ -80,8 +92,17 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-space-06);
+  inline-size: 100%;
   min-inline-size: 0;
   margin: 0;
+}
+
+.block-wizard--stacked .block-wizard__form {
+  max-inline-size: var(--block-width-sm, 40rem);
+}
+
+.block-wizard--stacked.block-wizard--align-center .block-wizard__form {
+  margin-inline: auto;
 }
 
 .block-wizard__step {
@@ -155,7 +176,11 @@
 
 /* ─── steps ────────────────────────────────────────────────────────────── */
 
-@container block-content (min-width: 30rem) {
+@container block-content (min-width: 45rem) {
+  .block-wizard__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
   .block-wizard__steps .steps__text {
     position: static;
     inline-size: auto;
@@ -164,12 +189,6 @@
     overflow: visible;
     clip-path: none;
     white-space: normal;
-  }
-}
-
-@container block-content (min-width: 45rem) {
-  .block-wizard__layout {
-    gap: calc(var(--spacing-space-06) * 2);
   }
 
   .block-wizard--sidebar .block-wizard__body {
