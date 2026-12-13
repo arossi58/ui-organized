@@ -38,6 +38,21 @@ const spec: ParitySpec = {
   svelte: ContactFixture as unknown as ComponentType<any>,
   vue: VueContactFixture as unknown as ComponentType<any>,
   cases: CONTACT_CASES,
+  // A `select` field is the library Select, so its spec's two allowances apply
+  // here for the same reasons (cases/Select.tsx): React renders the closed
+  // popup's positioner in place where the ports portal it, and Ark Vue's
+  // hidden native select spells an option's text differently.
+  exclude: '[data-scope="select"][data-part="positioner"]',
+  allowTextIn: [
+    {
+      selector: "select option",
+      reason:
+        "Ark Vue's HiddenSelect renders an option's text through the collection's " +
+        "path join. The element is the hidden native select, aria-hidden and " +
+        "visually hidden; the submitted value is the option's `value`. See " +
+        "cases/Select.tsx, which asserts the element stays aria-hidden.",
+    },
+  ],
 };
 
 export default spec;
