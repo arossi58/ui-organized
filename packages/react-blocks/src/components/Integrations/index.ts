@@ -1,2 +1,7 @@
-// Integrations: written in wave 1.
-export {};
+export { Integrations } from "./Integrations.js";
+export type {
+  IntegrationItem,
+  IntegrationsFilter,
+  IntegrationsProps,
+  IntegrationsSearch,
+} from "./Integrations.types.js";
