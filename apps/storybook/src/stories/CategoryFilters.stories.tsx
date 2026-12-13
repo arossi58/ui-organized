@@ -28,6 +28,7 @@ const GROUPS: CategoryFiltersGroup[] = [
       { value: "2", label: "2 stars and up" },
     ],
   },
+  // eslint-disable-next-line no-template-curly-in-string -- a dollar sign, then the {value} placeholder
   { type: "range", id: "price", label: "Price", min: 0, max: 80, step: 5, valueLabel: "${value}" },
 ];
 

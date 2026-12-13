@@ -175,18 +175,20 @@
   flex: 1 1 auto;
 }
 
-/* The count takes the row over the buttons, which share the one under it. */
+/* The count takes the row over the buttons, which share the one under it.
+   Three classes each, over the Sheet's own even split of its footer
+   (`.sheet__popup--start .sheet__footer > *`) in either import order. */
 .block-category-filters__sheet .block-category-filters__footer {
   flex-wrap: wrap;
 }
 
-.block-category-filters__footer .block-category-filters__results {
+.block-category-filters__sheet .block-category-filters__footer .block-category-filters__results {
   flex: 1 0 100%;
   margin: 0;
   color: var(--color-content-secondary);
 }
 
-.block-category-filters__footer .block-category-filters__apply {
+.block-category-filters__sheet .block-category-filters__footer .block-category-filters__apply {
   flex: 1 1 auto;
 }
 
