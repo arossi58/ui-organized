@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T19:33:38.768Z",
+  "generatedAt": "2026-12-13T21:05:01.790Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:3e39fed573b6f1cf",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -16,12 +16,14 @@
     "packages/react/src/components/AppShell/AppShell.types.ts::AppShell": "sha256:7f9152a514815127",
     "packages/react-charts/src/components/AreaChart/AreaChart.types.ts::AreaChart": "sha256:645c42f9b2d3896a",
     "packages/react/src/components/Attachment/Attachment.types.ts::Attachment": "sha256:b3d681e3d3ab6771",
+    "packages/react-blocks/src/components/AuthForm/AuthForm.types.ts::AuthForm": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Avatar/Avatar.types.ts::Avatar": "sha256:e833306dff1f0246",
     "packages/react/src/components/AvatarGroup/AvatarGroup.types.ts::AvatarGroup": "sha256:f97ac24b509c3966",
     "packages/react/src/components/AvatarLabel/AvatarLabel.types.ts::AvatarLabel": "sha256:a19a50ab3cf8d601",
     "packages/react-blocks/src/components/Awards/Awards.types.ts::Awards": "sha256:2b53cafcab555f1d",
     "packages/react-blocks/src/components/Banner/Banner.types.ts::Banner": "sha256:bd2e0caef0b03c1e",
     "packages/react-charts/src/components/BarChart/BarChart.types.ts::BarChart": "sha256:9162d61ba64c7cc7",
+    "packages/react-blocks/src/components/BillingOverview/BillingOverview.types.ts::BillingOverview": "sha256:f35d5b208d762f4e",
     "packages/react-blocks/src/components/BlogPosts/BlogPosts.types.ts::BlogPosts": "sha256:75afcbbf818e4003",
     "packages/react/src/components/Breadcrumb/Breadcrumb.types.ts::Breadcrumb": "sha256:9ec3fcb8186f9831",
     "packages/react/src/components/Message/Message.types.ts::Bubble": "sha256:df6f5269b4986c53",
@@ -68,6 +70,7 @@
     "packages/react/src/components/ContextMenu/ContextMenu.types.ts::ContextMenuSeparator": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/ContextMenu/ContextMenu.types.ts::ContextMenuTrigger": "sha256:4f53cda18c2baa0c",
     "packages/react-blocks/src/components/CookieConsent/CookieConsent.types.ts::CookieConsent": "sha256:bdb5b522dda35642",
+    "packages/react-blocks/src/components/DashboardPanel/DashboardPanel.types.ts::DashboardPanel": "sha256:090cb8d077ade5f4",
     "packages/react-table/src/DataTable/DataTable.types.ts::DataTable": "sha256:a769880d950878d9",
     "packages/react/src/components/DateInput/DateInput.types.ts::DateInput": "sha256:be543467ad5a668c",
     "packages/react/src/components/DatePicker/DatePicker.types.ts::DatePicker": "sha256:8201be7c1bd86fd5",
@@ -188,6 +191,7 @@
     "packages/react-blocks/src/components/ProductCard/ProductCard.types.ts::ProductCard": "sha256:7a07b8e9a005f3e3",
     "packages/react-blocks/src/components/ProductGrid/ProductGrid.types.ts::ProductGrid": "sha256:203c899dc57ad9ba",
     "packages/react-blocks/src/components/ProductHeader/ProductHeader.types.ts::ProductHeader": "sha256:4f53cda18c2baa0c",
+    "packages/react-blocks/src/components/ProfileHeader/ProfileHeader.types.ts::ProfileHeader": "sha256:cdacad3fb2961f09",
     "packages/react/src/components/Progress/Progress.types.ts::Progress": "sha256:107504ef664f40a5",
     "packages/react/src/components/PromptInput/PromptInput.types.ts::PromptInput": "sha256:aa72319dd812a7ee",
     "packages/react-blocks/src/components/Prose/Prose.types.ts::Prose": "sha256:30c7bce1c7fccd62",
@@ -198,6 +202,7 @@
     "packages/react/src/components/Radio/Radio.types.ts::RadioGroup": "sha256:6b1a92c950305c6c",
     "packages/react/src/components/Range/Range.types.ts::Range": "sha256:0ffbd394cc54fdad",
     "packages/react/src/components/RatingGroup/RatingGroup.types.ts::RatingGroup": "sha256:f91adc6c16e05917",
+    "packages/react-blocks/src/components/ResourcePage/ResourcePage.types.ts::ResourcePage": "sha256:4f53cda18c2baa0c",
     "packages/react-blocks/src/components/Reviews/Reviews.types.ts::Reviews": "sha256:83fd254ab9081c94",
     "packages/react-charts/src/components/SankeyChart/SankeyChart.types.ts::SankeyChart": "sha256:5478832d821c83b1",
     "packages/react-charts/src/components/ScatterChart/ScatterChart.types.ts::ScatterChart": "sha256:424348c2c5a505a1",
@@ -208,6 +213,8 @@
     "packages/react/src/components/PageHeader/PageHeader.types.ts::SectionHeader": "sha256:6916fb16c43aee38",
     "packages/react/src/components/SegmentedControl/SegmentedControl.types.ts::SegmentedControl": "sha256:f727abc048f7e838",
     "packages/react/src/components/Select/Select.types.ts::Select": "sha256:336f1cbad4a05d1c",
+    "packages/react-blocks/src/components/ServiceStatus/ServiceStatus.types.ts::ServiceStatus": "sha256:8f574e24cab1b9ba",
+    "packages/react-blocks/src/components/SettingsSection/SettingsSection.types.ts::SettingsSection": "sha256:f317865bf2cd6faf",
     "packages/react/src/components/Sheet/Sheet.types.ts::Sheet": "sha256:8e605567ead9a6fd",
     "packages/react/src/components/Sheet/Sheet.types.ts::SheetClose": "sha256:36a696a8661c284e",
     "packages/react/src/components/Sheet/Sheet.types.ts::SheetContent": "sha256:02fe60a7b50369d9",
@@ -935,6 +942,7 @@
         "description": "`row` (the default) for lists; `chip` for a compact token beside a message."
       }
     ],
+    "packages/react-blocks/src/components/AuthForm/AuthForm.types.ts::AuthForm": [],
     "packages/react/src/components/Avatar/Avatar.types.ts::Avatar": [
       {
         "name": "alt",
@@ -1486,6 +1494,135 @@
         "type": "[number | undefined, number | undefined]",
         "required": false,
         "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
+      }
+    ],
+    "packages/react-blocks/src/components/BillingOverview/BillingOverview.types.ts::BillingOverview": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons or links beside or under the heading."
+      },
+      {
+        "name": "columns",
+        "type": "BlockBillingColumns",
+        "required": false,
+        "defaultValue": "2",
+        "description": "`2` sets the plan and usage beside the payment method and the next invoice once the block is 45rem wide."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "eyebrow",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "The title's heading level."
+      },
+      {
+        "name": "invoices",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The page's own table of past invoices, under `invoicesTitle`."
+      },
+      {
+        "name": "invoicesTitle",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The heading over `invoices`, such as \"Invoices\"."
+      },
+      {
+        "name": "notice",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Above everything: an Alert for a failed payment or a trial about to end."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding."
+      },
+      {
+        "name": "paymentActions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons under the payment method, such as Update."
+      },
+      {
+        "name": "paymentMethod",
+        "type": "BillingPaymentMethod",
+        "required": false,
+        "description": "How the account pays, as a summary: \"Visa ending 4242\"."
+      },
+      {
+        "name": "paymentTitle",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The payment card's title, such as \"Payment method\"."
+      },
+      {
+        "name": "plan",
+        "type": "BillingPlan",
+        "required": true,
+        "description": "The plan the account is on: its name, price and what it includes."
+      },
+      {
+        "name": "planActions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons under the plan, such as Change plan and Cancel."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The section's title."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "upcoming",
+        "type": "BillingUpcoming",
+        "required": false,
+        "description": "The next invoice: a title, the rows that make it up and the total."
+      },
+      {
+        "name": "usage",
+        "type": "BillingUsageMeter[]",
+        "required": false,
+        "description": "What the account has used of each allowance, a meter each."
+      },
+      {
+        "name": "usageTitle",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The usage card's title, such as \"Usage this month\"."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets."
       }
     ],
     "packages/react-blocks/src/components/BlogPosts/BlogPosts.types.ts::BlogPosts": [
@@ -4390,6 +4527,132 @@
         "type": "BlockCookieConsentVariant",
         "required": false,
         "description": "`banner` is a strip that doesn't block the page, with the switches behind its customize button."
+      }
+    ],
+    "packages/react-blocks/src/components/DashboardPanel/DashboardPanel.types.ts::DashboardPanel": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons at the end of the header, such as a menu or an export button."
+      },
+      {
+        "name": "changeLabels",
+        "type": "Partial<Record<\"up\" | \"down\" | \"flat\", string>>",
+        "required": false,
+        "defaultValue": "Up",
+        "description": "The hidden word read before a figure's change, for each way it can move."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The body: the page's own chart, table or list."
+      },
+      {
+        "name": "defaultRangeValue",
+        "type": "string",
+        "required": false,
+        "defaultValue": "the",
+        "description": "The range chosen at first, when the panel holds it."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A line under the title, such as what the figures compare against."
+      },
+      {
+        "name": "empty",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The body when `empty`, such as an EmptyState."
+      },
+      {
+        "name": "error",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The body on `error`, such as an Alert with a way to try again."
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Under the body, past a rule: a \"View all\" link or a legend."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "defaultValue": "3",
+        "description": "The title's heading level."
+      },
+      {
+        "name": "loading",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The body while `loading`, in place of the default skeleton."
+      },
+      {
+        "name": "onRangeChange",
+        "type": "(value: string) => void",
+        "required": false,
+        "description": "Runs with the range the reader picks."
+      },
+      {
+        "name": "padding",
+        "type": "BlockDashboardPanelPadding",
+        "required": false,
+        "description": "The body's inline padding."
+      },
+      {
+        "name": "range",
+        "type": "DashboardPanelRange",
+        "required": false,
+        "description": "A control in the header that picks the period the panel covers."
+      },
+      {
+        "name": "rangeControl",
+        "type": "BlockDashboardRangeControl",
+        "required": false,
+        "description": "`segmented` draws every choice side by side; `select` folds them into a menu, for more than three or four."
+      },
+      {
+        "name": "rangeValue",
+        "type": "string",
+        "required": false,
+        "description": "The chosen range, when the page holds it."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "skeletonHeight",
+        "type": "number | string",
+        "required": false,
+        "defaultValue": "15rem",
+        "description": "The default skeleton's height."
+      },
+      {
+        "name": "state",
+        "type": "BlockDashboardPanelState",
+        "required": false,
+        "description": "What the body shows: `children` (`ready`), the `loading` slot or a skeleton, the `empty` slot, or the `error` slot."
+      },
+      {
+        "name": "stats",
+        "type": "DashboardPanelStat[]",
+        "required": false,
+        "description": "Headline figures under the title, each a label, a value and how it moved."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": true,
+        "description": "What the panel shows, as a heading at `headingLevel`."
       }
     ],
     "packages/react-table/src/DataTable/DataTable.types.ts::DataTable": [
@@ -11558,6 +11821,88 @@
       }
     ],
     "packages/react-blocks/src/components/ProductHeader/ProductHeader.types.ts::ProductHeader": [],
+    "packages/react-blocks/src/components/ProfileHeader/ProfileHeader.types.ts::ProfileHeader": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons beside the name, such as Follow, Message or a menu."
+      },
+      {
+        "name": "align",
+        "type": "BlockAlign",
+        "required": false,
+        "description": "Whether everything starts at the edge, the actions at the far end of the name's row (`start`), or sits in one centred column (`center`)."
+      },
+      {
+        "name": "avatarSize",
+        "type": "BlockProfileAvatarSize",
+        "required": false,
+        "description": "The avatar's size: 48px (`lg`) or 64px (`xl`)."
+      },
+      {
+        "name": "cover",
+        "type": "ReactNode",
+        "required": false,
+        "description": "`cover` only: what fills the band across the top, such as an image or a gradient."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "defaultValue": "1",
+        "description": "The name's heading level."
+      },
+      {
+        "name": "layout",
+        "type": "BlockProfileHeaderLayout",
+        "required": false,
+        "description": "`plain` is the avatar beside the name."
+      },
+      {
+        "name": "profile",
+        "type": "ProfileHeaderProfile",
+        "required": true,
+        "description": "Who the header shows: a name, and whatever else is known of them."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<header>`."
+      },
+      {
+        "name": "renderLink",
+        "type": "RenderLink",
+        "required": false,
+        "description": "A fallback for detail and stat links without a `render`, such as a router `<Link>`."
+      },
+      {
+        "name": "stats",
+        "type": "ProfileHeaderStat[]",
+        "required": false,
+        "description": "Figures under the profile, such as followers and posts."
+      },
+      {
+        "name": "statsLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Stats",
+        "description": "The stats' accessible name."
+      },
+      {
+        "name": "tabs",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The page's own Tabs list, at the header's foot with nothing under it, so the tabs' rule is the header's lower edge."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The header's surface, as a Section's."
+      }
+    ],
     "packages/react/src/components/Progress/Progress.types.ts::Progress": [
       {
         "name": "className",
@@ -12507,6 +12852,7 @@
         "description": "Color of the filled stars."
       }
     ],
+    "packages/react-blocks/src/components/ResourcePage/ResourcePage.types.ts::ResourcePage": [],
     "packages/react-blocks/src/components/Reviews/Reviews.types.ts::Reviews": [
       {
         "name": "action",
@@ -13392,6 +13738,234 @@
         "required": false,
         "defaultValue": "default",
         "description": "Visual variant."
+      }
+    ],
+    "packages/react-blocks/src/components/ServiceStatus/ServiceStatus.types.ts::ServiceStatus": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons or links beside or under the heading."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "eyebrow",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Under everything, such as a way to subscribe to updates."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "The title's heading level."
+      },
+      {
+        "name": "incidents",
+        "type": "ServiceStatusIncident[]",
+        "required": false,
+        "description": "Current and past incidents, newest first."
+      },
+      {
+        "name": "incidentsTitle",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A heading over the incidents, such as \"Incidents\"."
+      },
+      {
+        "name": "legend",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "The tick colours with their words, under the services."
+      },
+      {
+        "name": "maintenance",
+        "type": "ServiceStatusIncident[]",
+        "required": false,
+        "description": "Planned maintenance windows."
+      },
+      {
+        "name": "maintenanceTitle",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A heading over the maintenance windows, such as \"Scheduled maintenance\"."
+      },
+      {
+        "name": "noDataLabel",
+        "type": "string",
+        "required": false,
+        "description": "The legend's word for a tick with no data, such as \"No data\"."
+      },
+      {
+        "name": "noIncidents",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Shown in place of the incidents when there are none, such as \"No incidents in the last 14 days\"."
+      },
+      {
+        "name": "overall",
+        "type": "ServiceStatusOverall",
+        "required": false,
+        "description": "The banner over everything."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "services",
+        "type": "ServiceStatusService[]",
+        "required": true,
+        "description": "The services, in the order to show them."
+      },
+      {
+        "name": "servicesTitle",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A heading over the services, such as \"Services\"."
+      },
+      {
+        "name": "stateLabels",
+        "type": "Record<ServiceStatusState, string>",
+        "required": true,
+        "description": "The visible word for each state, such as \"Operational\"."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The section's title."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+      }
+    ],
+    "packages/react-blocks/src/components/SettingsSection/SettingsSection.types.ts::SettingsSection": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Beside the heading: a status tag, or one small action."
+      },
+      {
+        "name": "as",
+        "type": "\"form\"",
+        "required": false,
+        "description": "`form` wraps the controls and the footer in a `<form>`, so Enter in a field saves."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The controls."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence under the title, saying what the settings change."
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "description": "At the start of the footer: a note such as \"Changes apply to everyone\"."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "defaultValue": "2",
+        "description": "The title's heading level."
+      },
+      {
+        "name": "layout",
+        "type": "BlockSettingsLayout",
+        "required": false,
+        "description": "`side` sets the heading beside the controls once the section is 45rem wide, and above them narrower."
+      },
+      {
+        "name": "onSettingsReset",
+        "type": "() => void",
+        "required": false,
+        "description": "Runs when the reset button is pressed."
+      },
+      {
+        "name": "onSettingsSave",
+        "type": "() => void",
+        "required": false,
+        "description": "Runs when the save button is pressed, or the section's form is submitted."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "resetLabel",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The reset button's text, such as \"Cancel\"."
+      },
+      {
+        "name": "saveLabel",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The save button's text."
+      },
+      {
+        "name": "status",
+        "type": "BlockSettingsStatus",
+        "required": false,
+        "description": "Where the save is, which the caller sets: nothing to save (`idle`), unsaved changes (`dirty`), a save running (`saving`), `saved`, or failed (`error`)."
+      },
+      {
+        "name": "statusMessages",
+        "type": "BlockSettingsStatusMessages",
+        "required": false,
+        "description": "The footer's line for `dirty`, `saved` and `error`, such as \"Unsaved changes\"."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The group's title, and the section's accessible name."
+      },
+      {
+        "name": "variant",
+        "type": "BlockSettingsVariant",
+        "required": false,
+        "description": "`default` draws the group on the page."
       }
     ],
     "packages/react/src/components/Sheet/Sheet.types.ts::Sheet": [

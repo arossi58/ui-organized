@@ -25,6 +25,7 @@
     "--color-status-error",
     "--color-status-error-bg",
     "--color-status-error-content",
+    "--color-status-error-message",
     "--color-status-info",
     "--color-status-info-bg",
     "--color-status-info-content",
