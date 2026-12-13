@@ -179,6 +179,8 @@ import { productCardUsage } from "./guides/product-card.js";
 import { productGridUsage } from "./guides/product-grid.js";
 import { cartUsage } from "./guides/cart.js";
 import { checkoutUsage } from "./guides/checkout.js";
+import { authFormUsage } from "./guides/auth-form.js";
+import { settingsSectionUsage } from "./guides/settings-section.js";
 import { productHeaderUsage } from "./guides/product-header.js";
 import { categoryFiltersUsage } from "./guides/category-filters.js";
 
@@ -350,6 +352,8 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   checkout: checkoutUsage,
   "product-header": productHeaderUsage,
   "category-filters": categoryFiltersUsage,
+  "auth-form": authFormUsage,
+  "settings-section": settingsSectionUsage,
 };
 
 export function getUsageGuide(slug: string | undefined): UsageGuide | undefined {

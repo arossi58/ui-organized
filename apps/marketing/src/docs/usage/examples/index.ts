@@ -164,6 +164,8 @@ import { productCardExamples } from "./product-card";
 import { productGridExamples } from "./product-grid";
 import { cartExamples } from "./cart";
 import { checkoutExamples } from "./checkout";
+import { authFormExamples } from "./auth-form";
+import { settingsSectionExamples } from "./settings-section";
 import { productHeaderExamples } from "./product-header";
 import { categoryFiltersExamples } from "./category-filters";
 
@@ -328,6 +330,8 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   checkout: checkoutExamples,
   "product-header": productHeaderExamples,
   "category-filters": categoryFiltersExamples,
+  "auth-form": authFormExamples,
+  "settings-section": settingsSectionExamples,
 };
 
 /** Empty for a component whose guidance is all text pairs. */

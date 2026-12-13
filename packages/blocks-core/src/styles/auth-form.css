@@ -1,1 +1,383 @@
-/* auth-form: written in wave 5. */
+/*
+ * AuthForm: signing in, signing up, asking for a reset link, setting a new
+ * password and entering a one-time code.
+ *
+ *   section.block-section.block-auth-form.block-auth-form--{layout}
+ *       .block-auth-form--{mode}.block-auth-form--media-{start|end}[.block-auth-form--fill]
+ *     div.block-section__inner
+ *       div.block-auth-form__layout
+ *         div.block-auth-form__main
+ *           div.card.block-auth-form__panel          (centered: a Card, padding none)
+ *           div.block-auth-form__panel               (split: a plain div)
+ *             {panel}
+ *         div.block-auth-form__media                 (split only, if media)
+ *
+ *   {panel}:
+ *
+ *   div.block-auth-form__header
+ *     div.block-auth-form__logo                      (if a logo)
+ *     SectionHeader (lg; centred in `centered`)
+ *   div.block-auth-form__result[role=status][tabindex=-1]
+ *     div.alert                                      (Alert, success)
+ *   p.block-auth-form__footer                        (if a footer link)
+ *
+ * The result is there on `success` with a success message, in place of the
+ * form and the providers. Otherwise:
+ *
+ *   div.block-auth-form__header
+ *   form.block-auth-form__form[novalidate]
+ *     div.block-auth-form__alert                     (on `error`, if an error message)
+ *       div.alert                                    (Alert, error)
+ *     div.block-auth-form__fields
+ *       div.block-auth-form__field.block-auth-form__field--{text|email|password|code}
+ *           [.block-auth-form__field--linked][data-auth-field]
+ *         div.field | div.pin-input                  (Input, PasswordInput or PinInput)
+ *         span.field-error[role=alert]               (a code field with an error: FieldError)
+ *         div.block-auth-form__field-link            (the first password field, if a field link)
+ *           a.btn.btn--link
+ *         div.block-auth-form__strength              (a field with `strength`, if a strength)
+ *           div.meter                                (Meter, sm, named with the strength's word)
+ *           p.block-auth-form__strength-label[aria-hidden]
+ *         div.block-auth-form__resend                (verify: a code field, if `resend`)
+ *           button.btn.btn--link
+ *           p.block-auth-form__resend-note           (if a note)
+ *     div.block-auth-form__remember                  (sign-in, if `remember`)
+ *       label.checkbox                               (Checkbox)
+ *     div.block-auth-form__submit
+ *       button.btn[type=submit]
+ *     div.block-auth-form__terms                     (if any)
+ *   div.block-auth-form__providers                   (if any)
+ *     div.divider                                    (Divider; labelled if a providers label)
+ *     div.block-auth-form__providers-list
+ *   p.block-auth-form__footer                        (if a footer link)
+ *     span.block-auth-form__footer-text              (if text)
+ *     a.btn.btn--link
+ *
+ * The section fills the height it is given, and with `fill` the window's, and
+ * the panel sits in the middle of it. `split` sets the media beside the form
+ * once the section's column is 45rem wide; narrower, the media is not drawn,
+ * so the form is the first thing on a phone.
+ */
+
+.block-auth-form {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
+}
+
+.block-auth-form--fill {
+  min-block-size: 100svh;
+}
+
+/* The column passes the section's height on, so the panel can centre in it.
+   Not from a container query: nothing may restyle a column from one. */
+.block-auth-form > .block-section__inner {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  box-sizing: border-box;
+  inline-size: 100%;
+}
+
+.block-auth-form__layout {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-space-08);
+}
+
+.block-auth-form__main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 0;
+}
+
+/* A window-high form keeps clear of the window's edges. */
+.block-auth-form--fill .block-auth-form__main {
+  padding-block: var(--spacing-space-08);
+}
+
+/* A container of its own, so the heading takes its narrow size in the panel
+   however wide the page is. Two classes, over the Card's own padding and gap
+   in either import order. */
+.block-auth-form .block-auth-form__panel {
+  container: block-content / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-06);
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 27rem;
+  min-inline-size: 0;
+}
+
+.block-auth-form .block-auth-form__panel.card {
+  padding: var(--spacing-space-06);
+  /* The Card clips its content, which would cut a focus ring at its edge. */
+  overflow: visible;
+}
+
+/* ─── header ───────────────────────────────────────────────────────────── */
+
+.block-auth-form__header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-05);
+}
+
+.block-auth-form--centered .block-auth-form__header {
+  align-items: center;
+}
+
+.block-auth-form__logo {
+  display: flex;
+  color: var(--color-content-primary);
+}
+
+/* A form's title, not a page's: a step under the section header's own. Four
+   classes, over heading.css's three. */
+.block-auth-form .block-auth-form__header .section-header--lg .section-header__title {
+  font-size: var(--section-header-title-font-size, var(--type-size-heading-medium));
+  line-height: var(--section-header-title-line-height, var(--type-leading-heading-medium));
+}
+
+.block-auth-form .block-auth-form__header .section-header--lg .section-header__description {
+  font-size: var(--type-size-body-medium);
+  line-height: var(--type-leading-body-medium);
+}
+
+/* ─── form ─────────────────────────────────────────────────────────────── */
+
+.block-auth-form__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-05);
+  min-inline-size: 0;
+  margin: 0;
+}
+
+/* The target of focus when the result arrives, not a control: the Alert in it
+   is what shows. */
+.block-auth-form__result {
+  outline: none;
+}
+
+.block-auth-form__result:focus-visible > .alert {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
+}
+
+.block-auth-form__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-05);
+  min-inline-size: 0;
+}
+
+.block-auth-form__field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+  min-inline-size: 0;
+}
+
+/* Each control fills its cell. Two classes, over the libraries' own widths. */
+.block-auth-form__field > .field {
+  inline-size: 100%;
+}
+
+/* The link sits on the label's line, at its far end, and follows the control
+   in the document, so Tab goes from the password to the link and not through
+   it. The label keeps clear of it. */
+.block-auth-form__field-link {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: flex;
+  max-inline-size: 60%;
+}
+
+.block-auth-form__field-link > .btn {
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+}
+
+.block-auth-form__field--linked .field__label {
+  max-inline-size: 40%;
+}
+
+/* A code's boxes share the panel's width, and shrink to fit a narrow one. */
+.block-auth-form__field--code > .pin-input {
+  inline-size: 100%;
+}
+
+.block-auth-form__field--code .pin-input__control {
+  display: flex;
+  inline-size: 100%;
+}
+
+.block-auth-form__field--code .pin-input__cell {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+/* A code's error is the block's own (the boxes can't be tied to one), drawn
+   where a field's is: close under the control, and as wide as its words. */
+.block-auth-form__field--code > .field-error {
+  align-self: flex-start;
+  margin-block-start: calc(var(--spacing-space-01) * -1);
+}
+
+/* ─── strength ─────────────────────────────────────────────────────────── */
+
+.block-auth-form__strength {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-03);
+}
+
+.block-auth-form__strength > .meter {
+  flex: 1;
+  inline-size: auto;
+  min-inline-size: 0;
+}
+
+.block-auth-form__strength-label {
+  flex: none;
+  margin: 0;
+  color: var(--color-content-secondary);
+}
+
+/* ─── resend ───────────────────────────────────────────────────────────── */
+
+.block-auth-form__resend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing-space-01) var(--spacing-space-03);
+}
+
+/* Beside its note, the second action is the note's size. */
+.block-auth-form__resend > .btn {
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+}
+
+.block-auth-form__resend-note {
+  margin: 0;
+  color: var(--color-content-secondary);
+}
+
+/* ─── remember, submit, terms ──────────────────────────────────────────── */
+
+.block-auth-form__remember {
+  display: flex;
+}
+
+.block-auth-form__submit {
+  display: flex;
+}
+
+/* The one action of the form, as wide as its fields. */
+.block-auth-form__submit > .btn {
+  flex: 1;
+  inline-size: 100%;
+}
+
+.block-auth-form__terms {
+  color: var(--color-content-secondary);
+}
+
+.block-auth-form--centered .block-auth-form__terms {
+  text-align: center;
+}
+
+.block-auth-form__terms > :where(p) {
+  margin: 0;
+}
+
+/* A link in the small print reads as part of the line: underlined, in the
+   primary text colour. */
+.block-auth-form__terms :where(a) {
+  color: var(--color-content-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ─── providers ────────────────────────────────────────────────────────── */
+
+.block-auth-form__providers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-05);
+}
+
+.block-auth-form__providers-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-03);
+}
+
+/* The caller's buttons are as wide as the form's own. */
+.block-auth-form__providers-list > .btn {
+  inline-size: 100%;
+}
+
+/* ─── footer ───────────────────────────────────────────────────────────── */
+
+.block-auth-form__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing-space-01) var(--spacing-space-02);
+  margin: 0;
+  color: var(--color-content-secondary);
+}
+
+/* The link is part of the line: the line's size. */
+.block-auth-form__footer > .btn {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.block-auth-form--centered .block-auth-form__footer {
+  justify-content: center;
+}
+
+/* ─── media ────────────────────────────────────────────────────────────── */
+
+/* Beside the form from 45rem, and not drawn narrower. */
+.block-auth-form__media {
+  display: none;
+  min-inline-size: 0;
+  overflow: hidden;
+  border-radius: var(--border-radius-06);
+  background-color: var(--color-surface-secondary);
+}
+
+.block-auth-form__media > :where(img, video, picture) {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 45rem) {
+  .block-auth-form--split .block-auth-form__layout:has(> .block-auth-form__media) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  .block-auth-form--split .block-auth-form__media {
+    display: block;
+  }
+
+  .block-auth-form--media-start .block-auth-form__media {
+    order: -1;
+  }
+}

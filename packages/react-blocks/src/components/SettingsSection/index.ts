@@ -1,2 +1,2 @@
-// SettingsSection: written in wave 5.
-export {};
+export { SettingsSection } from "./SettingsSection.js";
+export type { SettingsSectionProps } from "./SettingsSection.types.js";
