@@ -57,6 +57,7 @@ export const COMPONENT_SLUGS = [
   "empty-state",
   "faq",
   "feature-grid",
+  "feature-tabs",
   "featured-icon",
   "field-error",
   "file-upload",
@@ -73,6 +74,7 @@ export const COMPONENT_SLUGS = [
   "icon",
   "image-cropper",
   "input",
+  "integrations",
   "item",
   "kbd",
   "line-chart",
@@ -170,7 +172,6 @@ export type PendingUsageSlug = (typeof PENDING_USAGE_SLUGS)[number];
 
 /** Every slug that must have a guide — the total the `Record` below is keyed on. */
 export type WrittenUsageSlug = Exclude<ComponentSlug, PendingUsageSlug>;
-
 
 /**
  * `date-range-input` → `DateRangeInput`.

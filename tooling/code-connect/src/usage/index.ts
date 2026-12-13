@@ -45,6 +45,7 @@ import { sectionUsage } from "./guides/section.js";
 import { splitSectionUsage } from "./guides/split-section.js";
 import { heroUsage } from "./guides/hero.js";
 import { featureGridUsage } from "./guides/feature-grid.js";
+import { featureTabsUsage } from "./guides/feature-tabs.js";
 import { metricsUsage } from "./guides/metrics.js";
 import { callToActionUsage } from "./guides/call-to-action.js";
 import { pricingUsage } from "./guides/pricing.js";
@@ -88,6 +89,7 @@ import { segmentedControlUsage } from "./guides/segmented-control.js";
 import { selectUsage } from "./guides/select.js";
 import { comboboxUsage } from "./guides/combobox.js";
 import { inputUsage } from "./guides/input.js";
+import { integrationsUsage } from "./guides/integrations.js";
 import { searchInputUsage } from "./guides/search-input.js";
 import { passwordInputUsage } from "./guides/password-input.js";
 import { textAreaUsage } from "./guides/text-area.js";
@@ -186,6 +188,7 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   "split-section": splitSectionUsage,
   hero: heroUsage,
   "feature-grid": featureGridUsage,
+  "feature-tabs": featureTabsUsage,
   metrics: metricsUsage,
   "call-to-action": callToActionUsage,
   pricing: pricingUsage,
@@ -229,6 +232,7 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   select: selectUsage,
   combobox: comboboxUsage,
   input: inputUsage,
+  integrations: integrationsUsage,
   "search-input": searchInputUsage,
   "password-input": passwordInputUsage,
   "text-area": textAreaUsage,
