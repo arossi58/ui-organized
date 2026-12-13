@@ -3329,8 +3329,12 @@ describe("Team", () => {
       expect(picture.getAttribute("aria-label")).toBe(MEMBERS[index]!.name);
       expect(picture.hasAttribute("tabindex")).toBe(false);
     }
+    // The link or the picture is itself the Tooltip's trigger: no button around it.
+    expect(find(el, "button, .tooltip__trigger")).toBeNull();
     for (const item of items(el)) {
-      expect(find(item, '[data-scope="tooltip"][data-part="trigger"]')).not.toBeNull();
+      const trigger = find(item, '[data-scope="tooltip"][data-part="trigger"]')!;
+      expect(trigger.matches("a.block-team__wall-link, div.block-team__wall-avatar")).toBe(true);
+      expect(trigger.parentElement).toBe(item);
     }
     expect(find(el, ".block-team__name")).toBeNull();
   });

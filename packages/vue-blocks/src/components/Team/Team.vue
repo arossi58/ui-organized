@@ -122,7 +122,7 @@ const listClass = computed(() =>
           <!-- Named in a Tooltip and by its accessible name: a link to the
                member's first link when that goes somewhere, a picture
                otherwise. -->
-          <Tooltip v-else-if="variant === 'wall'" :content="member.name">
+          <Tooltip v-else-if="variant === 'wall'" :content="member.name" as-child>
             <BlockLink
               v-if="wallLink(member)"
               class="block-team__wall-link"

@@ -4,9 +4,8 @@
   Like the Svelte package and unlike React, the trigger is always an Ark Trigger
   element rather than sometimes being projected onto the child:
   `isValidElement(children)` has no Vue equivalent, because a slot is opaque —
-  there is no way to ask whether it renders exactly one element. Consumers who
-  need the tooltip's behaviour projected onto their own element compose Ark's
-  Trigger directly.
+  there is no way to ask whether it renders exactly one element. `asChild` says
+  so instead: with it, the slot's own root element is the trigger.
 -->
 <script setup lang="ts">
 import { computed } from "vue";
@@ -55,7 +54,8 @@ const rootProps = computed(() =>
       }
     "
   >
-    <ArkTooltip.Trigger class="tooltip__trigger"><slot /></ArkTooltip.Trigger>
+    <ArkTooltip.Trigger v-if="asChild" as-child><slot /></ArkTooltip.Trigger>
+    <ArkTooltip.Trigger v-else class="tooltip__trigger"><slot /></ArkTooltip.Trigger>
     <Teleport :to="container ?? 'body'">
       <ArkTooltip.Positioner class="tooltip__positioner">
         <ArkTooltip.Content class="tooltip__popup text-default-body-small">

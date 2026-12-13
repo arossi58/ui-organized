@@ -24,6 +24,14 @@ export interface TooltipProps {
   defaultOpen?: boolean;
   /** DOM element to teleport into. Defaults to `body`. */
   container?: HTMLElement | null;
+  /**
+   * Make the slot's own root element the trigger, instead of wrapping it in a
+   * `<button>`: for a trigger that is already a link or a button, which must
+   * not sit inside another, or one that should not be focusable. Ark UI's Vue
+   * convention, as Button's `asChild` is. React does this whenever its child
+   * is a single element.
+   */
+  asChild?: boolean;
 }
 
 export interface TooltipProviderProps {
