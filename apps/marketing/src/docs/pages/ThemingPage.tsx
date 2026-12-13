@@ -289,6 +289,16 @@ export function ThemingPage() {
             of its own. Add <code>--dry-run</code> to see the plan and the findings without
             writing.
           </p>
+          <p>
+            Fonts and the default mode belong in the page's <code>&lt;head&gt;</code>, which the
+            CLI leaves alone unless the page asks. Put <code>&lt;!-- uiorg:head --&gt;</code> and{" "}
+            <code>&lt;!-- /uiorg:head --&gt;</code> inside it, and the CLI writes the theme's font
+            links and <code>data-theme</code> between them. <code>uiorg theme sync</code> does
+            only that, from the theme already in the project. An app made with{" "}
+            <Link to="/docs/get-started#start-from-a-template">a template</Link> has the markers
+            and runs <code>sync</code> before <code>dev</code> and <code>build</code>, so
+            replacing its <code>src/theme/</code> folder is the whole change.
+          </p>
           <div className={styles.tableWrap}>
             <table className={styles.table}>
               <thead>

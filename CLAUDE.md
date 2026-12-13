@@ -88,6 +88,7 @@ pnpm check:tarballs                  # pack every publishable package, assert it
 pnpm check:published                 # every publishable package@version is on npm (release.yml runs it after a publish)
 pnpm check:ark-current               # the lockfile's Ark UI is the newest npm has in each declared range (release.yml runs it before versioning or publishing)
 pnpm local-registry                  # build + check:tarballs, publish all to a Verdaccio on 127.0.0.1 (never npm: ~/.npmrc is never read), serve until Ctrl+C for a test app to install from
+pnpm smoke:registry                  # local-registry --exec: npm create @ui-organized for every starter ± extras, then install, build, render (release.yml runs it before publishing)
 pnpm smoke                           # release smoke, 29 suites: cli + mcp (packed tarballs), each library's icons, Svelte's and Vue's per-component CSS, the four tables + Get Started's Angular CLI app, the four libraries' charts twice (core and every chart), the four libraries' blocks, and the four starters (production builds)
 ```
 

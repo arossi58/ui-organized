@@ -4,6 +4,7 @@
  * really need nothing outside `src/theme/`?
  *
  * Usage: `node scripts/smoke-starters.mjs <react|svelte|vue|angular>`
+ *        `pnpm smoke:registry` (every framework, through `npm create`)
  *
  * A starter (`templates/<framework>`, copied out by `uiorg create`) promises
  * that replacing `src/theme/` with a Theme Builder export, or running
@@ -36,11 +37,20 @@
  *
  * jsdom and charts-core's test DOM are resolved from packages/charts-core,
  * which declares both, as smoke-table resolves jsdom from its adapter.
+ *
+ * With `--registry`, run by `pnpm smoke:registry` inside `pnpm local-registry
+ * --exec`, it skips the repo copies and does what a user does: `npm create
+ * @ui-organized@<version>` against the packages just published there, which
+ * installs them, then `npm run build`, then the same checks on what that
+ * built. Only this sees the published CLI pin the versions it was released
+ * with, and a starter install with nothing from the workspace. Too slow for
+ * every PR (it installs eight apps), so release.yml runs it before a publish.
  */
 
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -59,9 +69,8 @@ const FRAMEWORKS = {
   angular: {
     page: "src/index.html",
     mount: "<app-root></app-root>",
-    // The application builder writes one directory per project, and keeps the
-    // stylesheet beside index.html rather than in assets/.
-    dist: "dist/app/browser",
+    // The application builder writes dist/<project>/browser/ (see distOf), and
+    // keeps the stylesheet beside index.html rather than in assets/.
     assets: ".",
     // Its production build inlines Google Fonts' CSS into the page in place of
     // the <link> (`optimization.fonts`), so either shape is the font arriving.
@@ -91,11 +100,36 @@ if (process.argv[2] === "--render") {
   process.exit(await render(FRAMEWORKS[framework], distDir, extrasArg ? extrasArg.split(",") : []));
 }
 
-const framework = process.argv[2];
+const registry = process.argv.includes("--registry");
+const framework = process.argv.slice(2).find((arg) => !arg.startsWith("--"));
+
+if (registry && !process.env.UIORG_REGISTRY) {
+  process.stderr.write(
+    `\n✗ --registry installs from a local registry, so it runs inside one:\n` +
+      `  pnpm smoke:registry\n\n`,
+  );
+  process.exit(1);
+}
+// Every framework, one child each, as `pnpm smoke` runs them.
+if (registry && !framework) {
+  let failed = 0;
+  for (const name of Object.keys(FRAMEWORKS)) {
+    const child = spawnSync(
+      process.execPath,
+      [fileURLToPath(import.meta.url), name, "--registry"],
+      {
+        stdio: "inherit",
+      },
+    );
+    if (child.status !== 0) failed++;
+  }
+  process.exit(failed === 0 ? 0 : 1);
+}
+
 const config = FRAMEWORKS[framework];
 if (!config) {
   process.stderr.write(
-    `\n✗ Usage: node scripts/smoke-starters.mjs <${Object.keys(FRAMEWORKS).join("|")}>\n\n`,
+    `\n✗ Usage: node scripts/smoke-starters.mjs <${Object.keys(FRAMEWORKS).join("|")}> [--registry]\n\n`,
   );
   process.exit(1);
 }
@@ -119,18 +153,20 @@ function fail(message, error) {
   process.exit(1);
 }
 
-process.stdout.write(`\nBuilding everything templates/${framework} depends on…\n`);
 // `^...`: the starter's dependency closure, the CLI included, but not the
 // starter itself, whose build would run `uiorg theme sync` and so rewrite the
-// page this gate is about to check.
-try {
-  execFileSync("pnpm", ["--filter", `${templatePackage}^...`, "build"], {
-    cwd: repoRoot,
-    stdio: ["ignore", "pipe", "pipe"],
-    encoding: "utf8",
-  });
-} catch (error) {
-  fail("Could not build the starter's dependencies.", error);
+// page this gate is about to check. On the registry, local-registry built it.
+if (!registry) {
+  process.stdout.write(`\nBuilding everything templates/${framework} depends on…\n`);
+  try {
+    execFileSync("pnpm", ["--filter", `${templatePackage}^...`, "build"], {
+      cwd: repoRoot,
+      stdio: ["ignore", "pipe", "pipe"],
+      encoding: "utf8",
+    });
+  } catch (error) {
+    fail("Could not build the starter's dependencies.", error);
+  }
 }
 
 /** The theme as the starter ships it: what its build output must carry. */
@@ -161,8 +197,17 @@ function syncCheck(dir, label) {
   );
 }
 
+/** Where the build writes: Angular's is named after the project, which `create` renames. */
+function distOf(dir) {
+  if (framework !== "angular") return join(dir, "dist");
+  const [project] = Object.keys(
+    JSON.parse(readFileSync(join(dir, "angular.json"), "utf8")).projects,
+  );
+  return join(dir, "dist", project, "browser");
+}
+
 function verifyBuild(dir, label, extras) {
-  const distDir = join(dir, config.dist ?? "dist");
+  const distDir = distOf(dir);
   const htmlPath = join(distDir, "index.html");
   if (!existsSync(htmlPath)) {
     check(`${label}: the build emits index.html`, false);
@@ -253,6 +298,8 @@ function renderIn(distDir, label, extras) {
   if (result.status !== 0) failures++;
 }
 
+if (registry) await registryRun();
+
 // ── The starter as the repo has it, every extra on ──
 process.stdout.write(`\ntemplates/${framework}, with ${allExtras.join(" and ")}:\n`);
 syncCheck(templateDir, "full");
@@ -312,6 +359,100 @@ process.stdout.write(
     : `\n✗ ${framework} starter smoke failed — ${failures} check(s)\n\n`,
 );
 process.exit(failures === 0 ? 0 : 1);
+
+// ── Through `npm create`, from the local registry ───────────────────────────
+
+async function registryRun() {
+  const versionOf = (dir) => JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).version;
+  const createVersion = versionOf(join(repoRoot, "packages", "create"));
+  const published = new Map();
+  for (const group of ["packages", "packs"]) {
+    for (const dir of readdirSync(join(repoRoot, group))) {
+      const manifestPath = join(repoRoot, group, dir, "package.json");
+      if (!existsSync(manifestPath)) continue;
+      const { name, version } = JSON.parse(readFileSync(manifestPath, "utf8"));
+      published.set(name, version);
+    }
+  }
+  // Outside the home directory: a stray ~/node_modules would shadow the install.
+  const work = mkdtempSync(join(tmpdir(), `uiorg-starter-${framework}-`));
+  const run = (command, args, cwd, what) => {
+    try {
+      execFileSync(command, args, {
+        cwd,
+        // No prompt for npm exec's "Ok to proceed?".
+        env: { ...process.env, npm_config_yes: "true" },
+        stdio: ["ignore", "pipe", "pipe"],
+        encoding: "utf8",
+      });
+    } catch (error) {
+      rmSync(work, { recursive: true, force: true });
+      fail(what, error);
+    }
+  };
+
+  for (const [label, extras] of [
+    ["full", allExtras],
+    ["minimal", []],
+  ]) {
+    const name = `${label}-app`;
+    const dir = join(work, name);
+    const extrasArgs = extras.length ? ["--with", extras.join(",")] : [];
+    process.stdout.write(
+      `\n\`npm create @ui-organized@${createVersion}\` ${framework}, ${label}:\n`,
+    );
+    run(
+      "npm",
+      [
+        "create",
+        `@ui-organized@${createVersion}`,
+        name,
+        "--",
+        "--framework",
+        framework,
+        ...extrasArgs,
+        "--yes",
+      ],
+      work,
+      `npm create @ui-organized couldn't make the ${label} ${framework} app.`,
+    );
+    check(`${label}: npm create writes it and installs it`, existsSync(join(dir, "node_modules")));
+
+    const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+    const ours = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).filter((dep) =>
+      dep.startsWith("@ui-organized/"),
+    );
+    const stale = ours.filter((dep) => {
+      const installed = join(dir, "node_modules", dep);
+      return !existsSync(installed) || versionOf(installed) !== published.get(dep);
+    });
+    check(
+      `${label}: installs the versions just published`,
+      ours.length > 0 && stale.length === 0,
+      stale.length
+        ? stale.join(", ")
+        : ours.map((dep) => dep.replace("@ui-organized/", "")).join(", "),
+    );
+
+    run(
+      "npm",
+      ["run", "build"],
+      dir,
+      `The ${label} ${framework} app from npm create does not build.`,
+    );
+    check(`${label}: \`npm run build\` builds it, type-checking first`, true);
+    const dist = verifyBuild(dir, label, extras);
+    if (dist) renderIn(dist, label, extras);
+  }
+
+  rmSync(work, { recursive: true, force: true });
+  process.stdout.write(
+    failures === 0
+      ? `\n✓ ${framework} starter, from the registry, passed\n\n`
+      : `\n✗ ${framework} starter, from the registry, failed — ${failures} check(s)\n\n`,
+  );
+  process.exit(failures === 0 ? 0 : 1);
+}
 
 // ── The render ──────────────────────────────────────────────────────────────
 

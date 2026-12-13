@@ -58,6 +58,17 @@ const TOGGLE = `document.documentElement.setAttribute('data-theme', 'dark')`;
 
 const CLI_APPLY = `npx @ui-organized/cli theme ~/Downloads/my-theme.zip`;
 
+/**
+ * The starters (templates/ in the repo). The zips are built with the site
+ * (scripts/build-starters.mjs) and the degit copies are pushed to the
+ * `starters` branch on each release, so both pin what is on npm.
+ */
+const createCommand = (framework: string) =>
+  `npm create @ui-organized@latest my-app -- --framework ${framework}`;
+const degitCommand = (framework: string) =>
+  `npx degit arossi58/ui-organized/${framework}#starters my-app`;
+const starterZip = (framework: string) => `/starters/ui-organized-${framework}-starter.zip`;
+
 export function GetStartedPage() {
   const { framework } = useDocsFramework();
   const setup = SETUP[framework];
@@ -81,6 +92,30 @@ export function GetStartedPage() {
 
       <DocsProse>
         <FrameworkSwitcher label="Framework" />
+
+        <DocsSection title="Start from a template">
+          <p>
+            A new {label} app with everything on this page already done. Your theme lives in{" "}
+            <code>src/theme/</code>, and nothing outside that folder depends on which theme it is.
+          </p>
+          <CodeBlock title="Create an app" code={createCommand(framework)} language="sh" />
+          <p>
+            Add <code>--with table,charts</code> for the data table and charts, or leave the
+            options off to be asked. You can also{" "}
+            <a href={starterZip(framework)} download>
+              download the {label} starter
+            </a>{" "}
+            as a zip, or copy it with degit:
+          </p>
+          <CodeBlock code={degitCommand(framework)} language="sh" />
+          <p>
+            Then <code>npm install</code> and{" "}
+            <code>{isAngular ? "npm start" : "npm run dev"}</code>. To change the theme, replace{" "}
+            <code>src/theme/</code> with a <Link to="/tools/theme-builder">Theme Builder</Link>{" "}
+            export, or run <code>{CLI_APPLY}</code>. The rest of this page is what the template
+            already did, for adding UI Organized to an app you have.
+          </p>
+        </DocsSection>
 
         <DocsSection title="Install">
           <CodeBlock title={`Install the ${label} library`} code={setup.install} language="sh" />

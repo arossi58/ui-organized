@@ -13,6 +13,7 @@
 //   /storybook/  → white-labeled Storybook
 //   /llms.txt    → AI index (llms.txt convention)
 //   /ai/*.md     → per-component machine-verified specs
+//   /starters/   → the four starters as zips (scripts/build-starters.mjs)
 //   /coverage/   → placeholder (real coverage report is a deferred follow-up)
 //   /quality/    → SPA redirect to /docs/foundations/quality (not a file here)
 //   /.assetsignore → excludes files Workers should not serve
@@ -83,6 +84,15 @@ execFileSync(
   { stdio: "inherit", cwd: repoRoot },
 );
 
+// ── Starter downloads: /starters/ui-organized-<framework>-starter.zip ────────
+// Get Started links them. Rendered by the built CLI's `uiorg create`, so they
+// pin the versions that CLI was built with; production only ever gets this
+// directory from a release's promoted artifact, so its zips match npm.
+execFileSync("node", ["scripts/build-starters.mjs", "--zip", resolve(OUT, "starters")], {
+  stdio: "inherit",
+  cwd: repoRoot,
+});
+
 // ── Placeholders ────────────────────────────────────────────────────────────
 // /coverage is still a placeholder: `@vitest/coverage-v8` is not installed and
 // coverage is a separate piece of work. /quality is no longer one — see below.
@@ -144,6 +154,6 @@ writeFileSync(
 );
 
 console.log("✓ Assembled _site/ (marketing → /, builder → /builder/, storybook → /storybook/)");
-console.log("  + AI surface: /llms.txt, /ai/*.md  |  + placeholder: /coverage");
+console.log("  + AI surface: /llms.txt, /ai/*.md  |  + /starters/*.zip  |  + placeholder: /coverage");
 console.log("  + 404.html (SPA shell)  |  + .assetsignore");
 console.log("  NOTE: /coverage is a placeholder; /quality redirects to the docs Quality page.");
