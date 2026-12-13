@@ -10,6 +10,9 @@
   snippet: Svelte passes a body that is only a `{#snippet}` as that snippet and
   nothing else, which would leave Button's `content()` empty.
 
+  With an `icon` the link is the icon alone, so the Button gets no body at
+  all: any body, even an empty one, would stop it collapsing to a square.
+
   `data-block-link` marks it for blocks that react to a link being followed,
   such as HeaderNav closing its sheet.
 -->
@@ -23,8 +26,22 @@
     intent = "link-neutral",
     size,
     class: className,
+    icon,
+    "aria-label": ariaLabel,
+    attrs,
     children,
   }: BlockLinkButtonProps = $props();
+
+  // The caller's listener and the link's own both run: a Tooltip's trigger
+  // closes on a click, and the link still reports it.
+  const extra = $derived.by(() => {
+    const { onclick: _onclick, ...others } = attrs ?? {};
+    return others as Record<string, unknown>;
+  });
+  function click(event: MouseEvent) {
+    (attrs?.onclick as ((event: MouseEvent) => void) | null | undefined)?.(event);
+    link.onClick?.(event);
+  }
 
   // Button's props always name `href`, `target`, `disabled` and the rest, unset
   // ones included. Spread after the caller's own `href`, an unset one would
@@ -37,27 +54,58 @@
 
 {#snippet label()}{#if children}{@render children()}{:else}{link.label}{/if}{/snippet}
 
-{#if render}
+{#if icon != null && render}
   <Button
+    {...extra}
+    {intent}
+    {size}
+    {icon}
+    class={className}
+    aria-label={ariaLabel}
+    aria-current={link.current ? "page" : undefined}
+    data-block-link=""
+    onclick={attrs ? click : link.onClick}
+  >
+    {#snippet asChild(props, content)}{@render render(link, setOnly(props), content)}{/snippet}
+  </Button>
+{:else if icon != null}
+  <Button
+    {...extra}
+    {intent}
+    {size}
+    {icon}
+    class={className}
+    href={link.href}
+    aria-label={ariaLabel}
+    aria-current={link.current ? "page" : undefined}
+    data-block-link=""
+    onclick={attrs ? click : link.onClick}
+  />
+{:else if render}
+  <Button
+    {...extra}
     {intent}
     {size}
     class={className}
+    aria-label={ariaLabel}
     aria-current={link.current ? "page" : undefined}
     data-block-link=""
-    onclick={link.onClick}
+    onclick={attrs ? click : link.onClick}
   >
     {@render label()}
     {#snippet asChild(props, content)}{@render render(link, setOnly(props), content)}{/snippet}
   </Button>
 {:else}
   <Button
+    {...extra}
     {intent}
     {size}
     class={className}
     href={link.href}
+    aria-label={ariaLabel}
     aria-current={link.current ? "page" : undefined}
     data-block-link=""
-    onclick={link.onClick}
+    onclick={attrs ? click : link.onClick}
   >
     {@render label()}
   </Button>

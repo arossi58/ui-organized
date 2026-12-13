@@ -1,11 +1,10 @@
 <!--
   Lightweight tooltip. Wrap a trigger and pass `content`.
 
-  Unlike React, the trigger is always an Ark Trigger element rather than
-  sometimes being projected onto the child: `React.isValidElement(children)` has
-  no Svelte equivalent, because a snippet is opaque — there is no way to ask
-  whether it renders exactly one element. Consumers who need the tooltip's
-  behaviour projected onto their own element compose Ark's Trigger directly.
+  The trigger is `children` inside a button of the tooltip's own, or, with
+  `asChild`, the caller's own element. React decides between the two by asking
+  whether its child is a single element (`React.isValidElement`); a snippet is
+  opaque, so here the caller says which by the snippet they pass.
 -->
 <script lang="ts">
   import { Tooltip as ArkTooltip, Portal } from "@ark-ui/svelte";
@@ -17,6 +16,7 @@
   let {
     content,
     children,
+    asChild: project,
     side = "top",
     align = "center",
     sideOffset = 6,
@@ -33,7 +33,7 @@
 </script>
 
 {#if disabled}
-  {@render children()}
+  {#if project}{@render project(() => ({}))}{:else}{@render children?.()}{/if}
 {:else}
   <ArkTooltip.Root
     bind:open
@@ -46,7 +46,14 @@
     closeDelay={closeDelay ?? shared.closeDelay}
     positioning={{ placement: toPlacement(side, align), gutter: sideOffset }}
   >
-    <ArkTooltip.Trigger class="tooltip__trigger">{@render children()}</ArkTooltip.Trigger>
+    {#if project}
+      <!-- No class of the tooltip's: a projected element keeps its own look. -->
+      <ArkTooltip.Trigger>
+        {#snippet asChild(props)}{@render project(props)}{/snippet}
+      </ArkTooltip.Trigger>
+    {:else}
+      <ArkTooltip.Trigger class="tooltip__trigger">{@render children?.()}</ArkTooltip.Trigger>
+    {/if}
     <Portal container={container ?? undefined}>
       <ArkTooltip.Positioner class="tooltip__positioner">
         <ArkTooltip.Content class="tooltip__popup text-default-body-small">

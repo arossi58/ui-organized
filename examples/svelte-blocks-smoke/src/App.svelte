@@ -1,35 +1,52 @@
 <script lang="ts">
   import { Button, IconProvider, type IconSet } from "@ui-organized/svelte";
   import {
+    Awards,
+    Banner,
     CallToAction,
     ComparisonTable,
     Container,
     FAQ,
     FeatureGrid,
+    FeatureTabs,
     Footer,
+    Gallery,
     Grid,
     HeaderNav,
     Hero,
+    Integrations,
     LogoCloud,
     Metrics,
     Pricing,
     Prose,
     Section,
     SplitSection,
+    Team,
     Testimonials,
+    Timeline,
   } from "@ui-organized/svelte-blocks";
   import Spark from "./Spark.svelte";
 
   const CELLS = ["Plan", "Build", "Ship"];
 
   // The interactive blocks draw the components' own glyphs (Pricing's checks,
-  // Testimonials' stars, ComparisonTable's marks, HeaderNav's menu button)
+  // Testimonials' stars, ComparisonTable's marks, HeaderNav's menu button,
+  // Banner's dismiss, Integrations' search, Gallery's arrows)
   // from an icon set. This app installs no icon library, so it passes a set of
   // its own, the provider's documented route, with Spark standing in for each.
   // A glyph a set leaves out renders nothing, silently.
   const ICONS: IconSet = {
     library: "lucide",
-    outline: { check: Spark, minus: Spark, star: Spark, menu: Spark },
+    outline: {
+      check: Spark,
+      minus: Spark,
+      star: Spark,
+      menu: Spark,
+      close: Spark,
+      search: Spark,
+      "chevron-left": Spark,
+      "chevron-right": Spark,
+    },
     svgProps: (size) => ({ size }),
   };
 </script>
@@ -187,6 +204,99 @@
     <Container>
       <p>A bare Container between sections.</p>
     </Container>
+    <FeatureTabs
+      title="How it works"
+      defaultValue="build"
+      items={[
+        { id: "plan", label: "Plan", description: "Sketch the page.", media: "/plan.png" },
+        {
+          id: "build",
+          label: "Build",
+          icon: Spark,
+          title: "Build it from blocks",
+          description: "Each one follows your theme.",
+          media: "/build.png",
+          action: { label: "Read the guide", href: "/guide" },
+        },
+      ]}
+    >
+      {#snippet itemMedia(item)}<img src={String(item.media)} alt="" width="960" height="720" />{/snippet}
+    </FeatureTabs>
+    <Team
+      variant="cards"
+      title="The team"
+      members={[
+        {
+          name: "Rowan Hale",
+          role: "Design lead",
+          bio: "Draws the blocks.",
+          links: [{ label: "Rowan on GitHub", href: "https://github.com/rowan", icon: Spark }],
+        },
+        { name: "Iris Okafor", role: "Engineer" },
+      ]}
+    >
+      {#snippet invite()}<Button href="/careers">Join us</Button>{/snippet}
+    </Team>
+    <Timeline
+      title="Our story"
+      reveal
+      items={[
+        { date: "2024", dateTime: "2024", title: "Founded", description: "Two people, one page." },
+        { date: "2025", title: "Themes", icon: Spark, media: "/themes.png" },
+        { date: "Today", title: "Blocks" },
+      ]}
+    >
+      {#snippet itemMedia(item)}<img src={String(item.media)} alt="" width="640" height="360" />{/snippet}
+    </Timeline>
+    <Gallery
+      title="In the wild"
+      lightbox
+      images={[
+        { src: "/one.jpg", alt: "A pricing page", caption: "Pricing", width: 1600, height: 1200 },
+        { src: "/two.jpg", alt: "A launch page", width: 1600, height: 1200 },
+      ]}
+    />
+    <Awards
+      title="Recognised"
+      items={[
+        { title: "Best in class", issuer: "Design Weekly", year: "2025", href: "/awards", logo: 1 },
+        { title: "Editor's pick", issuer: "The Stack" },
+      ]}
+    >
+      {#snippet itemLogo()}<svg viewBox="0 0 48 48" width="48" height="48"></svg>{/snippet}
+    </Awards>
+    <Integrations
+      title="Works with your tools"
+      filter={{
+        allLabel: "All",
+        categories: [
+          { id: "chat", label: "Chat" },
+          { id: "code", label: "Code" },
+        ],
+      }}
+      search={{ label: "Search integrations", placeholder: "Search" }}
+      items={[
+        {
+          name: "Pingboard",
+          description: "Updates where you talk.",
+          categories: ["chat"],
+          icon: Spark,
+          action: { label: "Connect", href: "/integrations/pingboard" },
+        },
+        { name: "Forge", description: "Deploys from a branch.", categories: ["code"] },
+      ]}
+    >
+      {#snippet noResults()}<p>Nothing matches.</p>{/snippet}
+    </Integrations>
+    <Banner
+      variant="card"
+      tone="brand"
+      title="Launch week"
+      message="Blocks for four frameworks."
+      action={{ label: "See what's new", href: "/changelog" }}
+      countdown={{ to: "2030-01-01T00:00:00Z" }}
+      dismissible
+    />
   </main>
   <Footer
     tagline="Sections for marketing pages."
