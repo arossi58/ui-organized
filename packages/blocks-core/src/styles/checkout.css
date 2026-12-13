@@ -138,6 +138,7 @@
   block-size: auto;
   min-block-size: 0;
   padding: 0;
+  border: 0;
   font: inherit;
   color: inherit;
   white-space: normal;
@@ -161,6 +162,18 @@
   white-space: nowrap;
 }
 
+/* The caller's own content: the block's type, whatever the page's is. */
+.block-checkout__summary-note {
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-body-medium);
+  line-height: var(--type-leading-body-medium);
+  color: var(--color-content-secondary);
+}
+
+.block-checkout__summary-note > :where(p) {
+  margin: 0;
+}
+
 /* ─── the form ─────────────────────────────────────────────────────────── */
 
 .block-checkout__form {
@@ -171,28 +184,28 @@
   margin: 0;
 }
 
-/* A fieldset keeps its group for a screen reader and none of its own box. */
+/* A fieldset keeps its group for a screen reader and none of its own box. It
+   lays its legend out apart from its other children, and not the same way in
+   every engine as a flex column, so it stays a block: the space under the
+   legend is the legend's own padding. */
 .block-checkout__section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-space-05);
   min-inline-size: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
-/* A legend is laid out by the fieldset, never by its flex column: the space
-   under it is its own. */
 .block-checkout__legend {
   margin: 0;
   padding: 0;
-  padding-block-end: var(--spacing-space-01);
+  padding-block-end: var(--spacing-space-04);
   color: var(--color-content-primary);
 }
 
+/* The line under a title belongs to it, closer than the fields are. */
 .block-checkout__section-description {
   margin: 0;
+  margin-block: calc(var(--spacing-space-02) * -1) var(--spacing-space-04);
   color: var(--color-content-secondary);
 }
 

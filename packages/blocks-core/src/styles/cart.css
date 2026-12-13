@@ -274,6 +274,7 @@
   block-size: auto;
   min-block-size: 0;
   padding: 0;
+  border: 0;
   font: inherit;
   color: inherit;
   white-space: normal;
@@ -310,6 +311,16 @@
   margin-inline-end: var(--spacing-space-02);
   color: var(--color-content-tertiary);
   font-weight: var(--type-weight-body-default);
+}
+
+/* In the money column the old price sits over the price, so the column is one
+   price wide on every line and the controls beside it line up. */
+.block-cart__money > .block-cart__compare-at,
+.block-checkout__money > .block-cart__compare-at {
+  display: block;
+  margin-inline-end: 0;
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
 }
 
 .block-cart__price-note {
@@ -371,13 +382,24 @@
   box-sizing: border-box;
 }
 
+/* The caller's own content: the block's type, whatever the page's is. */
+.block-cart__note-slot,
 .block-cart__footer {
   font-family: var(--type-font-body);
-  font-size: var(--type-size-body-small);
-  line-height: var(--type-leading-body-small);
   color: var(--color-content-secondary);
 }
 
+.block-cart__note-slot {
+  font-size: var(--type-size-body-medium);
+  line-height: var(--type-leading-body-medium);
+}
+
+.block-cart__footer {
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+}
+
+.block-cart__note-slot > :where(p),
 .block-cart__footer > :where(p) {
   margin: 0;
 }
