@@ -5,7 +5,9 @@ import {
   Banner,
   CallToAction,
   ComparisonTable,
+  Contact,
   Container,
+  CookieConsent,
   FAQ,
   FeatureGrid,
   FeatureTabs,
@@ -15,15 +17,19 @@ import {
   HeaderNav,
   Hero,
   Integrations,
+  Locations,
   LogoCloud,
   Metrics,
   Pricing,
   Prose,
+  Reviews,
   Section,
   SplitSection,
+  StatusPage,
   Team,
   Testimonials,
   Timeline,
+  Wizard,
 } from "@ui-organized/react-blocks";
 // The documented import order: tokens, the component library's styles, then
 // the blocks'. The third resolves through @ui-organized/react-blocks' `exports`
@@ -256,6 +262,101 @@ createRoot(document.getElementById("root")).render(
           { id: "a", title: "Best design system", issuer: "Pixel Awards", year: "2026" },
           { id: "b", title: "Top library", issuer: "DevWeekly", year: "2025", href: "/press" },
         ]}
+      />
+      <Contact
+        title="Talk to us"
+        topics={{
+          label: "What is this about?",
+          options: [
+            { value: "sales", label: "Sales" },
+            { value: "support", label: "Support" },
+          ],
+        }}
+        fields={[
+          { name: "name", label: "Name", required: true, autoComplete: "name" },
+          { name: "email", label: "Email", type: "email", required: true },
+          { name: "message", label: "Message", type: "textarea", required: true },
+        ]}
+        methods={[
+          {
+            title: "Email",
+            icon: "star",
+            action: { label: "hello@example.com", href: "mailto:hello@example.com" },
+          },
+        ]}
+        submitLabel="Send message"
+        honeypot="company"
+      />
+      <Locations
+        title="Where we are"
+        selectable
+        defaultSelected="lisbon"
+        map={<img src="data:," alt="A map of our studios" />}
+        locations={[
+          {
+            id: "lisbon",
+            name: "Lisbon",
+            address: ["Rua das Flores 12", "1200-195 Lisboa"],
+            details: [{ label: "Phone", value: "+351 21 000 0000", href: "tel:+351210000000" }],
+          },
+          { id: "oslo", name: "Oslo", address: ["Storgata 4", "0155 Oslo"] },
+        ]}
+      />
+      <Wizard
+        title="Get set up"
+        backLabel="Back"
+        nextLabel="Continue"
+        completeLabel="Finish"
+        steps={[
+          { id: "account", title: "Account", content: <p>Your details.</p> },
+          { id: "team", title: "Team", optional: true, content: <p>Invite people.</p> },
+          { id: "done", title: "Review", content: <p>Check it over.</p> },
+        ]}
+      />
+      <Reviews
+        title="What customers say"
+        summary={{ average: 4.5, count: 4, distribution: [3, 1, 0, 0, 0] }}
+        summaryLabel="Based on 4 reviews"
+        reviews={[
+          {
+            id: "a",
+            author: { name: "Rowan Hale" },
+            rating: 5,
+            title: "Just works",
+            body: "Set up in an afternoon.",
+            date: "3 March 2026",
+            dateTime: "2026-03-03",
+            badge: "Verified",
+          },
+          { id: "b", author: { name: "Iris Okafor" }, rating: 4, body: "Solid and quick." },
+        ]}
+      />
+      <StatusPage
+        status="success"
+        headingLevel={2}
+        code="200"
+        title="You are all set"
+        description="We sent a receipt to your inbox."
+        actions={[
+          { label: "Go to dashboard", href: "/app" },
+          { label: "Read the guide", href: "/guide" },
+        ]}
+      />
+      <CookieConsent
+        message={
+          <>
+            We use cookies to run the site. <a href="/cookies">Read the policy</a>.
+          </>
+        }
+        categories={[
+          { id: "necessary", label: "Necessary", required: true },
+          { id: "analytics", label: "Analytics", description: "How the site is used." },
+        ]}
+        acceptLabel="Accept all"
+        rejectLabel="Reject all"
+        customizeLabel="Customize"
+        saveLabel="Save choices"
+        preferencesTitle="Cookie preferences"
       />
       <Section width="sm">
         <Prose size="lg" render={<article />}>

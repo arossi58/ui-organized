@@ -46,7 +46,9 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
  * brought Marquee's, so it went to 117; and at 111 KB when Testimonials
  * brought Carousel's, so it went to 128; and at 137 KB when Wave 1's seven
  * (FeatureTabs through Integrations) brought Tabs, Tooltip and Timer's
- * machines with Avatar and SearchInput, so it went to 158.
+ * machines with Avatar and SearchInput, so it went to 158; and at 163 KB when
+ * Wave 2's six (Contact through Reviews) brought Steps, Switch, Select and
+ * RatingGroup's machines with the Field controls, so it went to 188.
  *
  * The ports' were first measured with Section, Container and Grid, which use
  * none of the library's components: Svelte 18, Vue 26 and Angular 37 KB. The
@@ -72,7 +74,7 @@ const FRAMEWORKS = {
     example: "blocks-smoke",
     pkg: "packages/react-blocks",
     adapterDist: "dist/index.mjs",
-    budgetKb: 158,
+    budgetKb: 188,
     markup: reactMarkup,
   },
   svelte: {
@@ -292,7 +294,7 @@ process.exit(failures === 0 ? 0 : 1);
  */
 function reactMarkup(doc) {
   const sections = [...doc.querySelectorAll("section.block-section")];
-  check("every Section renders as a section", sections.length === 19, `${sections.length} of 19`);
+  check("every Section renders as a section", sections.length === 24, `${sections.length} of 24`);
   check(
     "each around a centred inner column",
     sections.every((s) => s.firstElementChild?.matches(".block-container.block-section__inner")),
@@ -312,7 +314,8 @@ function reactMarkup(doc) {
   );
   check(
     "the library's components render inside",
-    doc.querySelectorAll(".section-header").length === 16 && !!doc.querySelector("button.btn"),
+    doc.querySelectorAll(".section-header").length === 21 && !!doc.querySelector("button.btn"),
+    `${doc.querySelectorAll(".section-header").length} section headers of 21`,
   );
   const hero = doc.querySelector("section.block-hero.block-hero--center");
   const h1 = doc.querySelectorAll("h1");
@@ -584,6 +587,94 @@ function reactMarkup(doc) {
       )
       .join() === "Best design system|Pixel Awards|2026,Top library|DevWeekly|2025" &&
       awards.querySelector("li.block-awards__item--linked a")?.getAttribute("href") === "/press",
+  );
+  const contact = doc.querySelector("section.block-contact.block-contact--split");
+  const contactForm = contact?.querySelector("form.block-contact__form");
+  check(
+    "a Contact is a form that validates itself, with a named topic group and a labelled control per field",
+    contactForm?.hasAttribute("novalidate") &&
+      contactForm.querySelector("[role='radiogroup'][aria-label='What is this about?']") !== null &&
+      ["name", "email", "message"].every((name) => {
+        const control = contactForm.querySelector(`[name='${name}']`);
+        return control?.id && contactForm.querySelector(`label[for='${control.id}']`);
+      }) &&
+      contactForm.querySelector("textarea[name='message']") !== null &&
+      contactForm.querySelector("button[type='submit']")?.textContent === "Send message",
+  );
+  const trap = contactForm?.querySelector("input[name='company']");
+  check(
+    "with its honeypot out of sight and out of the tab order, and its methods as links",
+    trap?.getAttribute("tabindex") === "-1" &&
+      trap.closest("[aria-hidden='true']") !== null &&
+      contact
+        .querySelector("ul.block-contact__methods a[data-block-link]")
+        ?.getAttribute("href") === "mailto:hello@example.com",
+  );
+  const locations = doc.querySelector("section.block-locations");
+  check(
+    "a Locations lists each place with its address, the chosen one pressed, beside a named map",
+    [...(locations?.querySelectorAll("ul.block-locations__list > li") ?? [])]
+      .map(
+        (li) =>
+          `${li.querySelector("button")?.textContent}:${li.querySelector("button")?.getAttribute("aria-pressed")}:${li.querySelectorAll("address .block-location__line").length}`,
+      )
+      .join() === "Lisbon:true:2,Oslo:false:2" &&
+      locations.querySelector(".block-locations__map[role='group']")?.getAttribute("aria-label") ===
+        "Map" &&
+      locations.querySelector("a[href='tel:+351210000000']") !== null,
+  );
+  const wizard = doc.querySelector("section.block-wizard");
+  check(
+    "a Wizard shows its first step in a form, with no way back and a status region that starts empty",
+    wizard?.querySelector("form.block-wizard__form")?.hasAttribute("novalidate") &&
+      wizard.querySelector(".block-wizard__content")?.textContent === "Your details." &&
+      [...wizard.querySelectorAll(".block-wizard__buttons button")]
+        .map((b) => b.textContent)
+        .join() === "Continue" &&
+      wizard.querySelector("p.block-wizard__status[role='status']")?.textContent === "" &&
+      wizard.querySelectorAll(".steps__trigger").length === 3,
+  );
+  const reviewsBlock = doc.querySelector("section.block-reviews");
+  check(
+    "a Reviews says its average once in words, and lists a distribution row per score",
+    reviewsBlock?.querySelector(".block-reviews__average")?.textContent === "4.5" &&
+      reviewsBlock.querySelector(".block-reviews__average").getAttribute("aria-hidden") ===
+        "true" &&
+      reviewsBlock.querySelectorAll("ul.block-reviews__distribution > li").length === 5 &&
+      reviewsBlock.querySelector(".block-reviews__count")?.textContent === "Based on 4 reviews",
+  );
+  check(
+    "with each review an article under a dated heading, its stars a picture",
+    [...(reviewsBlock?.querySelectorAll("ul.block-reviews__list > li > article") ?? [])].length ===
+      2 &&
+      reviewsBlock.querySelector("article time")?.getAttribute("datetime") === "2026-03-03" &&
+      [...reviewsBlock.querySelectorAll(".block-reviews__stars")].every(
+        (s) => s.getAttribute("aria-hidden") === "true" && s.hasAttribute("inert"),
+      ),
+  );
+  const statusPage = doc.querySelector("section.block-status-page.block-status-page--success");
+  check(
+    "a StatusPage announces a success politely, its code hidden and its first action primary",
+    statusPage?.getAttribute("role") === "status" &&
+      statusPage.querySelector(".block-status-page__code")?.getAttribute("aria-hidden") ===
+        "true" &&
+      [...statusPage.querySelectorAll(".block-status-page__actions a")]
+        .map((a) => `${a.getAttribute("href")}:${a.classList.contains("btn--primary")}`)
+        .join() === "/app:true,/guide:false",
+  );
+  const consent = doc.querySelector(".block-cookie-consent--banner[role='region']");
+  const consentButtons = [...(consent?.querySelectorAll("button") ?? [])];
+  check(
+    "a CookieConsent is a named region that offers reject and accept with equal weight",
+    consent?.getAttribute("aria-label") === "Cookie consent" &&
+      consentButtons
+        .map((b) => b.textContent)
+        .sort()
+        .join() === "Accept all,Customize,Reject all" &&
+      consent.querySelectorAll(".block-cookie-consent__choices .btn--primary").length === 2 &&
+      consent.querySelector(".block-cookie-consent__message a")?.getAttribute("href") ===
+        "/cookies" &&
+      !doc.querySelector("[role='dialog'][data-state='open']"),
   );
   const footer = doc.querySelector("footer.block-section.block-footer.block-footer--columns");
   const footerNav = footer?.querySelector("nav");
