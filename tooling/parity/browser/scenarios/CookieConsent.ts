@@ -50,12 +50,12 @@ const opened = (target: string): Step[] => [
  * A dialog that is open from the start takes focus before anyone has touched
  * the page, and the libraries disagree on whether that focus shows a ring:
  * Angular asks the browser (`:focus-visible`, which says yes), and Ark tracks
- * the last input itself (none yet, so no). One key settles it the same way in
- * all four, which is also the state a keyboard user sees.
+ * the last input itself (none yet, so no). Tabbing away and back puts focus
+ * where it was by keyboard, which all four agree shows a ring.
  */
 const KEYBOARD: Step[] = [
-  { do: "press", key: "Shift" },
-  { do: "wait", target: `${popup} [data-focus-visible]` },
+  { do: "press", key: "Tab" },
+  { do: "press", key: "Shift+Tab" },
 ];
 
 const openPreferences: Step[] = [{ do: "click", target: customize }, ...opened(preferences)];
@@ -243,7 +243,7 @@ const scenarios: BrowserScenario[] = [
     name: "rtl: dialog",
     dir: "rtl",
     props: DIALOG,
-    steps: opened(popup),
+    steps: [...opened(popup), ...KEYBOARD],
     regions: OPEN_REGIONS,
   },
 ];
