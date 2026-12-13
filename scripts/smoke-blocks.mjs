@@ -69,6 +69,9 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
  * budgets are 105, 113 and 128 KB. Wave 1's seven brought Tabs, Tooltip and
  * Timer's machines with Avatar and SearchInput, as they did to React: Svelte
  * 124, Vue 128 and Angular 128 KB, so their budgets are 143, 147 and 147 KB.
+ * Wave 4's six (ProductCard through Checkout) brought NumberField, Range,
+ * Checkbox, RadioGroup and RadioCardGroup, as they did to React: Svelte 206,
+ * Vue 200 and Angular 190 KB, so their budgets are 237, 230 and 219 KB.
  * A block that brings a zag machine re-measures here and says why.
  *
  * `markup` is the set of rendering checks for that app, below.
@@ -85,14 +88,14 @@ const FRAMEWORKS = {
     example: "svelte-blocks-smoke",
     pkg: "packages/svelte-blocks",
     adapterDist: "dist/index.js",
-    budgetKb: 182,
+    budgetKb: 237,
     markup: portMarkup,
   },
   vue: {
     example: "vue-blocks-smoke",
     pkg: "packages/vue-blocks",
     adapterDist: "dist/index.js",
-    budgetKb: 182,
+    budgetKb: 230,
     markup: portMarkup,
   },
   angular: {
@@ -103,7 +106,7 @@ const FRAMEWORKS = {
     // <outputPath>/browser and keeps its JS and CSS beside index.html.
     dist: "dist/angular-blocks-smoke/browser",
     assets: ".",
-    budgetKb: 175,
+    budgetKb: 219,
     markup: portMarkup,
   },
 };

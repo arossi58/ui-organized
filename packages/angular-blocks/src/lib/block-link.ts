@@ -6,11 +6,12 @@ import {
   Injector,
   Renderer2,
   TemplateRef,
+  booleanAttribute,
   inject,
   input,
 } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
-import { UioButton, UioIcon, type ButtonIntent } from "@ui-organized/angular";
+import { UioButton, UioIcon, UioSpinner, type ButtonIntent } from "@ui-organized/angular";
 import type { BlockLink, BlockLinkContext } from "./types";
 
 type ButtonSize = ReturnType<UioButton["size"]>;
@@ -21,7 +22,7 @@ interface BlockLinkState {
   link: BlockLink;
   intent: ButtonIntent;
   size: ButtonSize;
-  /** A class of the block's own on the Button, beside its recipe's, such as HeaderNav's `block-header-nav__sheet-link`. */
+  /** The block's own classes on the Button, beside its recipe's, such as HeaderNav's `block-header-nav__sheet-link`. */
   className?: string;
   /**
    * What the Button holds in place of the label: LogoCloud's logo. A function,
@@ -39,6 +40,12 @@ interface BlockLinkState {
    * icon, or Team's wall avatar.
    */
   ariaLabel?: string;
+  /**
+   * Whether the block is busy with what the link does, as Cart is while
+   * checking out: the Button is `loading`, as it is when its own `loading`
+   * input says so. A function, read as the Button renders.
+   */
+  loading?: () => boolean;
 }
 
 /** A template and the context to render it with. */
@@ -95,14 +102,17 @@ export class UioBlockLink {
  *
  * It extends `UioButton`, so don't add `uioButton` beside it. It renders the
  * label (or the block's own content, such as a logo, or the icon of a link the
- * block draws as an icon alone) and nothing else: no spinner for `loading`,
- * which only marks it busy.
+ * block draws as an icon alone), behind the Button's spinner while it is
+ * `loading`: by its own input, or because the block is busy with what the
+ * link does.
  */
 @Component({
   selector: "a[uioBlockLinkButton], button[uioBlockLinkButton]",
   standalone: true,
-  imports: [NgTemplateOutlet, UioIcon],
-  template: `@if (icon(); as name) {
+  imports: [NgTemplateOutlet, UioIcon, UioSpinner],
+  template: `@if (loading()) {
+      <span uioSpinner [size]="size()" decorative></span>
+    } @else if (icon(); as name) {
       <span uioIcon [name]="name" [size]="iconSize()"></span>
     }
     <ng-content>
@@ -129,6 +139,20 @@ export class UioBlockLinkButton extends UioButton {
    * `undefined` out, hence the cast.
    */
   override readonly icon = input<ButtonIcon>(this.blockLink.icon as ButtonIcon);
+  /** The Button's `loading` input, as the caller binds it. */
+  protected readonly ownLoading = input(false, {
+    alias: "loading",
+    transform: booleanAttribute,
+  });
+  /**
+   * Whether the Button is loading: by its own input, or because the block is
+   * busy. A proxy over the input, read in its place, so everything the Button
+   * does while loading (the busy attributes, the `href` it takes off, the
+   * click it swallows) follows the block's as well.
+   */
+  override readonly loading = new Proxy(this.ownLoading, {
+    apply: (own) => own() || (this.blockLink.loading?.() ?? false),
+  });
 
   /** The block's own content for the Button, when it has some. */
   protected content(): BlockLinkContent | undefined {
@@ -140,7 +164,7 @@ export class UioBlockLinkButton extends UioButton {
     const { className, ariaLabel } = this.blockLink;
     const renderer = inject(Renderer2);
     const element = inject(ElementRef).nativeElement;
-    if (className) renderer.addClass(element, className);
+    for (const name of className?.split(/\s+/) ?? []) if (name) renderer.addClass(element, name);
     if (ariaLabel != null) renderer.setAttribute(element, "aria-label", ariaLabel);
   }
 
@@ -176,7 +200,15 @@ export function blockLinkEntries(
   parent: Injector,
   button: Omit<Partial<BlockLinkState>, "link"> = {},
 ): BlockLinkEntry[] {
-  const { intent = "link-neutral", size = "md", className, content, icon, ariaLabel } = button;
+  const {
+    intent = "link-neutral",
+    size = "md",
+    className,
+    content,
+    icon,
+    ariaLabel,
+    loading,
+  } = button;
   return (links ?? []).map((link) => ({
     link,
     injector: Injector.create({
@@ -191,6 +223,7 @@ export function blockLinkEntries(
             content,
             icon,
             ariaLabel,
+            loading,
           } satisfies BlockLinkState,
         },
       ],

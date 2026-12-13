@@ -6,23 +6,18 @@ import {
   afterNextRender,
   afterRenderEffect,
   computed,
-  effect,
   inject,
   input,
   output,
   signal,
   untracked,
   viewChild,
-  viewChildren,
 } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import {
   UioAlert,
   UioButton,
-  UioInput,
   UioSegmentedControl,
-  UioSelect,
-  UioTextArea,
   type SegmentedControlItem,
 } from "@ui-organized/angular";
 import {
@@ -30,18 +25,14 @@ import {
   contactFirstInvalid,
   contactInitialValues,
   contactSubmission,
-  mergeContactErrors,
   resolveContactTopic,
   validateContact,
   type BlockContactMessagesData,
   type BlockContactStatus,
   type BlockContactSubmission,
 } from "@ui-organized/blocks-core";
+import { BlockField, fieldErrors } from "./block-field";
 import type { ContactField, ContactTopics } from "./types";
-
-/** The caller's errors as a value, so a new object with the same errors is not news. */
-const errorsKey = (errors: Record<string, string> | undefined) =>
-  JSON.stringify(Object.entries(errors ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 
 /**
  * The form `UioContact` and `UioContactDialog` share: it holds the values,
@@ -55,15 +46,7 @@ const errorsKey = (errors: Record<string, string> | undefined) =>
 @Component({
   selector: "form[uioContactForm]",
   standalone: true,
-  imports: [
-    NgTemplateOutlet,
-    UioAlert,
-    UioButton,
-    UioInput,
-    UioSegmentedControl,
-    UioSelect,
-    UioTextArea,
-  ],
+  imports: [NgTemplateOutlet, UioAlert, UioButton, UioSegmentedControl, BlockField],
   template: `
     @if (message(); as shownMessage) {
       <!--
@@ -100,61 +83,19 @@ const errorsKey = (errors: Record<string, string> | undefined) =>
     <div class="block-contact__fields">
       @for (field of shownFields(); track field.name) {
         <div
+          uioBlockField
           [class]="
             field.width === 'half'
               ? 'block-contact__field block-contact__field--half'
               : 'block-contact__field block-contact__field--full'
           "
           [attr.data-contact-field]="field.name"
-        >
-          @switch (field.type) {
-            @case ("select") {
-              <div
-                uioSelect
-                [label]="field.label"
-                [helperText]="field.description"
-                [error]="shown()[field.name]"
-                [required]="field.required ?? false"
-                [name]="field.name"
-                [placeholder]="field.placeholder"
-                [disabled]="busy()"
-                [options]="field.options ?? []"
-                [value]="values()[field.name] ?? ''"
-                (valueChange)="change(field.name, $event)"
-              ></div>
-            }
-            @case ("textarea") {
-              <!-- TextArea takes its value as a form control does: see the constructor. -->
-              <div
-                uioTextArea
-                [label]="field.label"
-                [helperText]="field.description"
-                [error]="shown()[field.name]"
-                [required]="field.required ?? false"
-                [name]="field.name"
-                [placeholder]="field.placeholder"
-                [disabled]="busy()"
-                [resize]="'vertical'"
-              ></div>
-            }
-            @default {
-              <div
-                uioInput
-                [label]="field.label"
-                [helperText]="field.description"
-                [error]="shown()[field.name]"
-                [required]="field.required ?? false"
-                [name]="field.name"
-                [placeholder]="field.placeholder"
-                [disabled]="busy()"
-                [type]="field.type ?? 'text'"
-                [autocomplete]="field.autoComplete"
-                [value]="values()[field.name] ?? ''"
-                (valueChange)="change(field.name, $event)"
-              ></div>
-            }
-          }
-        </div>
+          [field]="field"
+          [value]="values()[field.name] ?? ''"
+          [error]="shown()[field.name]"
+          [disabled]="busy()"
+          (valueChange)="change(field.name, $event)"
+        ></div>
       }
     </div>
     @if (honeypot() != null) {
@@ -217,8 +158,6 @@ export class ContactForm {
     read: ElementRef,
   });
   private readonly segmented = viewChild(UioSegmentedControl);
-  private readonly textAreas = viewChildren(UioTextArea);
-  private readonly heard = new WeakSet<UioTextArea>();
 
   protected readonly shownFields = computed(() => contactFields(this.fields(), this.topics()));
   protected readonly busy = computed(() => this.status() === "submitting");
@@ -252,17 +191,8 @@ export class ContactForm {
    * The block's own errors, from its last submit, and which of the caller's
    * the reader has since answered by changing the field.
    */
-  private readonly ownErrors = signal<Record<string, string>>({});
-  private readonly callerKey = computed(() => errorsKey(this.errors()));
-  private readonly dismissed = signal<{ key: string; names: string[] }>({ key: "", names: [] });
-  protected readonly shown = computed(() => {
-    const dismissed = this.dismissed();
-    return mergeContactErrors(
-      this.ownErrors(),
-      this.errors(),
-      dismissed.key === this.callerKey() ? dismissed.names : [],
-    );
-  });
+  private readonly errorState = fieldErrors(this.errors);
+  protected readonly shown = this.errorState.shown;
 
   protected readonly message = computed(() => {
     const status = this.status();
@@ -283,26 +213,6 @@ export class ContactForm {
   constructor() {
     afterNextRender(() => (this.mountedAt = Date.now()));
 
-    // The library's TextArea has no `value` to bind, only the form-control
-    // interface (`writeValue`, `registerOnChange`), so the form plays the
-    // forms directive: it writes each one's value and hears its changes.
-    effect(() => {
-      const values = this.values();
-      for (const area of this.textAreas()) {
-        const name = area.name();
-        if (name === undefined) continue;
-        if (!this.heard.has(area)) {
-          this.heard.add(area);
-          area.registerOnChange((value) => {
-            const now = area.name();
-            if (now !== undefined) this.change(now, value);
-          });
-        }
-        const value = values[name] ?? "";
-        untracked(() => area.writeValue(value));
-      }
-    });
-
     // When the caller says it was sent: back to the values the form began
     // with, and focus on the message that says so. An error keeps what was
     // typed. A form that mounts already sent does neither.
@@ -315,7 +225,7 @@ export class ContactForm {
         this.lastStatus = status;
         if (last === null || status !== "success") return;
         this.typed.set({});
-        this.ownErrors.set({});
+        this.errorState.setOwn({});
         this.ownTopic.set(undefined);
         const trap = this.trap()?.nativeElement;
         if (trap) trap.value = "";
@@ -326,18 +236,7 @@ export class ContactForm {
 
   protected change(name: string, value: string): void {
     this.typed.update((current) => ({ ...current, [name]: value }));
-    this.ownErrors.update((current) => {
-      if (!(name in current)) return current;
-      const { [name]: _cleared, ...rest } = current;
-      return rest;
-    });
-    const key = this.callerKey();
-    this.dismissed.update((current) => {
-      const names = current.key === key ? current.names : [];
-      return names.includes(name) && current.key === key
-        ? current
-        : { key, names: [...names, name] };
-    });
+    this.errorState.answer(name);
   }
 
   protected onTopicValue(next: string): void {
@@ -373,7 +272,7 @@ export class ContactForm {
       fields.map((field) => [field.name, values[field.name] ?? ""]),
     );
     const found = validateContact(fields, current, this.messages());
-    this.ownErrors.set(found);
+    this.errorState.setOwn(found);
     const first = contactFirstInvalid(fields, found);
     if (first != null) {
       this.focusField(first);
