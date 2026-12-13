@@ -96,11 +96,20 @@
   margin: 0 auto;
   padding: var(--spacing-space-04) var(--gutter);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-space-03) var(--spacing-space-06);
 }
 
+/* A button: it leads back to the Journal's index from any post. */
 .brand {
+  margin-inline-end: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-interactive);
+  background: none;
+  color: inherit;
+  cursor: pointer;
   display: flex;
   align-items: center;
   gap: var(--spacing-space-02);
@@ -129,137 +138,49 @@
   font-weight: var(--type-weight-heading-default);
 }
 
-.sections {
-  flex: 1;
-  min-width: 0;
-}
+/* ── A post ───────────────────────────────────────────────────────────────── */
 
-.sectionList {
-  display: flex;
-  gap: var(--spacing-space-01);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sectionLink {
-  padding: var(--spacing-space-02) var(--spacing-space-03);
-  border: 0;
-  border-radius: var(--radius-interactive);
-  background: none;
-  color: var(--color-content-secondary);
-  font: inherit;
-  font-size: var(--type-size-body-medium);
-  line-height: var(--type-leading-body-medium);
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.sectionLink:hover {
-  background: var(--color-interactive-ui-hover);
-  color: var(--color-content-primary);
-}
-
-.sectionLink[aria-current="page"] {
-  color: var(--color-content-primary);
-  font-weight: var(--type-weight-body-emphasis);
-  box-shadow: inset 0 -2px 0 var(--color-interactive-primary-default);
-}
-
-.sectionLink:focus-visible,
-.crumbLink:focus-visible,
-.authorTrigger:focus-visible {
-  outline: 2px solid var(--color-interactive-focus);
-  outline-offset: 2px;
-}
-
-@container page (max-width: 860px) {
-  .mastheadInner {
-    flex-wrap: wrap;
-    justify-content: space-between;
-  }
-
-  .sections {
-    order: 3;
-    flex-basis: 100%;
-    overflow-x: auto;
-    margin-inline: calc(-1 * var(--spacing-space-03));
-  }
-}
-
-/* ── Article head ─────────────────────────────────────────────────────────── */
-
+/* The DetailHeader block is the post's heading. Under it, the body and the
+   foot share one measure. */
 .article {
-  padding-block: var(--spacing-space-10) var(--spacing-space-08);
+  padding-block-end: var(--spacing-space-08);
 }
 
-.articleHead {
+/* The post's cover, in the DetailHeader's media slot: under a `stacked`
+   heading it takes this shape, and a `cover` layout stretches it itself. */
+.coverImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 7;
+  object-fit: cover;
+  border-radius: var(--border-radius-08);
+  background: var(--color-surface-secondary);
+}
+
+/* What the post is filed under, and who wrote it, with a card on hover. */
+.articleFoot {
   box-sizing: border-box;
-  max-width: calc(44rem + 2 * var(--gutter));
-  margin: 0 auto;
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin: var(--spacing-space-08) auto 0;
   padding-inline: var(--gutter);
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-space-04);
-}
-
-.crumbs :global(.breadcrumb__current:not([aria-current])) {
-  font-weight: inherit;
-  color: var(--color-content-tertiary);
-}
-
-.crumbLink {
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-interactive);
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.crumbLink:hover {
-  color: var(--color-content-primary);
-  text-decoration: underline;
-}
-
-.kicker {
-  align-self: flex-start;
-}
-
-.title {
-  margin: 0;
-  font-family: var(--type-font-heading);
-  font-size: var(--type-size-display-medium);
-  line-height: var(--type-leading-display-medium);
-  font-weight: var(--type-weight-heading-strong);
-  text-wrap: balance;
-}
-
-@container page (max-width: 640px) {
-  .title {
-    font-size: var(--type-size-heading-large);
-    line-height: var(--type-leading-heading-large);
-  }
-}
-
-.dek {
-  margin: 0;
-  font-size: var(--type-size-heading-small);
-  line-height: var(--type-leading-heading-small);
-  font-weight: var(--type-weight-body-default);
-  color: var(--color-content-secondary);
-  text-wrap: pretty;
-}
-
-.byline {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--spacing-space-03) var(--spacing-space-04);
-  margin-top: var(--spacing-space-02);
-  padding-top: var(--spacing-space-04);
+  justify-content: space-between;
+  gap: var(--spacing-space-04);
+}
+
+.articleFoot::before {
+  content: "";
+  flex-basis: 100%;
   border-top: 1px solid var(--color-border-secondary);
+}
+
+.brand:focus-visible,
+.authorTrigger:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
 }
 
 .authorTrigger {
@@ -276,18 +197,6 @@
 
 .authorTrigger:hover {
   background: var(--color-interactive-ui-hover);
-}
-
-.bylineMeta {
-  display: inline-flex;
-  gap: var(--spacing-space-02);
-  font-size: var(--type-size-body-small);
-  line-height: var(--type-leading-body-small);
-  color: var(--color-content-secondary);
-}
-
-.shareTrigger {
-  margin-inline-start: auto;
 }
 
 .bio {
@@ -321,25 +230,6 @@
 .share {
   min-width: 18rem;
   padding-top: var(--spacing-space-02);
-}
-
-/* ── Cover ────────────────────────────────────────────────────────────────── */
-
-.coverWrap {
-  box-sizing: border-box;
-  max-width: calc(64rem + 2 * var(--gutter));
-  margin: var(--spacing-space-08) auto 0;
-  padding-inline: var(--gutter);
-}
-
-.coverImage {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 7;
-  object-fit: cover;
-  border-radius: var(--border-radius-08);
-  background: var(--color-surface-secondary);
 }
 
 /* ── Article body ─────────────────────────────────────────────────────────── */
@@ -696,102 +586,18 @@
   color: var(--color-content-secondary);
 }
 
-/* ── More from the Journal ────────────────────────────────────────────────── */
+/* ── The index ────────────────────────────────────────────────────────────── */
 
-.more {
-  padding-block: var(--spacing-space-10);
-  border-top: 1px solid var(--color-border-secondary);
-  background: var(--color-surface-secondary);
-}
-
-.moreInner,
-.footerInner {
-  box-sizing: border-box;
-  max-width: calc(72rem + 2 * var(--gutter));
-  margin: 0 auto;
-  padding-inline: var(--gutter);
-}
-
-.moreHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--spacing-space-04);
-}
-
-.cards {
+/* The BlogPosts block lists the posts; these are its two slots. */
+.noPosts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-  gap: var(--spacing-space-06);
-  margin: 0 0 var(--spacing-space-06);
-  padding: 0;
-  list-style: none;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--color-border-secondary);
-  border-radius: var(--border-radius-08);
-  background: var(--color-surface-primary);
-}
-
-.cardArt {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: var(--color-surface-secondary);
-}
-
-.cardPhoto {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.cardText {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-space-02);
-  flex: 1;
-  padding: var(--spacing-space-05);
-}
-
-.cardText p {
-  margin: 0;
-}
-
-.cardSection {
-  font-size: var(--type-size-caption);
-  line-height: var(--type-leading-caption);
-  font-weight: var(--type-weight-body-strong);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  justify-items: start;
+  gap: var(--spacing-space-04);
   color: var(--color-content-secondary);
 }
 
-.cardTitle {
+.noPosts p {
   margin: 0;
-  font-family: var(--type-font-heading);
-  font-size: var(--type-size-heading-small);
-  line-height: var(--type-leading-heading-small);
-  font-weight: var(--type-weight-heading-strong);
-  text-wrap: balance;
-}
-
-.cardExcerpt {
-  flex: 1;
-  font-size: var(--type-size-body-small);
-  line-height: var(--type-leading-body-small);
-  color: var(--color-content-secondary);
-}
-
-.cardMeta {
-  font-size: var(--type-size-caption);
-  line-height: var(--type-leading-caption);
-  color: var(--color-content-tertiary);
 }
 
 .pager {

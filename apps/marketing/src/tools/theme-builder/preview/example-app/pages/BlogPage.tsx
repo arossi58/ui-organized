@@ -13,7 +13,6 @@ import {
 import {
   Alert,
   AvatarLabel,
-  Breadcrumb,
   Button,
   Clipboard,
   CodeBlock,
@@ -50,11 +49,18 @@ import {
   ToolbarGroup,
   useToastManager,
 } from "@ui-organized/react";
-import { Prose } from "@ui-organized/react-blocks";
+import {
+  BlogPosts,
+  CollectionHeader,
+  DetailHeader,
+  PageLoader,
+  Prose,
+  type BlogPost,
+} from "@ui-organized/react-blocks";
 import { useHighlighter } from "../../../../../docs/components/useHighlighter";
 import { useBuilderStore } from "../../../state/themeState";
 import { ME, TEAM, customerById, productById, usd, type TeamMember } from "../data";
-import { BLOG_PHOTOS, POST_PHOTOS, personPhoto } from "../photos";
+import { BLOG_PHOTOS, POST_PHOTOS, personPhoto, type Photo } from "../photos";
 import { useAppIcon } from "../icons";
 import {
   ARTICLE,
@@ -64,11 +70,13 @@ import {
   JOURNAL_SECTIONS,
   MORE_POSTS,
   POST,
+  POSTS_ON_FRONT_PAGE,
   POSTS_PER_PAGE,
   SCHEDULE_JSON,
   type ArticleBlock,
   type BlogComment,
 } from "./BlogPage.data";
+import { asButton, asCrumb, scrollIntoMain, underHeader, useViewTop } from "./SiteChrome";
 import styles from "./BlogPage.module.css";
 
 type View = "preview" | "edit";
@@ -110,17 +118,6 @@ function escapeHtml(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-/**
- * Scrolls the app's own main area, never the builder around it, so `el` lands
- * just under the top edge.
- */
-function scrollIntoMain(el: HTMLElement | null, offset = 16) {
-  const main = el?.closest("main");
-  if (!el || !main) return;
-  const top = main.scrollTop + el.getBoundingClientRect().top - main.getBoundingClientRect().top - offset;
-  main.scrollTo({ top, behavior: "smooth" });
-}
-
 /** A code block highlighted by the docs site's bundled Shiki, once it loads. */
 function Code(props: ComponentProps<typeof CodeBlock>) {
   const highlight = useHighlighter(props.language);
@@ -130,14 +127,19 @@ function Code(props: ComponentProps<typeof CodeBlock>) {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 /**
- * The Mossway Journal: the public article page, and the CMS editor behind it.
- * A thin admin strip switches between the two; the title, excerpt, cover,
- * comment setting and publish date are shared, so an edit shows in Preview.
+ * The Mossway Journal: the public site, and the CMS editor behind it. The
+ * site is the Journal's index (a CollectionHeader that narrows a BlogPosts
+ * list) and each post's own page under a DetailHeader. A thin admin strip
+ * switches between the site and the editor of one post; that post's title,
+ * excerpt, cover, comment setting and publish date are shared, so an edit
+ * shows in Preview, on the index and on the post.
  */
 export function BlogPage() {
   const icon = useAppIcon();
   const toast = useToastManager();
   const [view, setView] = useState<View>("preview");
+  // The public site opens on the Journal's index; `open` is the post on screen.
+  const [open, setOpen] = useState<string | null>(null);
   const [title, setTitle] = useState(POST.title);
   const [dek, setDek] = useState(POST.dek);
   const [slug, setSlug] = useState(POST.slug);
@@ -204,6 +206,10 @@ export function BlogPage() {
     }
   }, [publishAt, scheduled, slug, toast]);
 
+  // The strip names what is on screen: the editor's post, another post, or the index.
+  const editing = view === "edit" || open === POST.id;
+  const onScreen = editing ? undefined : MORE_POSTS.find((post) => post.id === open);
+
   return (
     <div className={styles.root} style={{ "--strip-h": `${stripHeight}px` } as CSSProperties}>
       <div ref={stripRef} className={styles.adminStrip}>
@@ -211,17 +217,27 @@ export function BlogPage() {
           <Icon name={icon("blog")} size={16} className={styles.adminIcon} />
           <span className={styles.adminPath}>Journal</span>
           <Icon name={icon("chevronRight")} size={14} className={styles.adminIcon} />
-          <span className={styles.adminTitle}>{title}</span>
-          <Tag size="sm" variant={scheduled ? "info" : "success"} appearance="subtle" dot>
-            {scheduled ? `Scheduled for ${longDate(publishAt).replace(/ \d{4}$/, "")}` : "Published"}
-          </Tag>
+          <span className={styles.adminTitle}>{onScreen?.title ?? (editing ? title : "All posts")}</span>
+          {editing ? (
+            <Tag size="sm" variant={scheduled ? "info" : "success"} appearance="subtle" dot>
+              {scheduled ? `Scheduled for ${longDate(publishAt).replace(/ \d{4}$/, "")}` : "Published"}
+            </Tag>
+          ) : (
+            <Tag size="sm" variant={onScreen ? "success" : "neutral"} appearance="subtle" dot={!!onScreen}>
+              {onScreen ? "Published" : `${MORE_POSTS.length + 1} posts`}
+            </Tag>
+          )}
           {dirty && <span className={styles.adminDirty}>Unsaved changes</span>}
         </div>
         <SegmentedControl
           aria-label="View"
           size="sm"
           value={view}
-          onValueChange={(v) => setView(v as View)}
+          onValueChange={(v) => {
+            // Back from the editor, Preview shows the post that was being edited.
+            if (v === "preview" && view === "edit") setOpen(POST.id);
+            setView(v as View);
+          }}
           items={[
             { value: "preview", label: "Preview", icon: icon("eye") },
             { value: "edit", label: "Edit", icon: icon("edit") },
@@ -236,6 +252,8 @@ export function BlogPage() {
           publishAt={publishAt}
           coverUrl={coverUrl}
           allowComments={allowComments}
+          open={open}
+          onOpen={setOpen}
         />
       ) : (
         <PostEditor
@@ -262,7 +280,10 @@ export function BlogPage() {
           onBodyEdit={() => setDirty(true)}
           onSave={save}
           onPublish={publish}
-          onPreview={() => setView("preview")}
+          onPreview={() => {
+            setOpen(POST.id);
+            setView("preview");
+          }}
         />
       )}
     </div>
@@ -271,226 +292,263 @@ export function BlogPage() {
 
 // ─── Public site ──────────────────────────────────────────────────────────────
 
+/** A post as the index and its own page need it, whichever post it is. */
+interface JournalEntry {
+  id: string;
+  title: string;
+  /** Its name in a breadcrumb, where the whole title may not fit. */
+  crumb: string;
+  excerpt: string;
+  section: JournalSection;
+  tags: string[];
+  author: TeamMember;
+  date: string;
+  dateTime: string;
+  minutes: number;
+  photo: Photo;
+  url: string;
+}
+
+/** How long the pretend server takes to answer with another section's posts. */
+const LOAD_MS = 450;
+
+const fold = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+
+/**
+ * The posts that hold every word of `query` in their title, excerpt, tags or
+ * author's name, ignoring case and accents. This is `filterBlogPosts` from
+ * `@ui-organized/blocks-core`, restated: the blocks package does not pass it
+ * on, and an app that depends on the blocks alone cannot import the core.
+ */
+function searchPosts(posts: JournalEntry[], query: string): JournalEntry[] {
+  const terms = fold(query).split(/\s+/).filter(Boolean);
+  if (terms.length === 0) return posts;
+  return posts.filter((post) => {
+    const text = fold([post.title, post.excerpt, ...post.tags, post.author.name].join(" "));
+    return terms.every((term) => text.includes(term));
+  });
+}
+
 interface SiteProps {
   title: string;
   dek: string;
   publishAt: string;
   coverUrl: string | null;
   allowComments: boolean;
+  /** The post on screen, or `null` for the Journal's index. */
+  open: string | null;
+  onOpen: (id: string | null) => void;
 }
 
-function JournalSite({ title, dek, publishAt, coverUrl, allowComments }: SiteProps) {
+function JournalSite({ title, dek, publishAt, coverUrl, allowComments, open, onOpen }: SiteProps) {
   const icon = useAppIcon();
   const toast = useToastManager();
+  // The tab that is chosen, and the section whose posts have "arrived": the
+  // list waits a moment behind the tab, as it would on a server's answer.
   const [section, setSection] = useState<JournalSection | null>(null);
+  const [listed, setListed] = useState<JournalSection | null>(null);
+  const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [email, setEmail] = useState("");
-  const moreRef = useRef<HTMLElement>(null);
   const footerRef = useRef<HTMLElement>(null);
-  const author = teamMember(POST.authorId);
-  const authorPosts = MORE_POSTS.filter((p) => p.authorId === author.id).length + 1;
+  const rootRef = useViewTop<HTMLDivElement>(open);
+  const loadTimer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(loadTimer.current), []);
+  const loading = section !== listed;
 
+  const entries = useMemo<JournalEntry[]>(
+    () => [
+      {
+        id: POST.id,
+        title,
+        crumb: POST.shortTitle,
+        excerpt: dek,
+        section: POST.section as JournalSection,
+        tags: POST.tags,
+        author: teamMember(POST.authorId),
+        date: longDate(publishAt),
+        dateTime: publishAt,
+        minutes: POST.readMinutes,
+        photo: coverUrl ? { ...BLOG_PHOTOS.cover, src: coverUrl, alt: "" } : BLOG_PHOTOS.cover,
+        url: POST.url,
+      },
+      ...MORE_POSTS.map((post) => ({
+        ...post,
+        crumb: post.title,
+        tags: [post.section],
+        author: teamMember(post.authorId),
+        photo: POST_PHOTOS[post.id] ?? BLOG_PHOTOS.cover,
+        url: `https://mossway.co/journal/${post.id}`,
+      })),
+    ],
+    [title, dek, publishAt, coverUrl],
+  );
+
+  /** Choose a section on the index: the tab moves now, its posts a moment later. */
   const browse = (next: JournalSection | null) => {
     setSection(next);
+    window.clearTimeout(loadTimer.current);
+    loadTimer.current = window.setTimeout(() => {
+      setListed(next);
+      setPage(1);
+    }, LOAD_MS);
+  };
+
+  /** Leave a post for the index, at one of its sections or all of them. */
+  const leave = (next: JournalSection | null) => {
+    window.clearTimeout(loadTimer.current);
+    setSection(next);
+    setListed(next);
+    setQuery("");
     setPage(1);
-    scrollIntoMain(moreRef.current);
+    onOpen(null);
   };
 
   const subscribe = (event: FormEvent) => {
     event.preventDefault();
     if (!email.trim()) return;
-    toast.add({ title: "Check your inbox", description: `We sent a confirmation link to ${email.trim()}.`, type: "success" });
+    toast.add({
+      title: "Check your inbox",
+      description: `We sent a confirmation link to ${email.trim()}.`,
+      type: "success",
+    });
     setEmail("");
   };
 
-  const posts = section ? MORE_POSTS.filter((p) => p.section === section) : MORE_POSTS;
-  const pages = Math.max(1, Math.ceil(posts.length / POSTS_PER_PAGE));
-  const shown = posts.slice((page - 1) * POSTS_PER_PAGE, page * POSTS_PER_PAGE);
+  const card = (entry: JournalEntry): BlogPost => ({
+    id: entry.id,
+    title: entry.title,
+    excerpt: entry.excerpt,
+    // The title beside it says what the post is; the photo is decoration here.
+    image: { src: entry.photo.src, alt: "", width: entry.photo.width, height: entry.photo.height },
+    tags: [entry.section],
+    author: {
+      name: entry.author.name,
+      description: entry.author.role,
+      avatar: personPhoto(entry.author.id),
+    },
+    date: entry.date,
+    dateTime: entry.dateTime,
+    detail: `${entry.minutes} min read`,
+    render: asButton(),
+    onClick: () => onOpen(entry.id),
+  });
+
+  const current = open ? entries.find((entry) => entry.id === open) : undefined;
+
+  // ── The index ────────────────────────────────────────────────────────────
+  const words = query.trim();
+  const found = searchPosts(listed ? entries.filter((e) => e.section === listed) : entries, words);
+  // With nothing narrowing it, the first page leads with the newest post.
+  const front = !listed && !words;
+  const perPage = front ? POSTS_ON_FRONT_PAGE : POSTS_PER_PAGE;
+  const pages = Math.max(1, Math.ceil(found.length / perPage));
+  const at = Math.min(page, pages);
+  const shown = found.slice((at - 1) * perPage, at * perPage);
+  const count = `${found.length} ${found.length === 1 ? "post" : "posts"}`;
+  const summary = words
+    ? `${count} for “${words}”${listed ? ` in ${listed}` : ""}`
+    : listed
+      ? `${count} in ${listed}`
+      : `${count}, newest first`;
 
   return (
-    <div className={styles.site}>
+    <div ref={rootRef} className={styles.site}>
       {/* ── Masthead ─────────────────────────────────────────────────────── */}
       <header className={styles.masthead}>
         <div className={styles.mastheadInner}>
-          <div className={styles.brand}>
+          <button
+            type="button"
+            className={styles.brand}
+            onClick={() => leave(null)}
+            aria-label="The Mossway Journal, all posts"
+          >
             <span className={styles.brandMark} aria-hidden="true">
               <Icon name={icon("leaf")} size={16} />
             </span>
             <span className={styles.brandName}>
               The Mossway <em>Journal</em>
             </span>
-          </div>
-          <nav aria-label="Journal sections" className={styles.sections}>
-            <ul className={styles.sectionList}>
-              {JOURNAL_SECTIONS.map((s) => (
-                <li key={s}>
-                  <button
-                    type="button"
-                    className={styles.sectionLink}
-                    aria-current={s === POST.section ? "page" : undefined}
-                    onClick={() => browse(s)}
-                  >
-                    {s}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          </button>
           <Button size="sm" onClick={() => scrollIntoMain(footerRef.current)}>
             Subscribe
           </Button>
         </div>
       </header>
 
-      {/* ── Article ──────────────────────────────────────────────────────── */}
-      <article className={styles.article} aria-labelledby="journal-title">
-        <header className={styles.articleHead}>
-          <Breadcrumb
-            className={styles.crumbs}
-            items={[
-              {
-                label: (
-                  <button type="button" className={styles.crumbLink} onClick={() => browse(null)}>
-                    Journal
-                  </button>
-                ),
-              },
-              {
-                label: (
-                  <button type="button" className={styles.crumbLink} onClick={() => browse(POST.section as JournalSection)}>
-                    {POST.section}
-                  </button>
-                ),
-              },
-              { label: "Basil all winter" },
-            ]}
+      {current ? (
+        <JournalPostPage
+          key={current.id}
+          entry={current}
+          entries={entries}
+          allowComments={allowComments}
+          card={card}
+          onLeave={leave}
+        />
+      ) : (
+        <>
+          <CollectionHeader
+            padding="sm"
+            eyebrow="The Mossway Journal"
+            title="Growing guides, recipes and notes from the workshop"
+            description="Written by the people who make the Pod, and tested on our own counters first."
+            categories={JOURNAL_SECTIONS.map((s) => ({ id: s, label: s }))}
+            allLabel="All posts"
+            filterLabel="Section"
+            category={section}
+            onCategoryChange={(id) => browse(id as JournalSection | null)}
+            search={{ label: "Search the Journal", placeholder: "Search the Journal" }}
+            query={query}
+            onQueryChange={(next) => {
+              setQuery(next);
+              setPage(1);
+            }}
           />
-          <TagGroup tag="Growing guide" className={styles.kicker}>
-            {POST.topics}
-          </TagGroup>
-          <h1 id="journal-title" className={styles.title}>
-            {title}
-          </h1>
-          <p className={styles.dek}>{dek}</p>
 
-          <div className={styles.byline}>
-            <HoverCard openDelay={250} closeDelay={150}>
-              <HoverCardTrigger className={styles.authorTrigger}>
-                <AvatarLabel name={author.name} src={personPhoto(author.id)} description={author.role} size="md" />
-              </HoverCardTrigger>
-              <HoverCardContent side="bottom" align="start">
-                <div className={styles.bio}>
-                  <p className={styles.bioName}>{author.name}</p>
-                  <p className={styles.bioRole}>{author.role} at Mossway</p>
-                  <p className={styles.bioText}>{AUTHOR_BIO}</p>
-                  <p className={styles.bioMeta}>{authorPosts} posts in the Journal</p>
+          {/* The section's posts "load": the list dims under a spinner until they arrive. */}
+          <PageLoader loading={loading} label="Loading posts">
+            <BlogPosts
+              className={underHeader}
+              padding="sm"
+              // The CollectionHeader above is the page's heading, so the list has a name and no title.
+              aria-label={words ? "Search results" : (listed ?? "Latest posts")}
+              variant={front && at === 1 ? "featured" : "grid"}
+              posts={shown.map(card)}
+              noPosts={
+                <div className={styles.noPosts}>
+                  <p>Nothing in the Journal matches “{words}”. Try a herb, a recipe or a name.</p>
+                  <Button intent="secondary" size="sm" onClick={() => setQuery("")}>
+                    Clear the search
+                  </Button>
                 </div>
-              </HoverCardContent>
-            </HoverCard>
-            <span className={styles.bylineMeta}>
-              <time dateTime={publishAt}>{longDate(publishAt)}</time>
-              <span aria-hidden="true">·</span>
-              {POST.readMinutes} min read
-            </span>
-            <Popover>
-              <PopoverTrigger
-                className={styles.shareTrigger}
-                render={<Button intent="secondary" size="sm" icon={icon("share")} />}
-              >
-                Share
-              </PopoverTrigger>
-              <PopoverContent side="bottom" align="end">
-                <PopoverTitle>Share this post</PopoverTitle>
-                <div className={styles.share}>
-                  <Clipboard label="Post link" value={POST.url} size="sm" helperText="Anyone with the link can read it." />
+              }
+              footer={
+                <div className={styles.pager}>
+                  {/* The count is the page's to announce: the header that narrows the list doesn't own it. */}
+                  <p className={styles.pagerLabel} role="status">
+                    {summary}
+                    {pages > 1 && `. Page ${at} of ${pages}`}
+                  </p>
+                  {pages > 1 && <Pagination page={at} count={pages} onPageChange={setPage} />}
                 </div>
-              </PopoverContent>
-            </Popover>
-          </div>
-        </header>
-
-        <div className={styles.coverWrap}>
-          {/* The editor's upload replaces the stock cover. */}
-          <img
-            className={styles.coverImage}
-            src={coverUrl ?? BLOG_PHOTOS.cover.src}
-            alt={coverUrl ? "" : BLOG_PHOTOS.cover.alt}
-            width={BLOG_PHOTOS.cover.width}
-            height={BLOG_PHOTOS.cover.height}
-            decoding="async"
-          />
-        </div>
-
-        {/* Plain elements, set by Prose; the lede, the pull quote and the cards keep their own look. */}
-        <Prose size="lg" className={styles.body}>
-          {ARTICLE.map((block, i) => (
-            <ArticleBlockView key={i} block={block} />
-          ))}
-        </Prose>
-      </article>
-
-      {/* ── Comments ─────────────────────────────────────────────────────── */}
-      <Comments allowComments={allowComments} />
-
-      {/* ── More from the Journal ────────────────────────────────────────── */}
-      <section ref={moreRef} className={styles.more} aria-labelledby="journal-more">
-        <div className={styles.moreInner}>
-          <div className={styles.moreHead}>
-            <h2 id="journal-more" className={styles.sectionHeading}>
-              {section ?? "More from the Journal"}
-            </h2>
-            {section && (
-              <Button intent="link" size="sm" onClick={() => browse(null)}>
-                All posts
-              </Button>
-            )}
-          </div>
-          <ul className={styles.cards}>
-            {shown.map((post) => {
-              const writer = teamMember(post.authorId);
-              const shot = POST_PHOTOS[post.id];
-              return (
-                <li key={post.id} className={styles.card}>
-                  <div className={styles.cardArt}>
-                    {shot && (
-                      <img
-                        className={styles.cardPhoto}
-                        src={shot.src}
-                        alt=""
-                        width={shot.width}
-                        height={shot.height}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    )}
-                  </div>
-                  <div className={styles.cardText}>
-                    <p className={styles.cardSection}>{post.section}</p>
-                    <h3 className={styles.cardTitle}>{post.title}</h3>
-                    <p className={styles.cardExcerpt}>{post.excerpt}</p>
-                    <p className={styles.cardMeta}>
-                      {writer.name} · {post.date} · {post.minutes} min
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-          <div className={styles.pager}>
-            <p className={styles.pagerLabel}>
-              Page {page} of {pages}
-            </p>
-            {pages > 1 && <Pagination page={page} count={pages} onPageChange={setPage} />}
-          </div>
-        </div>
-      </section>
+              }
+            />
+          </PageLoader>
+        </>
+      )}
 
       {/* ── Footer ───────────────────────────────────────────────────────── */}
       <footer ref={footerRef} className={styles.footer}>
         <div className={styles.footerInner}>
           <div className={styles.newsletter}>
             <h2 className={styles.footerHeading}>Get the Journal by email</h2>
-            <p className={styles.footerText}>One growing guide and one recipe, every other Thursday. No sales, ever.</p>
+            <p className={styles.footerText}>
+              One growing guide and one recipe, every other Thursday. No sales, ever.
+            </p>
             <form className={styles.newsletterForm} onSubmit={subscribe}>
               <Input
                 label="Email address"
@@ -510,6 +568,149 @@ function JournalSite({ title, dek, publishAt, coverUrl, allowComments }: SitePro
         </div>
       </footer>
     </div>
+  );
+}
+
+// ─── A post ───────────────────────────────────────────────────────────────────
+
+/**
+ * One post's page. The post the editor has open is the long one, with its
+ * cover under the heading and its comments; the others are a cover with the
+ * heading over it and a couple of paragraphs.
+ */
+function JournalPostPage({
+  entry,
+  entries,
+  allowComments,
+  card,
+  onLeave,
+}: {
+  entry: JournalEntry;
+  entries: JournalEntry[];
+  allowComments: boolean;
+  card: (entry: JournalEntry) => BlogPost;
+  onLeave: (section: JournalSection | null) => void;
+}) {
+  const icon = useAppIcon();
+  const long = entry.id === POST.id;
+  const short = MORE_POSTS.find((post) => post.id === entry.id);
+  const { author } = entry;
+  const authorPosts = entries.filter((e) => e.author.id === author.id).length;
+  // Three more to read: the same section's first, then the newest.
+  const others = entries.filter((e) => e.id !== entry.id);
+  const more = [
+    ...others.filter((e) => e.section === entry.section),
+    ...others.filter((e) => e.section !== entry.section),
+  ].slice(0, 3);
+
+  return (
+    <>
+      <article className={styles.article}>
+        <DetailHeader
+          layout={long ? "stacked" : "cover"}
+          align={long ? "center" : "start"}
+          width="md"
+          padding="sm"
+          breadcrumbs={[
+            { label: "Journal", render: asCrumb(), onClick: () => onLeave(null) },
+            { label: entry.section, render: asCrumb(), onClick: () => onLeave(entry.section) },
+            { label: entry.crumb },
+          ]}
+          tags={entry.tags}
+          title={entry.title}
+          description={entry.excerpt}
+          byline={{
+            author: {
+              name: author.name,
+              description: author.role,
+              avatar: personPhoto(author.id),
+            },
+            date: entry.date,
+            dateTime: entry.dateTime,
+            detail: `${entry.minutes} min read`,
+          }}
+          actions={
+            <Popover>
+              <PopoverTrigger render={<Button intent="secondary" size="sm" icon={icon("share")} />}>
+                Share
+              </PopoverTrigger>
+              <PopoverContent side="bottom" align="start">
+                <PopoverTitle>Share this post</PopoverTitle>
+                <div className={styles.share}>
+                  <Clipboard
+                    label="Post link"
+                    value={entry.url}
+                    size="sm"
+                    helperText="Anyone with the link can read it."
+                  />
+                </div>
+              </PopoverContent>
+            </Popover>
+          }
+          media={
+            // The editor's upload replaces the long post's stock cover.
+            <img
+              className={styles.coverImage}
+              src={entry.photo.src}
+              alt={entry.photo.alt}
+              width={entry.photo.width}
+              height={entry.photo.height}
+              decoding="async"
+            />
+          }
+        />
+
+        {/* Plain elements, set by Prose; the lede, the pull quote and the cards keep their own look. */}
+        <Prose size="lg" className={styles.body}>
+          {long
+            ? ARTICLE.map((block, i) => <ArticleBlockView key={i} block={block} />)
+            : short?.body.map((text, i) => (
+                <p key={i} className={i === 0 ? styles.lede : undefined}>
+                  {text}
+                </p>
+              ))}
+        </Prose>
+
+        <footer className={styles.articleFoot}>
+          <TagGroup tag={long ? "Growing guide" : "Filed under"}>
+            {long ? POST.topics : entry.section}
+          </TagGroup>
+          <HoverCard openDelay={250} closeDelay={150}>
+            <HoverCardTrigger className={styles.authorTrigger}>
+              <AvatarLabel
+                name={author.name}
+                src={personPhoto(author.id)}
+                description={`${author.role} at Mossway`}
+                size="md"
+              />
+            </HoverCardTrigger>
+            <HoverCardContent side="top" align="start">
+              <div className={styles.bio}>
+                <p className={styles.bioName}>{author.name}</p>
+                <p className={styles.bioRole}>{author.role} at Mossway</p>
+                {author.id === POST.authorId && <p className={styles.bioText}>{AUTHOR_BIO}</p>}
+                <p className={styles.bioMeta}>
+                  {authorPosts} {authorPosts === 1 ? "post" : "posts"} in the Journal
+                </p>
+              </div>
+            </HoverCardContent>
+          </HoverCard>
+        </footer>
+      </article>
+
+      {long && <Comments allowComments={allowComments} />}
+
+      <BlogPosts
+        tone="subtle"
+        title="More from the Journal"
+        actions={
+          <Button intent="secondary" size="sm" onClick={() => onLeave(null)}>
+            All posts
+          </Button>
+        }
+        posts={more.map(card)}
+      />
+    </>
   );
 }
 
