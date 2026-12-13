@@ -44,7 +44,7 @@ const groupAria = computed(() =>
 );
 const rootProps = computed(() =>
   definedOnly({
-    value: props.modelValue,
+    modelValue: props.modelValue,
     defaultValue: props.defaultValue,
     disabled: props.disabled,
     name: props.name,
