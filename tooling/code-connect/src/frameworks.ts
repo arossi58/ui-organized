@@ -22,7 +22,7 @@
  * import it through `@ui-organized/code-connect/browser`.
  */
 
-import { jsValue, jsxAttr, layoutElement, normalizeArgs, type MarkupAttr } from "./markup.js";
+import { isNode, jsValue, jsxAttr, layoutElement, normalizeArgs, type MarkupAttr } from "./markup.js";
 import type { Framework } from "./schema.js";
 
 // ─── The frameworks the docs site can show ───────────────────────────────────
@@ -261,6 +261,140 @@ function parseAngularMembers(
   );
 }
 
+// ─── Slots ───────────────────────────────────────────────────────────────────
+//
+// React takes content as a node prop: `actions={<Button />}`. The other three
+// take it as a slot, and spell that three ways — a Svelte `Snippet` prop, a Vue
+// named slot, an Angular `ng-content` filled by a marker directive. Each is read
+// from the place that library declares it, never inferred from another library.
+
+/**
+ * One piece of content a component takes in a slot rather than as a prop,
+ * filed under React's name for it: `actions`, or `children` for the default.
+ */
+export interface FrameworkSlot {
+  /** What the framework calls it: the snippet prop, or Vue's own slot name (`item-media`). */
+  name: string;
+  /** Angular only: the marker directive the content sits in, e.g. `UioCallToActionActions`. */
+  marker?: string;
+  /** Angular only, and only on a resolved target: where that marker attaches. */
+  selector?: AngularSelector;
+}
+
+/** `item-media` → `itemMedia`, the React spelling a slot is filed under. */
+function camelProp(name: string): string {
+  return name.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase());
+}
+
+/** The least a scanned manifest has to carry for {@link parseSvelteSlots}. */
+export interface ScannedProps {
+  components: ReadonlyArray<{
+    codeName: string;
+    props: ReadonlyArray<{ name: string; type: string }>;
+  }>;
+}
+
+/**
+ * Svelte's slots: the props its own scan (`manifest/frameworks/svelte.json`)
+ * types as `Snippet`, alone or in a union (`string | Snippet`).
+ *
+ * A snippet that takes arguments — `Snippet<[DialogPropsFn]>`, a trigger that
+ * spreads the props it is handed — is left out: what goes in it depends on
+ * those arguments, so a placeholder derived from a React node would be a
+ * snippet that compiles and does nothing.
+ */
+export function parseSvelteSlots(scan: ScannedProps): Record<string, Record<string, FrameworkSlot>> {
+  const out: Record<string, Record<string, FrameworkSlot>> = {};
+  for (const component of scan.components) {
+    const slots = component.props.filter((prop) =>
+      prop.type.split("|").some((member) => member.trim() === "Snippet"),
+    );
+    if (!slots.length) continue;
+    out[component.codeName] = Object.fromEntries(slots.map((prop) => [prop.name, { name: prop.name }]));
+  }
+  return out;
+}
+
+/**
+ * Vue's slots: the `<slot>` tags in each component's own template, keyed by the
+ * file's name (`CallToAction.vue` → `CallToAction`, the convention the scanner
+ * relies on too). `defineSlots` would be the other place to look, but only some
+ * components declare one, and every slot a component renders has a tag.
+ *
+ * A scoped slot (`<slot name="item-media" :item="item">`) is left out, for the
+ * reason {@link parseSvelteSlots} leaves out a snippet with arguments. The
+ * default slot is filed as `children`.
+ */
+export function parseVueSlots(files: Record<string, string>): Record<string, Record<string, FrameworkSlot>> {
+  const out: Record<string, Record<string, FrameworkSlot>> = {};
+  for (const [path, source] of Object.entries(files)) {
+    const file = /([A-Za-z_$][\w$]*)\.vue$/.exec(path);
+    if (!file) continue;
+    // The template only: a `<slot>` in a script's comment or an HTML comment is
+    // documentation, not a slot.
+    const template = source
+      .replace(/<script\b[\s\S]*?<\/script>/g, "")
+      .replace(/<!--[\s\S]*?-->/g, "");
+    const slots: Record<string, FrameworkSlot> = {};
+    for (const [, attrs = ""] of template.matchAll(/<slot\b([^>]*?)\/?>/g)) {
+      const name = /(?:^|\s)name="([\w-]+)"/.exec(attrs)?.[1] ?? "default";
+      // Anything bound — `:item`, `v-bind`, a dynamic `:name` — makes it scoped.
+      if (/(?:^|\s)(?::|v-bind)/.test(attrs)) continue;
+      slots[name === "default" ? "children" : camelProp(name)] = { name };
+    }
+    if (Object.keys(slots).length) out[file[1]!] = slots;
+  }
+  return out;
+}
+
+/**
+ * Angular's slots: a marker directive named for its host and the slot —
+ * `UioCallToActionActions`, with `children` as `Uio<Host>Content` — that the
+ * host itself projects, through `<ng-content select="[uioCallToActionActions]">`
+ * or a `contentChild(UioCallToActionActions)`.
+ *
+ * The projection is what makes it a slot rather than a compound part.
+ * `UioDialogTitle` is named like a marker, but `uio-dialog` never selects it, so
+ * a React `title` node is not moved into one.
+ *
+ * A per-item template, `ng-template[uio<Block>Item<Field>]` (BLOCKS.md's
+ * convention), is handed each item through `let-item`: it is the scoped slot
+ * {@link parseVueSlots} leaves out, and is left out for the same reason.
+ */
+export function parseAngularSlots(
+  sources: Iterable<string>,
+  selectors: Record<string, AngularSelector>,
+): Record<string, Record<string, FrameworkSlot>> {
+  // What each class's own decorator and body project, keyed by class name. A
+  // decorator opens a class's span and the next decorator closes it.
+  const projects = new Map<string, { attributes: Set<string>; classes: Set<string> }>();
+  for (const source of sources) {
+    const starts = [...source.matchAll(/@(?:Component|Directive)\s*\(/g)].map((m) => m.index!);
+    starts.forEach((start, i) => {
+      const span = source.slice(start, starts[i + 1] ?? source.length);
+      const owner = /export\s+(?:abstract\s+)?class\s+(\w+)/.exec(span)?.[1];
+      if (!owner) return;
+      const entry = projects.get(owner) ?? { attributes: new Set(), classes: new Set() };
+      for (const m of span.matchAll(/select=["'](?:[a-z][\w-]*)?\[([\w-]+)\]["']/g)) entry.attributes.add(m[1]!);
+      for (const m of span.matchAll(/contentChild(?:ren)?\s*(?:<[^()\n]*>)?\s*\(\s*(\w+)/g)) entry.classes.add(m[1]!);
+      projects.set(owner, entry);
+    });
+  }
+
+  const out: Record<string, Record<string, FrameworkSlot>> = {};
+  for (const [host, projected] of projects) {
+    for (const [marker, selector] of Object.entries(selectors)) {
+      const suffix = marker.startsWith(host) ? marker.slice(host.length) : "";
+      if (!/^[A-Z]/.test(suffix) || !selector.attribute) continue;
+      if (!projected.attributes.has(selector.attribute) && !projected.classes.has(marker)) continue;
+      if (selector.element === "ng-template" && /^Item[A-Z]/.test(suffix)) continue;
+      const name = suffix === "Content" ? "children" : suffix.charAt(0).toLowerCase() + suffix.slice(1);
+      (out[host] ??= {})[name] = { name, marker };
+    }
+  }
+  return out;
+}
+
 /**
  * A framework's surface from the raw text of its source files — the one place
  * the docs site (Vite `?raw` globs) and the static spec generator (`fs`) both
@@ -280,8 +414,18 @@ export function surfaceFromSources(
      * from its package rather than the library.
      */
     addOns?: { packageName: string; barrels: string[] }[];
-    /** Angular only: every directive source, for selectors, inputs and outputs. */
+    /** Angular only: every directive source, for selectors, inputs, outputs and slots. */
     angularSources?: string[];
+    /**
+     * Svelte only: the library's own scan, `manifest/frameworks/svelte.json`.
+     * Its `Snippet` props are the slots — see {@link parseSvelteSlots}.
+     */
+    manifest?: ScannedProps;
+    /**
+     * Vue only: component files keyed by path, each `<Name>.vue`. Their
+     * `<slot>` tags are the slots — see {@link parseVueSlots}.
+     */
+    vueComponents?: Record<string, string>;
   },
 ): FrameworkSurface {
   const addOnExports = (sources.addOns ?? []).flatMap((addOn) =>
@@ -297,7 +441,10 @@ export function surfaceFromSources(
     surface.inputs = parseAngularInputs(all);
     surface.outputs = parseAngularOutputs(all);
     surface.models = parseAngularModels(all);
+    surface.slots = parseAngularSlots(all, surface.selectors);
   }
+  if (framework === "svelte" && sources.manifest) surface.slots = parseSvelteSlots(sources.manifest);
+  if (framework === "vue" && sources.vueComponents) surface.slots = parseVueSlots(sources.vueComponents);
   return surface;
 }
 
@@ -327,6 +474,12 @@ export interface FrameworkTarget {
   outputs?: readonly string[];
   /** Angular only — from {@link parseAngularModels}. */
   models?: readonly string[];
+  /**
+   * Content this component takes in a slot, by React's prop name. A node arg
+   * named here renders as slot content instead of a prop. Absent means none is
+   * known, and every arg stays a prop.
+   */
+  slots?: Readonly<Record<string, FrameworkSlot>>;
 }
 
 /** What a framework package publishes, as read from its own source. */
@@ -346,6 +499,11 @@ export interface FrameworkSurface {
   outputs?: Record<string, readonly string[]>;
   /** Angular only — from {@link parseAngularModels}. */
   models?: Record<string, readonly string[]>;
+  /**
+   * Each component's slots, by React's prop name — from {@link parseSvelteSlots},
+   * {@link parseVueSlots} or {@link parseAngularSlots}.
+   */
+  slots?: Record<string, Record<string, FrameworkSlot>>;
 }
 
 /**
@@ -414,6 +572,7 @@ export function resolveTarget(
   const packageName = surface.packages?.[symbol];
   const outputs = surface.outputs?.[symbol];
   const models = surface.models?.[symbol];
+  const slots = slotsOf(symbol, surface);
   return {
     framework,
     symbol,
@@ -422,7 +581,28 @@ export function resolveTarget(
     ...(packageName ? { packageName } : {}),
     ...(outputs ? { outputs } : {}),
     ...(models ? { models } : {}),
+    ...(slots ? { slots } : {}),
   };
+}
+
+/**
+ * A symbol's slots, with each Angular marker's selector attached. A marker the
+ * package does not export, or whose selector was not parsed, can't be written
+ * in a caller's template, so its slot is dropped and the arg stays unsupported.
+ */
+function slotsOf(symbol: string, surface: FrameworkSurface): Record<string, FrameworkSlot> | undefined {
+  const own = surface.slots?.[symbol];
+  if (!own) return undefined;
+  const out: Record<string, FrameworkSlot> = {};
+  for (const [prop, slot] of Object.entries(own)) {
+    if (!slot.marker) {
+      out[prop] = slot;
+      continue;
+    }
+    const selector = surface.selectors?.[slot.marker];
+    if (selector && surface.exports.includes(slot.marker)) out[prop] = { ...slot, selector };
+  }
+  return Object.keys(out).length ? out : undefined;
 }
 
 /**
@@ -440,10 +620,22 @@ export function unsupportedArgs(
 ): string[] {
   if (!target.inputs) return [];
   // Compared under the name the framework's template uses — `className` is
-  // `class`, and that is what the input list carries.
+  // `class`, and that is what the input list carries. Content that fills a
+  // slot is not an input, and needs none.
   return normalizeArgs(args, propOrder)
-    .attrs.map((attr) => attr.name)
+    .attrs.filter((attr) => !slotFor(target, attr))
+    .map((attr) => attr.name)
     .filter((name) => !target.inputs!.includes(propName(target, name)));
+}
+
+/**
+ * The slot an arg fills, if it fills one: its React value is a node, and the
+ * target takes content under that name. A string stays a prop even where a
+ * slot of the same name exists — `title="Pricing"` is text, not content.
+ */
+function slotFor(target: FrameworkTarget, attr: MarkupAttr): FrameworkSlot | undefined {
+  if (attr.name === "children" || !isNode(attr.value)) return undefined;
+  return target.slots?.[attr.name];
 }
 
 // ─── Prop names ──────────────────────────────────────────────────────────────
@@ -548,6 +740,114 @@ function attrFor(target: FrameworkTarget, attr: MarkupAttr): string {
 const HANDLER_NOTE = "+ your own event handlers";
 
 /**
+ * What stands in for a node's content in a template — the same "content" the
+ * default slot has always shown, as a comment so the template stays valid.
+ */
+const CONTENT_PLACEHOLDER = "<!-- content -->";
+
+/** Elements that can't hold content, so a slot marker never goes on one. */
+const VOID_ELEMENTS = new Set([
+  "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr",
+]);
+
+/**
+ * One slot's content in the target's dialect: a Svelte 5 snippet, a Vue
+ * `<template #name>`, or an Angular element carrying the marker. Angular's
+ * marker goes on the element its own docs put it on (`ng-template` for a
+ * template slot), or on a `div` where that element can't hold content: the
+ * caller's `<img uioHeroMedia>` is their image, and the sample has none.
+ */
+function slotMarkup(target: FrameworkTarget, slot: FrameworkSlot, content: string): string {
+  switch (target.framework) {
+    case "svelte":
+      return `{#snippet ${slot.name}()}${content}{/snippet}`;
+    case "vue":
+      return `<template #${slot.name}>${content}</template>`;
+    default: {
+      const selector = slot.selector!;
+      const element = VOID_ELEMENTS.has(selector.element) ? "div" : selector.element;
+      const open = selector.attribute ? `${element} ${selector.attribute}` : element;
+      return `<${open}>${content}</${element}>`;
+    }
+  }
+}
+
+/**
+ * The markup for one instance, plus the Angular marker directives it puts in
+ * the template — each belongs in the caller's `imports` beside the host, and is
+ * exported from the host's package. Empty outside Angular.
+ */
+export function frameworkMarkup(
+  target: FrameworkTarget,
+  args: Record<string, unknown>,
+  propOrder: string[] = [],
+): { markup: string; markers: string[] } {
+  const { attrs, text, slotLabel, omittedHandlers } = normalizeArgs(args, propOrder);
+  const angular = target.framework === "angular";
+  const react = target.framework === "react";
+
+  // "content" rather than the React-flavored "ReactNode": a Svelte reader has no
+  // ReactNode. React keeps its own wording, so this function and `jsxFromArgs()`
+  // stay byte-identical for `react` — the invariant that keeps the React docs
+  // unchanged by the switcher.
+  const slot = react ? slotLabel : slotLabel === "ReactNode" ? "content" : slotLabel;
+  const content = text ?? (slot ? (react ? `{/* ${slot} */}` : `<!-- ${slot} -->`) : undefined);
+
+  // A node arg the framework takes as a slot goes between the tags, not on the
+  // element. React has no slots, so its args are never split.
+  const slotted = attrs.flatMap((attr) => {
+    const filled = react ? undefined : slotFor(target, attr);
+    return filled ? [filled] : [];
+  });
+  const props = attrs.filter((attr) => react || !slotFor(target, attr));
+
+  // An arg the component does not declare would render as an ordinary HTML
+  // attribute — inert, and silent about it. Better a thinner sample than one
+  // carrying a prop that does nothing; `unsupportedArgs()` is how the drift gets
+  // noticed.
+  const supported = target.inputs
+    ? props.filter((attr) => target.inputs!.includes(propName(target, attr.name)))
+    : props;
+  const formatted = supported.map((attr) => attrFor(target, attr));
+
+  const parts = slotted.map((filled) => slotMarkup(target, filled, CONTENT_PLACEHOLDER));
+  const markers = slotted.flatMap((filled) => (filled.marker ? [filled.marker] : []));
+  // Svelte and Vue take default content as-is. An Angular block projects only
+  // what its `Uio<Block>Content` marker carries, so content left loose in the
+  // host would never render.
+  const defaultSlot = angular ? target.slots?.children : undefined;
+  if (content !== undefined && defaultSlot?.marker) {
+    parts.push(slotMarkup(target, defaultSlot, content));
+    markers.push(defaultSlot.marker);
+  } else if (content !== undefined) {
+    parts.push(content);
+  }
+
+  const angularAttribute = angular ? target.selector!.attribute : undefined;
+  const markup = layoutElement({
+    tag: angular ? target.selector!.element : target.symbol,
+    // The directive attribute leads, so the element reads as "a button that is a
+    // uioButton" rather than the attribute being lost among the props. A
+    // component with an element selector has none — `<uio-dialog>` is already
+    // named by its tag.
+    attrs: angular && angularAttribute ? [angularAttribute, ...formatted] : formatted,
+    children: parts.length ? parts.join("\n") : undefined,
+    // An Angular directive sits on a real HTML element, and `<span uioTag />` is
+    // parsed as an unclosed `<span>` that swallows the rest of the template.
+    selfClose: !angular,
+  });
+
+  if (!omittedHandlers) return { markup, markers };
+  return {
+    markup:
+      target.framework === "react"
+        ? `${markup}\n// ${HANDLER_NOTE}`
+        : `${markup}\n<!-- ${HANDLER_NOTE} -->`,
+    markers,
+  };
+}
+
+/**
  * The markup for one instance — no imports, no file scaffolding.
  *
  * Use {@link frameworkSample} for something copyable; this is the part that goes
@@ -558,44 +858,7 @@ export function frameworkUsage(
   args: Record<string, unknown>,
   propOrder: string[] = [],
 ): string {
-  const { attrs, text, slotLabel, omittedHandlers } = normalizeArgs(args, propOrder);
-  const angular = target.framework === "angular";
-  const react = target.framework === "react";
-
-  // "content" rather than the React-flavored "ReactNode": a Svelte reader has no
-  // ReactNode. React keeps its own wording, so this function and `jsxFromArgs()`
-  // stay byte-identical for `react` — the invariant that keeps the React docs
-  // unchanged by the switcher.
-  const slot = react ? slotLabel : slotLabel === "ReactNode" ? "content" : slotLabel;
-  const children = text ?? (slot ? (react ? `{/* ${slot} */}` : `<!-- ${slot} -->`) : undefined);
-
-  // An arg the component does not declare would render as an ordinary HTML
-  // attribute — inert, and silent about it. Better a thinner sample than one
-  // carrying a prop that does nothing; `unsupportedArgs()` is how the drift gets
-  // noticed.
-  const supported = target.inputs
-    ? attrs.filter((attr) => target.inputs!.includes(propName(target, attr.name)))
-    : attrs;
-  const formatted = supported.map((attr) => attrFor(target, attr));
-
-  const angularAttribute = angular ? target.selector!.attribute : undefined;
-  const markup = layoutElement({
-    tag: angular ? target.selector!.element : target.symbol,
-    // The directive attribute leads, so the element reads as "a button that is a
-    // uioButton" rather than the attribute being lost among the props. A
-    // component with an element selector has none — `<uio-dialog>` is already
-    // named by its tag.
-    attrs: angular && angularAttribute ? [angularAttribute, ...formatted] : formatted,
-    children,
-    // An Angular directive sits on a real HTML element, and `<span uioTag />` is
-    // parsed as an unclosed `<span>` that swallows the rest of the template.
-    selfClose: !angular,
-  });
-
-  if (!omittedHandlers) return markup;
-  return target.framework === "react"
-    ? `${markup}\n// ${HANDLER_NOTE}`
-    : `${markup}\n<!-- ${HANDLER_NOTE} -->`;
+  return frameworkMarkup(target, args, propOrder).markup;
 }
 
 // ─── Complete samples ────────────────────────────────────────────────────────
@@ -641,8 +904,9 @@ export function frameworkSample(
   propOrder: string[] = [],
   options: FrameworkSampleOptions = {},
 ): string {
-  const usage = frameworkUsage(target, args, propOrder);
-  const symbols = [target.symbol, ...(options.extraSymbols ?? [])];
+  const { markup: usage, markers } = frameworkMarkup(target, args, propOrder);
+  // A marker is exported beside its host, so it shares the host's import line.
+  const symbols = [...new Set([target.symbol, ...markers, ...(options.extraSymbols ?? [])])];
   const line =
     options.importStatement ?? importStatement(target.framework, symbols, target.packageName);
 

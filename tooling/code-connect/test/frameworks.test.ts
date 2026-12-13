@@ -20,7 +20,10 @@ import {
   isDocFramework,
   parseAngularInputs,
   parseAngularSelectors,
+  parseAngularSlots,
   parseBarrelExports,
+  parseSvelteSlots,
+  parseVueSlots,
   resolveTarget,
   unsupportedArgs,
   type FrameworkSurface,
@@ -466,6 +469,335 @@ describe("complete samples", () => {
     );
     expect(importStatement("angular", ["UioCard", "UioCardHeader"])).toBe(
       'import { UioCard, UioCardHeader } from "@ui-organized/angular";',
+    );
+  });
+});
+
+// ─── Slots ───────────────────────────────────────────────────────────────────
+
+/** What a story holds for `actions={<Button />}`. */
+const NODE = { $$typeof: Symbol.for("react.element"), type: "button" };
+
+const CTA_ARGS = { title: "Start building today", actions: NODE };
+
+describe("reading each framework's slots", () => {
+  it("takes Svelte's Snippet props, alone or in a union, and nothing else", () => {
+    const slots = parseSvelteSlots({
+      components: [
+        {
+          codeName: "CallToAction",
+          props: [
+            { name: "actions", type: "Snippet" },
+            { name: "label", type: "string | Snippet" },
+            { name: "title", type: "string" },
+            // Its content depends on the props it is handed, which a placeholder can't use.
+            { name: "trigger", type: "Snippet<[DialogPropsFn]>" },
+          ],
+        },
+        { codeName: "Divider", props: [{ name: "orientation", type: "string" }] },
+      ],
+    });
+    expect(slots).toEqual({
+      CallToAction: { actions: { name: "actions" }, label: { name: "label" } },
+    });
+  });
+
+  it("reads Vue's from the template's slot tags, by file name", () => {
+    const slots = parseVueSlots({
+      "packages/vue-blocks/src/components/Hero/Hero.vue": `
+        <script setup lang="ts">
+        // An example in a comment is not a slot: <slot name="ghost" />
+        defineSlots<{ actions?: () => unknown }>();
+        </script>
+        <template>
+          <!-- <slot name="commented" /> -->
+          <slot name="start-addon" />
+          <div><slot name="actions"></slot></div>
+          <slot />
+          <slot name="item-media" :item="item" :index="index" />
+        </template>`,
+      "packages/vue/src/components/Divider/Divider.vue": "<template><hr /></template>",
+    });
+    expect(slots).toEqual({
+      Hero: {
+        startAddon: { name: "start-addon" },
+        actions: { name: "actions" },
+        children: { name: "default" },
+      },
+    });
+  });
+
+  it("finds Angular's markers that the host itself projects", () => {
+    const source = `
+      @Directive({ selector: "[uioHeroActions]", standalone: true })
+      export class UioHeroActions {}
+      @Directive({ selector: "[uioHeroContent]", standalone: true })
+      export class UioHeroContent {}
+      @Directive({ selector: "ng-template[uioHeroAside]", standalone: true })
+      export class UioHeroAside {}
+      @Directive({ selector: "ng-template[uioHeroItemMedia]", standalone: true })
+      export class UioHeroItemMedia {}
+      @Directive({ selector: "[uioHeroTitle]", standalone: true })
+      export class UioHeroTitle {}
+      @Component({
+        selector: "[uioHero]",
+        template: \`
+          <div><ng-content select="[uioHeroActions]" /></div>
+          <div><ng-content select="[uioHeroContent]" /></div>
+          <div uioHeroTitle></div>
+        \`,
+      })
+      export class UioHero {
+        protected readonly aside = contentChild(UioHeroAside, { read: TemplateRef });
+        protected readonly itemMedia = contentChild(UioHeroItemMedia);
+      }
+    `;
+    const selectors = parseAngularSelectors([source]);
+    expect(parseAngularSlots([source], selectors)).toEqual({
+      UioHero: {
+        actions: { name: "actions", marker: "UioHeroActions" },
+        // `Uio<Host>Content` carries what React passes as children.
+        children: { name: "children", marker: "UioHeroContent" },
+        aside: { name: "aside", marker: "UioHeroAside" },
+        // `UioHeroItemMedia` is handed each item, so a single node can't fill it,
+        // and `UioHeroTitle` is named like a marker but never projected: a part.
+      },
+    });
+  });
+});
+
+describe("a node arg that fills a slot", () => {
+  const SVELTE_SLOTS: FrameworkSurface = {
+    exports: ["CallToAction", "Hero"],
+    slots: {
+      CallToAction: { actions: { name: "actions" } },
+      Hero: { actions: { name: "actions" }, children: { name: "children" } },
+    },
+  };
+  const VUE_SLOTS: FrameworkSurface = {
+    exports: ["CallToAction", "Hero", "Input"],
+    slots: {
+      CallToAction: { actions: { name: "actions" } },
+      Hero: { actions: { name: "actions" }, children: { name: "default" } },
+      Input: { startAddon: { name: "start-addon" } },
+    },
+  };
+  const ANGULAR_SLOTS: FrameworkSurface = {
+    exports: [
+      "UioCallToAction",
+      "UioCallToActionActions",
+      "UioHero",
+      "UioHeroActions",
+      "UioHeroContent",
+      "UioHeroMedia",
+      "UioAppShell",
+      "UioAppShellSidebar",
+      "UioFooter",
+    ],
+    packages: {
+      UioCallToAction: "@ui-organized/angular-blocks",
+      UioCallToActionActions: "@ui-organized/angular-blocks",
+    },
+    selectors: {
+      UioCallToAction: { element: "section", attribute: "uioCallToAction" },
+      UioCallToActionActions: { element: "div", attribute: "uioCallToActionActions" },
+      UioHero: { element: "section", attribute: "uioHero" },
+      UioHeroActions: { element: "div", attribute: "uioHeroActions" },
+      UioHeroContent: { element: "div", attribute: "uioHeroContent" },
+      UioHeroMedia: { element: "img", attribute: "uioHeroMedia" },
+      UioAppShell: { element: "div", attribute: "uioAppShell" },
+      UioAppShellSidebar: { element: "ng-template", attribute: "uioAppShellSidebar" },
+      UioFooter: { element: "footer", attribute: "uioFooter" },
+    },
+    inputs: {
+      UioCallToAction: ["title"],
+      UioHero: ["title"],
+      UioAppShell: [],
+      UioFooter: ["tagline"],
+    },
+    slots: {
+      UioCallToAction: { actions: { name: "actions", marker: "UioCallToActionActions" } },
+      UioHero: {
+        actions: { name: "actions", marker: "UioHeroActions" },
+        children: { name: "children", marker: "UioHeroContent" },
+        media: { name: "media", marker: "UioHeroMedia" },
+      },
+      UioAppShell: { sidebar: { name: "sidebar", marker: "UioAppShellSidebar" } },
+    },
+  };
+  const slotted = (framework: "svelte" | "vue" | "angular", codeName: string): FrameworkTarget => {
+    const surface = { svelte: SVELTE_SLOTS, vue: VUE_SLOTS, angular: ANGULAR_SLOTS }[framework];
+    return resolveTarget(framework, codeName, surface)!;
+  };
+
+  describe("in Svelte", () => {
+    it("becomes a snippet named for the prop", () => {
+      expect(
+        frameworkUsage(slotted("svelte", "CallToAction"), CTA_ARGS, ["actions", "title"]),
+      ).toBe(
+        [
+          "<CallToAction",
+          '  title="Start building today"',
+          ">",
+          "  {#snippet actions()}<!-- content -->{/snippet}",
+          "</CallToAction>",
+        ].join("\n"),
+      );
+    });
+
+    it("leaves the default slot as plain content beside it", () => {
+      expect(
+        frameworkUsage(slotted("svelte", "Hero"), { title: "Hi", actions: NODE, children: NODE }),
+      ).toBe(
+        [
+          "<Hero",
+          '  title="Hi"',
+          ">",
+          "  {#snippet actions()}<!-- content -->{/snippet}",
+          "  <!-- content -->",
+          "</Hero>",
+        ].join("\n"),
+      );
+    });
+
+    it("stays a prop where the component has no snippet of that name", () => {
+      // Hero has no `form` snippet: nothing to move it into, so it is what it was.
+      expect(frameworkUsage(slotted("svelte", "Hero"), { form: NODE })).toBe(
+        "<Hero form={'/* content */'} />",
+      );
+    });
+  });
+
+  describe("in Vue", () => {
+    it("becomes a named template inside the component", () => {
+      expect(frameworkUsage(slotted("vue", "CallToAction"), CTA_ARGS, ["actions", "title"])).toBe(
+        [
+          "<CallToAction",
+          '  title="Start building today"',
+          ">",
+          "  <template #actions><!-- content --></template>",
+          "</CallToAction>",
+        ].join("\n"),
+      );
+    });
+
+    it("uses the slot's own name, which Vue writes kebab-cased", () => {
+      expect(frameworkUsage(slotted("vue", "Input"), { startAddon: NODE })).toBe(
+        "<Input><template #start-addon><!-- content --></template></Input>",
+      );
+    });
+
+    it("leaves the default slot as plain content beside it", () => {
+      expect(frameworkUsage(slotted("vue", "Hero"), { actions: NODE, children: "Proof" })).toBe(
+        ["<Hero>", "  <template #actions><!-- content --></template>", "  Proof", "</Hero>"].join(
+          "\n",
+        ),
+      );
+    });
+
+    it("stays a bound prop where the component has no slot of that name", () => {
+      expect(frameworkUsage(slotted("vue", "Hero"), { form: NODE })).toBe(
+        `<Hero :form="'/* content */'" />`,
+      );
+    });
+  });
+
+  describe("in Angular", () => {
+    it("goes in an element carrying the slot's marker", () => {
+      expect(
+        frameworkUsage(slotted("angular", "CallToAction"), CTA_ARGS, ["actions", "title"]),
+      ).toBe(
+        [
+          "<section",
+          "  uioCallToAction",
+          '  title="Start building today"',
+          ">",
+          "  <div uioCallToActionActions><!-- content --></div>",
+          "</section>",
+        ].join("\n"),
+      );
+      expect(unsupportedArgs(slotted("angular", "CallToAction"), CTA_ARGS)).toEqual([]);
+    });
+
+    it("imports the marker beside the host, from the host's package", () => {
+      const sample = frameworkSample(slotted("angular", "CallToAction"), CTA_ARGS);
+      expect(sample).toContain(
+        'import { UioCallToAction, UioCallToActionActions } from "@ui-organized/angular-blocks";',
+      );
+      expect(sample).toContain("imports: [UioCallToAction, UioCallToActionActions],");
+    });
+
+    it("puts the default slot in the host's Content marker, text or node", () => {
+      // A block projects only what its marker carries; loose content never renders.
+      expect(frameworkUsage(slotted("angular", "Hero"), { children: NODE })).toBe(
+        "<section uioHero><div uioHeroContent><!-- content --></div></section>",
+      );
+      expect(frameworkUsage(slotted("angular", "Hero"), { children: "Proof" })).toBe(
+        "<section uioHero><div uioHeroContent>Proof</div></section>",
+      );
+      expect(frameworkSample(slotted("angular", "Hero"), { children: "Proof" })).toContain(
+        "imports: [UioHero, UioHeroContent],",
+      );
+    });
+
+    it("leaves the default slot loose on a host with no Content marker", () => {
+      expect(frameworkUsage(slotted("angular", "CallToAction"), { children: NODE })).toBe(
+        "<section uioCallToAction><!-- content --></section>",
+      );
+    });
+
+    it("wraps a marker documented on a void element in a div, and keeps ng-template", () => {
+      // `<img uioHeroMedia>` is the caller's own image; the sample has none.
+      expect(frameworkUsage(slotted("angular", "Hero"), { media: NODE })).toBe(
+        "<section uioHero><div uioHeroMedia><!-- content --></div></section>",
+      );
+      expect(frameworkUsage(slotted("angular", "AppShell"), { sidebar: NODE })).toBe(
+        [
+          "<div",
+          "  uioAppShell",
+          ">",
+          "  <ng-template uioAppShellSidebar><!-- content --></ng-template>",
+          "</div>",
+        ].join("\n"),
+      );
+    });
+
+    it("is still unsupported where there is no marker", () => {
+      // UioFooter has no `brand` marker in this fixture, so the docs say so.
+      expect(unsupportedArgs(slotted("angular", "Footer"), { brand: NODE, tagline: "Hi" })).toEqual(
+        ["brand"],
+      );
+      expect(frameworkUsage(slotted("angular", "Footer"), { brand: NODE, tagline: "Hi" })).toBe(
+        '<footer uioFooter tagline="Hi"></footer>',
+      );
+    });
+
+    it("drops a slot whose marker the package doesn't export", () => {
+      const surface: FrameworkSurface = {
+        ...ANGULAR_SLOTS,
+        exports: ANGULAR_SLOTS.exports.filter((name) => name !== "UioCallToActionActions"),
+      };
+      const target = resolveTarget("angular", "CallToAction", surface)!;
+      expect(unsupportedArgs(target, CTA_ARGS)).toEqual(["actions"]);
+    });
+  });
+
+  it("keeps text a prop, even under a slot's name", () => {
+    // Only a node fills a slot: `title="Pricing"` is text.
+    expect(frameworkUsage(slotted("svelte", "CallToAction"), { actions: "Buy" })).toBe(
+      '<CallToAction actions="Buy" />',
+    );
+  });
+
+  it("treats a list of elements as content too", () => {
+    expect(frameworkUsage(slotted("vue", "CallToAction"), { actions: [NODE, NODE] })).toBe(
+      "<CallToAction><template #actions><!-- content --></template></CallToAction>",
+    );
+  });
+
+  it("never changes React's sample", () => {
+    expect(frameworkUsage({ framework: "react", symbol: "CallToAction" }, CTA_ARGS)).toBe(
+      jsxFromArgs("CallToAction", CTA_ARGS),
     );
   });
 });

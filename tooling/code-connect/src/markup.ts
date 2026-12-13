@@ -36,8 +36,27 @@ export interface MarkupArgs {
 /** A short stand-in for a value that can't be written literally in markup. */
 export function valueLabel(value: unknown): string {
   if (Array.isArray(value)) return "array";
-  if (value && typeof value === "object" && "$$typeof" in (value as object)) return "ReactNode";
+  if (isElement(value)) return "ReactNode";
   return typeof value;
+}
+
+function isElement(value: unknown): boolean {
+  return !!value && typeof value === "object" && "$$typeof" in (value as object);
+}
+
+/**
+ * Whether an arg is content rather than data: a React element, or a list with
+ * at least one in it (`actions={[<Button />, <Button />]}`). Strings stay
+ * strings, so a text prop is never mistaken for a slot.
+ */
+export function isNode(value: unknown): boolean {
+  if (Array.isArray(value)) {
+    return (
+      value.some(isElement) &&
+      value.every((item) => item == null || typeof item !== "object" || isElement(item))
+    );
+  }
+  return isElement(value);
 }
 
 /**
@@ -117,7 +136,7 @@ function sortDeep(value: unknown, nodeLabel: string, depth = 0): unknown {
   if (Array.isArray(value)) return value.map((v) => sortDeep(v, nodeLabel, depth + 1));
   if (value && typeof value === "object") {
     // React elements are circular and meaningless as data.
-    if ("$$typeof" in (value as Record<string, unknown>)) return nodeLabel;
+    if (isElement(value)) return nodeLabel;
     const obj = value as Record<string, unknown>;
     const out: Record<string, unknown> = {};
     for (const key of Object.keys(obj).sort()) {

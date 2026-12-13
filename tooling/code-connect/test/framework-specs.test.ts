@@ -184,3 +184,35 @@ describe("projectRules per library", () => {
     expect(rules).not.toContain("call `get_figma_frame` first");
   });
 });
+
+describe("slots, read from each library as it is", () => {
+  const slotsOf = (framework: "svelte" | "vue" | "angular", name: string) =>
+    resolveTarget(framework, name, SURFACES[framework])?.slots ?? {};
+
+  it("knows CallToAction takes its actions in a slot in all three", () => {
+    expect(slotsOf("svelte", "CallToAction").actions).toEqual({ name: "actions" });
+    expect(slotsOf("vue", "CallToAction").actions).toEqual({ name: "actions" });
+    expect(slotsOf("angular", "CallToAction").actions).toMatchObject({
+      marker: "UioCallToActionActions",
+      selector: { element: "div", attribute: "uioCallToActionActions" },
+    });
+  });
+
+  it("finds a block's children marker, and the library's slots too", () => {
+    expect(slotsOf("angular", "Hero").children?.marker).toBe("UioHeroContent");
+    expect(slotsOf("angular", "EmptyState").actions?.marker).toBe("UioEmptyStateActions");
+    expect(Object.keys(slotsOf("vue", "EmptyState")).sort()).toEqual(["actions", "media"]);
+  });
+
+  it("leaves out a scoped slot and a snippet with arguments", () => {
+    // FeatureGrid's per-item media is handed each item; a top-level node can't fill it.
+    expect(slotsOf("vue", "FeatureGrid").itemMedia).toBeUndefined();
+    expect(slotsOf("svelte", "FeatureGrid").itemMedia).toBeUndefined();
+    expect(slotsOf("angular", "FeatureGrid").itemMedia).toBeUndefined();
+  });
+
+  it("doesn't mistake a compound part for a slot", () => {
+    // `UioDialogTitle` is named like a marker, but `uio-dialog` never projects it.
+    expect(slotsOf("angular", "Dialog").title).toBeUndefined();
+  });
+});

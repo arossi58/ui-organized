@@ -17,7 +17,7 @@ import { z } from "zod";
 import { buildComponentSpec } from "../component-spec.js";
 import {
   FRAMEWORK_INFO,
-  frameworkUsage,
+  frameworkMarkup,
   importStatement,
   resolveTarget,
   type DocFramework,
@@ -219,11 +219,17 @@ export function resolveFigmaComponents(
           warning: `${FRAMEWORK_INFO[other.framework].packageName} has no ${entry.codeName}. Do not substitute the React one.`,
         };
       }
+      const { markup, markers } = frameworkMarkup(
+        target,
+        content === undefined ? args : { ...args, children: content },
+        entry.props.map((p) => p.name),
+      );
       return {
         key,
         found: true as const,
-        importStatement: importStatement(other.framework, [target.symbol], target.packageName),
-        markup: frameworkUsage(target, content === undefined ? args : { ...args, children: content }, entry.props.map((p) => p.name)),
+        // An Angular slot's marker (`UioHeroContent`) is imported beside its host.
+        importStatement: importStatement(other.framework, [target.symbol, ...markers], target.packageName),
+        markup,
         ...(warnings.length ? { warnings } : {}),
       };
     }
