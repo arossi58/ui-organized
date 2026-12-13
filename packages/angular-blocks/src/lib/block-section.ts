@@ -91,9 +91,23 @@ export abstract class TitledBlockSection extends BlockSection {
   }
 
   protected labelledBy(): string | null {
-    const own = this.hostElement.getAttribute("aria-labelledby");
-    if (own !== null && own !== this.titleId) return own;
-    if (this.hostElement.getAttribute("aria-label") !== null) return null;
-    return this.hasTitle() ? this.titleId : null;
+    return blockLabelledBy(this.hostElement, this.titleId, this.hasTitle());
   }
+}
+
+/**
+ * What a titled block's host binds as `aria-labelledby`: the caller's own when
+ * it wrote one, nothing when the caller named the block with `aria-label`, and
+ * the title's id otherwise. For the blocks that are not Sections
+ * (SettingsSection, DashboardPanel), which bind it themselves.
+ */
+export function blockLabelledBy(
+  host: HTMLElement,
+  titleId: string,
+  hasTitle = true,
+): string | null {
+  const own = host.getAttribute("aria-labelledby");
+  if (own !== null && own !== titleId) return own;
+  if (host.getAttribute("aria-label") !== null) return null;
+  return hasTitle ? titleId : null;
 }
