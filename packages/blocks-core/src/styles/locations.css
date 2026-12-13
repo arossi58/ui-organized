@@ -118,11 +118,16 @@
   letter-spacing: inherit;
   text-align: start;
   cursor: pointer;
+  /* A quiet underline at rest says the name can be pressed; hover and the
+     selected place darken it. */
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-primary);
+  text-underline-offset: 0.2em;
 }
 
-.block-location__select:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+.block-location__select:hover,
+.block-location__select[aria-pressed="true"] {
+  text-decoration-color: currentcolor;
 }
 
 .block-location__select:focus-visible {

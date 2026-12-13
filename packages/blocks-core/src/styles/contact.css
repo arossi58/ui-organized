@@ -208,6 +208,14 @@
   scrollbar-width: thin;
 }
 
+/* The control sizes its segments as equal shares that may shrink, which would
+   cut each label short before the track ever scrolled. It fills the form where
+   the labels fit, and its own widest label sets the width where they don't. */
+.block-contact__topics .segmented {
+  inline-size: max-content;
+  min-inline-size: 100%;
+}
+
 /* Twelve tracks would need a query to fold. Instead a half-width field asks
    for half the row less the gap, and no less than 13rem: where two of those
    fit they share a row, and where they don't each takes its own. */
