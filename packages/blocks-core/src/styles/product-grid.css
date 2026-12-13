@@ -19,8 +19,11 @@
  *         div.block-product-grid__footer                    (if any)
  *
  * `grid` sets the list in Grid's columns (`block-grid--cols-{n}`): one across
- * on a phone, two from 30rem (three and four columns) or 45rem (two), and all
- * of them from 45rem (60rem for four). `list` is a column of rows.
+ * on a phone, two from 30rem, and all of them from 45rem (60rem for four).
+ * Grid's own two columns wait for 45rem; a product card is small enough for
+ * two from 30rem, as the three and four column grids have it, so whichever
+ * the count, a grid beside a CategoryFilters' panel (41rem at its narrowest)
+ * is never one column of very large cards. `list` is a column of rows.
  *
  * The count is the caller's words, as plain text: a page with a
  * CategoryFilters already hears the result from its live region. With
@@ -128,6 +131,13 @@
   align-items: center;
   justify-content: center;
   gap: var(--spacing-space-04);
+}
+
+/* Two classes, over Grid's one column in either import order. */
+@container block-content (min-width: 30rem) {
+  .block-product-grid__list.block-grid--cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @container block-content (min-width: 45rem) {

@@ -39,7 +39,7 @@
  *                 select: div.select                         (Select, with its own label)
  *             div.block-product-header__purchase
  *               div.number-field.block-product-header__quantity   (if the quantity shows)
- *               div.block-product-header__actions
+ *               div.block-product-header__actions            (display: contents)
  *                 button.btn.block-product-header__add[type=submit]
  *                 (the actions slot)
  *           div.block-product-header__details                (if any)
@@ -157,19 +157,11 @@
 }
 
 /* The shared rating and price (product.css), in this block's colours: a
-   shade darker than a card's, and the count in brackets. */
+   shade darker than a card's. */
 .block-product-header .block-product__reviews,
 .block-product-header .block-product__compare,
 .block-product-header .block-product__note {
   color: var(--color-content-secondary);
-}
-
-.block-product-header .block-product__reviews::before {
-  content: "(";
-}
-
-.block-product-header .block-product__reviews::after {
-  content: ")";
 }
 
 .block-product-header__stock {
@@ -301,28 +293,58 @@
   );
 }
 
+/* One wrapping row: the quantity, the add button, then the caller's actions.
+   `__actions` is no box of its own (`display: contents`), so its buttons are
+   items of this row. As a box it wrapped inside itself where the row ran out:
+   the add button over the actions, and the quantity beside both lines.
+
+   The row breaks between items, never inside one: the quantity and the add
+   button, with the actions on the next line, then each on a line of its own. */
 .block-product-header__purchase {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: var(--spacing-space-04);
+  gap: var(--spacing-space-03);
 }
 
+/* A step further from the buttons than they are from each other. */
 .block-product-header__quantity {
   flex: 0 0 auto;
   inline-size: 9rem;
+  margin-inline-end: var(--spacing-space-01);
 }
 
 .block-product-header__actions {
-  display: flex;
-  flex: 1 1 12rem;
-  flex-wrap: wrap;
-  gap: var(--spacing-space-03);
-  min-inline-size: 0;
+  display: contents;
 }
 
-.block-product-header__add {
+/* Nothing in the row is wider than the row. */
+.block-product-header__actions > * {
   flex: 1 1 auto;
+  max-inline-size: 100%;
+}
+
+/* On a line with the actions the add button takes the room left over, and an
+   action keeps to its label. On a line of its own an action fills it. */
+.block-product-header__actions > .block-product-header__add {
+  flex-grow: 9999;
+}
+
+/* A button that is only an icon stays the square it is, wherever it lands. */
+.block-product-header__actions > .btn--icon-only {
+  flex: 0 0 auto;
+}
+
+/* A label too long for a line of its own wraps inside its button, which grows
+   to hold it, instead of running out of the block. Two classes, over the
+   Button's own height in either import order. The control's height is
+   the least it is, so a label on one line sits as it does in any Button; the
+   padding is what a second line keeps from the edge. */
+.block-product-header__actions > .btn--lg:not(.btn--icon-only) {
+  block-size: auto;
+  min-block-size: var(--control-height-lg);
+  padding-block: var(--spacing-space-01);
+  white-space: normal;
 }
 
 .block-product-header__details {

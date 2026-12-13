@@ -2,9 +2,11 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   CategoryFilters,
+  ProductGrid,
   type CategoryFiltersGroup,
   type CategoryFiltersValue,
 } from "@ui-organized/react-blocks";
+import { PRODUCTS } from "../productData";
 
 const GROUPS: CategoryFiltersGroup[] = [
   {
@@ -98,7 +100,7 @@ export const Inspect: Story = {
   },
 };
 
-/** Beside what it filters: in place from 45rem, and behind its button below that. */
+/** Beside what it filters: in place from 60rem, and behind its button below that. */
 export const Default: Story = {
   render: () => (
     <CategoryFilters
@@ -112,6 +114,37 @@ export const Default: Story = {
       resultsLabel="18 products"
     >
       <Results />
+    </CategoryFilters>
+  ),
+};
+
+/**
+ * Over a ProductGrid, which brings no band of its own (`padding="none"`,
+ * `width="full"`). The grid starts where the panel and the button do, and
+ * beside the panel it always has room for two products across.
+ */
+export const WithProducts: Story = {
+  render: () => (
+    <CategoryFilters
+      data-testid="category-filters-products"
+      title="Filters"
+      triggerLabel="Filters"
+      applyLabel="Show results"
+      clearLabel="Clear all"
+      groups={GROUPS}
+      defaultValue={CHOSEN}
+      resultsLabel="6 products"
+    >
+      <ProductGrid
+        aria-label="Products"
+        padding="none"
+        width="full"
+        tone="none"
+        products={PRODUCTS}
+        addLabel="Add to cart"
+        unavailableLabel="Sold out"
+        countLabel="6 products"
+      />
     </CategoryFilters>
   ),
 };

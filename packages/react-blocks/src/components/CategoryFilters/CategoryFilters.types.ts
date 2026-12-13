@@ -60,7 +60,7 @@ interface CategoryFiltersBaseProps extends Omit<
   resultsLabel?: string;
   /**
    * What the filters narrow, such as a ProductGrid. Given it, the block lays
-   * it out beside the panel from 45rem, and under the trigger below that.
+   * it out beside the panel from 60rem, and under the trigger below that.
    */
   children?: ReactNode;
   /** The element to render instead of `<div>`. Its own children are replaced. */
@@ -71,7 +71,7 @@ interface CategoryFiltersBaseProps extends Omit<
 interface CategoryFiltersInline {
   /**
    * `inline` keeps the panel in place at every width. `responsive` keeps it
-   * in place where the block is 45rem wide or more, and narrower puts it in
+   * in place where the block is 60rem wide or more, and narrower puts it in
    * a Sheet behind a button. Defaults to `responsive`.
    */
   variant: "inline";

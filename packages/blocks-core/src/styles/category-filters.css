@@ -6,12 +6,12 @@
  *   div.block-category-filters.block-category-filters--{variant}
  *       (.block-category-filters--with-content)
  *     div.block-category-filters__layout
- *       div.block-category-filters__bar                     (responsive; shown below 45rem)
+ *       div.block-category-filters__bar                     (responsive; shown below 60rem)
  *         button.btn.block-category-filters__trigger        (opens the Sheet)
  *           span.tag.block-category-filters__count          (if anything is chosen)
  *             span[aria-hidden]                             (the number)
  *             span.block-category-filters__sr               (the number in words)
- *       div.block-category-filters__panel[role=group]       (responsive: shown from 45rem)
+ *       div.block-category-filters__panel[role=group]       (responsive: shown from 60rem)
  *         div.block-category-filters__header
  *           h2.block-category-filters__title[tabindex=-1]
  *           button.btn.block-category-filters__clear        (if a clearLabel and anything is chosen)
@@ -23,8 +23,8 @@
  *                         li.block-category-filters__option > label.checkbox
  *             radio:    div.radio-group.block-category-filters__options
  *             range:    div.block-category-filters__range
- *                         div.range                         (the low end)
- *                         div.range                         (the high end)
+ *                         div.range                         (the low end: filled from its thumb to the end)
+ *                         div.range                         (the high end: filled from the start to its thumb)
  *       p.block-category-filters__status[role=status]       (if a resultsLabel; visually hidden)
  *       div.block-category-filters__content                 (if children)
  *
@@ -40,7 +40,11 @@
  *
  * A block with a step to take (`responsive`, or one given content) is a
  * `block-content` container, so its steps follow its own width, never an
- * ancestor's. Given content, the panel takes a column beside it from 45rem.
+ * ancestor's. Given content, the panel takes a column beside it from 60rem,
+ * where the content keeps over 41rem: room for two columns of a ProductGrid,
+ * which it has from 30rem. At 45rem the content was left 27rem, and one column of
+ * very large cards. A section in the content has no gutter of its own, so
+ * it lines up with the trigger and the panel.
  *
  * An `inline` block with no content has no step, and is no container: a size
  * container has no width of its own, so one would collapse to nothing in a
@@ -160,6 +164,25 @@
   gap: var(--spacing-space-03);
 }
 
+/* The two sliders read as one range: the low end is filled from its thumb to
+   the end of its track, and the high end, as any Range, from the start to its
+   thumb, so the fill is the side of each thumb the range is on.
+
+   Range's fill sits between `--slider-range-start` and `--slider-range-end`,
+   which the slider sets on its root, as distances from each end of the track
+   (the inline start and end, so this holds under rtl). The track works out
+   where the low thumb is from the end, and the fill takes that as its start:
+   in one rule the fill would read its own `--slider-range-end`, the 0% set
+   beside it. */
+.block-category-filters__range > .range:first-child .range__track {
+  --block-category-filters-range-low: calc(100% - var(--slider-range-end, 100%));
+}
+
+.block-category-filters__range > .range:first-child .range__indicator {
+  --slider-range-start: var(--block-category-filters-range-low);
+  --slider-range-end: 0%;
+}
+
 .block-category-filters__sr,
 .block-category-filters__status {
   position: absolute;
@@ -176,6 +199,18 @@
 
 .block-category-filters__content {
   min-inline-size: 0;
+}
+
+/* A block section in the content (a ProductGrid, say) is already inside this
+   block's own edges, so its column takes no gutter: it starts where the
+   trigger and the panel do. A bare Container the same. Two classes, over
+   Container's gutter in either import order.
+
+   A padding, where `--block-gutter: 0px` on the content would say it in one
+   line: a hook is only ever read here (BLOCK_HOOKS), and one this stylesheet
+   set would no longer be a page's to set, nor in the token contract. */
+.block-category-filters__content .block-container {
+  padding-inline: 0;
 }
 
 /* ─── the sheet ────────────────────────────────────────────────────────── */
@@ -203,7 +238,10 @@
 
 /* ─── steps ────────────────────────────────────────────────────────────── */
 
-@container block-content (min-width: 45rem) {
+/* One step, at 60rem. The panel's column is 16rem there and 18rem from 72rem,
+   and the gap a 25th of the block, from 32px to 48px (38px at the step), so
+   the content has over 41rem from the step up. */
+@container block-content (min-width: 60rem) {
   .block-category-filters--responsive .block-category-filters__bar {
     display: none;
   }
@@ -213,14 +251,7 @@
   }
 
   .block-category-filters--with-content .block-category-filters__layout {
-    grid-template-columns: 16rem minmax(0, 1fr);
-    gap: var(--spacing-space-08);
-  }
-}
-
-@container block-content (min-width: 60rem) {
-  .block-category-filters--with-content .block-category-filters__layout {
-    grid-template-columns: 18rem minmax(0, 1fr);
-    gap: calc(var(--spacing-space-06) * 2);
+    grid-template-columns: clamp(16rem, 25%, 18rem) minmax(0, 1fr);
+    gap: clamp(var(--spacing-space-08), 4%, calc(var(--spacing-space-06) * 2));
   }
 }

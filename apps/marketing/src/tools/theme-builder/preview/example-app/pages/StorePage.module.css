@@ -223,12 +223,6 @@
   font-size: var(--type-size-body-small);
 }
 
-/* The grid sits in the filters' content column, which is already inside the
-   page's padding, so it gives up the gutter a section brings. */
-.grid {
-  --block-gutter: 0px;
-}
-
 /* The save toggle, in a card's actions and beside a product's add button. */
 .save[data-saved] {
   color: var(--color-status-error);

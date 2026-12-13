@@ -25,8 +25,8 @@ export interface ProductGridProps extends BlockSectionProps, BlockHeadingProps, 
    */
   variant?: BlockProductGridVariant;
   /**
-   * The columns of a `grid` at the widest: one at first, then as Grid steps
-   * them. Defaults to 3.
+   * The columns of a `grid` at the widest: one at first, two from 30rem, then
+   * as Grid steps them. Defaults to 3.
    */
   columns?: BlockProductGridColumns;
   /**

@@ -14,7 +14,7 @@
  *   div.block-product__rating.block-product__rating--{sm|md}     (a.btn when the rating is a link)
  *     span.block-product__stars[aria-hidden][inert] > div.rating-group   (RatingGroup: read-only, halves, sm)
  *     span.block-product__sr                       (the rating in words)
- *     span.block-product__reviews[aria-hidden]     (if a count: the number)
+ *     span.block-product__reviews[aria-hidden]     (if a count: the number; the brackets are drawn here)
  *     span.block-product__sr                       (if a count: the count in words)
  *
  * A price is reduced when it has a `compareAt`. Only then are the hidden
@@ -65,6 +65,17 @@
   font-family: var(--type-font-body);
   font-weight: var(--type-weight-body-default);
   color: var(--color-content-tertiary);
+}
+
+/* The count in brackets, wherever a rating is drawn, so "4.5 stars (128)"
+   never reads as a second number. Drawn, not written: the span is hidden
+   from a screen reader, which gets the count in words. */
+.block-product__reviews::before {
+  content: "(";
+}
+
+.block-product__reviews::after {
+  content: ")";
 }
 
 .block-product__rating--sm .block-product__reviews {

@@ -3,12 +3,13 @@ import * as React from "react";
 import { act, createRef } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import { DirectionProvider } from "@ui-organized/react";
 import {
   ProductHeader,
   type ProductHeaderAddToCart,
   type ProductHeaderOption,
+  type ProductHeaderProps,
   type ProductHeaderSelection,
 } from "../../index.js";
 
@@ -454,6 +455,30 @@ describe("ProductHeader", () => {
     expect(el.querySelector(".block-product-header__quantity")).toBeNull();
     await submit(el);
     expect(onAddToCart).toHaveBeenCalledWith({ selection: {}, quantity: 1 });
+  });
+
+  it("types `unavailable` as a boolean worked out from the stock, and asks for its label", () => {
+    // Checked by `typecheck`: an unused `@ts-expect-error` fails it.
+    const stock = Number("0");
+    const soldOut: boolean = stock === 0;
+    expectTypeOf({
+      ...BASE,
+      unavailable: soldOut,
+      unavailableLabel: "Sold out",
+    }).toMatchTypeOf<ProductHeaderProps>();
+    expectTypeOf({ ...BASE, unavailable: false as const }).toMatchTypeOf<ProductHeaderProps>();
+    expectTypeOf({ ...BASE }).toMatchTypeOf<ProductHeaderProps>();
+
+    const elements = [
+      <ProductHeader {...BASE} unavailable={soldOut} unavailableLabel="Sold out" />,
+      <ProductHeader {...BASE} unavailable unavailableLabel="Sold out" />,
+      <ProductHeader {...BASE} unavailable={false} />,
+      // @ts-expect-error -- out of stock, with nothing for the button to say
+      <ProductHeader {...BASE} unavailable />,
+      // @ts-expect-error -- it may be out of stock, with nothing for the button to say
+      <ProductHeader {...BASE} unavailable={soldOut} />,
+    ];
+    expect(elements).toHaveLength(5);
   });
 
   it("disables the buy box when unavailable, says why, and adds nothing", async () => {

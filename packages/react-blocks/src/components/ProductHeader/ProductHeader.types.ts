@@ -136,10 +136,17 @@ interface ProductHeaderAvailable {
   unavailableLabel?: ReactNode;
 }
 
-/** Out of stock, and the words the disabled button shows for it. */
+/**
+ * Out of stock, or possibly: `unavailable` is true, or a boolean worked out
+ * from the stock (`unavailable={stock === 0}`), and the words the disabled
+ * button shows when it is.
+ */
 interface ProductHeaderUnavailable {
-  unavailable: true;
-  /** The disabled button's text, such as "Sold out". Required with `unavailable`. */
+  unavailable: boolean;
+  /**
+   * The disabled button's text, such as "Sold out". Required whenever
+   * `unavailable` is anything but a plain `false`, since it may be true.
+   */
   unavailableLabel: ReactNode;
 }
 
