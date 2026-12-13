@@ -26,21 +26,21 @@ export function Select(props: SelectProps) {
 
 function SelectImpl(props: SelectProps) {
   const {
-  options,
-  open,
-  defaultOpen,
-  onOpenChange,
-  placeholder,
-  label,
-  helperText,
-  error,
-  size,
-  variant,
-  disabled,
-  name,
-  required,
-  className,
-  portalContainer,
+    options,
+    open,
+    defaultOpen,
+    onOpenChange,
+    placeholder,
+    label,
+    helperText,
+    error,
+    size,
+    variant,
+    disabled,
+    name,
+    required,
+    className,
+    portalContainer,
   } = props;
   const multiple = props.multiple === true;
   const isInvalid = !!error;
@@ -69,27 +69,29 @@ function SelectImpl(props: SelectProps) {
   );
 
   const valueProps: Partial<SelectRootProps<SelectOption>> = props.multiple
-          ? {
-              multiple: true,
-              value: props.value,
-              defaultValue: props.defaultValue,
-              onValueChange: props.onValueChange && ((details) => props.onValueChange?.(details.value)),
-              // A click on a tag's remove button is inside the field, not
-              // outside the list: it must not close what is being chosen from.
-              onInteractOutside: (event) => {
-                if (boxRef.current?.contains(event.target as Node)) event.preventDefault();
-              },
+    ? {
+        multiple: true,
+        value: props.value,
+        defaultValue: props.defaultValue,
+        onValueChange: props.onValueChange && ((details) => props.onValueChange?.(details.value)),
+        // A click on a tag's remove button is inside the field, not
+        // outside the list: it must not close what is being chosen from.
+        onInteractOutside: (event) => {
+          if (boxRef.current?.contains(event.target as Node)) event.preventDefault();
+        },
+      }
+    : {
+        // "" is the controlled way to say nothing is chosen: the placeholder
+        // shows and the native select keeps its empty option.
+        value: props.value != null ? (props.value === "" ? [] : [props.value]) : undefined,
+        defaultValue: props.defaultValue != null ? [props.defaultValue] : undefined,
+        onValueChange: props.onValueChange
+          ? (details) => {
+              const next = details.value[0];
+              if (next != null) props.onValueChange?.(next);
             }
-          : {
-              value: props.value != null ? [props.value] : undefined,
-              defaultValue: props.defaultValue != null ? [props.defaultValue] : undefined,
-              onValueChange: props.onValueChange
-                ? (details) => {
-                    const next = details.value[0];
-                    if (next != null) props.onValueChange?.(next);
-                  }
-                : undefined,
-            };
+          : undefined,
+      };
 
   return (
     <Field.Root
@@ -110,7 +112,12 @@ function SelectImpl(props: SelectProps) {
         disabled={disabled}
         name={name}
         required={required}
-        positioning={{ placement: "bottom-start", gutter: 4, strategy: "fixed", ...containedPositioning }}
+        positioning={{
+          placement: "bottom-start",
+          gutter: 4,
+          strategy: "fixed",
+          ...containedPositioning,
+        }}
       >
         {label && (
           <ArkSelect.Label className={isGhost ? "select-field__label--hidden" : "field__label"}>
@@ -155,7 +162,11 @@ function SelectImpl(props: SelectProps) {
                   listbox and its options it counts as a child that isn't an
                   option, which a listbox may not have. */}
               {options.map((opt) => (
-                <ArkSelect.Item key={opt.value} item={opt} className="select-popup__item text-default-body-large">
+                <ArkSelect.Item
+                  key={opt.value}
+                  item={opt}
+                  className="select-popup__item text-default-body-large"
+                >
                   <ArkSelect.ItemText>{opt.label}</ArkSelect.ItemText>
                   <ArkSelect.ItemIndicator className="select-popup__item-indicator">
                     <Icon name={glyph("check")} size={iconSize} />
@@ -217,7 +228,12 @@ function SelectTags({ options }: { options: SelectOption[] }) {
   return (
     <div className="select-field__tags" aria-hidden="true" ref={rowRef}>
       {chosen.map((option, i) => (
-        <span key={option.value} className={tag} data-tag="" data-overflowed={i >= shown ? "" : undefined}>
+        <span
+          key={option.value}
+          className={tag}
+          data-tag=""
+          data-overflowed={i >= shown ? "" : undefined}
+        >
           <span className="tag__label">{option.label}</span>
           <button
             type="button"
