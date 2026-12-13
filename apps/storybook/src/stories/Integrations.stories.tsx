@@ -26,6 +26,7 @@ const mark = (shape: keyof typeof SHAPES) => (
   </svg>
 );
 
+// Every icon named below is registered by both Storybook and the docs site.
 const FILTER: IntegrationsFilter = {
   allLabel: "All",
   categories: [
@@ -51,17 +52,17 @@ const ITEMS: IntegrationItem[] = [
     action: { label: "Connect a calendar", href: "#calendar" },
   },
   {
-    name: "Phone",
-    description: "A text message when something needs you.",
+    name: "Notes",
+    description: "Leave a note on anything, and mention a teammate.",
     categories: ["messages"],
-    icon: "phone",
+    icon: "pencil",
   },
   {
-    name: "Drive",
+    name: "Documents",
     description: "Keep every export in a folder of your own.",
     categories: ["files"],
-    icon: "hard-drive",
-    action: { label: "Choose a folder", href: "#drive" },
+    icon: "file",
+    action: { label: "Choose a folder", href: "#documents" },
   },
   {
     name: "Uploads",

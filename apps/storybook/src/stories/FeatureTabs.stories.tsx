@@ -54,7 +54,7 @@ const FEATURES: FeatureTabsItem[] = [
   {
     id: "files",
     label: "Files",
-    icon: "folder-open",
+    icon: "grid-2x2",
     title: "Every file where you expect it",
     description: "Drop files into a project and find them again by name, date or owner.",
     action: { label: "Browse the file view", href: "#files" },

@@ -51,7 +51,7 @@ storyTest(
     await expect(names(page)).toHaveCount(8);
 
     await pick(page, "Files");
-    await expect(names(page)).toHaveText(["Drive", "Uploads", "Exports"]);
+    await expect(names(page)).toHaveText(["Documents", "Uploads", "Exports"]);
     await expect(status).toHaveText("3 results");
 
     await pick(page, "All");
@@ -67,7 +67,7 @@ storyTest(
     await page.locator(".block-integrations__filter input[value='all']").focus();
     await page.keyboard.press("ArrowRight");
     await expect(page.getByRole("radio", { name: "Messages" })).toBeChecked();
-    await expect(names(page)).toHaveText(["Email", "Calendar", "Phone"]);
+    await expect(names(page)).toHaveText(["Email", "Calendar", "Notes"]);
   },
 );
 
@@ -109,7 +109,7 @@ storyTest(
   async (page) => {
     const email = page.getByRole("link", { name: "Email" });
     await expect(email).toHaveAttribute("href", "#email");
-    await expect(page.getByRole("link", { name: "Phone" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Notes" })).toHaveCount(0);
 
     // See WEBKIT_TAB_ORDER: Safari's default tab order skips links.
     test.skip(page.context().browser()?.browserType().name() === "webkit", WEBKIT_TAB_ORDER);
@@ -119,8 +119,8 @@ storyTest(
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "Calendar" })).toBeFocused();
     await page.keyboard.press("Tab");
-    // Phone has no action, so focus skips to Drive.
-    await expect(page.getByRole("link", { name: "Drive" })).toBeFocused();
+    // Notes has no action, so focus skips to Documents.
+    await expect(page.getByRole("link", { name: "Documents" })).toBeFocused();
   },
 );
 
@@ -159,7 +159,7 @@ storyTest(
     await expect(page.getByRole("heading", { level: 3 })).toHaveText([
       "Email",
       "Calendar",
-      "Phone",
+      "Notes",
     ]);
   },
 );
