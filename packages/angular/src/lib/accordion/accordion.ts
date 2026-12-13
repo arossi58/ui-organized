@@ -28,7 +28,12 @@ export type AccordionHeadingLevel = 2 | 3 | 4 | 5 | 6;
 export interface AccordionItem {
   /** Identifies the item. Coerced to a string at the boundary, as Zag does. */
   value: string | number;
-  title: string;
+  /**
+   * The item's title: a string, or a template for one with more in it, such as
+   * an icon before the text. A template is rendered inside the trigger's
+   * `accordion__title`, and its text is the trigger's accessible name.
+   */
+  title: string | TemplateRef<unknown>;
   /** A string, or a template for anything richer — see `TabItem.content`. */
   content?: string | TemplateRef<unknown>;
   disabled?: boolean;
@@ -151,7 +156,7 @@ const ICON_SIZE = 20;
         (blur)="onTriggerBlur()"
         (keydown)="onKeydown($event, keyOf(item))"
       >
-        <span class="accordion__title">{{ item.title }}</span>
+        <span class="accordion__title">@if (asTemplate(item.title); as own) {<ng-container [ngTemplateOutlet]="own" />} @else { {{ item.title }} }</span>
         <span uioIcon class="accordion__icon" [name]="glyph('chevron-down')" [size]="ICON_SIZE"></span>
       </button>
     </ng-template>
@@ -249,7 +254,9 @@ export class UioAccordion extends UioPart {
   protected isDisabled(item: AccordionItem): boolean {
     return item.disabled ?? this.disabledInput();
   }
-  protected asTemplate(content: AccordionItem["content"]): TemplateRef<unknown> | null {
+  protected asTemplate(
+    content: AccordionItem["content"] | AccordionItem["title"],
+  ): TemplateRef<unknown> | null {
     return content instanceof TemplateRef ? content : null;
   }
 

@@ -1,20 +1,26 @@
 import { Component } from "@angular/core";
 import { UioButton } from "@ui-organized/angular";
 import {
+  UioAwards,
+  UioBanner,
   UioCallToAction,
   UioCallToActionActions,
   UioComparisonTable,
   UioContainer,
   UioFAQ,
   UioFeatureGrid,
+  UioFeatureTabs,
+  UioFeatureTabsItemMedia,
   UioFooter,
   UioFooterBrand,
+  UioGallery,
   UioGrid,
   UioHeaderNav,
   UioHeaderNavActions,
   UioHeaderNavBrand,
   UioHero,
   UioHeroActions,
+  UioIntegrations,
   UioLogoCloud,
   UioLogoCloudItemLogo,
   UioMetrics,
@@ -23,27 +29,37 @@ import {
   UioSection,
   UioSplitSection,
   UioSplitSectionMedia,
+  UioTeam,
   UioTestimonials,
+  UioTimeline,
+  type AwardItem,
+  type BannerCountdown,
   type BlockLink,
   type ComparisonGroup,
   type ComparisonPlan,
   type FAQItem,
   type FeatureItem,
+  type FeatureTabsItem,
   type FooterColumn,
+  type GalleryImage,
   type HeaderNavItem,
+  type IntegrationItem,
+  type IntegrationsFilter,
   type LogoCloudItem,
   type MetricItem,
   type PricingPeriod,
   type PricingTier,
+  type TeamMember,
   type TestimonialItem,
+  type TimelineItem,
 } from "@ui-organized/angular-blocks";
 
 /**
- * The blocks as a consumer writes them: a HeaderNav, a Hero, an inverse
- * Section holding a heading and a Grid, a bare Container between sections,
- * then a SplitSection, a FeatureGrid, Metrics, a LogoCloud, Pricing,
- * Testimonials, a ComparisonTable, an FAQ, a CallToAction, Prose and a
- * Footer. The smoke gate renders the production build and checks the classes,
+ * The blocks as a consumer writes them: a Banner over a HeaderNav, a Hero, an
+ * inverse Section holding a heading and a Grid, a bare Container between
+ * sections, then a SplitSection, a FeatureGrid, FeatureTabs, Metrics, a
+ * LogoCloud, Integrations, a Gallery, Pricing, Testimonials, Awards, a Team,
+ * a Timeline, a ComparisonTable, an FAQ, a CallToAction, Prose and a Footer. The smoke gate renders the production build and checks the classes,
  * `data-tone` and the styles.
  *
  * No icons or trends: the app registers no icon set, and the gate wants a
@@ -55,6 +71,14 @@ import {
   standalone: true,
   imports: [
     UioButton,
+    UioBanner,
+    UioFeatureTabs,
+    UioFeatureTabsItemMedia,
+    UioIntegrations,
+    UioGallery,
+    UioAwards,
+    UioTeam,
+    UioTimeline,
     UioHeaderNav,
     UioHeaderNavBrand,
     UioHeaderNavActions,
@@ -80,6 +104,15 @@ import {
     UioFooterBrand,
   ],
   template: `
+    <div
+      uioBanner
+      tone="brand"
+      title="New:"
+      message="Seven more blocks."
+      [action]="bannerAction"
+      [dismissible]="true"
+      [countdown]="countdown"
+    ></div>
     <header uioHeaderNav [items]="navItems">
       <a uioHeaderNavBrand href="/">UI Organized</a>
       <ng-template uioHeaderNavActions><a uioButton href="/start">Get started</a></ng-template>
@@ -114,14 +147,31 @@ import {
       [columns]="2"
       [items]="features"
     ></section>
+    <section uioFeatureTabs title="One place for the team" [items]="featureTabs">
+      <ng-template uioFeatureTabsItemMedia let-item
+        ><span>{{ item.media }}</span></ng-template
+      >
+    </section>
     <section uioMetrics title="By the numbers" variant="cards" [items]="metrics"></section>
     <section uioLogoCloud title="Trusted by teams" [logos]="logos">
       <ng-template uioLogoCloudItemLogo let-item
         ><span>{{ item.name }}</span></ng-template
       >
     </section>
+    <section
+      uioIntegrations
+      title="Works with your tools"
+      variant="cards"
+      [items]="integrations"
+      [filter]="integrationsFilter"
+      [search]="{}"
+    ></section>
+    <section uioGallery title="In the wild" [images]="images" [lightbox]="true"></section>
     <section uioPricing title="Pricing" [periods]="periods" [tiers]="tiers"></section>
     <section uioTestimonials title="What teams say" [items]="testimonials"></section>
+    <section uioAwards title="Recognition" [items]="awards"></section>
+    <section uioTeam title="The team" variant="cards" [members]="team"></section>
+    <section uioTimeline title="The road so far" [items]="timeline" [reveal]="true"></section>
     <section uioComparisonTable title="Compare plans" [plans]="plans" [groups]="groups"></section>
     <section uioFAQ title="Questions" [items]="questions" [defaultOpen]="['free']"></section>
     <section uioCallToAction title="Start today" variant="card" align="start">
@@ -144,6 +194,77 @@ import {
   `,
 })
 export class App {
+  protected readonly bannerAction: BlockLink = { label: "See them", href: "/blocks" };
+
+  /** Far enough off that the build's output doesn't depend on when it runs. */
+  protected readonly countdown: BannerCountdown = {
+    to: "2999-01-01T00:00:00Z",
+    parts: ["days", "hours"],
+  };
+
+  protected readonly featureTabs: FeatureTabsItem[] = [
+    {
+      id: "reports",
+      label: "Reports",
+      title: "Numbers you can act on",
+      description: "Totals by day, week or month.",
+      action: { label: "See a report", href: "/reports" },
+      media: "Reports chart",
+    },
+    { id: "tasks", label: "Tasks", description: "One list for everyone.", media: "Task list" },
+  ];
+
+  protected readonly integrations: IntegrationItem[] = [
+    {
+      name: "Email",
+      description: "A summary on your schedule.",
+      categories: ["messages"],
+      action: { label: "Set up email", href: "/email" },
+    },
+    { name: "Calendar", description: "Due dates where you plan.", categories: ["planning"] },
+  ];
+
+  protected readonly integrationsFilter: IntegrationsFilter = {
+    allLabel: "All",
+    categories: [
+      { id: "messages", label: "Messages" },
+      { id: "planning", label: "Planning" },
+    ],
+  };
+
+  protected readonly images: GalleryImage[] = ["f2d7c6", "cfe1ee", "d5e8d4"].map((fill, index) => ({
+    src: `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'%3E%3Crect width='4' height='3' fill='%23${fill}'/%3E%3C/svg%3E`,
+    alt: `Sample ${index + 1}`,
+    caption: `Caption ${index + 1}`,
+    width: 400,
+    height: 300,
+  }));
+
+  protected readonly awards: AwardItem[] = [
+    { title: "Best developer tool", issuer: "Product Awards", year: "2025", href: "/awards" },
+    { title: "Design of the year", issuer: "Interface Prize", year: "2024" },
+  ];
+
+  protected readonly team: TeamMember[] = [
+    {
+      name: "Rowan Hale",
+      role: "Design lead",
+      bio: "Draws the system before anyone builds it.",
+      links: [{ label: "Rowan's site", href: "/rowan" }],
+    },
+    { name: "Iris Okafor", role: "Engineer" },
+  ];
+
+  protected readonly timeline: TimelineItem[] = [
+    {
+      date: "March 2022",
+      dateTime: "2022-03",
+      title: "First release",
+      description: "Twelve components.",
+    },
+    { date: "Today", title: "Blocks" },
+  ];
+
   protected readonly features: FeatureItem[] = [
     {
       title: "Live totals",

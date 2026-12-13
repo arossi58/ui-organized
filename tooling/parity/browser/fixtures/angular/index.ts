@@ -97,6 +97,13 @@ import { LogoCloudFixture } from "./logo-cloud.fixture.js";
 import { TestimonialsFixture } from "./testimonials.fixture.js";
 import { ComparisonTableFixture } from "./comparison-table.fixture.js";
 import { HeaderNavFixture } from "./header-nav.fixture.js";
+import { FeatureTabsFixture } from "./feature-tabs.fixture.js";
+import { TeamFixture } from "./team.fixture.js";
+import { TimelineFixture } from "./timeline.fixture.js";
+import { GalleryFixture } from "./gallery.fixture.js";
+import { BannerFixture } from "./banner.fixture.js";
+import { AwardsFixture } from "./awards.fixture.js";
+import { IntegrationsFixture } from "./integrations.fixture.js";
 import { ItemFixture, ItemGroupFixture } from "./item.fixture.js";
 import { BubbleFixture, MessageFixture, MessageGroupFixture } from "./message.fixture.js";
 import { MarkerFixture } from "./marker.fixture.js";
@@ -314,6 +321,13 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   Testimonials: TestimonialsFixture,
   ComparisonTable: ComparisonTableFixture,
   HeaderNav: HeaderNavFixture,
+  FeatureTabs: FeatureTabsFixture,
+  Team: TeamFixture,
+  Timeline: TimelineFixture,
+  Gallery: GalleryFixture,
+  Banner: BannerFixture,
+  Awards: AwardsFixture,
+  Integrations: IntegrationsFixture,
 };
 
 export function angularFixtureFor(component: string): Type<unknown> {
