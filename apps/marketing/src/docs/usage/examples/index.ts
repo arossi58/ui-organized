@@ -171,6 +171,8 @@ import { categoryFiltersExamples } from "./category-filters";
 import { billingOverviewExamples } from "./billing-overview";
 import { profileHeaderExamples } from "./profile-header";
 import { dashboardPanelExamples } from "./dashboard-panel";
+import { resourcePageExamples } from "./resource-page";
+import { serviceStatusExamples } from "./service-status";
 
 const EXAMPLES: Record<string, UsageExampleSet> = {
   button: buttonExamples,
@@ -338,6 +340,8 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "dashboard-panel": dashboardPanelExamples,
   "auth-form": authFormExamples,
   "settings-section": settingsSectionExamples,
+  "resource-page": resourcePageExamples,
+  "service-status": serviceStatusExamples,
 };
 
 /** Empty for a component whose guidance is all text pairs. */
