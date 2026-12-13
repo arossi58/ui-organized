@@ -1847,11 +1847,7 @@ describe("FAQ", () => {
     expect(accordionProps()["model-value"]).toEqual(["cancel"]);
   });
 
-  // @ui-organized/vue's Accordion hands its `modelValue` to Ark as `value`,
-  // which Ark Vue's Accordion.Root doesn't read (it takes `modelValue`), so a
-  // controlled Accordion renders closed. This flips to passing when the
-  // library's Accordion.vue passes `modelValue`; then drop the `.fails`.
-  it.fails("open, controlled: the named questions show open", () => {
+  it("open, controlled: the named questions show open", () => {
     render(FAQ, { title: "Q", items: ITEMS, open: ["cancel"] });
     expect(state("cancel")).toBe("open");
   });
