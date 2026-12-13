@@ -230,6 +230,15 @@ const BLOCK_SLUGS = [
   "cookie-consent",
   "status-page",
   "reviews",
+  "collection-header",
+  "detail-header",
+  "blog-posts",
+  "portfolio",
+  "careers",
+  "events",
+  "changelog",
+  "link-page",
+  "page-loader",
 ];
 
 /**

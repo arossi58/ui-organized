@@ -7187,6 +7187,258 @@
       "crossBrowser": {
         "status": "none"
       }
+    },
+    "collection-header": {
+      "name": "CollectionHeader",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "detail-header": {
+      "name": "DetailHeader",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "blog-posts": {
+      "name": "BlogPosts",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "portfolio": {
+      "name": "Portfolio",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "careers": {
+      "name": "Careers",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "events": {
+      "name": "Events",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "changelog": {
+      "name": "Changelog",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "link-page": {
+      "name": "LinkPage",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "page-loader": {
+      "name": "PageLoader",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
     }
   }
 }

@@ -313,7 +313,17 @@ describe("scanLibrary — Svelte and Vue, from their own source", () => {
     // blocks out as it ships them, until the list is empty.
     // The blocks not yet ported to Svelte and Vue (BLOCKS.md, "Ports"). Empty
     // once a wave's ports land; a wave's React blocks go in until they do.
-    const REACT_ONLY: string[] = [];
+    const REACT_ONLY: string[] = [
+      "CollectionHeader",
+      "DetailHeader",
+      "BlogPosts",
+      "Portfolio",
+      "Careers",
+      "Events",
+      "Changelog",
+      "LinkPage",
+      "PageLoader",
+    ];
     for (const list of [svelte, vue]) {
       const missing = [...react].filter((n) => !list.some((s) => s.codeName === n));
       expect(missing.sort()).toEqual(["TableProvider", ...REACT_ONLY].sort());

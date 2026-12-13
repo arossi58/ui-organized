@@ -146,12 +146,38 @@ export {
   type ReviewSummary,
   type ReviewsProps,
 } from "./components/Reviews/index.js";
-export * from "./components/CollectionHeader/index.js";
-export * from "./components/DetailHeader/index.js";
-export * from "./components/BlogPosts/index.js";
-export * from "./components/Portfolio/index.js";
-export * from "./components/Careers/index.js";
-export * from "./components/Events/index.js";
-export * from "./components/Changelog/index.js";
-export * from "./components/LinkPage/index.js";
-export * from "./components/PageLoader/index.js";
+export {
+  CollectionHeader,
+  type CollectionHeaderProps,
+  type CollectionHeaderSearch,
+} from "./components/CollectionHeader/index.js";
+export {
+  DetailHeader,
+  type DetailHeaderBreadcrumb,
+  type DetailHeaderByline,
+  type DetailHeaderCountdown,
+  type DetailHeaderMetaItem,
+  type DetailHeaderProps,
+} from "./components/DetailHeader/index.js";
+export { BlogPosts, type BlogPost, type BlogPostsProps } from "./components/BlogPosts/index.js";
+export {
+  Portfolio,
+  type PortfolioFilter,
+  type PortfolioItem,
+  type PortfolioProps,
+} from "./components/Portfolio/index.js";
+export { Careers, type CareersJob, type CareersProps } from "./components/Careers/index.js";
+export { Events, type EventItem, type EventsProps } from "./components/Events/index.js";
+export {
+  Changelog,
+  type ChangelogChange,
+  type ChangelogProps,
+  type ChangelogRelease,
+} from "./components/Changelog/index.js";
+export {
+  LinkPage,
+  type LinkPageItem,
+  type LinkPageProps,
+  type LinkPageSocial,
+} from "./components/LinkPage/index.js";
+export { PageLoader, type PageLoaderProps } from "./components/PageLoader/index.js";

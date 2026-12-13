@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T14:55:25.089Z",
+  "generatedAt": "2026-12-13T15:52:24.241Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:3e39fed573b6f1cf",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
@@ -22,6 +22,7 @@
     "packages/react-blocks/src/components/Awards/Awards.types.ts::Awards": "sha256:2b53cafcab555f1d",
     "packages/react-blocks/src/components/Banner/Banner.types.ts::Banner": "sha256:bd2e0caef0b03c1e",
     "packages/react-charts/src/components/BarChart/BarChart.types.ts::BarChart": "sha256:9162d61ba64c7cc7",
+    "packages/react-blocks/src/components/BlogPosts/BlogPosts.types.ts::BlogPosts": "sha256:75afcbbf818e4003",
     "packages/react/src/components/Breadcrumb/Breadcrumb.types.ts::Breadcrumb": "sha256:9ec3fcb8186f9831",
     "packages/react/src/components/Message/Message.types.ts::Bubble": "sha256:df6f5269b4986c53",
     "packages/react/src/components/Button/Button.types.ts::Button": "sha256:f004b79877fd0a17",
@@ -32,7 +33,9 @@
     "packages/react/src/components/Card/Card.types.ts::CardBody": "sha256:8e43c867ebd12f85",
     "packages/react/src/components/Card/Card.types.ts::CardFooter": "sha256:8e43c867ebd12f85",
     "packages/react/src/components/Card/Card.types.ts::CardHeader": "sha256:8e43c867ebd12f85",
+    "packages/react-blocks/src/components/Careers/Careers.types.ts::Careers": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Carousel/Carousel.types.ts::Carousel": "sha256:3d523f34e49c29cb",
+    "packages/react-blocks/src/components/Changelog/Changelog.types.ts::Changelog": "sha256:d39c1a7e6d6df1cc",
     "packages/react/src/components/Checkbox/Checkbox.types.ts::Checkbox": "sha256:cf4b0e586ed96657",
     "packages/react/src/components/CheckboxCardGroup/CheckboxCardGroup.types.ts::CheckboxCardGroup": "sha256:6a9954707d408789",
     "packages/react/src/components/Chip/Chip.types.ts::Chip": "sha256:4cd111a1f868c3b9",
@@ -42,6 +45,7 @@
     "packages/react/src/components/Collapsible/Collapsible.types.ts::Collapsible": "sha256:0ef3e7cc9393ef49",
     "packages/react/src/components/Collapsible/Collapsible.types.ts::CollapsibleContent": "sha256:36a696a8661c284e",
     "packages/react/src/components/Collapsible/Collapsible.types.ts::CollapsibleTrigger": "sha256:36a696a8661c284e",
+    "packages/react-blocks/src/components/CollectionHeader/CollectionHeader.types.ts::CollectionHeader": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/ColorPicker/ColorPicker.types.ts::ColorPicker": "sha256:986a424f729e6c35",
     "packages/react/src/components/Combobox/Combobox.types.ts::Combobox": "sha256:cc4796c046c537e1",
     "packages/react/src/components/CommandMenu/CommandMenu.types.ts::CommandMenu": "sha256:ee936c7daf517091",
@@ -68,6 +72,7 @@
     "packages/react/src/components/DateTimeInput/DateTimeInput.types.ts::DateTimeInput": "sha256:be543467ad5a668c",
     "packages/react/src/components/DescriptionList/DescriptionList.types.ts::DescriptionList": "sha256:c8c205713828c286",
     "packages/react/src/components/DescriptionList/DescriptionList.types.ts::DescriptionListItem": "sha256:6a2407a7e9d4c123",
+    "packages/react-blocks/src/components/DetailHeader/DetailHeader.types.ts::DetailHeader": "sha256:d2a0816d03f77d16",
     "packages/react/src/components/Dialog/Dialog.types.ts::Dialog": "sha256:8e605567ead9a6fd",
     "packages/react/src/components/Dialog/Dialog.types.ts::DialogClose": "sha256:36a696a8661c284e",
     "packages/react/src/components/Dialog/Dialog.types.ts::DialogContent": "sha256:c5b2bf0497293634",
@@ -89,6 +94,7 @@
     "packages/react/src/components/Drawer/Drawer.types.ts::DrawerTrigger": "sha256:36a696a8661c284e",
     "packages/react/src/components/Editable/Editable.types.ts::Editable": "sha256:4acc88909e051c06",
     "packages/react/src/components/EmptyState/EmptyState.types.ts::EmptyState": "sha256:607f0bbac47fb32f",
+    "packages/react-blocks/src/components/Events/Events.types.ts::Events": "sha256:4071d61158cf9968",
     "packages/react-blocks/src/components/FAQ/FAQ.types.ts::FAQ": "sha256:977aca563eeae971",
     "packages/react/src/components/FeaturedIcon/FeaturedIcon.types.ts::FeaturedIcon": "sha256:7e233281cd254757",
     "packages/react-blocks/src/components/FeatureGrid/FeatureGrid.types.ts::FeatureGrid": "sha256:416eb26eb8c0163a",
@@ -131,6 +137,7 @@
     "packages/react/src/components/Item/Item.types.ts::ItemGroup": "sha256:a3d721ccef08a163",
     "packages/react/src/components/Kbd/Kbd.types.ts::Kbd": "sha256:628ccf7b274eeef5",
     "packages/react-charts/src/components/LineChart/LineChart.types.ts::LineChart": "sha256:bc4fa4ac365b59d9",
+    "packages/react-blocks/src/components/LinkPage/LinkPage.types.ts::LinkPage": "sha256:b4cdeed445e22bae",
     "packages/react/src/components/Listbox/Listbox.types.ts::Listbox": "sha256:c4aac84c484bb4e8",
     "packages/react-blocks/src/components/Locations/Locations.types.ts::Locations": "sha256:2effbb72eaa8f6ef",
     "packages/react-blocks/src/components/LogoCloud/LogoCloud.types.ts::LogoCloud": "sha256:4256bf8bddfdd0d9",
@@ -163,6 +170,7 @@
     "packages/react-charts/src/components/NetworkChart/NetworkChart.types.ts::NetworkChart": "sha256:2d33f7cc12ebc124",
     "packages/react/src/components/NumberField/NumberField.types.ts::NumberField": "sha256:b91cfb22028b086d",
     "packages/react/src/components/PageHeader/PageHeader.types.ts::PageHeader": "sha256:a0a571d42ff635a8",
+    "packages/react-blocks/src/components/PageLoader/PageLoader.types.ts::PageLoader": "sha256:c3c90f8e12a0fcef",
     "packages/react/src/components/Pagination/Pagination.types.ts::Pagination": "sha256:3db469cd143dd0c1",
     "packages/react/src/components/PasswordInput/PasswordInput.types.ts::PasswordInput": "sha256:c14424eb19ef5d89",
     "packages/react/src/components/PinInput/PinInput.types.ts::PinInput": "sha256:7bb9543b95a35aa0",
@@ -172,6 +180,7 @@
     "packages/react/src/components/Popover/Popover.types.ts::PopoverDescription": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Popover/Popover.types.ts::PopoverTitle": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Popover/Popover.types.ts::PopoverTrigger": "sha256:36a696a8661c284e",
+    "packages/react-blocks/src/components/Portfolio/Portfolio.types.ts::Portfolio": "sha256:4f53cda18c2baa0c",
     "packages/react-blocks/src/components/Pricing/Pricing.types.ts::Pricing": "sha256:0097c7fc74f0b281",
     "packages/react/src/components/Progress/Progress.types.ts::Progress": "sha256:107504ef664f40a5",
     "packages/react/src/components/PromptInput/PromptInput.types.ts::PromptInput": "sha256:aa72319dd812a7ee",
@@ -1473,6 +1482,105 @@
         "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
       }
     ],
+    "packages/react-blocks/src/components/BlogPosts/BlogPosts.types.ts::BlogPosts": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons or links beside or under the heading."
+      },
+      {
+        "name": "align",
+        "type": "BlockAlign",
+        "required": false,
+        "description": "Whether the heading centres or starts at the edge."
+      },
+      {
+        "name": "columns",
+        "type": "BlockBlogPostsColumns",
+        "required": false,
+        "defaultValue": "3",
+        "description": "The columns of a `grid`, and of a `featured` block's rest, at the widest: one at first, then as Grid steps them."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "eyebrow",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Under the list, such as a Pagination or a \"Load more\" button."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "The title's heading level."
+      },
+      {
+        "name": "noPosts",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Shown in place of the list when `posts` is empty, such as a line and a link."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "posts",
+        "type": "BlogPost[]",
+        "required": true,
+        "description": "The posts, in the order to show them."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "renderLink",
+        "type": "RenderLink",
+        "required": false,
+        "description": "A fallback for posts without a `render`, such as a router `<Link>`."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The section's title."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "variant",
+        "type": "BlockBlogPostsVariant",
+        "required": false,
+        "description": "`grid` sets the posts in equal cards."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+      }
+    ],
     "packages/react/src/components/Breadcrumb/Breadcrumb.types.ts::Breadcrumb": [
       {
         "name": "items",
@@ -2021,6 +2129,7 @@
         "required": false
       }
     ],
+    "packages/react-blocks/src/components/Careers/Careers.types.ts::Careers": [],
     "packages/react/src/components/Carousel/Carousel.types.ts::Carousel": [
       {
         "name": "autoplay",
@@ -2112,6 +2221,113 @@
         "required": false,
         "defaultValue": "default",
         "description": "Visual treatment."
+      }
+    ],
+    "packages/react-blocks/src/components/Changelog/Changelog.types.ts::Changelog": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons or links beside or under the heading."
+      },
+      {
+        "name": "align",
+        "type": "BlockAlign",
+        "required": false,
+        "description": "Whether the heading, and the column under it, centres or starts at the edge."
+      },
+      {
+        "name": "changeLabels",
+        "type": "Partial<Record<BlockChangelogChangeType, string>>",
+        "required": false,
+        "defaultValue": "Added",
+        "description": "The Tag text of each kind of change."
+      },
+      {
+        "name": "changeLinkLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "View",
+        "description": "The name of the link at the end of a change that has an `href`, which is drawn as an icon."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "eyebrow",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Under the list, such as a link to older releases."
+      },
+      {
+        "name": "groupChanges",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Gather a release's changes by kind, under one Tag per kind, in the order added, changed, fixed, removed, security, then those with no kind."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "The title's heading level."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "releases",
+        "type": "ChangelogRelease[]",
+        "required": true,
+        "description": "The releases, newest first: the block draws them in the order given, and sorts nothing."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "renderLink",
+        "type": "RenderLink",
+        "required": false,
+        "description": "A fallback for a change's link, such as a router `<Link>`."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The section's title."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "variant",
+        "type": "BlockChangelogVariant",
+        "required": false,
+        "description": "`rail` sets each release's version, badge and date in a narrow column at the start once the section is 45rem wide, where they stay in view while the release scrolls, beside a line with a dot per release; narrower, it is `list`."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
       }
     ],
     "packages/react/src/components/Checkbox/Checkbox.types.ts::Checkbox": [
@@ -2522,6 +2738,7 @@
         "description": "Project the trigger onto a custom element instead of the default `<button>`."
       }
     ],
+    "packages/react-blocks/src/components/CollectionHeader/CollectionHeader.types.ts::CollectionHeader": [],
     "packages/react/src/components/ColorPicker/ColorPicker.types.ts::ColorPicker": [
       {
         "name": "className",
@@ -4368,6 +4585,136 @@
         "description": "What the details describe: \"Plan\", \"Renews\"."
       }
     ],
+    "packages/react-blocks/src/components/DetailHeader/DetailHeader.types.ts::DetailHeader": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons under the text, such as Register and Share."
+      },
+      {
+        "name": "align",
+        "type": "BlockAlign",
+        "required": false,
+        "description": "Whether the text starts at the edge or centres."
+      },
+      {
+        "name": "breadcrumbLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Breadcrumb",
+        "description": "The trail's accessible name."
+      },
+      {
+        "name": "breadcrumbs",
+        "type": "DetailHeaderBreadcrumb[]",
+        "required": false,
+        "description": "The trail back to the entry's collection, from the root to this page."
+      },
+      {
+        "name": "byline",
+        "type": "DetailHeaderByline",
+        "required": false,
+        "description": "The author as an AvatarLabel, then the date and a short fact such as the reading time."
+      },
+      {
+        "name": "countdown",
+        "type": "DetailHeaderCountdown",
+        "required": false,
+        "description": "A countdown to a moment, such as an event's start, through Timer."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "eyebrow",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "defaultValue": "1",
+        "description": "The title's heading level."
+      },
+      {
+        "name": "layout",
+        "type": "BlockDetailHeaderLayout",
+        "required": false,
+        "description": "`stacked` puts the media under the text."
+      },
+      {
+        "name": "media",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The cover image or video: an `<img>` with its `width` and `height`, or a `<video>`."
+      },
+      {
+        "name": "mediaPosition",
+        "type": "BlockDetailHeaderMediaPosition",
+        "required": false,
+        "description": "`split` only: the side the media sits on."
+      },
+      {
+        "name": "meta",
+        "type": "DetailHeaderMetaItem[]",
+        "required": false,
+        "description": "A row of facts, each a label over its value: an event's date, place and price, or a case study's client, year and role."
+      },
+      {
+        "name": "onCountdownComplete",
+        "type": "() => void",
+        "required": false,
+        "description": "Runs when the countdown reaches zero, or on load when it already has."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "renderLink",
+        "type": "RenderLink",
+        "required": false,
+        "description": "A fallback for breadcrumbs and meta links without a `render`, such as a router `<Link>`."
+      },
+      {
+        "name": "tags",
+        "type": "string[]",
+        "required": false,
+        "description": "Short labels above the title, such as the entry's category."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The entry's title."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+      }
+    ],
     "packages/react/src/components/Dialog/Dialog.types.ts::Dialog": [
       {
         "name": "children",
@@ -5262,6 +5609,105 @@
         "type": "React.ReactNode",
         "required": true,
         "description": "What is missing, in a few words: \"No results\", \"Nothing here yet\"."
+      }
+    ],
+    "packages/react-blocks/src/components/Events/Events.types.ts::Events": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Buttons or links beside or under the heading."
+      },
+      {
+        "name": "align",
+        "type": "BlockAlign",
+        "required": false,
+        "description": "Whether the heading and the footer centre or start at the edge."
+      },
+      {
+        "name": "columns",
+        "type": "BlockEventsColumns",
+        "required": false,
+        "defaultValue": "3",
+        "description": "`cards` only: the columns at the widest, one across at first and stepped as Grid steps them."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A sentence or two under the title."
+      },
+      {
+        "name": "events",
+        "type": "EventItem[]",
+        "required": true,
+        "description": "The events, in the order to show them."
+      },
+      {
+        "name": "eyebrow",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Under the list, such as a link to past events."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "The title's heading level."
+      },
+      {
+        "name": "noEvents",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Shown in place of the list when `events` is empty, such as a line or an EmptyState."
+      },
+      {
+        "name": "padding",
+        "type": "BlockPadding",
+        "required": false,
+        "description": "Vertical padding; each step grows when the section is 45rem or wider."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<section>`."
+      },
+      {
+        "name": "renderLink",
+        "type": "RenderLink",
+        "required": false,
+        "description": "Renders an event's link and its action when they have no `render` of their own, such as a router `<Link>`."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The section's title."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The section's surface."
+      },
+      {
+        "name": "variant",
+        "type": "BlockEventsVariant",
+        "required": false,
+        "description": "`list` gives each event a row beside its date block, with its action at the row's end."
+      },
+      {
+        "name": "width",
+        "type": "BlockWidth",
+        "required": false,
+        "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
       }
     ],
     "packages/react-blocks/src/components/FAQ/FAQ.types.ts::FAQ": [
@@ -7962,6 +8408,90 @@
         "description": "Run the value axis downwards, so the least value is at the top: a rank, first place highest."
       }
     ],
+    "packages/react-blocks/src/components/LinkPage/LinkPage.types.ts::LinkPage": [
+      {
+        "name": "avatar",
+        "type": "string",
+        "required": false,
+        "description": "A picture's URL, for the avatar."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A line under the name."
+      },
+      {
+        "name": "fill",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "At least as tall as the window, with the column centred in it, for a page that has nothing else on it."
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "description": "At the foot of the page, such as a \"Made with\" line."
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "defaultValue": "1",
+        "description": "The name's heading level."
+      },
+      {
+        "name": "links",
+        "type": "LinkPageItem[]",
+        "required": true,
+        "description": "The links, one full-width button each, in the order given: `secondary`, or `primary` for one marked `featured`."
+      },
+      {
+        "name": "linksLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Links",
+        "description": "The name of the links' navigation landmark."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": true,
+        "description": "Whose page it is: the page's heading, and the initials the avatar shows without a picture."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<div>`, such as `<main />`."
+      },
+      {
+        "name": "renderLink",
+        "type": "RenderLink",
+        "required": false,
+        "description": "A fallback for links without a `render`, such as a router `<Link>`."
+      },
+      {
+        "name": "socials",
+        "type": "LinkPageSocial[]",
+        "required": false,
+        "description": "Links under the stack, such as social profiles: icons alone, each named by its label."
+      },
+      {
+        "name": "socialsLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Social",
+        "description": "The name of the list of `socials`."
+      },
+      {
+        "name": "tone",
+        "type": "BlockTone",
+        "required": false,
+        "description": "The page's surface, as a Section's: `default`, `subtle`, `inverse` (the page's other mode) or `none`."
+      }
+    ],
     "packages/react/src/components/Listbox/Listbox.types.ts::Listbox": [
       {
         "name": "className",
@@ -9868,6 +10398,61 @@
         "description": "The page's name."
       }
     ],
+    "packages/react-blocks/src/components/PageLoader/PageLoader.types.ts::PageLoader": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "What is loading."
+      },
+      {
+        "name": "delay",
+        "type": "number",
+        "required": false,
+        "defaultValue": "0",
+        "description": "How long to wait, in milliseconds, before showing anything, so a load that finishes sooner shows no flash."
+      },
+      {
+        "name": "fill",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Cover the whole window, for a page that is loading."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Loading",
+        "description": "What is loading: the indicator's accessible name, and the text under the spinner with `showLabel`."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Whether the page is loading."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement",
+        "required": false,
+        "description": "The element to render instead of `<div>`."
+      },
+      {
+        "name": "showLabel",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "`spinner` only: show the label under the spinner."
+      },
+      {
+        "name": "variant",
+        "type": "BlockPageLoaderVariant",
+        "required": false,
+        "description": "`spinner` turns in the middle of the loader's area."
+      }
+    ],
     "packages/react/src/components/Pagination/Pagination.types.ts::Pagination": [
       {
         "name": "boundaryCount",
@@ -10155,6 +10740,7 @@
         "description": "Project the trigger onto a custom element instead of rendering a button."
       }
     ],
+    "packages/react-blocks/src/components/Portfolio/Portfolio.types.ts::Portfolio": [],
     "packages/react-blocks/src/components/Pricing/Pricing.types.ts::Pricing": [
       {
         "name": "actions",
