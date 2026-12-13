@@ -113,7 +113,7 @@ export const CATEGORY_FILTERS_CASES: BlockCase<CategoryFiltersCaseProps>[] = [
       slots: { children: "The products" },
     },
   },
-  // The same, held under the block's 45rem step by the harness's
+  // The same, held under the block's 60rem step by the harness's
   // `parity-narrow` class (harness.css), so the trigger is the half that
   // shows. The markup differs from "default" by the class alone; the Sheet
   // scenarios run on this case, since a hidden trigger can't be pressed.
