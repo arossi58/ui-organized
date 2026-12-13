@@ -1,4 +1,11 @@
-import { CLICKED, part, staticScenarios, type BrowserScenario, type Step } from "./scenario.js";
+import {
+  CLICKED,
+  HIDDEN_SELECT_TEXT,
+  part,
+  staticScenarios,
+  type BrowserScenario,
+  type Step,
+} from "./scenario.js";
 import { propsOf } from "../fixtures/blockMarketing.js";
 import { PRODUCT_HEADER_CASES } from "../fixtures/blockProductHeader.js";
 
@@ -51,7 +58,7 @@ const DEFAULT = propsOf(PRODUCT_HEADER_CASES, "default");
 const KINDS = propsOf(PRODUCT_HEADER_CASES, "option kinds, defaultSelection");
 const MAXED = propsOf(PRODUCT_HEADER_CASES, "defaultQuantity, maxQuantity");
 
-const scenarios: BrowserScenario[] = [
+const compared: BrowserScenario[] = [
   ...staticScenarios("ProductHeader", PRODUCT_HEADER_CASES).map((scenario) =>
     hasCarousel(scenario.props ?? {}) ? { ...scenario, steps: settled } : scenario,
   ),
@@ -168,5 +175,11 @@ const scenarios: BrowserScenario[] = [
     regions: ["#mount"],
   },
 ];
+
+/** Any ProductHeader scenario may hold a Select option: see HIDDEN_SELECT_TEXT. */
+const scenarios: BrowserScenario[] = compared.map((scenario) => ({
+  ...scenario,
+  allowTextIn: [HIDDEN_SELECT_TEXT],
+}));
 
 export default scenarios;
