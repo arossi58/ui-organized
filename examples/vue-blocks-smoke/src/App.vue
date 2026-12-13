@@ -6,7 +6,10 @@ import {
   BlogPosts,
   CallToAction,
   Careers,
+  Cart,
+  CategoryFilters,
   Changelog,
+  Checkout,
   CollectionHeader,
   ComparisonTable,
   Contact,
@@ -31,6 +34,8 @@ import {
   PageLoader,
   Portfolio,
   Pricing,
+  ProductGrid,
+  ProductHeader,
   Prose,
   Reviews,
   Section,
@@ -70,7 +75,135 @@ import {
   type TestimonialItem,
   type TimelineItem,
   type WizardStep,
+  type CartLine,
+  type CategoryFiltersGroup,
+  type CheckoutSection,
+  type ProductGridProduct,
+  type ProductHeaderOption,
 } from "@ui-organized/vue-blocks";
+
+// Wave 4: the commerce blocks. Every amount is text; the blocks do no sums.
+const SHOP_PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+const PRODUCTS: ProductGridProduct[] = [
+  {
+    id: "mug",
+    title: "Stoneware mug",
+    href: "#mug",
+    description: "Holds 350 ml.",
+    image: { src: SHOP_PIXEL, alt: "", width: 600, height: 600 },
+    price: { amount: "$24.00", compareAt: "$30.00" },
+    rating: { value: 4.5, count: 128 },
+    badges: [{ label: "Sale", variant: "success" }],
+    actions: "Save",
+  },
+  { id: "plate", title: "Plate", price: { amount: "$12.00" }, stock: "In stock" },
+  { id: "bowl", title: "Bowl", price: { amount: "$9.00" }, unavailable: true },
+];
+const SORT = {
+  label: "Sort by",
+  options: [
+    { value: "featured", label: "Featured" },
+    { value: "price", label: "Price, low to high" },
+  ],
+};
+const OPTIONS: ProductHeaderOption[] = [
+  {
+    name: "size",
+    label: "Size",
+    values: [
+      { value: "s", label: "Small" },
+      { value: "l", label: "Large" },
+    ],
+  },
+  {
+    name: "glaze",
+    label: "Glaze",
+    type: "swatch",
+    values: [
+      { value: "white", label: "White", color: "#f4f1ea" },
+      { value: "blue", label: "Blue", color: "#27406b" },
+    ],
+  },
+  {
+    name: "saucer",
+    label: "Saucer",
+    type: "select",
+    values: [
+      { value: "none", label: "No saucer" },
+      { value: "match", label: "Matching saucer" },
+    ],
+  },
+];
+const FILTERS: CategoryFiltersGroup[] = [
+  {
+    id: "colour",
+    label: "Colour",
+    type: "checkbox",
+    options: [
+      { value: "white", label: "White", count: 12 },
+      { value: "blue", label: "Blue", count: 4 },
+    ],
+  },
+  {
+    id: "size",
+    label: "Size",
+    type: "radio",
+    options: [
+      { value: "s", label: "Small" },
+      { value: "l", label: "Large" },
+    ],
+  },
+  { id: "price", label: "Price", type: "range", min: 0, max: 100, step: 5 },
+];
+const CART_LINES: CartLine[] = [
+  {
+    id: "mug",
+    title: "Stoneware mug",
+    href: "#mug",
+    description: "Blue, large",
+    image: { src: SHOP_PIXEL, alt: "", width: 160, height: 160 },
+    price: { amount: "$24.00" },
+    quantity: 2,
+    total: "$48.00",
+  },
+  { id: "plate", title: "Plate", price: { amount: "$12.00" }, quantity: 1 },
+];
+const ORDER = {
+  rows: [
+    { label: "Subtotal", value: "$60.00" },
+    { label: "Shipping", value: "Free" },
+  ],
+  total: { label: "Total", value: "$60.00" },
+};
+const CHECKOUT_SECTIONS: CheckoutSection[] = [
+  {
+    id: "contact",
+    title: "Contact",
+    fields: [
+      { name: "email", label: "Email", type: "email", required: true, autoComplete: "email" },
+      {
+        name: "country",
+        label: "Country",
+        type: "select",
+        options: [
+          { value: "pt", label: "Portugal" },
+          { value: "es", label: "Spain" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "delivery",
+    title: "Delivery",
+    name: "delivery",
+    required: true,
+    choices: [
+      { value: "standard", label: "Standard", description: "3 to 5 days", price: "Free" },
+      { value: "express", label: "Express", price: "$9.00" },
+    ],
+  },
+  { id: "payment", title: "Payment", content: "The payment provider's element goes here." },
+];
 
 // Wave 3: the content blocks.
 const TOPICS_FILTER = [
@@ -615,6 +748,78 @@ const REVIEWS: Review[] = [
     </LinkPage>
     <PageLoader variant="bar" label="Loading posts"><p>Posts</p></PageLoader>
     <PageLoader :delay="300" show-label />
+    <ProductHeader
+      title="Stoneware mug"
+      description="Thrown by hand, glazed twice."
+      :heading-level="2"
+      :images="[
+        { src: SHOP_PIXEL, alt: 'The mug from the front', width: 800, height: 800 },
+        { src: SHOP_PIXEL, alt: 'The mug from above', width: 800, height: 800 },
+      ]"
+      :price="{ amount: '$24.00', compareAt: '$30.00' }"
+      :rating="{ value: 4.5, count: 128 }"
+      rating-href="#reviews"
+      :badges="[{ label: 'Sale', variant: 'success' }]"
+      stock="In stock"
+      :options="OPTIONS"
+      quantity-label="Quantity"
+      add-label="Add to cart"
+    >
+      <template #details><p>Free returns for 30 days.</p></template>
+    </ProductHeader>
+    <CategoryFilters
+      :groups="FILTERS"
+      title="Filters"
+      trigger-label="Filters"
+      apply-label="Show results"
+      clear-label="Clear all"
+      :default-value="{ colour: ['white'] }"
+      results-label="3 products"
+    >
+      <ProductGrid
+        title="Tableware"
+        :products="PRODUCTS"
+        :columns="2"
+        add-label="Add to cart"
+        unavailable-label="Sold out"
+        count-label="3 products"
+        :sort="SORT"
+        default-sort-value="featured"
+      >
+        <template #product-actions="{ product }"
+          ><Button intent="ghost" size="sm">{{ product.actions }}</Button></template
+        >
+      </ProductGrid>
+    </CategoryFilters>
+    <Cart
+      variant="page"
+      title="Your cart"
+      :lines="CART_LINES"
+      :summary="ORDER"
+      checkout-label="Checkout"
+      checkout-href="#checkout"
+      continue-label="Keep shopping"
+    >
+      <template #empty><p>Your cart is empty.</p></template>
+    </Cart>
+    <Cart title="Your cart" :lines="CART_LINES" :summary="ORDER" checkout-label="Checkout">
+      <template #trigger><Button intent="secondary">Open the cart</Button></template>
+      <template #empty><p>Your cart is empty.</p></template>
+    </Cart>
+    <Checkout
+      title="Checkout"
+      :heading-level="2"
+      :sections="CHECKOUT_SECTIONS"
+      :lines="CART_LINES"
+      :summary="ORDER"
+      summary-title="Your order"
+      submit-label="Pay $60.00"
+    >
+      <template #section-content="{ section }"
+        ><p>{{ section.content }}</p></template
+      >
+      <template #terms><p>By paying you accept the terms.</p></template>
+    </Checkout>
     <Section width="sm">
       <Prose>
         <h2>Release notes</h2>

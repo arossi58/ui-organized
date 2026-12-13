@@ -40,6 +40,8 @@ const props = withDefaults(
     icon?: IconName | IconComponent;
     /** Keeps the label (or the default slot) beside the `icon`. */
     iconLabelled?: boolean;
+    /** Shows the link as pending: busy, and not followed, as a Cart's checkout link is. */
+    loading?: boolean;
   }>(),
   { intent: "link-neutral", size: "md" },
 );
@@ -61,6 +63,7 @@ const own = computed(() => ({
   download: undefined,
   ...(iconOnly.value ? { icon: props.icon, "aria-label": props.link.label } : {}),
   ...(iconBefore.value ? { icon: props.icon } : {}),
+  ...(props.loading ? { loading: true } : {}),
   ...(props.link.current ? { "aria-current": "page" as const } : {}),
   "data-block-link": "",
   ...(props.link.onClick ? { onClick: props.link.onClick } : {}),

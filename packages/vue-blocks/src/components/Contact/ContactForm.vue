@@ -9,17 +9,18 @@
 -->
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
-import { Alert, Button, Input, SegmentedControl, Select, TextArea } from "@ui-organized/vue";
+import { Alert, Button, SegmentedControl } from "@ui-organized/vue";
 import {
   contactFields,
   contactFirstInvalid,
   contactInitialValues,
   contactSubmission,
   cx,
-  mergeContactErrors,
   resolveContactTopic,
   validateContact,
 } from "@ui-organized/blocks-core";
+import { useFieldErrors } from "../../internal/errors.js";
+import BlockField from "../../internal/BlockField.vue";
 import type { BlockContactSubmission, ContactField, ContactFormProps } from "../../types.js";
 
 const props = withDefaults(defineProps<ContactFormProps & { submitLabel?: string }>(), {
@@ -36,10 +37,6 @@ const slots = defineSlots<{
   "error-message"?: () => unknown;
 }>();
 
-/** The caller's errors as a value, so a new object with the same errors is not news. */
-const errorsKey = (errors: Record<string, string> | undefined) =>
-  JSON.stringify(Object.entries(errors ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
-
 const drawn = computed(() => contactFields(props.fields, props.topics));
 const busy = computed(() => props.status === "submitting");
 
@@ -52,18 +49,8 @@ const chosen = computed(() =>
 );
 const options = computed(() => props.topics?.options ?? []);
 
-// The block's own errors, from its last submit, and which of the caller's
-// the reader has since answered by changing the field.
-const ownErrors = ref<Record<string, string>>({});
-const callerKey = computed(() => errorsKey(props.errors));
-const dismissed = ref<{ key: string; names: string[] }>({ key: callerKey.value, names: [] });
-const shown = computed(() =>
-  mergeContactErrors(
-    ownErrors.value,
-    props.errors,
-    dismissed.value.key === callerKey.value ? dismissed.value.names : [],
-  ),
-);
+// The block's own errors, from its last submit, with the caller's over them.
+const { shown, setOwn: setOwnErrors, answer } = useFieldErrors(() => props.errors);
 
 const form = ref<HTMLFormElement | null>(null);
 const alert = ref<HTMLDivElement | null>(null);
@@ -78,14 +65,7 @@ onMounted(() => {
 
 function change(name: string, value: string) {
   values.value = { ...values.value, [name]: value };
-  if (name in ownErrors.value) {
-    const { [name]: _cleared, ...rest } = ownErrors.value;
-    ownErrors.value = rest;
-  }
-  const names = dismissed.value.key === callerKey.value ? dismissed.value.names : [];
-  if (!(names.includes(name) && dismissed.value.key === callerKey.value)) {
-    dismissed.value = { key: callerKey.value, names: [...names, name] };
-  }
+  answer(name);
 }
 
 function chooseTopic(next: string) {
@@ -109,7 +89,7 @@ function submit() {
   if (busy.value) return;
   const current = Object.fromEntries(drawn.value.map((field) => [field.name, valueOf(field)]));
   const found = validateContact(drawn.value, current, props.messages);
-  ownErrors.value = found;
+  setOwnErrors(found);
   const first = contactFirstInvalid(drawn.value, found);
   if (first != null) {
     focusField(first);
@@ -132,7 +112,7 @@ watch(
   (status) => {
     if (status !== "success") return;
     values.value = contactInitialValues(drawn.value, props.topics);
-    ownErrors.value = {};
+    setOwnErrors({});
     ownTopic.value = props.defaultTopic;
     if (trap.value) trap.value.value = "";
     alert.value?.focus();
@@ -156,17 +136,6 @@ const topicItems = computed(() =>
 const topicValue = computed(() =>
   String(options.value.findIndex((option) => option.value === chosen.value)),
 );
-
-/** What every control is given, whichever it is. */
-const shared = (field: ContactField) => ({
-  label: field.label,
-  helperText: field.description,
-  error: shown.value[field.name],
-  required: field.required,
-  name: field.name,
-  placeholder: field.placeholder,
-  disabled: busy.value,
-});
 </script>
 
 <template>
@@ -203,28 +172,12 @@ const shared = (field: ContactField) => ({
         "
         :data-contact-field="field.name"
       >
-        <Select
-          v-if="field.type === 'select'"
-          v-bind="shared(field)"
-          :options="field.options ?? []"
-          :model-value="valueOf(field)"
+        <BlockField
+          :field="field"
+          :value="valueOf(field)"
+          :error="shown[field.name]"
+          :disabled="busy"
           @value-change="(value: string) => change(field.name, value)"
-        />
-        <TextArea
-          v-else-if="field.type === 'textarea'"
-          v-bind="shared(field)"
-          resize="vertical"
-          :autocomplete="field.autoComplete"
-          :model-value="valueOf(field)"
-          @update:model-value="(value: string) => change(field.name, value)"
-        />
-        <Input
-          v-else
-          v-bind="shared(field)"
-          :type="field.type ?? 'text'"
-          :autocomplete="field.autoComplete"
-          :model-value="valueOf(field)"
-          @update:model-value="(value: string) => change(field.name, value)"
         />
       </div>
     </div>

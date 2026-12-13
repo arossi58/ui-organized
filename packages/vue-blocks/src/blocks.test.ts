@@ -35,6 +35,12 @@ import {
   blockTeamStyles,
   blockTimelineStyles,
   blockWizardStyles,
+  blockCartStyles,
+  blockCategoryFiltersStyles,
+  blockCheckoutStyles,
+  blockProductCardStyles,
+  blockProductGridStyles,
+  blockProductHeaderStyles,
 } from "@ui-organized/blocks-core";
 import {
   Awards,
@@ -42,7 +48,10 @@ import {
   BlogPosts,
   CallToAction,
   Careers,
+  Cart,
+  CategoryFilters,
   Changelog,
+  Checkout,
   CollectionHeader,
   ComparisonTable,
   Contact,
@@ -67,6 +76,9 @@ import {
   PageLoader,
   Portfolio,
   Pricing,
+  ProductCard,
+  ProductGrid,
+  ProductHeader,
   Prose,
   Reviews,
   Section,
@@ -89,6 +101,14 @@ import {
   type Location,
   type Review,
   type WizardStep,
+  type CartLine,
+  type CategoryFiltersGroup,
+  type CategoryFiltersValue,
+  type CheckoutLine,
+  type CheckoutSection,
+  type Product,
+  type ProductGridProduct,
+  type ProductHeaderOption,
   type BlockLink,
   type FeatureTabsItem,
   type GalleryImage,
@@ -8609,6 +8629,2115 @@ describe("PageLoader", () => {
     host!.remove();
     await hydratesCleanly(() =>
       createSSRApp({ render: () => h(PageLoader, { variant: "bar" }, { default: content }) }),
+    );
+  });
+});
+
+// ── Wave 4: commerce ────────────────────────────────────────────────────────
+//
+// ProductCard, ProductGrid, ProductHeader, CategoryFilters, Cart and Checkout.
+// The parity gate compares their markup with React's and the browser scenarios
+// drive their state in a real browser; these cover each prop, slot, emit and
+// default one at a time, the link override, and what a mount changes.
+
+/** The props handed to every component `match` accepts, in the tree's order. */
+function handedAll(match: (props: Record<string, any>) => boolean): Record<string, any>[] {
+  const out: Record<string, any>[] = [];
+  const walk = (vnode: any): void => {
+    if (!vnode || typeof vnode !== "object") return;
+    if (vnode.component) {
+      if (vnode.props && match(camelKeys(vnode.props))) out.push(camelKeys(vnode.props));
+      else walk(vnode.component.subTree);
+      return;
+    }
+    if (Array.isArray(vnode.children)) for (const child of vnode.children) walk(child);
+  };
+  walk(app!._instance!.subTree);
+  return out;
+}
+/**
+ * Mounts `view` over its own server render, and fails on anything Vue says
+ * about the block's own markup. Two of @ui-organized/vue's components don't
+ * hydrate cleanly by themselves, and those two reports are let through:
+ * NumberField's label names its input by an id the server and the client count
+ * differently, and Select teleports its closed popup, which this harness (like
+ * HeaderNav's Sheet above) has no server render of in `document.body`.
+ */
+async function hydratesButForTheLibrary(view: () => App) {
+  const result = await hydrate(view);
+  const text = (arg: unknown) =>
+    arg instanceof Element ? arg.outerHTML : typeof arg === "string" ? arg : "";
+  const libraries = (call: unknown[]) => {
+    const said = call.map(text).join(" ");
+    const numberFieldLabel =
+      String(call[0]).includes("Hydration attribute mismatch") &&
+      call[1] instanceof Element &&
+      call[1].matches('label[data-scope="field"][data-part="label"]') &&
+      /rendered on server: for=/.test(said);
+    // Every report about the popup names the part it was hydrating.
+    const selectPopup =
+      /Hydration \w+ mismatch/.test(String(call[0])) && said.includes("<SelectPositioner");
+    return numberFieldLabel || selectPopup;
+  };
+  expect(result.warn.mock.calls.filter((call) => !libraries(call))).toEqual([]);
+  expect(
+    result.error.mock.calls.filter(
+      (call) => call[0] !== "Hydration completed but contains mismatches.",
+    ),
+  ).toEqual([]);
+  return result;
+}
+
+/** The library NumberFields a block drew. */
+const numberFields = () => handedAll((props) => "min" in props && "onValueChange" in props);
+const texts = (el: Element, selector: string) =>
+  [...el.querySelectorAll(selector)].map((node) => node.textContent!.trim());
+const press = async (el: Element | null | undefined) => {
+  (el as HTMLElement).click();
+  await settle();
+};
+
+const PICTURE = { src: "/mug.png", alt: "A stoneware mug", width: 400, height: 300 };
+const MUG: Product = {
+  id: "mug",
+  title: "Stoneware mug",
+  href: "/products/mug",
+  description: "Holds 350 ml.",
+  image: PICTURE,
+  price: { amount: "$24.00", compareAt: "$30.00" },
+  rating: { value: 4.5, count: 128 },
+  badges: [{ label: "Sale", variant: "success" }, { label: "New" }],
+  stock: "In stock",
+};
+const PLAIN: Product = { id: "plate", title: "Plate", price: { amount: "$12.00" } };
+
+describe("ProductCard", () => {
+  const card = (el: Element) => find(el, ".block-product-card__add");
+
+  it("defaults: an article with the image, badges, title link, rating, price and stock", () => {
+    const el = render(ProductCard, { product: MUG });
+    expect(el.tagName).toBe("ARTICLE");
+    expect(el.className).toBe(
+      blockProductCardStyles({
+        layout: "stacked",
+        aspectRatio: "square",
+        linked: true,
+        media: true,
+      }),
+    );
+    const image = find(el, "img")!;
+    expect(image.getAttribute("src")).toBe("/mug.png");
+    expect(image.getAttribute("alt")).toBe("A stoneware mug");
+    expect(image.getAttribute("loading")).toBe("lazy");
+    expect([...el.querySelectorAll(".tag")].map((tag) => tag.textContent!.trim())).toEqual([
+      "Sale",
+      "New",
+    ]);
+    expect(find(el, ".tag")!.className).toContain("tag--success");
+    const title = find(el, "h3")!;
+    expect(title.id).not.toBe("");
+    const link = find(title, "a.block-product-card__link")!;
+    expect(link.getAttribute("href")).toBe("/products/mug");
+    expect(link.textContent!.trim()).toBe("Stoneware mug");
+    expect(find(el, ".block-product-card__description")!.textContent!.trim()).toBe("Holds 350 ml.");
+    expect(find(el, ".block-product-card__stock")!.textContent!.trim()).toBe("In stock");
+    // No addLabel and no actions: no actions row.
+    expect(card(el)).toBeNull();
+    expect(find(el, ".block-product-card__extra")).toBeNull();
+  });
+
+  it("the stars are a picture; the rating and its count are said once, in words", () => {
+    const el = render(ProductCard, { product: MUG });
+    const rating = find(el, ".block-product__rating")!;
+    expect(rating.tagName).toBe("DIV");
+    const stars = find(rating, ".block-product__stars")!;
+    expect(stars.getAttribute("aria-hidden")).toBe("true");
+    expect(stars.hasAttribute("inert")).toBe(true);
+    expect(find(stars, '[data-scope="rating-group"]')).not.toBeNull();
+    expect(texts(rating, ".block-product__sr")).toEqual(["4.5 out of 5 stars", "Reviews: 128"]);
+    const count = find(rating, ".block-product__reviews")!;
+    expect(count.textContent).toBe("128");
+    expect(count.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("takes its own words for the rating, and leaves the count out without one", () => {
+    const el = render(ProductCard, {
+      product: { ...PLAIN, rating: { value: 3, max: 10 } },
+      ratingLabel: "{value} of {max}",
+    });
+    expect(texts(el, ".block-product__sr")).toEqual(["3 of 10"]);
+    expect(find(el, ".block-product__reviews")).toBeNull();
+  });
+
+  it("a reduced price reads as now and was; a plain one is bare", () => {
+    const el = render(ProductCard, { product: MUG });
+    const price = find(el, ".block-product__price")!;
+    expect(price.tagName).toBe("P");
+    expect(price.textContent).toBe("Now $24.00Was $30.00");
+    expect(find(price, ".block-product__amount")!.textContent).toBe("Now $24.00");
+    expect(find(price, "s.block-product__compare")!.textContent).toBe("Was $30.00");
+    expect(texts(price, ".block-product__sr")).toEqual(["Now", "Was"]);
+    app!.unmount();
+    const words = render(ProductCard, { product: MUG, priceLabel: "Sale", compareAtLabel: "" });
+    expect(texts(words, ".block-product__price .block-product__sr")).toEqual(["Sale"]);
+    app!.unmount();
+    const plain = render(ProductCard, { product: PLAIN });
+    expect(find(plain, ".block-product__price")!.textContent).toBe("$12.00");
+    expect(find(plain, ".block-product__price .block-product__sr")).toBeNull();
+    expect(find(plain, ".block-product__compare")).toBeNull();
+  });
+
+  it("a product without an href is plain, with no image, badges, rating or stock", () => {
+    const el = render(ProductCard, { product: PLAIN });
+    expect(el.className).toBe(
+      blockProductCardStyles({
+        layout: "stacked",
+        aspectRatio: "square",
+        linked: false,
+        media: false,
+      }),
+    );
+    expect(find(el, "a")).toBeNull();
+    expect(find(el, "h3")!.textContent).toBe("Plate");
+    for (const part of ["img", ".tag", ".block-product__rating", ".block-product-card__stock"]) {
+      expect(find(el, part)).toBeNull();
+    }
+  });
+
+  it("layout, aspectRatio, headingLevel, `as` and a caller's class and attributes", () => {
+    const el = render(ProductCard, {
+      product: MUG,
+      layout: "row",
+      aspectRatio: "portrait",
+      headingLevel: 2,
+      as: "li",
+      class: "mine",
+      "data-test": "card",
+    });
+    expect(el.tagName).toBe("LI");
+    expect(el.className).toBe(
+      `${blockProductCardStyles({ layout: "row", aspectRatio: "portrait", linked: true, media: true })} mine`,
+    );
+    expect(el.getAttribute("data-test")).toBe("card");
+    expect(find(el, "h2")).not.toBeNull();
+  });
+
+  it("the add button reports the product's id, and the title describes it", async () => {
+    const onProductAdd = vi.fn();
+    const el = render(ProductCard, { product: MUG, addLabel: "Add to cart", onProductAdd });
+    const add = card(el)!;
+    expect(add.textContent!.trim()).toBe("Add to cart");
+    expect(add.className).toContain("btn--primary");
+    expect(add.className).toContain("btn--sm");
+    expect(add.getAttribute("aria-describedby")).toBe(find(el, "h3")!.id);
+    await press(add);
+    expect(onProductAdd).toHaveBeenCalledWith("mug");
+  });
+
+  it("shows the add button pending while adding", () => {
+    const el = render(ProductCard, { product: MUG, addLabel: "Add", adding: true });
+    expect(card(el)!.getAttribute("aria-busy")).toBe("true");
+  });
+
+  it("an unavailable product's button is secondary, disabled, and says so", async () => {
+    const onProductAdd = vi.fn();
+    const el = render(ProductCard, {
+      product: { ...MUG, unavailable: true },
+      addLabel: "Add",
+      unavailableLabel: "Sold out",
+      adding: true,
+      onProductAdd,
+    });
+    const add = card(el) as HTMLButtonElement;
+    expect(add.textContent!.trim()).toBe("Sold out");
+    expect(add.className).toContain("btn--secondary");
+    expect(add.disabled).toBe(true);
+    expect(add.getAttribute("aria-busy")).not.toBe("true");
+    await press(add);
+    expect(onProductAdd).not.toHaveBeenCalled();
+    app!.unmount();
+    const bare = render(ProductCard, { product: { ...MUG, unavailable: true }, addLabel: "Add" });
+    expect(card(bare)!.textContent!.trim()).toBe("Add");
+  });
+
+  it("the actions slot sits beside the add button, or alone", () => {
+    const el = render(ProductCard, { product: MUG, addLabel: "Add" }, { actions: slot("actions") });
+    expect(classesOf(find(el, ".block-product-card__actions"))).toEqual([
+      expect.stringContaining("block-product-card__add"),
+      "block-product-card__extra",
+    ]);
+    app!.unmount();
+    const alone = render(ProductCard, { product: MUG }, { actions: slot("actions") });
+    expect(card(alone)).toBeNull();
+    expect(find(alone, ".block-product-card__extra > [data-slot='actions']")).not.toBeNull();
+  });
+
+  it("links a product with a `to` through linkAs; without linkAs it stays plain", () => {
+    const routed: Product = { ...PLAIN, to: "/plate" };
+    const el = render(ProductCard, { product: routed, linkAs: RouterLink });
+    const link = find(el, "h3 > a")!;
+    expect(link.getAttribute("href")).toBe("/app/plate");
+    expect(link.classList.contains("router-link")).toBe(true);
+    expect(link.classList.contains("block-product-card__link")).toBe(true);
+    expect(el.className).toContain("block-product-card--linked");
+    app!.unmount();
+    const plain = render(ProductCard, { product: routed });
+    expect(find(plain, "a")).toBeNull();
+  });
+
+  it("hydrates its server render without a mismatch", async () => {
+    await hydratesCleanly(() =>
+      createSSRApp({
+        render: () =>
+          h(ProductCard, { product: MUG, addLabel: "Add" }, { actions: slot("actions") }),
+      }),
+    );
+  });
+});
+
+describe("ProductGrid", () => {
+  const PRODUCTS: ProductGridProduct[] = [MUG, PLAIN, { ...PLAIN, id: "bowl", title: "Bowl" }];
+  const SORT = {
+    label: "Sort by",
+    options: [
+      { value: "featured", label: "Featured" },
+      { value: "price", label: "Price" },
+    ],
+  };
+  const sortSelect = () => handedWhere((props) => Array.isArray(props.options) && "label" in props);
+  const count = (el: Element) => find(el, ".block-product-grid__count");
+
+  it("defaults: a titled section over a grid of cards, three across", () => {
+    const el = render(ProductGrid, { title: "Mugs", products: PRODUCTS });
+    expect(el.tagName).toBe("SECTION");
+    expect(el.className).toBe(`${SECTION} ${blockProductGridStyles({ variant: "grid" })}`);
+    expect(labelOf(el)!.textContent).toBe("Mugs");
+    const list = find(el, "ul.block-product-grid__list")!;
+    expect(list.className).toContain("block-grid--cols-3");
+    const items = [...list.children];
+    expect(items.map((item) => item.tagName)).toEqual(["LI", "LI", "LI"]);
+    expect(items.every((item) => item.firstElementChild!.tagName === "ARTICLE")).toBe(true);
+    // Under the section's h2, each card's title is an h3.
+    expect(texts(el, "h3")).toEqual(["Stoneware mug", "Plate", "Bowl"]);
+    expect(find(el, ".block-product-grid__toolbar")).toBeNull();
+    expect(find(el, ".block-product-grid__footer")).toBeNull();
+  });
+
+  it("variant list is a plain list of horizontal cards; columns 2 and 4", () => {
+    const el = render(ProductGrid, { products: PRODUCTS, variant: "list" });
+    expect(find(el, ".block-product-grid__list")!.className).toBe("block-product-grid__list");
+    expect(find(el, "article")!.className).toContain("block-product-card--row");
+    app!.unmount();
+    for (const columns of [2, 4] as const) {
+      const grid = render(ProductGrid, { products: PRODUCTS, columns });
+      expect(find(grid, ".block-product-grid__list")!.className).toContain(
+        `block-grid--cols-${columns}`,
+      );
+      app!.unmount();
+    }
+  });
+
+  it("without a title the cards take the section's level, and nothing names it", () => {
+    const el = render(ProductGrid, { products: PRODUCTS, headingLevel: 3 });
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    expect(texts(el, "h3")).toHaveLength(3);
+    app!.unmount();
+    const titled = render(ProductGrid, { title: "T", products: PRODUCTS, headingLevel: 3 });
+    expect(texts(titled, "h4")).toHaveLength(3);
+    app!.unmount();
+    const named = render(ProductGrid, { title: "T", products: PRODUCTS, "aria-label": "Mine" });
+    expect(named.hasAttribute("aria-labelledby")).toBe(false);
+    expect(named.getAttribute("aria-label")).toBe("Mine");
+  });
+
+  it("gives every card the add button and labels, marks the pending one, and reports an add", async () => {
+    const onProductAdd = vi.fn();
+    const el = render(ProductGrid, {
+      products: [MUG, { ...PLAIN, unavailable: true }],
+      addLabel: "Add",
+      unavailableLabel: "Sold out",
+      addingId: "mug",
+      aspectRatio: "landscape",
+      ratingLabel: "{value}/{max}",
+      onProductAdd,
+    });
+    const [first, second] = [...el.querySelectorAll<HTMLElement>(".block-product-card__add")];
+    expect(first!.getAttribute("aria-busy")).toBe("true");
+    expect(second!.textContent!.trim()).toBe("Sold out");
+    expect(find(el, "article")!.className).toContain("landscape");
+    expect(texts(el, ".block-product__rating .block-product__sr")[0]).toBe("4.5/5");
+    app!.unmount();
+    const idle = render(ProductGrid, { products: [MUG], addLabel: "Add", onProductAdd });
+    await press(find(idle, ".block-product-card__add"));
+    expect(onProductAdd).toHaveBeenCalledWith("mug");
+  });
+
+  it("runs #product-actions only for the products that carry `actions`", () => {
+    const seen: unknown[] = [];
+    const el = render(
+      ProductGrid,
+      { products: [{ ...MUG, actions: "save" }, PLAIN] },
+      {
+        "product-actions": ((scope: { product: ProductGridProduct; index: number }) => {
+          seen.push([scope.product.id, scope.index]);
+          return h("button", { class: "save" }, String(scope.product.actions));
+        }) as never,
+      },
+    );
+    expect(seen).toEqual([["mug", 0]]);
+    const extras = [...el.querySelectorAll(".block-product-card__extra")];
+    expect(extras).toHaveLength(1);
+    expect(extras[0]!.textContent).toBe("save");
+  });
+
+  it("the count is plain text unless announceCount makes it a live region", () => {
+    const el = render(ProductGrid, { products: PRODUCTS, countLabel: "3 products" });
+    expect(count(el)!.textContent!.trim()).toBe("3 products");
+    expect(count(el)!.hasAttribute("role")).toBe(false);
+    app!.unmount();
+    const live = render(ProductGrid, {
+      products: PRODUCTS,
+      countLabel: "3 products",
+      announceCount: true,
+    });
+    expect(count(live)!.getAttribute("role")).toBe("status");
+  });
+
+  it("builds a toolbar from the count, the slot and the sort", () => {
+    const el = render(
+      ProductGrid,
+      { products: PRODUCTS, countLabel: "3 products", sort: SORT, defaultSortValue: "featured" },
+      { toolbar: slot("toolbar") },
+    );
+    const toolbar = find(el, ".block-product-grid__toolbar")!;
+    expect(find(toolbar, ".block-product-grid__count")).not.toBeNull();
+    expect(find(toolbar, "[data-slot='toolbar']")).not.toBeNull();
+    expect(find(toolbar, ".block-product-grid__sort")).not.toBeNull();
+    expect(sortSelect().label).toBe("Sort by");
+    expect(sortSelect().size).toBe("sm");
+    app!.unmount();
+    const slotOnly = render(ProductGrid, { products: PRODUCTS }, { toolbar: slot("toolbar") });
+    expect(find(slotOnly, ".block-product-grid__toolbar [data-slot='toolbar']")).not.toBeNull();
+    expect(find(slotOnly, ".block-product-grid__count")).toBeNull();
+    expect(find(slotOnly, ".block-product-grid__sort")).toBeNull();
+  });
+
+  it("reports a chosen order through sortChange and v-model:sortValue", async () => {
+    const sortValue = ref("featured");
+    const onSortChange = vi.fn();
+    renderWith(() =>
+      h(ProductGrid, {
+        products: PRODUCTS,
+        sort: SORT,
+        sortValue: sortValue.value,
+        "onUpdate:sortValue": (next: string) => (sortValue.value = next),
+        onSortChange,
+      }),
+    );
+    expect(sortSelect().modelValue).toBe("featured");
+    sortSelect().onValueChange("price");
+    await settle();
+    expect(onSortChange).toHaveBeenCalledWith("price");
+    expect(sortValue.value).toBe("price");
+    expect(sortSelect().modelValue).toBe("price");
+  });
+
+  it("shows no-products in place of an empty list, and a footer under either", () => {
+    const el = render(
+      ProductGrid,
+      { title: "Mugs", products: [] },
+      { "no-products": slot("noProducts"), footer: slot("footer"), actions: slot("actions") },
+    );
+    expect(find(el, ".block-product-grid__list")).toBeNull();
+    expect(find(el, ".block-product-grid__empty > [data-slot='noProducts']")).not.toBeNull();
+    expect(find(el, ".block-product-grid__footer > [data-slot='footer']")).not.toBeNull();
+    expect(find(el, "[data-slot='actions']")).not.toBeNull();
+    app!.unmount();
+    const full = render(ProductGrid, { products: PRODUCTS }, { "no-products": slot("noProducts") });
+    expect(find(full, ".block-product-grid__empty")).toBeNull();
+    app!.unmount();
+    const bare = render(ProductGrid, { products: [] });
+    expect(find(bare, ".block-product-grid__empty")).toBeNull();
+  });
+
+  it("tone, padding, width and `as` reach the section; linkAs reaches each card", () => {
+    const el = render(ProductGrid, {
+      products: [{ ...PLAIN, to: "/plate" }],
+      tone: "inverse",
+      padding: "lg",
+      width: "xl",
+      as: "div",
+      linkAs: RouterLink,
+    });
+    expect(el.tagName).toBe("DIV");
+    expect(el.className).toContain("block-section--inverse");
+    expect(el.className).toContain("block-section--padding-lg");
+    expect(find(el, "a.block-product-card__link")!.getAttribute("href")).toBe("/app/plate");
+  });
+
+  it("hydrates a toolbar, a sort and every slot; only the library's Select may mismatch", async () => {
+    await hydratesButForTheLibrary(() =>
+      createSSRApp({
+        render: () =>
+          h(
+            ProductGrid,
+            {
+              title: "Mugs",
+              products: [{ ...MUG, actions: "save" }, PLAIN],
+              addLabel: "Add",
+              countLabel: "2 products",
+              announceCount: true,
+              sort: SORT,
+              defaultSortValue: "featured",
+            },
+            {
+              actions: slot("actions"),
+              toolbar: slot("toolbar"),
+              footer: slot("footer"),
+              "product-actions": slot("item-actions"),
+            },
+          ),
+      }),
+    );
+  });
+});
+
+describe("ProductHeader", () => {
+  const IMAGES = [
+    { src: "/a.png", alt: "Front", width: 800, height: 600 },
+    { src: "/b.png", alt: "Back" },
+    { src: "/c.png", alt: "Side" },
+  ];
+  const OPTIONS: ProductHeaderOption[] = [
+    {
+      name: "size",
+      label: "Size",
+      values: [
+        { value: "s", label: "Small", disabled: true },
+        { value: "m", label: "Medium" },
+        { value: "l", label: "Large" },
+      ],
+    },
+    {
+      name: "glaze",
+      label: "Glaze",
+      type: "swatch",
+      values: [
+        { value: "white", label: "White", color: "#fff" },
+        { value: "blue", label: "Blue", color: "#00f" },
+      ],
+    },
+    {
+      name: "saucer",
+      label: "Saucer",
+      type: "select",
+      values: [
+        { value: "none", label: "No saucer" },
+        { value: "match", label: "Matching saucer" },
+      ],
+    },
+  ];
+  const BASE = { title: "Stoneware mug", price: { amount: "$24.00" }, addLabel: "Add to cart" };
+  const addButton = (el: Element) => find(el, ".block-product-header__add") as HTMLButtonElement;
+  const quantity = () => numberFields()[0]!;
+  const segmented = () =>
+    handedWhere((props) => Array.isArray(props.items) && "onValueChange" in props);
+  const select = () => handedWhere((props) => Array.isArray(props.options) && "label" in props);
+  const swatches = (el: Element) => [
+    ...el.querySelectorAll<HTMLInputElement>(".block-product-header__swatch-input"),
+  ];
+
+  it("defaults: a section named by its h1, the price, a quantity and the add button", () => {
+    const el = render(ProductHeader, BASE);
+    expect(el.tagName).toBe("SECTION");
+    expect(el.className).toBe(`${SECTION} ${blockProductHeaderStyles({ mediaPosition: "start" })}`);
+    expect(labelOf(el)!.textContent).toBe("Stoneware mug");
+    expect(find(el, "h1")).not.toBeNull();
+    expect(find(el, ".block-product-header__media")).toBeNull();
+    const price = find(el, ".block-product__price")!;
+    expect(price.className).toContain("block-product__price--lg");
+    expect(price.textContent).toBe("$24.00");
+    expect(find(el, "form.block-product-header__buy")).not.toBeNull();
+    expect(find(el, ".block-product-header__options")).toBeNull();
+    expect(quantity().min).toBe(1);
+    expect(quantity().modelValue).toBe(1);
+    expect(quantity().size).toBe("lg");
+    const add = addButton(el);
+    expect(add.type).toBe("submit");
+    expect(add.textContent!.trim()).toBe("Add to cart");
+    expect(add.className).toContain("btn--lg");
+    for (const part of ["badges", "stock", "details", "extra"]) {
+      expect(find(el, `.block-product-header__${part}`)).toBeNull();
+    }
+    expect(find(el, ".block-product__rating")).toBeNull();
+  });
+
+  it("headingLevel, mediaPosition, eyebrow, description and a caller's own name", () => {
+    const el = render(ProductHeader, {
+      ...BASE,
+      headingLevel: 2,
+      mediaPosition: "end",
+      eyebrow: "New",
+      description: "Holds 350 ml.",
+      "aria-label": "Mine",
+      tone: "inverse",
+      as: "div",
+    });
+    expect(el.tagName).toBe("DIV");
+    expect(el.className).toContain(blockProductHeaderStyles({ mediaPosition: "end" }));
+    expect(el.className).toContain("block-section--inverse");
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    expect(find(el, "h2")!.textContent).toBe("Stoneware mug");
+    expect(el.textContent).toContain("New");
+    expect(el.textContent).toContain("Holds 350 ml.");
+  });
+
+  it("shows one picture alone, with no carousel", () => {
+    const el = render(ProductHeader, { ...BASE, images: IMAGES.slice(0, 1) });
+    const media = find(el, ".block-product-header__media")!;
+    expect(media.children).toHaveLength(1);
+    const image = media.firstElementChild as HTMLImageElement;
+    expect(image.className).toBe("block-product-header__image");
+    expect(image.getAttribute("alt")).toBe("Front");
+    expect(image.getAttribute("width")).toBe("800");
+    expect(image.getAttribute("loading")).toBe("lazy");
+    expect(find(el, ".block-product-header__thumbs")).toBeNull();
+  });
+
+  it("shows several pictures in a named carousel, with a thumbnail each", async () => {
+    const el = render(ProductHeader, { ...BASE, images: IMAGES });
+    const carousel = handedWhere((props) => Array.isArray(props.slides));
+    expect(carousel.label).toBe("Product images");
+    expect(carousel.page).toBe(0);
+    expect(carousel.showIndicators).toBe(false);
+    expect(carousel.slides).toHaveLength(3);
+    expect(find(el, ".block-product-header__carousel")).not.toBeNull();
+    const thumbs = [...el.querySelectorAll<HTMLElement>(".block-product-header__thumb-button")];
+    expect(thumbs.map((thumb) => thumb.getAttribute("aria-label"))).toEqual([
+      "Show image 1 of 3",
+      "Show image 2 of 3",
+      "Show image 3 of 3",
+    ]);
+    expect(thumbs.map((thumb) => thumb.getAttribute("aria-current"))).toEqual(["true", null, null]);
+    expect(thumbs[0]!.getAttribute("type")).toBe("button");
+    expect(find(thumbs[0]!, "img")!.getAttribute("alt")).toBe("");
+    await press(thumbs[2]);
+    expect(thumbs.map((thumb) => thumb.getAttribute("aria-current"))).toEqual([null, null, "true"]);
+    expect(handedWhere((props) => Array.isArray(props.slides)).page).toBe(2);
+    // The carousel's own page moves the thumbnails too.
+    handedWhere((props) => Array.isArray(props.slides)).onPageChange(1);
+    await settle();
+    expect(thumbs.map((thumb) => thumb.getAttribute("aria-current"))).toEqual([null, "true", null]);
+  });
+
+  it("names the gallery and its thumbnails in the caller's words", () => {
+    const el = render(ProductHeader, {
+      ...BASE,
+      images: IMAGES.slice(0, 2),
+      galleryLabel: "Pictures",
+      imageLabel: "{index}/{count}",
+    });
+    expect(handedWhere((props) => Array.isArray(props.slides)).label).toBe("Pictures");
+    expect(
+      [...el.querySelectorAll(".block-product-header__thumb-button")].map((thumb) =>
+        thumb.getAttribute("aria-label"),
+      ),
+    ).toEqual(["1/2", "2/2"]);
+  });
+
+  it("reads a reduced price in words, the caller's when given", () => {
+    const el = render(ProductHeader, { ...BASE, price: { amount: "$24", compareAt: "$30" } });
+    expect(find(el, ".block-product__price")!.textContent).toBe("Now $24Was $30");
+    app!.unmount();
+    const own = render(ProductHeader, {
+      ...BASE,
+      price: { amount: "$24", compareAt: "$30" },
+      priceLabel: "Sale",
+      compareAtLabel: "Before",
+    });
+    expect(texts(own, ".block-product__price .block-product__sr")).toEqual(["Sale", "Before"]);
+  });
+
+  it("draws the rating, md, and makes it a link with ratingHref or ratingTo", () => {
+    const el = render(ProductHeader, { ...BASE, rating: { value: 4, count: 12 } });
+    const rating = find(el, ".block-product__rating")!;
+    expect(rating.tagName).toBe("DIV");
+    expect(rating.className).toContain("block-product__rating--md");
+    expect(texts(rating, ".block-product__sr")).toEqual(["4 out of 5 stars", "Reviews: 12"]);
+    app!.unmount();
+    const linked = render(ProductHeader, {
+      ...BASE,
+      rating: { value: 4 },
+      ratingHref: "#reviews",
+      ratingLabel: "{value} stars",
+    });
+    const link = find(linked, "a.block-product__rating")!;
+    expect(link.getAttribute("href")).toBe("#reviews");
+    expect(texts(link, ".block-product__sr")).toEqual(["4 stars"]);
+    app!.unmount();
+    const routed = render(ProductHeader, {
+      ...BASE,
+      rating: { value: 4 },
+      ratingTo: "/reviews",
+      linkAs: RouterLink,
+    });
+    const router = find(routed, "a.block-product__rating")!;
+    expect(router.getAttribute("href")).toBe("/app/reviews");
+    expect(router.classList.contains("router-link")).toBe(true);
+    app!.unmount();
+    // A `to` without a linkAs is no link.
+    const plain = render(ProductHeader, { ...BASE, rating: { value: 4 }, ratingTo: "/reviews" });
+    expect(find(plain, ".block-product__rating")!.tagName).toBe("DIV");
+  });
+
+  it("draws badges as subtle Tags in a list, and the stock line", () => {
+    const el = render(ProductHeader, {
+      ...BASE,
+      badges: [{ label: "Sale", variant: "success" }, { label: "New" }],
+      stock: "Ships tomorrow",
+    });
+    const badges = [...el.querySelectorAll(".block-product-header__badges > li .tag")];
+    expect(badges.map((badge) => badge.textContent!.trim())).toEqual(["Sale", "New"]);
+    expect(badges[0]!.className).toContain("tag--success");
+    expect(find(el, ".block-product-header__stock")!.textContent!.trim()).toBe("Ships tomorrow");
+  });
+
+  it("draws each kind of option, defaulting to the first value that isn't disabled", () => {
+    const el = render(ProductHeader, { ...BASE, options: OPTIONS });
+    expect(classesOf(find(el, ".block-product-header__options"))).toEqual([
+      "block-product-header__option block-product-header__option--button",
+      "block-product-header__option block-product-header__option--swatch",
+      "block-product-header__option block-product-header__option--select",
+    ]);
+    // Buttons: a SegmentedControl named by the option, its words for the eye.
+    expect(segmented()["aria-label"] ?? segmented().ariaLabel).toBe("Size");
+    expect(segmented().modelValue).toBe("m");
+    expect(segmented().items.map((item: { label: string }) => item.label)).toEqual([
+      "Small",
+      "Medium",
+      "Large",
+    ]);
+    const eye = find(el, ".block-product-header__option--button > p")!;
+    expect(eye.getAttribute("aria-hidden")).toBe("true");
+    // Swatches: native radios in a group named by the label, the chosen value beside it.
+    const group = find(el, '[role="radiogroup"].block-product-header__swatches')!;
+    expect(document.getElementById(group.getAttribute("aria-labelledby")!)!.textContent).toBe(
+      "Glaze",
+    );
+    const chosen = find(el, ".block-product-header__option-value")!;
+    expect(chosen.textContent).toBe("White");
+    expect(chosen.getAttribute("aria-hidden")).toBe("true");
+    expect(swatches(el).map((input) => [input.name, input.value, input.checked])).toEqual([
+      ["glaze", "white", true],
+      ["glaze", "blue", false],
+    ]);
+    expect(
+      find(el, ".block-product-header__swatch-chip")!.style.getPropertyValue(
+        "--block-product-header-swatch",
+      ),
+    ).toBe("#fff");
+    expect(texts(el, ".block-product-header__swatch .block-product__sr")).toEqual([
+      "White",
+      "Blue",
+    ]);
+    // Select: the library's, labelled by the option.
+    expect(select().label).toBe("Saucer");
+    expect(select().modelValue).toBe("none");
+  });
+
+  it("reports the whole selection when an option changes, and holds it", async () => {
+    const onSelectionChange = vi.fn();
+    const el = render(ProductHeader, { ...BASE, options: OPTIONS, onSelectionChange });
+    segmented().onValueChange("l");
+    await settle();
+    expect(onSelectionChange).toHaveBeenLastCalledWith({
+      size: "l",
+      glaze: "white",
+      saucer: "none",
+    });
+    expect(segmented().modelValue).toBe("l");
+    const blue = swatches(el)[1]!;
+    blue.checked = true;
+    blue.dispatchEvent(new Event("change", { bubbles: true }));
+    await settle();
+    expect(onSelectionChange).toHaveBeenLastCalledWith({
+      size: "l",
+      glaze: "blue",
+      saucer: "none",
+    });
+    expect(find(el, ".block-product-header__option-value")!.textContent).toBe("Blue");
+    select().onValueChange("match");
+    await settle();
+    expect(onSelectionChange).toHaveBeenLastCalledWith({
+      size: "l",
+      glaze: "blue",
+      saucer: "match",
+    });
+    // The same value again reports nothing.
+    onSelectionChange.mockClear();
+    segmented().onValueChange("l");
+    await settle();
+    expect(onSelectionChange).not.toHaveBeenCalled();
+  });
+
+  it("starts from defaultSelection, filling in what it leaves out", () => {
+    render(ProductHeader, { ...BASE, options: OPTIONS, defaultSelection: { size: "l" } });
+    expect(segmented().modelValue).toBe("l");
+    expect(select().modelValue).toBe("none");
+  });
+
+  it("follows a controlled selection, and changes nothing by itself", async () => {
+    const selection = ref<Record<string, string>>({ size: "l", glaze: "blue" });
+    const onUpdate = vi.fn();
+    const root = renderWith(() =>
+      h(ProductHeader, {
+        ...BASE,
+        options: OPTIONS,
+        selection: selection.value,
+        "onUpdate:selection": onUpdate,
+      }),
+    );
+    expect(segmented().modelValue).toBe("l");
+    const white = swatches(root)[0]!;
+    white.checked = true;
+    white.dispatchEvent(new Event("change", { bubbles: true }));
+    await settle();
+    expect(onUpdate).toHaveBeenCalledWith({ size: "l", glaze: "white", saucer: "none" });
+    // The caller kept its own: the radios go back to showing it.
+    expect(swatches(root).map((input) => input.checked)).toEqual([false, true]);
+    selection.value = { size: "m", glaze: "white" };
+    await settle();
+    expect(segmented().modelValue).toBe("m");
+    expect(swatches(root).map((input) => input.checked)).toEqual([true, false]);
+  });
+
+  it("is a form: submitting reports the selection and the quantity, and never navigates", async () => {
+    const onAddToCart = vi.fn();
+    const el = render(ProductHeader, {
+      ...BASE,
+      options: OPTIONS.slice(0, 1),
+      defaultQuantity: 2,
+      onAddToCart,
+    });
+    const event = await submit(el);
+    expect(event.defaultPrevented).toBe(true);
+    expect(onAddToCart).toHaveBeenCalledWith({ selection: { size: "m" }, quantity: 2 });
+  });
+
+  it("names the quantity field, and holds it between 1 and maxQuantity", async () => {
+    const onQuantityChange = vi.fn();
+    render(ProductHeader, {
+      ...BASE,
+      quantityLabel: "Quantity",
+      maxQuantity: 5,
+      defaultQuantity: 9,
+      onQuantityChange,
+    });
+    expect(quantity().label).toBe("Quantity");
+    expect(quantity().max).toBe(5);
+    expect(quantity().modelValue).toBe(5);
+    quantity().onValueChange(3);
+    await settle();
+    expect(onQuantityChange).toHaveBeenLastCalledWith(3);
+    expect(quantity().modelValue).toBe(3);
+    quantity().onValueChange(40);
+    await settle();
+    expect(onQuantityChange).toHaveBeenLastCalledWith(5);
+    // An emptied field stays empty, and the quantity is the last number it held.
+    onQuantityChange.mockClear();
+    quantity().onValueChange(null);
+    await settle();
+    expect(quantity().modelValue).toBeNull();
+    expect(onQuantityChange).not.toHaveBeenCalled();
+  });
+
+  it("follows a controlled quantity through v-model:quantity", async () => {
+    const held = ref(2);
+    renderWith(() =>
+      h(ProductHeader, {
+        ...BASE,
+        quantity: held.value,
+        "onUpdate:quantity": (next: number) => (held.value = next),
+      }),
+    );
+    expect(quantity().modelValue).toBe(2);
+    quantity().onValueChange(4);
+    await settle();
+    expect(held.value).toBe(4);
+    expect(quantity().modelValue).toBe(4);
+  });
+
+  it("hides the quantity with showQuantity off, and adds one", async () => {
+    const onAddToCart = vi.fn();
+    const el = render(ProductHeader, { ...BASE, showQuantity: false, onAddToCart });
+    expect(numberFields()).toHaveLength(0);
+    await submit(el);
+    expect(onAddToCart).toHaveBeenCalledWith({ selection: {}, quantity: 1 });
+  });
+
+  it("disables the buy box when unavailable, says why, and adds nothing", async () => {
+    const onAddToCart = vi.fn();
+    const el = render(ProductHeader, {
+      ...BASE,
+      options: OPTIONS,
+      unavailable: true,
+      unavailableLabel: "Sold out",
+      adding: true,
+      onAddToCart,
+    });
+    const add = addButton(el);
+    expect(add.disabled).toBe(true);
+    expect(add.textContent!.trim()).toBe("Sold out");
+    expect(add.getAttribute("aria-busy")).not.toBe("true");
+    expect(quantity().disabled).toBe(true);
+    expect(segmented().disabled).toBe(true);
+    expect(select().disabled).toBe(true);
+    expect(swatches(el).every((input) => input.disabled)).toBe(true);
+    await submit(el);
+    expect(onAddToCart).not.toHaveBeenCalled();
+  });
+
+  it("shows the add button pending while adding, and adds nothing more", async () => {
+    const onAddToCart = vi.fn();
+    const el = render(ProductHeader, { ...BASE, adding: true, onAddToCart });
+    expect(addButton(el).getAttribute("aria-busy")).toBe("true");
+    await submit(el);
+    expect(onAddToCart).not.toHaveBeenCalled();
+  });
+
+  it("places the actions beside the add button, the details under the buy box, and the default slot last", () => {
+    const el = render(ProductHeader, BASE, {
+      actions: slot("actions"),
+      details: slot("details"),
+      default: slot("children"),
+    });
+    const actions = find(el, ".block-product-header__actions")!;
+    expect(actions.lastElementChild!.getAttribute("data-slot")).toBe("actions");
+    expect(find(el, ".block-product-header__info")!.lastElementChild!.className).toBe(
+      "block-product-header__details",
+    );
+    expect(find(el, ".block-product-header__details > [data-slot='details']")).not.toBeNull();
+    const extra = find(el, ".block-product-header__extra")!;
+    expect(extra.previousElementSibling!.className).toBe("block-product-header__layout");
+    expect(find(extra, "[data-slot='children']")).not.toBeNull();
+  });
+
+  it("hydrates a gallery, every kind of option and every slot; only the library's Select and NumberField may mismatch", async () => {
+    await hydratesButForTheLibrary(() =>
+      createSSRApp({
+        render: () =>
+          h(
+            ProductHeader,
+            {
+              ...BASE,
+              images: IMAGES,
+              options: OPTIONS,
+              rating: { value: 4.5, count: 3 },
+              badges: [{ label: "New" }],
+              stock: "In stock",
+              quantityLabel: "Quantity",
+            },
+            { actions: slot("actions"), details: slot("details"), default: slot("children") },
+          ),
+      }),
+    );
+  });
+});
+
+describe("CategoryFilters", () => {
+  const GROUPS: CategoryFiltersGroup[] = [
+    {
+      id: "colour",
+      label: "Colour",
+      type: "checkbox",
+      options: [
+        { value: "white", label: "White", count: 12 },
+        { value: "blue", label: "Blue", count: 4 },
+        { value: "green", label: "Green", disabled: true },
+      ],
+    },
+    {
+      id: "size",
+      label: "Size",
+      type: "radio",
+      options: [
+        { value: "s", label: "Small" },
+        { value: "l", label: "Large" },
+      ],
+    },
+    {
+      id: "price",
+      label: "Price",
+      type: "range",
+      min: 0,
+      max: 100,
+      step: 5,
+      valueLabel: "£{value}",
+    },
+  ];
+  const BASE = {
+    groups: GROUPS,
+    title: "Filters",
+    triggerLabel: "Filters",
+    applyLabel: "Show results",
+    clearLabel: "Clear all",
+  };
+  const CHOSEN: CategoryFiltersValue = { colour: ["white", "blue"], size: ["l"], price: [10, 60] };
+  const panel = (el: Element) => find(el, ".block-category-filters__panel")!;
+  const sheet = () => document.querySelector<HTMLElement>(".block-category-filters__sheet");
+  const trigger = (el: Element) => find(el, ".block-category-filters__trigger")!;
+  const chips = (el: Element) =>
+    texts(
+      el,
+      ".block-category-filters__chip .tag__label, .block-category-filters__chip .tag > span:first-child",
+    );
+  const chipRemoves = (el: Element) => [
+    ...el.querySelectorAll<HTMLElement>(".block-category-filters__chip .tag__remove"),
+  ];
+  const boxes = () => handedAll((props) => "checked" in props && "onCheckedChange" in props);
+  const radios = () =>
+    handedWhere((props) => Array.isArray(props.options) && "onValueChange" in props);
+  const ranges = () => handedAll((props) => "formatValue" in props && "onValueChange" in props);
+
+  it("defaults: the trigger and the panel, both, for CSS to choose between", () => {
+    const el = render(CategoryFilters, BASE);
+    expect(el.tagName).toBe("DIV");
+    expect(el.className).toBe(
+      blockCategoryFiltersStyles({ variant: "responsive", content: false }),
+    );
+    expect(classesOf(find(el, ".block-category-filters__layout"))).toEqual([
+      "block-category-filters__bar",
+      "block-category-filters__panel",
+    ]);
+    expect(trigger(el).className).toBe(
+      "btn btn--secondary btn--md block-category-filters__trigger",
+    );
+    expect(trigger(el).textContent!.trim()).toBe("Filters");
+    expect(find(el, ".block-category-filters__count")).toBeNull();
+    // The Sheet's content is rendered only while it is open.
+    expect(sheet()).toBeNull();
+  });
+
+  it("names the panel by its title, an h2 that can take focus; headingLevel moves both levels", () => {
+    const el = render(CategoryFilters, BASE);
+    expect(panel(el).getAttribute("role")).toBe("group");
+    const title = labelOf(panel(el))!;
+    expect(title.tagName).toBe("H2");
+    expect(title.textContent).toBe("Filters");
+    expect(title.getAttribute("tabindex")).toBe("-1");
+    const accordion = handedWhere((props) => Array.isArray(props.items) && "headingLevel" in props);
+    expect(accordion.headingLevel).toBe(3);
+    expect(accordion.size).toBe("sm");
+    expect(accordion.defaultValue).toEqual(["colour", "size", "price"]);
+    expect(accordion.items.map((item: { title: string }) => item.title)).toEqual([
+      "Colour",
+      "Size",
+      "Price",
+    ]);
+    app!.unmount();
+    const deep = render(CategoryFilters, { ...BASE, headingLevel: 6 });
+    expect(labelOf(panel(deep))!.tagName).toBe("H6");
+    expect(
+      handedWhere((props) => Array.isArray(props.items) && "headingLevel" in props).headingLevel,
+    ).toBe(6);
+  });
+
+  it("draws checkboxes with their counts, a radio group named by its label, and two sliders", () => {
+    render(CategoryFilters, BASE);
+    expect(boxes().map((box) => [box.label, box.checked, box.disabled ?? false])).toEqual([
+      ["White (12)", false, false],
+      ["Blue (4)", false, false],
+      ["Green", false, true],
+    ]);
+    expect(radios()["aria-label"] ?? radios().ariaLabel).toBe("Size");
+    expect(radios().modelValue).toBe("");
+    expect(radios().options.map((option: { label: string }) => option.label)).toEqual([
+      "Small",
+      "Large",
+    ]);
+    const [low, high] = ranges();
+    expect([low!.modelValue, high!.modelValue]).toEqual([0, 100]);
+    expect([low!.min, low!.max, low!.step, low!.size]).toEqual([0, 100, 5, "sm"]);
+    expect(low!.formatValue(20)).toBe("£20");
+    expect((low!["aria-label"] ?? low!.ariaLabel) as string).toBe("Minimum");
+    expect((high!["aria-label"] ?? high!.ariaLabel) as string).toBe("Maximum");
+  });
+
+  it("shows nothing chosen as no chips, no count and no clear button", () => {
+    const el = render(CategoryFilters, BASE);
+    expect(find(el, ".block-category-filters__active")).toBeNull();
+    expect(find(el, ".block-category-filters__clear")).toBeNull();
+    expect(find(el, ".block-category-filters__status")).toBeNull();
+  });
+
+  it("shows what is chosen: ticks, chips in the groups' order, and the count in words", () => {
+    const el = render(CategoryFilters, { ...BASE, defaultValue: CHOSEN });
+    expect(boxes().map((box) => box.checked)).toEqual([true, true, false]);
+    expect(radios().modelValue).toBe("l");
+    expect(ranges().map((range) => range.modelValue)).toEqual([10, 60]);
+    expect(chipRemoves(panel(el)).map((button) => button.getAttribute("aria-label"))).toEqual([
+      "Remove filter: White",
+      "Remove filter: Blue",
+      "Remove filter: Large",
+      "Remove filter: £10 – £60",
+    ]);
+    const count = find(el, ".block-category-filters__count")!;
+    expect(count.className).toContain("tag--brand");
+    expect(find(count, "[aria-hidden='true']")!.textContent).toBe("4");
+    expect(find(count, ".block-category-filters__sr")!.textContent).toBe("Active filters: 4");
+    expect(find(el, ".block-category-filters__clear")!.textContent!.trim()).toBe("Clear all");
+  });
+
+  it("takes its screen-reader words from the caller, and hides the chips with showActive off", () => {
+    const el = render(CategoryFilters, {
+      ...BASE,
+      defaultValue: { colour: ["white"], price: [10, 60] },
+      removeLabel: "Drop {label}",
+      activeCountLabel: "{count} on",
+      rangeMinLabel: "From",
+      rangeMaxLabel: "To",
+    });
+    expect(chipRemoves(el)[0]!.getAttribute("aria-label")).toBe("Drop White");
+    expect(find(el, ".block-category-filters__sr")!.textContent).toBe("2 on");
+    expect(ranges().map((range) => range["aria-label"] ?? range.ariaLabel)).toEqual(["From", "To"]);
+    app!.unmount();
+    const hidden = render(CategoryFilters, { ...BASE, defaultValue: CHOSEN, showActive: false });
+    expect(find(hidden, ".block-category-filters__active")).toBeNull();
+    expect(find(hidden, ".block-category-filters__count")).not.toBeNull();
+    app!.unmount();
+    const noClear = render(CategoryFilters, {
+      ...BASE,
+      clearLabel: undefined,
+      defaultValue: CHOSEN,
+    });
+    expect(find(noClear, ".block-category-filters__clear")).toBeNull();
+  });
+
+  it("reports the whole value when a box is ticked, a radio chosen or a slider moved, and holds it", async () => {
+    const onFiltersChange = vi.fn();
+    render(CategoryFilters, { ...BASE, onFiltersChange });
+    boxes()[1]!.onCheckedChange(true);
+    await settle();
+    expect(onFiltersChange).toHaveBeenLastCalledWith({ colour: ["blue"] });
+    expect(boxes()[1]!.checked).toBe(true);
+    radios().onValueChange("s");
+    await settle();
+    expect(onFiltersChange).toHaveBeenLastCalledWith({ colour: ["blue"], size: ["s"] });
+    ranges()[0]!.onValueChange(20);
+    await settle();
+    expect(onFiltersChange).toHaveBeenLastCalledWith({
+      colour: ["blue"],
+      size: ["s"],
+      price: [20, 100],
+    });
+    // The low end stops at the high one.
+    ranges()[1]!.onValueChange(10);
+    await settle();
+    expect(ranges().map((range) => range.modelValue)).toEqual([20, 20]);
+    boxes()[1]!.onCheckedChange(false);
+    await settle();
+    expect(boxes()[1]!.checked).toBe(false);
+  });
+
+  it("follows a controlled value through v-model:value, and changes nothing by itself", async () => {
+    const value = ref<CategoryFiltersValue>({ colour: ["white"] });
+    const onUpdate = vi.fn();
+    renderWith(() =>
+      h(CategoryFilters, { ...BASE, value: value.value, "onUpdate:value": onUpdate }),
+    );
+    boxes()[1]!.onCheckedChange(true);
+    await settle();
+    expect(onUpdate).toHaveBeenCalledWith({ colour: ["white", "blue"] });
+    expect(boxes().map((box) => box.checked)).toEqual([true, false, false]);
+    value.value = { colour: ["blue"] };
+    await settle();
+    expect(boxes().map((box) => box.checked)).toEqual([false, true, false]);
+  });
+
+  it("removes a chip, and moves focus to the one that took its place, or the title", async () => {
+    const onFiltersChange = vi.fn();
+    const el = render(CategoryFilters, {
+      ...BASE,
+      defaultValue: { colour: ["white", "blue"] },
+      onFiltersChange,
+    });
+    await press(chipRemoves(el)[0]);
+    expect(onFiltersChange).toHaveBeenLastCalledWith({ colour: ["blue"] });
+    expect(chipRemoves(el)).toHaveLength(1);
+    expect(document.activeElement).toBe(chipRemoves(el)[0]);
+    await press(chipRemoves(el)[0]);
+    expect(onFiltersChange).toHaveBeenLastCalledWith({});
+    expect(document.activeElement).toBe(labelOf(panel(el)));
+  });
+
+  it("clears everything, and moves focus to the title", async () => {
+    const onFiltersChange = vi.fn();
+    const el = render(CategoryFilters, { ...BASE, defaultValue: CHOSEN, onFiltersChange });
+    await press(find(el, ".block-category-filters__clear"));
+    expect(onFiltersChange).toHaveBeenLastCalledWith({});
+    expect(find(el, ".block-category-filters__active")).toBeNull();
+    expect(find(el, ".block-category-filters__clear")).toBeNull();
+    expect(document.activeElement).toBe(labelOf(panel(el)));
+  });
+
+  it("announces resultsLabel after it changes, never at first; no region without one", async () => {
+    const label = ref("12 results");
+    const root = renderWith(() => h(CategoryFilters, { ...BASE, resultsLabel: label.value }));
+    const status = find(root, ".block-category-filters__status")!;
+    expect(status.getAttribute("role")).toBe("status");
+    expect(status.textContent).toBe("");
+    label.value = "4 results";
+    await settle();
+    expect(status.textContent).toBe("4 results");
+  });
+
+  it("opens the Sheet from the trigger: the title, the filters, the results and the buttons", async () => {
+    const el = render(CategoryFilters, {
+      ...BASE,
+      defaultValue: { colour: ["white"] },
+      resultsLabel: "12 results",
+    });
+    await press(trigger(el));
+    const content = sheet()!;
+    expect(content.className).toBe(
+      "sheet__popup sheet__popup--start sheet__popup--sm block-category-filters__sheet",
+    );
+    const title = find(content, ".block-category-filters__title")!;
+    expect(title.textContent).toBe("Filters");
+    expect(title.getAttribute("tabindex")).toBe("-1");
+    expect(find(content, ".block-category-filters__body")).not.toBeNull();
+    expect(chipRemoves(content)).toHaveLength(1);
+    const footer = find(content, ".block-category-filters__footer")!;
+    const results = find(footer, ".block-category-filters__results")!;
+    expect(results.getAttribute("role")).toBe("status");
+    expect(results.textContent!.trim()).toBe("12 results");
+    expect(find(footer, ".block-category-filters__clear")).not.toBeNull();
+    const apply = find(footer, ".block-category-filters__apply")!;
+    expect(apply.className).toBe("btn btn--primary btn--md block-category-filters__apply");
+    expect(apply.textContent!.trim()).toBe("Show results");
+  });
+
+  it("shares one value between the panel and the Sheet, keeps focus in the Sheet, and closes from apply", async () => {
+    const el = render(CategoryFilters, { ...BASE, defaultValue: { colour: ["white", "blue"] } });
+    await press(trigger(el));
+    await press(chipRemoves(sheet()!)[0]);
+    expect(chipRemoves(sheet()!)).toHaveLength(1);
+    expect(chipRemoves(panel(el))).toHaveLength(1);
+    expect(document.activeElement).toBe(chipRemoves(sheet()!)[0]);
+    await press(find(sheet()!, ".block-category-filters__apply"));
+    await vi.waitFor(() => expect(sheet()).toBeNull());
+  });
+
+  it("is only its panel when inline: no trigger, and no Sheet to open", () => {
+    const el = render(CategoryFilters, { ...BASE, variant: "inline", defaultValue: CHOSEN });
+    expect(el.className).toBe(blockCategoryFiltersStyles({ variant: "inline", content: false }));
+    expect(find(el, ".block-category-filters__bar")).toBeNull();
+    expect(classesOf(find(el, ".block-category-filters__layout"))).toEqual([
+      "block-category-filters__panel",
+    ]);
+    expect(find(el, "[aria-haspopup='dialog']")).toBeNull();
+  });
+
+  it("lays out the default slot beside the panel, and takes `as`, a class and attributes", () => {
+    const el = render(
+      CategoryFilters,
+      { ...BASE, as: "aside", class: "mine", "data-test": "filters" },
+      { default: slot("children") },
+    );
+    expect(el.tagName).toBe("ASIDE");
+    expect(el.className).toBe(
+      `${blockCategoryFiltersStyles({ variant: "responsive", content: true })} mine`,
+    );
+    expect(el.getAttribute("data-test")).toBe("filters");
+    expect(find(el, ".block-category-filters__content > [data-slot='children']")).not.toBeNull();
+  });
+
+  it("hydrates its server render; only the library's teleported Sheet may mismatch", async () => {
+    const view = () =>
+      createSSRApp({
+        render: () =>
+          h(
+            CategoryFilters,
+            { ...BASE, defaultValue: CHOSEN, resultsLabel: "12 results" },
+            { default: slot("children") },
+          ),
+      });
+    const { warn, error, html } = await hydrate(view);
+    expect(html).not.toContain("block-category-filters__sheet");
+    expect(
+      warn.mock.calls.filter(
+        (call) =>
+          !call.some((arg) => typeof arg === "string" && arg.includes('data-scope="dialog"')),
+      ),
+    ).toEqual([]);
+    expect(
+      error.mock.calls.filter((call) => call[0] !== "Hydration completed but contains mismatches."),
+    ).toEqual([]);
+    app!.unmount();
+    host!.remove();
+    await hydratesCleanly(() =>
+      createSSRApp({
+        render: () => h(CategoryFilters, { ...BASE, variant: "inline", defaultValue: CHOSEN }),
+      }),
+    );
+  });
+});
+
+describe("Cart", () => {
+  const LINES: CartLine[] = [
+    {
+      id: "mug",
+      title: "Stoneware mug",
+      href: "/products/mug",
+      description: "Blue",
+      note: "Ships tomorrow",
+      image: PICTURE,
+      price: { amount: "$24.00", compareAt: "$30.00" },
+      quantity: 2,
+      maxQuantity: 5,
+      total: "$48.00",
+    },
+    { id: "plate", title: "Plate", price: { amount: "$12.00" }, quantity: 1 },
+    { id: "bowl", title: "Bowl", price: { amount: "$9.00" }, quantity: 1 },
+  ];
+  const SUMMARY = {
+    rows: [
+      { label: "Subtotal", value: "$69.00" },
+      { label: "Shipping", value: "Free" },
+    ],
+    total: { label: "Total", value: "$69.00" },
+  };
+  const PAGE = {
+    variant: "page" as const,
+    title: "Your cart",
+    lines: LINES,
+    checkoutLabel: "Checkout",
+  };
+  const lineEls = (el: Element) => [...el.querySelectorAll<HTMLElement>(".block-cart__line")];
+  const removes = (el: Element) => [...el.querySelectorAll<HTMLElement>(".block-cart__remove")];
+  const status = (el: Element) => find(el, '.block-cart__status[role="status"]')!;
+
+  /** A page cart under a caller that holds its lines. */
+  function held(extra: Record<string, unknown> = {}, slots: SlotFns = {}, start = LINES) {
+    const lines = ref(start);
+    const root = renderWith(() =>
+      h(
+        Cart,
+        {
+          ...PAGE,
+          lines: lines.value,
+          onLineRemove: (id: string) => (lines.value = lines.value.filter((l) => l.id !== id)),
+          ...extra,
+        },
+        slots as unknown as Slots,
+      ),
+    );
+    return { root, lines };
+  }
+
+  describe("as a page", () => {
+    it("renders a section named by its title, with a line per item", () => {
+      const el = render(Cart, PAGE);
+      expect(el.tagName).toBe("SECTION");
+      expect(el.className).toBe(`${SECTION} ${blockCartStyles({ variant: "page" })}`);
+      expect(labelOf(el)!.textContent).toBe("Your cart");
+      expect(find(el, "h2")).not.toBeNull();
+      expect(classesOf(find(el, ".block-cart__body"))).toEqual([
+        "block-cart__main",
+        "block-cart__aside",
+        "block-cart__status",
+      ]);
+      expect(lineEls(el).map((line) => line.getAttribute("data-cart-line"))).toEqual([
+        "mug",
+        "plate",
+        "bowl",
+      ]);
+      expect(texts(el, "h3.block-cart__title")).toEqual(["Stoneware mug", "Plate", "Bowl"]);
+      const [mug, plate] = lineEls(el);
+      expect(find(mug!, ".block-cart__description")!.textContent!.trim()).toBe("Blue");
+      expect(find(mug!, ".block-cart__note")!.textContent!.trim()).toBe("Ships tomorrow");
+      const image = find(mug!, "img.block-cart__image")!;
+      expect(image.getAttribute("width")).toBe("400");
+      expect(image.getAttribute("loading")).toBe("lazy");
+      for (const part of ["media", "description", "note"]) {
+        expect(find(plate!, `.block-cart__${part}`)).toBeNull();
+      }
+      expect(find(el, ".block-cart__empty")).toBeNull();
+    });
+
+    it("follows the heading level, and takes a caller's name, tone and host", () => {
+      const el = render(Cart, {
+        ...PAGE,
+        headingLevel: 3,
+        eyebrow: "Step 1",
+        description: "Three items",
+        "aria-label": "Mine",
+        tone: "inverse",
+        as: "div",
+        class: "mine",
+      });
+      expect(el.tagName).toBe("DIV");
+      expect(el.className).toContain("block-section--inverse");
+      expect(el.className).toContain("mine");
+      expect(el.hasAttribute("aria-labelledby")).toBe(false);
+      expect(find(el, "h3")!.textContent).toBe("Your cart");
+      expect(texts(el, "h4.block-cart__title")).toHaveLength(3);
+      expect(el.textContent).toContain("Three items");
+    });
+
+    it("names each line's quantity field and remove button by the line's title", () => {
+      const el = render(Cart, PAGE);
+      expect(numberFields().map((field) => [field.label, field.modelValue, field.max])).toEqual([
+        ["Quantity: Stoneware mug", 2, 5],
+        ["Quantity: Plate", 1, 99],
+        ["Quantity: Bowl", 1, 99],
+      ]);
+      expect(numberFields()[0]!.min).toBe(1);
+      expect(numberFields()[0]!.size).toBe("sm");
+      expect(removes(el).map((button) => button.getAttribute("aria-label"))).toEqual([
+        "Remove Stoneware mug",
+        "Remove Plate",
+        "Remove Bowl",
+      ]);
+      expect(removes(el)[0]!.className).toContain("btn--ghost");
+      app!.unmount();
+      const own = render(Cart, {
+        ...PAGE,
+        quantityLabel: "How many {title}",
+        removeLabel: "Drop {title}",
+      });
+      expect(numberFields()[1]!.label).toBe("How many Plate");
+      expect(removes(own)[1]!.getAttribute("aria-label")).toBe("Drop Plate");
+    });
+
+    it("shows the line's total in the money column with the unit price beside it, or the price alone", () => {
+      const el = render(Cart, { ...PAGE, priceLabel: "Sale", compareAtLabel: "Before" });
+      const [mug, plate] = lineEls(el);
+      const money = find(mug!, "p.block-cart__money")!;
+      expect(money.textContent!.trim()).toBe("$48.00");
+      const unit = find(mug!, ".block-cart__unit")!;
+      expect(unit.className).toContain("block-product__price--sm");
+      expect(unit.textContent).toBe("Sale$24.00Before$30.00");
+      expect(find(plate!, ".block-cart__unit")).toBeNull();
+      const price = find(plate!, ".block-cart__money")!;
+      expect(price.className).toContain("block-product__price");
+      expect(price.textContent).toBe("$12.00");
+    });
+
+    it("links a line's title with an href, through linkAs with a `to`", () => {
+      const el = render(Cart, {
+        ...PAGE,
+        lines: [LINES[0]!, { ...LINES[1]!, to: "/plate" }],
+        linkAs: RouterLink,
+      });
+      const [plain, routed] = [...el.querySelectorAll<HTMLElement>(".block-cart__title > a")];
+      expect(plain!.getAttribute("href")).toBe("/products/mug");
+      expect(plain!.classList.contains("block-cart__link")).toBe(true);
+      expect(routed!.getAttribute("href")).toBe("/app/plate");
+      expect(routed!.classList.contains("router-link")).toBe(true);
+      app!.unmount();
+      const none = render(Cart, { ...PAGE, lines: [{ ...LINES[1]!, to: "/plate" }] });
+      expect(find(none, ".block-cart__title > a")).toBeNull();
+    });
+
+    it("draws the sums as a list, the total last; none without a summary", () => {
+      const el = render(Cart, { ...PAGE, summary: SUMMARY });
+      const list = find(el, "dl")!;
+      expect(texts(list, "dt")).toEqual(["Subtotal", "Shipping", "Total"]);
+      expect(texts(list, "dd")).toEqual(["$69.00", "Free", "$69.00"]);
+      expect(list.lastElementChild!.className).toContain("total");
+      app!.unmount();
+      const bare = render(Cart, PAGE);
+      expect(find(bare, "dl")).toBeNull();
+    });
+
+    it("draws the slots only when given", () => {
+      const el = render(Cart, PAGE, {
+        actions: slot("actions"),
+        note: slot("note"),
+        footer: slot("footer"),
+        empty: slot("empty"),
+      });
+      expect(find(el, "[data-slot='actions']")).not.toBeNull();
+      expect(find(el, ".block-cart__note-slot > [data-slot='note']")).not.toBeNull();
+      expect(find(el, ".block-cart__footer > [data-slot='footer']")).not.toBeNull();
+      expect(find(el, "[data-slot='empty']")).toBeNull();
+      app!.unmount();
+      const bare = render(Cart, PAGE);
+      expect(find(bare, ".block-cart__note-slot")).toBeNull();
+      expect(find(bare, ".block-cart__footer")).toBeNull();
+    });
+
+    it("reports a new quantity by the line's id, and only one the line may take", async () => {
+      const onLineQuantityChange = vi.fn();
+      render(Cart, { ...PAGE, onLineQuantityChange });
+      numberFields()[0]!.onValueChange(3);
+      await settle();
+      expect(onLineQuantityChange).toHaveBeenLastCalledWith("mug", 3);
+      onLineQuantityChange.mockClear();
+      for (const value of [null, 0, 9, 2.5, 2]) {
+        numberFields()[0]!.onValueChange(value);
+        await settle();
+      }
+      expect(onLineQuantityChange).not.toHaveBeenCalled();
+    });
+
+    it("puts the line's own quantity back when focus leaves an empty field, and follows the caller's", async () => {
+      const lines = ref(LINES);
+      const root = renderWith(() => h(Cart, { ...PAGE, lines: lines.value }));
+      numberFields()[0]!.onValueChange(null);
+      await settle();
+      expect(numberFields()[0]!.modelValue).toBeNull();
+      find(root, ".block-cart__quantity")!.dispatchEvent(
+        new FocusEvent("focusout", { bubbles: true }),
+      );
+      await settle();
+      expect(numberFields()[0]!.modelValue).toBe(2);
+      lines.value = [{ ...LINES[0]!, quantity: 4 }, ...LINES.slice(1)];
+      await settle();
+      expect(numberFields()[0]!.modelValue).toBe(4);
+    });
+
+    it("moves focus to the next line's remove button once a line is gone, or the previous one's", async () => {
+      const onLineRemove = vi.fn();
+      const { root, lines } = held();
+      await press(removes(root)[0]);
+      expect(lines.value.map((line) => line.id)).toEqual(["plate", "bowl"]);
+      expect(document.activeElement).toBe(removes(root)[0]);
+      expect(removes(root)[0]!.closest("[data-cart-line]")!.getAttribute("data-cart-line")).toBe(
+        "plate",
+      );
+      await press(removes(root)[1]);
+      expect(document.activeElement).toBe(removes(root)[0]);
+      expect(onLineRemove).not.toHaveBeenCalled();
+    });
+
+    it("moves focus to the empty state's first control when the only line is removed, or the region", async () => {
+      const { root } = held(
+        {},
+        { empty: () => h("a", { href: "/shop", class: "shop" }, "Shop") },
+        LINES.slice(0, 1),
+      );
+      await press(removes(root)[0]);
+      expect(document.activeElement).toBe(find(root, ".block-cart__empty .shop"));
+      app!.unmount();
+      host!.remove();
+      const bare = held({}, { empty: slot("empty") }, LINES.slice(0, 1));
+      await press(removes(bare.root)[0]);
+      const region = find(bare.root, ".block-cart__empty")!;
+      expect(region.getAttribute("tabindex")).toBe("-1");
+      expect(document.activeElement).toBe(region);
+    });
+
+    it("leaves focus alone while the caller keeps the line", async () => {
+      const onLineRemove = vi.fn();
+      const el = render(Cart, { ...PAGE, onLineRemove });
+      const button = removes(el)[0]!;
+      button.focus();
+      await press(button);
+      expect(onLineRemove).toHaveBeenCalledWith("mug");
+      expect(lineEls(el)).toHaveLength(3);
+      expect(document.activeElement).toBe(button);
+    });
+
+    it("shows the empty state alone when there are no lines", () => {
+      const el = render(Cart, { ...PAGE, lines: [], summary: SUMMARY }, { empty: slot("empty") });
+      expect(classesOf(find(el, ".block-cart__body"))).toEqual([
+        "block-cart__empty",
+        "block-cart__status",
+      ]);
+      expect(find(el, ".block-cart__empty > [data-slot='empty']")).not.toBeNull();
+    });
+
+    it("goes to checkout by a button or a link, and shows it loading", async () => {
+      const onCheckout = vi.fn();
+      const el = render(Cart, { ...PAGE, onCheckout });
+      const button = find(el, ".block-cart__checkout")!;
+      expect(button.tagName).toBe("BUTTON");
+      expect(button.className).toContain("btn--primary");
+      await press(button);
+      expect(onCheckout).toHaveBeenCalledTimes(1);
+      app!.unmount();
+      const loading = render(Cart, { ...PAGE, checkingOut: true });
+      expect(find(loading, ".block-cart__checkout")!.getAttribute("aria-busy")).toBe("true");
+      app!.unmount();
+      const linked = render(Cart, { ...PAGE, checkoutHref: "/checkout", onCheckout });
+      const link = find(linked, "a.block-cart__checkout")!;
+      expect(link.getAttribute("href")).toBe("/checkout");
+      expect(link.className).toContain("btn--primary");
+      app!.unmount();
+      const routed = render(Cart, { ...PAGE, checkoutTo: "/checkout", linkAs: RouterLink });
+      expect(find(routed, "a.block-cart__checkout")!.getAttribute("href")).toBe("/app/checkout");
+    });
+
+    it("offers a way back to the shop only with a label: a button, or a link", async () => {
+      const onContinue = vi.fn();
+      const el = render(Cart, { ...PAGE, onContinue });
+      expect(find(el, ".block-cart__continue")).toBeNull();
+      app!.unmount();
+      const button = render(Cart, { ...PAGE, continueLabel: "Keep shopping", onContinue });
+      const back = find(button, "button.block-cart__continue")!;
+      expect(back.className).toContain("btn--secondary");
+      await press(back);
+      expect(onContinue).toHaveBeenCalledTimes(1);
+      app!.unmount();
+      const linked = render(Cart, {
+        ...PAGE,
+        continueLabel: "Keep shopping",
+        continueHref: "/shop",
+      });
+      expect(find(linked, "a.block-cart__continue")!.getAttribute("href")).toBe("/shop");
+    });
+
+    it("says the caller's status in a polite region that is always there", async () => {
+      const label = ref<string | undefined>(undefined);
+      const root = renderWith(() => h(Cart, { ...PAGE, statusLabel: label.value }));
+      expect(status(root).textContent).toBe("");
+      label.value = "Plate removed";
+      await settle();
+      expect(status(root).textContent).toBe("Plate removed");
+    });
+
+    it("hydrates its server render; only the library's NumberField may mismatch", async () => {
+      await hydratesButForTheLibrary(() =>
+        createSSRApp({
+          render: () =>
+            h(
+              Cart,
+              { ...PAGE, summary: SUMMARY, continueLabel: "Keep shopping", statusLabel: "" },
+              { actions: slot("actions"), note: slot("note"), footer: slot("footer") },
+            ),
+        }),
+      );
+    });
+  });
+
+  describe("as a drawer", () => {
+    const DRAWER = { title: "Your cart", lines: LINES, checkoutLabel: "Checkout" };
+    const triggerSlot = { trigger: () => h("button", { class: "open-cart" }, "Cart") };
+    const popup = () => document.querySelector<HTMLElement>(".block-cart");
+
+    it("renders its trigger alone until it is opened", async () => {
+      const root = renderWith(() => h(Cart, DRAWER, triggerSlot));
+      expect(popup()).toBeNull();
+      const trigger = find(root, ".open-cart")!;
+      expect(trigger.getAttribute("aria-haspopup")).toBe("dialog");
+      await press(trigger);
+      expect(popup()).not.toBeNull();
+    });
+
+    it("is the Sheet's popup, named by its title, holding the cart", async () => {
+      renderWith(() =>
+        h(
+          Cart,
+          {
+            ...DRAWER,
+            defaultOpen: true,
+            description: "Three items",
+            summary: SUMMARY,
+            class: "mine",
+          },
+          triggerSlot,
+        ),
+      );
+      await settle();
+      const content = popup()!;
+      expect(content.className).toBe(
+        `sheet__popup sheet__popup--end sheet__popup--md ${blockCartStyles({ variant: "drawer" })} mine`,
+      );
+      expect(content.getAttribute("role")).toBe("dialog");
+      const header = find(content, ".block-cart__header")!;
+      expect(find(header, ".dialog__title")!.textContent).toBe("Your cart");
+      expect(find(header, ".dialog__description")!.textContent).toBe("Three items");
+      expect(labelOf(content)!.textContent).toBe("Your cart");
+      // Under the Sheet's h2, each line's title is an h3.
+      expect(texts(content, "h3.block-cart__title")).toHaveLength(3);
+      expect(find(content, "dl")).not.toBeNull();
+      expect(find(content, ".block-cart__status")).not.toBeNull();
+    });
+
+    it("opens and closes under the caller's control, through v-model:open", async () => {
+      const open = ref(false);
+      const root = renderWith(() =>
+        h(
+          Cart,
+          { ...DRAWER, open: open.value, "onUpdate:open": (next: boolean) => (open.value = next) },
+          triggerSlot,
+        ),
+      );
+      expect(popup()).toBeNull();
+      await press(find(root, ".open-cart"));
+      expect(open.value).toBe(true);
+      expect(popup()).not.toBeNull();
+      open.value = false;
+      await settle();
+      await vi.waitFor(() => expect(popup()).toBeNull());
+    });
+
+    it("closes when the way back to the shop is a button, and stays for a link", async () => {
+      const onContinue = vi.fn();
+      const onOpenChange = vi.fn();
+      renderWith(() =>
+        h(Cart, {
+          ...DRAWER,
+          defaultOpen: true,
+          continueLabel: "Keep shopping",
+          onContinue,
+          onOpenChange,
+        }),
+      );
+      await settle();
+      await press(find(popup()!, "button.block-cart__continue"));
+      expect(onContinue).toHaveBeenCalledTimes(1);
+      expect(onOpenChange).toHaveBeenLastCalledWith(false);
+      await vi.waitFor(() => expect(popup()).toBeNull());
+    });
+
+    it("moves focus after a removal, inside the Sheet", async () => {
+      const lines = ref(LINES);
+      renderWith(() =>
+        h(Cart, {
+          ...DRAWER,
+          defaultOpen: true,
+          lines: lines.value,
+          onLineRemove: (id: string) => (lines.value = lines.value.filter((l) => l.id !== id)),
+        }),
+      );
+      await settle();
+      await press(removes(popup()!)[2]);
+      expect(removes(popup()!)).toHaveLength(2);
+      expect(document.activeElement).toBe(removes(popup()!)[1]);
+    });
+
+    it("renders no popup on the server while closed", async () => {
+      const html = await renderToString(
+        createSSRApp({ render: () => h(Cart, DRAWER, triggerSlot) }),
+      );
+      expect(html).not.toContain("block-cart");
+      expect(html).toContain("open-cart");
+    });
+  });
+});
+
+describe("Checkout", () => {
+  const SECTIONS: CheckoutSection[] = [
+    {
+      id: "contact",
+      title: "Contact",
+      description: "For the receipt.",
+      fields: [
+        { name: "email", label: "Email", type: "email", required: true, autoComplete: "email" },
+        { name: "first", label: "First name", required: true, width: "half" },
+        {
+          name: "country",
+          label: "Country",
+          type: "select",
+          width: "half",
+          defaultValue: "pt",
+          options: [
+            { value: "pt", label: "Portugal" },
+            { value: "es", label: "Spain" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "delivery",
+      title: "Delivery",
+      name: "delivery",
+      required: true,
+      choices: [
+        { value: "standard", label: "Standard", description: "3 to 5 days", price: "Free" },
+        { value: "express", label: "Express", price: "$9.00" },
+      ],
+    },
+    { id: "payment", title: "Payment", content: "card" },
+  ];
+  const LINES: CheckoutLine[] = [
+    {
+      id: "mug",
+      title: "Stoneware mug",
+      href: "/products/mug",
+      description: "Blue",
+      note: "Ships tomorrow",
+      image: PICTURE,
+      price: { amount: "$24.00" },
+      quantity: 2,
+      total: "$48.00",
+    },
+    { id: "plate", title: "Plate", price: { amount: "$12.00", compareAt: "$15.00" }, quantity: 1 },
+  ];
+  const SUMMARY = {
+    rows: [{ label: "Subtotal", value: "$60.00" }],
+    total: { label: "Total", value: "$60.00" },
+  };
+  const BASE = {
+    title: "Checkout",
+    sections: SECTIONS,
+    summary: SUMMARY,
+    summaryTitle: "Your order",
+    submitLabel: "Pay $60.00",
+  };
+  const control = (el: Element, name: string) =>
+    el.querySelector<HTMLElement>(
+      `[data-checkout-field="${name}"] .field__control, [data-checkout-field="${name}"] .select-field__trigger`,
+    )!;
+  const errorOf = (el: Element, name: string) =>
+    find(el, `[data-checkout-field="${name}"] .field-error`)?.textContent?.trim();
+  const cards = () =>
+    handedWhere((props) => props.name === "delivery" && Array.isArray(props.options));
+  const submitButton = (el: Element) =>
+    find(el, ".block-checkout__submit > button") as HTMLButtonElement;
+
+  it("renders a titled section: the order, then the form", () => {
+    const el = render(Checkout, BASE);
+    expect(el.tagName).toBe("SECTION");
+    expect(el.className).toBe(`${SECTION} ${blockCheckoutStyles({ layout: "split" })}`);
+    expect(labelOf(el)!.textContent).toBe("Checkout");
+    expect(find(el, "h1")).not.toBeNull();
+    expect(classesOf(find(el, ".block-checkout__body"))).toEqual([
+      "block-checkout__summary",
+      "block-checkout__form",
+    ]);
+    expect(find(el, "form")!.hasAttribute("novalidate")).toBe(true);
+    const submitter = submitButton(el);
+    expect(submitter.type).toBe("submit");
+    expect(submitter.textContent!.trim()).toBe("Pay $60.00");
+    expect(submitter.className).toContain("btn--lg");
+    for (const part of ["terms", "alert", "summary-note", "lines"]) {
+      expect(find(el, `.block-checkout__${part}`)).toBeNull();
+    }
+  });
+
+  it("names the order by its own heading, one level under the title, or at the section's own", () => {
+    const el = render(Checkout, BASE);
+    const summary = find(el, ".block-checkout__summary")!;
+    expect(summary.getAttribute("role")).toBe("group");
+    expect(labelOf(summary)!.tagName).toBe("H2");
+    expect(labelOf(summary)!.textContent).toBe("Your order");
+    app!.unmount();
+    const bare = render(Checkout, { ...BASE, title: undefined, headingLevel: 3 });
+    expect(bare.hasAttribute("aria-labelledby")).toBe(false);
+    expect(labelOf(find(bare, ".block-checkout__summary")!)!.tagName).toBe("H3");
+    expect(find(bare, "h1")).toBeNull();
+  });
+
+  it("takes the stacked layout, a tone, a caller's host and name, and the actions slot", () => {
+    const el = render(
+      Checkout,
+      {
+        ...BASE,
+        layout: "stacked",
+        tone: "inverse",
+        as: "div",
+        "aria-label": "Mine",
+        class: "mine",
+      },
+      { actions: slot("actions") },
+    );
+    expect(el.tagName).toBe("DIV");
+    expect(el.className).toContain(blockCheckoutStyles({ layout: "stacked" }));
+    expect(el.className).toContain("block-section--inverse");
+    expect(el.className).toContain("mine");
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    expect(find(el, "[data-slot='actions']")).not.toBeNull();
+  });
+
+  it("draws the order's lines without controls, and its sums", () => {
+    const el = render(Checkout, { ...BASE, lines: LINES }, { "summary-note": slot("summaryNote") });
+    const [mug, plate] = [...el.querySelectorAll<HTMLElement>(".block-checkout__line")];
+    expect(find(mug!, "img.block-checkout__image")!.getAttribute("alt")).toBe("A stoneware mug");
+    const link = find(mug!, ".block-checkout__line-title > a")!;
+    expect(link.getAttribute("href")).toBe("/products/mug");
+    expect(link.classList.contains("block-checkout__link")).toBe(true);
+    expect(find(mug!, ".block-checkout__line-description")!.textContent!.trim()).toBe("Blue");
+    expect(find(mug!, ".block-checkout__line-quantity")!.textContent!.trim()).toBe("Quantity: 2");
+    expect(find(mug!, ".block-checkout__line-note")!.textContent!.trim()).toBe("Ships tomorrow");
+    expect(find(mug!, "p.block-checkout__money")!.textContent!.trim()).toBe("$48.00");
+    expect(find(plate!, ".block-checkout__line-title")!.textContent).toBe("Plate");
+    expect(find(plate!, ".block-checkout__money")!.textContent).toBe("Now $12.00Was $15.00");
+    expect(find(el, ".block-checkout__lines button, .block-checkout__lines input")).toBeNull();
+    const summary = find(el, ".block-checkout__summary")!;
+    expect(
+      find(summary, ".block-checkout__summary-note > [data-slot='summaryNote']"),
+    ).not.toBeNull();
+    expect(texts(summary, "dt")).toEqual(["Subtotal", "Total"]);
+  });
+
+  it("takes the caller's labels, and links a line with a `to` through linkAs", () => {
+    const el = render(Checkout, {
+      ...BASE,
+      lines: [{ ...LINES[1]!, to: "/plate" }],
+      lineQuantityLabel: "× {count}",
+      priceLabel: "Sale",
+      compareAtLabel: "Before",
+      choiceLabel: "{label} for {price}",
+      linkAs: RouterLink,
+    });
+    expect(find(el, ".block-checkout__line-quantity")!.textContent!.trim()).toBe("× 1");
+    expect(find(el, ".block-checkout__money")!.textContent).toBe("Sale$12.00Before$15.00");
+    expect(find(el, ".block-checkout__line-title > a")!.getAttribute("href")).toBe("/app/plate");
+    expect(cards().options.map((option: { label: string }) => option.label)).toEqual([
+      "Standard for Free",
+      "Express for $9.00",
+    ]);
+  });
+
+  it("makes each section a fieldset named by its legend: fields, choices or the caller's content", () => {
+    const seen: unknown[] = [];
+    const el = render(Checkout, BASE, {
+      "section-content": ((scope: { section: CheckoutSection; index: number }) => {
+        seen.push([scope.section.id, scope.index]);
+        return h("div", { class: "card-element" }, String(scope.section.content));
+      }) as never,
+    });
+    const sets = [...el.querySelectorAll<HTMLElement>("fieldset.block-checkout__section")];
+    expect(sets.map((set) => set.getAttribute("data-checkout-section"))).toEqual([
+      "contact",
+      "delivery",
+      "payment",
+    ]);
+    expect(texts(el, "legend")).toEqual(["Contact", "Delivery", "Payment"]);
+    expect(find(sets[0]!, ".block-checkout__section-description")!.textContent!.trim()).toBe(
+      "For the receipt.",
+    );
+    expect(sets.map((set) => set.lastElementChild!.className)).toEqual([
+      "block-checkout__fields",
+      "block-checkout__choices",
+      "block-checkout__content",
+    ]);
+    expect(seen).toEqual([["payment", 2]]);
+    expect(find(sets[2]!, ".card-element")!.textContent).toBe("card");
+    // The block draws no card field of its own.
+    expect(find(sets[2]!, "input")).toBeNull();
+  });
+
+  it("draws Contact's fields, each with its autofill token and its width", () => {
+    const el = render(Checkout, BASE);
+    expect(classesOf(find(el, ".block-checkout__fields"))).toEqual([
+      "block-checkout__field block-checkout__field--full",
+      "block-checkout__field block-checkout__field--half",
+      "block-checkout__field block-checkout__field--half",
+    ]);
+    const email = control(el, "email") as HTMLInputElement;
+    expect(email.type).toBe("email");
+    expect(email.getAttribute("autocomplete")).toBe("email");
+    expect(email.required).toBe(true);
+    expect(control(el, "country").className).toContain("select-field__trigger");
+  });
+
+  it("draws choices as radio cards, a price part of the option's name", () => {
+    const el = render(Checkout, BASE);
+    expect(find(el, ".block-checkout__choices")!.getAttribute("data-checkout-field")).toBe(
+      "delivery",
+    );
+    expect(cards().name).toBe("delivery");
+    expect(cards().modelValue).toBe("");
+    expect(cards().options).toEqual([
+      {
+        value: "standard",
+        label: "Standard, Free",
+        description: "3 to 5 days",
+        disabled: undefined,
+      },
+      { value: "express", label: "Express, $9.00", description: undefined, disabled: undefined },
+    ]);
+  });
+
+  it("starts from each field's default, with the caller's defaults over them", async () => {
+    const onCheckoutSubmit = vi.fn();
+    const el = render(Checkout, {
+      ...BASE,
+      defaultValues: { email: "a@b.co", first: "Ada", delivery: "express" },
+      onCheckoutSubmit,
+    });
+    expect((control(el, "email") as HTMLInputElement).value).toBe("a@b.co");
+    expect(cards().modelValue).toBe("express");
+    await submit(el);
+    expect(onCheckoutSubmit).toHaveBeenCalledWith({
+      email: "a@b.co",
+      first: "Ada",
+      country: "pt",
+      delivery: "express",
+    });
+  });
+
+  it("reports every value whenever one changes", async () => {
+    const onValuesChange = vi.fn();
+    const el = render(Checkout, { ...BASE, onValuesChange });
+    await type(control(el, "first"), "Ada");
+    expect(onValuesChange).toHaveBeenLastCalledWith({
+      email: "",
+      first: "Ada",
+      country: "pt",
+      delivery: "",
+    });
+    cards().onValueChange("standard");
+    await settle();
+    expect(onValuesChange).toHaveBeenLastCalledWith({
+      email: "",
+      first: "Ada",
+      country: "pt",
+      delivery: "standard",
+    });
+    expect(cards().modelValue).toBe("standard");
+  });
+
+  it("shows the caller's values when controlled, through v-model:values", async () => {
+    const values = ref<Record<string, string>>({ first: "Ada" });
+    const root = renderWith(() =>
+      h(Checkout, {
+        ...BASE,
+        values: values.value,
+        "onUpdate:values": (next: Record<string, string>) => (values.value = next),
+      }),
+    );
+    expect((control(root, "first") as HTMLInputElement).value).toBe("Ada");
+    await type(control(root, "first"), "Grace");
+    expect(values.value.first).toBe("Grace");
+    values.value = { ...values.value, email: "g@h.co" };
+    await settle();
+    expect((control(root, "email") as HTMLInputElement).value).toBe("g@h.co");
+  });
+
+  it("says what is wrong under each control on submit, and moves focus to the first", async () => {
+    const onCheckoutSubmit = vi.fn();
+    const el = render(Checkout, { ...BASE, onCheckoutSubmit });
+    const event = await submit(el);
+    expect(event.defaultPrevented).toBe(true);
+    expect(onCheckoutSubmit).not.toHaveBeenCalled();
+    expect(errorOf(el, "email")).toBeTruthy();
+    expect(errorOf(el, "first")).toBeTruthy();
+    expect(cards().error).toBeTruthy();
+    expect(document.activeElement).toBe(control(el, "email"));
+  });
+
+  it("moves focus to the first radio when the choices are all that is wrong", async () => {
+    const el = render(Checkout, { ...BASE, defaultValues: { email: "a@b.co", first: "Ada" } });
+    await submit(el);
+    const radio = find(el, '[data-checkout-field="delivery"] input[type="radio"]')!;
+    expect(document.activeElement).toBe(radio);
+  });
+
+  it("clears a control's error when the control changes", async () => {
+    const el = render(Checkout, BASE);
+    await submit(el);
+    await type(control(el, "first"), "Ada");
+    expect(errorOf(el, "first")).toBeUndefined();
+    expect(errorOf(el, "email")).toBeTruthy();
+    cards().onValueChange("express");
+    await settle();
+    expect(cards().error).toBeUndefined();
+  });
+
+  it("validates in the caller's words, and shows the caller's errors until the control changes", async () => {
+    const el = render(Checkout, {
+      ...BASE,
+      messages: { required: "Needed", email: "Not an address" },
+      errors: { first: "Taken" },
+    });
+    expect(errorOf(el, "first")).toBe("Taken");
+    await submit(el);
+    expect(errorOf(el, "email")).toBe("Needed");
+    expect(errorOf(el, "first")).toBe("Taken");
+    await type(control(el, "email"), "nope");
+    await submit(el);
+    expect(errorOf(el, "email")).toBe("Not an address");
+    await type(control(el, "first"), "Ada");
+    expect(errorOf(el, "first")).toBeUndefined();
+  });
+
+  it("hands over the trimmed values once every control is valid", async () => {
+    const onCheckoutSubmit = vi.fn();
+    const el = render(Checkout, {
+      ...BASE,
+      defaultValues: { delivery: "standard" },
+      onCheckoutSubmit,
+    });
+    await type(control(el, "email"), "  a@b.co ");
+    await type(control(el, "first"), " Ada ");
+    await submit(el);
+    expect(onCheckoutSubmit).toHaveBeenCalledWith({
+      email: "a@b.co",
+      first: "Ada",
+      country: "pt",
+      delivery: "standard",
+    });
+  });
+
+  it("shows the button loading while submitting, the fields still editable, and submits nothing more", async () => {
+    const onCheckoutSubmit = vi.fn();
+    const el = render(Checkout, {
+      ...BASE,
+      status: "submitting",
+      defaultValues: { email: "a@b.co", first: "Ada", delivery: "standard" },
+      onCheckoutSubmit,
+    });
+    expect(submitButton(el).getAttribute("aria-busy")).toBe("true");
+    expect((control(el, "email") as HTMLInputElement).disabled).toBe(false);
+    await submit(el);
+    expect(onCheckoutSubmit).not.toHaveBeenCalled();
+  });
+
+  it("shows the error message over the button on error, and only with a message", async () => {
+    const el = render(
+      Checkout,
+      { ...BASE, status: "error", defaultValues: { first: "Ada" } },
+      { "error-message": slot("errorMessage"), terms: slot("terms") },
+    );
+    const alert = find(el, ".block-checkout__alert")!;
+    expect(find(alert, ".alert")!.className).toContain("alert--error");
+    expect(find(alert, "[data-slot='errorMessage']")).not.toBeNull();
+    expect(alert.nextElementSibling!.className).toBe("block-checkout__submit");
+    expect(alert.previousElementSibling!.className).toBe("block-checkout__terms");
+    // What was typed stays.
+    expect((control(el, "first") as HTMLInputElement).value).toBe("Ada");
+    app!.unmount();
+    const bare = render(Checkout, { ...BASE, status: "error" });
+    expect(find(bare, ".block-checkout__alert")).toBeNull();
+    app!.unmount();
+    const idle = render(Checkout, BASE, { "error-message": slot("errorMessage") });
+    expect(find(idle, ".block-checkout__alert")).toBeNull();
+  });
+
+  it("drops a field whose name an earlier one has taken", () => {
+    const el = render(Checkout, {
+      ...BASE,
+      sections: [
+        { id: "a", title: "A", fields: [{ name: "email", label: "Email" }] },
+        {
+          id: "b",
+          title: "B",
+          fields: [
+            { name: "email", label: "Email again" },
+            { name: "phone", label: "Phone" },
+          ],
+        },
+      ],
+    });
+    expect(
+      [...el.querySelectorAll("[data-checkout-field]")].map((cell) =>
+        cell.getAttribute("data-checkout-field"),
+      ),
+    ).toEqual(["email", "phone"]);
+  });
+
+  it("hydrates radio cards, an Alert and every slot; only the library's Select may mismatch", async () => {
+    await hydratesButForTheLibrary(() =>
+      createSSRApp({
+        render: () =>
+          h(
+            Checkout,
+            { ...BASE, lines: LINES, status: "error", errors: { first: "Taken" } },
+            {
+              actions: slot("actions"),
+              "summary-note": slot("summaryNote"),
+              terms: slot("terms"),
+              "error-message": slot("errorMessage"),
+              "section-content": slot("item-content"),
+            },
+          ),
+      }),
     );
   });
 });
