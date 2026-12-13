@@ -75,10 +75,12 @@
 }
 
 /* Text the caller puts in the invite: paragraphs lose their margins, and its
-   parts stack with room between them. */
+   parts stack with room between them, each its own width, so a button in it
+   stays a button's width. */
 .block-team__invite {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--spacing-space-03);
   min-inline-size: 0;
 }

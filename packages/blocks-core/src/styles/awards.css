@@ -15,7 +15,8 @@
  *
  * `grid` stacks each award's badge, title, issuer and year in a cell: two
  * across, three from 30rem and its `columns` from 45rem, the rows centred, so
- * a short last row sits in the middle (at the start for `align="start"`).
+ * a short last row sits in the middle. With `align="start"` the rows, and each
+ * cell's badge and caption, start at the edge, under the heading.
  * `list` is a row an award, with the year at the end.
  *
  * A logo is drawn by LogoCloud's own rule (`.block-logo-cloud__logo`, in
@@ -78,9 +79,11 @@
 }
 
 /* The title is the link, set as the title rather than as a button: it wraps,
-   and keeps the title's type and colour. Two classes, over Button's own. */
+   and keeps the title's type and colour, with no border to push it off the
+   line the issuer starts on. Two classes, over Button's own. */
 .block-awards .block-awards__link {
   display: inline;
+  border: 0;
   color: inherit;
   font: inherit;
   text-align: inherit;
@@ -126,6 +129,11 @@
   text-align: center;
 }
 
+.block-awards--grid.block-awards--align-start .block-awards__item {
+  align-items: flex-start;
+  text-align: start;
+}
+
 /* A badge, at twice a LogoCloud logo's height. Two classes, over the
    LogoCloud rule's own value. */
 .block-awards--grid .block-awards__logo {
@@ -152,8 +160,10 @@
   border-block-end: 1px solid var(--color-border-primary);
 }
 
-/* The logos share one column, so the titles beside them line up. */
+/* The logos share one column, each at its start, so the titles beside them
+   line up. */
 .block-awards--list .block-awards__logo {
+  justify-content: flex-start;
   inline-size: calc(var(--spacing-space-08) * 2);
 }
 
