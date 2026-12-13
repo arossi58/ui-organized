@@ -181,6 +181,8 @@ import { cartUsage } from "./guides/cart.js";
 import { checkoutUsage } from "./guides/checkout.js";
 import { productHeaderUsage } from "./guides/product-header.js";
 import { categoryFiltersUsage } from "./guides/category-filters.js";
+import { resourcePageUsage } from "./guides/resource-page.js";
+import { serviceStatusUsage } from "./guides/service-status.js";
 
 /**
  * Keyed on `WrittenUsageSlug`, not `ComponentSlug` — every component that has a
@@ -350,6 +352,8 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   checkout: checkoutUsage,
   "product-header": productHeaderUsage,
   "category-filters": categoryFiltersUsage,
+  "resource-page": resourcePageUsage,
+  "service-status": serviceStatusUsage,
 };
 
 export function getUsageGuide(slug: string | undefined): UsageGuide | undefined {

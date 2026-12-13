@@ -1,1 +1,424 @@
-/* service-status: written in wave 5. */
+/*
+ * ServiceStatus: the body of a public status page. An overall banner, each
+ * service with its state and its history as a row of ticks, then incidents
+ * and planned maintenance.
+ *
+ *   section.block-section.block-service-status
+ *     div.block-section__inner
+ *       div.block-service-status__layout
+ *         SectionHeader (lg)                                        (if a title)
+ *         div.block-service-status__overall.block-service-status__overall--{tone}   (if overall)
+ *           span.block-service-status__overall-icon > svg.icon
+ *           div.block-service-status__overall-text
+ *             p.block-service-status__overall-title
+ *             p.block-service-status__overall-description           (if any)
+ *           p.block-service-status__updated > time                  (if any)
+ *         div.block-service-status__group.block-service-status__group--services
+ *           h{n}.block-service-status__group-title                  (if a servicesTitle)
+ *           ul.block-service-status__services
+ *             li.block-service-status__service
+ *               div.block-service-status__service-head
+ *                 div.block-service-status__service-text
+ *                   p.block-service-status__service-name
+ *                   p.block-service-status__service-description     (if any)
+ *                 span.tag                                          (Tag: the state, in words)
+ *               ol.block-service-status__ticks[aria-label]          (if ticks; oldest first)
+ *                 li.block-service-status__tick-item
+ *                   button.block-service-status__tick.block-service-status__tick--{state}[aria-label]
+ *               p.block-service-status__uptime                      (if any)
+ *           ul.block-service-status__legend                         (if a legend)
+ *             li.block-service-status__legend-item
+ *               span.block-service-status__swatch.block-service-status__swatch--{state}[aria-hidden]
+ *         div.block-service-status__group.block-service-status__group--incidents     (if incidents or noIncidents)
+ *           h{n}.block-service-status__group-title                  (if an incidentsTitle)
+ *           ul.block-service-status__incidents
+ *             li > article.block-service-status__incident
+ *               div.block-service-status__incident-head
+ *                 h{n}.block-service-status__incident-title
+ *                 div.block-service-status__incident-tags
+ *                   span.tag                                        (Tag: the state, in words)
+ *                   span.tag                                        (Tag: the status, if any)
+ *               p.block-service-status__incident-services           (if any)
+ *               ol.block-timeline__list                             (the updates, newest first)
+ *                 li.block-timeline__entry
+ *                   div.block-timeline__marker > span.block-timeline__dot
+ *                   div.block-timeline__body
+ *                     time.block-timeline__date
+ *                     p.block-timeline__title
+ *                     p.block-timeline__description
+ *             or div.block-service-status__empty                    (noIncidents, when there are none)
+ *         div.block-service-status__group.block-service-status__group--maintenance   (if maintenance)
+ *           … as incidents
+ *         div.block-service-status__footer                          (if any)
+ *
+ * State is never colour alone. A service's row says its state in words, in a
+ * Tag with an icon; a tick is a button named by its label, with a Tooltip
+ * that says the same; the legend puts a word beside each tick colour.
+ *
+ * An incident's updates are Timeline's entries: the same list, marker and
+ * body classes, at a smaller marker.
+ *
+ * A row of ticks is one line at every width. It shows the newest thirty
+ * below 30rem, the newest sixty below 45rem, and all of them from there, so a
+ * tick is never a hairline. A hidden tick is out of the keyboard's reach too.
+ */
+
+.block-service-status__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+  min-inline-size: 0;
+}
+
+/* ─── state colours ────────────────────────────────────────────────────── */
+
+/* A tick's and a swatch's colour. Partial outage sits between caution and
+   error, so five states read as five colours. */
+.block-service-status__tick--operational,
+.block-service-status__swatch--operational {
+  --block-service-status-color: var(--color-status-success);
+}
+
+.block-service-status__tick--maintenance,
+.block-service-status__swatch--maintenance {
+  --block-service-status-color: var(--color-status-info);
+}
+
+.block-service-status__tick--degraded,
+.block-service-status__swatch--degraded {
+  --block-service-status-color: var(--color-status-caution);
+}
+
+.block-service-status__tick--partial-outage,
+.block-service-status__swatch--partial-outage {
+  --block-service-status-color: color-mix(
+    in srgb,
+    var(--color-status-caution),
+    var(--color-status-error)
+  );
+}
+
+.block-service-status__tick--major-outage,
+.block-service-status__swatch--major-outage {
+  --block-service-status-color: var(--color-status-error);
+}
+
+.block-service-status__tick--no-data,
+.block-service-status__swatch--no-data {
+  --block-service-status-color: var(--color-border-primary);
+}
+
+/* ─── overall ──────────────────────────────────────────────────────────── */
+
+/* 1px hairline — there is no border-width token family. */
+.block-service-status__overall {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--spacing-space-03) var(--spacing-space-04);
+  padding: var(--spacing-space-05) var(--spacing-space-06);
+  border: 1px solid var(--block-service-status-overall-border);
+  border-radius: var(--border-radius-05);
+  background-color: var(--block-service-status-overall-bg);
+  color: var(--color-content-primary);
+}
+
+.block-service-status__overall--neutral {
+  --block-service-status-overall-bg: var(--color-surface-secondary);
+  --block-service-status-overall-border: var(--color-border-primary);
+  --block-service-status-overall-icon: var(--color-content-secondary);
+}
+
+.block-service-status__overall--info {
+  --block-service-status-overall-bg: var(--color-status-info-bg);
+  --block-service-status-overall-border: var(--color-status-info);
+  --block-service-status-overall-icon: var(--color-status-info-content);
+}
+
+.block-service-status__overall--success {
+  --block-service-status-overall-bg: var(--color-status-success-bg);
+  --block-service-status-overall-border: var(--color-status-success);
+  --block-service-status-overall-icon: var(--color-status-success-content);
+}
+
+.block-service-status__overall--caution {
+  --block-service-status-overall-bg: var(--color-status-caution-bg);
+  --block-service-status-overall-border: var(--color-status-caution);
+  --block-service-status-overall-icon: var(--color-status-caution-content);
+}
+
+.block-service-status__overall--error {
+  --block-service-status-overall-bg: var(--color-status-error-bg);
+  --block-service-status-overall-border: var(--color-status-error);
+  --block-service-status-overall-icon: var(--color-status-error-content);
+}
+
+.block-service-status__overall-icon {
+  display: flex;
+  flex: none;
+  /* On the title's first line. */
+  align-items: center;
+  block-size: var(--type-leading-heading-small);
+  color: var(--block-service-status-overall-icon);
+}
+
+.block-service-status__overall-text {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-direction: column;
+  gap: var(--spacing-space-01);
+  min-inline-size: 0;
+}
+
+.block-service-status__overall-title,
+.block-service-status__overall-description,
+.block-service-status__updated {
+  margin: 0;
+}
+
+.block-service-status__overall-description,
+.block-service-status__updated {
+  color: var(--color-content-secondary);
+}
+
+.block-service-status__updated {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--type-leading-heading-small);
+}
+
+/* ─── a group: services, incidents, maintenance ────────────────────────── */
+
+.block-service-status__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+  min-inline-size: 0;
+}
+
+.block-service-status__group-title {
+  margin: 0;
+  color: var(--color-content-primary);
+}
+
+/* ─── services ─────────────────────────────────────────────────────────── */
+
+.block-service-status__services {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--border-radius-05);
+  list-style: none;
+}
+
+.block-service-status__service {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-03);
+  min-inline-size: 0;
+  padding: var(--spacing-space-05);
+}
+
+.block-service-status__service + .block-service-status__service {
+  border-block-start: 1px solid var(--color-border-primary);
+}
+
+.block-service-status__service-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-space-02) var(--spacing-space-04);
+}
+
+.block-service-status__service-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-005);
+  min-inline-size: 0;
+}
+
+.block-service-status__service-name,
+.block-service-status__service-description,
+.block-service-status__uptime {
+  margin: 0;
+}
+
+.block-service-status__service-name {
+  color: var(--color-content-primary);
+}
+
+.block-service-status__service-description,
+.block-service-status__uptime {
+  color: var(--color-content-secondary);
+}
+
+/* ─── ticks ────────────────────────────────────────────────────────────── */
+
+.block-service-status__ticks {
+  display: flex;
+  gap: var(--spacing-space-005);
+  block-size: var(--spacing-space-08);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-service-status__tick-item {
+  display: flex;
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+/* The newest thirty at first: see the steps below. */
+.block-service-status__tick-item:nth-last-child(n + 31) {
+  display: none;
+}
+
+/* A button, so its tooltip opens from the keyboard; it does nothing when
+   pressed, so it keeps the arrow cursor. */
+.block-service-status__tick {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--border-radius-01);
+  background-color: var(--block-service-status-color);
+  cursor: default;
+}
+
+.block-service-status__tick:hover {
+  opacity: 0.7;
+}
+
+.block-service-status__tick:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
+}
+
+/* ─── legend ───────────────────────────────────────────────────────────── */
+
+.block-service-status__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-02) var(--spacing-space-05);
+  margin: 0;
+  padding: 0;
+  color: var(--color-content-secondary);
+  list-style: none;
+}
+
+.block-service-status__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-space-02);
+}
+
+.block-service-status__swatch {
+  flex: none;
+  inline-size: var(--spacing-space-03);
+  block-size: var(--spacing-space-03);
+  border-radius: var(--border-radius-01);
+  background-color: var(--block-service-status-color);
+}
+
+/* ─── incidents and maintenance ────────────────────────────────────────── */
+
+.block-service-status__incidents {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-service-status__incident {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+  min-inline-size: 0;
+  padding: var(--spacing-space-05);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--border-radius-05);
+}
+
+.block-service-status__incident-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-space-02) var(--spacing-space-04);
+}
+
+.block-service-status__incident-title {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--color-content-primary);
+}
+
+.block-service-status__incident-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-02);
+}
+
+.block-service-status__incident-services {
+  margin: 0;
+  /* Up against the title it belongs to. */
+  margin-block-start: calc(var(--spacing-space-03) * -1);
+  color: var(--color-content-secondary);
+}
+
+/* Timeline's entries, at a smaller marker and the incident's own width. Two
+   classes, to hold in either order of the two stylesheets. */
+.block-service-status .block-timeline__list {
+  --block-timeline-marker: var(--spacing-space-06);
+  --block-timeline-gap: var(--spacing-space-05);
+
+  max-inline-size: none;
+}
+
+.block-service-status__empty {
+  color: var(--color-content-secondary);
+}
+
+.block-service-status__footer {
+  min-inline-size: 0;
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 30rem) {
+  /* The newest sixty. */
+  .block-service-status__tick-item:nth-last-child(n + 31) {
+    display: flex;
+  }
+
+  .block-service-status__tick-item:nth-last-child(n + 61) {
+    display: none;
+  }
+}
+
+@container block-content (min-width: 45rem) {
+  .block-service-status__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  /* Every tick. */
+  .block-service-status__tick-item:nth-last-child(n + 61) {
+    display: flex;
+  }
+
+  .block-service-status__service {
+    padding: var(--spacing-space-05) var(--spacing-space-06);
+  }
+
+  .block-service-status__incident {
+    padding: var(--spacing-space-06);
+  }
+}
