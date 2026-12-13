@@ -84,6 +84,13 @@ import { SparklineFixture } from "./sparkline.fixture.js";
 import { ContainerFixture } from "./container.fixture.js";
 import { GridFixture } from "./grid.fixture.js";
 import { SectionFixture } from "./section.fixture.js";
+import { SplitSectionFixture } from "./split-section.fixture.js";
+import { HeroFixture } from "./hero.fixture.js";
+import { FeatureGridFixture } from "./feature-grid.fixture.js";
+import { MetricsFixture } from "./metrics.fixture.js";
+import { CallToActionFixture } from "./call-to-action.fixture.js";
+import { ProseFixture } from "./prose.fixture.js";
+import { FooterFixture } from "./footer.fixture.js";
 import { ItemFixture, ItemGroupFixture } from "./item.fixture.js";
 import { BubbleFixture, MessageFixture, MessageGroupFixture } from "./message.fixture.js";
 import { MarkerFixture } from "./marker.fixture.js";
@@ -288,6 +295,13 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   Section: SectionFixture,
   Container: ContainerFixture,
   Grid: GridFixture,
+  SplitSection: SplitSectionFixture,
+  Hero: HeroFixture,
+  FeatureGrid: FeatureGridFixture,
+  Metrics: MetricsFixture,
+  CallToAction: CallToActionFixture,
+  Prose: ProseFixture,
+  Footer: FooterFixture,
 };
 
 export function angularFixtureFor(component: string): Type<unknown> {

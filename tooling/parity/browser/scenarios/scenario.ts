@@ -308,6 +308,13 @@ export const ANGULAR_COMPONENTS = new Set([
   "Section",
   "Container",
   "Grid",
+  "SplitSection",
+  "Hero",
+  "FeatureGrid",
+  "Metrics",
+  "CallToAction",
+  "Prose",
+  "Footer",
 ]);
 
 export const FRUIT = [
