@@ -175,6 +175,8 @@ import { portfolioUsage } from "./guides/portfolio.js";
 import { changelogUsage } from "./guides/changelog.js";
 import { linkPageUsage } from "./guides/link-page.js";
 import { pageLoaderUsage } from "./guides/page-loader.js";
+import { cartUsage } from "./guides/cart.js";
+import { checkoutUsage } from "./guides/checkout.js";
 
 /**
  * Keyed on `WrittenUsageSlug`, not `ComponentSlug` — every component that has a
@@ -338,6 +340,8 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   changelog: changelogUsage,
   "link-page": linkPageUsage,
   "page-loader": pageLoaderUsage,
+  cart: cartUsage,
+  checkout: checkoutUsage,
 };
 
 export function getUsageGuide(slug: string | undefined): UsageGuide | undefined {
