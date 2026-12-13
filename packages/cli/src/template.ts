@@ -59,6 +59,8 @@ export const MANIFEST = "template.json";
 /** Never part of a project: build output, installs, and the monorepo's own bookkeeping. */
 const SKIP_DIRS = new Set(["node_modules", "dist", ".angular", ".turbo", ".variants", "out-tsc"]);
 const SKIP_ROOT_FILES = new Set([MANIFEST, "CHANGELOG.md"]);
+/** What a folder can hold and still count as empty: a fresh `git init`, Finder's litter. */
+const IGNORABLE = new Set([".git", ".DS_Store"]);
 
 /** Files whose markers are stripped. Anything else is copied byte for byte. */
 const TEXT = /\.(?:[cm]?[jt]sx?|svelte|vue|html|css|json|md)$|(?:^|\/)_gitignore$/;
@@ -197,13 +199,29 @@ function rewritePackageJson(
   return `${JSON.stringify(pkg, null, 2)}\n`;
 }
 
-function rewriteAngularJson(source: string, dropped: TemplateExtra[]): string {
+/**
+ * Drops the left-out extras' entries and, given a name, renames the project to
+ * it the way `ng new` names one, so `ng build` writes to `dist/<name>/`.
+ */
+function rewriteAngularJson(source: string, dropped: TemplateExtra[], name?: string): string {
   const styles = new Set(dropped.flatMap((extra) => extra.angular?.styles ?? []));
   const commonJs = new Set(
     dropped.flatMap((extra) => extra.angular?.allowedCommonJsDependencies ?? []),
   );
-  if (styles.size === 0 && commonJs.size === 0) return source;
-  const config = JSON.parse(source) as Json;
+  const project = name?.replace(/^@[^/]+\//, "");
+  if (styles.size === 0 && commonJs.size === 0 && !project) return source;
+  let config = JSON.parse(source) as Json;
+  if (project) {
+    const [from] = Object.keys((config.projects ?? {}) as Json);
+    if (from && from !== project) {
+      // Every reference is a quoted "<project>:<target>" string, or the key.
+      config = JSON.parse(
+        JSON.stringify(config)
+          .replaceAll(`"${from}":`, `"${project}":`)
+          .replaceAll(`"${from}:`, `"${project}:`),
+      ) as Json;
+    }
+  }
   const projects = (config.projects ?? {}) as Record<string, Json>;
   for (const project of Object.values(projects)) {
     const architect = (project.architect ?? {}) as Record<string, Json>;
@@ -244,7 +262,10 @@ export function renderTemplate(
       );
     }
   }
-  if (existsSync(dest) && (!statSync(dest).isDirectory() || readdirSync(dest).length > 0)) {
+  if (
+    existsSync(dest) &&
+    (!statSync(dest).isDirectory() || readdirSync(dest).some((entry) => !IGNORABLE.has(entry)))
+  ) {
     throw new TemplateError(`${dest} isn't empty`);
   }
 
@@ -268,7 +289,7 @@ export function renderTemplate(
     } else {
       let text = stripBlocks(readFileSync(from, "utf8"), keep, known, rel);
       if (rel === "package.json") text = rewritePackageJson(text, dropped, options);
-      else if (rel === "angular.json") text = rewriteAngularJson(text, dropped);
+      else if (rel === "angular.json") text = rewriteAngularJson(text, dropped, options.name);
       writeFileSync(to, text);
     }
     written.push(target);

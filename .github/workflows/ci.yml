@@ -467,7 +467,9 @@ jobs:
   #  · CLI and MCP server — packs the tarball, installs it, runs the bin
   #    THROUGH npm's bin symlink. An import-based test calls main() directly
   #    and bypasses the entry point, which is exactly where the CLI shipped as
-  #    a silent no-op: no output, exit 0, whole suite green.
+  #    a silent no-op: no output, exit 0, whole suite green. It also runs
+  #    `uiorg create` for each starter and checks no `workspace:` range
+  #    survives into the new app.
   #
   #  · Icons, one per library — React builds examples/icon-smoke for production
   #    and counts the <svg> elements a browser renders. Icon registration

@@ -285,7 +285,7 @@ const SHARED_STYLES = [
  * `schema` looked like it belonged here and does not, which is why it is in
  * FANOUT above.
  */
-const NON_COMPONENT = /^packages\/(cli|mcp|export|token-io|resolver|react-vite)\//;
+const NON_COMPONENT = /^packages\/(cli|create|mcp|export|token-io|resolver|react-vite)\//;
 
 function classify(files) {
   const components = new Set();

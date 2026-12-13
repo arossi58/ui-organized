@@ -64,7 +64,8 @@ regenerates `graph.json`, `GRAPH_REPORT.md` and `graph.html` from it.
   DOM parity harness), `storybook-inspector`, `figma-*` plugins, `eslint-config`, `tsconfig`.
 - `examples/` — real consumers used as **release gates**: built for real and their rendered
   output asserted, the only thing that catches tree-shaking regressions.
-- `templates/` — the four starters `uiorg create` copies out, one per library. Changing the theme
+- `templates/` — the four starters `uiorg create` copies out (from the CLI's `dist/templates/`,
+  filled in at build time; `npm create @ui-organized` is `packages/create`), one per library. Changing the theme
   touches only their `src/theme/`; see `templates/README.md` for the `uiorg:with` extras markers
   and the gates that hold them (`scripts/smoke-starters.mjs`, in `pnpm smoke`).
 - `manifest/` — generated: `components.json`, `latest-hashes.json`, `test-status.json`.

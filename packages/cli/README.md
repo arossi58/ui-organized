@@ -165,6 +165,37 @@ before `dev` and `build`, which is what makes pasting a theme the only step.
 Without the markers, nothing in your HTML is touched, and the font links and
 mode are printed as steps, as before.
 
+## Start a new app
+
+```sh
+npm create @ui-organized@latest          # the same command, under the name npm create looks for
+npx @ui-organized/cli create my-app --framework vue --with table
+```
+
+`uiorg create` writes a React, Svelte, Vue or Angular app with UI Organized set
+up the way Get Started describes. The stylesheets are imported in order, Lucide
+is registered, and the provider reads `icons.ts`. The page's head carries the
+`uiorg:head` markers, and `dev` and `build` run `uiorg theme sync` first. The
+Theme Builder's default export sits whole in `src/theme/`, and nothing outside
+that folder depends on which theme it is. To change the theme, replace the
+folder with another export, or run `uiorg theme <zip>`, which reports every step
+as already set up.
+
+On a terminal it asks for the folder, the library and the extras. Anywhere
+else, pass `--framework`.
+
+| Option | |
+| --- | --- |
+| `--framework <f>` | `react`, `svelte`, `vue` or `angular` |
+| `--with <list>` | Extras: `table` (the data table), `charts`. Each brings its package, its stylesheet and a demo file in `src/extras/` |
+| `--theme <bundle>` | Apply a Theme Builder export to the new app, with `uiorg theme` |
+| `--agents` | Set up AI agents in it, with `uiorg init` |
+| `--no-install` | Write the files only. Otherwise it installs with the package manager that ran it |
+| `-y`, `--yes` | Ask nothing |
+
+The folder must be new or empty (a `.git` is fine). The app depends on the
+`@ui-organized` versions this CLI was released with.
+
 ## Set up AI agents
 
 ```sh

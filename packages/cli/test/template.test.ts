@@ -209,7 +209,10 @@ describe("renderTemplate", () => {
     const pkg = JSON.parse(read("package.json"));
     expect(pkg.name).toBe("my-app");
     expect(Object.keys(pkg.dependencies)).toEqual(["@ui-organized/angular", "rxjs"]);
-    const options = JSON.parse(read("angular.json")).projects.app.architect.build.options;
+    // Renamed the way `ng new my-app` names it, so `ng build` writes dist/my-app/.
+    const { projects } = JSON.parse(read("angular.json"));
+    expect(Object.keys(projects)).toEqual(["my-app"]);
+    const options = projects["my-app"].architect.build.options;
     expect(options.styles).toEqual(["@ui-organized/angular/styles.css", "src/theme/theme.css"]);
     expect(options.allowedCommonJsDependencies).toBeUndefined();
     // Copied byte for byte: not text, so never read for markers.

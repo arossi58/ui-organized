@@ -17,6 +17,9 @@ export default defineConfig({
   dts: true,
   clean: true,
   sourcemap: false,
+  // The starters `uiorg create` copies out, with the versions to pin. See the
+  // script, and turbo.json for why the build's inputs reach outside this package.
+  onSuccess: "node scripts/copy-templates.mjs",
   // No `banner` here: a tsup banner applies to every entry, and a stray `#!` at
   // the top of the library would be wrong. The shebang lives at the top of
   // `src/cli.ts` instead, which esbuild preserves for that entry alone.

@@ -20,6 +20,7 @@ import {
   targetFramework,
   type Finding,
 } from "./checks.js";
+import { CreateUsageError, runCreate } from "./create.js";
 import { commitInit, describePin, InitError, planInit } from "./init.js";
 import { MergeUsageError, runMerge } from "./merge.js";
 import { ModeArgError, prepareTheme, type PreparedTheme } from "./modes.js";
@@ -53,6 +54,7 @@ export {
 const USAGE = `uiorg — UI Organized command line
 
 Usage
+  uiorg create [dir]            A new app from a starter, UI Organized set up
   uiorg theme <bundle>          Apply a theme bundle (.zip, or an unzipped folder)
   uiorg theme <bundle> --check  Report only; write nothing
   uiorg theme merge <a> <b> [<c> …] --group <id>
@@ -83,6 +85,16 @@ Options
   -h, --help      Show this
   -v, --version   Show the version
 
+Create options
+  --framework <f> react, svelte, vue or angular. Asked for on a terminal
+  --with <list>   Extras to include: table, charts. Asked for on a terminal;
+                  otherwise none
+  --theme <bundle>
+                  Apply this theme bundle to the new app
+  --agents        Set up AI agents too (uiorg init)
+  --no-install    Write the files only
+  -y, --yes       Ask nothing: my-app, and no extras unless --with says
+
 Merge options
   --group <id>    The new group's id, which names its attribute: brand gives
                   data-brand. Required
@@ -94,6 +106,8 @@ Merge options
   --force         Write into a folder that isn't empty
 
 Examples
+  npm create @ui-organized@latest
+  npx @ui-organized/cli create my-app --framework vue --with table
   npx @ui-organized/cli theme ~/Downloads/my-theme.zip
   npx @ui-organized/cli theme ./my-theme --dry-run
   npx @ui-organized/cli theme ~/Downloads/my-theme.zip --out src/theme
@@ -154,6 +168,15 @@ export async function run(argv: string[]): Promise<number> {
 
   const [command, ...rest] = argv;
   if (command === "init") return runInit(rest);
+  if (command === "create") {
+    try {
+      return await runCreate(rest, run);
+    } catch (error) {
+      if (!(error instanceof CreateUsageError)) throw error;
+      process.stderr.write(`${error.message}\n\n${USAGE}`);
+      return 2;
+    }
+  }
   if (command !== "theme") {
     process.stderr.write(`Unknown command "${command}".\n\n${USAGE}`);
     return 2;
