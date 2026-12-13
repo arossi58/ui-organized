@@ -18,7 +18,6 @@ const spec: ParitySpec = {
   cases: TEAM_CASES,
   // A wall names each avatar in a Tooltip. React renders the closed tooltip's
   // positioner in place; the ports portal it, so the server sends none.
-  exclude: '[data-scope="tooltip"][data-part="positioner"]',
 };
 
 export default spec;
