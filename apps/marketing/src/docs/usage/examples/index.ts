@@ -30,6 +30,7 @@ import { sectionExamples } from "./section";
 import { splitSectionExamples } from "./split-section";
 import { heroExamples } from "./hero";
 import { featureGridExamples } from "./feature-grid";
+import { featureTabsExamples } from "./feature-tabs";
 import { metricsExamples } from "./metrics";
 import { callToActionExamples } from "./call-to-action";
 import { pricingExamples } from "./pricing";
@@ -78,6 +79,7 @@ import { segmentedControlExamples } from "./segmented-control";
 import { selectExamples } from "./select";
 import { comboboxExamples } from "./combobox";
 import { inputExamples } from "./input";
+import { integrationsExamples } from "./integrations";
 import { searchInputExamples } from "./search-input";
 import { passwordInputExamples } from "./password-input";
 import { textAreaExamples } from "./text-area";
@@ -169,6 +171,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "split-section": splitSectionExamples,
   hero: heroExamples,
   "feature-grid": featureGridExamples,
+  "feature-tabs": featureTabsExamples,
   metrics: metricsExamples,
   "call-to-action": callToActionExamples,
   pricing: pricingExamples,
@@ -217,6 +220,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   select: selectExamples,
   combobox: comboboxExamples,
   input: inputExamples,
+  integrations: integrationsExamples,
   "search-input": searchInputExamples,
   "password-input": passwordInputExamples,
   "text-area": textAreaExamples,

@@ -1,2 +1,2 @@
-// FeatureTabs: written in wave 1.
-export {};
+export { FeatureTabs } from "./FeatureTabs.js";
+export type { FeatureTabsItem, FeatureTabsProps } from "./FeatureTabs.types.js";
