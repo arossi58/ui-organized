@@ -6,6 +6,12 @@
  * `media` or a logo's `logo`.
  */
 import type {
+  BlockCalendarEventData,
+  BlockCalendarRange,
+  BlockCalendarView,
+  BlockCalendarWeekday,
+} from "@ui-organized/blocks-core";
+import type {
   BlockActionData,
   BlockAddToCartData,
   BlockAwardItemData,
@@ -1201,4 +1207,21 @@ export interface KanbanBoardCardContext {
 /** What a KanbanBoard's per-column templates get: the column. */
 export interface KanbanBoardColumnContext {
   $implicit: KanbanBoardColumn;
+// ── EventCalendar ───────────────────────────────────────────────────────────
+
+/** One event: an all-day one by date, a timed one by local date and time. */
+export type EventCalendarEvent = BlockCalendarEventData;
+
+/** The days an EventCalendar shows, reported when the reader moves. */
+export type EventCalendarRange = BlockCalendarRange;
+
+/** How an EventCalendar shows its time: `month`, `week`, `day` or `agenda`. */
+export type EventCalendarView = BlockCalendarView;
+
+/** The first day of a week: 0 is Sunday, 1 Monday, and so on to 6. */
+export type EventCalendarWeekday = BlockCalendarWeekday;
+
+/** What `ng-template[uioEventCalendarEventContent]` is given: the event as `let-event`. */
+export interface EventCalendarEventContext {
+  $implicit: EventCalendarEvent;
 }

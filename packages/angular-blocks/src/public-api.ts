@@ -581,4 +581,14 @@ export type {
   KanbanBoardColumnContext,
   KanbanBoardMove,
   KanbanBoardTag,
+  UioEventCalendar,
+  UioEventCalendarActions,
+  UioEventCalendarEventContent,
+} from "./lib/event-calendar";
+export type {
+  EventCalendarEvent,
+  EventCalendarEventContext,
+  EventCalendarRange,
+  EventCalendarView,
+  EventCalendarWeekday,
 } from "./lib/types";
