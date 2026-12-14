@@ -1,7 +1,207 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-13T20:27:56.195Z",
+  "generatedAt": "2026-12-14T00:34:31.032Z",
   "components": [
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "AuthForm",
+      "codeName": "AuthForm",
+      "codePath": "packages/vue-blocks/src/components/AuthForm/AuthForm.vue",
+      "framework": "vue",
+      "importStatement": "import { AuthForm } from '@ui-organized/vue-blocks';",
+      "reactName": "AuthForm",
+      "props": [
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "autoSubmit",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether a `code` field submits the form by itself once every box is filled."
+        },
+        {
+          "name": "defaultValues",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "The values the form starts with, by field name."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence under the title."
+        },
+        {
+          "name": "errors",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "Errors from the caller, such as a server's, by field name."
+        },
+        {
+          "name": "fieldLink",
+          "type": "AuthLink",
+          "required": false,
+          "description": "A link on the first password field's label line, such as \"Forgot password?\"."
+        },
+        {
+          "name": "fields",
+          "type": "AuthField[]",
+          "required": false,
+          "description": "The form's fields, in order."
+        },
+        {
+          "name": "fill",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Whether the section is at least as tall as the window (`100svh`), for a page that is only this form."
+        },
+        {
+          "name": "footerLink",
+          "type": "AuthFooterLink",
+          "required": false,
+          "description": "A line under the form, such as \"New here? Create an account\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "labels",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "Each field's label, by field name."
+        },
+        {
+          "name": "layout",
+          "type": "BlockAuthLayout",
+          "required": false,
+          "description": "`centered` is a card in the middle of the section.",
+          "defaultValue": "centered"
+        },
+        {
+          "name": "linkAs",
+          "type": "BlockLinkAs",
+          "required": false,
+          "description": "A router link for the links that have a `to`, such as `RouterLink`."
+        },
+        {
+          "name": "mediaPosition",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "description": "`split` only: which side of the form the media is on.",
+          "defaultValue": "end"
+        },
+        {
+          "name": "messages",
+          "type": "BlockAuthMessagesData",
+          "required": false,
+          "description": "The block's own validation messages: `required`, `email`, `minLength` (with `{count}`), `mismatch` (the confirm field) and `code` (boxes left empty)."
+        },
+        {
+          "name": "mode",
+          "type": "BlockAuthMode",
+          "required": true,
+          "description": "Which form it is: `sign-in`, `sign-up`, `forgot-password`, `reset-password`, or `verify` (a one-time code)."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider.",
+          "defaultValue": "none"
+        },
+        {
+          "name": "passwordStrength",
+          "type": "BlockPasswordStrengthData",
+          "required": false,
+          "description": "How strong the password is as typed, by the caller's own check, drawn under a field with `strength`."
+        },
+        {
+          "name": "providersLabel",
+          "type": "string",
+          "required": false,
+          "description": "The text of the divider over the `providers` slot, such as \"or\"."
+        },
+        {
+          "name": "remember",
+          "type": "AuthRemember",
+          "required": false,
+          "description": "`sign-in` only: a \"remember me\" checkbox, reported as the submission's `remember`."
+        },
+        {
+          "name": "resend",
+          "type": "AuthResend",
+          "required": false,
+          "description": "`verify` only: a second action under the code, such as \"Send a new code\"."
+        },
+        {
+          "name": "status",
+          "type": "BlockAuthStatus",
+          "required": false,
+          "description": "Where the request is, which the caller sets.",
+          "defaultValue": "idle"
+        },
+        {
+          "name": "strengthLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Password",
+          "description": "The strength meter's accessible name."
+        },
+        {
+          "name": "submitLabel",
+          "type": "string",
+          "required": true,
+          "description": "The submit button's text."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The form's title, and the section's accessible name."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "values",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "The values by field name, controlled."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`.",
+          "defaultValue": "full"
+        }
+      ],
+      "usageSnippet": "<AuthForm :mode=\"/* BlockAuthMode */\" :submitLabel=\"/* string */\" :title=\"/* string */\">…</AuthForm>",
+      "propSignatureHash": "sha256:b18e25dd7081de24",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft",
+      "referencedTypes": {
+        "AuthLink": "BlockLink",
+        "AuthFooterLink": "{ text?: string; link: AuthLink }",
+        "AuthRemember": "{ label: string; defaultChecked?: boolean }",
+        "AuthResend": "{ label: string; disabled?: boolean; note?: string }",
+        "BlockLink": "BlockLinkData & { to?: string | object; onClick?: (event: MouseEvent) => void }"
+      }
+    },
     {
       "figmaComponentKey": "",
       "figmaComponentName": "Awards",
@@ -212,6 +412,125 @@
       "status": "draft",
       "referencedTypes": {
         "BlockLink": "BlockLinkData & { to?: string | object; onClick?: (event: MouseEvent) => void }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "BillingOverview",
+      "codeName": "BillingOverview",
+      "codePath": "packages/vue-blocks/src/components/BillingOverview/BillingOverview.vue",
+      "framework": "vue",
+      "importStatement": "import { BillingOverview } from '@ui-organized/vue-blocks';",
+      "reactName": "BillingOverview",
+      "props": [
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "columns",
+          "type": "BlockBillingColumns",
+          "required": false,
+          "defaultValue": "2",
+          "description": "`2` sets the plan and usage beside the payment method and the next invoice once the block is 45rem wide."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "invoicesTitle",
+          "type": "string",
+          "required": false,
+          "description": "The heading over the `invoices` slot, such as \"Invoices\"."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding.",
+          "defaultValue": "none"
+        },
+        {
+          "name": "paymentMethod",
+          "type": "BillingPaymentMethod",
+          "required": false,
+          "description": "How the account pays, as a summary: \"Visa ending 4242\"."
+        },
+        {
+          "name": "paymentTitle",
+          "type": "string",
+          "required": false,
+          "description": "The payment card's title, such as \"Payment method\"."
+        },
+        {
+          "name": "plan",
+          "type": "BillingPlan",
+          "required": true,
+          "description": "The plan the account is on: its name, price and what it includes."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "upcoming",
+          "type": "BillingUpcoming",
+          "required": false,
+          "description": "The next invoice: a title, the rows that make it up and the total."
+        },
+        {
+          "name": "usage",
+          "type": "BillingUsageMeter[]",
+          "required": false,
+          "description": "What the account has used of each allowance, a meter each."
+        },
+        {
+          "name": "usageTitle",
+          "type": "string",
+          "required": false,
+          "description": "The usage card's title, such as \"Usage this month\"."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets.",
+          "defaultValue": "full"
+        }
+      ],
+      "usageSnippet": "<BillingOverview :plan=\"/* BillingPlan */\">…</BillingOverview>",
+      "propSignatureHash": "sha256:5133106e0c9f78b5",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft",
+      "referencedTypes": {
+        "BillingPaymentMethod": "Omit<BlockPaymentMethodData, \"icon\"> & { icon?: IconName | IconComponent }"
       }
     },
     {
@@ -1782,6 +2101,107 @@
       "usageSnippet": "<CookieConsent :acceptLabel=\"/* string */\" :categories=\"/* ConsentCategory[] */\" :rejectLabel=\"/* string */\">…</CookieConsent>",
       "propSignatureHash": "sha256:bf8c31e5cf5df440",
       "lastSyncedAt": "2026-12-13T15:19:25.954Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "DashboardPanel",
+      "codeName": "DashboardPanel",
+      "codePath": "packages/vue-blocks/src/components/DashboardPanel/DashboardPanel.vue",
+      "framework": "vue",
+      "importStatement": "import { DashboardPanel } from '@ui-organized/vue-blocks';",
+      "reactName": "DashboardPanel",
+      "props": [
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "changeLabels",
+          "type": "Partial<Record<\"up\" | \"down\" | \"flat\", string>>",
+          "required": false,
+          "defaultValue": "Up",
+          "description": "The hidden word read before a figure's change, for each way it can move."
+        },
+        {
+          "name": "defaultRangeValue",
+          "type": "string",
+          "required": false,
+          "defaultValue": "the",
+          "description": "The range chosen at first, when the panel holds it."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A line under the title, such as what the figures compare against."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "3",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "padding",
+          "type": "BlockDashboardPanelPadding",
+          "required": false,
+          "description": "The body's inline padding.",
+          "defaultValue": "md"
+        },
+        {
+          "name": "range",
+          "type": "DashboardPanelRange",
+          "required": false,
+          "description": "A control in the header that picks the period the panel covers."
+        },
+        {
+          "name": "rangeControl",
+          "type": "BlockDashboardRangeControl",
+          "required": false,
+          "description": "`segmented` draws every choice side by side; `select` folds them into a menu, for more than three or four.",
+          "defaultValue": "segmented"
+        },
+        {
+          "name": "rangeValue",
+          "type": "string",
+          "required": false,
+          "description": "The chosen range, when the page holds it."
+        },
+        {
+          "name": "skeletonHeight",
+          "type": "number | string",
+          "required": false,
+          "defaultValue": "15rem",
+          "description": "The default skeleton's height."
+        },
+        {
+          "name": "state",
+          "type": "BlockDashboardPanelState",
+          "required": false,
+          "description": "What the body shows: the default slot (`ready`), the `loading` slot or a skeleton, the `empty` slot, or the `error` slot.",
+          "defaultValue": "ready"
+        },
+        {
+          "name": "stats",
+          "type": "DashboardPanelStat[]",
+          "required": false,
+          "description": "Headline figures under the title, each a label, a value and how it moved."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "What the panel shows, as a heading at `headingLevel`."
+        }
+      ],
+      "usageSnippet": "<DashboardPanel :title=\"/* string */\">…</DashboardPanel>",
+      "propSignatureHash": "sha256:a3d74be37a5a9137",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
       "status": "draft"
     },
     {
@@ -4180,6 +4600,94 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "ProfileHeader",
+      "codeName": "ProfileHeader",
+      "codePath": "packages/vue-blocks/src/components/ProfileHeader/ProfileHeader.vue",
+      "framework": "vue",
+      "importStatement": "import { ProfileHeader } from '@ui-organized/vue-blocks';",
+      "reactName": "ProfileHeader",
+      "props": [
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether everything starts at the edge, the actions at the far end of the name's row (`start`), or sits in one centred column (`center`).",
+          "defaultValue": "start"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<header>`.",
+          "defaultValue": "header"
+        },
+        {
+          "name": "avatarSize",
+          "type": "BlockProfileAvatarSize",
+          "required": false,
+          "description": "The avatar's size: 48px (`lg`) or 64px (`xl`).",
+          "defaultValue": "xl"
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The name's heading level."
+        },
+        {
+          "name": "layout",
+          "type": "BlockProfileHeaderLayout",
+          "required": false,
+          "description": "`plain` is the avatar beside the name.",
+          "defaultValue": "plain"
+        },
+        {
+          "name": "linkAs",
+          "type": "BlockLinkAs",
+          "required": false,
+          "description": "A router link for the detail and stat links that have a `to`, such as `RouterLink`."
+        },
+        {
+          "name": "profile",
+          "type": "ProfileHeaderProfile",
+          "required": true,
+          "description": "Who the header shows: a name, and whatever else is known of them."
+        },
+        {
+          "name": "stats",
+          "type": "ProfileHeaderStat[]",
+          "required": false,
+          "description": "Figures under the profile, such as followers and posts."
+        },
+        {
+          "name": "statsLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Stats",
+          "description": "The stats' accessible name."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The header's surface, as a Section's.",
+          "defaultValue": "default"
+        }
+      ],
+      "usageSnippet": "<ProfileHeader :profile=\"/* ProfileHeaderProfile */\">…</ProfileHeader>",
+      "propSignatureHash": "sha256:939ec849b7a6ebc7",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ProfileHeaderProfile": "Omit<BlockProfileData, \"details\"> & { details?: ProfileHeaderDetail[] }",
+        "ProfileHeaderStat": "BlockStatItemData & Pick<BlockLink, \"to\" | \"onClick\"> & {}",
+        "ProfileHeaderDetail": "Pick<BlockLink, \"href\" | \"to\" | \"onClick\"> & { label: string; icon?: IconName | IconComponent }",
+        "BlockLink": "BlockLinkData & { to?: string | object; onClick?: (event: MouseEvent) => void }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "Prose",
       "codeName": "Prose",
       "codePath": "packages/vue-blocks/src/components/Prose/Prose.vue",
@@ -4206,6 +4714,181 @@
       "propSignatureHash": "sha256:42bd5d67162cb479",
       "lastSyncedAt": "2026-12-13T02:51:57.763Z",
       "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "ResourcePage",
+      "codeName": "ResourcePage",
+      "codePath": "packages/vue-blocks/src/components/ResourcePage/ResourcePage.vue",
+      "framework": "vue",
+      "importStatement": "import { ResourcePage } from '@ui-organized/vue-blocks';",
+      "reactName": "ResourcePage",
+      "props": [
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "clearSelectionLabel",
+          "type": "string",
+          "required": false,
+          "description": "The clear button's text, such as \"Clear selection\"."
+        },
+        {
+          "name": "defaultPanel",
+          "type": "ResourcePagePanel",
+          "required": false,
+          "description": "The panel open at first.",
+          "defaultValue": "none"
+        },
+        {
+          "name": "defaultQuery",
+          "type": "string",
+          "required": false,
+          "defaultValue": "empty",
+          "description": "The search text at first."
+        },
+        {
+          "name": "defaultView",
+          "type": "string",
+          "required": false,
+          "defaultValue": "the",
+          "description": "The view chosen at first."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "edit",
+          "type": "ResourcePageEdit",
+          "required": false,
+          "description": "The edit panel, open while `panel` is `edit`."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding.",
+          "defaultValue": "none"
+        },
+        {
+          "name": "panel",
+          "type": "ResourcePagePanel",
+          "required": false,
+          "description": "Which panel is open over the list, controlled."
+        },
+        {
+          "name": "query",
+          "type": "string",
+          "required": false,
+          "description": "The search text, controlled."
+        },
+        {
+          "name": "remove",
+          "type": "ResourcePageRemove",
+          "required": false,
+          "description": "The delete panel, open while `panel` is `delete`."
+        },
+        {
+          "name": "search",
+          "type": "ResourcePageSearch",
+          "required": false,
+          "description": "Shows a search box at the toolbar's start."
+        },
+        {
+          "name": "selectedCount",
+          "type": "number",
+          "required": false,
+          "description": "How many records are selected."
+        },
+        {
+          "name": "selectedLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Selected",
+          "description": "The count's words; `{count}` is the number."
+        },
+        {
+          "name": "state",
+          "type": "ResourcePageState",
+          "required": false,
+          "description": "What the table region shows.",
+          "defaultValue": "ready"
+        },
+        {
+          "name": "tableLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "the",
+          "description": "The table region's accessible name."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The page's name, as a heading at `headingLevel`."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "view",
+          "type": "string",
+          "required": false,
+          "description": "The chosen view's id, controlled."
+        },
+        {
+          "name": "views",
+          "type": "ResourcePageView[]",
+          "required": false,
+          "description": "Saved views of the list, each a tab under the heading."
+        },
+        {
+          "name": "viewsLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Views",
+          "description": "The views' accessible name."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets.",
+          "defaultValue": "full"
+        }
+      ],
+      "usageSnippet": "<ResourcePage :title=\"/* string */\">…</ResourcePage>",
+      "propSignatureHash": "sha256:e83dcd47a5180819",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ResourcePageEdit": "{ title: string; description?: string; submitLabel: string; cancelLabel: string; submitting?: boolean }",
+        "ResourcePageRemove": "{ title: string; description: string; confirmLabel: string; cancelLabel: string; confirming?: boolean }",
+        "ResourcePageSearch": "{ label?: string; placeholder?: string }"
+      }
     },
     {
       "figmaComponentKey": "",
@@ -4366,6 +5049,222 @@
       "usageSnippet": "<Section>…</Section>",
       "propSignatureHash": "sha256:ebd069d02cb1c595",
       "lastSyncedAt": "2026-12-13T01:52:20.009Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "ServiceStatus",
+      "codeName": "ServiceStatus",
+      "codePath": "packages/vue-blocks/src/components/ServiceStatus/ServiceStatus.vue",
+      "framework": "vue",
+      "importStatement": "import { ServiceStatus } from '@ui-organized/vue-blocks';",
+      "reactName": "ServiceStatus",
+      "props": [
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "incidents",
+          "type": "ServiceStatusIncident[]",
+          "required": false,
+          "description": "Current and past incidents, newest first."
+        },
+        {
+          "name": "incidentsTitle",
+          "type": "string",
+          "required": false,
+          "description": "A heading over the incidents, such as \"Incidents\"."
+        },
+        {
+          "name": "legend",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "The tick colours with their words, under the services."
+        },
+        {
+          "name": "maintenance",
+          "type": "ServiceStatusIncident[]",
+          "required": false,
+          "description": "Planned maintenance windows."
+        },
+        {
+          "name": "maintenanceTitle",
+          "type": "string",
+          "required": false,
+          "description": "A heading over the maintenance windows, such as \"Scheduled maintenance\"."
+        },
+        {
+          "name": "noDataLabel",
+          "type": "string",
+          "required": false,
+          "description": "The legend's word for a tick with no data, such as \"No data\"."
+        },
+        {
+          "name": "overall",
+          "type": "ServiceStatusOverall",
+          "required": false,
+          "description": "The banner over everything."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "services",
+          "type": "ServiceStatusService[]",
+          "required": true,
+          "description": "The services, in the order to show them."
+        },
+        {
+          "name": "servicesTitle",
+          "type": "string",
+          "required": false,
+          "description": "A heading over the services, such as \"Services\"."
+        },
+        {
+          "name": "stateLabels",
+          "type": "Record<ServiceStatusState, string>",
+          "required": true,
+          "description": "The visible word for each state, such as \"Operational\"."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<ServiceStatus :services=\"/* ServiceStatusService[] */\" :stateLabels=\"/* Record<ServiceStatusState, string> */\">…</ServiceStatus>",
+      "propSignatureHash": "sha256:9fbb59d901d49ec3",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ServiceStatusOverall": "{ state: ServiceStatusState; title: string; description?: string; updated?: string; updatedDateTime?: string }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "SettingsSection",
+      "codeName": "SettingsSection",
+      "codePath": "packages/vue-blocks/src/components/SettingsSection/SettingsSection.vue",
+      "framework": "vue",
+      "importStatement": "import { SettingsSection } from '@ui-organized/vue-blocks';",
+      "reactName": "SettingsSection",
+      "props": [
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence under the title, saying what the settings change."
+        },
+        {
+          "name": "form",
+          "type": "boolean",
+          "required": false,
+          "description": "Wraps the controls and the footer in a `<form>`, so Enter in a field saves.",
+          "defaultValue": "false"
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "layout",
+          "type": "BlockSettingsLayout",
+          "required": false,
+          "description": "`side` sets the heading beside the controls once the section is 45rem wide, and above them narrower.",
+          "defaultValue": "side"
+        },
+        {
+          "name": "resetLabel",
+          "type": "string",
+          "required": false,
+          "description": "The reset button's text, such as \"Cancel\"."
+        },
+        {
+          "name": "saveLabel",
+          "type": "string",
+          "required": false,
+          "description": "The save button's text."
+        },
+        {
+          "name": "status",
+          "type": "BlockSettingsStatus",
+          "required": false,
+          "description": "Where the save is, which the caller sets: nothing to save (`idle`), unsaved changes (`dirty`), a save running (`saving`), `saved`, or failed (`error`).",
+          "defaultValue": "idle"
+        },
+        {
+          "name": "statusMessages",
+          "type": "BlockSettingsStatusMessagesData",
+          "required": false,
+          "description": "The footer's line for `dirty`, `saved` and `error`, such as \"Unsaved changes\"."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The group's title, and the section's accessible name."
+        },
+        {
+          "name": "variant",
+          "type": "BlockSettingsVariant",
+          "required": false,
+          "description": "`default` draws the group on the page.",
+          "defaultValue": "default"
+        }
+      ],
+      "usageSnippet": "<SettingsSection :title=\"/* string */\">…</SettingsSection>",
+      "propSignatureHash": "sha256:5a5ccd7b68265d6c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
       "status": "draft"
     },
     {
