@@ -38,6 +38,7 @@ import {
   combinations,
   defaultSelection,
   findMode,
+  iconsModuleSource,
   isV1Expressible,
   modeSwitchSnippet,
   nestByDeps,
@@ -604,53 +605,16 @@ Setting an attribute is a DOM mutation, so nothing re-renders on its own. Code
 that reads resolved token values needs a \`MutationObserver\` on the attributes.`;
 }
 
-// ─── icons.ts (IconProvider snippet) ────────────────────────────────────────────
+// ─── icons.ts (IconProvider settings) ──────────────────────────────────────────
 
+/**
+ * The bundle's `icons.ts`, written by the same function the `uiorg` CLI uses to
+ * bring an older bundle's copy up to date. It imports nothing, so Svelte, Vue
+ * and Angular apps take it as React apps do (see `iconsModuleSource`).
+ */
 export function buildIconsModule(state: BuilderState): string {
   const { library, style, strokeAdjustment, baseSize, baseStroke } = state.icons;
-  const pkg = ICON_PACKAGES[library];
-  // `import type` only — a value import would go unused here and `noUnusedLocals`
-  // (on by default in the Vite React template) turns that into a build error the
-  // moment the file is dropped in. The annotation is deliberately not `as const`:
-  // literal types make the config unusable as React state (see the doc comment).
-  return `/**
- * Icon configuration exported from the UI Organized Theme Builder.
- *
- * Icons are runtime React context, not CSS. Wrap your app with <IconProvider>
- * so every <Icon> inherits the chosen library, style, reference size and stroke
- * scaling.
- *
- * Two things to install and import:
- *
- *   npm i ${pkg}
- *
- *   import "@ui-organized/react/icons/${library}";   // registers the icon set
- *   import { IconProvider } from "@ui-organized/react";
- *
- * Then register the icons you name, under ${library}'s own names. Nothing is
- * renamed, and only what you register reaches your bundle:
- *
- *   import { registerIcons } from "@ui-organized/react/icons/${library}";
- *   registerIcons({ ...the ${pkg} icons you use });
- *   import { iconConfig } from "./icons";
- *
- *   <IconProvider {...iconConfig}>
- *     <App />
- *   </IconProvider>
- *
- * The subpath import is required: @ui-organized/react imports no icon library
- * itself, which is what keeps the two you didn't choose out of your bundle.
- */
-import type { IconConfig } from "@ui-organized/react";
-
-export const iconConfig: IconConfig = {
-  library: ${JSON.stringify(library)},
-  style: ${JSON.stringify(style)},
-  strokeAdjustment: ${strokeAdjustment},
-  baseSize: ${baseSize},
-  baseStroke: ${baseStroke},
-};
-`;
+  return iconsModuleSource({ library, style, strokeAdjustment, baseSize, baseStroke });
 }
 
 // ─── README ──────────────────────────────────────────────────────────────────────
@@ -862,6 +826,11 @@ import { iconConfig } from './icons'
 
 Both lines are required. Without the subpath import \`<Icon>\` renders nothing and
 logs how to fix it; without the package installed the import itself fails.
+
+\`icons.ts\` imports nothing, so Svelte, Vue and Angular take the same file: spread
+it into Svelte's \`<IconProvider>\`, bind its fields on Vue's (\`style\` is
+\`icon-style\` there), or pass it to Angular's \`provideIconConfig(iconConfig)\`. Each
+library has its own icon package; \`npx @ui-organized/cli theme\` names yours.
 
 ## Use in Figma
 

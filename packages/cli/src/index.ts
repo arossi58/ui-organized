@@ -302,11 +302,7 @@ async function applyTheme(options: Options): Promise<number> {
   const fonts: BundleFont[] = fontsSource ? parseFonts(fontsSource) : [];
   const icons = readIconSettings(bundle.files);
 
-  // icons.ts is React's; the other libraries get their provider printed instead.
-  const plan = planApply(bundle, project, {
-    ...(options.out ? { out: options.out } : {}),
-    icons: framework === "react",
-  });
+  const plan = planApply(bundle, project, options.out ? { out: options.out } : {});
 
   // Checks run before anything is written, so `--check` and a real run report
   // identically — and a failing theme is reported before it lands on disk.
