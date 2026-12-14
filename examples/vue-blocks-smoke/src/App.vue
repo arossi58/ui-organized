@@ -3,12 +3,18 @@ import { Button, Tag } from "@ui-organized/vue";
 import {
   Awards,
   Banner,
+  BlogPosts,
   CallToAction,
+  Careers,
+  Changelog,
+  CollectionHeader,
   ComparisonTable,
   Contact,
   ContactDialog,
   Container,
   CookieConsent,
+  DetailHeader,
+  Events,
   FAQ,
   FeatureGrid,
   FeatureTabs,
@@ -18,9 +24,12 @@ import {
   HeaderNav,
   Hero,
   Integrations,
+  LinkPage,
   Locations,
   LogoCloud,
   Metrics,
+  PageLoader,
+  Portfolio,
   Pricing,
   Prose,
   Reviews,
@@ -32,6 +41,11 @@ import {
   Timeline,
   Wizard,
   type AwardItem,
+  type BlogPost,
+  type CareersJob,
+  type ChangelogRelease,
+  type EventItem,
+  type PortfolioItem,
   type ComparisonGroup,
   type ComparisonPlan,
   type ConsentCategory,
@@ -57,6 +71,96 @@ import {
   type TimelineItem,
   type WizardStep,
 } from "@ui-organized/vue-blocks";
+
+// Wave 3: the content blocks.
+const TOPICS_FILTER = [
+  { id: "guides", label: "Guides" },
+  { id: "releases", label: "Releases" },
+];
+
+const POSTS: BlogPost[] = [
+  {
+    title: "Laying out against the container",
+    href: "#container",
+    excerpt: "Why every block steps at its own width.",
+    tags: ["Guides"],
+    author: { name: "Ines Duarte", description: "Design engineer" },
+    date: "3 March 2026",
+    dateTime: "2026-03-03",
+    detail: "6 min read",
+  },
+  { title: "Charts in every library", href: "#charts", tags: ["Releases"], date: "12 May 2026" },
+  { title: "A year of tokens", excerpt: "What changed, and what held." },
+];
+
+const PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+const WORK: PortfolioItem[] = [
+  {
+    title: "Ottermill",
+    href: "#ottermill",
+    description: "Brand and site",
+    image: { src: PIXEL, alt: "", width: 800, height: 600 },
+    categories: ["guides"],
+    tags: ["2026"],
+  },
+  {
+    title: "Quillworks",
+    image: { src: PIXEL, alt: "", width: 800, height: 600 },
+    categories: ["releases"],
+  },
+];
+
+const DEPARTMENTS = [
+  { id: "design", label: "Design" },
+  { id: "engineering", label: "Engineering" },
+];
+const JOBS: CareersJob[] = [
+  {
+    title: "Product designer",
+    href: "#designer",
+    department: "design",
+    location: "Lisbon",
+    type: "Full-time",
+    tags: ["New"],
+  },
+  { title: "Platform engineer", department: "engineering", type: "Contract" },
+];
+
+const EVENTS: EventItem[] = [
+  {
+    title: "Systems day",
+    href: "#systems",
+    day: "14",
+    month: "Mar",
+    date: "14 March 2027, 18:00",
+    dateTime: "2027-03-14T18:00",
+    location: "Lisbon studio",
+    tags: ["Workshop"],
+    action: { label: "Register", href: "#register" },
+  },
+  { title: "Office hours", day: "2", month: "Apr", date: "2 April 2027", location: "Online" },
+];
+
+const RELEASES: ChangelogRelease[] = [
+  {
+    version: "6.4.0",
+    date: "12 May 2026",
+    dateTime: "2026-05-12",
+    badge: "Latest",
+    title: "Charts in every library",
+    content: "Migration notes.",
+    changes: [
+      { type: "added", text: "Line and bar charts." },
+      { type: "fixed", text: "Menus close on Escape.", href: "#pull-409" },
+    ],
+  },
+  { version: "6.3.0", date: "9 December 2025", changes: [{ text: "Housekeeping." }] },
+];
+
+const BIO_LINKS = [
+  { label: "Read the docs", href: "#docs", featured: true },
+  { label: "Theme Builder", href: "#builder", description: "Pick a colour, export a theme" },
+];
 
 const CELLS = ["Tokens", "Components", "Themes"];
 
@@ -444,6 +548,73 @@ const REVIEWS: Review[] = [
         { label: 'Contact support', href: '#support' },
       ]"
     />
+    <CollectionHeader
+      eyebrow="Blog"
+      title="Notes from the team"
+      :heading-level="2"
+      :categories="TOPICS_FILTER"
+      all-label="All posts"
+      :search="{ placeholder: 'Search posts' }"
+    >
+      <template #featured><div class="smoke-media">Featured post</div></template>
+    </CollectionHeader>
+    <BlogPosts variant="featured" aria-label="Posts" :posts="POSTS">
+      <template #footer><Button intent="secondary">Load more</Button></template>
+    </BlogPosts>
+    <DetailHeader
+      layout="split"
+      title="Systems day"
+      :heading-level="2"
+      :breadcrumbs="[{ label: 'Events', href: '#events' }, { label: 'Systems day' }]"
+      :tags="['Workshop']"
+      :byline="{ author: { name: 'Ines Duarte' }, date: '14 March 2027', dateTime: '2027-03-14' }"
+      :meta="[
+        { label: 'Where', value: 'Lisbon studio' },
+        { label: 'Tickets', value: 'Register', href: '#register' },
+      ]"
+      :countdown="{ to: '2999-01-01T00:00:00Z', parts: ['days', 'hours'] }"
+    >
+      <template #actions><Button>Register</Button></template>
+      <template #media><div class="smoke-media">Cover</div></template>
+    </DetailHeader>
+    <Portfolio
+      title="Selected work"
+      variant="masonry"
+      :items="WORK"
+      :filter="{ categories: TOPICS_FILTER, allLabel: 'All work' }"
+    >
+      <template #no-results><p>Nothing here yet.</p></template>
+    </Portfolio>
+    <Careers title="Open roles" :jobs="JOBS" :departments="DEPARTMENTS" all-label="All">
+      <template #no-jobs><p>No openings right now.</p></template>
+    </Careers>
+    <Careers
+      aria-label="Open roles, by a select"
+      filter="select"
+      :jobs="JOBS"
+      :departments="DEPARTMENTS"
+      all-label="All"
+    >
+      <template #no-jobs><p>No openings right now.</p></template>
+    </Careers>
+    <Events title="Coming up" variant="cards" :events="EVENTS" />
+    <Changelog title="Changelog" :releases="RELEASES">
+      <template #release-content="{ release }"
+        ><p>{{ release.content }}</p></template
+      >
+    </Changelog>
+    <LinkPage
+      name="Rowan Hale"
+      description="Design lead."
+      :fill="false"
+      :heading-level="2"
+      :links="BIO_LINKS"
+      :socials="[{ label: 'Newsletter', href: '#newsletter' }]"
+    >
+      <template #footer>Made by hand</template>
+    </LinkPage>
+    <PageLoader variant="bar" label="Loading posts"><p>Posts</p></PageLoader>
+    <PageLoader :delay="300" show-label />
     <Section width="sm">
       <Prose>
         <h2>Release notes</h2>

@@ -43,7 +43,7 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [search]="p['search']"
       [query]="p['query']"
       [defaultQuery]="p['defaultQuery'] ?? ''"
-      [resultsLabel]="p['resultsLabel'] ?? '{count} results'"
+      [resultsLabel]="p['resultsLabel'] ?? 'Results: {count}'"
       [tone]="p['tone'] ?? 'default'"
     >
       <ng-template uioIntegrationsItemLogo let-item>

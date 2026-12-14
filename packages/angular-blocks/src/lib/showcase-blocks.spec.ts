@@ -1233,12 +1233,12 @@ describe("UioIntegrations", () => {
     await click(radios[2]!);
     expect(shown(all)).toEqual(["Calendar", "Sheets"]);
     expect(log).toEqual(["planning"]);
-    expect(text(el(".block-integrations__status"))).toBe("2 results");
+    expect(text(el(".block-integrations__status"))).toBe("Results: 2");
 
     await click(radios[0]!);
     expect(shown(all)).toHaveLength(4);
     expect(log).toEqual(["planning", null]);
-    expect(text(el(".block-integrations__status"))).toBe("4 results");
+    expect(text(el(".block-integrations__status"))).toBe("Results: 4");
   });
 
   it("starts at defaultCategory, and follows a bound [(category)]", async () => {

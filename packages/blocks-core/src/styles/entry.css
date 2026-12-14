@@ -1,0 +1,230 @@
+/*
+ * The entry card, which BlogPosts and Portfolio share.
+ *
+ * An entry is a post or a project: a Card holding a picture, tags, a title
+ * and a line or two of text.
+ *
+ *   article.block-entry.block-entry--{layout}[.block-entry--linked]
+ *     div.card.block-entry__card                        (Card, no padding)
+ *       div.block-entry__media                          (if an image)
+ *         img.block-entry__image
+ *       div.block-entry__body
+ *         ul.block-entry__tags > li > span.tag          (if any; BlogPosts: first. Portfolio: last)
+ *         h3.block-entry__title                         (its text, or a.btn.block-entry__link)
+ *         p.block-entry__text                           (if any)
+ *         div.block-entry__meta                         (BlogPosts: if an author, a date or a detail)
+ *           div.avatar-label.block-entry__author        (AvatarLabel, sm; if an author)
+ *           p.block-entry__facts                        (if a date or a detail)
+ *             time.block-entry__date                    (a span without a `dateTime`)
+ *             span.block-entry__detail
+ *
+ * `stacked` sets the picture over the text. `row` and `feature` are stacked
+ * too until 45rem, where the picture moves to the start of the card: a third
+ * of it in a `row`, half of it in a `feature`.
+ *
+ * An entry with a link is one link, its title, stretched over the whole card
+ * by its `::after`, so a click anywhere follows it and a screen reader hears
+ * the title alone as the link's name.
+ */
+
+.block-entry {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+/* The Card fills its cell, so a row of entries shares one height. Two
+   classes, to hold in either import order. */
+.block-entry .block-entry__card {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* The surface shows while the picture loads, so its space reads as a frame. */
+.block-entry__media {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  background-color: var(--color-surface-secondary);
+}
+
+.block-entry__image {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.block-entry__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-space-03);
+  min-inline-size: 0;
+  padding: var(--spacing-space-05);
+}
+
+.block-entry__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-02);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-entry__tags > li {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.block-entry__title,
+.block-entry__text,
+.block-entry__facts {
+  margin: 0;
+}
+
+.block-entry__title {
+  color: var(--color-content-primary);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.block-entry__text {
+  color: var(--color-content-secondary);
+}
+
+/* Last in the card, and pushed to its foot, so the bylines of a row line up.
+   The author over the date: side by side, a long name would wrap one card's
+   date and not its neighbour's. */
+.block-entry__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-02);
+  margin-block-start: auto;
+  padding-block-start: var(--spacing-space-02);
+}
+
+.block-entry .block-entry__author {
+  min-inline-size: 0;
+}
+
+.block-entry__facts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--spacing-space-02);
+  color: var(--color-content-tertiary);
+}
+
+/* A dot between the date and the detail, drawn rather than written, so a
+   screen reader hears the two and nothing between them. */
+.block-entry__date + .block-entry__detail::before {
+  margin-inline-end: var(--spacing-space-02);
+  content: "\00b7";
+}
+
+/* ─── a linked entry ───────────────────────────────────────────────────── */
+
+/* The title is the link, set as the title rather than as a button: it wraps,
+   and keeps the title's type and colour. Two classes, over Button's own. */
+.block-entry .block-entry__link {
+  display: inline;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  white-space: normal;
+}
+
+.block-entry__link::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--border-radius-06);
+  content: "";
+}
+
+/* The focus ring goes round the whole card the link covers. */
+.block-entry .block-entry__link:focus-visible {
+  outline: none;
+}
+
+.block-entry__link:focus-visible::after {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
+}
+
+/* The picture leans in a little under the pointer. */
+.block-entry--linked .block-entry__image {
+  transition: transform 200ms ease;
+}
+
+.block-entry--linked:hover .block-entry__image {
+  transform: scale(1.03);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block-entry--linked .block-entry__image {
+    transition: none;
+  }
+
+  .block-entry--linked:hover .block-entry__image {
+    transform: none;
+  }
+}
+
+/* ─── row and feature, from 45rem ──────────────────────────────────────── */
+
+@container block-content (min-width: 45rem) {
+  .block-entry--row .block-entry__card,
+  .block-entry--feature .block-entry__card {
+    flex-direction: row;
+  }
+
+  /* The picture fills its side of the card, however tall the text makes it,
+     and is never shallower than its own shape. */
+  .block-entry--row .block-entry__media {
+    flex: 0 0 32%;
+    aspect-ratio: 4 / 3;
+  }
+
+  .block-entry--feature .block-entry__media {
+    flex: 0 0 50%;
+    aspect-ratio: 16 / 10;
+  }
+
+  .block-entry--row .block-entry__image,
+  .block-entry--feature .block-entry__image {
+    position: absolute;
+    inset: 0;
+    block-size: 100%;
+    aspect-ratio: auto;
+  }
+
+  .block-entry--row .block-entry__body {
+    padding: var(--spacing-space-06);
+  }
+
+  .block-entry--feature .block-entry__body {
+    justify-content: center;
+    gap: var(--spacing-space-04);
+    padding: var(--spacing-space-08);
+  }
+
+  /* With the room of a row, the date sits beside the author, at the end. */
+  .block-entry--row .block-entry__meta,
+  .block-entry--feature .block-entry__meta {
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--spacing-space-04);
+  }
+
+  /* Its byline follows the text rather than dropping to the card's foot. */
+  .block-entry--feature .block-entry__meta {
+    margin-block-start: 0;
+  }
+}

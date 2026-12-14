@@ -120,6 +120,7 @@ import { breadcrumbUsage } from "./guides/breadcrumb.js";
 import { paginationUsage } from "./guides/pagination.js";
 import { navigationUsage } from "./guides/navigation.js";
 import { cardUsage } from "./guides/card.js";
+import { careersUsage } from "./guides/careers.js";
 import { dividerUsage } from "./guides/divider.js";
 import { scrollAreaUsage } from "./guides/scroll-area.js";
 import { avatarUsage } from "./guides/avatar.js";
@@ -134,6 +135,7 @@ import { locationsUsage } from "./guides/locations.js";
 import { reviewsUsage } from "./guides/reviews.js";
 import { editableUsage } from "./guides/editable.js";
 import { emptyStateUsage } from "./guides/empty-state.js";
+import { eventsUsage } from "./guides/events.js";
 import { faqUsage } from "./guides/faq.js";
 import { featuredIconUsage } from "./guides/featured-icon.js";
 import { ratingGroupUsage } from "./guides/rating-group.js";
@@ -166,6 +168,13 @@ import { contactUsage } from "./guides/contact.js";
 import { wizardUsage } from "./guides/wizard.js";
 import { cookieConsentUsage } from "./guides/cookie-consent.js";
 import { statusPageUsage } from "./guides/status-page.js";
+import { collectionHeaderUsage } from "./guides/collection-header.js";
+import { detailHeaderUsage } from "./guides/detail-header.js";
+import { blogPostsUsage } from "./guides/blog-posts.js";
+import { portfolioUsage } from "./guides/portfolio.js";
+import { changelogUsage } from "./guides/changelog.js";
+import { linkPageUsage } from "./guides/link-page.js";
+import { pageLoaderUsage } from "./guides/page-loader.js";
 
 /**
  * Keyed on `WrittenUsageSlug`, not `ComponentSlug` — every component that has a
@@ -274,6 +283,7 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   pagination: paginationUsage,
   navigation: navigationUsage,
   card: cardUsage,
+  careers: careersUsage,
   divider: dividerUsage,
   "scroll-area": scrollAreaUsage,
   avatar: avatarUsage,
@@ -288,6 +298,7 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   reviews: reviewsUsage,
   editable: editableUsage,
   "empty-state": emptyStateUsage,
+  events: eventsUsage,
   faq: faqUsage,
   "featured-icon": featuredIconUsage,
   "rating-group": ratingGroupUsage,
@@ -320,6 +331,13 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   wizard: wizardUsage,
   "cookie-consent": cookieConsentUsage,
   "status-page": statusPageUsage,
+  "collection-header": collectionHeaderUsage,
+  "detail-header": detailHeaderUsage,
+  "blog-posts": blogPostsUsage,
+  portfolio: portfolioUsage,
+  changelog: changelogUsage,
+  "link-page": linkPageUsage,
+  "page-loader": pageLoaderUsage,
 };
 
 export function getUsageGuide(slug: string | undefined): UsageGuide | undefined {

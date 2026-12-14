@@ -20,8 +20,8 @@ import {
 } from "@ui-organized/blocks-core";
 import { BlockHost } from "../../internal/BlockHost.js";
 import { hostAttrs, namedByCaller } from "../../internal/host.js";
+import BlockCountdown from "../../internal/BlockCountdown.vue";
 import BlockLink from "../../internal/BlockLink.vue";
-import BannerCountdown from "./BannerCountdown.vue";
 import type { BannerProps } from "../../types.js";
 
 defineOptions({ inheritAttrs: false });
@@ -93,9 +93,11 @@ const host = computed(() =>
             >{{ message }}
           </p>
         </div>
-        <BannerCountdown
+        <BlockCountdown
           v-if="countdown != null"
           :countdown="countdown"
+          wrapper-class="block-banner__countdown"
+          placeholder-class="block-banner__placeholder"
           :size="card ? 'md' : 'sm'"
           @complete="emit('countdownComplete')"
         />

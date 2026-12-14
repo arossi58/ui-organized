@@ -105,6 +105,7 @@ import { breadcrumbExamples } from "./breadcrumb";
 import { paginationExamples } from "./pagination";
 import { navigationExamples } from "./navigation";
 import { cardExamples } from "./card";
+import { careersExamples } from "./careers";
 import { dividerExamples } from "./divider";
 import { scrollAreaExamples } from "./scroll-area";
 import { avatarExamples } from "./avatar";
@@ -119,6 +120,7 @@ import { locationsExamples } from "./locations";
 import { reviewsExamples } from "./reviews";
 import { editableExamples } from "./editable";
 import { emptyStateExamples } from "./empty-state";
+import { eventsExamples } from "./events";
 import { faqExamples } from "./faq";
 import { featuredIconExamples } from "./featured-icon";
 import { ratingGroupExamples } from "./rating-group";
@@ -151,6 +153,13 @@ import { contactExamples } from "./contact";
 import { wizardExamples } from "./wizard";
 import { cookieConsentExamples } from "./cookie-consent";
 import { statusPageExamples } from "./status-page";
+import { collectionHeaderExamples } from "./collection-header";
+import { detailHeaderExamples } from "./detail-header";
+import { blogPostsExamples } from "./blog-posts";
+import { portfolioExamples } from "./portfolio";
+import { changelogExamples } from "./changelog";
+import { linkPageExamples } from "./link-page";
+import { pageLoaderExamples } from "./page-loader";
 
 const EXAMPLES: Record<string, UsageExampleSet> = {
   button: buttonExamples,
@@ -252,6 +261,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   pagination: paginationExamples,
   navigation: navigationExamples,
   card: cardExamples,
+  careers: careersExamples,
   divider: dividerExamples,
   "scroll-area": scrollAreaExamples,
   avatar: avatarExamples,
@@ -266,6 +276,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   reviews: reviewsExamples,
   editable: editableExamples,
   "empty-state": emptyStateExamples,
+  events: eventsExamples,
   faq: faqExamples,
   "featured-icon": featuredIconExamples,
   "rating-group": ratingGroupExamples,
@@ -298,6 +309,13 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   wizard: wizardExamples,
   "cookie-consent": cookieConsentExamples,
   "status-page": statusPageExamples,
+  "collection-header": collectionHeaderExamples,
+  "detail-header": detailHeaderExamples,
+  "blog-posts": blogPostsExamples,
+  portfolio: portfolioExamples,
+  changelog: changelogExamples,
+  "link-page": linkPageExamples,
+  "page-loader": pageLoaderExamples,
 };
 
 /** Empty for a component whose guidance is all text pairs. */

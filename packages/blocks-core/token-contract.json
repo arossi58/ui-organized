@@ -19,9 +19,11 @@
     "--color-interactive-tertiary-default",
     "--color-interactive-ui-hover",
     "--color-interactive-ui-selected",
+    "--color-surface-curtain",
     "--color-surface-overlay-primary",
     "--color-surface-primary",
     "--color-surface-secondary",
+    "--control-height-lg",
     "--control-height-sm",
     "--spacing-space-005",
     "--spacing-space-01",
@@ -57,7 +59,8 @@
     "--type-size-heading-small",
     "--type-weight-body-default",
     "--type-weight-body-strong",
-    "--type-weight-heading-strong"
+    "--type-weight-heading-strong",
+    "--z-index-dialog"
   ],
   "hooks": [
     "--block-gutter",

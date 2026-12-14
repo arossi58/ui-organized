@@ -1,0 +1,71 @@
+/*
+ * BlogPosts: a heading over a list of posts.
+ *
+ *   section.block-section.block-blog-posts.block-blog-posts--{variant}.block-blog-posts--align-{align}
+ *     div.block-section__inner
+ *       div.block-blog-posts__layout
+ *         SectionHeader (lg)                                (if a title)
+ *         ul.block-blog-posts__list                         (if any posts)
+ *           li.block-blog-posts__item[.block-blog-posts__item--featured]
+ *             article.block-entry                           (entry.css)
+ *         div.block-blog-posts__empty                       (if no posts, and `noPosts`)
+ *         div.block-blog-posts__footer                      (if any)
+ *
+ * `grid` and `featured` set the list in Grid's columns (`block-grid--cols-{n}`):
+ * one across on a phone, two from 30rem (three columns) or 45rem (two), and
+ * all of them from 45rem. `featured` gives its first post a row of its own.
+ * `list` is a column of rows.
+ */
+
+.block-blog-posts__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+}
+
+.block-blog-posts__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-blog-posts--list .block-blog-posts__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-06);
+}
+
+.block-blog-posts__item {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.block-blog-posts__item--featured {
+  grid-column: 1 / -1;
+}
+
+.block-blog-posts__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-space-03);
+  padding-block: var(--spacing-space-08);
+  color: var(--color-content-secondary);
+  text-align: center;
+}
+
+/* Pagination or "Load more", centred under the list whichever way the
+   heading sits. */
+.block-blog-posts__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-space-04);
+}
+
+@container block-content (min-width: 45rem) {
+  .block-blog-posts__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+}

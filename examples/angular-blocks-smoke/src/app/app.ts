@@ -3,8 +3,12 @@ import { UioButton } from "@ui-organized/angular";
 import {
   UioAwards,
   UioBanner,
+  UioBlogPosts,
   UioCallToAction,
   UioCallToActionActions,
+  UioCareers,
+  UioChangelog,
+  UioCollectionHeader,
   UioComparisonTable,
   UioContact,
   UioContactDialog,
@@ -12,6 +16,9 @@ import {
   UioContainer,
   UioCookieConsent,
   UioCookieConsentMessage,
+  UioDetailHeader,
+  UioDetailHeaderActions,
+  UioEvents,
   UioFAQ,
   UioFeatureGrid,
   UioFeatureTabs,
@@ -26,11 +33,15 @@ import {
   UioHero,
   UioHeroActions,
   UioIntegrations,
+  UioLinkPage,
+  UioLinkPageFooter,
   UioLocations,
   UioLocationsMap,
   UioLogoCloud,
   UioLogoCloudItemLogo,
   UioMetrics,
+  UioPageLoader,
+  UioPortfolio,
   UioPricing,
   UioProse,
   UioReviews,
@@ -45,13 +56,21 @@ import {
   UioWizardStepContent,
   type AwardItem,
   type BannerCountdown,
+  type BlockCategoryData,
   type BlockLink,
+  type BlogPost,
+  type CareersJob,
+  type ChangelogRelease,
   type ComparisonGroup,
   type ComparisonPlan,
   type ConsentCategory,
   type ContactField,
   type ContactMethod,
   type ContactTopics,
+  type DetailHeaderBreadcrumb,
+  type DetailHeaderByline,
+  type DetailHeaderMetaItem,
+  type EventItem,
   type FAQItem,
   type FeatureItem,
   type FeatureTabsItem,
@@ -60,9 +79,13 @@ import {
   type HeaderNavItem,
   type IntegrationItem,
   type IntegrationsFilter,
+  type LinkPageItem,
+  type LinkPageSocial,
   type Location,
   type LogoCloudItem,
   type MetricItem,
+  type PortfolioFilter,
+  type PortfolioItem,
   type PricingPeriod,
   type PricingTier,
   type Review,
@@ -81,7 +104,9 @@ import {
  * LogoCloud, Integrations, a Gallery, Pricing, Testimonials, Awards, a Team,
  * a Timeline, a ComparisonTable, an FAQ, Reviews, Locations, a Wizard, a
  * Contact form with a ContactDialog's trigger, a StatusPage, a CallToAction,
- * Prose, a Footer and a CookieConsent banner. The smoke gate renders the
+ * Prose, then the content pages' blocks (a CollectionHeader, BlogPosts, a
+ * DetailHeader, a Portfolio, Careers, Events, a Changelog, a LinkPage and a
+ * PageLoader), a Footer and a CookieConsent banner. The smoke gate renders the
  * production build and checks the classes,
  * `data-tone` and the styles.
  *
@@ -136,6 +161,17 @@ import {
     UioCookieConsentMessage,
     UioStatusPage,
     UioReviews,
+    UioCollectionHeader,
+    UioDetailHeader,
+    UioDetailHeaderActions,
+    UioBlogPosts,
+    UioPortfolio,
+    UioCareers,
+    UioEvents,
+    UioChangelog,
+    UioLinkPage,
+    UioLinkPageFooter,
+    UioPageLoader,
   ],
   template: `
     <div
@@ -267,6 +303,51 @@ import {
         <p>Long-form copy, styled by the <a href="/docs">prose rules</a>.</p>
       </div>
     </div>
+    <section
+      uioCollectionHeader
+      eyebrow="Blog"
+      title="Notes from the team"
+      description="What we shipped, and why."
+      [headingLevel]="2"
+      [categories]="postCategories"
+      allLabel="All posts"
+      [search]="{ label: 'Search posts' }"
+    ></section>
+    <section uioBlogPosts title="Latest posts" variant="featured" [posts]="posts"></section>
+    <section
+      uioDetailHeader
+      title="Laying out a page from blocks"
+      description="One stylesheet, sixteen sections."
+      [headingLevel]="2"
+      [breadcrumbs]="crumbs"
+      [tags]="['Guides']"
+      [byline]="byline"
+      [meta]="facts"
+    >
+      <div uioDetailHeaderActions><a uioButton href="/blog/share">Share</a></div>
+    </section>
+    <section uioPortfolio title="Selected work" [items]="projects" [filter]="workFilter"></section>
+    <section
+      uioCareers
+      title="Open roles"
+      [jobs]="jobs"
+      [departments]="departments"
+      allLabel="All teams"
+    ></section>
+    <section uioEvents title="Upcoming events" [events]="events"></section>
+    <section uioChangelog title="Changelog" [releases]="releases"></section>
+    <div
+      uioLinkPage
+      name="UI Organized"
+      description="Everything in one place."
+      [fill]="false"
+      [headingLevel]="2"
+      [links]="pageLinks"
+      [socials]="socials"
+    >
+      <span uioLinkPageFooter>Made with the blocks.</span>
+    </div>
+    <div uioPageLoader label="Loading the feed" [showLabel]="true"></div>
     <footer
       uioFooter
       legal="© 2026 UI Organized"
@@ -532,6 +613,133 @@ export class App {
   protected readonly statusActions: StatusPageAction[] = [
     { label: "Go to the dashboard", href: "/app" },
     { label: "Read the docs", href: "/docs", intent: "link" },
+  ];
+
+  protected readonly postCategories: BlockCategoryData[] = [
+    { id: "releases", label: "Releases" },
+    { id: "guides", label: "Guides" },
+  ];
+
+  protected readonly posts: BlogPost[] = [
+    {
+      id: "march",
+      title: "What shipped in March",
+      href: "/blog/march",
+      excerpt: "Charts in every library, and a quieter table.",
+      tags: ["Releases"],
+      author: { name: "Ines Duarte", description: "Design engineer" },
+      date: "3 March 2026",
+      dateTime: "2026-03-03",
+      detail: "6 min read",
+    },
+    { id: "planning", title: "Planning in the open", href: "/blog/planning", date: "1 March 2026" },
+  ];
+
+  protected readonly crumbs: DetailHeaderBreadcrumb[] = [
+    { label: "Home", href: "/" },
+    { label: "Blog", href: "/blog" },
+    { label: "Laying out a page" },
+  ];
+
+  protected readonly byline: DetailHeaderByline = {
+    author: { name: "Ines Duarte", description: "Design engineer" },
+    date: "3 March 2026",
+    dateTime: "2026-03-03",
+    detail: "6 min read",
+  };
+
+  protected readonly facts: DetailHeaderMetaItem[] = [
+    { label: "Series", value: "Building pages", href: "/blog/series/pages" },
+    { label: "Updated", value: "March 2026" },
+  ];
+
+  protected readonly workFilter: PortfolioFilter = {
+    allLabel: "All work",
+    categories: [
+      { id: "brand", label: "Brand" },
+      { id: "web", label: "Web" },
+    ],
+  };
+
+  protected readonly projects: PortfolioItem[] = [
+    {
+      id: "ottermill",
+      title: "Ottermill",
+      href: "/work/ottermill",
+      description: "A booking flow, rebuilt.",
+      image: { src: "/ottermill.png", alt: "", width: 800, height: 600 },
+      categories: ["web"],
+      tags: ["2026"],
+    },
+    {
+      id: "kiln",
+      title: "Kiln",
+      image: { src: "/kiln.png", alt: "", width: 800, height: 600 },
+      categories: ["brand"],
+    },
+  ];
+
+  protected readonly departments: BlockCategoryData[] = [
+    { id: "design", label: "Design" },
+    { id: "engineering", label: "Engineering" },
+  ];
+
+  protected readonly jobs: CareersJob[] = [
+    {
+      id: "designer",
+      title: "Product designer",
+      href: "/careers/designer",
+      department: "design",
+      location: "Lisbon",
+      type: "Full-time",
+      tags: ["New"],
+    },
+    { id: "frontend", title: "Frontend engineer", department: "engineering", location: "Remote" },
+  ];
+
+  protected readonly events: EventItem[] = [
+    {
+      id: "systems",
+      title: "Systems day",
+      href: "/events/systems",
+      day: "14",
+      month: "Mar",
+      date: "14 March 2026, 18:00",
+      dateTime: "2026-03-14T18:00",
+      location: "Lisbon studio",
+      action: { label: "Register", href: "/events/systems/register" },
+    },
+    { id: "hours", title: "Office hours", day: "2", month: "Apr", date: "2 April 2026" },
+  ];
+
+  protected readonly releases: ChangelogRelease[] = [
+    {
+      version: "6.4.0",
+      date: "12 December 2026",
+      dateTime: "2026-12-12",
+      title: "Every chart",
+      badge: "Latest",
+      changes: [
+        { type: "added", text: "Radar chart", href: "/changes/136" },
+        { type: "fixed", text: "Legend spacing" },
+      ],
+    },
+    { version: "6.3.0", summary: "Theme modes." },
+  ];
+
+  protected readonly pageLinks: LinkPageItem[] = [
+    {
+      id: "docs",
+      label: "Read the docs",
+      href: "/docs",
+      description: "Start here",
+      featured: true,
+    },
+    { id: "blog", label: "Blog", href: "/blog" },
+  ];
+
+  protected readonly socials: LinkPageSocial[] = [
+    { label: "Email", href: "mailto:hello@example.com" },
   ];
 
   protected readonly consentCategories: ConsentCategory[] = [

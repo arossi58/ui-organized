@@ -12,6 +12,10 @@
   member's profile links are. Button draws an icon only for its own element,
   not for an `asChild` one, so an icon link that goes through `linkAs` reads
   its label instead.
+
+  With `iconLabelled` too, the icon sits before the label, as a LinkPage's
+  stacked links draw theirs; through `linkAs` it is the label alone, for the
+  same reason.
 -->
 <script setup lang="ts">
 import { computed } from "vue";
@@ -34,13 +38,16 @@ const props = withDefaults(
     size?: "sm" | "md" | "lg";
     /** Draws the link as this icon alone, with the link's `label` as its accessible name. */
     icon?: IconName | IconComponent;
+    /** Keeps the label (or the default slot) beside the `icon`. */
+    iconLabelled?: boolean;
   }>(),
   { intent: "link-neutral", size: "md" },
 );
 defineSlots<{ default?: () => unknown }>();
 
 const routed = computed(() => props.linkAs != null && props.link.to !== undefined);
-const iconOnly = computed(() => props.icon != null && !routed.value);
+const iconOnly = computed(() => props.icon != null && !routed.value && !props.iconLabelled);
+const iconBefore = computed(() => props.icon != null && !routed.value && props.iconLabelled);
 
 // Only what is set, so nothing here clears what a router link sets itself (its
 // own `aria-current` on the exact route, say).
@@ -53,6 +60,7 @@ const own = computed(() => ({
   // Passing it, as nothing, keeps it off.
   download: undefined,
   ...(iconOnly.value ? { icon: props.icon, "aria-label": props.link.label } : {}),
+  ...(iconBefore.value ? { icon: props.icon } : {}),
   ...(props.link.current ? { "aria-current": "page" as const } : {}),
   "data-block-link": "",
   ...(props.link.onClick ? { onClick: props.link.onClick } : {}),

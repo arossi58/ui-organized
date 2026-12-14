@@ -30,6 +30,16 @@ import "./styles/wizard.css";
 import "./styles/cookie-consent.css";
 import "./styles/status-page.css";
 import "./styles/reviews.css";
+import "./styles/collection-header.css";
+import "./styles/detail-header.css";
+import "./styles/entry.css";
+import "./styles/blog-posts.css";
+import "./styles/portfolio.css";
+import "./styles/careers.css";
+import "./styles/events.css";
+import "./styles/changelog.css";
+import "./styles/link-page.css";
+import "./styles/page-loader.css";
 import "./styles/heading.css";
 
 export {
@@ -131,6 +141,12 @@ export type {
   BlockTestimonialItemData,
 } from "./data.js";
 
+// The category filter Integrations, Portfolio, Careers and CollectionHeader share.
+export * from "./filter.js";
+
+// The countdown Banner and DetailHeader share.
+export * from "./countdown.js";
+
 // Wave 1: each block's shared types, then its recipe and pure logic.
 export type * from "./showcase.js";
 export * from "./feature-tabs.js";
@@ -149,3 +165,16 @@ export * from "./wizard.js";
 export * from "./cookie-consent.js";
 export * from "./status-page.js";
 export * from "./reviews.js";
+
+// Wave 3: each block's shared types, then its recipe and pure logic.
+export type * from "./content.js";
+export * from "./collection-header.js";
+export * from "./detail-header.js";
+export * from "./entry.js";
+export * from "./blog-posts.js";
+export * from "./portfolio.js";
+export * from "./careers.js";
+export * from "./events.js";
+export * from "./changelog.js";
+export * from "./link-page.js";
+export * from "./page-loader.js";

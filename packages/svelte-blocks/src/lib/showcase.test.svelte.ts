@@ -1588,12 +1588,12 @@ describe("Integrations", () => {
     expect(onCategoryChange.mock.calls).toEqual([["data"]]);
     expect(checked(root)).toBe("Data");
     expect(names(root)).toEqual(["Exports", "Webhooks"]);
-    expect(status(root)!.textContent).toBe("2 results");
+    expect(status(root)!.textContent).toBe("Results: 2");
     segmentOf(root, "all").click();
     flushSync();
     expect(onCategoryChange.mock.calls).toEqual([["data"], [null]]);
     expect(names(root)).toHaveLength(4);
-    expect(status(root)!.textContent).toBe("4 results");
+    expect(status(root)!.textContent).toBe("Results: 4");
   });
 
   it("starts on defaultCategory, shows all for one the filter doesn't list, and takes filterLabel", () => {
@@ -1700,7 +1700,7 @@ describe("Integrations", () => {
     flushSync();
     expect(searchBox(root).value).toBe("export");
     expect(names(root)).toEqual(["Exports"]);
-    expect(status(root)!.textContent).toBe("1 results");
+    expect(status(root)!.textContent).toBe("Results: 1");
   });
 });
 
@@ -2043,7 +2043,7 @@ describe("hydration", () => {
     flushSync();
     expect(onCategoryChange).toHaveBeenCalledWith("messages");
     expect(names(root)).toEqual(["Email", "Calendar"]);
-    expect(status(root)!.textContent).toBe("2 results");
+    expect(status(root)!.textContent).toBe("Results: 2");
     unmount(app!);
     app = undefined;
     target!.remove();
