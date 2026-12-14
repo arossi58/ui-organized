@@ -13,6 +13,7 @@ import type {
   BlockProductPriceVariants,
   BlockProductRatingData,
   BlockProductRatingVariants,
+  BlockPersonData,
 } from "@ui-organized/blocks-core";
 import type { BlockLink, BlockLinkSnippet } from "../types.js";
 
@@ -147,4 +148,20 @@ export interface ProductRatingProps {
 /** OrderSummary's props: an order's sums. */
 export interface OrderSummaryProps {
   summary: BlockOrderSummaryData;
+}
+
+/** PersonAvatar's props: whose avatar it is. */
+export interface PersonAvatarProps {
+  person: Pick<BlockPersonData, "name" | "avatar">;
+}
+
+/** UnreadCount's props: the number, its words, and the block's own classes. */
+export interface UnreadCountProps {
+  count: number;
+  /** The count in words, such as "Unread: 3". */
+  label: string;
+  /** The block's own class on the Tag. */
+  class: string;
+  /** The block's own visually hidden class, on the words. */
+  srClass: string;
 }
