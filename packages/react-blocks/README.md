@@ -52,7 +52,7 @@ narrow frame takes its narrow layout.
 ## Install
 
 ```bash
-pnpm add @ui-organized/react-blocks
+pnpm add @ui-organized/react-blocks @ui-organized/react @ui-organized/tokens
 ```
 
 `@ui-organized/react` is a **peer**, not a dependency, as with the data table.

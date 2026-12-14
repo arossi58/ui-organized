@@ -6,7 +6,7 @@ Svelte blocks for the ui-organized design system: marketing and app sections bui
 [`@ui-organized/blocks-core`](../blocks-core); see [BLOCKS.md](../../BLOCKS.md).
 
 ```sh
-npm install @ui-organized/svelte @ui-organized/svelte-blocks
+npm install @ui-organized/svelte @ui-organized/svelte-blocks @ui-organized/tokens
 ```
 
 ```ts
