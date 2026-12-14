@@ -136,6 +136,30 @@ describe("reading a package's public surface", () => {
     });
   });
 
+  it("puts a bare attribute directive on the element its own html example uses", () => {
+    // `[uioSection]` takes any host, but a sample written as `<div uioSection>`
+    // teaches the wrong element. The example fence is the author's choice; a
+    // tag named in prose (`<footer uioSection>`) or a longer attribute that
+    // starts the same way (`uioSectionInner`) is not.
+    const source = `
+      /**
+       * React's \`render={<footer />}\` is \`<footer uioSection>\` here.
+       *
+       * \`\`\`html
+       * <div uioSectionInner></div>
+       * <section uioSection tone="subtle">
+       *   <h2>Features</h2>
+       * </section>
+       * \`\`\`
+       */
+      @Component({ selector: "[uioSection]", standalone: true, template: "" })
+      export class UioSection {}
+    `;
+    expect(parseAngularSelectors([source])).toEqual({
+      UioSection: { element: "section", attribute: "uioSection" },
+    });
+  });
+
   it("reads a component that is its own element, and gives it no attribute", () => {
     // The overlays are written this way — they own the host that projects their
     // content. Rejecting the form made nine shipped, parity-tested components

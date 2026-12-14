@@ -92,6 +92,26 @@ const angularChartsSources = import.meta.glob<string>(
   { query: "?raw", import: "default", eager: true },
 );
 
+// The marketing blocks, the same way as the charts: a package beside each
+// library, with Angular's blocks in `lib/*.ts`.
+const svelteBlocksBarrel = import.meta.glob<string>(
+  "../../../../../packages/svelte-blocks/src/lib/index.ts",
+  { query: "?raw", import: "default", eager: true },
+);
+const vueBlocksBarrel = import.meta.glob<string>("../../../../../packages/vue-blocks/src/index.ts", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+const angularBlocksBarrel = import.meta.glob<string>(
+  "../../../../../packages/angular-blocks/src/public-api.ts",
+  { query: "?raw", import: "default", eager: true },
+);
+const angularBlocksSources = import.meta.glob<string>(
+  ["../../../../../packages/angular-blocks/src/lib/*.ts", "!**/*.spec.ts"],
+  { query: "?raw", import: "default", eager: true },
+);
+
 // The directive sources, not just the barrel. Angular's components are attribute
 // directives on the caller's own element, so a sample needs to know that
 // `UioButton` is written `<button uioButton>` and `UioTag` is a `<span>` — and
@@ -123,6 +143,7 @@ const allAngularSources = [
   ...Object.values(angularSources),
   ...Object.values(angularTableSources),
   ...Object.values(angularChartsSources),
+  ...Object.values(angularBlocksSources),
 ];
 
 export const frameworkSurfaces: Record<DocFramework, FrameworkSurface> = {
@@ -147,6 +168,7 @@ export const frameworkSurfaces: Record<DocFramework, FrameworkSurface> = {
     addOns: [
       { packageName: "@ui-organized/svelte-table", barrels: Object.values(svelteTableBarrel) },
       { packageName: "@ui-organized/svelte-charts", barrels: Object.values(svelteChartsBarrel) },
+      { packageName: "@ui-organized/svelte-blocks", barrels: Object.values(svelteBlocksBarrel) },
     ],
   }),
   vue: surfaceFromSources("vue", {
@@ -154,6 +176,7 @@ export const frameworkSurfaces: Record<DocFramework, FrameworkSurface> = {
     addOns: [
       { packageName: "@ui-organized/vue-table", barrels: Object.values(vueTableBarrel) },
       { packageName: "@ui-organized/vue-charts", barrels: Object.values(vueChartsBarrel) },
+      { packageName: "@ui-organized/vue-blocks", barrels: Object.values(vueBlocksBarrel) },
     ],
   }),
   angular: surfaceFromSources("angular", {
@@ -161,6 +184,7 @@ export const frameworkSurfaces: Record<DocFramework, FrameworkSurface> = {
     addOns: [
       { packageName: "@ui-organized/angular-table", barrels: Object.values(angularTableBarrel) },
       { packageName: "@ui-organized/angular-charts", barrels: Object.values(angularChartsBarrel) },
+      { packageName: "@ui-organized/angular-blocks", barrels: Object.values(angularBlocksBarrel) },
     ],
     angularSources: allAngularSources,
   }),

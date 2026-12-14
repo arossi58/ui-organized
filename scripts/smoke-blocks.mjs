@@ -3,8 +3,10 @@
  * Release gate for the marketing blocks: does a block survive a **production**
  * build, with its stylesheet and the inverse rules it depends on?
  *
- * Usage: `node scripts/smoke-blocks.mjs <framework>`. React is the only adapter
- * so far (BLOCKS.md); each port adds an entry to FRAMEWORKS.
+ * Usage: `node scripts/smoke-blocks.mjs [framework]`, one entry per adapter in
+ * FRAMEWORKS, React by default. React's app renders every block; the Svelte,
+ * Vue and Angular ports' apps render the blocks they have so far (BLOCKS.md):
+ * Section, Container and Grid. Each port's checks grow with its blocks.
  *
  * ── What only a build can break ─────────────────────────────────────────────
  *
@@ -20,8 +22,9 @@
  * 3. **The inverse rules.** `tone="inverse"` does nothing on its own: it
  *    relies on the `[data-tone="inverse"]` blocks in the tokens' stylesheet.
  *
- * So: build `examples/<fw>-blocks-smoke`, read the emitted CSS and JS, then
- * execute the bundle in jsdom and check what it rendered.
+ * So: build `examples/blocks-smoke` (React) or `examples/<fw>-blocks-smoke`
+ * (Angular's with `ng build`), read the emitted CSS and JS, then execute the
+ * bundle in jsdom and check what it rendered.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -42,6 +45,15 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
  * the sheet's Accordion), so it went to 112; at 102 KB when LogoCloud
  * brought Marquee's, so it went to 117; and at 111 KB when Testimonials
  * brought Carousel's, so it went to 128.
+ *
+ * The ports' were measured with Section, Container and Grid, which use none of
+ * the library's components, so each is little more than its framework's
+ * runtime: Svelte 18, Vue 26 and Angular 37 KB, so their budgets are 21, 30
+ * and 43 KB. A port's first block that brings a library component (Hero's
+ * SectionHeader and Buttons) re-measures its budget and says why here, as
+ * React's did.
+ *
+ * `markup` is the set of rendering checks for that app, below.
  */
 const FRAMEWORKS = {
   react: {
@@ -49,20 +61,46 @@ const FRAMEWORKS = {
     pkg: "packages/react-blocks",
     adapterDist: "dist/index.mjs",
     budgetKb: 128,
+    markup: reactMarkup,
+  },
+  svelte: {
+    example: "svelte-blocks-smoke",
+    pkg: "packages/svelte-blocks",
+    adapterDist: "dist/index.js",
+    budgetKb: 21,
+    markup: portMarkup,
+  },
+  vue: {
+    example: "vue-blocks-smoke",
+    pkg: "packages/vue-blocks",
+    adapterDist: "dist/index.js",
+    budgetKb: 30,
+    markup: portMarkup,
+  },
+  angular: {
+    example: "angular-blocks-smoke",
+    pkg: "packages/angular-blocks",
+    adapterDist: "dist/fesm2022/ui-organized-angular-blocks.mjs",
+    // `ng build` (the application builder) writes the browser bundle under
+    // <outputPath>/browser and keeps its JS and CSS beside index.html.
+    dist: "dist/angular-blocks-smoke/browser",
+    assets: ".",
+    budgetKb: 43,
+    markup: portMarkup,
   },
 };
 
-const framework = process.argv[2];
+const framework = process.argv[2] ?? "react";
 const config = FRAMEWORKS[framework];
 if (!config) {
   process.stderr.write(
-    `\n✗ Usage: node scripts/smoke-blocks.mjs <${Object.keys(FRAMEWORKS).join("|")}>\n\n`,
+    `\n✗ Usage: node scripts/smoke-blocks.mjs [${Object.keys(FRAMEWORKS).join("|")}]\n\n`,
   );
   process.exit(1);
 }
 const exampleDir = join(repoRoot, "examples", config.example);
-const distDir = join(exampleDir, "dist");
-const assetsDir = join(distDir, "assets");
+const distDir = join(exampleDir, config.dist ?? "dist");
+const assetsDir = join(distDir, config.assets ?? "assets");
 
 let failures = 0;
 const check = (name, ok, detail = "") => {
@@ -203,8 +241,44 @@ console.warn = (...args) => noise.push(args.join(" "));
 console.error = (...args) => noise.push(args.join(" "));
 try {
   await import(pathToFileURL(join(distDir, entry.replace(/^\//, ""))).href);
-  await new Promise((resolve) => setTimeout(resolve, 100));
   const doc = dom.window.document;
+  // React and Vue render as the module runs, Svelte a microtask later, and
+  // Angular once its bootstrap promise settles. Give each a moment, and wait
+  // for the first section for as long as a slow runner needs.
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  await sleep(100);
+  const rendered = () => !!doc.querySelector(".block-section");
+  for (const deadline = Date.now() + 5_000; !rendered() && Date.now() < deadline; ) await sleep(50);
+  config.markup(doc);
+} catch (error) {
+  console.warn = realWarn;
+  console.error = realError;
+  process.stderr.write(`\n✗ The built bundle threw when executed.\n\n${error.stack}\n`);
+  process.exit(1);
+} finally {
+  console.warn = realWarn;
+  console.error = realError;
+}
+if (noise.length) {
+  process.stdout.write(`\n  Console output while rendering:\n`);
+  for (const line of noise) process.stdout.write(`    ${line.split("\n")[0]}\n`);
+}
+check("the console stayed quiet", noise.length === 0);
+
+process.stdout.write(
+  failures === 0
+    ? `\n✓ ${framework} blocks smoke passed\n\n`
+    : `\n✗ ${framework} blocks smoke failed — ${failures} check(s)\n\n`,
+);
+process.exit(failures === 0 ? 0 : 1);
+
+// ── What each app must render ────────────────────────────────────────────────
+
+/**
+ * React's app renders every block, so it checks each one's landmarks, names
+ * and order: what a minified production build of the library could get wrong.
+ */
+function reactMarkup(doc) {
   const sections = [...doc.querySelectorAll("section.block-section")];
   check("every Section renders as a section", sections.length === 13, `${sections.length} of 13`);
   check(
@@ -448,24 +522,46 @@ try {
         ?.querySelector(".block-footer__bottom .block-footer__legal-links a")
         ?.getAttribute("href") === "/privacy",
   );
-} catch (error) {
-  console.warn = realWarn;
-  console.error = realError;
-  process.stderr.write(`\n✗ The built bundle threw when executed.\n\n${error.stack}\n`);
-  process.exit(1);
-} finally {
-  console.warn = realWarn;
-  console.error = realError;
 }
-if (noise.length) {
-  process.stdout.write(`\n  Console output while rendering:\n`);
-  for (const line of noise) process.stdout.write(`    ${line.split("\n")[0]}\n`);
-}
-check("the console stayed quiet", noise.length === 0);
 
-process.stdout.write(
-  failures === 0
-    ? `\n✓ ${framework} blocks smoke passed\n\n`
-    : `\n✗ ${framework} blocks smoke failed — ${failures} check(s)\n\n`,
-);
-process.exit(failures === 0 ? 0 : 1);
+/**
+ * A port's app renders the blocks it has: a Section in the inverse tone holding
+ * a heading and a Grid, then a Container on its own. The same markup as React's
+ * Section, Container and Grid, which the parity harness compares in full; this
+ * checks that a production build of the port still renders it.
+ */
+function portMarkup(doc) {
+  const sections = [...doc.querySelectorAll(".block-section")];
+  check(
+    "every Section renders, as a section by default",
+    sections.length > 0 && sections.some((s) => s.tagName === "SECTION"),
+    `${sections.length} rendered`,
+  );
+  check(
+    "each around a centred inner column",
+    sections.length > 0 &&
+      sections.every((s) => s.firstElementChild?.matches(".block-container.block-section__inner")),
+  );
+  check(
+    "an inverse Section carries the tokens' attribute, and no other tone does",
+    sections.some((s) => s.getAttribute("data-tone") === "inverse") &&
+      sections.every(
+        (s) => !s.hasAttribute("data-tone") || s.getAttribute("data-tone") === "inverse",
+      ),
+  );
+  const grid = doc.querySelector(".block-section__inner .block-grid");
+  check(
+    "a Grid lays out its cells inside the Section's column",
+    !!grid && /\bblock-grid--cols-\d\b/.test(grid.className) && grid.childElementCount > 0,
+    grid ? `${grid.childElementCount} cell(s)` : "no .block-grid",
+  );
+  const container = [...doc.querySelectorAll(".block-container")].find(
+    (c) => !c.classList.contains("block-section__inner"),
+  );
+  check(
+    "a Container renders on its own, with its width",
+    !!container &&
+      /\bblock-container--(?:sm|md|lg|full)\b/.test(container.className) &&
+      !!container.textContent?.trim(),
+  );
+}

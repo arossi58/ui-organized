@@ -42,6 +42,11 @@ export const ANGULAR_ROOTS: { pkg: string; index: string; tsconfig: string }[] =
     index: "packages/angular-charts/src/public-api.ts",
     tsconfig: "packages/angular-charts/tsconfig.json",
   },
+  {
+    pkg: "@ui-organized/angular-blocks",
+    index: "packages/angular-blocks/src/public-api.ts",
+    tsconfig: "packages/angular-blocks/tsconfig.json",
+  },
 ];
 
 function programFor(repoRoot: string, root: (typeof ANGULAR_ROOTS)[number]): ts.Program | null {

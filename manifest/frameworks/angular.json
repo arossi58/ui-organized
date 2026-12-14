@@ -1,7 +1,97 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-13T02:14:53.552Z",
+  "generatedAt": "2026-12-14T18:02:41.925Z",
   "components": [
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioContainer",
+      "codeName": "UioContainer",
+      "codePath": "packages/angular-blocks/src/lib/container.ts",
+      "framework": "angular",
+      "importStatement": "import { UioContainer } from '@ui-organized/angular-blocks';",
+      "selector": "[uioContainer]",
+      "reactName": "Container",
+      "props": [
+        {
+          "name": "width",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
+          "required": false,
+          "defaultValue": "lg",
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<!-- [uioContainer] -->",
+      "propSignatureHash": "sha256:5c3b49313afc0fa5",
+      "lastSyncedAt": "2026-12-13T01:52:20.009Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioGrid",
+      "codeName": "UioGrid",
+      "codePath": "packages/angular-blocks/src/lib/grid.ts",
+      "framework": "angular",
+      "importStatement": "import { UioGrid } from '@ui-organized/angular-blocks';",
+      "selector": "[uioGrid]",
+      "reactName": "Grid",
+      "props": [
+        {
+          "name": "columns",
+          "type": "1 | 2 | 3 | 4",
+          "required": false,
+          "defaultValue": "3",
+          "description": "Columns at the widest."
+        },
+        {
+          "name": "gap",
+          "type": "\"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "The space between cells: 24px (`md`) or 32px (`lg`)."
+        }
+      ],
+      "usageSnippet": "<!-- [uioGrid] -->",
+      "propSignatureHash": "sha256:f9d0aa4cea85154f",
+      "lastSyncedAt": "2026-12-13T01:52:20.009Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioSection",
+      "codeName": "UioSection",
+      "codePath": "packages/angular-blocks/src/lib/section.ts",
+      "framework": "angular",
+      "importStatement": "import { UioSection } from '@ui-organized/angular-blocks';",
+      "selector": "[uioSection]",
+      "reactName": "Section",
+      "props": [
+        {
+          "name": "padding",
+          "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "The space above and below the content."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"subtle\" | \"inverse\" | \"none\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "The surface: `default` or `subtle` from the page's own, `inverse` for the other mode, or `none` to paint nothing."
+        },
+        {
+          "name": "width",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
+          "required": false,
+          "defaultValue": "lg",
+          "description": "The widest the inner column gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<!-- [uioSection] -->",
+      "propSignatureHash": "sha256:92a8ac1ea5ce080a",
+      "lastSyncedAt": "2026-12-13T01:52:20.009Z",
+      "status": "draft"
+    },
     {
       "figmaComponentKey": "",
       "figmaComponentName": "UioCandlestickChart",
@@ -6074,7 +6164,7 @@
       ],
       "usageSnippet": "<!-- div[uioAccordion] -->",
       "propSignatureHash": "sha256:98cb884a7783c7fa",
-      "lastSyncedAt": "2026-12-13T02:14:53.552Z",
+      "lastSyncedAt": "2026-12-14T18:02:41.925Z",
       "status": "draft",
       "referencedTypes": {
         "AccordionItem": "{ value: string | number; title: string; content?: string | TemplateRef<unknown>; disabled?: boolean }"
@@ -10236,7 +10326,7 @@
       ],
       "usageSnippet": "<!-- div[uioMarquee] -->",
       "propSignatureHash": "sha256:d19356edc71635ae",
-      "lastSyncedAt": "2026-12-13T02:14:53.552Z",
+      "lastSyncedAt": "2026-12-14T18:02:41.925Z",
       "status": "draft",
       "referencedTypes": {
         "MarqueeItem": "{ id: string; content?: string | TemplateRef<unknown> }"

@@ -1,7 +1,115 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-13T02:15:36.608Z",
+  "generatedAt": "2026-12-14T18:02:41.925Z",
   "components": [
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Container",
+      "codeName": "Container",
+      "codePath": "packages/vue-blocks/src/components/Container/Container.vue",
+      "framework": "vue",
+      "importStatement": "import { Container } from '@ui-organized/vue-blocks';",
+      "reactName": "Container",
+      "props": [
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<div>`, such as `\"section\"`.",
+          "defaultValue": "div"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`.",
+          "defaultValue": "lg"
+        }
+      ],
+      "usageSnippet": "<Container>…</Container>",
+      "propSignatureHash": "sha256:2adf80d58bd42322",
+      "lastSyncedAt": "2026-12-13T01:52:20.009Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Grid",
+      "codeName": "Grid",
+      "codePath": "packages/vue-blocks/src/components/Grid/Grid.vue",
+      "framework": "vue",
+      "importStatement": "import { Grid } from '@ui-organized/vue-blocks';",
+      "reactName": "Grid",
+      "props": [
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<div>`, such as `\"ul\"`, whose cells are then `<li>`s.",
+          "defaultValue": "div"
+        },
+        {
+          "name": "columns",
+          "type": "BlockGridColumns",
+          "required": false,
+          "defaultValue": "3",
+          "description": "Columns at the widest."
+        },
+        {
+          "name": "gap",
+          "type": "BlockGridGap",
+          "required": false,
+          "description": "The space between cells: 24px (`md`) or 32px (`lg`).",
+          "defaultValue": "md"
+        }
+      ],
+      "usageSnippet": "<Grid>…</Grid>",
+      "propSignatureHash": "sha256:4c7019f87762efbc",
+      "lastSyncedAt": "2026-12-13T01:52:20.009Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Section",
+      "codeName": "Section",
+      "codePath": "packages/vue-blocks/src/components/Section/Section.vue",
+      "framework": "vue",
+      "importStatement": "import { Section } from '@ui-organized/vue-blocks';",
+      "reactName": "Section",
+      "props": [
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`, such as `\"footer\"` or `\"aside\"`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider.",
+          "defaultValue": "md"
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface.",
+          "defaultValue": "default"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`.",
+          "defaultValue": "lg"
+        }
+      ],
+      "usageSnippet": "<Section>…</Section>",
+      "propSignatureHash": "sha256:ebd069d02cb1c595",
+      "lastSyncedAt": "2026-12-13T01:52:20.009Z",
+      "status": "draft"
+    },
     {
       "figmaComponentKey": "",
       "figmaComponentName": "AreaChart",
@@ -5896,7 +6004,7 @@
       ],
       "usageSnippet": "<Accordion :items=\"/* AccordionItem[] */\">…</Accordion>",
       "propSignatureHash": "sha256:fb9d8d12b5963d47",
-      "lastSyncedAt": "2026-12-13T02:14:53.552Z",
+      "lastSyncedAt": "2026-12-14T18:02:41.925Z",
       "status": "draft",
       "referencedTypes": {
         "AccordionItem": "{ value: string | number; title: string | Component; content: string | Component; disabled?: boolean }"
@@ -10289,7 +10397,7 @@
       ],
       "usageSnippet": "<Marquee :items=\"/* MarqueeItem[] */\">…</Marquee>",
       "propSignatureHash": "sha256:70c6b8d1ed21b2fc",
-      "lastSyncedAt": "2026-12-13T02:15:36.608Z",
+      "lastSyncedAt": "2026-12-14T18:02:41.925Z",
       "status": "draft",
       "referencedTypes": {
         "MarqueeItem": "{ id: string; content?: string | Component }"

@@ -304,6 +304,10 @@ export const ANGULAR_COMPONENTS = new Set([
   "Tooltip",
   "Tour",
   "TreeView",
+  // The blocks (@ui-organized/angular-blocks).
+  "Section",
+  "Container",
+  "Grid",
 ]);
 
 export const FRUIT = [

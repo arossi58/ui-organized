@@ -10,6 +10,8 @@ import "@ui-organized/svelte/styles.css";
 import "@ui-organized/svelte-table/styles";
 // The charts, the same way: their own stylesheet, after the library's.
 import "@ui-organized/svelte-charts/styles";
+// The blocks, the same way.
+import "@ui-organized/svelte-blocks/styles";
 import { applyDirection, caseFromUrl, mountPoint, signalReady } from "./harness.js";
 import RtlFixture from "./fixtures/RtlFixture.svelte";
 import { specFor } from "./specs.js";

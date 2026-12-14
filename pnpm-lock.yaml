@@ -272,7 +272,7 @@ importers:
         version: 10.4.4(storybook@10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
       '@storybook/addon-docs':
         specifier: ^10.4.4
-        version: 10.4.4(@types/react-dom@18.3.7(@types/react@18.3.28))(@types/react@18.3.28)(esbuild@0.28.1)(rollup@4.60.1)(storybook@10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))
+        version: 10.4.4(@types/react-dom@18.3.7(@types/react@18.3.28))(@types/react@18.3.28)(esbuild@0.24.2)(rollup@4.60.1)(storybook@10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))
       '@storybook/addon-themes':
         specifier: ^10.4.4
         version: 10.4.4(storybook@10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
@@ -281,7 +281,7 @@ importers:
         version: 10.4.4(@types/react-dom@18.3.7(@types/react@18.3.28))(@types/react@18.3.28)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(typescript@5.9.3)
       '@storybook/react-vite':
         specifier: ^10.4.4
-        version: 10.4.4(@types/react-dom@18.3.7(@types/react@18.3.28))(@types/react@18.3.28)(esbuild@0.28.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(rollup@4.60.1)(storybook@10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(typescript@5.9.3)(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))
+        version: 10.4.4(@types/react-dom@18.3.7(@types/react@18.3.28))(@types/react@18.3.28)(esbuild@0.24.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(rollup@4.60.1)(storybook@10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(typescript@5.9.3)(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))
       '@types/react':
         specifier: ^18.0.0
         version: 18.3.28
@@ -300,6 +300,52 @@ importers:
       vite:
         specifier: ^5.0.0
         version: 5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0)
+
+  examples/angular-blocks-smoke:
+    dependencies:
+      '@angular/cdk':
+        specifier: ^21.2.14
+        version: 21.2.14(@angular/common@21.2.22(@angular/core@21.2.22(@angular/compiler@21.2.22)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@21.2.22(@angular/compiler@21.2.22)(rxjs@7.8.2)(zone.js@0.15.1))(@angular/platform-browser@21.2.22(@angular/common@21.2.22(@angular/core@21.2.22(@angular/compiler@21.2.22)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@21.2.22(@angular/compiler@21.2.22)(rxjs@7.8.2)(zone.js@0.15.1)))(rxjs@7.8.2)
+      '@angular/common':
+        specifier: ^21.2.20
+        version: 21.2.22(@angular/core@21.2.22(@angular/compiler@21.2.22)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2)
+      '@angular/compiler':
+        specifier: ^21.2.20
+        version: 21.2.22
+      '@angular/core':
+        specifier: ^21.2.20
+        version: 21.2.22(@angular/compiler@21.2.22)(rxjs@7.8.2)(zone.js@0.15.1)
+      '@angular/platform-browser':
+        specifier: ^21.2.20
+        version: 21.2.22(@angular/common@21.2.22(@angular/core@21.2.22(@angular/compiler@21.2.22)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@21.2.22(@angular/compiler@21.2.22)(rxjs@7.8.2)(zone.js@0.15.1))
+      '@ui-organized/angular':
+        specifier: workspace:*
+        version: link:../../packages/angular
+      '@ui-organized/angular-blocks':
+        specifier: workspace:*
+        version: link:../../packages/angular-blocks
+      '@ui-organized/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
+      rxjs:
+        specifier: ~7.8.0
+        version: 7.8.2
+      tslib:
+        specifier: ^2.3.0
+        version: 2.8.1
+    devDependencies:
+      '@angular/build':
+        specifier: ^21.2.0
+        version: 21.2.30(@angular/compiler-cli@21.2.22(@angular/compiler@21.2.22)(typescript@5.9.3))(@angular/compiler@21.2.22)(@angular/core@21.2.22(@angular/compiler@21.2.22)(rxjs@7.8.2)(zone.js@0.15.1))(@angular/platform-browser@21.2.22(@angular/common@21.2.22(@angular/core@21.2.22(@angular/compiler@21.2.22)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@21.2.22(@angular/compiler@21.2.22)(rxjs@7.8.2)(zone.js@0.15.1)))(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(@types/node@20.19.39)(chokidar@5.0.0)(less@4.9.1)(ng-packagr@21.2.7(@angular/compiler-cli@21.2.22(@angular/compiler@21.2.22)(typescript@5.9.3))(tslib@2.8.1)(typescript@5.9.3))(postcss@8.5.28)(tslib@2.8.1)(tsx@4.21.0)(typescript@5.9.3)(vitest@2.1.9(@types/node@20.19.39)(jsdom@29.1.1)(less@4.9.1)(sass@1.97.3))(yaml@2.8.3)
+      '@angular/cli':
+        specifier: ^21.2.0
+        version: 21.2.30(@types/node@20.19.39)(chokidar@5.0.0)
+      '@angular/compiler-cli':
+        specifier: ^21.2.20
+        version: 21.2.22(@angular/compiler@21.2.22)(typescript@5.9.3)
+      typescript:
+        specifier: ~5.9.2
+        version: 5.9.3
 
   examples/angular-charts-smoke:
     dependencies:
@@ -608,6 +654,31 @@ importers:
         specifier: ^0.15.0
         version: 0.15.1
 
+  examples/svelte-blocks-smoke:
+    dependencies:
+      '@ui-organized/svelte':
+        specifier: workspace:*
+        version: link:../../packages/svelte
+      '@ui-organized/svelte-blocks':
+        specifier: workspace:*
+        version: link:../../packages/svelte-blocks
+      '@ui-organized/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
+      svelte:
+        specifier: ^5.56.0
+        version: 5.57.0(@typescript-eslint/types@8.58.0)
+    devDependencies:
+      '@sveltejs/vite-plugin-svelte':
+        specifier: ^4.0.4
+        version: 4.0.4(svelte@5.57.0(@typescript-eslint/types@8.58.0))(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))
+      typescript:
+        specifier: ^5.4.0
+        version: 5.9.3
+      vite:
+        specifier: ^5.4.0
+        version: 5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0)
+
   examples/svelte-charts-smoke:
     dependencies:
       '@ui-organized/charts-core':
@@ -710,6 +781,31 @@ importers:
       '@vitejs/plugin-react':
         specifier: ^4.3.0
         version: 4.7.0(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))
+      vite:
+        specifier: ^5.4.0
+        version: 5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0)
+
+  examples/vue-blocks-smoke:
+    dependencies:
+      '@ui-organized/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
+      '@ui-organized/vue':
+        specifier: workspace:*
+        version: link:../../packages/vue
+      '@ui-organized/vue-blocks':
+        specifier: workspace:*
+        version: link:../../packages/vue-blocks
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.42(typescript@5.9.3)
+    devDependencies:
+      '@vitejs/plugin-vue':
+        specifier: ^5.2.0
+        version: 5.2.4(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))(vue@3.5.42(typescript@5.9.3))
+      typescript:
+        specifier: ^5.4.0
+        version: 5.9.3
       vite:
         specifier: ^5.4.0
         version: 5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0)
@@ -861,6 +957,52 @@ importers:
       zone.js:
         specifier: ^0.15.0
         version: 0.15.1
+
+  packages/angular-blocks:
+    dependencies:
+      '@ui-organized/blocks-core':
+        specifier: workspace:*
+        version: link:../blocks-core
+      tslib:
+        specifier: ^2.6.0
+        version: 2.8.1
+    devDependencies:
+      '@angular/cdk':
+        specifier: ^21.2.14
+        version: 21.2.14(@angular/common@21.2.22(@angular/core@21.2.22(@angular/compiler@21.2.22)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@21.2.22(@angular/compiler@21.2.22)(rxjs@7.8.2)(zone.js@0.15.1))(@angular/platform-browser@21.2.22(@angular/common@21.2.22(@angular/core@21.2.22(@angular/compiler@21.2.22)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@21.2.22(@angular/compiler@21.2.22)(rxjs@7.8.2)(zone.js@0.15.1)))(rxjs@7.8.2)
+      '@angular/common':
+        specifier: ^21.2.20
+        version: 21.2.22(@angular/core@21.2.22(@angular/compiler@21.2.22)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2)
+      '@angular/compiler':
+        specifier: ^21.2.20
+        version: 21.2.22
+      '@angular/core':
+        specifier: ^21.2.20
+        version: 21.2.22(@angular/compiler@21.2.22)(rxjs@7.8.2)(zone.js@0.15.1)
+      '@angular/platform-browser':
+        specifier: ^21.2.20
+        version: 21.2.22(@angular/common@21.2.22(@angular/core@21.2.22(@angular/compiler@21.2.22)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@21.2.22(@angular/compiler@21.2.22)(rxjs@7.8.2)(zone.js@0.15.1))
+      '@types/node':
+        specifier: ^20.0.0
+        version: 20.19.39
+      '@ui-organized/angular':
+        specifier: workspace:*
+        version: link:../angular
+      '@ui-organized/tsconfig':
+        specifier: workspace:*
+        version: link:../../tooling/tsconfig
+      jsdom:
+        specifier: ^29.1.1
+        version: 29.1.1
+      ng-packagr:
+        specifier: ^21.0.0
+        version: 21.2.7(@angular/compiler-cli@21.2.22(@angular/compiler@21.2.22)(typescript@5.9.3))(tslib@2.8.1)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.4.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.0.0
+        version: 2.1.9(@types/node@20.19.39)(jsdom@29.1.1)(less@4.9.1)(sass@1.104.0)
 
   packages/angular-charts:
     dependencies:
@@ -1501,6 +1643,46 @@ importers:
         specifier: ^2.0.0
         version: 2.1.9(@types/node@20.19.39)(jsdom@29.1.1)(less@4.9.1)(sass@1.104.0)
 
+  packages/svelte-blocks:
+    dependencies:
+      '@ui-organized/blocks-core':
+        specifier: workspace:*
+        version: link:../blocks-core
+    devDependencies:
+      '@sveltejs/package':
+        specifier: ^2.5.8
+        version: 2.5.8(svelte@5.57.0(@typescript-eslint/types@8.58.0))(typescript@5.9.3)
+      '@sveltejs/vite-plugin-svelte':
+        specifier: ^4.0.4
+        version: 4.0.4(svelte@5.57.0(@typescript-eslint/types@8.58.0))(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))
+      '@types/node':
+        specifier: ^20.0.0
+        version: 20.19.39
+      '@ui-organized/svelte':
+        specifier: workspace:*
+        version: link:../svelte
+      '@ui-organized/tsconfig':
+        specifier: workspace:*
+        version: link:../../tooling/tsconfig
+      jsdom:
+        specifier: ^29.1.1
+        version: 29.1.1
+      svelte:
+        specifier: ^5.56.0
+        version: 5.57.0(@typescript-eslint/types@8.58.0)
+      svelte-check:
+        specifier: ^4.0.0
+        version: 4.7.6(picomatch@4.0.4)(svelte@5.57.0(@typescript-eslint/types@8.58.0))(typescript@5.9.3)
+      typescript:
+        specifier: ^5.4.0
+        version: 5.9.3
+      vite:
+        specifier: ^5.0.0
+        version: 5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0)
+      vitest:
+        specifier: ^2.0.0
+        version: 2.1.9(@types/node@20.19.39)(jsdom@29.1.1)(less@4.9.1)(sass@1.104.0)
+
   packages/svelte-charts:
     dependencies:
       '@ui-organized/charts-core':
@@ -1756,6 +1938,43 @@ importers:
         specifier: ^2.2.0
         version: 2.2.12(typescript@5.9.3)
 
+  packages/vue-blocks:
+    dependencies:
+      '@ui-organized/blocks-core':
+        specifier: workspace:*
+        version: link:../blocks-core
+    devDependencies:
+      '@types/node':
+        specifier: ^20.0.0
+        version: 20.19.39
+      '@ui-organized/tsconfig':
+        specifier: workspace:*
+        version: link:../../tooling/tsconfig
+      '@ui-organized/vue':
+        specifier: workspace:*
+        version: link:../vue
+      '@vitejs/plugin-vue':
+        specifier: ^5.2.0
+        version: 5.2.4(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))(vue@3.5.42(typescript@5.9.3))
+      jsdom:
+        specifier: ^29.1.1
+        version: 29.1.1
+      typescript:
+        specifier: ^5.4.0
+        version: 5.9.3
+      vite:
+        specifier: ^5.0.0
+        version: 5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0)
+      vitest:
+        specifier: ^2.0.0
+        version: 2.1.9(@types/node@20.19.39)(jsdom@29.1.1)(less@4.9.1)(sass@1.104.0)
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.42(typescript@5.9.3)
+      vue-tsc:
+        specifier: ^2.2.0
+        version: 2.2.12(typescript@5.9.3)
+
   packages/vue-charts:
     dependencies:
       '@ui-organized/charts-core':
@@ -1976,18 +2195,27 @@ importers:
       '@ui-organized/angular':
         specifier: workspace:*
         version: link:../../packages/angular
+      '@ui-organized/angular-blocks':
+        specifier: workspace:*
+        version: link:../../packages/angular-blocks
       '@ui-organized/angular-charts':
         specifier: workspace:*
         version: link:../../packages/angular-charts
       '@ui-organized/angular-table':
         specifier: workspace:*
         version: link:../../packages/angular-table
+      '@ui-organized/blocks-core':
+        specifier: workspace:*
+        version: link:../../packages/blocks-core
       '@ui-organized/core':
         specifier: workspace:*
         version: link:../../packages/core
       '@ui-organized/react':
         specifier: workspace:*
         version: link:../../packages/react
+      '@ui-organized/react-blocks':
+        specifier: workspace:*
+        version: link:../../packages/react-blocks
       '@ui-organized/react-charts':
         specifier: workspace:*
         version: link:../../packages/react-charts
@@ -1997,6 +2225,9 @@ importers:
       '@ui-organized/svelte':
         specifier: workspace:*
         version: link:../../packages/svelte
+      '@ui-organized/svelte-blocks':
+        specifier: workspace:*
+        version: link:../../packages/svelte-blocks
       '@ui-organized/svelte-charts':
         specifier: workspace:*
         version: link:../../packages/svelte-charts
@@ -2012,6 +2243,9 @@ importers:
       '@ui-organized/vue':
         specifier: workspace:*
         version: link:../../packages/vue
+      '@ui-organized/vue-blocks':
+        specifier: workspace:*
+        version: link:../../packages/vue-blocks
       '@ui-organized/vue-charts':
         specifier: workspace:*
         version: link:../../packages/vue-charts
@@ -12401,10 +12635,10 @@ snapshots:
       axe-core: 4.11.2
       storybook: 10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
 
-  '@storybook/addon-docs@10.4.4(@types/react-dom@18.3.7(@types/react@18.3.28))(@types/react@18.3.28)(esbuild@0.28.1)(rollup@4.60.1)(storybook@10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))':
+  '@storybook/addon-docs@10.4.4(@types/react-dom@18.3.7(@types/react@18.3.28))(@types/react@18.3.28)(esbuild@0.24.2)(rollup@4.60.1)(storybook@10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))':
     dependencies:
       '@mdx-js/react': 3.1.1(@types/react@18.3.28)(react@18.3.1)
-      '@storybook/csf-plugin': 10.4.4(esbuild@0.28.1)(rollup@4.60.1)(storybook@10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))
+      '@storybook/csf-plugin': 10.4.4(esbuild@0.24.2)(rollup@4.60.1)(storybook@10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))
       '@storybook/icons': 2.0.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@storybook/react-dom-shim': 10.4.4(@types/react-dom@18.3.7(@types/react@18.3.28))(@types/react@18.3.28)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
       react: 18.3.1
@@ -12425,9 +12659,9 @@ snapshots:
       storybook: 10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       ts-dedent: 2.2.0
 
-  '@storybook/builder-vite@10.4.4(esbuild@0.28.1)(rollup@4.60.1)(storybook@10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))':
+  '@storybook/builder-vite@10.4.4(esbuild@0.24.2)(rollup@4.60.1)(storybook@10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))':
     dependencies:
-      '@storybook/csf-plugin': 10.4.4(esbuild@0.28.1)(rollup@4.60.1)(storybook@10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))
+      '@storybook/csf-plugin': 10.4.4(esbuild@0.24.2)(rollup@4.60.1)(storybook@10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))
       storybook: 10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       ts-dedent: 2.2.0
       vite: 5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0)
@@ -12436,12 +12670,12 @@ snapshots:
       - rollup
       - webpack
 
-  '@storybook/csf-plugin@10.4.4(esbuild@0.28.1)(rollup@4.60.1)(storybook@10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))':
+  '@storybook/csf-plugin@10.4.4(esbuild@0.24.2)(rollup@4.60.1)(storybook@10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))':
     dependencies:
       storybook: 10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       unplugin: 2.3.11
     optionalDependencies:
-      esbuild: 0.28.1
+      esbuild: 0.24.2
       rollup: 4.60.1
       vite: 5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0)
 
@@ -12461,11 +12695,11 @@ snapshots:
       '@types/react': 18.3.28
       '@types/react-dom': 18.3.7(@types/react@18.3.28)
 
-  '@storybook/react-vite@10.4.4(@types/react-dom@18.3.7(@types/react@18.3.28))(@types/react@18.3.28)(esbuild@0.28.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(rollup@4.60.1)(storybook@10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(typescript@5.9.3)(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))':
+  '@storybook/react-vite@10.4.4(@types/react-dom@18.3.7(@types/react@18.3.28))(@types/react@18.3.28)(esbuild@0.24.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(rollup@4.60.1)(storybook@10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(typescript@5.9.3)(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))':
     dependencies:
       '@joshwooding/vite-plugin-react-docgen-typescript': 0.7.0(typescript@5.9.3)(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))
       '@rollup/pluginutils': 5.3.0(rollup@4.60.1)
-      '@storybook/builder-vite': 10.4.4(esbuild@0.28.1)(rollup@4.60.1)(storybook@10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))
+      '@storybook/builder-vite': 10.4.4(esbuild@0.24.2)(rollup@4.60.1)(storybook@10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(vite@5.4.21(@types/node@20.19.39)(less@4.9.1)(sass@1.104.0))
       '@storybook/react': 10.4.4(@types/react-dom@18.3.7(@types/react@18.3.28))(@types/react@18.3.28)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@10.4.4(@testing-library/dom@10.4.0)(@types/react@18.3.28)(prettier@3.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(typescript@5.9.3)
       empathic: 2.0.1
       magic-string: 0.30.21

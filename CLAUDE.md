@@ -56,7 +56,8 @@ regenerates `graph.json`, `GRAPH_REPORT.md` and `graph.html` from it.
   libraries `react` `svelte` `vue` `angular`, plus `tokens` `schema` `resolver` `export`
   `token-io` `utils` `cli` `react-vite`, the data table pair `table-core` + `react-table`, and the
   charts: `charts-core` + `react-charts` `svelte-charts` `vue-charts` `angular-charts` (Unovis; see CHARTS.md),
-  and the marketing blocks `blocks-core` + `react-blocks` (React only so far; see BLOCKS.md).
+  and the marketing blocks: `blocks-core` + `react-blocks` `svelte-blocks` `vue-blocks` `angular-blocks`
+  (the ports have Section, Container and Grid so far; see BLOCKS.md).
 - `apps/` — `storybook` (component workbench; hosts every quality gate), `marketing`
   (Vite + React Router docs site, **not** Next.js), `builder`, `token-manager`, `figma-plugin`.
 - `tooling/` — `code-connect` (Figma↔code manifest + MCP server), `parity` (cross-framework
@@ -83,7 +84,7 @@ pnpm check:tarballs                  # pack every publishable package, assert it
 pnpm check:published                 # every publishable package@version is on npm (release.yml runs it after a publish)
 pnpm check:ark-current               # the lockfile's Ark UI is the newest npm has in each declared range (release.yml runs it before versioning or publishing)
 pnpm local-registry                  # build + check:tarballs, publish all to a Verdaccio on 127.0.0.1 (never npm: ~/.npmrc is never read), serve until Ctrl+C for a test app to install from
-pnpm smoke                           # release smoke, 22 suites: cli + mcp (packed tarballs), each library's icons, Svelte's and Vue's per-component CSS, the four tables + Get Started's Angular CLI app, the four libraries' charts twice (core and every chart), and React's blocks (production builds)
+pnpm smoke                           # release smoke, 25 suites: cli + mcp (packed tarballs), each library's icons, Svelte's and Vue's per-component CSS, the four tables + Get Started's Angular CLI app, the four libraries' charts twice (core and every chart), and the four libraries' blocks (production builds)
 ```
 
 Lint, unit, a11y and interaction block — including the `:frameworks` pair, which

@@ -19,8 +19,9 @@ import releaseDates from "../../../../manifest/release-dates.json";
 
 // Everything else, globbed rather than imported: a package has no CHANGELOG.md
 // until `changeset version` writes its first release (charts and blocks had none
-// before 6.3.0), and a static import of a missing file fails the build. A library
-// tab appears once its file exists; an add-on joins its tab the same way.
+// before 6.3.0, nor the Svelte, Vue and Angular blocks before their first
+// release), and a static import of a missing file fails the build. A library tab
+// appears once its file exists; an add-on joins its tab the same way.
 const globbedMarkdown = import.meta.glob<string>(
   [
     "../../../../packages/svelte/CHANGELOG.md",
@@ -35,6 +36,9 @@ const globbedMarkdown = import.meta.glob<string>(
     "../../../../packages/vue-charts/CHANGELOG.md",
     "../../../../packages/angular-charts/CHANGELOG.md",
     "../../../../packages/react-blocks/CHANGELOG.md",
+    "../../../../packages/svelte-blocks/CHANGELOG.md",
+    "../../../../packages/vue-blocks/CHANGELOG.md",
+    "../../../../packages/angular-blocks/CHANGELOG.md",
     "../../../../packages/core/CHANGELOG.md",
     "../../../../packages/table-core/CHANGELOG.md",
     "../../../../packages/charts-core/CHANGELOG.md",
@@ -53,8 +57,9 @@ function markdownOf(dir: string): string | undefined {
  * What each library's tab is made of, by package directory: the library, its
  * add-ons, then the framework-free cores they render. All of them version in
  * lockstep, so a release of the library is a release of every one, and a reader
- * finds everything that changed in what they install under one version. Blocks
- * are React's alone, so `blocks-core` joins only React's tab.
+ * finds everything that changed in what they install under one version. Every
+ * library has its blocks now (React's with all of them, the others as they are
+ * ported), so `blocks-core` joins every tab.
  */
 const LIBRARY_TABS = [
   {
@@ -64,18 +69,18 @@ const LIBRARY_TABS = [
   },
   {
     library: "svelte",
-    addOns: ["svelte-table", "svelte-charts"],
-    cores: ["core", "table-core", "charts-core"],
+    addOns: ["svelte-table", "svelte-charts", "svelte-blocks"],
+    cores: ["core", "table-core", "charts-core", "blocks-core"],
   },
   {
     library: "vue",
-    addOns: ["vue-table", "vue-charts"],
-    cores: ["core", "table-core", "charts-core"],
+    addOns: ["vue-table", "vue-charts", "vue-blocks"],
+    cores: ["core", "table-core", "charts-core", "blocks-core"],
   },
   {
     library: "angular",
-    addOns: ["angular-table", "angular-charts"],
-    cores: ["core", "table-core", "charts-core"],
+    addOns: ["angular-table", "angular-charts", "angular-blocks"],
+    cores: ["core", "table-core", "charts-core", "blocks-core"],
   },
 ] as const;
 

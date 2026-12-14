@@ -48,6 +48,11 @@ const packages = [
   "svelte-charts",
   "vue-charts",
   "angular-charts",
+  "blocks-core",
+  "react-blocks",
+  "svelte-blocks",
+  "vue-blocks",
+  "angular-blocks",
 ];
 const args = ["--filter", ...packages.flatMap((name) => [`@ui-organized/${name}`, "--filter"])];
 args.pop();

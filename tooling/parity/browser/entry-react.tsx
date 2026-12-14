@@ -14,6 +14,8 @@ import "@ui-organized/react/styles";
 import "@ui-organized/react-table/styles";
 // The charts, the same way: their own stylesheet, after the library's.
 import "@ui-organized/react-charts/styles";
+// The blocks, the same way.
+import "@ui-organized/react-blocks/styles";
 import { applyDirection, caseFromUrl, mountPoint, signalReady } from "./harness.js";
 import { specFor } from "./specs.js";
 

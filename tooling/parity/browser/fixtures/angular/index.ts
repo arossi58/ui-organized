@@ -81,6 +81,9 @@ import { SunburstChartFixture } from "./sunburst-chart.fixture.js";
 import { MarimekkoChartFixture } from "./marimekko-chart.fixture.js";
 import { LineChartFixture } from "./line-chart.fixture.js";
 import { SparklineFixture } from "./sparkline.fixture.js";
+import { ContainerFixture } from "./container.fixture.js";
+import { GridFixture } from "./grid.fixture.js";
+import { SectionFixture } from "./section.fixture.js";
 import { ItemFixture, ItemGroupFixture } from "./item.fixture.js";
 import { BubbleFixture, MessageFixture, MessageGroupFixture } from "./message.fixture.js";
 import { MarkerFixture } from "./marker.fixture.js";
@@ -281,6 +284,10 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   SignaturePad: SignaturePadFixture,
   Tour: TourFixture,
   TourAnchored: TourAnchoredFixture,
+  // The blocks (@ui-organized/angular-blocks).
+  Section: SectionFixture,
+  Container: ContainerFixture,
+  Grid: GridFixture,
 };
 
 export function angularFixtureFor(component: string): Type<unknown> {

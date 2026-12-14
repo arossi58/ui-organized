@@ -11,6 +11,8 @@ import "@ui-organized/vue/styles.css";
 import "@ui-organized/vue-table/styles";
 // The charts, the same way: their own stylesheet, after the library's.
 import "@ui-organized/vue-charts/styles";
+// The blocks, the same way.
+import "@ui-organized/vue-blocks/styles";
 import { applyDirection, caseFromUrl, mountPoint, signalReady } from "./harness.js";
 import { specFor } from "./specs.js";
 

@@ -179,29 +179,41 @@ describe("the charts step is the chart smokes' setup", () => {
 });
 
 /**
- * The blocks step, against `examples/blocks-smoke`, as the charts step is
- * against the chart smokes. React is the only library with blocks so far.
+ * The blocks step, against `examples/blocks-smoke` and
+ * `examples/*-blocks-smoke`, as the charts step is against the chart smokes.
+ * `pnpm smoke` builds all four.
  */
-describe("the blocks step is the blocks smoke's setup", () => {
+describe("the blocks step is the blocks smokes' setup", () => {
   const sheetOf = (snippet: string) => /['"]([^'"]+)['"]/.exec(snippet)![1];
   const importsOf = (source: string) =>
     [...source.matchAll(/^import\s+['"]([^'"]+)['"];?$/gm)].map((m) => m[1]);
 
-  it("imports the blocks' stylesheet after the component styles", () => {
-    const blocks = SETUP.react.blocks!;
-    const imports = importsOf(read("examples/blocks-smoke/src/main.jsx"));
-    const at = imports.indexOf("@ui-organized/react/styles");
-    expect(at).toBeGreaterThan(-1);
-    expect(imports[at + 1]).toBe(sheetOf(blocks.styles));
-    const pkg = blocks.install.replace("npm install ", "");
-    expect(
-      Object.keys(JSON.parse(read("examples/blocks-smoke/package.json")).dependencies),
-    ).toContain(pkg);
-  });
+  it.each([
+    ["react", "examples/blocks-smoke", "src/main.jsx", "@ui-organized/react/styles"],
+    ["svelte", "examples/svelte-blocks-smoke", "src/main.ts", "@ui-organized/svelte/styles.css"],
+    ["vue", "examples/vue-blocks-smoke", "src/main.ts", "@ui-organized/vue/styles.css"],
+  ] as const)(
+    "%s imports the blocks' stylesheet after the component styles",
+    (framework, dir, entry, componentSheet) => {
+      const imports = importsOf(read(`${dir}/${entry}`));
+      const at = imports.indexOf(componentSheet);
+      expect(at).toBeGreaterThan(-1);
+      expect(imports[at + 1]).toBe(sheetOf(SETUP[framework].blocks.styles));
+      const pkg = SETUP[framework].blocks.install.replace("npm install ", "");
+      expect(Object.keys(JSON.parse(read(`${dir}/package.json`)).dependencies)).toContain(pkg);
+    },
+  );
 
-  it("is offered only where blocks exist", () => {
-    expect(SETUP.svelte.blocks).toBeUndefined();
-    expect(SETUP.vue.blocks).toBeUndefined();
-    expect(SETUP.angular.blocks).toBeUndefined();
+  it("angular.json lists the blocks' stylesheet after the component styles", () => {
+    const dir = "examples/angular-blocks-smoke";
+    const workspace = JSON.parse(read(`${dir}/angular.json`));
+    const options = Object.values<{
+      architect: { build: { options: { styles: string[] } } };
+    }>(workspace.projects)[0].architect.build.options;
+    const at = options.styles.indexOf("@ui-organized/angular/styles.css");
+    expect(at).toBeGreaterThan(-1);
+    expect(options.styles[at + 1]).toBe(sheetOf(SETUP.angular.blocks.styles));
+    const pkg = SETUP.angular.blocks.install.replace("npm install ", "");
+    expect(Object.keys(JSON.parse(read(`${dir}/package.json`)).dependencies)).toContain(pkg);
   });
 });
