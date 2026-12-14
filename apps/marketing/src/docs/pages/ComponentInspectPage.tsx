@@ -20,7 +20,7 @@ import {
   StatusBadge,
   type PreviewViewport,
 } from "../components";
-import { getDocsComponent, inspectStory } from "../registry";
+import { getDocsComponent, inspectStory, isBlockCategory } from "../registry";
 import { stalenessFor } from "../staleness";
 import { useStorybookLink } from "../useStorybookLink";
 import { CopyAiContext } from "../ai/CopyAiContext";
@@ -49,6 +49,11 @@ export function ComponentInspectPage() {
   const [vision, setVision] = useState<string | null>(null);
   const [viewport, setViewport] = useState<PreviewViewport>("desktop");
   const stage = useRef<HTMLDivElement>(null);
+  // A block gets the resizable stage in place of the Desktop/Mobile switch: its
+  // 390 preset is the phone, and its layouts step at widths in between. No
+  // full-screen link here, since that view renders the story's own args and
+  // would drop every change made in the panel.
+  const block = component ? isBlockCategory(component.category) : false;
 
   // Opening an overlay from the State switch makes it controlled, and a
   // controlled overlay whose own trigger and close button can no longer move it
@@ -132,15 +137,18 @@ export function ComponentInspectPage() {
               containOverlays
               visionFilter={visionFilterValue(vision)}
               viewport={viewport}
+              resizable={block}
               toolbar={
                 <>
-                  <SegmentedControl
-                    aria-label="Preview width"
-                    size="sm"
-                    items={VIEWPORTS}
-                    value={viewport}
-                    onValueChange={(next) => setViewport(next as PreviewViewport)}
-                  />
+                  {!block && (
+                    <SegmentedControl
+                      aria-label="Preview width"
+                      size="sm"
+                      items={VIEWPORTS}
+                      value={viewport}
+                      onValueChange={(next) => setViewport(next as PreviewViewport)}
+                    />
+                  )}
                   <VisionFilterMenu value={vision} onChange={setVision} />
                   <A11yRunButton scan={scan} />
                   <Button intent="ghost" size="sm" icon="refresh-cw" onClick={refresh}>
