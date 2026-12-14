@@ -232,6 +232,68 @@ export type {
   BlockWidth,
 } from "@ui-organized/blocks-core";
 
+import type {
+  BlockAddToCartData,
+  BlockCartLineData,
+  BlockCartVariant,
+  BlockCategoryFiltersVariant,
+  BlockCheckoutChoiceData,
+  BlockCheckoutLayout,
+  BlockCheckoutLineData,
+  BlockCheckoutMessagesData,
+  BlockCheckoutSectionData,
+  BlockCheckoutStatus,
+  BlockFilterGroupData,
+  BlockFiltersValueData,
+  BlockImageData,
+  BlockOrderSummaryData,
+  BlockProductBadgeData,
+  BlockProductCardLayout,
+  BlockProductData,
+  BlockProductGridColumns,
+  BlockProductGridVariant,
+  BlockProductHeaderMediaPosition,
+  BlockProductOptionData,
+  BlockProductPriceData,
+  BlockProductRatingData,
+  BlockProductSelectionData,
+  BlockSortOptionData,
+} from "@ui-organized/blocks-core";
+
+export type {
+  BlockActiveFilterData,
+  BlockAddToCartData,
+  BlockCartLineData,
+  BlockCartVariant,
+  BlockCategoryFiltersVariant,
+  BlockCheckoutChoiceData,
+  BlockCheckoutLayout,
+  BlockCheckoutLineData,
+  BlockCheckoutMessagesData,
+  BlockCheckoutSectionData,
+  BlockCheckoutStatus,
+  BlockFilterChoiceGroupData,
+  BlockFilterGroupData,
+  BlockFilterOptionData,
+  BlockFilterRangeGroupData,
+  BlockFilterSingleGroupData,
+  BlockFiltersValueData,
+  BlockOrderSummaryData,
+  BlockProductBadgeData,
+  BlockProductCardLayout,
+  BlockProductData,
+  BlockProductGridColumns,
+  BlockProductGridVariant,
+  BlockProductHeaderMediaPosition,
+  BlockProductOptionData,
+  BlockProductOptionValueData,
+  BlockProductPriceData,
+  BlockProductRatingData,
+  BlockProductSelectionData,
+  BlockSortOptionData,
+  BlockSummaryRowData,
+} from "@ui-organized/blocks-core";
+
 /** A title's heading level. */
 export type BlockHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -2240,5 +2302,521 @@ export interface PageLoaderProps {
    */
   fill?: boolean;
   /** The element to render instead of `<div>`. */
+  as?: string;
+}
+
+// ── ProductCard ─────────────────────────────────────────────────────────────
+
+/** One product. Its title is the link to it. */
+export interface Product extends BlockProductData {
+  /**
+   * Where the block's `linkAs` goes. With it and a `linkAs`, or with an
+   * `href`, the title is the link, stretched over the whole card.
+   */
+  to?: string | object;
+  /** Runs when the product's link is followed. */
+  onClick?: (event: MouseEvent) => void;
+}
+
+/** The screen-reader words a product's rating and reduced price are read by. */
+export interface ProductLabelProps {
+  /**
+   * The rating in words, with `{value}` for the rating and `{max}` for the
+   * scale's top. Read once; the stars are a picture. Defaults to
+   * "{value} out of {max} stars".
+   */
+  ratingLabel?: string;
+  /**
+   * How many reviews the rating is the average of, in words, with `{count}`
+   * for the number. Defaults to "Reviews: {count}".
+   */
+  reviewsLabel?: string;
+  /**
+   * How the price before a reduction is read, with `{price}` for the amount,
+   * so a screen reader hears more than a struck-through number. Used only for
+   * a price with a `compareAt`. Defaults to "Was {price}".
+   */
+  compareAtLabel?: string;
+  /**
+   * How the price to pay is read beside a `compareAt`, with `{price}` for the
+   * amount. Used only for a price with a `compareAt`. Defaults to "Now {price}".
+   */
+  priceLabel?: string;
+}
+
+/**
+ * Slot: `actions` (beside the add button: a wishlist toggle, a quick-view
+ * button). Other attributes, `class` included, fall through to the root
+ * element.
+ *
+ * Emits `productAdd` with the product's id when its add button is pressed.
+ */
+export interface ProductCardProps extends ProductLabelProps {
+  /** The product to show. Every amount in it is text, formatted by the caller. */
+  product: Product;
+  /**
+   * `stacked` sets the image over the text. `row` sets it at the card's start,
+   * beside the text, at every width. Defaults to `stacked`.
+   */
+  layout?: BlockProductCardLayout;
+  /**
+   * The shape the image is cropped to: 1:1 (`square`), 4:3 (`landscape`) or
+   * 3:4 (`portrait`). Defaults to `square`.
+   */
+  aspectRatio?: BlockGalleryAspectRatio;
+  /** The title's heading level. Defaults to 3. */
+  headingLevel?: BlockHeadingLevel;
+  /**
+   * The add button's text, such as "Add to cart". Without it the card has no
+   * add button.
+   */
+  addLabel?: string;
+  /**
+   * The add button's text for a product that is `unavailable`, such as "Sold
+   * out"; the button is disabled. Give it with `addLabel` whenever a product
+   * can be unavailable: without it, the disabled button keeps `addLabel`.
+   */
+  unavailableLabel?: string;
+  /** Shows the add button as pending, while the caller's request runs. */
+  adding?: boolean;
+  /** A router link for a product that has a `to`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /** The element to render instead of `<article>`. */
+  as?: string;
+}
+
+// ── ProductGrid ─────────────────────────────────────────────────────────────
+
+/** One product of a ProductGrid. */
+export interface ProductGridProduct extends Product {
+  /**
+   * Beside the product's add button: a wishlist toggle, a quick-view button,
+   * drawn by the block's `#product-actions` slot, which is given the product.
+   * Only a product with `actions` gets the slot, so put whatever the slot
+   * reads here, or `true`.
+   */
+  actions?: unknown;
+}
+
+/** A ProductGrid's sort: the orders to choose from, and the Select's name. */
+export interface ProductGridSort {
+  /** The orders, as the Select's options. */
+  options: BlockSortOptionData[];
+  /** The Select's accessible name, such as "Sort by". */
+  label: string;
+}
+
+/**
+ * Slots: `actions` (buttons or links beside the heading), `toolbar` (in the
+ * toolbar, before the sort: a button that opens the filters, a view switch),
+ * `no-products` (in place of the list when `products` is empty) and `footer`
+ * (under the list, such as a Pagination). The scoped slot
+ * `#product-actions="{ product, index }"` goes beside a product's add button,
+ * for each product that has `actions`.
+ *
+ * Emits `productAdd` with a product's id when its add button is pressed, and
+ * `update:sortValue` and `sortChange` with the chosen order's value, so
+ * `v-model:sort-value` controls the sort.
+ */
+export interface ProductGridProps extends BlockSectionProps, BlockHeadingProps, ProductLabelProps {
+  /** The products, in the order to show them. The block doesn't sort, page or filter them. */
+  products: ProductGridProduct[];
+  /**
+   * `grid` sets the products in equal cards. `list` gives each a row, its
+   * image at the start. Defaults to `grid`.
+   */
+  variant?: BlockProductGridVariant;
+  /**
+   * The columns of a `grid` at the widest: one at first, then as Grid steps
+   * them. Defaults to 3.
+   */
+  columns?: BlockProductGridColumns;
+  /**
+   * The shape every card's image is cropped to: 1:1 (`square`), 4:3
+   * (`landscape`) or 3:4 (`portrait`). Defaults to `square`.
+   */
+  aspectRatio?: BlockGalleryAspectRatio;
+  /**
+   * Each card's add button text, such as "Add to cart". Without it the cards
+   * have no add button.
+   */
+  addLabel?: string;
+  /**
+   * The add button's text for a product that is `unavailable`, such as "Sold
+   * out"; the button is disabled. Give it with `addLabel` whenever a product
+   * can be unavailable: without it, the disabled button keeps `addLabel`.
+   */
+  unavailableLabel?: string;
+  /** The id of the one product whose add button shows as pending. */
+  addingId?: string;
+  /**
+   * A Select in the toolbar, to choose the order. The block only reports the
+   * choice: the caller sorts `products`.
+   */
+  sort?: ProductGridSort;
+  /** The chosen order, controlled. Use `v-model:sort-value`. */
+  sortValue?: string;
+  /** The order chosen at first, uncontrolled. */
+  defaultSortValue?: string;
+  /**
+   * Text at the toolbar's start, such as "24 products", in the caller's own
+   * words. Plain text: see `announceCount`.
+   */
+  countLabel?: string;
+  /**
+   * Makes the count a polite live region (`role="status"`), so a change to
+   * `countLabel` is announced. Off by default, because a page usually has
+   * something that already announces the result, such as CategoryFilters'
+   * `resultsLabel`, and the count would be heard twice. Set it when nothing
+   * else on the page does.
+   */
+  announceCount?: boolean;
+  /** A router link for products that have a `to`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── ProductHeader ───────────────────────────────────────────────────────────
+
+/** A price as it is shown: the amount, the old price struck through, and a note. */
+export type ProductHeaderPrice = BlockProductPriceData;
+
+/** One picture in a ProductHeader's gallery. */
+export type ProductHeaderImage = BlockImageData;
+
+/** One thing the buyer chooses about the product, such as its size. */
+export type ProductHeaderOption = BlockProductOptionData;
+
+/** What the buyer has chosen: each option's `name` against the chosen value. */
+export type ProductHeaderSelection = BlockProductSelectionData;
+
+/** What `addToCart` is given: the selection and the quantity. */
+export type ProductHeaderAddToCart = BlockAddToCartData;
+
+/**
+ * Slots: `actions` (a second button beside the add button, such as "Buy
+ * now"), `details` (under the buy box: delivery notes, or an Accordion of
+ * details) and the default (below everything, across the section's width).
+ *
+ * Emits `update:selection` and `selectionChange` with the whole selection
+ * whenever one option changes, and `update:quantity` and `quantityChange`
+ * with the quantity, from 1 to `maxQuantity`, so `v-model:selection` and
+ * `v-model:quantity` control them; and `addToCart` with both when the buyer
+ * adds the product, by the button or by Enter in the quantity field.
+ */
+export interface ProductHeaderProps
+  extends BlockSectionProps, Omit<BlockHeadingProps, "title" | "headingLevel">, ProductLabelProps {
+  /** The product's name. */
+  title: string;
+  /** The title's heading level. Defaults to 1: a product's page is about the product. */
+  headingLevel?: BlockHeadingLevel;
+  /**
+   * The product's pictures, in order. Two or more are a carousel with a
+   * thumbnail each; one is shown alone, with no controls. Each needs `alt`
+   * text, and its `width` and `height` so the page holds its space.
+   */
+  images?: ProductHeaderImage[];
+  /** What a screen reader calls the gallery. Defaults to "Product images". */
+  galleryLabel?: string;
+  /**
+   * What a screen reader calls each thumbnail's button, with `{index}` for its
+   * position and `{count}` for how many there are. Defaults to
+   * "Show image {index} of {count}".
+   */
+  imageLabel?: string;
+  /** Which side the gallery takes from 45rem. Narrower, it is always on top. Defaults to `start`. */
+  mediaPosition?: BlockProductHeaderMediaPosition;
+  /**
+   * The price, as text: the block formats nothing. Pass the price for the
+   * current selection when it changes with it.
+   */
+  price: ProductHeaderPrice;
+  /** The average rating, drawn as stars to the nearest half and read once, in words. */
+  rating?: BlockProductRatingData;
+  /** Makes the rating a link, such as to the reviews further down the page. */
+  ratingHref?: string;
+  /** Where the block's `linkAs` takes the rating's link. With it and a `linkAs`, the rating is a link. */
+  ratingTo?: string | object;
+  /** Short labels over the title, such as "New". Drawn as Tags. */
+  badges?: BlockProductBadgeData[];
+  /** A line about availability, such as "Only 3 left". */
+  stock?: string;
+  /** Out of stock: the buy box is disabled and the add button says `unavailableLabel`. */
+  unavailable?: boolean;
+  /** The disabled button's text, such as "Sold out". Give it with `unavailable`. */
+  unavailableLabel?: string;
+  /** What the buyer chooses between, such as a size and a colour. */
+  options?: ProductHeaderOption[];
+  /** The selection, controlled: each option's `name` against a value. Use `v-model:selection`. */
+  selection?: ProductHeaderSelection;
+  /** The selection at first. Defaults to each option's first value that isn't disabled. */
+  defaultSelection?: ProductHeaderSelection;
+  /** The quantity, controlled. Use `v-model:quantity`. */
+  quantity?: number;
+  /** The quantity at first. Defaults to 1. */
+  defaultQuantity?: number;
+  /** The most the buyer may add at once. Defaults to 99. */
+  maxQuantity?: number;
+  /** Whether the buyer can set a quantity. Defaults to true. */
+  showQuantity?: boolean;
+  /** The quantity field's label, such as "Quantity". Give it while the field shows. */
+  quantityLabel?: string;
+  /** The add button's text, such as "Add to cart". */
+  addLabel: string;
+  /** Shows the add button's pending state while the caller's request runs. */
+  adding?: boolean;
+  /** A router link for the rating's link when it has a `ratingTo`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── CategoryFilters ─────────────────────────────────────────────────────────
+
+/** One group of filters: checkboxes, radios or a range. */
+export type CategoryFiltersGroup = BlockFilterGroupData;
+
+/**
+ * What is chosen, by group id: a `checkbox` group's ticked values, a `radio`
+ * group's one value in a list, or a `range` group's `[low, high]`. A group
+ * with nothing chosen is absent.
+ */
+export type CategoryFiltersValue = BlockFiltersValueData;
+
+/**
+ * Slot: the default, what the filters narrow, such as a ProductGrid. Given
+ * it, the block lays it out beside the panel from 45rem, and under the
+ * trigger below that. Other attributes, `class` included, fall through to the
+ * root element.
+ *
+ * Emits `update:value` and `filtersChange` with the whole value whenever a
+ * filter changes, so `v-model:value` controls it. A range reports as it is
+ * dragged, so hold a request back until the changes stop.
+ */
+export interface CategoryFiltersProps {
+  /** The groups, in the order to show them. Each opens and closes, and starts open. */
+  groups: CategoryFiltersGroup[];
+  /** What is chosen, controlled. Use `v-model:value`. */
+  value?: CategoryFiltersValue;
+  /** What is chosen at first. Defaults to nothing, `{}`. */
+  defaultValue?: CategoryFiltersValue;
+  /**
+   * `inline` keeps the panel in place at every width. `responsive` keeps it
+   * in place where the block is 45rem wide or more, and narrower puts it in
+   * a Sheet behind a button. Defaults to `responsive`.
+   */
+  variant?: BlockCategoryFiltersVariant;
+  /** The panel's heading, and the Sheet's title, such as "Filters". */
+  title: string;
+  /** The title's heading level. Each group's is one below. Defaults to 2. */
+  headingLevel?: BlockHeadingLevel;
+  /** `responsive` only: the text of the button that opens the Sheet, such as "Filters". */
+  triggerLabel?: string;
+  /** `responsive` only: the text of the button at the Sheet's foot that closes it, such as "Show results". */
+  applyLabel?: string;
+  /** The text of a button that clears every filter, shown while anything is chosen. */
+  clearLabel?: string;
+  /** Shows what is chosen as removable chips above the groups. Defaults to true. */
+  showActive?: boolean;
+  /**
+   * What a screen reader calls a chip's remove button, with `{label}` for the
+   * filter's own. Defaults to "Remove filter: {label}".
+   */
+  removeLabel?: string;
+  /**
+   * The count in the trigger in words, with `{count}`. Defaults to
+   * "Active filters: {count}".
+   */
+  activeCountLabel?: string;
+  /** What a screen reader calls a range's low slider. Defaults to "Minimum". */
+  rangeMinLabel?: string;
+  /** What a screen reader calls a range's high slider. Defaults to "Maximum". */
+  rangeMaxLabel?: string;
+  /**
+   * How many results the filters leave, in the caller's words, such as "24
+   * products". Shown at the Sheet's foot, and announced politely when it
+   * changes.
+   */
+  resultsLabel?: string;
+  /** The element to render instead of `<div>`. */
+  as?: string;
+}
+
+// ── Cart ────────────────────────────────────────────────────────────────────
+
+/** One line of a cart. Every amount is the text to show: the block does no sums. */
+export interface CartLine extends BlockCartLineData {
+  /** Where the block's `linkAs` goes. With it and a `linkAs`, or with an `href`, the title is a link. */
+  to?: string | object;
+}
+
+/**
+ * Slots: `trigger` (`drawer` only: the element that opens it, such as a
+ * `<Button>`), `actions` (`page` only: beside the heading), `empty` (what
+ * shows when there are no lines, such as an EmptyState; always give it),
+ * `note` (above the sums: a promo-code field, a shipping note) and `footer`
+ * (under the buttons: payment marks, small print). A drawer takes `class` and
+ * any other attribute on the Sheet's popup; a page, on its section.
+ *
+ * Emits `lineQuantityChange` with a line's id and its new quantity, from 1 to
+ * the line's `maxQuantity`, and `lineRemove` with a line's id when its remove
+ * button is pressed: the block holds no cart, so change `lines` from these.
+ * Once a removed line leaves `lines`, focus moves to the next line's remove
+ * button, or the previous one's, or the empty state. Also `checkout` and
+ * `continue` when those buttons are pressed, and `update:open` and
+ * `openChange` when a drawer opens or closes, so `v-model:open` controls it.
+ */
+export interface CartProps extends BlockSectionProps, Omit<BlockHeadingProps, "title"> {
+  /**
+   * `drawer` opens the cart in a Sheet from the edge, from the `trigger` slot
+   * or the `open` prop. `page` is a section of a page, with the sums beside
+   * the lines from the `lg` breakpoint. Defaults to `drawer`.
+   *
+   * A drawer has no use for `tone`, `padding`, `width`, `eyebrow`, the
+   * `actions` slot, `headingLevel` or `as`.
+   */
+  variant?: BlockCartVariant;
+  /** The cart's lines, in order. With none, the `empty` slot shows in their place. */
+  lines: CartLine[];
+  /** The order's sums, formatted: its rows, then the total. */
+  summary?: BlockOrderSummaryData;
+  /** The Sheet's title, or the section's heading. */
+  title: string;
+  /** `drawer` only: whether it is open, controlled. Use `v-model:open`. */
+  open?: boolean;
+  /** `drawer` only: whether it starts open. Defaults to false. */
+  defaultOpen?: boolean;
+  /**
+   * Names each line's quantity field for a screen reader; `{title}` is the
+   * line's title. Defaults to "Quantity: {title}".
+   */
+  quantityLabel?: string;
+  /** Names each line's remove button; `{title}` is the line's title. Defaults to "Remove {title}". */
+  removeLabel?: string;
+  /** Read in place of a struck-through price; `{price}` is the old price. Defaults to "Was {price}". */
+  compareAtLabel?: string;
+  /** Read in place of the price beside a struck-through one. Defaults to "Now {price}". */
+  priceLabel?: string;
+  /** The checkout button's text. */
+  checkoutLabel: string;
+  /** Where checkout lives. With it the button is a link. */
+  checkoutHref?: string;
+  /** Where the block's `linkAs` takes the checkout button. With it and a `linkAs`, the button is a link. */
+  checkoutTo?: string | object;
+  /** Shows the checkout button loading, while the caller's request runs. */
+  checkingOut?: boolean;
+  /** A second button back to the shop. Without it there is none. */
+  continueLabel?: string;
+  /** Where the shop lives. With it the second button is a link. */
+  continueHref?: string;
+  /** Where the block's `linkAs` takes the second button. With it and a `linkAs`, the button is a link. */
+  continueTo?: string | object;
+  /**
+   * What just happened, in the caller's words, such as "Basil pod removed".
+   * It is announced politely when it changes, and never drawn.
+   */
+  statusLabel?: string;
+  /** A router link for the lines and buttons that have a `to`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /** `page` only: the element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── Checkout ────────────────────────────────────────────────────────────────
+
+/** One field of a Checkout section: Contact's field, drawn and checked the same way. */
+export type CheckoutField = BlockContactFieldData;
+
+/** One choice of a Checkout section, drawn as a radio card. */
+export type CheckoutChoice = BlockCheckoutChoiceData;
+
+/**
+ * One group of a Checkout's form: `fields`, or `choices` under a `name`, or
+ * neither, when the `section-content` slot fills it.
+ */
+export interface CheckoutSection extends BlockCheckoutSectionData {
+  /**
+   * Whatever the `#section-content` slot reads for a section it fills, such
+   * as the payment provider's name. The slot runs for every section that has
+   * neither `fields` nor `choices`, with or without this.
+   */
+  content?: unknown;
+}
+
+/** One line of the order a Checkout summarises. Every amount is the text to show. */
+export interface CheckoutLine extends BlockCheckoutLineData {
+  /** Where the block's `linkAs` goes. With it and a `linkAs`, or with an `href`, the title is a link. */
+  to?: string | object;
+}
+
+/**
+ * Slots: `actions` (buttons or links beside the heading), `summary-note`
+ * (between the order's lines and its sums: a promo-code field), `terms`
+ * (small print over the button) and `error-message` (what went wrong, shown
+ * in an Alert when `status` is `error`). The scoped slot
+ * `#section-content="{ section, index }"` fills each section that has neither
+ * `fields` nor `choices`, which is where a payment provider's own element
+ * goes: the block never draws a card field.
+ *
+ * Emits `update:values` and `valuesChange` with every value whenever one
+ * changes, so `v-model:values` controls them, and `checkoutSubmit` with the
+ * trimmed values when the form submits and every control is valid. Taking the
+ * payment is the caller's: set `status` as it goes.
+ */
+export interface CheckoutProps extends BlockSectionProps, BlockHeadingProps {
+  /**
+   * `split` sets the order beside the form from the `md` breakpoint, where it
+   * stays in view as the form scrolls. `stacked` is one column, the order over
+   * the form. Defaults to `split`.
+   */
+  layout?: BlockCheckoutLayout;
+  /** The form's groups, in order. Each is a `<fieldset>` named by its title. */
+  sections: CheckoutSection[];
+  /** Every field's and choice's value by name, controlled. Use `v-model:values`. */
+  values?: Record<string, string>;
+  /** The values the form starts with, over each field's own `defaultValue`. */
+  defaultValues?: Record<string, string>;
+  /**
+   * Errors from the caller, such as a server's, by field or choice name. They
+   * show under their controls, over the block's own, until the control changes.
+   */
+  errors?: Record<string, string>;
+  /**
+   * The block's own validation messages. Defaults to "This field is required.",
+   * "Enter a valid email address." and "Choose an option."
+   */
+  messages?: BlockCheckoutMessagesData;
+  /** The order's lines, over its sums. */
+  lines?: CheckoutLine[];
+  /** The order's sums, formatted: its rows, then the total. */
+  summary: BlockOrderSummaryData;
+  /** The heading over the order, such as "Order summary". */
+  summaryTitle: string;
+  /** The submit button's text, such as "Pay £54.95". */
+  submitLabel: string;
+  /**
+   * Where the request is, which the caller sets. `submitting` shows the button
+   * loading and stops a second submit; the fields stay editable. `error` shows
+   * the `error-message` slot over the button. Defaults to `idle`.
+   */
+  status?: BlockCheckoutStatus;
+  /**
+   * A line's quantity as it is written under its title; `{count}` is the
+   * number. Defaults to "Quantity: {count}".
+   */
+  lineQuantityLabel?: string;
+  /**
+   * How a choice with a price is titled; `{label}` and `{price}` are the
+   * choice's. Defaults to "{label}, {price}".
+   */
+  choiceLabel?: string;
+  /** Read in place of a struck-through price; `{price}` is the old price. Defaults to "Was {price}". */
+  compareAtLabel?: string;
+  /** Read in place of the price beside a struck-through one. Defaults to "Now {price}". */
+  priceLabel?: string;
+  /** A router link for the lines that have a `to`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /** The element to render instead of `<section>`. */
   as?: string;
 }

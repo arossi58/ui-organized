@@ -542,6 +542,309 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "Cart",
+      "codeName": "Cart",
+      "codePath": "packages/vue-blocks/src/components/Cart/Cart.vue",
+      "framework": "vue",
+      "importStatement": "import { Cart } from '@ui-organized/vue-blocks';",
+      "reactName": "Cart",
+      "props": [
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "`page` only: the element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "checkingOut",
+          "type": "boolean",
+          "required": false,
+          "description": "Shows the checkout button loading, while the caller's request runs.",
+          "defaultValue": "false"
+        },
+        {
+          "name": "checkoutHref",
+          "type": "string",
+          "required": false,
+          "description": "Where checkout lives."
+        },
+        {
+          "name": "checkoutLabel",
+          "type": "string",
+          "required": true,
+          "description": "The checkout button's text."
+        },
+        {
+          "name": "checkoutTo",
+          "type": "string | object",
+          "required": false,
+          "description": "Where the block's `linkAs` takes the checkout button."
+        },
+        {
+          "name": "compareAtLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Was",
+          "description": "Read in place of a struck-through price; `{price}` is the old price."
+        },
+        {
+          "name": "continueHref",
+          "type": "string",
+          "required": false,
+          "description": "Where the shop lives."
+        },
+        {
+          "name": "continueLabel",
+          "type": "string",
+          "required": false,
+          "description": "A second button back to the shop."
+        },
+        {
+          "name": "continueTo",
+          "type": "string | object",
+          "required": false,
+          "description": "Where the block's `linkAs` takes the second button."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "`drawer` only: whether it starts open."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "lines",
+          "type": "CartLine[]",
+          "required": true,
+          "description": "The cart's lines, in order."
+        },
+        {
+          "name": "linkAs",
+          "type": "BlockLinkAs",
+          "required": false,
+          "description": "A router link for the lines and buttons that have a `to`, such as `RouterLink`."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "`drawer` only: whether it is open, controlled."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "priceLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Now",
+          "description": "Read in place of the price beside a struck-through one."
+        },
+        {
+          "name": "quantityLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Quantity",
+          "description": "Names each line's quantity field for a screen reader; `{title}` is the line's title."
+        },
+        {
+          "name": "removeLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Remove",
+          "description": "Names each line's remove button; `{title}` is the line's title."
+        },
+        {
+          "name": "statusLabel",
+          "type": "string",
+          "required": false,
+          "description": "What just happened, in the caller's words, such as \"Basil pod removed\"."
+        },
+        {
+          "name": "summary",
+          "type": "BlockOrderSummaryData",
+          "required": false,
+          "description": "The order's sums, formatted: its rows, then the total."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The Sheet's title, or the section's heading."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockCartVariant",
+          "required": false,
+          "description": "`drawer` opens the cart in a Sheet from the edge, from the `trigger` slot or the `open` prop.",
+          "defaultValue": "drawer"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Cart :checkoutLabel=\"/* string */\" :lines=\"/* CartLine[] */\" :title=\"/* string */\">…</Cart>",
+      "propSignatureHash": "sha256:9aa0422a4f9427ea",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft",
+      "referencedTypes": {
+        "CartLine": "BlockCartLineData & { to?: string | object }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "CategoryFilters",
+      "codeName": "CategoryFilters",
+      "codePath": "packages/vue-blocks/src/components/CategoryFilters/CategoryFilters.vue",
+      "framework": "vue",
+      "importStatement": "import { CategoryFilters } from '@ui-organized/vue-blocks';",
+      "reactName": "CategoryFilters",
+      "props": [
+        {
+          "name": "activeCountLabel",
+          "type": "string",
+          "required": false,
+          "description": "The count in the trigger in words, with `{count}`.",
+          "defaultValue": "Active filters: {count}"
+        },
+        {
+          "name": "applyLabel",
+          "type": "string",
+          "required": false,
+          "description": "`responsive` only: the text of the button at the Sheet's foot that closes it, such as \"Show results\"."
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<div>`.",
+          "defaultValue": "div"
+        },
+        {
+          "name": "clearLabel",
+          "type": "string",
+          "required": false,
+          "description": "The text of a button that clears every filter, shown while anything is chosen."
+        },
+        {
+          "name": "defaultValue",
+          "type": "CategoryFiltersValue",
+          "required": false,
+          "defaultValue": "nothing",
+          "description": "What is chosen at first."
+        },
+        {
+          "name": "groups",
+          "type": "CategoryFiltersGroup[]",
+          "required": true,
+          "description": "The groups, in the order to show them."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "rangeMaxLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Maximum",
+          "description": "What a screen reader calls a range's high slider."
+        },
+        {
+          "name": "rangeMinLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Minimum",
+          "description": "What a screen reader calls a range's low slider."
+        },
+        {
+          "name": "removeLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Remove",
+          "description": "What a screen reader calls a chip's remove button, with `{label}` for the filter's own."
+        },
+        {
+          "name": "resultsLabel",
+          "type": "string",
+          "required": false,
+          "description": "How many results the filters leave, in the caller's words, such as \"24 products\"."
+        },
+        {
+          "name": "showActive",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Shows what is chosen as removable chips above the groups."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The panel's heading, and the Sheet's title, such as \"Filters\"."
+        },
+        {
+          "name": "triggerLabel",
+          "type": "string",
+          "required": false,
+          "description": "`responsive` only: the text of the button that opens the Sheet, such as \"Filters\"."
+        },
+        {
+          "name": "value",
+          "type": "CategoryFiltersValue",
+          "required": false,
+          "description": "What is chosen, controlled."
+        },
+        {
+          "name": "variant",
+          "type": "BlockCategoryFiltersVariant",
+          "required": false,
+          "description": "`inline` keeps the panel in place at every width.",
+          "defaultValue": "responsive"
+        }
+      ],
+      "usageSnippet": "<CategoryFilters :groups=\"/* CategoryFiltersGroup[] */\" :title=\"/* string */\">…</CategoryFilters>",
+      "propSignatureHash": "sha256:afcb3f8f767d74a5",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "Changelog",
       "codeName": "Changelog",
       "codePath": "packages/vue-blocks/src/components/Changelog/Changelog.vue",
@@ -654,6 +957,178 @@
       "referencedTypes": {
         "ChangelogRelease": "Omit<BlockChangelogReleaseData, \"changes\"> & { content?: unknown; changes?: ChangelogChange[] }",
         "ChangelogChange": "BlockChangelogChangeData & { to?: string | object }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Checkout",
+      "codeName": "Checkout",
+      "codePath": "packages/vue-blocks/src/components/Checkout/Checkout.vue",
+      "framework": "vue",
+      "importStatement": "import { Checkout } from '@ui-organized/vue-blocks';",
+      "reactName": "Checkout",
+      "props": [
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "choiceLabel",
+          "type": "string",
+          "required": false,
+          "description": "How a choice with a price is titled; `{label}` and `{price}` are the choice's.",
+          "defaultValue": "CHECKOUT_LABELS.choice"
+        },
+        {
+          "name": "compareAtLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Was",
+          "description": "Read in place of a struck-through price; `{price}` is the old price."
+        },
+        {
+          "name": "defaultValues",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "The values the form starts with, over each field's own `defaultValue`."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "errors",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "Errors from the caller, such as a server's, by field or choice name."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "1"
+        },
+        {
+          "name": "layout",
+          "type": "BlockCheckoutLayout",
+          "required": false,
+          "description": "`split` sets the order beside the form from the `md` breakpoint, where it stays in view as the form scrolls.",
+          "defaultValue": "split"
+        },
+        {
+          "name": "lineQuantityLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Quantity",
+          "description": "A line's quantity as it is written under its title; `{count}` is the number."
+        },
+        {
+          "name": "lines",
+          "type": "CheckoutLine[]",
+          "required": false,
+          "description": "The order's lines, over its sums."
+        },
+        {
+          "name": "linkAs",
+          "type": "BlockLinkAs",
+          "required": false,
+          "description": "A router link for the lines that have a `to`, such as `RouterLink`."
+        },
+        {
+          "name": "messages",
+          "type": "BlockCheckoutMessagesData",
+          "required": false,
+          "defaultValue": "This",
+          "description": "The block's own validation messages."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "priceLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Now",
+          "description": "Read in place of the price beside a struck-through one."
+        },
+        {
+          "name": "sections",
+          "type": "CheckoutSection[]",
+          "required": true,
+          "description": "The form's groups, in order."
+        },
+        {
+          "name": "status",
+          "type": "BlockCheckoutStatus",
+          "required": false,
+          "description": "Where the request is, which the caller sets.",
+          "defaultValue": "idle"
+        },
+        {
+          "name": "submitLabel",
+          "type": "string",
+          "required": true,
+          "description": "The submit button's text, such as \"Pay £54.95\"."
+        },
+        {
+          "name": "summary",
+          "type": "BlockOrderSummaryData",
+          "required": true,
+          "description": "The order's sums, formatted: its rows, then the total."
+        },
+        {
+          "name": "summaryTitle",
+          "type": "string",
+          "required": true,
+          "description": "The heading over the order, such as \"Order summary\"."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "values",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "Every field's and choice's value by name, controlled."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Checkout :sections=\"/* CheckoutSection[] */\" :submitLabel=\"/* string */\" :summary=\"/* BlockOrderSummaryData */\" :summaryTitle=\"/* string */\">…</Checkout>",
+      "propSignatureHash": "sha256:e0b4ddafa16f45b6",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft",
+      "referencedTypes": {
+        "CheckoutLine": "BlockCheckoutLineData & { to?: string | object }",
+        "CheckoutSection": "BlockCheckoutSectionData & { content?: unknown }"
       }
     },
     {
@@ -3178,6 +3653,530 @@
         "PricingTier": "Omit<BlockPricingTierData, \"action\"> & { action: PricingAction }",
         "PricingAction": "BlockLinkData & { to?: string | object; onClick?: (event: MouseEvent) => void; intent?: BlockButtonIntent }"
       }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "ProductCard",
+      "codeName": "ProductCard",
+      "codePath": "packages/vue-blocks/src/components/ProductCard/ProductCard.vue",
+      "framework": "vue",
+      "importStatement": "import { ProductCard } from '@ui-organized/vue-blocks';",
+      "reactName": "ProductCard",
+      "props": [
+        {
+          "name": "adding",
+          "type": "boolean",
+          "required": false,
+          "description": "Shows the add button as pending, while the caller's request runs.",
+          "defaultValue": "false"
+        },
+        {
+          "name": "addLabel",
+          "type": "string",
+          "required": false,
+          "description": "The add button's text, such as \"Add to cart\"."
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<article>`.",
+          "defaultValue": "article"
+        },
+        {
+          "name": "aspectRatio",
+          "type": "BlockGalleryAspectRatio",
+          "required": false,
+          "description": "The shape the image is cropped to: 1:1 (`square`), 4:3 (`landscape`) or 3:4 (`portrait`).",
+          "defaultValue": "square"
+        },
+        {
+          "name": "compareAtLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Was",
+          "description": "How the price before a reduction is read, with `{price}` for the amount, so a screen reader hears more than a struck-through number."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "3",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "layout",
+          "type": "BlockProductCardLayout",
+          "required": false,
+          "description": "`stacked` sets the image over the text.",
+          "defaultValue": "stacked"
+        },
+        {
+          "name": "linkAs",
+          "type": "BlockLinkAs",
+          "required": false,
+          "description": "A router link for a product that has a `to`, such as `RouterLink`."
+        },
+        {
+          "name": "priceLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Now",
+          "description": "How the price to pay is read beside a `compareAt`, with `{price}` for the amount."
+        },
+        {
+          "name": "product",
+          "type": "Product",
+          "required": true,
+          "description": "The product to show."
+        },
+        {
+          "name": "ratingLabel",
+          "type": "string",
+          "required": false,
+          "description": "The rating in words, with `{value}` for the rating and `{max}` for the scale's top."
+        },
+        {
+          "name": "reviewsLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Reviews",
+          "description": "How many reviews the rating is the average of, in words, with `{count}` for the number."
+        },
+        {
+          "name": "unavailableLabel",
+          "type": "string",
+          "required": false,
+          "description": "The add button's text for a product that is `unavailable`, such as \"Sold out\"; the button is disabled."
+        }
+      ],
+      "usageSnippet": "<ProductCard :product=\"/* Product */\">…</ProductCard>",
+      "propSignatureHash": "sha256:90f13d87815de807",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft",
+      "referencedTypes": {
+        "Product": "BlockProductData & { to?: string | object; onClick?: (event: MouseEvent) => void }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "ProductGrid",
+      "codeName": "ProductGrid",
+      "codePath": "packages/vue-blocks/src/components/ProductGrid/ProductGrid.vue",
+      "framework": "vue",
+      "importStatement": "import { ProductGrid } from '@ui-organized/vue-blocks';",
+      "reactName": "ProductGrid",
+      "props": [
+        {
+          "name": "addingId",
+          "type": "string",
+          "required": false,
+          "description": "The id of the one product whose add button shows as pending."
+        },
+        {
+          "name": "addLabel",
+          "type": "string",
+          "required": false,
+          "description": "Each card's add button text, such as \"Add to cart\"."
+        },
+        {
+          "name": "announceCount",
+          "type": "boolean",
+          "required": false,
+          "description": "Makes the count a polite live region (`role=\"status\"`), so a change to `countLabel` is announced.",
+          "defaultValue": "false"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "aspectRatio",
+          "type": "BlockGalleryAspectRatio",
+          "required": false,
+          "description": "The shape every card's image is cropped to: 1:1 (`square`), 4:3 (`landscape`) or 3:4 (`portrait`).",
+          "defaultValue": "square"
+        },
+        {
+          "name": "columns",
+          "type": "BlockProductGridColumns",
+          "required": false,
+          "defaultValue": "3",
+          "description": "The columns of a `grid` at the widest: one at first, then as Grid steps them."
+        },
+        {
+          "name": "compareAtLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Was",
+          "description": "How the price before a reduction is read, with `{price}` for the amount, so a screen reader hears more than a struck-through number."
+        },
+        {
+          "name": "countLabel",
+          "type": "string",
+          "required": false,
+          "description": "Text at the toolbar's start, such as \"24 products\", in the caller's own words."
+        },
+        {
+          "name": "defaultSortValue",
+          "type": "string",
+          "required": false,
+          "description": "The order chosen at first, uncontrolled."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "linkAs",
+          "type": "BlockLinkAs",
+          "required": false,
+          "description": "A router link for products that have a `to`, such as `RouterLink`."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "priceLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Now",
+          "description": "How the price to pay is read beside a `compareAt`, with `{price}` for the amount."
+        },
+        {
+          "name": "products",
+          "type": "ProductGridProduct[]",
+          "required": true,
+          "description": "The products, in the order to show them."
+        },
+        {
+          "name": "ratingLabel",
+          "type": "string",
+          "required": false,
+          "description": "The rating in words, with `{value}` for the rating and `{max}` for the scale's top."
+        },
+        {
+          "name": "reviewsLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Reviews",
+          "description": "How many reviews the rating is the average of, in words, with `{count}` for the number."
+        },
+        {
+          "name": "sort",
+          "type": "ProductGridSort",
+          "required": false,
+          "description": "A Select in the toolbar, to choose the order."
+        },
+        {
+          "name": "sortValue",
+          "type": "string",
+          "required": false,
+          "description": "The chosen order, controlled."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "unavailableLabel",
+          "type": "string",
+          "required": false,
+          "description": "The add button's text for a product that is `unavailable`, such as \"Sold out\"; the button is disabled."
+        },
+        {
+          "name": "variant",
+          "type": "BlockProductGridVariant",
+          "required": false,
+          "description": "`grid` sets the products in equal cards.",
+          "defaultValue": "grid"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<ProductGrid :products=\"/* ProductGridProduct[] */\">…</ProductGrid>",
+      "propSignatureHash": "sha256:082b2b63d20ffc70",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ProductGridProduct": "BlockProductData & { to?: string | object; onClick?: (event: MouseEvent) => void; actions?: unknown }",
+        "ProductGridSort": "{ options: BlockSortOptionData[]; label: string }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "ProductHeader",
+      "codeName": "ProductHeader",
+      "codePath": "packages/vue-blocks/src/components/ProductHeader/ProductHeader.vue",
+      "framework": "vue",
+      "importStatement": "import { ProductHeader } from '@ui-organized/vue-blocks';",
+      "reactName": "ProductHeader",
+      "props": [
+        {
+          "name": "adding",
+          "type": "boolean",
+          "required": false,
+          "description": "Shows the add button's pending state while the caller's request runs.",
+          "defaultValue": "false"
+        },
+        {
+          "name": "addLabel",
+          "type": "string",
+          "required": true,
+          "description": "The add button's text, such as \"Add to cart\"."
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "badges",
+          "type": "BlockProductBadgeData[]",
+          "required": false,
+          "description": "Short labels over the title, such as \"New\".",
+          "defaultValue": "() => []"
+        },
+        {
+          "name": "compareAtLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Was",
+          "description": "How the price before a reduction is read, with `{price}` for the amount, so a screen reader hears more than a struck-through number."
+        },
+        {
+          "name": "defaultQuantity",
+          "type": "number",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The quantity at first."
+        },
+        {
+          "name": "defaultSelection",
+          "type": "ProductHeaderSelection",
+          "required": false,
+          "defaultValue": "each",
+          "description": "The selection at first."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "galleryLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Product",
+          "description": "What a screen reader calls the gallery."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "imageLabel",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader calls each thumbnail's button, with `{index}` for its position and `{count}` for how many there are.",
+          "defaultValue": "Show image {index} of {count}"
+        },
+        {
+          "name": "images",
+          "type": "ProductHeaderImage[]",
+          "required": false,
+          "description": "The product's pictures, in order.",
+          "defaultValue": "() => []"
+        },
+        {
+          "name": "linkAs",
+          "type": "BlockLinkAs",
+          "required": false,
+          "description": "A router link for the rating's link when it has a `ratingTo`, such as `RouterLink`."
+        },
+        {
+          "name": "maxQuantity",
+          "type": "number",
+          "required": false,
+          "defaultValue": "99",
+          "description": "The most the buyer may add at once."
+        },
+        {
+          "name": "mediaPosition",
+          "type": "BlockProductHeaderMediaPosition",
+          "required": false,
+          "description": "Which side the gallery takes from 45rem.",
+          "defaultValue": "start"
+        },
+        {
+          "name": "options",
+          "type": "ProductHeaderOption[]",
+          "required": false,
+          "description": "What the buyer chooses between, such as a size and a colour.",
+          "defaultValue": "() => []"
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "price",
+          "type": "ProductHeaderPrice",
+          "required": true,
+          "description": "The price, as text: the block formats nothing."
+        },
+        {
+          "name": "priceLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Now",
+          "description": "How the price to pay is read beside a `compareAt`, with `{price}` for the amount."
+        },
+        {
+          "name": "quantity",
+          "type": "number",
+          "required": false,
+          "description": "The quantity, controlled."
+        },
+        {
+          "name": "quantityLabel",
+          "type": "string",
+          "required": false,
+          "description": "The quantity field's label, such as \"Quantity\"."
+        },
+        {
+          "name": "rating",
+          "type": "BlockProductRatingData",
+          "required": false,
+          "description": "The average rating, drawn as stars to the nearest half and read once, in words."
+        },
+        {
+          "name": "ratingHref",
+          "type": "string",
+          "required": false,
+          "description": "Makes the rating a link, such as to the reviews further down the page."
+        },
+        {
+          "name": "ratingLabel",
+          "type": "string",
+          "required": false,
+          "description": "The rating in words, with `{value}` for the rating and `{max}` for the scale's top."
+        },
+        {
+          "name": "ratingTo",
+          "type": "string | object",
+          "required": false,
+          "description": "Where the block's `linkAs` takes the rating's link."
+        },
+        {
+          "name": "reviewsLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Reviews",
+          "description": "How many reviews the rating is the average of, in words, with `{count}` for the number."
+        },
+        {
+          "name": "selection",
+          "type": "ProductHeaderSelection",
+          "required": false,
+          "description": "The selection, controlled: each option's `name` against a value."
+        },
+        {
+          "name": "showQuantity",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether the buyer can set a quantity."
+        },
+        {
+          "name": "stock",
+          "type": "string",
+          "required": false,
+          "description": "A line about availability, such as \"Only 3 left\"."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The product's name."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "unavailable",
+          "type": "boolean",
+          "required": false,
+          "description": "Out of stock: the buy box is disabled and the add button says `unavailableLabel`.",
+          "defaultValue": "false"
+        },
+        {
+          "name": "unavailableLabel",
+          "type": "string",
+          "required": false,
+          "description": "The disabled button's text, such as \"Sold out\"."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<ProductHeader :addLabel=\"/* string */\" :price=\"/* ProductHeaderPrice */\" :title=\"/* string */\">…</ProductHeader>",
+      "propSignatureHash": "sha256:0ea8744ad94647ab",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft"
     },
     {
       "figmaComponentKey": "",

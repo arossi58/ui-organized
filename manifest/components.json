@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-13T15:52:24.241Z",
+  "generatedAt": "2026-12-13T19:33:38.768Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -450,6 +450,245 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "Cart",
+      "codeName": "Cart",
+      "codePath": "packages/react-blocks/src/components/Cart/Cart.types.ts",
+      "framework": "react",
+      "importStatement": "import { Cart } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "checkingOut",
+          "type": "boolean",
+          "required": false,
+          "description": "Shows the checkout button loading, while the caller's request runs."
+        },
+        {
+          "name": "checkoutHref",
+          "type": "string",
+          "required": false,
+          "description": "Where checkout lives."
+        },
+        {
+          "name": "checkoutLabel",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The checkout button's text."
+        },
+        {
+          "name": "compareAtLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Was",
+          "description": "Read in place of a struck-through price; `{price}` is the old price."
+        },
+        {
+          "name": "continueHref",
+          "type": "string",
+          "required": false,
+          "description": "Where the shop lives."
+        },
+        {
+          "name": "continueLabel",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A second button back to the shop."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "`drawer` only: whether it starts open."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "empty",
+          "type": "ReactNode",
+          "required": true,
+          "description": "What shows when there are no lines, such as an `<EmptyState>`."
+        },
+        {
+          "name": "eyebrow",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Under the buttons: payment marks, small print."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level."
+        },
+        {
+          "name": "lines",
+          "type": "CartLine[]",
+          "required": true,
+          "description": "The cart's lines, in order."
+        },
+        {
+          "name": "note",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Above the sums: a promo-code field, a shipping note."
+        },
+        {
+          "name": "onCheckout",
+          "type": "() => void",
+          "required": false,
+          "description": "Runs when the checkout button is pressed."
+        },
+        {
+          "name": "onContinue",
+          "type": "() => void",
+          "required": false,
+          "description": "Runs when the second button is pressed."
+        },
+        {
+          "name": "onLineQuantityChange",
+          "type": "(id: string, quantity: number) => void",
+          "required": false,
+          "description": "Runs with a line's id and its new quantity, from 1 to the line's `maxQuantity`."
+        },
+        {
+          "name": "onLineRemove",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Runs with a line's id when its remove button is pressed."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "`drawer` only: runs when it opens or closes."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "`drawer` only: whether it is open, controlled."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "priceLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Now",
+          "description": "Read in place of the price beside a struck-through one."
+        },
+        {
+          "name": "quantityLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Quantity",
+          "description": "Names each line's quantity field for a screen reader; `{title}` is the line's title."
+        },
+        {
+          "name": "removeLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Remove",
+          "description": "Names each line's remove button; `{title}` is the line's title."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "`page` only: the element to render instead of `<section>`."
+        },
+        {
+          "name": "renderLink",
+          "type": "RenderLink",
+          "required": false,
+          "description": "A fallback for the line and button links, such as a router `<Link>`."
+        },
+        {
+          "name": "statusLabel",
+          "type": "string",
+          "required": false,
+          "description": "What just happened, in the caller's words, such as \"Basil pod removed\"."
+        },
+        {
+          "name": "summary",
+          "type": "BlockOrderSummaryData",
+          "required": false,
+          "description": "The order's sums, formatted: its rows, then the total."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The Sheet's title, or the section's heading."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "trigger",
+          "type": "ReactElement",
+          "required": false,
+          "description": "`drawer` only: the element that opens it, such as a `<Button>`."
+        },
+        {
+          "name": "variant",
+          "type": "BlockCartVariant",
+          "required": false,
+          "description": "`drawer` opens the cart in a Sheet from the edge, from the caller's `trigger` or the `open` prop."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Cart checkoutLabel={/* ReactNode */} empty={/* ReactNode */} lines={/* CartLine[] */} title={/* ReactNode */} />",
+      "propSignatureHash": "sha256:2314d42bf45d00f7",
+      "lastSyncedAt": "2026-12-13T19:22:17.539Z",
+      "status": "draft",
+      "referencedTypes": {
+        "CartLine": "Omit<BlockCartLineData, \"title\" | \"description\"> & { title: ReactNode; titleText?: string; description?: ReactNode }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "CategoryFilters",
+      "codeName": "CategoryFilters",
+      "codePath": "packages/react-blocks/src/components/CategoryFilters/CategoryFilters.types.ts",
+      "framework": "react",
+      "importStatement": "import { CategoryFilters } from '@ui-organized/react-blocks';",
+      "props": [],
+      "usageSnippet": "<CategoryFilters />",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T19:22:17.539Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "Changelog",
       "codeName": "Changelog",
       "codePath": "packages/react-blocks/src/components/Changelog/Changelog.types.ts",
@@ -568,6 +807,211 @@
       "status": "draft",
       "referencedTypes": {
         "ChangelogRelease": "Omit<BlockChangelogReleaseData, \"title\" | \"summary\"> & { title?: ReactNode; summary?: ReactNode; content?: ReactNode }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Checkout",
+      "codeName": "Checkout",
+      "codePath": "packages/react-blocks/src/components/Checkout/Checkout.types.ts",
+      "framework": "react",
+      "importStatement": "import { Checkout } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "choiceLabel",
+          "type": "string",
+          "required": false,
+          "description": "How a choice with a price is titled; `{label}` and `{price}` are the choice's."
+        },
+        {
+          "name": "compareAtLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Was",
+          "description": "Read in place of a struck-through price; `{price}` is the old price."
+        },
+        {
+          "name": "defaultValues",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "The values the form starts with, over each field's own `defaultValue`."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "errorMessage",
+          "type": "ReactNode",
+          "required": false,
+          "description": "What went wrong, shown in an Alert when `status` is `error`."
+        },
+        {
+          "name": "errors",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "Errors from the caller, such as a server's, by field or choice name."
+        },
+        {
+          "name": "eyebrow",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level."
+        },
+        {
+          "name": "layout",
+          "type": "BlockCheckoutLayout",
+          "required": false,
+          "description": "`split` sets the order beside the form from the `md` breakpoint, where it stays in view as the form scrolls."
+        },
+        {
+          "name": "lineQuantityLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Quantity",
+          "description": "A line's quantity as it is written under its title; `{count}` is the number."
+        },
+        {
+          "name": "lines",
+          "type": "CheckoutLine[]",
+          "required": false,
+          "description": "The order's lines, over its sums."
+        },
+        {
+          "name": "messages",
+          "type": "BlockCheckoutMessagesData",
+          "required": false,
+          "defaultValue": "This",
+          "description": "The block's own validation messages."
+        },
+        {
+          "name": "onCheckoutSubmit",
+          "type": "(values: Record<string, string>) => void",
+          "required": false,
+          "description": "Runs with the trimmed values when the form submits and every control is valid."
+        },
+        {
+          "name": "onValuesChange",
+          "type": "(values: Record<string, string>) => void",
+          "required": false,
+          "description": "Runs with every value whenever one changes."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "priceLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Now",
+          "description": "Read in place of the price beside a struck-through one."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "renderLink",
+          "type": "RenderLink",
+          "required": false,
+          "description": "A fallback for the lines' links, such as a router `<Link>`."
+        },
+        {
+          "name": "sections",
+          "type": "CheckoutSection[]",
+          "required": true,
+          "description": "The form's groups, in order."
+        },
+        {
+          "name": "status",
+          "type": "BlockCheckoutStatus",
+          "required": false,
+          "description": "Where the request is, which the caller sets."
+        },
+        {
+          "name": "submitLabel",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The submit button's text, such as \"Pay £54.95\"."
+        },
+        {
+          "name": "summary",
+          "type": "BlockOrderSummaryData",
+          "required": true,
+          "description": "The order's sums, formatted: its rows, then the total."
+        },
+        {
+          "name": "summaryNote",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Between the order's lines and its sums: a promo-code field."
+        },
+        {
+          "name": "summaryTitle",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The heading over the order, such as \"Order summary\"."
+        },
+        {
+          "name": "terms",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Small print over the button, such as a line with a link to the terms."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "values",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "Every field's and choice's value by name, controlled."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Checkout sections={/* CheckoutSection[] */} submitLabel={/* ReactNode */} summary={/* BlockOrderSummaryData */} summaryTitle={/* ReactNode */} />",
+      "propSignatureHash": "sha256:28d9874e47b995bb",
+      "lastSyncedAt": "2026-12-13T19:22:17.539Z",
+      "status": "draft",
+      "referencedTypes": {
+        "CheckoutLine": "Omit<BlockCheckoutLineData, \"title\" | \"description\"> & { title: ReactNode; description?: ReactNode }",
+        "CheckoutSection": "CheckoutFieldsSection | CheckoutChoicesSection | CheckoutContentSection",
+        "CheckoutFieldsSection": "{ id: string; title: ReactNode; description?: ReactNode; fields: CheckoutField[]; choices?: undefined; content?: undefined }",
+        "CheckoutChoicesSection": "{ id: string; title: ReactNode; description?: ReactNode; choices: CheckoutChoice[]; name: string; required?: boolean; fields?: undefined; content?: undefined }",
+        "CheckoutContentSection": "{ id: string; title: ReactNode; description?: ReactNode; content: ReactNode; fields?: undefined; choices?: undefined }"
       }
     },
     {
@@ -3021,6 +3465,346 @@
         "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }",
         "ButtonProps": "React.ComponentPropsWithRef<\"button\"> & { intent?: \"primary\" | \"secondary\" | \"tertiary\" | \"ghost\" | \"destructive\" | \"destructive-ghost\" | \"link\" | \"link-neutral\"; size?: \"sm\" | \"md\" | \"lg\"; icon?: IconName | IconComponent; iconPosition?: \"left\" | \"right\"; loading?: boolean; href?: string; target?: React.HTMLAttributeAnchorTarget; rel?: string; download?: boolean | string; render?: React.ReactElement }"
       }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "ProductCard",
+      "codeName": "ProductCard",
+      "codePath": "packages/react-blocks/src/components/ProductCard/ProductCard.types.ts",
+      "framework": "react",
+      "importStatement": "import { ProductCard } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Beside the add button: a wishlist toggle, a quick-view button."
+        },
+        {
+          "name": "adding",
+          "type": "boolean",
+          "required": false,
+          "description": "Shows the add button as pending, while the caller's request runs."
+        },
+        {
+          "name": "addLabel",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The add button's text, such as \"Add to cart\"."
+        },
+        {
+          "name": "aspectRatio",
+          "type": "BlockGalleryAspectRatio",
+          "required": false,
+          "description": "The shape the image is cropped to: 1:1 (`square`), 4:3 (`landscape`) or 3:4 (`portrait`)."
+        },
+        {
+          "name": "compareAtLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Was",
+          "description": "How the price before a reduction is read, with `{price}` for the amount, so a screen reader hears more than a struck-through number."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "3",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "layout",
+          "type": "BlockProductCardLayout",
+          "required": false,
+          "description": "`stacked` sets the image over the text."
+        },
+        {
+          "name": "onProductAdd",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Runs with the product's id when its add button is pressed."
+        },
+        {
+          "name": "priceLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Now",
+          "description": "How the price to pay is read beside a `compareAt`, with `{price}` for the amount."
+        },
+        {
+          "name": "product",
+          "type": "Product",
+          "required": true,
+          "description": "The product to show."
+        },
+        {
+          "name": "ratingLabel",
+          "type": "string",
+          "required": false,
+          "description": "The rating in words, with `{value}` for the rating and `{max}` for the scale's top."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<article>`."
+        },
+        {
+          "name": "renderLink",
+          "type": "RenderLink",
+          "required": false,
+          "description": "A fallback for a product without a `render`, such as a router `<Link>`."
+        },
+        {
+          "name": "reviewsLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Reviews",
+          "description": "How many reviews the rating is the average of, in words, with `{count}` for the number."
+        },
+        {
+          "name": "unavailableLabel",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The add button's text for a product that is `unavailable`, such as \"Sold out\"; the button is disabled."
+        }
+      ],
+      "usageSnippet": "<ProductCard product={/* Product */} />",
+      "propSignatureHash": "sha256:7a07b8e9a005f3e3",
+      "lastSyncedAt": "2026-12-13T19:22:17.539Z",
+      "status": "draft",
+      "referencedTypes": {
+        "Product": "Omit<BlockProductData, \"title\" | \"description\"> & Pick<BlockLink, \"render\" | \"onClick\"> & { title: ReactNode; description?: ReactNode }",
+        "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "ProductGrid",
+      "codeName": "ProductGrid",
+      "codePath": "packages/react-blocks/src/components/ProductGrid/ProductGrid.types.ts",
+      "framework": "react",
+      "importStatement": "import { ProductGrid } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "addingId",
+          "type": "string",
+          "required": false,
+          "description": "The id of the one product whose add button shows as pending."
+        },
+        {
+          "name": "addLabel",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Each card's add button text, such as \"Add to cart\"."
+        },
+        {
+          "name": "announceCount",
+          "type": "boolean",
+          "required": false,
+          "description": "Makes the count a polite live region (`role=\"status\"`), so a change to `countLabel` is announced."
+        },
+        {
+          "name": "aspectRatio",
+          "type": "BlockGalleryAspectRatio",
+          "required": false,
+          "description": "The shape every card's image is cropped to: 1:1 (`square`), 4:3 (`landscape`) or 3:4 (`portrait`)."
+        },
+        {
+          "name": "columns",
+          "type": "BlockProductGridColumns",
+          "required": false,
+          "defaultValue": "3",
+          "description": "The columns of a `grid` at the widest: one at first, two from 30rem, then as Grid steps them."
+        },
+        {
+          "name": "compareAtLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Was",
+          "description": "How the price before a reduction is read, with `{price}` for the amount, so a screen reader hears more than a struck-through number."
+        },
+        {
+          "name": "countLabel",
+          "type": "string",
+          "required": false,
+          "description": "Text at the toolbar's start, such as \"24 products\", in the caller's own words."
+        },
+        {
+          "name": "defaultSortValue",
+          "type": "string",
+          "required": false,
+          "description": "The order chosen at first, uncontrolled."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Under the list, such as a Pagination or a \"Load more\" button."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level."
+        },
+        {
+          "name": "noProducts",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Shown in place of the list when `products` is empty, such as a line and a link."
+        },
+        {
+          "name": "onProductAdd",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Runs with a product's id when its add button is pressed."
+        },
+        {
+          "name": "onSortChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Runs with the chosen order's value."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "priceLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Now",
+          "description": "How the price to pay is read beside a `compareAt`, with `{price}` for the amount."
+        },
+        {
+          "name": "productActions",
+          "type": "(product: Product) => ReactNode",
+          "required": false,
+          "description": "Beside a product's add button: a wishlist toggle, a quick-view button."
+        },
+        {
+          "name": "products",
+          "type": "Product[]",
+          "required": true,
+          "description": "The products, in the order to show them."
+        },
+        {
+          "name": "ratingLabel",
+          "type": "string",
+          "required": false,
+          "description": "The rating in words, with `{value}` for the rating and `{max}` for the scale's top."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "renderLink",
+          "type": "RenderLink",
+          "required": false,
+          "description": "A fallback for products without a `render`, such as a router `<Link>`."
+        },
+        {
+          "name": "reviewsLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Reviews",
+          "description": "How many reviews the rating is the average of, in words, with `{count}` for the number."
+        },
+        {
+          "name": "sort",
+          "type": "ProductGridSort",
+          "required": false,
+          "description": "A Select in the toolbar, to choose the order."
+        },
+        {
+          "name": "sortValue",
+          "type": "string",
+          "required": false,
+          "description": "The chosen order, controlled."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "toolbar",
+          "type": "ReactNode",
+          "required": false,
+          "description": "In the toolbar, before the sort: a button that opens the filters, a view switch."
+        },
+        {
+          "name": "unavailableLabel",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The add button's text for a product that is `unavailable`, such as \"Sold out\"; the button is disabled."
+        },
+        {
+          "name": "variant",
+          "type": "BlockProductGridVariant",
+          "required": false,
+          "description": "`grid` sets the products in equal cards."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<ProductGrid products={/* Product[] */} />",
+      "propSignatureHash": "sha256:203c899dc57ad9ba",
+      "lastSyncedAt": "2026-12-13T19:33:38.768Z",
+      "status": "draft",
+      "referencedTypes": {
+        "Product": "Omit<BlockProductData, \"title\" | \"description\"> & Pick<BlockLink, \"render\" | \"onClick\"> & { title: ReactNode; description?: ReactNode }",
+        "ProductGridSort": "{ options: BlockSortOptionData[]; label: string }",
+        "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "ProductHeader",
+      "codeName": "ProductHeader",
+      "codePath": "packages/react-blocks/src/components/ProductHeader/ProductHeader.types.ts",
+      "framework": "react",
+      "importStatement": "import { ProductHeader } from '@ui-organized/react-blocks';",
+      "props": [],
+      "usageSnippet": "<ProductHeader />",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T19:22:17.539Z",
+      "status": "draft"
     },
     {
       "figmaComponentKey": "0ff137e73a018bd83bc05b57b2de0919739abf42",

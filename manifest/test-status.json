@@ -7439,6 +7439,174 @@
       "crossBrowser": {
         "status": "none"
       }
+    },
+    "product-card": {
+      "name": "ProductCard",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "product-grid": {
+      "name": "ProductGrid",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "product-header": {
+      "name": "ProductHeader",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "category-filters": {
+      "name": "CategoryFilters",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "cart": {
+      "name": "Cart",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "checkout": {
+      "name": "Checkout",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
     }
   }
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactElement } from "react";
 import {
   Accordion,
   Attachment,
@@ -6,22 +6,14 @@ import {
   Breadcrumb,
   Bubble,
   Button,
-  Card,
-  Carousel,
-  Checkbox,
   Chip,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-  Divider,
+  DescriptionList,
   Drawer,
   DrawerClose,
   DrawerContent,
   DrawerDescription,
   DrawerFooter,
   DrawerTitle,
-  DrawerTrigger,
   EmptyState,
   FloatingPanel,
   FloatingPanelBody,
@@ -31,59 +23,83 @@ import {
   FloatingPanelTitle,
   FloatingPanelTrigger,
   Icon,
-  Item,
-  ItemGroup,
+  Input,
   Marker,
   Message,
   MessageScroller,
-  NumberField,
   Pagination,
   PromptInput,
-  Range,
-  RatingGroup,
   SearchInput,
-  Select,
-  Tag,
+  SegmentedControl,
   Trace,
   TraceStep,
   useToastManager,
   type AccordionItem,
   type BreadcrumbItem,
-  type CarouselSlide,
-  type SelectOption,
-  type TagProps,
   type TraceStepStatus,
 } from "@ui-organized/react";
-import { Banner, Reviews, type Review, type ReviewSummary } from "@ui-organized/react-blocks";
+import {
+  Banner,
+  Cart,
+  CategoryFilters,
+  Checkout,
+  ProductGrid,
+  ProductHeader,
+  Reviews,
+  StatusPage,
+  type CartLine as CartBlockLine,
+  type CategoryFiltersGroup,
+  type CategoryFiltersValue,
+  type CheckoutLine,
+  type CheckoutSection,
+  type Product as ProductCardData,
+  type ProductHeaderImage,
+  type ProductHeaderOption,
+  type ProductHeaderSelection,
+  type Review,
+  type ReviewSummary,
+} from "@ui-organized/react-blocks";
 import { useBuilderStore } from "../../../state/themeState";
 import { useExampleFrame } from "../frame";
 import { useAppIcon } from "../icons";
 import { COMPANY, PRODUCTS, TEAM, customerById, productById, usd, usdCents, type Product, type ProductCategory } from "../data";
-import { LIFESTYLE_PHOTOS, PRODUCT_PHOTOS, personPhoto, type Photo } from "../photos";
+import { LIFESTYLE_PHOTOS, PRODUCT_PHOTOS, personPhoto } from "../photos";
 import styles from "./StorePage.module.css";
 
 /**
  * shop.mossway.co: the public storefront, drawn edge to edge with its own
- * header. Search, the filter rail, sorting, paging, the quick view and the cart
- * all run on local state, so everything a shopper tries actually happens.
+ * header. It is one page with four views, and nothing navigates: the shop (a
+ * ProductGrid beside its CategoryFilters), one product (a ProductHeader over
+ * its Reviews), the checkout (a Checkout) and the order's confirmation (a
+ * StatusPage). The cart is a Cart drawer in the header.
+ *
+ * The blocks hold no catalogue, no cart and no money. Searching, filtering,
+ * sorting, paging, the cart's lines and every sum happen here, on local state,
+ * and each amount reaches a block as text this page has already formatted.
  */
 
 const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
 
 // ─── Catalogue ────────────────────────────────────────────────────────────────
 
-/** Every category, in the order the catalogue first lists them. */
-const CATEGORIES: ProductCategory[] = [...new Set(PRODUCTS.map((p) => p.category))];
-
 const PAGE_SIZE = 6;
 const FREE_SHIPPING_OVER = 75;
 const SHIPPING = 6.95;
-/** The price slider's top stop, which means "any price". */
+const EXPRESS = 14.95;
+/** A made-up flat rate, so the checkout has a tax row to show. */
+const TAX_RATE = 0.08;
+/** The most of one thing an order takes. */
+const MAX_PER_LINE = 10;
+/** The price slider's ends. The top one clears the dearest product. */
+const PRICE_FLOOR = 10;
 const PRICE_CAP = Math.ceil(Math.max(...PRODUCTS.map((p) => p.price)) / 10) * 10;
+
+/** Every category, in the order the catalogue first lists them. */
+const CATEGORIES: ProductCategory[] = [...new Set(PRODUCTS.map((p) => p.category))];
 
 type SortKey = "featured" | "bestselling" | "rating" | "price-asc" | "price-desc" | "newest";
 
-const SORT_OPTIONS: SelectOption[] = [
+const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "featured", label: "Featured" },
   { value: "bestselling", label: "Best selling" },
   { value: "rating", label: "Top rated" },
@@ -101,7 +117,7 @@ const CATEGORY_BLURB: Record<ProductCategory | "all", string> = {
   Accessories: "Planters, refills and mounts for the garden you already have.",
 };
 
-const BADGE_VARIANT: Record<NonNullable<Product["badge"]>, TagProps["variant"]> = {
+const BADGE_VARIANT: Record<NonNullable<Product["badge"]>, "brand" | "error" | "neutral"> = {
   New: "brand",
   Sale: "error",
   Bestseller: "neutral",
@@ -113,15 +129,15 @@ const DETAILS: Record<string, string> = {
   "pod-max":
     "Grows six pods at once. 38 cm tall, 74 cm with the arm raised. 18 W full-spectrum light, a 4 litre tank, Wi-Fi and Bluetooth. Six herb pods included to start.",
   "light-bar":
-    "A 60 cm aluminium bar with 24 W of full-spectrum LEDs, dimmable from the app. Mounts under a cabinet or stands on its own legs. 2 m cable.",
+    "An aluminium bar of full-spectrum LEDs, 24 W at 60 cm and 36 W at 90 cm, dimmable from the app. Mounts under a cabinet or stands on its own legs. 2 m cable.",
   "soil-sensor":
     "Reads moisture, light and temperature every ten minutes and sends them to the app. Runs a year on two AAA batteries. Works in any pot, indoors or out.",
   "herb-pack":
-    "Nine pods: Genovese basil, Thai basil, mint, chives, parsley, dill, thyme, coriander and oregano. First harvest in three to four weeks.",
+    "Genovese basil, Thai basil, mint, chives, parsley, dill, thyme, coriander and oregano, one pod of each in a pack of nine. First harvest in three to four weeks.",
   "salad-pack":
-    "Nine pods: butterhead, rocket, mizuna, red oakleaf, lamb's lettuce and four more. Cut and it comes again for about three months.",
+    "Butterhead, rocket, mizuna, red oakleaf, lamb's lettuce and four more, one pod of each in a pack of nine. Cut and it comes again for about three months.",
   "chili-pack":
-    "Six pods: Padrón, jalapeño, cayenne and Scotch bonnet. Fruit from about twelve weeks. Pod Max recommended for the taller plants.",
+    "Padrón, jalapeño, cayenne and Scotch bonnet. Fruit from about twelve weeks. Pod Max recommended for the taller plants.",
   nutrients:
     "Liquid plant food for three months of growing in any Mossway garden. A measured cap, nothing to mix. Vegan and food-safe.",
   planter:
@@ -135,6 +151,265 @@ const SHIPPING_COPY =
 const RETURNS_COPY =
   "Every garden comes with a 60-day home trial. A seed pod that doesn't sprout is replaced free, no photos needed. Anything else can come back unopened within 30 days.";
 
+// ─── Options ──────────────────────────────────────────────────────────────────
+
+/** Product colours are the products' own, so they stay put when the theme changes, as the photos do. */
+const FINISHES = [
+  { value: "chalk", label: "Chalk", color: "#ece9e1" },
+  { value: "moss", label: "Moss", color: "#5d7556" },
+  { value: "charcoal", label: "Charcoal", color: "#2e3230" },
+];
+
+const packs = (small: number, large: number): ProductHeaderOption => ({
+  name: "pack",
+  label: "Pack",
+  values: [
+    { value: String(small), label: `${small} pods` },
+    { value: String(large), label: `${large} pods` },
+  ],
+});
+
+/** What a shopper chooses about a product, by product id. Most have nothing to choose. */
+const OPTIONS: Record<string, ProductHeaderOption[]> = {
+  "pod-2": [{ name: "finish", label: "Finish", type: "swatch", values: FINISHES }],
+  // Charcoal is not made in the larger size yet: shown, and it can't be chosen.
+  "pod-max": [
+    {
+      name: "finish",
+      label: "Finish",
+      type: "swatch",
+      values: FINISHES.map((f) => (f.value === "charcoal" ? { ...f, disabled: true } : f)),
+    },
+  ],
+  "light-bar": [
+    {
+      name: "length",
+      label: "Length",
+      values: [
+        { value: "60", label: "60 cm" },
+        { value: "90", label: "90 cm" },
+      ],
+    },
+  ],
+  "herb-pack": [packs(9, 18)],
+  "salad-pack": [packs(9, 18)],
+  "chili-pack": [packs(6, 12)],
+  planter: [
+    {
+      name: "glaze",
+      label: "Glaze",
+      type: "swatch",
+      values: [
+        { value: "oat", label: "Oat", color: "#e4dccb" },
+        { value: "sage", label: "Sage", color: "#9aab8e" },
+        { value: "ink", label: "Ink", color: "#27323f" },
+      ],
+    },
+  ],
+};
+
+/** What a choice adds to the product's price, in dollars. A choice not listed adds nothing. */
+const SURCHARGE: Record<string, Record<string, number>> = {
+  "light-bar": { "90": 20 },
+  "herb-pack": { "18": 20 },
+  "salad-pack": { "18": 20 },
+  "chili-pack": { "12": 22 },
+};
+
+/** Each option's first value that can be chosen: what a card's add button adds. */
+function firstSelection(product: Product): ProductHeaderSelection {
+  const selection: ProductHeaderSelection = {};
+  for (const option of OPTIONS[product.id] ?? []) {
+    const value = option.values.find((v) => !v.disabled);
+    if (value) selection[option.name] = value.value;
+  }
+  return selection;
+}
+
+function surcharge(product: Product, selection: ProductHeaderSelection): number {
+  const steps = SURCHARGE[product.id];
+  if (!steps) return 0;
+  return Object.values(selection).reduce((sum, value) => sum + (steps[value] ?? 0), 0);
+}
+
+/** "Moss" or "18 pods": the chosen values in words, for a cart line. */
+function selectionLabel(product: Product, selection: ProductHeaderSelection): string | undefined {
+  const labels = (OPTIONS[product.id] ?? []).flatMap((option) => {
+    const value = option.values.find((v) => v.value === selection[option.name]);
+    return value ? [value.label] : [];
+  });
+  return labels.length > 0 ? labels.join(", ") : undefined;
+}
+
+// ─── Money ────────────────────────────────────────────────────────────────────
+// The blocks take every amount as text, so the formatting and the sums are here.
+
+/** Whole dollars on a card, cents once there is a sum beside it. */
+const money = (amount: number) => usdCents.format(amount);
+
+function priceText(price: number, compareAt?: number) {
+  return compareAt
+    ? { amount: usd.format(price), compareAt: usd.format(compareAt), note: `Save ${usd.format(compareAt - price)}` }
+    : { amount: usd.format(price) };
+}
+
+function stockText(product: Product): string | undefined {
+  if (product.stock === 0) return "Out of stock. Back around 14 December.";
+  if (product.stock < 50) return `Only ${product.stock} left`;
+  return undefined;
+}
+
+const maxQuantity = (product: Product) => Math.max(1, Math.min(MAX_PER_LINE, product.stock));
+
+const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+
+// ─── Cart ─────────────────────────────────────────────────────────────────────
+
+/** One line of the cart this page holds: a product, what was chosen about it, and how many. */
+interface CartEntry {
+  /** The product and its selection, so the same pods in two pack sizes are two lines. */
+  id: string;
+  productId: string;
+  selection: ProductHeaderSelection;
+  quantity: number;
+}
+
+const entryId = (productId: string, selection: ProductHeaderSelection) =>
+  [productId, ...Object.keys(selection).sort().map((name) => selection[name])].join(":");
+
+type Delivery = "standard" | "express";
+
+const DELIVERY_LABEL: Record<Delivery, { label: string; description: string }> = {
+  standard: { label: "Standard", description: "2 to 4 business days" },
+  express: { label: "Express", description: "Next business day, when ordered by 2pm" },
+};
+
+/** Every sum the cart and the checkout show, worked out from the lines. */
+function sums(cart: CartEntry[], delivery: Delivery = "standard") {
+  let full = 0;
+  let subtotal = 0;
+  let count = 0;
+  for (const entry of cart) {
+    const product = productById(entry.productId);
+    const extra = surcharge(product, entry.selection);
+    full += ((product.compareAt ?? product.price) + extra) * entry.quantity;
+    subtotal += (product.price + extra) * entry.quantity;
+    count += entry.quantity;
+  }
+  const standard = subtotal === 0 || subtotal >= FREE_SHIPPING_OVER ? 0 : SHIPPING;
+  const shipping = delivery === "express" ? EXPRESS : standard;
+  const tax = Math.round(subtotal * TAX_RATE * 100) / 100;
+  return { full, savings: full - subtotal, subtotal, standard, shipping, tax, count };
+}
+
+/** A cart entry as the Cart and Checkout blocks draw it, every amount formatted. */
+function entryLine(entry: CartEntry) {
+  const product = productById(entry.productId);
+  const extra = surcharge(product, entry.selection);
+  const photo = PRODUCT_PHOTOS[product.id]!;
+  return {
+    id: entry.id,
+    title: product.name,
+    description: selectionLabel(product, entry.selection),
+    // Decorative: the line's title is right beside it.
+    image: { src: photo.src, alt: "", width: photo.width, height: photo.height },
+    price: {
+      amount: money(product.price + extra),
+      compareAt: product.compareAt ? money(product.compareAt + extra) : undefined,
+    },
+    quantity: entry.quantity,
+    total: money((product.price + extra) * entry.quantity),
+  };
+}
+
+// ─── Filters ──────────────────────────────────────────────────────────────────
+
+const RATINGS = [
+  { value: "4.8", label: "4.8 and up" },
+  { value: "4.5", label: "4.5 and up" },
+  { value: "4", label: "4 and up" },
+];
+
+const OFFERS: { value: string; label: string; test: (p: Product) => boolean }[] = [
+  { value: "in-stock", label: "In stock", test: (p) => p.stock > 0 },
+  { value: "sale", label: "On sale", test: (p) => p.compareAt != null },
+  { value: "new", label: "New", test: (p) => p.badge === "New" },
+];
+
+/** Whether a product passes the search and every filter group. */
+function passes(product: Product, filters: CategoryFiltersValue, query: string): boolean {
+  const categories = (filters.category ?? []) as string[];
+  const rating = (filters.rating as string[] | undefined)?.[0];
+  const [low, high] = (filters.price as [number, number] | undefined) ?? [PRICE_FLOOR, PRICE_CAP];
+  const offers = (filters.offers ?? []) as string[];
+  const q = query.trim().toLowerCase();
+  return (
+    (categories.length === 0 || categories.includes(product.category)) &&
+    (rating == null || product.rating >= Number(rating)) &&
+    product.price >= low &&
+    product.price <= high &&
+    offers.every((offer) => OFFERS.find((o) => o.value === offer)?.test(product) ?? true) &&
+    (!q || `${product.name} ${product.category} ${product.blurb}`.toLowerCase().includes(q))
+  );
+}
+
+/**
+ * The filter groups, with a count on every choice. A count is how many
+ * products the choice would show with everything else left as it is, so a
+ * choice never promises products that aren't there, and one that leads
+ * nowhere is disabled unless it is already chosen.
+ */
+function filterGroups(filters: CategoryFiltersValue, query: string): CategoryFiltersGroup[] {
+  const countWith = (group: string, values: string[]) =>
+    PRODUCTS.filter((p) => passes(p, { ...filters, [group]: values }, query)).length;
+  const chosen = (group: string, value: string) => ((filters[group] ?? []) as string[]).includes(value);
+  const option = (group: string, value: string, label: string, count: number) => ({
+    value,
+    label,
+    count,
+    disabled: count === 0 && !chosen(group, value),
+  });
+  return [
+    {
+      type: "checkbox",
+      id: "category",
+      label: "Category",
+      options: CATEGORIES.map((c) => option("category", c, c, countWith("category", [c]))),
+    },
+    {
+      type: "radio",
+      id: "rating",
+      label: "Rating",
+      options: RATINGS.map((r) => option("rating", r.value, r.label, countWith("rating", [r.value]))),
+    },
+    {
+      type: "range",
+      id: "price",
+      label: "Price",
+      min: PRICE_FLOOR,
+      max: PRICE_CAP,
+      step: 10,
+      // The block's own placeholder, `{value}`, after a dollar sign: not a template literal gone wrong.
+      // eslint-disable-next-line no-template-curly-in-string
+      valueLabel: "${value}",
+    },
+    {
+      type: "checkbox",
+      id: "offers",
+      label: "Offers",
+      // Offers add up, so each count is with the other ticked offers kept.
+      options: OFFERS.map((o) =>
+        option(
+          "offers",
+          o.value,
+          o.label,
+          countWith("offers", [...new Set([...((filters.offers ?? []) as string[]), o.value])]),
+        ),
+      ),
+    },
+  ];
+}
+
 // ─── Scrolling ────────────────────────────────────────────────────────────────
 
 function scrollParent(el: HTMLElement): HTMLElement | null {
@@ -145,184 +420,39 @@ function scrollParent(el: HTMLElement): HTMLElement | null {
   return null;
 }
 
-/** Brings `el` to the top of the app's scrolling main area, clear of a sticky header. */
-function scrollIntoMain(el: HTMLElement | null, offset = 0) {
+/**
+ * Brings `el` to the top of the app's scrolling main area, clear of a sticky
+ * header. Only ever scrolls up, unless `always`: paging the grid shouldn't
+ * pull the page down to it, and a link to the reviews should.
+ */
+function scrollIntoMain(el: HTMLElement | null, offset = 0, always = false) {
   if (!el) return;
   const scroller = scrollParent(el);
   if (!scroller) return;
   const top = el.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - offset;
-  if (top >= scroller.scrollTop) return;
+  if (!always && top >= scroller.scrollTop) return;
   const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   scroller.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
 }
 
-// ─── Photos ───────────────────────────────────────────────────────────────────
-
-/**
- * A product's photo in a fixed 4:3 frame, so a card keeps its shape while the
- * image loads. Decorative unless given a label: on a card the product's name
- * sits right below it.
- */
-function ProductPhoto({
-  product,
-  photo,
-  className,
-  label,
-}: {
-  product: Product;
-  /** Another photo in the product's frame, for the gallery. Defaults to the product's own. */
-  photo?: Photo;
-  className?: string;
-  /** Alt text, for a gallery slide. */
-  label?: string;
-}) {
-  const shot = photo ?? PRODUCT_PHOTOS[product.id]!;
-  return (
-    <div className={cx(styles.art, className)}>
-      <img
-        className={styles.photo}
-        src={shot.src}
-        alt={label ?? ""}
-        width={shot.width}
-        height={shot.height}
-        loading="lazy"
-        decoding="async"
-      />
-    </div>
-  );
-}
-
-// ─── Small parts ──────────────────────────────────────────────────────────────
-
-function Price({ product, large = false }: { product: Product; large?: boolean }) {
-  return (
-    <p className={cx(styles.price, large && styles.priceLarge)}>
-      <span className={styles.priceNow}>{usd.format(product.price)}</span>
-      {product.compareAt && (
-        <>
-          <s className={styles.compareAt}>
-            <span className={styles.srOnly}>Was </span>
-            {usd.format(product.compareAt)}
-          </s>
-          <span className={styles.saving}>Save {usd.format(product.compareAt - product.price)}</span>
-        </>
-      )}
-    </p>
-  );
-}
-
-/** A read-only rating. Its label is the sentence a screen reader needs; the stars are for sighted readers. */
-function Rating({ product, size = "sm" }: { product: Product; size?: "sm" | "md" }) {
-  return (
-    <div className={styles.ratingRow}>
-      <RatingGroup
-        className={styles.rating}
-        label={`Rated ${product.rating} out of 5`}
-        value={Math.round(product.rating * 2) / 2}
-        allowHalf
-        readOnly
-        size={size}
-        variant="warning"
-      />
-      <span className={styles.ratingValue} aria-hidden="true">
-        {product.rating.toFixed(1)}
-      </span>
-      <span className={styles.reviews}>({product.reviews.toLocaleString("en-US")} reviews)</span>
-    </div>
-  );
-}
-
-function StockNote({ product }: { product: Product }) {
-  if (product.stock === 0) return <p className={cx(styles.stock, styles.stockOut)}>Out of stock</p>;
-  if (product.stock < 50) return <p className={cx(styles.stock, styles.stockLow)}>Only {product.stock} left</p>;
-  return null;
-}
-
-// ─── Product card ─────────────────────────────────────────────────────────────
-
-function ProductCard({
-  product,
-  saved,
-  onToggleSaved,
-  onQuickView,
-  onAdd,
-  onNotify,
-}: {
-  product: Product;
-  saved: boolean;
-  onToggleSaved: () => void;
-  onQuickView: () => void;
-  onAdd: () => void;
-  onNotify: () => void;
-}) {
-  const icon = useAppIcon();
-  const soldOut = product.stock === 0;
-
-  return (
-    <Card padding="none" className={styles.card}>
-      <div className={styles.media}>
-        <ProductPhoto product={product} />
-        {product.badge && (
-          <Tag className={styles.badge} size="sm" variant={BADGE_VARIANT[product.badge]}>
-            {product.badge}
-          </Tag>
-        )}
-        <Button
-          className={styles.save}
-          intent="secondary"
-          size="sm"
-          icon={icon("heart")}
-          aria-label={`Save ${product.name}`}
-          aria-pressed={saved}
-          data-saved={saved || undefined}
-          onClick={onToggleSaved}
-        />
-        <Button className={styles.quickButton} intent="secondary" size="sm" icon={icon("eye")} onClick={onQuickView}>
-          Quick view
-        </Button>
-      </div>
-
-      <div className={styles.cardBody}>
-        <p className={styles.cardCategory}>{product.category}</p>
-        <h3 className={styles.cardName}>
-          <button type="button" className={styles.nameButton} onClick={onQuickView}>
-            {product.name}
-          </button>
-        </h3>
-        <Rating product={product} />
-        <Price product={product} />
-        <StockNote product={product} />
-      </div>
-
-      <div className={styles.cardFooter}>
-        {soldOut ? (
-          <Button intent="secondary" size="sm" icon={icon("mail")} onClick={onNotify}>
-            Email me when it's back
-          </Button>
-        ) : (
-          <Button size="sm" icon={icon("cart")} onClick={onAdd}>
-            Add to cart
-          </Button>
-        )}
-      </div>
-    </Card>
-  );
-}
-
 // ─── Reviews ──────────────────────────────────────────────────────────────────
 
-/** The store's bestseller, whose reviews the page shows under the products. */
-const REVIEWED = productById("pod-2");
-
 /**
- * How Pod 2's ratings are spread, five stars first. They add up to the
- * product's review count in `data.ts` and average to its rating.
+ * How a product's ratings are spread, five stars first: a spread that adds up
+ * to its review count in `data.ts` and averages to its rating, so the bars
+ * agree with the stars above them.
  */
-const REVIEW_SUMMARY: ReviewSummary = {
-  average: REVIEWED.rating,
-  count: REVIEWED.reviews,
-  distribution: [1081, 141, 36, 14, 12],
-};
+function reviewSummary(product: Product): ReviewSummary {
+  const short = 5 - product.rating;
+  const lean = short / 0.25;
+  const three = 0.03 * lean;
+  const two = 0.012 * lean;
+  const one = 0.01 * lean;
+  const four = Math.max(0, short - (2 * three + 3 * two + 4 * one));
+  const counts = [four, three, two, one].map((share) => Math.round(share * product.reviews));
+  const five = product.reviews - counts.reduce((sum, n) => sum + n, 0);
+  return { average: product.rating, count: product.reviews, distribution: [five, ...counts] };
+}
 
 const review = (
   customerId: string,
@@ -354,311 +484,198 @@ const review = (
   };
 };
 
-const PRODUCT_REVIEWS: Review[] = [
-  review(
-    "c03",
-    5,
-    "2026-11-21",
-    "Basil in a Toronto winter",
-    "My kitchen faces a brick wall, and I've cut basil every week since October. The light coming up with the sunrise is the nicest alarm I own.",
-  ),
-  review(
-    "c06",
-    5,
-    "2026-11-09",
-    "It really does run itself",
-    "I filled the tank, went away for twelve days and came home to mint taller than the arm. The app's Holiday mode did exactly what it said.",
-  ),
-  review(
-    "c11",
-    4,
-    "2026-10-30",
-    "Lovely, and I want three more pods",
-    "Everything sprouted inside a week. Three pods goes quickly once you start cooking with it, so I'd point a keen cook at Pod Max.",
-  ),
-  review(
-    "c09",
-    5,
-    "2026-10-12",
-    "Quieter than my fridge",
-    "The first Pod's pump hummed. This one I only notice when it tells me the tank is low, two days ahead, every time.",
-  ),
-  review(
-    "c02",
-    3,
-    "2026-09-27",
-    "Good garden, slow chives",
-    "The basil and the mint flew, and the chives took nearly seven weeks. The grow line sent a replacement pod without my asking twice.",
-  ),
-  review(
-    "c10",
-    5,
-    "2026-09-14",
-    "Bought one, then one for my mother",
-    "She has never kept a plant alive and is now giving parsley to the neighbours. Setting it up took her about five minutes.",
-    false,
-  ),
-];
-
-// ─── Quick view ───────────────────────────────────────────────────────────────
-
-function QuickView({
-  product,
-  open,
-  onOpenChange,
-  onAdd,
-  onNotify,
-}: {
-  product: Product | null;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onAdd: (product: Product, quantity: number) => void;
-  onNotify: (product: Product) => void;
-}) {
-  const icon = useAppIcon();
-  const [quantity, setQuantity] = useState<number | null>(1);
-
-  // Every product opens at a quantity of one.
-  useEffect(() => {
-    if (open) setQuantity(1);
-  }, [open, product?.id]);
-
-  const slides: CarouselSlide[] = useMemo(
-    () =>
-      product
-        ? [
-            {
-              id: `${product.id}-product`,
-              content: <ProductPhoto product={product} className={styles.slideArt} label={`${product.name}: ${PRODUCT_PHOTOS[product.id]!.alt}`} />,
-            },
-            // Then the product's life on the counter, as a store gallery shows it.
-            ...LIFESTYLE_PHOTOS.map((shot, index) => ({
-              id: `${product.id}-life-${index}`,
-              content: <ProductPhoto product={product} photo={shot} className={styles.slideArt} label={shot.alt} />,
-            })),
-          ]
-        : [],
-    [product],
-  );
-
-  const accordion: AccordionItem[] = product
-    ? [
-        { value: "details", title: "Details", content: <p className={styles.panelText}>{DETAILS[product.id]}</p> },
-        { value: "shipping", title: "Shipping", content: <p className={styles.panelText}>{SHIPPING_COPY}</p> },
-        { value: "returns", title: "Returns", content: <p className={styles.panelText}>{RETURNS_COPY}</p> },
-      ]
-    : [];
-
-  const soldOut = product?.stock === 0;
-  const max = product ? Math.max(1, Math.min(10, product.stock)) : 10;
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="lg" className={styles.quickView}>
-        {product && (
-          <div className={styles.quickLayout}>
-            <div className={styles.gallery}>
-              {/* Keyed, so a new product starts on its first picture. */}
-              <Carousel key={product.id} label={`${product.name} photos`} slides={slides} size="sm" loop />
-            </div>
-
-            <div className={styles.quickInfo}>
-              <div className={styles.quickHead}>
-                <div className={styles.quickMeta}>
-                  <span className={styles.cardCategory}>{product.category}</span>
-                  {product.badge && (
-                    <Tag size="sm" variant={BADGE_VARIANT[product.badge]}>
-                      {product.badge}
-                    </Tag>
-                  )}
-                </div>
-                <DialogTitle className={styles.quickTitle}>{product.name}</DialogTitle>
-                <Rating product={product} />
-              </div>
-
-              <Price product={product} large />
-              <DialogDescription className={styles.quickBlurb}>{product.blurb}</DialogDescription>
-
-              {soldOut ? (
-                <div className={styles.quickBuy}>
-                  <p className={cx(styles.stock, styles.stockOut)}>Out of stock. Back around 14 December.</p>
-                  <Button intent="secondary" icon={icon("mail")} onClick={() => onNotify(product)}>
-                    Email me when it's back
-                  </Button>
-                </div>
-              ) : (
-                <div className={styles.quickBuy}>
-                  <NumberField
-                    className={styles.quickQty}
-                    label="Quantity"
-                    value={quantity}
-                    onValueChange={setQuantity}
-                    min={1}
-                    max={max}
-                  />
-                  <Button className={styles.quickAdd} icon={icon("cart")} onClick={() => onAdd(product, quantity ?? 1)}>
-                    Add to cart, {usd.format(product.price * (quantity ?? 1))}
-                  </Button>
-                </div>
-              )}
-
-              <p className={styles.deliveryNote}>
-                <Icon name={icon("truck")} size={16} />
-                Order by 2pm for delivery by Thursday, 3 December.
-              </p>
-
-              <Accordion items={accordion} defaultValue={["details"]} multiple={false} size="sm" />
-            </div>
-          </div>
-        )}
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-// ─── Cart ─────────────────────────────────────────────────────────────────────
-
-interface CartLine {
-  productId: string;
-  quantity: number;
-}
-
-function CartDrawer({
-  open,
-  onOpenChange,
-  lines,
-  onQuantity,
-  onRemove,
-  onCheckout,
-  count,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  lines: CartLine[];
-  onQuantity: (id: string, quantity: number) => void;
-  onRemove: (id: string) => void;
-  onCheckout: () => void;
-  count: number;
-}) {
-  const icon = useAppIcon();
-  const items = lines.map((line) => ({ ...line, product: PRODUCTS.find((p) => p.id === line.productId)! }));
-  const subtotal = items.reduce((sum, l) => sum + l.product.price * l.quantity, 0);
-  const savings = items.reduce((sum, l) => sum + ((l.product.compareAt ?? l.product.price) - l.product.price) * l.quantity, 0);
-  const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_OVER ? 0 : SHIPPING;
-  const toFree = FREE_SHIPPING_OVER - subtotal;
-
-  return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerTrigger
-        render={
-          <Button
-            intent="secondary"
-            className={styles.cartButton}
-            icon={icon("cart")}
-            aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}
-          />
-        }
-      >
-        Cart
-        <span className={styles.cartCount} aria-hidden="true">
-          {count}
-        </span>
-      </DrawerTrigger>
-
-      <DrawerContent className={styles.cartDrawer} draggable={false}>
-        <div className={styles.cartHead}>
-          <DrawerTitle>Your cart</DrawerTitle>
-          <DrawerDescription>
-            {count === 0
-              ? "Nothing in here yet."
-              : toFree > 0
-                ? `${count} ${count === 1 ? "item" : "items"}. Add ${usd.format(Math.ceil(toFree))} more for free shipping.`
-                : `${count} ${count === 1 ? "item" : "items"}. Your order ships free.`}
-          </DrawerDescription>
-        </div>
-
-        {items.length === 0 ? (
-          <EmptyState
-            size="sm"
-            icon={icon("bag")}
-            title="Your cart is empty"
-            description="Our herb pods are the easiest place to start."
-            actions={
-              <DrawerClose render={<Button intent="secondary" size="sm" />}>Keep shopping</DrawerClose>
-            }
-          />
-        ) : (
-          <>
-            <ItemGroup className={styles.cartLines}>
-              {items.map(({ product, quantity }) => (
-                <Item
-                  key={product.id}
-                  media={<ProductPhoto product={product} className={styles.thumb} />}
-                  title={product.name}
-                  description={`${usd.format(product.price)} each`}
-                  actions={
-                    <div className={styles.lineActions}>
-                      <NumberField
-                        className={styles.lineQty}
-                        label={`Quantity of ${product.name}`}
-                        size="sm"
-                        value={quantity}
-                        min={1}
-                        max={Math.max(1, Math.min(10, product.stock))}
-                        onValueChange={(value) => {
-                          if (value != null && value >= 1) onQuantity(product.id, value);
-                        }}
-                      />
-                      <span className={styles.lineTotal}>{usd.format(product.price * quantity)}</span>
-                      <Button
-                        intent="ghost"
-                        size="sm"
-                        icon={icon("trash")}
-                        aria-label={`Remove ${product.name}`}
-                        onClick={() => onRemove(product.id)}
-                      />
-                    </div>
-                  }
-                />
-              ))}
-            </ItemGroup>
-
-            <Divider />
-
-            <dl className={styles.totals}>
-              <div>
-                <dt>Subtotal</dt>
-                <dd>{usdCents.format(subtotal)}</dd>
-              </div>
-              {savings > 0 && (
-                <div className={styles.totalSaving}>
-                  <dt>Winter sale savings</dt>
-                  <dd>{usdCents.format(-savings)}</dd>
-                </div>
-              )}
-              <div>
-                <dt>Shipping</dt>
-                <dd>{shipping === 0 ? "Free" : usdCents.format(shipping)}</dd>
-              </div>
-              <div className={styles.grandTotal}>
-                <dt>Total</dt>
-                <dd>{usdCents.format(subtotal + shipping)}</dd>
-              </div>
-            </dl>
-            <p className={styles.taxNote}>Taxes are calculated at checkout.</p>
-
-            <DrawerFooter>
-              <DrawerClose render={<Button intent="secondary" />}>Keep shopping</DrawerClose>
-              <Button icon={icon("lock")} onClick={onCheckout}>
-                Check out
-              </Button>
-            </DrawerFooter>
-          </>
-        )}
-      </DrawerContent>
-    </Drawer>
-  );
-}
+/** The most helpful reviews of each product, by product id. */
+const REVIEWS: Record<string, Review[]> = {
+  "pod-2": [
+    review(
+      "c03",
+      5,
+      "2026-11-21",
+      "Basil in a Toronto winter",
+      "My kitchen faces a brick wall, and I've cut basil every week since October. The light coming up with the sunrise is the nicest alarm I own.",
+    ),
+    review(
+      "c06",
+      5,
+      "2026-11-09",
+      "It really does run itself",
+      "I filled the tank, went away for twelve days and came home to mint taller than the arm. The app's Holiday mode did exactly what it said.",
+    ),
+    review(
+      "c11",
+      4,
+      "2026-10-30",
+      "Lovely, and I want three more pods",
+      "Everything sprouted inside a week. Three pods goes quickly once you start cooking with it, so I'd point a keen cook at Pod Max.",
+    ),
+    review(
+      "c09",
+      5,
+      "2026-10-12",
+      "Quieter than my fridge",
+      "The first Pod's pump hummed. This one I only notice when it tells me the tank is low, two days ahead, every time.",
+    ),
+    review(
+      "c02",
+      3,
+      "2026-09-27",
+      "Good garden, slow chives",
+      "The basil and the mint flew, and the chives took nearly seven weeks. The grow line sent a replacement pod without my asking twice.",
+    ),
+    review(
+      "c10",
+      5,
+      "2026-09-14",
+      "Bought one, then one for my mother",
+      "She has never kept a plant alive and is now giving parsley to the neighbours. Setting it up took her about five minutes.",
+      false,
+    ),
+  ],
+  "pod-max": [
+    review(
+      "c05",
+      5,
+      "2026-11-18",
+      "Six pods is the right number",
+      "Two basil, two lettuce, a chili and a mint, and we have stopped buying bagged herbs. The taller arm means the chili has room.",
+    ),
+    review(
+      "c12",
+      4,
+      "2026-10-22",
+      "Big, in a good way",
+      "Measure your counter first, because it is deeper than it looks in the photos. The four litre tank lasts us nearly three weeks.",
+    ),
+  ],
+  "light-bar": [
+    review(
+      "c09",
+      5,
+      "2026-11-02",
+      "My bookshelf grows things now",
+      "Mounted it under the second shelf in ten minutes. Dimming it from the app at night is the feature I didn't know I wanted.",
+    ),
+    review(
+      "c01",
+      4,
+      "2026-10-08",
+      "Bright and warm to look at",
+      "The light is whiter than I feared, with none of the purple glow. I'd like a longer cable, as mine only just reaches the socket.",
+    ),
+  ],
+  "soil-sensor": [
+    review(
+      "c06",
+      5,
+      "2026-10-19",
+      "Saved a fiddle-leaf fig",
+      "It turns out I was watering twice as often as I should. The app now tells me when, and the fig has four new leaves.",
+    ),
+    review(
+      "c04",
+      4,
+      "2026-09-30",
+      "Does what it says",
+      "Readings match my old moisture meter. Pairing took two tries, and it has not dropped the connection since.",
+    ),
+  ],
+  "herb-pack": [
+    review(
+      "c03",
+      5,
+      "2026-11-12",
+      "All nine came up",
+      "Every pod sprouted inside eight days, the dill first. The Thai basil is the best thing I have grown in years.",
+    ),
+    review(
+      "c10",
+      5,
+      "2026-10-27",
+      "Our third pack",
+      "We reorder every three months and it shows up two days later. The coriander bolts if you forget to cut it, so cut it.",
+    ),
+  ],
+  "salad-pack": [
+    review(
+      "c12",
+      5,
+      "2026-11-06",
+      "A bowl a week, as promised",
+      "The rocket is peppery and the butterhead keeps coming back after every cut. Four weeks from pod to plate.",
+    ),
+    review(
+      "c02",
+      4,
+      "2026-10-03",
+      "Great leaves, thirsty plants",
+      "Lettuce drinks more than herbs do, so the tank needs filling sooner. Worth it for salad that was growing ten minutes ago.",
+    ),
+  ],
+  "chili-pack": [
+    review(
+      "c05",
+      5,
+      "2026-10-29",
+      "Padrón in December",
+      "Twelve weeks is a wait, and then there are peppers every few days. The Scotch bonnet is not a joke.",
+    ),
+    review(
+      "c09",
+      4,
+      "2026-09-18",
+      "Get the bigger garden",
+      "They outgrew my Pod 2 by week nine, as the page warns. Moved to a Pod Max, they are thriving.",
+    ),
+  ],
+  nutrients: [
+    review(
+      "c01",
+      5,
+      "2026-11-15",
+      "One capful, done",
+      "No measuring and no smell. The bottle lasted us a little over three months across six pods.",
+    ),
+    review(
+      "c06",
+      5,
+      "2026-10-11",
+      "Noticeably greener",
+      "I ran out for a fortnight and the basil went pale. Back on it, the leaves came back dark within a week.",
+    ),
+  ],
+  planter: [
+    review(
+      "c03",
+      5,
+      "2026-11-04",
+      "Prettier than the photo",
+      "The glaze pools darker at the rim, and no two of mine match, which I love. The reservoir kept a fern going for nine days.",
+    ),
+    review(
+      "c12",
+      4,
+      "2026-10-16",
+      "Heavy, in a reassuring way",
+      "It won't tip over. Filling the reservoir means lifting the inner pot, which takes two hands.",
+    ),
+  ],
+  "wall-kit": [
+    review(
+      "c04",
+      4,
+      "2026-10-24",
+      "Solid once it's up",
+      "The fixings for brick are good ones. Feeding the cable through the arm took patience and a torch.",
+    ),
+    review(
+      "c10",
+      5,
+      "2026-09-21",
+      "My counter is mine again",
+      "The Pod now hangs by the window at eye level, with no cable in sight. The template for the holes was spot on.",
+    ),
+  ],
+};
 
 // ─── Support chat ─────────────────────────────────────────────────────────────
 
@@ -954,40 +971,228 @@ function Announcement() {
   );
 }
 
+
+// ─── Back in stock ────────────────────────────────────────────────────────────
+
+/** Asks where to write once a sold out product is back. Nothing is sent. */
+function BackInStock({
+  product,
+  onOpenChange,
+  onDone,
+}: {
+  /** The product asked about. The drawer is open while there is one. */
+  product: Product | null;
+  onOpenChange: (open: boolean) => void;
+  onDone: (product: Product, email: string) => void;
+}) {
+  const icon = useAppIcon();
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState<string>();
+  const field = useRef<HTMLInputElement>(null);
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!product) return;
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
+      setError("Enter an email address, such as you@example.com.");
+      field.current?.focus();
+      return;
+    }
+    onDone(product, email.trim());
+    setEmail("");
+  };
+
+  return (
+    <Drawer open={product != null} onOpenChange={onOpenChange}>
+      <DrawerContent className={styles.notify} draggable={false}>
+        {product && (
+          <form className={styles.notifyForm} noValidate onSubmit={submit}>
+            <div>
+              <DrawerTitle>Email me when it's back</DrawerTitle>
+              <DrawerDescription>
+                {product.name} is due back around 14 December. We'll write once, the day it lands.
+              </DrawerDescription>
+            </div>
+            <Input
+              ref={field}
+              label="Email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              startIcon={icon("mail")}
+              required
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setError(undefined);
+              }}
+              error={error}
+            />
+            <DrawerFooter>
+              <DrawerClose render={<Button type="button" intent="secondary" />}>Not now</DrawerClose>
+              <Button type="submit">Tell me</Button>
+            </DrawerFooter>
+          </form>
+        )}
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
+// ─── Checkout ─────────────────────────────────────────────────────────────────
+
+const COUNTRIES = [
+  { value: "US", label: "United States" },
+  { value: "CA", label: "Canada" },
+  { value: "GB", label: "United Kingdom" },
+  { value: "DE", label: "Germany" },
+  { value: "FR", label: "France" },
+];
+
+/** What the confirmation shows once an order is placed. */
+interface PlacedOrder {
+  number: string;
+  email: string;
+  name: string;
+  city: string;
+  delivery: Delivery;
+  total: string;
+}
+
+/**
+ * Two postcodes are rigged, so both ways a payment can fail can be seen:
+ *
+ * - `ERROR` fails the whole request: the block's `status` goes to `error` and
+ *   `errorMessage` shows in its Alert, over the button.
+ * - `00000` is turned down by the pretend server as one field: the message
+ *   comes back through `errors`, under the postcode.
+ *
+ * Anything else places the order.
+ */
+const FAILING_POSTCODE = "ERROR";
+const UNDELIVERABLE_POSTCODE = "00000";
+
+/**
+ * Stands in for the payment provider's element. A real store mounts the
+ * provider's own iframe here, so a card number never touches the page: this
+ * panel says so, and draws no card field.
+ */
+function PaymentPlaceholder() {
+  const icon = useAppIcon();
+  return (
+    <div className={styles.payment}>
+      <span className={styles.paymentIcon} aria-hidden="true">
+        <Icon name={icon("lock")} size={20} />
+      </span>
+      <div>
+        <p className={styles.paymentTitle}>Your payment provider's element goes here</p>
+        <p className={styles.paymentText}>
+          A real store mounts the provider's own card or wallet form in this panel. This demo asks for no card details
+          and charges nothing.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
+
+type View =
+  | { name: "shop" }
+  | { name: "product"; id: string }
+  | { name: "checkout" }
+  | { name: "placed"; order: PlacedOrder };
+
+/** How long the pretend requests take: long enough for a pending button to be seen. */
+const ADD_DELAY = 700;
+const PAY_DELAY = 1400;
 
 export function StorePage() {
   const icon = useAppIcon();
   const toast = useToastManager();
   const go = useBuilderStore((s) => s.setActiveExample);
 
+  const [view, setView] = useState<View>({ name: "shop" });
+
   const [query, setQuery] = useState("");
-  const [categories, setCategories] = useState<Set<ProductCategory>>(() => new Set());
-  const [maxPrice, setMaxPrice] = useState(PRICE_CAP);
-  const [inStockOnly, setInStockOnly] = useState(false);
+  const [filters, setFilters] = useState<CategoryFiltersValue>({});
   const [sort, setSort] = useState<SortKey>("featured");
   const [page, setPage] = useState(1);
+  /** Cards in a grid, or a row each: ProductGrid's two variants, behind a switch in its toolbar. */
+  const [layout, setLayout] = useState<"grid" | "list">("grid");
   const [saved, setSaved] = useState<Set<string>>(() => new Set(["planter"]));
 
-  const [cart, setCart] = useState<CartLine[]>([{ productId: "herb-pack", quantity: 2 }]);
+  const [cart, setCart] = useState<CartEntry[]>(() => {
+    const selection = firstSelection(productById("herb-pack"));
+    return [{ id: entryId("herb-pack", selection), productId: "herb-pack", selection, quantity: 2 }];
+  });
   const [cartOpen, setCartOpen] = useState(false);
-  const [quick, setQuick] = useState<Product | null>(null);
-  const [quickOpen, setQuickOpen] = useState(false);
+  /** What the cart last did, for a screen reader: the Cart block announces it and draws nothing. */
+  const [cartStatus, setCartStatus] = useState("");
+  /** The card whose add request is running, and whether the product view's is. */
+  const [addingId, setAddingId] = useState<string>();
+  /** The sold out product a shopper asked to hear about, while the drawer asks where to write. */
+  const [notifyFor, setNotifyFor] = useState<Product | null>(null);
+  const [adding, setAdding] = useState(false);
+
+  const [selection, setSelection] = useState<ProductHeaderSelection>({});
+  const [delivery, setDelivery] = useState<Delivery>("standard");
+  const [payStatus, setPayStatus] = useState<"idle" | "submitting" | "error">("idle");
+  const [payErrors, setPayErrors] = useState<Record<string, string>>({});
 
   const headerRef = useRef<HTMLElement>(null);
-  const resultsRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<HTMLDivElement>(null);
+  const resultsRef = useRef<HTMLElement>(null);
+  const reviewsRef = useRef<HTMLElement>(null);
+  const timers = useRef(new Set<number>());
+
+  useEffect(() => {
+    const pending = timers.current;
+    return () => pending.forEach((id) => window.clearTimeout(id));
+  }, []);
+
+  /** A pretend request: runs `done` after `delay`, unless the page has gone. */
+  const later = (delay: number, done: () => void) => {
+    const id = window.setTimeout(() => {
+      timers.current.delete(id);
+      done();
+    }, delay);
+    timers.current.add(id);
+  };
+
+  // A new view starts at its top with focus on it, the way a navigation would
+  // leave things: the control that was pressed has usually gone with the old view.
+  const viewKey = view.name === "product" ? `product:${view.id}` : view.name;
+  const firstView = useRef(true);
+  useEffect(() => {
+    if (firstView.current) {
+      firstView.current = false;
+      return;
+    }
+    const el = viewRef.current;
+    if (!el) return;
+    scrollParent(el)?.scrollTo({ top: 0 });
+    el.focus({ preventScroll: true });
+  }, [viewKey]);
+
+  // ── Views ──
+  const showShop = () => setView({ name: "shop" });
+
+  const openProduct = (id: string) => {
+    const product = productById(id);
+    setSelection(firstSelection(product));
+    setAdding(false);
+    setCartOpen(false);
+    setView({ name: "product", id: product.id });
+  };
+
+  /** A link a block draws, as a button that opens a product: nothing here navigates. */
+  const productButton = (id: string): ReactElement => (
+    <button type="button" className={styles.blockLink} onClick={() => openProduct(id)} />
+  );
 
   // ── Filtering ──
-  const matches = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return PRODUCTS.filter(
-      (p) =>
-        (categories.size === 0 || categories.has(p.category)) &&
-        p.price <= maxPrice &&
-        (!inStockOnly || p.stock > 0) &&
-        (!q || `${p.name} ${p.category} ${p.blurb}`.toLowerCase().includes(q)),
-    );
-  }, [query, categories, maxPrice, inStockOnly]);
+  const matches = useMemo(() => PRODUCTS.filter((p) => passes(p, filters, query)), [filters, query]);
 
   const sorted = useMemo(() => {
     const list = [...matches];
@@ -1012,134 +1217,288 @@ export function StorePage() {
   const current = Math.min(page, pageCount);
   const visible = sorted.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
 
-  /** Category counts honour every other filter, so a box never promises products that aren't there. */
-  const categoryCount = (category: ProductCategory) => {
-    const q = query.trim().toLowerCase();
-    return PRODUCTS.filter(
-      (p) =>
-        p.category === category &&
-        p.price <= maxPrice &&
-        (!inStockOnly || p.stock > 0) &&
-        (!q || `${p.name} ${p.category} ${p.blurb}`.toLowerCase().includes(q)),
-    ).length;
-  };
+  const groups = useMemo(() => filterGroups(filters, query), [filters, query]);
 
-  const refine = <T,>(set: (value: T) => void) => (value: T) => {
-    set(value);
+  const changeFilters = (next: CategoryFiltersValue) => {
+    setFilters(next);
     setPage(1);
   };
-  const setQueryAndReset = refine(setQuery);
-  const setMaxPriceAndReset = refine(setMaxPrice);
-  const setInStockAndReset = refine(setInStockOnly);
 
-  const toggleCategory = (category: ProductCategory, on: boolean) => {
-    setCategories((prev) => {
-      const next = new Set(prev);
-      if (on) next.add(category);
-      else next.delete(category);
-      return next;
-    });
+  const changeQuery = (next: string) => {
+    setQuery(next);
     setPage(1);
+    // Searching from a product's page goes back to the list it searches.
+    if (view.name === "product") showShop();
   };
 
   const showOnly = (category: ProductCategory | null) => {
-    setCategories(new Set(category ? [category] : []));
-    setPage(1);
+    changeFilters(category ? { category: [category] } : {});
+    showShop();
   };
 
-  const clearFilters = () => {
+  const clearAll = () => {
     setQuery("");
-    setCategories(new Set());
-    setMaxPrice(PRICE_CAP);
-    setInStockOnly(false);
-    setPage(1);
+    changeFilters({});
   };
 
-  const filtersActive = query.trim() !== "" || categories.size > 0 || maxPrice < PRICE_CAP || inStockOnly;
-
-  // ── Cart ──
-  const count = cart.reduce((sum, l) => sum + l.quantity, 0);
-
-  const addToCart = (product: Product, quantity: number) => {
-    setCart((prev) => {
-      const existing = prev.find((l) => l.productId === product.id);
-      const limit = Math.min(10, product.stock);
-      if (existing) {
-        return prev.map((l) =>
-          l.productId === product.id ? { ...l, quantity: Math.min(limit, l.quantity + quantity) } : l,
-        );
-      }
-      return [...prev, { productId: product.id, quantity: Math.min(limit, quantity) }];
-    });
-    toast.add({
-      title: "Added to your cart",
-      description: `${quantity} × ${product.name}, ${usd.format(product.price * quantity)}`,
-      type: "success",
-      actionProps: { children: "View cart", onClick: () => setCartOpen(true) },
-    });
-  };
-
-  const notify = (product: Product) => {
-    toast.add({
-      title: "We'll email you",
-      description: `${product.name} is due back in stock around 14 December.`,
-      type: "info",
-    });
-  };
-
-  const checkout = () => {
-    setCart([]);
-    setCartOpen(false);
-    toast.add({
-      title: "Order #10483 placed",
-      description: "Thanks for growing with us. A confirmation is on its way, and it ships today.",
-      type: "success",
-    });
-  };
-
-  const openQuick = (product: Product) => {
-    setQuick(product);
-    setQuickOpen(true);
-  };
-
-  const toggleSaved = (product: Product) => {
-    setSaved((prev) => {
-      const next = new Set(prev);
-      if (next.has(product.id)) next.delete(product.id);
-      else next.add(product.id);
-      return next;
-    });
-  };
+  const chosenCategories = (filters.category ?? []) as ProductCategory[];
+  const onlyCategory = chosenCategories.length === 1 ? chosenCategories[0]! : null;
+  const heading = onlyCategory ?? "All products";
+  /** The same words in the grid's toolbar and at the foot of the filters' Sheet. */
+  const countText = sorted.length === 0 ? "No products" : plural(sorted.length, "product", "products");
 
   const changePage = (next: number) => {
     setPage(next);
     scrollIntoMain(resultsRef.current, (headerRef.current?.offsetHeight ?? 0) + 16);
   };
 
-  // ── Labels ──
-  const onlyCategory = categories.size === 1 ? [...categories][0]! : null;
-  const heading = onlyCategory ?? "All products";
+  // ── Cart ──
+  const totals = sums(cart, delivery);
+  const cartTotals = sums(cart);
 
-  const crumbs: BreadcrumbItem[] = [
+  const addToCart = (product: Product, chosen: ProductHeaderSelection, quantity: number) => {
+    const id = entryId(product.id, chosen);
+    const limit = maxQuantity(product);
+    setCart((prev) =>
+      prev.some((l) => l.id === id)
+        ? prev.map((l) => (l.id === id ? { ...l, quantity: Math.min(limit, l.quantity + quantity) } : l))
+        : [...prev, { id, productId: product.id, selection: chosen, quantity: Math.min(limit, quantity) }],
+    );
+    const unit = product.price + surcharge(product, chosen);
+    const variant = selectionLabel(product, chosen);
+    toast.add({
+      title: "Added to your cart",
+      description: `${quantity} × ${product.name}${variant ? ` (${variant})` : ""}, ${usd.format(unit * quantity)}`,
+      type: "success",
+      actionProps: { children: "View cart", onClick: () => setCartOpen(true) },
+    });
+  };
+
+  /** A card's add button: the product as it comes, one of it, after a short pretend request. */
+  const addFromCard = (id: string) => {
+    if (addingId) return;
+    const product = productById(id);
+    setAddingId(id);
+    later(ADD_DELAY, () => {
+      setAddingId(undefined);
+      addToCart(product, firstSelection(product), 1);
+    });
+  };
+
+  const changeQuantity = (id: string, quantity: number) => {
+    const entry = cart.find((l) => l.id === id);
+    if (!entry) return;
+    setCart((prev) => prev.map((l) => (l.id === id ? { ...l, quantity } : l)));
+    setCartStatus(`${productById(entry.productId).name}: quantity ${quantity}`);
+  };
+
+  const removeLine = (id: string) => {
+    const entry = cart.find((l) => l.id === id);
+    if (!entry) return;
+    setCart((prev) => prev.filter((l) => l.id !== id));
+    setCartStatus(`${productById(entry.productId).name} removed from your cart`);
+  };
+
+  const notify = (product: Product) => setNotifyFor(product);
+
+  const notified = (product: Product, email: string) => {
+    setNotifyFor(null);
+    toast.add({
+      title: "We'll email you",
+      description: `${email} hears the day ${product.name} is back in stock.`,
+      type: "info",
+    });
+  };
+
+  const toggleSaved = (id: string) => {
+    setSaved((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  /** A catalogue product as a ProductGrid card draws it, every amount formatted. */
+  const card = (p: Product): ProductCardData => ({
+    id: p.id,
+    title: p.name,
+    description: p.category,
+    // Decorative: the product's name is right below it.
+    image: { ...PRODUCT_PHOTOS[p.id]!, alt: "" },
+    price: priceText(p.price, p.compareAt),
+    rating: { value: p.rating, count: p.reviews },
+    badges: p.badge ? [{ label: p.badge, variant: BADGE_VARIANT[p.badge] }] : undefined,
+    stock: p.stock === 0 ? "Back around 14 December" : stockText(p),
+    unavailable: p.stock === 0,
+    render: productButton(p.id),
+  });
+
+  const saveButton = (product: Product, size: "sm" | "lg") => (
+    <Button
+      className={styles.save}
+      intent="secondary"
+      size={size}
+      type="button"
+      icon={icon("heart")}
+      aria-label={`Save ${product.name}`}
+      aria-pressed={saved.has(product.id)}
+      data-saved={saved.has(product.id) || undefined}
+      onClick={() => toggleSaved(product.id)}
+    />
+  );
+
+  const cartLines: CartBlockLine[] = cart.map((entry) => ({
+    ...entryLine(entry),
+    // The Cart draws a line's title as a link only from an `href`, and hands
+    // `renderLink` nothing else to tell the lines apart, so the product's id
+    // rides in the fragment and `renderLink` turns it back into a button.
+    href: `#${entry.productId}`,
+    maxQuantity: maxQuantity(productById(entry.productId)),
+  }));
+
+  const toFree = FREE_SHIPPING_OVER - cartTotals.subtotal;
+
+  const startCheckout = () => {
+    setCartOpen(false);
+    setPayStatus("idle");
+    setPayErrors({});
+    setView({ name: "checkout" });
+  };
+
+  // ── Checkout ──
+  const grandTotal = totals.subtotal + totals.shipping + totals.tax;
+
+  const checkoutSections: CheckoutSection[] = [
     {
-      label: (
-        <button type="button" className={styles.crumb} onClick={() => go("landing")}>
-          Home
-        </button>
-      ),
+      id: "contact",
+      title: "Contact",
+      description: "Where the receipt and the tracking link go.",
+      fields: [{ name: "email", label: "Email", type: "email", required: true, autoComplete: "email" }],
     },
     {
-      label: (
-        <button type="button" className={styles.crumb} onClick={clearFilters}>
-          Shop
-        </button>
-      ),
+      id: "shipping",
+      title: "Shipping address",
+      fields: [
+        { name: "name", label: "Full name", required: true, autoComplete: "shipping name" },
+        { name: "address1", label: "Address", required: true, autoComplete: "shipping address-line1" },
+        {
+          name: "address2",
+          label: "Apartment, suite or floor (optional)",
+          autoComplete: "shipping address-line2",
+        },
+        { name: "city", label: "City", required: true, autoComplete: "shipping address-level2", width: "half" },
+        {
+          name: "region",
+          label: "State or province",
+          required: true,
+          autoComplete: "shipping address-level1",
+          width: "half",
+        },
+        {
+          name: "postcode",
+          label: "Postcode",
+          required: true,
+          autoComplete: "shipping postal-code",
+          width: "half",
+        },
+        {
+          name: "country",
+          label: "Country",
+          type: "select",
+          options: COUNTRIES,
+          defaultValue: "US",
+          required: true,
+          autoComplete: "shipping country",
+          width: "half",
+        },
+      ],
     },
-    { label: heading },
+    {
+      id: "delivery",
+      title: "Delivery",
+      name: "delivery",
+      required: true,
+      choices: [
+        {
+          value: "standard",
+          ...DELIVERY_LABEL.standard,
+          price: totals.standard === 0 ? "Free" : money(totals.standard),
+        },
+        { value: "express", ...DELIVERY_LABEL.express, price: money(EXPRESS) },
+      ],
+    },
+    { id: "payment", title: "Payment", content: <PaymentPlaceholder /> },
   ];
 
-  const first = sorted.length === 0 ? 0 : (current - 1) * PAGE_SIZE + 1;
-  const last = Math.min(current * PAGE_SIZE, sorted.length);
+  const pay = (values: Record<string, string>) => {
+    setPayStatus("submitting");
+    setPayErrors({});
+    later(PAY_DELAY, () => {
+      const postcode = (values.postcode ?? "").toUpperCase();
+      if (postcode === FAILING_POSTCODE) {
+        setPayStatus("error");
+        return;
+      }
+      if (postcode === UNDELIVERABLE_POSTCODE) {
+        setPayStatus("idle");
+        setPayErrors({ postcode: "We don't deliver to this postcode yet. Try another address." });
+        // The block moves focus to the first field its own checks reject, and
+        // leaves an error that comes back through `errors` to the caller. A
+        // field's `name` is its control's, so that is how the page finds it.
+        viewRef.current?.querySelector<HTMLElement>('[name="postcode"]')?.focus();
+        return;
+      }
+      const order: PlacedOrder = {
+        number: "#10483",
+        email: values.email ?? "",
+        name: values.name ?? "",
+        city: values.city ?? "",
+        delivery,
+        total: money(grandTotal),
+      };
+      setPayStatus("idle");
+      setCart([]);
+      setDelivery("standard");
+      setView({ name: "placed", order });
+    });
+  };
+
+  // ── Labels ──
+  const home: BreadcrumbItem = {
+    label: (
+      <button type="button" className={styles.crumb} onClick={() => go("landing")}>
+        Home
+      </button>
+    ),
+  };
+  const shop: BreadcrumbItem = {
+    label: (
+      <button
+        type="button"
+        className={styles.crumb}
+        onClick={() => {
+          clearAll();
+          showShop();
+        }}
+      >
+        Shop
+      </button>
+    ),
+  };
+
+  const product = view.name === "product" ? productById(view.id) : null;
+
+  /** Three things to buy with a product: seed pods for a garden, the gardens' kit for anything else. */
+  const pairs = product
+    ? PRODUCTS.filter(
+        (p) => p.id !== product.id && p.category === (product.category === "Gardens" ? "Seed pods" : "Gardens"),
+      )
+        .concat(PRODUCTS.filter((p) => p.id === "nutrients" && p.id !== product.id))
+        .slice(0, 3)
+    : [];
+
+  const shopping = view.name === "shop" || view.name === "product";
 
   return (
     <div className={styles.store}>
@@ -1147,285 +1506,520 @@ export function StorePage() {
 
       <header ref={headerRef} className={styles.header}>
         <div className={styles.headerInner}>
-          <button type="button" className={styles.wordmark} onClick={clearFilters} aria-label={`${COMPANY.name} shop, all products`}>
+          <button
+            type="button"
+            className={styles.wordmark}
+            onClick={() => {
+              clearAll();
+              showShop();
+            }}
+            aria-label={`${COMPANY.name} shop, all products`}
+          >
             <span className={styles.wordmarkMark} aria-hidden="true">
               <Icon name={icon("leaf")} size={16} />
             </span>
             <span className={styles.wordmarkText}>{COMPANY.name}</span>
           </button>
 
-          <nav className={styles.storeNav} aria-label="Shop">
-            <button type="button" className={styles.storeNavLink} aria-current={categories.size === 0 ? "page" : undefined} onClick={() => showOnly(null)}>
-              Shop all
-            </button>
-            {(["Gardens", "Seed pods", "Accessories"] as ProductCategory[]).map((c) => (
-              <button
-                key={c}
-                type="button"
-                className={styles.storeNavLink}
-                aria-current={onlyCategory === c ? "page" : undefined}
-                onClick={() => showOnly(c)}
-              >
-                {c}
-              </button>
-            ))}
-            <button type="button" className={styles.storeNavLink} onClick={() => go("landing")}>
-              Our story
-            </button>
-          </nav>
+          {view.name === "checkout" ? (
+            // A checkout keeps to itself: one way back, and nothing to wander off to.
+            <Button className={styles.backToShop} intent="link-neutral" icon={icon("arrowLeft")} onClick={showShop}>
+              Back to the shop
+            </Button>
+          ) : (
+            <>
+              <nav className={styles.storeNav} aria-label="Shop">
+                <button
+                  type="button"
+                  className={styles.storeNavLink}
+                  aria-current={view.name === "shop" && chosenCategories.length === 0 ? "page" : undefined}
+                  onClick={() => showOnly(null)}
+                >
+                  Shop all
+                </button>
+                {(["Gardens", "Seed pods", "Accessories"] as ProductCategory[]).map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    className={styles.storeNavLink}
+                    aria-current={view.name === "shop" && onlyCategory === c ? "page" : undefined}
+                    onClick={() => showOnly(c)}
+                  >
+                    {c}
+                  </button>
+                ))}
+                <button type="button" className={styles.storeNavLink} onClick={() => go("landing")}>
+                  Our story
+                </button>
+              </nav>
 
-          <SearchInput
-            className={styles.search}
-            aria-label="Search the shop"
-            placeholder="Search gardens, lights and pods"
-            size="sm"
-            value={query}
-            onChange={(e) => setQueryAndReset(e.target.value)}
-          />
+              <SearchInput
+                className={styles.search}
+                aria-label="Search the shop"
+                placeholder="Search gardens, lights and pods"
+                size="sm"
+                value={query}
+                onChange={(e) => changeQuery(e.target.value)}
+              />
 
-          <CartDrawer
-            open={cartOpen}
-            onOpenChange={setCartOpen}
-            lines={cart}
-            count={count}
-            onQuantity={(id, quantity) => setCart((prev) => prev.map((l) => (l.productId === id ? { ...l, quantity } : l)))}
-            onRemove={(id) => setCart((prev) => prev.filter((l) => l.productId !== id))}
-            onCheckout={checkout}
-          />
+              <Cart
+                variant="drawer"
+                className={styles.cartSheet}
+                open={cartOpen}
+                onOpenChange={setCartOpen}
+                trigger={
+                  <Button
+                    intent="secondary"
+                    className={styles.cartButton}
+                    icon={icon("cart")}
+                    aria-label={`Cart, ${plural(cartTotals.count, "item", "items")}`}
+                  >
+                    Cart
+                    <span className={styles.cartCount} aria-hidden="true">
+                      {cartTotals.count}
+                    </span>
+                  </Button>
+                }
+                title="Your cart"
+                description={
+                  cartTotals.count === 0 ? "Nothing in here yet." : plural(cartTotals.count, "item", "items")
+                }
+                lines={cartLines}
+                renderLink={(link) => productButton((link.href ?? "").slice(1))}
+                onLineQuantityChange={changeQuantity}
+                onLineRemove={removeLine}
+                statusLabel={cartStatus}
+                note={
+                  <p className={styles.cartNote}>
+                    <Icon name={icon("truck")} size={16} />
+                    {toFree > 0
+                      ? `Add ${money(toFree)} more for free standard shipping.`
+                      : "Your order ships free."}
+                  </p>
+                }
+                summary={{
+                  rows: [
+                    { label: "Subtotal", value: money(cartTotals.full) },
+                    ...(cartTotals.savings > 0
+                      ? [{ label: "Winter sale", value: `-${money(cartTotals.savings)}` }]
+                      : []),
+                    {
+                      label: "Shipping",
+                      detail: `${DELIVERY_LABEL.standard.label}, ${DELIVERY_LABEL.standard.description}`,
+                      value: cartTotals.shipping === 0 ? "Free" : money(cartTotals.shipping),
+                    },
+                  ],
+                  total: {
+                    label: "Total",
+                    detail: "Tax is added at checkout",
+                    value: money(cartTotals.subtotal + cartTotals.shipping),
+                  },
+                }}
+                checkoutLabel="Check out"
+                onCheckout={startCheckout}
+                continueLabel="Keep shopping"
+                empty={
+                  <EmptyState
+                    size="sm"
+                    icon={icon("bag")}
+                    title="Your cart is empty"
+                    description="Our herb pods are the easiest place to start."
+                    actions={
+                      <Button
+                        intent="secondary"
+                        size="sm"
+                        onClick={() => {
+                          setCartOpen(false);
+                          showOnly("Seed pods");
+                        }}
+                      >
+                        Shop seed pods
+                      </Button>
+                    }
+                  />
+                }
+              />
+            </>
+          )}
         </div>
       </header>
 
-      <div className={styles.main}>
-        <div className={styles.intro}>
-          <Breadcrumb items={crumbs} />
-          <h1 className={styles.title}>{heading}</h1>
-          <p className={styles.blurb}>{CATEGORY_BLURB[onlyCategory ?? "all"]}</p>
-        </div>
-
-        <div className={styles.layout}>
-          <aside className={styles.rail} aria-labelledby="store-filters">
-            <div className={styles.railHead}>
-              <h2 id="store-filters" className={styles.railTitle}>
-                Filters
-              </h2>
-              {filtersActive && (
-                <Button intent="link" size="sm" onClick={clearFilters}>
-                  Clear all
-                </Button>
-              )}
+      <div ref={viewRef} className={styles.view} tabIndex={-1}>
+        {view.name === "shop" && (
+          <div className={styles.main}>
+            <div className={styles.intro}>
+              <Breadcrumb items={[home, shop, { label: heading }]} />
+              <h1 className={styles.title}>{heading}</h1>
+              <p className={styles.blurb}>{CATEGORY_BLURB[onlyCategory ?? "all"]}</p>
             </div>
 
-            <fieldset className={styles.filterGroup}>
-              <legend className={styles.legend}>Category</legend>
-              <div className={styles.checkList}>
-                {CATEGORIES.map((c) => (
-                  <div key={c} className={styles.checkRow}>
-                    <Checkbox label={c} checked={categories.has(c)} onCheckedChange={(on) => toggleCategory(c, on)} />
-                    <span className={styles.checkCount}>{categoryCount(c)}</span>
-                  </div>
-                ))}
-              </div>
-            </fieldset>
-
-            <fieldset className={styles.filterGroup}>
-              <legend className={styles.legend}>Price</legend>
-              <Range
-                label="Max price"
-                min={10}
-                max={PRICE_CAP}
-                step={10}
-                value={maxPrice}
-                onValueChange={setMaxPriceAndReset}
-                formatValue={(v) => (v >= PRICE_CAP ? "Any" : usd.format(v))}
-                rangeLabels
-                startLabel={usd.format(10)}
-                endLabel={`${usd.format(PRICE_CAP)}+`}
-                size="sm"
-              />
-            </fieldset>
-
-            <fieldset className={styles.filterGroup}>
-              <legend className={styles.legend}>Availability</legend>
-              <Checkbox label="In stock only" checked={inStockOnly} onCheckedChange={setInStockAndReset} />
-            </fieldset>
-          </aside>
-
-          <section className={styles.results} ref={resultsRef} aria-labelledby="store-results">
-            <h2 id="store-results" className={styles.srOnly}>
-              Products
-            </h2>
-            <div className={styles.toolbar}>
-              <p className={styles.resultCount} aria-live="polite">
-                {sorted.length === 0
-                  ? "No products"
-                  : `Showing ${first} to ${last} of ${sorted.length} ${sorted.length === 1 ? "product" : "products"}`}
-              </p>
-              <Select
-                className={styles.sort}
-                label="Sort by"
-                size="sm"
-                options={SORT_OPTIONS}
-                value={sort}
-                onValueChange={(value: string) => {
+            <CategoryFilters
+              variant="responsive"
+              title="Filters"
+              triggerLabel="Filters"
+              applyLabel="Show results"
+              clearLabel="Clear all"
+              groups={groups}
+              value={filters}
+              onFiltersChange={changeFilters}
+              resultsLabel={countText}
+            >
+              <ProductGrid
+                ref={resultsRef}
+                aria-label="Products"
+                tone="none"
+                padding="none"
+                width="full"
+                variant={layout}
+                columns={3}
+                aspectRatio="landscape"
+                products={visible.map(card)}
+                ratingLabel="Rated {value} out of {max}"
+                reviewsLabel="{count} reviews"
+                addLabel="Add to cart"
+                unavailableLabel="Sold out"
+                onProductAdd={addFromCard}
+                addingId={addingId}
+                productActions={(card) => {
+                  const p = productById(card.id);
+                  return (
+                    <>
+                      {p.stock === 0 && (
+                        <Button
+                          intent="secondary"
+                          size="sm"
+                          icon={icon("mail")}
+                          aria-label={`Email me when ${p.name} is back`}
+                          onClick={() => notify(p)}
+                        />
+                      )}
+                      {saveButton(p, "sm")}
+                    </>
+                  );
+                }}
+                sort={{ label: "Sort by", options: SORT_OPTIONS }}
+                sortValue={sort}
+                onSortChange={(value) => {
                   setSort(value as SortKey);
                   setPage(1);
                 }}
+                countLabel={countText}
+                toolbar={
+                  <>
+                    {query.trim() && (
+                      <Chip
+                        label="Search"
+                        operator="contains"
+                        value={`“${query.trim()}”`}
+                        onRemove={() => changeQuery("")}
+                        removeLabel="Remove the search filter"
+                      />
+                    )}
+                    <SegmentedControl
+                      aria-label="Show products as"
+                      size="sm"
+                      items={[
+                        { value: "grid", label: "Grid", icon: icon("grid") },
+                        { value: "list", label: "List", icon: icon("rows") },
+                      ]}
+                      value={layout}
+                      onValueChange={(value) => setLayout(value === "list" ? "list" : "grid")}
+                    />
+                  </>
+                }
+                noProducts={
+                  <EmptyState
+                    className={styles.empty}
+                    icon={icon("search")}
+                    title="Nothing matches those filters"
+                    description="Try a wider price, another category or a shorter search."
+                    actions={
+                      <Button intent="secondary" onClick={clearAll}>
+                        Clear filters
+                      </Button>
+                    }
+                  />
+                }
+                footer={
+                  pageCount > 1 ? (
+                    <div className={styles.pager}>
+                      <p className={styles.pageNote}>
+                        Page {current} of {pageCount}
+                      </p>
+                      <Pagination
+                        page={current}
+                        count={pageCount}
+                        onPageChange={changePage}
+                        aria-label="Product pages"
+                      />
+                    </div>
+                  ) : undefined
+                }
+              />
+            </CategoryFilters>
+          </div>
+        )}
+
+        {product && (
+          <>
+            <div className={cx(styles.main, styles.productIntro)}>
+              <Breadcrumb
+                items={[
+                  home,
+                  shop,
+                  {
+                    label: (
+                      <button type="button" className={styles.crumb} onClick={() => showOnly(product.category)}>
+                        {product.category}
+                      </button>
+                    ),
+                  },
+                  { label: product.name },
+                ]}
               />
             </div>
 
-            {filtersActive && (
-              <div className={styles.chips} aria-label="Active filters" role="group">
-                {query.trim() && (
-                  <Chip
-                    label="Search"
-                    operator="contains"
-                    value={`“${query.trim()}”`}
-                    onRemove={() => setQueryAndReset("")}
-                    removeLabel="Remove the search filter"
-                  />
-                )}
-                {[...categories].map((c) => (
-                  <Chip
-                    key={c}
-                    label="Category"
-                    operator="is"
-                    value={c}
-                    onRemove={() => toggleCategory(c, false)}
-                    removeLabel={`Remove the ${c} filter`}
-                  />
-                ))}
-                {maxPrice < PRICE_CAP && (
-                  <Chip
-                    label="Price"
-                    operator="is under"
-                    value={usd.format(maxPrice)}
-                    onRemove={() => setMaxPriceAndReset(PRICE_CAP)}
-                    removeLabel="Remove the price filter"
-                  />
-                )}
-                {inStockOnly && (
-                  <Chip
-                    label="Availability"
-                    operator="is"
-                    value="In stock"
-                    onRemove={() => setInStockAndReset(false)}
-                    removeLabel="Remove the in-stock filter"
-                  />
-                )}
-                <Button intent="link" size="sm" onClick={clearFilters}>
-                  Clear all
-                </Button>
-              </div>
-            )}
-
-            {visible.length === 0 ? (
-              <EmptyState
-                className={styles.empty}
-                icon={icon("search")}
-                title="Nothing matches those filters"
-                description="Try a higher price, another category or a shorter search."
-                actions={
-                  <Button intent="secondary" onClick={clearFilters}>
-                    Clear filters
-                  </Button>
-                }
-              />
-            ) : (
-              <div className={styles.grid}>
-                {visible.map((p) => (
-                  <ProductCard
-                    key={p.id}
-                    product={p}
-                    saved={saved.has(p.id)}
-                    onToggleSaved={() => toggleSaved(p)}
-                    onQuickView={() => openQuick(p)}
-                    onAdd={() => addToCart(p, 1)}
-                    onNotify={() => notify(p)}
-                  />
-                ))}
-              </div>
-            )}
-
-            {sorted.length > 0 && (
-              <div className={styles.pager}>
-                <p className={styles.pageNote}>
-                  Page {current} of {pageCount}
-                </p>
-                <Pagination page={current} count={pageCount} onPageChange={changePage} aria-label="Product pages" />
-              </div>
-            )}
-          </section>
-        </div>
-
-        <ul className={styles.promises} aria-label="Why shop with us">
-          <li>
-            <Icon name={icon("truck")} size={20} />
-            <span>
-              <strong>Free shipping over $75</strong>
-              Same-day dispatch before 2pm
-            </span>
-          </li>
-          <li>
-            <Icon name={icon("refresh")} size={20} />
-            <span>
-              <strong>60-day home trial</strong>
-              On every garden we make
-            </span>
-          </li>
-          <li>
-            <Icon name={icon("leaf")} size={20} />
-            <span>
-              <strong>Sprout guarantee</strong>
-              A pod that doesn't grow is replaced free
-            </span>
-          </li>
-          <li>
-            <Icon name={icon("security")} size={20} />
-            <span>
-              <strong>Two-year warranty</strong>
-              On gardens, lights and sensors
-            </span>
-          </li>
-        </ul>
-      </div>
-
-      {/* What buyers say about the bestseller, with a way to see it for yourself. */}
-      <Reviews
-        tone="subtle"
-        layout="split"
-        align="start"
-        eyebrow="Reviews"
-        title={`What growers say about ${REVIEWED.name}`}
-        description="Every review is from someone who has grown on one for at least a month."
-        summary={REVIEW_SUMMARY}
-        summaryLabel={`Based on ${REVIEWED.reviews.toLocaleString("en-US")} reviews`}
-        reviews={PRODUCT_REVIEWS}
-        action={
-          <div className={styles.reviewActions}>
-            <Button icon={icon("eye")} onClick={() => openQuick(REVIEWED)}>
-              Look at {REVIEWED.name}
-            </Button>
-            <Button
-              intent="secondary"
-              icon={icon("edit")}
-              onClick={() =>
-                toast.add({
-                  title: "Reviews open a month after delivery",
-                  description: "We'll email you a link once your garden has had time to grow.",
-                  type: "info",
-                })
+            {/* Keyed, so a new product starts on its first picture with one of it. */}
+            <ProductHeader
+              key={product.id}
+              tone="none"
+              padding="sm"
+              eyebrow={product.category}
+              title={product.name}
+              description={product.blurb}
+              images={[
+                { ...PRODUCT_PHOTOS[product.id]! },
+                // Then the product's life on the counter, as a store gallery shows it.
+                ...LIFESTYLE_PHOTOS,
+              ].map((shot): ProductHeaderImage => ({ src: shot.src, alt: shot.alt, width: shot.width, height: shot.height }))}
+              galleryLabel={`${product.name} photos`}
+              imageLabel="Show photo {index} of {count}"
+              badges={product.badge ? [{ label: product.badge, variant: BADGE_VARIANT[product.badge] }] : undefined}
+              rating={{ value: product.rating, count: product.reviews }}
+              ratingLabel="Rated {value} out of {max}"
+              reviewsLabel="{count} reviews"
+              ratingHref="#reviews"
+              // The rating's link stays on the page: it brings the reviews up and moves focus to them.
+              renderLink={() => (
+                <button
+                  type="button"
+                  className={styles.blockLink}
+                  onClick={() => {
+                    scrollIntoMain(reviewsRef.current, headerRef.current?.offsetHeight ?? 0, true);
+                    reviewsRef.current?.focus({ preventScroll: true });
+                  }}
+                />
+              )}
+              price={priceText(
+                product.price + surcharge(product, selection),
+                product.compareAt ? product.compareAt + surcharge(product, selection) : undefined,
+              )}
+              stock={stockText(product)}
+              options={OPTIONS[product.id]}
+              selection={selection}
+              onSelectionChange={setSelection}
+              quantityLabel="Quantity"
+              maxQuantity={maxQuantity(product)}
+              addLabel="Add to cart"
+              adding={adding}
+              onAddToCart={(order) => {
+                setAdding(true);
+                later(ADD_DELAY, () => {
+                  setAdding(false);
+                  addToCart(product, order.selection, order.quantity);
+                });
+              }}
+              unavailable={product.stock === 0}
+              unavailableLabel="Sold out"
+              actions={
+                <>
+                  {product.stock === 0 && (
+                    <Button type="button" intent="secondary" size="lg" icon={icon("mail")} onClick={() => notify(product)}>
+                      Email me when it's back
+                    </Button>
+                  )}
+                  {saveButton(product, "lg")}
+                </>
               }
-            >
-              Write a review
-            </Button>
+              details={
+                <>
+                  {product.stock > 0 && (
+                    <p className={styles.deliveryNote}>
+                      <Icon name={icon("truck")} size={16} />
+                      Order by 2pm for delivery by Thursday, 3 December.
+                    </p>
+                  )}
+                  <Accordion
+                    items={
+                      [
+                        { value: "details", title: "Details", content: <p className={styles.panelText}>{DETAILS[product.id]}</p> },
+                        { value: "shipping", title: "Shipping", content: <p className={styles.panelText}>{SHIPPING_COPY}</p> },
+                        { value: "returns", title: "Returns", content: <p className={styles.panelText}>{RETURNS_COPY}</p> },
+                      ] satisfies AccordionItem[]
+                    }
+                    defaultValue={["details"]}
+                    multiple={false}
+                    size="sm"
+                  />
+                </>
+              }
+            />
+
+            <ProductGrid
+              tone="none"
+              padding="sm"
+              title="Pairs well with"
+              columns={3}
+              aspectRatio="landscape"
+              products={pairs.map(card)}
+              ratingLabel="Rated {value} out of {max}"
+              reviewsLabel="{count} reviews"
+              addLabel="Add to cart"
+              unavailableLabel="Sold out"
+              onProductAdd={addFromCard}
+              addingId={addingId}
+            />
+
+            <Reviews
+              ref={reviewsRef}
+              tabIndex={-1}
+              className={styles.reviewsSection}
+              tone="subtle"
+              layout="split"
+              align="start"
+              eyebrow="Reviews"
+              title={`What growers say about ${product.name}`}
+              description="Every review is from someone who has had theirs for at least a month."
+              summary={reviewSummary(product)}
+              summaryLabel={`Based on ${product.reviews.toLocaleString("en-US")} reviews`}
+              reviews={REVIEWS[product.id] ?? []}
+              action={
+                <Button
+                  intent="secondary"
+                  icon={icon("edit")}
+                  onClick={() =>
+                    toast.add({
+                      title: "Reviews open a month after delivery",
+                      description: "We'll email you a link once yours has had time to settle in.",
+                      type: "info",
+                    })
+                  }
+                >
+                  Write a review
+                </Button>
+              }
+              footer={
+                <p className={styles.reviewNote}>
+                  Showing the {(REVIEWS[product.id] ?? []).length} most helpful of{" "}
+                  {product.reviews.toLocaleString("en-US")}.
+                </p>
+              }
+            />
+          </>
+        )}
+
+        {view.name === "checkout" && (
+          <Checkout
+            layout="split"
+            tone="none"
+            padding="sm"
+            title="Checkout"
+            description="One page, about a minute. Nothing here is sent anywhere."
+            sections={checkoutSections}
+            defaultValues={{ delivery: "standard" }}
+            onValuesChange={(values) => setDelivery(values.delivery === "express" ? "express" : "standard")}
+            errors={payErrors}
+            lines={cart.map((entry): CheckoutLine => entryLine(entry))}
+            summaryTitle="Your order"
+            summary={{
+              rows: [
+                { label: "Subtotal", value: money(totals.full) },
+                ...(totals.savings > 0 ? [{ label: "Winter sale", value: `-${money(totals.savings)}` }] : []),
+                {
+                  label: "Shipping",
+                  detail: `${DELIVERY_LABEL[delivery].label}, ${DELIVERY_LABEL[delivery].description.toLowerCase()}`,
+                  value: totals.shipping === 0 ? "Free" : money(totals.shipping),
+                },
+                { label: "Estimated tax", value: money(totals.tax) },
+              ],
+              total: { label: "Total", value: money(grandTotal) },
+            }}
+            submitLabel={`Pay ${money(grandTotal)}`}
+            status={payStatus}
+            errorMessage="The payment didn't go through, and nothing was charged. Check your details and try again."
+            onCheckoutSubmit={pay}
+            terms={
+              <p className={styles.terms}>
+                By paying you agree to {COMPANY.name}'s terms of sale. Every garden comes with a 60-day home trial.
+              </p>
+            }
+          />
+        )}
+
+        {view.name === "placed" && (
+          <StatusPage
+            className={styles.placed}
+            status="success"
+            title={`Order ${view.order.number} is placed`}
+            description={`Thanks for growing with us${view.order.name ? `, ${view.order.name.split(" ")[0]}` : ""}. A confirmation is on its way, and the order ships today.`}
+            actions={[
+              { label: "Keep shopping", onClick: () => showOnly(null) },
+              { label: "Read the first-week guide", onClick: () => go("blog") },
+            ]}
+            renderLink={() => <button type="button" />}
+          >
+            <DescriptionList
+              className={styles.placedSummary}
+              size="sm"
+              divided
+              items={[
+                { term: "Receipt sent to", details: view.order.email },
+                { term: "Ships to", details: [view.order.name, view.order.city].filter(Boolean).join(", ") },
+                {
+                  term: "Delivery",
+                  details: `${DELIVERY_LABEL[view.order.delivery].label}, ${DELIVERY_LABEL[view.order.delivery].description.toLowerCase()}`,
+                },
+                { term: "Paid", details: view.order.total },
+              ]}
+            />
+          </StatusPage>
+        )}
+
+        {shopping && (
+          <div className={styles.main}>
+            <ul className={styles.promises} aria-label="Why shop with us">
+              <li>
+                <Icon name={icon("truck")} size={20} />
+                <span>
+                  <strong>Free shipping over $75</strong>
+                  Same-day dispatch before 2pm
+                </span>
+              </li>
+              <li>
+                <Icon name={icon("refresh")} size={20} />
+                <span>
+                  <strong>60-day home trial</strong>
+                  On every garden we make
+                </span>
+              </li>
+              <li>
+                <Icon name={icon("leaf")} size={20} />
+                <span>
+                  <strong>Sprout guarantee</strong>
+                  A pod that doesn't grow is replaced free
+                </span>
+              </li>
+              <li>
+                <Icon name={icon("security")} size={20} />
+                <span>
+                  <strong>Two-year warranty</strong>
+                  On gardens, lights and sensors
+                </span>
+              </li>
+            </ul>
           </div>
-        }
-        footer={
-          <p className={styles.reviewNote}>
-            Showing the {PRODUCT_REVIEWS.length} most helpful of {REVIEWED.reviews.toLocaleString("en-US")}.
-          </p>
-        }
-      />
+        )}
+      </div>
 
       <footer className={styles.footer}>
         <p>
@@ -1447,18 +2041,12 @@ export function StorePage() {
         </div>
       </footer>
 
-      <QuickView
-        product={quick}
-        open={quickOpen}
-        onOpenChange={setQuickOpen}
-        onAdd={(product, quantity) => {
-          addToCart(product, quantity);
-          setQuickOpen(false);
+      <BackInStock
+        product={notifyFor}
+        onOpenChange={(open) => {
+          if (!open) setNotifyFor(null);
         }}
-        onNotify={(product) => {
-          notify(product);
-          setQuickOpen(false);
-        }}
+        onDone={notified}
       />
 
       <SupportChat />

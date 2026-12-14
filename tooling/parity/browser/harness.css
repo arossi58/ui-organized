@@ -69,3 +69,13 @@ svg[data-size] {
 .parity-tour-spacer {
   height: 2000px;
 }
+
+/**
+ * A block that steps by its own width, held under its 45rem step: the
+ * CategoryFilters cases whose trigger has to be the half that shows. A class
+ * because it is the one thing every library passes to a root the same way; a
+ * block with a `width` prop of its own (HeaderNav) uses that instead.
+ */
+.parity-narrow {
+  max-inline-size: 24rem;
+}

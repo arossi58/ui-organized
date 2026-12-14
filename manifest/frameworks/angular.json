@@ -708,6 +708,381 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "UioCart",
+      "codeName": "UioCart",
+      "codePath": "packages/angular-blocks/src/lib/cart.ts",
+      "framework": "angular",
+      "importStatement": "import { UioCart } from '@ui-organized/angular-blocks';",
+      "selector": "[uioCart]",
+      "reactName": "Cart",
+      "props": [
+        {
+          "name": "checkingOut",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Whether the checkout is starting: the button is busy and swallows a press."
+        },
+        {
+          "name": "checkoutHref",
+          "type": "string",
+          "required": false,
+          "description": "Where the checkout is."
+        },
+        {
+          "name": "checkoutLabel",
+          "type": "string",
+          "required": true,
+          "description": "The button that goes to pay, such as \"Checkout\"."
+        },
+        {
+          "name": "compareAtLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CART_LABELS.compareAt",
+          "description": "Read with a struck-through price."
+        },
+        {
+          "name": "continueHref",
+          "type": "string",
+          "required": false,
+          "description": "Where the second button leads."
+        },
+        {
+          "name": "continueLabel",
+          "type": "string",
+          "required": false,
+          "description": "A second button, such as \"Keep shopping\"."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Whether the drawer starts open while `open` is unset."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above a `page` cart's title."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "A `page` cart's heading level; each line's title is one below it."
+        },
+        {
+          "name": "lines",
+          "type": "readonly BlockCartLineData[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "The cart's lines, in order."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Two-way: bind with [(open)]. Whether the drawer is open."
+        },
+        {
+          "name": "padding",
+          "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "The space above and below the content."
+        },
+        {
+          "name": "panelClass",
+          "type": "string",
+          "required": false,
+          "description": "Added to the drawer's popup, after `block-cart`."
+        },
+        {
+          "name": "priceLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CART_LABELS.price",
+          "description": "Read with the price beside a struck-through one."
+        },
+        {
+          "name": "quantityLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CART_LABELS.quantity",
+          "description": "The name of a line's quantity field."
+        },
+        {
+          "name": "removeLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CART_LABELS.remove",
+          "description": "The name of a line's remove button."
+        },
+        {
+          "name": "statusLabel",
+          "type": "string",
+          "required": false,
+          "description": "What just changed, in your words, such as \"Meadow print removed\"."
+        },
+        {
+          "name": "summary",
+          "type": "BlockOrderSummaryData",
+          "required": false,
+          "description": "The order's sums, as text: a row each, then the total."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The cart's title: the drawer's name, or the section's heading."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"subtle\" | \"inverse\" | \"none\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "The surface: `default` or `subtle` from the page's own, `inverse` for the other mode, or `none` to paint nothing."
+        },
+        {
+          "name": "variant",
+          "type": "\"drawer\" | \"page\"",
+          "required": false,
+          "defaultValue": "drawer",
+          "description": "`drawer` is a Sheet from the edge, opened by a `uioCartTrigger`; `page` is a section of the page."
+        },
+        {
+          "name": "width",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
+          "required": false,
+          "defaultValue": "lg",
+          "description": "The widest the inner column gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<!-- [uioCart] -->",
+      "propSignatureHash": "sha256:4c8124579891d65d",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft",
+      "referencedTypes": {
+        "BlockOrderSummaryData": "{ rows?: BlockSummaryRowData[]; total: BlockSummaryRowData }",
+        "BlockSummaryRowData": "{ label: string; value: string; detail?: string }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioCartActions",
+      "codeName": "UioCartActions",
+      "codePath": "packages/angular-blocks/src/lib/cart.ts",
+      "framework": "angular",
+      "importStatement": "import { UioCartActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioCartActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioCartActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioCartEmpty",
+      "codeName": "UioCartEmpty",
+      "codePath": "packages/angular-blocks/src/lib/cart.ts",
+      "framework": "angular",
+      "importStatement": "import { UioCartEmpty } from '@ui-organized/angular-blocks';",
+      "selector": "[uioCartEmpty]",
+      "props": [],
+      "usageSnippet": "<!-- [uioCartEmpty] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioCartFooter",
+      "codeName": "UioCartFooter",
+      "codePath": "packages/angular-blocks/src/lib/cart.ts",
+      "framework": "angular",
+      "importStatement": "import { UioCartFooter } from '@ui-organized/angular-blocks';",
+      "selector": "[uioCartFooter]",
+      "props": [],
+      "usageSnippet": "<!-- [uioCartFooter] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioCartNote",
+      "codeName": "UioCartNote",
+      "codePath": "packages/angular-blocks/src/lib/cart.ts",
+      "framework": "angular",
+      "importStatement": "import { UioCartNote } from '@ui-organized/angular-blocks';",
+      "selector": "[uioCartNote]",
+      "props": [],
+      "usageSnippet": "<!-- [uioCartNote] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioCartTrigger",
+      "codeName": "UioCartTrigger",
+      "codePath": "packages/angular-blocks/src/lib/cart.ts",
+      "framework": "angular",
+      "importStatement": "import { UioCartTrigger } from '@ui-organized/angular-blocks';",
+      "selector": "button[uioCartTrigger]",
+      "props": [
+        {
+          "name": "uioCartTrigger",
+          "type": "UioCart",
+          "required": true,
+          "description": "The Cart this button opens."
+        }
+      ],
+      "usageSnippet": "<!-- button[uioCartTrigger] -->",
+      "propSignatureHash": "sha256:3ce1705ce7cb62ce",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioCategoryFilters",
+      "codeName": "UioCategoryFilters",
+      "codePath": "packages/angular-blocks/src/lib/category-filters.ts",
+      "framework": "angular",
+      "importStatement": "import { UioCategoryFilters } from '@ui-organized/angular-blocks';",
+      "selector": "[uioCategoryFilters]",
+      "reactName": "CategoryFilters",
+      "props": [
+        {
+          "name": "activeCountLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Active filters: {count}",
+          "description": "The count on the Sheet's button, in words."
+        },
+        {
+          "name": "applyLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Sheet's closing button, such as \"Show results\"."
+        },
+        {
+          "name": "clearLabel",
+          "type": "string",
+          "required": false,
+          "description": "The button that clears every filter, such as \"Clear all\"."
+        },
+        {
+          "name": "defaultValue",
+          "type": "BlockFiltersValueData",
+          "required": false,
+          "description": "What is chosen at first, while `value` is unbound."
+        },
+        {
+          "name": "groups",
+          "type": "readonly BlockFilterGroupData[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "The groups of filters, in order: checkboxes, radios or a range each."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level; each group's is one below it."
+        },
+        {
+          "name": "rangeMaxLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Maximum",
+          "description": "The name of a range's upper slider."
+        },
+        {
+          "name": "rangeMinLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Minimum",
+          "description": "The name of a range's lower slider."
+        },
+        {
+          "name": "removeLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Remove filter: {label}",
+          "description": "A chip's remove button."
+        },
+        {
+          "name": "resultsLabel",
+          "type": "string",
+          "required": false,
+          "description": "How many the filters leave, in your words, such as \"12 products\"."
+        },
+        {
+          "name": "showActive",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether what is chosen is shown as chips over the groups."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The panel's title, and the Sheet's, such as \"Filters\"."
+        },
+        {
+          "name": "triggerLabel",
+          "type": "string",
+          "required": false,
+          "description": "The button that opens the Sheet, such as \"Filters\"."
+        },
+        {
+          "name": "value",
+          "type": "BlockFiltersValueData",
+          "required": false,
+          "description": "What is chosen, by group id."
+        },
+        {
+          "name": "variant",
+          "type": "\"inline\" | \"responsive\"",
+          "required": false,
+          "defaultValue": "responsive",
+          "description": "`responsive` puts the panel in a Sheet behind a button where the block is narrow; `inline` keeps it in place at every width."
+        }
+      ],
+      "usageSnippet": "<!-- [uioCategoryFilters] -->",
+      "propSignatureHash": "sha256:874e15513b7ce8bc",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioCategoryFiltersContent",
+      "codeName": "UioCategoryFiltersContent",
+      "codePath": "packages/angular-blocks/src/lib/category-filters.ts",
+      "framework": "angular",
+      "importStatement": "import { UioCategoryFiltersContent } from '@ui-organized/angular-blocks';",
+      "selector": "[uioCategoryFiltersContent]",
+      "props": [],
+      "usageSnippet": "<!-- [uioCategoryFiltersContent] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "UioChangelog",
       "codeName": "UioChangelog",
       "codePath": "packages/angular-blocks/src/lib/changelog.ts",
@@ -854,6 +1229,244 @@
       "usageSnippet": "<!-- ng-template[uioChangelogItemContent] -->",
       "propSignatureHash": "sha256:4f53cda18c2baa0c",
       "lastSyncedAt": "2026-12-13T18:52:49.756Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioCheckout",
+      "codeName": "UioCheckout",
+      "codePath": "packages/angular-blocks/src/lib/checkout.ts",
+      "framework": "angular",
+      "importStatement": "import { UioCheckout } from '@ui-organized/angular-blocks';",
+      "selector": "[uioCheckout]",
+      "reactName": "Checkout",
+      "props": [
+        {
+          "name": "choiceLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHECKOUT_LABELS.choice",
+          "description": "A radio card's label when the choice has a price."
+        },
+        {
+          "name": "compareAtLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CART_LABELS.compareAt",
+          "description": "Read with a struck-through price."
+        },
+        {
+          "name": "defaultValues",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "The values at first, while `values` is unbound."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "errors",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "Errors from the caller, such as a server's, by control name."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title, such as \"Step 2 of 2\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The title's heading level; the order's title is one below it."
+        },
+        {
+          "name": "layout",
+          "type": "\"stacked\" | \"split\"",
+          "required": false,
+          "defaultValue": "split",
+          "description": "`split` sets the order beside the form once there is room; `stacked` keeps it over the form in one column."
+        },
+        {
+          "name": "lineQuantityLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHECKOUT_LABELS.lineQuantity",
+          "description": "A line's quantity, in words."
+        },
+        {
+          "name": "lines",
+          "type": "readonly BlockCheckoutLineData[]",
+          "required": false,
+          "description": "The order's lines."
+        },
+        {
+          "name": "messages",
+          "type": "BlockCheckoutMessagesData",
+          "required": false,
+          "description": "The block's own validation messages."
+        },
+        {
+          "name": "padding",
+          "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "The space above and below the content."
+        },
+        {
+          "name": "priceLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CART_LABELS.price",
+          "description": "Read with the price beside a struck-through one."
+        },
+        {
+          "name": "sections",
+          "type": "readonly CheckoutSection[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "The form's groups, in order: fields, radio cards, or your own content."
+        },
+        {
+          "name": "status",
+          "type": "\"idle\" | \"submitting\" | \"error\"",
+          "required": false,
+          "defaultValue": "idle",
+          "description": "Where the caller's request is: `submitting` makes the button busy."
+        },
+        {
+          "name": "submitLabel",
+          "type": "string",
+          "required": true,
+          "description": "The submit button's text, such as \"Pay $128.00\"."
+        },
+        {
+          "name": "summary",
+          "type": "BlockOrderSummaryData",
+          "required": true,
+          "description": "The order's sums, as text: a row each, then the total."
+        },
+        {
+          "name": "summaryTitle",
+          "type": "string",
+          "required": true,
+          "description": "The order's title, such as \"Your order\"."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The page's title, an `<h1>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"subtle\" | \"inverse\" | \"none\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "The surface: `default` or `subtle` from the page's own, `inverse` for the other mode, or `none` to paint nothing."
+        },
+        {
+          "name": "values",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "Every control's value, by name."
+        },
+        {
+          "name": "width",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
+          "required": false,
+          "defaultValue": "lg",
+          "description": "The widest the inner column gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<!-- [uioCheckout] -->",
+      "propSignatureHash": "sha256:65f33a8f15b7d7d3",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft",
+      "referencedTypes": {
+        "CheckoutSection": "{ id: string; title: string; description?: string; fields?: BlockContactFieldData[]; choices?: BlockCheckoutChoiceData[]; name?: string; required?: boolean; content?: unknown }",
+        "BlockCheckoutMessagesData": "{ required?: string; email?: string; choice?: string }",
+        "BlockOrderSummaryData": "{ rows?: BlockSummaryRowData[]; total: BlockSummaryRowData }",
+        "BlockContactFieldData": "{ name: string; label: string; type?: \"select\" | \"text\" | \"email\" | \"tel\" | \"url\" | \"textarea\"; required?: boolean; placeholder?: string; description?: string; autoComplete?: string; options?: BlockContactOptionData[]; width?: \"full\" | \"half\"; defaultValue?: string }",
+        "BlockCheckoutChoiceData": "{ value: string; label: string; description?: string; price?: string; disabled?: boolean }",
+        "BlockSummaryRowData": "{ label: string; value: string; detail?: string }",
+        "BlockContactOptionData": "{ value: string; label: string }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioCheckoutActions",
+      "codeName": "UioCheckoutActions",
+      "codePath": "packages/angular-blocks/src/lib/checkout.ts",
+      "framework": "angular",
+      "importStatement": "import { UioCheckoutActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioCheckoutActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioCheckoutActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioCheckoutErrorMessage",
+      "codeName": "UioCheckoutErrorMessage",
+      "codePath": "packages/angular-blocks/src/lib/checkout.ts",
+      "framework": "angular",
+      "importStatement": "import { UioCheckoutErrorMessage } from '@ui-organized/angular-blocks';",
+      "selector": "[uioCheckoutErrorMessage]",
+      "props": [],
+      "usageSnippet": "<!-- [uioCheckoutErrorMessage] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioCheckoutSectionContent",
+      "codeName": "UioCheckoutSectionContent",
+      "codePath": "packages/angular-blocks/src/lib/checkout.ts",
+      "framework": "angular",
+      "importStatement": "import { UioCheckoutSectionContent } from '@ui-organized/angular-blocks';",
+      "selector": "ng-template[uioCheckoutSectionContent]",
+      "props": [],
+      "usageSnippet": "<!-- ng-template[uioCheckoutSectionContent] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioCheckoutSummaryNote",
+      "codeName": "UioCheckoutSummaryNote",
+      "codePath": "packages/angular-blocks/src/lib/checkout.ts",
+      "framework": "angular",
+      "importStatement": "import { UioCheckoutSummaryNote } from '@ui-organized/angular-blocks';",
+      "selector": "[uioCheckoutSummaryNote]",
+      "props": [],
+      "usageSnippet": "<!-- [uioCheckoutSummaryNote] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioCheckoutTerms",
+      "codeName": "UioCheckoutTerms",
+      "codePath": "packages/angular-blocks/src/lib/checkout.ts",
+      "framework": "angular",
+      "importStatement": "import { UioCheckoutTerms } from '@ui-organized/angular-blocks';",
+      "selector": "[uioCheckoutTerms]",
+      "props": [],
+      "usageSnippet": "<!-- [uioCheckoutTerms] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
       "status": "draft"
     },
     {
@@ -3988,6 +4601,644 @@
       "usageSnippet": "<!-- [uioPricingFooter] -->",
       "propSignatureHash": "sha256:4f53cda18c2baa0c",
       "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioProductCard",
+      "codeName": "UioProductCard",
+      "codePath": "packages/angular-blocks/src/lib/product-card.ts",
+      "framework": "angular",
+      "importStatement": "import { UioProductCard } from '@ui-organized/angular-blocks';",
+      "selector": "[uioProductCard]",
+      "reactName": "ProductCard",
+      "props": [
+        {
+          "name": "adding",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Whether this product is being added: the button is busy and swallows a press."
+        },
+        {
+          "name": "addLabel",
+          "type": "string",
+          "required": false,
+          "description": "The add button's text, such as \"Add to cart\"."
+        },
+        {
+          "name": "aspectRatio",
+          "type": "\"square\" | \"landscape\" | \"portrait\"",
+          "required": false,
+          "defaultValue": "square",
+          "description": "The image's shape: `square`, `landscape` or `portrait`."
+        },
+        {
+          "name": "compareAtLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "PRODUCT_LABELS.compareAt",
+          "description": "Read with a struck-through price."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "3",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "layout",
+          "type": "\"stacked\" | \"row\"",
+          "required": false,
+          "defaultValue": "stacked",
+          "description": "`stacked` sets the image over the text; `row` sets it beside."
+        },
+        {
+          "name": "linkTemplate",
+          "type": "null | TemplateRef<BlockLinkContext>",
+          "required": false,
+          "defaultValue": "null",
+          "description": "The link template of the block the card is in, as ProductGrid passes its own."
+        },
+        {
+          "name": "priceLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "PRODUCT_LABELS.price",
+          "description": "Read with the price beside a struck-through one."
+        },
+        {
+          "name": "product",
+          "type": "Product",
+          "required": true,
+          "description": "The product: its id, title, price, and whatever else it has."
+        },
+        {
+          "name": "ratingLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "PRODUCT_LABELS.rating",
+          "description": "The rating in words."
+        },
+        {
+          "name": "reviewsLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "PRODUCT_LABELS.reviews",
+          "description": "The review count in words."
+        },
+        {
+          "name": "unavailableLabel",
+          "type": "string",
+          "required": false,
+          "description": "The button's text for an `unavailable` product, such as \"Sold out\"."
+        }
+      ],
+      "usageSnippet": "<!-- [uioProductCard] -->",
+      "propSignatureHash": "sha256:afad33fe1e5c232d",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft",
+      "referencedTypes": {
+        "Product": "{ id: string; title: string; href?: string; description?: string; image?: BlockImageData; price: BlockProductPriceData; rating?: BlockProductRatingData; badges?: BlockProductBadgeData[]; stock?: string; unavailable?: boolean; onClick?: (event: MouseEvent) => void }",
+        "BlockLinkContext": "{ $implicit: BlockLink }",
+        "BlockImageData": "{ src: string; alt: string; width?: number; height?: number }",
+        "BlockProductPriceData": "{ amount: string; compareAt?: string; note?: string }",
+        "BlockProductRatingData": "{ value: number; count?: number; max?: number }",
+        "BlockProductBadgeData": "{ label: string; variant?: \"brand\" | \"success\" | \"error\" | \"neutral\" | \"caution\" }",
+        "BlockLink": "{ id?: string; label: string; href?: string; current?: boolean; onClick?: (event: MouseEvent) => void }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioProductCardActions",
+      "codeName": "UioProductCardActions",
+      "codePath": "packages/angular-blocks/src/lib/product-card.ts",
+      "framework": "angular",
+      "importStatement": "import { UioProductCardActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioProductCardActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioProductCardActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioProductGrid",
+      "codeName": "UioProductGrid",
+      "codePath": "packages/angular-blocks/src/lib/product-grid.ts",
+      "framework": "angular",
+      "importStatement": "import { UioProductGrid } from '@ui-organized/angular-blocks';",
+      "selector": "[uioProductGrid]",
+      "reactName": "ProductGrid",
+      "props": [
+        {
+          "name": "addingId",
+          "type": "string",
+          "required": false,
+          "description": "The id of the product being added: its button is busy and swallows a press."
+        },
+        {
+          "name": "addLabel",
+          "type": "string",
+          "required": false,
+          "description": "Each add button's text, such as \"Add to cart\"."
+        },
+        {
+          "name": "announceCount",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Whether the count is a live region (`role=\"status\"`), said when it changes."
+        },
+        {
+          "name": "aspectRatio",
+          "type": "\"square\" | \"landscape\" | \"portrait\"",
+          "required": false,
+          "defaultValue": "square",
+          "description": "Each image's shape: `square`, `landscape` or `portrait`."
+        },
+        {
+          "name": "columns",
+          "type": "2 | 3 | 4",
+          "required": false,
+          "description": "The columns of a `grid` at the widest: one at first, then as Grid steps them."
+        },
+        {
+          "name": "compareAtLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "PRODUCT_LABELS.compareAt",
+          "description": "Read with a struck-through price."
+        },
+        {
+          "name": "countLabel",
+          "type": "string",
+          "required": false,
+          "description": "How many products there are, in your words, such as \"24 products\"."
+        },
+        {
+          "name": "defaultSortValue",
+          "type": "string",
+          "required": false,
+          "description": "The order chosen at first, while `sortValue` is unbound."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Shop\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level; each product's title is one below it."
+        },
+        {
+          "name": "padding",
+          "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "The space above and below the content."
+        },
+        {
+          "name": "priceLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "PRODUCT_LABELS.price",
+          "description": "Read with the price beside a struck-through one."
+        },
+        {
+          "name": "products",
+          "type": "readonly ProductGridProduct[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "The products, in the order to show them."
+        },
+        {
+          "name": "ratingLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "PRODUCT_LABELS.rating",
+          "description": "The rating in words."
+        },
+        {
+          "name": "reviewsLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "PRODUCT_LABELS.reviews",
+          "description": "The review count in words."
+        },
+        {
+          "name": "sort",
+          "type": "ProductGridSort",
+          "required": false,
+          "description": "The sort Select: its orders and its label, which names it without being shown."
+        },
+        {
+          "name": "sortValue",
+          "type": "string",
+          "required": false,
+          "description": "The chosen order."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title, an `<h2>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"subtle\" | \"inverse\" | \"none\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "The surface: `default` or `subtle` from the page's own, `inverse` for the other mode, or `none` to paint nothing."
+        },
+        {
+          "name": "unavailableLabel",
+          "type": "string",
+          "required": false,
+          "description": "The button's text for an `unavailable` product, such as \"Sold out\"."
+        },
+        {
+          "name": "variant",
+          "type": "\"grid\" | \"list\"",
+          "required": false,
+          "defaultValue": "grid",
+          "description": "`grid` sets the products in equal cards; `list` gives each a row."
+        },
+        {
+          "name": "width",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
+          "required": false,
+          "defaultValue": "lg",
+          "description": "The widest the inner column gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<!-- [uioProductGrid] -->",
+      "propSignatureHash": "sha256:c58baaefa3dc92b5",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ProductGridProduct": "{ id: string; title: string; href?: string; description?: string; image?: BlockImageData; price: BlockProductPriceData; rating?: BlockProductRatingData; badges?: BlockProductBadgeData[]; stock?: string; unavailable?: boolean; onClick?: (event: MouseEvent) => void; actions?: unknown }",
+        "ProductGridSort": "{ options: BlockSortOptionData[]; label: string }",
+        "BlockImageData": "{ src: string; alt: string; width?: number; height?: number }",
+        "BlockProductPriceData": "{ amount: string; compareAt?: string; note?: string }",
+        "BlockProductRatingData": "{ value: number; count?: number; max?: number }",
+        "BlockProductBadgeData": "{ label: string; variant?: \"brand\" | \"success\" | \"error\" | \"neutral\" | \"caution\" }",
+        "BlockSortOptionData": "{ value: string; label: string }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioProductGridActions",
+      "codeName": "UioProductGridActions",
+      "codePath": "packages/angular-blocks/src/lib/product-grid.ts",
+      "framework": "angular",
+      "importStatement": "import { UioProductGridActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioProductGridActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioProductGridActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioProductGridFooter",
+      "codeName": "UioProductGridFooter",
+      "codePath": "packages/angular-blocks/src/lib/product-grid.ts",
+      "framework": "angular",
+      "importStatement": "import { UioProductGridFooter } from '@ui-organized/angular-blocks';",
+      "selector": "[uioProductGridFooter]",
+      "props": [],
+      "usageSnippet": "<!-- [uioProductGridFooter] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioProductGridNoProducts",
+      "codeName": "UioProductGridNoProducts",
+      "codePath": "packages/angular-blocks/src/lib/product-grid.ts",
+      "framework": "angular",
+      "importStatement": "import { UioProductGridNoProducts } from '@ui-organized/angular-blocks';",
+      "selector": "[uioProductGridNoProducts]",
+      "props": [],
+      "usageSnippet": "<!-- [uioProductGridNoProducts] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioProductGridProductActions",
+      "codeName": "UioProductGridProductActions",
+      "codePath": "packages/angular-blocks/src/lib/product-grid.ts",
+      "framework": "angular",
+      "importStatement": "import { UioProductGridProductActions } from '@ui-organized/angular-blocks';",
+      "selector": "ng-template[uioProductGridProductActions]",
+      "props": [],
+      "usageSnippet": "<!-- ng-template[uioProductGridProductActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioProductGridToolbar",
+      "codeName": "UioProductGridToolbar",
+      "codePath": "packages/angular-blocks/src/lib/product-grid.ts",
+      "framework": "angular",
+      "importStatement": "import { UioProductGridToolbar } from '@ui-organized/angular-blocks';",
+      "selector": "[uioProductGridToolbar]",
+      "props": [],
+      "usageSnippet": "<!-- [uioProductGridToolbar] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioProductHeader",
+      "codeName": "UioProductHeader",
+      "codePath": "packages/angular-blocks/src/lib/product-header.ts",
+      "framework": "angular",
+      "importStatement": "import { UioProductHeader } from '@ui-organized/angular-blocks';",
+      "selector": "[uioProductHeader]",
+      "reactName": "ProductHeader",
+      "props": [
+        {
+          "name": "adding",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Whether the product is being added: the button is busy and a submit does nothing."
+        },
+        {
+          "name": "addLabel",
+          "type": "string",
+          "required": true,
+          "description": "The add button's text, such as \"Add to cart\"."
+        },
+        {
+          "name": "badges",
+          "type": "readonly BlockProductBadgeData[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "Short labels over the title, such as \"New\"."
+        },
+        {
+          "name": "compareAtLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "PRODUCT_LABELS.compareAt",
+          "description": "Read with a struck-through price."
+        },
+        {
+          "name": "defaultQuantity",
+          "type": "number",
+          "required": false,
+          "defaultValue": "1",
+          "description": "How many at first, while `quantity` is unbound."
+        },
+        {
+          "name": "defaultSelection",
+          "type": "BlockProductSelectionData",
+          "required": false,
+          "description": "What is chosen at first, while `selection` is unbound."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title, such as the product's collection."
+        },
+        {
+          "name": "galleryLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Product images",
+          "description": "The Carousel's accessible name."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "imageLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Show image {index} of {count}",
+          "description": "A thumbnail's accessible name."
+        },
+        {
+          "name": "images",
+          "type": "readonly BlockImageData[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "The product's pictures."
+        },
+        {
+          "name": "maxQuantity",
+          "type": "number",
+          "required": false,
+          "defaultValue": "PRODUCT_MAX_QUANTITY",
+          "description": "The most that can be bought at once."
+        },
+        {
+          "name": "mediaPosition",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "start",
+          "description": "Whether the pictures sit at the start or the end, once side by side."
+        },
+        {
+          "name": "options",
+          "type": "readonly BlockProductOptionData[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "What the buyer chooses between, such as a size and a colour."
+        },
+        {
+          "name": "padding",
+          "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "The space above and below the content."
+        },
+        {
+          "name": "price",
+          "type": "BlockProductPriceData",
+          "required": true,
+          "description": "The price, as text: the block formats nothing."
+        },
+        {
+          "name": "priceLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "PRODUCT_LABELS.price",
+          "description": "Read with the price beside a struck-through one."
+        },
+        {
+          "name": "quantity",
+          "type": "number",
+          "required": false,
+          "description": "How many, bound: answer `(quantityChange)` to follow the buyer."
+        },
+        {
+          "name": "quantityLabel",
+          "type": "string",
+          "required": false,
+          "description": "The quantity field's label, such as \"Quantity\"."
+        },
+        {
+          "name": "rating",
+          "type": "BlockProductRatingData",
+          "required": false,
+          "description": "The product's rating, drawn as stars and a count."
+        },
+        {
+          "name": "ratingHref",
+          "type": "string",
+          "required": false,
+          "description": "Where the rating leads, such as the reviews."
+        },
+        {
+          "name": "ratingLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "PRODUCT_LABELS.rating",
+          "description": "The rating in words."
+        },
+        {
+          "name": "reviewsLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "PRODUCT_LABELS.reviews",
+          "description": "The review count in words."
+        },
+        {
+          "name": "selection",
+          "type": "BlockProductSelectionData",
+          "required": false,
+          "description": "What is chosen, by option name."
+        },
+        {
+          "name": "showQuantity",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether there is a quantity field."
+        },
+        {
+          "name": "stock",
+          "type": "string",
+          "required": false,
+          "description": "A line under the price, such as \"In stock\"."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The product's name: the page's `<h1>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"subtle\" | \"inverse\" | \"none\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "The surface: `default` or `subtle` from the page's own, `inverse` for the other mode, or `none` to paint nothing."
+        },
+        {
+          "name": "unavailable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Whether the product can't be bought: the buy box is disabled."
+        },
+        {
+          "name": "unavailableLabel",
+          "type": "string",
+          "required": false,
+          "description": "The button's text while `unavailable`, such as \"Sold out\"."
+        },
+        {
+          "name": "width",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
+          "required": false,
+          "defaultValue": "lg",
+          "description": "The widest the inner column gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<!-- [uioProductHeader] -->",
+      "propSignatureHash": "sha256:a8342730268ce38b",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft",
+      "referencedTypes": {
+        "BlockProductRatingData": "{ value: number; count?: number; max?: number }",
+        "BlockProductBadgeData": "{ label: string; variant?: \"brand\" | \"success\" | \"error\" | \"neutral\" | \"caution\" }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioProductHeaderActions",
+      "codeName": "UioProductHeaderActions",
+      "codePath": "packages/angular-blocks/src/lib/product-header.ts",
+      "framework": "angular",
+      "importStatement": "import { UioProductHeaderActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioProductHeaderActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioProductHeaderActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioProductHeaderContent",
+      "codeName": "UioProductHeaderContent",
+      "codePath": "packages/angular-blocks/src/lib/product-header.ts",
+      "framework": "angular",
+      "importStatement": "import { UioProductHeaderContent } from '@ui-organized/angular-blocks';",
+      "selector": "[uioProductHeaderContent]",
+      "props": [],
+      "usageSnippet": "<!-- [uioProductHeaderContent] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioProductHeaderDetails",
+      "codeName": "UioProductHeaderDetails",
+      "codePath": "packages/angular-blocks/src/lib/product-header.ts",
+      "framework": "angular",
+      "importStatement": "import { UioProductHeaderDetails } from '@ui-organized/angular-blocks';",
+      "selector": "[uioProductHeaderDetails]",
+      "props": [],
+      "usageSnippet": "<!-- [uioProductHeaderDetails] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
       "status": "draft"
     },
     {

@@ -5,6 +5,7 @@ import type {
   ButtonProps,
   ButtonPropsFn,
   DialogPropsFn,
+  SheetPropsFn,
   IconComponent,
   IconName,
 } from "@ui-organized/svelte";
@@ -111,6 +112,31 @@ import type {
   BlockPortfolioColumns,
   BlockPortfolioItemData,
   BlockPortfolioVariant,
+  BlockAddToCartData,
+  BlockCartLineData,
+  BlockCartVariant,
+  BlockCategoryFiltersVariant,
+  BlockCheckoutChoiceData,
+  BlockCheckoutLayout,
+  BlockCheckoutLineData,
+  BlockCheckoutMessagesData,
+  BlockCheckoutSectionData,
+  BlockCheckoutStatus,
+  BlockFilterGroupData,
+  BlockFiltersValueData,
+  BlockOrderSummaryData,
+  BlockProductBadgeData,
+  BlockProductCardLayout,
+  BlockProductData,
+  BlockProductGridColumns,
+  BlockProductGridVariant,
+  BlockProductHeaderMediaPosition,
+  BlockProductOptionData,
+  BlockProductPriceData,
+  BlockProductRatingData,
+  BlockProductSelectionData,
+  BlockSortOptionData,
+  BlockImageData,
 } from "@ui-organized/blocks-core";
 
 export type {
@@ -228,6 +254,37 @@ export type {
   BlockEntryLayout,
   BlockImageData,
   BlockLinkPageSocialData,
+  BlockActiveFilterData,
+  BlockAddToCartData,
+  BlockCartLineData,
+  BlockCartVariant,
+  BlockCategoryFiltersVariant,
+  BlockCheckoutChoiceData,
+  BlockCheckoutLayout,
+  BlockCheckoutLineData,
+  BlockCheckoutMessagesData,
+  BlockCheckoutSectionData,
+  BlockCheckoutStatus,
+  BlockFilterGroupData,
+  BlockFiltersValueData,
+  BlockOrderSummaryData,
+  BlockProductBadgeData,
+  BlockProductCardLayout,
+  BlockProductData,
+  BlockProductGridColumns,
+  BlockProductGridVariant,
+  BlockProductHeaderMediaPosition,
+  BlockProductOptionData,
+  BlockProductPriceData,
+  BlockProductRatingData,
+  BlockProductSelectionData,
+  BlockSortOptionData,
+  BlockFilterChoiceGroupData,
+  BlockFilterOptionData,
+  BlockFilterRangeGroupData,
+  BlockFilterSingleGroupData,
+  BlockProductOptionValueData,
+  BlockSummaryRowData,
 } from "@ui-organized/blocks-core";
 
 type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
@@ -2309,4 +2366,588 @@ export interface PageLoaderProps extends Omit<HTMLAttributes<HTMLElement>, "clas
   /** The element to render instead of `<div>`. */
   as?: string;
   class?: string;
+}
+
+// ── Commerce ────────────────────────────────────────────────────────────────
+
+/** The screen-reader words a product's rating and reduced price are read by. */
+export interface ProductLabelProps {
+  /**
+   * The rating in words, with `{value}` for the rating and `{max}` for the
+   * scale's top. Read once; the stars are a picture. Defaults to
+   * "{value} out of {max} stars".
+   */
+  ratingLabel?: string;
+  /**
+   * How many reviews the rating is the average of, in words, with `{count}`
+   * for the number. Defaults to "Reviews: {count}".
+   */
+  reviewsLabel?: string;
+  /**
+   * How the price before a reduction is read, with `{price}` for the amount,
+   * so a screen reader hears more than a struck-through number. Used only for
+   * a price with a `compareAt`. Defaults to "Was {price}".
+   */
+  compareAtLabel?: string;
+  /**
+   * How the price to pay is read beside a `compareAt`, with `{price}` for the
+   * amount. Used only for a price with a `compareAt`. Defaults to "Now {price}".
+   */
+  priceLabel?: string;
+}
+
+// ── ProductCard ─────────────────────────────────────────────────────────────
+
+/** One product. Its title is the link to it. Every amount in it is text. */
+export interface Product extends BlockProductData {
+  /** Runs when the product's link is clicked. */
+  onClick?: (event: MouseEvent) => void;
+}
+
+export interface ProductCardProps
+  extends Omit<HTMLAttributes<HTMLElement>, "class" | "title">, ProductLabelProps {
+  /** The product to show. Every amount in it is text, formatted by the caller. */
+  product: Product;
+  /**
+   * `stacked` sets the image over the text. `row` sets it at the card's start,
+   * beside the text, at every width. Defaults to `stacked`.
+   */
+  layout?: BlockProductCardLayout;
+  /**
+   * The shape the image is cropped to: 1:1 (`square`), 4:3 (`landscape`) or
+   * 3:4 (`portrait`). Defaults to `square`.
+   */
+  aspectRatio?: BlockGalleryAspectRatio;
+  /** The title's heading level. Defaults to 3. */
+  headingLevel?: HeadingLevel;
+  /**
+   * The add button's text, such as "Add to cart". Without it the card has no
+   * add button.
+   */
+  addLabel?: string;
+  /**
+   * The add button's text for a product that is `unavailable`, such as "Sold
+   * out"; the button is disabled. Give it with `addLabel` whenever a product
+   * can be unavailable: without it, the disabled button keeps `addLabel`.
+   */
+  unavailableLabel?: string;
+  /** Runs with the product's id when its add button is pressed. */
+  onProductAdd?: (id: string) => void;
+  /** Shows the add button as pending, while the caller's request runs. */
+  adding?: boolean;
+  /** Beside the add button: a wishlist toggle, a quick-view button. */
+  actions?: Snippet;
+  /** Renders the product's link your own way, such as a router link. See `BlockLinkSnippet`. */
+  link?: BlockLinkSnippet;
+  /** The element to render instead of `<article>`. */
+  as?: string;
+  class?: string;
+}
+
+// ── ProductGrid ─────────────────────────────────────────────────────────────
+
+/** One product of a ProductGrid: a ProductCard's, and whether it has actions of its own. */
+export interface ProductGridProduct extends Product {
+  /**
+   * Marks the product as having actions beside its add button, and is what
+   * the block's `productActions` snippet draws them from: an id, a flag, or
+   * `true`. The block calls `productActions` only for products whose `actions`
+   * is set, and renders no wrapper for the rest.
+   */
+  actions?: unknown;
+}
+
+/** A ProductGrid's sort: the orders to choose from, and the Select's name. */
+export interface ProductGridSort {
+  /** The orders, as the Select's options. */
+  options: BlockSortOptionData[];
+  /** The Select's accessible name, such as "Sort by". */
+  label: string;
+}
+
+export interface ProductGridProps<Item extends ProductGridProduct = ProductGridProduct>
+  extends BlockSectionProps, BlockHeadingProps, ProductLabelProps {
+  /** The products, in the order to show them. The block doesn't sort, page or filter them. */
+  products: Item[];
+  /**
+   * `grid` sets the products in equal cards. `list` gives each a row, its
+   * image at the start. Defaults to `grid`.
+   */
+  variant?: BlockProductGridVariant;
+  /**
+   * The columns of a `grid` at the widest: one at first, then as Grid steps
+   * them. Defaults to 3.
+   */
+  columns?: BlockProductGridColumns;
+  /**
+   * The shape every card's image is cropped to: 1:1 (`square`), 4:3
+   * (`landscape`) or 3:4 (`portrait`). Defaults to `square`.
+   */
+  aspectRatio?: BlockGalleryAspectRatio;
+  /**
+   * Each card's add button text, such as "Add to cart". Without it the cards
+   * have no add button.
+   */
+  addLabel?: string;
+  /**
+   * The add button's text for a product that is `unavailable`, such as "Sold
+   * out"; the button is disabled. Give it with `addLabel` whenever a product
+   * can be unavailable: without it, the disabled button keeps `addLabel`.
+   */
+  unavailableLabel?: string;
+  /** Runs with a product's id when its add button is pressed. */
+  onProductAdd?: (id: string) => void;
+  /** The id of the one product whose add button shows as pending. */
+  addingId?: string;
+  /**
+   * A Select in the toolbar, to choose the order. The block only reports the
+   * choice: the caller sorts `products`.
+   */
+  sort?: ProductGridSort;
+  /** The chosen order. Bindable: `bind:sortValue`. */
+  sortValue?: string;
+  /** The order chosen at first, when `sortValue` isn't given. */
+  defaultSortValue?: string;
+  /** Runs with the chosen order's value. */
+  onSortChange?: (value: string) => void;
+  /**
+   * Text at the toolbar's start, such as "24 products", in the caller's own
+   * words. Plain text: see `announceCount`.
+   */
+  countLabel?: string;
+  /**
+   * Makes the count a polite live region (`role="status"`), so a change to
+   * `countLabel` is announced. Off by default, because a page usually has
+   * something that already announces the result, such as CategoryFilters'
+   * `resultsLabel`, and the count would be heard twice. Set it when nothing
+   * else on the page does.
+   */
+  announceCount?: boolean;
+  /** In the toolbar, before the sort: a button that opens the filters, a view switch. */
+  toolbar?: Snippet;
+  /**
+   * A product's own actions, beside its add button, drawn from its `actions`
+   * field: called with the product and its index, only for products whose
+   * `actions` is set.
+   */
+  productActions?: Snippet<[Item, number]>;
+  /** Shown in place of the list when `products` is empty, such as a line and a link. */
+  noProducts?: Snippet;
+  /** Under the list, such as a Pagination or a "Load more" button. */
+  footer?: Snippet;
+  /** Renders every product's link your own way, such as a router link. See `BlockLinkSnippet`. */
+  link?: BlockLinkSnippet;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── ProductHeader ───────────────────────────────────────────────────────────
+
+/** A price as it is shown: the amount, the old price struck through, and a note. */
+export type ProductHeaderPrice = BlockProductPriceData;
+
+/** One picture in a ProductHeader's gallery. */
+export type ProductHeaderImage = BlockImageData;
+
+/** One thing the buyer chooses about the product, such as its size. */
+export type ProductHeaderOption = BlockProductOptionData;
+
+/** What the buyer has chosen: each option's `name` against the chosen value. */
+export type ProductHeaderSelection = BlockProductSelectionData;
+
+/** What `onAddToCart` is given: the selection and the quantity. */
+export type ProductHeaderAddToCart = BlockAddToCartData;
+
+interface ProductHeaderBaseProps
+  extends
+    BlockSectionProps,
+    Omit<BlockHeadingProps, "title" | "actions" | "headingLevel">,
+    ProductLabelProps {
+  /** The product's name. */
+  title: string;
+  /** The title's heading level. Defaults to 1: a product's page is about the product. */
+  headingLevel?: HeadingLevel;
+  /**
+   * The product's pictures, in order. Two or more are a carousel with a
+   * thumbnail each; one is shown alone, with no controls. Each needs `alt`
+   * text, and its `width` and `height` so the page holds its space.
+   */
+  images?: ProductHeaderImage[];
+  /** What a screen reader calls the gallery. Defaults to "Product images". */
+  galleryLabel?: string;
+  /**
+   * What a screen reader calls each thumbnail's button, with `{index}` for its
+   * position and `{count}` for how many there are. Defaults to
+   * "Show image {index} of {count}".
+   */
+  imageLabel?: string;
+  /** Which side the gallery takes from 45rem. Narrower, it is always on top. Defaults to `start`. */
+  mediaPosition?: BlockProductHeaderMediaPosition;
+  /**
+   * The price, as text: the block formats nothing. Pass the price for the
+   * current selection when it changes with it.
+   */
+  price: ProductHeaderPrice;
+  /** The average rating, drawn as stars to the nearest half and read once, in words. */
+  rating?: BlockProductRatingData;
+  /** Makes the rating a link, such as to the reviews further down the page. */
+  ratingHref?: string;
+  /** Short labels over the title, such as "New". Drawn as Tags. */
+  badges?: BlockProductBadgeData[];
+  /** A line about availability, such as "Only 3 left". */
+  stock?: string;
+  /** What the buyer chooses between, such as a size and a colour. */
+  options?: ProductHeaderOption[];
+  /** The selection: each option's `name` against a value. Bindable: `bind:selection`. */
+  selection?: ProductHeaderSelection;
+  /**
+   * The selection at first, when `selection` isn't given. Defaults to each
+   * option's first value that isn't disabled.
+   */
+  defaultSelection?: ProductHeaderSelection;
+  /** Runs with the whole selection whenever one option changes. */
+  onSelectionChange?: (selection: ProductHeaderSelection) => void;
+  /** The quantity. Bindable: `bind:quantity`. */
+  quantity?: number;
+  /** The quantity at first, when `quantity` isn't given. Defaults to 1. */
+  defaultQuantity?: number;
+  /** Runs with the quantity, from 1 to `maxQuantity`, whenever it changes. */
+  onQuantityChange?: (quantity: number) => void;
+  /** The most the buyer may add at once. Defaults to 99. */
+  maxQuantity?: number;
+  /** The add button's text, such as "Add to cart". */
+  addLabel: string;
+  /** Shows the add button's pending state while the caller's request runs. */
+  adding?: boolean;
+  /**
+   * Runs with the selection and the quantity when the buyer adds the product:
+   * by the button, or by Enter in the quantity field.
+   */
+  onAddToCart?: (order: ProductHeaderAddToCart) => void;
+  /** A second button beside the add button, such as "Buy now". */
+  actions?: Snippet;
+  /** Under the buy box: delivery notes, or an Accordion of details. */
+  details?: Snippet;
+  /** Below everything, across the section's width. */
+  children?: Snippet;
+  /** Renders the rating's link your own way, such as a router link. See `BlockLinkSnippet`. */
+  link?: BlockLinkSnippet;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+/** The quantity field, on by default, and its visible label. */
+interface ProductHeaderWithQuantity {
+  /** Whether the buyer can set a quantity. Defaults to true. */
+  showQuantity?: true;
+  /** The quantity field's label, such as "Quantity". Required while the field shows. */
+  quantityLabel: string;
+}
+
+/** No quantity field: the product is added one at a time, at `quantity` or 1. */
+interface ProductHeaderWithoutQuantity {
+  showQuantity: false;
+  quantityLabel?: string;
+}
+
+/** In stock, or its availability unknown: the add button works. */
+interface ProductHeaderAvailable {
+  /** Out of stock: the add button is disabled and says `unavailableLabel`. */
+  unavailable?: false;
+  unavailableLabel?: string;
+}
+
+/** Out of stock, and the words the disabled button shows for it. */
+interface ProductHeaderUnavailable {
+  unavailable: true;
+  /** The disabled button's text, such as "Sold out". Required with `unavailable`. */
+  unavailableLabel: string;
+}
+
+export type ProductHeaderProps = ProductHeaderBaseProps &
+  (ProductHeaderWithQuantity | ProductHeaderWithoutQuantity) &
+  (ProductHeaderAvailable | ProductHeaderUnavailable);
+
+// ── CategoryFilters ─────────────────────────────────────────────────────────
+
+/** One group of filters: checkboxes, radios or a range. */
+export type CategoryFiltersGroup = BlockFilterGroupData;
+
+/**
+ * What is chosen, by group id: a `checkbox` group's ticked values, a `radio`
+ * group's one value in a list, or a `range` group's `[low, high]`. A group
+ * with nothing chosen is absent.
+ */
+export type CategoryFiltersValue = BlockFiltersValueData;
+
+interface CategoryFiltersBaseProps extends Omit<HTMLAttributes<HTMLElement>, "class" | "title"> {
+  /** The groups, in the order to show them. Each opens and closes, and starts open. */
+  groups: CategoryFiltersGroup[];
+  /** What is chosen. Bindable: `bind:value`. */
+  value?: CategoryFiltersValue;
+  /** What is chosen at first, when `value` isn't given. Defaults to nothing, `{}`. */
+  defaultValue?: CategoryFiltersValue;
+  /**
+   * Runs with the whole value whenever a filter changes. A range reports as
+   * it is dragged, so hold a request back until the changes stop.
+   */
+  onFiltersChange?: (value: CategoryFiltersValue) => void;
+  /** The panel's heading, and the Sheet's title, such as "Filters". */
+  title: string;
+  /** The title's heading level. Each group's is one below. Defaults to 2. */
+  headingLevel?: HeadingLevel;
+  /** The text of a button that clears every filter, shown while anything is chosen. */
+  clearLabel?: string;
+  /** Shows what is chosen as removable chips above the groups. Defaults to true. */
+  showActive?: boolean;
+  /**
+   * What a screen reader calls a chip's remove button, with `{label}` for the
+   * filter's own. Defaults to "Remove filter: {label}".
+   */
+  removeLabel?: string;
+  /**
+   * The count in the trigger in words, with `{count}`. Defaults to
+   * "Active filters: {count}".
+   */
+  activeCountLabel?: string;
+  /** What a screen reader calls a range's low slider. Defaults to "Minimum". */
+  rangeMinLabel?: string;
+  /** What a screen reader calls a range's high slider. Defaults to "Maximum". */
+  rangeMaxLabel?: string;
+  /**
+   * How many results the filters leave, in the caller's words, such as "24
+   * products". Shown at the Sheet's foot, and announced politely when it
+   * changes.
+   */
+  resultsLabel?: string;
+  /**
+   * What the filters narrow, such as a ProductGrid. Given it, the block lays
+   * it out beside the panel from 45rem, and under the trigger below that.
+   */
+  children?: Snippet;
+  /** The element to render instead of `<div>`. */
+  as?: string;
+  class?: string;
+}
+
+/** Always in place: nothing folds away, so there is no button or Sheet to name. */
+interface CategoryFiltersInline {
+  /**
+   * `inline` keeps the panel in place at every width. `responsive` keeps it
+   * in place where the block is 45rem wide or more, and narrower puts it in
+   * a Sheet behind a button. Defaults to `responsive`.
+   */
+  variant: "inline";
+  triggerLabel?: string;
+  applyLabel?: string;
+}
+
+/** Folds behind a button into a Sheet where there isn't room. */
+interface CategoryFiltersResponsive {
+  variant?: Exclude<BlockCategoryFiltersVariant, "inline">;
+  /** The text of the button that opens the Sheet, such as "Filters". */
+  triggerLabel: string;
+  /** The text of the button at the Sheet's foot that closes it, such as "Show results". */
+  applyLabel: string;
+}
+
+export type CategoryFiltersProps = CategoryFiltersBaseProps &
+  (CategoryFiltersInline | CategoryFiltersResponsive);
+
+// ── Cart ────────────────────────────────────────────────────────────────────
+
+/** One line of a cart. Every amount is the text to show: the block does no sums. */
+export type CartLine = BlockCartLineData;
+
+export interface CartProps extends BlockSectionProps, Omit<BlockHeadingProps, "title"> {
+  /**
+   * `drawer` opens the cart in a Sheet from the edge, from the caller's
+   * `trigger` or the `open` prop. `page` is a section of a page, with the sums
+   * beside the lines from the `lg` breakpoint. Defaults to `drawer`.
+   *
+   * A drawer takes `class` and any other attribute on the Sheet's popup, and
+   * has no use for `tone`, `padding`, `width`, `eyebrow`, `actions`,
+   * `headingLevel` or `as`.
+   */
+  variant?: BlockCartVariant;
+  /** The cart's lines, in order. With none, `empty` shows in their place. */
+  lines: CartLine[];
+  /** The order's sums, formatted: its rows, then the total. */
+  summary?: BlockOrderSummaryData;
+  /** The Sheet's title, or the section's heading. */
+  title: string;
+  /** `drawer` only: whether it is open. Bindable: `bind:open`. */
+  open?: boolean;
+  /** `drawer` only: whether it starts open, when `open` isn't given. Defaults to false. */
+  defaultOpen?: boolean;
+  /** `drawer` only: runs when it opens or closes. */
+  onOpenChange?: (open: boolean) => void;
+  /**
+   * `drawer` only: the element that opens it, such as a `<Button>`: spread
+   * `props()` on it, as the library SheetTrigger's `asChild` hands them over.
+   *
+   * ```svelte
+   * {#snippet trigger(props)}
+   *   <Button intent="secondary" {...props()}>Cart</Button>
+   * {/snippet}
+   * ```
+   */
+  trigger?: Snippet<[SheetPropsFn]>;
+  /**
+   * Runs with a line's id and its new quantity, from 1 to the line's
+   * `maxQuantity`. The block holds no cart: set the line's `quantity` from here.
+   */
+  onLineQuantityChange?: (id: string, quantity: number) => void;
+  /**
+   * Runs with a line's id when its remove button is pressed. Once the line
+   * leaves `lines`, focus moves to the next line's remove button, or the
+   * previous one's, or the empty state.
+   */
+  onLineRemove?: (id: string) => void;
+  /**
+   * Names each line's quantity field for a screen reader; `{title}` is the
+   * line's title. Defaults to "Quantity: {title}".
+   */
+  quantityLabel?: string;
+  /** Names each line's remove button; `{title}` is the line's title. Defaults to "Remove {title}". */
+  removeLabel?: string;
+  /** Read in place of a struck-through price; `{price}` is the old price. Defaults to "Was {price}". */
+  compareAtLabel?: string;
+  /** Read in place of the price beside a struck-through one. Defaults to "Now {price}". */
+  priceLabel?: string;
+  /** The checkout button's text. */
+  checkoutLabel: string;
+  /** Where checkout lives. With it the button is a link, through `link` when set. */
+  checkoutHref?: string;
+  /** Runs when the checkout button is pressed. */
+  onCheckout?: () => void;
+  /** Shows the checkout button loading, while the caller's request runs. */
+  checkingOut?: boolean;
+  /** A second button back to the shop. Without it there is none. */
+  continueLabel?: string;
+  /** Where the shop lives. With it the second button is a link. */
+  continueHref?: string;
+  /** Runs when the second button is pressed. Without a `continueHref`, a drawer also closes. */
+  onContinue?: () => void;
+  /** What shows when there are no lines, such as an `<EmptyState>`. */
+  empty?: Snippet;
+  /** Above the sums: a promo-code field, a shipping note. */
+  note?: Snippet;
+  /** Under the buttons: payment marks, small print. */
+  footer?: Snippet;
+  /**
+   * What just happened, in the caller's words, such as "Basil pod removed".
+   * It is announced politely when it changes, and never drawn.
+   */
+  statusLabel?: string;
+  /** Renders the line and button links your own way, such as a router link. See `BlockLinkSnippet`. */
+  link?: BlockLinkSnippet;
+  /** `page` only: the element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── Checkout ────────────────────────────────────────────────────────────────
+
+/** One field of a Checkout section: Contact's field, drawn and checked the same way. */
+export type CheckoutField = BlockContactFieldData;
+
+/** One choice of a Checkout section, drawn as a radio card. */
+export type CheckoutChoice = BlockCheckoutChoiceData;
+
+/**
+ * One group of a Checkout's form: `fields`, or `choices` under a `name`, or
+ * the caller's own content, drawn by the block's `sectionContent` snippet.
+ */
+export interface CheckoutSection extends BlockCheckoutSectionData {
+  /**
+   * Marks a group with neither `fields` nor `choices` as holding the caller's
+   * own content, such as the payment provider's element, and is what the
+   * block's `sectionContent` snippet draws it from: an id, a flag, or `true`.
+   * The block calls `sectionContent` only for sections whose `content` is set.
+   * The block never draws a card field.
+   */
+  content?: unknown;
+}
+
+/** One line of the order a Checkout summarises. Every amount is the text to show. */
+export type CheckoutLine = BlockCheckoutLineData;
+
+export interface CheckoutProps<Section extends CheckoutSection = CheckoutSection>
+  extends BlockSectionProps, BlockHeadingProps {
+  /**
+   * `split` sets the order beside the form from the `md` breakpoint, where it
+   * stays in view as the form scrolls. `stacked` is one column, the order over
+   * the form. Defaults to `split`.
+   */
+  layout?: BlockCheckoutLayout;
+  /** The form's groups, in order. Each is a `<fieldset>` named by its title. */
+  sections: Section[];
+  /** Every field's and choice's value by name. Bindable: `bind:values`. */
+  values?: Record<string, string>;
+  /**
+   * The values the form starts with, when `values` isn't given, over each
+   * field's own `defaultValue`.
+   */
+  defaultValues?: Record<string, string>;
+  /** Runs with every value whenever one changes. */
+  onValuesChange?: (values: Record<string, string>) => void;
+  /**
+   * Errors from the caller, such as a server's, by field or choice name. They
+   * show under their controls, over the block's own, until the control changes.
+   */
+  errors?: Record<string, string>;
+  /**
+   * The block's own validation messages. Defaults to "This field is required.",
+   * "Enter a valid email address." and "Choose an option."
+   */
+  messages?: BlockCheckoutMessagesData;
+  /** The order's lines, over its sums. */
+  lines?: CheckoutLine[];
+  /** The order's sums, formatted: its rows, then the total. */
+  summary: BlockOrderSummaryData;
+  /** The heading over the order, such as "Order summary". */
+  summaryTitle: string;
+  /** Between the order's lines and its sums: a promo-code field. */
+  summaryNote?: Snippet;
+  /** The submit button's text, such as "Pay £54.95". */
+  submitLabel: string;
+  /**
+   * Where the request is, which the caller sets. `submitting` shows the button
+   * loading and stops a second submit; the fields stay editable. `error` shows
+   * `errorMessage` over the button. Defaults to `idle`.
+   */
+  status?: BlockCheckoutStatus;
+  /** What went wrong, shown in an Alert when `status` is `error`. */
+  errorMessage?: Snippet;
+  /**
+   * Runs with the trimmed values when the form submits and every control is
+   * valid. Taking the payment is the caller's: set `status` as it goes.
+   */
+  onCheckoutSubmit?: (values: Record<string, string>) => void;
+  /** Small print over the button, such as a line with a link to the terms. */
+  terms?: Snippet;
+  /**
+   * A section's own content, drawn from its `content` field: called with the
+   * section and its index, only for sections whose `content` is set. Where the
+   * payment provider's element goes.
+   */
+  sectionContent?: Snippet<[Section, number]>;
+  /**
+   * A line's quantity as it is written under its title; `{count}` is the
+   * number. Defaults to "Quantity: {count}".
+   */
+  lineQuantityLabel?: string;
+  /**
+   * How a choice with a price is titled; `{label}` and `{price}` are the
+   * choice's. Defaults to "{label}, {price}".
+   */
+  choiceLabel?: string;
+  /** Read in place of a struck-through price; `{price}` is the old price. Defaults to "Was {price}". */
+  compareAtLabel?: string;
+  /** Read in place of the price beside a struck-through one. Defaults to "Now {price}". */
+  priceLabel?: string;
+  /** Renders the lines' links your own way, such as a router link. See `BlockLinkSnippet`. */
+  link?: BlockLinkSnippet;
+  /** The element to render instead of `<section>`. */
+  as?: string;
 }

@@ -1,0 +1,379 @@
+/*
+ * ProductHeader: the top of a product's page. Its pictures, and beside them
+ * its name, rating, price, options, quantity and the button that adds it to a
+ * cart.
+ *
+ *   section.block-section.block-product-header.block-product-header--media-{position}
+ *     div.block-section__inner
+ *       div.block-product-header__layout
+ *         div.block-product-header__media                    (if any images)
+ *           two or more:
+ *             div.carousel.block-product-header__carousel    (Carousel, no indicators)
+ *               img.block-product-header__image              (one a slide)
+ *             ul.block-product-header__thumbs
+ *               li.block-product-header__thumb
+ *                 button.block-product-header__thumb-button[aria-label][aria-current]
+ *                   img.block-product-header__thumb-image[alt=""]
+ *           one:
+ *             img.block-product-header__image
+ *         div.block-product-header__info
+ *           ul.block-product-header__badges                  (if any)
+ *             li.block-product-header__badge > span.tag
+ *           SectionHeader (lg, start)                        (the title; the eyebrow and description if any)
+ *           div.block-product__rating.block-product__rating--md   (if a rating; a.btn with `ratingHref`; product.css)
+ *           p.block-product__price.block-product__price--lg       (product.css)
+ *           p.block-product-header__stock                    (if any)
+ *           form.block-product-header__buy
+ *             div.block-product-header__options              (if any)
+ *               div.block-product-header__option.block-product-header__option--{type}
+ *                 button: p.block-product-header__option-label[aria-hidden]
+ *                         div.segmented                      (SegmentedControl, named by the label)
+ *                 swatch: p.block-product-header__option-label
+ *                           span#label
+ *                           span.block-product-header__option-value[aria-hidden]
+ *                         div.block-product-header__swatches[role=radiogroup][aria-labelledby]
+ *                           label.block-product-header__swatch
+ *                             input.block-product-header__swatch-input[type=radio]
+ *                             span.block-product-header__swatch-chip[aria-hidden]   (style: --block-product-header-swatch)
+ *                             span.block-product__sr     (the value's label; product.css)
+ *                 select: div.select                         (Select, with its own label)
+ *             div.block-product-header__purchase
+ *               div.number-field.block-product-header__quantity   (if the quantity shows)
+ *               div.block-product-header__actions            (display: contents)
+ *                 button.btn.block-product-header__add[type=submit]
+ *                 (the actions slot)
+ *           div.block-product-header__details                (if any)
+ *       div.block-product-header__extra                      (if children)
+ *
+ * The gallery comes first in the document, so the tab order is the order a
+ * narrow screen shows: pictures, then the buy box. From 45rem the two sit side
+ * by side, and `media-end` moves the gallery to the end with `order`.
+ */
+
+.block-product-header__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-space-08);
+  align-items: start;
+}
+
+/* ─── the gallery ──────────────────────────────────────────────────────── */
+
+.block-product-header__media {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-03);
+  min-inline-size: 0;
+}
+
+/* Cropped to a square. The surface shows while the picture loads. */
+.block-product-header__image {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--border-radius-05);
+  background-color: var(--color-surface-secondary);
+}
+
+.block-product-header__thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-02);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-product-header__thumb {
+  flex: 0 0 auto;
+  inline-size: calc(var(--spacing-space-16) + var(--spacing-space-02));
+  max-inline-size: calc((100% - var(--spacing-space-02) * 3) / 4);
+}
+
+.block-product-header__thumb-button {
+  display: block;
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--border-radius-04);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.block-product-header__thumb-button:hover {
+  opacity: 1;
+}
+
+/* The picture shown is ringed, inside the button's box, so a row of them
+   keeps its gaps. An outline, since it paints over the picture. */
+.block-product-header__thumb-button[aria-current="true"] {
+  opacity: 1;
+  outline: 2px solid var(--color-interactive-primary-default);
+  outline-offset: -2px;
+}
+
+.block-product-header__thumb-button:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
+}
+
+.block-product-header__thumb-image {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background-color: var(--color-surface-secondary);
+}
+
+/* ─── the text ─────────────────────────────────────────────────────────── */
+
+.block-product-header__info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-05);
+  min-inline-size: 0;
+}
+
+.block-product-header__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-02);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-product-header__badge {
+  display: flex;
+}
+
+/* The shared rating and price (product.css), in this block's colours: a
+   shade darker than a card's. */
+.block-product-header .block-product__reviews,
+.block-product-header .block-product__compare,
+.block-product-header .block-product__note {
+  color: var(--color-content-secondary);
+}
+
+.block-product-header__stock {
+  margin: 0;
+  color: var(--color-content-secondary);
+}
+
+/* ─── the buy box ──────────────────────────────────────────────────────── */
+
+.block-product-header__buy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-06);
+  inline-size: 100%;
+  margin: 0;
+}
+
+.block-product-header__options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-05);
+}
+
+.block-product-header__option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-02);
+  min-inline-size: 0;
+}
+
+.block-product-header__option-label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-02);
+  margin: 0;
+  color: var(--color-content-primary);
+}
+
+.block-product-header__option-value {
+  font-weight: var(--type-weight-body-default);
+  color: var(--color-content-secondary);
+}
+
+/* The segments keep their labels whole, and the track scrolls sideways when a
+   long run of them doesn't fit. */
+.block-product-header__option--button {
+  max-inline-size: 100%;
+}
+
+.block-product-header__option--button .segmented {
+  /* No column narrower than its label: the control's own `1fr` columns would
+     shrink under theirs and cut the labels short. */
+  grid-auto-columns: minmax(max-content, 1fr);
+  max-inline-size: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.block-product-header__option--select {
+  inline-size: 100%;
+  max-inline-size: 20rem;
+}
+
+.block-product-header__option--select .select {
+  inline-size: 100%;
+}
+
+.block-product-header__swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-03);
+}
+
+.block-product-header__swatch {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+/* The radio covers its chip, invisibly: the chip is what is seen, and the
+   input is what takes the click, the arrow keys and focus. */
+.block-product-header__swatch-input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.block-product-header__swatch-chip {
+  --block-product-header-swatch: transparent;
+
+  display: block;
+  inline-size: var(--spacing-space-08);
+  block-size: var(--spacing-space-08);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--border-radius-full);
+  background-color: var(--block-product-header-swatch);
+}
+
+/* Chosen: a ring a gap away from the chip, so it shows on any colour. */
+.block-product-header__swatch-input:checked + .block-product-header__swatch-chip {
+  outline: 2px solid var(--color-interactive-primary-default);
+  outline-offset: 2px;
+}
+
+.block-product-header__swatch-input:focus-visible + .block-product-header__swatch-chip {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
+}
+
+/* Unavailable: faded and struck through, corner to corner. */
+.block-product-header__swatch:has(.block-product-header__swatch-input:disabled) {
+  cursor: not-allowed;
+}
+
+.block-product-header__swatch-input:disabled + .block-product-header__swatch-chip {
+  opacity: 0.4;
+  background-image: linear-gradient(
+    to top right,
+    transparent calc(50% - 1px),
+    var(--color-content-primary) calc(50% - 1px),
+    var(--color-content-primary) calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
+}
+
+/* One wrapping row: the quantity, the add button, then the caller's actions.
+   `__actions` is no box of its own (`display: contents`), so its buttons are
+   items of this row. As a box it wrapped inside itself where the row ran out:
+   the add button over the actions, and the quantity beside both lines.
+
+   The row breaks between items, never inside one: the quantity and the add
+   button, with the actions on the next line, then each on a line of its own. */
+.block-product-header__purchase {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--spacing-space-03);
+}
+
+/* A step further from the buttons than they are from each other. */
+.block-product-header__quantity {
+  flex: 0 0 auto;
+  inline-size: 9rem;
+  margin-inline-end: var(--spacing-space-01);
+}
+
+.block-product-header__actions {
+  display: contents;
+}
+
+/* Nothing in the row is wider than the row. */
+.block-product-header__actions > * {
+  flex: 1 1 auto;
+  max-inline-size: 100%;
+}
+
+/* On a line with the actions the add button takes the room left over, and an
+   action keeps to its label. On a line of its own an action fills it. */
+.block-product-header__actions > .block-product-header__add {
+  flex-grow: 9999;
+}
+
+/* A button that is only an icon stays the square it is, wherever it lands. */
+.block-product-header__actions > .btn--icon-only {
+  flex: 0 0 auto;
+}
+
+/* A label too long for a line of its own wraps inside its button, which grows
+   to hold it, instead of running out of the block. Two classes, over the
+   Button's own height in either import order. The control's height is
+   the least it is, so a label on one line sits as it does in any Button; the
+   padding is what a second line keeps from the edge. */
+.block-product-header__actions > .btn--lg:not(.btn--icon-only) {
+  block-size: auto;
+  min-block-size: var(--control-height-lg);
+  padding-block: var(--spacing-space-01);
+  white-space: normal;
+}
+
+.block-product-header__details {
+  inline-size: 100%;
+}
+
+.block-product-header__extra {
+  margin-block-start: var(--spacing-space-08);
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 45rem) {
+  .block-product-header__layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  .block-product-header--media-end .block-product-header__media {
+    order: 1;
+  }
+
+  .block-product-header__extra {
+    margin-block-start: calc(var(--spacing-space-06) * 2);
+  }
+}
+
+@container block-content (min-width: 60rem) {
+  .block-product-header__layout {
+    gap: var(--spacing-space-16);
+  }
+}

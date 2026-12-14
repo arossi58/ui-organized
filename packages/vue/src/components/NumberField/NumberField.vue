@@ -38,12 +38,13 @@ const attrs = useAttrs();
 // nothing. Handing NumberInput the id the label uses is what ties them together.
 // React uses useId() here; this is Vue's equivalent.
 const generatedId = useId();
+// Also the field's control id (`ids` on Field.Root), so Field.Label's own `for`
+// names the input. A second `for` on the label was written beside Ark's on the
+// server, and the browser kept the wrong one.
 const fieldId = computed(() => props.id ?? generatedId);
 
 const isInvalid = computed(() => !!props.error);
-const errorMessage = computed(() =>
-  typeof props.error === "string" ? props.error : undefined,
-);
+const errorMessage = computed(() => (typeof props.error === "string" ? props.error : undefined));
 const rootClass = computed(() =>
   clsx(numberFieldStyles({ size: props.size }), attrs.class as string),
 );
@@ -57,7 +58,11 @@ const rootProps = computed(() => definedOnly({ disabled: props.disabled }));
 const numberInputProps = computed(() =>
   definedOnly({
     modelValue:
-      props.modelValue === undefined ? undefined : props.modelValue === null ? "" : String(props.modelValue),
+      props.modelValue === undefined
+        ? undefined
+        : props.modelValue === null
+          ? ""
+          : String(props.modelValue),
     defaultValue: props.defaultValue != null ? String(props.defaultValue) : undefined,
     min: props.min,
     max: props.max,
@@ -80,8 +85,13 @@ function onValueChange(details: { value: string; valueAsNumber: number }) {
 </script>
 
 <template>
-  <Field.Root :class="rootClass" :invalid="isInvalid" v-bind="rootProps">
-    <Field.Label v-if="label" :for="fieldId" class="field__label">
+  <Field.Root
+    :class="rootClass"
+    :invalid="isInvalid"
+    :ids="{ control: fieldId }"
+    v-bind="rootProps"
+  >
+    <Field.Label v-if="label" class="field__label">
       {{ label }}
       <span v-if="required" class="field__required" aria-hidden="true" />
     </Field.Label>
@@ -94,10 +104,7 @@ function onValueChange(details: { value: string; valueAsNumber: number }) {
         <NumberInput.DecrementTrigger class="number-field__stepper" aria-label="Decrease">
           <Icon :name="glyph('minus')" :size="CONTROL_ICON_SIZE[size]" />
         </NumberInput.DecrementTrigger>
-        <NumberInput.Input
-          class="field__control number-field__input"
-          :placeholder="placeholder"
-        />
+        <NumberInput.Input class="field__control number-field__input" :placeholder="placeholder" />
         <NumberInput.IncrementTrigger class="number-field__stepper" aria-label="Increase">
           <Icon :name="glyph('plus')" :size="CONTROL_ICON_SIZE[size]" />
         </NumberInput.IncrementTrigger>

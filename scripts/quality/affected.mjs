@@ -239,6 +239,12 @@ const BLOCK_SLUGS = [
   "changelog",
   "link-page",
   "page-loader",
+  "product-card",
+  "product-grid",
+  "product-header",
+  "category-filters",
+  "cart",
+  "checkout",
 ];
 
 /**
