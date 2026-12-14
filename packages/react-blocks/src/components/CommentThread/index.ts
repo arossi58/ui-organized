@@ -1,2 +1,6 @@
-// CommentThread: written in wave 6.
-export {};
+export { CommentThread } from "./CommentThread.js";
+export type {
+  CommentComposer,
+  CommentThreadComment,
+  CommentThreadProps,
+} from "./CommentThread.types.js";

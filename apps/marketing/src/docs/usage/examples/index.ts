@@ -177,6 +177,9 @@ import { kanbanBoardExamples } from "./kanban-board";
 import { todoListExamples } from "./todo-list";
 import { eventCalendarExamples } from "./event-calendar";
 import { onboardingChecklistExamples } from "./onboarding-checklist";
+import { activityFeedExamples } from "./activity-feed";
+import { commentThreadExamples } from "./comment-thread";
+import { chatPanelExamples } from "./chat-panel";
 
 const EXAMPLES: Record<string, UsageExampleSet> = {
   button: buttonExamples,
@@ -350,6 +353,9 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "todo-list": todoListExamples,
   "event-calendar": eventCalendarExamples,
   "onboarding-checklist": onboardingChecklistExamples,
+  "activity-feed": activityFeedExamples,
+  "comment-thread": commentThreadExamples,
+  "chat-panel": chatPanelExamples,
 };
 
 /** Empty for a component whose guidance is all text pairs. */

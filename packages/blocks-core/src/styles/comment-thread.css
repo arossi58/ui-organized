@@ -1,1 +1,203 @@
-/* comment-thread: written in wave 6. */
+/*
+ * CommentThread: comments with one level of replies, and a composer.
+ *
+ *   section.block-comment-thread[aria-labelledby]
+ *     div.block-comment-thread__header
+ *       h*.block-comment-thread__title > span#id               (the title)
+ *       p.block-comment-thread__count                          (if countLabel)
+ *     ol.block-comment-thread__list                            (if any comments)
+ *       li.block-comment-thread__comment[data-comment-id]
+ *         div.block-comment-thread__item
+ *           div.block-comment-thread__avatar > Avatar (aria-hidden, alt "")
+ *           div.block-comment-thread__main
+ *             div.block-comment-thread__meta
+ *               span.block-comment-thread__author
+ *               span.tag.block-comment-thread__badge            (if a badge)
+ *               time.block-comment-thread__date[datetime]
+ *               span.block-comment-thread__edited               (if edited)
+ *             p.block-comment-thread__body                      (plain text, line breaks kept)
+ *             div.block-comment-thread__actions                 (if a reply or delete button)
+ *               button.block-comment-thread__reply[aria-expanded]   (top level only)
+ *               button.block-comment-thread__delete[aria-label]     (if deletable)
+ *         form.block-comment-thread__composer.block-comment-thread__composer--reply   (while replying)
+ *         ul.block-comment-thread__replies[aria-label]          (if replies)
+ *           li.block-comment-thread__comment.block-comment-thread__comment--reply[data-comment-id]
+ *             div.block-comment-thread__item                    (as above, no reply button)
+ *     div.block-comment-thread__empty                          (no comments, an empty slot)
+ *     form.block-comment-thread__composer                      (unless signedOut)
+ *       div.block-comment-thread__composer-avatar > Avatar     (if currentUser; never on a reply)
+ *       div.block-comment-thread__composer-main
+ *         div.field.textarea-field.block-comment-thread__field  (TextArea: label, textarea, error)
+ *         div.block-comment-thread__composer-actions
+ *           p.block-comment-thread__remaining[role=status]      (if maxLength; empty until near the limit)
+ *           button.block-comment-thread__cancel                 (a reply's, if cancelLabel)
+ *           button.block-comment-thread__submit[type=submit]
+ *     div.block-comment-thread__signed-out                     (in place of the composer)
+ *
+ * Not a section band: the root is the size container (`block-content`). A
+ * reply is indented under its comment by the avatar's width, and the
+ * composer's buttons sit at its end, after the characters left.
+ */
+
+.block-comment-thread {
+  /* The avatar's column, which a reply and a reply composer are indented by. */
+  --block-comment-thread-avatar: var(--spacing-space-08);
+
+  container: block-content / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-06);
+  min-inline-size: 0;
+}
+
+.block-comment-thread__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing-space-01) var(--spacing-space-03);
+}
+
+.block-comment-thread__title,
+.block-comment-thread__count,
+.block-comment-thread__body,
+.block-comment-thread__remaining {
+  margin: 0;
+}
+
+.block-comment-thread__title {
+  color: var(--color-content-primary);
+}
+
+.block-comment-thread__count {
+  color: var(--color-content-secondary);
+}
+
+.block-comment-thread__list,
+.block-comment-thread__replies {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-comment-thread__list {
+  gap: var(--spacing-space-06);
+}
+
+.block-comment-thread__comment {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+  min-inline-size: 0;
+}
+
+/* Replies hang under their comment's text, past a rule. */
+.block-comment-thread__replies {
+  gap: var(--spacing-space-04);
+  margin-inline-start: calc(var(--block-comment-thread-avatar) / 2);
+  padding-inline-start: calc(var(--block-comment-thread-avatar) / 2 + var(--spacing-space-03));
+  border-inline-start: 2px solid var(--color-border-secondary);
+}
+
+.block-comment-thread__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-space-03);
+  min-inline-size: 0;
+}
+
+.block-comment-thread__avatar,
+.block-comment-thread__composer-avatar {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  inline-size: var(--block-comment-thread-avatar);
+}
+
+.block-comment-thread__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-space-01);
+  min-inline-size: 0;
+}
+
+.block-comment-thread__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-01) var(--spacing-space-02);
+  min-block-size: var(--block-comment-thread-avatar);
+}
+
+.block-comment-thread__author {
+  color: var(--color-content-primary);
+}
+
+.block-comment-thread__date,
+.block-comment-thread__edited {
+  color: var(--color-content-tertiary);
+}
+
+/* A dot before the edited note, drawn rather than written. */
+.block-comment-thread__date + .block-comment-thread__edited::before {
+  margin-inline-end: var(--spacing-space-02);
+  content: "\00b7";
+}
+
+/* Plain text, its line breaks kept. */
+.block-comment-thread__body {
+  color: var(--color-content-primary);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Ghost buttons, pulled in so their text lines up with the comment's. */
+.block-comment-thread__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-01);
+  margin-inline-start: calc(var(--spacing-space-02) * -1);
+}
+
+/* ─── composer ─────────────────────────────────────────────────────────── */
+
+.block-comment-thread__composer {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-space-03);
+  min-inline-size: 0;
+}
+
+.block-comment-thread__composer--reply {
+  margin-inline-start: calc(var(--block-comment-thread-avatar) + var(--spacing-space-03));
+}
+
+.block-comment-thread__composer-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+  min-inline-size: 0;
+}
+
+.block-comment-thread__composer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-space-02);
+}
+
+/* Takes the row's spare room, so the buttons sit at the end whether it says anything or not. */
+.block-comment-thread__remaining {
+  flex: 1;
+  min-inline-size: 0;
+  color: var(--color-content-secondary);
+}
+
+.block-comment-thread__empty,
+.block-comment-thread__signed-out {
+  min-inline-size: 0;
+}

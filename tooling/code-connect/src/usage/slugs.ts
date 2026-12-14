@@ -13,6 +13,7 @@
  */
 export const COMPONENT_SLUGS = [
   "accordion",
+  "activity-feed",
   "alert",
   "alert-dialog",
   "angle-slider",
@@ -39,6 +40,7 @@ export const COMPONENT_SLUGS = [
   "carousel",
   "category-filters",
   "changelog",
+  "chat-panel",
   "checkbox",
   "checkout",
   "checkbox-card-group",
@@ -50,6 +52,7 @@ export const COMPONENT_SLUGS = [
   "color-picker",
   "combobox",
   "command-menu",
+  "comment-thread",
   "comparison-table",
   "composed-chart",
   "contact",

@@ -3,6 +3,7 @@
   "tokens": [
     "--border-radius-01",
     "--border-radius-02",
+    "--border-radius-03",
     "--border-radius-04",
     "--border-radius-05",
     "--border-radius-06",
@@ -15,6 +16,8 @@
     "--color-content-tertiary",
     "--color-interactive-contents",
     "--color-interactive-focus",
+    "--color-interactive-ghost-active",
+    "--color-interactive-ghost-hover",
     "--color-interactive-inactive-02",
     "--color-interactive-primary-default",
     "--color-interactive-tertiary-default",
