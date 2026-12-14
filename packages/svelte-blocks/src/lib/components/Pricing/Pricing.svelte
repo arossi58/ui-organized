@@ -30,7 +30,6 @@
   import type { BlockLink, PricingPrice, PricingProps, PricingTier } from "../../types.js";
 
   let {
-    eyebrow,
     title,
     description,
     actions,
@@ -150,7 +149,7 @@
 >
   <div class="block-pricing__layout">
     {#if title != null}
-      <BlockHeader {titleId} {align} {eyebrow} {title} {description} {actions} {headingLevel} />
+      <BlockHeader {titleId} {align} {title} {description} {actions} {headingLevel} />
     {/if}
     {#if periods != null && periods.length > 1}
       <div class="block-pricing__period">

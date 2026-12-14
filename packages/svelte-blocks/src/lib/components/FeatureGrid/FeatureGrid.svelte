@@ -20,7 +20,6 @@
   import type { FeatureGridProps, FeatureItem } from "../../types.js";
 
   let {
-    eyebrow,
     title,
     description,
     actions,
@@ -73,7 +72,7 @@
 >
   <div class="block-feature-grid__layout">
     {#if title != null}
-      <BlockHeader {titleId} {align} {eyebrow} {title} {description} {actions} {headingLevel} />
+      <BlockHeader {titleId} {align} {title} {description} {actions} {headingLevel} />
     {/if}
     <ul
       class={cx(

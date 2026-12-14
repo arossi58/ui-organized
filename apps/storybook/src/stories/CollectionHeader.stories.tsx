@@ -96,7 +96,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "Blog",
     title: "Notes from the team",
     description: "What we shipped, how we built it, and what we would do differently.",
     categories: CATEGORIES,
@@ -110,7 +109,6 @@ export const Default: Story = {
   render: () => (
     <CollectionHeader
       data-testid="collection-header"
-      eyebrow="Blog"
       title="Notes from the team"
       description="What we shipped, how we built it, and what we would do differently."
       categories={CATEGORIES}
@@ -125,7 +123,6 @@ export const Featured: Story = {
   render: () => (
     <CollectionHeader
       data-testid="collection-header-featured"
-      eyebrow="Blog"
       title="Notes from the team"
       description="What we shipped, how we built it, and what we would do differently."
       actions={<Button intent="secondary">Subscribe</Button>}
@@ -145,7 +142,6 @@ export const Centered: Story = {
       data-testid="collection-header-centered"
       align="center"
       tone="subtle"
-      eyebrow="Careers"
       title="Open roles"
       description="Work on the tools other teams build with."
       categories={[
@@ -164,7 +160,6 @@ export const Inverse: Story = {
     <CollectionHeader
       data-testid="collection-header-inverse"
       tone="inverse"
-      eyebrow="Events"
       title="Meet us this season"
       description="Talks, workshops and office hours, in person and online."
       search={{ placeholder: "Search events", label: "Search events" }}

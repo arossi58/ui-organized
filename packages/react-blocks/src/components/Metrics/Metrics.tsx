@@ -14,7 +14,6 @@ import type { MetricsProps } from "./Metrics.types.js";
  */
 export const Metrics = forwardRef<HTMLElement, MetricsProps>(function Metrics(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -45,7 +44,6 @@ export const Metrics = forwardRef<HTMLElement, MetricsProps>(function Metrics(
           <SectionHeader
             size="lg"
             align={align}
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             actions={actions}

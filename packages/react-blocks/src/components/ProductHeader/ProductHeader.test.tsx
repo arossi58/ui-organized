@@ -118,9 +118,7 @@ async function submit(el: Element) {
 
 describe("ProductHeader", () => {
   it("renders a section named by its title, an h1 by default", async () => {
-    const { el } = await render(
-      <ProductHeader {...BASE} eyebrow="Planters" description="Thrown by hand." />,
-    );
+    const { el } = await render(<ProductHeader {...BASE} description="Thrown by hand." />);
     const root = el.firstElementChild!;
     expect(root.tagName).toBe("SECTION");
     expect(root.className).toContain("block-section");
@@ -129,7 +127,6 @@ describe("ProductHeader", () => {
     expect(title.textContent).toBe("Ridge planter");
     expect(title.closest("h1")).not.toBeNull();
     expect(root.querySelector(".section-header--lg")).not.toBeNull();
-    expect(text(root.querySelector(".section-header__eyebrow"))).toBe("Planters");
     // No pictures, so no media column.
     expect(root.querySelector(".block-product-header__media")).toBeNull();
   });
@@ -568,7 +565,6 @@ describe("ProductHeader", () => {
     const ui = (
       <ProductHeader
         {...BASE}
-        eyebrow="Planters"
         images={IMAGES}
         price={{ amount: "£24.00", compareAt: "£30.00" }}
         rating={{ value: 4.6, count: 128 }}

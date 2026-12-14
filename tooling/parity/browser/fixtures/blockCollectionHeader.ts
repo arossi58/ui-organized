@@ -5,7 +5,7 @@
  * `.vue` file, and no value from a package. `propsOf` comes from
  * `blockMarketing.ts`, a sibling.
  *
- * Text is passed as strings: `eyebrow`, `title` and `description` are text
+ * Text is passed as strings: `title` and `description` are text
  * props in the ports. A block has one tone case at most, to show it hands the
  * prop on.
  *
@@ -45,7 +45,6 @@ import type { BlockCase, HeadingLevel, ParitySlots } from "./blockMarketing.js";
 
 /** Slots: `actions`, `featured`. */
 export type CollectionHeaderCaseProps = {
-  eyebrow?: string;
   title?: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -70,7 +69,6 @@ export const COLLECTION_CATEGORIES: BlockCategoryData[] = [
 ];
 
 const HEADING = {
-  eyebrow: "Blog",
   title: "Notes from the team",
   description: "What we shipped and what we learned.",
 };

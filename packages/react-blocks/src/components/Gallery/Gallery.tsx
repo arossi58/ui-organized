@@ -41,7 +41,6 @@ function Picture({ image, className }: { image: GalleryImage; className: string 
  */
 export const Gallery = forwardRef<HTMLElement, GalleryProps>(function Gallery(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -153,7 +152,6 @@ export const Gallery = forwardRef<HTMLElement, GalleryProps>(function Gallery(
           <SectionHeader
             size="lg"
             align={align}
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             actions={actions}

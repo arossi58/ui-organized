@@ -11,7 +11,7 @@
  * button), `details` (under the buy box) and `children` (under both columns).
  *
  * Every other piece of text is a string, as in blocks-core's commerce types:
- * React's widening of `title`, `eyebrow`, `description`, `addLabel` and
+ * React's widening of `title`, `description`, `addLabel` and
  * `unavailableLabel` to a node is React's own. Callbacks are not in these
  * cases; the block keeps its own selection and quantity without them, and
  * that is what the scenarios drive. `as` is not a case either: the root is
@@ -39,7 +39,6 @@ import type { BlockCase, HeadingLevel, ParitySlots } from "./blockMarketing.js";
 
 /** Slots: `actions` (beside the add button), `details` (under the buy box), `children` (under both columns). */
 export type ProductHeaderCaseProps = {
-  eyebrow?: string;
   title: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -135,7 +134,6 @@ const BUY = { quantityLabel: "Quantity", addLabel: "Add to order" };
 
 const FULL: ProductHeaderCaseProps = {
   ...BUY,
-  eyebrow: "Planters",
   title: "Ridge planter",
   description: "Stoneware with a drainage hole and a matching saucer.",
   images: PRODUCT_HEADER_IMAGES,

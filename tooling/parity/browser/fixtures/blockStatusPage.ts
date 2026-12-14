@@ -4,7 +4,7 @@
  * this file imports types and nothing else: no `.svelte` or `.vue` file, and
  * no value from a package. `propsOf` comes from `blockMarketing.ts`, a sibling.
  *
- * Text is passed as strings: `eyebrow`, `title`, `description` and `code` are
+ * Text is passed as strings: `title`, `description` and `code` are
  * text props in the ports. The actions are blocks-core's
  * `BlockStatusPageActionData` with an `href`, and the icon a name, `check` or
  * `info`: the names every framework's stub icon set registers. Without one,
@@ -41,7 +41,6 @@ export type StatusPageCaseProps = {
   align?: BlockAlign;
   icon?: string;
   code?: string;
-  eyebrow?: string;
   title: string;
   description?: string;
   actions?: BlockStatusPageActionData[];
@@ -99,7 +98,6 @@ export const STATUS_PAGE_CASES: BlockCase<StatusPageCaseProps>[] = [
     name: "status/success",
     props: {
       status: "success",
-      eyebrow: "Order 1042",
       title: "Your order is placed",
       description: "We sent a receipt to your inbox.",
       actions: [{ label: "View order", href: "#order" }],

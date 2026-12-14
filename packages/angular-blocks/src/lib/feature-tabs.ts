@@ -105,7 +105,6 @@ export class UioFeatureTabsItemMedia {
             uioBlockHeading
             [size]="'lg'"
             [align]="align()"
-            [eyebrow]="eyebrow()"
             [title]="title()!"
             [description]="description()"
             [headingLevel]="headingLevel()"
@@ -271,8 +270,6 @@ export class UioFeatureTabsItemMedia {
   `,
 })
 export class UioFeatureTabs extends TitledBlockSection {
-  /** A word or two above the title naming the section's topic, such as "Features". */
-  readonly eyebrow = input<string | undefined>(undefined);
   /**
    * The section's title, an `<h2>` unless `headingLevel` says otherwise.
    * Without one there's no heading, and the items' headings take its level.

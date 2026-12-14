@@ -116,7 +116,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "Blog",
     title: "Notes from the team",
     description: "What we shipped, what we learned, and how we work.",
     posts: POSTS,
@@ -128,7 +127,6 @@ export const Default: Story = {
   render: () => (
     <BlogPosts
       data-testid="blog-posts"
-      eyebrow="Blog"
       title="Notes from the team"
       description="What we shipped, what we learned, and how we work."
       posts={POSTS}
@@ -159,7 +157,6 @@ export const Featured: Story = {
       variant="featured"
       columns={2}
       align="center"
-      eyebrow="Blog"
       title="Notes from the team"
       posts={POSTS.slice(0, 5)}
     />

@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-14T02:31:03.233Z",
+  "generatedAt": "2026-12-14T05:58:20.101Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -62,12 +62,6 @@
           "description": "A sentence or two under the title."
         },
         {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "headingLevel",
           "type": "1 | 2 | 3 | 4 | 5 | 6",
           "required": false,
@@ -123,8 +117,8 @@
         }
       ],
       "usageSnippet": "<Awards items={/* AwardItem[] */} />",
-      "propSignatureHash": "sha256:2b53cafcab555f1d",
-      "lastSyncedAt": "2026-12-13T14:03:44.770Z",
+      "propSignatureHash": "sha256:c8a1c7f287c3df07",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "AwardItem": "Omit<BlockAwardItemData, \"title\" | \"issuer\" | \"year\"> & Pick<BlockLink, \"render\" | \"onClick\"> & { id?: string; title: ReactNode; issuer?: ReactNode; year?: ReactNode; logo?: ReactNode; href?: string }",
@@ -276,12 +270,6 @@
           "description": "A sentence or two under the title."
         },
         {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "headingLevel",
           "type": "1 | 2 | 3 | 4 | 5 | 6",
           "required": false,
@@ -385,8 +373,8 @@
         }
       ],
       "usageSnippet": "<BillingOverview plan={/* BillingPlan */} />",
-      "propSignatureHash": "sha256:f35d5b208d762f4e",
-      "lastSyncedAt": "2026-12-13T21:05:01.790Z",
+      "propSignatureHash": "sha256:9857d0436d16b68e",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "BillingPaymentMethod": "Omit<BlockPaymentMethodData, \"detail\" | \"icon\"> & { detail?: ReactNode; icon?: IconName | IconComponent }",
@@ -427,12 +415,6 @@
           "type": "ReactNode",
           "required": false,
           "description": "A sentence or two under the title."
-        },
-        {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "footer",
@@ -502,8 +484,8 @@
         }
       ],
       "usageSnippet": "<BlogPosts posts={/* BlogPost[] */} />",
-      "propSignatureHash": "sha256:75afcbbf818e4003",
-      "lastSyncedAt": "2026-12-13T15:52:24.241Z",
+      "propSignatureHash": "sha256:6206125330e0d2fb",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "BlogPost": "Omit<BlockBlogPostData, \"title\" | \"excerpt\"> & Pick<BlockLink, \"render\" | \"onClick\"> & { id?: string; title: ReactNode; excerpt?: ReactNode; href?: string }",
@@ -537,12 +519,6 @@
           "type": "ReactNode",
           "required": false,
           "description": "A sentence or two under the title."
-        },
-        {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "form",
@@ -604,8 +580,8 @@
         }
       ],
       "usageSnippet": "<CallToAction title={/* ReactNode */} />",
-      "propSignatureHash": "sha256:ac0fc4755cf9f945",
-      "lastSyncedAt": "2026-12-05T21:04:36.544Z",
+      "propSignatureHash": "sha256:abe7f32c254d02b0",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "active"
     },
     {
@@ -690,12 +666,6 @@
           "type": "ReactNode",
           "required": true,
           "description": "What shows when there are no lines, such as an `<EmptyState>`."
-        },
-        {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "footer",
@@ -840,8 +810,8 @@
         }
       ],
       "usageSnippet": "<Cart checkoutLabel={/* ReactNode */} empty={/* ReactNode */} lines={/* CartLine[] */} title={/* ReactNode */} />",
-      "propSignatureHash": "sha256:2314d42bf45d00f7",
-      "lastSyncedAt": "2026-12-13T19:22:17.539Z",
+      "propSignatureHash": "sha256:45783f22eacde10f",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "CartLine": "Omit<BlockCartLineData, \"title\" | \"description\"> & { title: ReactNode; titleText?: string; description?: ReactNode }"
@@ -899,12 +869,6 @@
           "type": "ReactNode",
           "required": false,
           "description": "A sentence or two under the title."
-        },
-        {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "footer",
@@ -975,8 +939,8 @@
         }
       ],
       "usageSnippet": "<Changelog releases={/* ChangelogRelease[] */} />",
-      "propSignatureHash": "sha256:d39c1a7e6d6df1cc",
-      "lastSyncedAt": "2026-12-13T15:52:24.241Z",
+      "propSignatureHash": "sha256:6c5af5d9c8e3b3aa",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "ChangelogRelease": "Omit<BlockChangelogReleaseData, \"title\" | \"summary\"> & { title?: ReactNode; summary?: ReactNode; content?: ReactNode }"
@@ -1276,12 +1240,6 @@
           "description": "Errors from the caller, such as a server's, by field or choice name."
         },
         {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "headingLevel",
           "type": "1 | 2 | 3 | 4 | 5 | 6",
           "required": false,
@@ -1418,8 +1376,8 @@
         }
       ],
       "usageSnippet": "<Checkout sections={/* CheckoutSection[] */} submitLabel={/* ReactNode */} summary={/* BlockOrderSummaryData */} summaryTitle={/* ReactNode */} />",
-      "propSignatureHash": "sha256:28d9874e47b995bb",
-      "lastSyncedAt": "2026-12-13T19:22:17.539Z",
+      "propSignatureHash": "sha256:403967984ea16fb3",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "CheckoutLine": "Omit<BlockCheckoutLineData, \"title\" | \"description\"> & { title: ReactNode; description?: ReactNode }",
@@ -1630,12 +1588,6 @@
           "description": "What a screen reader hears for a dash."
         },
         {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "footer",
           "type": "ReactNode",
           "required": false,
@@ -1714,8 +1666,8 @@
         }
       ],
       "usageSnippet": "<ComparisonTable groups={/* ComparisonGroup[] */} plans={/* ComparisonPlan[] */} />",
-      "propSignatureHash": "sha256:424a2c4ca08aace5",
-      "lastSyncedAt": "2026-12-05T21:12:49.483Z",
+      "propSignatureHash": "sha256:298f9a03d8fb314f",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "active",
       "referencedTypes": {
         "ComparisonGroup": "{ id: string; title?: ReactNode; features: ComparisonFeature[] }",
@@ -1782,12 +1734,6 @@
           "type": "ReactNode",
           "required": false,
           "description": "The error Alert's title."
-        },
-        {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "fields",
@@ -1924,8 +1870,8 @@
         }
       ],
       "usageSnippet": "<Contact fields={/* ContactField[] */} />",
-      "propSignatureHash": "sha256:ddb7050261e13682",
-      "lastSyncedAt": "2026-12-13T14:55:25.089Z",
+      "propSignatureHash": "sha256:beb5402fd9570fca",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "ContactMethod": "Omit<BlockContactMethodData, \"icon\" | \"action\"> & { icon?: IconName | IconComponent; action?: BlockLink }",
@@ -2437,12 +2383,6 @@
           "description": "A sentence or two under the title."
         },
         {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "headingLevel",
           "type": "1 | 2 | 3 | 4 | 5 | 6",
           "required": false,
@@ -2523,8 +2463,8 @@
         }
       ],
       "usageSnippet": "<DetailHeader title={/* ReactNode */} />",
-      "propSignatureHash": "sha256:d2a0816d03f77d16",
-      "lastSyncedAt": "2026-12-13T15:52:24.241Z",
+      "propSignatureHash": "sha256:42a202606500c185",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "DetailHeaderBreadcrumb": "BlockLink",
@@ -2583,12 +2523,6 @@
           "type": "EventItem[]",
           "required": true,
           "description": "The events, in the order to show them."
-        },
-        {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "footer",
@@ -2652,8 +2586,8 @@
         }
       ],
       "usageSnippet": "<Events events={/* EventItem[] */} />",
-      "propSignatureHash": "sha256:4071d61158cf9968",
-      "lastSyncedAt": "2026-12-13T15:52:24.241Z",
+      "propSignatureHash": "sha256:493c6c7d779e6b65",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "EventItem": "Omit<BlockEventData, \"title\" | \"description\" | \"action\"> & Pick<BlockLink, \"render\" | \"onClick\"> & { id?: string; title: ReactNode; description?: ReactNode; href?: string; action?: BlockLink }",
@@ -2693,12 +2627,6 @@
           "type": "ReactNode",
           "required": false,
           "description": "A sentence or two under the title."
-        },
-        {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "footer",
@@ -2778,8 +2706,8 @@
         }
       ],
       "usageSnippet": "<FAQ items={/* FAQItem[] */} title={/* ReactNode */} />",
-      "propSignatureHash": "sha256:977aca563eeae971",
-      "lastSyncedAt": "2026-12-05T21:06:27.025Z",
+      "propSignatureHash": "sha256:29be3ace7b3d9625",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "active",
       "referencedTypes": {
         "FAQItem": "{ id: string; question: ReactNode; answer: ReactNode; disabled?: boolean }"
@@ -2818,12 +2746,6 @@
           "type": "ReactNode",
           "required": false,
           "description": "A sentence or two under the title."
-        },
-        {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "footer",
@@ -2889,8 +2811,8 @@
         }
       ],
       "usageSnippet": "<FeatureGrid items={/* FeatureItem[] */} />",
-      "propSignatureHash": "sha256:416eb26eb8c0163a",
-      "lastSyncedAt": "2026-12-03T19:06:34.678Z",
+      "propSignatureHash": "sha256:8d602c7826cf5089",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "active",
       "referencedTypes": {
         "FeatureItem": "{ id?: string; title: ReactNode; description?: ReactNode; icon?: IconName | IconComponent; media?: ReactNode; action?: BlockLink; span?: BlockFeatureSpan }",
@@ -2929,12 +2851,6 @@
           "type": "ReactNode",
           "required": false,
           "description": "A sentence or two under the title."
-        },
-        {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "headingLevel",
@@ -3010,8 +2926,8 @@
         }
       ],
       "usageSnippet": "<FeatureTabs items={/* FeatureTabsItem[] */} />",
-      "propSignatureHash": "sha256:1cfee61fc9e2716b",
-      "lastSyncedAt": "2026-12-13T14:03:44.770Z",
+      "propSignatureHash": "sha256:d2e4e3c56edab10c",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "FeatureTabsItem": "Omit< BlockFeatureTabsItemData, \"label\" | \"title\" | \"description\" | \"icon\" | \"action\" > & { id?: string; label: ReactNode; title?: ReactNode; description?: ReactNode; icon?: IconName | IconComponent; action?: BlockLink; media?: ReactNode }",
@@ -3181,12 +3097,6 @@
           "description": "A sentence or two under the title."
         },
         {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "headingLevel",
           "type": "1 | 2 | 3 | 4 | 5 | 6",
           "required": false,
@@ -3257,8 +3167,8 @@
         }
       ],
       "usageSnippet": "<Gallery images={/* GalleryImage[] */} />",
-      "propSignatureHash": "sha256:95c6536f52ff2432",
-      "lastSyncedAt": "2026-12-13T14:03:44.770Z",
+      "propSignatureHash": "sha256:7b0471b5fd7d9043",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "GalleryImage": "Omit<BlockGalleryImageData, \"caption\"> & { caption?: ReactNode }"
@@ -3811,12 +3721,6 @@
           "description": "A sentence or two under the title."
         },
         {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "headingLevel",
           "type": "1 | 2 | 3 | 4 | 5 | 6",
           "required": false,
@@ -3909,8 +3813,8 @@
         }
       ],
       "usageSnippet": "<Locations locations={/* Location[] */} />",
-      "propSignatureHash": "sha256:2effbb72eaa8f6ef",
-      "lastSyncedAt": "2026-12-13T14:55:25.089Z",
+      "propSignatureHash": "sha256:132742ddf932166e",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "Location": "Omit<BlockLocationData, \"action\"> & { action?: BlockLink }",
@@ -4048,12 +3952,6 @@
           "description": "A sentence or two under the title."
         },
         {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "footer",
           "type": "ReactNode",
           "required": false,
@@ -4112,8 +4010,8 @@
         }
       ],
       "usageSnippet": "<Metrics items={/* MetricItem[] */} />",
-      "propSignatureHash": "sha256:7400fb7dd86c9f95",
-      "lastSyncedAt": "2026-12-05T20:56:33.086Z",
+      "propSignatureHash": "sha256:085170a737aac536",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "active",
       "referencedTypes": {
         "MetricItem": "{ id?: string; label: ReactNode; value: ReactNode; delta?: ReactNode; trend?: \"up\" | \"down\" | \"flat\"; sentiment?: \"positive\" | \"negative\" | \"neutral\"; trendLabel?: string; description?: ReactNode }"
@@ -4384,12 +4282,6 @@
           "description": "A sentence or two under the title."
         },
         {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "footer",
           "type": "ReactNode",
           "required": false,
@@ -4478,8 +4370,8 @@
         }
       ],
       "usageSnippet": "<Pricing tiers={/* PricingTier[] */} />",
-      "propSignatureHash": "sha256:0097c7fc74f0b281",
-      "lastSyncedAt": "2026-12-03T19:30:36.882Z",
+      "propSignatureHash": "sha256:ef0de08a9ed97e53",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "active",
       "referencedTypes": {
         "PricingPeriod": "{ id: string; label: ReactNode; badge?: ReactNode }",
@@ -4673,12 +4565,6 @@
           "description": "A sentence or two under the title."
         },
         {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "footer",
           "type": "ReactNode",
           "required": false,
@@ -4808,8 +4694,8 @@
         }
       ],
       "usageSnippet": "<ProductGrid products={/* Product[] */} />",
-      "propSignatureHash": "sha256:203c899dc57ad9ba",
-      "lastSyncedAt": "2026-12-13T19:33:38.768Z",
+      "propSignatureHash": "sha256:09f651f1b4f3ce05",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "Product": "Omit<BlockProductData, \"title\" | \"description\"> & Pick<BlockLink, \"render\" | \"onClick\"> & { title: ReactNode; description?: ReactNode }",
@@ -5009,12 +4895,6 @@
           "description": "A distribution row's label, with `{stars}` replaced: shown before the bar, and the bar's accessible name."
         },
         {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "footer",
           "type": "ReactNode",
           "required": false,
@@ -5101,8 +4981,8 @@
         }
       ],
       "usageSnippet": "<Reviews reviews={/* Review[] */} />",
-      "propSignatureHash": "sha256:83fd254ab9081c94",
-      "lastSyncedAt": "2026-12-13T14:55:25.089Z",
+      "propSignatureHash": "sha256:8508bf7f87c50715",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "Review": "Omit<BlockReviewItemData, \"title\" | \"body\"> & { title?: ReactNode; body: ReactNode }"
@@ -5172,12 +5052,6 @@
           "type": "ReactNode",
           "required": false,
           "description": "A sentence or two under the title."
-        },
-        {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "footer",
@@ -5290,8 +5164,8 @@
         }
       ],
       "usageSnippet": "<ServiceStatus services={/* ServiceStatusService[] */} stateLabels={/* Record<ServiceStatusState, string> */} />",
-      "propSignatureHash": "sha256:8f574e24cab1b9ba",
-      "lastSyncedAt": "2026-12-13T21:05:01.790Z",
+      "propSignatureHash": "sha256:a5e06c961b663f1d",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "ServiceStatusOverall": "{ state: ServiceStatusState; title: string; description?: string; updated?: string; updatedDateTime?: string }"
@@ -5444,12 +5318,6 @@
           "description": "A sentence or two under the title."
         },
         {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "headingLevel",
           "type": "1 | 2 | 3 | 4 | 5 | 6",
           "required": false,
@@ -5501,8 +5369,8 @@
         }
       ],
       "usageSnippet": "<SplitSection media={/* ReactNode */} title={/* ReactNode */}>…</SplitSection>",
-      "propSignatureHash": "sha256:aa0412de2184bb35",
-      "lastSyncedAt": "2026-12-03T18:41:12.275Z",
+      "propSignatureHash": "sha256:04c752f4c705ec3a",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "active"
     },
     {
@@ -5542,12 +5410,6 @@
           "type": "ReactNode",
           "required": false,
           "description": "A sentence or two under the title."
-        },
-        {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "headingLevel",
@@ -5618,8 +5480,8 @@
         }
       ],
       "usageSnippet": "<StatusPage title={/* ReactNode */}>…</StatusPage>",
-      "propSignatureHash": "sha256:76f343f6bb71a401",
-      "lastSyncedAt": "2026-12-13T14:55:25.089Z",
+      "propSignatureHash": "sha256:288339c098c3e0e3",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "StatusPageAction": "BlockLink & { intent?: ButtonProps[\"intent\"]; }",
@@ -5659,12 +5521,6 @@
           "type": "ReactNode",
           "required": false,
           "description": "A sentence or two under the title."
-        },
-        {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "headingLevel",
@@ -5728,8 +5584,8 @@
         }
       ],
       "usageSnippet": "<Team members={/* TeamMember[] */} />",
-      "propSignatureHash": "sha256:a471a8bfc0db818a",
-      "lastSyncedAt": "2026-12-13T14:03:44.770Z",
+      "propSignatureHash": "sha256:66833edca8fa2fff",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "TeamMember": "Omit<BlockTeamMemberData, \"role\" | \"bio\" | \"links\"> & { id?: string; name: string; role?: ReactNode; bio?: ReactNode; avatar?: string; links?: TeamMemberLink[] }"
@@ -5768,12 +5624,6 @@
           "type": "ReactNode",
           "required": false,
           "description": "A sentence or two under the title."
-        },
-        {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "footer",
@@ -5884,8 +5734,8 @@
         }
       ],
       "usageSnippet": "<Testimonials items={/* TestimonialItem[] */} />",
-      "propSignatureHash": "sha256:cdbb2fb675a0ebed",
-      "lastSyncedAt": "2026-12-05T21:11:32.267Z",
+      "propSignatureHash": "sha256:46ba2f703d53947a",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "active",
       "referencedTypes": {
         "TestimonialItem": "{ id?: string; quote: ReactNode; author: TestimonialAuthor; rating?: number; logo?: ReactNode }",
@@ -5924,12 +5774,6 @@
           "type": "ReactNode",
           "required": false,
           "description": "A sentence or two under the title."
-        },
-        {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "headingLevel",
@@ -5995,8 +5839,8 @@
         }
       ],
       "usageSnippet": "<Timeline items={/* TimelineItem[] */} />",
-      "propSignatureHash": "sha256:8acda0362de56ad8",
-      "lastSyncedAt": "2026-12-13T14:03:44.770Z",
+      "propSignatureHash": "sha256:0fceaec80776d39f",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "TimelineItem": "Omit< BlockTimelineItemData, \"date\" | \"title\" | \"description\" | \"icon\" > & { id?: string; date: ReactNode; dateTime?: string; title: ReactNode; description?: ReactNode; icon?: IconName | IconComponent; media?: ReactNode }"
@@ -6204,12 +6048,6 @@
           "description": "A sentence or two under the title."
         },
         {
-          "name": "eyebrow",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "footer",
           "type": "ReactNode",
           "required": false,
@@ -6314,8 +6152,8 @@
         }
       ],
       "usageSnippet": "<Wizard backLabel={/* string */} completeLabel={/* string */} nextLabel={/* string */} steps={/* WizardStep[] */} />",
-      "propSignatureHash": "sha256:33ba797a0773de07",
-      "lastSyncedAt": "2026-12-13T14:55:25.089Z",
+      "propSignatureHash": "sha256:5035cff77705c0e3",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "WizardStep": "BlockWizardStepData & { content: ReactNode }"

@@ -22,7 +22,6 @@ const key = (item: TimelineItem, index: number) =>
  */
 export const Timeline = forwardRef<HTMLElement, TimelineProps>(function Timeline(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -101,7 +100,6 @@ export const Timeline = forwardRef<HTMLElement, TimelineProps>(function Timeline
           <SectionHeader
             size="lg"
             align={align}
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             actions={actions}

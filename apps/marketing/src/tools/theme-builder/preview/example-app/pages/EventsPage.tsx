@@ -315,7 +315,6 @@ export function EventsPage() {
           <>
             <CollectionHeader
               padding="sm"
-              eyebrow="Events"
               title="Come and grow something with us"
               description="Evenings at the workshop bench, open days with lunch off the wall, and online sessions for everyone who is not in Leeds."
               categories={KINDS}

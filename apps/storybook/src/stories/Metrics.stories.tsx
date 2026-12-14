@@ -72,7 +72,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "By the numbers",
     title: "Built to keep up",
     description: "What the last year looked like, in four figures.",
     items: METRICS,
@@ -84,7 +83,6 @@ export const Default: Story = {
   render: () => (
     <Metrics
       data-testid="metrics-plain"
-      eyebrow="By the numbers"
       title="Built to keep up"
       description="What the last year looked like, in four figures."
       items={METRICS}

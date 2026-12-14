@@ -19,7 +19,6 @@ import type { ComparisonPlan, ComparisonTableProps } from "./ComparisonTable.typ
 export const ComparisonTable = forwardRef<HTMLElement, ComparisonTableProps>(
   function ComparisonTable(
     {
-      eyebrow,
       title,
       description,
       actions,
@@ -82,7 +81,6 @@ export const ComparisonTable = forwardRef<HTMLElement, ComparisonTableProps>(
             <SectionHeader
               size="lg"
               align={align}
-              eyebrow={eyebrow}
               title={<span id={titleId}>{title}</span>}
               description={description}
               actions={actions}

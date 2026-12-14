@@ -28,7 +28,6 @@ export const StatusPage = forwardRef<HTMLElement, StatusPageProps>(function Stat
     align: alignProp,
     icon,
     code,
-    eyebrow,
     title,
     description,
     actions,
@@ -69,7 +68,6 @@ export const StatusPage = forwardRef<HTMLElement, StatusPageProps>(function Stat
           <SectionHeader
             size="lg"
             align={align}
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             headingLevel={headingLevel}

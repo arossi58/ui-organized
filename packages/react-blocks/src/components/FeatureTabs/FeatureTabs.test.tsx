@@ -85,7 +85,6 @@ describe("FeatureTabs", () => {
   it("renders a titled section over a row of tabs, the first selected", async () => {
     const { el } = await render(
       <FeatureTabs
-        eyebrow="Features"
         title="Work from anywhere"
         description="Three things that make it easy."
         items={ITEMS}
@@ -340,7 +339,6 @@ describe("FeatureTabs", () => {
     it(`hydrates its server markup without a mismatch (${variant})`, async () => {
       const ui = (
         <FeatureTabs
-          eyebrow="Features"
           title="Work from anywhere"
           variant={variant}
           items={ITEMS}

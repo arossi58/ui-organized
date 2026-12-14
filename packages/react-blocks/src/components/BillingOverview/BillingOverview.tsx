@@ -57,7 +57,6 @@ function UsageMeter({ meter }: { meter: BillingUsageMeter }) {
 export const BillingOverview = forwardRef<HTMLElement, BillingOverviewProps>(
   function BillingOverview(
     {
-      eyebrow,
       title,
       description,
       actions,
@@ -111,7 +110,6 @@ export const BillingOverview = forwardRef<HTMLElement, BillingOverviewProps>(
           {hasTitle && (
             <SectionHeader
               size="lg"
-              eyebrow={eyebrow}
               title={<span id={titleId}>{title}</span>}
               description={description}
               actions={actions}

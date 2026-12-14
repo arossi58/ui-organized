@@ -35,7 +35,6 @@ type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 /** Slots: `actions` (beside the heading). */
 export type GalleryCaseProps = {
-  eyebrow?: string;
   title?: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -84,7 +83,6 @@ export const GALLERY_IMAGES: BlockGalleryImageData[] = [
 ];
 
 const HEADING = {
-  eyebrow: "Gallery",
   title: "A year in the hills",
   description: "Mornings, middays and nights, from the same few ridges.",
 };

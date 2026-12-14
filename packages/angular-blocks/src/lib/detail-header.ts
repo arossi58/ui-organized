@@ -229,7 +229,6 @@ interface MetaEntry {
               uioBlockHeading
               [size]="'lg'"
               [align]="align()"
-              [eyebrow]="eyebrow()"
               [title]="title()"
               [description]="description()"
               [headingLevel]="headingLevel()"
@@ -332,8 +331,6 @@ export class UioDetailHeader extends TitledBlockSection {
   readonly breadcrumbLabel = input("Breadcrumb");
   /** Short labels above the title, such as the entry's category. Drawn as Tags. */
   readonly tags = input<readonly string[] | undefined>(undefined);
-  /** A word or two above the title. */
-  readonly eyebrow = input<string | undefined>(undefined);
   /** The entry's title. */
   readonly title = input.required<string>();
   /** A sentence or two under the title. */

@@ -148,7 +148,6 @@ describe("Gallery", () => {
         padding="lg"
         width="md"
         headingLevel={3}
-        eyebrow="Gallery"
         title="The coast"
         images={images}
       />,

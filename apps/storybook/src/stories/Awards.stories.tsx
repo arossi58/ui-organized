@@ -120,7 +120,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "Recognition",
     title: "Award-winning, five times over",
     // Linked, so the keyboard contract has a link to reach and a ring to see.
     items: linked,
@@ -130,12 +129,7 @@ export const Inspect: Story = {
 /** Five badges in a row, each with its title, issuer and year under it. */
 export const Default: Story = {
   render: () => (
-    <Awards
-      data-testid="awards-grid"
-      eyebrow="Recognition"
-      title="Award-winning, five times over"
-      items={items}
-    />
+    <Awards data-testid="awards-grid" title="Award-winning, five times over" items={items} />
   ),
 };
 

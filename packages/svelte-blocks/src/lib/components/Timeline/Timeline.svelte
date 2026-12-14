@@ -18,7 +18,6 @@
   import type { TimelineItem, TimelineProps } from "../../types.js";
 
   let {
-    eyebrow,
     title,
     description,
     actions,
@@ -92,7 +91,7 @@
 >
   <div class="block-timeline__layout">
     {#if title != null}
-      <BlockHeader {titleId} {align} {eyebrow} {title} {description} {actions} {headingLevel} />
+      <BlockHeader {titleId} {align} {title} {description} {actions} {headingLevel} />
     {/if}
     {#if orientation === "horizontal"}
       <!-- Focusable, so a keyboard can scroll a row wider than the column

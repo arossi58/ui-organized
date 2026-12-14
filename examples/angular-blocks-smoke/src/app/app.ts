@@ -298,7 +298,6 @@ const weekday = (date: string): string => {
     </div>
     <section
       uioSplitSection
-      eyebrow="Analytics"
       title="See every order as it happens"
       description="Orders, refunds and payouts update live."
       mediaPosition="start"
@@ -400,7 +399,6 @@ const weekday = (date: string): string => {
     </div>
     <section
       uioCollectionHeader
-      eyebrow="Blog"
       title="Notes from the team"
       description="What we shipped, and why."
       [headingLevel]="2"
@@ -446,7 +444,6 @@ const weekday = (date: string): string => {
     <section
       uioProductHeader
       title="Clay planter"
-      eyebrow="Planters"
       description="Hand thrown, with a drainage hole."
       [headingLevel]="2"
       [images]="productImages"

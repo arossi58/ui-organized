@@ -73,7 +73,6 @@ export class UioPortfolioNoResults {}
             uioBlockHeading
             [size]="'lg'"
             [align]="align()"
-            [eyebrow]="eyebrow()"
             [title]="title()!"
             [description]="description()"
             [headingLevel]="headingLevel()"
@@ -133,8 +132,6 @@ export class UioPortfolioNoResults {}
   `,
 })
 export class UioPortfolio extends TitledBlockSection {
-  /** A word or two above the title naming the section's topic, such as "Work". */
-  readonly eyebrow = input<string | undefined>(undefined);
   /**
    * The section's title, an `<h2>` unless `headingLevel` says otherwise.
    * Without one there's no heading, and a project's title takes its level.

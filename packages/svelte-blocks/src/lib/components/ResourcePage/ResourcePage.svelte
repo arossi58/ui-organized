@@ -49,7 +49,6 @@
   import type { ResourcePageProps } from "../../types.js";
 
   let {
-    eyebrow,
     title,
     description,
     actions,
@@ -203,9 +202,6 @@
 <Section {...rest} {padding} {width} class={cx(blockResourcePageStyles({ state: shown }), className)}>
   <div class="block-resource-page__layout">
     <div class="block-resource-page__header">
-      {#if eyebrow != null}
-        <p class="block-resource-page__eyebrow text-strong-body-small">{eyebrow}</p>
-      {/if}
       <PageHeader
         {title}
         {description}

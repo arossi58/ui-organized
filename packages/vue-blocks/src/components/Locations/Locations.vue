@@ -97,7 +97,6 @@ const listClass = () =>
         v-if="title != null"
         :title-id="titleId"
         :align="align"
-        :eyebrow="eyebrow"
         :title="title"
         :description="description"
         :heading-level="headingLevel"

@@ -30,7 +30,6 @@
   import type { BillingOverviewProps } from "../../types.js";
 
   let {
-    eyebrow,
     title,
     description,
     actions,
@@ -81,7 +80,7 @@
 >
   <div class="block-billing-overview__layout">
     {#if title != null}
-      <BlockHeader {titleId} {eyebrow} {title} {description} {actions} {headingLevel} />
+      <BlockHeader {titleId} {title} {description} {actions} {headingLevel} />
     {/if}
     {#if notice}
       <div class="block-billing-overview__notice">{@render notice()}</div>

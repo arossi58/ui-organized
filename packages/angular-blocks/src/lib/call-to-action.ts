@@ -52,7 +52,6 @@ export class UioCallToActionMedia {}
             uioBlockHeading
             [size]="'lg'"
             [align]="align()"
-            [eyebrow]="eyebrow()"
             [title]="title()"
             [description]="description()"
             [headingLevel]="headingLevel()"
@@ -79,8 +78,6 @@ export class UioCallToActionMedia {}
   `,
 })
 export class UioCallToAction extends TitledBlockSection {
-  /** A word or two above the title, such as "Get started". */
-  readonly eyebrow = input<string | undefined>(undefined);
   /** What the reader is asked to do, as a heading at `headingLevel`. */
   readonly title = input.required<string>();
   /** A sentence or two under the title. */

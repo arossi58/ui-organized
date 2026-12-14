@@ -121,7 +121,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "Features",
     title: "One place for the whole team",
     description: "Reports, tasks and files, side by side.",
     items: FEATURES,
@@ -133,7 +132,6 @@ export const Default: Story = {
   render: () => (
     <FeatureTabs
       data-testid="feature-tabs"
-      eyebrow="Features"
       title="One place for the whole team"
       description="Reports, tasks and files, side by side."
       items={FEATURES}
@@ -165,7 +163,6 @@ export const Accordion: Story = {
     <FeatureTabs
       data-testid="feature-tabs-accordion"
       variant="accordion"
-      eyebrow="Features"
       title="One place for the whole team"
       description="Reports, tasks and files, side by side."
       actions={<Button intent="secondary">Take the tour</Button>}

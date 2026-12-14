@@ -226,15 +226,14 @@ describe("UioStatusPage", () => {
     expectHasClasses(host, "block-status-page--maintenance");
   });
 
-  it("takes an icon by name, a code, an eyebrow, a description and a heading level", async () => {
+  it("takes an icon by name, a code, a description and a heading level", async () => {
     const { el, set } = await render(
-      `<section uioStatusPage title="Gone" [icon]="v.icon()" [code]="v.code()" eyebrow="Error"
+      `<section uioStatusPage title="Gone" [icon]="v.icon()" [code]="v.code()"
          description="It moved." [headingLevel]="v.level()"></section>`,
       { icon: "info", code: "404", level: 2 },
     );
     expect(el(".block-status-page__icon svg[data-glyph]")).not.toBeNull();
     expect(text(el(".block-status-page__code"))).toBe("404");
-    expect(text(el(".section-header__eyebrow"))).toBe("Error");
     expect(text(el(".section-header__description"))).toBe("It moved.");
     expect(labelOf(el("section"))?.closest("h2")).not.toBeNull();
     await set("level", 4);

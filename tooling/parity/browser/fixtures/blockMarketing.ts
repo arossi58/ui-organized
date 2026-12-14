@@ -96,7 +96,6 @@ export function propsOf<P>(cases: BlockCase<P>[], name: string): P {
 
 /** Slots: `media` (in every case: React requires it), `actions`, `children`. */
 export type SplitSectionCaseProps = {
-  eyebrow?: string;
   title: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -109,7 +108,6 @@ export type SplitSectionCaseProps = {
 };
 
 const SPLIT_TEXT = {
-  eyebrow: "Analytics",
   title: "See every order as it happens",
   description: "Orders, refunds and payouts update live.",
 };
@@ -217,7 +215,6 @@ export type ParityFeatureItem = BlockFeatureItemData & { media?: string };
 
 /** Slots: `actions` (beside the heading) and `footer`. Item slot: `item-media`. */
 export type FeatureGridCaseProps = {
-  eyebrow?: string;
   title?: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -285,7 +282,6 @@ const BENTO: ParityFeatureItem[] = [
 ];
 
 const FEATURE_HEADING = {
-  eyebrow: "Features",
   title: "Everything you need to run the shop",
   description: "The numbers, the exports and the alerts, in one place.",
 };
@@ -303,7 +299,7 @@ export const FEATURE_GRID_CASES: BlockCase<FeatureGridCaseProps>[] = [
   },
   {
     name: "variant/bento",
-    props: { variant: "bento", eyebrow: "Analytics", title: "See the whole shop", items: BENTO },
+    props: { variant: "bento", title: "See the whole shop", items: BENTO },
   },
   // Two columns clamp every span to 2: Reports' 3 included.
   {
@@ -343,7 +339,6 @@ export const FEATURE_GRID_CASES: BlockCase<FeatureGridCaseProps>[] = [
 
 /** Slots: `actions` (beside the heading) and `footer`. */
 export type MetricsCaseProps = {
-  eyebrow?: string;
   title?: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -387,7 +382,6 @@ export const METRICS_CASES: BlockCase<MetricsCaseProps>[] = [
   {
     name: "default",
     props: {
-      eyebrow: "By the numbers",
       title: "Built to keep up",
       description: "What the last year looked like.",
       items: METRICS,
@@ -427,7 +421,6 @@ export const METRICS_CASES: BlockCase<MetricsCaseProps>[] = [
 
 /** Slots: `actions`, `form`, `media`. */
 export type CallToActionCaseProps = {
-  eyebrow?: string;
   title: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -438,7 +431,6 @@ export type CallToActionCaseProps = {
 };
 
 const CTA_TEXT = {
-  eyebrow: "Get started",
   title: "Start building today",
   description: "Free for your first project, with no card to enter.",
 };

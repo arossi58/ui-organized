@@ -553,11 +553,10 @@ describe("BlockHeader", () => {
 
   it.each([
     [{}],
-    [{ eyebrow: "Eyebrow" }],
     [{ description: "Description" }],
-    [{ eyebrow: "Eyebrow", description: "Description", align: "center" }],
+    [{ description: "Description", align: "center" }],
     [{ align: "start", headingLevel: 3 }],
-    [{ eyebrow: "Eyebrow", headingLevel: 1, actions: true }],
+    [{ headingLevel: 1, actions: true }],
     [{ description: "Description", align: "center", headingLevel: 6, actions: true }],
   ] as const)("renders SectionHeader's lg markup for %o", async (variant) => {
     const { actions, ...props } = { actions: false, ...variant };
@@ -578,7 +577,7 @@ describe("BlockHeader", () => {
 });
 
 describe("SplitSection", () => {
-  const TEXT = { eyebrow: "Analytics", title: "See every order", description: "Live." };
+  const TEXT = { title: "See every order", description: "Live." };
 
   it("defaults: media at the end, centred, under an h2 that names the section", () => {
     const el = render(SplitSection, TEXT);
@@ -601,7 +600,6 @@ describe("SplitSection", () => {
     expect(title.textContent).toBe("See every order");
     expect(title.parentElement!.tagName).toBe("H2");
     expect(title.parentElement!.className).toBe("section-header__title text-strong-display-medium");
-    expect(find(el, ".section-header__eyebrow")!.textContent).toBe("Analytics");
     expect(find(el, ".section-header__description")!.textContent).toBe("Live.");
   });
 
@@ -1030,13 +1028,12 @@ describe("Metrics", () => {
   it("centres, takes a heading level, and puts its slots in place", () => {
     const el = render(
       Metrics,
-      { title: "Numbers", items: METRICS, align: "center", headingLevel: 3, eyebrow: "Proof" },
+      { title: "Numbers", items: METRICS, align: "center", headingLevel: 3 },
       { actions: slot("actions"), footer: slot("footer") },
     );
     expect(el.classList.contains("block-metrics--align-center")).toBe(true);
     expect(find(el, ".section-header")!.classList.contains("section-header--center")).toBe(true);
     expect(labelOf(el)!.parentElement!.tagName).toBe("H3");
-    expect(find(el, ".section-header__eyebrow")!.textContent).toBe("Proof");
     expect(find(el, ".section-header__actions > .slot")!.dataset.slot).toBe("actions");
     expect(classesOf(find(el, ".block-metrics__layout")).at(-1)).toBe("block-metrics__footer");
     expect(find(el, ".block-metrics__footer > .slot")!.dataset.slot).toBe("footer");
@@ -1055,7 +1052,7 @@ describe("Metrics", () => {
 });
 
 describe("CallToAction", () => {
-  const TEXT = { eyebrow: "Get started", title: "Start today", description: "Free to try." };
+  const TEXT = { title: "Start today", description: "Free to try." };
 
   it("defaults: plain and centred, an h2 that names the section, and no aside", () => {
     const el = render(CallToAction, TEXT);
@@ -2207,16 +2204,14 @@ describe("FAQ", () => {
     expect(find(el, ".accordion__header")!.tagName).toBe(question);
   });
 
-  it("accordionVariant, eyebrow and description", () => {
+  it("accordionVariant and description", () => {
     const el = render(FAQ, {
       title: "Q",
-      eyebrow: "Support",
       description: "D",
       items: ITEMS,
       accordionVariant: "separated",
     });
     expect(find(el, ".accordion")!.classList.contains("accordion--separated")).toBe(true);
-    expect(find(el, ".section-header__eyebrow")!.textContent).toBe("Support");
     expect(find(el, ".section-header__description")!.textContent).toBe("D");
   });
 
@@ -4885,7 +4880,6 @@ describe("Contact", () => {
 
   it("defaults: split and start-aligned, the heading and the methods beside the form", () => {
     const el = render(Contact, {
-      eyebrow: "Contact",
       title: "Talk to us",
       description: "We answer.",
       fields: FIELDS,
@@ -6805,11 +6799,10 @@ describe("StatusPage", () => {
     expect(find(icon, "svg")).not.toBeNull();
   });
 
-  it("code, eyebrow, description and headingLevel", () => {
+  it("code, description and headingLevel", () => {
     const el = render(StatusPage, {
       title: "Not found",
       code: "404",
-      eyebrow: "Error",
       description: "It may have moved.",
       headingLevel: 2,
     });
@@ -6818,7 +6811,6 @@ describe("StatusPage", () => {
     expect(code.getAttribute("aria-hidden")).toBe("true");
     expect(code.textContent!.trim()).toBe("404");
     expect(code.nextElementSibling!.classList.contains("section-header")).toBe(true);
-    expect(find(el, ".section-header__eyebrow")!.textContent).toBe("Error");
     expect(find(el, ".section-header__description")!.textContent!.trim()).toBe(
       "It may have moved.",
     );
@@ -7193,7 +7185,7 @@ async function hydratesCleanly(view: () => App) {
 
 describe("CollectionHeader", () => {
   it("defaults: an h1 heading alone, named by its title, and no controls", () => {
-    const el = render(CollectionHeader, { eyebrow: "Blog", title: "Notes", description: "D" });
+    const el = render(CollectionHeader, { title: "Notes", description: "D" });
     expect(el.tagName).toBe("SECTION");
     expect(el.className).toBe(`${SECTION} ${blockCollectionHeaderStyles({ align: "start" })}`);
     expect(labelOf(el)!.textContent).toBe("Notes");
@@ -7366,12 +7358,11 @@ describe("DetailHeader", () => {
     expect(named.hasAttribute("aria-labelledby")).toBe(false);
   });
 
-  it("every axis: layout, align, mediaPosition, headingLevel, eyebrow and description", () => {
+  it("every axis: layout, align, mediaPosition, headingLevel and description", () => {
     const el = render(
       DetailHeader,
       {
         title: "Post",
-        eyebrow: "Guide",
         description: "Why",
         layout: "split",
         align: "center",
@@ -7383,7 +7374,6 @@ describe("DetailHeader", () => {
     for (const name of ["split", "align-center", "media-start", "has-media"])
       expect(el.classList.contains(`block-detail-header--${name}`)).toBe(true);
     expect(find(el, ".section-header__title")!.tagName).toBe("H2");
-    expect(find(el, ".section-header__eyebrow")!.textContent).toBe("Guide");
     expect(find(el, ".section-header")!.classList.contains("section-header--center")).toBe(true);
     expect(
       find(el, ".block-detail-header__layout > .block-detail-header__media > .slot"),
@@ -9188,12 +9178,11 @@ describe("ProductHeader", () => {
     expect(find(el, ".block-product__rating")).toBeNull();
   });
 
-  it("headingLevel, mediaPosition, eyebrow, description and a caller's own name", () => {
+  it("headingLevel, mediaPosition, description and a caller's own name", () => {
     const el = render(ProductHeader, {
       ...BASE,
       headingLevel: 2,
       mediaPosition: "end",
-      eyebrow: "New",
       description: "Holds 350 ml.",
       "aria-label": "Mine",
       tone: "inverse",
@@ -9204,7 +9193,6 @@ describe("ProductHeader", () => {
     expect(el.className).toContain("block-section--inverse");
     expect(el.hasAttribute("aria-labelledby")).toBe(false);
     expect(find(el, "h2")!.textContent).toBe("Stoneware mug");
-    expect(el.textContent).toContain("New");
     expect(el.textContent).toContain("Holds 350 ml.");
   });
 
@@ -9985,7 +9973,6 @@ describe("Cart", () => {
       const el = render(Cart, {
         ...PAGE,
         headingLevel: 3,
-        eyebrow: "Step 1",
         description: "Three items",
         "aria-label": "Mine",
         tone: "inverse",
@@ -12239,26 +12226,23 @@ describe("ResourcePage", () => {
     expect(region.hasAttribute("aria-busy")).toBe(false);
     expect(classesOf(region)).toEqual(["block-resource-page__table"]);
     expect(find(region, "[data-slot='table']")).not.toBeNull();
-    for (const part of ["eyebrow", "views", "toolbar", "bulk", "footer"]) {
+    for (const part of ["views", "toolbar", "bulk", "footer"]) {
       expect(find(el, `.block-resource-page__${part}`)).toBeNull();
     }
   });
 
-  it("draws the eyebrow, the description and the actions, at the heading level asked for", () => {
+  it("draws the description and the actions, at the heading level asked for", () => {
     const el = render(
       ResourcePage,
       {
         ...BASE,
-        eyebrow: "Store",
         description: "Every order",
         headingLevel: 2,
         tableLabel: "All orders",
       },
       { ...TABLE, actions: slot("actions") },
     );
-    expect(classesOf(find(el, ".block-resource-page__header"))[0]).toBe(
-      "block-resource-page__eyebrow text-strong-body-small",
-    );
+    expect(classesOf(find(el, ".block-resource-page__header"))[0]).toContain("page-header");
     expect(find(el, ".page-header h2")!.textContent).toBe("Orders");
     expect(find(el, ".page-header")!.textContent).toContain("Every order");
     expect(find(el, ".page-header__actions [data-slot='actions']")).not.toBeNull();
@@ -12597,7 +12581,6 @@ describe("ResourcePage", () => {
             ResourcePage,
             {
               ...BASE,
-              eyebrow: "E",
               description: "D",
               views: VIEWS,
               search: { placeholder: "S" },
@@ -12719,7 +12702,6 @@ describe("ServiceStatus", () => {
       {
         ...BASE,
         title: "Status",
-        eyebrow: "Acme",
         servicesTitle: "Services",
         incidents: [INCIDENT],
         incidentsTitle: "Incidents",

@@ -15,7 +15,6 @@
   import type { FAQProps } from "../../types.js";
 
   let {
-    eyebrow,
     title,
     description,
     actions,
@@ -48,7 +47,6 @@
       <BlockHeader
         {titleId}
         align={layout === "split" ? "start" : "center"}
-        {eyebrow}
         {title}
         {description}
         {headingLevel}

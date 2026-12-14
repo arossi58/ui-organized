@@ -38,7 +38,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "Shop",
     title: "For the desk",
     description: "Small things that make a long day at a desk a better one.",
     products: PRODUCTS,
@@ -55,7 +54,6 @@ export const Default: Story = {
   render: () => (
     <ProductGrid
       data-testid="product-grid"
-      eyebrow="Shop"
       title="For the desk"
       description="Small things that make a long day at a desk a better one."
       products={PRODUCTS}

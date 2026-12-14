@@ -76,7 +76,6 @@ type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
  * above.
  */
 export type ContactCaseProps = {
-  eyebrow?: string;
   /** Contact's section title, or ContactDialog's (where it is required). */
   title?: string;
   description?: string;
@@ -200,7 +199,6 @@ export const CONTACT_METHODS: BlockContactMethodData[] = [
 ];
 
 const HEADING = {
-  eyebrow: "Contact",
   title: "Talk to the team",
   description: "Tell us what you are building.",
 };

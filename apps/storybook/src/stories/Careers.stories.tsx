@@ -103,7 +103,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "Careers",
     title: "Open roles",
     description: "Small teams, long weekends, and work you can point to.",
     jobs: JOBS,
@@ -119,7 +118,6 @@ export const Default: Story = {
   render: () => (
     <Careers
       data-testid="careers"
-      eyebrow="Careers"
       title="Open roles"
       description="Small teams, long weekends, and work you can point to."
       jobs={JOBS}

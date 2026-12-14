@@ -68,7 +68,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "Support",
     title: "Frequently asked questions",
     description: "Everything you need to know before you start.",
     items,
@@ -80,7 +79,6 @@ export const Default: Story = {
   render: () => (
     <FAQ
       data-testid="faq-stacked"
-      eyebrow="Support"
       title="Frequently asked questions"
       description="Everything you need to know before you start."
       items={items}

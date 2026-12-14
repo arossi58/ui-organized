@@ -132,7 +132,7 @@ storyTest(
 
 storyTest(
   "components-app-blocks-resourcepage--inverse",
-  "takes the page's other mode, eyebrow and bar included",
+  "takes the page's other mode, bar included",
   async (page) => {
     const root = page.locator('[data-testid="resource-page-inverse"]');
     await expect(root).toHaveAttribute("data-tone", "inverse");
@@ -150,7 +150,6 @@ storyTest(
     expect(colours.surface).toBeLessThan(80);
     expect(colours.title).toBeGreaterThan(180);
     expect(colours.count).toBeGreaterThan(180);
-    await expect(root.locator(".block-resource-page__eyebrow")).toHaveText("Store");
   },
 );
 

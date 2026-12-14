@@ -19,7 +19,6 @@ const key = (item: AwardItem, index: number) =>
  */
 export const Awards = forwardRef<HTMLElement, AwardsProps>(function Awards(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -50,7 +49,6 @@ export const Awards = forwardRef<HTMLElement, AwardsProps>(function Awards(
           <SectionHeader
             size="lg"
             align={align}
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             actions={actions}

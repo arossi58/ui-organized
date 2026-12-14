@@ -42,7 +42,6 @@
     breadcrumbs,
     breadcrumbLabel = "Breadcrumb",
     tags,
-    eyebrow,
     title,
     description,
     headingLevel = 1,
@@ -128,7 +127,7 @@
             {/each}
           </ul>
         {/if}
-        <BlockHeader {titleId} {align} {eyebrow} {title} {description} {headingLevel} />
+        <BlockHeader {titleId} {align} {title} {description} {headingLevel} />
       </div>
       {#if byline != null}
         <div class="block-detail-header__byline">

@@ -91,7 +91,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "Reviews",
     title: "What customers say",
     summary,
     summaryLabel: "Based on 128 reviews",
@@ -110,7 +109,6 @@ export const Default: Story = {
   render: () => (
     <Reviews
       data-testid="reviews-stacked"
-      eyebrow="Reviews"
       title="What customers say"
       summary={summary}
       summaryLabel="Based on 128 reviews"

@@ -26,7 +26,6 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [breadcrumbs]="p['breadcrumbs']"
       [breadcrumbLabel]="p['breadcrumbLabel'] ?? 'Breadcrumb'"
       [tags]="p['tags']"
-      [eyebrow]="p['eyebrow']"
       [title]="p['title']"
       [description]="p['description']"
       [headingLevel]="p['headingLevel'] ?? 1"

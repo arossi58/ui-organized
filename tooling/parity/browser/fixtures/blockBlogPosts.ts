@@ -52,7 +52,6 @@ type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 /** Slots: `actions`, `noPosts`, `footer`. */
 export type BlogPostsCaseProps = {
-  eyebrow?: string;
   title?: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -124,7 +123,6 @@ const BYLINE: BlockBlogPostData = {
 export const BLOG_POSTS: BlockBlogPostData[] = [RELEASES, PLANNING, SEARCH, BARE, BYLINE];
 
 const HEADING = {
-  eyebrow: "Blog",
   title: "Notes from the team",
   description: "What we shipped and what we learned.",
 };

@@ -13,7 +13,6 @@
   import type { CallToActionProps } from "../../types.js";
 
   let {
-    eyebrow,
     title,
     description,
     actions,
@@ -37,7 +36,7 @@
 >
   <div class="block-cta__panel">
     <div class="block-cta__layout">
-      <BlockHeader {titleId} {align} {eyebrow} {title} {description} {headingLevel} />
+      <BlockHeader {titleId} {align} {title} {description} {headingLevel} />
       {#if form != null || actions != null}
         <div class="block-cta__aside">
           {#if form != null}

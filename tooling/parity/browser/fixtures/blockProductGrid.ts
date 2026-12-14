@@ -70,7 +70,6 @@ export type ParityProduct = BlockProductData & { actions?: string };
 
 /** Slots: `actions`, `toolbar`, `noProducts`, `footer`; per product, `item-actions`. */
 export type ProductGridCaseProps = {
-  eyebrow?: string;
   title?: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -115,7 +114,6 @@ export const PRODUCT_SORT = {
 };
 
 const HEADING = {
-  eyebrow: "Shop",
   title: "For the desk",
   description: "Small things for a long day at a desk.",
 };

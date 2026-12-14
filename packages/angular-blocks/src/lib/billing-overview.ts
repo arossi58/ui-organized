@@ -100,7 +100,6 @@ interface MeterEntry {
           <div
             uioBlockHeading
             [size]="'lg'"
-            [eyebrow]="eyebrow()"
             [title]="title()!"
             [description]="description()"
             [headingLevel]="headingLevel()"
@@ -335,8 +334,6 @@ interface MeterEntry {
   `,
 })
 export class UioBillingOverview extends TitledBlockSection {
-  /** A word or two above the title, such as "Account". */
-  readonly eyebrow = input<string | undefined>(undefined);
   /** The section's title, an `<h2>` unless `headingLevel` says otherwise. Without one there's no heading. */
   readonly title = input<string | undefined>(undefined);
   /** A sentence or two under the title. */

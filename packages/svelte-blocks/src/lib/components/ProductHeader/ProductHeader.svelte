@@ -44,7 +44,6 @@
   } from "../../types.js";
 
   let {
-    eyebrow,
     title,
     description,
     headingLevel = 1,
@@ -307,7 +306,7 @@
           {/each}
         </ul>
       {/if}
-      <BlockHeader {titleId} align="start" {eyebrow} {title} {description} {headingLevel} />
+      <BlockHeader {titleId} align="start" {title} {description} {headingLevel} />
       {#if rating != null}
         <ProductRating
           {rating}

@@ -316,7 +316,6 @@ export function AboutPage() {
 
       <SplitSection
         headingLevel={1}
-        eyebrow="About Mossway"
         title="Six people who think everyone should have fresh basil"
         description="Mossway makes smart indoor gardens for kitchens that don't get much sun, which is most of them. We design the hardware, write the firmware and seed every pod ourselves, and we answer our own support line."
         actions={
@@ -343,7 +342,6 @@ export function AboutPage() {
 
       <Metrics
         tone="subtle"
-        eyebrow="Six years in"
         title="Small team, a lot of basil"
         items={[
           { id: "founded", label: "Growing since", value: "2020" },
@@ -396,7 +394,6 @@ export function AboutPage() {
         tone="subtle"
         variant="cards"
         columns={3}
-        eyebrow="The team"
         title="The people behind the Pod"
         description="Everyone here grows on a Pod at home, and everyone takes a turn on the grow line."
         members={members}
@@ -407,7 +404,6 @@ export function AboutPage() {
         alternate
         reveal
         align="center"
-        eyebrow="Our story"
         title="From a desk lamp to Pod Max"
         description="Six winters, three gardens and one stubborn windowsill."
         items={story}
@@ -419,13 +415,12 @@ export function AboutPage() {
         columns={4}
         lightbox
         lightboxLabel="Photos from the workshop"
-        eyebrow="From the workshop"
         title="What a week here looks like"
         description="Mostly plants. Open any photo to see it large."
         images={PHOTOS}
       />
 
-      <Awards eyebrow="Recognition" title="Kind words, with trophies" items={AWARDS} />
+      <Awards title="Kind words, with trophies" items={AWARDS} />
 
       <CallToAction
         tone="inverse"

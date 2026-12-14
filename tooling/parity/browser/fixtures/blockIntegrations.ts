@@ -54,7 +54,6 @@ export type ParityIntegrationItem = BlockIntegrationItemData & { logo?: string }
 
 /** Slots: `actions`, `noResults`. Item slot: `item-logo`. */
 export type IntegrationsCaseProps = {
-  eyebrow?: string;
   title?: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -124,7 +123,6 @@ const LOGOS: ParityIntegrationItem[] = [
 ];
 
 const HEADING = {
-  eyebrow: "Integrations",
   title: "Works with the tools you have",
   description: "Connect them in a minute.",
 };

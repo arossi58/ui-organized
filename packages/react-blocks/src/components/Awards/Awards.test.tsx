@@ -52,7 +52,7 @@ const awards = (el: Element) => [...el.querySelectorAll(".block-awards__list > l
 
 describe("Awards", () => {
   it("centres a title that names the section over a grid of awards, a column each", async () => {
-    const el = await render(<Awards eyebrow="Recognition" title="Awards" items={items} />);
+    const el = await render(<Awards title="Awards" items={items} />);
     const section = el.querySelector("section")!;
     expect(section.className).toBe(
       "block-section block-section--default block-section--padding-md block-awards block-awards--grid block-awards--align-center",

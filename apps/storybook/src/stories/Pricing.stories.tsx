@@ -79,7 +79,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "Pricing",
     title: "A plan for every shop",
     description: "Start free, and move up when the shop does.",
     tiers: TIERS,
@@ -92,7 +91,6 @@ export const Default: Story = {
   render: () => (
     <Pricing
       data-testid="pricing-default"
-      eyebrow="Pricing"
       title="A plan for every shop"
       description="Start free, and move up when the shop does."
       periods={PERIODS}

@@ -411,7 +411,6 @@ export function GetStartedPage() {
           className={styles.body}
           layout="sidebar"
           headingLevel={1}
-          eyebrow="Get started"
           title="Set up your Pod"
           description="Four short steps, about two minutes. Have the garden plugged in and the tank empty."
           steps={steps}

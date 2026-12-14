@@ -27,7 +27,6 @@ type Level = 1 | 2 | 3 | 4 | 5 | 6;
  */
 export const Changelog = forwardRef<HTMLElement, ChangelogProps>(function Changelog(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -121,7 +120,6 @@ export const Changelog = forwardRef<HTMLElement, ChangelogProps>(function Change
           <SectionHeader
             size="lg"
             align={align}
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             actions={actions}

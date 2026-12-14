@@ -168,7 +168,6 @@ describe("CollectionHeader", () => {
 
   it("renders its title as the page's heading, naming the section, and no controls", () => {
     const root = render(CollectionHeader, {
-      eyebrow: "Journal",
       title: "Notes from the team",
       description: "What we learned.",
     });
@@ -340,7 +339,6 @@ const timerParts = (root: Element) =>
 describe("DetailHeader", () => {
   it("renders its title as the page's heading, always naming the section", () => {
     const root = render(DetailHeader, {
-      eyebrow: "Guide",
       title: "Laying out",
       description: "Why every block steps.",
     });
@@ -360,7 +358,6 @@ describe("DetailHeader", () => {
     expect(body.hasAttribute("data-theme")).toBe(false);
     expect(childClasses(body)).toEqual(["block-detail-header__heading"]);
     expect(childClasses(body.firstElementChild)).toEqual(["section-header"]);
-    expect(text(root.querySelector(".section-header__eyebrow"))).toBe("Guide");
     expect(root.querySelector(".section-header__actions")).toBeNull();
     const labelled = render(DetailHeader, { title: "t", "aria-label": "Post" });
     expect(labelled.hasAttribute("aria-labelledby")).toBe(false);
@@ -582,7 +579,7 @@ const POSTS: BlogPost[] = [
 
 describe("BlogPosts", () => {
   it("renders a titled grid of posts, each an article one heading level down", () => {
-    const root = render(BlogPosts, { eyebrow: "Journal", title: "Latest", posts: POSTS });
+    const root = render(BlogPosts, { title: "Latest", posts: POSTS });
     expect(classes(root)).toEqual(
       expect.arrayContaining([
         "block-blog-posts",

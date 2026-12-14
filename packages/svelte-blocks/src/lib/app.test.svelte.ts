@@ -1159,7 +1159,6 @@ describe("ResourcePage", () => {
     expect(region.hasAttribute("aria-busy")).toBe(false);
     expect(slotted(region.querySelector(".block-resource-page__table")!, "table")).not.toBeNull();
     for (const absent of [
-      ".block-resource-page__eyebrow",
       ".block-resource-page__views",
       ".block-resource-page__toolbar",
       ".block-resource-page__bulk",
@@ -1169,9 +1168,8 @@ describe("ResourcePage", () => {
     }
   });
 
-  it("draws the eyebrow, description and actions at its heading level, and names its region by tableLabel", () => {
+  it("draws the description and actions at its heading level, and names its region by tableLabel", () => {
     const root = render(ResourcePage, {
-      eyebrow: "Billing",
       title: "Invoices",
       description: "Every invoice.",
       actions: slot("actions"),
@@ -1180,7 +1178,6 @@ describe("ResourcePage", () => {
       table: slot("table"),
       footer: slot("footer"),
     });
-    expect(text(root.querySelector(".block-resource-page__eyebrow"))).toBe("Billing");
     expect(text(root.querySelector("h2.page-header__title"))).toBe("Invoices");
     expect(text(root)).toContain("Every invoice.");
     expect(slotted(root.querySelector(".page-header__actions")!, "actions")).not.toBeNull();

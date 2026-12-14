@@ -117,7 +117,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "Features",
     title: "Everything you need to run the shop",
     description: "The numbers, the exports and the alerts, in one place.",
     items: FEATURES,
@@ -129,7 +128,6 @@ export const Default: Story = {
   render: () => (
     <FeatureGrid
       data-testid="features-plain"
-      eyebrow="Features"
       title="Everything you need to run the shop"
       description="The numbers, the exports and the alerts, in one place."
       items={FEATURES}
@@ -161,7 +159,6 @@ export const Bento: Story = {
     <FeatureGrid
       data-testid="features-bento"
       variant="bento"
-      eyebrow="Analytics"
       title="See the whole shop at once"
       items={BENTO}
     />

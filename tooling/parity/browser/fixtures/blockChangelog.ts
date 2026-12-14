@@ -37,7 +37,6 @@ export type ParityChangelogRelease = BlockChangelogReleaseData & { content?: str
 
 /** Slot: `footer`. Item slot: `item-content`. */
 export type ChangelogCaseProps = {
-  eyebrow?: string;
   title?: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -94,7 +93,6 @@ export const CHANGELOG_CASES: BlockCase<ChangelogCaseProps>[] = [
   {
     name: "default",
     props: {
-      eyebrow: "Releases",
       title: "Changelog",
       description: "What shipped, and when.",
       releases: RELEASES,

@@ -127,7 +127,6 @@ interface MethodEntry {
                 uioBlockHeading
                 [size]="'lg'"
                 [align]="resolvedAlign()"
-                [eyebrow]="eyebrow()"
                 [title]="title()!"
                 [description]="description()"
                 [headingLevel]="headingLevel()"
@@ -280,8 +279,6 @@ interface MethodEntry {
   `,
 })
 export class UioContact extends TitledBlockSection {
-  /** A word or two above the title naming the section's topic, such as "Contact". */
-  readonly eyebrow = input<string | undefined>(undefined);
   /**
    * The section's title, an `<h2>` unless `headingLevel` says otherwise.
    * Without one there's no heading, and a method's title takes its level.

@@ -55,7 +55,6 @@ function focusedElement(): HTMLElement | null {
  */
 export const ResourcePage = forwardRef<HTMLElement, ResourcePageProps>(function ResourcePage(
   {
-    eyebrow,
     title,
     titleText,
     description,
@@ -165,9 +164,6 @@ export const ResourcePage = forwardRef<HTMLElement, ResourcePageProps>(function 
     >
       <div className="block-resource-page__layout">
         <div className="block-resource-page__header">
-          {eyebrow != null && (
-            <p className="block-resource-page__eyebrow text-strong-body-small">{eyebrow}</p>
-          )}
           <PageHeader
             title={title}
             description={description}

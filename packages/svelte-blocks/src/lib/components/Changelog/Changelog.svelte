@@ -26,7 +26,6 @@
   import type { ChangelogChange, ChangelogProps, ChangelogRelease } from "../../types.js";
 
   let {
-    eyebrow,
     title,
     description,
     actions,
@@ -118,7 +117,7 @@
 >
   <div class="block-changelog__layout">
     {#if title != null}
-      <BlockHeader {titleId} {align} {eyebrow} {title} {description} {actions} {headingLevel} />
+      <BlockHeader {titleId} {align} {title} {description} {actions} {headingLevel} />
     {/if}
     <ol class="block-changelog__list">
       {#each releases as release, index (changelogReleaseId(release))}

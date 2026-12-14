@@ -19,7 +19,6 @@
   import type { ComparisonPlan, ComparisonTableProps } from "../../types.js";
 
   let {
-    eyebrow,
     title,
     description,
     actions,
@@ -76,7 +75,7 @@
 >
   <div class="block-comparison__layout">
     {#if title != null}
-      <BlockHeader {titleId} {align} {eyebrow} {title} {description} {actions} {headingLevel} />
+      <BlockHeader {titleId} {align} {title} {description} {actions} {headingLevel} />
     {/if}
     <!-- Focusable, so a keyboard can scroll a table wider than the column
          (axe's scrollable-region-focusable). A group, where the lint rule

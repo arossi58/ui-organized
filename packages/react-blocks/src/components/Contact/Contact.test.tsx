@@ -138,7 +138,6 @@ describe("Contact", () => {
   it("renders a titled section, the intro beside the form", async () => {
     const { el } = await render(
       <Contact
-        eyebrow="Contact"
         title="Talk to us"
         description="We read everything."
         fields={FIELDS}

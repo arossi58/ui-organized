@@ -74,7 +74,6 @@ export class UioCollectionHeaderFeatured {}
             uioBlockHeading
             [size]="'lg'"
             [align]="align()"
-            [eyebrow]="eyebrow()"
             [title]="title()!"
             [description]="description()"
             [headingLevel]="headingLevel()"
@@ -126,8 +125,6 @@ export class UioCollectionHeaderFeatured {}
   `,
 })
 export class UioCollectionHeader extends TitledBlockSection {
-  /** A word or two above the title naming the collection, such as "Blog". */
-  readonly eyebrow = input<string | undefined>(undefined);
   /**
    * The page's title, an `<h1>` unless `headingLevel` says otherwise. Without
    * one there's no heading: name the section with `aria-label` on the host.

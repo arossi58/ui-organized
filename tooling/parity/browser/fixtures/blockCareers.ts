@@ -53,7 +53,6 @@ type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 /** Slots: `actions`, `noJobs`, `footer`. */
 export type CareersCaseProps = {
-  eyebrow?: string;
   title?: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -111,7 +110,6 @@ const UNLISTED: BlockCareersJobData = {
 };
 
 const HEADING = {
-  eyebrow: "Careers",
   title: "Open roles",
   description: "Come and build it with us.",
 };

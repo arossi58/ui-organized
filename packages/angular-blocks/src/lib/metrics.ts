@@ -47,7 +47,6 @@ export class UioMetricsFooter {}
             uioBlockHeading
             [size]="'lg'"
             [align]="align()"
-            [eyebrow]="eyebrow()"
             [title]="title()!"
             [description]="description()"
             [headingLevel]="headingLevel()"
@@ -84,8 +83,6 @@ export class UioMetricsFooter {}
   `,
 })
 export class UioMetrics extends TitledBlockSection {
-  /** A word or two above the title naming the section's topic, such as "By the numbers". */
-  readonly eyebrow = input<string | undefined>(undefined);
   /** The section's title, an `<h2>` unless `headingLevel` says otherwise. Without one there's no heading. */
   readonly title = input<string | undefined>(undefined);
   /** A sentence or two under the title. */

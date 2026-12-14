@@ -27,7 +27,6 @@
   import type { ProductGridProduct, ProductGridProps } from "../../types.js";
 
   let {
-    eyebrow,
     title,
     description,
     actions,
@@ -89,7 +88,7 @@
 >
   <div class="block-product-grid__layout">
     {#if title != null}
-      <BlockHeader {titleId} {eyebrow} {title} {description} {actions} {headingLevel} />
+      <BlockHeader {titleId} {title} {description} {actions} {headingLevel} />
     {/if}
     <div class="block-product-grid__body">
       {#if countLabel != null || hasTools}

@@ -42,12 +42,7 @@ const items: TimelineItem[] = [
 describe("Timeline", () => {
   it("renders an ordered list of dated entries under the heading", async () => {
     const el = await render(
-      <Timeline
-        eyebrow="History"
-        title="How we got here"
-        description="Four years, one system."
-        items={items}
-      />,
+      <Timeline title="How we got here" description="Four years, one system." items={items} />,
     );
     const section = el.querySelector("section")!;
     expect(section.className).toBe(

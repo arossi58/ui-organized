@@ -5,7 +5,7 @@
  * no value from a package. `propsOf` comes from `blockMarketing.ts`, a
  * sibling.
  *
- * Text is passed as strings: `eyebrow`, `title` and `description` are text
+ * Text is passed as strings: `title` and `description` are text
  * props in the ports, and a fact's `label` and `value` are blocks-core's
  * `BlockMetaItemData` strings. Crumbs are blocks-core's `BlockLinkData` with
  * an `href`. A router link is not in these cases (see `blockMarketing.ts`).
@@ -67,7 +67,6 @@ export type DetailHeaderCaseProps = {
   breadcrumbs?: BlockBreadcrumbData[];
   breadcrumbLabel?: string;
   tags?: string[];
-  eyebrow?: string;
   title: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -111,7 +110,6 @@ const MEDIA = { media: "Cover image" };
 const FULL: DetailHeaderCaseProps = {
   breadcrumbs: DETAIL_CRUMBS,
   tags: ["Guides", "Layout"],
-  eyebrow: "Guide",
   title: TITLE,
   description: DESCRIPTION,
   byline: DETAIL_BYLINE,
@@ -123,8 +121,8 @@ export const DETAIL_HEADER_CASES: BlockCase<DetailHeaderCaseProps>[] = [
   // The title alone: an h1 in a SectionHeader, and nothing optional.
   { name: "default", props: { title: TITLE } },
   {
-    name: "description and eyebrow",
-    props: { eyebrow: "Guide", title: TITLE, description: DESCRIPTION },
+    name: "description",
+    props: { title: TITLE, description: DESCRIPTION },
   },
   { name: "headingLevel/2", props: { title: TITLE, headingLevel: 2 } },
   // A caller's name wins over the title's.

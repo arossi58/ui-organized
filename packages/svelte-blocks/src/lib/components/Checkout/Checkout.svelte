@@ -36,7 +36,6 @@
   import type { CheckoutProps, CheckoutSection } from "../../types.js";
 
   let {
-    eyebrow,
     title,
     description,
     actions,
@@ -126,7 +125,7 @@
 >
   <div class="block-checkout__layout">
     {#if title != null}
-      <BlockHeader {titleId} {eyebrow} {title} {description} {actions} {headingLevel} />
+      <BlockHeader {titleId} {title} {description} {actions} {headingLevel} />
     {/if}
     <div class="block-checkout__body">
       <div class="block-checkout__summary" role="group" aria-labelledby={summaryId}>

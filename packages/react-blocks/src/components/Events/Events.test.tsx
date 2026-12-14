@@ -61,7 +61,7 @@ const classes = (el: Element) => [...el.children].map((child) => child.className
 describe("Events", () => {
   it("renders a titled section over a list of articles, a row each", async () => {
     const { el } = await render(
-      <Events eyebrow="Events" title="Coming up" description="Join us." events={EVENTS} />,
+      <Events title="Coming up" description="Join us." events={EVENTS} />,
     );
     const section = el.querySelector("section")!;
     expect(section.className).toBe(

@@ -65,7 +65,6 @@ export class UioBlogPostsFooter {}
             uioBlockHeading
             [size]="'lg'"
             [align]="align()"
-            [eyebrow]="eyebrow()"
             [title]="title()!"
             [description]="description()"
             [headingLevel]="headingLevel()"
@@ -150,8 +149,6 @@ export class UioBlogPostsFooter {}
   `,
 })
 export class UioBlogPosts extends TitledBlockSection {
-  /** A word or two above the title naming the section's topic, such as "Blog". */
-  readonly eyebrow = input<string | undefined>(undefined);
   /**
    * The section's title, an `<h2>` unless `headingLevel` says otherwise.
    * Without one there's no heading, and a post's title takes its level.

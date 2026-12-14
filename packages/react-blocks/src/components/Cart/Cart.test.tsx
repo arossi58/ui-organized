@@ -133,7 +133,6 @@ describe("Cart, as a page", () => {
         {...BASE}
         ref={ref}
         variant="page"
-        eyebrow="Step 1"
         description="Three items"
         summary={SUMMARY}
         className="mine"
@@ -149,7 +148,6 @@ describe("Cart, as a page", () => {
     const title = section.querySelector("h2.section-header__title span")!;
     expect(title.textContent).toBe("Your cart");
     expect(section.getAttribute("aria-labelledby")).toBe(title.id);
-    expect(section.querySelector(".section-header__eyebrow")!.textContent).toBe("Step 1");
 
     const items = [...section.querySelectorAll(".block-cart__lines > li")];
     expect(items.map((item) => item.getAttribute("data-cart-line"))).toEqual([

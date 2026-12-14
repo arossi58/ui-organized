@@ -69,12 +69,7 @@ const classes = (el: Element | null) => [...(el?.children ?? [])].map((c) => c.c
 describe("Changelog", () => {
   it("renders a section named by its title, a rail by default, its heading at the start", async () => {
     const el = await render(
-      <Changelog
-        eyebrow="Releases"
-        title="Changelog"
-        description="What changed."
-        releases={releases}
-      />,
+      <Changelog title="Changelog" description="What changed." releases={releases} />,
     );
     const root = el.firstElementChild as HTMLElement;
     expect(root.tagName).toBe("SECTION");

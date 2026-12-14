@@ -167,7 +167,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "Contact",
     title: "Talk to the team",
     description: "Tell us what you are building, and we will point you the right way.",
     fields: FIELDS,
@@ -184,7 +183,6 @@ export const Default: Story = {
   render: () => (
     <Sending
       data-testid="contact"
-      eyebrow="Contact"
       title="Talk to the team"
       description="Tell us what you are building, and we will point you the right way."
       fields={FIELDS}
@@ -236,7 +234,6 @@ export const Cards: Story = {
       data-testid="contact-cards"
       layout="cards"
       tone="subtle"
-      eyebrow="Contact"
       title="Pick the quickest way"
       fields={SHORT_FIELDS}
       methods={METHODS}

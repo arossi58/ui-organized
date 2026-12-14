@@ -441,7 +441,7 @@ const slotText = (el: Element | null) => el?.textContent?.trim();
 describe("UioSplitSection", () => {
   it("renders React's defaults: media at the end, centred, an h2 that names it", async () => {
     const { el } = await render(`
-      <section id="b" uioSplitSection eyebrow="Analytics" title="See every order" description="Live totals.">
+      <section id="b" uioSplitSection title="See every order" description="Live totals.">
         <div uioSplitSectionMedia>Screenshot</div>
       </section>
     `);
@@ -460,7 +460,6 @@ describe("UioSplitSection", () => {
     // SectionHeader at lg, with no align class (start) and no actions of its own.
     expectChildren(el(".block-split__body"), "div.section-header.section-header--lg");
     expectClasses(el(".section-header"), "section-header section-header--lg");
-    expect(slotText(el(".section-header__eyebrow"))).toBe("Analytics");
     expect(slotText(el(".section-header__description"))).toBe("Live totals.");
     const title = el(".section-header__title");
     expect(title.tagName).toBe("H2");
@@ -473,7 +472,6 @@ describe("UioSplitSection", () => {
   it("renders the media column even with no media", async () => {
     const { el } = await render(`<section id="b" uioSplitSection title="T"></section>`);
     expect(el(".block-split__media").childElementCount).toBe(0);
-    expect(el(".section-header__eyebrow")).toBeNull();
     expect(el(".section-header__description")).toBeNull();
   });
 
@@ -716,7 +714,7 @@ const FEATURES = [
 describe("UioFeatureGrid", () => {
   it("renders React's defaults: plain, three columns, start, h3 items under an h2", async () => {
     const { el, all } = await render(
-      `<section id="b" uioFeatureGrid eyebrow="Features" title="Everything" description="In one place." [items]="v.items()"></section>`,
+      `<section id="b" uioFeatureGrid title="Everything" description="In one place." [items]="v.items()"></section>`,
       { items: FEATURES },
     );
     const host = el("#b");
@@ -980,7 +978,7 @@ const METRICS = [
 describe("UioMetrics", () => {
   it("renders React's defaults: plain, start, a column per item, plain Stats", async () => {
     const { el, all } = await render(
-      `<section id="b" uioMetrics eyebrow="By the numbers" title="Built to keep up" [items]="v.items()"></section>`,
+      `<section id="b" uioMetrics title="Built to keep up" [items]="v.items()"></section>`,
       { items: METRICS },
     );
     const host = el("#b");
@@ -1077,7 +1075,7 @@ describe("UioMetrics", () => {
 describe("UioCallToAction", () => {
   it("renders React's defaults: plain, centred, an h2 that names it, no aside", async () => {
     const { el } = await render(
-      `<section id="b" uioCallToAction eyebrow="Get started" title="Start building" description="Free."></section>`,
+      `<section id="b" uioCallToAction title="Start building" description="Free."></section>`,
     );
     const host = el("#b");
     expectClasses(

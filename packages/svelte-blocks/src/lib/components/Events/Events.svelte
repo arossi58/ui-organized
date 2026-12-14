@@ -22,7 +22,6 @@
   import type { EventItem, EventsProps } from "../../types.js";
 
   let {
-    eyebrow,
     title,
     description,
     actions,
@@ -108,7 +107,7 @@
 >
   <div class="block-events__layout">
     {#if title != null}
-      <BlockHeader {titleId} {align} {eyebrow} {title} {description} {actions} {headingLevel} />
+      <BlockHeader {titleId} {align} {title} {description} {actions} {headingLevel} />
     {/if}
     {#if events.length > 0}
       <ul

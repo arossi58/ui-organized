@@ -35,7 +35,6 @@ const below = (level: Level) => Math.min(level + 1, 6) as Level;
  */
 export const Careers = forwardRef<HTMLElement, CareersProps>(function Careers(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -122,7 +121,6 @@ export const Careers = forwardRef<HTMLElement, CareersProps>(function Careers(
           <SectionHeader
             size="lg"
             align={align}
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             actions={actions}

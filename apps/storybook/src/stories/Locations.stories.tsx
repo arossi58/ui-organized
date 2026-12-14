@@ -120,7 +120,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "Visit",
     title: "Where to find us",
     description: "Three places, each open to visitors.",
     locations,
@@ -133,7 +132,6 @@ export const Default: Story = {
   render: () => (
     <Locations
       data-testid="locations-split"
-      eyebrow="Visit"
       title="Where to find us"
       description="Three places, each open to visitors."
       locations={locations}

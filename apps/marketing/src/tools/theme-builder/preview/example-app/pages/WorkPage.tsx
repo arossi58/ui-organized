@@ -73,7 +73,6 @@ export function WorkPage() {
           <>
             <CollectionHeader
               padding="sm"
-              eyebrow="Our work"
               title="Gardens we have built with other people"
               description="Kitchens that cut to order, classrooms that eat their homework, and one studio that has not killed a plant since January."
               actions={
@@ -145,7 +144,6 @@ function CaseStudyView({
           { label: study.client },
         ]}
         tags={study.categories.map((c) => CATEGORY_LABEL[c] ?? c)}
-        eyebrow="Case study"
         title={study.title}
         description={study.summary}
         meta={[

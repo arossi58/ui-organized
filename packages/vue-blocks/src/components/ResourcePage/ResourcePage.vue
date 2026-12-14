@@ -184,9 +184,6 @@ const host = computed(() => hostAttrs(attrs, blockResourcePageStyles({ state: pr
   <Section :as="as" :tone="tone" :padding="padding" :width="width" v-bind="host">
     <div class="block-resource-page__layout">
       <div class="block-resource-page__header">
-        <p v-if="eyebrow != null" class="block-resource-page__eyebrow text-strong-body-small">
-          {{ eyebrow }}
-        </p>
         <PageHeader :title="title" :description="description" :heading-level="headingLevel">
           <template v-if="slots.actions" #actions><slot name="actions" /></template>
           <template v-if="views != null && views.length > 0" #tabs>

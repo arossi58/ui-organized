@@ -357,7 +357,6 @@ export function ContactPage() {
       <Contact
         layout="split"
         headingLevel={1}
-        eyebrow="Contact"
         title="Talk to the people who grow it"
         description="Six of us make every Pod, and one of us reads every message. Ask about a leggy basil, a late parcel or forty gardens for a restaurant."
         topics={TOPICS}
@@ -388,7 +387,6 @@ export function ContactPage() {
 
       <Locations
         tone="subtle"
-        eyebrow="Visit"
         title="Three places to find us in Leeds"
         description="Come and see a Pod growing before you buy one. Pick a place to find it on the map."
         mapLabel="Map of Mossway's places in Leeds"

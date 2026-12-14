@@ -24,7 +24,6 @@
   import type { GalleryImage, GalleryProps } from "../../types.js";
 
   let {
-    eyebrow,
     title,
     description,
     actions,
@@ -147,7 +146,7 @@
 >
   <div class="block-gallery__layout">
     {#if title != null}
-      <BlockHeader {titleId} {align} {eyebrow} {title} {description} {actions} {headingLevel} />
+      <BlockHeader {titleId} {align} {title} {description} {actions} {headingLevel} />
     {/if}
     {#if variant === "carousel"}
       <EachSnippet list={images} each={figure}>

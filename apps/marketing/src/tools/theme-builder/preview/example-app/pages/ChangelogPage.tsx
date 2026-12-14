@@ -180,7 +180,6 @@ export function ChangelogPage() {
       <Changelog
         className={styles.main}
         headingLevel={1}
-        eyebrow="Changelog"
         title="What's new in Mossway"
         description="Firmware, the app and the API, newest first. Pods update themselves overnight, so you are probably on the latest already."
         actions={

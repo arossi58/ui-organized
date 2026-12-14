@@ -69,7 +69,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "Get started",
     title: "Start building today",
     description: "Free for your first project, with no card to enter.",
     actions,
@@ -81,7 +80,6 @@ export const Default: Story = {
   render: () => (
     <CallToAction
       data-testid="cta-center"
-      eyebrow="Get started"
       title="Start building today"
       description="Free for your first project, with no card to enter."
       actions={actions}

@@ -92,7 +92,6 @@ describe("ProductGrid", () => {
   it("renders a titled section over a grid of products, three across", async () => {
     const { el } = await render(
       <ProductGrid
-        eyebrow="Shop"
         title="Seed pods"
         description="Drop one in and harvest in four weeks."
         products={PRODUCTS}

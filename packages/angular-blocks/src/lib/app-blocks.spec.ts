@@ -433,7 +433,7 @@ describe("UioBillingOverview", () => {
 
   it("draws the heading, the cards and the meters, each heading a level under", async () => {
     const { el, all, set } = await render(
-      `<section uioBillingOverview title="Billing" eyebrow="Account" [headingLevel]="v.level()"
+      `<section uioBillingOverview title="Billing" [headingLevel]="v.level()"
          [plan]="v.plan()" [usage]="v.usage()" usageTitle="Usage"
          [paymentMethod]="v.method()" paymentTitle="Payment" [upcoming]="v.upcoming()"
          [columns]="v.columns()"></section>`,
@@ -1109,7 +1109,7 @@ describe("UioResourcePage", () => {
     expect(el(".block-resource-page__table > #table")).not.toBeNull();
     expect(
       el(
-        ".block-resource-page__eyebrow, .block-resource-page__views, .block-resource-page__toolbar, " +
+        ".block-resource-page__views, .block-resource-page__toolbar, " +
           ".block-resource-page__bulk, .block-resource-page__footer",
       ),
     ).toBeNull();
@@ -1117,7 +1117,7 @@ describe("UioResourcePage", () => {
 
   it("keeps its own view and search, and reports each change", async () => {
     const { el, all, log, click, type } = await render(
-      `<section uioResourcePage title="Invoices" eyebrow="Billing" description="Every invoice."
+      `<section uioResourcePage title="Invoices" description="Every invoice."
          [views]="v.views()" defaultView="open" viewsLabel="Saved views"
          [search]="{ placeholder: 'Search invoices' }" defaultQuery="acme"
          (viewChange)="log.push(['view', $event])" (queryChange)="log.push(['query', $event])">
@@ -1126,7 +1126,6 @@ describe("UioResourcePage", () => {
        </section>`,
       { views: VIEWS },
     );
-    expect(text(el(".block-resource-page__eyebrow"))).toBe("Billing");
     const group = el(".block-resource-page__views");
     expect(group.getAttribute("role")).toBe("group");
     expect(group.getAttribute("aria-label")).toBe("Saved views");

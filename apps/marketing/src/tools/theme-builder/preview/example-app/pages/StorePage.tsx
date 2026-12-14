@@ -1798,7 +1798,6 @@ export function StorePage() {
               key={product.id}
               tone="none"
               padding="sm"
-              eyebrow={product.category}
               title={product.name}
               description={product.blurb}
               images={[
@@ -1901,7 +1900,6 @@ export function StorePage() {
               tone="subtle"
               layout="split"
               align="start"
-              eyebrow="Reviews"
               title={`What growers say about ${product.name}`}
               description="Every review is from someone who has had theirs for at least a month."
               summary={reviewSummary(product)}

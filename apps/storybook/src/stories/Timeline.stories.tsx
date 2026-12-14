@@ -106,7 +106,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "History",
     title: "How we got here",
     description: "Four years, from twelve components to four libraries.",
     items,
@@ -118,7 +117,6 @@ export const Default: Story = {
   render: () => (
     <Timeline
       data-testid="timeline-default"
-      eyebrow="History"
       title="How we got here"
       description="Four years, from twelve components to four libraries."
       items={items}

@@ -307,7 +307,6 @@ export function StatusPage() {
       <ServiceStatus
         className={styles.main}
         headingLevel={1}
-        eyebrow="Status"
         title="Mossway status"
         description="The app, the cloud your Pod talks to and the store, checked every minute from four continents."
         actions={

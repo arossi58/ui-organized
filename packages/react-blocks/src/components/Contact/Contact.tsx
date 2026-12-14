@@ -73,7 +73,6 @@ function Method({
  */
 export const Contact = forwardRef<HTMLElement, ContactProps>(function Contact(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -141,7 +140,6 @@ export const Contact = forwardRef<HTMLElement, ContactProps>(function Contact(
               <SectionHeader
                 size="lg"
                 align={align}
-                eyebrow={eyebrow}
                 title={<span id={titleId}>{title}</span>}
                 description={description}
                 actions={actions}

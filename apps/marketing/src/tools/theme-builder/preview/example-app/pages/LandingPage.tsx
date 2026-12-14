@@ -835,7 +835,6 @@ export function LandingPage() {
 
       <Metrics
         data-section="numbers"
-        eyebrow="Mossway in numbers"
         title="Growing in kitchens everywhere"
         items={[
           { id: "gardens", label: "Gardens growing", value: "48,200", delta: "+31%", trend: "up", description: "since last spring" },
@@ -886,7 +885,6 @@ export function LandingPage() {
         data-section="integrations"
         variant="cards"
         align="center"
-        eyebrow="Works with"
         title="At home in the home you have"
         description="A Pod joins your smart home in a minute, runs on schedules of its own, and has an API for everything else."
         filter={CONNECTS}

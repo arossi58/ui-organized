@@ -66,7 +66,7 @@ const submit = (el: Element) =>
 
 describe("Wizard", () => {
   it("renders a titled section over the indicator and the first step's form", async () => {
-    const { el } = await render(wizard({ eyebrow: "Welcome", description: "Three short steps." }));
+    const { el } = await render(wizard({ description: "Three short steps." }));
     const section = el.querySelector("section")!;
     expect(section.className).toBe(
       "block-section block-section--default block-section--padding-md block-wizard block-wizard--stacked block-wizard--align-start block-wizard--linear",

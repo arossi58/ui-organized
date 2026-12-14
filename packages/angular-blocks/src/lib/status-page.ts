@@ -83,7 +83,6 @@ export class UioStatusPageContent {}
             uioBlockHeading
             [size]="'lg'"
             [align]="resolvedAlign()"
-            [eyebrow]="eyebrow()"
             [title]="title()"
             [description]="description()"
             [headingLevel]="headingLevel()"
@@ -142,8 +141,6 @@ export class UioStatusPage extends TitledBlockSection {
   readonly align = input<BlockAlign | undefined>(undefined);
   /** A figure over the title, such as "404". Decoration: hidden from a screen reader. */
   readonly code = input<string | undefined>(undefined);
-  /** A word or two above the title. */
-  readonly eyebrow = input<string | undefined>(undefined);
   /** The page's title, an `<h1>` unless `headingLevel` says otherwise. */
   readonly title = input.required<string>();
   /** A sentence or two under the title. */

@@ -52,7 +52,6 @@ import type { BlockCase, HeadingLevel, ParitySlots } from "./blockMarketing.js";
 
 /** Slots: `actions`, `action`, `footer`, `noReviews`. */
 export type ReviewsCaseProps = {
-  eyebrow?: string;
   title?: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -105,7 +104,7 @@ const SUMMARY: BlockReviewSummaryData = {
   distribution: [86, 28, 9, 3, 2],
 };
 
-const HEADING = { eyebrow: "Reviews", title: "What customers say" };
+const HEADING = { title: "What customers say" };
 
 export const REVIEWS_CASES: BlockCase<ReviewsCaseProps>[] = [
   {

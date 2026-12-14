@@ -5,7 +5,7 @@
  * `.vue` file, and no value from a package. `propsOf` comes from
  * `blockMarketing.ts`, a sibling.
  *
- * Text is passed as strings: `eyebrow`, `title`, `description`, the card
+ * Text is passed as strings: `title`, `description`, the card
  * titles and every field of `plan`, `usage`, `paymentMethod` and `upcoming`
  * are text props in the ports. The payment method's icon is a name, `check`
  * or `info`: the names every framework's stub icon set registers. The check
@@ -35,7 +35,6 @@ import type { BlockCase, HeadingLevel, ParitySlots } from "./blockMarketing.js";
 
 /** Slots: `actions`, `notice`, `planActions`, `paymentActions`, `invoices`. */
 export type BillingOverviewCaseProps = {
-  eyebrow?: string;
   title?: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -99,7 +98,6 @@ export const BILLING_OVERVIEW_CASES: BlockCase<BillingOverviewCaseProps>[] = [
   {
     name: "heading",
     props: {
-      eyebrow: "Account",
       ...TITLE,
       description: "Your plan, usage and payments.",
       plan: PLAN,
@@ -221,7 +219,6 @@ export const BILLING_OVERVIEW_CASES: BlockCase<BillingOverviewCaseProps>[] = [
   {
     name: "everything",
     props: {
-      eyebrow: "Account",
       ...TITLE,
       description: "Your plan, usage and payments.",
       plan: FULL_PLAN,

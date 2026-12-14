@@ -4,7 +4,7 @@
  * this file imports types and nothing else: no `.svelte` or `.vue` file, and
  * no value from a package. `propsOf` comes from `blockMarketing.ts`, a sibling.
  *
- * Text is passed as strings: `eyebrow`, `title` and `description` are text
+ * Text is passed as strings: `title` and `description` are text
  * props in the ports, so React's `titleText` (the title's text when the title
  * is a node) has no port and is not in these cases. Callbacks are not in
  * these cases either: every framework spells them its own way, so the ports'
@@ -97,7 +97,6 @@ export type ResourcePageCaseRemove = {
  * `bulkActions`, `loading`, `empty`, `error`, `editContent`.
  */
 export type ResourcePageCaseProps = {
-  eyebrow?: string;
   title: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -134,7 +133,6 @@ export const RESOURCE_VIEWS: BlockResourceViewData[] = [
 
 const TABLE = { table: "Table" };
 const HEADING = {
-  eyebrow: "Workspace",
   title: "Projects",
   description: "Everything the team is working on.",
 };
@@ -158,7 +156,7 @@ const REMOVE: ResourcePageCaseRemove = {
 const EDIT_SLOTS = { ...TABLE, editContent: "Fields" };
 
 export const RESOURCE_PAGE_CASES: BlockCase<ResourcePageCaseProps>[] = [
-  // A title and a table: no eyebrow, no views, no toolbar row, no bar, no footer.
+  // A title and a table: no views, no toolbar row, no bar, no footer.
   { name: "default", props: { title: "Projects", slots: TABLE } },
   { name: "heading", props: { ...HEADING, slots: { ...TABLE, actions: "New project" } } },
   { name: "headingLevel/2", props: { title: "Projects", headingLevel: 2, slots: TABLE } },

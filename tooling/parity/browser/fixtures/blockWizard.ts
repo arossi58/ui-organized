@@ -73,7 +73,6 @@ export type ParityWizardStep = BlockWizardStepData & { content: string };
 
 /** Slots: `actions`, `footer`. Item slot: `item-content`. Fixture-only: `validate`. */
 export type WizardCaseProps = {
-  eyebrow?: string;
   title?: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -115,7 +114,6 @@ export const WIZARD_STEPS: ParityWizardStep[] = [
 const LABELS = { backLabel: "Back", nextLabel: "Continue", completeLabel: "Finish" };
 
 const HEADING = {
-  eyebrow: "Get started",
   title: "Set up your account",
   description: "Three short steps.",
 };

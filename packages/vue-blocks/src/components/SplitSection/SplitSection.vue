@@ -47,7 +47,6 @@ const host = computed(() =>
       <div class="block-split__body">
         <BlockHeader
           :title-id="titleId"
-          :eyebrow="eyebrow"
           :title="title"
           :description="description"
           :heading-level="headingLevel"

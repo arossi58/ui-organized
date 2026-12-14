@@ -150,7 +150,6 @@ const segment = (root: Element, value: string) =>
 describe("Pricing", () => {
   it("renders a centred, titled section with a period switch and a card per tier", () => {
     const root = render(Pricing, {
-      eyebrow: "Pricing",
       title: "Plans",
       description: "Start free.",
       periods: PERIODS,
@@ -384,7 +383,7 @@ const openIds = (root: ParentNode) =>
 
 describe("FAQ", () => {
   it("renders a stacked, centred header over a large Accordion of questions at h3", () => {
-    const root = render(FAQ, { eyebrow: "Support", title: "Questions", items: QUESTIONS });
+    const root = render(FAQ, { title: "Questions", items: QUESTIONS });
     expect(root.className).toBe(
       "block-section block-section--default block-section--padding-md block-faq block-faq--stacked",
     );

@@ -60,7 +60,6 @@ function Rating({
  */
 export const Reviews = forwardRef<HTMLElement, ReviewsProps>(function Reviews(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -102,7 +101,6 @@ export const Reviews = forwardRef<HTMLElement, ReviewsProps>(function Reviews(
           <SectionHeader
             size="lg"
             align={align}
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             actions={actions}

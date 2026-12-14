@@ -446,12 +446,6 @@
           "description": "A sentence or two under the title."
         },
         {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "headingLevel",
           "type": "1 | 2 | 3 | 4 | 5 | 6",
           "required": false,
@@ -509,8 +503,8 @@
         }
       ],
       "usageSnippet": "<Awards items={/* Item[] */} />",
-      "propSignatureHash": "sha256:b549af0b6bee5fd6",
-      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "propSignatureHash": "sha256:0040ee0c1e9e002a",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft"
     },
     {
@@ -680,12 +674,6 @@
           "description": "A sentence or two under the title."
         },
         {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "headingLevel",
           "type": "1 | 2 | 3 | 4 | 5 | 6",
           "required": false,
@@ -786,8 +774,8 @@
         }
       ],
       "usageSnippet": "<BillingOverview plan={/* BillingPlan */} />",
-      "propSignatureHash": "sha256:332d12f07e4ee4fd",
-      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "propSignatureHash": "sha256:4fea3accce98a71b",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "BillingPaymentMethod": "Omit<BlockPaymentMethodData, \"icon\"> & { icon?: IconName | IconComponent }"
@@ -838,12 +826,6 @@
           "type": "string",
           "required": false,
           "description": "A sentence or two under the title."
-        },
-        {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "footer",
@@ -909,8 +891,8 @@
         }
       ],
       "usageSnippet": "<BlogPosts posts={/* BlogPost[] */} />",
-      "propSignatureHash": "sha256:7b3b77cba1c04d54",
-      "lastSyncedAt": "2026-12-13T18:52:49.756Z",
+      "propSignatureHash": "sha256:ba088a3713bb7d24",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "BlogPost": "BlockBlogPostData & { onClick?: (event: MouseEvent) => void }"
@@ -954,12 +936,6 @@
           "type": "string",
           "required": false,
           "description": "A sentence or two under the title."
-        },
-        {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "form",
@@ -1013,8 +989,8 @@
         }
       ],
       "usageSnippet": "<CallToAction title={/* string */} />",
-      "propSignatureHash": "sha256:c46e9c71200c2176",
-      "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "propSignatureHash": "sha256:aef69b96ecb56554",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft"
     },
     {
@@ -1113,12 +1089,6 @@
           "type": "Snippet",
           "required": false,
           "description": "What shows when there are no lines, such as an `<EmptyState>`."
-        },
-        {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "footer",
@@ -1260,8 +1230,8 @@
         }
       ],
       "usageSnippet": "<Cart checkoutLabel={/* string */} lines={/* CartLine[] */} title={/* string */} />",
-      "propSignatureHash": "sha256:d604b6b9f3512e1a",
-      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "propSignatureHash": "sha256:83375e0e937067c5",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft"
     },
     {
@@ -1330,12 +1300,6 @@
           "type": "string",
           "required": false,
           "description": "A sentence or two under the title."
-        },
-        {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "footer",
@@ -1408,8 +1372,8 @@
         }
       ],
       "usageSnippet": "<Changelog releases={/* Release[] */} />",
-      "propSignatureHash": "sha256:5aba75fe91eaa3ba",
-      "lastSyncedAt": "2026-12-13T18:52:49.756Z",
+      "propSignatureHash": "sha256:71332be8900a3813",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "Release": "ChangelogRelease & { content?: string }",
@@ -1737,12 +1701,6 @@
           "description": "Errors from the caller, such as a server's, by field or choice name."
         },
         {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "headingLevel",
           "type": "1 | 2 | 3 | 4 | 5 | 6",
           "required": false,
@@ -1883,8 +1841,8 @@
         }
       ],
       "usageSnippet": "<Checkout sections={/* Section[] */} submitLabel={/* string */} summary={/* BlockOrderSummaryData */} summaryTitle={/* string */} />",
-      "propSignatureHash": "sha256:cfcc03043e779284",
-      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "propSignatureHash": "sha256:c30e1274d80af732",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft"
     },
     {
@@ -2108,12 +2066,6 @@
           "description": "What a screen reader hears for a dash."
         },
         {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "footer",
           "type": "Snippet",
           "required": false,
@@ -2184,8 +2136,8 @@
         }
       ],
       "usageSnippet": "<ComparisonTable groups={/* ComparisonGroup[] */} plans={/* ComparisonPlan[] */} />",
-      "propSignatureHash": "sha256:c864482e8c08b214",
-      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "propSignatureHash": "sha256:5fcb725cfe5745b6",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "ComparisonPlan": "Omit<BlockComparisonPlanData, \"action\"> & { action?: ComparisonAction }",
@@ -2260,12 +2212,6 @@
           "type": "string",
           "required": false,
           "description": "The error Alert's title."
-        },
-        {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "fields",
@@ -2400,8 +2346,8 @@
         }
       ],
       "usageSnippet": "<Contact fields={/* ContactField[] */} />",
-      "propSignatureHash": "sha256:90ef011bf78ce8e9",
-      "lastSyncedAt": "2026-12-13T15:19:25.954Z",
+      "propSignatureHash": "sha256:9027748976f4f7b3",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "ContactMethod": "Omit<BlockContactMethodData, \"icon\" | \"action\"> & { icon?: IconName | IconComponent; action?: BlockLink }",
@@ -2959,12 +2905,6 @@
           "description": "A sentence or two under the title."
         },
         {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "headingLevel",
           "type": "1 | 2 | 3 | 4 | 5 | 6",
           "required": false,
@@ -3041,8 +2981,8 @@
         }
       ],
       "usageSnippet": "<DetailHeader title={/* string */} />",
-      "propSignatureHash": "sha256:597bf0824ba8b472",
-      "lastSyncedAt": "2026-12-13T18:52:49.756Z",
+      "propSignatureHash": "sha256:8dcf41cd47448c11",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "DetailHeaderBreadcrumb": "BlockLink",
@@ -3366,12 +3306,6 @@
           "description": "The events, in the order to show them."
         },
         {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "footer",
           "type": "Snippet",
           "required": false,
@@ -3429,8 +3363,8 @@
         }
       ],
       "usageSnippet": "<Events events={/* EventItem[] */} />",
-      "propSignatureHash": "sha256:5e9a3ff979b95dbe",
-      "lastSyncedAt": "2026-12-13T18:52:49.756Z",
+      "propSignatureHash": "sha256:164ff51c13a29ef5",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "EventItem": "Omit<BlockEventData, \"action\"> & { onClick?: (event: MouseEvent) => void; action?: BlockLink }",
@@ -3480,12 +3414,6 @@
           "type": "string",
           "required": false,
           "description": "A sentence or two under the title."
-        },
-        {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "footer",
@@ -3559,8 +3487,8 @@
         }
       ],
       "usageSnippet": "<FAQ items={/* FAQItem[] */} title={/* string */} />",
-      "propSignatureHash": "sha256:cdc99a989f62c3f4",
-      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "propSignatureHash": "sha256:2c7389344a999f45",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft"
     },
     {
@@ -3608,12 +3536,6 @@
           "type": "string",
           "required": false,
           "description": "A sentence or two under the title."
-        },
-        {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "footer",
@@ -3679,8 +3601,8 @@
         }
       ],
       "usageSnippet": "<FeatureGrid items={/* Item[] */} />",
-      "propSignatureHash": "sha256:ff47e98428b9ddd5",
-      "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "propSignatureHash": "sha256:83781878d66b2e6e",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft"
     },
     {
@@ -3728,12 +3650,6 @@
           "type": "string",
           "required": false,
           "description": "A sentence or two under the title."
-        },
-        {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "headingLevel",
@@ -3813,8 +3729,8 @@
         }
       ],
       "usageSnippet": "<FeatureTabs items={/* Item[] */} />",
-      "propSignatureHash": "sha256:3d194bdeb9418181",
-      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "propSignatureHash": "sha256:fb28e41d8e3f3527",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft"
     },
     {
@@ -3994,12 +3910,6 @@
           "description": "A sentence or two under the title."
         },
         {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "headingLevel",
           "type": "1 | 2 | 3 | 4 | 5 | 6",
           "required": false,
@@ -4066,8 +3976,8 @@
         }
       ],
       "usageSnippet": "<Gallery images={/* GalleryImage[] */} />",
-      "propSignatureHash": "sha256:e061e6493227566b",
-      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "propSignatureHash": "sha256:22711fa5d5f3b6bd",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft"
     },
     {
@@ -4403,12 +4313,6 @@
           "description": "A sentence or two under the title."
         },
         {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "filter",
           "type": "IntegrationsFilter",
           "required": false,
@@ -4517,8 +4421,8 @@
         }
       ],
       "usageSnippet": "<Integrations items={/* Item[] */} />",
-      "propSignatureHash": "sha256:66c09ccc0949935f",
-      "lastSyncedAt": "2026-12-13T16:01:05.558Z",
+      "propSignatureHash": "sha256:6fd5b30c72863b40",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "IntegrationsFilter": "{ categories: BlockIntegrationCategoryData[]; allLabel: string }",
@@ -4849,12 +4753,6 @@
           "description": "A sentence or two under the title."
         },
         {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "headingLevel",
           "type": "1 | 2 | 3 | 4 | 5 | 6",
           "required": false,
@@ -4946,8 +4844,8 @@
         }
       ],
       "usageSnippet": "<Locations locations={/* Location[] */} />",
-      "propSignatureHash": "sha256:e4d6382a11c31460",
-      "lastSyncedAt": "2026-12-13T15:19:25.954Z",
+      "propSignatureHash": "sha256:46592c5b521d5418",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "Location": "Omit<BlockLocationData, \"action\"> & { action?: BlockLink }",
@@ -5104,12 +5002,6 @@
           "description": "A sentence or two under the title."
         },
         {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "footer",
           "type": "Snippet",
           "required": false,
@@ -5161,8 +5053,8 @@
         }
       ],
       "usageSnippet": "<Metrics items={/* MetricItem[] */} />",
-      "propSignatureHash": "sha256:a8d296df975c1f23",
-      "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "propSignatureHash": "sha256:050b8ce985374f5e",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft"
     },
     {
@@ -5456,12 +5348,6 @@
           "description": "A sentence or two under the title."
         },
         {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "footer",
           "type": "Snippet",
           "required": false,
@@ -5544,8 +5430,8 @@
         }
       ],
       "usageSnippet": "<Pricing tiers={/* PricingTier[] */} />",
-      "propSignatureHash": "sha256:f984521d45fe6e74",
-      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "propSignatureHash": "sha256:5153e4366e3120f1",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "PricingTier": "Omit<BlockPricingTierData, \"action\"> & { action: PricingAction }",
@@ -5759,12 +5645,6 @@
           "description": "A sentence or two under the title."
         },
         {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "footer",
           "type": "Snippet",
           "required": false,
@@ -5891,8 +5771,8 @@
         }
       ],
       "usageSnippet": "<ProductGrid products={/* Item[] */} />",
-      "propSignatureHash": "sha256:7e2b1596fac5d81d",
-      "lastSyncedAt": "2026-12-13T20:27:56.195Z",
+      "propSignatureHash": "sha256:cfb3e09ddad6e5e5",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "ProductGridSort": "{ options: BlockSortOptionData[]; label: string }"
@@ -6153,12 +6033,6 @@
           "description": "In place of the table when `state` is `error`, such as an Alert with a retry."
         },
         {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "footer",
           "type": "Snippet",
           "required": false,
@@ -6326,8 +6200,8 @@
         }
       ],
       "usageSnippet": "<ResourcePage table={/* Snippet */} title={/* string */} />",
-      "propSignatureHash": "sha256:ce71d6b69180877f",
-      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "propSignatureHash": "sha256:035fea93e69e78df",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "ResourcePageEdit": "{ title: string; description?: string; submitLabel: string; cancelLabel: string; submitting?: boolean }",
@@ -6386,12 +6260,6 @@
           "required": false,
           "description": "A distribution row's label, with `{stars}` replaced: shown before the bar, and the bar's accessible name.",
           "defaultValue": "{stars}-star"
-        },
-        {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "footer",
@@ -6477,8 +6345,8 @@
         }
       ],
       "usageSnippet": "<Reviews reviews={/* Review[] */} />",
-      "propSignatureHash": "sha256:a5e4f6d8589fad6d",
-      "lastSyncedAt": "2026-12-13T15:19:25.954Z",
+      "propSignatureHash": "sha256:da717aa9e72f1c38",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft"
     },
     {
@@ -6565,12 +6433,6 @@
           "type": "string",
           "required": false,
           "description": "A sentence or two under the title."
-        },
-        {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "footer",
@@ -6678,8 +6540,8 @@
         }
       ],
       "usageSnippet": "<ServiceStatus services={/* ServiceStatusService[] */} stateLabels={/* Record<ServiceStatusState, string> */} />",
-      "propSignatureHash": "sha256:6a5d8516d6089801",
-      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "propSignatureHash": "sha256:6199c23282f838d9",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "ServiceStatusOverall": "{ state: ServiceStatusState; title: string; description?: string; updated?: string; updatedDateTime?: string }"
@@ -6853,12 +6715,6 @@
           "description": "A sentence or two under the title."
         },
         {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "headingLevel",
           "type": "1 | 2 | 3 | 4 | 5 | 6",
           "required": false,
@@ -6903,8 +6759,8 @@
         }
       ],
       "usageSnippet": "<SplitSection media={/* Snippet */} title={/* string */}>…</SplitSection>",
-      "propSignatureHash": "sha256:7fae547eef870f39",
-      "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "propSignatureHash": "sha256:a213b2cf0ec9e3b4",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft"
     },
     {
@@ -6956,12 +6812,6 @@
           "type": "string",
           "required": false,
           "description": "A sentence or two under the title."
-        },
-        {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "headingLevel",
@@ -7029,8 +6879,8 @@
         }
       ],
       "usageSnippet": "<StatusPage title={/* string */}>…</StatusPage>",
-      "propSignatureHash": "sha256:f68120f856033469",
-      "lastSyncedAt": "2026-12-13T15:19:25.954Z",
+      "propSignatureHash": "sha256:a405a073506ec802",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "StatusPageAction": "BlockLink & { intent?: ButtonProps[\"intent\"]; }",
@@ -7084,12 +6934,6 @@
           "type": "string",
           "required": false,
           "description": "A sentence or two under the title."
-        },
-        {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "headingLevel",
@@ -7149,8 +6993,8 @@
         }
       ],
       "usageSnippet": "<Team members={/* TeamMember[] */} />",
-      "propSignatureHash": "sha256:2220c076f1ac3952",
-      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "propSignatureHash": "sha256:b7c5a35535c53705",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
       "referencedTypes": {
         "TeamMember": "Omit<BlockTeamMemberData, \"links\"> & { links?: TeamMemberLink[] }",
@@ -7202,12 +7046,6 @@
           "type": "string",
           "required": false,
           "description": "A sentence or two under the title."
-        },
-        {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "footer",
@@ -7316,8 +7154,8 @@
         }
       ],
       "usageSnippet": "<Testimonials items={/* Item[] */} />",
-      "propSignatureHash": "sha256:b322732f59d51eeb",
-      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "propSignatureHash": "sha256:3e0f9bb1baf5a169",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft"
     },
     {
@@ -7365,12 +7203,6 @@
           "type": "string",
           "required": false,
           "description": "A sentence or two under the title."
-        },
-        {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
         },
         {
           "name": "headingLevel",
@@ -7438,8 +7270,8 @@
         }
       ],
       "usageSnippet": "<Timeline items={/* Item[] */} />",
-      "propSignatureHash": "sha256:6f4c54cd5c9fc38e",
-      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "propSignatureHash": "sha256:9907f9defe549b6c",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft"
     },
     {
@@ -7666,12 +7498,6 @@
           "description": "A sentence or two under the title."
         },
         {
-          "name": "eyebrow",
-          "type": "string",
-          "required": false,
-          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-        },
-        {
           "name": "footer",
           "type": "Snippet",
           "required": false,
@@ -7781,8 +7607,8 @@
         }
       ],
       "usageSnippet": "<Wizard backLabel={/* string */} completeLabel={/* string */} nextLabel={/* string */} steps={/* Step[] */} />",
-      "propSignatureHash": "sha256:e23c5b8a0ef43ede",
-      "lastSyncedAt": "2026-12-13T15:19:25.954Z",
+      "propSignatureHash": "sha256:35f88d77d853bae6",
+      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft"
     },
     {

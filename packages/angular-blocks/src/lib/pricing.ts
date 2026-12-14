@@ -89,7 +89,6 @@ export class UioPricingFooter {}
             uioBlockHeading
             [size]="'lg'"
             [align]="align()"
-            [eyebrow]="eyebrow()"
             [title]="title()!"
             [description]="description()"
             [headingLevel]="headingLevel()"
@@ -230,8 +229,6 @@ export class UioPricingFooter {}
   `,
 })
 export class UioPricing extends TitledBlockSection {
-  /** A word or two above the title naming the section's topic, such as "Pricing". */
-  readonly eyebrow = input<string | undefined>(undefined);
   /**
    * The section's title, an `<h2>` unless `headingLevel` says otherwise.
    * Without one there's no heading, and the tiers' names take its level.

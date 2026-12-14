@@ -124,7 +124,6 @@ const body = computed(() => ({
     <div class="block-cart__layout">
       <BlockHeader
         :title-id="titleId"
-        :eyebrow="eyebrow"
         :title="title"
         :description="description"
         :heading-level="headingLevel"

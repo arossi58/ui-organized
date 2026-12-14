@@ -492,7 +492,6 @@ function JournalSite({ title, dek, publishAt, coverUrl, allowComments, open, onO
         <>
           <CollectionHeader
             padding="sm"
-            eyebrow="The Mossway Journal"
             title="Growing guides, recipes and notes from the workshop"
             description="Written by the people who make the Pod, and tested on our own counters first."
             categories={JOURNAL_SECTIONS.map((s) => ({ id: s, label: s }))}

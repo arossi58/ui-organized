@@ -23,7 +23,6 @@ import type { CollectionHeaderProps } from "./CollectionHeader.types.js";
 export const CollectionHeader = forwardRef<HTMLElement, CollectionHeaderProps>(
   function CollectionHeader(
     {
-      eyebrow,
       title,
       description,
       actions,
@@ -80,7 +79,6 @@ export const CollectionHeader = forwardRef<HTMLElement, CollectionHeaderProps>(
             <SectionHeader
               size="lg"
               align={align}
-              eyebrow={eyebrow}
               title={<span id={titleId}>{title}</span>}
               description={description}
               actions={actions}

@@ -31,7 +31,6 @@ type Level = 1 | 2 | 3 | 4 | 5 | 6;
  */
 export const Pricing = forwardRef<HTMLElement, PricingProps>(function Pricing(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -76,7 +75,6 @@ export const Pricing = forwardRef<HTMLElement, PricingProps>(function Pricing(
           <SectionHeader
             size="lg"
             align={align}
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             actions={actions}

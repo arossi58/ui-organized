@@ -16,9 +16,6 @@ import { UioSectionHeader } from "@ui-organized/angular";
   standalone: true,
   template: `
     <div class="section-header__heading">
-      @if (eyebrow(); as text) {
-        <p [class]="eyebrowClass()">{{ text }}</p>
-      }
       @switch (headingLevel()) {
         @case (1) {
           <h1 [class]="titleClass()">

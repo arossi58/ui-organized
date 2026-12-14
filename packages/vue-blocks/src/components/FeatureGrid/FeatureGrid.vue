@@ -71,7 +71,6 @@ const itemClass = (item: FeatureItem) =>
         v-if="title != null"
         :title-id="titleId"
         :align="align"
-        :eyebrow="eyebrow"
         :title="title"
         :description="description"
         :heading-level="headingLevel"
