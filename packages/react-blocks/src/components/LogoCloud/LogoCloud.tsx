@@ -57,14 +57,13 @@ export const LogoCloud = forwardRef<HTMLElement, LogoCloudProps>(function LogoCl
           </Title>
         )}
         {variant === "marquee" ? (
-          // Marquee sets its items twice `spacing` apart: the gap, plus half of
-          // it on each side of every item. So the logos sit four space-06
-          // steps apart, about as far as a grid's are at its widest.
+          // The logos sit four space-06 steps apart, about as far as a
+          // grid's are at its widest.
           <Marquee
             className="block-logo-cloud__marquee"
             items={logos.map((logo) => ({ id: key(logo), content: <Mark {...logo} /> }))}
             speed={speed}
-            spacing="calc(var(--spacing-space-06) * 2)"
+            spacing="calc(var(--spacing-space-06) * 4)"
             pauseOnInteraction
           />
         ) : (

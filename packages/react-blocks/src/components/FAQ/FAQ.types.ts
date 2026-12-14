@@ -7,7 +7,7 @@ import type { BlockHeadingProps, BlockSectionProps } from "../../types.js";
 export interface FAQItem {
   /** A stable key, also what `open`, `defaultOpen` and `onOpenChange` name it by. */
   id: string;
-  /** The question, as the reader would ask it. A heading at level 3 holds its button. */
+  /** The question, as the reader would ask it. A heading one level below the title holds its button. */
   question: ReactNode;
   /** The answer: a sentence or two, or a short list and a link. */
   answer: ReactNode;
@@ -18,8 +18,9 @@ export interface FAQItem {
 export interface FAQProps extends BlockSectionProps, Omit<BlockHeadingProps, "title"> {
   /**
    * The section's heading. It also names the section, unless `aria-label` or
-   * `aria-labelledby` does. Keep it at level 2: each question is a level 3
-   * heading under it.
+   * `aria-labelledby` does. Each question is a heading one level below it, so
+   * `headingLevel` sets both: an FAQ under a page's h2 takes 3, and its
+   * questions are h4.
    */
   title: ReactNode;
   /** The questions, in the order a reader would ask them. */

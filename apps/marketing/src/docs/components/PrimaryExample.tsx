@@ -10,8 +10,9 @@
  * this is a React app rendering the React components. `FrameworkSwitcher` says
  * so on the page.
  */
+import { useHref } from "react-router-dom";
 import { FrameworkGapNote, gapFor, primarySnippet, useDocsFramework } from "../frameworks";
-import type { DocsComponent, DocsStory } from "../registry";
+import { isBlockCategory, previewPath, type DocsComponent, type DocsStory } from "../registry";
 import { CodeBlock } from "./CodeBlock";
 import { PreviewSurface } from "./PreviewSurface";
 
@@ -28,12 +29,16 @@ export function PrimaryExample({
   // snippet at all is a story with neither a curated one nor a manifest entry,
   // which the status badge already reports.
   const gap = snippet ? undefined : gapFor(component, story, framework);
+  const block = isBlockCategory(component.category);
+  const fullScreenHref = useHref(previewPath(component, story));
 
   return (
     <PreviewSurface
       layout={story.layout}
       label={component.name}
       containOverlays={story.containOverlays}
+      resizable={block}
+      fullScreenHref={block ? fullScreenHref : undefined}
       footer={
         snippet ? (
           <CodeBlock code={snippet.code} language={snippet.language} attached />

@@ -37,6 +37,21 @@ const ContributorsManagerPage = import.meta.env.DEV
   : null;
 
 /**
+ * A docs example on its own, full screen (`/docs/<component>/preview/<story>`,
+ * see ComponentPreviewPage). It renders just the example, so the site's nav and
+ * its grain stay off it. Matched here rather than imported from the docs, so
+ * the home page's chunk doesn't take the docs registry with it.
+ */
+function isFullScreenPreview(pathname: string): boolean {
+  return /^\/docs\/[^/]+\/preview\/[^/]+\/?$/.test(pathname);
+}
+
+function SiteGrain() {
+  const { pathname } = useLocation();
+  return isFullScreenPreview(pathname) ? null : <Grain />;
+}
+
+/**
  * Persistent app chrome: one SiteNav instance lives above the route outlet and
  * survives navigation, so its selected pill can morph continuously from the old
  * tab to the new one (rather than the nav remounting per page). The variant is
@@ -49,7 +64,7 @@ function SiteChrome() {
 
   return (
     <div className="site-chrome">
-      <SiteNav variant={variant} />
+      {!isFullScreenPreview(pathname) && <SiteNav variant={variant} />}
       <Routes>
         <Route path="/" element={<HomePage />} />
         {/* Native docs — component pages render real @ui-organized/react
@@ -105,7 +120,7 @@ export function App() {
     <ThemeProvider>
       <BrowserRouter basename={basename}>
         {/* Full-page grain, rendered once across every route (SITE.md §6) */}
-        <Grain />
+        <SiteGrain />
         <SiteChrome />
         {/* Agentation — lets AI coding agents annotate the running UI. Dev-only:
             `import.meta.env.DEV` is statically false in production, so Rollup

@@ -110,3 +110,12 @@ export {
   type ThemeFont,
 } from "./fonts.js";
 export { modeSwitchSnippet } from "./snippet.js";
+export {
+  DEFAULT_ICON_SETTINGS,
+  ICON_LIBRARIES,
+  iconsModuleSource,
+  isNeutralIconsModule,
+  type ThemeIconLibrary,
+  type ThemeIconSettings,
+  type ThemeIconStyle,
+} from "./icons.js";
