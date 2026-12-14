@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { iconsModuleSource } from "@ui-organized/tokens/theme-document";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   declaredTokens,
@@ -389,6 +390,24 @@ describe("applying", () => {
     const fixed = normaliseIcons(old);
     expect(fixed).not.toContain("import {");
     expect(fixed).toContain("iconConfig");
+  });
+
+  it("rewrites the react-typed icons.ts as the import-free module, keeping its values", () => {
+    // The second generation typed its export with an import from
+    // @ui-organized/react, which svelte-check, vue-tsc and ng build reject.
+    const typed = `/** header */\nimport type { IconConfig } from "@ui-organized/react";\n\nexport const iconConfig: IconConfig = {\n  library: "tabler",\n  style: "solid",\n  strokeAdjustment: true,\n  baseSize: 20,\n  baseStroke: 1.5,\n};\n`;
+    const fixed = normaliseIcons(typed);
+    expect(fixed).toBe(
+      iconsModuleSource({
+        library: "tabler",
+        style: "solid",
+        strokeAdjustment: true,
+        baseSize: 20,
+        baseStroke: 1.5,
+      }),
+    );
+    // Already current: untouched, so a re-run is a no-op.
+    expect(normaliseIcons(fixed)).toBe(fixed);
   });
 
   it("leaves an icons.ts that genuinely uses the import alone", () => {

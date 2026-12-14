@@ -15,11 +15,13 @@ import {
   untracked,
 } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
-import { marqueeStyles } from "@ui-organized/core";
+import { MARQUEE_PAUSE_LABEL, MARQUEE_PLAY_LABEL, marqueeStyles } from "@ui-organized/core";
 import { injectDirection } from "../direction.js";
 import { UioPart, stateFlag } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
 import { flushNow } from "../overlay/flush.js";
+import { UioButton } from "../button/button.js";
+import { glyph } from "../icons/glyph.js";
 
 export type MarqueeOrientation = "horizontal" | "vertical";
 
@@ -133,6 +135,17 @@ export function marqueeTranslate(
  * `data-paused` the other three libraries do not, and fail the parity gate on a
  * machine with the preference set.
  *
+ * ── Two reasons to be paused ────────────────────────────────────────────────
+ *
+ * `paused` is the pause control's, and what `pause()`, `resume()` and
+ * `togglePause()` move: once set, the marquee stays still until it is cleared.
+ * Hover and focus, under `pauseOnInteraction`, pause it only while they last,
+ * and are kept apart from it, because the control sits inside the root:
+ * reaching it is itself an interaction, and with one flag pressing "Pause"
+ * would resume a marquee the pointer had already paused. The root reports
+ * either as `data-paused`, as the other three libraries' controlled machine
+ * does.
+ *
  * ── `reverse` only names the direction ──────────────────────────────────────
  *
  * The public prop reaches the DOM as `data-reverse` on every content copy and
@@ -146,7 +159,7 @@ export function marqueeTranslate(
   selector: "div[uioMarquee]",
   standalone: true,
   exportAs: "uioMarquee",
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, UioButton],
   template: `
     @if (showEdges()) {
       <!--
@@ -173,6 +186,20 @@ export function marqueeTranslate(
       ></div>
     }
 
+    <!--
+      Before the viewport, so a keyboard reaches it ahead of anything that
+      moves. "Marquee.css" places it in the trailing corner.
+    -->
+    <button
+      uioButton
+      intent="secondary"
+      size="sm"
+      [icon]="glyph(paused() ? 'play' : 'pause')"
+      class="marquee__control"
+      [attr.aria-label]="paused() ? playLabel() : pauseLabel()"
+      (click)="togglePause()"
+    ></button>
+
     <div
       class="marquee__viewport"
       data-scope="marquee"
@@ -195,15 +222,17 @@ export function marqueeTranslate(
           [attr.data-clone]="flag(copy > 0)"
           [attr.role]="copy > 0 ? 'presentation' : null"
           [attr.aria-hidden]="copy > 0 ? 'true' : null"
+          [attr.inert]="copy > 0 ? '' : null"
           [attr.style]="contentStyle()"
         >
+          <!--
+            No inline margin on an item, unlike zag, which puts half the spacing
+            on each side of every one: with the gap "Marquee.css" sets, that put
+            items two spacings apart. The other three libraries take zag's
+            margin back off.
+          -->
           @for (item of items(); track item.id) {
-            <div
-              class="marquee__item"
-              data-scope="marquee"
-              data-part="item"
-              [attr.style]="itemStyle()"
-            >
+            <div class="marquee__item" data-scope="marquee" data-part="item">
               @if (asTemplate(item.content); as template) {
                 <ng-container [ngTemplateOutlet]="template" />
               } @else {
@@ -222,7 +251,7 @@ export function marqueeTranslate(
     "aria-roledescription": "marquee",
     "aria-live": "off",
     "aria-label": "Marquee content",
-    "[attr.data-paused]": "flag(paused())",
+    "[attr.data-paused]": "flag(stopped())",
     "[attr.style]": "rootStyle()",
     "(mouseenter)": "onInteraction(true)",
     "(mouseleave)": "onInteraction(false)",
@@ -246,11 +275,19 @@ export class UioMarquee extends UioPart {
   readonly spacing = input(DEFAULT_SPACING);
   /** Repeats the content until the track is full. */
   readonly autoFill = input(true, { transform: booleanAttribute });
-  /** Pauses while hovered or focused. */
+  /** Also pauses while hovered or focused, and plays again when that ends. */
   readonly pauseOnInteraction = input(false, { transform: booleanAttribute });
-  /** Whether it is stopped. Uncontrolled until something binds it. */
+  /**
+   * Whether it is held paused, by its control or from outside. Uncontrolled
+   * until something binds it. Hover and focus do not change it; see the class
+   * note.
+   */
   readonly paused = model(false);
   readonly pausedChange = output<boolean>();
+  /** The pause control's accessible name while the marquee moves. */
+  readonly pauseLabel = input(MARQUEE_PAUSE_LABEL);
+  /** The control's name while the marquee is paused. */
+  readonly playLabel = input(MARQUEE_PLAY_LABEL);
   /** Passes before stopping. 0 scrolls forever. */
   readonly loopCount = input(0);
   /** Fades the leading and trailing edges into the background. */
@@ -264,7 +301,15 @@ export class UioMarquee extends UioPart {
     marqueeStyles({ orientation: this.orientation() }),
   );
 
-  override readonly state = computed(() => (this.paused() ? "paused" : "idle"));
+  /** `pauseOnInteraction`'s pause, held only while the hover or focus lasts. */
+  private readonly interacting = signal(false);
+
+  /** Stopped for either reason: what the machine's `paused` reports. */
+  protected readonly stopped = computed(() => this.paused() || this.interacting());
+
+  override readonly state = computed(() => (this.stopped() ? "paused" : "idle"));
+
+  protected readonly glyph = glyph;
 
   private readonly vertical = computed(() => this.orientation() === "vertical");
 
@@ -350,10 +395,12 @@ export class UioMarquee extends UioPart {
     const loops = this.loopCount();
     return (
       `display: flex; flex-direction: ${vertical ? "column" : "row"}; position: relative; ` +
-      // Clipping is what makes the track a window rather than a long row, and
-      // the containment keeps an animation that never stops from invalidating
-      // the whole page's layout.
-      "overflow: hidden; contain: layout style paint; " +
+      // zag writes `overflow: hidden` and paint containment here too, and the
+      // other three libraries override both: the viewport clips the track, so
+      // the pause control can overhang a short row with its focus ring whole.
+      // The layout containment that stays keeps an animation that never stops
+      // from invalidating the whole page's layout.
+      "overflow: visible; contain: layout style; " +
       `--marquee-duration: ${this.duration()}s; ` +
       `--marquee-spacing: ${this.spacing()}; ` +
       `--marquee-delay: ${this.delay()}s; ` +
@@ -375,16 +422,10 @@ export class UioMarquee extends UioPart {
     return (
       `display: flex; flex-direction: ${vertical ? "column" : "row"}; flex-shrink: 0; ` +
       "backface-visibility: hidden; -webkit-backface-visibility: hidden; " +
-      `will-change: ${this.paused() ? "auto" : "transform"}; transform: translateZ(0); ` +
+      `will-change: ${this.stopped() ? "auto" : "transform"}; transform: translateZ(0); ` +
       `${vertical ? "min-width" : "min-height"}: auto; contain: paint;`
     );
   });
-
-  protected readonly itemStyle = computed(
-    () =>
-      `${this.vertical() ? "margin-block" : "margin-inline"}: ` +
-      "calc(var(--marquee-spacing) / 2);",
-  );
 
   protected edgeStyle(side: "start" | "end"): string {
     const base = "pointer-events: none; position: absolute; ";
@@ -473,7 +514,7 @@ export class UioMarquee extends UioPart {
 
   protected onInteraction(entering: boolean): void {
     if (!this.pauseOnInteraction()) return;
-    this.setPaused(entering);
+    this.setInteracting(entering);
   }
 
   /**
@@ -485,7 +526,7 @@ export class UioMarquee extends UioPart {
   protected onFocusIn(event: FocusEvent): void {
     if (!this.pauseOnInteraction()) return;
     if (event.target === this.host.nativeElement) return;
-    this.setPaused(true);
+    this.setInteracting(true);
   }
 
   protected onFocusOut(event: FocusEvent): void {
@@ -493,20 +534,41 @@ export class UioMarquee extends UioPart {
     const next = event.relatedTarget;
     // Moving between two items inside the marquee is not leaving it.
     if (next instanceof Node && this.host.nativeElement.contains(next)) return;
-    this.setPaused(false);
+    this.setInteracting(false);
   }
 
-  /** Stop or start the marquee from outside it. */
+  /**
+   * The other three libraries control the machine with `held || interacting`
+   * and learn of its own pauses from `onPauseChange`, which zag calls only when
+   * a hover or focus would change what the machine reports. So entering a
+   * marquee that is already held paused records no interaction, and leaving
+   * one clears it whatever started it. This reproduces that.
+   */
+  private setInteracting(paused: boolean): void {
+    if (paused === this.stopped()) return;
+    this.interacting.set(paused);
+    flushNow(this.appRef);
+  }
+
+  /** Hold the marquee paused, as its control does. */
   pause(): void {
     this.setPaused(true);
   }
 
+  /**
+   * Play it again. A decision, so it beats a hover or focus that is pausing it
+   * too: the marquee moves under the pointer that pressed play.
+   */
   resume(): void {
-    this.setPaused(false);
+    const interacting = this.interacting();
+    this.interacting.set(false);
+    if (this.paused()) this.setPaused(false);
+    else if (interacting) flushNow(this.appRef);
   }
 
   togglePause(): void {
-    this.setPaused(!this.paused());
+    if (this.paused()) this.resume();
+    else this.pause();
   }
 
   private setPaused(paused: boolean): void {

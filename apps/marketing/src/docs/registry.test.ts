@@ -11,13 +11,19 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, it, expect } from "vitest";
 import {
+  CATEGORY_ORDER,
   docsComponents,
   getDocsCategories,
   getDocsComponent,
+  getDocsStory,
   exampleStories,
+  groupCategories,
   inspectStory,
+  isBlockCategory,
   kebab,
   manifest,
+  previewPath,
+  storySlug,
 } from "./registry";
 import testStatus from "../../../../manifest/test-status.json";
 
@@ -165,6 +171,51 @@ describe("categories", () => {
   it("accounts for every component exactly once", () => {
     const total = getDocsCategories().reduce((n, c) => n + c.components.length, 0);
     expect(total).toBe(docsComponents.length);
+  });
+
+  it("orders App Blocks straight after Blocks, as Storybook's storySort does", () => {
+    const blocks = CATEGORY_ORDER.indexOf("Blocks");
+    expect(CATEGORY_ORDER[blocks + 1]).toBe("App Blocks");
+    expect(isBlockCategory("Blocks")).toBe(true);
+    expect(isBlockCategory("App Blocks")).toBe(true);
+    expect(isBlockCategory("Layout")).toBe(false);
+  });
+
+  it("lists no category that has no components", () => {
+    // CATEGORY_ORDER names App Blocks before any story is titled into it. The
+    // nav and the search render one heading per group, so an ordered name with
+    // nothing in it would be an empty heading.
+    for (const category of getDocsCategories()) {
+      expect(category.components.length, category.name).toBeGreaterThan(0);
+    }
+    const sample = docsComponents.filter((c) => c.category !== "App Blocks");
+    expect(groupCategories(sample).map((c) => c.name)).not.toContain("App Blocks");
+  });
+
+  it("files a Components/App Blocks story under App Blocks, after Blocks", () => {
+    const hero = getDocsComponent("hero")!;
+    const settings = { ...hero, slug: "settings", name: "Settings", category: "App Blocks" };
+    const names = groupCategories([...docsComponents, settings]).map((c) => c.name);
+    expect(names.indexOf("App Blocks")).toBe(names.indexOf("Blocks") + 1);
+  });
+});
+
+describe("full-screen previews", () => {
+  it("gives every story of a component its own URL", () => {
+    for (const component of docsComponents) {
+      const paths = component.stories.map((story) => previewPath(component, story));
+      expect(new Set(paths).size, component.name).toBe(paths.length);
+    }
+  });
+
+  it("finds a story again from its URL segment", () => {
+    const hero = getDocsComponent("hero")!;
+    for (const story of hero.stories) {
+      expect(getDocsStory(hero, storySlug(story))).toBe(story);
+    }
+    expect(previewPath(hero, inspectStory(hero)!)).toBe("/docs/hero/preview/inspect");
+    expect(getDocsStory(hero, "no-such-story")).toBeUndefined();
+    expect(getDocsStory(hero, undefined)).toBeUndefined();
   });
 });
 

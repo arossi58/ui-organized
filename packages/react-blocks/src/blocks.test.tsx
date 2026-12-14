@@ -1129,7 +1129,9 @@ describe("FAQ", () => {
     expect(section.getAttribute("aria-label")).toBe("Help");
     expect(section.hasAttribute("aria-labelledby")).toBe(false);
     expect(section.querySelector(".section-header h3")!.textContent).toBe("Questions, answered");
-    const expanded = [...section.querySelectorAll(".block-faq__list h3 > button")].map((q) =>
+    // The questions follow the title down a level, and stay under it.
+    expect(section.querySelectorAll(".block-faq__list h3")).toHaveLength(0);
+    const expanded = [...section.querySelectorAll(".block-faq__list h4 > button")].map((q) =>
       q.getAttribute("aria-expanded"),
     );
     expect(expanded).toEqual(["false", "true", "false"]);
@@ -1364,30 +1366,28 @@ describe("Testimonials", () => {
     );
   });
 
-  it("scrolls cards in a marquee that its button pauses and plays", async () => {
+  it("scrolls cards in a marquee whose own button pauses and plays them", async () => {
     const el = await render(<Testimonials variant="marquee" title="Reviews" items={items} />);
     const section = el.querySelector("section")!;
-    const track = section.querySelector(
-      ".block-testimonials__layout > .block-testimonials__track",
-    )!;
-    expect(track.firstElementChild!.className).toBe("block-testimonials__controls");
-    expect(track.lastElementChild!.classList.contains("marquee")).toBe(true);
-    expect(track.lastElementChild!.classList.contains("block-testimonials__marquee")).toBe(true);
-    const captions = figures(track)
+    const marquee = section.querySelector(".block-testimonials__layout > .marquee")!;
+    expect(marquee.classList.contains("block-testimonials__marquee")).toBe(true);
+    const captions = figures(marquee)
       .slice(0, items.length)
       .map((f) => f.querySelector("figcaption")!.textContent!);
     ["Rowan Hale", "Iris Okafor", "Sam Whitby"].forEach((name, i) =>
       expect(captions[i]).toContain(name),
     );
 
-    const button = track.querySelector(".block-testimonials__controls button")!;
+    // One button, the Marquee's, named for what it holds.
+    expect(section.querySelectorAll("button")).toHaveLength(1);
+    const button = marquee.querySelector(".marquee__control")!;
     expect(button.getAttribute("aria-label")).toBe("Pause testimonials");
-    expect(track.hasAttribute("data-paused")).toBe(false);
+    expect(marquee.hasAttribute("data-paused")).toBe(false);
     await act(async () => (button as HTMLButtonElement).click());
     expect(button.getAttribute("aria-label")).toBe("Play testimonials");
-    expect(track.hasAttribute("data-paused")).toBe(true);
+    expect(marquee.hasAttribute("data-paused")).toBe(true);
     await act(async () => (button as HTMLButtonElement).click());
-    expect(track.hasAttribute("data-paused")).toBe(false);
+    expect(marquee.hasAttribute("data-paused")).toBe(false);
   });
 
   it("sets featured quotes large at the start, and takes its labels, name, ref and tone", async () => {

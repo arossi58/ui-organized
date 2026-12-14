@@ -75,6 +75,26 @@ function app(
 
 const theme = (...args: string[]) => run(["theme", FIXTURE, "--cwd", root, "--offline", ...args]);
 
+/** The fixture, unzipped into a folder outside the project, without `file`. */
+function bundleWithout(file: string): string {
+  const bundle = mkdtempSync(join(tmpdir(), "uiorg-bundle-"));
+  for (const entry of readZip(readFileSync(FIXTURE)))
+    if (entry.name !== file) writeFileSync(join(bundle, entry.name), entry.data);
+  return bundle;
+}
+
+/**
+ * The icons.ts the CLI wrote: the fixture's react-typed copy, rewritten so it
+ * imports nothing and keeps the theme's values.
+ */
+function expectNeutralIcons(): void {
+  const written = readFileSync(join(root, "src", "icons.ts"), "utf8");
+  expect(written).not.toMatch(/^import\b/m);
+  expect(written).not.toContain("@ui-organized/react");
+  expect(written).toContain('library: "lucide",');
+  expect(written).toContain("export const iconConfig: ThemeIconConfig = {");
+}
+
 describe("uiorg theme, per library", () => {
   it("React: its stylesheets, icons.ts and the IconProvider that uses it", async () => {
     app("react");
@@ -93,7 +113,7 @@ describe("uiorg theme, per library", () => {
     expect(existsSync(join(root, "src", "icons.ts"))).toBe(true);
   });
 
-  it("Svelte: styles.css, its own icon package, and IconProvider with the theme's values", async () => {
+  it("Svelte: styles.css, its own icon package, and an IconProvider fed by icons.ts", async () => {
     app("svelte");
     expect(await theme()).toBe(0);
     const text = stdout();
@@ -101,6 +121,15 @@ describe("uiorg theme, per library", () => {
     expect(text).toContain("npm install @lucide/svelte");
     expect(text).toContain("import '@ui-organized/svelte/icons/lucide'");
     expect(text).toContain("import { IconProvider } from '@ui-organized/svelte'");
+    expect(text).toContain("import { iconConfig } from './icons'");
+    expect(text).toContain("<IconProvider {...iconConfig}>");
+    expectNeutralIcons();
+  });
+
+  it("Svelte: a bundle without icons.ts gets the theme's values as props", async () => {
+    app("svelte");
+    expect(await run(["theme", bundleWithout("icons.ts"), "--cwd", root, "--offline"])).toBe(0);
+    const text = stdout();
     expect(text).toContain('library="lucide"');
     expect(text).toContain('style="outline"');
     expect(text).toContain("baseSize={24}");
@@ -126,16 +155,27 @@ describe("uiorg theme, per library", () => {
     expect(text).not.toContain("<IconProvider");
   });
 
-  it("Vue: styles.css, and icon-style rather than style", async () => {
+  it("Vue: styles.css, and icons.ts's fields bound by name, icon-style rather than style", async () => {
     app("vue");
     expect(await theme()).toBe(0);
     const text = stdout();
     expect(text).toMatch(/import '@ui-organized\/vue\/styles\.css' +\/\/ 2\. component styles/);
     expect(text).toContain("npm install @lucide/vue");
+    expect(text).toContain("import { iconConfig } from './icons'");
+    // v-bind would spread `style`, which Vue normalises to {} before props see it.
+    expect(text).toContain(':icon-style="iconConfig.style"');
+    expect(text).toContain(':base-size="iconConfig.baseSize"');
+    expect(text).not.toContain('v-bind="iconConfig"');
+    expectNeutralIcons();
+  });
+
+  it("Vue: a bundle without icons.ts gets icon-style as a literal prop", async () => {
+    app("vue");
+    expect(await run(["theme", bundleWithout("icons.ts"), "--cwd", root, "--offline"])).toBe(0);
+    const text = stdout();
     expect(text).toContain('icon-style="outline"');
     expect(text).toContain(':base-size="24"');
     expect(text).not.toMatch(/[^-]style="outline"/);
-    expect(existsSync(join(root, "src", "icons.ts"))).toBe(false);
   });
 
   /**
@@ -155,12 +195,13 @@ describe("uiorg theme, per library", () => {
     expect(text).toContain("document.documentElement.setAttribute('data-theme', 'dark')");
   });
 
-  it("Vue: leaves icons.ts out of the plan, not just off the disk", async () => {
+  it("Vue: plans icons.ts beside fonts.ts, as React does", async () => {
     app("vue");
     expect(await theme("--check")).toBe(0);
     expect(stdout()).toContain("+ src/styles/theme.css");
     expect(stdout()).toContain("+ src/fonts.ts");
-    expect(stdout()).not.toContain("icons.ts");
+    expect(stdout()).toContain("+ src/icons.ts");
+    expect(existsSync(join(root, "src", "icons.ts"))).toBe(false);
   });
 
   it("Angular CLI: the angular.json styles array, keeping the app's own stylesheet last", async () => {
@@ -195,14 +236,24 @@ describe("uiorg theme, per library", () => {
     // @ng-icons 35+ needs Angular 22.
     expect(text).toContain("npm install @ng-icons/lucide@34");
     expect(text).toContain("the providers in src/app/app.config.ts");
-    expect(text).toContain("provideIconConfig({");
-    expect(text).toContain("  library: 'lucide',");
-    expect(text).toContain("  strokeAdjustment: false,");
+    // From app.config.ts, one folder down from the entry.
+    expect(text).toContain("import { iconConfig } from '../icons'");
+    expect(text).toContain("provideIconConfig(iconConfig),");
     expect(text).toContain(
       "Pin the theme's default mode on your page's root element, in src/index.html:",
     );
     expect(text).toContain('      <html lang="en" data-theme="light">');
-    expect(existsSync(join(root, "src", "icons.ts"))).toBe(false);
+    expectNeutralIcons();
+  });
+
+  it("Angular CLI: a bundle without icons.ts gets the theme's values in provideIconConfig", async () => {
+    app("angular", { deps: { "@angular/core": "^21.2.0" } });
+    writeFileSync(join(root, "angular.json"), JSON.stringify({ projects: {} }));
+    expect(await run(["theme", bundleWithout("icons.ts"), "--cwd", root, "--offline"])).toBe(0);
+    const text = stdout();
+    expect(text).toContain("provideIconConfig({");
+    expect(text).toContain("  library: 'lucide',");
+    expect(text).toContain("  strokeAdjustment: false,");
   });
 
   it("Angular on Vite: the same stylesheets as imports", async () => {

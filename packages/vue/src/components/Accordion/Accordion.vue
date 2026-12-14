@@ -16,6 +16,7 @@ defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<AccordionProps>(), {
   multiple: true,
   disabled: undefined,
+  headingLevel: 3,
 });
 const emit = defineEmits<{
   "update:modelValue": [value: string[]];
@@ -65,7 +66,7 @@ const isString = (v: unknown) => typeof v === "string";
         Ark has no Header part — wrap the trigger in a heading ourselves so the
         trigger stays inside a heading for assistive tech.
       -->
-      <h3 class="accordion__header">
+      <component :is="`h${headingLevel}`" class="accordion__header">
         <ArkAccordion.ItemTrigger class="accordion__trigger">
           <span class="accordion__title">
             <template v-if="isString(item.title)">{{ item.title }}</template>
@@ -73,7 +74,7 @@ const isString = (v: unknown) => typeof v === "string";
           </span>
           <Icon :name="glyph('chevron-down')" :size="20" class="accordion__icon" />
         </ArkAccordion.ItemTrigger>
-      </h3>
+      </component>
       <ArkAccordion.ItemContent class="accordion__panel text-default-body-medium">
         <div class="accordion__content">
           <template v-if="isString(item.content)">{{ item.content }}</template>
