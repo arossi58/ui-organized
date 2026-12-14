@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Button, IconProvider, type IconSet } from "@ui-organized/svelte";
   import {
+    ActivityFeed,
     AuthForm,
     Awards,
     Banner,
@@ -11,8 +12,10 @@
     Cart,
     CategoryFilters,
     Changelog,
+    ChatPanel,
     Checkout,
     CollectionHeader,
+    CommentThread,
     ComparisonTable,
     Contact,
     ContactDialog,
@@ -20,6 +23,7 @@
     CookieConsent,
     DashboardPanel,
     DetailHeader,
+    EventCalendar,
     Events,
     FAQ,
     FeatureGrid,
@@ -30,10 +34,12 @@
     HeaderNav,
     Hero,
     Integrations,
+    KanbanBoard,
     LinkPage,
     Locations,
     LogoCloud,
     Metrics,
+    OnboardingChecklist,
     PageLoader,
     Portfolio,
     Pricing,
@@ -52,11 +58,26 @@
     Team,
     Testimonials,
     Timeline,
+    TodoList,
     Wizard,
   } from "@ui-organized/svelte-blocks";
   import Spark from "./Spark.svelte";
 
   const CELLS = ["Plan", "Build", "Ship"];
+
+  // Wave 6's app blocks. An EventCalendar's page formats every date; this one
+  // writes ISO dates as they are, which is all a smoke build needs.
+  const ISO = {
+    formatTitle: (range: { start: string; end: string }) => `${range.start} to ${range.end}`,
+    formatDay: (date: string) => date,
+    formatWeekday: (date: string) => date,
+    formatTime: (time: string) => time,
+  };
+  const ROWAN = { name: "Rowan Hale" };
+  let todos = $state([
+    { id: "milk", label: "Buy milk" },
+    { id: "dog", label: "Walk the dog", completed: true },
+  ]);
 
   const PRODUCTS = [
     {
@@ -857,6 +878,61 @@
             { state: "degraded", label: "2 May: degraded" },
           ],
         },
+      ]}
+    />
+    <ActivityFeed
+      title="Activity"
+      items={[
+        { id: "a", actor: ROWAN, text: "Rowan merged #12", date: "2h ago", unread: true },
+        { id: "b", icon: "check", tone: "success", text: "Deploy finished", date: "3h ago" },
+      ]}
+    />
+    <CommentThread
+      title="Comments"
+      comments={[{ id: "one", author: ROWAN, body: "Looks good.", date: "2h ago" }]}
+      composer={{ label: "Comment", submitLabel: "Post" }}
+      currentUser={ROWAN}
+    />
+    <ChatPanel
+      title="Messages"
+      conversations={[{ id: "rowan", title: "Rowan", preview: "See you", unread: 1 }]}
+      defaultConversationId="rowan"
+      messages={[
+        { id: "m1", role: "user", text: "Hi" },
+        { id: "m2", role: "assistant", text: "Hello" },
+      ]}
+      composer={{ label: "Message", submitLabel: "Send" }}
+    />
+    <KanbanBoard
+      title="Board"
+      columns={[
+        { id: "todo", title: "To do", cards: [{ id: "spec", title: "Write spec" }] },
+        { id: "done", title: "Done", cards: [] },
+      ]}
+      onCardMove={() => {}}
+    />
+    <TodoList
+      title="Tasks"
+      items={todos}
+      filterLabels={{ all: "All", active: "Active", completed: "Done" }}
+      onItemCheckedChange={(id, completed) =>
+        (todos = todos.map((todo) => (todo.id === id ? { ...todo, completed } : todo)))}
+    />
+    <EventCalendar
+      title="Calendar"
+      events={[{ id: "launch", title: "Launch", start: "2026-12-01", end: "2026-12-01", allDay: true }]}
+      defaultDate="2026-12-01"
+      previousLabel="Previous"
+      nextLabel="Next"
+      viewLabels={{ month: "Month", week: "Week", day: "Day", agenda: "Agenda" }}
+      {...ISO}
+    />
+    <OnboardingChecklist
+      title="Get started"
+      progressLabel={"{completed} of {total} done"}
+      tasks={[
+        { id: "photo", title: "Add a photo", completed: true },
+        { id: "invite", title: "Invite your team", description: "Faster.", actionLabel: "Invite" },
       ]}
     />
   </main>
