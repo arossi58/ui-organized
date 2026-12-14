@@ -38,7 +38,7 @@
  * Not a section band: the root is the size container (`block-content`), so
  * the board steps against its own width. The columns scroll sideways inside
  * the board, never the page: narrow, each is most of the board's width and
- * snaps into place; from 45rem they share the width, down to 16rem each,
+ * snaps into place; from 30rem they share the width, down to 16rem each,
  * and scroll past that.
  *
  * A drag draws its drop indicator from data attributes: a line above the card
@@ -46,8 +46,12 @@
  * card (`data-drop-end`), and an outline on the column under the pointer.
  */
 
+/* Positioned, as each column is, so the visually hidden words are placed
+   inside them: placed against the page, a column scrolled out of view would
+   widen the page by its hidden count. */
 .block-kanban-board {
   container: block-content / inline-size;
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-space-05);
@@ -116,6 +120,7 @@
 }
 
 .block-kanban-board__column {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -240,10 +245,13 @@
 
 /* A link or button title reads as the card's text, not as a control beside it. */
 .block-kanban-board .block-kanban-board__card-title .btn {
+  display: inline;
   block-size: auto;
   min-block-size: 0;
   padding: 0;
+  border: 0;
   font: inherit;
+  color: inherit;
   text-align: start;
   white-space: normal;
 }
@@ -323,14 +331,13 @@
 
 @container block-content (min-width: 30rem) {
   .block-kanban-board__columns {
-    grid-auto-columns: minmax(16rem, 70%);
+    grid-auto-columns: minmax(16rem, 1fr);
+    scroll-snap-type: x proximity;
   }
 }
 
 @container block-content (min-width: 45rem) {
   .block-kanban-board__columns {
-    grid-auto-columns: minmax(16rem, 1fr);
     gap: var(--spacing-space-04);
-    scroll-snap-type: x proximity;
   }
 }

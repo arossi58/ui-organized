@@ -37,6 +37,7 @@
 
 .block-todo-list {
   container: block-content / inline-size;
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-space-04);
@@ -152,9 +153,10 @@
   text-decoration: line-through;
 }
 
-/* Under the label, in line with it rather than with the box. */
+/* Under the label, in line with it rather than with the box: the Checkbox's
+   22px box and its gap. */
 .block-todo-list__text > .block-todo-list__description {
-  padding-inline-start: calc(18px + var(--spacing-space-02));
+  padding-inline-start: calc(22px + var(--spacing-space-02));
 }
 
 .block-todo-list .block-todo-list__remove {
