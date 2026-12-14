@@ -74,7 +74,8 @@ export class BlockPersonAvatar extends UioAvatar {
  * React's `UnreadCount`.
  *
  * `<span uioBlockUnreadCount class="block-x__unread" [count]="n" [label]="words"
- * srClass="block-x__sr">`. It extends the library Tag (its inputs and host
+ * [srClass]="'block-x__sr'">` (bound: a static `srClass` would stay on the
+ * element as an `srclass` attribute). It extends the library Tag (its inputs and host
  * classes) with the label part of Tag's template written out, as
  * `BlockPersonAvatar` does Avatar's. Internal: not exported.
  */

@@ -6,10 +6,32 @@
  * `media` or a logo's `logo`.
  */
 import type {
+  BlockActivityGroupData,
+  BlockActivityItemData,
   BlockCalendarEventData,
   BlockCalendarRange,
   BlockCalendarView,
   BlockCalendarWeekday,
+  BlockChatComposerData,
+  BlockChatLayout,
+  BlockChatMessageData,
+  BlockChatStatus,
+  BlockChatSuggestionData,
+  BlockChatTypingData,
+  BlockCommentComposerData,
+  BlockCommentData,
+  BlockCommentSubmission,
+  BlockCommentThreadStatus,
+  BlockConversationData,
+  BlockKanbanCardData,
+  BlockKanbanColumnData,
+  BlockKanbanMove,
+  BlockKanbanTagData,
+  BlockOnboardingTaskData,
+  BlockPersonData,
+  BlockTodoAddData,
+  BlockTodoFilter,
+  BlockTodoItemData,
 } from "@ui-organized/blocks-core";
 import type {
   BlockActionData,
@@ -1075,11 +1097,6 @@ export interface ServiceStatusOverall {
 
 // ── ActivityFeed and OnboardingChecklist: the contract's shapes ─────────────
 
-import type {
-  BlockActivityGroupData,
-  BlockActivityItemData,
-  BlockOnboardingTaskData,
-} from "@ui-organized/blocks-core";
 export type {
   BlockActivityFeedVariant,
   BlockActivityGroupData,
@@ -1106,6 +1123,7 @@ export interface OnboardingChecklistTaskCheckedChange {
   id: string;
   completed: boolean;
 }
+
 // ── CommentThread ───────────────────────────────────────────────────────────
 
 /** A comment, with one level of replies, as blocks-core has it. */
@@ -1140,51 +1158,36 @@ export interface TodoListCheckedChange {
   completed: boolean;
 }
 
-import type {
-  BlockCommentComposerData,
-  BlockCommentData,
-  BlockCommentSubmission,
-  BlockCommentThreadStatus,
-  BlockPersonData,
-  BlockTodoAddData,
-  BlockTodoFilter,
-  BlockTodoItemData,
-} from "@ui-organized/blocks-core";
 // ── ChatPanel ───────────────────────────────────────────────────────────────
 
 /** `split`: the conversation list beside the thread; `single`: the thread alone. */
-export type ChatPanelLayout = import("@ui-organized/blocks-core").BlockChatLayout;
+export type ChatPanelLayout = BlockChatLayout;
 
 /** Where a ChatPanel's reply is: `idle`, `sending`, `streaming` or `error`. */
-export type ChatPanelStatus = import("@ui-organized/blocks-core").BlockChatStatus;
+export type ChatPanelStatus = BlockChatStatus;
 
 /** A conversation in a ChatPanel's list. */
-export type ChatPanelConversation = import("@ui-organized/blocks-core").BlockConversationData;
+export type ChatPanelConversation = BlockConversationData;
 
 /** A message in a ChatPanel's thread. */
-export type ChatPanelMessage = import("@ui-organized/blocks-core").BlockChatMessageData;
+export type ChatPanelMessage = BlockChatMessageData;
 
 /** A reply the reader can send with one press. */
-export type ChatPanelSuggestion = import("@ui-organized/blocks-core").BlockChatSuggestionData;
+export type ChatPanelSuggestion = BlockChatSuggestionData;
 
 /** A ChatPanel composer's words: its field's label and placeholder, Send's and Stop's names. */
-export type ChatPanelComposer = import("@ui-organized/blocks-core").BlockChatComposerData;
+export type ChatPanelComposer = BlockChatComposerData;
 
 /** A ChatPanel's typing indicator: `{ label: "Rowan is typing" }`. */
-export type ChatPanelTyping = import("@ui-organized/blocks-core").BlockChatTypingData;
+export type ChatPanelTyping = BlockChatTypingData;
 
 /** What a ChatPanel's per-message templates get: the message, and its place. */
 export interface ChatPanelMessageContext {
   $implicit: ChatPanelMessage;
   index: number;
-// ── KanbanBoard ─────────────────────────────────────────────────────────────
+}
 
-import type {
-  BlockKanbanCardData,
-  BlockKanbanColumnData,
-  BlockKanbanMove,
-  BlockKanbanTagData,
-} from "@ui-organized/blocks-core";
+// ── KanbanBoard ─────────────────────────────────────────────────────────────
 
 /** One card on a board. */
 export type KanbanBoardCard = BlockKanbanCardData;
@@ -1207,6 +1210,8 @@ export interface KanbanBoardCardContext {
 /** What a KanbanBoard's per-column templates get: the column. */
 export interface KanbanBoardColumnContext {
   $implicit: KanbanBoardColumn;
+}
+
 // ── EventCalendar ───────────────────────────────────────────────────────────
 
 /** One event: an all-day one by date, a timed one by local date and time. */

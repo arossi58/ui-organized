@@ -506,6 +506,8 @@ export type {
   ProductHeaderPrice,
   ProductHeaderSelection,
 } from "./lib/types";
+
+// Wave 6: the collaboration and productivity app blocks.
 export {
   UioActivityFeed,
   UioActivityFeedActions,
@@ -547,6 +549,7 @@ export {
   UioTodoListEmptyFiltered,
 } from "./lib/todo-list";
 export type { TodoListAdd, TodoListCheckedChange, TodoListFilter, TodoListItem } from "./lib/types";
+export {
   UioChatPanel,
   UioChatPanelAside,
   UioChatPanelComposerTools,
@@ -567,6 +570,8 @@ export type {
   ChatPanelStatus,
   ChatPanelSuggestion,
   ChatPanelTyping,
+} from "./lib/types";
+export {
   UioKanbanBoard,
   UioKanbanBoardActions,
   UioKanbanBoardCardContent,
@@ -581,6 +586,8 @@ export type {
   KanbanBoardColumnContext,
   KanbanBoardMove,
   KanbanBoardTag,
+} from "./lib/types";
+export {
   UioEventCalendar,
   UioEventCalendarActions,
   UioEventCalendarEventContent,
