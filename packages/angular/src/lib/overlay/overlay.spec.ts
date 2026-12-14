@@ -33,6 +33,33 @@ describe("placement", () => {
     expect(placements).toEqual(["top", "bottom", "right", "left"]);
   });
 
+  it("tries the other alignment before the other side when asked to", () => {
+    // Ark's Select: floating-ui's `flip()` flips alignment by default, so a
+    // `bottom-start` list under a trigger at the viewport's end opens
+    // `bottom-end` rather than going above it or beside it.
+    const placements = anchoredPositions("bottom", "start", 4, 0, { flipAlignment: true }).map(
+      (p) => p.placement,
+    );
+    expect(placements).toEqual([
+      "bottom-start",
+      "bottom-end",
+      "top-start",
+      "top-end",
+      "right-start",
+      "left-start",
+    ]);
+    // Centred surfaces have no other alignment, and the default is unchanged.
+    expect(
+      anchoredPositions("top", "center", 6, 0, { flipAlignment: true }).map((p) => p.placement),
+    ).toEqual(["top", "bottom", "right", "left"]);
+    expect(anchoredPositions("bottom", "start", 4).map((p) => p.placement)).toEqual([
+      "bottom-start",
+      "top-start",
+      "right-start",
+      "left-start",
+    ]);
+  });
+
   it("flips the gap with the side, and puts the alignment on the cross axis", () => {
     const below = anchoredPositions("bottom", "start", 8, 4)[0]!;
     expect(below.position).toMatchObject({

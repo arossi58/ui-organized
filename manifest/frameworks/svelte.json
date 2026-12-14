@@ -1,7 +1,266 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-13T20:27:56.195Z",
+  "generatedAt": "2026-12-14T00:34:31.032Z",
   "components": [
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "AuthForm",
+      "codeName": "AuthForm",
+      "codePath": "packages/svelte-blocks/src/lib/components/AuthForm/AuthForm.svelte",
+      "framework": "svelte",
+      "importStatement": "import { AuthForm } from '@ui-organized/svelte-blocks';",
+      "reactName": "AuthForm",
+      "props": [
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "autoSubmit",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether a `code` field submits the form by itself once every box is filled."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "defaultValues",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "The values the form starts with, by field name, when `values` isn't given."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence under the title."
+        },
+        {
+          "name": "errorMessage",
+          "type": "Snippet",
+          "required": false,
+          "description": "The error Alert's message, shown on `error`."
+        },
+        {
+          "name": "errors",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "Errors from the caller, such as a server's, by field name."
+        },
+        {
+          "name": "fieldLink",
+          "type": "AuthLink",
+          "required": false,
+          "description": "A link on the first password field's label line, such as \"Forgot password?\"."
+        },
+        {
+          "name": "fields",
+          "type": "AuthField[]",
+          "required": false,
+          "description": "The form's fields, in order."
+        },
+        {
+          "name": "fill",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Whether the section is at least as tall as the window (`100svh`), for a page that is only this form."
+        },
+        {
+          "name": "footerLink",
+          "type": "AuthFooterLink",
+          "required": false,
+          "description": "A line under the form, such as \"New here? Create an account\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "labels",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "Each field's label, by field name."
+        },
+        {
+          "name": "layout",
+          "type": "BlockAuthLayout",
+          "required": false,
+          "description": "`centered` is a card in the middle of the section.",
+          "defaultValue": "centered"
+        },
+        {
+          "name": "link",
+          "type": "BlockLinkSnippet",
+          "required": false,
+          "description": "Renders the form's links your own way, such as a router link."
+        },
+        {
+          "name": "logo",
+          "type": "Snippet",
+          "required": false,
+          "description": "Above the title: the product's logo."
+        },
+        {
+          "name": "media",
+          "type": "Snippet",
+          "required": false,
+          "description": "`split` only: the panel beside the form, such as a picture."
+        },
+        {
+          "name": "mediaPosition",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "description": "`split` only: which side of the form the media is on.",
+          "defaultValue": "end"
+        },
+        {
+          "name": "messages",
+          "type": "BlockAuthMessagesData",
+          "required": false,
+          "description": "The block's own validation messages: `required`, `email`, `minLength` (with `{count}`), `mismatch` (the confirm field) and `code` (boxes left empty)."
+        },
+        {
+          "name": "mode",
+          "type": "BlockAuthMode",
+          "required": true,
+          "description": "Which form it is: `sign-in`, `sign-up`, `forgot-password`, `reset-password`, or `verify` (a one-time code)."
+        },
+        {
+          "name": "onAuthSubmit",
+          "type": "(submission: BlockAuthSubmission) => void",
+          "required": false,
+          "description": "Runs with the mode and the values when the form submits and every field is valid."
+        },
+        {
+          "name": "onResend",
+          "type": "() => void",
+          "required": false,
+          "description": "Runs when the `resend` button is pressed."
+        },
+        {
+          "name": "onValuesChange",
+          "type": "(values: Record<string, string>) => void",
+          "required": false,
+          "description": "Runs with every value whenever one changes."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider.",
+          "defaultValue": "none"
+        },
+        {
+          "name": "passwordStrength",
+          "type": "BlockPasswordStrengthData",
+          "required": false,
+          "description": "How strong the password is as typed, by the caller's own check, drawn under a field with `strength`."
+        },
+        {
+          "name": "providers",
+          "type": "Snippet",
+          "required": false,
+          "description": "Under the form: the caller's own buttons for signing in another way."
+        },
+        {
+          "name": "providersLabel",
+          "type": "string",
+          "required": false,
+          "description": "The text of the divider over `providers`, such as \"or\"."
+        },
+        {
+          "name": "remember",
+          "type": "AuthRemember",
+          "required": false,
+          "description": "`sign-in` only: a \"remember me\" checkbox, reported as the submission's `remember`."
+        },
+        {
+          "name": "resend",
+          "type": "AuthResend",
+          "required": false,
+          "description": "`verify` only: a second action under the code, such as \"Send a new code\"."
+        },
+        {
+          "name": "status",
+          "type": "BlockAuthStatus",
+          "required": false,
+          "description": "Where the request is, which the caller sets.",
+          "defaultValue": "idle"
+        },
+        {
+          "name": "strengthLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Password",
+          "description": "The strength meter's accessible name."
+        },
+        {
+          "name": "submitLabel",
+          "type": "string",
+          "required": true,
+          "description": "The submit button's text."
+        },
+        {
+          "name": "successMessage",
+          "type": "Snippet",
+          "required": false,
+          "description": "Shown in place of the form on `success`, such as \"Check your email for a link\"."
+        },
+        {
+          "name": "terms",
+          "type": "Snippet",
+          "required": false,
+          "description": "Small print under the button, such as a line about terms with a link."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The form's title, and the section's accessible name."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "values",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "The values by field name.",
+          "defaultValue": "$bindable()"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`.",
+          "defaultValue": "full"
+        }
+      ],
+      "usageSnippet": "<AuthForm mode={/* BlockAuthMode */} submitLabel={/* string */} title={/* string */} />",
+      "propSignatureHash": "sha256:4bf2fbb9b8445de4",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft",
+      "referencedTypes": {
+        "AuthLink": "BlockLink",
+        "AuthFooterLink": "{ text?: string; link: AuthLink }",
+        "AuthRemember": "{ label: string; defaultChecked?: boolean }",
+        "AuthResend": "{ label: string; disabled?: boolean; note?: string }",
+        "BlockLink": "BlockLinkData & { onClick?: (event: MouseEvent) => void }"
+      }
+    },
     {
       "figmaComponentKey": "",
       "figmaComponentName": "Awards",
@@ -241,6 +500,159 @@
       "status": "draft",
       "referencedTypes": {
         "BlockLink": "BlockLinkData & { onClick?: (event: MouseEvent) => void }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "BillingOverview",
+      "codeName": "BillingOverview",
+      "codePath": "packages/svelte-blocks/src/lib/components/BillingOverview/BillingOverview.svelte",
+      "framework": "svelte",
+      "importStatement": "import { BillingOverview } from '@ui-organized/svelte-blocks';",
+      "reactName": "BillingOverview",
+      "props": [
+        {
+          "name": "actions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "columns",
+          "type": "BlockBillingColumns",
+          "required": false,
+          "defaultValue": "2",
+          "description": "`2` sets the plan and usage beside the payment method and the next invoice once the block is 45rem wide."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "invoices",
+          "type": "Snippet",
+          "required": false,
+          "description": "The page's own table of past invoices, under `invoicesTitle`."
+        },
+        {
+          "name": "invoicesTitle",
+          "type": "string",
+          "required": false,
+          "description": "The heading over `invoices`, such as \"Invoices\"."
+        },
+        {
+          "name": "notice",
+          "type": "Snippet",
+          "required": false,
+          "description": "Above everything: an Alert for a failed payment or a trial about to end."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding.",
+          "defaultValue": "none"
+        },
+        {
+          "name": "paymentActions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons under the payment method, such as Update."
+        },
+        {
+          "name": "paymentMethod",
+          "type": "BillingPaymentMethod",
+          "required": false,
+          "description": "How the account pays, as a summary: \"Visa ending 4242\"."
+        },
+        {
+          "name": "paymentTitle",
+          "type": "string",
+          "required": false,
+          "description": "The payment card's title, such as \"Payment method\"."
+        },
+        {
+          "name": "plan",
+          "type": "BillingPlan",
+          "required": true,
+          "description": "The plan the account is on: its name, price and what it includes."
+        },
+        {
+          "name": "planActions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons under the plan, such as Change plan and Cancel."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "upcoming",
+          "type": "BillingUpcoming",
+          "required": false,
+          "description": "The next invoice: a title, the rows that make it up and the total."
+        },
+        {
+          "name": "usage",
+          "type": "BillingUsageMeter[]",
+          "required": false,
+          "description": "What the account has used of each allowance, a meter each."
+        },
+        {
+          "name": "usageTitle",
+          "type": "string",
+          "required": false,
+          "description": "The usage card's title, such as \"Usage this month\"."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets.",
+          "defaultValue": "full"
+        }
+      ],
+      "usageSnippet": "<BillingOverview plan={/* BillingPlan */} />",
+      "propSignatureHash": "sha256:332d12f07e4ee4fd",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft",
+      "referencedTypes": {
+        "BillingPaymentMethod": "Omit<BlockPaymentMethodData, \"icon\"> & { icon?: IconName | IconComponent }"
       }
     },
     {
@@ -1784,6 +2196,155 @@
       "usageSnippet": "<CookieConsent acceptLabel={/* string */} categories={/* ConsentCategory[] */} message={/* Snippet */} rejectLabel={/* string */} />",
       "propSignatureHash": "sha256:d58e28139001fa8a",
       "lastSyncedAt": "2026-12-13T15:19:25.954Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "DashboardPanel",
+      "codeName": "DashboardPanel",
+      "codePath": "packages/svelte-blocks/src/lib/components/DashboardPanel/DashboardPanel.svelte",
+      "framework": "svelte",
+      "importStatement": "import { DashboardPanel } from '@ui-organized/svelte-blocks';",
+      "reactName": "DashboardPanel",
+      "props": [
+        {
+          "name": "actions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons at the end of the header, such as a menu or an export button."
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "changeLabels",
+          "type": "Partial<Record<\"up\" | \"down\" | \"flat\", string>>",
+          "required": false,
+          "defaultValue": "Up",
+          "description": "The hidden word read before a figure's change, for each way it can move."
+        },
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false,
+          "description": "The body: the page's own chart, table or list."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "defaultRangeValue",
+          "type": "string",
+          "required": false,
+          "defaultValue": "the",
+          "description": "The range chosen at first, when `rangeValue` isn't given."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A line under the title, such as what the figures compare against."
+        },
+        {
+          "name": "empty",
+          "type": "Snippet",
+          "required": false,
+          "description": "The body when `empty`, such as an EmptyState."
+        },
+        {
+          "name": "error",
+          "type": "Snippet",
+          "required": false,
+          "description": "The body on `error`, such as an Alert with a way to try again."
+        },
+        {
+          "name": "footer",
+          "type": "Snippet",
+          "required": false,
+          "description": "Under the body, past a rule: a \"View all\" link or a legend."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "3",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "loading",
+          "type": "Snippet",
+          "required": false,
+          "description": "The body while `loading`, in place of the default skeleton."
+        },
+        {
+          "name": "onRangeChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Runs with the range the reader picks."
+        },
+        {
+          "name": "padding",
+          "type": "BlockDashboardPanelPadding",
+          "required": false,
+          "description": "The body's inline padding.",
+          "defaultValue": "md"
+        },
+        {
+          "name": "range",
+          "type": "DashboardPanelRange",
+          "required": false,
+          "description": "A control in the header that picks the period the panel covers."
+        },
+        {
+          "name": "rangeControl",
+          "type": "BlockDashboardRangeControl",
+          "required": false,
+          "description": "`segmented` draws every choice side by side; `select` folds them into a menu, for more than three or four.",
+          "defaultValue": "segmented"
+        },
+        {
+          "name": "rangeValue",
+          "type": "string",
+          "required": false,
+          "description": "The chosen range.",
+          "defaultValue": "$bindable()"
+        },
+        {
+          "name": "skeletonHeight",
+          "type": "number | string",
+          "required": false,
+          "defaultValue": "15rem",
+          "description": "The default skeleton's height."
+        },
+        {
+          "name": "state",
+          "type": "BlockDashboardPanelState",
+          "required": false,
+          "description": "What the body shows: `children` (`ready`), the `loading` snippet or a skeleton, the `empty` snippet, or the `error` snippet.",
+          "defaultValue": "ready"
+        },
+        {
+          "name": "stats",
+          "type": "DashboardPanelStat[]",
+          "required": false,
+          "description": "Headline figures under the title, each a label, a value and how it moved."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "What the panel shows, as a heading at `headingLevel`."
+        }
+      ],
+      "usageSnippet": "<DashboardPanel title={/* string */}>…</DashboardPanel>",
+      "propSignatureHash": "sha256:3d921844de7470ba",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
       "status": "draft"
     },
     {
@@ -4219,6 +4780,117 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "ProfileHeader",
+      "codeName": "ProfileHeader",
+      "codePath": "packages/svelte-blocks/src/lib/components/ProfileHeader/ProfileHeader.svelte",
+      "framework": "svelte",
+      "importStatement": "import { ProfileHeader } from '@ui-organized/svelte-blocks';",
+      "reactName": "ProfileHeader",
+      "props": [
+        {
+          "name": "actions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons beside the name, such as Follow, Message or a menu."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether everything starts at the edge, the actions at the far end of the name's row (`start`), or sits in one centred column (`center`).",
+          "defaultValue": "start"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<header>`.",
+          "defaultValue": "header"
+        },
+        {
+          "name": "avatarSize",
+          "type": "BlockProfileAvatarSize",
+          "required": false,
+          "description": "The avatar's size: 48px (`lg`) or 64px (`xl`).",
+          "defaultValue": "xl"
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "cover",
+          "type": "Snippet",
+          "required": false,
+          "description": "`cover` only: what fills the band across the top, such as an image or a gradient."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The name's heading level."
+        },
+        {
+          "name": "layout",
+          "type": "BlockProfileHeaderLayout",
+          "required": false,
+          "description": "`plain` is the avatar beside the name.",
+          "defaultValue": "plain"
+        },
+        {
+          "name": "link",
+          "type": "BlockLinkSnippet",
+          "required": false,
+          "description": "Renders the detail and stat links your own way, such as a router link."
+        },
+        {
+          "name": "profile",
+          "type": "ProfileHeaderProfile",
+          "required": true,
+          "description": "Who the header shows: a name, and whatever else is known of them."
+        },
+        {
+          "name": "stats",
+          "type": "ProfileHeaderStat[]",
+          "required": false,
+          "description": "Figures under the profile, such as followers and posts."
+        },
+        {
+          "name": "statsLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Stats",
+          "description": "The stats' accessible name."
+        },
+        {
+          "name": "tabs",
+          "type": "Snippet",
+          "required": false,
+          "description": "The page's own Tabs list, at the header's foot with nothing under it, so the tabs' rule is the header's lower edge."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The header's surface, as a Section's.",
+          "defaultValue": "default"
+        }
+      ],
+      "usageSnippet": "<ProfileHeader profile={/* ProfileHeaderProfile */} />",
+      "propSignatureHash": "sha256:c10f72224d19c0cf",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ProfileHeaderProfile": "Omit<BlockProfileData, \"details\"> & { details?: ProfileHeaderDetail[] }",
+        "ProfileHeaderStat": "BlockStatItemData & Pick<BlockLink, \"onClick\"> & {}",
+        "ProfileHeaderDetail": "Pick<BlockLink, \"href\" | \"onClick\"> & { label: string; icon?: IconName | IconComponent }",
+        "BlockLink": "BlockLinkData & { onClick?: (event: MouseEvent) => void }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "Prose",
       "codeName": "Prose",
       "codePath": "packages/svelte-blocks/src/lib/components/Prose/Prose.svelte",
@@ -4256,6 +4928,278 @@
       "propSignatureHash": "sha256:e16deadcf72fa8e5",
       "lastSyncedAt": "2026-12-13T02:51:57.763Z",
       "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "ResourcePage",
+      "codeName": "ResourcePage",
+      "codePath": "packages/svelte-blocks/src/lib/components/ResourcePage/ResourcePage.svelte",
+      "framework": "svelte",
+      "importStatement": "import { ResourcePage } from '@ui-organized/svelte-blocks';",
+      "reactName": "ResourcePage",
+      "props": [
+        {
+          "name": "actions",
+          "type": "Snippet",
+          "required": false,
+          "description": "The primary action beside the title, such as a \"New order\" button."
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "bulkActions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons that act on the selection, in the bar above the table."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "clearSelectionLabel",
+          "type": "string",
+          "required": false,
+          "description": "The clear button's text, such as \"Clear selection\"."
+        },
+        {
+          "name": "defaultPanel",
+          "type": "ResourcePagePanel",
+          "required": false,
+          "description": "The panel open at first, when `panel` isn't given.",
+          "defaultValue": "none"
+        },
+        {
+          "name": "defaultQuery",
+          "type": "string",
+          "required": false,
+          "defaultValue": "empty",
+          "description": "The search text at first, when `query` isn't given."
+        },
+        {
+          "name": "defaultView",
+          "type": "string",
+          "required": false,
+          "defaultValue": "the",
+          "description": "The view chosen at first, when `view` isn't given."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "edit",
+          "type": "ResourcePageEdit",
+          "required": false,
+          "description": "The edit panel, open while `panel` is `edit`."
+        },
+        {
+          "name": "editContent",
+          "type": "Snippet",
+          "required": false,
+          "description": "The edit sheet's body: the caller's fields."
+        },
+        {
+          "name": "empty",
+          "type": "Snippet",
+          "required": false,
+          "description": "In place of the table when `state` is `empty`, such as an EmptyState."
+        },
+        {
+          "name": "error",
+          "type": "Snippet",
+          "required": false,
+          "description": "In place of the table when `state` is `error`, such as an Alert with a retry."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "footer",
+          "type": "Snippet",
+          "required": false,
+          "description": "Under the table, such as its pagination."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "loading",
+          "type": "Snippet",
+          "required": false,
+          "description": "In place of the table while `state` is `loading`, such as a Skeleton."
+        },
+        {
+          "name": "onBulkClear",
+          "type": "() => void",
+          "required": false,
+          "description": "Runs when the clear button is pressed."
+        },
+        {
+          "name": "onEditSubmit",
+          "type": "() => void",
+          "required": false,
+          "description": "Runs when the edit sheet's primary button is pressed."
+        },
+        {
+          "name": "onPanelChange",
+          "type": "(panel: ResourcePagePanel) => void",
+          "required": false,
+          "description": "Runs with `none` when a panel asks to close: its cancel or close button, Escape, a confirmed delete."
+        },
+        {
+          "name": "onQueryChange",
+          "type": "(query: string) => void",
+          "required": false,
+          "description": "Runs with the search text whenever it changes."
+        },
+        {
+          "name": "onRemoveConfirm",
+          "type": "() => void",
+          "required": false,
+          "description": "Runs when the delete dialog's destructive button is pressed, and then the block asks to close the dialog (`onPanelChange(\"none\")`)."
+        },
+        {
+          "name": "onViewChange",
+          "type": "(view: string) => void",
+          "required": false,
+          "description": "Runs with a view's id whenever another is chosen."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding.",
+          "defaultValue": "none"
+        },
+        {
+          "name": "panel",
+          "type": "ResourcePagePanel",
+          "required": false,
+          "description": "Which panel is open over the list.",
+          "defaultValue": "$bindable()"
+        },
+        {
+          "name": "query",
+          "type": "string",
+          "required": false,
+          "description": "The search text.",
+          "defaultValue": "$bindable()"
+        },
+        {
+          "name": "remove",
+          "type": "ResourcePageRemove",
+          "required": false,
+          "description": "The delete panel, open while `panel` is `delete`."
+        },
+        {
+          "name": "search",
+          "type": "ResourcePageSearch",
+          "required": false,
+          "description": "Shows a search box at the toolbar's start."
+        },
+        {
+          "name": "selectedCount",
+          "type": "number",
+          "required": false,
+          "description": "How many records are selected."
+        },
+        {
+          "name": "selectedLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Selected",
+          "description": "The count's words; `{count}` is the number."
+        },
+        {
+          "name": "state",
+          "type": "ResourcePageState",
+          "required": false,
+          "description": "What the table region shows.",
+          "defaultValue": "ready"
+        },
+        {
+          "name": "table",
+          "type": "Snippet",
+          "required": true,
+          "description": "The page's own table."
+        },
+        {
+          "name": "tableLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "the",
+          "description": "The table region's accessible name."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The page's name, as a heading at `headingLevel`."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "toolbar",
+          "type": "Snippet",
+          "required": false,
+          "description": "Controls at the toolbar's end, such as filters or a columns button."
+        },
+        {
+          "name": "view",
+          "type": "string",
+          "required": false,
+          "description": "The chosen view's id.",
+          "defaultValue": "$bindable()"
+        },
+        {
+          "name": "views",
+          "type": "ResourcePageView[]",
+          "required": false,
+          "description": "Saved views of the list, each a tab under the heading."
+        },
+        {
+          "name": "viewsLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Views",
+          "description": "The views' accessible name."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets.",
+          "defaultValue": "full"
+        }
+      ],
+      "usageSnippet": "<ResourcePage table={/* Snippet */} title={/* string */} />",
+      "propSignatureHash": "sha256:ce71d6b69180877f",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ResourcePageEdit": "{ title: string; description?: string; submitLabel: string; cancelLabel: string; submitting?: boolean }",
+        "ResourcePageRemove": "{ title: string; description: string; confirmLabel: string; cancelLabel: string; confirming?: boolean }",
+        "ResourcePageSearch": "{ label?: string; placeholder?: string }"
+      }
     },
     {
       "figmaComponentKey": "",
@@ -4454,6 +5398,279 @@
       "usageSnippet": "<Section>…</Section>",
       "propSignatureHash": "sha256:51c38599c43e8fb3",
       "lastSyncedAt": "2026-12-13T01:52:20.009Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "ServiceStatus",
+      "codeName": "ServiceStatus",
+      "codePath": "packages/svelte-blocks/src/lib/components/ServiceStatus/ServiceStatus.svelte",
+      "framework": "svelte",
+      "importStatement": "import { ServiceStatus } from '@ui-organized/svelte-blocks';",
+      "reactName": "ServiceStatus",
+      "props": [
+        {
+          "name": "actions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "footer",
+          "type": "Snippet",
+          "required": false,
+          "description": "Under everything, such as a way to subscribe to updates."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "incidents",
+          "type": "ServiceStatusIncident[]",
+          "required": false,
+          "description": "Current and past incidents, newest first."
+        },
+        {
+          "name": "incidentsTitle",
+          "type": "string",
+          "required": false,
+          "description": "A heading over the incidents, such as \"Incidents\"."
+        },
+        {
+          "name": "legend",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "The tick colours with their words, under the services."
+        },
+        {
+          "name": "maintenance",
+          "type": "ServiceStatusIncident[]",
+          "required": false,
+          "description": "Planned maintenance windows."
+        },
+        {
+          "name": "maintenanceTitle",
+          "type": "string",
+          "required": false,
+          "description": "A heading over the maintenance windows, such as \"Scheduled maintenance\"."
+        },
+        {
+          "name": "noDataLabel",
+          "type": "string",
+          "required": false,
+          "description": "The legend's word for a tick with no data, such as \"No data\"."
+        },
+        {
+          "name": "noIncidents",
+          "type": "Snippet",
+          "required": false,
+          "description": "Shown in place of the incidents when there are none, such as \"No incidents in the last 14 days\"."
+        },
+        {
+          "name": "overall",
+          "type": "ServiceStatusOverall",
+          "required": false,
+          "description": "The banner over everything."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "services",
+          "type": "ServiceStatusService[]",
+          "required": true,
+          "description": "The services, in the order to show them."
+        },
+        {
+          "name": "servicesTitle",
+          "type": "string",
+          "required": false,
+          "description": "A heading over the services, such as \"Services\"."
+        },
+        {
+          "name": "stateLabels",
+          "type": "Record<ServiceStatusState, string>",
+          "required": true,
+          "description": "The visible word for each state, such as \"Operational\"."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<ServiceStatus services={/* ServiceStatusService[] */} stateLabels={/* Record<ServiceStatusState, string> */} />",
+      "propSignatureHash": "sha256:6a5d8516d6089801",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ServiceStatusOverall": "{ state: ServiceStatusState; title: string; description?: string; updated?: string; updatedDateTime?: string }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "SettingsSection",
+      "codeName": "SettingsSection",
+      "codePath": "packages/svelte-blocks/src/lib/components/SettingsSection/SettingsSection.svelte",
+      "framework": "svelte",
+      "importStatement": "import { SettingsSection } from '@ui-organized/svelte-blocks';",
+      "reactName": "SettingsSection",
+      "props": [
+        {
+          "name": "actions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Beside the heading: a status tag, or one small action."
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false,
+          "description": "The controls."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence under the title, saying what the settings change."
+        },
+        {
+          "name": "footer",
+          "type": "Snippet",
+          "required": false,
+          "description": "At the start of the footer: a note such as \"Changes apply to everyone\"."
+        },
+        {
+          "name": "form",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Wraps the controls and the footer in a `<form>`, so Enter in a field saves."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "layout",
+          "type": "BlockSettingsLayout",
+          "required": false,
+          "description": "`side` sets the heading beside the controls once the section is 45rem wide, and above them narrower.",
+          "defaultValue": "side"
+        },
+        {
+          "name": "onSettingsReset",
+          "type": "() => void",
+          "required": false,
+          "description": "Runs when the reset button is pressed."
+        },
+        {
+          "name": "onSettingsSave",
+          "type": "() => void",
+          "required": false,
+          "description": "Runs when the save button is pressed, or the section's form is submitted."
+        },
+        {
+          "name": "resetLabel",
+          "type": "string",
+          "required": false,
+          "description": "The reset button's text, such as \"Cancel\"."
+        },
+        {
+          "name": "saveLabel",
+          "type": "string",
+          "required": false,
+          "description": "The save button's text."
+        },
+        {
+          "name": "status",
+          "type": "BlockSettingsStatus",
+          "required": false,
+          "description": "Where the save is, which the caller sets: nothing to save (`idle`), unsaved changes (`dirty`), a save running (`saving`), `saved`, or failed (`error`).",
+          "defaultValue": "idle"
+        },
+        {
+          "name": "statusMessages",
+          "type": "BlockSettingsStatusMessagesData",
+          "required": false,
+          "description": "The footer's line for `dirty`, `saved` and `error`, such as \"Unsaved changes\"."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The group's title, and the section's accessible name."
+        },
+        {
+          "name": "variant",
+          "type": "BlockSettingsVariant",
+          "required": false,
+          "description": "`default` draws the group on the page.",
+          "defaultValue": "default"
+        }
+      ],
+      "usageSnippet": "<SettingsSection title={/* string */}>…</SettingsSection>",
+      "propSignatureHash": "sha256:9d64e4e080261c41",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
       "status": "draft"
     },
     {

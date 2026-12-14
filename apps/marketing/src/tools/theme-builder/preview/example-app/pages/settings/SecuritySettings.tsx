@@ -10,7 +10,6 @@ import {
   AlertDialogTrigger,
   Button,
   Clipboard,
-  FieldError,
   Item,
   ItemGroup,
   Meter,
@@ -21,9 +20,11 @@ import {
   Tag,
   useToastManager,
 } from "@ui-organized/react";
+import { SettingsSection } from "@ui-organized/react-blocks";
 import { useAppIcon, type AppIcon } from "../../icons";
 import { COMPANY, ME } from "../../data";
-import { SettingsPage, SettingsSection } from "./SettingsSection";
+import { SettingsPage } from "./SettingsPage";
+import { useSettingsSave } from "./useSettingsSave";
 import shared from "./settings.module.css";
 import styles from "./SecuritySettings.module.css";
 
@@ -124,46 +125,62 @@ function PasswordSection() {
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [errors, setErrors] = useState<{ current?: string; next?: string }>({});
-  const [formError, setFormError] = useState<string | null>(null);
   // The password the server last turned down. A first try is always treated as
   // a typo, so the wrong-password state can be seen; a retyped one goes through.
   const [rejected, setRejected] = useState<string | null>(null);
 
   const strength = strengthOf(next);
 
-  const submit = () => {
-    const found: typeof errors = {};
-    if (!current) found.current = "Enter your current password.";
-    if (next.length < MIN_LENGTH) found.next = `Use at least ${MIN_LENGTH} characters.`;
-    else if (strength.value < 3)
-      found.next = "Make it harder to guess: mix in capitals, numbers or symbols.";
-    else if (next === current) found.next = "Choose a password you haven't used here before.";
-    setErrors(found);
-    if (Object.keys(found).length) {
-      setFormError(null);
-      return;
-    }
-    if (rejected === null || current === rejected) {
-      setRejected(current);
-      setFormError("Your current password is incorrect. Check it and try again.");
-      return;
-    }
-    setFormError(null);
-    setRejected(null);
-    setCurrent("");
-    setNext("");
-    toast.add({
-      title: "Password updated",
-      description: "Use it the next time you sign in on a new device.",
-      type: "success",
-    });
-  };
+  const { status, save, reset } = useSettingsSave({
+    dirty: current !== "" || next !== "",
+    changeKey: `${current}\n${next}`,
+    validate: () => {
+      const found: typeof errors = {};
+      if (!current) found.current = "Enter your current password.";
+      if (next.length < MIN_LENGTH) found.next = `Use at least ${MIN_LENGTH} characters.`;
+      else if (strength.value < 3)
+        found.next = "Make it harder to guess: mix in capitals, numbers or symbols.";
+      else if (next === current) found.next = "Choose a password you haven't used here before.";
+      setErrors(found);
+      return Object.keys(found).length === 0;
+    },
+    respond: () => {
+      if (rejected === null || current === rejected) {
+        setRejected(current);
+        setErrors({ current: "That isn't your current password." });
+        return false;
+      }
+      return true;
+    },
+    commit: () => {
+      setRejected(null);
+      setCurrent("");
+      setNext("");
+    },
+  });
 
   return (
     <SettingsSection
+      variant="card"
       title="Password"
       description="Last changed on Aug 14, 2026."
-      footerNote={
+      status={status}
+      saveLabel="Update password"
+      onSettingsSave={save}
+      resetLabel="Clear"
+      onSettingsReset={() => {
+        setCurrent("");
+        setNext("");
+        setErrors({});
+        reset();
+      }}
+      // The block's form: Enter in either field saves, through onSettingsSave.
+      form
+      statusMessages={{
+        saved: "Password updated. Use it the next time you sign in on a new device.",
+        error: "Your current password is incorrect. Check it and try again.",
+      }}
+      footer={
         <Button
           intent="link-neutral"
           onClick={() =>
@@ -176,21 +193,8 @@ function PasswordSection() {
           Forgot your password?
         </Button>
       }
-      footer={
-        <Button type="submit" form="change-password">
-          Update password
-        </Button>
-      }
     >
-      <form
-        id="change-password"
-        className={shared.stack}
-        noValidate
-        onSubmit={(e) => {
-          e.preventDefault();
-          submit();
-        }}
-      >
+      <div className={shared.stack}>
         {/* Lets a password manager tie the new password to the right account. */}
         <input
           type="text"
@@ -232,12 +236,7 @@ function PasswordSection() {
             size="sm"
           />
         </div>
-        {formError && (
-          <FieldError role="alert" className={styles.formError}>
-            {formError}
-          </FieldError>
-        )}
-      </form>
+      </div>
     </SettingsSection>
   );
 }
@@ -265,6 +264,7 @@ function TwoFactorSection() {
 
   return (
     <SettingsSection
+      variant="card"
       title="Two-factor authentication"
       description="Ask for a code from your phone as well as your password, so a leaked password alone can't open Mossway."
       actions={
@@ -273,17 +273,21 @@ function TwoFactorSection() {
         </Tag>
       }
     >
-      <Steps
-        steps={TWO_FACTOR_STEPS}
-        // Done is the last stage, shown with every step ticked.
-        step={enabled ? TWO_FACTOR_STEPS.length : stage}
-        onStepChange={(s) => {
-          if (!enabled && s < stage) setStage(s);
-        }}
-        linear
-        showContent={false}
-        size="sm"
-      />
+      {/* Steps keeps its titles on one line and does not shrink, so on a
+          narrow page it scrolls in its own track rather than past the card. */}
+      <div className={styles.stepsTrack}>
+        <Steps
+          steps={TWO_FACTOR_STEPS}
+          // Done is the last stage, shown with every step ticked.
+          step={enabled ? TWO_FACTOR_STEPS.length : stage}
+          onStepChange={(s) => {
+            if (!enabled && s < stage) setStage(s);
+          }}
+          linear
+          showContent={false}
+          size="sm"
+        />
+      </div>
 
       {stage === 0 && (
         <div className={styles.scan}>
@@ -393,6 +397,8 @@ function SessionsSection() {
 
   return (
     <SettingsSection
+      variant="card"
+      layout="stacked"
       title="Where you're signed in"
       description="Sign out of any device you don't recognise, then change your password."
       footer={
@@ -449,41 +455,40 @@ function SessionsSection() {
 function DangerSection() {
   const toast = useToastManager();
   return (
-    <SettingsSection tone="danger" title="Danger zone">
-      <Item
-        title="Delete your account"
-        description={`Erases your profile, sessions and settings. ${COMPANY.name}'s orders, customers and store stay with the workspace.`}
-        actions={
-          <AlertDialog>
-            <AlertDialogTrigger render={<Button intent="destructive" size="sm" />}>
-              Delete account
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogTitle>Delete your account?</AlertDialogTitle>
-              <AlertDialogDescription>
-                You'll be signed out everywhere, and your profile is erased after 14 days. As the
-                workspace owner, ownership passes to Carmela Soprano. This can't be undone.
-              </AlertDialogDescription>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Keep my account</AlertDialogCancel>
-                <AlertDialogConfirm
-                  intent="destructive"
-                  onClick={() =>
-                    toast.add({
-                      title: "Check your email",
-                      description: `We sent a link to ${ME.email}. Your account is deleted once you confirm.`,
-                      type: "warning",
-                    })
-                  }
-                >
-                  Delete account
-                </AlertDialogConfirm>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        }
-      />
-    </SettingsSection>
+    <SettingsSection
+      variant="danger"
+      title="Delete your account"
+      description={`Erases your profile, sessions and settings. ${COMPANY.name}'s orders, customers and store stay with the workspace.`}
+      footer={
+        <AlertDialog>
+          <AlertDialogTrigger render={<Button intent="destructive" />}>
+            Delete account
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogTitle>Delete your account?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You'll be signed out everywhere, and your profile is erased after 14 days. As the
+              workspace owner, ownership passes to Carmela Soprano. This can't be undone.
+            </AlertDialogDescription>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Keep my account</AlertDialogCancel>
+              <AlertDialogConfirm
+                intent="destructive"
+                onClick={() =>
+                  toast.add({
+                    title: "Check your email",
+                    description: `We sent a link to ${ME.email}. Your account is deleted once you confirm.`,
+                    type: "warning",
+                  })
+                }
+              >
+                Delete account
+              </AlertDialogConfirm>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      }
+    />
   );
 }
 

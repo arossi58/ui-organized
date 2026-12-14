@@ -2820,3 +2820,749 @@ export interface CheckoutProps extends BlockSectionProps, BlockHeadingProps {
   /** The element to render instead of `<section>`. */
   as?: string;
 }
+
+// ── Wave 5: app blocks ──────────────────────────────────────────────────────
+
+import type {
+  BlockAuthFieldData,
+  BlockAuthLayout,
+  BlockAuthMessagesData,
+  BlockAuthMode,
+  BlockAuthStatus,
+  BlockPasswordStrengthData,
+} from "@ui-organized/blocks-core";
+
+export type {
+  BlockAuthFieldData,
+  BlockAuthLayout,
+  BlockAuthLinkData,
+  BlockAuthMessagesData,
+  BlockAuthMode,
+  BlockAuthStatus,
+  BlockAuthSubmission,
+  BlockContentState,
+  BlockPasswordStrengthData,
+  BlockStatItemData,
+  BlockStatusTone,
+} from "@ui-organized/blocks-core";
+
+// ── AuthForm ────────────────────────────────────────────────────────────────
+
+/**
+ * One field of an AuthForm: Contact's field, drawn and checked the same way,
+ * with `password` (a PasswordInput) and `code` (a PinInput) among its types.
+ */
+export type AuthField = BlockAuthFieldData;
+
+/** A link beside an AuthForm's fields or under its button. */
+export type AuthLink = BlockLink;
+
+/** The line under an AuthForm's button, such as "New here? Create an account". */
+export interface AuthFooterLink {
+  /** The words before the link, such as "New here?". */
+  text?: string;
+  /** The link itself. */
+  link: AuthLink;
+}
+
+/** The "remember me" box of a `sign-in` form. */
+export interface AuthRemember {
+  /** The box's label, such as "Keep me signed in". */
+  label: string;
+  /** Whether it starts ticked. Defaults to false. */
+  defaultChecked?: boolean;
+}
+
+/**
+ * The second action under a `verify` form's code, such as "Send a new code".
+ * A press is the block's `resend` event: sending the code, and any wait
+ * before the next, are the caller's.
+ */
+export interface AuthResend {
+  /** The button's text. */
+  label: string;
+  /** Whether it can't be pressed, as while the caller's own timer runs. */
+  disabled?: boolean;
+  /** A line beside it, such as "You can ask again in 30 seconds". */
+  note?: string;
+}
+
+/**
+ * Slots: `logo` (above the title), `providers` (under the form: the caller's
+ * own buttons for signing in another way; the block draws no provider's button
+ * or mark of its own), `terms` (small print under the button), `media`
+ * (`split` only: the panel beside the form, not drawn below the `md`
+ * breakpoint), `error-message` (the error Alert's body, shown on `error`) and
+ * `success-message` (shown in place of the form on `success`).
+ *
+ * Emits `update:values` and `valuesChange` with every value whenever one
+ * changes, so `v-model:values` controls them; `authSubmit` with the mode and
+ * the values when the form submits and every field is valid (text is trimmed;
+ * a password or a code is as typed); and `resend` when the `resend` button is
+ * pressed. Signing in is the caller's: set `status` as it goes.
+ */
+export interface AuthFormProps extends BlockSectionProps {
+  /**
+   * Which form it is: `sign-in`, `sign-up`, `forgot-password`,
+   * `reset-password`, or `verify` (a one-time code). It sets the fields the
+   * form has when `fields` is not given, and is handed back in the submission.
+   */
+  mode: BlockAuthMode;
+  /**
+   * `centered` is a card in the middle of the section. `split` sets the form
+   * beside the `media` slot from the `md` breakpoint. Defaults to `centered`.
+   */
+  layout?: BlockAuthLayout;
+  /** The form's title, and the section's accessible name. */
+  title: string;
+  /** A sentence under the title. */
+  description?: string;
+  /** The title's heading level. Defaults to 1: a sign-in page's title is the page's. */
+  headingLevel?: BlockHeadingLevel;
+  /**
+   * The form's fields, in order. Without it the form has its mode's own:
+   * `email` and `password` to sign in; `name`, `email` and `password` to sign
+   * up; `email` to ask for a reset; `password` and `confirm` to reset; `code`
+   * to verify. Those carry their autofill tokens and no labels: `labels`
+   * supplies them.
+   */
+  fields?: AuthField[];
+  /**
+   * Each field's label, by field name. Needed with the mode's own fields,
+   * which have none; with `fields`, a label here replaces the field's own.
+   */
+  labels?: Record<string, string>;
+  /**
+   * The values by field name, controlled. Use `v-model:values`. A password or
+   * a code in it is shown only once the form has mounted, never in markup a
+   * server renders.
+   */
+  values?: Record<string, string>;
+  /**
+   * The values the form starts with, by field name. A password or a code
+   * always starts empty, whatever this says.
+   */
+  defaultValues?: Record<string, string>;
+  /**
+   * Errors from the caller, such as a server's, by field name. They show under
+   * their fields, over the block's own, until the field changes.
+   */
+  errors?: Record<string, string>;
+  /**
+   * The block's own validation messages: `required`, `email`, `minLength`
+   * (with `{count}`), `mismatch` (the confirm field) and `code` (boxes left
+   * empty). Each has an English default.
+   */
+  messages?: BlockAuthMessagesData;
+  /** `sign-in` only: a "remember me" checkbox, reported as the submission's `remember`. */
+  remember?: AuthRemember;
+  /** A link on the first password field's label line, such as "Forgot password?". */
+  fieldLink?: AuthLink;
+  /** A line under the form, such as "New here? Create an account". */
+  footerLink?: AuthFooterLink;
+  /** The text of the divider over the `providers` slot, such as "or". Without it the divider is a plain rule. */
+  providersLabel?: string;
+  /**
+   * How strong the password is as typed, by the caller's own check, drawn
+   * under a field with `strength`. The block never scores a password.
+   */
+  passwordStrength?: BlockPasswordStrengthData;
+  /**
+   * The strength meter's accessible name. `{label}` is the strength's own
+   * word. Defaults to "Password strength: {label}".
+   */
+  strengthLabel?: string;
+  /** The submit button's text. */
+  submitLabel: string;
+  /**
+   * Where the request is, which the caller sets. `submitting` disables the
+   * form and shows the button loading. `error` shows the `error-message` slot
+   * in an Alert and keeps what was typed. `success` shows the
+   * `success-message` slot in place of the form and moves focus to it.
+   * Defaults to `idle`.
+   */
+  status?: BlockAuthStatus;
+  /**
+   * Whether a `code` field submits the form by itself once every box is
+   * filled. Defaults to true.
+   */
+  autoSubmit?: boolean;
+  /** `verify` only: a second action under the code, such as "Send a new code". */
+  resend?: AuthResend;
+  /** `split` only: which side of the form the media is on. Defaults to `end`. */
+  mediaPosition?: "start" | "end";
+  /**
+   * Whether the section is at least as tall as the window (`100svh`), for a
+   * page that is only this form. Without it the section fills the height it is
+   * given. Defaults to false.
+   */
+  fill?: boolean;
+  /** A router link for the links that have a `to`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── SettingsSection ─────────────────────────────────────────────────────────
+
+import type {
+  BlockSettingsLayout,
+  BlockSettingsStatus,
+  BlockSettingsStatusMessagesData,
+  BlockSettingsVariant,
+} from "@ui-organized/blocks-core";
+
+export type {
+  BlockSettingsLayout,
+  BlockSettingsStatus,
+  BlockSettingsStatusMessagesData,
+  BlockSettingsVariant,
+} from "@ui-organized/blocks-core";
+
+/**
+ * Slots: the default slot (the controls: the block draws no fields of its
+ * own), `actions` (beside the heading: a status tag, or one small action) and
+ * `footer` (at the start of the footer: a note such as "Changes apply to
+ * everyone"; in a `danger` section, the action itself: the caller's Button,
+ * which opens their own confirmation).
+ *
+ * Emits `settingsSave` when the save button is pressed, or the section's form
+ * is submitted, and `settingsReset` when the reset button is pressed. Saving,
+ * and putting the values back, are the caller's.
+ *
+ * Not a section band: it has no tone, padding or width of its own, and sits
+ * in whatever column the page gives it.
+ */
+export interface SettingsSectionProps {
+  /** The group's title, and the section's accessible name. */
+  title: string;
+  /** A sentence under the title, saying what the settings change. */
+  description?: string;
+  /** The title's heading level. Defaults to 2. */
+  headingLevel?: BlockHeadingLevel;
+  /**
+   * `default` draws the group on the page. `card` draws it in a Card.
+   * `danger` is a Card in the destructive colours, for an action that can't be
+   * undone; it has no save footer, and its action goes in the `footer` slot.
+   * Defaults to `default`.
+   */
+  variant?: BlockSettingsVariant;
+  /**
+   * `side` sets the heading beside the controls once the section is 45rem
+   * wide, and above them narrower. `stacked` always sets it above. Defaults to
+   * `side`.
+   */
+  layout?: BlockSettingsLayout;
+  /**
+   * Where the save is, which the caller sets: nothing to save (`idle`),
+   * unsaved changes (`dirty`), a save running (`saving`), `saved`, or failed
+   * (`error`). The save button is disabled when `idle` and busy when `saving`;
+   * the reset button is disabled unless there is something to put back.
+   * Defaults to `idle`.
+   */
+  status?: BlockSettingsStatus;
+  /** The save button's text. The save footer shows only when this is given. */
+  saveLabel?: string;
+  /** The reset button's text, such as "Cancel". The button shows only when this is given. */
+  resetLabel?: string;
+  /**
+   * The footer's line for `dirty`, `saved` and `error`, such as "Unsaved
+   * changes". There are no defaults: a status without a message says nothing.
+   * Each is announced when it arrives, an `error` at once.
+   */
+  statusMessages?: BlockSettingsStatusMessagesData;
+  /**
+   * Wraps the controls and the footer in a `<form>`, so Enter in a field
+   * saves. The submit is prevented, and reported as `settingsSave`. Defaults
+   * to false.
+   */
+  form?: boolean;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── BillingOverview ─────────────────────────────────────────────────────────
+
+import type {
+  BlockBillingColumns,
+  BlockBillingPlanData,
+  BlockBillingUpcomingData,
+  BlockPaymentMethodData,
+  BlockUsageMeterData,
+} from "@ui-organized/blocks-core";
+
+export type {
+  BlockBillingColumns,
+  BlockBillingPlanData,
+  BlockBillingRowData,
+  BlockBillingUpcomingData,
+  BlockPaymentMethodData,
+  BlockUsageMeterData,
+} from "@ui-organized/blocks-core";
+
+/** The plan an account is on. */
+export type BillingPlan = BlockBillingPlanData;
+
+/**
+ * One metered allowance, such as seats or storage. Its `label` names the
+ * meter for a screen reader.
+ */
+export type BillingUsageMeter = BlockUsageMeterData;
+
+/** The saved way of paying, as a summary. Never a card number in full, and never a field. */
+export interface BillingPaymentMethod extends Omit<BlockPaymentMethodData, "icon"> {
+  /** A registered icon's name, or an icon component. */
+  icon?: IconName | IconComponent;
+}
+
+/** The next invoice: its rows, its total and a line under them. */
+export type BillingUpcoming = BlockBillingUpcomingData;
+
+/**
+ * Slots: `actions` (buttons or links beside the heading; only with a
+ * `title`), `notice` (above everything: an Alert for a failed payment or a
+ * trial about to end), `plan-actions` (buttons under the plan, such as Change
+ * plan and Cancel), `payment-actions` (buttons under the payment method, such
+ * as Update; alone, it still draws the payment card) and `invoices` (the
+ * page's own table of past invoices, under `invoicesTitle`).
+ *
+ * Display only. It holds no account and calls nothing: every amount and date
+ * is the text it is given, and changing the plan or the card is the caller's
+ * button in a slot. It emits nothing.
+ */
+export interface BillingOverviewProps extends BlockSectionProps, BlockHeadingProps {
+  /** The plan the account is on: its name, price and what it includes. */
+  plan: BillingPlan;
+  /** What the account has used of each allowance, a meter each. */
+  usage?: BillingUsageMeter[];
+  /** The usage card's title, such as "Usage this month". */
+  usageTitle?: string;
+  /**
+   * How the account pays, as a summary: "Visa ending 4242". The block shows
+   * text only; it never takes a card number and never draws a field.
+   */
+  paymentMethod?: BillingPaymentMethod;
+  /** The payment card's title, such as "Payment method". */
+  paymentTitle?: string;
+  /** The next invoice: a title, the rows that make it up and the total. */
+  upcoming?: BillingUpcoming;
+  /** The heading over the `invoices` slot, such as "Invoices". */
+  invoicesTitle?: string;
+  /**
+   * `2` sets the plan and usage beside the payment method and the next
+   * invoice once the block is 45rem wide. `1` keeps one column. With neither
+   * a payment method nor a next invoice there is one column either way.
+   * Defaults to 2.
+   */
+  columns?: BlockBillingColumns;
+  /**
+   * Vertical padding. Defaults to `none`: an app block sits inside a page that
+   * already pads its content.
+   */
+  padding?: BlockPadding;
+  /** The widest the content gets. Defaults to `full`, for the same reason. */
+  width?: BlockWidth;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── ProfileHeader ───────────────────────────────────────────────────────────
+
+import type {
+  BlockProfileAvatarSize,
+  BlockProfileData,
+  BlockProfileHeaderLayout,
+  BlockStatItemData,
+} from "@ui-organized/blocks-core";
+
+export type {
+  BlockProfileAvatarSize,
+  BlockProfileData,
+  BlockProfileHeaderLayout,
+} from "@ui-organized/blocks-core";
+
+/** One short fact under a profile's bio, such as a place or a joined date. */
+export interface ProfileHeaderDetail extends Pick<BlockLink, "href" | "to" | "onClick"> {
+  /** The fact, as it is shown. With an `href`, or a `to` and a `linkAs`, the link's text. */
+  label: string;
+  /** An icon before it: a registered name, or an icon component. Decoration. */
+  icon?: IconName | IconComponent;
+}
+
+/** One figure under a profile, such as "Followers" and "1,284". */
+export interface ProfileHeaderStat extends BlockStatItemData, Pick<BlockLink, "to" | "onClick"> {}
+
+/** Who a ProfileHeader shows. */
+export interface ProfileHeaderProfile extends Omit<BlockProfileData, "details"> {
+  /** Short facts in a row, such as a place or a joined date. */
+  details?: ProfileHeaderDetail[];
+}
+
+/**
+ * Slots: `cover` (`cover` only: what fills the band across the top, such as
+ * an image or a gradient; it is cropped to the band, and is decoration unless
+ * it carries its own alternative text), `actions` (buttons beside the name,
+ * such as Follow, Message or a menu) and `tabs` (the page's own Tabs list, at
+ * the header's foot with nothing under it, so the tabs' rule is the header's
+ * lower edge).
+ *
+ * Not a section band: a `<header>` that takes a Section's `tone` and nothing
+ * else of its layout. It emits nothing.
+ */
+export interface ProfileHeaderProps {
+  /** Who the header shows: a name, and whatever else is known of them. */
+  profile: ProfileHeaderProfile;
+  /**
+   * `plain` is the avatar beside the name. `cover` puts the `cover` slot
+   * across the top, with the avatar riding up over its lower edge. Defaults to
+   * `plain`.
+   */
+  layout?: BlockProfileHeaderLayout;
+  /** The name's heading level. Defaults to 1, since a profile's name is usually its page's title. */
+  headingLevel?: BlockHeadingLevel;
+  /** The avatar's size: 48px (`lg`) or 64px (`xl`). Defaults to `xl`. */
+  avatarSize?: BlockProfileAvatarSize;
+  /** Figures under the profile, such as followers and posts. A figure with an `href` is a link. */
+  stats?: ProfileHeaderStat[];
+  /** The stats' accessible name. Defaults to "Stats". */
+  statsLabel?: string;
+  /**
+   * Whether everything starts at the edge, the actions at the far end of the
+   * name's row (`start`), or sits in one centred column (`center`). Defaults
+   * to `start`.
+   */
+  align?: BlockAlign;
+  /**
+   * The header's surface, as a Section's. On the page's own surface (`default`
+   * and `none`) a plain header has no inset, so it lines up with the page
+   * under it; `subtle`, `inverse` and any header with a cover are inset.
+   * Defaults to `default`.
+   */
+  tone?: BlockTone;
+  /** A router link for the detail and stat links that have a `to`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /** The element to render instead of `<header>`. */
+  as?: string;
+}
+
+// ── DashboardPanel ──────────────────────────────────────────────────────────
+
+import type {
+  BlockDashboardPanelPadding,
+  BlockDashboardPanelState,
+  BlockDashboardRangeControl,
+  BlockDashboardRangeData,
+  BlockPanelStatData,
+} from "@ui-organized/blocks-core";
+
+export type {
+  BlockDashboardPanelPadding,
+  BlockDashboardPanelState,
+  BlockDashboardRangeControl,
+  BlockDashboardRangeData,
+  BlockPanelStatData,
+  BlockRangeOptionData,
+} from "@ui-organized/blocks-core";
+
+/** A headline figure in a DashboardPanel's header. */
+export type DashboardPanelStat = BlockPanelStatData;
+
+/** A DashboardPanel's range control: its choices, and its accessible name. */
+export type DashboardPanelRange = BlockDashboardRangeData;
+
+/**
+ * Slots: the default slot (the body: the page's own chart, table or list; not
+ * rendered unless `state` is `ready`), `actions` (buttons at the end of the
+ * header, such as a menu or an export button), `loading` (the body while
+ * `loading`, in place of the default skeleton), `empty` (the body when
+ * `empty`, such as an EmptyState), `error` (the body on `error`, such as an
+ * Alert with a way to try again) and `footer` (under the body, past a rule: a
+ * "View all" link or a legend).
+ *
+ * Emits `update:rangeValue` and `rangeChange` with the range the reader
+ * picks, so `v-model:range-value` controls it. Load the panel's data from
+ * there: the block loads nothing.
+ */
+export interface DashboardPanelProps {
+  /**
+   * What the panel shows, as a heading at `headingLevel`. It also names the
+   * panel, unless `aria-label` or `aria-labelledby` does.
+   */
+  title: string;
+  /** A line under the title, such as what the figures compare against. */
+  description?: string;
+  /** The title's heading level. Defaults to 3: a panel sits under a page's sections. */
+  headingLevel?: BlockHeadingLevel;
+  /** Headline figures under the title, each a label, a value and how it moved. */
+  stats?: DashboardPanelStat[];
+  /**
+   * The hidden word read before a figure's change, for each way it can move.
+   * Defaults to "Up", "Down" and "No change".
+   */
+  changeLabels?: Partial<Record<"up" | "down" | "flat", string>>;
+  /** A control in the header that picks the period the panel covers. */
+  range?: DashboardPanelRange;
+  /** The chosen range, when the page holds it. Use `v-model:range-value`. */
+  rangeValue?: string;
+  /** The range chosen at first, when the panel holds it. Defaults to the first option. */
+  defaultRangeValue?: string;
+  /**
+   * `segmented` draws every choice side by side; `select` folds them into a
+   * menu, for more than three or four. Defaults to `segmented`.
+   */
+  rangeControl?: BlockDashboardRangeControl;
+  /**
+   * What the body shows: the default slot (`ready`), the `loading` slot or a
+   * skeleton, the `empty` slot, or the `error` slot. Defaults to `ready`.
+   */
+  state?: BlockDashboardPanelState;
+  /** The default skeleton's height. A number is pixels. Defaults to 15rem. */
+  skeletonHeight?: number | string;
+  /**
+   * The body's inline padding. `none` lets a table run to the card's edges.
+   * Defaults to `md`.
+   */
+  padding?: BlockDashboardPanelPadding;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── ResourcePage ────────────────────────────────────────────────────────────
+
+import type {
+  BlockResourcePageState,
+  BlockResourcePanel,
+  BlockResourceViewData,
+} from "@ui-organized/blocks-core";
+
+export type {
+  BlockResourcePageState,
+  BlockResourcePanel,
+  BlockResourceViewData,
+} from "@ui-organized/blocks-core";
+
+/** Which panel is open over the list. */
+export type ResourcePagePanel = BlockResourcePanel;
+
+/** What the table region shows: the table, or a slot in its place. */
+export type ResourcePageState = BlockResourcePageState;
+
+/** A saved view of the list, drawn as a tab. */
+export type ResourcePageView = BlockResourceViewData;
+
+/** The search box. */
+export interface ResourcePageSearch {
+  /** The box's accessible name. It isn't shown. Defaults to "Search". */
+  label?: string;
+  /** The box's placeholder, such as "Search orders". */
+  placeholder?: string;
+}
+
+/**
+ * The edit panel: a Sheet whose body is the `edit-content` slot. A press of
+ * its primary button is the block's `editSubmit` event; the sheet stays open,
+ * since a save can fail: close it by setting `panel` to `none`.
+ */
+export interface ResourcePageEdit {
+  /** The sheet's title, such as "Edit order". */
+  title: string;
+  /** A line under the title. */
+  description?: string;
+  /** The primary button's text, such as "Save changes". */
+  submitLabel: string;
+  /** The secondary button's text, such as "Cancel". It closes the sheet. */
+  cancelLabel: string;
+  /** Shows the primary button as busy and stops a second press. */
+  submitting?: boolean;
+}
+
+/**
+ * The delete panel: an AlertDialog with a destructive action. A press of that
+ * button is the block's `removeConfirm` event, and then the block asks to
+ * close the dialog (`panelChange` with `none`). A page that deletes on a
+ * server holds `panel` at `delete` and sets `confirming` until it is done.
+ */
+export interface ResourcePageRemove {
+  /** The question, such as "Delete this order?". */
+  title: string;
+  /** What deleting does, and whether it can be undone. */
+  description: string;
+  /** The destructive button's text, such as "Delete order". */
+  confirmLabel: string;
+  /** The other button's text, such as "Keep order". It closes the dialog. */
+  cancelLabel: string;
+  /** Shows the destructive button as busy and stops a second press. */
+  confirming?: boolean;
+}
+
+/**
+ * Slots: `table` (the page's own table: the block draws none, and reads
+ * nothing from it), `actions` (the primary action beside the title, such as a
+ * "New order" button), `toolbar` (controls at the toolbar's end, such as
+ * filters or a columns button), `footer` (under the table, such as its
+ * pagination), `bulk-actions` (buttons that act on the selection, in the bar
+ * above the table; give `clearSelectionLabel` with them), `loading`, `empty`
+ * and `error` (each in place of the table in its `state`) and `edit-content`
+ * (the edit sheet's body: the caller's fields).
+ *
+ * Emits `update:view` and `viewChange` with a view's id whenever another is
+ * chosen, `update:query` and `queryChange` with the search text whenever it
+ * changes, and `update:panel` and `panelChange` with `none` when a panel asks
+ * to close (its cancel or close button, Escape, a confirmed delete), so
+ * `v-model:view`, `v-model:query` and `v-model:panel` control them. Also
+ * `bulkClear` when the clear button is pressed (the page empties its own
+ * selection), `editSubmit` when the edit sheet's primary button is pressed,
+ * and `removeConfirm` when the delete dialog's destructive button is.
+ */
+export interface ResourcePageProps extends BlockSectionProps, Omit<BlockHeadingProps, "title"> {
+  /**
+   * Vertical padding. Defaults to `none`: an app's shell already pads the
+   * page this block sits in.
+   */
+  padding?: BlockPadding;
+  /** The widest the content gets. Defaults to `full`, for the same reason. */
+  width?: BlockWidth;
+  /** The page's name, as a heading at `headingLevel`. */
+  title: string;
+  /** The title's heading level. Defaults to 1: this block is usually the page. */
+  headingLevel?: BlockHeadingLevel;
+  /** Saved views of the list, each a tab under the heading. The page narrows its own table. */
+  views?: ResourcePageView[];
+  /** The chosen view's id, controlled. Use `v-model:view`. */
+  view?: string;
+  /** The view chosen at first. Defaults to the first one. */
+  defaultView?: string;
+  /** The views' accessible name. Defaults to "Views". */
+  viewsLabel?: string;
+  /** Shows a search box at the toolbar's start. The page narrows its own table by the text. */
+  search?: ResourcePageSearch;
+  /** The search text, controlled. Use `v-model:query`. */
+  query?: string;
+  /** The search text at first. Defaults to empty. */
+  defaultQuery?: string;
+  /** The table region's accessible name. Defaults to the title. */
+  tableLabel?: string;
+  /**
+   * How many records are selected. Over 0, a bar above the table says so
+   * (`selectedLabel`) and holds the `bulk-actions` slot and the clear button.
+   * The count is a polite live region.
+   */
+  selectedCount?: number;
+  /** The count's words; `{count}` is the number. Defaults to "Selected: {count}". */
+  selectedLabel?: string;
+  /** The clear button's text, such as "Clear selection". The button shows only with it. */
+  clearSelectionLabel?: string;
+  /**
+   * What the table region shows. `loading`, `empty` and `error` each draw
+   * their slot in place of the table, or leave the table when the block has
+   * no such slot. `loading` also marks the region `aria-busy`. Defaults to
+   * `ready`.
+   */
+  state?: ResourcePageState;
+  /**
+   * Which panel is open over the list, controlled. Use `v-model:panel`. The
+   * buttons that open one are the page's own (a row action, say), so a page
+   * nearly always controls this.
+   */
+  panel?: ResourcePagePanel;
+  /** The panel open at first. Defaults to `none`. */
+  defaultPanel?: ResourcePagePanel;
+  /** The edit panel, open while `panel` is `edit`. */
+  edit?: ResourcePageEdit;
+  /** The delete panel, open while `panel` is `delete`. */
+  remove?: ResourcePageRemove;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── ServiceStatus ───────────────────────────────────────────────────────────
+
+import type {
+  BlockIncidentData,
+  BlockServiceData,
+  BlockServiceState,
+  BlockUptimeTickData,
+} from "@ui-organized/blocks-core";
+
+export type {
+  BlockIncidentData,
+  BlockIncidentUpdateData,
+  BlockServiceData,
+  BlockServiceState,
+  BlockUptimeTickData,
+} from "@ui-organized/blocks-core";
+
+/** How a service, or everything together, is doing. */
+export type ServiceStatusState = BlockServiceState;
+
+/** One day (or other slice) of a service's history. */
+export type ServiceStatusTick = BlockUptimeTickData;
+
+/** One service and its history. */
+export type ServiceStatusService = BlockServiceData;
+
+/** An incident, or a planned maintenance window, and its updates. */
+export type ServiceStatusIncident = BlockIncidentData;
+
+/** The banner over the services: how everything is doing, in the page's own words. */
+export interface ServiceStatusOverall {
+  /** Picks the banner's colour and icon. `worstServiceState(services)` works it out. */
+  state: ServiceStatusState;
+  /** What a reader needs first, such as "All systems operational". */
+  title: string;
+  /** A line under the title. */
+  description?: string;
+  /** When the page was last checked, as it is shown, such as "Updated 2 minutes ago". */
+  updated?: string;
+  /** The same moment for machines, as an ISO string. Makes `updated` a `<time datetime>`. */
+  updatedDateTime?: string;
+}
+
+/**
+ * Slots: `actions` (beside the heading; only with a `title`), `no-incidents`
+ * (in place of the incidents when there are none, such as "No incidents in the
+ * last 14 days") and `footer` (under everything, such as a way to subscribe to
+ * updates).
+ *
+ * A state is never shown by colour alone: each service says its state in the
+ * page's own words (`stateLabels`) in a Tag with an icon, each tick is named by
+ * its label and says it again in a Tooltip, and the legend puts a word beside
+ * every tick colour. A row of ticks is one stop in the tab order, with the
+ * arrow keys, Home and End between its ticks. The block fetches nothing and
+ * works nothing out: every state, figure and date arrives as data. It emits
+ * nothing.
+ */
+export interface ServiceStatusProps extends BlockSectionProps, BlockHeadingProps {
+  /** The banner over everything. */
+  overall?: ServiceStatusOverall;
+  /** The services, in the order to show them. */
+  services: ServiceStatusService[];
+  /** A heading over the services, such as "Services". */
+  servicesTitle?: string;
+  /**
+   * The visible word for each state, such as "Operational". Required: a state
+   * is never shown by colour alone, and the block has no copy of its own.
+   */
+  stateLabels: Record<ServiceStatusState, string>;
+  /**
+   * The legend's word for a tick with no data, such as "No data". Give it
+   * whenever a tick's `state` is `no-data`; without it the legend leaves that
+   * colour unexplained and so leaves it out.
+   */
+  noDataLabel?: string;
+  /** Current and past incidents, newest first. */
+  incidents?: ServiceStatusIncident[];
+  /** A heading over the incidents, such as "Incidents". */
+  incidentsTitle?: string;
+  /** Planned maintenance windows. */
+  maintenance?: ServiceStatusIncident[];
+  /** A heading over the maintenance windows, such as "Scheduled maintenance". */
+  maintenanceTitle?: string;
+  /**
+   * The tick colours with their words, under the services. Defaults to true;
+   * it shows only when a service has ticks.
+   */
+  legend?: boolean;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}

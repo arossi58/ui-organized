@@ -18,6 +18,9 @@ const spec: ParitySpec = {
   svelte: ServiceStatusFixture as unknown as ComponentType<any>,
   vue: VueServiceStatusFixture as unknown as ComponentType<any>,
   cases: SERVICE_STATUS_CASES,
+  // Each tick's closed Tooltip positioner renders in place in React and is
+  // portalled by the ports, as in cases/Team.tsx.
+  exclude: '[data-scope="tooltip"][data-part="positioner"]',
 };
 
 export default spec;
