@@ -42,7 +42,7 @@ const scenarios: BrowserScenario[] = [
     component: "CommentThread",
     name: "Reply opens a composer under the comment, focus in it",
     props: ACTIONS,
-    steps: open("c1"),
+    steps: open("first"),
     regions: ["#mount"],
   },
   {
@@ -50,7 +50,7 @@ const scenarios: BrowserScenario[] = [
     name: "text in a reply turns its submit on",
     props: ACTIONS,
     steps: [
-      ...open("c1"),
+      ...open("first"),
       ...type("Yes"),
       {
         do: "wait",
@@ -64,11 +64,11 @@ const scenarios: BrowserScenario[] = [
     name: "Escape closes a reply, focus back on Reply",
     props: ACTIONS,
     steps: [
-      ...open("c2"),
+      ...open("second"),
       ...type("No"),
       { do: "press", key: "Escape" },
       { do: "awaitHidden", target: replyField },
-      { do: "awaitFocus", target: reply("c2") },
+      { do: "awaitFocus", target: reply("second") },
     ],
     regions: ["#mount"],
   },
@@ -77,10 +77,10 @@ const scenarios: BrowserScenario[] = [
     name: "Cancel closes a reply, focus back on Reply",
     props: ACTIONS,
     steps: [
-      ...open("c1"),
+      ...open("first"),
       { do: "click", target: ".block-comment-thread__cancel" },
       { do: "awaitHidden", target: replyField },
-      { do: "awaitFocus", target: reply("c1") },
+      { do: "awaitFocus", target: reply("first") },
     ],
     regions: ["#mount"],
   },
@@ -90,10 +90,10 @@ const scenarios: BrowserScenario[] = [
     name: "a second Reply moves the composer",
     props: ACTIONS,
     steps: [
-      ...open("c1"),
-      { do: "click", target: reply("c2") },
-      { do: "wait", target: `${reply("c2")}[aria-expanded="true"]` },
-      { do: "wait", target: `${reply("c1")}[aria-expanded="false"]` },
+      ...open("first"),
+      { do: "click", target: reply("second") },
+      { do: "wait", target: `${reply("second")}[aria-expanded="true"]` },
+      { do: "wait", target: `${reply("first")}[aria-expanded="false"]` },
       { do: "awaitFocus", target: replyField },
     ],
     regions: ["#mount"],
@@ -128,7 +128,7 @@ const scenarios: BrowserScenario[] = [
     name: "rtl: Reply opens a composer",
     dir: "rtl",
     props: ACTIONS,
-    steps: open("c2"),
+    steps: open("second"),
     regions: ["#mount"],
   },
 ];

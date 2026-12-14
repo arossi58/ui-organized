@@ -87,7 +87,7 @@ const you = { name: "Ari Lind" };
 /** Two comments, the first with two replies; every optional field somewhere. */
 export const COMMENTS: BlockCommentData[] = [
   {
-    id: "c1",
+    id: "first",
     author: rowan,
     badge: "Author",
     body: "Thanks for reading.\nStart with the second half.",
@@ -96,17 +96,17 @@ export const COMMENTS: BlockCommentData[] = [
     deletable: true,
     replies: [
       {
-        id: "c1r1",
+        id: "first-r1",
         author: mira,
         body: "That part helped most.",
         date: "1 day ago",
         dateTime: "2026-03-05T10:30:00Z",
       },
-      { id: "c1r2", author: you, body: "Same here.", date: "5 hours ago", deletable: true },
+      { id: "first-r2", author: you, body: "Same here.", date: "5 hours ago", deletable: true },
     ],
   },
   // No machine date, and edited.
-  { id: "c2", author: mira, body: "Does this work for mint?", date: "Yesterday", edited: "Edited" },
+  { id: "second", author: mira, body: "Does this work for mint?", date: "Yesterday", edited: "Edited" },
 ];
 
 export const COMMENT_COMPOSER: ParityCommentComposer = {
