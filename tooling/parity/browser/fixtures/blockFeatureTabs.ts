@@ -60,7 +60,6 @@ export type ParityFeatureTabsItem = BlockFeatureTabsItemData & { media?: string 
 
 /** Slots: `actions` (beside the heading). Item slot: `item-media`. */
 export type FeatureTabsCaseProps = {
-  eyebrow?: string;
   title?: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -108,7 +107,6 @@ const FILES: ParityFeatureTabsItem = {
 const FEATURES: ParityFeatureTabsItem[] = [REPORTS, TASKS, FILES];
 
 const HEADING = {
-  eyebrow: "Features",
   title: "One place for the whole team",
   description: "Reports, tasks and files, side by side.",
 };

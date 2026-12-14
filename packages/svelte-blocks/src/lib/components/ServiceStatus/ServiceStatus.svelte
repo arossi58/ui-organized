@@ -32,7 +32,6 @@
   import type { ServiceStatusIncident, ServiceStatusProps } from "../../types.js";
 
   let {
-    eyebrow,
     title,
     description,
     actions,
@@ -158,7 +157,7 @@
 >
   <div class="block-service-status__layout">
     {#if title != null}
-      <BlockHeader {titleId} {eyebrow} {title} {description} {actions} {headingLevel} />
+      <BlockHeader {titleId} {title} {description} {actions} {headingLevel} />
     {/if}
     {#if overall != null}
       <div class={blockServiceOverallStyles({ tone: SERVICE_STATE_TONES[overall.state] })}>

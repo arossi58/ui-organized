@@ -61,7 +61,6 @@ function Byline({ post }: { post: BlogPost }): ReactNode {
  */
 export const BlogPosts = forwardRef<HTMLElement, BlogPostsProps>(function BlogPosts(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -96,7 +95,6 @@ export const BlogPosts = forwardRef<HTMLElement, BlogPostsProps>(function BlogPo
           <SectionHeader
             size="lg"
             align={align}
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             actions={actions}

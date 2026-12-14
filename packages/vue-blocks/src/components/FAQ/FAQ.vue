@@ -64,7 +64,6 @@ function onValueChange(value: string[]) {
         <BlockHeader
           :title-id="titleId"
           :align="layout === 'split' ? 'start' : 'center'"
-          :eyebrow="eyebrow"
           :title="title"
           :description="description"
           :heading-level="headingLevel"

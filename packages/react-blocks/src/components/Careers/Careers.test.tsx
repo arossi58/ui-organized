@@ -100,12 +100,7 @@ const base = { jobs: JOBS, departments: DEPARTMENTS, allLabel: "All", noJobs: "N
 describe("Careers", () => {
   it("renders a titled section, with the openings in the chosen tab's panel", async () => {
     const { el } = await render(
-      <Careers
-        {...base}
-        eyebrow="Careers"
-        title="Open roles"
-        description="Come and build it with us."
-      />,
+      <Careers {...base} title="Open roles" description="Come and build it with us." />,
     );
     const section = el.querySelector("section")!;
     expect(section.className).toBe(

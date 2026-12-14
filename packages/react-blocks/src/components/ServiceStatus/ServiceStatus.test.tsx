@@ -144,7 +144,6 @@ describe("ServiceStatus", () => {
     const el = await render(
       <ServiceStatus
         {...BASE}
-        eyebrow="Status"
         title="System status"
         description="How everything is doing."
         actions={<a href="#feed">Subscribe</a>}
@@ -159,9 +158,6 @@ describe("ServiceStatus", () => {
     const title = section.querySelector("h2.section-header__title")!;
     expect(title.textContent).toBe("System status");
     expect(section.getAttribute("aria-labelledby")).toBe(title.querySelector("span")!.id);
-    expect(section.querySelector(".section-header--lg .section-header__eyebrow")!.textContent).toBe(
-      "Status",
-    );
     expect(section.querySelector(".section-header__actions a")!.textContent).toBe("Subscribe");
     expect(
       [...section.querySelectorAll("h3.block-service-status__group-title")].map(

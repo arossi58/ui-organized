@@ -582,14 +582,12 @@ describe("ProductGrid", () => {
   it("takes a heading level, and the header's text and actions", () => {
     const root = render(ProductGrid, {
       title: "Prints",
-      eyebrow: "Shop",
       description: "Everything in stock.",
       actions: slot("actions"),
       headingLevel: 3,
       products: PRODUCTS,
     });
     expectNamedByTitle(root, "Prints", 3);
-    expect(text(root.querySelector(".section-header__eyebrow"))).toBe("Shop");
     expect(text(root.querySelector(".section-header__description"))).toBe("Everything in stock.");
     expect(slotted(root.querySelector(".section-header")!, "actions")).not.toBeNull();
     expect(all(root, "h4.block-product-card__title")).toHaveLength(3);
@@ -815,10 +813,9 @@ describe("ProductHeader", () => {
     ]);
   });
 
-  it("keeps the caller's name, and takes a level, an eyebrow and a description", () => {
+  it("keeps the caller's name, and takes a level and a description", () => {
     const root = render(ProductHeader, {
       ...HEADER,
-      eyebrow: "Prints",
       description: "A coast at dusk.",
       headingLevel: 2,
       mediaPosition: "end",
@@ -827,7 +824,6 @@ describe("ProductHeader", () => {
     expect(root.hasAttribute("aria-labelledby")).toBe(false);
     expect(root.classList.contains("block-product-header--media-end")).toBe(true);
     expect(text(root.querySelector("h2.section-header__title"))).toBe("Coast print");
-    expect(text(root.querySelector(".section-header__eyebrow"))).toBe("Prints");
     expect(text(root.querySelector(".section-header__description"))).toBe("A coast at dusk.");
   });
 
@@ -1565,13 +1561,11 @@ describe("Cart, page", () => {
     const root = render(Cart, {
       ...PAGE,
       headingLevel: 4,
-      eyebrow: "Step 1",
       description: "Three items",
       actions: slot("actions"),
     });
     expectNamedByTitle(root, "Your cart", 4);
     expect(all(root, "h5.block-cart__title")).toHaveLength(3);
-    expect(text(root.querySelector(".section-header__eyebrow"))).toBe("Step 1");
     expect(text(root.querySelector(".section-header__description"))).toBe("Three items");
     expect(slotted(root.querySelector(".section-header")!, "actions")).not.toBeNull();
     const deep = render(Cart, { ...PAGE, headingLevel: 6 });

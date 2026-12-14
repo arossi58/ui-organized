@@ -87,7 +87,6 @@ function Quote({ item, featured, ratingMax, ratingLabel }: QuoteProps) {
  */
 export const Testimonials = forwardRef<HTMLElement, TestimonialsProps>(function Testimonials(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -196,7 +195,6 @@ export const Testimonials = forwardRef<HTMLElement, TestimonialsProps>(function 
           <SectionHeader
             size="lg"
             align={align}
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             actions={actions}

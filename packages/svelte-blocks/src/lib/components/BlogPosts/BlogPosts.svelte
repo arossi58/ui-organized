@@ -24,7 +24,6 @@
   import type { BlogPost, BlogPostsProps } from "../../types.js";
 
   let {
-    eyebrow,
     title,
     description,
     actions,
@@ -89,7 +88,7 @@
 >
   <div class="block-blog-posts__layout">
     {#if title != null}
-      <BlockHeader {titleId} {align} {eyebrow} {title} {description} {actions} {headingLevel} />
+      <BlockHeader {titleId} {align} {title} {description} {actions} {headingLevel} />
     {/if}
     {#if posts.length > 0}
       <ul

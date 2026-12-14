@@ -98,7 +98,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "Planters",
     title: "Ridge planter",
     description: "Thrown by hand, glazed twice, with a drainage hole and a plug for indoors.",
     images: PLANTER_IMAGES,
@@ -120,7 +119,6 @@ export const Default: Story = {
   render: () => (
     <ProductHeader
       data-testid="product-header"
-      eyebrow="Planters"
       title="Ridge planter"
       description="Thrown by hand, glazed twice, with a drainage hole and a plug for indoors."
       images={PLANTER_IMAGES}

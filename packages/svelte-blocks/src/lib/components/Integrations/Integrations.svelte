@@ -28,7 +28,6 @@
   const ALL = "all";
 
   let {
-    eyebrow,
     title,
     description,
     actions,
@@ -134,7 +133,7 @@
 >
   <div class="block-integrations__layout">
     {#if title != null}
-      <BlockHeader {titleId} {align} {eyebrow} {title} {description} {actions} {headingLevel} />
+      <BlockHeader {titleId} {align} {title} {description} {actions} {headingLevel} />
     {/if}
     <div class="block-integrations__body">
       {#if controls}

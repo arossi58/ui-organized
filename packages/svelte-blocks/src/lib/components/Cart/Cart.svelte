@@ -51,7 +51,6 @@
     lines,
     summary,
     title,
-    eyebrow,
     description,
     actions,
     headingLevel = 2,
@@ -310,7 +309,7 @@
     class={cx(blockCartStyles({ variant }), className)}
   >
     <div class="block-cart__layout">
-      <BlockHeader {titleId} {eyebrow} {title} {description} {actions} {headingLevel} />
+      <BlockHeader {titleId} {title} {description} {actions} {headingLevel} />
       <div class="block-cart__body">{@render body()}</div>
     </div>
   </Section>

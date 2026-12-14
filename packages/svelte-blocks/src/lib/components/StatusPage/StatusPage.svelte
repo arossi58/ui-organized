@@ -29,7 +29,6 @@
     align: alignProp,
     icon,
     code,
-    eyebrow,
     title,
     description,
     actions,
@@ -69,7 +68,7 @@
       {#if code != null}
         <p class="block-status-page__code text-strong-display-large" aria-hidden="true">{code}</p>
       {/if}
-      <BlockHeader {titleId} {align} {eyebrow} {title} {description} {headingLevel} />
+      <BlockHeader {titleId} {align} {title} {description} {headingLevel} />
       {#if actions != null && actions.length > 0}
         <div class="block-status-page__actions">
           {#each actions as action, index (action.id ?? action.label ?? index)}

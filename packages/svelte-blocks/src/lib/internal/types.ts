@@ -59,7 +59,6 @@ export interface BlockHeaderProps {
   /** The id on the title's text, which names the block's section. */
   titleId: string;
   title: string;
-  eyebrow?: string;
   description?: string;
   actions?: Snippet;
   align?: BlockAlign;

@@ -224,7 +224,6 @@ function Incidents({
  */
 export const ServiceStatus = forwardRef<HTMLElement, ServiceStatusProps>(function ServiceStatus(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -262,7 +261,6 @@ export const ServiceStatus = forwardRef<HTMLElement, ServiceStatusProps>(functio
         {hasTitle && (
           <SectionHeader
             size="lg"
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             actions={actions}

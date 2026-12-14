@@ -31,7 +31,6 @@ type Level = 1 | 2 | 3 | 4 | 5 | 6;
  */
 export const Portfolio = forwardRef<HTMLElement, PortfolioProps>(function Portfolio(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -115,7 +114,6 @@ export const Portfolio = forwardRef<HTMLElement, PortfolioProps>(function Portfo
           <SectionHeader
             size="lg"
             align={align}
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             actions={actions}

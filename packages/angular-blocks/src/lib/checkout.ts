@@ -140,7 +140,6 @@ export class UioCheckoutSectionContent {
           <div
             uioBlockHeading
             [size]="'lg'"
-            [eyebrow]="eyebrow()"
             [title]="title()!"
             [description]="description()"
             [headingLevel]="headingLevel()"
@@ -328,8 +327,6 @@ export class UioCheckoutSectionContent {
   `,
 })
 export class UioCheckout extends TitledBlockSection {
-  /** A word or two above the title, such as "Step 2 of 2". */
-  readonly eyebrow = input<string | undefined>(undefined);
   /**
    * The page's title, an `<h1>` unless `headingLevel` says otherwise. Without
    * one there's no heading, and the order's title takes its level.

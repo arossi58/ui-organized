@@ -38,7 +38,6 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       uioCheckout
       [attr.aria-label]="p['aria-label']"
       [layout]="p['layout'] ?? 'split'"
-      [eyebrow]="p['eyebrow']"
       [title]="p['title']"
       [description]="p['description']"
       [headingLevel]="p['headingLevel'] ?? 1"

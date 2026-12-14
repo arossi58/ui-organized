@@ -75,7 +75,6 @@ export type CheckoutCaseSection = BlockCheckoutSectionData & { content?: string 
 /** Slots: `actions`, `summaryNote`, `terms`, `errorMessage`. `respond` is the fixture's: see above. */
 export type CheckoutCaseProps = {
   layout?: BlockCheckoutLayout;
-  eyebrow?: string;
   title?: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -232,7 +231,7 @@ export const CHECKOUT_CASES: BlockCase<CheckoutCaseProps>[] = [
   { name: "layout/stacked", props: { ...BASE, layout: "stacked" } },
   {
     name: "heading",
-    props: { ...BRIEF, eyebrow: "Step 2 of 2", description: "Nearly there." },
+    props: { ...BRIEF, description: "Nearly there." },
   },
   // No title: no SectionHeader, the section is unnamed, and the order's title is h1.
   { name: "no title", props: { ...BRIEF, title: undefined } },

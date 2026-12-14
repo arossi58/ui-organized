@@ -122,10 +122,9 @@ describe("ResourcePage", () => {
     expect(document.querySelector("[role='dialog'], [role='alertdialog']")).toBeNull();
   });
 
-  it("draws the eyebrow, the description and the actions, at the heading level asked for", async () => {
+  it("draws the description and the actions, at the heading level asked for", async () => {
     const { el } = await render(
       <ResourcePage
-        eyebrow="Store"
         title="Orders"
         description="Every order, newest first."
         actions={<button type="button">New order</button>}
@@ -139,11 +138,7 @@ describe("ResourcePage", () => {
     expect(section.className).toContain("block-section--padding-md");
     expect(section.querySelector(".block-container--lg")).not.toBeNull();
     const header = el.querySelector(".block-resource-page__header")!;
-    expect(header.firstElementChild!.tagName).toBe("P");
-    expect(header.firstElementChild!.className).toBe(
-      "block-resource-page__eyebrow text-strong-body-small",
-    );
-    expect(header.firstElementChild!.textContent).toBe("Store");
+    expect(header.firstElementChild!.className).toContain("page-header");
     expect(header.querySelector("h2.page-header__title")!.textContent).toBe("Orders");
     expect(header.querySelector(".page-header__description")!.textContent).toBe(
       "Every order, newest first.",
@@ -697,7 +692,6 @@ describe("ResourcePage", () => {
     for (const [index, extra] of cases.entries()) {
       const ui = (
         <ResourcePage
-          eyebrow="Store"
           title="Orders"
           description="Every order."
           actions={<button type="button">New order</button>}

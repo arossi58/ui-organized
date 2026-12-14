@@ -72,7 +72,6 @@ const host = computed(() => {
         <BlockHeader
           :title-id="titleId"
           :align="align"
-          :eyebrow="eyebrow"
           :title="title"
           :description="description"
           :heading-level="headingLevel"

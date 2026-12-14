@@ -14,7 +14,6 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
     <section
       uioTeam
       [attr.aria-label]="p['aria-label']"
-      [eyebrow]="p['eyebrow']"
       [title]="p['title']"
       [description]="p['description']"
       [headingLevel]="p['headingLevel'] ?? 2"

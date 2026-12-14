@@ -155,9 +155,6 @@ export class UioResourcePageEditContent {}
     <div [class]="innerClass()">
       <div class="block-resource-page__layout">
         <div class="block-resource-page__header">
-          @if (eyebrow() != null) {
-            <p class="block-resource-page__eyebrow text-strong-body-small">{{ eyebrow() }}</p>
-          }
           <div
             uioPageHeader
             [title]="title()"
@@ -331,8 +328,6 @@ export class UioResourcePageEditContent {}
   },
 })
 export class UioResourcePage extends BlockSection {
-  /** A word or two above the title, such as "Billing". */
-  readonly eyebrow = input<string | undefined>(undefined);
   /** The page's title, an `<h1>` unless `headingLevel` says otherwise. */
   readonly title = input.required<string>();
   /** A sentence under the title. */

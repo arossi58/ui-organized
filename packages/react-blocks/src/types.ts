@@ -73,8 +73,6 @@ export interface BlockSectionProps extends Omit<HTMLAttributes<HTMLElement>, "ti
 
 /** The heading props blocks share. */
 export interface BlockHeadingProps {
-  /** A word or two above the title naming the section's topic, such as "Pricing". */
-  eyebrow?: ReactNode;
   /** The section's title. */
   title?: ReactNode;
   /** A sentence or two under the title. */

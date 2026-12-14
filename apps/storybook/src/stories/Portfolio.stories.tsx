@@ -120,7 +120,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "Work",
     title: "Selected projects",
     description: "Identities, websites and print, for people who make good things.",
     items: ITEMS,
@@ -134,7 +133,6 @@ export const Default: Story = {
   render: () => (
     <Portfolio
       data-testid="portfolio"
-      eyebrow="Work"
       title="Selected projects"
       description="Identities, websites and print, for people who make good things."
       items={ITEMS}

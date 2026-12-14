@@ -132,7 +132,6 @@ export const DetailHeader = forwardRef<HTMLElement, DetailHeaderProps>(function 
     breadcrumbs,
     breadcrumbLabel = "Breadcrumb",
     tags,
-    eyebrow,
     title,
     description,
     headingLevel = 1,
@@ -187,7 +186,6 @@ export const DetailHeader = forwardRef<HTMLElement, DetailHeaderProps>(function 
             <SectionHeader
               size="lg"
               align={align}
-              eyebrow={eyebrow}
               title={<span id={titleId}>{title}</span>}
               description={description}
               headingLevel={headingLevel}

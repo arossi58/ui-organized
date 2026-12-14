@@ -98,7 +98,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "Events",
     title: "Coming up",
     description: "Meet the team, in a room or on a call.",
     events: EVENTS,
@@ -111,7 +110,6 @@ export const Default: Story = {
   render: () => (
     <Events
       data-testid="events"
-      eyebrow="Events"
       title="Coming up"
       description="Meet the team, in a room or on a call."
       events={EVENTS}

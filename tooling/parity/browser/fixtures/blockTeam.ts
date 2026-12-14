@@ -40,7 +40,6 @@ type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 /** Slot: `invite`. */
 export type TeamCaseProps = {
-  eyebrow?: string;
   title?: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -86,7 +85,6 @@ const NOOR: BlockTeamMemberData = {
 export const TEAM_MEMBERS: BlockTeamMemberData[] = [ROWAN, IRIS, SAM, NOOR];
 
 const HEADING = {
-  eyebrow: "Team",
   title: "The people behind it",
   description: "A small team, building in the open.",
 };

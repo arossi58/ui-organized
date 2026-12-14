@@ -43,7 +43,6 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
   template: `
     <section
       uioResourcePage
-      [eyebrow]="p['eyebrow']"
       [title]="p['title']"
       [description]="p['description']"
       [headingLevel]="p['headingLevel'] ?? 1"

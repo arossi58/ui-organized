@@ -19,7 +19,7 @@
  *         div.block-product-header__info
  *           ul.block-product-header__badges                  (if any)
  *             li.block-product-header__badge > span.tag
- *           SectionHeader (lg, start)                        (the title; the eyebrow and description if any)
+ *           SectionHeader (lg, start)                        (the title; the description if any)
  *           div.block-product__rating.block-product__rating--md   (if a rating; a.btn with `ratingHref`; product.css)
  *           p.block-product__price.block-product__price--lg       (product.css)
  *           p.block-product-header__stock                    (if any)

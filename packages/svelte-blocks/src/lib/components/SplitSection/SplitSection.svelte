@@ -13,7 +13,6 @@
   import type { SplitSectionProps } from "../../types.js";
 
   let {
-    eyebrow,
     title,
     description,
     actions,
@@ -44,7 +43,7 @@
       {@render mediaColumn()}
     {/if}
     <div class="block-split__body">
-      <BlockHeader {titleId} {eyebrow} {title} {description} {headingLevel} />
+      <BlockHeader {titleId} {title} {description} {headingLevel} />
       <!-- Under the text, not beside the title as SectionHeader puts them: a
            half-width column has no room for both on one line. -->
       {#if actions != null}

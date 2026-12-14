@@ -71,7 +71,6 @@ const host = () =>
       <BlockHeader
         v-if="title != null"
         :title-id="titleId"
-        :eyebrow="eyebrow"
         :title="title"
         :description="description"
         :heading-level="headingLevel"

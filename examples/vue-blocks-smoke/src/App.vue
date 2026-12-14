@@ -755,7 +755,6 @@ const REVIEWS: Review[] = [
       <template #actions><Button href="#start">Get started</Button></template>
     </Hero>
     <SplitSection
-      eyebrow="Blocks"
       title="Every section of a marketing page"
       description="Laid out against their container."
     >
@@ -861,7 +860,6 @@ const REVIEWS: Review[] = [
       ]"
     />
     <CollectionHeader
-      eyebrow="Blog"
       title="Notes from the team"
       :heading-level="2"
       :categories="TOPICS_FILTER"

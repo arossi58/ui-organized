@@ -53,7 +53,6 @@ import type { BlockCase, HeadingLevel, ParitySlots } from "./blockMarketing.js";
 
 /** Slots: `map`, `actions`. */
 export type LocationsCaseProps = {
-  eyebrow?: string;
   title?: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -103,7 +102,6 @@ const REMOTE: BlockLocationData = { name: "Remote", address: [], details: [] };
 export const LOCATIONS: BlockLocationData[] = [HARBOUR, OLD_TOWN, HILLSIDE];
 
 const HEADING = {
-  eyebrow: "Visit",
   title: "Where to find us",
   description: "Three places, each open to visitors.",
 };

@@ -59,7 +59,6 @@ type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 /** Slots: `actions`, `noResults`. */
 export type PortfolioCaseProps = {
-  eyebrow?: string;
   title?: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -135,7 +134,6 @@ export const PORTFOLIO_FILTER = {
 };
 
 const HEADING = {
-  eyebrow: "Work",
   title: "Selected projects",
   description: "Identities, websites and print.",
 };

@@ -77,7 +77,6 @@ describe("DetailHeader", () => {
       <DetailHeader
         breadcrumbs={CRUMBS}
         tags={["Layout", "CSS"]}
-        eyebrow="Guide"
         title="Container queries"
         description="Lay out against the box, not the window."
         byline={BYLINE}
@@ -107,7 +106,6 @@ describe("DetailHeader", () => {
       "block-detail-header__tags",
       "section-header",
     ]);
-    expect(heading.querySelector(".section-header__eyebrow")!.textContent).toBe("Guide");
     expect(heading.querySelector(".section-header__description")!.textContent).toBe(
       "Lay out against the box, not the window.",
     );

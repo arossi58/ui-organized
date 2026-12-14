@@ -80,7 +80,6 @@ export class UioReviewsNoReviews {}
             uioBlockHeading
             [size]="'lg'"
             [align]="align()"
-            [eyebrow]="eyebrow()"
             [title]="title()!"
             [description]="description()"
             [headingLevel]="headingLevel()"
@@ -257,8 +256,6 @@ export class UioReviewsNoReviews {}
   `,
 })
 export class UioReviews extends TitledBlockSection {
-  /** A word or two above the title naming the section's topic, such as "Reviews". */
-  readonly eyebrow = input<string | undefined>(undefined);
   /**
    * The section's title, an `<h2>` unless `headingLevel` says otherwise.
    * Without one there's no heading, and a review's title takes its level.

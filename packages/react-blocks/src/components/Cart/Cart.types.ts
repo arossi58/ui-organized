@@ -27,7 +27,7 @@ export interface CartProps extends BlockSectionProps, Omit<BlockHeadingProps, "t
    * beside the lines from the `lg` breakpoint. Defaults to `drawer`.
    *
    * A drawer takes `className`, the ref and any other attribute on the Sheet's
-   * popup, and has no use for `tone`, `padding`, `width`, `eyebrow`, `actions`,
+   * popup, and has no use for `tone`, `padding`, `width`, `actions`,
    * `headingLevel` or `render`.
    */
   variant?: BlockCartVariant;

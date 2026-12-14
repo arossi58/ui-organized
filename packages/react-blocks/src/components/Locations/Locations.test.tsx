@@ -53,9 +53,7 @@ const buttons = (el: Element) => [
 
 describe("Locations", () => {
   it("sets a list of places beside a map, each a card named by a heading", async () => {
-    const el = await render(
-      <Locations eyebrow="Visit" title="Where to find us" locations={locations} map={map} />,
-    );
+    const el = await render(<Locations title="Where to find us" locations={locations} map={map} />);
     const section = el.querySelector("section")!;
     expect(section.className).toBe(
       "block-section block-section--default block-section--padding-md block-locations block-locations--split block-locations--map-end block-locations--align-start block-locations--with-map",

@@ -399,7 +399,7 @@ describe("UioProductGrid", () => {
 
   it("takes variant, columns, aspectRatio, the heading and the section's axes", async () => {
     const { el, all, set } = await render(
-      `<section uioProductGrid [title]="v.title()" eyebrow="Shop" description="For every sill."
+      `<section uioProductGrid [title]="v.title()" description="For every sill."
          [headingLevel]="v.level()" [products]="v.products()" [variant]="v.variant()"
          [columns]="v.columns()" aspectRatio="portrait" tone="subtle" padding="sm" width="md"
          [attr.aria-label]="v.name()"></section>`,
@@ -415,7 +415,6 @@ describe("UioProductGrid", () => {
     const host = el("section");
     expectHasClasses(host, "block-section--subtle block-section--padding-sm");
     expect(labelOf(host)?.closest("h3")).not.toBeNull();
-    expect(text(el(".section-header"))).toContain("Shop");
     expect(text(el(".section-header"))).toContain("For every sill.");
     expectHasClasses(el(".block-product-grid__list"), "block-grid--cols-4");
     expect(el(".block-product-card__title").tagName).toBe("H4");
@@ -625,7 +624,7 @@ describe("UioProductHeader", () => {
 
   it("takes the heading, mediaPosition, badges, stock and the labels", async () => {
     const { el, all, set } = await render(
-      `<section uioProductHeader ${HEADER} eyebrow="Planters" description="Hand thrown."
+      `<section uioProductHeader ${HEADER} description="Hand thrown."
          [headingLevel]="v.level()" [mediaPosition]="v.position()" [badges]="v.badges()"
          stock="In stock" [rating]="v.rating()" ratingLabel="{value}/{max}" reviewsLabel="{count} reviews"
          compareAtLabel="was {price}" priceLabel="now {price}" [attr.aria-label]="v.name()"></section>`,
@@ -641,7 +640,6 @@ describe("UioProductHeader", () => {
     const host = el("section");
     expectHasClasses(host, blockProductHeaderStyles({ mediaPosition: "end" }));
     expect(labelOf(host)?.closest("h2")).not.toBeNull();
-    expect(text(el(".section-header"))).toContain("Planters");
     expect(text(el(".section-header"))).toContain("Hand thrown.");
     expect(all(".block-product-header__badge .tag").map(text)).toEqual(["New"]);
     expectHasClasses(el(".block-product-header__badge .tag"), "tag--success");
@@ -1277,7 +1275,7 @@ describe("UioCart", () => {
 
   it("is a section of the page as `page`, named by its title", async () => {
     const { el, all, set } = await render(
-      `<section uioCart ${CART} variant="page" eyebrow="Shop" description="Three items"
+      `<section uioCart ${CART} variant="page" description="Three items"
          [headingLevel]="v.level()" tone="subtle" [summary]="v.summary()"
          [attr.aria-label]="v.name()"></section>`,
       { lines: LINES, summary: SUMMARY, level: 1, name: undefined },
@@ -1289,7 +1287,6 @@ describe("UioCart", () => {
     );
     expect(text(labelOf(host))).toBe("Your cart");
     expect(labelOf(host)?.closest("h1")).not.toBeNull();
-    expect(text(el(".section-header"))).toContain("Shop");
     expect(text(el(".section-header"))).toContain("Three items");
     expect(all(".block-cart__title").map((t) => t.tagName)).toEqual(["H2", "H2", "H2"]);
     // The Sheet a trigger would look for stays closed and empty.
@@ -1605,7 +1602,7 @@ describe("UioCheckout", () => {
   it("takes layout, tone, the heading and the labels, and lists the order's lines", async () => {
     const { el, all, set } = await render(
       `<section uioCheckout ${CHECKOUT} [layout]="v.layout()" tone="subtle" [title]="v.title()"
-         eyebrow="Step 2" description="Almost there." [headingLevel]="v.level()" [lines]="v.lines()"
+         description="Almost there." [headingLevel]="v.level()" [lines]="v.lines()"
          lineQuantityLabel="× {count}" choiceLabel="{label} ({price})" compareAtLabel="was {price}"
          priceLabel="now {price}" [attr.aria-label]="v.name()"></section>`,
       {
@@ -1622,7 +1619,6 @@ describe("UioCheckout", () => {
     expectHasClasses(host, `block-section--subtle ${blockCheckoutStyles({ layout: "stacked" })}`);
     expect(text(labelOf(host))).toBe("Checkout");
     expect(labelOf(host)?.closest("h2")).not.toBeNull();
-    expect(text(el(".section-header"))).toContain("Step 2");
     expect(text(el(".section-header"))).toContain("Almost there.");
     // Under a title the summary's is one level down.
     expect(labelOf(el(".block-checkout__summary"))!.tagName).toBe("H3");

@@ -17,7 +17,6 @@
   let {
     titleId,
     title,
-    eyebrow,
     description,
     actions,
     align = "start",
@@ -27,9 +26,6 @@
 
 <div class={cx("section-header section-header--lg", align === "center" && "section-header--center")}>
   <div class="section-header__heading">
-    {#if eyebrow}
-      <p class="section-header__eyebrow text-strong-body-large">{eyebrow}</p>
-    {/if}
     <svelte:element this={`h${headingLevel}`} class="section-header__title text-strong-display-medium">
       <span id={titleId}>{title}</span>
     </svelte:element>

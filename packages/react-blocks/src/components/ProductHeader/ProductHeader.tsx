@@ -156,7 +156,6 @@ function Option({
  */
 export const ProductHeader = forwardRef<HTMLElement, ProductHeaderProps>(function ProductHeader(
   {
-    eyebrow,
     title,
     description,
     headingLevel = 1,
@@ -305,7 +304,6 @@ export const ProductHeader = forwardRef<HTMLElement, ProductHeaderProps>(functio
           <SectionHeader
             size="lg"
             align="start"
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             headingLevel={headingLevel}

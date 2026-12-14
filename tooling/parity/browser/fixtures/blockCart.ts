@@ -67,7 +67,6 @@ type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 /** Slots: `actions`, `note`, `footer`, `empty`. `trigger` and `held` are the fixture's: see above. */
 export type CartCaseProps = {
   variant?: BlockCartVariant;
-  eyebrow?: string;
   title: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -158,7 +157,7 @@ export const CART_CASES: BlockCase<CartCaseProps>[] = [
   { name: "default", props: PAGE },
   {
     name: "heading",
-    props: { ...PAGE, eyebrow: "Step 1 of 2", description: "Three items" },
+    props: { ...PAGE, description: "Three items" },
   },
   { name: "unit prices", props: { ...PAGE, lines: UNIT_LINES } },
   { name: "no summary", props: { ...PAGE, summary: undefined } },
@@ -247,7 +246,7 @@ export const CART_CASES: BlockCase<CartCaseProps>[] = [
   // What the page reads and the drawer ignores changes nothing while closed.
   {
     name: "drawer: closed, page props",
-    props: { ...DRAWER, variant: "drawer", eyebrow: "Step 1", headingLevel: 4, tone: "inverse" },
+    props: { ...DRAWER, variant: "drawer", headingLevel: 4, tone: "inverse" },
   },
 ];
 

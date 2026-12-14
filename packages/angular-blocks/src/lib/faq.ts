@@ -47,7 +47,6 @@ const sameIds = (a: readonly string[] | undefined, b: readonly string[] | undefi
             uioBlockHeading
             [size]="'lg'"
             [align]="layout() === 'split' ? 'start' : 'center'"
-            [eyebrow]="eyebrow()"
             [title]="title()"
             [description]="description()"
             [headingLevel]="headingLevel()"
@@ -78,8 +77,6 @@ const sameIds = (a: readonly string[] | undefined, b: readonly string[] | undefi
   `,
 })
 export class UioFAQ extends TitledBlockSection {
-  /** A word or two above the title naming the section's topic, such as "Support". */
-  readonly eyebrow = input<string | undefined>(undefined);
   /**
    * The section's heading. It also names the section, unless `aria-label` or
    * `aria-labelledby` does. Each question is a heading one level below it, so

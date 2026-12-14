@@ -63,7 +63,6 @@ describe("BlogPosts", () => {
   it("renders a titled section over a grid of posts, three across", async () => {
     const { el } = await render(
       <BlogPosts
-        eyebrow="Blog"
         title="From the team"
         description="What we shipped and what we learned."
         posts={POSTS}

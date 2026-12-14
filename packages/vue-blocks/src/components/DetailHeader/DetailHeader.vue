@@ -135,7 +135,6 @@ const chevron = computed(() => glyph("chevron-right"));
           <BlockHeader
             :title-id="titleId"
             :align="align"
-            :eyebrow="eyebrow"
             :title="title"
             :description="description"
             :heading-level="headingLevel"

@@ -27,7 +27,6 @@ type Level = 1 | 2 | 3 | 4 | 5 | 6;
  */
 export const Locations = forwardRef<HTMLElement, LocationsProps>(function Locations(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -82,7 +81,6 @@ export const Locations = forwardRef<HTMLElement, LocationsProps>(function Locati
           <SectionHeader
             size="lg"
             align={align}
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             actions={actions}

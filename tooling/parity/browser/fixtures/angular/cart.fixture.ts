@@ -48,7 +48,6 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [lines]="lines()"
       [summary]="p['summary']"
       [title]="p['title']"
-      [eyebrow]="p['eyebrow']"
       [description]="p['description']"
       [headingLevel]="p['headingLevel'] ?? 2"
       [open]="p['open']"

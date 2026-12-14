@@ -216,7 +216,7 @@ const CATEGORIES = [
 describe("UioCollectionHeader", () => {
   it("renders React's defaults: an h1 that names the section, and no controls", async () => {
     const { el } = await render(
-      `<section uioCollectionHeader eyebrow="Blog" title="Notes" description="What we shipped."></section>`,
+      `<section uioCollectionHeader title="Notes" description="What we shipped."></section>`,
     );
     const host = el("[uioCollectionHeader]");
     expectClasses(host, SECTION, "block-collection-header block-collection-header--align-start");
@@ -224,7 +224,6 @@ describe("UioCollectionHeader", () => {
     expect(el(".section-header__title").tagName).toBe("H1");
     expect(text(labelOf(host))).toBe("Notes");
     expect(host.hasAttribute("title")).toBe(false);
-    expect(text(el(".section-header__eyebrow"))).toBe("Blog");
     expect(el(".block-collection-header__controls")).toBeNull();
     expect(el(".block-collection-header__featured")).toBeNull();
     expect(el(".section-header__actions")).toBeNull();
@@ -422,7 +421,7 @@ describe("UioDetailHeader", () => {
   it("takes every layout, align and media position, and a cover's theme needs media", async () => {
     const { el, set } = await render(
       `<section uioDetailHeader title="T" [layout]="v.layout()" [align]="v.align()"
-         [mediaPosition]="v.position()" [headingLevel]="3" eyebrow="Guide" description="Why.">
+         [mediaPosition]="v.position()" [headingLevel]="3" description="Why.">
          @if (v.media()) { <img uioDetailHeaderMedia alt="" /> }
        </section>`,
       { layout: "split", align: "center", position: "start", media: true },
@@ -434,7 +433,6 @@ describe("UioDetailHeader", () => {
     );
     expect(el(".section-header__title").tagName).toBe("H3");
     expect(el(".section-header").classList).toContain("section-header--center");
-    expect(text(el(".section-header__eyebrow"))).toBe("Guide");
     expect(el(".block-detail-header__media img")).not.toBeNull();
     // The text comes first in the document.
     expect(el(".block-detail-header__layout").firstElementChild?.className).toBe(

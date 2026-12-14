@@ -91,7 +91,6 @@ describe("Portfolio", () => {
   it("renders a titled section over a grid of projects, three across", async () => {
     const { el } = await render(
       <Portfolio
-        eyebrow="Work"
         title="Selected projects"
         description="A few things we made last year."
         items={ITEMS}

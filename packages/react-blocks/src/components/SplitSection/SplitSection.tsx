@@ -13,7 +13,6 @@ import type { SplitSectionProps } from "./SplitSection.types.js";
  */
 export const SplitSection = forwardRef<HTMLElement, SplitSectionProps>(function SplitSection(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -42,7 +41,6 @@ export const SplitSection = forwardRef<HTMLElement, SplitSectionProps>(function 
         <div className="block-split__body">
           <SectionHeader
             size="lg"
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             headingLevel={headingLevel}

@@ -350,8 +350,6 @@ export interface BlockSectionProps {
  * heading go in the block's `actions` slot.
  */
 export interface BlockHeadingProps {
-  /** A word or two above the title naming the section's topic, such as "Pricing". */
-  eyebrow?: string;
   /** The section's title. */
   title?: string;
   /** A sentence or two under the title. */
@@ -2673,8 +2671,8 @@ export interface CartProps extends BlockSectionProps, Omit<BlockHeadingProps, "t
    * or the `open` prop. `page` is a section of a page, with the sums beside
    * the lines from the `lg` breakpoint. Defaults to `drawer`.
    *
-   * A drawer has no use for `tone`, `padding`, `width`, `eyebrow`, the
-   * `actions` slot, `headingLevel` or `as`.
+   * A drawer has no use for `tone`, `padding`, `width`, the `actions` slot,
+   * `headingLevel` or `as`.
    */
   variant?: BlockCartVariant;
   /** The cart's lines, in order. With none, the `empty` slot shows in their place. */

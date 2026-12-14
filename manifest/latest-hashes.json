@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T02:31:03.233Z",
+  "generatedAt": "2026-12-14T05:58:20.101Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:3e39fed573b6f1cf",
     "packages/react-blocks/src/components/ActivityFeed/ActivityFeed.types.ts::ActivityFeed": "sha256:4f53cda18c2baa0c",
@@ -21,16 +21,16 @@
     "packages/react/src/components/Avatar/Avatar.types.ts::Avatar": "sha256:e833306dff1f0246",
     "packages/react/src/components/AvatarGroup/AvatarGroup.types.ts::AvatarGroup": "sha256:f97ac24b509c3966",
     "packages/react/src/components/AvatarLabel/AvatarLabel.types.ts::AvatarLabel": "sha256:a19a50ab3cf8d601",
-    "packages/react-blocks/src/components/Awards/Awards.types.ts::Awards": "sha256:2b53cafcab555f1d",
+    "packages/react-blocks/src/components/Awards/Awards.types.ts::Awards": "sha256:c8a1c7f287c3df07",
     "packages/react-blocks/src/components/Banner/Banner.types.ts::Banner": "sha256:bd2e0caef0b03c1e",
     "packages/react-charts/src/components/BarChart/BarChart.types.ts::BarChart": "sha256:9162d61ba64c7cc7",
-    "packages/react-blocks/src/components/BillingOverview/BillingOverview.types.ts::BillingOverview": "sha256:f35d5b208d762f4e",
-    "packages/react-blocks/src/components/BlogPosts/BlogPosts.types.ts::BlogPosts": "sha256:75afcbbf818e4003",
+    "packages/react-blocks/src/components/BillingOverview/BillingOverview.types.ts::BillingOverview": "sha256:9857d0436d16b68e",
+    "packages/react-blocks/src/components/BlogPosts/BlogPosts.types.ts::BlogPosts": "sha256:6206125330e0d2fb",
     "packages/react/src/components/Breadcrumb/Breadcrumb.types.ts::Breadcrumb": "sha256:9ec3fcb8186f9831",
     "packages/react/src/components/Message/Message.types.ts::Bubble": "sha256:df6f5269b4986c53",
     "packages/react/src/components/Button/Button.types.ts::Button": "sha256:f004b79877fd0a17",
     "packages/react/src/components/Calendar/Calendar.types.ts::Calendar": "sha256:442a5b39c1f980ce",
-    "packages/react-blocks/src/components/CallToAction/CallToAction.types.ts::CallToAction": "sha256:ac0fc4755cf9f945",
+    "packages/react-blocks/src/components/CallToAction/CallToAction.types.ts::CallToAction": "sha256:abe7f32c254d02b0",
     "packages/react-charts/src/components/CandlestickChart/CandlestickChart.types.ts::CandlestickChart": "sha256:341f865bce4b9316",
     "packages/react/src/components/Card/Card.types.ts::Card": "sha256:520564c416c01667",
     "packages/react/src/components/Card/Card.types.ts::CardBody": "sha256:8e43c867ebd12f85",
@@ -38,13 +38,13 @@
     "packages/react/src/components/Card/Card.types.ts::CardHeader": "sha256:8e43c867ebd12f85",
     "packages/react-blocks/src/components/Careers/Careers.types.ts::Careers": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Carousel/Carousel.types.ts::Carousel": "sha256:3d523f34e49c29cb",
-    "packages/react-blocks/src/components/Cart/Cart.types.ts::Cart": "sha256:2314d42bf45d00f7",
+    "packages/react-blocks/src/components/Cart/Cart.types.ts::Cart": "sha256:45783f22eacde10f",
     "packages/react-blocks/src/components/CategoryFilters/CategoryFilters.types.ts::CategoryFilters": "sha256:4f53cda18c2baa0c",
-    "packages/react-blocks/src/components/Changelog/Changelog.types.ts::Changelog": "sha256:d39c1a7e6d6df1cc",
+    "packages/react-blocks/src/components/Changelog/Changelog.types.ts::Changelog": "sha256:6c5af5d9c8e3b3aa",
     "packages/react-blocks/src/components/ChatPanel/ChatPanel.types.ts::ChatPanel": "sha256:9cad65d024328afd",
     "packages/react/src/components/Checkbox/Checkbox.types.ts::Checkbox": "sha256:cf4b0e586ed96657",
     "packages/react/src/components/CheckboxCardGroup/CheckboxCardGroup.types.ts::CheckboxCardGroup": "sha256:6a9954707d408789",
-    "packages/react-blocks/src/components/Checkout/Checkout.types.ts::Checkout": "sha256:28d9874e47b995bb",
+    "packages/react-blocks/src/components/Checkout/Checkout.types.ts::Checkout": "sha256:403967984ea16fb3",
     "packages/react/src/components/Chip/Chip.types.ts::Chip": "sha256:4cd111a1f868c3b9",
     "packages/react/src/components/Chip/Chip.types.ts::ChipSegment": "sha256:9ccd14beb2c04af9",
     "packages/react/src/components/Clipboard/Clipboard.types.ts::Clipboard": "sha256:1f0e2a3c80b01679",
@@ -57,9 +57,9 @@
     "packages/react/src/components/Combobox/Combobox.types.ts::Combobox": "sha256:cc4796c046c537e1",
     "packages/react/src/components/CommandMenu/CommandMenu.types.ts::CommandMenu": "sha256:ee936c7daf517091",
     "packages/react-blocks/src/components/CommentThread/CommentThread.types.ts::CommentThread": "sha256:29cf76d8008742de",
-    "packages/react-blocks/src/components/ComparisonTable/ComparisonTable.types.ts::ComparisonTable": "sha256:424a2c4ca08aace5",
+    "packages/react-blocks/src/components/ComparisonTable/ComparisonTable.types.ts::ComparisonTable": "sha256:298f9a03d8fb314f",
     "packages/react-charts/src/components/ComposedChart/ComposedChart.types.ts::ComposedChart": "sha256:aaca33fe3fe51476",
-    "packages/react-blocks/src/components/Contact/Contact.types.ts::Contact": "sha256:ddb7050261e13682",
+    "packages/react-blocks/src/components/Contact/Contact.types.ts::Contact": "sha256:beb5402fd9570fca",
     "packages/react-blocks/src/components/Contact/Contact.types.ts::ContactDialog": "sha256:40fd1ac7f10eaf94",
     "packages/react-blocks/src/components/Container/Container.types.ts::Container": "sha256:269a603ea6d2f9b2",
     "packages/react/src/components/ContextMenu/ContextMenu.types.ts::ContextMenu": "sha256:45d508fd30c96523",
@@ -81,7 +81,7 @@
     "packages/react/src/components/DateTimeInput/DateTimeInput.types.ts::DateTimeInput": "sha256:be543467ad5a668c",
     "packages/react/src/components/DescriptionList/DescriptionList.types.ts::DescriptionList": "sha256:c8c205713828c286",
     "packages/react/src/components/DescriptionList/DescriptionList.types.ts::DescriptionListItem": "sha256:6a2407a7e9d4c123",
-    "packages/react-blocks/src/components/DetailHeader/DetailHeader.types.ts::DetailHeader": "sha256:d2a0816d03f77d16",
+    "packages/react-blocks/src/components/DetailHeader/DetailHeader.types.ts::DetailHeader": "sha256:42a202606500c185",
     "packages/react/src/components/Dialog/Dialog.types.ts::Dialog": "sha256:8e605567ead9a6fd",
     "packages/react/src/components/Dialog/Dialog.types.ts::DialogClose": "sha256:36a696a8661c284e",
     "packages/react/src/components/Dialog/Dialog.types.ts::DialogContent": "sha256:c5b2bf0497293634",
@@ -104,11 +104,11 @@
     "packages/react/src/components/Editable/Editable.types.ts::Editable": "sha256:4acc88909e051c06",
     "packages/react/src/components/EmptyState/EmptyState.types.ts::EmptyState": "sha256:607f0bbac47fb32f",
     "packages/react-blocks/src/components/EventCalendar/EventCalendar.types.ts::EventCalendar": "sha256:4f53cda18c2baa0c",
-    "packages/react-blocks/src/components/Events/Events.types.ts::Events": "sha256:4071d61158cf9968",
-    "packages/react-blocks/src/components/FAQ/FAQ.types.ts::FAQ": "sha256:977aca563eeae971",
+    "packages/react-blocks/src/components/Events/Events.types.ts::Events": "sha256:493c6c7d779e6b65",
+    "packages/react-blocks/src/components/FAQ/FAQ.types.ts::FAQ": "sha256:29be3ace7b3d9625",
     "packages/react/src/components/FeaturedIcon/FeaturedIcon.types.ts::FeaturedIcon": "sha256:7e233281cd254757",
-    "packages/react-blocks/src/components/FeatureGrid/FeatureGrid.types.ts::FeatureGrid": "sha256:416eb26eb8c0163a",
-    "packages/react-blocks/src/components/FeatureTabs/FeatureTabs.types.ts::FeatureTabs": "sha256:1cfee61fc9e2716b",
+    "packages/react-blocks/src/components/FeatureGrid/FeatureGrid.types.ts::FeatureGrid": "sha256:8d602c7826cf5089",
+    "packages/react-blocks/src/components/FeatureTabs/FeatureTabs.types.ts::FeatureTabs": "sha256:d2e4e3c56edab10c",
     "packages/react/src/components/Field/Field.types.ts::Field": "sha256:1381062600517458",
     "packages/react/src/components/Field/Field.types.ts::FieldControl": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Field/Field.types.ts::FieldDescription": "sha256:4f53cda18c2baa0c",
@@ -127,7 +127,7 @@
     "packages/react/src/components/FloatingPanel/FloatingPanel.types.ts::FloatingPanelTrigger": "sha256:1ed85a7a7ad25c81",
     "packages/react-blocks/src/components/Footer/Footer.types.ts::Footer": "sha256:5dc2e599787b541d",
     "packages/react-charts/src/components/FunnelChart/FunnelChart.types.ts::FunnelChart": "sha256:f9a70cc3a2fac7c2",
-    "packages/react-blocks/src/components/Gallery/Gallery.types.ts::Gallery": "sha256:95c6536f52ff2432",
+    "packages/react-blocks/src/components/Gallery/Gallery.types.ts::Gallery": "sha256:7b0471b5fd7d9043",
     "packages/react-charts/src/components/GanttChart/GanttChart.types.ts::GanttChart": "sha256:45a7765d1c8afc9b",
     "packages/react-charts/src/components/GaugeChart/GaugeChart.types.ts::GaugeChart": "sha256:6693f5655748a4d8",
     "packages/react-blocks/src/components/Grid/Grid.types.ts::Grid": "sha256:a3f9fdb1fb65921c",
@@ -150,7 +150,7 @@
     "packages/react-charts/src/components/LineChart/LineChart.types.ts::LineChart": "sha256:bc4fa4ac365b59d9",
     "packages/react-blocks/src/components/LinkPage/LinkPage.types.ts::LinkPage": "sha256:b4cdeed445e22bae",
     "packages/react/src/components/Listbox/Listbox.types.ts::Listbox": "sha256:c4aac84c484bb4e8",
-    "packages/react-blocks/src/components/Locations/Locations.types.ts::Locations": "sha256:2effbb72eaa8f6ef",
+    "packages/react-blocks/src/components/Locations/Locations.types.ts::Locations": "sha256:132742ddf932166e",
     "packages/react-blocks/src/components/LogoCloud/LogoCloud.types.ts::LogoCloud": "sha256:4256bf8bddfdd0d9",
     "packages/react-charts/src/components/MapChart/MapChart.types.ts::MapChart": "sha256:3ff8537171e4e94c",
     "packages/react-charts/src/components/MarimekkoChart/MarimekkoChart.types.ts::MarimekkoChart": "sha256:08ae205abca874a9",
@@ -171,7 +171,7 @@
     "packages/react/src/components/Message/Message.types.ts::MessageGroup": "sha256:14ffa96cb66ff303",
     "packages/react/src/components/MessageScroller/MessageScroller.types.ts::MessageScroller": "sha256:4c402e7882f78f90",
     "packages/react/src/components/Meter/Meter.types.ts::Meter": "sha256:ef09ae151baf0f59",
-    "packages/react-blocks/src/components/Metrics/Metrics.types.ts::Metrics": "sha256:7400fb7dd86c9f95",
+    "packages/react-blocks/src/components/Metrics/Metrics.types.ts::Metrics": "sha256:085170a737aac536",
     "packages/react/src/components/NavigationMenu/NavigationMenu.types.ts::NavigationMenu": "sha256:2e1ecc0870443d1e",
     "packages/react/src/components/NavigationMenu/NavigationMenu.types.ts::NavigationMenuItem": "sha256:a18df52fc4910fed",
     "packages/react/src/components/NavigationMenu/NavigationMenu.types.ts::NavigationMenuLink": "sha256:7d17b199ac237268",
@@ -193,9 +193,9 @@
     "packages/react/src/components/Popover/Popover.types.ts::PopoverTitle": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Popover/Popover.types.ts::PopoverTrigger": "sha256:36a696a8661c284e",
     "packages/react-blocks/src/components/Portfolio/Portfolio.types.ts::Portfolio": "sha256:4f53cda18c2baa0c",
-    "packages/react-blocks/src/components/Pricing/Pricing.types.ts::Pricing": "sha256:0097c7fc74f0b281",
+    "packages/react-blocks/src/components/Pricing/Pricing.types.ts::Pricing": "sha256:ef0de08a9ed97e53",
     "packages/react-blocks/src/components/ProductCard/ProductCard.types.ts::ProductCard": "sha256:7a07b8e9a005f3e3",
-    "packages/react-blocks/src/components/ProductGrid/ProductGrid.types.ts::ProductGrid": "sha256:203c899dc57ad9ba",
+    "packages/react-blocks/src/components/ProductGrid/ProductGrid.types.ts::ProductGrid": "sha256:09f651f1b4f3ce05",
     "packages/react-blocks/src/components/ProductHeader/ProductHeader.types.ts::ProductHeader": "sha256:4f53cda18c2baa0c",
     "packages/react-blocks/src/components/ProfileHeader/ProfileHeader.types.ts::ProfileHeader": "sha256:cdacad3fb2961f09",
     "packages/react/src/components/Progress/Progress.types.ts::Progress": "sha256:107504ef664f40a5",
@@ -209,7 +209,7 @@
     "packages/react/src/components/Range/Range.types.ts::Range": "sha256:0ffbd394cc54fdad",
     "packages/react/src/components/RatingGroup/RatingGroup.types.ts::RatingGroup": "sha256:f91adc6c16e05917",
     "packages/react-blocks/src/components/ResourcePage/ResourcePage.types.ts::ResourcePage": "sha256:4f53cda18c2baa0c",
-    "packages/react-blocks/src/components/Reviews/Reviews.types.ts::Reviews": "sha256:83fd254ab9081c94",
+    "packages/react-blocks/src/components/Reviews/Reviews.types.ts::Reviews": "sha256:8508bf7f87c50715",
     "packages/react-charts/src/components/SankeyChart/SankeyChart.types.ts::SankeyChart": "sha256:5478832d821c83b1",
     "packages/react-charts/src/components/ScatterChart/ScatterChart.types.ts::ScatterChart": "sha256:424348c2c5a505a1",
     "packages/react/src/components/ScrollArea/ScrollArea.types.ts::ScrollArea": "sha256:206685e02d9d0872",
@@ -219,7 +219,7 @@
     "packages/react/src/components/PageHeader/PageHeader.types.ts::SectionHeader": "sha256:6916fb16c43aee38",
     "packages/react/src/components/SegmentedControl/SegmentedControl.types.ts::SegmentedControl": "sha256:f727abc048f7e838",
     "packages/react/src/components/Select/Select.types.ts::Select": "sha256:336f1cbad4a05d1c",
-    "packages/react-blocks/src/components/ServiceStatus/ServiceStatus.types.ts::ServiceStatus": "sha256:8f574e24cab1b9ba",
+    "packages/react-blocks/src/components/ServiceStatus/ServiceStatus.types.ts::ServiceStatus": "sha256:a5e06c961b663f1d",
     "packages/react-blocks/src/components/SettingsSection/SettingsSection.types.ts::SettingsSection": "sha256:bc27644cf2d654c0",
     "packages/react/src/components/Sheet/Sheet.types.ts::Sheet": "sha256:8e605567ead9a6fd",
     "packages/react/src/components/Sheet/Sheet.types.ts::SheetClose": "sha256:36a696a8661c284e",
@@ -233,10 +233,10 @@
     "packages/react/src/components/Skeleton/Skeleton.types.ts::Skeleton": "sha256:fb1f7adb5e58b02b",
     "packages/react-charts/src/components/Sparkline/Sparkline.types.ts::Sparkline": "sha256:991a9be70a4e55df",
     "packages/react/src/components/Spinner/Spinner.types.ts::Spinner": "sha256:f0d7d188b4f34b49",
-    "packages/react-blocks/src/components/SplitSection/SplitSection.types.ts::SplitSection": "sha256:aa0412de2184bb35",
+    "packages/react-blocks/src/components/SplitSection/SplitSection.types.ts::SplitSection": "sha256:04c752f4c705ec3a",
     "packages/react/src/components/Splitter/Splitter.types.ts::Splitter": "sha256:333d3414459f7252",
     "packages/react/src/components/Stat/Stat.types.ts::Stat": "sha256:e89222de7ac9455f",
-    "packages/react-blocks/src/components/StatusPage/StatusPage.types.ts::StatusPage": "sha256:76f343f6bb71a401",
+    "packages/react-blocks/src/components/StatusPage/StatusPage.types.ts::StatusPage": "sha256:288339c098c3e0e3",
     "packages/react/src/components/Steps/Steps.types.ts::Steps": "sha256:ba967994bcab4048",
     "packages/react-charts/src/components/SunburstChart/SunburstChart.types.ts::SunburstChart": "sha256:038ee1aedc2b4c27",
     "packages/react/src/components/Switch/Switch.types.ts::Switch": "sha256:42ffb8903433d9dc",
@@ -280,10 +280,10 @@
     "packages/react/src/components/Tag/Tag.types.ts::Tag": "sha256:810ef15b1427d810",
     "packages/react/src/components/TagGroup/TagGroup.types.ts::TagGroup": "sha256:199676f8d2d2a85f",
     "packages/react/src/components/TagsInput/TagsInput.types.ts::TagsInput": "sha256:552c98b946bd1448",
-    "packages/react-blocks/src/components/Team/Team.types.ts::Team": "sha256:a471a8bfc0db818a",
-    "packages/react-blocks/src/components/Testimonials/Testimonials.types.ts::Testimonials": "sha256:cdbb2fb675a0ebed",
+    "packages/react-blocks/src/components/Team/Team.types.ts::Team": "sha256:66833edca8fa2fff",
+    "packages/react-blocks/src/components/Testimonials/Testimonials.types.ts::Testimonials": "sha256:46ba2f703d53947a",
     "packages/react/src/components/TextArea/TextArea.types.ts::TextArea": "sha256:44fdc445b5e5ca23",
-    "packages/react-blocks/src/components/Timeline/Timeline.types.ts::Timeline": "sha256:8acda0362de56ad8",
+    "packages/react-blocks/src/components/Timeline/Timeline.types.ts::Timeline": "sha256:0fceaec80776d39f",
     "packages/react/src/components/Timer/Timer.types.ts::Timer": "sha256:d64df2ef063762e0",
     "packages/react/src/components/Toast/Toast.types.ts::ToastProvider": "sha256:8e43c867ebd12f85",
     "packages/react-blocks/src/components/TodoList/TodoList.types.ts::TodoList": "sha256:9230b81e0d95d8bf",
@@ -302,7 +302,7 @@
     "packages/react/src/components/VideoEmbed/VideoEmbed.types.ts::VideoEmbed": "sha256:ce5dc23be5f9ffe5",
     "packages/react-charts/src/components/WaffleChart/WaffleChart.types.ts::WaffleChart": "sha256:54831c84a7975d60",
     "packages/react-charts/src/components/WaterfallChart/WaterfallChart.types.ts::WaterfallChart": "sha256:5618f9895f387a24",
-    "packages/react-blocks/src/components/Wizard/Wizard.types.ts::Wizard": "sha256:33ba797a0773de07"
+    "packages/react-blocks/src/components/Wizard/Wizard.types.ts::Wizard": "sha256:5035cff77705c0e3"
   },
   "props": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": [
@@ -1147,12 +1147,6 @@
         "description": "A sentence or two under the title."
       },
       {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-      },
-      {
         "name": "headingLevel",
         "type": "1 | 2 | 3 | 4 | 5 | 6",
         "required": false,
@@ -1525,12 +1519,6 @@
         "description": "A sentence or two under the title."
       },
       {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-      },
-      {
         "name": "headingLevel",
         "type": "1 | 2 | 3 | 4 | 5 | 6",
         "required": false,
@@ -1658,12 +1646,6 @@
         "type": "ReactNode",
         "required": false,
         "description": "A sentence or two under the title."
-      },
-      {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
       },
       {
         "name": "footer",
@@ -1944,12 +1926,6 @@
         "type": "ReactNode",
         "required": false,
         "description": "A sentence or two under the title."
-      },
-      {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
       },
       {
         "name": "form",
@@ -2438,12 +2414,6 @@
         "description": "What shows when there are no lines, such as an `<EmptyState>`."
       },
       {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-      },
-      {
         "name": "footer",
         "type": "ReactNode",
         "required": false,
@@ -2618,12 +2588,6 @@
         "type": "ReactNode",
         "required": false,
         "description": "A sentence or two under the title."
-      },
-      {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
       },
       {
         "name": "footer",
@@ -3115,12 +3079,6 @@
         "type": "Record<string, string>",
         "required": false,
         "description": "Errors from the caller, such as a server's, by field or choice name."
-      },
-      {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
       },
       {
         "name": "headingLevel",
@@ -4025,12 +3983,6 @@
         "description": "What a screen reader hears for a dash."
       },
       {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-      },
-      {
         "name": "footer",
         "type": "ReactNode",
         "required": false,
@@ -4349,12 +4301,6 @@
         "type": "ReactNode",
         "required": false,
         "description": "The error Alert's title."
-      },
-      {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
       },
       {
         "name": "fields",
@@ -5668,12 +5614,6 @@
         "description": "A sentence or two under the title."
       },
       {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-      },
-      {
         "name": "headingLevel",
         "type": "1 | 2 | 3 | 4 | 5 | 6",
         "required": false,
@@ -6683,12 +6623,6 @@
         "description": "The events, in the order to show them."
       },
       {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-      },
-      {
         "name": "footer",
         "type": "ReactNode",
         "required": false,
@@ -6773,12 +6707,6 @@
         "type": "ReactNode",
         "required": false,
         "description": "A sentence or two under the title."
-      },
-      {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
       },
       {
         "name": "footer",
@@ -6923,12 +6851,6 @@
         "description": "A sentence or two under the title."
       },
       {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-      },
-      {
         "name": "footer",
         "type": "ReactNode",
         "required": false,
@@ -7014,12 +6936,6 @@
         "type": "ReactNode",
         "required": false,
         "description": "A sentence or two under the title."
-      },
-      {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
       },
       {
         "name": "headingLevel",
@@ -7755,12 +7671,6 @@
         "type": "ReactNode",
         "required": false,
         "description": "A sentence or two under the title."
-      },
-      {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
       },
       {
         "name": "headingLevel",
@@ -9775,12 +9685,6 @@
         "description": "A sentence or two under the title."
       },
       {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-      },
-      {
         "name": "headingLevel",
         "type": "1 | 2 | 3 | 4 | 5 | 6",
         "required": false,
@@ -10899,12 +10803,6 @@
         "type": "ReactNode",
         "required": false,
         "description": "A sentence or two under the title."
-      },
-      {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
       },
       {
         "name": "footer",
@@ -12090,12 +11988,6 @@
         "description": "A sentence or two under the title."
       },
       {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-      },
-      {
         "name": "footer",
         "type": "ReactNode",
         "required": false,
@@ -12339,12 +12231,6 @@
         "type": "ReactNode",
         "required": false,
         "description": "A sentence or two under the title."
-      },
-      {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
       },
       {
         "name": "footer",
@@ -13540,12 +13426,6 @@
         "description": "A distribution row's label, with `{stars}` replaced: shown before the bar, and the bar's accessible name."
       },
       {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-      },
-      {
         "name": "footer",
         "type": "ReactNode",
         "required": false,
@@ -14409,12 +14289,6 @@
         "description": "A sentence or two under the title."
       },
       {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-      },
-      {
         "name": "footer",
         "type": "ReactNode",
         "required": false,
@@ -15020,12 +14894,6 @@
         "description": "A sentence or two under the title."
       },
       {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-      },
-      {
         "name": "headingLevel",
         "type": "1 | 2 | 3 | 4 | 5 | 6",
         "required": false,
@@ -15221,12 +15089,6 @@
         "type": "ReactNode",
         "required": false,
         "description": "A sentence or two under the title."
-      },
-      {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
       },
       {
         "name": "headingLevel",
@@ -16603,12 +16465,6 @@
         "description": "A sentence or two under the title."
       },
       {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
-      },
-      {
         "name": "headingLevel",
         "type": "1 | 2 | 3 | 4 | 5 | 6",
         "required": false,
@@ -16694,12 +16550,6 @@
         "type": "ReactNode",
         "required": false,
         "description": "A sentence or two under the title."
-      },
-      {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
       },
       {
         "name": "footer",
@@ -16864,12 +16714,6 @@
         "type": "ReactNode",
         "required": false,
         "description": "A sentence or two under the title."
-      },
-      {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
       },
       {
         "name": "headingLevel",
@@ -18443,12 +18287,6 @@
         "type": "ReactNode",
         "required": false,
         "description": "A sentence or two under the title."
-      },
-      {
-        "name": "eyebrow",
-        "type": "ReactNode",
-        "required": false,
-        "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
       },
       {
         "name": "footer",

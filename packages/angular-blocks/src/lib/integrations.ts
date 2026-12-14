@@ -145,7 +145,6 @@ interface IntegrationEntry {
             uioBlockHeading
             [size]="'lg'"
             [align]="align()"
-            [eyebrow]="eyebrow()"
             [title]="title()!"
             [description]="description()"
             [headingLevel]="headingLevel()"
@@ -299,8 +298,6 @@ interface IntegrationEntry {
   `,
 })
 export class UioIntegrations extends TitledBlockSection {
-  /** A word or two above the title naming the section's topic, such as "Integrations". */
-  readonly eyebrow = input<string | undefined>(undefined);
   /**
    * The section's title, an `<h2>` unless `headingLevel` says otherwise.
    * Without one there's no heading, and a card's name takes its level.

@@ -88,7 +88,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "Releases",
     title: "Changelog",
     description: "What shipped, and when.",
     releases,
@@ -104,7 +103,6 @@ export const Default: Story = {
   render: () => (
     <Changelog
       data-testid="changelog-rail"
-      eyebrow="Releases"
       title="Changelog"
       description="What shipped, and when."
       releases={releases}

@@ -51,7 +51,6 @@ const Media = ({ media }: { media: ReactNode }) =>
  */
 export const FeatureTabs = forwardRef<HTMLElement, FeatureTabsProps>(function FeatureTabs(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -99,7 +98,6 @@ export const FeatureTabs = forwardRef<HTMLElement, FeatureTabsProps>(function Fe
           <SectionHeader
             size="lg"
             align={align}
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             actions={actions}

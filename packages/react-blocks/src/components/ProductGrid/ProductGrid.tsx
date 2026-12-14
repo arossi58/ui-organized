@@ -25,7 +25,6 @@ import type { ProductGridProps } from "./ProductGrid.types.js";
  */
 export const ProductGrid = forwardRef<HTMLElement, ProductGridProps>(function ProductGrid(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -76,7 +75,6 @@ export const ProductGrid = forwardRef<HTMLElement, ProductGridProps>(function Pr
         {hasTitle && (
           <SectionHeader
             size="lg"
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             actions={actions}

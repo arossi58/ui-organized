@@ -223,11 +223,10 @@ describe("StatusPage", () => {
     expect(el.querySelector(".section-header")!.className).toContain("section-header--center");
   });
 
-  it("takes an eyebrow, a heading level and a name of its own", async () => {
+  it("takes a heading level and a name of its own", async () => {
     const el = await render(
-      <StatusPage eyebrow="Checkout" title="Order placed" headingLevel={2} aria-label="Result" />,
+      <StatusPage title="Order placed" headingLevel={2} aria-label="Result" />,
     );
-    expect(el.querySelector(".section-header__eyebrow")!.textContent).toBe("Checkout");
     expect(el.querySelector(".section-header__title")!.tagName).toBe("H2");
     const section = el.querySelector("section")!;
     expect(section.getAttribute("aria-label")).toBe("Result");

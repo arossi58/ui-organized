@@ -153,7 +153,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "Integrations",
     title: "Works with the tools you have",
     description: "Connect them in a minute, and disconnect them as easily.",
     items: ITEMS,
@@ -168,7 +167,6 @@ export const Default: Story = {
   render: () => (
     <Integrations
       data-testid="integrations"
-      eyebrow="Integrations"
       title="Works with the tools you have"
       description="Connect them in a minute, and disconnect them as easily."
       items={ITEMS}

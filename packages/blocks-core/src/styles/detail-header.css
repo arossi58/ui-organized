@@ -13,7 +13,7 @@
  *           div.block-detail-header__heading
  *             ul.block-detail-header__tags               (if any)
  *               li > span.tag
- *             SectionHeader (lg)                         (the title, and the eyebrow and description if any)
+ *             SectionHeader (lg)                         (the title, and the description if any)
  *           div.block-detail-header__byline              (if any)
  *             div.avatar-label                           (AvatarLabel)
  *             p.block-detail-header__published           (if a date or a detail)

@@ -36,7 +36,6 @@ type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 export type ParityAwardItem = BlockAwardItemData & { logo?: string };
 
 export type AwardsCaseProps = {
-  eyebrow?: string;
   title?: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -74,7 +73,7 @@ const PICK: ParityAwardItem = { title: "Editor's pick", year: "2023", logo: "Rib
 
 export const AWARD_ITEMS: ParityAwardItem[] = [TOOL, DESIGN, WATCH, PICK];
 
-const HEADING = { eyebrow: "Recognition", title: "Award-winning, four times over" };
+const HEADING = { title: "Award-winning, four times over" };
 
 export const AWARDS_CASES: BlockCase<AwardsCaseProps>[] = [
   // Four awards: four columns, from awardsColumns.

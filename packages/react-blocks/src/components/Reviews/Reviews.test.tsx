@@ -78,7 +78,6 @@ describe("Reviews", () => {
   it("centres a title over a summary: the average, its stars, and the count line", async () => {
     const el = await render(
       <Reviews
-        eyebrow="Reviews"
         title="What customers say"
         summary={summary}
         summaryLabel="Based on 128 reviews"

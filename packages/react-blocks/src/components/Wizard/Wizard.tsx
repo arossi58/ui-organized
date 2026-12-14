@@ -32,7 +32,6 @@ type Level = 1 | 2 | 3 | 4 | 5 | 6;
  */
 export const Wizard = forwardRef<HTMLElement, WizardProps>(function Wizard(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -175,7 +174,6 @@ export const Wizard = forwardRef<HTMLElement, WizardProps>(function Wizard(
           <SectionHeader
             size="lg"
             align={align}
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             actions={actions}

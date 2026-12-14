@@ -72,7 +72,6 @@ export class UioComparisonTableFooter {}
             uioBlockHeading
             [size]="'lg'"
             [align]="align()"
-            [eyebrow]="eyebrow()"
             [title]="title()!"
             [description]="description()"
             [headingLevel]="headingLevel()"
@@ -223,8 +222,6 @@ export class UioComparisonTableFooter {}
   `,
 })
 export class UioComparisonTable extends TitledBlockSection {
-  /** A word or two above the title naming the section's topic, such as "Plans". */
-  readonly eyebrow = input<string | undefined>(undefined);
   /**
    * The section's title, an `<h2>` unless `headingLevel` says otherwise, and
    * the table's caption unless `caption` is given.

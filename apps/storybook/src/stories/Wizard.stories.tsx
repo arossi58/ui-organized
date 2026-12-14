@@ -158,7 +158,6 @@ function Signup(props: Partial<WizardProps>) {
   return (
     <>
       <Wizard
-        eyebrow="Get started"
         title="Create your workspace"
         description="Three short steps, and you can go back at any point."
         steps={steps}
@@ -213,7 +212,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "Get started",
     title: "Create your workspace",
     description: "Four short steps, and you can go back at any point.",
     steps: STEPS,

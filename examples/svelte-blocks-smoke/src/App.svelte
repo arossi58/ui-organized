@@ -469,7 +469,6 @@
       ]}
     />
     <CollectionHeader
-      eyebrow="Journal"
       title="Notes from the team"
       headingLevel={2}
       categories={[

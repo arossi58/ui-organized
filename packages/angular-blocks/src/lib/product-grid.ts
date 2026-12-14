@@ -107,7 +107,6 @@ export class UioProductGridProductActions {
           <div
             uioBlockHeading
             [size]="'lg'"
-            [eyebrow]="eyebrow()"
             [title]="title()!"
             [description]="description()"
             [headingLevel]="headingLevel()"
@@ -200,8 +199,6 @@ export class UioProductGridProductActions {
   `,
 })
 export class UioProductGrid extends TitledBlockSection {
-  /** A word or two above the title naming the section's topic, such as "Shop". */
-  readonly eyebrow = input<string | undefined>(undefined);
   /**
    * The section's title, an `<h2>` unless `headingLevel` says otherwise.
    * Without one there's no heading, and a product's title takes its level.

@@ -95,7 +95,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "Team",
     title: "The people behind it",
     description: "A small team, building in the open.",
     members,
@@ -107,7 +106,6 @@ export const Default: Story = {
   render: () => (
     <Team
       data-testid="team-grid"
-      eyebrow="Team"
       title="The people behind it"
       description="A small team, building in the open."
       members={members}

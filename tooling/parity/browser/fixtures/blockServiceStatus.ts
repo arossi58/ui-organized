@@ -4,7 +4,7 @@
  * this file imports types and nothing else: no `.svelte` or `.vue` file, and
  * no value from a package. `propsOf` comes from `blockMarketing.ts`, a sibling.
  *
- * Text is passed as strings: `eyebrow`, `title`, `description`,
+ * Text is passed as strings: `title`, `description`,
  * `servicesTitle`, `incidentsTitle` and `maintenanceTitle` are text props in
  * the ports, and the banner (`overall`), the services, the incidents and the
  * state labels are data. A block has one tone case at most, to show it hands
@@ -54,7 +54,6 @@ import type { BlockCase, HeadingLevel, ParitySlots } from "./blockMarketing.js";
 
 /** Slots: `actions`, `noIncidents`, `footer`. */
 export type ServiceStatusCaseProps = {
-  eyebrow?: string;
   title?: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -184,7 +183,6 @@ const MAINTENANCE: BlockIncidentData[] = [
 ];
 
 const HEADING = {
-  eyebrow: "Status",
   title: "System status",
   description: "How each service is doing right now.",
 };

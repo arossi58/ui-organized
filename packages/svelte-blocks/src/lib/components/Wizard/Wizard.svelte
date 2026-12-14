@@ -23,7 +23,6 @@
   import type { WizardProps, WizardStep } from "../../types.js";
 
   let {
-    eyebrow,
     title,
     description,
     actions,
@@ -165,7 +164,7 @@
 >
   <div class="block-wizard__layout">
     {#if title != null}
-      <BlockHeader {titleId} {align} {eyebrow} {title} {description} {actions} {headingLevel} />
+      <BlockHeader {titleId} {align} {title} {description} {actions} {headingLevel} />
     {/if}
     {#if current != null}
       <div class="block-wizard__body">

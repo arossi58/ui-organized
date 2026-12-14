@@ -7,7 +7,6 @@
  *     div.block-section__inner
  *       div.block-resource-page__layout
  *         div.block-resource-page__header
- *           p.block-resource-page__eyebrow                       (if any)
  *           div.page-header.page-header--md(.page-header--tabs)  (PageHeader)
  *             … div.page-header__tabs                            (if views)
  *               div.block-resource-page__views[role=group]       (scrolls when it overflows)
@@ -47,11 +46,6 @@
   flex-direction: column;
   gap: var(--spacing-space-02);
   min-inline-size: 0;
-}
-
-.block-resource-page__eyebrow {
-  margin: 0;
-  color: var(--color-interactive-tertiary-default);
 }
 
 /* The tabs keep every view on one line, and scroll sideways when they don't

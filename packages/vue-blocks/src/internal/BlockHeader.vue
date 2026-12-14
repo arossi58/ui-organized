@@ -20,7 +20,6 @@ const props = withDefaults(
     /** The id the block's `aria-labelledby` points at. */
     titleId: string;
     title: string;
-    eyebrow?: string;
     description?: string;
     align?: BlockAlign;
     headingLevel?: BlockHeadingLevel;
@@ -39,7 +38,6 @@ const rootClass = computed(() =>
 <template>
   <div :class="rootClass">
     <div class="section-header__heading">
-      <p v-if="eyebrow" class="section-header__eyebrow text-strong-body-large">{{ eyebrow }}</p>
       <BlockHost :tag="`h${headingLevel}`" class="section-header__title text-strong-display-medium"
         ><span :id="titleId">{{ title }}</span></BlockHost
       >

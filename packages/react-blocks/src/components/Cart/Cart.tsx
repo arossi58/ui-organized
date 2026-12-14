@@ -111,7 +111,6 @@ export const Cart = forwardRef<HTMLElement, CartProps>(function Cart(
     lines,
     summary,
     title,
-    eyebrow,
     description,
     actions,
     headingLevel = 2,
@@ -304,7 +303,6 @@ export const Cart = forwardRef<HTMLElement, CartProps>(function Cart(
       <div className="block-cart__layout">
         <SectionHeader
           size="lg"
-          eyebrow={eyebrow}
           title={<span id={titleId}>{title}</span>}
           description={description}
           actions={actions}

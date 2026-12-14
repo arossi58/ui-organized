@@ -107,7 +107,6 @@ describe("Integrations", () => {
   it("renders a titled section over a grid of tiles, four across", async () => {
     const { el } = await render(
       <Integrations
-        eyebrow="Integrations"
         title="Works with your tools"
         description="Connect the apps you already use."
         items={ITEMS}

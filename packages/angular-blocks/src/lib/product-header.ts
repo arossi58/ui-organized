@@ -181,7 +181,6 @@ export class UioProductHeaderContent {}
             uioBlockHeading
             [size]="'lg'"
             [align]="'start'"
-            [eyebrow]="eyebrow()"
             [title]="title()"
             [description]="description()"
             [headingLevel]="headingLevel()"
@@ -360,8 +359,6 @@ export class UioProductHeaderContent {}
   `,
 })
 export class UioProductHeader extends TitledBlockSection {
-  /** A word or two above the title, such as the product's collection. */
-  readonly eyebrow = input<string | undefined>(undefined);
   /** The product's name: the page's `<h1>` unless `headingLevel` says otherwise. */
   readonly title = input.required<string>();
   /** A sentence or two under the title. */

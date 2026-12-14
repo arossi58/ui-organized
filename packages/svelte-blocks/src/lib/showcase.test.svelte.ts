@@ -210,7 +210,6 @@ const openItems = (root: Element) =>
 describe("FeatureTabs", () => {
   it("renders a titled section of underline Tabs, the first selected, each panel text then media", () => {
     const root = render(FeatureTabs<Feature>, {
-      eyebrow: "Features",
       title: "One place",
       description: "Side by side.",
       items: FEATURES,
@@ -230,7 +229,6 @@ describe("FeatureTabs", () => {
     );
     expectNamedByTitle(root, "One place");
     expect(root.querySelector(".section-header--center")).toBeNull();
-    expect(text(root.querySelector(".section-header__eyebrow"))).toBe("Features");
     const tabs = root.querySelector(".block-feature-tabs__layout > .tabs")!;
     expect(tabs.classList.contains("block-feature-tabs__tabs")).toBe(true);
     expect(tabs.classList.contains("tabs--underline")).toBe(true);
@@ -450,7 +448,6 @@ const MEMBERS: TeamMember[] = [
 describe("Team", () => {
   it("renders a centred, titled grid of hidden avatars over names and roles, four across", () => {
     const root = render(Team, {
-      eyebrow: "Team",
       title: "The people",
       description: "A small team.",
       members: MEMBERS,
@@ -678,7 +675,6 @@ function belowTheFold() {
 describe("Timeline", () => {
   it("renders a titled, start-aligned ordered list of dated entries down the page", () => {
     const root = render(Timeline<Entry>, {
-      eyebrow: "History",
       title: "How we got here",
       description: "Years in entries.",
       items: ENTRIES,
@@ -840,7 +836,6 @@ const openers = (root: Element) => all(root, "button.block-gallery__open") as HT
 describe("Gallery", () => {
   it("lists its images in a centred, three-column landscape grid under a heading that names it", () => {
     const root = render(Gallery, {
-      eyebrow: "Gallery",
       title: "A year in the hills",
       description: "Mornings and nights.",
       images: IMAGES,
@@ -1287,7 +1282,6 @@ describe("Awards", () => {
   it("renders a centred, titled grid of awards, a column each, a linked one's title its link", () => {
     const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
     const root = render(Awards<Award>, {
-      eyebrow: "Recognition",
       title: "Award-winning",
       description: "Four times over.",
       items: [{ ...AWARDS[0]!, onClick }, ...AWARDS.slice(1)],
@@ -1430,7 +1424,6 @@ const status = (root: Element) => root.querySelector(".block-integrations__statu
 describe("Integrations", () => {
   it("renders a titled grid of tiles, four across, a tile with an action one link", () => {
     const root = render(Integrations<Integration>, {
-      eyebrow: "Integrations",
       title: "Works with your tools",
       description: "Connect them.",
       items: INTEGRATIONS,

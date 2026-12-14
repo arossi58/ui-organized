@@ -94,7 +94,6 @@ export const Success: Story = {
       status="success"
       align="start"
       width="md"
-      eyebrow="Order 1042"
       title="Your order is placed"
       description="We sent a receipt to your inbox. You can follow the order from your account."
       actions={[

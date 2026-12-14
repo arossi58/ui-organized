@@ -22,7 +22,6 @@
   import type { FeatureTabsItem, FeatureTabsProps } from "../../types.js";
 
   let {
-    eyebrow,
     title,
     description,
     actions,
@@ -150,7 +149,7 @@
 >
   <div class="block-feature-tabs__layout">
     {#if title != null}
-      <BlockHeader {titleId} {align} {eyebrow} {title} {description} {actions} {headingLevel} />
+      <BlockHeader {titleId} {align} {title} {description} {actions} {headingLevel} />
     {/if}
     {#if variant === "accordion"}
       <div class="block-feature-tabs__split">

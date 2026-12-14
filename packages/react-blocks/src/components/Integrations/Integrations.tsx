@@ -50,7 +50,6 @@ function Mark({ item }: { item: IntegrationItem }): ReactNode {
  */
 export const Integrations = forwardRef<HTMLElement, IntegrationsProps>(function Integrations(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -133,7 +132,6 @@ export const Integrations = forwardRef<HTMLElement, IntegrationsProps>(function 
           <SectionHeader
             size="lg"
             align={align}
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             actions={actions}

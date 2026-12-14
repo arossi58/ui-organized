@@ -41,7 +41,6 @@ import type { BlockCase, HeadingLevel, ParitySlots } from "./blockMarketing.js";
 
 /** Slots: `actions` (beside the heading) and `footer`. */
 export type PricingCaseProps = {
-  eyebrow?: string;
   title?: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -121,7 +120,6 @@ const LAUNCH: BlockPricingTierData = {
 const TIERS = [STARTER, GROWTH, SCALE];
 
 const PRICING_HEADING = {
-  eyebrow: "Pricing",
   title: "A plan for every shop",
   description: "Start free, and move up when the shop does.",
 };
@@ -211,7 +209,6 @@ export const PRICING_CASES: BlockCase<PricingCaseProps>[] = [
 
 /** Slots: `actions` (under the heading, in its column) and `footer`. */
 export type FAQCaseProps = {
-  eyebrow?: string;
   title: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -256,7 +253,6 @@ const QUESTIONS: BlockFaqItemData[] = [
 ];
 
 const FAQ_HEADING = {
-  eyebrow: "Support",
   title: "Frequently asked questions",
   description: "Everything you need to know before you start.",
 };
@@ -403,7 +399,6 @@ export type ParityTestimonial = BlockTestimonialItemData & { logo?: string };
 
 /** Slots: `actions` (beside the heading) and `footer`. Item slot: `item-logo`. */
 export type TestimonialsCaseProps = {
-  eyebrow?: string;
   title?: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -457,7 +452,6 @@ const QUOTES: ParityTestimonial[] = [
 ];
 
 const QUOTES_HEADING = {
-  eyebrow: "Testimonials",
   title: "Loved by product teams",
   description: "What the people who build with it say.",
 };
@@ -557,7 +551,6 @@ export const TESTIMONIALS_CASES: BlockCase<TestimonialsCaseProps>[] = [
 
 /** Slots: `actions` (beside the heading) and `footer`. */
 export type ComparisonTableCaseProps = {
-  eyebrow?: string;
   title?: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -657,7 +650,6 @@ const FOUR_GROUPS: BlockComparisonGroupData[] = GROUPS.map((group) => ({
 }));
 
 const COMPARISON_HEADING = {
-  eyebrow: "Plans",
   title: "Compare plans",
   description: "Every plan includes the full component library.",
 };

@@ -144,7 +144,6 @@ export function CareersPage() {
 
       <div className={styles.main}>
         <CollectionHeader
-          eyebrow="Careers"
           title="Help more kitchens grow something"
           description={`${TEAM.length} of us make the Pod, in a workshop in Leeds and at a few kitchen tables around Europe. Everyone grows on one at home, and everyone takes a turn on the grow line.`}
           actions={

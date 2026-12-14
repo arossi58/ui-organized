@@ -35,7 +35,7 @@ export class UioSplitSectionContent {}
  * they're there.
  *
  * ```html
- * <section uioSplitSection eyebrow="Analytics" title="See every order as it happens">
+ * <section uioSplitSection title="See every order as it happens">
  *   <img uioSplitSectionMedia src="/orders.png" alt="The orders table" />
  *   <div uioSplitSectionActions><a uioButton href="/trial">Start free trial</a></div>
  * </section>
@@ -58,7 +58,6 @@ export class UioSplitSectionContent {}
           <div
             uioBlockHeading
             [size]="'lg'"
-            [eyebrow]="eyebrow()"
             [title]="title()"
             [description]="description()"
             [headingLevel]="headingLevel()"
@@ -79,8 +78,6 @@ export class UioSplitSectionContent {}
   `,
 })
 export class UioSplitSection extends TitledBlockSection {
-  /** A word or two above the title naming the section's topic, such as "Pricing". */
-  readonly eyebrow = input<string | undefined>(undefined);
   /** The section's title, an `<h2>` unless `headingLevel` says otherwise. */
   readonly title = input.required<string>();
   /** A sentence or two under the title. */

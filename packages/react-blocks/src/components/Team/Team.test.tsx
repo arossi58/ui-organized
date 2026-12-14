@@ -65,7 +65,7 @@ const items = (el: Element) => [...el.querySelectorAll(".block-team__list > li")
 
 describe("Team", () => {
   it("centres a title that names the section over a grid of faces, names and roles", async () => {
-    const el = await render(<Team eyebrow="Team" title="The people behind it" members={members} />);
+    const el = await render(<Team title="The people behind it" members={members} />);
     const section = el.querySelector("section")!;
     expect(section.className).toBe(
       "block-section block-section--default block-section--padding-md block-team block-team--grid block-team--align-center",

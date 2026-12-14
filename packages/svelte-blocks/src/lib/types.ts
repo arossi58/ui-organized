@@ -451,8 +451,6 @@ export type BlockLinkSnippet = Snippet<[BlockLink, ButtonPropsFn, Snippet]>;
 
 /** The heading props blocks share. */
 export interface BlockHeadingProps {
-  /** A word or two above the title naming the section's topic, such as "Pricing". */
-  eyebrow?: string;
   /** The section's title. */
   title?: string;
   /** A sentence or two under the title. */
@@ -2892,8 +2890,8 @@ export interface CartProps extends BlockSectionProps, Omit<BlockHeadingProps, "t
    * beside the lines from the `lg` breakpoint. Defaults to `drawer`.
    *
    * A drawer takes `class` and any other attribute on the Sheet's popup, and
-   * has no use for `tone`, `padding`, `width`, `eyebrow`, `actions`,
-   * `headingLevel` or `as`.
+   * has no use for `tone`, `padding`, `width`, `actions`, `headingLevel`
+   * or `as`.
    */
   variant?: BlockCartVariant;
   /** The cart's lines, in order. With none, `empty` shows in their place. */

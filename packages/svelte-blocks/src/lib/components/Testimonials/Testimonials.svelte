@@ -33,7 +33,6 @@
   const defaultRatingLabel = (rating: number, max: number) => `Rated ${rating} out of ${max}`;
 
   let {
-    eyebrow,
     title,
     description,
     actions,
@@ -135,7 +134,7 @@
 >
   <div class="block-testimonials__layout">
     {#if title != null}
-      <BlockHeader {titleId} {align} {eyebrow} {title} {description} {actions} {headingLevel} />
+      <BlockHeader {titleId} {align} {title} {description} {actions} {headingLevel} />
     {/if}
     {#if variant === "carousel"}
       <EachSnippet list={slides} each={slide}>

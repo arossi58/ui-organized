@@ -36,7 +36,6 @@ type Level = 1 | 2 | 3 | 4 | 5 | 6;
  */
 export const Checkout = forwardRef<HTMLElement, CheckoutProps>(function Checkout(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -169,7 +168,6 @@ export const Checkout = forwardRef<HTMLElement, CheckoutProps>(function Checkout
         {hasTitle && (
           <SectionHeader
             size="lg"
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             actions={actions}

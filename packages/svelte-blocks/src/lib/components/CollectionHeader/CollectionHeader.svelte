@@ -24,7 +24,6 @@
   import type { CollectionHeaderProps } from "../../types.js";
 
   let {
-    eyebrow,
     title,
     description,
     actions,
@@ -94,7 +93,7 @@
 >
   <div class="block-collection-header__layout">
     {#if title != null}
-      <BlockHeader {titleId} {align} {eyebrow} {title} {description} {actions} {headingLevel} />
+      <BlockHeader {titleId} {align} {title} {description} {actions} {headingLevel} />
     {/if}
     {#if featured}
       <div class="block-collection-header__featured">{@render featured()}</div>

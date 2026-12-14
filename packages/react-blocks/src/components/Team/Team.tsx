@@ -109,7 +109,6 @@ function WallAvatar({
  */
 export const Team = forwardRef<HTMLElement, TeamProps>(function Team(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -185,7 +184,6 @@ export const Team = forwardRef<HTMLElement, TeamProps>(function Team(
           <SectionHeader
             size="lg"
             align={align}
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             actions={actions}

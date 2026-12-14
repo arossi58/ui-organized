@@ -332,14 +332,13 @@ export const Failed: Story = {
   ),
 };
 
-/** On an inverse band, with an eyebrow over the title. */
+/** On an inverse band. */
 export const Inverse: Story = {
   render: () => (
     <ResourcePage
       data-testid="resource-page-inverse"
       tone="inverse"
       padding="sm"
-      eyebrow="Store"
       {...HEADING}
       actions={<Button>New order</Button>}
       views={VIEWS}

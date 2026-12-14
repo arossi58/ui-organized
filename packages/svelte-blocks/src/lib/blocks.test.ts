@@ -285,8 +285,8 @@ describe("BlockHeader", () => {
   it.each([
     [{}],
     [{ align: "center" }],
-    [{ eyebrow: "Analytics", description: "Live totals.", headingLevel: 3 }],
-    [{ eyebrow: "Analytics", align: "center", headingLevel: 1 }],
+    [{ description: "Live totals.", headingLevel: 3 }],
+    [{ align: "center", headingLevel: 1 }],
   ] as const)(
     "renders the library's SectionHeader at lg, with the title in a span: %o",
     (props) => {
@@ -306,7 +306,9 @@ describe("BlockHeader", () => {
       const span = header.querySelector("span#t")!;
       expect(span.textContent).toBe("Built to keep up");
       span.replaceWith(...span.childNodes);
-      const strip = (html: string) => html.replace(/<!--[\s\S]*?-->/g, "");
+      // Whitespace between tags is dropped too: the library's eyebrow, which
+      // the blocks don't have, leaves a space where its `{#if}` sat.
+      const strip = (html: string) => html.replace(/<!--[\s\S]*?-->/g, "").replace(/>\s+</g, "><");
       expect(strip(header.outerHTML)).toBe(strip(library));
     },
   );
@@ -327,7 +329,7 @@ describe("SplitSection", () => {
     expect(classNames(body.children)).toEqual(["section-header section-header--lg"]);
     expectNamedByTitle(root, "See every order");
     // SectionHeader gets no align and no actions.
-    expect(body.querySelector(".section-header__actions, .section-header__eyebrow")).toBeNull();
+    expect(body.querySelector(".section-header__actions")).toBeNull();
     expect(childElements(layout.lastElementChild!)).toEqual(['<div data-slot="media">media</div>']);
   });
 
@@ -349,7 +351,6 @@ describe("SplitSection", () => {
 
   it("puts actions, then children, under the header, each only when given", () => {
     const root = render(SplitSection, {
-      eyebrow: "Analytics",
       title: "T",
       description: "Live.",
       media: slot("media"),
@@ -364,7 +365,6 @@ describe("SplitSection", () => {
     ]);
     expect(childElements(body.children[1]!)).toEqual(['<div data-slot="actions">actions</div>']);
     expect(childElements(body.children[2]!)).toEqual(['<div data-slot="children">children</div>']);
-    expect(text(body.querySelector(".section-header__eyebrow"))).toBe("Analytics");
     expect(text(body.querySelector(".section-header__description"))).toBe("Live.");
     reset();
     const bare = render(SplitSection, { title: "T", media: slot("media"), children: slot("c") });
@@ -597,7 +597,7 @@ describe("FeatureGrid", () => {
   });
 
   it("renders no header and no name without a title, its items at the section's level", () => {
-    const root = render(FeatureGrid, { items: [TOTALS], headingLevel: 3, eyebrow: "Unused" });
+    const root = render(FeatureGrid, { items: [TOTALS], headingLevel: 3 });
     expect(root.querySelector(".section-header")).toBeNull();
     expect(root.hasAttribute("aria-labelledby")).toBe(false);
     expect(classNames(layoutOf(root).children)).toEqual([
@@ -689,7 +689,6 @@ describe("FeatureGrid", () => {
   it("puts actions in the header, a footer under the grid, and centres both", () => {
     const root = render(FeatureGrid, {
       title: "T",
-      eyebrow: "Features",
       description: "All of them.",
       align: "center",
       items: [ALERTS],
@@ -702,7 +701,6 @@ describe("FeatureGrid", () => {
     expect(childElements(header.querySelector(".section-header__actions")!)).toEqual([
       '<div data-slot="actions">actions</div>',
     ]);
-    expect(text(header.querySelector(".section-header__eyebrow"))).toBe("Features");
     const footer = layoutOf(root).lastElementChild!;
     expect(footer.className).toBe("block-feature-grid__footer");
     expect(childElements(footer)).toEqual(['<div data-slot="footer">footer</div>']);
@@ -801,7 +799,7 @@ describe("Metrics", () => {
   });
 
   it("renders no header and no name without a title", () => {
-    const root = render(Metrics, { items: METRICS, eyebrow: "Unused", actions: slot("actions") });
+    const root = render(Metrics, { items: METRICS, actions: slot("actions") });
     expect(root.querySelector(".section-header")).toBeNull();
     expect(root.hasAttribute("aria-labelledby")).toBe(false);
     expect(classNames(layoutOf(root).children)).toEqual([
@@ -899,7 +897,6 @@ describe("CallToAction", () => {
   it("takes the card variant, the start alignment, a heading level and the header's text", () => {
     const root = render(CallToAction, {
       title: "T",
-      eyebrow: "Get started",
       description: "Free.",
       variant: "card",
       align: "start",
@@ -913,7 +910,6 @@ describe("CallToAction", () => {
       "section-header section-header--lg",
     );
     expectNamedByTitle(root, "T", 3);
-    expect(text(root.querySelector(".section-header__eyebrow"))).toBe("Get started");
     expect(text(root.querySelector(".section-header__description"))).toBe("Free.");
   });
 

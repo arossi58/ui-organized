@@ -51,7 +51,6 @@ type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 /** Slots: `actions`, `noEvents`, `footer`. */
 export type EventsCaseProps = {
-  eyebrow?: string;
   title?: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -98,7 +97,6 @@ export const EVENTS: BlockEventData[] = [
 ];
 
 const HEADING = {
-  eyebrow: "Events",
   title: "Coming up",
   description: "Meet the team.",
 };

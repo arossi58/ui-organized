@@ -69,7 +69,6 @@ describe("CollectionHeader", () => {
   it("renders a titled section whose heading is the page's, and nothing it wasn't given", async () => {
     const { el } = await render(
       <CollectionHeader
-        eyebrow="Blog"
         title="Notes from the team"
         description="What we shipped and what we learned."
         actions={<a href="#feed">Subscribe</a>}
@@ -88,7 +87,6 @@ describe("CollectionHeader", () => {
     const title = layout.querySelector("h1.section-header__title")!;
     expect(title.textContent).toBe("Notes from the team");
     expect(section.getAttribute("aria-labelledby")).toBe(title.querySelector("span")!.id);
-    expect(layout.querySelector(".section-header__eyebrow")!.textContent).toBe("Blog");
     expect(layout.querySelector(".section-header__actions a")!.textContent).toBe("Subscribe");
     expect(section.querySelector("[role='status']")).toBeNull();
   });
@@ -317,7 +315,6 @@ describe("CollectionHeader", () => {
       const ui = (
         <CollectionHeader
           align={align}
-          eyebrow="Blog"
           title="Notes from the team"
           description="What we shipped."
           featured={<p>Featured</p>}

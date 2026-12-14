@@ -18,7 +18,6 @@
   import type { ContactMethod, ContactProps } from "../../types.js";
 
   let {
-    eyebrow,
     title,
     description,
     actions,
@@ -113,7 +112,7 @@
     {#if hasTitle || (split && (hasMethods || sideMedia))}
       <div class="block-contact__intro">
         {#if title != null}
-          <BlockHeader {titleId} {align} {eyebrow} {title} {description} {actions} {headingLevel} />
+          <BlockHeader {titleId} {align} {title} {description} {actions} {headingLevel} />
         {/if}
         {#if split}{@render list()}{/if}
         {#if split && media}

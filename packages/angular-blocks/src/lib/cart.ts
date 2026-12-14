@@ -195,7 +195,6 @@ export class BlockCartQuantity {
           <div
             uioBlockHeading
             [size]="'lg'"
-            [eyebrow]="eyebrow()"
             [title]="title()"
             [description]="description()"
             [headingLevel]="headingLevel()"
@@ -412,8 +411,6 @@ export class UioCart extends TitledBlockSection {
   readonly summary = input<BlockOrderSummaryData | undefined>(undefined);
   /** The cart's title: the drawer's name, or the section's heading. */
   readonly title = input.required<string>();
-  /** A word or two above a `page` cart's title. */
-  readonly eyebrow = input<string | undefined>(undefined);
   /** A sentence under the title. */
   readonly description = input<string | undefined>(undefined);
   /**

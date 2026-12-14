@@ -13,7 +13,6 @@ import type { CallToActionProps } from "./CallToAction.types.js";
  */
 export const CallToAction = forwardRef<HTMLElement, CallToActionProps>(function CallToAction(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -42,7 +41,6 @@ export const CallToAction = forwardRef<HTMLElement, CallToActionProps>(function 
           <SectionHeader
             size="lg"
             align={align}
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             headingLevel={headingLevel}

@@ -43,7 +43,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "Gallery",
     title: "A year in the hills",
     description: "Mornings, middays and nights, from the same few ridges.",
     images: six,
@@ -55,7 +54,6 @@ export const Default: Story = {
   render: () => (
     <Gallery
       data-testid="gallery-grid"
-      eyebrow="Gallery"
       title="A year in the hills"
       description="Mornings, middays and nights, from the same few ridges."
       images={six}

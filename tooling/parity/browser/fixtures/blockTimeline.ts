@@ -35,7 +35,6 @@ export type ParityTimelineItem = BlockTimelineItemData & { media?: string };
 
 /** Item slot: `item-media`. */
 export type TimelineCaseProps = {
-  eyebrow?: string;
   title?: string;
   description?: string;
   headingLevel?: HeadingLevel;
@@ -88,7 +87,6 @@ export const TIMELINE_CASES: BlockCase<TimelineCaseProps>[] = [
   {
     name: "default",
     props: {
-      eyebrow: "History",
       title: "How we got here",
       description: "Four years in four entries.",
       items: ITEMS,

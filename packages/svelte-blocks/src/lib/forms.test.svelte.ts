@@ -214,7 +214,6 @@ const VALID = { name: " Rowan Hale ", email: "rowan@example.com", message: "Hell
 describe("Contact", () => {
   it("renders a titled section, the intro beside the form", () => {
     const root = render(Contact, {
-      eyebrow: "Contact",
       title: "Get in touch",
       description: "We read everything.",
       fields: FIELDS,
@@ -818,7 +817,6 @@ const pressedPlaces = (root: ParentNode) =>
 describe("Locations", () => {
   it("sets a list of places beside a map, each a card named by a heading", () => {
     const root = render(Locations, {
-      eyebrow: "Visit",
       title: "Where to find us",
       locations: PLACES,
       map: slot("map"),
@@ -1020,7 +1018,6 @@ const live = (root: ParentNode) => root.querySelector(".block-wizard__status")!;
 describe("Wizard", () => {
   it("renders a titled section over the indicator and the first step's form", () => {
     const root = render(Wizard<Step>, {
-      eyebrow: "Sign up",
       title: "Create your account",
       description: "Three steps.",
       steps: STEPS,
@@ -1874,7 +1871,6 @@ const ACTIONS: StatusPageAction[] = [
 describe("StatusPage", () => {
   it("renders a centred not-found page, its title an h1 that names the section", () => {
     const root = render(StatusPage, {
-      eyebrow: "Error 404",
       title: "Page not found",
       description: "It has moved.",
       code: "404",
@@ -1911,7 +1907,6 @@ describe("StatusPage", () => {
     expect(text(code)).toBe("404");
     const header = root.querySelector(".section-header")!;
     expect(header.classList.contains("section-header--center")).toBe(true);
-    expect(text(header.querySelector(".section-header__eyebrow"))).toBe("Error 404");
     expect(text(header.querySelector(".section-header__description"))).toBe("It has moved.");
     expect(header.querySelector(".section-header__actions")).toBeNull();
   });
@@ -2049,7 +2044,6 @@ const ratingWords = (root: ParentNode) => all(root, ".block-reviews__sr").map(te
 describe("Reviews", () => {
   it("centres a title over a summary: the average, its stars, and the count line", () => {
     const root = render(Reviews, {
-      eyebrow: "Reviews",
       title: "What customers say",
       summary: { average: 4.56, count: 128 },
       summaryLabel: "Based on 128 reviews",

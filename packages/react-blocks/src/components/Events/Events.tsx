@@ -92,7 +92,6 @@ function Details({
  */
 export const Events = forwardRef<HTMLElement, EventsProps>(function Events(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -175,7 +174,6 @@ export const Events = forwardRef<HTMLElement, EventsProps>(function Events(
           <SectionHeader
             size="lg"
             align={align}
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             actions={actions}
