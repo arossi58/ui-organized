@@ -22,31 +22,43 @@ import { FoundationsQualityPage } from "./pages/FoundationsQualityPage";
 import { ComponentDocsPage } from "./pages/ComponentDocsPage";
 import { ComponentUsagePage } from "./pages/ComponentUsagePage";
 import { ComponentInspectPage } from "./pages/ComponentInspectPage";
+import { ComponentPreviewPage } from "./pages/ComponentPreviewPage";
 import { DocsNotFound } from "./pages/DocsNotFound";
 import "./docs.css";
 
 export default function DocsRoutes() {
-  const overlayHost = useRef<HTMLDivElement>(null);
-
   return (
     // Above everything, so the selected framework survives navigating between
     // component pages rather than resetting on each one.
     <DocsFrameworkProvider>
-      <div className="docs-page">
-        <div className="docs-page__stage">
-          <div className="docs-page__frame">
-            <DocsRouteTree overlayHost={overlayHost} />
-          </div>
-        </div>
-        {/* Zero-height; it exists only to give the compact nav sheet somewhere to
-            portal to. Inside `.docs-page`, whose `isolation: isolate` scopes the
-            sheet's z-index below the site nav's — so the nav pill stays on top and
-            the docs nav never takes the primary navigation's place. Outside the
-            frame and the stage, because both clip, and a preview surface deeper in
-            uses `contain: paint` (which does trap `position: fixed`). */}
-        <div className="docs-page__overlays" ref={overlayHost} />
-      </div>
+      <Routes>
+        {/* A story alone, full screen: outside the docs frame and its nav, which
+            is the point of it (App.tsx drops the site nav for it too). */}
+        <Route path=":slug/preview/:story" element={<ComponentPreviewPage />} />
+        <Route path="*" element={<DocsShell />} />
+      </Routes>
     </DocsFrameworkProvider>
+  );
+}
+
+function DocsShell() {
+  const overlayHost = useRef<HTMLDivElement>(null);
+
+  return (
+    <div className="docs-page">
+      <div className="docs-page__stage">
+        <div className="docs-page__frame">
+          <DocsRouteTree overlayHost={overlayHost} />
+        </div>
+      </div>
+      {/* Zero-height; it exists only to give the compact nav sheet somewhere to
+          portal to. Inside `.docs-page`, whose `isolation: isolate` scopes the
+          sheet's z-index below the site nav's — so the nav pill stays on top and
+          the docs nav never takes the primary navigation's place. Outside the
+          frame and the stage, because both clip, and a preview surface deeper in
+          uses `contain: paint` (which does trap `position: fixed`). */}
+      <div className="docs-page__overlays" ref={overlayHost} />
+    </div>
   );
 }
 
