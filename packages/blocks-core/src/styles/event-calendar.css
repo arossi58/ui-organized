@@ -1,1 +1,783 @@
-/* event-calendar: written in wave 6. */
+/*
+ * EventCalendar: a month grid, a week or a day of hours, or an agenda.
+ *
+ *   section.block-event-calendar.block-event-calendar--{view}[aria-labelledby]
+ *     div.block-event-calendar__header
+ *       div.block-event-calendar__heading
+ *         h*.block-event-calendar__title                      (the calendar's name; names the root)
+ *         p.block-event-calendar__range[tabindex=-1]          (formatTitle(range); focused after a day's "more")
+ *       div.block-event-calendar__toolbar
+ *         div.block-event-calendar__nav
+ *           button.block-event-calendar__today                (Button secondary sm; if today and todayLabel)
+ *           button.block-event-calendar__previous             (Button ghost sm, chevron-left, aria-label)
+ *           button.block-event-calendar__next                 (Button ghost sm, chevron-right, aria-label)
+ *         div.block-event-calendar__views                     (if more than one view: SegmentedControl sm)
+ *         div.block-event-calendar__actions                   (if actions)
+ *     p.block-event-calendar__status[role=status]             (visually hidden; empty until the range moves)
+ *     div.block-event-calendar__body
+ *       (one of the views below)
+ *
+ * An event, in every view:
+ *
+ *   button|div.block-event-calendar__event[data-color][data-all-day][data-continues-before][data-continues-after]
+ *     span.block-event-calendar__event-name                   (visually hidden: its full name)
+ *     span.block-event-calendar__event-body[aria-hidden]
+ *       span.block-event-calendar__event-title
+ *       span.block-event-calendar__event-time                 (if a time is shown)
+ *       span.block-event-calendar__event-description          (week, day, agenda; if any)
+ *       span.block-event-calendar__event-extra                (if renderEvent drew something)
+ *
+ * A day's date (month cells):
+ *
+ *   button|span.block-event-calendar__day[aria-current=date]
+ *     span.block-event-calendar__day-name                     (visually hidden: formatDay, then noEventsLabel when empty)
+ *     span.block-event-calendar__day-number[aria-hidden]
+ *
+ * Month:
+ *
+ *   table.block-event-calendar__month
+ *     caption.block-event-calendar__caption                   (visually hidden: the range title)
+ *     thead > tr > th.block-event-calendar__weekday[scope=col] ×7
+ *       span.block-event-calendar__weekday-short[aria-hidden]
+ *       span.block-event-calendar__weekday-long               (visually hidden)
+ *     tbody > tr ×weeks > td.block-event-calendar__cell[data-outside][data-today] ×7
+ *       (the day's date)
+ *       ul.block-event-calendar__events > li.block-event-calendar__item > (an event)   (if any)
+ *       button.block-event-calendar__more                     (if more than maxEventsPerDay)
+ *         "{count} more" span.block-event-calendar__more-day  (visually hidden: ", " + formatDay)
+ *
+ * Week and day:
+ *
+ *   div.block-event-calendar__scroller
+ *     div.block-event-calendar__grid[style=--block-calendar-days, --block-calendar-hours]
+ *       div.block-event-calendar__columns-head[aria-hidden]
+ *         span.block-event-calendar__corner
+ *         span.block-event-calendar__column-head[data-today] ×days
+ *           span.block-event-calendar__column-weekday, span.block-event-calendar__column-number
+ *       div.block-event-calendar__all-day                     (if a shown day has an all-day event)
+ *         span.block-event-calendar__all-day-label[aria-hidden]
+ *         div.block-event-calendar__all-day-day ×days
+ *           ul.block-event-calendar__events[aria-label=formatDay] > li.block-event-calendar__item > (an event)
+ *       div.block-event-calendar__hours-body
+ *         div.block-event-calendar__hours[aria-hidden] > span.block-event-calendar__hour[style=--block-calendar-hour-index] ×hours
+ *         div.block-event-calendar__day-column[role=group][aria-label=formatDay][aria-current][data-today] ×days
+ *           div.block-event-calendar__slots > button.block-event-calendar__slot[aria-label] ×hours   (if onSlotActivate)
+ *           ol.block-event-calendar__timed                    (if any timed events, in time order)
+ *             li.block-event-calendar__timed-item[data-clipped-start][data-clipped-end][style=--event-start, --event-end, --event-lane, --event-lanes]
+ *               (an event)
+ *           p.block-event-calendar__none                      (visually hidden; if none and noEventsLabel)
+ *           span.block-event-calendar__now[aria-hidden][style=--block-calendar-now]   (today, when now is in the hours shown)
+ *
+ * Agenda:
+ *
+ *   ol.block-event-calendar__agenda                           (or p.block-event-calendar__agenda-empty, or nothing)
+ *     li.block-event-calendar__agenda-day[data-today]
+ *       h*.block-event-calendar__agenda-date[aria-current]
+ *       ul.block-event-calendar__events > li.block-event-calendar__item > (an event)
+ *
+ * Not a section band: the root is the size container (`block-content`).
+ * Narrow, the heading sits over the toolbar and a month cell draws its events
+ * as bars of colour (each still a named button); from 30rem the heading and
+ * toolbar share a row and the bars carry their titles. The week's seven
+ * columns keep at least 5rem each and scroll sideways inside the scroller,
+ * never the page.
+ *
+ * An hour is `--block-calendar-hour` tall: set it on the root to change it.
+ */
+
+.block-event-calendar {
+  --block-calendar-hour: calc(var(--spacing-space-06) * 2);
+  --block-calendar-gutter: calc(var(--spacing-space-08) + var(--spacing-space-04));
+
+  container: block-content / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+  min-inline-size: 0;
+  color: var(--color-content-primary);
+  font-family: var(--type-font-body);
+}
+
+/* ─── header ───────────────────────────────────────────────────────────── */
+
+.block-event-calendar__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-03);
+}
+
+.block-event-calendar__heading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-space-005);
+  min-inline-size: 0;
+}
+
+.block-event-calendar__title,
+.block-event-calendar__range {
+  margin: 0;
+}
+
+.block-event-calendar__title {
+  color: var(--color-content-secondary);
+}
+
+.block-event-calendar__range {
+  border-radius: var(--border-radius-02);
+}
+
+.block-event-calendar__range:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
+}
+
+.block-event-calendar__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02) var(--spacing-space-03);
+  min-inline-size: 0;
+}
+
+.block-event-calendar__nav,
+.block-event-calendar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-01);
+}
+
+.block-event-calendar__actions {
+  gap: var(--spacing-space-02);
+}
+
+.block-event-calendar__views {
+  display: flex;
+  min-inline-size: 0;
+}
+
+/* Visually hidden: words said, not drawn. */
+.block-event-calendar__status,
+.block-event-calendar__event-name,
+.block-event-calendar__day-name,
+.block-event-calendar__caption,
+.block-event-calendar__weekday-long,
+.block-event-calendar__more-day,
+.block-event-calendar__none {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.block-event-calendar__body {
+  min-inline-size: 0;
+}
+
+/* ─── an event ─────────────────────────────────────────────────────────── */
+
+/* Its colour is a chart slot, so calendars can be told apart; a theme
+   without the chart palette draws every event in the brand colour. */
+.block-event-calendar__event {
+  --block-calendar-event: var(--color-interactive-primary-default);
+
+  box-sizing: border-box;
+  display: flex;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--border-radius-02);
+  background: color-mix(in srgb, var(--block-calendar-event) 16%, var(--color-surface-primary));
+  font: inherit;
+  color: var(--color-content-primary);
+  text-align: start;
+}
+
+.block-event-calendar__event[data-color="1"] {
+  --block-calendar-event: var(--color-chart-1, var(--color-interactive-primary-default));
+}
+
+.block-event-calendar__event[data-color="2"] {
+  --block-calendar-event: var(--color-chart-2, var(--color-interactive-primary-default));
+}
+
+.block-event-calendar__event[data-color="3"] {
+  --block-calendar-event: var(--color-chart-3, var(--color-interactive-primary-default));
+}
+
+.block-event-calendar__event[data-color="4"] {
+  --block-calendar-event: var(--color-chart-4, var(--color-interactive-primary-default));
+}
+
+.block-event-calendar__event[data-color="5"] {
+  --block-calendar-event: var(--color-chart-5, var(--color-interactive-primary-default));
+}
+
+.block-event-calendar__event[data-color="6"] {
+  --block-calendar-event: var(--color-chart-6, var(--color-interactive-primary-default));
+}
+
+.block-event-calendar__event[data-color="7"] {
+  --block-calendar-event: var(--color-chart-7, var(--color-interactive-primary-default));
+}
+
+.block-event-calendar__event[data-color="8"] {
+  --block-calendar-event: var(--color-chart-8, var(--color-interactive-primary-default));
+}
+
+.block-event-calendar__event:is(button) {
+  cursor: pointer;
+}
+
+.block-event-calendar__event:is(button):hover {
+  background: color-mix(in srgb, var(--block-calendar-event) 28%, var(--color-surface-primary));
+}
+
+.block-event-calendar__event:is(button):focus-visible {
+  z-index: 20;
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 1px;
+}
+
+.block-event-calendar__event-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+  padding: var(--spacing-space-005) var(--spacing-space-02);
+  border-inline-start: 3px solid var(--block-calendar-event);
+  border-radius: inherit;
+}
+
+/* A day after its first: the colour runs in from the edge it came from. */
+.block-event-calendar__event[data-continues-before] {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.block-event-calendar__event[data-continues-after] {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.block-event-calendar__event[data-continues-before] .block-event-calendar__event-body {
+  border-inline-start-style: dashed;
+}
+
+.block-event-calendar__event-title,
+.block-event-calendar__event-time,
+.block-event-calendar__event-description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.block-event-calendar__event-title {
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+  font-weight: var(--type-weight-body-emphasis);
+}
+
+.block-event-calendar__event-time,
+.block-event-calendar__event-description {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-leading-caption);
+  color: var(--color-content-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.block-event-calendar__event-extra {
+  display: flex;
+  min-inline-size: 0;
+  margin-block-start: var(--spacing-space-01);
+}
+
+.block-event-calendar__events {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-005);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-event-calendar__item {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+/* ─── a day's date ─────────────────────────────────────────────────────── */
+
+.block-event-calendar__day {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  align-self: flex-start;
+  min-inline-size: var(--spacing-space-07);
+  block-size: var(--spacing-space-07);
+  margin: 0;
+  padding: 0 var(--spacing-space-01);
+  border: 0;
+  border-radius: var(--border-radius-full);
+  background: none;
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-body-small);
+  line-height: var(--type-leading-body-small);
+  font-weight: var(--type-weight-body-emphasis);
+  color: var(--color-content-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.block-event-calendar__day:is(button) {
+  cursor: pointer;
+}
+
+.block-event-calendar__day:is(button):hover {
+  background: var(--color-interactive-ui-hover);
+}
+
+.block-event-calendar__day:is(button):focus-visible,
+.block-event-calendar__more:focus-visible,
+.block-event-calendar__slot:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 0;
+}
+
+.block-event-calendar__day[aria-current="date"] {
+  background: var(--color-interactive-primary-default);
+  color: var(--color-interactive-contents);
+}
+
+/* ─── month ────────────────────────────────────────────────────────────── */
+
+.block-event-calendar__month {
+  inline-size: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--border-radius-05);
+  background: var(--color-surface-primary);
+  overflow: hidden;
+}
+
+.block-event-calendar__weekday {
+  padding: var(--spacing-space-02) var(--spacing-space-01);
+  border-block-end: 1px solid var(--color-border-secondary);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-leading-caption);
+  font-weight: var(--type-weight-body-emphasis);
+  color: var(--color-content-secondary);
+  text-align: center;
+}
+
+.block-event-calendar__cell {
+  block-size: calc(var(--spacing-space-16) + var(--spacing-space-04));
+  padding: var(--spacing-space-01);
+  border-block-start: 1px solid var(--color-border-secondary);
+  border-inline-start: 1px solid var(--color-border-secondary);
+  vertical-align: top;
+}
+
+.block-event-calendar__month tbody tr:first-child .block-event-calendar__cell {
+  border-block-start: 0;
+}
+
+.block-event-calendar__cell:first-child {
+  border-inline-start: 0;
+}
+
+.block-event-calendar__cell[data-outside] {
+  background: var(--color-surface-secondary);
+}
+
+.block-event-calendar__cell[data-outside] .block-event-calendar__day:not([aria-current="date"]) {
+  color: var(--color-content-secondary);
+}
+
+.block-event-calendar__cell > .block-event-calendar__events {
+  margin-block-start: var(--spacing-space-005);
+}
+
+/* Narrow, an event is a bar of its colour: its name is still said, and the
+   day view shows its title. */
+.block-event-calendar__cell .block-event-calendar__event {
+  block-size: var(--spacing-space-02);
+  background: var(--block-calendar-event);
+}
+
+.block-event-calendar__cell .block-event-calendar__event-body {
+  display: none;
+}
+
+.block-event-calendar__more {
+  display: block;
+  max-inline-size: 100%;
+  margin: var(--spacing-space-005) 0 0;
+  padding: 0 var(--spacing-space-01);
+  border: 0;
+  border-radius: var(--border-radius-02);
+  background: none;
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-leading-caption);
+  font-weight: var(--type-weight-body-emphasis);
+  color: var(--color-content-secondary);
+  text-align: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.block-event-calendar__more:hover {
+  background: var(--color-interactive-ui-hover);
+  color: var(--color-content-primary);
+}
+
+/* ─── week and day ─────────────────────────────────────────────────────── */
+
+/* Positioned, so the visually hidden names inside it are clipped with the
+   grid rather than stretching the page. */
+.block-event-calendar__scroller {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--border-radius-05);
+  background: var(--color-surface-primary);
+}
+
+/* The grid's own counts, which the block sets inline. */
+.block-event-calendar__grid {
+  --block-calendar-days: 7;
+  --block-calendar-hours: 12;
+}
+
+/* Seven columns of at least 5rem; one day's column takes what it is given. */
+.block-event-calendar--week .block-event-calendar__grid {
+  min-inline-size: calc(var(--block-calendar-gutter) + 7 * 5rem);
+}
+
+.block-event-calendar__columns-head,
+.block-event-calendar__all-day,
+.block-event-calendar__hours-body {
+  display: grid;
+  grid-template-columns: var(--block-calendar-gutter) repeat(
+      var(--block-calendar-days),
+      minmax(0, 1fr)
+    );
+}
+
+.block-event-calendar__columns-head {
+  border-block-end: 1px solid var(--color-border-secondary);
+}
+
+.block-event-calendar__column-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-space-005);
+  padding: var(--spacing-space-02) var(--spacing-space-01);
+  border-inline-start: 1px solid var(--color-border-secondary);
+}
+
+.block-event-calendar__column-weekday {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-leading-caption);
+  font-weight: var(--type-weight-body-emphasis);
+  color: var(--color-content-secondary);
+}
+
+.block-event-calendar__column-number {
+  display: grid;
+  place-items: center;
+  min-inline-size: var(--spacing-space-08);
+  block-size: var(--spacing-space-08);
+  border-radius: var(--border-radius-full);
+  font-family: var(--type-font-heading);
+  font-size: var(--type-size-body-large);
+  line-height: var(--type-leading-body-large);
+  font-weight: var(--type-weight-heading-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.block-event-calendar__column-head[data-today] .block-event-calendar__column-number {
+  background: var(--color-interactive-primary-default);
+  color: var(--color-interactive-contents);
+}
+
+.block-event-calendar__all-day {
+  border-block-end: 1px solid var(--color-border-secondary);
+}
+
+.block-event-calendar__all-day-label {
+  padding: var(--spacing-space-02) var(--spacing-space-02) var(--spacing-space-02) 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-leading-caption);
+  color: var(--color-content-secondary);
+  text-align: end;
+}
+
+.block-event-calendar__all-day-day {
+  min-inline-size: 0;
+  padding: var(--spacing-space-01);
+  border-inline-start: 1px solid var(--color-border-secondary);
+}
+
+.block-event-calendar__hours-body {
+  position: relative;
+}
+
+.block-event-calendar__hours,
+.block-event-calendar__day-column {
+  position: relative;
+  block-size: calc(var(--block-calendar-hour) * var(--block-calendar-hours));
+}
+
+.block-event-calendar__hour {
+  --block-calendar-hour-index: 0;
+
+  position: absolute;
+  inset-block-start: calc(
+    var(--block-calendar-hour-index) * var(--block-calendar-hour) + var(--spacing-space-005)
+  );
+  inset-inline-end: var(--spacing-space-02);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-leading-caption);
+  color: var(--color-content-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.block-event-calendar__day-column {
+  min-inline-size: 0;
+  border-inline-start: 1px solid var(--color-border-secondary);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--color-border-secondary) 0,
+    var(--color-border-secondary) 1px,
+    transparent 1px,
+    transparent var(--block-calendar-hour)
+  );
+}
+
+.block-event-calendar__day-column[data-today] {
+  background-color: color-mix(in srgb, var(--color-interactive-primary-default) 4%, transparent);
+}
+
+.block-event-calendar__slots {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: repeat(var(--block-calendar-hours), minmax(0, 1fr));
+}
+
+.block-event-calendar__slot {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.block-event-calendar__slot:hover {
+  background: var(--color-interactive-ui-hover);
+}
+
+.block-event-calendar__timed {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A later lane starts further along and sits on top, reaching the column's
+   far edge, so every event keeps most of the column's width. */
+.block-event-calendar__timed-item {
+  --event-start: 0;
+  --event-end: 1;
+  --event-lane: 0;
+  --event-lanes: 1;
+
+  position: absolute;
+  inset-block-start: calc(var(--event-start) * var(--block-calendar-hour) + 1px);
+  inset-inline-start: calc(var(--event-lane) * 60% / var(--event-lanes) + 2px);
+  inset-inline-end: 2px;
+  z-index: calc(var(--event-lane) + 1);
+  display: flex;
+  block-size: calc((var(--event-end) - var(--event-start)) * var(--block-calendar-hour) - 2px);
+}
+
+.block-event-calendar__timed-item > .block-event-calendar__event {
+  flex: 1;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--color-surface-primary);
+}
+
+/* A short event keeps its title whole: the time sits beside it when there is
+   room and wraps out of sight under it when there is not, rather than every
+   line being squeezed to fit. */
+.block-event-calendar__timed-item .block-event-calendar__event-body {
+  flex-flow: row wrap;
+  align-content: flex-start;
+  column-gap: var(--spacing-space-02);
+}
+
+.block-event-calendar__timed-item .block-event-calendar__event-body > * {
+  flex-shrink: 0;
+  max-inline-size: 100%;
+}
+
+.block-event-calendar__timed-item .block-event-calendar__event-description,
+.block-event-calendar__timed-item .block-event-calendar__event-extra {
+  flex-basis: 100%;
+}
+
+.block-event-calendar__timed-item[data-clipped-start] > .block-event-calendar__event {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+
+.block-event-calendar__timed-item[data-clipped-end] > .block-event-calendar__event {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.block-event-calendar__now {
+  --block-calendar-now: 0;
+
+  position: absolute;
+  inset-block-start: calc(var(--block-calendar-now) * var(--block-calendar-hour));
+  inset-inline: 0;
+  z-index: 30;
+  block-size: 2px;
+  background: var(--color-status-error);
+  pointer-events: none;
+}
+
+.block-event-calendar__now::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(var(--spacing-space-01) * -1);
+  inline-size: var(--spacing-space-02);
+  block-size: var(--spacing-space-02);
+  margin-block-start: calc(var(--spacing-space-01) * -1);
+  border-radius: var(--border-radius-full);
+  background: var(--color-status-error);
+}
+
+/* ─── agenda ───────────────────────────────────────────────────────────── */
+
+.block-event-calendar__agenda {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--border-radius-05);
+  background: var(--color-surface-primary);
+}
+
+.block-event-calendar__agenda-day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+  padding: var(--spacing-space-04);
+}
+
+.block-event-calendar__agenda-day + .block-event-calendar__agenda-day {
+  border-block-start: 1px solid var(--color-border-secondary);
+}
+
+.block-event-calendar__agenda-date {
+  margin: 0;
+}
+
+.block-event-calendar__agenda-date[aria-current="date"] {
+  color: var(--color-interactive-primary-default);
+}
+
+.block-event-calendar__agenda .block-event-calendar__events {
+  gap: var(--spacing-space-02);
+}
+
+.block-event-calendar__agenda .block-event-calendar__event-body {
+  padding: var(--spacing-space-02) var(--spacing-space-03);
+}
+
+.block-event-calendar__agenda-empty {
+  margin: 0;
+  padding: var(--spacing-space-06) var(--spacing-space-04);
+  border: 1px dashed var(--color-border-primary);
+  border-radius: var(--border-radius-05);
+  color: var(--color-content-secondary);
+  text-align: center;
+}
+
+/* ─── from 30rem ───────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 30rem) {
+  .block-event-calendar__header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--spacing-space-03) var(--spacing-space-05);
+  }
+
+  .block-event-calendar__toolbar {
+    flex: none;
+    justify-content: flex-end;
+    max-inline-size: 100%;
+  }
+
+  /* Wide enough for a title: the bar becomes a pill with its time and name. */
+  .block-event-calendar__cell .block-event-calendar__event {
+    block-size: auto;
+    background: color-mix(in srgb, var(--block-calendar-event) 16%, var(--color-surface-primary));
+  }
+
+  .block-event-calendar__cell .block-event-calendar__event:is(button):hover {
+    background: color-mix(in srgb, var(--block-calendar-event) 28%, var(--color-surface-primary));
+  }
+
+  .block-event-calendar__cell .block-event-calendar__event-body {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: var(--spacing-space-01);
+    padding-block: 0;
+    padding-inline: var(--spacing-space-01);
+    border-inline-start-width: 2px;
+  }
+
+  .block-event-calendar__cell .block-event-calendar__event-title {
+    font-size: var(--type-size-caption);
+    line-height: var(--type-leading-caption);
+  }
+
+  .block-event-calendar__cell .block-event-calendar__event-time {
+    flex: none;
+  }
+
+  .block-event-calendar__cell .block-event-calendar__event-extra {
+    display: none;
+  }
+}
+
+/* From 45rem a month cell has room for a taller day. */
+@container block-content (min-width: 45rem) {
+  .block-event-calendar__cell {
+    block-size: calc(var(--spacing-space-16) + var(--spacing-space-08));
+    padding: var(--spacing-space-02);
+  }
+}

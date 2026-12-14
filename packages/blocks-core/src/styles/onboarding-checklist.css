@@ -1,1 +1,262 @@
-/* onboarding-checklist: written in wave 6. */
+/*
+ * OnboardingChecklist: the steps to get started, in a card.
+ *
+ *   section.block-onboarding-checklist[.block-onboarding-checklist--complete][.block-onboarding-checklist--collapsible][aria-labelledby]
+ *     div.card.block-onboarding-checklist__card
+ *       div.collapsible.block-onboarding-checklist__collapsible   (collapsible only; its children are the next three)
+ *       div.block-onboarding-checklist__header
+ *         div.block-onboarding-checklist__heading
+ *           h*.block-onboarding-checklist__title
+ *             button.block-onboarding-checklist__toggle[aria-expanded]   (collapsible: the Collapsible trigger)
+ *               span#title.block-onboarding-checklist__title-text
+ *               span.block-onboarding-checklist__toggle-label       (visually hidden: toggleLabel)
+ *               svg.block-onboarding-checklist__chevron
+ *             span#title.block-onboarding-checklist__title-text     (not collapsible)
+ *           div.block-onboarding-checklist__description              (if any)
+ *         button.block-onboarding-checklist__dismiss                 (if dismissLabel: Button ghost sm, close glyph)
+ *       div.block-onboarding-checklist__progress > div.progress      (Progress sm; its label the formatted progressLabel)
+ *       div.collapsible__panel.block-onboarding-checklist__panel > div.collapsible__content   (collapsible only)
+ *         div.block-onboarding-checklist__body
+ *           div.block-onboarding-checklist__complete                 (every task done, and complete given)
+ *           ol.block-onboarding-checklist__tasks                     (otherwise, if any tasks)
+ *             li.block-onboarding-checklist__task[data-completed]
+ *               div.block-onboarding-checklist__task-inner           (a div.collapsible when it toggles)
+ *                 div.block-onboarding-checklist__marker
+ *                   (checkable) div.checkbox.block-onboarding-checklist__checkbox
+ *                   (done)      span.block-onboarding-checklist__check[aria-hidden] > svg (check, 14) + span.block-onboarding-checklist__state
+ *                   (not done)  span.block-onboarding-checklist__dot[aria-hidden] + span.block-onboarding-checklist__state
+ *                 div.block-onboarding-checklist__task-main
+ *                   h*.block-onboarding-checklist__task-title
+ *                     button.block-onboarding-checklist__task-toggle (when it toggles: the Collapsible trigger)
+ *                   div.collapsible__panel.block-onboarding-checklist__task-panel > div.collapsible__content   (when it toggles)
+ *                     div.block-onboarding-checklist__task-body       (if a description or an action)
+ *                       div.block-onboarding-checklist__task-description
+ *                       div.block-onboarding-checklist__task-action > a|button.btn
+ *           div.block-onboarding-checklist__footer                   (if any)
+ *
+ * Not a section band: the root is the size container (`block-content`).
+ * A task's action sits under its description, and beside it from 30rem.
+ */
+
+.block-onboarding-checklist {
+  container: block-content / inline-size;
+  display: block;
+  min-inline-size: 0;
+}
+
+.block-onboarding-checklist .block-onboarding-checklist__card {
+  gap: var(--spacing-space-04);
+  padding-block: var(--spacing-space-05);
+}
+
+.block-onboarding-checklist .block-onboarding-checklist__collapsible {
+  gap: var(--spacing-space-04);
+}
+
+.block-onboarding-checklist__header,
+.block-onboarding-checklist__progress,
+.block-onboarding-checklist__tasks,
+.block-onboarding-checklist__complete,
+.block-onboarding-checklist__footer {
+  padding-inline: var(--spacing-space-05);
+}
+
+.block-onboarding-checklist__header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-space-03);
+}
+
+.block-onboarding-checklist__heading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-space-005);
+  min-inline-size: 0;
+}
+
+.block-onboarding-checklist__title,
+.block-onboarding-checklist__task-title {
+  margin: 0;
+}
+
+.block-onboarding-checklist__toggle,
+.block-onboarding-checklist__task-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-space-02);
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--border-radius-02);
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.block-onboarding-checklist__toggle:focus-visible,
+.block-onboarding-checklist__task-toggle:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
+}
+
+.block-onboarding-checklist__task-toggle:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.block-onboarding-checklist__chevron {
+  flex: none;
+  color: var(--color-content-secondary);
+  transition: transform 150ms ease;
+}
+
+.block-onboarding-checklist__toggle[aria-expanded="true"] .block-onboarding-checklist__chevron {
+  transform: rotate(180deg);
+}
+
+/* Visually hidden: words said, not drawn. */
+.block-onboarding-checklist__toggle-label,
+.block-onboarding-checklist__state {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.block-onboarding-checklist__description {
+  color: var(--color-content-secondary);
+}
+
+.block-onboarding-checklist__dismiss {
+  flex: none;
+  margin-block-start: calc(var(--spacing-space-01) * -1);
+  margin-inline-end: calc(var(--spacing-space-02) * -1);
+}
+
+.block-onboarding-checklist .block-onboarding-checklist__panel {
+  color: var(--color-content-primary);
+}
+
+.block-onboarding-checklist__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+}
+
+.block-onboarding-checklist__tasks {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding-block: 0;
+  list-style: none;
+}
+
+.block-onboarding-checklist__task {
+  min-inline-size: 0;
+  padding-block: var(--spacing-space-03);
+  border-block-start: 1px solid var(--color-border-secondary);
+}
+
+.block-onboarding-checklist__task:last-child {
+  padding-block-end: 0;
+}
+
+.block-onboarding-checklist .block-onboarding-checklist__task-inner {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--spacing-space-03);
+}
+
+.block-onboarding-checklist__marker {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--spacing-space-06);
+  block-size: var(--spacing-space-06);
+}
+
+.block-onboarding-checklist__dot {
+  box-sizing: border-box;
+  inline-size: var(--spacing-space-05);
+  block-size: var(--spacing-space-05);
+  border: 2px solid var(--color-border-primary);
+  border-radius: var(--border-radius-full);
+}
+
+.block-onboarding-checklist__check {
+  box-sizing: border-box;
+  inline-size: var(--spacing-space-05);
+  block-size: var(--spacing-space-05);
+  padding: 2px;
+  border-radius: var(--border-radius-full);
+  background: var(--color-status-success);
+  color: var(--color-content-inverse);
+}
+
+.block-onboarding-checklist__task-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+  min-inline-size: 0;
+  padding-block-start: 2px;
+}
+
+.block-onboarding-checklist__task[data-completed] .block-onboarding-checklist__task-title {
+  color: var(--color-content-secondary);
+}
+
+.block-onboarding-checklist .block-onboarding-checklist__task-panel {
+  color: var(--color-content-primary);
+}
+
+.block-onboarding-checklist__task-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-03);
+  padding-block-end: var(--spacing-space-01);
+}
+
+.block-onboarding-checklist__task-description {
+  color: var(--color-content-secondary);
+}
+
+.block-onboarding-checklist__task-action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-02);
+}
+
+.block-onboarding-checklist__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02) var(--spacing-space-04);
+  padding-block-start: var(--spacing-space-04);
+  border-block-start: 1px solid var(--color-border-secondary);
+  color: var(--color-content-secondary);
+}
+
+@container block-content (min-width: 30rem) {
+  .block-onboarding-checklist__task-body {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-space-03) var(--spacing-space-05);
+  }
+
+  .block-onboarding-checklist__task-action {
+    flex: none;
+  }
+}
