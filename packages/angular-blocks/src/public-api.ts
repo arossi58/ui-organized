@@ -506,3 +506,22 @@ export type {
   ProductHeaderPrice,
   ProductHeaderSelection,
 } from "./lib/types";
+export {
+  UioCommentThread,
+  UioCommentThreadEmpty,
+  UioCommentThreadSignedOut,
+} from "./lib/comment-thread";
+export type {
+  CommentComposer,
+  CommentThreadComment,
+  CommentThreadPerson,
+  CommentThreadStatus,
+  CommentThreadSubmission,
+} from "./lib/types";
+export {
+  UioTodoList,
+  UioTodoListActions,
+  UioTodoListEmpty,
+  UioTodoListEmptyFiltered,
+} from "./lib/todo-list";
+export type { TodoListAdd, TodoListCheckedChange, TodoListFilter, TodoListItem } from "./lib/types";
