@@ -358,6 +358,8 @@ export const ANGULAR_COMPONENTS = new Set([
   "ServiceStatus",
   "ActivityFeed",
   "OnboardingChecklist",
+  "CommentThread",
+  "TodoList",
 ]);
 
 export const FRUIT = [

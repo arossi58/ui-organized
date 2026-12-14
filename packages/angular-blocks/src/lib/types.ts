@@ -1100,3 +1100,47 @@ export interface OnboardingChecklistTaskCheckedChange {
   id: string;
   completed: boolean;
 }
+// ── CommentThread ───────────────────────────────────────────────────────────
+
+/** A comment, with one level of replies, as blocks-core has it. */
+export type CommentThreadComment = BlockCommentData;
+
+/** A composer's words: its field's label and placeholder, and its buttons' text. */
+export type CommentComposer = BlockCommentComposerData;
+
+/** What `(commentSubmit)` hands you: the trimmed text, and the comment it replies to. */
+export type CommentThreadSubmission = BlockCommentSubmission;
+
+/** Where the last send is: `idle`, `submitting` or `error`. */
+export type CommentThreadStatus = BlockCommentThreadStatus;
+
+/** The reader, beside the thread's composer: a name and an optional avatar. */
+export type CommentThreadPerson = Pick<BlockPersonData, "name" | "avatar">;
+
+// ── TodoList ────────────────────────────────────────────────────────────────
+
+/** A task, as blocks-core has it. */
+export type TodoListItem = BlockTodoItemData;
+
+/** Which tasks a TodoList shows: `all`, `active` or `completed`. */
+export type TodoListFilter = BlockTodoFilter;
+
+/** The add form's words: the field's name and placeholder, and the button's text. */
+export type TodoListAdd = BlockTodoAddData;
+
+/** What `(itemCheckedChange)` hands you: the task's id, and whether it is now done. */
+export interface TodoListCheckedChange {
+  id: string;
+  completed: boolean;
+}
+
+import type {
+  BlockCommentComposerData,
+  BlockCommentData,
+  BlockCommentSubmission,
+  BlockCommentThreadStatus,
+  BlockPersonData,
+  BlockTodoAddData,
+  BlockTodoFilter,
+  BlockTodoItemData,
+} from "@ui-organized/blocks-core";
