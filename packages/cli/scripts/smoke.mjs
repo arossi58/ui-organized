@@ -169,7 +169,9 @@ try {
   }
   const merged = attempt(bin, ["theme", "merge", join(app, "teal"), join(app, "violet"), "--group", "brand", "--names", "Teal,Violet", "--out", join(app, "merged")]);
   check("`uiorg theme merge` merges two themes", merged.code === 0 && existsSync(join(app, "merged", "theme.css")), `exit ${merged.code}${merged.stderr ? `: ${merged.stderr.trim()}` : ""}`);
-  const reapplied = attempt(bin, ["theme", join(app, "merged"), "--cwd", app, "--offline", "--check"]);
+  // The split left teal/ and violet/ in the app, each with a theme.css nothing
+  // imports, so `theme` can't tell which is the app's and asks for --out.
+  const reapplied = attempt(bin, ["theme", join(app, "merged"), "--cwd", app, "--offline", "--check", "--out", "src/styles"]);
   check(
     "the merged theme applies, its theme.css matching its theme.json",
     reapplied.code === 0 && reapplied.stdout.includes("Modes: Brand (teal*, violet)") && !reapplied.stdout.includes("doesn't match"),
