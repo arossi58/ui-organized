@@ -10,7 +10,7 @@
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { surfaceFromSources, type DocFramework, type FrameworkSurface } from "./frameworks.js";
+import { slotNamesOf, surfaceFromSources, type DocFramework, type FrameworkSurface } from "./frameworks.js";
 import type { ComponentManifest } from "./schema.js";
 
 export type OtherFramework = Exclude<DocFramework, "react">;
@@ -49,8 +49,17 @@ function angularSourcesIn(repo: string, dir: string, depths: Array<1 | 2>): stri
   return out;
 }
 
+/** A library's own scan, when this checkout has one. */
+function scanOf(repo: string, fw: OtherFramework): ComponentManifest | undefined {
+  const path = join(repo, "manifest/frameworks", `${fw}.json`);
+  return existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as ComponentManifest) : undefined;
+}
+
 /** The export surface of each library, built by the same function the docs site's framework switcher uses. */
 export function loadFrameworkSurfaces(repo: string): Record<OtherFramework, FrameworkSurface> {
+  // Svelte's and Vue's slots are recorded by their own scans.
+  const svelteScan = scanOf(repo, "svelte");
+  const vueScan = scanOf(repo, "vue");
   return {
     svelte: surfaceFromSources("svelte", {
       barrels: source(repo, "packages/svelte/src/lib/index.ts"),
@@ -59,6 +68,7 @@ export function loadFrameworkSurfaces(repo: string): Record<OtherFramework, Fram
         { packageName: "@ui-organized/svelte-charts", barrels: source(repo, "packages/svelte-charts/src/lib/index.ts") },
         { packageName: "@ui-organized/svelte-blocks", barrels: source(repo, "packages/svelte-blocks/src/lib/index.ts") },
       ],
+      ...(svelteScan ? { slotNames: slotNamesOf(svelteScan) } : {}),
     }),
     vue: surfaceFromSources("vue", {
       barrels: source(repo, "packages/vue/src/index.ts"),
@@ -67,6 +77,7 @@ export function loadFrameworkSurfaces(repo: string): Record<OtherFramework, Fram
         { packageName: "@ui-organized/vue-charts", barrels: source(repo, "packages/vue-charts/src/index.ts") },
         { packageName: "@ui-organized/vue-blocks", barrels: source(repo, "packages/vue-blocks/src/index.ts") },
       ],
+      ...(vueScan ? { slotNames: slotNamesOf(vueScan) } : {}),
     }),
     angular: surfaceFromSources("angular", {
       barrels: source(repo, "packages/angular/src/public-api.ts"),
@@ -103,10 +114,10 @@ export function loadFrameworkData(repo: string): Record<OtherFramework, Framewor
   const surfaces = loadFrameworkSurfaces(repo);
   const out = {} as Record<OtherFramework, FrameworkData>;
   for (const fw of OTHER_FRAMEWORKS) {
-    const path = join(repo, "manifest/frameworks", `${fw}.json`);
+    const manifest = scanOf(repo, fw);
     out[fw] = {
       surface: surfaces[fw],
-      ...(existsSync(path) ? { manifest: JSON.parse(readFileSync(path, "utf8")) as ComponentManifest } : {}),
+      ...(manifest ? { manifest } : {}),
       version: packageVersion(repo, fw),
     };
   }

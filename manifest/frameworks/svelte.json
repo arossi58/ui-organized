@@ -138,7 +138,12 @@
       "referencedTypes": {
         "ActivityFeedGroup": "Omit<BlockActivityGroupData, \"items\"> & { items: ActivityFeedItem[] }",
         "ActivityFeedItem": "Omit<BlockActivityItemData, \"icon\"> & { icon?: IconName | IconComponent }"
-      }
+      },
+      "slots": [
+        "actions",
+        "empty",
+        "footer"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -397,7 +402,15 @@
         "AuthRemember": "{ label: string; defaultChecked?: boolean }",
         "AuthResend": "{ label: string; disabled?: boolean; note?: string }",
         "BlockLink": "BlockLinkData & { onClick?: (event: MouseEvent) => void }"
-      }
+      },
+      "slots": [
+        "errorMessage",
+        "logo",
+        "media",
+        "providers",
+        "successMessage",
+        "terms"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -505,7 +518,10 @@
       "usageSnippet": "<Awards items={/* Item[] */} />",
       "propSignatureHash": "sha256:0040ee0c1e9e002a",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -779,7 +795,14 @@
       "status": "draft",
       "referencedTypes": {
         "BillingPaymentMethod": "Omit<BlockPaymentMethodData, \"icon\"> & { icon?: IconName | IconComponent }"
-      }
+      },
+      "slots": [
+        "actions",
+        "invoices",
+        "notice",
+        "paymentActions",
+        "planActions"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -896,7 +919,12 @@
       "status": "draft",
       "referencedTypes": {
         "BlogPost": "BlockBlogPostData & { onClick?: (event: MouseEvent) => void }"
-      }
+      },
+      "slots": [
+        "actions",
+        "footer",
+        "noPosts"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -991,7 +1019,12 @@
       "usageSnippet": "<CallToAction title={/* string */} />",
       "propSignatureHash": "sha256:aef69b96ecb56554",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions",
+        "form",
+        "media"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -1232,7 +1265,13 @@
       "usageSnippet": "<Cart checkoutLabel={/* string */} lines={/* CartLine[] */} title={/* string */} />",
       "propSignatureHash": "sha256:83375e0e937067c5",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions",
+        "empty",
+        "footer",
+        "note"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -1378,7 +1417,11 @@
       "referencedTypes": {
         "Release": "ChangelogRelease & { content?: string }",
         "ChangelogRelease": "BlockChangelogReleaseData & { content?: unknown }"
-      }
+      },
+      "slots": [
+        "actions",
+        "footer"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -1634,7 +1677,16 @@
       "usageSnippet": "<ChatPanel composer={/* ChatPanelComposer */} messages={/* Message[] */} title={/* string */} />",
       "propSignatureHash": "sha256:d0476bf19e1d29e3",
       "lastSyncedAt": "2026-12-14T02:57:46.647Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "aside",
+        "composerTools",
+        "emptyConversations",
+        "emptyMessages",
+        "listActions",
+        "listHeader",
+        "threadActions"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -1843,7 +1895,13 @@
       "usageSnippet": "<Checkout sections={/* Section[] */} submitLabel={/* string */} summary={/* BlockOrderSummaryData */} summaryTitle={/* string */} />",
       "propSignatureHash": "sha256:c30e1274d80af732",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions",
+        "errorMessage",
+        "summaryNote",
+        "terms"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -2010,7 +2068,11 @@
       "usageSnippet": "<CommentThread comments={/* CommentThreadComment[] */} composer={/* CommentThreadComposer */} title={/* string */} />",
       "propSignatureHash": "sha256:8743b0d6ca2e3513",
       "lastSyncedAt": "2026-12-14T02:57:46.647Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "empty",
+        "signedOut"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -2142,7 +2204,11 @@
       "referencedTypes": {
         "ComparisonPlan": "Omit<BlockComparisonPlanData, \"action\"> & { action?: ComparisonAction }",
         "ComparisonAction": "BlockActionData & { onClick?: (event: MouseEvent) => void }"
-      }
+      },
+      "slots": [
+        "actions",
+        "footer"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -2352,7 +2418,15 @@
       "referencedTypes": {
         "ContactMethod": "Omit<BlockContactMethodData, \"icon\" | \"action\"> & { icon?: IconName | IconComponent; action?: BlockLink }",
         "BlockLink": "BlockLinkData & { onClick?: (event: MouseEvent) => void }"
-      }
+      },
+      "slots": [
+        "actions",
+        "captcha",
+        "errorMessage",
+        "media",
+        "note",
+        "successMessage"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -2516,7 +2590,13 @@
       "usageSnippet": "<ContactDialog fields={/* ContactField[] */} submitLabel={/* string */} title={/* string */} />",
       "propSignatureHash": "sha256:3d8ba87c958abce8",
       "lastSyncedAt": "2026-12-13T15:19:25.954Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "captcha",
+        "errorMessage",
+        "note",
+        "successMessage"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -2555,7 +2635,10 @@
       "usageSnippet": "<Container>…</Container>",
       "propSignatureHash": "sha256:9fd08c154b15c8d0",
       "lastSyncedAt": "2026-12-13T01:52:20.009Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -2689,7 +2772,10 @@
       "usageSnippet": "<CookieConsent acceptLabel={/* string */} categories={/* ConsentCategory[] */} message={/* Snippet */} rejectLabel={/* string */} />",
       "propSignatureHash": "sha256:d58e28139001fa8a",
       "lastSyncedAt": "2026-12-13T15:19:25.954Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "message"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -2838,7 +2924,15 @@
       "usageSnippet": "<DashboardPanel title={/* string */}>…</DashboardPanel>",
       "propSignatureHash": "sha256:3d921844de7470ba",
       "lastSyncedAt": "2026-12-14T00:34:31.032Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions",
+        "children",
+        "empty",
+        "error",
+        "footer",
+        "loading"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -2988,7 +3082,11 @@
         "DetailHeaderBreadcrumb": "BlockLink",
         "DetailHeaderMetaItem": "BlockMetaItemData & { onClick?: (event: MouseEvent) => void }",
         "BlockLink": "BlockLinkData & { onClick?: (event: MouseEvent) => void }"
-      }
+      },
+      "slots": [
+        "actions",
+        "media"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -3251,7 +3349,10 @@
       "usageSnippet": "<EventCalendar events={/* Event[] */} formatDay={/* (date: string) => string */} formatTime={/* (time: string) => string */} formatTitle={/* (range: EventCalendarRange) => string */} formatWeekday={/* (date: string, style: \"short\" | \"long\") => string */} nextLabel={/* string */} previousLabel={/* string */} title={/* string */} viewLabels={/* Record<EventCalendarView, string> */} />",
       "propSignatureHash": "sha256:497d523184967aae",
       "lastSyncedAt": "2026-12-14T02:57:46.647Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -3369,7 +3470,12 @@
       "referencedTypes": {
         "EventItem": "Omit<BlockEventData, \"action\"> & { onClick?: (event: MouseEvent) => void; action?: BlockLink }",
         "BlockLink": "BlockLinkData & { onClick?: (event: MouseEvent) => void }"
-      }
+      },
+      "slots": [
+        "actions",
+        "footer",
+        "noEvents"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -3489,7 +3595,11 @@
       "usageSnippet": "<FAQ items={/* FAQItem[] */} title={/* string */} />",
       "propSignatureHash": "sha256:2c7389344a999f45",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions",
+        "footer"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -3603,7 +3713,11 @@
       "usageSnippet": "<FeatureGrid items={/* Item[] */} />",
       "propSignatureHash": "sha256:83781878d66b2e6e",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions",
+        "footer"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -3731,7 +3845,10 @@
       "usageSnippet": "<FeatureTabs items={/* Item[] */} />",
       "propSignatureHash": "sha256:fb28e41d8e3f3527",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -3854,7 +3971,12 @@
       "referencedTypes": {
         "FooterColumn": "Omit<BlockFooterColumnData, \"links\"> & { links: BlockLink[] }",
         "BlockLink": "BlockLinkData & { onClick?: (event: MouseEvent) => void }"
-      }
+      },
+      "slots": [
+        "brand",
+        "newsletter",
+        "social"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -3978,7 +4100,10 @@
       "usageSnippet": "<Gallery images={/* GalleryImage[] */} />",
       "propSignatureHash": "sha256:22711fa5d5f3b6bd",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -4024,7 +4149,10 @@
       "usageSnippet": "<Grid>…</Grid>",
       "propSignatureHash": "sha256:e43b782308fec303",
       "lastSyncedAt": "2026-12-13T01:52:20.009Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -4148,7 +4276,11 @@
         "HeaderNavItem": "HeaderNavLink | HeaderNavGroup",
         "HeaderNavLink": "Omit<BlockHeaderNavLinkData, \"icon\"> & BlockLinkData & { onClick?: (event: MouseEvent) => void; icon?: IconName | IconComponent }",
         "HeaderNavGroup": "Omit<BlockHeaderNavGroupData, \"links\"> & { links: HeaderNavLink[] }"
-      }
+      },
+      "slots": [
+        "actions",
+        "brand"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -4243,7 +4375,13 @@
       "usageSnippet": "<Hero title={/* string */}>…</Hero>",
       "propSignatureHash": "sha256:de500a0fbc376ce3",
       "lastSyncedAt": "2026-12-13T02:51:57.763Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions",
+        "badge",
+        "children",
+        "media"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -4427,7 +4565,11 @@
       "referencedTypes": {
         "IntegrationsFilter": "{ categories: BlockIntegrationCategoryData[]; allLabel: string }",
         "IntegrationsSearch": "{ placeholder?: string; label?: string }"
-      }
+      },
+      "slots": [
+        "actions",
+        "noResults"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -4596,7 +4738,11 @@
       "usageSnippet": "<KanbanBoard columns={/* KanbanBoardColumn[] */} title={/* string */} />",
       "propSignatureHash": "sha256:458bd3ebad8af293",
       "lastSyncedAt": "2026-12-14T02:57:46.647Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions",
+        "emptyColumn"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -4704,7 +4850,10 @@
       "referencedTypes": {
         "LinkPageItem": "Omit<BlockLinkPageItemData, \"icon\"> & BlockLinkData & { onClick?: (event: MouseEvent) => void; icon?: IconName | IconComponent }",
         "LinkPageSocial": "BlockLinkData & { onClick?: (event: MouseEvent) => void; icon?: IconName | IconComponent }"
-      }
+      },
+      "slots": [
+        "footer"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -4850,7 +4999,11 @@
       "referencedTypes": {
         "Location": "Omit<BlockLocationData, \"action\"> & { action?: BlockLink }",
         "BlockLink": "BlockLinkData & { onClick?: (event: MouseEvent) => void }"
-      }
+      },
+      "slots": [
+        "actions",
+        "map"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -5055,7 +5208,11 @@
       "usageSnippet": "<Metrics items={/* MetricItem[] */} />",
       "propSignatureHash": "sha256:050b8ce985374f5e",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions",
+        "footer"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -5210,7 +5367,11 @@
       "usageSnippet": "<OnboardingChecklist progressLabel={/* string */} tasks={/* OnboardingChecklistTask[] */} title={/* string */} />",
       "propSignatureHash": "sha256:17040e970c6fed95",
       "lastSyncedAt": "2026-12-14T02:57:46.647Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "complete",
+        "footer"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -5285,7 +5446,10 @@
       "usageSnippet": "<PageLoader>…</PageLoader>",
       "propSignatureHash": "sha256:bec8bfd30b404a79",
       "lastSyncedAt": "2026-12-13T18:52:49.756Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -5436,7 +5600,11 @@
       "referencedTypes": {
         "PricingTier": "Omit<BlockPricingTierData, \"action\"> & { action: PricingAction }",
         "PricingAction": "BlockActionData & { onClick?: (event: MouseEvent) => void }"
-      }
+      },
+      "slots": [
+        "actions",
+        "footer"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -5558,7 +5726,10 @@
       "status": "draft",
       "referencedTypes": {
         "Product": "BlockProductData & { onClick?: (event: MouseEvent) => void }"
-      }
+      },
+      "slots": [
+        "actions"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -5776,7 +5947,13 @@
       "status": "draft",
       "referencedTypes": {
         "ProductGridSort": "{ options: BlockSortOptionData[]; label: string }"
-      }
+      },
+      "slots": [
+        "actions",
+        "footer",
+        "noProducts",
+        "toolbar"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -5901,7 +6078,12 @@
         "ProfileHeaderStat": "BlockStatItemData & Pick<BlockLink, \"onClick\"> & {}",
         "ProfileHeaderDetail": "Pick<BlockLink, \"href\" | \"onClick\"> & { label: string; icon?: IconName | IconComponent }",
         "BlockLink": "BlockLinkData & { onClick?: (event: MouseEvent) => void }"
-      }
+      },
+      "slots": [
+        "actions",
+        "cover",
+        "tabs"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -5941,7 +6123,10 @@
       "usageSnippet": "<Prose>…</Prose>",
       "propSignatureHash": "sha256:e16deadcf72fa8e5",
       "lastSyncedAt": "2026-12-13T02:51:57.763Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -6207,7 +6392,18 @@
         "ResourcePageEdit": "{ title: string; description?: string; submitLabel: string; cancelLabel: string; submitting?: boolean }",
         "ResourcePageRemove": "{ title: string; description: string; confirmLabel: string; cancelLabel: string; confirming?: boolean }",
         "ResourcePageSearch": "{ label?: string; placeholder?: string }"
-      }
+      },
+      "slots": [
+        "actions",
+        "bulkActions",
+        "editContent",
+        "empty",
+        "error",
+        "footer",
+        "loading",
+        "table",
+        "toolbar"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -6347,7 +6543,13 @@
       "usageSnippet": "<Reviews reviews={/* Review[] */} />",
       "propSignatureHash": "sha256:da717aa9e72f1c38",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "action",
+        "actions",
+        "footer",
+        "noReviews"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -6400,7 +6602,10 @@
       "usageSnippet": "<Section>…</Section>",
       "propSignatureHash": "sha256:51c38599c43e8fb3",
       "lastSyncedAt": "2026-12-13T01:52:20.009Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -6545,7 +6750,12 @@
       "status": "draft",
       "referencedTypes": {
         "ServiceStatusOverall": "{ state: ServiceStatusState; title: string; description?: string; updated?: string; updatedDateTime?: string }"
-      }
+      },
+      "slots": [
+        "actions",
+        "footer",
+        "noIncidents"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -6667,7 +6877,12 @@
       "usageSnippet": "<SettingsSection title={/* string */}>…</SettingsSection>",
       "propSignatureHash": "sha256:9d64e4e080261c41",
       "lastSyncedAt": "2026-12-14T00:34:31.032Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions",
+        "children",
+        "footer"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -6761,7 +6976,12 @@
       "usageSnippet": "<SplitSection media={/* Snippet */} title={/* string */}>…</SplitSection>",
       "propSignatureHash": "sha256:a213b2cf0ec9e3b4",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions",
+        "children",
+        "media"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -6887,7 +7107,11 @@
         "BlockLink": "BlockLinkData & { onClick?: (event: MouseEvent) => void }",
         "ButtonProps": "Omit<HTMLButtonAttributes, \"class\"> & { intent?: \"primary\" | \"secondary\" | \"tertiary\" | \"ghost\" | \"destructive\" | \"destructive-ghost\" | \"link\" | \"link-neutral\"; size?: \"sm\" | \"md\" | \"lg\"; icon?: IconName | IconComponent; iconPosition?: \"left\" | \"right\"; loading?: boolean; href?: string; target?: HTMLAnchorAttributes[\"target\"]; rel?: string; download?: HTMLAnchorAttributes[\"download\"]; type?: HTMLButtonAttributes[\"type\"]; class?: ClassValue | null; children?: Snippet; asChild?: Snippet<[ButtonPropsFn, Snippet]> }",
         "ButtonPropsFn": "() => Record<string, unknown>"
-      }
+      },
+      "slots": [
+        "children",
+        "media"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -6999,7 +7223,11 @@
       "referencedTypes": {
         "TeamMember": "Omit<BlockTeamMemberData, \"links\"> & { links?: TeamMemberLink[] }",
         "TeamMemberLink": "BlockLinkData & { onClick?: (event: MouseEvent) => void; icon?: IconName | IconComponent }"
-      }
+      },
+      "slots": [
+        "actions",
+        "invite"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -7156,7 +7384,11 @@
       "usageSnippet": "<Testimonials items={/* Item[] */} />",
       "propSignatureHash": "sha256:3e0f9bb1baf5a169",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions",
+        "footer"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -7272,7 +7504,10 @@
       "usageSnippet": "<Timeline items={/* Item[] */} />",
       "propSignatureHash": "sha256:9907f9defe549b6c",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -7430,7 +7665,12 @@
       "usageSnippet": "<TodoList items={/* TodoListItem[] */} title={/* string */} />",
       "propSignatureHash": "sha256:acdf4946180fada5",
       "lastSyncedAt": "2026-12-14T02:57:46.647Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions",
+        "empty",
+        "emptyFiltered"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -7609,7 +7849,11 @@
       "usageSnippet": "<Wizard backLabel={/* string */} completeLabel={/* string */} nextLabel={/* string */} steps={/* Step[] */} />",
       "propSignatureHash": "sha256:35f88d77d853bae6",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions",
+        "footer"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -7809,7 +8053,11 @@
       "usageSnippet": "<AreaChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
       "propSignatureHash": "sha256:18b347cb2aa83976",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -8015,7 +8263,11 @@
       "usageSnippet": "<BarChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
       "propSignatureHash": "sha256:9f672497e13bca66",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -8269,7 +8521,11 @@
       "usageSnippet": "<CandlestickChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} />",
       "propSignatureHash": "sha256:d1cc4c6d27759d3d",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -8481,7 +8737,11 @@
       "usageSnippet": "<ComposedChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartComposedSeries[] */} />",
       "propSignatureHash": "sha256:d7a10e5b71160ca5",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -8664,7 +8924,11 @@
       "usageSnippet": "<DistributionChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:497961628be23ffe",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -8868,7 +9132,11 @@
       "usageSnippet": "<DonutChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:c602d55df3fb3c14",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -9073,7 +9341,11 @@
       "usageSnippet": "<DotChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
       "propSignatureHash": "sha256:0d0b74192d1448ca",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -9273,7 +9545,11 @@
       "usageSnippet": "<FunnelChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:6a2fcf8518f57b51",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -9500,7 +9776,11 @@
       "usageSnippet": "<GanttChart data={/* readonly ChartDatum[] */} end={/* string */} index={/* string */} label={/* string */} start={/* string */} />",
       "propSignatureHash": "sha256:0c5ce6d4f7e876c0",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -9717,7 +9997,11 @@
       "usageSnippet": "<GaugeChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:487fd4a2e76ed26f",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -9911,7 +10195,11 @@
       "usageSnippet": "<HeatmapChart data={/* readonly ChartDatum[] */} label={/* string */} value={/* string */} x={/* string */} y={/* string */} />",
       "propSignatureHash": "sha256:571853d5d90417af",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -10117,7 +10405,11 @@
       "usageSnippet": "<HistogramChart data={/* readonly ChartDatum[] */} label={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:716a4b5329117699",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -10341,7 +10633,11 @@
       "usageSnippet": "<LineChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
       "propSignatureHash": "sha256:8e5fdb56896669fb",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -10609,7 +10905,11 @@
       "usageSnippet": "<MapChart data={/* readonly ChartDatum[] */} label={/* string */} topology={/* ChartTopology */} value={/* string */} />",
       "propSignatureHash": "sha256:7adaa7e1d02fb7d7",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -10827,7 +11127,11 @@
       "usageSnippet": "<MarimekkoChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
       "propSignatureHash": "sha256:6b8a53f67e678e2b",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -11051,7 +11355,11 @@
       "usageSnippet": "<NetworkChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} links={/* readonly ChartDatum[] */} source={/* string */} target={/* string */} />",
       "propSignatureHash": "sha256:36cf5b63927aee91",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -11239,7 +11547,11 @@
       "usageSnippet": "<RadarChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
       "propSignatureHash": "sha256:ce79f7efc8788093",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -11433,7 +11745,11 @@
       "usageSnippet": "<RadialChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
       "propSignatureHash": "sha256:847ce3dfe4aed0c4",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -11627,7 +11943,11 @@
       "usageSnippet": "<SankeyChart data={/* readonly ChartDatum[] */} label={/* string */} source={/* string */} target={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:836d54fa0cc9b5bb",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -11888,7 +12208,11 @@
       "usageSnippet": "<ScatterChart data={/* readonly ChartDatum[] */} label={/* string */} x={/* string */} y={/* string */} />",
       "propSignatureHash": "sha256:dfd0f2de278489e5",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -12173,7 +12497,11 @@
       "usageSnippet": "<SunburstChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:46717d9dd549ad61",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -12361,7 +12689,11 @@
       "usageSnippet": "<TreeChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} />",
       "propSignatureHash": "sha256:6995584786055899",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -12579,7 +12911,11 @@
       "usageSnippet": "<TreemapChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:fd77906c8f4be657",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -12780,7 +13116,11 @@
       "usageSnippet": "<WaffleChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:8cb12ef9e873295e",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -13022,7 +13362,11 @@
       "usageSnippet": "<WaterfallChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:17c2955c7999401e",
       "lastSyncedAt": "2026-12-12T17:18:22.268Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "description",
+        "empty"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -13047,7 +13391,10 @@
       "usageSnippet": "<Table>…</Table>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -13067,7 +13414,10 @@
       "usageSnippet": "<TableBody>…</TableBody>",
       "propSignatureHash": "sha256:4b142e684fc16572",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -13146,7 +13496,10 @@
       "usageSnippet": "<TableFooter>…</TableFooter>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -13265,7 +13618,10 @@
       "usageSnippet": "<TableViewport>…</TableViewport>",
       "propSignatureHash": "sha256:271aef8068af1f58",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -13760,7 +14116,10 @@
       "usageSnippet": "<TableEmpty />",
       "propSignatureHash": "sha256:f1bb9d057ca0f794",
       "lastSyncedAt": "2026-11-25T16:11:31.744Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "action"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -13791,7 +14150,10 @@
       "usageSnippet": "<TableError>…</TableError>",
       "propSignatureHash": "sha256:6e214c60a9e7a84c",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -14025,7 +14387,10 @@
       "usageSnippet": "<TableToolbar>…</TableToolbar>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -14430,7 +14795,10 @@
       "usageSnippet": "<Alert>…</Alert>",
       "propSignatureHash": "sha256:0badf8d9ff2482f5",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -14468,7 +14836,10 @@
       "usageSnippet": "<AlertDialog>…</AlertDialog>",
       "propSignatureHash": "sha256:3d9946d311a1287d",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -14493,7 +14864,10 @@
       "usageSnippet": "<AlertDialogCancel>…</AlertDialogCancel>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -14525,7 +14899,10 @@
       "usageSnippet": "<AlertDialogConfirm>…</AlertDialogConfirm>",
       "propSignatureHash": "sha256:143615653bfad4da",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -14571,7 +14948,10 @@
       "usageSnippet": "<AlertDialogContent>…</AlertDialogContent>",
       "propSignatureHash": "sha256:08f218f9ac1e8be9",
       "lastSyncedAt": "2026-11-13T15:36:11.261Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -14596,7 +14976,10 @@
       "usageSnippet": "<AlertDialogDescription>…</AlertDialogDescription>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -14621,7 +15004,10 @@
       "usageSnippet": "<AlertDialogFooter>…</AlertDialogFooter>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -14646,7 +15032,10 @@
       "usageSnippet": "<AlertDialogTitle>…</AlertDialogTitle>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -14677,7 +15066,10 @@
       "usageSnippet": "<AlertDialogTrigger>…</AlertDialogTrigger>",
       "propSignatureHash": "sha256:afc37aa90eb7282f",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -14829,7 +15221,12 @@
       "usageSnippet": "<AppHeader />",
       "propSignatureHash": "sha256:f1e902f14afe55a0",
       "lastSyncedAt": "2026-11-26T22:51:58.536Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions",
+        "logo",
+        "nav"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -14940,7 +15337,12 @@
       "status": "draft",
       "referencedTypes": {
         "AppShellResolvedLayout": "\"rail\" | \"sheet\""
-      }
+      },
+      "slots": [
+        "children",
+        "header",
+        "sidebar"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -15120,7 +15522,10 @@
       "usageSnippet": "<Avatar />",
       "propSignatureHash": "sha256:769bcead6df39afb",
       "lastSyncedAt": "2026-11-25T17:07:25.357Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "fallback"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -15298,7 +15703,10 @@
       "status": "draft",
       "referencedTypes": {
         "BreadcrumbItem": "{ label: string | Snippet; href?: string; icon?: IconName | IconComponent }"
-      }
+      },
+      "slots": [
+        "separator"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -15396,7 +15804,10 @@
       "status": "draft",
       "referencedTypes": {
         "ButtonPropsFn": "() => Record<string, unknown>"
-      }
+      },
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -15502,7 +15913,10 @@
         "DatePreset": "{ label: string; value: DatePresetValue; disabled?: boolean }",
         "DatePresetValue": "string | { start: string; end: string } | DatePresetName",
         "DatePresetName": "\"today\" | \"yesterday\" | \"last3Days\" | \"last7Days\" | \"last14Days\" | \"last30Days\" | \"last90Days\" | \"thisWeek\" | \"lastWeek\" | \"thisMonth\" | \"lastMonth\" | \"thisQuarter\" | \"lastQuarter\" | \"thisYear\" | \"lastYear\""
-      }
+      },
+      "slots": [
+        "footer"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -15542,7 +15956,10 @@
       "usageSnippet": "<Card>…</Card>",
       "propSignatureHash": "sha256:88782d0749faad1c",
       "lastSyncedAt": "2026-11-17T15:43:02.848Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -15568,7 +15985,10 @@
       "usageSnippet": "<CardBody />",
       "propSignatureHash": "sha256:8d2881a80a5517ae",
       "lastSyncedAt": "2026-12-05T23:12:05.790Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -15594,7 +16014,10 @@
       "usageSnippet": "<CardFooter />",
       "propSignatureHash": "sha256:8d2881a80a5517ae",
       "lastSyncedAt": "2026-12-05T23:12:05.790Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -15620,7 +16043,10 @@
       "usageSnippet": "<CardHeader />",
       "propSignatureHash": "sha256:8d2881a80a5517ae",
       "lastSyncedAt": "2026-12-05T23:12:05.790Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -15981,7 +16407,10 @@
       "usageSnippet": "<Chip>…</Chip>",
       "propSignatureHash": "sha256:b5b81a3a13ca687b",
       "lastSyncedAt": "2026-11-17T15:43:02.848Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -16007,7 +16436,10 @@
       "usageSnippet": "<ChipSegment>…</ChipSegment>",
       "propSignatureHash": "sha256:eda21c0f131325b9",
       "lastSyncedAt": "2026-11-09T18:50:58.301Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -16244,7 +16676,10 @@
       "usageSnippet": "<Collapsible>…</Collapsible>",
       "propSignatureHash": "sha256:82124f319139a713",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -16275,7 +16710,10 @@
       "usageSnippet": "<CollapsibleContent>…</CollapsibleContent>",
       "propSignatureHash": "sha256:529c40a4686e9be3",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -16306,7 +16744,10 @@
       "usageSnippet": "<CollapsibleTrigger>…</CollapsibleTrigger>",
       "propSignatureHash": "sha256:d3132c8b0959af52",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -16731,7 +17172,10 @@
       "usageSnippet": "<ContextMenu>…</ContextMenu>",
       "propSignatureHash": "sha256:3d9946d311a1287d",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -16771,7 +17215,10 @@
       "usageSnippet": "<ContextMenuCheckboxItem>…</ContextMenuCheckboxItem>",
       "propSignatureHash": "sha256:45806b9beed41724",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -16816,7 +17263,10 @@
       "usageSnippet": "<ContextMenuContent>…</ContextMenuContent>",
       "propSignatureHash": "sha256:65178f2a443c6fed",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -16841,7 +17291,10 @@
       "usageSnippet": "<ContextMenuGroup>…</ContextMenuGroup>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -16866,7 +17319,10 @@
       "usageSnippet": "<ContextMenuGroupLabel>…</ContextMenuGroupLabel>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -16915,7 +17371,10 @@
       "usageSnippet": "<ContextMenuItem>…</ContextMenuItem>",
       "propSignatureHash": "sha256:970d474a40d5ae7f",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -16946,7 +17405,10 @@
       "usageSnippet": "<ContextMenuRadioGroup>…</ContextMenuRadioGroup>",
       "propSignatureHash": "sha256:0c32df752683d865",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -16976,7 +17438,10 @@
       "usageSnippet": "<ContextMenuRadioItem value={/* string */}>…</ContextMenuRadioItem>",
       "propSignatureHash": "sha256:5b19f261e2c7e66f",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -17021,7 +17486,10 @@
       "usageSnippet": "<ContextMenuTrigger>…</ContextMenuTrigger>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -17386,7 +17854,10 @@
         "DatePreset": "{ label: string; value: DatePresetValue; disabled?: boolean }",
         "DatePresetValue": "string | { start: string; end: string } | DatePresetName",
         "DatePresetName": "\"today\" | \"yesterday\" | \"last3Days\" | \"last7Days\" | \"last14Days\" | \"last30Days\" | \"last90Days\" | \"thisWeek\" | \"lastWeek\" | \"thisMonth\" | \"lastMonth\" | \"thisQuarter\" | \"lastQuarter\" | \"thisYear\" | \"lastYear\""
-      }
+      },
+      "slots": [
+        "separator"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -17504,7 +17975,10 @@
       "status": "draft",
       "referencedTypes": {
         "DescriptionListEntry": "{ term: string; details: string }"
-      }
+      },
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -17536,7 +18010,10 @@
       "usageSnippet": "<DescriptionListItem term={/* string */}>…</DescriptionListItem>",
       "propSignatureHash": "sha256:226019c7fa78ab2b",
       "lastSyncedAt": "2026-11-26T03:51:46.814Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -17580,7 +18057,10 @@
       "usageSnippet": "<Dialog>…</Dialog>",
       "propSignatureHash": "sha256:68171dbae0972177",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -17610,7 +18090,10 @@
       "usageSnippet": "<DialogClose />",
       "propSignatureHash": "sha256:0cb6e2f4f10bb786",
       "lastSyncedAt": "2026-12-05T23:12:05.790Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -17656,7 +18139,10 @@
       "usageSnippet": "<DialogContent>…</DialogContent>",
       "propSignatureHash": "sha256:a309e43b426d4d55",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -17681,7 +18167,10 @@
       "usageSnippet": "<DialogDescription>…</DialogDescription>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -17706,7 +18195,10 @@
       "usageSnippet": "<DialogFooter>…</DialogFooter>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -17731,7 +18223,10 @@
       "usageSnippet": "<DialogTitle>…</DialogTitle>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -17761,7 +18256,10 @@
       "usageSnippet": "<DialogTrigger />",
       "propSignatureHash": "sha256:0cb6e2f4f10bb786",
       "lastSyncedAt": "2026-12-05T23:12:05.790Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -17809,7 +18307,10 @@
       "usageSnippet": "<Divider />",
       "propSignatureHash": "sha256:37b4682c68caeacb",
       "lastSyncedAt": "2026-11-25T20:10:02.442Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -17854,7 +18355,10 @@
       "usageSnippet": "<Drawer>…</Drawer>",
       "propSignatureHash": "sha256:d1425eb43f529a50",
       "lastSyncedAt": "2026-11-26T15:10:27.777Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -17885,7 +18389,10 @@
       "usageSnippet": "<DrawerClose>…</DrawerClose>",
       "propSignatureHash": "sha256:fac5a49d3d4a259c",
       "lastSyncedAt": "2026-11-26T15:10:27.777Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -17938,7 +18445,10 @@
       "usageSnippet": "<DrawerContent>…</DrawerContent>",
       "propSignatureHash": "sha256:a4bf4e65328ec948",
       "lastSyncedAt": "2026-11-26T15:10:27.777Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -17963,7 +18473,10 @@
       "usageSnippet": "<DrawerDescription>…</DrawerDescription>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-26T15:10:27.777Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -17988,7 +18501,10 @@
       "usageSnippet": "<DrawerFooter>…</DrawerFooter>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-26T15:10:27.777Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -18013,7 +18529,10 @@
       "usageSnippet": "<DrawerTitle>…</DrawerTitle>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-26T15:10:27.777Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -18044,7 +18563,10 @@
       "usageSnippet": "<DrawerTrigger>…</DrawerTrigger>",
       "propSignatureHash": "sha256:fac5a49d3d4a259c",
       "lastSyncedAt": "2026-11-26T15:10:27.777Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -18239,7 +18761,11 @@
       "usageSnippet": "<EmptyState title={/* string */} />",
       "propSignatureHash": "sha256:5e908e9ba4e83a5f",
       "lastSyncedAt": "2026-11-25T16:11:31.744Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions",
+        "media"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -18355,7 +18881,10 @@
       "usageSnippet": "<Field>…</Field>",
       "propSignatureHash": "sha256:d8b699a8c3b21d34",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -18391,7 +18920,10 @@
       "usageSnippet": "<FieldControl>…</FieldControl>",
       "propSignatureHash": "sha256:2391f6a36eac1a9a",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -18421,7 +18953,10 @@
       "usageSnippet": "<FieldDescription>…</FieldDescription>",
       "propSignatureHash": "sha256:7b6cea4858b04a5f",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -18457,7 +18992,10 @@
       "usageSnippet": "<FieldErrorMessage>…</FieldErrorMessage>",
       "propSignatureHash": "sha256:8008ae7a027684f8",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -18487,7 +19025,10 @@
       "usageSnippet": "<FieldLabel>…</FieldLabel>",
       "propSignatureHash": "sha256:7b6cea4858b04a5f",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -18517,7 +19058,10 @@
       "usageSnippet": "<Fieldset>…</Fieldset>",
       "propSignatureHash": "sha256:7b6cea4858b04a5f",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -18547,7 +19091,10 @@
       "usageSnippet": "<FieldsetLegend>…</FieldsetLegend>",
       "propSignatureHash": "sha256:7b6cea4858b04a5f",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -18573,7 +19120,10 @@
       "usageSnippet": "<FieldError>…</FieldError>",
       "propSignatureHash": "sha256:f2fda7bde6a26d5d",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -18835,7 +19385,10 @@
       "referencedTypes": {
         "FloatingPanelPosition": "{ x: number; y: number }",
         "FloatingPanelSize": "{ width: number; height: number }"
-      }
+      },
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -18860,7 +19413,10 @@
       "usageSnippet": "<FloatingPanelBody>…</FloatingPanelBody>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -18885,7 +19441,10 @@
       "usageSnippet": "<FloatingPanelClose>…</FloatingPanelClose>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -18931,7 +19490,10 @@
       "usageSnippet": "<FloatingPanelContent>…</FloatingPanelContent>",
       "propSignatureHash": "sha256:a508dcd5fb62034a",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -18956,7 +19518,10 @@
       "usageSnippet": "<FloatingPanelHeader>…</FloatingPanelHeader>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -18981,7 +19546,10 @@
       "usageSnippet": "<FloatingPanelTitle>…</FloatingPanelTitle>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -19006,7 +19574,10 @@
       "usageSnippet": "<FloatingPanelTrigger>…</FloatingPanelTrigger>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -19056,7 +19627,10 @@
       "usageSnippet": "<HoverCard>…</HoverCard>",
       "propSignatureHash": "sha256:c33844cf2db829fa",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -19115,7 +19689,10 @@
       "usageSnippet": "<HoverCardContent>…</HoverCardContent>",
       "propSignatureHash": "sha256:e606d42bca2fca43",
       "lastSyncedAt": "2026-11-09T18:50:58.301Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -19146,7 +19723,10 @@
       "usageSnippet": "<HoverCardTrigger>…</HoverCardTrigger>",
       "propSignatureHash": "sha256:f7158b95466859c6",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -19388,7 +19968,11 @@
       "usageSnippet": "<Input />",
       "propSignatureHash": "sha256:4be165bba2eb62de",
       "lastSyncedAt": "2026-11-25T17:37:01.086Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "endAddon",
+        "startAddon"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -19488,7 +20072,11 @@
       "usageSnippet": "<Item title={/* string */} />",
       "propSignatureHash": "sha256:7722cc08ef2de705",
       "lastSyncedAt": "2026-11-26T04:49:23.327Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions",
+        "media"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -19527,7 +20115,10 @@
       "usageSnippet": "<ItemGroup>…</ItemGroup>",
       "propSignatureHash": "sha256:2c440ec82de70dfa",
       "lastSyncedAt": "2026-11-26T04:49:23.327Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -19575,7 +20166,10 @@
       "referencedTypes": {
         "KbdPlatform": "KeyPlatform | \"auto\"",
         "KeyPlatform": "\"mac\" | \"other\""
-      }
+      },
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -19718,7 +20312,10 @@
       "usageSnippet": "<Marker>…</Marker>",
       "propSignatureHash": "sha256:70e25839b52aef30",
       "lastSyncedAt": "2026-12-04T17:24:08.719Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -19869,7 +20466,10 @@
       "usageSnippet": "<Menu>…</Menu>",
       "propSignatureHash": "sha256:3d9946d311a1287d",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -19915,7 +20515,10 @@
       "usageSnippet": "<MenuCheckboxItem>…</MenuCheckboxItem>",
       "propSignatureHash": "sha256:c315219f7046337c",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -19974,7 +20577,10 @@
       "usageSnippet": "<MenuContent>…</MenuContent>",
       "propSignatureHash": "sha256:1dbb139dfad49f06",
       "lastSyncedAt": "2026-11-09T18:50:58.301Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -19999,7 +20605,10 @@
       "usageSnippet": "<MenuGroup />",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-12-05T23:12:05.790Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -20024,7 +20633,10 @@
       "usageSnippet": "<MenuGroupLabel />",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-12-05T23:12:05.790Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -20078,7 +20690,10 @@
       "usageSnippet": "<MenuItem>…</MenuItem>",
       "propSignatureHash": "sha256:765a8c764c8f22e1",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -20108,7 +20723,10 @@
       "usageSnippet": "<MenuRadioGroup>…</MenuRadioGroup>",
       "propSignatureHash": "sha256:0c32df752683d865",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -20144,7 +20762,10 @@
       "usageSnippet": "<MenuRadioItem value={/* string */}>…</MenuRadioItem>",
       "propSignatureHash": "sha256:a76e2373cd0c3976",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -20195,7 +20816,10 @@
       "usageSnippet": "<MenuTrigger>…</MenuTrigger>",
       "propSignatureHash": "sha256:9e57cfc254955a38",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -20227,7 +20851,10 @@
       "usageSnippet": "<Menubar>…</Menubar>",
       "propSignatureHash": "sha256:e64940a4f995e8fd",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -20272,7 +20899,11 @@
       "usageSnippet": "<Bubble>…</Bubble>",
       "propSignatureHash": "sha256:09140cd2bad0c63d",
       "lastSyncedAt": "2026-12-04T17:02:27.299Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children",
+        "reactions"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -20323,7 +20954,13 @@
       "usageSnippet": "<Message>…</Message>",
       "propSignatureHash": "sha256:34ceea365fa2e913",
       "lastSyncedAt": "2026-12-04T17:02:27.299Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "avatar",
+        "children",
+        "footer",
+        "header"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -20368,7 +21005,12 @@
       "usageSnippet": "<MessageGroup>…</MessageGroup>",
       "propSignatureHash": "sha256:93ca9e5c878710bf",
       "lastSyncedAt": "2026-12-04T17:02:27.299Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "avatar",
+        "children",
+        "header"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -20434,7 +21076,10 @@
       "usageSnippet": "<MessageScroller>…</MessageScroller>",
       "propSignatureHash": "sha256:1e3c456a46450e53",
       "lastSyncedAt": "2026-12-04T17:47:29.996Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -20513,7 +21158,10 @@
       "usageSnippet": "<Meter value={/* number */} />",
       "propSignatureHash": "sha256:facba79771c681c1",
       "lastSyncedAt": "2026-11-09T18:50:58.301Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "label"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -20601,7 +21249,11 @@
       "usageSnippet": "<NavItem label={/* string | Snippet */}>…</NavItem>",
       "propSignatureHash": "sha256:2f1b7926e444d46d",
       "lastSyncedAt": "2026-12-06T02:31:29.512Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children",
+        "label"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -20628,7 +21280,10 @@
       "usageSnippet": "<NavProvider>…</NavProvider>",
       "propSignatureHash": "sha256:d1a430959c9ba086",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -20691,7 +21346,10 @@
       "usageSnippet": "<NavSubItem label={/* string | Snippet */} />",
       "propSignatureHash": "sha256:3bc92b5ba2e2993a",
       "lastSyncedAt": "2026-12-06T02:31:29.512Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "label"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -20767,7 +21425,13 @@
       "usageSnippet": "<Sidebar>…</Sidebar>",
       "propSignatureHash": "sha256:c0a9a3c5f1dbd686",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children",
+        "footer",
+        "logo",
+        "logoCollapsed"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -20826,7 +21490,10 @@
       "usageSnippet": "<NavigationMenu>…</NavigationMenu>",
       "propSignatureHash": "sha256:a0a5e7ca447cbb69",
       "lastSyncedAt": "2026-11-26T22:09:52.929Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -20889,7 +21556,10 @@
       "usageSnippet": "<NavigationMenuItem value={/* string */}>…</NavigationMenuItem>",
       "propSignatureHash": "sha256:97181e6d74bb18bf",
       "lastSyncedAt": "2026-11-26T22:09:52.929Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -20945,7 +21615,10 @@
       "usageSnippet": "<NavigationMenuLink>…</NavigationMenuLink>",
       "propSignatureHash": "sha256:4c02e05fe1d3a157",
       "lastSyncedAt": "2026-11-26T22:09:52.929Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -21139,7 +21812,12 @@
       "usageSnippet": "<PageHeader title={/* string */} />",
       "propSignatureHash": "sha256:ddfe47a0d20c087a",
       "lastSyncedAt": "2026-11-26T03:25:31.318Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions",
+        "breadcrumbs",
+        "tabs"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -21177,7 +21855,11 @@
       "usageSnippet": "<SectionFooter>…</SectionFooter>",
       "propSignatureHash": "sha256:c58aa1040c8bbbb5",
       "lastSyncedAt": "2026-11-26T03:25:31.318Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions",
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -21248,7 +21930,10 @@
       "usageSnippet": "<SectionHeader title={/* string */} />",
       "propSignatureHash": "sha256:b1f48c359b610bdf",
       "lastSyncedAt": "2026-12-03T17:20:46.763Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "actions"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -21549,7 +22234,10 @@
       "usageSnippet": "<Popover>…</Popover>",
       "propSignatureHash": "sha256:68171dbae0972177",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -21580,7 +22268,10 @@
       "usageSnippet": "<PopoverClose>…</PopoverClose>",
       "propSignatureHash": "sha256:8b84a894cf171096",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -21639,7 +22330,10 @@
       "usageSnippet": "<PopoverContent>…</PopoverContent>",
       "propSignatureHash": "sha256:e606d42bca2fca43",
       "lastSyncedAt": "2026-11-09T18:50:58.301Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -21664,7 +22358,10 @@
       "usageSnippet": "<PopoverDescription>…</PopoverDescription>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -21689,7 +22386,10 @@
       "usageSnippet": "<PopoverTitle>…</PopoverTitle>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -21720,7 +22420,10 @@
       "usageSnippet": "<PopoverTrigger>…</PopoverTrigger>",
       "propSignatureHash": "sha256:8b84a894cf171096",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -21788,7 +22491,10 @@
       "usageSnippet": "<Progress />",
       "propSignatureHash": "sha256:8aff4bf87e3678aa",
       "lastSyncedAt": "2026-11-09T18:50:58.301Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "label"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -21895,7 +22601,11 @@
       "usageSnippet": "<PromptInput />",
       "propSignatureHash": "sha256:57a53eff04f0d9ba",
       "lastSyncedAt": "2026-12-04T18:16:58.242Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "attachments",
+        "tools"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -21983,7 +22693,10 @@
       "usageSnippet": "<QRCode value={/* string */} />",
       "propSignatureHash": "sha256:c0404e2a1a9541e8",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "overlay"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -22305,7 +23018,11 @@
       "usageSnippet": "<Range />",
       "propSignatureHash": "sha256:e48cb36af3720d8d",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "endLabel",
+        "startLabel"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -22455,7 +23172,10 @@
       "status": "draft",
       "referencedTypes": {
         "StyleValue": "string | Record<string, string | number>"
-      }
+      },
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -22776,7 +23496,10 @@
       "usageSnippet": "<Sheet>…</Sheet>",
       "propSignatureHash": "sha256:d1425eb43f529a50",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -22807,7 +23530,10 @@
       "usageSnippet": "<SheetClose>…</SheetClose>",
       "propSignatureHash": "sha256:07073a6bed1d53f1",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -22860,7 +23586,10 @@
       "usageSnippet": "<SheetContent>…</SheetContent>",
       "propSignatureHash": "sha256:216398121710f80c",
       "lastSyncedAt": "2026-12-04T16:00:31.273Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -22885,7 +23614,10 @@
       "usageSnippet": "<SheetDescription>…</SheetDescription>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -22910,7 +23642,10 @@
       "usageSnippet": "<SheetFooter>…</SheetFooter>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -22935,7 +23670,10 @@
       "usageSnippet": "<SheetTitle>…</SheetTitle>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -22966,7 +23704,10 @@
       "usageSnippet": "<SheetTrigger>…</SheetTrigger>",
       "propSignatureHash": "sha256:07073a6bed1d53f1",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -23343,7 +24084,10 @@
       "usageSnippet": "<Stat label={/* string */} value={/* string */} />",
       "propSignatureHash": "sha256:4f54c2723c7d0ec3",
       "lastSyncedAt": "2026-11-26T04:21:31.703Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "chart"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -23438,7 +24182,10 @@
       "status": "draft",
       "referencedTypes": {
         "StepItem": "{ title: string; description?: string; content?: string | Snippet }"
-      }
+      },
+      "slots": [
+        "completedContent"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -23670,7 +24417,10 @@
       "usageSnippet": "<Tag>…</Tag>",
       "propSignatureHash": "sha256:3e9388e3dd5e7b63",
       "lastSyncedAt": "2026-12-06T02:31:29.512Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -23748,7 +24498,10 @@
       "usageSnippet": "<TagGroup tag={/* string */}>…</TagGroup>",
       "propSignatureHash": "sha256:d7e5e2185e66fa47",
       "lastSyncedAt": "2026-11-25T16:39:17.646Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -24041,7 +24794,10 @@
       "usageSnippet": "<ToastProvider>…</ToastProvider>",
       "propSignatureHash": "sha256:4b142e684fc16572",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -24109,7 +24865,10 @@
       "usageSnippet": "<Toggle>…</Toggle>",
       "propSignatureHash": "sha256:fc53d984f8e5ccc7",
       "lastSyncedAt": "2026-11-09T18:50:58.301Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -24172,7 +24931,10 @@
       "usageSnippet": "<ToggleGroup>…</ToggleGroup>",
       "propSignatureHash": "sha256:057731ae23c10cca",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -24204,7 +24966,10 @@
       "usageSnippet": "<Toolbar>…</Toolbar>",
       "propSignatureHash": "sha256:e64940a4f995e8fd",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -24229,7 +24994,10 @@
       "usageSnippet": "<ToolbarGroup>…</ToolbarGroup>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -24326,7 +25094,11 @@
       "usageSnippet": "<Tooltip content={/* string | Snippet */}>…</Tooltip>",
       "propSignatureHash": "sha256:cb111200d8c4fcbc",
       "lastSyncedAt": "2026-12-13T14:41:21.436Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children",
+        "content"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -24358,7 +25130,10 @@
       "usageSnippet": "<TooltipProvider>…</TooltipProvider>",
       "propSignatureHash": "sha256:67f2486a1dccd297",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -24481,7 +25256,10 @@
       "usageSnippet": "<Trace>…</Trace>",
       "propSignatureHash": "sha256:9d95fa82b8ff9b63",
       "lastSyncedAt": "2026-12-04T18:46:24.754Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -24557,7 +25335,10 @@
       "usageSnippet": "<TraceStep title={/* string */}>…</TraceStep>",
       "propSignatureHash": "sha256:edf8b5720569e0b8",
       "lastSyncedAt": "2026-12-04T18:46:24.754Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -24764,7 +25545,10 @@
       "usageSnippet": "<DirectionProvider dir={/* \"ltr\" | \"rtl\" */}>…</DirectionProvider>",
       "propSignatureHash": "sha256:ab83cf99407aa4d0",
       "lastSyncedAt": "2026-12-04T16:00:05.856Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     },
     {
       "figmaComponentKey": "",
@@ -24784,7 +25568,10 @@
       "usageSnippet": "<IconProvider>…</IconProvider>",
       "propSignatureHash": "sha256:16d96b8d584a0fc9",
       "lastSyncedAt": "2026-11-09T18:48:30.648Z",
-      "status": "draft"
+      "status": "draft",
+      "slots": [
+        "children"
+      ]
     }
   ]
 }

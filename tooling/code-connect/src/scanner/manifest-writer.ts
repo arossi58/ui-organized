@@ -84,6 +84,7 @@ export function reconcile(
         lastSyncedAt: now,
         status: "draft",
         ...(s.referencedTypes ? { referencedTypes: s.referencedTypes } : {}),
+        ...(s.slots ? { slots: s.slots } : {}),
       });
       changes.push({ component: s.codeName, codePath: s.codePath, kind: "created" });
       continue;
@@ -92,11 +93,11 @@ export function reconcile(
     const codeChanged = prev.propSignatureHash !== s.propSignatureHash;
     const wasDeprecated = prev.status === "deprecated";
     const prevProps = new Map(prev.props.map((p) => [p.name, p]));
-    // Scanner-owned like `props`, so the previous value never survives; and
-    // written last, as a newly created entry writes it, so every entry has the
-    // same key order. It isn't hashed: a shape changing alone is not drift,
-    // and leaves `lastSyncedAt` and the change kind alone.
-    const { referencedTypes: _previousTypes, ...kept } = prev;
+    // Scanner-owned like `props`, so the previous values never survive; and
+    // written last, as a newly created entry writes them, so every entry has the
+    // same key order. Neither is hashed: a shape or a slot changing alone is not
+    // drift, and leaves `lastSyncedAt` and the change kind alone.
+    const { referencedTypes: _previousTypes, slots: _previousSlots, ...kept } = prev;
     components.push({
       ...kept,
       // Scanner-owned, code-derived fields are always refreshed:
@@ -120,6 +121,7 @@ export function reconcile(
       // A component that reappeared in code un-deprecates:
       status: statusFor(prev),
       ...(s.referencedTypes ? { referencedTypes: s.referencedTypes } : {}),
+      ...(s.slots ? { slots: s.slots } : {}),
     });
     changes.push({
       component: s.codeName,

@@ -13,7 +13,7 @@
  */
 
 import { parseEnumValues } from "../controls-core.js";
-import { frameworkUsage, importStatement, type DocFramework, type FrameworkTarget } from "../frameworks.js";
+import { frameworkMarkup, importStatement, type DocFramework, type FrameworkTarget } from "../frameworks.js";
 import { buildAnnotation } from "../flagging/annotation.js";
 import { entryId } from "../schema.js";
 import type { ComponentManifestEntry, LatestHashes, PropDefinition } from "../schema.js";
@@ -423,16 +423,24 @@ export function resolveFrame(doc: FigmaDocument, ctx: ResolveContext): Skeleton 
 
   /** Another library's element for a React export, split into open and close tags. */
   const SENTINEL = "\u0000";
-  const tagsFor = (target: FrameworkTarget, args: Record<string, string | boolean | number>): [string, string] => {
-    const html = frameworkUsage(target, { ...args, children: SENTINEL });
-    const at = html.indexOf(SENTINEL);
-    return [html.slice(0, at).trim(), html.slice(at + 1).trim()];
-  };
-  const recordTarget = (target: FrameworkTarget): void => {
+  const recordTarget = (target: FrameworkTarget, markers: string[] = []): void => {
     const pkg = target.packageName ?? "";
     const set = frameworkImports.get(pkg) ?? new Set<string>();
     set.add(target.symbol);
+    // An Angular slot's marker (`UioHeroContent`) ships beside its host.
+    for (const marker of markers) set.add(marker);
     frameworkImports.set(pkg, set);
+  };
+  /** Another library's markup for a React export, with any slot markers it uses imported. */
+  const usageOf = (target: FrameworkTarget, args: Record<string, unknown>, propOrder?: string[]): string => {
+    const { markup, markers } = frameworkMarkup(target, args, propOrder);
+    if (markers.length) recordTarget(target, markers);
+    return markup;
+  };
+  const tagsFor = (target: FrameworkTarget, args: Record<string, string | boolean | number>): [string, string] => {
+    const html = usageOf(target, { ...args, children: SENTINEL });
+    const at = html.indexOf(SENTINEL);
+    return [html.slice(0, at).trim(), html.slice(at + 1).trim()];
   };
 
   const renderChildren = (node: FigmaNode): string[] => (node.children ?? []).flatMap(render);
@@ -524,7 +532,7 @@ export function resolveFrame(doc: FigmaDocument, ctx: ResolveContext): Skeleton 
 
     if (target) {
       const args = content === undefined ? resolved.args : { ...resolved.args, children: textOf(content) };
-      return [...lines, ...frameworkUsage(target, args, entry.props.map((p) => p.name)).split("\n")];
+      return [...lines, ...usageOf(target, args, entry.props.map((p) => p.name)).split("\n")];
     }
     if (content === undefined) return [...lines, `<${entry.codeName}${attrs} />`];
     return [...lines, `<${entry.codeName}${attrs}>${jsxText(content)}</${entry.codeName}>`];

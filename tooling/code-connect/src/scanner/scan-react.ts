@@ -23,6 +23,7 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, relative, resolve, dirname } from "node:path";
 import type { Framework, PropDefinition } from "../schema.js";
 import { hashProps } from "../hash.js";
+import { svelteSlotNames, vueSlotNames } from "../frameworks.js";
 
 export interface ScannedComponent {
   /** The exported code symbol, e.g. `Button` or `CardHeader`. */
@@ -37,6 +38,8 @@ export interface ScannedComponent {
   props: PropDefinition[];
   /** What the named types in `props` are — see `ComponentManifestEntry.referencedTypes`. */
   referencedTypes?: Record<string, string>;
+  /** Svelte and Vue: the slots it takes content in — see `ComponentManifestEntry.slots`. */
+  slots?: string[];
   propSignatureHash: string;
   /** Generated seed — the writer preserves a human-edited snippet over this. */
   usageSnippet: string;
@@ -1104,6 +1107,24 @@ function vueSeed(name: string, props: PropDefinition[]): string {
   return `${open}>…</${name}>`;
 }
 
+/**
+ * The slots a Svelte or Vue component takes content in. Svelte's are props, so
+ * they come out of the props just resolved; Vue's are `<slot>` tags in the
+ * component's own file, `<Name>.vue` beside its props, which is where
+ * {@link findSfcProps} looks too. React has none: its content is a prop.
+ */
+function slotsFor(
+  framework: LibraryScanConfig["framework"],
+  searchDir: string,
+  codeName: string,
+  props: PropDefinition[],
+): string[] {
+  if (framework === "svelte") return svelteSlotNames(props);
+  if (framework !== "vue") return [];
+  const file = join(searchDir, `${codeName}.vue`);
+  return existsSync(file) ? vueSlotNames(readFileSync(file, "utf8")) : [];
+}
+
 /** Barrels and conventions per library. Svelte's barrel lives under `src/lib`. */
 export const LIBRARIES: Record<LibraryScanConfig["framework"], LibraryScanConfig> = {
   react: { framework: "react", roots: ROOTS, skip: SKIP_NAMES, usageSeed },
@@ -1167,6 +1188,7 @@ export function scanLibrary(repoRoot: string, config: LibraryScanConfig): Scanne
 
         const typeRoots = [...new Set([packageRootOf(dirname(found.file)), ...libraryRoots, ...sharedRoots])];
         const referencedTypes = referencedTypesFor(found.props, typeRoots);
+        const slots = slotsFor(config.framework, mod.searchDir, codeName, found.props);
         scanned.push({
           codeName,
           codePath: relative(repoRoot, found.file),
@@ -1174,6 +1196,7 @@ export function scanLibrary(repoRoot: string, config: LibraryScanConfig): Scanne
           importStatement: `import { ${codeName} } from '${mod.pkg}';`,
           props: found.props,
           ...(referencedTypes ? { referencedTypes } : {}),
+          ...(slots.length ? { slots } : {}),
           propSignatureHash: hashProps(found.props),
           usageSnippet: config.usageSeed(codeName, found.props),
         });
