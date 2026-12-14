@@ -130,13 +130,18 @@ export interface BlogComment {
   customerId?: string;
   teamId?: string;
   when: string;
+  /** The same moment, as a machine reads it. */
+  at: string;
   text: string;
   likes: number;
+  /** The comment this answers. Replies go one level deep. */
+  replyTo?: string;
 }
 
 export const COMMENTS: BlogComment[] = [
   {
     id: "k1",
+    at: "2026-11-30T08:12",
     customerId: "c08",
     when: "2 hours ago",
     text: "Aarhus gets about seven hours of daylight in December, so this is very timely. I moved my Pod off the windowsill after reading this and the cold glass explains a lot.",
@@ -144,6 +149,8 @@ export const COMMENTS: BlogComment[] = [
   },
   {
     id: "k2",
+    at: "2026-11-30T09:05",
+    replyTo: "k1",
     teamId: "christopher",
     when: "1 hour ago",
     text: "Artie, that move alone should help within a week. If the top leaves stay pale after that, bump the intensity to 90% in the app.",
@@ -151,6 +158,7 @@ export const COMMENTS: BlogComment[] = [
   },
   {
     id: "k3",
+    at: "2026-11-29T18:40",
     customerId: "c05",
     when: "Yesterday",
     text: "My nonna would say the same about pinching out the flowers, only louder. Genovese from the Herb Seed Pods has been the best I've grown indoors.",
@@ -158,6 +166,7 @@ export const COMMENTS: BlogComment[] = [
   },
   {
     id: "k4",
+    at: "2026-11-29T15:22",
     customerId: "c03",
     when: "Yesterday",
     text: "Does follow sunrise still work in Toronto in January, when sunrise is close to 8am? I'd rather the light was on when I make breakfast.",
@@ -165,6 +174,8 @@ export const COMMENTS: BlogComment[] = [
   },
   {
     id: "k5",
+    at: "2026-11-29T16:03",
+    replyTo: "k4",
     teamId: "meadow",
     when: "Yesterday",
     text: "It does, and that's what earliestStart is for. Set it to 06:30 and the day starts then even when the sun is later. The 14 hours still count from that start.",
@@ -172,6 +183,7 @@ export const COMMENTS: BlogComment[] = [
   },
   {
     id: "k6",
+    at: "2026-11-28T21:47",
     customerId: "c09",
     when: "28 Nov",
     text: "Reading this in a Melbourne summer, where my basil is trying to flower every other day. The pruning routine works just as well in reverse.",
@@ -179,6 +191,7 @@ export const COMMENTS: BlogComment[] = [
   },
   {
     id: "k7",
+    at: "2026-11-28T12:30",
     customerId: "c12",
     when: "28 Nov",
     text: "Halved my watering on the strength of the light-before-water section. Two weeks on, no more yellow bottom leaves.",
@@ -186,6 +199,7 @@ export const COMMENTS: BlogComment[] = [
   },
   {
     id: "k8",
+    at: "2026-11-27T19:15",
     customerId: "c06",
     when: "27 Nov",
     text: "Any advice for Thai basil? Mine grows twice as fast and goes woody by week five.",
@@ -193,6 +207,7 @@ export const COMMENTS: BlogComment[] = [
   },
   {
     id: "k9",
+    at: "2026-11-27T10:02",
     customerId: "c01",
     when: "27 Nov",
     text: "Can confirm the Leeds windowsill figure. Mine looked exactly like the left half of Figure 1 before I bought the Pod.",
@@ -200,6 +215,7 @@ export const COMMENTS: BlogComment[] = [
   },
   {
     id: "k10",
+    at: "2026-11-26T08:44",
     customerId: "c10",
     when: "26 Nov",
     text: "A cup a week from three plants matches what I get. I'd add: pick in the morning, the leaves are sweeter.",
@@ -207,15 +223,23 @@ export const COMMENTS: BlogComment[] = [
   },
   {
     id: "k11",
+    at: "2026-11-26T07:31",
     customerId: "c02",
     when: "26 Nov",
     text: "Would love the same guide for coriander. It bolts in my kitchen no matter what I do.",
     likes: 12,
   },
+  {
+    id: "k12",
+    teamId: "vinny",
+    when: "26 Nov",
+    at: "2026-11-26T09:10",
+    replyTo: "k11",
+    text: "Furio, coriander is next on the Journal's list. Short version until then: sow every three weeks and keep the light at 12 hours, not 14.",
+    likes: 4,
+  },
 ];
 
-/** Comments shown before "Show more". */
-export const COMMENTS_SHOWN = 3;
 
 // ─── The rest of the Journal ──────────────────────────────────────────────────
 

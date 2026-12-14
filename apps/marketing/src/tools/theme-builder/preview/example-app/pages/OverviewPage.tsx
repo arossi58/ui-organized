@@ -4,6 +4,7 @@ import {
   Avatar,
   AvatarGroup,
   Button,
+  Card,
   DateRangeInput,
   EmptyState,
   Icon,
@@ -29,9 +30,16 @@ import {
   useToastManager,
   type DateRangeValue,
 } from "@ui-organized/react";
-import { DashboardPanel, type DashboardPanelStat } from "@ui-organized/react-blocks";
+import {
+  ActivityFeed,
+  DashboardPanel,
+  OnboardingChecklist,
+  type ActivityFeedGroup,
+  type DashboardPanelStat,
+  type OnboardingChecklistTask,
+} from "@ui-organized/react-blocks";
 import { AreaChart, BarChart, DonutChart, LineChart, Sparkline, type ChartValueFormat } from "@ui-organized/react-charts";
-import { useBuilderStore } from "../../../state/themeState";
+import { useBuilderStore, type ExampleId } from "../../../state/themeState";
 import { useAppIcon } from "../icons";
 import { ME, ORDERS, TEAM, customerById, shortDate, usd, usdCents, type Order, type OrderStatus } from "../data";
 import { personPhoto } from "../photos";
@@ -493,6 +501,265 @@ function TeamCard() {
   );
 }
 
+// ─── Activity ─────────────────────────────────────────────────────────────────
+
+/** Where each kind of thing that happened is dealt with. */
+interface Happening {
+  id: string;
+  /** A TEAM id, or a customer id from `data.ts`. */
+  actor?: string;
+  icon?: "orders" | "warning" | "truck" | "star" | "sparkles";
+  tone?: "neutral" | "info" | "success" | "caution" | "error";
+  text: string;
+  detail?: string;
+  /** `HH:MM`, shown as is under its day. */
+  time: string;
+  dateTime: string;
+  page: ExampleId;
+  unread?: boolean;
+}
+
+/** Monday 30 November, the app's today, and the two days before it. */
+const ACTIVITY: { id: string; title: string; items: Happening[] }[] = [
+  {
+    id: "today",
+    title: "Today",
+    items: [
+      {
+        id: "a1",
+        actor: "c01",
+        text: "Livia Soprano replied to ticket MW-2291",
+        detail: "Tried the reset. The ring blinked twice but the light is still off.",
+        time: "10:18",
+        dateTime: "2026-11-30T10:18",
+        page: "inbox",
+        unread: true,
+      },
+      {
+        id: "a2",
+        icon: "warning",
+        tone: "caution",
+        text: "Soil Sensor is out of stock in the Store",
+        time: "09:42",
+        dateTime: "2026-11-30T09:42",
+        page: "store",
+        unread: true,
+      },
+      {
+        id: "a3",
+        actor: "adriana",
+        text: "Adriana La Cerva moved Final pick counts to In progress",
+        time: "09:15",
+        dateTime: "2026-11-30T09:15",
+        page: "projects",
+        unread: true,
+      },
+      {
+        id: "a4",
+        icon: "orders",
+        tone: "success",
+        text: "Order #10482 was paid: two Pod 2 gardens",
+        time: "08:03",
+        dateTime: "2026-11-30T08:03",
+        page: "orders",
+      },
+    ],
+  },
+  {
+    id: "yesterday",
+    title: "Yesterday",
+    items: [
+      {
+        id: "a5",
+        actor: "christopher",
+        text: "Christopher Moltisanti scheduled the press briefing for Tuesday",
+        time: "17:30",
+        dateTime: "2026-11-29T17:30",
+        page: "schedule",
+      },
+      {
+        id: "a6",
+        actor: "c05",
+        text: "Rosalie Aprile commented on Basil all winter",
+        detail: "Genovese from the Herb Seed Pods has been the best I've grown indoors.",
+        time: "14:06",
+        dateTime: "2026-11-29T14:06",
+        page: "blog",
+      },
+    ],
+  },
+  {
+    id: "saturday",
+    title: "Saturday 28 November",
+    items: [
+      {
+        id: "a7",
+        icon: "star",
+        tone: "info",
+        text: "Pod Max pre-orders passed 200",
+        time: "11:52",
+        dateTime: "2026-11-28T11:52",
+        page: "analytics",
+      },
+      {
+        id: "a8",
+        actor: "meadow",
+        text: "Meadow Soprano published firmware 3.1 to every Pod 2",
+        time: "09:00",
+        dateTime: "2026-11-28T09:00",
+        page: "changelog",
+      },
+    ],
+  },
+];
+
+function actorOf(id: string | undefined) {
+  if (!id) return undefined;
+  const member = TEAM.find((m) => m.id === id);
+  const name = member?.name ?? customerById(id).name;
+  return { name, avatar: personPhoto(member?.id ?? name) };
+}
+
+/**
+ * What happened across the business since Saturday. Every row opens the page
+ * that deals with it, and opening an unread one reads it, as "Mark all read"
+ * reads them all.
+ */
+function ActivityCard() {
+  const icon = useAppIcon();
+  const go = useBuilderStore((s) => s.setActiveExample);
+  const [read, setRead] = useState<Set<string>>(() => new Set());
+
+  const all = ACTIVITY.flatMap((g) => g.items);
+  const unread = all.filter((item) => item.unread && !read.has(item.id)).length;
+
+  const groups: ActivityFeedGroup[] = ACTIVITY.map((group) => ({
+    id: group.id,
+    title: group.title,
+    items: group.items.map((item) => ({
+      id: item.id,
+      actor: actorOf(item.actor),
+      icon: item.icon && icon(item.icon),
+      tone: item.tone,
+      text: item.text,
+      detail: item.detail,
+      date: item.time,
+      dateTime: item.dateTime,
+      unread: item.unread && !read.has(item.id),
+    })),
+  }));
+
+  return (
+    <Card className={styles.activity} padding="lg">
+      <ActivityFeed
+        title="Activity"
+        description="Orders, tickets, the board and the blog, newest first"
+        groups={groups}
+        unreadCount={unread}
+        markAllReadLabel="Mark all read"
+        onMarkAllRead={() => setRead(new Set(all.map((item) => item.id)))}
+        onItemActivate={(id) => {
+          const item = all.find((i) => i.id === id);
+          if (!item) return;
+          setRead((r) => new Set(r).add(id));
+          go(item.page);
+        }}
+      />
+    </Card>
+  );
+}
+
+// ─── Setup ────────────────────────────────────────────────────────────────────
+
+interface SetupStep extends OnboardingChecklistTask {
+  /** The page its action opens. */
+  page: ExampleId;
+}
+
+const SETUP: SetupStep[] = [
+  {
+    id: "products",
+    title: "Add the Pod Max to the Store",
+    description: "Photos, price and the six-pod bundle.",
+    completed: true,
+    actionLabel: "Open the Store",
+    page: "store",
+  },
+  {
+    id: "payouts",
+    title: "Set up payouts",
+    description: "Sales land in the business account every Friday.",
+    completed: true,
+    actionLabel: "Open billing",
+    page: "settings-billing",
+  },
+  {
+    id: "team",
+    title: "Invite the team",
+    description: "Five of six have joined. Silvio's invite is waiting.",
+    completed: true,
+    actionLabel: "Open the workspace",
+    page: "settings-workspace",
+  },
+  {
+    id: "notifications",
+    title: "Choose who hears about new orders",
+    description: "Launch day brings ten times the usual orders. Send them to the warehouse, not to everyone.",
+    actionLabel: "Set up notifications",
+    page: "settings-notifications",
+  },
+  {
+    id: "post",
+    title: "Write the launch post",
+    description: "The Journal goes out to 18,000 readers on Tuesday morning.",
+    actionLabel: "Open the blog",
+    page: "blog",
+  },
+  {
+    id: "brand",
+    title: "Check the brand on the new pages",
+    description: "Tick this off yourself once the colours and type look right.",
+    checkable: true,
+    actionLabel: "Open the style guide",
+    page: "style-guide",
+  },
+];
+
+/**
+ * The launch setup guide. Its actions open the page where the step is done,
+ * and never tick the step: only finishing the work there would. "Check the
+ * brand" is the one step there is no page to finish, so it is ticked by hand.
+ */
+function SetupChecklist({ onDismiss }: { onDismiss: () => void }) {
+  const go = useBuilderStore((s) => s.setActiveExample);
+  const [ticked, setTicked] = useState<Record<string, boolean>>({});
+
+  const tasks: OnboardingChecklistTask[] = SETUP.map(({ page: _page, ...task }) => ({
+    ...task,
+    completed: task.checkable ? (ticked[task.id] ?? false) : task.completed,
+  }));
+
+  return (
+    <OnboardingChecklist
+      title="Get ready for launch day"
+      headingLevel={2}
+      description="Six steps before the Pod Max goes on sale on Tuesday 8 December."
+      tasks={tasks}
+      progressLabel="{completed} of {total} done"
+      onTaskAction={(id) => {
+        const step = SETUP.find((s) => s.id === id);
+        if (step) go(step.page);
+      }}
+      onTaskCheckedChange={(id, completed) => setTicked((t) => ({ ...t, [id]: completed }))}
+      defaultOpen
+      toggleLabel="Show the steps"
+      dismissLabel="Hide the setup guide"
+      onDismiss={onDismiss}
+      complete={<p className={styles.note}>Everything's ready. See you on launch day.</p>}
+    />
+  );
+}
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export function OverviewPage() {
@@ -503,7 +770,18 @@ export function OverviewPage() {
   const [shown, setShown] = useState<DateRangeValue>(range);
   const [loading, setLoading] = useState(false);
   const [bannerOpen, setBannerOpen] = useState(true);
+  // The setup guide's close button hides it for this visit to the page; the
+  // header's "Setup guide" button, drawn only while it is hidden, is the way
+  // back. (A real product would remember the choice per person.) Focus moves
+  // to that button, since the one pressed is gone.
+  const [guideShown, setGuideShown] = useState(true);
+  const guideButton = useRef<HTMLButtonElement>(null);
+  const guideHidden = useRef(false);
   const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    if (!guideShown && guideHidden.current) guideButton.current?.focus();
+  }, [guideShown]);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -586,6 +864,19 @@ export function OverviewPage() {
               presetsLabel="Periods"
               onChange={(next) => (isComplete(next) ? apply(next) : setDraft(next))}
             />
+            {!guideShown && (
+              <Button
+                ref={guideButton}
+                intent="secondary"
+                size="sm"
+                onClick={() => {
+                  guideHidden.current = false;
+                  setGuideShown(true);
+                }}
+              >
+                Setup guide
+              </Button>
+            )}
             <ExportMenu period={period} />
           </div>
         }
@@ -595,6 +886,15 @@ export function OverviewPage() {
         <Alert variant="info" title="Pod Max ships Tuesday, December 8" onDismiss={() => setBannerOpen(false)}>
           214 pre-orders are waiting to go out. Adriana needs final pick counts from the warehouse by Friday, December 4.
         </Alert>
+      )}
+
+      {guideShown && (
+        <SetupChecklist
+          onDismiss={() => {
+            guideHidden.current = true;
+            setGuideShown(false);
+          }}
+        />
       )}
 
       <section className={styles.stats} aria-label={`Key figures, ${period}`} aria-busy={loading}>
@@ -760,6 +1060,7 @@ export function OverviewPage() {
         <GoalsCard />
         <RecentOrdersCard />
         <ReturnsCard />
+        <ActivityCard />
         <div className={styles.side}>
           <CloudCard />
           <TeamCard />

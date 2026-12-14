@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent,
 import {
   Accordion,
   Attachment,
-  AvatarLabel,
   Breadcrumb,
   Bubble,
   Button,
@@ -24,11 +23,7 @@ import {
   FloatingPanelTrigger,
   Icon,
   Input,
-  Marker,
-  Message,
-  MessageScroller,
   Pagination,
-  PromptInput,
   SearchInput,
   SegmentedControl,
   Trace,
@@ -42,6 +37,7 @@ import {
   Banner,
   Cart,
   CategoryFilters,
+  ChatPanel,
   Checkout,
   ProductGrid,
   ProductHeader,
@@ -50,6 +46,7 @@ import {
   type CartLine as CartBlockLine,
   type CategoryFiltersGroup,
   type CategoryFiltersValue,
+  type ChatPanelMessage,
   type CheckoutLine,
   type CheckoutSection,
   type Product as ProductCardData,
@@ -757,6 +754,9 @@ function SupportChat() {
   const [draft, setDraft] = useState("");
   const [files, setFiles] = useState<ChatFile[]>([]);
   const [typing, setTyping] = useState(false);
+  // Where the answer is: on its way while the agent types, and arriving while
+  // an order lookup shows its steps. Either way Send is Stop.
+  const [status, setStatus] = useState<"idle" | "sending" | "streaming">("idle");
   const nextId = useRef(2);
   const timer = useRef<number>();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -783,8 +783,10 @@ function SupportChat() {
       return;
     }
     setTyping(true);
+    setStatus("sending");
     timer.current = window.setTimeout(() => {
       setTyping(false);
+      setStatus("idle");
       setMessages((m) => [...m, { id: nextId.current++, from: "agent", text: answer, time: clock() }]);
     }, 1100);
   };
@@ -795,19 +797,35 @@ function SupportChat() {
     const id = nextId.current++;
     const trace = orderTrace(order);
     setTyping(false);
+    setStatus("streaming");
     setMessages((m) => [...m, { id, from: "agent", text: "", time: clock(), trace, traceDone: 0 }]);
     const finish = (done: number) => {
       timer.current = window.setTimeout(() => {
         const text = done === trace.length ? `Order #${order} is out for delivery and arrives today by 8 PM.` : "";
         setMessages((m) => m.map((msg) => (msg.id === id ? { ...msg, traceDone: done, text } : msg)));
         if (done < trace.length) finish(done + 1);
+        else setStatus("idle");
       }, 1000);
     };
     finish(1);
   };
 
-  // PromptInput sends on Enter and clears the draft itself.
-  const onSubmit = (text: string) => {
+  // Stop leaves the steps that finished, and says the agent stopped.
+  const stop = () => {
+    window.clearTimeout(timer.current);
+    setTyping(false);
+    setStatus("idle");
+    setMessages((m) =>
+      m.map((msg) =>
+        msg.trace && msg.text === "" && (msg.traceDone ?? 0) < msg.trace.length
+          ? { ...msg, text: "Stopped. Ask again whenever you like.", trace: msg.trace.slice(0, msg.traceDone ?? 0) }
+          : msg,
+      ),
+    );
+  };
+
+  // ChatPanel sends on Enter, a suggestion, or the button, and clears the draft itself.
+  const onSend = (text: string) => {
     const match = QUICK_REPLIES.find((q) => q.ask.toLowerCase() === text.trim().toLowerCase());
     send(text, match?.answer, files);
     setFiles([]);
@@ -836,6 +854,19 @@ function SupportChat() {
   }, [frame]);
 
   const asked = new Set(messages.filter((m) => m.from === "me").map((m) => m.text));
+  const byId = new Map(messages.map((m) => [String(m.id), m]));
+  const agent = { name: AGENT.name, avatar: personPhoto(AGENT.id) };
+
+  const panelMessages: ChatPanelMessage[] = [
+    { id: "today", role: "system", text: "Today" },
+    ...messages.map((m) => ({
+      id: String(m.id),
+      role: m.from === "me" ? ("user" as const) : ("assistant" as const),
+      text: m.text,
+      author: m.from === "me" ? undefined : agent,
+      date: `${m.from === "me" ? "You" : AGENT_FIRST}, ${m.time}`,
+    })),
+  ];
 
   return (
     <div className={styles.chatDock}>
@@ -849,74 +880,48 @@ function SupportChat() {
             <FloatingPanelClose />
           </FloatingPanelHeader>
           <FloatingPanelBody className={styles.chatBody}>
-            <AvatarLabel
-              className={styles.chatAgent}
-              name={AGENT.name}
-              src={personPhoto(AGENT.id)}
-              description={`${AGENT.role}. Usually replies in 2 minutes.`}
-              size="sm"
-              status="online"
-              statusLabel="Online"
-            />
-            <MessageScroller className={styles.chatLog} label="Conversation">
-              <Marker variant="separator">Today</Marker>
-              {messages.map((m) => (
-                <Message
-                  key={m.id}
-                  align={m.from === "me" ? "end" : "start"}
-                  footer={`${m.from === "me" ? "You" : AGENT_FIRST}, ${m.time}`}
-                >
-                  {m.trace && (
-                    <Trace aria-label={`How ${AGENT_FIRST} checked`}>
-                      {m.trace.map((step, i) => (
-                        <TraceStep key={step.title} title={step.title} status={traceStatus(i, m.traceDone ?? 0)}>
-                          {step.details}
-                        </TraceStep>
-                      ))}
-                    </Trace>
-                  )}
-                  {m.text && <Bubble variant={m.from === "me" ? "brand" : "neutral"}>{m.text}</Bubble>}
-                  {m.files?.map((f) => (
-                    <Attachment key={f.id} variant="chip" name={f.name} size={f.size} />
-                  ))}
-                </Message>
-              ))}
-              {typing && (
-                <Marker align="start" pending>
-                  {AGENT_FIRST} is typing
-                </Marker>
-              )}
-            </MessageScroller>
-            <div className={styles.quickReplies}>
-              {QUICK_REPLIES.filter((q) => !asked.has(q.ask)).map((q) => (
-                <Button key={q.ask} intent="secondary" size="sm" onClick={() => send(q.ask, q.answer)}>
-                  {q.ask}
-                </Button>
-              ))}
-            </div>
-            <PromptInput
-              className={styles.composer}
-              placeholder="Type a message"
-              submitLabel="Send message"
-              maxRows={4}
-              value={draft}
-              onValueChange={setDraft}
-              onSubmit={onSubmit}
-              attachments={
-                files.length > 0
-                  ? files.map((f) => (
-                      <Attachment
-                        key={f.id}
-                        variant="chip"
-                        name={f.name}
-                        size={f.size}
-                        onRemove={() => setFiles((fs) => fs.filter((x) => x.id !== f.id))}
-                      />
-                    ))
-                  : undefined
-              }
-              tools={
-                <>
+            <ChatPanel
+              className={styles.chat}
+              layout="single"
+              headingLevel={3}
+              title={`${AGENT.name}, ${COMPANY.name} support`}
+              threadTitle={AGENT.name}
+              threadDescription={`${AGENT.role}. Usually replies in 2 minutes.`}
+              logLabel="Conversation with {title}"
+              messages={panelMessages}
+              // A reply with its checks, or with photos, draws them around its bubble.
+              messageContent={(pm) => {
+                const m = byId.get(pm.id);
+                if (!m || (!m.trace && !m.files)) return null;
+                return (
+                  <>
+                    {m.trace && (
+                      <Trace aria-label={`How ${AGENT_FIRST} checked`}>
+                        {m.trace.map((step, i) => (
+                          <TraceStep key={step.title} title={step.title} status={traceStatus(i, m.traceDone ?? 0)}>
+                            {step.details}
+                          </TraceStep>
+                        ))}
+                      </Trace>
+                    )}
+                    {m.text && <Bubble variant={m.from === "me" ? "brand" : "neutral"}>{m.text}</Bubble>}
+                    {m.files?.map((f) => (
+                      <Attachment key={f.id} variant="chip" name={f.name} size={f.size} />
+                    ))}
+                  </>
+                );
+              }}
+              typing={typing ? { label: `${AGENT_FIRST} is typing` } : undefined}
+              suggestions={QUICK_REPLIES.filter((q) => !asked.has(q.ask)).map((q) => ({ id: q.ask, label: q.ask }))}
+              suggestionsLabel="Common questions"
+              composer={{ label: "Message", placeholder: "Type a message", submitLabel: "Send message", stopLabel: "Stop" }}
+              draft={draft}
+              onDraftChange={setDraft}
+              onMessageSend={onSend}
+              status={status}
+              onStop={stop}
+              composerTools={
+                <div className={styles.chatTools}>
                   <Button
                     intent="ghost"
                     size="sm"
@@ -933,7 +938,16 @@ function SupportChat() {
                     aria-label="Attach a photo"
                     onChange={attach}
                   />
-                </>
+                  {files.map((f) => (
+                    <Attachment
+                      key={f.id}
+                      variant="chip"
+                      name={f.name}
+                      size={f.size}
+                      onRemove={() => setFiles((fs) => fs.filter((x) => x.id !== f.id))}
+                    />
+                  ))}
+                </div>
               }
             />
           </FloatingPanelBody>
