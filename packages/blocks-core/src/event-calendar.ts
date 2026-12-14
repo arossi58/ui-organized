@@ -13,10 +13,13 @@
  * date and time a reader sees comes from a formatter the caller passes.
  */
 import { cva, type VariantProps } from "class-variance-authority";
-import type { BlockCalendarEventData, BlockCalendarRange, BlockCalendarView } from "./collab.js";
-
-/** The first day of a week: 0 is Sunday, 1 Monday, and so on to 6, Saturday. */
-export type BlockCalendarWeekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+import type {
+  BlockCalendarEventData,
+  BlockCalendarRange,
+  BlockCalendarView,
+  BlockCalendarWeekday,
+} from "./collab.js";
+import { blockCountLabel, blockLabel } from "./shared.js";
 
 /** Every view, in the order the view switch offers them. */
 export const EVENT_CALENDAR_VIEWS: readonly BlockCalendarView[] = [
@@ -26,16 +29,20 @@ export const EVENT_CALENDAR_VIEWS: readonly BlockCalendarView[] = [
   "agenda",
 ];
 
-/** The block's English defaults for its screen-reader words and its numbers. */
-export const EVENT_CALENDAR_DEFAULTS = {
+/** The English defaults of an EventCalendar's screen-reader words, and of its "more". */
+export const EVENT_CALENDAR_LABELS = {
   /** The view switch's accessible name. */
-  viewLabel: "View",
+  view: "View",
   /** An event's accessible name. `{title}`, `{start}` and `{end}` are filled in. */
-  eventLabel: "{title}, {start} to {end}",
+  event: "{title}, {start} to {end}",
   /** The "+n more" button in a month cell. `{count}` is how many are hidden. */
-  moreLabel: "{count} more",
+  more: "{count} more",
   /** Said after an event's name on each day after its first. */
-  continuedLabel: "Continued",
+  continued: "Continued",
+} as const;
+
+/** The block's defaults for its numbers. */
+export const EVENT_CALENDAR_DEFAULTS = {
   /** Events a month cell lists before the rest fold into "{count} more". */
   maxEventsPerDay: 3,
   /** Monday. */
@@ -528,18 +535,12 @@ export function formatEventLabel(
   template: string,
   values: { title: string; start: string; end: string },
 ): string {
-  return template
-    .split("{title}")
-    .join(values.title)
-    .split("{start}")
-    .join(values.start)
-    .split("{end}")
-    .join(values.end);
+  return blockLabel(template, values);
 }
 
 /** "{count} more", filled in. */
 export function formatCalendarMore(template: string, count: number): string {
-  return template.split("{count}").join(String(count));
+  return blockCountLabel(template, count);
 }
 
 /** What an EventCalendar needs to name an event in words. */
@@ -567,7 +568,7 @@ export function calendarEventName(
   options: CalendarEventNameOptions,
 ): string {
   const { event, allDay, continuesBefore } = entry;
-  const template = options.eventLabel ?? EVENT_CALENDAR_DEFAULTS.eventLabel;
+  const template = options.eventLabel ?? EVENT_CALENDAR_LABELS.event;
   const { first, last } = calendarEventDays(event);
   const allDayWords = options.allDayLabel ? `, ${options.allDayLabel}` : "";
   let name: string;
@@ -593,7 +594,7 @@ export function calendarEventName(
           });
   }
   if (continuesBefore) {
-    name += `, ${options.continuedLabel ?? EVENT_CALENDAR_DEFAULTS.continuedLabel}`;
+    name += `, ${options.continuedLabel ?? EVENT_CALENDAR_LABELS.continued}`;
   }
   return name;
 }

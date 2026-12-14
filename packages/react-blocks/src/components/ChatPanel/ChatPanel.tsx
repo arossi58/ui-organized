@@ -9,7 +9,6 @@ import {
   type Ref,
 } from "react";
 import {
-  Avatar,
   Bubble,
   Button,
   Marker,
@@ -35,7 +34,8 @@ import {
   cx,
   type BlockChatView,
 } from "@ui-organized/blocks-core";
-import { renderHost } from "../../internal/host.js";
+import { PersonAvatar, UnreadCount } from "../../internal/collab.js";
+import { renderHost, useHostRef } from "../../internal/host.js";
 import type { ChatPanelConversation, ChatPanelMessage, ChatPanelProps } from "./ChatPanel.types.js";
 
 /**
@@ -101,11 +101,7 @@ export const ChatPanel = forwardRef<HTMLElement, ChatPanelProps>(function ChatPa
   const named = props["aria-label"] != null || props["aria-labelledby"] != null;
   const split = layout === "split";
   const root = useRef<HTMLElement | null>(null);
-  const setRoot = (el: HTMLElement | null) => {
-    root.current = el;
-    if (typeof ref === "function") ref(el);
-    else if (ref != null) ref.current = el;
-  };
+  const setRoot = useHostRef(root, ref);
 
   // The open conversation, held here unless the caller holds it.
   const [ownId, setOwnId] = useState(defaultConversationId);
@@ -346,13 +342,7 @@ function Conversation({
     >
       {conversation.person != null && (
         <div className="block-chat-panel__conversation-media">
-          <Avatar
-            size="sm"
-            name={conversation.person.name}
-            src={conversation.person.avatar}
-            alt=""
-            aria-hidden="true"
-          />
+          <PersonAvatar person={conversation.person} />
         </div>
       )}
       <div className="block-chat-panel__conversation-main">
@@ -388,10 +378,12 @@ function Conversation({
             </Tag>
           )}
           {unread !== "" && (
-            <Tag variant="brand" appearance="solid" size="sm" className="block-chat-panel__unread">
-              <span aria-hidden="true">{conversation.unread}</span>
-              <span className="block-chat-panel__sr">{unread}</span>
-            </Tag>
+            <UnreadCount
+              count={conversation.unread!}
+              label={unread}
+              className="block-chat-panel__unread"
+              srClassName="block-chat-panel__sr"
+            />
           )}
         </div>
       )}
@@ -424,11 +416,7 @@ function ChatMessage({
       align={side}
       className="block-chat-panel__message"
       data-message-id={message.id}
-      avatar={
-        author != null ? (
-          <Avatar size="sm" name={author.name} src={author.avatar} alt="" aria-hidden="true" />
-        ) : undefined
-      }
+      avatar={author != null ? <PersonAvatar person={author} /> : undefined}
       header={author?.name}
       footer={
         message.date != null || hasActions ? (

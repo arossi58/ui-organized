@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-14T01:36:51.398Z",
+  "generatedAt": "2026-12-14T02:16:01.749Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -1221,11 +1221,8 @@
       ],
       "usageSnippet": "<ChatPanel composer={/* ChatPanelComposer */} messages={/* ChatPanelMessage[] */} title={/* string */} />",
       "propSignatureHash": "sha256:5c86174835a65ebe",
-      "lastSyncedAt": "2026-12-14T01:36:51.398Z",
-      "status": "draft",
-      "referencedTypes": {
-        "ChatPanelComposer": "{ label: string; placeholder?: string; sendLabel: string; stopLabel?: string }"
-      }
+      "lastSyncedAt": "2026-12-14T02:16:01.749Z",
+      "status": "draft"
     },
     {
       "figmaComponentKey": "",
@@ -1588,10 +1585,7 @@
       "usageSnippet": "<CommentThread comments={/* CommentThreadComment[] */} composer={/* CommentComposer */} title={/* ReactNode */} />",
       "propSignatureHash": "sha256:8958917b25f980b5",
       "lastSyncedAt": "2026-12-14T01:36:51.398Z",
-      "status": "draft",
-      "referencedTypes": {
-        "CommentComposer": "{ label: string; placeholder?: string; submitLabel: string; cancelLabel?: string }"
-      }
+      "status": "draft"
     },
     {
       "figmaComponentKey": "5e469760bb4e8cc00f0dec4b8a67ba8e0bf2c2e0",
@@ -6155,10 +6149,7 @@
       "usageSnippet": "<TodoList items={/* TodoListItem[] */} title={/* ReactNode */} />",
       "propSignatureHash": "sha256:9230b81e0d95d8bf",
       "lastSyncedAt": "2026-12-14T01:36:51.398Z",
-      "status": "draft",
-      "referencedTypes": {
-        "TodoListAdd": "{ label: string; placeholder?: string; submitLabel: string }"
-      }
+      "status": "draft"
     },
     {
       "figmaComponentKey": "",

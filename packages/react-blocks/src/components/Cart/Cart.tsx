@@ -5,7 +5,6 @@ import {
   useId,
   useRef,
   useState,
-  type ForwardedRef,
   type ReactNode,
 } from "react";
 import {
@@ -28,6 +27,7 @@ import {
   formatCartLabel,
   nextCartFocus,
 } from "@ui-organized/blocks-core";
+import { assignRef } from "../../internal/host.js";
 import { blockLink } from "../../internal/link.js";
 import { OrderSummary } from "../../internal/order.js";
 import { ProductPrice } from "../../internal/product.js";
@@ -277,7 +277,7 @@ export const Cart = forwardRef<HTMLElement, CartProps>(function Cart(
             className={cx(blockCartStyles({ variant }), className)}
           >
             <div
-              ref={(el) => assign(ref, el?.parentElement ?? null)}
+              ref={(el) => assignRef(ref, el?.parentElement ?? null)}
               className="block-cart__header"
             >
               <SheetTitle>{title}</SheetTitle>
@@ -315,12 +315,6 @@ export const Cart = forwardRef<HTMLElement, CartProps>(function Cart(
     </Section>
   );
 });
-
-/** Hand the Sheet's popup to the caller's ref: SheetContent takes none of its own. */
-function assign(ref: ForwardedRef<HTMLElement>, el: HTMLElement | null) {
-  if (typeof ref === "function") ref(el);
-  else if (ref != null) ref.current = el;
-}
 
 /** One line: the picture, the title and what was chosen, the money, and the two controls. */
 function Line({

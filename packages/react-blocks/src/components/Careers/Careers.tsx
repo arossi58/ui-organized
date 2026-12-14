@@ -1,12 +1,4 @@
-import {
-  createElement,
-  forwardRef,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { createElement, forwardRef, useId, useState, type ReactNode } from "react";
 import { SectionHeader, Select, Tabs, Tag } from "@ui-organized/react";
 import {
   FILTER_ALL,
@@ -22,6 +14,7 @@ import {
   resolveFilterId,
   type CareersGroup,
 } from "@ui-organized/blocks-core";
+import { useAnnouncement } from "../../internal/announce.js";
 import { blockLink } from "../../internal/link.js";
 import { Section } from "../Section/Section.js";
 import type { CareersJob, CareersProps } from "./Careers.types.js";
@@ -90,15 +83,8 @@ export const Careers = forwardRef<HTMLElement, CareersProps>(function Careers(
     onDepartmentChange?.(next);
   };
 
-  // Said after a change, never on the first render: the region starts empty,
-  // so a server render and the first client render agree.
-  const [announcement, setAnnouncement] = useState("");
-  const lastChosen = useRef(chosen);
-  useEffect(() => {
-    if (lastChosen.current === chosen) return;
-    lastChosen.current = chosen;
-    setAnnouncement(filterCountLabel(resultsLabel, count));
-  }, [chosen, resultsLabel, count]);
+  // Said after a change, never on the first render.
+  const announcement = useAnnouncement(chosen, filterCountLabel(resultsLabel, count));
 
   const openings =
     count > 0 ? (

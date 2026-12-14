@@ -22,9 +22,10 @@ import {
 } from "@ui-organized/react";
 import {
   KANBAN_BOARD_LABELS,
+  blockHeadingLevelBelow,
   blockKanbanBoardStyles,
+  blockLabel,
   cx,
-  formatCartLabel,
   formatKanbanMoved,
   kanbanColumnCount,
   kanbanDropBefore,
@@ -32,6 +33,7 @@ import {
   kanbanMove,
   kanbanMoveTargetLabel,
   kanbanMoveTargets,
+  type BlockHeadingLevel,
   type BlockKanbanMoveTarget,
 } from "@ui-organized/blocks-core";
 import { blockLink } from "../../internal/link.js";
@@ -43,9 +45,6 @@ import type {
   KanbanBoardMove,
   KanbanBoardProps,
 } from "./KanbanBoard.types.js";
-
-type Level = 1 | 2 | 3 | 4 | 5 | 6;
-const below = (level: number, by: number) => Math.min(level + by, 6) as Level;
 
 /** Where a dragged card would land: before the card at `before` in `columnId`. */
 interface Drop {
@@ -99,8 +98,8 @@ export const KanbanBoard = forwardRef<HTMLElement, KanbanBoardProps>(function Ka
   const dragId = `${id}drag`;
   const named = props["aria-label"] != null || props["aria-labelledby"] != null;
   const canDrag = draggable && !readOnly;
-  const columnLevel = below(headingLevel, 1);
-  const cardLevel = below(headingLevel, 2);
+  const columnLevel = blockHeadingLevelBelow(headingLevel);
+  const cardLevel = blockHeadingLevelBelow(columnLevel);
 
   // A move waits for the caller's columns: then it is announced, and focus
   // goes to the card's Move button, wherever the card now is.
@@ -289,7 +288,7 @@ export const KanbanBoard = forwardRef<HTMLElement, KanbanBoardProps>(function Ka
                             card={card}
                             level={cardLevel}
                             targets={readOnly ? [] : kanbanMoveTargets(columns, card.id)}
-                            moveLabel={formatCartLabel(moveLabel, { title: card.title })}
+                            moveLabel={blockLabel(moveLabel, { title: card.title })}
                             labels={labels}
                             describedBy={canDrag && dragLabel != null ? dragId : undefined}
                             content={cardContent ? cardContent(card, column) : undefined}
@@ -342,7 +341,7 @@ function KanbanCard({
   onMove,
 }: {
   card: KanbanBoardCard;
-  level: Level;
+  level: BlockHeadingLevel;
   targets: BlockKanbanMoveTarget[];
   moveLabel: string;
   labels: { moveToLabel: string; moveUpLabel: string; moveDownLabel: string };
@@ -396,7 +395,7 @@ function KanbanCard({
       {tags.length > 0 && (
         <ul className="block-kanban-board__tags">
           {tags.map((tag, index) => (
-            <li key={`${tag.label}${index}`}>
+            <li key={tag.id ?? `${tag.label}${index}`}>
               <Tag size="sm" appearance="subtle" variant={tag.tone ?? "neutral"}>
                 {tag.label}
               </Tag>

@@ -1,5 +1,9 @@
 import type { HTMLAttributes, ReactElement, ReactNode } from "react";
-import type { BlockTodoFilter, BlockTodoItemData } from "@ui-organized/blocks-core";
+import type {
+  BlockTodoAddData,
+  BlockTodoFilter,
+  BlockTodoItemData,
+} from "@ui-organized/blocks-core";
 
 /** One task on a TodoList: blocks-core's shape, with every text field a string. */
 export type TodoListItem = BlockTodoItemData;
@@ -7,15 +11,12 @@ export type TodoListItem = BlockTodoItemData;
 /** Which tasks a TodoList shows. */
 export type TodoListFilter = BlockTodoFilter;
 
-/** The field a TodoList adds tasks from. */
-export interface TodoListAdd {
-  /** Names the field. Not drawn: the placeholder and the button say what it is for. */
-  label: string;
-  /** Shown in the empty field, such as "Add a task". */
-  placeholder?: string;
-  /** The button's text, such as "Add". */
-  submitLabel: string;
-}
+/**
+ * The field a TodoList adds tasks from: its accessible name (not drawn: the
+ * placeholder and the button say what it is for), its placeholder, such as
+ * "Add a task", and its button's text. blocks-core's shape.
+ */
+export type TodoListAdd = BlockTodoAddData;
 
 export interface TodoListProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   /** The list's name, as a heading at `headingLevel`. It also names the list, unless `aria-label` or `aria-labelledby` does. */

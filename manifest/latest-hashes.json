@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T01:36:51.398Z",
+  "generatedAt": "2026-12-14T02:16:01.749Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:3e39fed573b6f1cf",
     "packages/react-blocks/src/components/ActivityFeed/ActivityFeed.types.ts::ActivityFeed": "sha256:4f53cda18c2baa0c",

@@ -6,11 +6,8 @@
  * `styles/comment-thread.css`.
  */
 import { cva, type VariantProps } from "class-variance-authority";
-import type { BlockCommentSubmission } from "./collab.js";
-import { blockCountLabel } from "./shared.js";
-
-/** Where a CommentThread's sending is: ready, under way, or failed. */
-export type BlockCommentThreadStatus = "idle" | "submitting" | "error";
+import type { BlockCommentSubmission, BlockCommentThreadStatus } from "./collab.js";
+import { blockCountLabel, blockLabel, blockNextFocus } from "./shared.js";
 
 /** A CommentThread's root. Not a section band, so it carries no section classes. */
 export const blockCommentThreadStyles = cva("block-comment-thread");
@@ -56,14 +53,16 @@ export function nextCommentFocus(
   comments: readonly BlockCommentNode[],
   deletedId: string,
 ): string | null {
-  const top = comments.findIndex((comment) => comment.id === deletedId);
-  if (top !== -1) return comments[top + 1]?.id ?? comments[top - 1]?.id ?? null;
+  if (comments.some((comment) => comment.id === deletedId)) {
+    return blockNextFocus(comments, deletedId);
+  }
   for (const comment of comments) {
     const replies = comment.replies ?? [];
-    const index = replies.findIndex((reply) => reply.id === deletedId);
-    if (index !== -1) return replies[index + 1]?.id ?? replies[index - 1]?.id ?? comment.id;
+    if (replies.some((reply) => reply.id === deletedId)) {
+      return blockNextFocus(replies, deletedId) ?? comment.id;
+    }
   }
-  return comments[0]?.id ?? null;
+  return blockNextFocus(comments, deletedId);
 }
 
 /**
@@ -113,7 +112,7 @@ export function formatRemaining(
 
 /** A label with the comment's author in it: every `{name}` in `template` replaced. */
 export function commentNameLabel(template: string, name: string): string {
-  return template.split("{name}").join(name);
+  return blockLabel(template, { name });
 }
 
 /**

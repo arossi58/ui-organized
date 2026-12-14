@@ -10,7 +10,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import { Avatar, Button, Tag, TextArea } from "@ui-organized/react";
+import { Button, Tag, TextArea } from "@ui-organized/react";
 import {
   COMMENT_COMPOSER_ROWS,
   COMMENT_THREAD_LABELS,
@@ -26,7 +26,8 @@ import {
   type BlockCommentThreadStatus,
   type BlockPersonData,
 } from "@ui-organized/blocks-core";
-import { renderHost } from "../../internal/host.js";
+import { PersonAvatar } from "../../internal/collab.js";
+import { renderHost, useHostRef } from "../../internal/host.js";
 import type {
   CommentComposer,
   CommentThreadComment,
@@ -81,11 +82,7 @@ export const CommentThread = forwardRef<HTMLElement, CommentThreadProps>(functio
   const titleId = useId();
   const named = props["aria-label"] != null || props["aria-labelledby"] != null;
   const root = useRef<HTMLElement | null>(null);
-  const setRoot = (el: HTMLElement | null) => {
-    root.current = el;
-    if (typeof ref === "function") ref(el);
-    else if (ref != null) ref.current = el;
-  };
+  const setRoot = useHostRef(root, ref);
 
   const canWrite = signedOut == null;
   const replies = allowReplies && canWrite && replyLabel != null;
@@ -320,13 +317,7 @@ function Comment({
   return (
     <div className="block-comment-thread__item">
       <div className="block-comment-thread__avatar">
-        <Avatar
-          size="sm"
-          name={comment.author.name}
-          src={comment.author.avatar}
-          alt=""
-          aria-hidden="true"
-        />
+        <PersonAvatar person={comment.author} />
       </div>
       <div className="block-comment-thread__main">
         <div className="block-comment-thread__meta">
@@ -457,7 +448,7 @@ function Composer({
     >
       {!reply && user != null && (
         <div className="block-comment-thread__composer-avatar">
-          <Avatar size="sm" name={user.name} src={user.avatar} alt="" aria-hidden="true" />
+          <PersonAvatar person={user} />
         </div>
       )}
       <div className="block-comment-thread__composer-main">
