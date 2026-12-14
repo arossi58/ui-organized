@@ -567,4 +567,18 @@ export type {
   ChatPanelStatus,
   ChatPanelSuggestion,
   ChatPanelTyping,
+  UioKanbanBoard,
+  UioKanbanBoardActions,
+  UioKanbanBoardCardContent,
+  UioKanbanBoardColumnActions,
+  UioKanbanBoardColumnFooter,
+  UioKanbanBoardEmptyColumn,
+} from "./lib/kanban-board";
+export type {
+  KanbanBoardCard,
+  KanbanBoardCardContext,
+  KanbanBoardColumn,
+  KanbanBoardColumnContext,
+  KanbanBoardMove,
+  KanbanBoardTag,
 } from "./lib/types";

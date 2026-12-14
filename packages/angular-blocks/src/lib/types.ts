@@ -1171,4 +1171,34 @@ export type ChatPanelTyping = import("@ui-organized/blocks-core").BlockChatTypin
 export interface ChatPanelMessageContext {
   $implicit: ChatPanelMessage;
   index: number;
+// ── KanbanBoard ─────────────────────────────────────────────────────────────
+
+import type {
+  BlockKanbanCardData,
+  BlockKanbanColumnData,
+  BlockKanbanMove,
+  BlockKanbanTagData,
+} from "@ui-organized/blocks-core";
+
+/** One card on a board. */
+export type KanbanBoardCard = BlockKanbanCardData;
+
+/** A short label on a card, such as "Bug". */
+export type KanbanBoardTag = BlockKanbanTagData;
+
+/** One column of a board, with its cards in order. */
+export type KanbanBoardColumn = BlockKanbanColumnData;
+
+/** What a KanbanBoard reports when a card is moved. */
+export type KanbanBoardMove = BlockKanbanMove;
+
+/** What `ng-template[uioKanbanBoardCardContent]` gets: the card, and its column. */
+export interface KanbanBoardCardContext {
+  $implicit: KanbanBoardCard;
+  column: KanbanBoardColumn;
+}
+
+/** What a KanbanBoard's per-column templates get: the column. */
+export interface KanbanBoardColumnContext {
+  $implicit: KanbanBoardColumn;
 }

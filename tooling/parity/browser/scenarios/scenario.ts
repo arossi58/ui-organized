@@ -361,6 +361,7 @@ export const ANGULAR_COMPONENTS = new Set([
   "CommentThread",
   "TodoList",
   "ChatPanel",
+  "KanbanBoard",
 ]);
 
 export const FRUIT = [
