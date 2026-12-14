@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { SectionHeader } from "@ui-organized/react";
-import { Section } from "@ui-organized/react-blocks";
+import { Prose, Section } from "@ui-organized/react-blocks";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
 import "../components/gradient/dot-grid.css";
 import "./legal-page.css";
@@ -13,10 +13,10 @@ import "./legal-page.css";
  *
  * The stage is the blocks' Section (tone="none", so the lattice shows through)
  * rendered as the page's `<main>`, and the document's heading is a
- * SectionHeader with an h1. Pages pass their body as children; the
- * `.legal-prose` container styles the headings/paragraphs/lists/links it
- * contains (see legal-page.css), so pages write plain semantic markup without
- * per-element class names.
+ * SectionHeader with an h1. Pages pass their body as children, plain semantic
+ * markup without per-element class names, and the blocks' Prose (as the
+ * `<article>`) sets its headings, paragraphs, lists and links. `.legal-prose`
+ * fits Prose to the page's own type (see legal-page.css).
  */
 export function LegalPage({
   eyebrow = "Legal",
@@ -48,7 +48,7 @@ export function LegalPage({
         id="main"
         className="legal-page__stage"
       >
-        <article className="legal-prose">
+        <Prose render={<article />} className="legal-prose">
           <SectionHeader
             className="legal-prose__header"
             headingLevel={1}
@@ -57,7 +57,7 @@ export function LegalPage({
             description={<>Last updated {updated}</>}
           />
           {children}
-        </article>
+        </Prose>
       </Section>
     </div>
   );
