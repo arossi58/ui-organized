@@ -14,6 +14,7 @@ import {
   resolveFilterId,
   type FilterEntry,
 } from "@ui-organized/blocks-core";
+import { blockAnnouncement } from "./block-announce";
 
 /** What a block's category filter reads, each as the block's own input. */
 export interface BlockFilterOptions {
@@ -114,18 +115,5 @@ export function filterAnnouncement(
   label: Signal<string>,
   count: Signal<number>,
 ): Signal<string> {
-  const announcement = signal("");
-  let last: string | null | undefined;
-  effect(() => {
-    const next = chosen();
-    const template = label();
-    const left = count();
-    untracked(() => {
-      const previous = last;
-      last = next;
-      if (previous === undefined || previous === next) return;
-      announcement.set(filterCountLabel(template, left));
-    });
-  });
-  return announcement.asReadonly();
+  return blockAnnouncement(chosen, () => filterCountLabel(label(), count()));
 }

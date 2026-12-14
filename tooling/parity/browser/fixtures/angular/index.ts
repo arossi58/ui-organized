@@ -132,6 +132,13 @@ import { ProfileHeaderFixture } from "./profile-header.fixture.js";
 import { ResourcePageFixture } from "./resource-page.fixture.js";
 import { DashboardPanelFixture } from "./dashboard-panel.fixture.js";
 import { ServiceStatusFixture } from "./service-status.fixture.js";
+import { ActivityFeedFixture } from "./activity-feed.fixture.js";
+import { OnboardingChecklistFixture } from "./onboarding-checklist.fixture.js";
+import { CommentThreadFixture } from "./comment-thread.fixture.js";
+import { TodoListFixture } from "./todo-list.fixture.js";
+import { ChatPanelFixture } from "./chat-panel.fixture.js";
+import { KanbanBoardFixture } from "./kanban-board.fixture.js";
+import { EventCalendarFixture } from "./event-calendar.fixture.js";
 import { ItemFixture, ItemGroupFixture } from "./item.fixture.js";
 import { BubbleFixture, MessageFixture, MessageGroupFixture } from "./message.fixture.js";
 import { MarkerFixture } from "./marker.fixture.js";
@@ -384,6 +391,13 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   ResourcePage: ResourcePageFixture,
   DashboardPanel: DashboardPanelFixture,
   ServiceStatus: ServiceStatusFixture,
+  ActivityFeed: ActivityFeedFixture,
+  OnboardingChecklist: OnboardingChecklistFixture,
+  CommentThread: CommentThreadFixture,
+  TodoList: TodoListFixture,
+  ChatPanel: ChatPanelFixture,
+  KanbanBoard: KanbanBoardFixture,
+  EventCalendar: EventCalendarFixture,
 };
 
 export function angularFixtureFor(component: string): Type<unknown> {
