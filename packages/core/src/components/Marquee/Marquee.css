@@ -14,18 +14,40 @@
    Hardcoding a duration instead would make short and long content scroll at
    visibly different speeds, which is the bug this indirection exists to avoid.
 
-   zag sets the root's display, overflow, flex-direction and containment inline,
-   so this file only adds the gap, the animation and the edge fades. */
+   zag sets the root's display, flex-direction and containment inline, so this
+   file adds the spacing, the animation, the edge fades and the pause control.
+
+   ── The viewport clips, not the root ────────────────────────────────────────
+
+   zag also writes `overflow: hidden` and paint containment onto the root. Each
+   library overrides both, so the pause control can overhang a row shorter than
+   itself and keep its whole focus ring. The viewport is what clips the moving
+   track. It is positioned too, so anything a consumer takes out of the flow
+   inside it (Testimonials hides its copies that way under reduced motion) is
+   clipped with it rather than widening the page.
+
+   ── Spacing ─────────────────────────────────────────────────────────────────
+
+   `--marquee-spacing` is the gap between items, and it is the only space the
+   items get: zag also puts half of it on each side of every item as an inline
+   margin, which each library removes, because the two together set items two
+   spacings apart.
+
+   Between one copy and the next the same space is the copy's own trailing
+   padding, not a gap on the viewport. A pass travels -100% of one copy, so
+   whatever sits between the copies has to be part of the copy, or every loop
+   jumps back by it. */
 
 .marquee__viewport {
+  position: relative;
   display: flex;
   flex-direction: inherit;
-  gap: var(--marquee-spacing);
   overflow: hidden;
 }
 
 .marquee__content {
   gap: var(--marquee-spacing);
+  padding-inline-end: var(--marquee-spacing);
   /* The standalone `translate` property, not `transform` — zag already writes
      `transform: translateZ(0)` inline on this element to force a compositor
      layer, and animating `transform` here would replace it. `translate` applies
@@ -35,6 +57,8 @@
 }
 
 .marquee--vertical .marquee__content {
+  padding-inline-end: 0;
+  padding-block-end: var(--marquee-spacing);
   animation-name: marquee-scroll-y;
 }
 
@@ -113,10 +137,74 @@
   background-image: linear-gradient(to top, var(--marquee-edge-color), transparent);
 }
 
+/* ─── Pause control ───────────────────────────────────────────────────────────
+   Motion that runs for more than five seconds needs a way to stop it that does
+   not depend on a pointer (WCAG 2.2.2), so every marquee carries a button that
+   holds it paused until it is pressed again. Hovering and focus can pause it
+   too, with `pauseOnInteraction`, but only while they last.
+
+   It sits in the trailing corner, where content is already leaving. It is out
+   of the flow so it changes no marquee's size, and it may overhang a row
+   shorter than itself (a row of Tags); the root does not clip it, see the
+   note at the top. */
+
+/* It comes before the viewport in the DOM, so a keyboard reaches it ahead of
+   anything that moves; the z-index keeps it over the copies, which paint later
+   in tree order. */
+.marquee__control {
+  position: absolute;
+  z-index: 1;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+}
+
+/* Pressing the control swaps its icon, pause for play, and Chromium answers a
+   node replaced under the pointer by firing mouseenter up the whole tree again.
+   A `pauseOnInteraction` marquee reads that as a fresh hover, so pressing Play
+   paused it again at once. With the icon out of hit-testing the pointer rests
+   on the button itself, which is never replaced. */
+.marquee__control * {
+  pointer-events: none;
+}
+
+/* The control is a secondary button, whose fill is a translucent tint: over
+   moving content every item would show through it and cross its icon. So the
+   surface the marquee fades into goes under the button as an opaque colour,
+   and the tint, state for state, is laid over it as an image, which is the
+   one layer that paints above a background colour. The button then reads as
+   it would on the host surface. The two-class selector outranks the button's
+   own state rules, which would otherwise swap the opaque colour out. */
+.marquee .marquee__control {
+  background-color: var(--marquee-edge-color);
+  background-image: linear-gradient(
+    var(--color-interactive-secondary-default),
+    var(--color-interactive-secondary-default)
+  );
+}
+
+.marquee .marquee__control:where(:hover) {
+  background-image: linear-gradient(
+    var(--color-interactive-secondary-hover),
+    var(--color-interactive-secondary-hover)
+  );
+}
+
+.marquee .marquee__control:where(:active) {
+  background-image: linear-gradient(
+    var(--color-interactive-secondary-active),
+    var(--color-interactive-secondary-active)
+  );
+}
+
 /* Continuous motion with no way to stop it is a WCAG 2.2.2 failure, so the
-   animation is dropped entirely rather than slowed. */
+   animation is dropped entirely rather than slowed. With nothing moving there
+   is nothing to pause, so the control goes too. */
 @media (prefers-reduced-motion: reduce) {
   .marquee__content {
     animation: none;
+  }
+
+  .marquee__control {
+    display: none;
   }
 }

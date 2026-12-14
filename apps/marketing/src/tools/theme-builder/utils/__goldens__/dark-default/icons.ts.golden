@@ -1,34 +1,43 @@
 /**
  * Icon configuration exported from the UI Organized Theme Builder.
  *
- * Icons are runtime React context, not CSS. Wrap your app with <IconProvider>
- * so every <Icon> inherits the chosen library, style, reference size and stroke
- * scaling.
+ * Icons are runtime configuration, not CSS. Give these settings to your
+ * library's icon provider and every Icon below it inherits the library, style,
+ * reference size and stroke scaling. This file imports nothing, so it works
+ * unchanged with any of the four libraries:
  *
- * Two things to install and import:
+ *   React, Svelte  <IconProvider {...iconConfig}> … </IconProvider>
+ *   Vue            <IconProvider
+ *                    :library="iconConfig.library"
+ *                    :icon-style="iconConfig.style"
+ *                    :stroke-adjustment="iconConfig.strokeAdjustment"
+ *                    :base-size="iconConfig.baseSize"
+ *                    :base-stroke="iconConfig.baseStroke"
+ *                  > … </IconProvider>
+ *                  (Vue reserves `style`, so its prop is icon-style.)
+ *   Angular        providers: [provideIconConfig(iconConfig)]
  *
- *   npm i lucide-react
+ * The icon set itself is yours to install and register, once, at your app
+ * entry. No library imports one, which keeps the sets you didn't choose out of
+ * your bundle:
  *
- *   import "@ui-organized/react/icons/lucide";   // registers the icon set
- *   import { IconProvider } from "@ui-organized/react";
+ *   import "@ui-organized/<react|svelte|vue|angular>/icons/lucide";
  *
- * Then register the icons you name, under lucide's own names. Nothing is
- * renamed, and only what you register reaches your bundle:
- *
- *   import { registerIcons } from "@ui-organized/react/icons/lucide";
- *   registerIcons({ ...the lucide-react icons you use });
- *   import { iconConfig } from "./icons";
- *
- *   <IconProvider {...iconConfig}>
- *     <App />
- *   </IconProvider>
- *
- * The subpath import is required: @ui-organized/react imports no icon library
- * itself, which is what keeps the two you didn't choose out of your bundle.
+ * Then register the icons you use under lucide's own names; only what you
+ * register reaches your bundle. `npx @ui-organized/cli theme` prints the exact
+ * package and lines for your project.
  */
-import type { IconConfig } from "@ui-organized/react";
 
-export const iconConfig: IconConfig = {
+/** IconProvider's settings, declared here so this file depends on no one library. */
+export interface ThemeIconConfig {
+  library: "lucide" | "tabler" | "heroicons";
+  style: "outline" | "solid";
+  strokeAdjustment: boolean;
+  baseSize: number;
+  baseStroke: number;
+}
+
+export const iconConfig: ThemeIconConfig = {
   library: "lucide",
   style: "outline",
   strokeAdjustment: true,

@@ -173,7 +173,21 @@ export const CATEGORY_ORDER = [
   "Charts",
   "Layout",
   "Blocks",
+  "App Blocks",
 ] as const;
+
+/**
+ * Categories whose components are page sections rather than controls: they lay
+ * out by container queries (30, 45 and 60rem), so their previews get a stage
+ * the reader can resize and a full-screen view at its own URL. "App Blocks" are
+ * the application ones (settings, dashboards, boards); "Blocks" the marketing
+ * ones.
+ */
+export const BLOCK_CATEGORIES: readonly string[] = ["Blocks", "App Blocks"];
+
+export function isBlockCategory(category: string): boolean {
+  return BLOCK_CATEGORIES.includes(category);
+}
 
 /** `"Components/Actions/Button"` → `{ category: "Actions", name: "Button" }`. */
 function parseTitle(title: string): { category: string; name: string } {
@@ -379,10 +393,17 @@ export interface DocsCategory {
   components: DocsComponent[];
 }
 
-/** Components grouped for the sidebar, in Storybook's `storySort` order. */
-export function getDocsCategories(): DocsCategory[] {
+/**
+ * Components grouped for the sidebar, in Storybook's `storySort` order.
+ *
+ * A category is listed only when a component is in it. `CATEGORY_ORDER` names
+ * categories ahead of their first story ("App Blocks" did), and an ordered name
+ * with nothing in it must not become an empty heading in the nav or the search.
+ * Pure for the test; `getDocsCategories` runs it over the real registry.
+ */
+export function groupCategories(components: readonly DocsComponent[]): DocsCategory[] {
   const groups = new Map<string, DocsComponent[]>();
-  for (const component of docsComponents) {
+  for (const component of components) {
     const list = groups.get(component.category) ?? [];
     list.push(component);
     groups.set(component.category, list);
@@ -398,6 +419,10 @@ export function getDocsCategories(): DocsCategory[] {
     .sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name));
 }
 
+export function getDocsCategories(): DocsCategory[] {
+  return groupCategories(docsComponents);
+}
+
 /** The story an Inspect view should drive: `Inspect`, else the first story. */
 export function inspectStory(component: DocsComponent): DocsStory | undefined {
   return component.stories.find((s) => s.isInspect) ?? component.stories[0];
@@ -407,4 +432,25 @@ export function inspectStory(component: DocsComponent): DocsStory | undefined {
 export function exampleStories(component: DocsComponent): DocsStory[] {
   const examples = component.stories.filter((s) => !s.isInspect);
   return examples.length ? examples : component.stories;
+}
+
+/** A story's URL segment: `SplitImage` → `split-image`. */
+export function storySlug(story: DocsStory): string {
+  return kebab(story.exportName);
+}
+
+export function getDocsStory(
+  component: DocsComponent,
+  slug: string | undefined,
+): DocsStory | undefined {
+  return slug ? component.stories.find((story) => storySlug(story) === slug) : undefined;
+}
+
+/**
+ * Where a story renders alone, full screen: `/docs/<component>/preview/<story>`.
+ * Under the component's own path like its Usage and Inspect views, so the docs
+ * routes keep one shape.
+ */
+export function previewPath(component: DocsComponent, story: DocsStory): string {
+  return `/docs/${component.slug}/preview/${storySlug(story)}`;
 }

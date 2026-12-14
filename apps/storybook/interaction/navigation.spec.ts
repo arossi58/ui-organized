@@ -77,6 +77,38 @@ test.describe("Accordion", () => {
       await expect(first).not.toHaveAttribute("aria-expanded", before ?? "");
     },
   );
+
+  /** Each item's heading's level, and whether its trigger is the heading's own button. */
+  const headings = (page: Page) =>
+    page.locator(".accordion__header").evaluateAll((els) =>
+      els.map((el) => ({
+        tag: el.tagName,
+        holdsTrigger: el.firstElementChild?.getAttribute("data-part") === "item-trigger",
+      })),
+    );
+
+  storyTest(
+    "components-disclosure-accordion--inspect",
+    "puts each trigger in a level 3 heading by default",
+    async (page) => {
+      const found = await headings(page);
+      expect(found).toHaveLength(3);
+      for (const heading of found) expect(heading).toEqual({ tag: "H3", holdsTrigger: true });
+    },
+  );
+
+  storyTest(
+    "components-disclosure-accordion--heading-level",
+    "puts each trigger one level below the heading it sits under",
+    async (page) => {
+      const found = await headings(page);
+      expect(found).toHaveLength(2);
+      for (const heading of found) expect(heading).toEqual({ tag: "H4", holdsTrigger: true });
+      // A screen reader's heading list reaches the question, under its section.
+      await expect(page.getByRole("heading", { level: 4, name: "Can I change plans?" })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 3, name: "Billing" })).toBeVisible();
+    },
+  );
 });
 
 // ── Collapsible ──────────────────────────────────────────────────────────────

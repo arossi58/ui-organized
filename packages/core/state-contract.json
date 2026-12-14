@@ -926,6 +926,7 @@
         "marquee",
         "marquee--vertical",
         "marquee__content",
+        "marquee__control",
         "marquee__edge",
         "marquee__item",
         "marquee__viewport"

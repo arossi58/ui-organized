@@ -14,7 +14,9 @@ import type { ParitySpec } from "./spec.js";
  * What *is* static is the whole structure: the two edges, the viewport, the
  * `contentCount` copies the machine asks for, and the `data-clone` /
  * `aria-hidden` pairing that keeps every copy but the first out of the
- * accessibility tree. Cases that would need the animation to have run are not
+ * accessibility tree, and `inert` keeps out of the tab order. The pause control
+ * is static too: which label and icon it shows follows `defaultPaused`, which
+ * starts it held. Cases that would need the animation to have run are not
  * faked here; the browser harness is where a moving marquee belongs.
  */
 const spec: ParitySpec = {
@@ -50,8 +52,14 @@ const spec: ParitySpec = {
       { name: "no auto fill", props: { items, autoFill: false } },
       { name: "pause on interaction", props: { items, pauseOnInteraction: true } },
       // The only piece of the running state a static render can honestly show:
-      // `defaultPaused` is the machine's initial context, not a tick.
+      // `defaultPaused` starts the control held, not a tick, so the root is
+      // paused and the control offers to play.
       { name: "starts paused", props: { items, defaultPaused: true } },
+      { name: "control labels", props: { items, pauseLabel: "Pause logos", playLabel: "Play logos" } },
+      {
+        name: "control labels, paused",
+        props: { items, defaultPaused: true, pauseLabel: "Pause logos", playLabel: "Play logos" },
+      },
       { name: "loop count", props: { items, loopCount: 3 } },
       { name: "no edges", props: { items, showEdges: false } },
       { name: "vertical without edges", props: { items, orientation: "vertical", showEdges: false } },

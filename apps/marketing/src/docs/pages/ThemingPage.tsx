@@ -367,12 +367,11 @@ export function ThemingPage() {
                 <tr>
                   <td><span className={styles.propName}>icons.ts</span></td>
                   <td>
-                    React's <code>IconProvider</code> config. Icons are configured in code, not
-                    CSS. The other libraries take the same options; see{" "}
-                    <Link to="/docs/get-started#set-up-icons">Set up icons</Link>. For them the
-                    CLI skips this file and prints their provider with the theme's values.
+                    The <code>IconProvider</code> settings. Icons are configured in code, not CSS.
+                    The file imports nothing, so all four libraries take it; see{" "}
+                    <Link to="/docs/get-started#set-up-icons">Set up icons</Link>.
                   </td>
-                  <td><code>src/icons.ts</code>, in a React app</td>
+                  <td><code>src/icons.ts</code></td>
                 </tr>
                 <tr>
                   <td><span className={styles.propName}>fonts.ts</span></td>

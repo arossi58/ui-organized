@@ -22,13 +22,26 @@ export interface MarqueeProps {
   spacing?: string;
   /** Repeats the content until the track is full, so there is never a gap. Defaults to true. */
   autoFill?: boolean;
-  /** Pauses while hovered or focused. Defaults to false. */
+  /** Also pauses while hovered or focused, and plays again when that ends. Defaults to false. */
   pauseOnInteraction?: boolean;
-  /** Starts paused. Useful for reduced-motion and for deterministic snapshots. Defaults to false. */
+  /**
+   * Starts paused, as if its pause button had been pressed: it stays still
+   * until the button plays it. Useful for deterministic snapshots.
+   * Defaults to false.
+   */
   defaultPaused?: boolean;
   /** Number of passes before stopping. 0 scrolls forever. Defaults to 0. */
   loopCount?: number;
   /** Fades the leading and trailing edges into the background. Defaults to true. */
   showEdges?: boolean;
+  /**
+   * The pause button's accessible name while the marquee moves. Every marquee
+   * has the button, in its trailing corner, so motion can be stopped without a
+   * pointer (WCAG 2.2.2); it is hidden for readers who prefer reduced motion,
+   * where nothing moves. Defaults to "Pause marquee".
+   */
+  pauseLabel?: string;
+  /** The same button's name while the marquee is paused. Defaults to "Play marquee". */
+  playLabel?: string;
   className?: string;
 }

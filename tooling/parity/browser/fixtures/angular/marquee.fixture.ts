@@ -8,7 +8,7 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
  *
  * `defaultPaused` becomes `[paused]`: a `model()` is uncontrolled until
  * something binds it, so the initial value and the controlled one are the same
- * input, the fork `UioSwitch` describes.
+ * input, the fork `UioSwitch` describes. In both it means held by the control.
  */
 @Component({
   selector: ANGULAR_ROOT,
@@ -28,6 +28,8 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [paused]="!!p['defaultPaused']"
       [loopCount]="p['loopCount'] ?? 0"
       [showEdges]="p['showEdges'] ?? true"
+      [pauseLabel]="p['pauseLabel'] ?? 'Pause marquee'"
+      [playLabel]="p['playLabel'] ?? 'Play marquee'"
       [class]="p['class'] ?? ''"
     ></div>
   `,

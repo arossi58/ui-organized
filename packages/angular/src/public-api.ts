@@ -166,6 +166,7 @@ export {
 export { UioTabs, type TabItem, type TabsOrientation, type TabsSize, type TabsVariant } from "./lib/tabs/tabs.js";
 export {
   UioAccordion,
+  type AccordionHeadingLevel,
   type AccordionItem,
   type AccordionSize,
   type AccordionVariant,

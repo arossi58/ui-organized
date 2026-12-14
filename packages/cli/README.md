@@ -33,11 +33,15 @@ list), the `data-theme` attribute that pins your theme's default mode on the
 page's `<html>`, the icon set to install and register, the icon provider with
 your theme's settings, and the font links for your document head.
 
-`icons.ts` is React's `IconProvider` config, so it's only written in a React
-project; Svelte, Vue and Angular get their own provider printed instead. It also
-repairs an `icons.ts` from an older Theme Builder on the way in — those opened
-with an unused `import { IconProvider }`, which is a hard error under
-`noUnusedLocals` (the Vite React template's default).
+`icons.ts` holds the icon provider's settings and imports nothing, so every
+library takes it: the printed step imports its `iconConfig` into React's or
+Svelte's `IconProvider`, binds its fields on Vue's (where `style` is
+`icon-style`), or passes it to Angular's `provideIconConfig`. An `icons.ts` from
+an older Theme Builder is brought up to date on the way in. The first ones
+opened with an unused `import { IconProvider }`, a hard error under
+`noUnusedLocals` (the Vite React template's default), and later ones typed the
+config with an import from `@ui-organized/react`, which Svelte, Vue and Angular
+apps can't compile. Either is rewritten with the same settings.
 
 ## Usage
 

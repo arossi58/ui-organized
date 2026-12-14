@@ -34,5 +34,11 @@ export interface AccordionProps {
   variant?: "default" | "bordered" | "separated";
   /** Sizing of triggers and panels. Defaults to 'md'. */
   size?: ControlSize;
+  /**
+   * The level of the heading each item's trigger sits in, so a screen reader
+   * can move through the items by heading. One below the heading the accordion
+   * sits under; never 1, which is the page's own. Defaults to 3.
+   */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
   class?: string;
 }

@@ -173,7 +173,7 @@ describe("UioMarquee", () => {
     };
   };
 
-  it("marks every copy but the first out of the accessibility tree", () => {
+  it("marks every copy but the first out of the accessibility tree, and out of reach", () => {
     const { all } = render();
     const copies = all("content");
     expect(copies).toHaveLength(2);
@@ -181,6 +181,24 @@ describe("UioMarquee", () => {
     expect(copies.map((el) => el.hasAttribute("data-clone"))).toEqual([false, true]);
     expect(copies.map((el) => el.getAttribute("aria-hidden"))).toEqual([null, "true"]);
     expect(copies.map((el) => el.getAttribute("role"))).toEqual([null, "presentation"]);
+    // aria-hidden alone leaves a link inside a copy in the tab order.
+    expect(copies.map((el) => el.hasAttribute("inert"))).toEqual([false, true]);
+  });
+
+  /**
+   * The gap in Marquee.css is the spacing. zag also puts half of it on each side
+   * of every item, which set items two spacings apart; this port never did the
+   * margin, and must not start.
+   */
+  it("puts no margin on its items", () => {
+    const { all } = render();
+    expect(all("item").every((el) => !el.hasAttribute("style"))).toBe(true);
+  });
+
+  it("leaves clipping to the viewport, so the control can overhang the root", () => {
+    const { root } = render();
+    expect(root.style.overflow).toBe("visible");
+    expect(root.style.contain).toBe("layout style");
   });
 
   it("renders both edges, and neither when asked not to", () => {
@@ -218,7 +236,11 @@ describe("UioMarquee", () => {
     expect(stopped.root.hasAttribute("data-paused")).toBe(true);
   });
 
-  it("only pauses on interaction when asked to", () => {
+  /**
+   * Hover pauses only while it lasts, and is not `paused`: that is the
+   * control's, and a hover that changed it would be undone by the next one.
+   */
+  it("only pauses on interaction when asked to, and only while it lasts", () => {
     const idle = render();
     idle.root.dispatchEvent(new MouseEvent("mouseenter"));
     idle.fixture.detectChanges();
@@ -230,10 +252,47 @@ describe("UioMarquee", () => {
     reactive.root.dispatchEvent(new MouseEvent("mouseenter"));
     reactive.fixture.detectChanges();
     expect(reactive.root.hasAttribute("data-paused")).toBe(true);
+    expect(reactive.root.getAttribute("data-state")).toBe("paused");
     reactive.root.dispatchEvent(new MouseEvent("mouseleave"));
     reactive.fixture.detectChanges();
     expect(reactive.root.hasAttribute("data-paused")).toBe(false);
+    expect(seen).toEqual([]);
+  });
+
+  it("holds itself paused from its control until the control plays it again", () => {
+    const { root, fixture, component, host } = render({ pauseOnInteraction: true });
+    const seen: boolean[] = [];
+    component.pausedChange.subscribe((paused) => seen.push(paused));
+    const control = host.querySelector<HTMLButtonElement>(".marquee__control")!;
+    expect(control.getAttribute("aria-label")).toBe("Pause marquee");
+
+    // Reaching the control is itself a hover, which pauses it already.
+    root.dispatchEvent(new MouseEvent("mouseenter"));
+    control.click();
+    fixture.detectChanges();
+    expect(control.getAttribute("aria-label")).toBe("Play marquee");
+    expect(seen).toEqual([true]);
+
+    // Leaving does not undo the press.
+    root.dispatchEvent(new MouseEvent("mouseleave"));
+    fixture.detectChanges();
+    expect(root.hasAttribute("data-paused")).toBe(true);
+
+    // Pressing play beats the hover that pressing it took.
+    root.dispatchEvent(new MouseEvent("mouseenter"));
+    control.click();
+    fixture.detectChanges();
+    expect(root.hasAttribute("data-paused")).toBe(false);
+    expect(control.getAttribute("aria-label")).toBe("Pause marquee");
     expect(seen).toEqual([true, false]);
+  });
+
+  it("starts held when bound paused, and takes its own labels", () => {
+    const { root, host } = render({ paused: true, pauseLabel: "Pause logos", playLabel: "Play logos" });
+    expect(root.hasAttribute("data-paused")).toBe(true);
+    const control = host.querySelector<HTMLButtonElement>(".marquee__control")!;
+    expect(control.getAttribute("aria-label")).toBe("Play logos");
+    expect(control.getAttribute("type")).toBe("button");
   });
 
   /**

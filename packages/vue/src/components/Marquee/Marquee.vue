@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { computed, useAttrs } from "vue";
+import { computed, ref, useAttrs } from "vue";
 import { Marquee as ArkMarquee } from "@ark-ui/vue";
 import { clsx } from "clsx";
-import { marqueeStyles } from "@ui-organized/core";
+import { MARQUEE_PAUSE_LABEL, MARQUEE_PLAY_LABEL, marqueeStyles } from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
+import Button from "../Button/Button.vue";
+import { glyph } from "../../icons/glyph.js";
 import type { MarqueeProps } from "./Marquee.types.js";
 import "@ui-organized/core/components/Marquee/Marquee.css";
 
@@ -22,6 +24,24 @@ const SIDE_BY_ORIENTATION = {
   vertical: "top",
 } as const;
 
+/**
+ * zag clips on the root, with `overflow: hidden` and paint containment. The
+ * viewport clips the track instead (see Marquee.css), so the pause control can
+ * overhang a short row without losing its focus ring. Layout and style
+ * containment stay.
+ */
+const ROOT_STYLE = { overflow: "visible", contain: "layout style" };
+
+/**
+ * zag puts half the spacing on each side of every item as an inline margin, on
+ * top of the gap Marquee.css sets, which put items two spacings apart. The gap
+ * is the spacing; this takes the margin back off, on the axis zag set it on.
+ */
+const ITEM_STYLE = {
+  horizontal: { marginInline: 0 },
+  vertical: { marginBlock: 0 },
+} as const;
+
 defineOptions({ inheritAttrs: false });
 // Every boolean forwarded to Ark below must default to `undefined`. Vue casts an
 // absent Boolean prop to `false`, and `definedOnly` then forwards that as a
@@ -34,7 +54,9 @@ const props = withDefaults(defineProps<MarqueeProps>(), {
   showEdges: true,
   reverse: undefined,
   pauseOnInteraction: undefined,
-  defaultPaused: undefined,
+  defaultPaused: false,
+  pauseLabel: MARQUEE_PAUSE_LABEL,
+  playLabel: MARQUEE_PLAY_LABEL,
 });
 const emit = defineEmits<{
   complete: [];
@@ -52,10 +74,32 @@ const rootProps = computed(() =>
     delay: props.delay,
     reverse: props.reverse,
     pauseOnInteraction: props.pauseOnInteraction,
-    defaultPaused: props.defaultPaused,
     loopCount: props.loopCount,
   }),
 );
+
+/*
+ * Two reasons to be paused, kept apart. `held` is the control's: pressed, it
+ * stays paused until pressed again. `interacting` is the machine's
+ * `pauseOnInteraction`, which pauses on hover or focus and resumes when they
+ * end. The control lives inside the root, so reaching it is itself an
+ * interaction; with one flag, hovering the button would pause the marquee, and
+ * pressing "Pause" would then resume it. The machine is controlled with
+ * either, and reports its own pauses through `pause-change`.
+ */
+const held = ref(props.defaultPaused);
+const interacting = ref(false);
+
+function toggle() {
+  if (held.value) {
+    // Pressing play is a decision, and it beats the hover or focus that
+    // pressing it took: the marquee moves again under the pointer.
+    held.value = false;
+    interacting.value = false;
+  } else {
+    held.value = true;
+  }
+}
 
 const isString = (v: unknown) => typeof v === "string";
 
@@ -83,17 +127,20 @@ const isString = (v: unknown) => typeof v === "string";
 <!--
   Reduced motion is handled entirely in Marquee.css, which drops the animation
   under `prefers-reduced-motion: reduce` — continuous motion with no way to stop
-  it is a WCAG 2.2.2 failure. Forcing `defaultPaused` here instead would make the
-  component disagree with its own stylesheet and would leak a media query into
-  SSR, where there is no media to query.
+  it is a WCAG 2.2.2 failure — and the control with it. Forcing a pause here
+  instead would make the component disagree with its own stylesheet and would
+  leak a media query into SSR, where there is no media to query.
 -->
 <template>
   <ArkMarquee.Root
     :class="rootClass"
+    :style="ROOT_STYLE"
     v-bind="rootProps"
     :side="SIDE_BY_ORIENTATION[orientation]"
     :spacing="spacing"
     :auto-fill="autoFill"
+    :paused="held || interacting"
+    @pause-change="(details) => (interacting = details.paused)"
     @complete="emit('complete')"
     @loop-complete="emit('loopComplete')"
   >
@@ -101,20 +148,45 @@ const isString = (v: unknown) => typeof v === "string";
       <ArkMarquee.Edge side="start" class="marquee__edge" />
       <ArkMarquee.Edge side="end" class="marquee__edge" />
     </template>
+    <!-- Before the viewport, so a keyboard reaches it ahead of anything that
+         moves. Marquee.css places it in the trailing corner. -->
+    <Button
+      type="button"
+      intent="secondary"
+      size="sm"
+      :icon="glyph(held ? 'play' : 'pause')"
+      :aria-label="held ? playLabel : pauseLabel"
+      class="marquee__control"
+      @click="toggle"
+    />
     <ArkMarquee.Viewport class="marquee__viewport">
       <!--
-        One Content, not one per copy. Ark's Content renders itself
-        `api.contentCount` times — the machine decides how many passes are
-        needed to fill the track from the measured content and `autoFill` — and
-        tags every duplicate `data-clone` so it stays out of the accessibility
-        tree. Looping here would duplicate the duplicates.
+        Every copy of the content, rendered here rather than by Ark's Content.
+        Ark's renders itself `contentCount` times with the same props on each,
+        so it has no way to mark the clones alone. They are `aria-hidden`, which
+        keeps them out of the accessibility tree but not out of the tab order: a
+        link inside one would still take focus, unnamed, once for every copy.
+        `inert` takes them out of both. The props are the machine's own.
       -->
-      <ArkMarquee.Content class="marquee__content">
-        <ArkMarquee.Item v-for="item in items" :key="item.id" class="marquee__item">
-          <template v-if="isString(item.content)">{{ item.content }}</template>
-          <component :is="item.content" v-else-if="item.content" />
-        </ArkMarquee.Item>
-      </ArkMarquee.Content>
+      <ArkMarquee.Context v-slot="marquee">
+        <div
+          v-for="index in marquee.contentCount"
+          :key="index - 1"
+          v-bind="marquee.getContentProps({ index: index - 1 })"
+          class="marquee__content"
+          :inert="index > 1"
+        >
+          <ArkMarquee.Item
+            v-for="item in items"
+            :key="item.id"
+            class="marquee__item"
+            :style="ITEM_STYLE[orientation]"
+          >
+            <template v-if="isString(item.content)">{{ item.content }}</template>
+            <component :is="item.content" v-else-if="item.content" />
+          </ArkMarquee.Item>
+        </div>
+      </ArkMarquee.Context>
     </ArkMarquee.Viewport>
   </ArkMarquee.Root>
 </template>
