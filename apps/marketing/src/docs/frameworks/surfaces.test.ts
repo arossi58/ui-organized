@@ -320,3 +320,43 @@ describe("derived samples", () => {
     }
   });
 });
+
+describe("a node prop that is a slot in the other libraries", () => {
+  // CallToAction's canonical story passes `actions={<Button />…}`, and Footer's
+  // `brand` and `social`. Svelte takes those as snippets, Vue as named slots and
+  // Angular in elements carrying a marker directive, never as a prop.
+  const cta = getDocsComponent("call-to-action")!;
+  const footer = getDocsComponent("footer")!;
+  const sample = (component: typeof cta, framework: DocFramework) =>
+    primarySnippet(component, inspectStory(component)!, framework)?.code ?? "";
+
+  it("is a snippet in Svelte", () => {
+    expect(sample(cta, "svelte")).toContain("{#snippet actions()}<!-- content -->{/snippet}");
+    expect(sample(cta, "svelte")).not.toContain("actions={");
+    expect(sample(footer, "svelte")).toContain("{#snippet brand()}<!-- content -->{/snippet}");
+  });
+
+  it("is a named slot in Vue", () => {
+    expect(sample(cta, "vue")).toContain("<template #actions><!-- content --></template>");
+    expect(sample(cta, "vue")).not.toContain(":actions=");
+    expect(sample(footer, "vue")).toContain("<template #social><!-- content --></template>");
+  });
+
+  it("is a marked element in Angular, with the marker imported", () => {
+    // These two pages used to say Angular "hasn't got" these props.
+    expect(gapFor(cta, inspectStory(cta)!, "angular")).toBeUndefined();
+    expect(gapFor(footer, inspectStory(footer)!, "angular")).toBeUndefined();
+    expect(sample(cta, "angular")).toContain("<div uioCallToActionActions><!-- content --></div>");
+    expect(sample(cta, "angular")).toContain("imports: [UioCallToAction, UioCallToActionActions],");
+    expect(sample(footer, "angular")).toContain("<div uioFooterSocial><!-- content --></div>");
+    expect(sample(footer, "angular")).toContain(
+      'import { UioFooter, UioFooterBrand, UioFooterSocial } from "@ui-organized/angular-blocks";',
+    );
+  });
+
+  it("keeps text props as props", () => {
+    expect(sample(cta, "svelte")).toContain('title="Start building today"');
+    expect(sample(cta, "vue")).toContain('title="Start building today"');
+    expect(sample(cta, "angular")).toContain('title="Start building today"');
+  });
+});

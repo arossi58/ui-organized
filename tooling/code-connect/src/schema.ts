@@ -76,6 +76,17 @@ export interface ComponentManifestEntry {
    * mark the component stale without any of its props changing.
    */
   referencedTypes?: Record<string, string>;
+  /**
+   * Svelte and Vue: the content this component takes in a slot rather than a
+   * prop, by the library's own name for each — a Svelte `Snippet` prop
+   * (`actions`, `children`), a Vue `<slot>` (`actions`, `default`). Only the
+   * slots a caller fills with plain content: a snippet that takes arguments
+   * and a scoped slot are left out. Absent when there are none, and for React
+   * and Angular.
+   *
+   * Not part of `propSignatureHash`, for the reason `referencedTypes` isn't.
+   */
+  slots?: string[];
   /** Canonical real-world usage example. */
   usageSnippet: string;
   /** Prop patterns, a11y notes, team conventions the agent should honor. */
