@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useId, useRef, useState } from "react";
+import { forwardRef, useId, useState } from "react";
 import { SectionHeader, Tabs } from "@ui-organized/react";
 import {
   FILTER_ALL,
@@ -12,6 +12,7 @@ import {
   portfolioKey,
   resolveFilterId,
 } from "@ui-organized/blocks-core";
+import { useAnnouncement } from "../../internal/announce.js";
 import { Entry } from "../BlogPosts/Entry.js";
 import { Section } from "../Section/Section.js";
 import type { PortfolioProps } from "./Portfolio.types.js";
@@ -73,15 +74,8 @@ export const Portfolio = forwardRef<HTMLElement, PortfolioProps>(function Portfo
     onCategoryChange?.(next);
   };
 
-  // Said after a change, never on the first render: the region starts empty,
-  // so a server render and the first client render agree.
-  const [announcement, setAnnouncement] = useState("");
-  const lastChosen = useRef(chosen);
-  useEffect(() => {
-    if (lastChosen.current === chosen) return;
-    lastChosen.current = chosen;
-    setAnnouncement(filterCountLabel(resultsLabel, shown.length));
-  }, [chosen, resultsLabel, shown.length]);
+  // Said after a change, never on the first render.
+  const announcement = useAnnouncement(chosen, filterCountLabel(resultsLabel, shown.length));
 
   const list =
     shown.length > 0 ? (

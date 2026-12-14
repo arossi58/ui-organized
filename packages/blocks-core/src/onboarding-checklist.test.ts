@@ -30,9 +30,9 @@ describe("OnboardingChecklist", () => {
 
   it("says each state in English unless told otherwise", () => {
     expect(ONBOARDING_CHECKLIST_LABELS).toEqual({
-      completedLabel: "Completed",
-      incompleteLabel: "Not completed",
-      toggleLabel: "Show steps",
+      completed: "Completed",
+      incomplete: "Not completed",
+      toggle: "Show steps",
     });
   });
 

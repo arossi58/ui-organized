@@ -8,15 +8,16 @@
  */
 import { cva, type VariantProps } from "class-variance-authority";
 import type { BlockOnboardingTaskData } from "./collab.js";
+import { blockLabel } from "./shared.js";
 
 /** The block's English defaults for its screen-reader words. */
 export const ONBOARDING_CHECKLIST_LABELS = {
   /** A finished task's state, in words beside its check. */
-  completedLabel: "Completed",
+  completed: "Completed",
   /** An unfinished task's state, in words beside its empty marker. */
-  incompleteLabel: "Not completed",
+  incomplete: "Not completed",
   /** Read after the title on the header's toggle. */
-  toggleLabel: "Show steps",
+  toggle: "Show steps",
 } as const;
 
 /**
@@ -56,13 +57,7 @@ export function formatOnboardingProgress(
   template: string,
   progress: { completed: number; total: number; percent: number },
 ): string {
-  return template
-    .split("{completed}")
-    .join(String(progress.completed))
-    .split("{total}")
-    .join(String(progress.total))
-    .split("{percent}")
-    .join(String(progress.percent));
+  return blockLabel(template, progress);
 }
 
 /** The first task not yet done, or `undefined` when every one is. */

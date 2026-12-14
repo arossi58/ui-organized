@@ -11,6 +11,7 @@ import {
 import { Button, SegmentedControl, internalGlyph as glyph } from "@ui-organized/react";
 import {
   EVENT_CALENDAR_DEFAULTS,
+  EVENT_CALENDAR_LABELS,
   EVENT_CALENDAR_VIEWS,
   blockEventCalendarStyles,
   blockHeadingLevelBelow,
@@ -34,16 +35,16 @@ import {
   monthGrid,
   sameMonth,
   shiftCalendarDate,
+  type BlockHeadingLevel,
   type CalendarDayEvent,
 } from "@ui-organized/blocks-core";
+import { useAnnouncement } from "../../internal/announce.js";
 import { renderHost } from "../../internal/host.js";
 import type {
   EventCalendarEvent,
   EventCalendarProps,
   EventCalendarView,
 } from "./EventCalendar.types.js";
-
-type Level = 1 | 2 | 3 | 4 | 5 | 6;
 
 /** What every view needs to draw an event and a day. */
 interface Shared {
@@ -85,7 +86,7 @@ export const EventCalendar = forwardRef<HTMLElement, EventCalendarProps>(functio
     onViewChange,
     views = EVENT_CALENDAR_VIEWS as EventCalendarView[],
     viewLabels,
-    viewLabel = EVENT_CALENDAR_DEFAULTS.viewLabel,
+    viewLabel = EVENT_CALENDAR_LABELS.view,
     date,
     defaultDate,
     onDateChange,
@@ -106,12 +107,12 @@ export const EventCalendar = forwardRef<HTMLElement, EventCalendarProps>(functio
     onEventActivate,
     onSlotActivate,
     maxEventsPerDay = EVENT_CALENDAR_DEFAULTS.maxEventsPerDay,
-    moreLabel = EVENT_CALENDAR_DEFAULTS.moreLabel,
+    moreLabel = EVENT_CALENDAR_LABELS.more,
     onMoreActivate,
-    eventLabel = EVENT_CALENDAR_DEFAULTS.eventLabel,
+    eventLabel = EVENT_CALENDAR_LABELS.event,
     allDayLabel,
     noEventsLabel,
-    continuedLabel = EVENT_CALENDAR_DEFAULTS.continuedLabel,
+    continuedLabel = EVENT_CALENDAR_LABELS.continued,
     renderEvent,
     render,
     className,
@@ -122,6 +123,8 @@ export const EventCalendar = forwardRef<HTMLElement, EventCalendarProps>(functio
   const titleId = useId();
   const named = props["aria-label"] != null || props["aria-labelledby"] != null;
 
+  // The views the switch offers: all four when given none, as `calendarView` reads it.
+  const offered = views.length > 0 ? views : (EVENT_CALENDAR_VIEWS as EventCalendarView[]);
   const [ownView, setOwnView] = useState<EventCalendarView>(defaultView);
   const shown = calendarView(view ?? ownView, views);
   const [ownDate, setOwnDate] = useState(defaultDate);
@@ -150,15 +153,8 @@ export const EventCalendar = forwardRef<HTMLElement, EventCalendarProps>(functio
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rangeKey]);
 
-  // Said after a move, never on the first render: the region starts empty,
-  // so a server render and the first client render agree.
-  const [announcement, setAnnouncement] = useState("");
-  const announced = useRef(rangeKey);
-  useEffect(() => {
-    if (announced.current === rangeKey) return;
-    announced.current = rangeKey;
-    setAnnouncement(rangeTitle);
-  }, [rangeKey, rangeTitle]);
+  // The range's title, said after a move, never on the first render.
+  const announcement = useAnnouncement(rangeKey, rangeTitle);
 
   // A day's "more" replaces the month with that day: the button pressed is
   // gone, so focus goes to the heading that names what is now shown.
@@ -175,8 +171,12 @@ export const EventCalendar = forwardRef<HTMLElement, EventCalendarProps>(functio
       onMoreActivate(day);
       return;
     }
+    const toDay = offered.includes("day") && shown !== "day";
+    // Only when the range moves: a flag left set would pull focus to the
+    // heading on some later, unrelated move.
+    if (!toDay && day === anchor) return;
     focusRange.current = true;
-    if (views.includes("day")) changeView("day");
+    if (toDay) changeView("day");
     changeDate(day);
   };
 
@@ -195,7 +195,6 @@ export const EventCalendar = forwardRef<HTMLElement, EventCalendarProps>(functio
     renderEvent,
   };
   const subLevel = blockHeadingLevelBelow(headingLevel);
-  const offered = views.length > 0 ? views : (EVENT_CALENDAR_VIEWS as EventCalendarView[]);
 
   let body: ReactNode;
   if (shown === "month") {
@@ -652,7 +651,7 @@ function AgendaView({
   shared: Shared;
   events: EventCalendarEvent[];
   range: { start: string; end: string };
-  level: Level;
+  level: BlockHeadingLevel;
 }) {
   const days = calendarAgendaDays(events, range);
   const todayDate = shared.today != null ? calendarDatePart(shared.today) : undefined;

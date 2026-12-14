@@ -1,5 +1,5 @@
 import type { HTMLAttributes, ReactElement, ReactNode } from "react";
-import type { FeaturedIconProps } from "@ui-organized/react";
+import type { IconComponent, IconName } from "@ui-organized/react";
 import type {
   BlockActivityFeedVariant,
   BlockActivityGroupData,
@@ -11,9 +11,9 @@ import type { RenderLink } from "../../types.js";
 export interface ActivityFeedItem extends Omit<BlockActivityItemData, "text" | "detail" | "icon"> {
   /**
    * An icon, for an item with no actor or the timeline's marker: its native
-   * name in the active library, or an icon component.
+   * name in the active library, or an icon component. A port takes the name.
    */
-  icon?: FeaturedIconProps["icon"];
+  icon?: IconName | IconComponent;
   /** What happened, as one sentence that names who did it, such as "Rowan closed the order". */
   text: ReactNode;
   /** More about it under the sentence, such as a quoted comment. */

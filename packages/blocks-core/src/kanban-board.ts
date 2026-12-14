@@ -12,8 +12,8 @@
  * columns back (which `kanbanMove` also returns, for a caller that wants them).
  */
 import { cva, type VariantProps } from "class-variance-authority";
-import { formatCartLabel } from "./cart.js";
 import type { BlockKanbanCardData, BlockKanbanColumnData, BlockKanbanMove } from "./collab.js";
+import { blockLabel } from "./shared.js";
 
 /**
  * A KanbanBoard's root: whether cards can be moved at all (`readOnly` draws
@@ -195,14 +195,14 @@ export function kanbanColumnCount(
   const count = column.cards.length;
   const text =
     column.limit != null
-      ? formatCartLabel(labels.limitLabel ?? KANBAN_BOARD_LABELS.limit, {
+      ? blockLabel(labels.limitLabel ?? KANBAN_BOARD_LABELS.limit, {
           count,
           limit: column.limit,
         })
       : String(count);
   return {
     text,
-    label: formatCartLabel(labels.cardCountLabel ?? KANBAN_BOARD_LABELS.cardCount, { count: text }),
+    label: blockLabel(labels.cardCountLabel ?? KANBAN_BOARD_LABELS.cardCount, { count: text }),
     overLimit: kanbanOverLimit(column),
   };
 }
@@ -219,7 +219,7 @@ export function formatKanbanMoved(
 ): string | null {
   const at = kanbanFindCard(columns, cardId);
   if (at == null) return null;
-  return formatCartLabel(template, {
+  return blockLabel(template, {
     title: at.card.title,
     column: at.column.title,
     position: at.index + 1,
@@ -237,7 +237,7 @@ export function kanbanMoveTargetLabel(
       ? (labels.moveUpLabel ?? KANBAN_BOARD_LABELS.moveUp)
       : (labels.moveDownLabel ?? KANBAN_BOARD_LABELS.moveDown);
   }
-  return formatCartLabel(labels.moveToLabel ?? KANBAN_BOARD_LABELS.moveTo, {
+  return blockLabel(labels.moveToLabel ?? KANBAN_BOARD_LABELS.moveTo, {
     column: target.title,
   });
 }

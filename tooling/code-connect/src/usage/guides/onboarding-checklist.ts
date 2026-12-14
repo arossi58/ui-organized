@@ -17,7 +17,7 @@ export const onboardingChecklistUsage: UsageGuide = {
     },
     {
       text: "A list people keep adding to and ticking off as part of their work.",
-      instead: ["checkbox"],
+      instead: ["todo-list"],
     },
     {
       text: "A single number that shows how far along something is.",

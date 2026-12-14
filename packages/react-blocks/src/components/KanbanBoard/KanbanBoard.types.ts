@@ -3,11 +3,15 @@ import type {
   BlockKanbanCardData,
   BlockKanbanColumnData,
   BlockKanbanMove,
+  BlockKanbanTagData,
 } from "@ui-organized/blocks-core";
 import type { RenderLink } from "../../types.js";
 
 /** One card on a KanbanBoard: blocks-core's shape, with every text field a string. */
 export type KanbanBoardCard = BlockKanbanCardData;
+
+/** A short label on a card. Give it an `id` when two of a card's tags could share a label. */
+export type KanbanBoardTag = BlockKanbanTagData;
 
 /** One column of a KanbanBoard, with its cards in order. */
 export type KanbanBoardColumn = BlockKanbanColumnData;

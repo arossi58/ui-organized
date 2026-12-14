@@ -1,12 +1,4 @@
-import {
-  createElement,
-  forwardRef,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { createElement, forwardRef, useId, useState, type ReactNode } from "react";
 import {
   Card,
   FeaturedIcon,
@@ -26,6 +18,7 @@ import {
   integrationsColumns,
   resolveFilterId,
 } from "@ui-organized/blocks-core";
+import { useAnnouncement } from "../../internal/announce.js";
 import { blockLink } from "../../internal/link.js";
 import { Section } from "../Section/Section.js";
 import { textOf } from "./text.js";
@@ -122,16 +115,9 @@ export const Integrations = forwardRef<HTMLElement, IntegrationsProps>(function 
     onQueryChange?.(next);
   };
 
-  // Said after a change, never on the first render: the region starts empty,
-  // so a server render and the first client render agree.
-  const [announcement, setAnnouncement] = useState("");
+  // Said after a change, never on the first render.
   const narrowedBy = `${chosen ?? ""}\n${searched}`;
-  const lastNarrowedBy = useRef(narrowedBy);
-  useEffect(() => {
-    if (lastNarrowedBy.current === narrowedBy) return;
-    lastNarrowedBy.current = narrowedBy;
-    setAnnouncement(filterCountLabel(resultsLabel, shown.length));
-  }, [narrowedBy, resultsLabel, shown.length]);
+  const announcement = useAnnouncement(narrowedBy, filterCountLabel(resultsLabel, shown.length));
 
   const controls = filter != null || search != null;
 
