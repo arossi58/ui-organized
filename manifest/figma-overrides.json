@@ -25,23 +25,49 @@
     "AvatarGroup": [
       "overflow"
     ],
+    "BillingOverview": [
+      "features",
+      "payment-badge",
+      "plan-badge"
+    ],
     "Button": [
       "icon-only"
     ],
     "CallToAction": [
       "secondary"
     ],
+    "CategoryFilters": [
+      "view"
+    ],
+    "Checkout": [
+      "address",
+      "contact",
+      "delivery",
+      "payment"
+    ],
     "ChipSegment": [
       "selected"
     ],
+    "CollectionHeader": [
+      "filter"
+    ],
     "CommandMenu": [
       "content"
+    ],
+    "CommentThread": [
+      "replying"
     ],
     "ComparisonTable": [
       "descriptions"
     ],
     "ComposedChart": [
       "secondaryAxis"
+    ],
+    "Contact": [
+      "team"
+    ],
+    "CookieConsent": [
+      "more"
     ],
     "DataTable": [
       "body",
@@ -68,8 +94,14 @@
       "addons",
       "required"
     ],
+    "Integrations": [
+      "results"
+    ],
     "Item": [
       "state"
+    ],
+    "KanbanBoard": [
+      "menu"
     ],
     "Kbd": [
       "keys"
@@ -77,24 +109,72 @@
     "LineChart": [
       "type"
     ],
+    "LinkPage": [
+      "detail",
+      "featured",
+      "icon",
+      "icon-swap"
+    ],
+    "Marquee": [
+      "control"
+    ],
     "Menubar": [
       "size"
     ],
     "Metrics": [
       "fourth"
     ],
-    "NavigationMenuLink": [
-      "state"
-    ],
     "NavItem": [
       "expandable"
+    ],
+    "NavigationMenuLink": [
+      "state"
     ],
     "PasswordInput": [
       "required",
       "revealed"
     ],
+    "Portfolio": [
+      "results"
+    ],
     "Pricing": [
       "period-badge"
+    ],
+    "ProductCard": [
+      "badges",
+      "compare-at",
+      "description",
+      "image",
+      "note",
+      "rating",
+      "second-badge",
+      "stock"
+    ],
+    "ProductGrid": [
+      "filter"
+    ],
+    "ProductHeader": [
+      "compare-at",
+      "note",
+      "second-badge",
+      "select-option",
+      "size-option",
+      "swatch-option",
+      "thumbs"
+    ],
+    "ProfileHeader": [
+      "badge",
+      "bio",
+      "description",
+      "details",
+      "handle"
+    ],
+    "ResourcePage": [
+      "eyebrow"
+    ],
+    "Reviews": [
+      "distribution",
+      "results"
     ],
     "SearchInput": [
       "required"
@@ -105,6 +185,9 @@
     "SegmentedControl": [
       "tabs"
     ],
+    "ServiceStatus": [
+      "scene"
+    ],
     "SheetContent": [
       "footer"
     ],
@@ -114,6 +197,9 @@
     "TextArea": [
       "required",
       "resize-handle"
+    ],
+    "TodoList": [
+      "tasks"
     ],
     "Toggle": [
       "icon-only"
@@ -134,6 +220,9 @@
     ]
   },
   "propertyAliases": {
+    "ActivityFeed": {
+      "count": "unreadCount"
+    },
     "Alert": {
       "dismissible": "onDismiss",
       "show-children": "children"
@@ -142,8 +231,39 @@
       "remove": "onRemove",
       "retry": "onRetry"
     },
+    "AuthForm": {
+      "footer": "footerLink",
+      "forgot-link": "fieldLink",
+      "strength": "passwordStrength"
+    },
+    "BillingOverview": {
+      "header": "title",
+      "payment": "paymentMethod"
+    },
+    "Cart": {
+      "continue": "continueLabel",
+      "header": "title"
+    },
+    "CategoryFilters": {
+      "active": "value"
+    },
+    "ChatPanel": {
+      "description": "threadDescription",
+      "no-messages": "emptyMessages",
+      "search": "listHeader"
+    },
+    "Checkout": {
+      "header": "title",
+      "note": "summaryNote"
+    },
     "Chip": {
       "removable": "onRemove"
+    },
+    "CommentThread": {
+      "count": "countLabel"
+    },
+    "Contact": {
+      "form": "fields"
     },
     "FAQ": {
       "list": "accordionVariant"
@@ -157,20 +277,52 @@
     "Marker": {
       "icon-glyph": "icon"
     },
+    "Marquee": {
+      "edges": "showEdges",
+      "paused": "defaultPaused"
+    },
     "MenuItem": {
       "show-icon": "icon"
     },
     "MessageScroller": {
       "position": "defaultPosition"
     },
-    "NavigationMenuLink": {
-      "glyph": "icon"
-    },
     "NavSubItem": {
       "show-icon": "icon"
     },
+    "NavigationMenuLink": {
+      "glyph": "icon"
+    },
+    "OnboardingChecklist": {
+      "dismiss": "dismissLabel"
+    },
+    "PageLoader": {
+      "wrapping": "children"
+    },
     "PinInput": {
       "invalid": "error"
+    },
+    "ProductCard": {
+      "add": "onProductAdd"
+    },
+    "ProductGrid": {
+      "count": "countLabel",
+      "header": "title"
+    },
+    "ProductHeader": {
+      "gallery": "images"
+    },
+    "ResourcePage": {
+      "bulk": "selectedCount",
+      "tools": "toolbar"
+    },
+    "ServiceStatus": {
+      "header": "title"
+    },
+    "SettingsSection": {
+      "note": "footer",
+      "reset": "resetLabel",
+      "save": "saveLabel"
     },
     "SplitSection": {
       "content": "children"
@@ -179,6 +331,13 @@
       "removable": "onRemove",
       "icon-left": "icon",
       "icon-right": "icon"
+    },
+    "Timeline": {
+      "layout": "orientation"
+    },
+    "TodoList": {
+      "remaining": "remainingLabel",
+      "show-filter": "filterLabels"
     },
     "TraceStep": {
       "icon-glyph": "icon"
@@ -205,6 +364,11 @@
       "side": [
         "start",
         "end"
+      ]
+    },
+    "Timeline": {
+      "orientation": [
+        "alternate"
       ]
     }
   }

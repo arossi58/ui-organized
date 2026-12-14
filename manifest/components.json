@@ -3,7 +3,7 @@
   "generatedAt": "2026-12-14T07:31:25.499Z",
   "components": [
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "304b8c85089908426917afbd5488f1ac128ed1dd",
       "figmaComponentName": "ActivityFeed",
       "codeName": "ActivityFeed",
       "codePath": "packages/react-blocks/src/components/ActivityFeed/ActivityFeed.types.ts",
@@ -14,13 +14,15 @@
           "name": "actions",
           "type": "ReactNode",
           "required": false,
-          "description": "Buttons at the end of the header, such as a link to settings."
+          "description": "Buttons at the end of the header, such as a link to settings.",
+          "figmaVariantMapping": "actions"
         },
         {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A line under the title."
+          "description": "A line under the title.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -32,7 +34,8 @@
           "name": "footer",
           "type": "ReactNode",
           "required": false,
-          "description": "Under the list, such as a \"Load more\" button."
+          "description": "Under the list, such as a \"Load more\" button.",
+          "figmaVariantMapping": "footer"
         },
         {
           "name": "groups",
@@ -99,7 +102,8 @@
           "name": "unreadCount",
           "type": "number",
           "required": false,
-          "description": "How many items are unread, drawn as a Tag beside the title."
+          "description": "How many items are unread, drawn as a Tag beside the title.",
+          "figmaVariantMapping": "count"
         },
         {
           "name": "unreadCountLabel",
@@ -119,20 +123,21 @@
           "name": "variant",
           "type": "BlockActivityFeedVariant",
           "required": false,
-          "description": "Rows with avatars (`feed`) or a rail of markers (`timeline`)."
+          "description": "Rows with avatars (`feed`) or a rail of markers (`timeline`).",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<ActivityFeed />",
       "propSignatureHash": "sha256:4352ce3473bec7c4",
       "lastSyncedAt": "2026-12-14T07:31:25.499Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "ActivityFeedGroup": "Omit<BlockActivityGroupData, \"items\"> & { items: ActivityFeedItem[] }",
         "ActivityFeedItem": "Omit<BlockActivityItemData, \"text\" | \"detail\" | \"icon\"> & { icon?: IconName | IconComponent; text: ReactNode; detail?: ReactNode }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "164947cb3c0cdccaa0eeac5d460edc83455b11b7",
       "figmaComponentName": "AuthForm",
       "codeName": "AuthForm",
       "codePath": "packages/react-blocks/src/components/AuthForm/AuthForm.types.ts",
@@ -174,7 +179,8 @@
           "name": "fieldLink",
           "type": "AuthLink",
           "required": false,
-          "description": "A link on the first password field's label line, such as \"Forgot password?\"."
+          "description": "A link on the first password field's label line, such as \"Forgot password?\".",
+          "figmaVariantMapping": "forgot-link"
         },
         {
           "name": "fields",
@@ -193,7 +199,8 @@
           "name": "footerLink",
           "type": "AuthFooterLink",
           "required": false,
-          "description": "A line under the form, such as \"New here? Create an account\"."
+          "description": "A line under the form, such as \"New here? Create an account\".",
+          "figmaVariantMapping": "footer"
         },
         {
           "name": "headingLevel",
@@ -212,19 +219,22 @@
           "name": "layout",
           "type": "BlockAuthLayout",
           "required": false,
-          "description": "`centered` is a card in the middle of the section."
+          "description": "`centered` is a card in the middle of the section.",
+          "figmaVariantMapping": "layout"
         },
         {
           "name": "logo",
           "type": "ReactNode",
           "required": false,
-          "description": "Above the title: the product's logo."
+          "description": "Above the title: the product's logo.",
+          "figmaVariantMapping": "logo"
         },
         {
           "name": "media",
           "type": "ReactNode",
           "required": false,
-          "description": "`split` only: the panel beside the form, such as a picture."
+          "description": "`split` only: the panel beside the form, such as a picture.",
+          "figmaVariantMapping": "media"
         },
         {
           "name": "mediaPosition",
@@ -242,7 +252,8 @@
           "name": "mode",
           "type": "BlockAuthMode",
           "required": true,
-          "description": "Which form it is: `sign-in`, `sign-up`, `forgot-password`, `reset-password`, or `verify` (a one-time code)."
+          "description": "Which form it is: `sign-in`, `sign-up`, `forgot-password`, `reset-password`, or `verify` (a one-time code).",
+          "figmaVariantMapping": "mode"
         },
         {
           "name": "onAuthSubmit",
@@ -266,13 +277,15 @@
           "name": "passwordStrength",
           "type": "BlockPasswordStrengthData",
           "required": false,
-          "description": "How strong the password is as typed, by the caller's own check, drawn under a field with `strength`."
+          "description": "How strong the password is as typed, by the caller's own check, drawn under a field with `strength`.",
+          "figmaVariantMapping": "strength"
         },
         {
           "name": "providers",
           "type": "ReactNode",
           "required": false,
-          "description": "Under the form: the caller's own buttons for signing in another way."
+          "description": "Under the form: the caller's own buttons for signing in another way.",
+          "figmaVariantMapping": "providers"
         },
         {
           "name": "providersLabel",
@@ -284,7 +297,8 @@
           "name": "remember",
           "type": "AuthRemember",
           "required": false,
-          "description": "`sign-in` only: a \"remember me\" checkbox, reported as the submission's `remember`."
+          "description": "`sign-in` only: a \"remember me\" checkbox, reported as the submission's `remember`.",
+          "figmaVariantMapping": "remember"
         },
         {
           "name": "render",
@@ -302,13 +316,15 @@
           "name": "resend",
           "type": "AuthResend",
           "required": false,
-          "description": "`verify` only: a second action under the code, such as \"Send a new code\"."
+          "description": "`verify` only: a second action under the code, such as \"Send a new code\".",
+          "figmaVariantMapping": "resend"
         },
         {
           "name": "status",
           "type": "BlockAuthStatus",
           "required": false,
-          "description": "Where the request is, which the caller sets."
+          "description": "Where the request is, which the caller sets.",
+          "figmaVariantMapping": "status"
         },
         {
           "name": "strengthLabel",
@@ -333,7 +349,8 @@
           "name": "terms",
           "type": "ReactNode",
           "required": false,
-          "description": "Small print under the button, such as a line about terms with a link."
+          "description": "Small print under the button, such as a line about terms with a link.",
+          "figmaVariantMapping": "terms"
         },
         {
           "name": "title",
@@ -363,7 +380,7 @@
       "usageSnippet": "<AuthForm />",
       "propSignatureHash": "sha256:5ee5022b64495c63",
       "lastSyncedAt": "2026-12-14T07:31:25.499Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "AuthLink": "BlockLink",
         "AuthFooterLink": "{ text?: ReactNode; link: AuthLink }",
@@ -373,7 +390,7 @@
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "9a222b555d6f09611162aec138c11beb8b3de39f",
       "figmaComponentName": "Awards",
       "codeName": "Awards",
       "codePath": "packages/react-blocks/src/components/Awards/Awards.types.ts",
@@ -390,7 +407,8 @@
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "Whether the heading, and a grid's rows, centre or start at the edge."
+          "description": "Whether the heading, and a grid's rows, centre or start at the edge.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "columns",
@@ -445,13 +463,15 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "variant",
           "type": "BlockAwardsVariant",
           "required": false,
-          "description": "`grid` sets each award's badge over its title, issuer and year, in cells."
+          "description": "`grid` sets each award's badge over its title, issuer and year, in cells.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "width",
@@ -463,14 +483,14 @@
       "usageSnippet": "<Awards items={/* AwardItem[] */} />",
       "propSignatureHash": "sha256:c8a1c7f287c3df07",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "AwardItem": "Omit<BlockAwardItemData, \"title\" | \"issuer\" | \"year\"> & Pick<BlockLink, \"render\" | \"onClick\"> & { id?: string; title: ReactNode; issuer?: ReactNode; year?: ReactNode; logo?: ReactNode; href?: string }",
         "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "bf560b30249493b3065e9500ca5cbb712355de5c",
       "figmaComponentName": "Banner",
       "codeName": "Banner",
       "codePath": "packages/react-blocks/src/components/Banner/Banner.types.ts",
@@ -481,20 +501,23 @@
           "name": "action",
           "type": "BlockLink",
           "required": false,
-          "description": "A link after the message, such as \"Read the release notes\"."
+          "description": "A link after the message, such as \"Read the release notes\".",
+          "figmaVariantMapping": "action"
         },
         {
           "name": "countdown",
           "type": "BannerCountdown",
           "required": false,
-          "description": "A countdown after the message, through Timer."
+          "description": "A countdown after the message, through Timer.",
+          "figmaVariantMapping": "countdown"
         },
         {
           "name": "dismissible",
           "type": "boolean",
           "required": false,
           "defaultValue": "false",
-          "description": "Show a button that hides the banner."
+          "description": "Show a button that hides the banner.",
+          "figmaVariantMapping": "dismissible"
         },
         {
           "name": "dismissLabel",
@@ -514,13 +537,15 @@
           "name": "icon",
           "type": "IconName | IconComponent",
           "required": false,
-          "description": "An icon before the text."
+          "description": "An icon before the text.",
+          "figmaVariantMapping": "icon"
         },
         {
           "name": "message",
           "type": "ReactNode",
           "required": true,
-          "description": "The announcement: a sentence, set as one paragraph, with any links inline."
+          "description": "The announcement: a sentence, set as one paragraph, with any links inline.",
+          "figmaVariantMapping": "message"
         },
         {
           "name": "onCountdownComplete",
@@ -557,19 +582,22 @@
           "name": "title",
           "type": "ReactNode",
           "required": false,
-          "description": "A few words before the message: bold in a `bar` or `floating` banner, and a heading over it in a `card`."
+          "description": "A few words before the message: bold in a `bar` or `floating` banner, and a heading over it in a `card`.",
+          "figmaVariantMapping": "title"
         },
         {
           "name": "tone",
           "type": "BannerTone",
           "required": false,
-          "description": "The banner's surface: the page's (`default`), its secondary (`subtle`), the other mode's (`inverse`), none (`none`), or the brand fill (`brand`)."
+          "description": "The banner's surface: the page's (`default`), its secondary (`subtle`), the other mode's (`inverse`), none (`none`), or the brand fill (`brand`).",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "variant",
           "type": "BlockBannerVariant",
           "required": false,
-          "description": "`bar` is a full-width strip, for the top of the page."
+          "description": "`bar` is a full-width strip, for the top of the page.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "width",
@@ -581,13 +609,13 @@
       "usageSnippet": "<Banner message={/* ReactNode */} />",
       "propSignatureHash": "sha256:bd2e0caef0b03c1e",
       "lastSyncedAt": "2026-12-13T14:03:44.770Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "3eca12f06223bf06d604cf694d4b7338ef9d8b3b",
       "figmaComponentName": "BillingOverview",
       "codeName": "BillingOverview",
       "codePath": "packages/react-blocks/src/components/BillingOverview/BillingOverview.types.ts",
@@ -605,7 +633,8 @@
           "type": "BlockBillingColumns",
           "required": false,
           "defaultValue": "2",
-          "description": "`2` sets the plan and usage beside the payment method and the next invoice once the block is 45rem wide."
+          "description": "`2` sets the plan and usage beside the payment method and the next invoice once the block is 45rem wide.",
+          "figmaVariantMapping": "columns"
         },
         {
           "name": "description",
@@ -623,7 +652,8 @@
           "name": "invoices",
           "type": "ReactNode",
           "required": false,
-          "description": "The page's own table of past invoices, under `invoicesTitle`."
+          "description": "The page's own table of past invoices, under `invoicesTitle`.",
+          "figmaVariantMapping": "invoices"
         },
         {
           "name": "invoicesTitle",
@@ -635,7 +665,8 @@
           "name": "notice",
           "type": "ReactNode",
           "required": false,
-          "description": "Above everything: an Alert for a failed payment or a trial about to end."
+          "description": "Above everything: an Alert for a failed payment or a trial about to end.",
+          "figmaVariantMapping": "notice"
         },
         {
           "name": "padding",
@@ -647,13 +678,15 @@
           "name": "paymentActions",
           "type": "ReactNode",
           "required": false,
-          "description": "Buttons under the payment method, such as Update."
+          "description": "Buttons under the payment method, such as Update.",
+          "figmaVariantMapping": "payment-actions"
         },
         {
           "name": "paymentMethod",
           "type": "BillingPaymentMethod",
           "required": false,
-          "description": "How the account pays, as a summary: \"Visa ending 4242\"."
+          "description": "How the account pays, as a summary: \"Visa ending 4242\".",
+          "figmaVariantMapping": "payment"
         },
         {
           "name": "paymentTitle",
@@ -671,7 +704,8 @@
           "name": "planActions",
           "type": "ReactNode",
           "required": false,
-          "description": "Buttons under the plan, such as Change plan and Cancel."
+          "description": "Buttons under the plan, such as Change plan and Cancel.",
+          "figmaVariantMapping": "plan-actions"
         },
         {
           "name": "render",
@@ -683,25 +717,29 @@
           "name": "title",
           "type": "ReactNode",
           "required": false,
-          "description": "The section's title."
+          "description": "The section's title.",
+          "figmaVariantMapping": "header"
         },
         {
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "upcoming",
           "type": "BillingUpcoming",
           "required": false,
-          "description": "The next invoice: a title, the rows that make it up and the total."
+          "description": "The next invoice: a title, the rows that make it up and the total.",
+          "figmaVariantMapping": "upcoming"
         },
         {
           "name": "usage",
           "type": "BillingUsageMeter[]",
           "required": false,
-          "description": "What the account has used of each allowance, a meter each."
+          "description": "What the account has used of each allowance, a meter each.",
+          "figmaVariantMapping": "usage"
         },
         {
           "name": "usageTitle",
@@ -719,7 +757,7 @@
       "usageSnippet": "<BillingOverview plan={/* BillingPlan */} />",
       "propSignatureHash": "sha256:9857d0436d16b68e",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "BillingPaymentMethod": "Omit<BlockPaymentMethodData, \"detail\" | \"icon\"> & { detail?: ReactNode; icon?: IconName | IconComponent }",
         "BillingPlan": "Omit<BlockBillingPlanData, \"description\"> & { description?: ReactNode }",
@@ -728,7 +766,7 @@
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "7035ea5d5733fe8364a1b9e495862032554dbfab",
       "figmaComponentName": "BlogPosts",
       "codeName": "BlogPosts",
       "codePath": "packages/react-blocks/src/components/BlogPosts/BlogPosts.types.ts",
@@ -745,7 +783,8 @@
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "Whether the heading centres or starts at the edge."
+          "description": "Whether the heading centres or starts at the edge.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "columns",
@@ -764,7 +803,8 @@
           "name": "footer",
           "type": "ReactNode",
           "required": false,
-          "description": "Under the list, such as a Pagination or a \"Load more\" button."
+          "description": "Under the list, such as a Pagination or a \"Load more\" button.",
+          "figmaVariantMapping": "footer"
         },
         {
           "name": "headingLevel",
@@ -776,7 +816,8 @@
           "name": "noPosts",
           "type": "ReactNode",
           "required": false,
-          "description": "Shown in place of the list when `posts` is empty, such as a line and a link."
+          "description": "Shown in place of the list when `posts` is empty, such as a line and a link.",
+          "figmaVariantMapping": "no-posts"
         },
         {
           "name": "padding",
@@ -788,7 +829,8 @@
           "name": "posts",
           "type": "BlogPost[]",
           "required": true,
-          "description": "The posts, in the order to show them."
+          "description": "The posts, in the order to show them.",
+          "figmaVariantMapping": "posts"
         },
         {
           "name": "render",
@@ -812,13 +854,15 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "variant",
           "type": "BlockBlogPostsVariant",
           "required": false,
-          "description": "`grid` sets the posts in equal cards."
+          "description": "`grid` sets the posts in equal cards.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "width",
@@ -830,7 +874,7 @@
       "usageSnippet": "<BlogPosts posts={/* BlogPost[] */} />",
       "propSignatureHash": "sha256:6206125330e0d2fb",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "BlogPost": "Omit<BlockBlogPostData, \"title\" | \"excerpt\"> & Pick<BlockLink, \"render\" | \"onClick\"> & { id?: string; title: ReactNode; excerpt?: ReactNode; href?: string }",
         "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }"
@@ -929,7 +973,7 @@
       "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "208357611dbef42b6ce2077dfec8461ad129ece6",
       "figmaComponentName": "Careers",
       "codeName": "Careers",
       "codePath": "packages/react-blocks/src/components/Careers/Careers.types.ts",
@@ -946,7 +990,8 @@
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "Whether the heading, the filter and the footer centre or start at the edge."
+          "description": "Whether the heading, the filter and the footer centre or start at the edge.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "allLabel",
@@ -982,7 +1027,8 @@
           "name": "filter",
           "type": "Exclude<BlockCareersFilter, \"none\"> | \"none\"",
           "required": false,
-          "description": "How readers narrow the openings to one department: a row of `tabs`, or a `select`, which holds any number of departments in one line."
+          "description": "How readers narrow the openings to one department: a row of `tabs`, or a `select`, which holds any number of departments in one line.",
+          "figmaVariantMapping": "filter"
         },
         {
           "name": "filterLabel",
@@ -995,7 +1041,8 @@
           "name": "footer",
           "type": "ReactNode",
           "required": false,
-          "description": "Under the openings, such as a line for readers who don't see their role."
+          "description": "Under the openings, such as a line for readers who don't see their role.",
+          "figmaVariantMapping": "footer"
         },
         {
           "name": "headingLevel",
@@ -1007,13 +1054,15 @@
           "name": "jobs",
           "type": "CareersJob[]",
           "required": true,
-          "description": "The openings, in the order to show them within each department."
+          "description": "The openings, in the order to show them within each department.",
+          "figmaVariantMapping": "jobs"
         },
         {
           "name": "noJobs",
           "type": "ReactNode",
           "required": true,
-          "description": "Shown in place of the openings when there are none: no job is open, or the chosen department has none."
+          "description": "Shown in place of the openings when there are none: no job is open, or the chosen department has none.",
+          "figmaVariantMapping": "no-jobs"
         },
         {
           "name": "onDepartmentChange",
@@ -1067,7 +1116,8 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "width",
@@ -1079,14 +1129,14 @@
       "usageSnippet": "<Careers />",
       "propSignatureHash": "sha256:57377c0c22ee7cb4",
       "lastSyncedAt": "2026-12-14T07:31:25.499Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "CareersJob": "Omit<BlockCareersJobData, \"title\" | \"description\"> & Pick<BlockLink, \"render\" | \"onClick\"> & { id?: string; title: ReactNode; description?: ReactNode; href?: string }",
         "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "fdf23288a157712d3510c631e2b457ca1979ab96",
       "figmaComponentName": "Cart",
       "codeName": "Cart",
       "codePath": "packages/react-blocks/src/components/Cart/Cart.types.ts",
@@ -1134,7 +1184,8 @@
           "name": "continueLabel",
           "type": "ReactNode",
           "required": false,
-          "description": "A second button back to the shop."
+          "description": "A second button back to the shop.",
+          "figmaVariantMapping": "continue"
         },
         {
           "name": "defaultOpen",
@@ -1153,13 +1204,15 @@
           "name": "empty",
           "type": "ReactNode",
           "required": true,
-          "description": "What shows when there are no lines, such as an `<EmptyState>`."
+          "description": "What shows when there are no lines, such as an `<EmptyState>`.",
+          "figmaVariantMapping": "empty"
         },
         {
           "name": "footer",
           "type": "ReactNode",
           "required": false,
-          "description": "Under the buttons: payment marks, small print."
+          "description": "Under the buttons: payment marks, small print.",
+          "figmaVariantMapping": "footer"
         },
         {
           "name": "headingLevel",
@@ -1177,7 +1230,8 @@
           "name": "note",
           "type": "ReactNode",
           "required": false,
-          "description": "Above the sums: a promo-code field, a shipping note."
+          "description": "Above the sums: a promo-code field, a shipping note.",
+          "figmaVariantMapping": "note"
         },
         {
           "name": "onCheckout",
@@ -1264,19 +1318,22 @@
           "name": "summary",
           "type": "BlockOrderSummaryData",
           "required": false,
-          "description": "The order's sums, formatted: its rows, then the total."
+          "description": "The order's sums, formatted: its rows, then the total.",
+          "figmaVariantMapping": "summary"
         },
         {
           "name": "title",
           "type": "ReactNode",
           "required": true,
-          "description": "The Sheet's title, or the section's heading."
+          "description": "The Sheet's title, or the section's heading.",
+          "figmaVariantMapping": "header"
         },
         {
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "trigger",
@@ -1288,7 +1345,8 @@
           "name": "variant",
           "type": "BlockCartVariant",
           "required": false,
-          "description": "`drawer` opens the cart in a Sheet from the edge, from the caller's `trigger` or the `open` prop."
+          "description": "`drawer` opens the cart in a Sheet from the edge, from the caller's `trigger` or the `open` prop.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "width",
@@ -1300,13 +1358,13 @@
       "usageSnippet": "<Cart checkoutLabel={/* ReactNode */} empty={/* ReactNode */} lines={/* CartLine[] */} title={/* ReactNode */} />",
       "propSignatureHash": "sha256:45783f22eacde10f",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "CartLine": "Omit<BlockCartLineData, \"title\" | \"description\"> & { title: ReactNode; titleText?: string; description?: ReactNode }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "cc178a472a0bb9de6113d716615c37669467133d",
       "figmaComponentName": "CategoryFilters",
       "codeName": "CategoryFilters",
       "codePath": "packages/react-blocks/src/components/CategoryFilters/CategoryFilters.types.ts",
@@ -1329,7 +1387,8 @@
           "name": "children",
           "type": "ReactNode",
           "required": false,
-          "description": "What the filters narrow, such as a ProductGrid."
+          "description": "What the filters narrow, such as a ProductGrid.",
+          "figmaVariantMapping": "children"
         },
         {
           "name": "clearLabel",
@@ -1407,7 +1466,8 @@
           "name": "title",
           "type": "ReactNode",
           "required": true,
-          "description": "The panel's heading, and the Sheet's title, such as \"Filters\"."
+          "description": "The panel's heading, and the Sheet's title, such as \"Filters\".",
+          "figmaVariantMapping": "title"
         },
         {
           "name": "triggerLabel",
@@ -1419,22 +1479,24 @@
           "name": "value",
           "type": "CategoryFiltersValue",
           "required": false,
-          "description": "What is chosen, controlled."
+          "description": "What is chosen, controlled.",
+          "figmaVariantMapping": "active"
         },
         {
           "name": "variant",
           "type": "\"inline\" | Exclude<BlockCategoryFiltersVariant, \"inline\">",
           "required": false,
-          "description": "`inline` keeps the panel in place at every width."
+          "description": "`inline` keeps the panel in place at every width.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<CategoryFilters />",
       "propSignatureHash": "sha256:3e90ae05eae2de5a",
       "lastSyncedAt": "2026-12-14T07:31:25.499Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "b6af2f37a9a3328c5b430cda3ff5606dfdd5234f",
       "figmaComponentName": "Changelog",
       "codeName": "Changelog",
       "codePath": "packages/react-blocks/src/components/Changelog/Changelog.types.ts",
@@ -1451,7 +1513,8 @@
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "Whether the heading, and the column under it, centres or starts at the edge."
+          "description": "Whether the heading, and the column under it, centres or starts at the edge.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "changeLabels",
@@ -1477,7 +1540,8 @@
           "name": "footer",
           "type": "ReactNode",
           "required": false,
-          "description": "Under the list, such as a link to older releases."
+          "description": "Under the list, such as a link to older releases.",
+          "figmaVariantMapping": "footer"
         },
         {
           "name": "groupChanges",
@@ -1526,13 +1590,15 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "variant",
           "type": "BlockChangelogVariant",
           "required": false,
-          "description": "`rail` sets each release's version, badge and date in a narrow column at the start once the section is 45rem wide, where they stay in view while the release scrolls, beside a line with a dot per release; narrower, it is `list`."
+          "description": "`rail` sets each release's version, badge and date in a narrow column at the start once the section is 45rem wide, where they stay in view while the release scrolls, beside a line with a dot per release; narrower, it is `list`.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "width",
@@ -1544,13 +1610,13 @@
       "usageSnippet": "<Changelog releases={/* ChangelogRelease[] */} />",
       "propSignatureHash": "sha256:6c5af5d9c8e3b3aa",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "ChangelogRelease": "Omit<BlockChangelogReleaseData, \"title\" | \"summary\"> & { title?: ReactNode; summary?: ReactNode; content?: ReactNode }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "705bbb4a49015cb7c4ecf140ef3786f42f6fcce4",
       "figmaComponentName": "ChatPanel",
       "codeName": "ChatPanel",
       "codePath": "packages/react-blocks/src/components/ChatPanel/ChatPanel.types.ts",
@@ -1591,7 +1657,8 @@
           "name": "conversations",
           "type": "ChatPanelConversation[]",
           "required": false,
-          "description": "// ── The list (split only) ────────────────────────────────────────────── The conversations, newest first."
+          "description": "// ── The list (split only) ────────────────────────────────────────────── The conversations, newest first.",
+          "figmaVariantMapping": "conversations"
         },
         {
           "name": "defaultConversationId",
@@ -1616,7 +1683,8 @@
           "name": "disabledNote",
           "type": "ReactNode",
           "required": false,
-          "description": "Shown under a disabled composer, saying why."
+          "description": "Shown under a disabled composer, saying why.",
+          "figmaVariantMapping": "disabled-note"
         },
         {
           "name": "draft",
@@ -1634,7 +1702,8 @@
           "name": "emptyMessages",
           "type": "ReactNode",
           "required": false,
-          "description": "Shown in the thread while it has no messages."
+          "description": "Shown in the thread while it has no messages.",
+          "figmaVariantMapping": "no-messages"
         },
         {
           "name": "errorMessage",
@@ -1653,19 +1722,22 @@
           "name": "layout",
           "type": "BlockChatLayout",
           "required": false,
-          "description": "A conversation list beside the thread (`split`), or the thread alone (`single`)."
+          "description": "A conversation list beside the thread (`split`), or the thread alone (`single`).",
+          "figmaVariantMapping": "layout"
         },
         {
           "name": "listActions",
           "type": "ReactNode",
           "required": false,
-          "description": "Buttons beside the list's heading, such as New."
+          "description": "Buttons beside the list's heading, such as New.",
+          "figmaVariantMapping": "list-actions"
         },
         {
           "name": "listHeader",
           "type": "ReactNode",
           "required": false,
-          "description": "Over the list, such as a search field or filters."
+          "description": "Over the list, such as a search field or filters.",
+          "figmaVariantMapping": "search"
         },
         {
           "name": "listTitle",
@@ -1696,7 +1768,8 @@
           "name": "messages",
           "type": "ChatPanelMessage[]",
           "required": true,
-          "description": "The open conversation's messages, oldest first."
+          "description": "The open conversation's messages, oldest first.",
+          "figmaVariantMapping": "messages"
         },
         {
           "name": "onConversationChange",
@@ -1732,13 +1805,15 @@
           "name": "status",
           "type": "BlockChatStatus",
           "required": false,
-          "description": "Where the reply is: `idle`, `sending`, `streaming` (Send is Stop, and the thread is busy) or `error`."
+          "description": "Where the reply is: `idle`, `sending`, `streaming` (Send is Stop, and the thread is busy) or `error`.",
+          "figmaVariantMapping": "status"
         },
         {
           "name": "suggestions",
           "type": "ChatPanelSuggestion[]",
           "required": false,
-          "description": "Replies the reader can send with one press, over the composer."
+          "description": "Replies the reader can send with one press, over the composer.",
+          "figmaVariantMapping": "suggestions"
         },
         {
           "name": "suggestionsLabel",
@@ -1751,13 +1826,15 @@
           "name": "threadActions",
           "type": "ReactNode",
           "required": false,
-          "description": "Buttons at the end of the thread's header, such as Close or Assign."
+          "description": "Buttons at the end of the thread's header, such as Close or Assign.",
+          "figmaVariantMapping": "thread-actions"
         },
         {
           "name": "threadDescription",
           "type": "ReactNode",
           "required": false,
-          "description": "A line under the thread's heading, such as who it is with."
+          "description": "A line under the thread's heading, such as who it is with.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "threadTitle",
@@ -1789,10 +1866,10 @@
       "usageSnippet": "<ChatPanel composer={/* ChatPanelComposer */} messages={/* ChatPanelMessage[] */} title={/* string */} />",
       "propSignatureHash": "sha256:9cad65d024328afd",
       "lastSyncedAt": "2026-12-14T02:20:19.729Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "becf97a5d11b4c681cbadc8b9895da703ddad863",
       "figmaComponentName": "Checkout",
       "codeName": "Checkout",
       "codePath": "packages/react-blocks/src/components/Checkout/Checkout.types.ts",
@@ -1852,7 +1929,8 @@
           "name": "layout",
           "type": "BlockCheckoutLayout",
           "required": false,
-          "description": "`split` sets the order beside the form from the `md` breakpoint, where it stays in view as the form scrolls."
+          "description": "`split` sets the order beside the form from the `md` breakpoint, where it stays in view as the form scrolls.",
+          "figmaVariantMapping": "layout"
         },
         {
           "name": "lineQuantityLabel",
@@ -1865,7 +1943,8 @@
           "name": "lines",
           "type": "CheckoutLine[]",
           "required": false,
-          "description": "The order's lines, over its sums."
+          "description": "The order's lines, over its sums.",
+          "figmaVariantMapping": "lines"
         },
         {
           "name": "messages",
@@ -1921,7 +2000,8 @@
           "name": "status",
           "type": "BlockCheckoutStatus",
           "required": false,
-          "description": "Where the request is, which the caller sets."
+          "description": "Where the request is, which the caller sets.",
+          "figmaVariantMapping": "status"
         },
         {
           "name": "submitLabel",
@@ -1939,7 +2019,8 @@
           "name": "summaryNote",
           "type": "ReactNode",
           "required": false,
-          "description": "Between the order's lines and its sums: a promo-code field."
+          "description": "Between the order's lines and its sums: a promo-code field.",
+          "figmaVariantMapping": "note"
         },
         {
           "name": "summaryTitle",
@@ -1951,19 +2032,22 @@
           "name": "terms",
           "type": "ReactNode",
           "required": false,
-          "description": "Small print over the button, such as a line with a link to the terms."
+          "description": "Small print over the button, such as a line with a link to the terms.",
+          "figmaVariantMapping": "terms"
         },
         {
           "name": "title",
           "type": "ReactNode",
           "required": false,
-          "description": "The section's title."
+          "description": "The section's title.",
+          "figmaVariantMapping": "header"
         },
         {
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "values",
@@ -1981,7 +2065,7 @@
       "usageSnippet": "<Checkout sections={/* CheckoutSection[] */} submitLabel={/* ReactNode */} summary={/* BlockOrderSummaryData */} summaryTitle={/* ReactNode */} />",
       "propSignatureHash": "sha256:403967984ea16fb3",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "CheckoutLine": "Omit<BlockCheckoutLineData, \"title\" | \"description\"> & { title: ReactNode; description?: ReactNode }",
         "CheckoutSection": "CheckoutFieldsSection | CheckoutChoicesSection | CheckoutContentSection",
@@ -1991,7 +2075,7 @@
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "43b1efe4cc208d929e6fa0ffd893d2300ba4b822",
       "figmaComponentName": "CollectionHeader",
       "codeName": "CollectionHeader",
       "codePath": "packages/react-blocks/src/components/CollectionHeader/CollectionHeader.types.ts",
@@ -2008,7 +2092,8 @@
           "name": "align",
           "type": "BlockCollectionHeaderAlign",
           "required": false,
-          "description": "Whether the heading and the controls start at the edge or centre."
+          "description": "Whether the heading and the controls start at the edge or centre.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "allLabel",
@@ -2051,7 +2136,8 @@
           "name": "featured",
           "type": "ReactNode",
           "required": false,
-          "description": "One highlighted entry, under the heading and above the controls: a BlogPosts with one post, or a card of the page's own."
+          "description": "One highlighted entry, under the heading and above the controls: a BlogPosts with one post, or a card of the page's own.",
+          "figmaVariantMapping": "featured"
         },
         {
           "name": "filterLabel",
@@ -2101,7 +2187,8 @@
           "name": "search",
           "type": "CollectionHeaderSearch",
           "required": false,
-          "description": "Shows a search box beside the filter."
+          "description": "Shows a search box beside the filter.",
+          "figmaVariantMapping": "search"
         },
         {
           "name": "title",
@@ -2113,7 +2200,8 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "width",
@@ -2125,13 +2213,13 @@
       "usageSnippet": "<CollectionHeader />",
       "propSignatureHash": "sha256:fa43f0f991fc1aef",
       "lastSyncedAt": "2026-12-14T07:31:25.499Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "CollectionHeaderSearch": "{ placeholder?: string; label?: string }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "28b4ed65fdcabecb07af02132e8b30f2286d689c",
       "figmaComponentName": "CommentThread",
       "codeName": "CommentThread",
       "codePath": "packages/react-blocks/src/components/CommentThread/CommentThread.types.ts",
@@ -2149,19 +2237,22 @@
           "name": "comments",
           "type": "CommentThreadComment[]",
           "required": true,
-          "description": "The comments, oldest first, each with its replies."
+          "description": "The comments, oldest first, each with its replies.",
+          "figmaVariantMapping": "comments"
         },
         {
           "name": "composer",
           "type": "CommentComposer",
           "required": true,
-          "description": "The new-comment composer's words."
+          "description": "The new-comment composer's words.",
+          "figmaVariantMapping": "composer"
         },
         {
           "name": "countLabel",
           "type": "ReactNode",
           "required": false,
-          "description": "Beside the title, your own words for how many there are, such as \"12 comments\"."
+          "description": "Beside the title, your own words for how many there are, such as \"12 comments\".",
+          "figmaVariantMapping": "count"
         },
         {
           "name": "currentUser",
@@ -2186,7 +2277,8 @@
           "name": "empty",
           "type": "ReactNode",
           "required": false,
-          "description": "Shown in place of the list when there are no comments yet."
+          "description": "Shown in place of the list when there are no comments yet.",
+          "figmaVariantMapping": "empty"
         },
         {
           "name": "errorMessage",
@@ -2255,13 +2347,15 @@
           "name": "signedOut",
           "type": "ReactNode",
           "required": false,
-          "description": "Shown in place of the composer, such as a sign-in link."
+          "description": "Shown in place of the composer, such as a sign-in link.",
+          "figmaVariantMapping": "signed-out"
         },
         {
           "name": "status",
           "type": "CommentThreadStatus",
           "required": false,
-          "description": "Where the last send is."
+          "description": "Where the last send is.",
+          "figmaVariantMapping": "status"
         },
         {
           "name": "title",
@@ -2273,7 +2367,7 @@
       "usageSnippet": "<CommentThread comments={/* CommentThreadComment[] */} composer={/* CommentComposer */} title={/* ReactNode */} />",
       "propSignatureHash": "sha256:29cf76d8008742de",
       "lastSyncedAt": "2026-12-14T02:31:03.233Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "5e469760bb4e8cc00f0dec4b8a67ba8e0bf2c2e0",
@@ -2409,7 +2503,7 @@
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "0abad799217d87a5e20ffd322d6bcb2eed0f4592",
       "figmaComponentName": "Contact",
       "codeName": "Contact",
       "codePath": "packages/react-blocks/src/components/Contact/Contact.types.ts",
@@ -2426,13 +2520,15 @@
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "Whether the heading centres or starts at the edge."
+          "description": "Whether the heading centres or starts at the edge.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "captcha",
           "type": "ReactNode",
           "required": false,
-          "description": "Between the fields and the button: a captcha widget."
+          "description": "Between the fields and the button: a captcha widget.",
+          "figmaVariantMapping": "captcha"
         },
         {
           "name": "defaultTopic",
@@ -2469,7 +2565,8 @@
           "name": "fields",
           "type": "ContactField[]",
           "required": true,
-          "description": "The form's fields."
+          "description": "The form's fields.",
+          "figmaVariantMapping": "form"
         },
         {
           "name": "headingLevel",
@@ -2487,13 +2584,15 @@
           "name": "layout",
           "type": "BlockContactLayout",
           "required": false,
-          "description": "`split` sets the heading, the methods and the media beside the form from the `md` breakpoint."
+          "description": "`split` sets the heading, the methods and the media beside the form from the `md` breakpoint.",
+          "figmaVariantMapping": "layout"
         },
         {
           "name": "media",
           "type": "ReactNode",
           "required": false,
-          "description": "`split` only: beside the form, under the methods, such as a photo or a map."
+          "description": "`split` only: beside the form, under the methods, such as a photo or a map.",
+          "figmaVariantMapping": "media"
         },
         {
           "name": "messages",
@@ -2506,13 +2605,15 @@
           "name": "methods",
           "type": "ContactMethod[]",
           "required": false,
-          "description": "The other ways to get in touch."
+          "description": "The other ways to get in touch.",
+          "figmaVariantMapping": "methods"
         },
         {
           "name": "note",
           "type": "ReactNode",
           "required": false,
-          "description": "Under the button, such as a privacy line with a link."
+          "description": "Under the button, such as a privacy line with a link.",
+          "figmaVariantMapping": "note"
         },
         {
           "name": "onContactSubmit",
@@ -2548,7 +2649,8 @@
           "name": "status",
           "type": "BlockContactStatus",
           "required": false,
-          "description": "Where the form is in sending, which the caller sets."
+          "description": "Where the form is in sending, which the caller sets.",
+          "figmaVariantMapping": "status"
         },
         {
           "name": "submitLabel",
@@ -2578,7 +2680,8 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "topic",
@@ -2590,7 +2693,8 @@
           "name": "topics",
           "type": "ContactTopics",
           "required": false,
-          "description": "A question above the fields that sorts the message, such as \"What is this about?\"."
+          "description": "A question above the fields that sorts the message, such as \"What is this about?\".",
+          "figmaVariantMapping": "topics"
         },
         {
           "name": "width",
@@ -2602,7 +2706,7 @@
       "usageSnippet": "<Contact fields={/* ContactField[] */} />",
       "propSignatureHash": "sha256:beb5402fd9570fca",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "ContactMethod": "Omit<BlockContactMethodData, \"icon\" | \"action\"> & { icon?: IconName | IconComponent; action?: BlockLink }",
         "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }"
@@ -2796,7 +2900,7 @@
       "status": "draft"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "30b7c71d7cb958f7b619fe99900116de8dd6ee93",
       "figmaComponentName": "CookieConsent",
       "codeName": "CookieConsent",
       "codePath": "packages/react-blocks/src/components/CookieConsent/CookieConsent.types.ts",
@@ -2906,22 +3010,24 @@
           "name": "title",
           "type": "ReactNode",
           "required": false,
-          "description": "A few words over the message."
+          "description": "A few words over the message.",
+          "figmaVariantMapping": "title"
         },
         {
           "name": "variant",
           "type": "BlockCookieConsentVariant",
           "required": false,
-          "description": "`banner` is a strip that doesn't block the page, with the switches behind its customize button."
+          "description": "`banner` is a strip that doesn't block the page, with the switches behind its customize button.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<CookieConsent acceptLabel={/* ReactNode */} categories={/* ConsentCategory[] */} message={/* ReactNode */} rejectLabel={/* ReactNode */} />",
       "propSignatureHash": "sha256:bdb5b522dda35642",
       "lastSyncedAt": "2026-12-13T14:55:25.089Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "12c075966b370005d06aaf0142091753112caff5",
       "figmaComponentName": "DashboardPanel",
       "codeName": "DashboardPanel",
       "codePath": "packages/react-blocks/src/components/DashboardPanel/DashboardPanel.types.ts",
@@ -2932,7 +3038,8 @@
           "name": "actions",
           "type": "ReactNode",
           "required": false,
-          "description": "Buttons at the end of the header, such as a menu or an export button."
+          "description": "Buttons at the end of the header, such as a menu or an export button.",
+          "figmaVariantMapping": "actions"
         },
         {
           "name": "changeLabels",
@@ -2958,7 +3065,8 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A line under the title, such as what the figures compare against."
+          "description": "A line under the title, such as what the figures compare against.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -2976,7 +3084,8 @@
           "name": "footer",
           "type": "ReactNode",
           "required": false,
-          "description": "Under the body, past a rule: a \"View all\" link or a legend."
+          "description": "Under the body, past a rule: a \"View all\" link or a legend.",
+          "figmaVariantMapping": "footer"
         },
         {
           "name": "headingLevel",
@@ -3001,19 +3110,22 @@
           "name": "padding",
           "type": "BlockDashboardPanelPadding",
           "required": false,
-          "description": "The body's inline padding."
+          "description": "The body's inline padding.",
+          "figmaVariantMapping": "padding"
         },
         {
           "name": "range",
           "type": "DashboardPanelRange",
           "required": false,
-          "description": "A control in the header that picks the period the panel covers."
+          "description": "A control in the header that picks the period the panel covers.",
+          "figmaVariantMapping": "range"
         },
         {
           "name": "rangeControl",
           "type": "BlockDashboardRangeControl",
           "required": false,
-          "description": "`segmented` draws every choice side by side; `select` folds them into a menu, for more than three or four."
+          "description": "`segmented` draws every choice side by side; `select` folds them into a menu, for more than three or four.",
+          "figmaVariantMapping": "rangeControl"
         },
         {
           "name": "rangeValue",
@@ -3038,13 +3150,15 @@
           "name": "state",
           "type": "BlockDashboardPanelState",
           "required": false,
-          "description": "What the body shows: `children` (`ready`), the `loading` slot or a skeleton, the `empty` slot, or the `error` slot."
+          "description": "What the body shows: `children` (`ready`), the `loading` slot or a skeleton, the `empty` slot, or the `error` slot.",
+          "figmaVariantMapping": "state"
         },
         {
           "name": "stats",
           "type": "DashboardPanelStat[]",
           "required": false,
-          "description": "Headline figures under the title, each a label, a value and how it moved."
+          "description": "Headline figures under the title, each a label, a value and how it moved.",
+          "figmaVariantMapping": "stats"
         },
         {
           "name": "title",
@@ -3056,13 +3170,13 @@
       "usageSnippet": "<DashboardPanel title={/* ReactNode */}>…</DashboardPanel>",
       "propSignatureHash": "sha256:090cb8d077ade5f4",
       "lastSyncedAt": "2026-12-13T21:05:01.790Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "DashboardPanelStat": "Omit<BlockPanelStatData, \"label\" | \"value\" | \"change\"> & { label: string; value: ReactNode; change?: ReactNode }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "c7b821da4e75509932c13b8457109fb5b2bcb0a4",
       "figmaComponentName": "DetailHeader",
       "codeName": "DetailHeader",
       "codePath": "packages/react-blocks/src/components/DetailHeader/DetailHeader.types.ts",
@@ -3073,13 +3187,15 @@
           "name": "actions",
           "type": "ReactNode",
           "required": false,
-          "description": "Buttons under the text, such as Register and Share."
+          "description": "Buttons under the text, such as Register and Share.",
+          "figmaVariantMapping": "actions"
         },
         {
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "Whether the text starts at the edge or centres."
+          "description": "Whether the text starts at the edge or centres.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "breadcrumbLabel",
@@ -3092,19 +3208,22 @@
           "name": "breadcrumbs",
           "type": "DetailHeaderBreadcrumb[]",
           "required": false,
-          "description": "The trail back to the entry's collection, from the root to this page."
+          "description": "The trail back to the entry's collection, from the root to this page.",
+          "figmaVariantMapping": "breadcrumbs"
         },
         {
           "name": "byline",
           "type": "DetailHeaderByline",
           "required": false,
-          "description": "The author as an AvatarLabel, then the date and a short fact such as the reading time."
+          "description": "The author as an AvatarLabel, then the date and a short fact such as the reading time.",
+          "figmaVariantMapping": "byline"
         },
         {
           "name": "countdown",
           "type": "DetailHeaderCountdown",
           "required": false,
-          "description": "A countdown to a moment, such as an event's start, through Timer."
+          "description": "A countdown to a moment, such as an event's start, through Timer.",
+          "figmaVariantMapping": "countdown"
         },
         {
           "name": "description",
@@ -3123,25 +3242,29 @@
           "name": "layout",
           "type": "BlockDetailHeaderLayout",
           "required": false,
-          "description": "`stacked` puts the media under the text."
+          "description": "`stacked` puts the media under the text.",
+          "figmaVariantMapping": "layout"
         },
         {
           "name": "media",
           "type": "ReactNode",
           "required": false,
-          "description": "The cover image or video: an `<img>` with its `width` and `height`, or a `<video>`."
+          "description": "The cover image or video: an `<img>` with its `width` and `height`, or a `<video>`.",
+          "figmaVariantMapping": "media"
         },
         {
           "name": "mediaPosition",
           "type": "BlockDetailHeaderMediaPosition",
           "required": false,
-          "description": "`split` only: the side the media sits on."
+          "description": "`split` only: the side the media sits on.",
+          "figmaVariantMapping": "mediaPosition"
         },
         {
           "name": "meta",
           "type": "DetailHeaderMetaItem[]",
           "required": false,
-          "description": "A row of facts, each a label over its value: an event's date, place and price, or a case study's client, year and role."
+          "description": "A row of facts, each a label over its value: an event's date, place and price, or a case study's client, year and role.",
+          "figmaVariantMapping": "meta"
         },
         {
           "name": "onCountdownComplete",
@@ -3171,7 +3294,8 @@
           "name": "tags",
           "type": "string[]",
           "required": false,
-          "description": "Short labels above the title, such as the entry's category."
+          "description": "Short labels above the title, such as the entry's category.",
+          "figmaVariantMapping": "tags"
         },
         {
           "name": "title",
@@ -3183,7 +3307,8 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "width",
@@ -3195,7 +3320,7 @@
       "usageSnippet": "<DetailHeader title={/* ReactNode */} />",
       "propSignatureHash": "sha256:42a202606500c185",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "DetailHeaderBreadcrumb": "BlockLink",
         "DetailHeaderMetaItem": "Omit<BlockMetaItemData, \"label\" | \"value\"> & { label: ReactNode; value: ReactNode; href?: string; render?: ReactElement; onClick?: MouseEventHandler<HTMLElement> }",
@@ -3203,7 +3328,7 @@
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "f56db44fa4b8b6f00980e9e08c6f1e474b9137b2",
       "figmaComponentName": "EventCalendar",
       "codeName": "EventCalendar",
       "codePath": "packages/react-blocks/src/components/EventCalendar/EventCalendar.types.ts",
@@ -3214,7 +3339,8 @@
           "name": "actions",
           "type": "ReactNode",
           "required": false,
-          "description": "Buttons at the end of the toolbar, such as New event."
+          "description": "Buttons at the end of the toolbar, such as New event.",
+          "figmaVariantMapping": "actions"
         },
         {
           "name": "allDayLabel",
@@ -3406,7 +3532,8 @@
           "name": "today",
           "type": "string",
           "required": false,
-          "description": "Today (`YYYY-MM-DD`)."
+          "description": "Today (`YYYY-MM-DD`).",
+          "figmaVariantMapping": "today"
         },
         {
           "name": "todayLabel",
@@ -3418,7 +3545,8 @@
           "name": "view",
           "type": "EventCalendarView",
           "required": false,
-          "description": "The view shown, when the page holds it."
+          "description": "The view shown, when the page holds it.",
+          "figmaVariantMapping": "view"
         },
         {
           "name": "viewLabel",
@@ -3438,7 +3566,8 @@
           "type": "EventCalendarView[]",
           "required": false,
           "defaultValue": "all",
-          "description": "The views the switch offers, in order."
+          "description": "The views the switch offers, in order.",
+          "figmaVariantMapping": "views"
         },
         {
           "name": "weekStartsOn",
@@ -3451,10 +3580,10 @@
       "usageSnippet": "<EventCalendar />",
       "propSignatureHash": "sha256:e2f4a59b06372d8c",
       "lastSyncedAt": "2026-12-14T07:31:25.499Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "e35202f9b5513de8b12468b9f36484e7a57cea51",
       "figmaComponentName": "Events",
       "codeName": "Events",
       "codePath": "packages/react-blocks/src/components/Events/Events.types.ts",
@@ -3471,7 +3600,8 @@
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "Whether the heading and the footer centre or start at the edge."
+          "description": "Whether the heading and the footer centre or start at the edge.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "columns",
@@ -3490,13 +3620,15 @@
           "name": "events",
           "type": "EventItem[]",
           "required": true,
-          "description": "The events, in the order to show them."
+          "description": "The events, in the order to show them.",
+          "figmaVariantMapping": "events"
         },
         {
           "name": "footer",
           "type": "ReactNode",
           "required": false,
-          "description": "Under the list, such as a link to past events."
+          "description": "Under the list, such as a link to past events.",
+          "figmaVariantMapping": "footer"
         },
         {
           "name": "headingLevel",
@@ -3508,7 +3640,8 @@
           "name": "noEvents",
           "type": "ReactNode",
           "required": false,
-          "description": "Shown in place of the list when `events` is empty, such as a line or an EmptyState."
+          "description": "Shown in place of the list when `events` is empty, such as a line or an EmptyState.",
+          "figmaVariantMapping": "no-events"
         },
         {
           "name": "padding",
@@ -3538,13 +3671,15 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "variant",
           "type": "BlockEventsVariant",
           "required": false,
-          "description": "`list` gives each event a row beside its date block, with its action at the row's end."
+          "description": "`list` gives each event a row beside its date block, with its action at the row's end.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "width",
@@ -3556,7 +3691,7 @@
       "usageSnippet": "<Events events={/* EventItem[] */} />",
       "propSignatureHash": "sha256:493c6c7d779e6b65",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "EventItem": "Omit<BlockEventData, \"title\" | \"description\" | \"action\"> & Pick<BlockLink, \"render\" | \"onClick\"> & { id?: string; title: ReactNode; description?: ReactNode; href?: string; action?: BlockLink }",
         "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }"
@@ -3788,7 +3923,7 @@
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "c5b57c3fe02fd3a2f0cd5f839b72c88b2a3ec7a5",
       "figmaComponentName": "FeatureTabs",
       "codeName": "FeatureTabs",
       "codePath": "packages/react-blocks/src/components/FeatureTabs/FeatureTabs.types.ts",
@@ -3805,7 +3940,8 @@
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "Whether the heading, and the row of tabs, centre or start at the edge."
+          "description": "Whether the heading, and the row of tabs, centre or start at the edge.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "defaultValue",
@@ -3836,7 +3972,8 @@
           "name": "mediaPosition",
           "type": "\"start\" | \"end\"",
           "required": false,
-          "description": "The side the media takes once the section is 45rem wide: `end` or `start`."
+          "description": "The side the media takes once the section is 45rem wide: `end` or `start`.",
+          "figmaVariantMapping": "mediaPosition"
         },
         {
           "name": "onValueChange",
@@ -3872,7 +4009,8 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "value",
@@ -3884,7 +4022,8 @@
           "name": "variant",
           "type": "BlockFeatureTabsVariant",
           "required": false,
-          "description": "`tabs` sets a row of tabs over one panel of text and media, the row scrolling when it doesn't fit."
+          "description": "`tabs` sets a row of tabs over one panel of text and media, the row scrolling when it doesn't fit.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "width",
@@ -3896,7 +4035,7 @@
       "usageSnippet": "<FeatureTabs items={/* FeatureTabsItem[] */} />",
       "propSignatureHash": "sha256:d2e4e3c56edab10c",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "FeatureTabsItem": "Omit< BlockFeatureTabsItemData, \"label\" | \"title\" | \"description\" | \"icon\" | \"action\" > & { id?: string; label: ReactNode; title?: ReactNode; description?: ReactNode; icon?: IconName | IconComponent; action?: BlockLink; media?: ReactNode }",
         "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }"
@@ -4026,7 +4165,7 @@
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "1094d3b070fbe5e072b82dbdb984e6337ff5da46",
       "figmaComponentName": "Gallery",
       "codeName": "Gallery",
       "codePath": "packages/react-blocks/src/components/Gallery/Gallery.types.ts",
@@ -4043,7 +4182,8 @@
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "Whether the heading centres or starts at the edge."
+          "description": "Whether the heading centres or starts at the edge.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "aspectRatio",
@@ -4119,13 +4259,15 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "variant",
           "type": "BlockGalleryVariant",
           "required": false,
-          "description": "`grid` sets the images in equal cells, cropped to `aspectRatio`."
+          "description": "`grid` sets the images in equal cells, cropped to `aspectRatio`.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "width",
@@ -4137,7 +4279,7 @@
       "usageSnippet": "<Gallery images={/* GalleryImage[] */} />",
       "propSignatureHash": "sha256:7b0471b5fd7d9043",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "GalleryImage": "Omit<BlockGalleryImageData, \"caption\"> & { caption?: ReactNode }"
       }
@@ -4384,7 +4526,7 @@
       "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "c628c103ad5674f66b17e5acce6497818bb69fd5",
       "figmaComponentName": "Integrations",
       "codeName": "Integrations",
       "codePath": "packages/react-blocks/src/components/Integrations/Integrations.types.ts",
@@ -4401,7 +4543,8 @@
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "Whether the heading and the controls centre or start at the edge."
+          "description": "Whether the heading and the controls centre or start at the edge.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "category",
@@ -4439,7 +4582,8 @@
           "name": "filter",
           "type": "undefined | IntegrationsFilter",
           "required": false,
-          "description": "Shows a category filter over the list, \"all\" first."
+          "description": "Shows a category filter over the list, \"all\" first.",
+          "figmaVariantMapping": "filter"
         },
         {
           "name": "filterLabel",
@@ -4464,7 +4608,8 @@
           "name": "noResults",
           "type": "ReactNode",
           "required": false,
-          "description": "Shown when the filter and the search leave nothing."
+          "description": "Shown when the filter and the search leave nothing.",
+          "figmaVariantMapping": "no-results"
         },
         {
           "name": "onCategoryChange",
@@ -4512,7 +4657,8 @@
           "name": "search",
           "type": "undefined | IntegrationsSearch",
           "required": false,
-          "description": "Shows a search box beside the filter."
+          "description": "Shows a search box beside the filter.",
+          "figmaVariantMapping": "search"
         },
         {
           "name": "title",
@@ -4524,13 +4670,15 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "variant",
           "type": "BlockIntegrationsVariant",
           "required": false,
-          "description": "`grid` sets each integration in a tile of logo and name; `cards` puts each in a Card with its description and link."
+          "description": "`grid` sets each integration in a tile of logo and name; `cards` puts each in a Card with its description and link.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "width",
@@ -4542,7 +4690,7 @@
       "usageSnippet": "<Integrations />",
       "propSignatureHash": "sha256:4ed1985efe4acb62",
       "lastSyncedAt": "2026-12-14T07:31:25.499Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "IntegrationsFilter": "{ categories: BlockIntegrationCategoryData[]; allLabel: string }",
         "IntegrationItem": "Omit< BlockIntegrationItemData, \"name\" | \"description\" | \"icon\" | \"action\" > & { id?: string; name: ReactNode; description?: ReactNode; categories?: string[]; logo?: ReactNode; icon?: IconName | IconComponent; action?: BlockLink }",
@@ -4551,7 +4699,7 @@
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "108ff3598796d03b837408ab14f55157d5f61b80",
       "figmaComponentName": "KanbanBoard",
       "codeName": "KanbanBoard",
       "codePath": "packages/react-blocks/src/components/KanbanBoard/KanbanBoard.types.ts",
@@ -4562,7 +4710,8 @@
           "name": "actions",
           "type": "ReactNode",
           "required": false,
-          "description": "Buttons at the end of the header, such as a filter or \"New card\"."
+          "description": "Buttons at the end of the header, such as a filter or \"New card\".",
+          "figmaVariantMapping": "actions"
         },
         {
           "name": "cardContent",
@@ -4599,7 +4748,8 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A line under the title."
+          "description": "A line under the title.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "draggable",
@@ -4684,7 +4834,8 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "false",
-          "description": "Draws no Move menus, and nothing can be dragged."
+          "description": "Draws no Move menus, and nothing can be dragged.",
+          "figmaVariantMapping": "readOnly"
         },
         {
           "name": "render",
@@ -4708,10 +4859,10 @@
       "usageSnippet": "<KanbanBoard columns={/* KanbanBoardColumn[] */} title={/* ReactNode */} />",
       "propSignatureHash": "sha256:fbaabaaf128bc200",
       "lastSyncedAt": "2026-12-14T01:36:51.398Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "9f02d413b9fba9c97b7bb75a3928ec05d8667922",
       "figmaComponentName": "LinkPage",
       "codeName": "LinkPage",
       "codePath": "packages/react-blocks/src/components/LinkPage/LinkPage.types.ts",
@@ -4728,20 +4879,23 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A line under the name."
+          "description": "A line under the name.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "fill",
           "type": "boolean",
           "required": false,
           "defaultValue": "true",
-          "description": "At least as tall as the window, with the column centred in it, for a page that has nothing else on it."
+          "description": "At least as tall as the window, with the column centred in it, for a page that has nothing else on it.",
+          "figmaVariantMapping": "fill"
         },
         {
           "name": "footer",
           "type": "ReactNode",
           "required": false,
-          "description": "At the foot of the page, such as a \"Made with\" line."
+          "description": "At the foot of the page, such as a \"Made with\" line.",
+          "figmaVariantMapping": "footer"
         },
         {
           "name": "headingLevel",
@@ -4754,7 +4908,8 @@
           "name": "links",
           "type": "LinkPageItem[]",
           "required": true,
-          "description": "The links, one full-width button each, in the order given: `secondary`, or `primary` for one marked `featured`."
+          "description": "The links, one full-width button each, in the order given: `secondary`, or `primary` for one marked `featured`.",
+          "figmaVariantMapping": "links"
         },
         {
           "name": "linksLabel",
@@ -4767,7 +4922,8 @@
           "name": "name",
           "type": "string",
           "required": true,
-          "description": "Whose page it is: the page's heading, and the initials the avatar shows without a picture."
+          "description": "Whose page it is: the page's heading, and the initials the avatar shows without a picture.",
+          "figmaVariantMapping": "name"
         },
         {
           "name": "render",
@@ -4785,7 +4941,8 @@
           "name": "socials",
           "type": "LinkPageSocial[]",
           "required": false,
-          "description": "Links under the stack, such as social profiles: icons alone, each named by its label."
+          "description": "Links under the stack, such as social profiles: icons alone, each named by its label.",
+          "figmaVariantMapping": "socials"
         },
         {
           "name": "socialsLabel",
@@ -4798,20 +4955,21 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The page's surface, as a Section's: `default`, `subtle`, `inverse` (the page's other mode) or `none`."
+          "description": "The page's surface, as a Section's: `default`, `subtle`, `inverse` (the page's other mode) or `none`.",
+          "figmaVariantMapping": "tone"
         }
       ],
       "usageSnippet": "<LinkPage links={/* LinkPageItem[] */} name={/* string */} />",
       "propSignatureHash": "sha256:b4cdeed445e22bae",
       "lastSyncedAt": "2026-12-13T15:52:24.241Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "LinkPageItem": "Omit<BlockLinkPageItemData, \"icon\"> & { render?: ReactElement; onClick?: MouseEventHandler<HTMLElement>; icon?: IconName | IconComponent }",
         "LinkPageSocial": "Omit<BlockLinkPageSocialData, \"icon\"> & { render?: ReactElement; onClick?: MouseEventHandler<HTMLElement>; icon?: IconName | IconComponent }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "07e1312590d84976fb8e2b1e7a1bd4e3ea22a755",
       "figmaComponentName": "Locations",
       "codeName": "Locations",
       "codePath": "packages/react-blocks/src/components/Locations/Locations.types.ts",
@@ -4828,7 +4986,8 @@
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "Whether the heading centres or starts at the edge."
+          "description": "Whether the heading centres or starts at the edge.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "defaultSelected",
@@ -4852,7 +5011,8 @@
           "name": "layout",
           "type": "BlockLocationsLayout",
           "required": false,
-          "description": "`split` sets the list beside the map from the md breakpoint, and stacks them below it."
+          "description": "`split` sets the list beside the map from the md breakpoint, and stacks them below it.",
+          "figmaVariantMapping": "layout"
         },
         {
           "name": "locations",
@@ -4864,7 +5024,8 @@
           "name": "map",
           "type": "ReactNode",
           "required": false,
-          "description": "The map: an image, an embed, or a map engine's own element."
+          "description": "The map: an image, an embed, or a map engine's own element.",
+          "figmaVariantMapping": "map"
         },
         {
           "name": "mapLabel",
@@ -4877,7 +5038,8 @@
           "name": "mapPosition",
           "type": "BlockLocationsMapPosition",
           "required": false,
-          "description": "`split` only: the side the map is on."
+          "description": "`split` only: the side the map is on.",
+          "figmaVariantMapping": "mapPosition"
         },
         {
           "name": "onLocationActivate",
@@ -4925,7 +5087,8 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "width",
@@ -4937,7 +5100,7 @@
       "usageSnippet": "<Locations locations={/* Location[] */} />",
       "propSignatureHash": "sha256:132742ddf932166e",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "Location": "Omit<BlockLocationData, \"action\"> & { action?: BlockLink }",
         "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }"
@@ -5140,7 +5303,7 @@
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "f125114197bf4d79015a522a4c58fd168407ae3f",
       "figmaComponentName": "OnboardingChecklist",
       "codeName": "OnboardingChecklist",
       "codePath": "packages/react-blocks/src/components/OnboardingChecklist/OnboardingChecklist.types.ts",
@@ -5152,7 +5315,8 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "true",
-          "description": "Whether the header folds the steps away."
+          "description": "Whether the header folds the steps away.",
+          "figmaVariantMapping": "collapsible"
         },
         {
           "name": "complete",
@@ -5178,13 +5342,15 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A line under the title."
+          "description": "A line under the title.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "dismissLabel",
           "type": "string",
           "required": false,
-          "description": "The close button's accessible name."
+          "description": "The close button's accessible name.",
+          "figmaVariantMapping": "dismiss"
         },
         {
           "name": "expandFirstIncomplete",
@@ -5197,7 +5363,8 @@
           "name": "footer",
           "type": "ReactNode",
           "required": false,
-          "description": "Under the steps, such as a link to the full guide."
+          "description": "Under the steps, such as a link to the full guide.",
+          "figmaVariantMapping": "footer"
         },
         {
           "name": "headingLevel",
@@ -5284,13 +5451,13 @@
       "usageSnippet": "<OnboardingChecklist progressLabel={/* string */} tasks={/* OnboardingChecklistTask[] */} title={/* ReactNode */} />",
       "propSignatureHash": "sha256:132965af6a7c7ed1",
       "lastSyncedAt": "2026-12-14T01:36:51.398Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "OnboardingChecklistTask": "Omit<BlockOnboardingTaskData, \"description\"> & { description?: ReactNode }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "ae7b885b4992a6ab04e499990ae98a3c6d7b6060",
       "figmaComponentName": "PageLoader",
       "codeName": "PageLoader",
       "codePath": "packages/react-blocks/src/components/PageLoader/PageLoader.types.ts",
@@ -5301,7 +5468,8 @@
           "name": "children",
           "type": "ReactNode",
           "required": false,
-          "description": "What is loading."
+          "description": "What is loading.",
+          "figmaVariantMapping": "wrapping"
         },
         {
           "name": "delay",
@@ -5315,14 +5483,16 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "false",
-          "description": "Cover the whole window, for a page that is loading."
+          "description": "Cover the whole window, for a page that is loading.",
+          "figmaVariantMapping": "fill"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
           "defaultValue": "Loading",
-          "description": "What is loading: the indicator's accessible name, and the text under the spinner with `showLabel`."
+          "description": "What is loading: the indicator's accessible name, and the text under the spinner with `showLabel`.",
+          "figmaVariantMapping": "label"
         },
         {
           "name": "loading",
@@ -5348,16 +5518,17 @@
           "name": "variant",
           "type": "BlockPageLoaderVariant",
           "required": false,
-          "description": "`spinner` turns in the middle of the loader's area."
+          "description": "`spinner` turns in the middle of the loader's area.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<PageLoader>…</PageLoader>",
       "propSignatureHash": "sha256:c3c90f8e12a0fcef",
       "lastSyncedAt": "2026-12-13T15:52:24.241Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "18b4451e3d28e9638c22fb5d565ab7d73293d5b3",
       "figmaComponentName": "Portfolio",
       "codeName": "Portfolio",
       "codePath": "packages/react-blocks/src/components/Portfolio/Portfolio.types.ts",
@@ -5374,7 +5545,8 @@
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "Whether the heading and the filter centre or start at the edge."
+          "description": "Whether the heading and the filter centre or start at the edge.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "aspectRatio",
@@ -5411,7 +5583,8 @@
           "name": "filter",
           "type": "undefined | PortfolioFilter",
           "required": false,
-          "description": "Shows a category filter over the list, \"all\" first."
+          "description": "Shows a category filter over the list, \"all\" first.",
+          "figmaVariantMapping": "filter"
         },
         {
           "name": "filterLabel",
@@ -5436,7 +5609,8 @@
           "name": "noResults",
           "type": "ReactNode",
           "required": false,
-          "description": "Shown in place of the list when there is nothing to show."
+          "description": "Shown in place of the list when there is nothing to show.",
+          "figmaVariantMapping": "no-results"
         },
         {
           "name": "onCategoryChange",
@@ -5478,13 +5652,15 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "variant",
           "type": "BlockPortfolioVariant",
           "required": false,
-          "description": "`grid` sets the projects in equal cells, each image cropped to `aspectRatio`."
+          "description": "`grid` sets the projects in equal cells, each image cropped to `aspectRatio`.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "width",
@@ -5496,7 +5672,7 @@
       "usageSnippet": "<Portfolio />",
       "propSignatureHash": "sha256:743fab26de3510bb",
       "lastSyncedAt": "2026-12-14T07:31:25.499Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "PortfolioFilter": "{ categories: BlockCategoryData[]; allLabel: string }",
         "PortfolioItem": "Omit<BlockPortfolioItemData, \"title\" | \"description\"> & Pick<BlockLink, \"render\" | \"onClick\"> & { id?: string; title: ReactNode; description?: ReactNode; href?: string }",
@@ -5639,7 +5815,7 @@
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "334cd86f40b07467ec17e4883eab1b0a26e023d2",
       "figmaComponentName": "ProductCard",
       "codeName": "ProductCard",
       "codePath": "packages/react-blocks/src/components/ProductCard/ProductCard.types.ts",
@@ -5650,7 +5826,8 @@
           "name": "actions",
           "type": "ReactNode",
           "required": false,
-          "description": "Beside the add button: a wishlist toggle, a quick-view button."
+          "description": "Beside the add button: a wishlist toggle, a quick-view button.",
+          "figmaVariantMapping": "actions"
         },
         {
           "name": "adding",
@@ -5668,7 +5845,8 @@
           "name": "aspectRatio",
           "type": "BlockGalleryAspectRatio",
           "required": false,
-          "description": "The shape the image is cropped to: 1:1 (`square`), 4:3 (`landscape`) or 3:4 (`portrait`)."
+          "description": "The shape the image is cropped to: 1:1 (`square`), 4:3 (`landscape`) or 3:4 (`portrait`).",
+          "figmaVariantMapping": "aspectRatio"
         },
         {
           "name": "compareAtLabel",
@@ -5688,13 +5866,15 @@
           "name": "layout",
           "type": "BlockProductCardLayout",
           "required": false,
-          "description": "`stacked` sets the image over the text."
+          "description": "`stacked` sets the image over the text.",
+          "figmaVariantMapping": "layout"
         },
         {
           "name": "onProductAdd",
           "type": "(id: string) => void",
           "required": false,
-          "description": "Runs with the product's id when its add button is pressed."
+          "description": "Runs with the product's id when its add button is pressed.",
+          "figmaVariantMapping": "add"
         },
         {
           "name": "priceLabel",
@@ -5744,14 +5924,14 @@
       "usageSnippet": "<ProductCard product={/* Product */} />",
       "propSignatureHash": "sha256:7a07b8e9a005f3e3",
       "lastSyncedAt": "2026-12-13T19:22:17.539Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "Product": "Omit<BlockProductData, \"title\" | \"description\"> & Pick<BlockLink, \"render\" | \"onClick\"> & { title: ReactNode; description?: ReactNode }",
         "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "22650e4f621c2e2fe12afaae0dbb2faa66795bdb",
       "figmaComponentName": "ProductGrid",
       "codeName": "ProductGrid",
       "codePath": "packages/react-blocks/src/components/ProductGrid/ProductGrid.types.ts",
@@ -5793,7 +5973,8 @@
           "type": "BlockProductGridColumns",
           "required": false,
           "defaultValue": "3",
-          "description": "The columns of a `grid` at the widest: one at first, two from 30rem, then as Grid steps them."
+          "description": "The columns of a `grid` at the widest: one at first, two from 30rem, then as Grid steps them.",
+          "figmaVariantMapping": "columns"
         },
         {
           "name": "compareAtLabel",
@@ -5806,7 +5987,8 @@
           "name": "countLabel",
           "type": "string",
           "required": false,
-          "description": "Text at the toolbar's start, such as \"24 products\", in the caller's own words."
+          "description": "Text at the toolbar's start, such as \"24 products\", in the caller's own words.",
+          "figmaVariantMapping": "count"
         },
         {
           "name": "defaultSortValue",
@@ -5824,7 +6006,8 @@
           "name": "footer",
           "type": "ReactNode",
           "required": false,
-          "description": "Under the list, such as a Pagination or a \"Load more\" button."
+          "description": "Under the list, such as a Pagination or a \"Load more\" button.",
+          "figmaVariantMapping": "footer"
         },
         {
           "name": "headingLevel",
@@ -5836,7 +6019,8 @@
           "name": "noProducts",
           "type": "ReactNode",
           "required": false,
-          "description": "Shown in place of the list when `products` is empty, such as a line and a link."
+          "description": "Shown in place of the list when `products` is empty, such as a line and a link.",
+          "figmaVariantMapping": "no-products"
         },
         {
           "name": "onProductAdd",
@@ -5873,7 +6057,8 @@
           "name": "products",
           "type": "Product[]",
           "required": true,
-          "description": "The products, in the order to show them."
+          "description": "The products, in the order to show them.",
+          "figmaVariantMapping": "products"
         },
         {
           "name": "ratingLabel",
@@ -5904,7 +6089,8 @@
           "name": "sort",
           "type": "ProductGridSort",
           "required": false,
-          "description": "A Select in the toolbar, to choose the order."
+          "description": "A Select in the toolbar, to choose the order.",
+          "figmaVariantMapping": "sort"
         },
         {
           "name": "sortValue",
@@ -5916,19 +6102,22 @@
           "name": "title",
           "type": "ReactNode",
           "required": false,
-          "description": "The section's title."
+          "description": "The section's title.",
+          "figmaVariantMapping": "header"
         },
         {
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "toolbar",
           "type": "ReactNode",
           "required": false,
-          "description": "In the toolbar, before the sort: a button that opens the filters, a view switch."
+          "description": "In the toolbar, before the sort: a button that opens the filters, a view switch.",
+          "figmaVariantMapping": "toolbar"
         },
         {
           "name": "unavailableLabel",
@@ -5940,7 +6129,8 @@
           "name": "variant",
           "type": "BlockProductGridVariant",
           "required": false,
-          "description": "`grid` sets the products in equal cards."
+          "description": "`grid` sets the products in equal cards.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "width",
@@ -5952,7 +6142,7 @@
       "usageSnippet": "<ProductGrid products={/* Product[] */} />",
       "propSignatureHash": "sha256:09f651f1b4f3ce05",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "Product": "Omit<BlockProductData, \"title\" | \"description\"> & Pick<BlockLink, \"render\" | \"onClick\"> & { title: ReactNode; description?: ReactNode }",
         "ProductGridSort": "{ options: BlockSortOptionData[]; label: string }",
@@ -5960,7 +6150,7 @@
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "f2cf7cdea298cb45fb957a012c20adc669c68371",
       "figmaComponentName": "ProductHeader",
       "codeName": "ProductHeader",
       "codePath": "packages/react-blocks/src/components/ProductHeader/ProductHeader.types.ts",
@@ -5971,7 +6161,8 @@
           "name": "actions",
           "type": "ReactNode",
           "required": false,
-          "description": "A second button beside the add button, such as \"Buy now\"."
+          "description": "A second button beside the add button, such as \"Buy now\".",
+          "figmaVariantMapping": "actions"
         },
         {
           "name": "adding",
@@ -5989,7 +6180,8 @@
           "name": "badges",
           "type": "BlockProductBadgeData[]",
           "required": false,
-          "description": "Short labels over the title, such as \"New\"."
+          "description": "Short labels over the title, such as \"New\".",
+          "figmaVariantMapping": "badges"
         },
         {
           "name": "children",
@@ -6028,7 +6220,8 @@
           "name": "details",
           "type": "ReactNode",
           "required": false,
-          "description": "Under the buy box: delivery notes, or an Accordion of details."
+          "description": "Under the buy box: delivery notes, or an Accordion of details.",
+          "figmaVariantMapping": "details"
         },
         {
           "name": "galleryLabel",
@@ -6054,7 +6247,8 @@
           "name": "images",
           "type": "ProductHeaderImage[]",
           "required": false,
-          "description": "The product's pictures, in order."
+          "description": "The product's pictures, in order.",
+          "figmaVariantMapping": "gallery"
         },
         {
           "name": "maxQuantity",
@@ -6067,7 +6261,8 @@
           "name": "mediaPosition",
           "type": "BlockProductHeaderMediaPosition",
           "required": false,
-          "description": "Which side the gallery takes from 45rem."
+          "description": "Which side the gallery takes from 45rem.",
+          "figmaVariantMapping": "mediaPosition"
         },
         {
           "name": "onAddToCart",
@@ -6091,7 +6286,8 @@
           "name": "options",
           "type": "ProductHeaderOption[]",
           "required": false,
-          "description": "What the buyer chooses between, such as a size and a colour."
+          "description": "What the buyer chooses between, such as a size and a colour.",
+          "figmaVariantMapping": "options"
         },
         {
           "name": "padding",
@@ -6103,7 +6299,8 @@
           "name": "price",
           "type": "ProductHeaderPrice",
           "required": true,
-          "description": "The price, as text: the block formats nothing."
+          "description": "The price, as text: the block formats nothing.",
+          "figmaVariantMapping": "price"
         },
         {
           "name": "priceLabel",
@@ -6116,7 +6313,8 @@
           "name": "quantity",
           "type": "number",
           "required": false,
-          "description": "The quantity, controlled."
+          "description": "The quantity, controlled.",
+          "figmaVariantMapping": "quantity"
         },
         {
           "name": "quantityLabel",
@@ -6128,7 +6326,8 @@
           "name": "rating",
           "type": "BlockProductRatingData",
           "required": false,
-          "description": "The average rating, drawn as stars to the nearest half and read once, in words."
+          "description": "The average rating, drawn as stars to the nearest half and read once, in words.",
+          "figmaVariantMapping": "rating"
         },
         {
           "name": "ratingHref",
@@ -6178,7 +6377,8 @@
           "name": "stock",
           "type": "string",
           "required": false,
-          "description": "A line about availability, such as \"Only 3 left\"."
+          "description": "A line about availability, such as \"Only 3 left\".",
+          "figmaVariantMapping": "stock"
         },
         {
           "name": "title",
@@ -6190,13 +6390,15 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "unavailable",
           "type": "false | boolean",
           "required": false,
-          "description": "Out of stock: the add button is disabled and says `unavailableLabel`."
+          "description": "Out of stock: the add button is disabled and says `unavailableLabel`.",
+          "figmaVariantMapping": "unavailable"
         },
         {
           "name": "unavailableLabel",
@@ -6214,10 +6416,10 @@
       "usageSnippet": "<ProductHeader />",
       "propSignatureHash": "sha256:6be1a8d9a096597b",
       "lastSyncedAt": "2026-12-14T07:31:25.499Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "e042660a2e3f6d53ca331e704cd522fd8d498fb9",
       "figmaComponentName": "ProfileHeader",
       "codeName": "ProfileHeader",
       "codePath": "packages/react-blocks/src/components/ProfileHeader/ProfileHeader.types.ts",
@@ -6228,13 +6430,15 @@
           "name": "actions",
           "type": "ReactNode",
           "required": false,
-          "description": "Buttons beside the name, such as Follow, Message or a menu."
+          "description": "Buttons beside the name, such as Follow, Message or a menu.",
+          "figmaVariantMapping": "actions"
         },
         {
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "Whether everything starts at the edge, the actions at the far end of the name's row (`start`), or sits in one centred column (`center`)."
+          "description": "Whether everything starts at the edge, the actions at the far end of the name's row (`start`), or sits in one centred column (`center`).",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "avatarSize",
@@ -6246,7 +6450,8 @@
           "name": "cover",
           "type": "ReactNode",
           "required": false,
-          "description": "`cover` only: what fills the band across the top, such as an image or a gradient."
+          "description": "`cover` only: what fills the band across the top, such as an image or a gradient.",
+          "figmaVariantMapping": "cover"
         },
         {
           "name": "headingLevel",
@@ -6259,7 +6464,8 @@
           "name": "layout",
           "type": "BlockProfileHeaderLayout",
           "required": false,
-          "description": "`plain` is the avatar beside the name."
+          "description": "`plain` is the avatar beside the name.",
+          "figmaVariantMapping": "layout"
         },
         {
           "name": "profile",
@@ -6283,7 +6489,8 @@
           "name": "stats",
           "type": "ProfileHeaderStat[]",
           "required": false,
-          "description": "Figures under the profile, such as followers and posts."
+          "description": "Figures under the profile, such as followers and posts.",
+          "figmaVariantMapping": "stats"
         },
         {
           "name": "statsLabel",
@@ -6296,19 +6503,21 @@
           "name": "tabs",
           "type": "ReactNode",
           "required": false,
-          "description": "The page's own Tabs list, at the header's foot with nothing under it, so the tabs' rule is the header's lower edge."
+          "description": "The page's own Tabs list, at the header's foot with nothing under it, so the tabs' rule is the header's lower edge.",
+          "figmaVariantMapping": "tabs"
         },
         {
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The header's surface, as a Section's."
+          "description": "The header's surface, as a Section's.",
+          "figmaVariantMapping": "tone"
         }
       ],
       "usageSnippet": "<ProfileHeader profile={/* ProfileHeaderProfile */} />",
       "propSignatureHash": "sha256:cdacad3fb2961f09",
       "lastSyncedAt": "2026-12-13T21:05:01.790Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "ProfileHeaderProfile": "Omit< BlockProfileData, \"name\" | \"description\" | \"bio\" | \"details\" > & { name: ReactNode; nameText?: string; description?: ReactNode; bio?: ReactNode; details?: ProfileHeaderDetail[] }",
         "ProfileHeaderStat": "BlockStatItemData & Pick<BlockLink, \"render\" | \"onClick\"> & {}",
@@ -6344,7 +6553,7 @@
       "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "5ecbf215245642fff550a4e643f87335a574cb60",
       "figmaComponentName": "ResourcePage",
       "codeName": "ResourcePage",
       "codePath": "packages/react-blocks/src/components/ResourcePage/ResourcePage.types.ts",
@@ -6361,7 +6570,8 @@
           "name": "bulkActions",
           "type": "undefined | ReactNode",
           "required": false,
-          "description": "Buttons that act on the selection, in the bar above the table."
+          "description": "Buttons that act on the selection, in the bar above the table.",
+          "figmaVariantMapping": "bulk-actions"
         },
         {
           "name": "clearSelectionLabel",
@@ -6417,7 +6627,8 @@
           "name": "footer",
           "type": "ReactNode",
           "required": false,
-          "description": "Under the table, such as its pagination."
+          "description": "Under the table, such as its pagination.",
+          "figmaVariantMapping": "footer"
         },
         {
           "name": "headingLevel",
@@ -6490,13 +6701,15 @@
           "name": "search",
           "type": "ResourcePageSearch",
           "required": false,
-          "description": "Shows a search box at the toolbar's start."
+          "description": "Shows a search box at the toolbar's start.",
+          "figmaVariantMapping": "search"
         },
         {
           "name": "selectedCount",
           "type": "number",
           "required": false,
-          "description": "How many records are selected."
+          "description": "How many records are selected.",
+          "figmaVariantMapping": "bulk"
         },
         {
           "name": "selectedLabel",
@@ -6509,13 +6722,15 @@
           "name": "state",
           "type": "ResourcePageState",
           "required": false,
-          "description": "What the table region shows."
+          "description": "What the table region shows.",
+          "figmaVariantMapping": "state"
         },
         {
           "name": "table",
           "type": "ReactNode",
           "required": true,
-          "description": "The page's own table."
+          "description": "The page's own table.",
+          "figmaVariantMapping": "table"
         },
         {
           "name": "tableLabel",
@@ -6540,13 +6755,15 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "toolbar",
           "type": "ReactNode",
           "required": false,
-          "description": "Controls at the toolbar's end, such as filters or a columns button."
+          "description": "Controls at the toolbar's end, such as filters or a columns button.",
+          "figmaVariantMapping": "tools"
         },
         {
           "name": "view",
@@ -6577,7 +6794,7 @@
       "usageSnippet": "<ResourcePage />",
       "propSignatureHash": "sha256:703845401c18232f",
       "lastSyncedAt": "2026-12-14T07:31:25.499Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "ResourcePageEdit": "{ title: string; description?: string; content: ReactNode; submitLabel: string; cancelLabel: string; onSubmit: () => void; submitting?: boolean }",
         "ResourcePageRemove": "{ title: string; description: ReactNode; confirmLabel: string; cancelLabel: string; onConfirm: () => void; confirming?: boolean }",
@@ -6585,7 +6802,7 @@
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "342a504d70997e8bd6b728b2e7f22e231825d57d",
       "figmaComponentName": "Reviews",
       "codeName": "Reviews",
       "codePath": "packages/react-blocks/src/components/Reviews/Reviews.types.ts",
@@ -6596,7 +6813,8 @@
           "name": "action",
           "type": "ReactNode",
           "required": false,
-          "description": "In the summary, under the distribution, such as a \"Write a review\" button."
+          "description": "In the summary, under the distribution, such as a \"Write a review\" button.",
+          "figmaVariantMapping": "action"
         },
         {
           "name": "actions",
@@ -6608,7 +6826,8 @@
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "Whether the heading centres or starts at the edge."
+          "description": "Whether the heading centres or starts at the edge.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "description",
@@ -6626,7 +6845,8 @@
           "name": "footer",
           "type": "ReactNode",
           "required": false,
-          "description": "Under the list, such as pagination or a \"Show more\" button."
+          "description": "Under the list, such as pagination or a \"Show more\" button.",
+          "figmaVariantMapping": "footer"
         },
         {
           "name": "headingLevel",
@@ -6638,7 +6858,8 @@
           "name": "layout",
           "type": "BlockReviewsLayout",
           "required": false,
-          "description": "`stacked` puts the summary above the list, in a reading column."
+          "description": "`stacked` puts the summary above the list, in a reading column.",
+          "figmaVariantMapping": "layout"
         },
         {
           "name": "max",
@@ -6651,7 +6872,8 @@
           "name": "noReviews",
           "type": "ReactNode",
           "required": false,
-          "description": "Shown in place of the list when there are no reviews."
+          "description": "Shown in place of the list when there are no reviews.",
+          "figmaVariantMapping": "no-reviews"
         },
         {
           "name": "padding",
@@ -6681,7 +6903,8 @@
           "name": "summary",
           "type": "ReviewSummary",
           "required": false,
-          "description": "The average, the number of ratings and how the scores are spread."
+          "description": "The average, the number of ratings and how the scores are spread.",
+          "figmaVariantMapping": "summary"
         },
         {
           "name": "summaryLabel",
@@ -6699,7 +6922,8 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "width",
@@ -6711,7 +6935,7 @@
       "usageSnippet": "<Reviews reviews={/* Review[] */} />",
       "propSignatureHash": "sha256:8508bf7f87c50715",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "Review": "Omit<BlockReviewItemData, \"title\" | \"body\"> & { title?: ReactNode; body: ReactNode }"
       }
@@ -6762,7 +6986,7 @@
       "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "fb621d2cf56c92741a6e35bde1c91874c89516b7",
       "figmaComponentName": "ServiceStatus",
       "codeName": "ServiceStatus",
       "codePath": "packages/react-blocks/src/components/ServiceStatus/ServiceStatus.types.ts",
@@ -6785,7 +7009,8 @@
           "name": "footer",
           "type": "ReactNode",
           "required": false,
-          "description": "Under everything, such as a way to subscribe to updates."
+          "description": "Under everything, such as a way to subscribe to updates.",
+          "figmaVariantMapping": "footer"
         },
         {
           "name": "headingLevel",
@@ -6797,7 +7022,8 @@
           "name": "incidents",
           "type": "ServiceStatusIncident[]",
           "required": false,
-          "description": "Current and past incidents, newest first."
+          "description": "Current and past incidents, newest first.",
+          "figmaVariantMapping": "incidents"
         },
         {
           "name": "incidentsTitle",
@@ -6810,13 +7036,15 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "true",
-          "description": "The tick colours with their words, under the services."
+          "description": "The tick colours with their words, under the services.",
+          "figmaVariantMapping": "legend"
         },
         {
           "name": "maintenance",
           "type": "ServiceStatusIncident[]",
           "required": false,
-          "description": "Planned maintenance windows."
+          "description": "Planned maintenance windows.",
+          "figmaVariantMapping": "maintenance"
         },
         {
           "name": "maintenanceTitle",
@@ -6834,13 +7062,15 @@
           "name": "noIncidents",
           "type": "ReactNode",
           "required": false,
-          "description": "Shown in place of the incidents when there are none, such as \"No incidents in the last 14 days\"."
+          "description": "Shown in place of the incidents when there are none, such as \"No incidents in the last 14 days\".",
+          "figmaVariantMapping": "no-incidents"
         },
         {
           "name": "overall",
           "type": "ServiceStatusOverall",
           "required": false,
-          "description": "The banner over everything."
+          "description": "The banner over everything.",
+          "figmaVariantMapping": "overall"
         },
         {
           "name": "padding",
@@ -6858,13 +7088,15 @@
           "name": "services",
           "type": "ServiceStatusService[]",
           "required": true,
-          "description": "The services, in the order to show them."
+          "description": "The services, in the order to show them.",
+          "figmaVariantMapping": "services"
         },
         {
           "name": "servicesTitle",
           "type": "ReactNode",
           "required": false,
-          "description": "A heading over the services, such as \"Services\"."
+          "description": "A heading over the services, such as \"Services\".",
+          "figmaVariantMapping": "services-title"
         },
         {
           "name": "stateLabels",
@@ -6876,13 +7108,15 @@
           "name": "title",
           "type": "ReactNode",
           "required": false,
-          "description": "The section's title."
+          "description": "The section's title.",
+          "figmaVariantMapping": "header"
         },
         {
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "width",
@@ -6894,13 +7128,13 @@
       "usageSnippet": "<ServiceStatus services={/* ServiceStatusService[] */} stateLabels={/* Record<ServiceStatusState, string> */} />",
       "propSignatureHash": "sha256:a5e06c961b663f1d",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "ServiceStatusOverall": "{ state: ServiceStatusState; title: string; description?: string; updated?: string; updatedDateTime?: string }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "0e604ac30b12f873eb4bf9303d4144de06566030",
       "figmaComponentName": "SettingsSection",
       "codeName": "SettingsSection",
       "codePath": "packages/react-blocks/src/components/SettingsSection/SettingsSection.types.ts",
@@ -6911,7 +7145,8 @@
           "name": "actions",
           "type": "ReactNode",
           "required": false,
-          "description": "Beside the heading: a status tag, or one small action."
+          "description": "Beside the heading: a status tag, or one small action.",
+          "figmaVariantMapping": "actions"
         },
         {
           "name": "children",
@@ -6923,13 +7158,15 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A sentence under the title, saying what the settings change."
+          "description": "A sentence under the title, saying what the settings change.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "footer",
           "type": "ReactNode",
           "required": false,
-          "description": "At the start of the footer: a note such as \"Changes apply to everyone\"."
+          "description": "At the start of the footer: a note such as \"Changes apply to everyone\".",
+          "figmaVariantMapping": "note"
         },
         {
           "name": "form",
@@ -6949,7 +7186,8 @@
           "name": "layout",
           "type": "BlockSettingsLayout",
           "required": false,
-          "description": "`side` sets the heading beside the controls once the section is 45rem wide, and above them narrower."
+          "description": "`side` sets the heading beside the controls once the section is 45rem wide, and above them narrower.",
+          "figmaVariantMapping": "layout"
         },
         {
           "name": "onSettingsReset",
@@ -6973,19 +7211,22 @@
           "name": "resetLabel",
           "type": "ReactNode",
           "required": false,
-          "description": "The reset button's text, such as \"Cancel\"."
+          "description": "The reset button's text, such as \"Cancel\".",
+          "figmaVariantMapping": "reset"
         },
         {
           "name": "saveLabel",
           "type": "ReactNode",
           "required": false,
-          "description": "The save button's text."
+          "description": "The save button's text.",
+          "figmaVariantMapping": "save"
         },
         {
           "name": "status",
           "type": "BlockSettingsStatus",
           "required": false,
-          "description": "Where the save is, which the caller sets: nothing to save (`idle`), unsaved changes (`dirty`), a save running (`saving`), `saved`, or failed (`error`)."
+          "description": "Where the save is, which the caller sets: nothing to save (`idle`), unsaved changes (`dirty`), a save running (`saving`), `saved`, or failed (`error`).",
+          "figmaVariantMapping": "status"
         },
         {
           "name": "statusMessages",
@@ -6997,19 +7238,21 @@
           "name": "title",
           "type": "ReactNode",
           "required": true,
-          "description": "The group's title, and the section's accessible name."
+          "description": "The group's title, and the section's accessible name.",
+          "figmaVariantMapping": "title"
         },
         {
           "name": "variant",
           "type": "BlockSettingsVariant",
           "required": false,
-          "description": "`default` draws the group on the page."
+          "description": "`default` draws the group on the page.",
+          "figmaVariantMapping": "variant"
         }
       ],
       "usageSnippet": "<SettingsSection title={/* ReactNode */}>…</SettingsSection>",
       "propSignatureHash": "sha256:bc27644cf2d654c0",
       "lastSyncedAt": "2026-12-13T21:13:34.689Z",
-      "status": "draft"
+      "status": "active"
     },
     {
       "figmaComponentKey": "10b91fa4c063962fee884776a27f96a093e49151",
@@ -7102,7 +7345,7 @@
       "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "f0c997b059c8d85b28e264d2fdfe3691d65bdd9b",
       "figmaComponentName": "StatusPage",
       "codeName": "StatusPage",
       "codePath": "packages/react-blocks/src/components/StatusPage/StatusPage.types.ts",
@@ -7125,13 +7368,15 @@
           "name": "children",
           "type": "ReactNode",
           "required": false,
-          "description": "Anything under the actions, such as a search field or an error's id."
+          "description": "Anything under the actions, such as a search field or an error's id.",
+          "figmaVariantMapping": "children"
         },
         {
           "name": "code",
           "type": "string",
           "required": false,
-          "description": "A large, quiet figure above the title, such as \"404\"."
+          "description": "A large, quiet figure above the title, such as \"404\".",
+          "figmaVariantMapping": "code"
         },
         {
           "name": "description",
@@ -7156,13 +7401,15 @@
           "name": "layout",
           "type": "BlockStatusPageLayout",
           "required": false,
-          "description": "`centered` is one column, at most 40rem wide."
+          "description": "`centered` is one column, at most 40rem wide.",
+          "figmaVariantMapping": "layout"
         },
         {
           "name": "media",
           "type": "ReactNode",
           "required": false,
-          "description": "`split` only: an illustration beside the text."
+          "description": "`split` only: an illustration beside the text.",
+          "figmaVariantMapping": "media"
         },
         {
           "name": "padding",
@@ -7186,7 +7433,8 @@
           "name": "status",
           "type": "BlockStatusPageStatus",
           "required": false,
-          "description": "What the page reports: a page that wasn't found (`not-found`), something that failed (`error`), something that worked (`success`) or a planned outage (`maintenance`)."
+          "description": "What the page reports: a page that wasn't found (`not-found`), something that failed (`error`), something that worked (`success`) or a planned outage (`maintenance`).",
+          "figmaVariantMapping": "status"
         },
         {
           "name": "title",
@@ -7198,7 +7446,8 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "width",
@@ -7210,7 +7459,7 @@
       "usageSnippet": "<StatusPage title={/* ReactNode */}>…</StatusPage>",
       "propSignatureHash": "sha256:288339c098c3e0e3",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "StatusPageAction": "BlockLink & { intent?: ButtonProps[\"intent\"]; }",
         "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }",
@@ -7218,7 +7467,7 @@
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "33c5f7063259956ab801fcc8964db5a2fbbd73a9",
       "figmaComponentName": "Team",
       "codeName": "Team",
       "codePath": "packages/react-blocks/src/components/Team/Team.types.ts",
@@ -7235,7 +7484,8 @@
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "Whether the heading, and a wall's avatars, centre or start at the edge."
+          "description": "Whether the heading, and a wall's avatars, centre or start at the edge.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "columns",
@@ -7260,7 +7510,8 @@
           "name": "invite",
           "type": "ReactNode",
           "required": false,
-          "description": "A last cell after the people, such as a line on open roles and a link to them, laid out to match the variant: in a Card for `cards`, a row for `list`."
+          "description": "A last cell after the people, such as a line on open roles and a link to them, laid out to match the variant: in a Card for `cards`, a row for `list`.",
+          "figmaVariantMapping": "invite"
         },
         {
           "name": "members",
@@ -7296,13 +7547,15 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "variant",
           "type": "BlockTeamVariant",
           "required": false,
-          "description": "`grid` sets a large avatar over each name and role."
+          "description": "`grid` sets a large avatar over each name and role.",
+          "figmaVariantMapping": "variant"
         },
         {
           "name": "width",
@@ -7314,7 +7567,7 @@
       "usageSnippet": "<Team members={/* TeamMember[] */} />",
       "propSignatureHash": "sha256:66833edca8fa2fff",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "TeamMember": "Omit<BlockTeamMemberData, \"role\" | \"bio\" | \"links\"> & { id?: string; name: string; role?: ReactNode; bio?: ReactNode; avatar?: string; links?: TeamMemberLink[] }"
       }
@@ -7471,7 +7724,7 @@
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "b24b7c85ee7433685e2a224d45394a791c500013",
       "figmaComponentName": "Timeline",
       "codeName": "Timeline",
       "codePath": "packages/react-blocks/src/components/Timeline/Timeline.types.ts",
@@ -7488,7 +7741,8 @@
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "Whether the heading centres or starts at the edge."
+          "description": "Whether the heading centres or starts at the edge.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "alternate",
@@ -7526,7 +7780,8 @@
           "name": "orientation",
           "type": "BlockTimelineOrientation",
           "required": false,
-          "description": "`vertical` runs down the column."
+          "description": "`vertical` runs down the column.",
+          "figmaVariantMapping": "layout"
         },
         {
           "name": "padding",
@@ -7557,7 +7812,8 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "width",
@@ -7569,13 +7825,13 @@
       "usageSnippet": "<Timeline items={/* TimelineItem[] */} />",
       "propSignatureHash": "sha256:0fceaec80776d39f",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "TimelineItem": "Omit< BlockTimelineItemData, \"date\" | \"title\" | \"description\" | \"icon\" > & { id?: string; date: ReactNode; dateTime?: string; title: ReactNode; description?: ReactNode; icon?: IconName | IconComponent; media?: ReactNode }"
       }
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "8de8658ac13bccce2ebfcb5bcbf32bcf7e6e9a0b",
       "figmaComponentName": "TodoList",
       "codeName": "TodoList",
       "codePath": "packages/react-blocks/src/components/TodoList/TodoList.types.ts",
@@ -7586,13 +7842,15 @@
           "name": "actions",
           "type": "ReactNode",
           "required": false,
-          "description": "Buttons at the end of the header."
+          "description": "Buttons at the end of the header.",
+          "figmaVariantMapping": "actions"
         },
         {
           "name": "add",
           "type": "TodoListAdd",
           "required": false,
-          "description": "Draws a field to add a task."
+          "description": "Draws a field to add a task.",
+          "figmaVariantMapping": "add"
         },
         {
           "name": "clearCompletedLabel",
@@ -7610,7 +7868,8 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A line under the title."
+          "description": "A line under the title.",
+          "figmaVariantMapping": "description"
         },
         {
           "name": "empty",
@@ -7628,7 +7887,8 @@
           "name": "filter",
           "type": "TodoListFilter",
           "required": false,
-          "description": "The tasks shown, when the page holds it."
+          "description": "The tasks shown, when the page holds it.",
+          "figmaVariantMapping": "filter"
         },
         {
           "name": "filterLabel",
@@ -7641,7 +7901,8 @@
           "name": "filterLabels",
           "type": "Record<TodoListFilter, string>",
           "required": false,
-          "description": "The filter's three choices."
+          "description": "The filter's three choices.",
+          "figmaVariantMapping": "show-filter"
         },
         {
           "name": "headingLevel",
@@ -7690,7 +7951,8 @@
           "name": "remainingLabel",
           "type": "string",
           "required": false,
-          "description": "A line under the list, such as \"Tasks left: {count}\": `{count}` is how many are not done."
+          "description": "A line under the list, such as \"Tasks left: {count}\": `{count}` is how many are not done.",
+          "figmaVariantMapping": "remaining"
         },
         {
           "name": "removeLabel",
@@ -7721,10 +7983,10 @@
       "usageSnippet": "<TodoList items={/* TodoListItem[] */} title={/* ReactNode */} />",
       "propSignatureHash": "sha256:9230b81e0d95d8bf",
       "lastSyncedAt": "2026-12-14T01:36:51.398Z",
-      "status": "draft"
+      "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "f4d815d184a2a65090b8343608c55e8170a669bd",
       "figmaComponentName": "Wizard",
       "codeName": "Wizard",
       "codePath": "packages/react-blocks/src/components/Wizard/Wizard.types.ts",
@@ -7741,7 +8003,8 @@
           "name": "align",
           "type": "BlockAlign",
           "required": false,
-          "description": "Whether the heading and the steps centre or start at the edge."
+          "description": "Whether the heading and the steps centre or start at the edge.",
+          "figmaVariantMapping": "align"
         },
         {
           "name": "backLabel",
@@ -7779,7 +8042,8 @@
           "name": "footer",
           "type": "ReactNode",
           "required": false,
-          "description": "Beside the buttons, at the start edge: a way out, such as \"Save and exit\"."
+          "description": "Beside the buttons, at the start edge: a way out, such as \"Save and exit\".",
+          "figmaVariantMapping": "footer"
         },
         {
           "name": "headingLevel",
@@ -7791,7 +8055,8 @@
           "name": "layout",
           "type": "BlockWizardLayout",
           "required": false,
-          "description": "`stacked` puts the step indicator across the top; `sidebar` puts it down the side from 45rem, and across the top below that."
+          "description": "`stacked` puts the step indicator across the top; `sidebar` puts it down the side from 45rem, and across the top below that.",
+          "figmaVariantMapping": "layout"
         },
         {
           "name": "linear",
@@ -7840,7 +8105,8 @@
           "name": "step",
           "type": "string",
           "required": false,
-          "description": "The current step's id, controlled."
+          "description": "The current step's id, controlled.",
+          "figmaVariantMapping": "step"
         },
         {
           "name": "stepLabel",
@@ -7864,7 +8130,8 @@
           "name": "tone",
           "type": "BlockTone",
           "required": false,
-          "description": "The section's surface."
+          "description": "The section's surface.",
+          "figmaVariantMapping": "tone"
         },
         {
           "name": "validateStep",
@@ -7882,7 +8149,7 @@
       "usageSnippet": "<Wizard backLabel={/* string */} completeLabel={/* string */} nextLabel={/* string */} steps={/* WizardStep[] */} />",
       "propSignatureHash": "sha256:5035cff77705c0e3",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "WizardStep": "BlockWizardStepData & { content: ReactNode }"
       }
@@ -15983,7 +16250,8 @@
           "name": "slides",
           "type": "CarouselSlide[]",
           "required": true,
-          "description": "The slides, in order."
+          "description": "The slides, in order.",
+          "figmaVariantMapping": "slides"
         },
         {
           "name": "slidesPerPage",
@@ -19533,7 +19801,7 @@
       "status": "active"
     },
     {
-      "figmaComponentKey": "",
+      "figmaComponentKey": "3d9e1b860278d25f3b21c906b5ffd06c5daf9f6a",
       "figmaComponentName": "Marquee",
       "codeName": "Marquee",
       "codePath": "packages/react/src/components/Marquee/Marquee.types.ts",
@@ -19557,7 +19825,8 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "false",
-          "description": "Starts paused, as if its pause button had been pressed: it stays still until the button plays it."
+          "description": "Starts paused, as if its pause button had been pressed: it stays still until the button plays it.",
+          "figmaVariantMapping": "paused"
         },
         {
           "name": "delay",
@@ -19570,7 +19839,8 @@
           "name": "items",
           "type": "MarqueeItem[]",
           "required": true,
-          "description": "The items to scroll, in order."
+          "description": "The items to scroll, in order.",
+          "figmaVariantMapping": "items"
         },
         {
           "name": "loopCount",
@@ -19584,7 +19854,8 @@
           "type": "\"horizontal\" | \"vertical\"",
           "required": false,
           "defaultValue": "horizontal",
-          "description": "Scroll direction."
+          "description": "Scroll direction.",
+          "figmaVariantMapping": "orientation"
         },
         {
           "name": "pauseLabel",
@@ -19619,7 +19890,8 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "true",
-          "description": "Fades the leading and trailing edges into the background."
+          "description": "Fades the leading and trailing edges into the background.",
+          "figmaVariantMapping": "edges"
         },
         {
           "name": "spacing",
@@ -19639,7 +19911,7 @@
       "usageSnippet": "<Marquee items={/* MarqueeItem[] */} />",
       "propSignatureHash": "sha256:8cda7b98b25bbee8",
       "lastSyncedAt": "2026-12-13T02:15:36.608Z",
-      "status": "draft",
+      "status": "active",
       "referencedTypes": {
         "MarqueeItem": "{ id: string; content: React.ReactNode }"
       }
