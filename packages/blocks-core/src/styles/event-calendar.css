@@ -25,7 +25,7 @@
  *       span.block-event-calendar__event-title
  *       span.block-event-calendar__event-time                 (if a time is shown)
  *       span.block-event-calendar__event-description          (week, day, agenda; if any)
- *       span.block-event-calendar__event-extra                (if renderEvent drew something)
+ *       span.block-event-calendar__event-extra                (if eventContent drew something)
  *
  * A day's date (month cells):
  *

@@ -378,6 +378,27 @@ describe("EventCalendar", () => {
     expect(document.activeElement).toBe(range);
   });
 
+  it("opens a day's more in the day view when it is given no views, as the switch offers all four", async () => {
+    const onViewChange = vi.fn();
+    const { el } = await render(cal({ onViewChange, views: [] }));
+    await click(el.querySelector<HTMLButtonElement>(".block-event-calendar__more")!);
+    expect(onViewChange.mock.calls).toEqual([["day"]]);
+    expect(el.firstElementChild!.className).toContain("block-event-calendar--day");
+  });
+
+  it("leaves focus alone on a later move when a day's more moved nothing", async () => {
+    // No day view, and the more is on the day the month is anchored on.
+    const { el } = await render(cal({ views: ["month", "agenda"] }));
+    const more = el.querySelector<HTMLButtonElement>(".block-event-calendar__more")!;
+    more.focus();
+    await click(more);
+    expect(document.activeElement).toBe(more);
+    const next = el.querySelector<HTMLButtonElement>(".block-event-calendar__next")!;
+    next.focus();
+    await click(next);
+    expect(document.activeElement).toBe(next);
+  });
+
   it("hands a day's more to the page when it listens, changing nothing itself", async () => {
     const onMoreActivate = vi.fn();
     const { el } = await render(cal({ onMoreActivate, maxEventsPerDay: 2, moreLabel: "+{count}" }));
@@ -497,7 +518,7 @@ describe("EventCalendar", () => {
     const { el } = await render(
       cal({
         defaultView: "agenda",
-        renderEvent: (event) => (event.color ? <b>{`Slot ${event.color}`}</b> : null),
+        eventContent: (event) => (event.color ? <b>{`Slot ${event.color}`}</b> : null),
       }),
     );
     const extras = [...el.querySelectorAll(".block-event-calendar__event-extra")];
@@ -580,7 +601,7 @@ describe("EventCalendar", () => {
           onEventActivate: () => {},
           onSlotActivate: () => {},
           actions: <button type="button">New event</button>,
-          renderEvent: () => <i>extra</i>,
+          eventContent: () => <i>extra</i>,
         }),
         view,
       );

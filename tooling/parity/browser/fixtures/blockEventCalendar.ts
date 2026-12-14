@@ -32,7 +32,7 @@
  * `<div class="parity-slot" data-slot="<name>">text</div>`; a slot absent
  * passes nothing at all; `slots` is the fixture's to read, never a prop the
  * block is given. EventCalendar has two: `actions`, and `event`, which stands
- * for `renderEvent` (a scoped slot or template in the ports) and is drawn the
+ * for `eventContent` (a scoped slot or template in the ports) and is drawn the
  * same for every event when present.
  */
 import type {

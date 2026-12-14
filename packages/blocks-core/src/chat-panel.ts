@@ -14,7 +14,7 @@ import type {
   BlockChatSuggestionData,
   BlockConversationData,
 } from "./collab.js";
-import { blockCountLabel } from "./shared.js";
+import { blockLabel, blockUnreadLabel } from "./shared.js";
 
 /** Which of a split ChatPanel's two panes shows on the narrow step. */
 export type BlockChatView = "list" | "thread";
@@ -52,7 +52,7 @@ export const CHAT_PANEL_LABELS = {
  * a single panel, and two regions of one name are one too many.
  */
 export function chatLogLabel(template: string = CHAT_PANEL_LABELS.log, title: string): string {
-  return template.split("{title}").join(title);
+  return blockLabel(template, { title });
 }
 
 /** What a suggestion sends: its `text`, or its label. */
@@ -67,7 +67,7 @@ export function conversationUnreadLabel(
   template: string = CHAT_PANEL_LABELS.unread,
   count: number | undefined,
 ): string {
-  return count != null && count > 0 ? blockCountLabel(template, count) : "";
+  return blockUnreadLabel(template, count);
 }
 
 /**

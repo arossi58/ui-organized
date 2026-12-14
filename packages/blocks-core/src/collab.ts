@@ -32,6 +32,17 @@ export interface BlockMomentData {
   dateTime?: string;
 }
 
+/**
+ * What a composer says: its text field's name and placeholder. Each block's
+ * composer adds the words on its buttons.
+ */
+export interface BlockComposerData {
+  /** The text field's label or accessible name, such as "Add a comment". */
+  label: string;
+  /** The text field's placeholder. */
+  placeholder?: string;
+}
+
 // ── ActivityFeed ────────────────────────────────────────────────────────────
 
 /** How an ActivityFeed is drawn: rows with avatars (`feed`) or a rail of markers (`timeline`). */
@@ -66,6 +77,17 @@ export interface BlockActivityGroupData {
 
 // ── CommentThread ───────────────────────────────────────────────────────────
 
+/** Where a CommentThread's sending is: ready, under way, or failed. */
+export type BlockCommentThreadStatus = "idle" | "submitting" | "error";
+
+/** A CommentThread composer's words: its field's, and its buttons'. */
+export interface BlockCommentComposerData extends BlockComposerData {
+  /** The send button's text, such as "Post comment". */
+  submitLabel: string;
+  /** A reply composer's cancel button's text. Without one, a reply composer closes on Escape alone. */
+  cancelLabel?: string;
+}
+
 /** One comment, with one level of replies. */
 export interface BlockCommentData extends BlockMomentData {
   id: string;
@@ -98,15 +120,25 @@ export type BlockChatLayout = "split" | "single";
 /** Where a ChatPanel's reply is: ready, being sent, being answered (a stream is arriving), or failed. */
 export type BlockChatStatus = "idle" | "sending" | "streaming" | "error";
 
+/** A ChatPanel composer's words: its field's, and its send button's names. */
+export interface BlockChatComposerData extends BlockComposerData {
+  /** The send button's accessible name, such as "Send message". */
+  submitLabel: string;
+  /** The send button's name while a reply is on its way and it stops it. Defaults to PromptInput's, "Stop". */
+  stopLabel?: string;
+}
+
+/** The other side is writing: the words shown beside the typing indicator, and said once. */
+export interface BlockChatTypingData {
+  label: string;
+}
+
 /** One conversation in the list. */
-export interface BlockConversationData {
+export interface BlockConversationData extends Partial<BlockMomentData> {
   id: string;
   title: string;
   /** The last message, cut short by the block's CSS, not by the caller. */
   preview?: string;
-  /** When it last changed, as it is shown. */
-  date?: string;
-  dateTime?: string;
   /** Who it is with, for its avatar. */
   person?: BlockPersonData;
   /** How many messages are unread. */
@@ -116,8 +148,8 @@ export interface BlockConversationData {
   badgeTone?: BlockStatusTone;
 }
 
-/** One message in the thread. */
-export interface BlockChatMessageData {
+/** One message in the thread. Its `date`, when it has one, is shown under it. */
+export interface BlockChatMessageData extends Partial<BlockMomentData> {
   id: string;
   /** Whose it is: the reader's own (`user`), the other side's (`assistant`), or a note in the middle (`system`). */
   role: "user" | "assistant" | "system";
@@ -125,8 +157,6 @@ export interface BlockChatMessageData {
   text: string;
   /** Who sent it, for a name and avatar above an `assistant` message. */
   author?: BlockPersonData;
-  date?: string;
-  dateTime?: string;
   /** Marks a message that did not send, with the words to show. */
   error?: string;
 }
@@ -141,13 +171,21 @@ export interface BlockChatSuggestionData {
 
 // ── KanbanBoard ─────────────────────────────────────────────────────────────
 
+/** A short label on a card, such as "Bug". */
+export interface BlockKanbanTagData {
+  /** A stable key. Defaults to the label and its place. */
+  id?: string;
+  label: string;
+  tone?: BlockStatusTone;
+}
+
 /** One card on a board. */
 export interface BlockKanbanCardData {
   id: string;
   title: string;
   description?: string;
   /** Short labels under the title. */
-  tags?: { label: string; tone?: BlockStatusTone }[];
+  tags?: BlockKanbanTagData[];
   /** Who it belongs to. */
   assignees?: BlockPersonData[];
   /** A line at the card's foot, such as a due date. */
@@ -179,6 +217,12 @@ export interface BlockKanbanMove {
 /** Which tasks a TodoList shows. */
 export type BlockTodoFilter = "all" | "active" | "completed";
 
+/** The field a TodoList adds tasks from: its name, its placeholder and its button's text. */
+export interface BlockTodoAddData extends BlockComposerData {
+  /** The button's text, such as "Add". */
+  submitLabel: string;
+}
+
 /** One task. */
 export interface BlockTodoItemData {
   id: string;
@@ -193,6 +237,9 @@ export interface BlockTodoItemData {
 
 /** How an EventCalendar shows its time: a month grid, a week or a day of hours, or a list by day. */
 export type BlockCalendarView = "month" | "week" | "day" | "agenda";
+
+/** The first day of a week: 0 is Sunday, 1 Monday, and so on to 6, Saturday. */
+export type BlockCalendarWeekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 /** One event. Times are local ISO strings with no zone, as the caller means them to be read. */
 export interface BlockCalendarEventData {

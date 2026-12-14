@@ -108,7 +108,7 @@ const messages: ChatPanelMessage[] = [
   { id: "m3", role: "user", text: "Hello?", error: "Not sent" },
 ];
 
-const composer = { label: "Message", placeholder: "Write a reply", sendLabel: "Send message" };
+const composer = { label: "Message", placeholder: "Write a reply", submitLabel: "Send message" };
 const base: ChatPanelProps = {
   title: "Support inbox",
   listTitle: "Inbox",
@@ -326,8 +326,8 @@ describe("ChatPanel", () => {
         {...base}
         conversations={[]}
         messages={[]}
-        noConversations={<p>No conversations</p>}
-        noMessages={<p>Say hello</p>}
+        emptyConversations={<p>No conversations</p>}
+        emptyMessages={<p>Say hello</p>}
       />,
     );
     expect(el.querySelector(".block-chat-panel__no-conversations")!.textContent).toBe(

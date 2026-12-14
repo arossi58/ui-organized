@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T01:36:51.398Z",
+  "generatedAt": "2026-12-14T02:20:19.729Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:3e39fed573b6f1cf",
     "packages/react-blocks/src/components/ActivityFeed/ActivityFeed.types.ts::ActivityFeed": "sha256:4f53cda18c2baa0c",
@@ -41,7 +41,7 @@
     "packages/react-blocks/src/components/Cart/Cart.types.ts::Cart": "sha256:2314d42bf45d00f7",
     "packages/react-blocks/src/components/CategoryFilters/CategoryFilters.types.ts::CategoryFilters": "sha256:4f53cda18c2baa0c",
     "packages/react-blocks/src/components/Changelog/Changelog.types.ts::Changelog": "sha256:d39c1a7e6d6df1cc",
-    "packages/react-blocks/src/components/ChatPanel/ChatPanel.types.ts::ChatPanel": "sha256:5c86174835a65ebe",
+    "packages/react-blocks/src/components/ChatPanel/ChatPanel.types.ts::ChatPanel": "sha256:9cad65d024328afd",
     "packages/react/src/components/Checkbox/Checkbox.types.ts::Checkbox": "sha256:cf4b0e586ed96657",
     "packages/react/src/components/CheckboxCardGroup/CheckboxCardGroup.types.ts::CheckboxCardGroup": "sha256:6a9954707d408789",
     "packages/react-blocks/src/components/Checkout/Checkout.types.ts::Checkout": "sha256:28d9874e47b995bb",
@@ -2762,6 +2762,18 @@
         "description": "The text being written, when you hold it."
       },
       {
+        "name": "emptyConversations",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Shown in place of the list when there are no conversations."
+      },
+      {
+        "name": "emptyMessages",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Shown in the thread while it has no messages."
+      },
+      {
         "name": "errorMessage",
         "type": "string",
         "required": false,
@@ -2822,18 +2834,6 @@
         "type": "ChatPanelMessage[]",
         "required": true,
         "description": "The open conversation's messages, oldest first."
-      },
-      {
-        "name": "noConversations",
-        "type": "ReactNode",
-        "required": false,
-        "description": "Shown in place of the list when there are no conversations."
-      },
-      {
-        "name": "noMessages",
-        "type": "ReactNode",
-        "required": false,
-        "description": "Shown in the thread while it has no messages."
       },
       {
         "name": "onConversationChange",
@@ -2916,7 +2916,7 @@
         "description": "The other side is writing: a row with the typing indicator and this label, said once."
       },
       {
-        "name": "unreadLabel",
+        "name": "unreadCountLabel",
         "type": "string",
         "required": false,
         "defaultValue": "Unread",

@@ -54,7 +54,11 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
  * Wave 4's six (ProductCard through Checkout) brought NumberField, Range,
  * Checkbox, RadioGroup and RadioCardGroup's machines, so it went to 229; and
  * at 212 KB when Wave 5's seven (AuthForm through ServiceStatus) brought
- * PasswordInput, PinInput, Meter and AlertDialog, so it went to 244.
+ * PasswordInput, PinInput, Meter and AlertDialog, so it went to 244; and at
+ * 239 KB when Wave 6's seven (ActivityFeed through OnboardingChecklist)
+ * brought the chat family (MessageScroller, Message, Bubble, Marker and
+ * PromptInput), Menu's and Collapsible's machines and AvatarGroup, so it went
+ * to 275.
  *
  * The ports' were first measured with Section, Container and Grid, which use
  * none of the library's components: Svelte 18, Vue 26 and Angular 37 KB. The
@@ -83,7 +87,7 @@ const FRAMEWORKS = {
     example: "blocks-smoke",
     pkg: "packages/react-blocks",
     adapterDist: "dist/index.mjs",
-    budgetKb: 244,
+    budgetKb: 275,
     markup: reactMarkup,
   },
   svelte: {
@@ -191,8 +195,9 @@ const jsFiles = files.filter((f) => f.endsWith(".js"));
 const js = jsFiles.map((f) => readFileSync(join(assetsDir, f), "utf8"));
 // Class names of components the app never renders. Present, they mean the
 // component library arrived whole rather than tree-shaken.
-const MARKERS = ["color-picker__", "data-table", "calendar__"];
-const leaked = MARKERS.filter((m) => js.some((source) => source.includes(m)));
+// The library Calendar's `calendar__`, not EventCalendar's `block-event-calendar__`.
+const MARKERS = [/color-picker__/, /data-table/, /(?<![\w-])calendar__/];
+const leaked = MARKERS.filter((m) => js.some((source) => m.test(source))).map((m) => m.source);
 check(
   "only the components the app uses are in the bundle",
   leaked.length === 0,
@@ -906,6 +911,130 @@ function reactMarkup(doc) {
         (t.getAttribute("aria-label") ?? t.textContent).includes("14 minutes degraded"),
       ),
     ticks.map((t) => `${t.tabIndex}:${t.getAttribute("aria-label")}`).join(),
+  );
+  const feed = doc.querySelector("section.block-activity-feed");
+  const feedTitleId = feed?.getAttribute("aria-labelledby");
+  check(
+    "an ActivityFeed is named by its title, groups its days as named sections and says its unread count in words",
+    feedTitleId != null &&
+      doc.getElementById(feedTitleId)?.textContent === "Activity" &&
+      [...feed.querySelectorAll("section.block-activity-feed__group > h3")]
+        .map((h) => h.textContent)
+        .join() === "Today,Yesterday" &&
+      feed.querySelector(".block-activity-feed__count")?.textContent.includes("Unread: 2") &&
+      [...feed.querySelectorAll("button")].some((b) => b.textContent === "Mark all as read"),
+    [...(feed?.querySelectorAll("h3") ?? [])].map((h) => h.textContent).join(),
+  );
+  check(
+    "with each actor's avatar decorative, an item with a target one link, and unread in words too",
+    feed?.querySelectorAll(".block-activity-feed__media [aria-hidden='true']").length === 3 &&
+      feed.querySelector("a.block-activity-feed__link")?.getAttribute("href") === "/orders/1042" &&
+      feed.querySelectorAll(".block-activity-feed__unread .block-activity-feed__sr").length === 2,
+  );
+  const thread = doc.querySelector("section.block-comment-thread");
+  check(
+    "a CommentThread lists its comments, names each list of replies and each delete by its author",
+    thread?.querySelectorAll("ol.block-comment-thread__list > li").length === 1 &&
+      thread.querySelector("ul.block-comment-thread__replies")?.getAttribute("aria-label") ===
+        "Replies to Rowan Hale" &&
+      thread.querySelector(".block-comment-thread__delete")?.getAttribute("aria-label") ===
+        "Delete comment by Ada Lin",
+  );
+  const commentField = thread?.querySelector("textarea");
+  check(
+    "with a labelled composer that can't send nothing, and its characters left empty at first",
+    commentField != null &&
+      thread.querySelector(`label[for='${commentField.id}']`)?.textContent === "Add a comment" &&
+      thread.querySelector("button.block-comment-thread__submit")?.disabled === true &&
+      thread.querySelector(".block-comment-thread__remaining[role='status']")?.textContent === "",
+  );
+  const chat = doc.querySelector("section.block-chat-panel.block-chat-panel--split");
+  const chatLog = chat?.querySelector("[role='log']");
+  check(
+    "a ChatPanel opens its first conversation, names its log by the thread and starts its alert empty",
+    chat?.querySelector(".block-chat-panel__conversation-button[aria-current='true']")
+      ?.textContent === "Order 1042" &&
+      chatLog?.closest("[role='region']")?.getAttribute("aria-label") === "Messages: Order 1042" &&
+      chatLog.querySelectorAll("[data-message-id]").length === 2 &&
+      chat.querySelector(".block-chat-panel__error[role='alert']")?.textContent === "",
+    chatLog?.closest("[role='region']")?.getAttribute("aria-label"),
+  );
+  check(
+    "with the unread count in words, a named composer and its suggestions in a named group",
+    chat?.querySelector(".block-chat-panel__unread")?.textContent.includes("Unread: 2") &&
+      chat.querySelector("textarea")?.getAttribute("placeholder") === "Write a reply" &&
+      chat.querySelector("[role='group'][aria-label='Suggested replies'] button")?.textContent ===
+        "Thanks!",
+  );
+  const board = doc.querySelector("section.block-kanban-board");
+  const lanes = [...(board?.querySelectorAll("ul.block-kanban-board__columns > li") ?? [])];
+  check(
+    "a KanbanBoard lists its columns, each a section named by its heading and its count",
+    lanes.length === 3 &&
+      lanes.every((lane) => {
+        const ids = lane.querySelector("section")?.getAttribute("aria-labelledby")?.split(" ");
+        return ids?.length === 2 && ids.every((id) => doc.getElementById(id) !== null);
+      }) &&
+      lanes[1].querySelector("section")?.hasAttribute("data-over-limit") &&
+      lanes[2].querySelector(".block-kanban-board__empty")?.textContent === "Nothing here yet",
+    lanes.map((lane) => lane.querySelector("h3")?.textContent).join(),
+  );
+  check(
+    "with a Move button named for each card, its cards draggable, and its live region empty at first",
+    [...(board?.querySelectorAll("button.block-kanban-board__move") ?? [])]
+      .map((b) => b.getAttribute("aria-label"))
+      .join() ===
+      "Move Write the docs,Move Fix the build,Move Ship the board,Move Review the copy" &&
+      board.querySelectorAll("li[draggable='true'][data-kanban-card]").length === 4 &&
+      board.querySelector(".block-kanban-board__status[role='status']")?.textContent === "",
+  );
+  const todo = doc.querySelector("section.block-todo-list");
+  const todoTicks = [
+    ...(todo?.querySelectorAll("li.block-todo-list__item input[type='checkbox']") ?? []),
+  ];
+  check(
+    "a TodoList gives each task a checkbox, done ones checked, and counts what is left",
+    todoTicks.length === 3 &&
+      todoTicks.filter((t) => t.checked).length === 1 &&
+      todo.querySelector(".block-todo-list__remaining")?.textContent === "Tasks left: 2" &&
+      todo.querySelector("[role='radiogroup'][aria-label='Show']") !== null,
+    `${todoTicks.length} checkboxes`,
+  );
+  check(
+    "with each remove button named by its task, a field to add one, and its live region empty at first",
+    todo?.querySelector(".block-todo-list__remove")?.getAttribute("aria-label") ===
+      "Remove Invite the team" &&
+      todo.querySelector("form input[aria-label='New task']") !== null &&
+      todo.querySelector(".block-todo-list__status[role='status']")?.textContent === "",
+  );
+  const calendar = doc.querySelector("section.block-event-calendar.block-event-calendar--month");
+  const month = calendar?.querySelector("table.block-event-calendar__month");
+  check(
+    "an EventCalendar's month is a table captioned by its range, with a column per weekday",
+    month?.querySelector("caption")?.textContent === "March 2026" &&
+      month.querySelectorAll("thead th[scope='col']").length === 7 &&
+      month.querySelector("thead th .block-event-calendar__weekday-long")?.textContent === "Monday",
+    month?.querySelector("caption")?.textContent,
+  );
+  check(
+    "with each event a button named by its times, today marked, and its live region empty at first",
+    [...(month?.querySelectorAll("button.block-event-calendar__event") ?? [])].some((b) =>
+      b.textContent.includes("Standup, 09:00 to 09:30"),
+    ) &&
+      month.querySelector("td[data-today] [aria-current='date']") !== null &&
+      calendar.querySelector(".block-event-calendar__status[role='status']")?.textContent === "",
+  );
+  const onboarding = doc.querySelector("section.block-onboarding-checklist");
+  check(
+    "an OnboardingChecklist shows its progress in words, says each step's state, and opens the first one left",
+    onboarding
+      ?.querySelector(".block-onboarding-checklist__progress")
+      ?.textContent.includes("1 of 3 done") &&
+      [...onboarding.querySelectorAll("ol.block-onboarding-checklist__tasks > li")]
+        .map((li) => li.querySelector(".block-onboarding-checklist__state")?.textContent)
+        .join() === "Completed,Not completed,Not completed" &&
+      onboarding.querySelector("a[href='/invite']")?.textContent === "Invite people" &&
+      onboarding.querySelector("button[aria-label='Dismiss']") !== null,
   );
   const footer = doc.querySelector("footer.block-section.block-footer.block-footer--columns");
   const footerNav = footer?.querySelector("nav");

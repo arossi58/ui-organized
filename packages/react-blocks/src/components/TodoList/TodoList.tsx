@@ -28,6 +28,7 @@ import {
   todoLabel,
   todoRemaining,
 } from "@ui-organized/blocks-core";
+import { useAnnouncement } from "../../internal/announce.js";
 import { renderHost } from "../../internal/host.js";
 import type { TodoListFilter, TodoListProps } from "./TodoList.types.js";
 
@@ -126,15 +127,8 @@ export const TodoList = forwardRef<HTMLElement, TodoListProps>(function TodoList
     (region?.querySelector<HTMLElement>(FOCUSABLE) ?? region)?.focus();
   }, [items, chosen]);
 
-  // Said after a change, never on the first render: the region starts empty,
-  // so a server render and the first client render agree.
-  const [announcement, setAnnouncement] = useState("");
-  const lastStatus = useRef(statusLabel);
-  useEffect(() => {
-    if (lastStatus.current === statusLabel) return;
-    lastStatus.current = statusLabel;
-    setAnnouncement(statusLabel ?? "");
-  }, [statusLabel]);
+  // Said after a change, never on the first render.
+  const announcement = useAnnouncement(statusLabel, statusLabel ?? "");
 
   // The new task's text, which the field holds until it is added.
   const [draft, setDraft] = useState("");

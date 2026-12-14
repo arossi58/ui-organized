@@ -13,7 +13,7 @@ import type {
   BlockActivityItemData,
 } from "./collab.js";
 import type { BlockStatusTone } from "./app.js";
-import { blockCountLabel } from "./shared.js";
+import { blockUnreadLabel } from "./shared.js";
 
 /**
  * An ActivityFeed's root: rows with avatars (`feed`) or a rail of markers
@@ -85,12 +85,12 @@ export function activityHasUnread(
   return groups.some((group) => group.items.some((item) => item.unread === true));
 }
 
-/** The unread count's words, such as "Unread: 3". */
+/** The unread count's words, such as "Unread: 3". Empty for none, when no count is drawn. */
 export function activityUnreadCountLabel(
   template: string = ACTIVITY_FEED_LABELS.unreadCount,
-  count: number,
+  count: number | undefined,
 ): string {
-  return blockCountLabel(template, count);
+  return blockUnreadLabel(template, count);
 }
 
 /**

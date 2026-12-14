@@ -40,6 +40,7 @@ import {
   toggleFilterValue,
   type BlockActiveFilterData,
 } from "@ui-organized/blocks-core";
+import { useAnnouncement } from "../../internal/announce.js";
 import { renderHost } from "../../internal/host.js";
 import type {
   CategoryFiltersGroup,
@@ -142,15 +143,8 @@ export const CategoryFilters = forwardRef<HTMLElement, CategoryFiltersProps>(
       change(clearFilters());
     };
 
-    // Said after a change, never on the first render: the region starts empty,
-    // so a server render and the first client render agree.
-    const [announcement, setAnnouncement] = useState("");
-    const lastResults = useRef(resultsLabel);
-    useEffect(() => {
-      if (lastResults.current === resultsLabel) return;
-      lastResults.current = resultsLabel;
-      setAnnouncement(resultsLabel ?? "");
-    }, [resultsLabel]);
+    // Said after a change, never on the first render.
+    const announcement = useAnnouncement(resultsLabel, resultsLabel ?? "");
 
     const control = (group: CategoryFiltersGroup): ReactNode => {
       if (group.type === "range") {

@@ -16,8 +16,8 @@
  *
  *  - `props.slots` is a `Partial<Record<string, string>>` of slot name to text.
  *    A slot's name is the block's prop name in React. ChatPanel has seven:
- *    `listActions`, `listHeader`, `noConversations`, `threadActions`,
- *    `noMessages`, `composerTools` and `aside`.
+ *    `listActions`, `listHeader`, `emptyConversations`, `threadActions`,
+ *    `emptyMessages`, `composerTools` and `aside`.
  *  - A slot present in `slots` renders as exactly
  *    `<div class="parity-slot" data-slot="<name>">text</div>`: that element,
  *    that class, that attribute and the text, nothing else.
@@ -74,7 +74,7 @@ import type { BlockCase, HeadingLevel, ParitySlots } from "./blockMarketing.js";
 /** A message, and its per-item slots' text. */
 export type ParityChatMessage = BlockChatMessageData & { content?: string; actions?: string };
 
-/** Slots: `listActions`, `listHeader`, `noConversations`, `threadActions`, `noMessages`, `composerTools`, `aside`. */
+/** Slots: `listActions`, `listHeader`, `emptyConversations`, `threadActions`, `emptyMessages`, `composerTools`, `aside`. */
 export type ChatPanelCaseProps = {
   layout?: BlockChatLayout;
   title: string;
@@ -82,12 +82,12 @@ export type ChatPanelCaseProps = {
   conversations?: BlockConversationData[];
   defaultConversationId?: string | null;
   listTitle?: string;
-  unreadLabel?: string;
+  unreadCountLabel?: string;
   threadTitle?: string;
   threadDescription?: string;
   messages: ParityChatMessage[];
   typing?: { label: string };
-  composer: { label: string; placeholder?: string; sendLabel: string; stopLabel?: string };
+  composer: { label: string; placeholder?: string; submitLabel: string; stopLabel?: string };
   defaultDraft?: string;
   status?: BlockChatStatus;
   errorMessage?: string;
@@ -162,7 +162,7 @@ const RICH: ParityChatMessage[] = [
   { id: "r2", role: "user", text: "Thanks" },
 ];
 
-const COMPOSER = { label: "Reply", placeholder: "Write a reply", sendLabel: "Send reply" };
+const COMPOSER = { label: "Reply", placeholder: "Write a reply", submitLabel: "Send reply" };
 const SPLIT = {
   title: "Inbox",
   listTitle: "Conversations",
@@ -196,7 +196,7 @@ export const CHAT_PANEL_CASES: BlockCase<ChatPanelCaseProps>[] = [
     name: "labels",
     props: {
       ...SPLIT,
-      unreadLabel: "{count} new",
+      unreadCountLabel: "{count} new",
       logLabel: "{title}: messages",
       threadTitle: "Task 42",
     },
@@ -211,7 +211,7 @@ export const CHAT_PANEL_CASES: BlockCase<ChatPanelCaseProps>[] = [
       ...SPLIT,
       conversations: [],
       messages: [],
-      slots: { noConversations: "No conversations yet.", noMessages: "Nothing open." },
+      slots: { emptyConversations: "No conversations yet.", emptyMessages: "Nothing open." },
     },
   },
   {

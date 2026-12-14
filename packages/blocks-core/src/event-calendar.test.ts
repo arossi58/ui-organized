@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BlockCalendarEventData } from "./collab.js";
 import {
   EVENT_CALENDAR_DEFAULTS,
+  EVENT_CALENDAR_LABELS,
   EVENT_CALENDAR_MIN_EVENT_HOURS,
   EVENT_CALENDAR_VIEWS,
   addDays,
@@ -63,11 +64,13 @@ describe("blockEventCalendarStyles", () => {
 
   it("offers the four views in order, and English defaults", () => {
     expect(EVENT_CALENDAR_VIEWS).toEqual(["month", "week", "day", "agenda"]);
+    expect(EVENT_CALENDAR_LABELS).toEqual({
+      view: "View",
+      event: "{title}, {start} to {end}",
+      more: "{count} more",
+      continued: "Continued",
+    });
     expect(EVENT_CALENDAR_DEFAULTS).toEqual({
-      viewLabel: "View",
-      eventLabel: "{title}, {start} to {end}",
-      moreLabel: "{count} more",
-      continuedLabel: "Continued",
       maxEventsPerDay: 3,
       weekStartsOn: 1,
       dayStartHour: 7,
@@ -477,6 +480,12 @@ describe("words", () => {
     ).toBe("1–2: A (A)");
     expect(formatCalendarMore("{count} more", 2)).toBe("2 more");
     expect(formatCalendarMore("+{count}", 12)).toBe("+12");
+  });
+
+  it("never fills in a title's own braces", () => {
+    expect(
+      formatEventLabel("{title}, {start} to {end}", { title: "Plan {end}", start: "9", end: "10" }),
+    ).toBe("Plan {end}, 9 to 10");
   });
 
   it("names a timed event by its times, and one over days by its days and times", () => {

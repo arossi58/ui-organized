@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactElement, ReactNode } from "react";
 import type {
+  BlockCommentComposerData,
   BlockCommentData,
   BlockCommentSubmission,
   BlockCommentThreadStatus,
@@ -9,17 +10,14 @@ import type {
 /** One comment, with one level of replies. */
 export type CommentThreadComment = BlockCommentData;
 
-/** What a composer says: its field's label, its placeholder and its buttons. */
-export interface CommentComposer {
-  /** The text field's label, drawn above it, such as "Add a comment". */
-  label: string;
-  /** The text field's placeholder. */
-  placeholder?: string;
-  /** The send button's text, such as "Post comment". */
-  submitLabel: string;
-  /** A reply composer's cancel button's text. A reply composer without one closes on Escape alone. */
-  cancelLabel?: string;
-}
+/**
+ * What a composer says: its field's label (drawn above it), its placeholder
+ * and its buttons. blocks-core's shape, every field a string.
+ */
+export type CommentComposer = BlockCommentComposerData;
+
+/** The same as `CommentComposer`, under the block's own name. */
+export type CommentThreadComposer = CommentComposer;
 
 export interface CommentThreadProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   /** What the thread is, such as "Comments". It names the section. */

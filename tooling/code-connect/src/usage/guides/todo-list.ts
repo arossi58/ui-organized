@@ -20,6 +20,10 @@ export const todoListUsage: UsageGuide = {
       instead: ["kanban-board"],
     },
     {
+      text: "A few set-up steps a new person works through once, with progress.",
+      instead: ["onboarding-checklist"],
+    },
+    {
       text: "Choosing options in a form, which are not tasks.",
       instead: ["checkbox"],
     },
@@ -53,5 +57,6 @@ export const todoListUsage: UsageGuide = {
   related: [
     { slug: "checkbox", when: "you need one checkbox in a form." },
     { slug: "segmented-control", when: "you filter a list of your own, outside a block." },
+    { slug: "onboarding-checklist", when: "the steps are yours to set and people do them once." },
   ],
 };

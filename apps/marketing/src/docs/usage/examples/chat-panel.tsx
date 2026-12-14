@@ -17,7 +17,7 @@ const messages: ChatPanelMessage[] = [
   },
 ];
 
-const composer = { label: "Message", placeholder: "Write a message", sendLabel: "Send message" };
+const composer = { label: "Message", placeholder: "Write a message", submitLabel: "Send message" };
 
 export const chatPanelExamples: UsageExampleSet = {
   suggestions: {

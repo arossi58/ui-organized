@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactElement, ReactNode } from "react";
 import type {
+  BlockChatComposerData,
   BlockChatLayout,
   BlockChatMessageData,
   BlockChatStatus,
@@ -16,17 +17,11 @@ export type ChatPanelMessage = BlockChatMessageData;
 /** A reply the reader can send with one press. */
 export type ChatPanelSuggestion = BlockChatSuggestionData;
 
-/** What the composer says: its field's name, its placeholder and its button's names. */
-export interface ChatPanelComposer {
-  /** The text field's accessible name, such as "Message". */
-  label: string;
-  /** The text field's placeholder. */
-  placeholder?: string;
-  /** The send button's accessible name, such as "Send message". */
-  sendLabel: string;
-  /** The send button's name while a reply is on its way and it stops it. Defaults to PromptInput's, "Stop". */
-  stopLabel?: string;
-}
+/**
+ * What the composer says: its field's accessible name, its placeholder and
+ * its button's names. blocks-core's shape, every field a string.
+ */
+export type ChatPanelComposer = BlockChatComposerData;
 
 export interface ChatPanelProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   /**
@@ -38,6 +33,10 @@ export interface ChatPanelProps extends Omit<HTMLAttributes<HTMLElement>, "title
    * The panel's name, which names the section: a hidden heading in a `split`
    * panel, whose list and thread have headings of their own, and the thread's
    * heading in a `single` one unless `threadTitle` says otherwise.
+   *
+   * Text, unlike most blocks' titles: it can stand in for the thread's title,
+   * which goes into the message log's accessible name (`logLabel`), and an
+   * accessible name is a string.
    */
   title: string;
   /** The panel's heading level. The list's and thread's headings are one below it in a `split` panel. Defaults to 2. */
@@ -59,9 +58,9 @@ export interface ChatPanelProps extends Omit<HTMLAttributes<HTMLElement>, "title
   /** Over the list, such as a search field or filters. */
   listHeader?: ReactNode;
   /** Shown in place of the list when there are no conversations. */
-  noConversations?: ReactNode;
+  emptyConversations?: ReactNode;
   /** A conversation's unread count in words, with `{count}` in it. Defaults to "Unread: {count}". */
-  unreadLabel?: string;
+  unreadCountLabel?: string;
 
   // ── The thread ─────────────────────────────────────────────────────────
   /** The thread's heading. Defaults to the open conversation's title, or the panel's `title`. */
@@ -80,7 +79,7 @@ export interface ChatPanelProps extends Omit<HTMLAttributes<HTMLElement>, "title
   /** Under a message, beside its time: copy, retry, a reaction. */
   messageActions?: (message: ChatPanelMessage) => ReactNode;
   /** Shown in the thread while it has no messages. */
-  noMessages?: ReactNode;
+  emptyMessages?: ReactNode;
   /** The other side is writing: a row with the typing indicator and this label, said once. */
   typing?: { label: string };
 

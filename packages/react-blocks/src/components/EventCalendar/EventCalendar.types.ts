@@ -111,7 +111,7 @@ export interface EventCalendarBaseProps extends Omit<HTMLAttributes<HTMLElement>
   continuedLabel?: string;
 
   /** Extra content inside an event, under its title, such as who is going. It is drawn, not read: the event's name says what it is. */
-  renderEvent?: (event: EventCalendarEvent) => ReactNode;
+  eventContent?: (event: EventCalendarEvent) => ReactNode;
   /** The element to render instead of `<section>`. Its own children are replaced. */
   render?: ReactElement;
 }

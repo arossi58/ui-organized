@@ -1,5 +1,5 @@
 import { createElement, forwardRef, useEffect, useId, useRef, type Ref } from "react";
-import { Avatar, Button, FeaturedIcon, Skeleton, Tag } from "@ui-organized/react";
+import { Button, FeaturedIcon, Skeleton } from "@ui-organized/react";
 import {
   ACTIVITY_FEED_LABELS,
   ACTIVITY_FEED_SKELETON_ROWS,
@@ -15,7 +15,8 @@ import {
   cx,
   type BlockActivityFeedVariant,
 } from "@ui-organized/blocks-core";
-import { renderHost } from "../../internal/host.js";
+import { PersonAvatar, UnreadCount } from "../../internal/collab.js";
+import { renderHost, useHostRef } from "../../internal/host.js";
 import { blockLink } from "../../internal/link.js";
 import type { RenderLink } from "../../types.js";
 import type { ActivityFeedItem, ActivityFeedProps } from "./ActivityFeed.types.js";
@@ -61,15 +62,12 @@ export const ActivityFeed = forwardRef<HTMLElement, ActivityFeedProps>(function 
   const count = activityItemCount(lists);
   const markAll = markAllReadLabel != null && activityHasUnread(lists, unreadCount);
   const level = blockHeadingLevelBelow(headingLevel);
+  const unread = activityUnreadCountLabel(unreadCountLabel, unreadCount);
 
   // "Mark all as read" leaves once nothing is unread. If focus left with it,
   // it moves to the first item's link or button, else stays with the page.
   const root = useRef<HTMLElement | null>(null);
-  const setRoot = (el: HTMLElement | null) => {
-    root.current = el;
-    if (typeof ref === "function") ref(el);
-    else if (ref != null) ref.current = el;
-  };
+  const setRoot = useHostRef(root, ref);
   const markedAll = useRef(false);
   useEffect(() => {
     if (markAll || !markedAll.current) return;
@@ -110,18 +108,13 @@ export const ActivityFeed = forwardRef<HTMLElement, ActivityFeedProps>(function 
               { className: "block-activity-feed__title text-strong-heading-small" },
               <span id={titleId}>{title}</span>,
             )}
-            {unreadCount != null && unreadCount > 0 && (
-              <Tag
-                variant="brand"
-                appearance="solid"
-                size="sm"
+            {unread !== "" && (
+              <UnreadCount
+                count={unreadCount!}
+                label={unread}
                 className="block-activity-feed__count"
-              >
-                <span aria-hidden="true">{unreadCount}</span>
-                <span className="block-activity-feed__sr">
-                  {activityUnreadCountLabel(unreadCountLabel, unreadCount)}
-                </span>
-              </Tag>
+                srClassName="block-activity-feed__sr"
+              />
             )}
           </div>
           {description != null && (
@@ -222,13 +215,7 @@ function Item({
     >
       {marker === "avatar" && item.actor != null && (
         <div className="block-activity-feed__media">
-          <Avatar
-            size="sm"
-            name={item.actor.name}
-            src={item.actor.avatar}
-            alt=""
-            aria-hidden="true"
-          />
+          <PersonAvatar person={item.actor} />
         </div>
       )}
       {marker === "icon" && item.icon != null && (

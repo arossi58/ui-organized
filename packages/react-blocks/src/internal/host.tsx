@@ -2,6 +2,8 @@ import {
   cloneElement,
   createElement,
   isValidElement,
+  useCallback,
+  type ForwardedRef,
   type ReactElement,
   type ReactNode,
   type Ref,
@@ -27,4 +29,28 @@ export function renderHost(
     );
   }
   return createElement(tag, props, children);
+}
+
+/** Hand an element to a forwarded ref, whichever kind the caller passed. */
+export function assignRef<T>(ref: ForwardedRef<T> | undefined, el: T | null): void {
+  if (typeof ref === "function") ref(el);
+  else if (ref != null) ref.current = el;
+}
+
+/**
+ * The ref callback for a block's root when the block looks inside it (to move
+ * focus) too: it fills the block's own `root` and the caller's forwarded ref
+ * with the same element. Pass it as the host's `ref`.
+ */
+export function useHostRef<T extends HTMLElement>(
+  root: { current: T | null },
+  ref: ForwardedRef<T>,
+): (el: T | null) => void {
+  return useCallback(
+    (el: T | null) => {
+      root.current = el;
+      assignRef(ref, el);
+    },
+    [root, ref],
+  );
 }

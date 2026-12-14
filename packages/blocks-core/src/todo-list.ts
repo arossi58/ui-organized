@@ -10,8 +10,8 @@
  * what the reader did. The filter is the block's own view of them.
  */
 import { cva, type VariantProps } from "class-variance-authority";
-import { formatCartLabel } from "./cart.js";
 import type { BlockTodoFilter, BlockTodoItemData } from "./collab.js";
+import { blockCountLabel, blockLabel, blockNextFocus } from "./shared.js";
 
 /**
  * A TodoList's root. Not a section band, so it carries no section classes,
@@ -61,12 +61,12 @@ export function todoHasCompleted(items: readonly Pick<BlockTodoItemData, "comple
 
 /** The caller's remaining template with `{count}` in. */
 export function formatTodoRemaining(template: string, count: number): string {
-  return formatCartLabel(template, { count });
+  return blockCountLabel(template, count);
 }
 
 /** A task's remove button's name: `template` with `{label}` in. */
 export function formatTodoRemove(template: string, label: string): string {
-  return formatCartLabel(template, { label });
+  return blockLabel(template, { label });
 }
 
 /** A new task's label: the text trimmed, or `null` when nothing is left, which is refused. */
@@ -86,12 +86,5 @@ export function nextTodoFocus(
   items: readonly Pick<BlockTodoItemData, "id">[],
   goneIds: string | readonly string[],
 ): string | null {
-  const gone = new Set(typeof goneIds === "string" ? [goneIds] : goneIds);
-  const stays = (item: Pick<BlockTodoItemData, "id">) => !gone.has(item.id);
-  const first = items.findIndex((item) => gone.has(item.id));
-  if (first === -1) return items.find(stays)?.id ?? null;
-  const after = items.slice(first + 1).find(stays);
-  if (after != null) return after.id;
-  const before = items.slice(0, first).reverse().find(stays);
-  return before?.id ?? null;
+  return blockNextFocus(items, goneIds);
 }
