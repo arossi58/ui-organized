@@ -3566,3 +3566,545 @@ export interface ServiceStatusProps extends BlockSectionProps, BlockHeadingProps
   /** The element to render instead of `<section>`. */
   as?: string;
 }
+
+// ── Wave 6: collaboration and productivity app blocks ───────────────────────
+
+import type {
+  BlockActivityFeedVariant,
+  BlockActivityGroupData,
+  BlockActivityItemData,
+  BlockCalendarEventData,
+  BlockCalendarRange,
+  BlockCalendarView,
+  BlockCalendarWeekday,
+  BlockChatComposerData,
+  BlockChatLayout,
+  BlockChatMessageData,
+  BlockChatStatus,
+  BlockChatSuggestionData,
+  BlockChatTypingData,
+  BlockCommentComposerData,
+  BlockCommentData,
+  BlockCommentThreadStatus,
+  BlockConversationData,
+  BlockKanbanCardData,
+  BlockKanbanColumnData,
+  BlockKanbanMove,
+  BlockKanbanTagData,
+  BlockOnboardingTaskData,
+  BlockPersonData,
+  BlockTodoAddData,
+  BlockTodoFilter,
+  BlockTodoItemData,
+} from "@ui-organized/blocks-core";
+
+export type {
+  BlockActivityFeedVariant,
+  BlockActivityGroupData,
+  BlockActivityItemData,
+  BlockCalendarEventData,
+  BlockCalendarRange,
+  BlockCalendarView,
+  BlockCalendarWeekday,
+  BlockChatComposerData,
+  BlockChatLayout,
+  BlockChatMessageData,
+  BlockChatStatus,
+  BlockChatSuggestionData,
+  BlockChatTypingData,
+  BlockCommentComposerData,
+  BlockCommentData,
+  BlockCommentSubmission,
+  BlockCommentThreadStatus,
+  BlockComposerData,
+  BlockConversationData,
+  BlockKanbanCardData,
+  BlockKanbanColumnData,
+  BlockKanbanMove,
+  BlockKanbanTagData,
+  BlockMomentData,
+  BlockOnboardingTaskData,
+  BlockPersonData,
+  BlockTodoAddData,
+  BlockTodoFilter,
+  BlockTodoItemData,
+} from "@ui-organized/blocks-core";
+
+// ── ActivityFeed ────────────────────────────────────────────────────────────
+
+/** One thing that happened. */
+export interface ActivityFeedItem
+  extends Omit<BlockActivityItemData, "icon">, Pick<BlockLink, "to"> {
+  /**
+   * An icon, for an item with no actor or the timeline's marker: a registered
+   * name, or a component.
+   */
+  icon?: IconName | IconComponent;
+}
+
+/** A run of items under one heading, such as "Today". */
+export interface ActivityFeedGroup extends Omit<BlockActivityGroupData, "items"> {
+  items: ActivityFeedItem[];
+}
+
+/**
+ * Slots: `actions` (at the end of the header, after mark all read), `empty`
+ * (in place of the list when there is nothing) and `footer` (under the list,
+ * such as a "Load more" button).
+ *
+ * Emits `markAllRead` when mark all as read is pressed; clear the items'
+ * `unread` from there. Give `groups` or `items`, not both.
+ */
+export interface ActivityFeedProps {
+  /** What the feed is, such as "Activity" or "Notifications". It names the section. */
+  title: string;
+  /** The title's heading level. A group's title is one below it. Defaults to 2. */
+  headingLevel?: BlockHeadingLevel;
+  /** A line under the title. */
+  description?: string;
+  /** Rows with avatars (`feed`) or a rail of markers (`timeline`). Defaults to `feed`. */
+  variant?: BlockActivityFeedVariant;
+  /** Items under day headings, newest first. */
+  groups?: ActivityFeedGroup[];
+  /** One list with no headings, newest first. */
+  items?: ActivityFeedItem[];
+  /** The hidden word beside an unread item's dot. Defaults to "Unread". */
+  unreadLabel?: string;
+  /** How many items are unread, drawn as a Tag beside the title. Nothing for none. */
+  unreadCount?: number;
+  /** The unread count in words, with `{count}` in it. Defaults to "Unread: {count}". */
+  unreadCountLabel?: string;
+  /**
+   * The text of a button in the header that marks everything read. It shows
+   * only while something is unread: `unreadCount`, or else any item's `unread`.
+   */
+  markAllReadLabel?: string;
+  /**
+   * Runs with an item's id when it is followed or pressed (`@item-activate`).
+   * An item with no `href` is a button while there is a listener.
+   */
+  onItemActivate?: (id: string) => void;
+  /** Appends skeleton rows and marks the list busy, while more loads. */
+  loading?: boolean;
+  /** A router link component for the items that have a `to`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── CommentThread ───────────────────────────────────────────────────────────
+
+/** One comment, with one level of replies. */
+export type CommentThreadComment = BlockCommentData;
+
+/** What a composer says: its field's label, its placeholder and its buttons. */
+export type CommentComposer = BlockCommentComposerData;
+
+/** The same as `CommentComposer`, under the block's own name. */
+export type CommentThreadComposer = CommentComposer;
+
+/**
+ * Slots: `empty` (in place of the list when there are no comments yet) and
+ * `signed-out` (in place of the composer, such as a sign-in link; it also
+ * hides the reply buttons).
+ *
+ * Emits `commentSubmit` with the trimmed text and the comment it replies to
+ * when a composer is sent (add the comment from there, and set `status`
+ * meanwhile), and `commentDelete` with a comment's id when its delete button
+ * is pressed (remove it from there).
+ */
+export interface CommentThreadProps {
+  /** What the thread is, such as "Comments". It names the section. */
+  title: string;
+  /** The title's heading level. Defaults to 2. */
+  headingLevel?: BlockHeadingLevel;
+  /** Beside the title, your own words for how many there are, such as "12 comments". */
+  countLabel?: string;
+  /** The comments, oldest first, each with its replies. */
+  comments: CommentThreadComment[];
+  /** The new-comment composer's words. */
+  composer: CommentComposer;
+  /** A reply composer's words. Defaults to `composer`'s. */
+  replyComposer?: CommentComposer;
+  /** Draws a reply button on each comment. Defaults to true. */
+  allowReplies?: boolean;
+  /** The reply button's text, such as "Reply". Required while replies are allowed. */
+  replyLabel?: string;
+  /** The delete button's text, drawn on each comment marked `deletable`. */
+  deleteLabel?: string;
+  /** A delete button's accessible name, with `{name}` in it. Defaults to "Delete comment by {name}". */
+  deleteItemLabel?: string;
+  /** Who is writing, for the composer's avatar. */
+  currentUser?: BlockPersonData;
+  /**
+   * Where the last send is. A composer's text is cleared when this goes from
+   * `submitting` back to `idle` (or stays `idle`), and kept on `error`.
+   * Defaults to `idle`.
+   */
+  status?: BlockCommentThreadStatus;
+  /** Shown under the composer that sent, while `status` is `error`. */
+  errorMessage?: string;
+  /** The most characters a comment may have. */
+  maxLength?: number;
+  /** The characters left, with `{count}` in it, shown and said near the limit. Defaults to "Characters left: {count}". */
+  remainingLabel?: string;
+  /** The name of a comment's list of replies, with `{name}` in it. Defaults to "Replies to {name}". */
+  repliesLabel?: string;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── ChatPanel ───────────────────────────────────────────────────────────────
+
+/** One conversation in the list. */
+export type ChatPanelConversation = BlockConversationData;
+
+/** One message in the thread. */
+export type ChatPanelMessage = BlockChatMessageData;
+
+/** A reply the reader can send with one press. */
+export type ChatPanelSuggestion = BlockChatSuggestionData;
+
+/** What the composer says: its field's accessible name, its placeholder and its button's names. */
+export type ChatPanelComposer = BlockChatComposerData;
+
+/**
+ * Slots: `list-actions` (beside the list's heading, such as New),
+ * `list-header` (over the list, such as a search field), `empty-conversations`
+ * (in place of an empty list), `thread-actions` (at the end of the thread's
+ * header), `empty-messages` (in the thread while it has no messages),
+ * `composer-tools` (beside the send button: attach, saved replies), `aside`
+ * (a details column at the far end, from the wide step; `split` only), and the
+ * scoped `message-content` (rich content in place of a message's bubble;
+ * draw nothing to keep the bubble) and `message-actions` (under a message,
+ * beside its time), each given `{ message }`.
+ *
+ * Emits `conversationChange` (and `update:conversationId`, for
+ * `v-model:conversation-id`) with a conversation's id when the reader opens
+ * it, `draftChange` (and `update:draft`) on every change to the text and with
+ * "" once it is sent, `messageSend` with the text when the reader sends it
+ * (by Enter, the send button or a suggestion), and `stop` when Stop is
+ * pressed while a reply is on its way.
+ */
+export interface ChatPanelProps {
+  /** A conversation list beside the thread (`split`), or the thread alone (`single`). Defaults to `split`. */
+  layout?: BlockChatLayout;
+  /**
+   * The panel's name, which names the section: a hidden heading in a `split`
+   * panel, and the thread's heading in a `single` one unless `threadTitle`
+   * says otherwise. It also goes into the message log's name (`logLabel`).
+   */
+  title: string;
+  /** The panel's heading level. The list's and thread's headings are one below it in a `split` panel. Defaults to 2. */
+  headingLevel?: BlockHeadingLevel;
+  /** The conversations, newest first. */
+  conversations?: ChatPanelConversation[];
+  /** The open conversation, when you hold it. `null` opens none. Use `v-model:conversation-id`. */
+  conversationId?: string | null;
+  /** The conversation open at first, when the panel holds it. Defaults to the first. */
+  defaultConversationId?: string | null;
+  /** The list's heading, such as "Inbox". A `split` panel should have one. */
+  listTitle?: string;
+  /** A conversation's unread count in words, with `{count}` in it. Defaults to "Unread: {count}". */
+  unreadCountLabel?: string;
+  /** The thread's heading. Defaults to the open conversation's title, or the panel's `title`. */
+  threadTitle?: string;
+  /** A line under the thread's heading, such as who it is with. */
+  threadDescription?: string;
+  /** The open conversation's messages, oldest first. */
+  messages: ChatPanelMessage[];
+  /** The other side is writing: a row with the typing indicator and this label, said once. */
+  typing?: BlockChatTypingData;
+  /** The composer's words. */
+  composer: ChatPanelComposer;
+  /** The text being written, when you hold it. Use `v-model:draft`. */
+  draft?: string;
+  /** The text to start with, when the panel holds it. */
+  defaultDraft?: string;
+  /**
+   * Where the reply is: `idle`, `sending`, `streaming` (Send is Stop, and the
+   * thread is busy) or `error`. Defaults to `idle`.
+   */
+  status?: BlockChatStatus;
+  /** Shown under the composer while `status` is `error`. */
+  errorMessage?: string;
+  /** Replies the reader can send with one press, over the composer. */
+  suggestions?: ChatPanelSuggestion[];
+  /** The suggestions' accessible name. Defaults to "Suggested replies". */
+  suggestionsLabel?: string;
+  /** The message log's accessible name; `{title}` is the thread's title. Defaults to "Messages: {title}". */
+  logLabel?: string;
+  /** Turns the composer and suggestions off. */
+  disabled?: boolean;
+  /** Shown under a disabled composer, saying why. */
+  disabledNote?: string;
+  /** The narrow step's back button's accessible name. Required in a `split` panel. */
+  backLabel?: string;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── KanbanBoard ─────────────────────────────────────────────────────────────
+
+/** One card on a board. */
+export interface KanbanBoardCard extends BlockKanbanCardData, Pick<BlockLink, "to"> {}
+
+/** A short label on a card. */
+export type KanbanBoardTag = BlockKanbanTagData;
+
+/** One column of a board, with its cards in order. */
+export interface KanbanBoardColumn extends Omit<BlockKanbanColumnData, "cards"> {
+  cards: KanbanBoardCard[];
+}
+
+/** What a KanbanBoard reports when a card is moved. */
+export type KanbanBoardMove = BlockKanbanMove;
+
+/**
+ * Slots: `actions` (at the end of the header), `empty-column` (drawn in every
+ * column with no cards), and the scoped `card-content` (`{ card, column }`,
+ * under a card's tags, drawn on every card while given), `column-actions` and
+ * `column-footer` (`{ column }`, at the end of each column's header and
+ * under its cards).
+ *
+ * Emits `cardMove` when a card is moved, by its Move menu or by dragging.
+ * Nothing moves until you pass the new `columns`: apply the move with
+ * `kanbanMove(columns, ...)`. A `cardActivate` listener runs with a card's id
+ * when its title is followed or pressed, and makes an href-less title a button.
+ */
+export interface KanbanBoardProps {
+  /** The board's name, such as "Sprint 14". It names the section. */
+  title: string;
+  /** The title's heading level. Columns are one below it, cards one below those. Defaults to 2. */
+  headingLevel?: BlockHeadingLevel;
+  /** A line under the title. */
+  description?: string;
+  /** The columns, each with its cards in order. Controlled: the board holds no cards. */
+  columns: KanbanBoardColumn[];
+  /** Runs with a card's id when its title is followed or pressed (`@card-activate`). */
+  onCardActivate?: (id: string) => void;
+  /** The Move button's accessible name, with `{title}` in it. Defaults to "Move {title}". */
+  moveLabel?: string;
+  /** A Move menu item for another column, with `{column}` in it. Defaults to "Move to {column}". */
+  moveToLabel?: string;
+  /** Defaults to "Move up". */
+  moveUpLabel?: string;
+  /** Defaults to "Move down". */
+  moveDownLabel?: string;
+  /** A column's count in words, with `{count}` in it. Defaults to "Cards: {count}". */
+  cardCountLabel?: string;
+  /** A column's count against its limit, with `{count}` and `{limit}`. Defaults to "{count} of {limit}". */
+  limitLabel?: string;
+  /**
+   * What the live region says once a move lands, with `{title}`, `{column}`,
+   * `{position}` and `{count}`. Defaults to "{title} moved to {column},
+   * position {position} of {count}".
+   */
+  movedLabel?: string;
+  /** Hidden words on each Move button saying the cards can be dragged too. */
+  dragLabel?: string;
+  /** Lets a mouse drag cards. Defaults to true. */
+  draggable?: boolean;
+  /** Draws no Move buttons and allows no dragging. Defaults to false. */
+  readOnly?: boolean;
+  /** A router link component for the cards that have a `to`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── TodoList ────────────────────────────────────────────────────────────────
+
+/** One task. */
+export type TodoListItem = BlockTodoItemData;
+
+/** Which tasks a TodoList shows. */
+export type TodoListFilter = BlockTodoFilter;
+
+/** The field a TodoList adds tasks from. */
+export type TodoListAdd = BlockTodoAddData;
+
+/**
+ * Slots: `actions` (at the end of the header), `empty` (in place of the list
+ * when there are no tasks) and `empty-filtered` (when the filter hides every
+ * task).
+ *
+ * Emits `itemCheckedChange` with a task's id and its new state, `itemAdd`
+ * with the trimmed text of a new task, `filterChange` (and `update:filter`,
+ * for `v-model:filter`) and `clearCompleted`. An `itemRemove` listener draws
+ * a remove button on each task and runs with its id. The list holds no tasks:
+ * make each change from those, and say what happened through `statusLabel`.
+ */
+export interface TodoListProps {
+  /** The list's name, such as "Today". It names the section. */
+  title: string;
+  /** The title's heading level. Defaults to 2. */
+  headingLevel?: BlockHeadingLevel;
+  /** A line under the title. */
+  description?: string;
+  /** The tasks, in order. Controlled. */
+  items: TodoListItem[];
+  /** A field and button to add a task. Without it the list has no form. */
+  add?: TodoListAdd;
+  /** Runs with a task's id when its remove button is pressed (`@item-remove`). */
+  onItemRemove?: (id: string) => void;
+  /** A remove button's accessible name, with `{label}` in it. Defaults to "Remove {label}". */
+  removeLabel?: string;
+  /** The filter, when you hold it. Use `v-model:filter`. */
+  filter?: TodoListFilter;
+  /** The filter at first, when the list holds it. Defaults to `all`. */
+  defaultFilter?: TodoListFilter;
+  /** The filter's words. Without them no filter is drawn. */
+  filterLabels?: Record<TodoListFilter, string>;
+  /** The filter's accessible name. Defaults to "Show". */
+  filterLabel?: string;
+  /** How many are left, with `{count}` in it, such as "{count} left". */
+  remainingLabel?: string;
+  /** The text of a button that clears the done tasks. It shows while any task is done. */
+  clearCompletedLabel?: string;
+  /** What just happened, said by a polite live region whenever it changes (never on load). */
+  statusLabel?: string;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── EventCalendar ───────────────────────────────────────────────────────────
+
+/** One event. */
+export type EventCalendarEvent = BlockCalendarEventData;
+
+/** The days an EventCalendar is showing. */
+export type EventCalendarRange = BlockCalendarRange;
+
+/** How an EventCalendar shows its time. */
+export type EventCalendarView = BlockCalendarView;
+
+/**
+ * Slots: `actions` (at the end of the toolbar) and the scoped
+ * `event-content` (`{ event }`), drawn in each event's body, which is hidden
+ * from assistive technology: decoration, such as attendees' avatars.
+ *
+ * Emits `viewChange` and `update:view` (`v-model:view`), `dateChange` and
+ * `update:date` (`v-model:date`), each on a real change, and `rangeChange`
+ * once on mount and after every change of the days shown. An
+ * `eventActivate` listener makes each event a button; a `slotActivate` one
+ * makes each month day number a button reporting `YYYY-MM-DD`, and each hour
+ * of a week or day one reporting `YYYY-MM-DDTHH:mm`; a `moreActivate` one
+ * takes a month day's "more" from the calendar, which otherwise opens that day.
+ */
+export interface EventCalendarProps {
+  /** The calendar's name, such as "Team calendar". It names the section. */
+  title: string;
+  /** The title's heading level. The agenda's dates are one below it. Defaults to 2. */
+  headingLevel?: BlockHeadingLevel;
+  /** The events to place. */
+  events: EventCalendarEvent[];
+  /** The view, when you hold it. Use `v-model:view`. */
+  view?: EventCalendarView;
+  /** The view at first, when the calendar holds it. Defaults to `month`. */
+  defaultView?: EventCalendarView;
+  /** The views the switch offers, in order. One view draws no switch. Defaults to all four. */
+  views?: EventCalendarView[];
+  /** Each view's word on the switch. */
+  viewLabels: Record<EventCalendarView, string>;
+  /** The switch's accessible name. Defaults to "View". */
+  viewLabel?: string;
+  /** The day the view is anchored on, `YYYY-MM-DD`, when you hold it. Use `v-model:date`. */
+  date?: string;
+  /** The day at first, when the calendar holds it. Give this or `date`. */
+  defaultDate?: string;
+  /** Today, `YYYY-MM-DD`, to mark it. The Today button needs it and `todayLabel`. */
+  today?: string;
+  /** The time now, `HH:mm`, drawn as a line on today in a week or day. */
+  now?: string;
+  /** The previous button's accessible name. */
+  previousLabel: string;
+  /** The next button's accessible name. */
+  nextLabel: string;
+  /** The Today button's text. */
+  todayLabel?: string;
+  /** The range's heading, said after every move. */
+  formatTitle: (range: EventCalendarRange) => string;
+  /** A weekday's name, short or long. */
+  formatWeekday: (date: string, style: "short" | "long") => string;
+  /** A day's full name, such as "Tuesday 4 March". */
+  formatDay: (date: string) => string;
+  /** A time, `HH:mm`, as it is shown. */
+  formatTime: (time: string) => string;
+  /** A day's number in the grid. Defaults to the day of the month. */
+  formatDayNumber?: (date: string) => string;
+  /** The first day of a week. Defaults to 1, Monday. */
+  weekStartsOn?: BlockCalendarWeekday;
+  /** The first hour a week or day shows. Defaults to 7. */
+  dayStartHour?: number;
+  /** The hour a week or day ends at. Defaults to 19. */
+  dayEndHour?: number;
+  /** Runs with an event's id when it is pressed (`@event-activate`). */
+  onEventActivate?: (id: string) => void;
+  /** Runs with a day or an hour when it is pressed (`@slot-activate`). */
+  onSlotActivate?: (start: string) => void;
+  /** The most events a month day shows before its "more". Defaults to 3. */
+  maxEventsPerDay?: number;
+  /** The "more" button's text, with `{count}` in it. Defaults to "{count} more". */
+  moreLabel?: string;
+  /** Runs with a day when its "more" is pressed (`@more-activate`), in place of opening that day. */
+  onMoreActivate?: (date: string) => void;
+  /** An event's name, with `{title}`, `{start}` and `{end}`. Defaults to "{title}, {start} to {end}". */
+  eventLabel?: string;
+  /** The word for an all-day event. Needed for the all-day row's label. */
+  allDayLabel?: string;
+  /** Said for a day with no events, and shown in an empty day or agenda. */
+  noEventsLabel?: string;
+  /** Said of an event on the days after its first. Defaults to "Continued". */
+  continuedLabel?: string;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── OnboardingChecklist ─────────────────────────────────────────────────────
+
+/** One step of getting started. */
+export interface OnboardingChecklistTask extends BlockOnboardingTaskData, Pick<BlockLink, "to"> {}
+
+/**
+ * Slots: `complete` (in place of the tasks once every one is done) and
+ * `footer`.
+ *
+ * Emits `taskAction` with a task's id when its action button is pressed (a
+ * task without an `href`), `taskCheckedChange` with a checkable task's id and
+ * its new state, `openChange` and `update:open` (`v-model:open`) when the
+ * checklist folds or unfolds, and `dismiss` when its close button is pressed:
+ * stop rendering it from there.
+ */
+export interface OnboardingChecklistProps {
+  /** The checklist's name, such as "Get started". It names the section. */
+  title: string;
+  /** The title's heading level. A task's title is one below it. Defaults to 3. */
+  headingLevel?: BlockHeadingLevel;
+  /** A line under the title. */
+  description?: string;
+  /** The tasks, in order. */
+  tasks: OnboardingChecklistTask[];
+  /** The progress bar's words, with `{completed}`, `{total}` and `{percent}`. */
+  progressLabel: string;
+  /** The hidden words for a done task. Defaults to "Completed". */
+  completedLabel?: string;
+  /** The hidden words for a task not yet done. Defaults to "Not completed". */
+  incompleteLabel?: string;
+  /** Lets the header fold the tasks away. Defaults to true. */
+  collapsible?: boolean;
+  /** Whether the tasks show, when you hold it. Use `v-model:open`. */
+  open?: boolean;
+  /** Whether the tasks show at first. Defaults to true. */
+  defaultOpen?: boolean;
+  /** Hidden words in the header's toggle. Defaults to "Show steps". */
+  toggleLabel?: string;
+  /** The close button's accessible name. The button shows only with it. */
+  dismissLabel?: string;
+  /** Shows only the first unfinished task's detail, opening one at a time. Defaults to true. */
+  expandFirstIncomplete?: boolean;
+  /** A router link component for the tasks that have a `to`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
