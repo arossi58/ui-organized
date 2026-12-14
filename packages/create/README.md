@@ -27,7 +27,7 @@ pnpm create @ui-organized my-app --framework react
 | Option             |                                                           |
 | ------------------ | --------------------------------------------------------- |
 | `--framework <f>`  | `react`, `svelte`, `vue` or `angular`                     |
-| `--with <list>`    | Extras: `table`, `charts`                                 |
+| `--with <list>`    | Extras: `table`, `charts`, `blocks`                       |
 | `--theme <bundle>` | Apply a Theme Builder export (a `.zip` or its folder)     |
 | `--agents`         | Set up AI coding agents too (`uiorg init`)                |
 | `--no-install`     | Write the files only                                      |

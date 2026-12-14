@@ -9,6 +9,9 @@ import '@ui-organized/vue-table/styles.css'   // after the component styles
 // uiorg:with charts
 import '@ui-organized/vue-charts/styles.css'  // after the component styles
 // uiorg:end
+// uiorg:with blocks
+import '@ui-organized/vue-blocks/styles.css'  // after the component styles
+// uiorg:end
 import './theme/theme.css'                   // 3. your theme, last so it wins
 import './style.css'                         // 4. your own layout
 

@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@ui-organized/react": "workspace:*",
+    "@ui-organized/react-blocks": "workspace:*",
     "@ui-organized/react-charts": "workspace:*",
     "@ui-organized/react-table": "workspace:*",
     "@ui-organized/tokens": "workspace:*",

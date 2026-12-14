@@ -15,6 +15,12 @@
         "styles": ["@ui-organized/angular-charts/styles.css"],
         "allowedCommonJsDependencies": ["striptags"]
       }
+    },
+    "blocks": {
+      "description": "Page sections: a hero and a feature grid, in your theme (@ui-organized/angular-blocks)",
+      "dependencies": ["@ui-organized/angular-blocks"],
+      "files": ["src/app/extras/blocks-demo.ts"],
+      "angular": { "styles": ["@ui-organized/angular-blocks/styles.css"] }
     }
   }
 }

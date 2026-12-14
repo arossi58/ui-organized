@@ -12,6 +12,7 @@
   "dependencies": {
     "@lucide/svelte": "^1.33.0",
     "@ui-organized/svelte": "workspace:*",
+    "@ui-organized/svelte-blocks": "workspace:*",
     "@ui-organized/svelte-charts": "workspace:*",
     "@ui-organized/svelte-table": "workspace:*",
     "@ui-organized/tokens": "workspace:*",

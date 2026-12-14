@@ -55,6 +55,12 @@ Icons are registered by name in `src/main.ts` (`registerIcons({ ... })`, from `@
 
 `src/app/extras/charts-demo.ts` draws two charts in your theme's chart colours. Every chart type has its own docs page, with the data it takes.
 <!-- uiorg:end -->
+<!-- uiorg:with blocks -->
+
+## Blocks
+
+`src/app/extras/blocks-demo.ts` puts two page sections under the welcome: a Hero and a FeatureGrid, built from the library's own components and in your theme. Every block has its own docs page, with the props it takes. Delete the file, its lines in `src/app/app.ts` and `src/app/app.html`, and its stylesheet in `angular.json`, and you can uninstall `@ui-organized/angular-blocks`.
+<!-- uiorg:end -->
 
 ## Learn more
 

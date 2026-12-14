@@ -9,6 +9,9 @@
   // uiorg:with charts
   import ChartsDemo from './extras/ChartsDemo.svelte'
   // uiorg:end
+  // uiorg:with blocks
+  import BlocksDemo from './extras/BlocksDemo.svelte'
+  // uiorg:end
 
   let mode = $state(currentMode())
 </script>
@@ -42,6 +45,10 @@
     <!-- uiorg:with charts -->
 
     <ChartsDemo />
+    <!-- uiorg:end -->
+    <!-- uiorg:with blocks -->
+
+    <BlocksDemo />
     <!-- uiorg:end -->
   </main>
 </IconProvider>

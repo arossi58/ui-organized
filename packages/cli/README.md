@@ -187,7 +187,7 @@ else, pass `--framework`.
 | Option | |
 | --- | --- |
 | `--framework <f>` | `react`, `svelte`, `vue` or `angular` |
-| `--with <list>` | Extras: `table` (the data table), `charts`. Each brings its package, its stylesheet and a demo file in `src/extras/` |
+| `--with <list>` | Extras: `table` (the data table), `charts`, `blocks` (page sections). Each brings its package, its stylesheet and a demo file in `src/extras/` |
 | `--theme <bundle>` | Apply a Theme Builder export to the new app, with `uiorg theme` |
 | `--agents` | Set up AI agents in it, with `uiorg init` |
 | `--no-install` | Write the files only. Otherwise it installs with the package manager that ran it |

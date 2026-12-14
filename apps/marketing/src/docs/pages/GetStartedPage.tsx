@@ -100,8 +100,8 @@ export function GetStartedPage() {
           </p>
           <CodeBlock title="Create an app" code={createCommand(framework)} language="sh" />
           <p>
-            Add <code>--with table,charts</code> for the data table and charts, or leave the
-            options off to be asked. You can also{" "}
+            Add <code>--with table,charts,blocks</code> for the data table, charts and page
+            sections, or leave the options off to be asked. You can also{" "}
             <a href={starterZip(framework)} download>
               download the {label} starter
             </a>{" "}

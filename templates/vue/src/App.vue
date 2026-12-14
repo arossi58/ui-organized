@@ -10,6 +10,9 @@ import TableDemo from './extras/TableDemo.vue'
 // uiorg:with charts
 import ChartsDemo from './extras/ChartsDemo.vue'
 // uiorg:end
+// uiorg:with blocks
+import BlocksDemo from './extras/BlocksDemo.vue'
+// uiorg:end
 
 const mode = ref(currentMode())
 </script>
@@ -51,6 +54,10 @@ const mode = ref(currentMode())
       <!-- uiorg:with charts -->
 
       <ChartsDemo />
+      <!-- uiorg:end -->
+      <!-- uiorg:with blocks -->
+
+      <BlocksDemo />
       <!-- uiorg:end -->
     </main>
   </IconProvider>

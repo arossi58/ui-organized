@@ -30,7 +30,7 @@ the whole app.
 ## Extras
 
 The repo copy has every extra switched on, so CI builds the superset; a
-project gets only the extras asked for (`uiorg create --with table,charts`).
+project gets only the extras asked for (`uiorg create --with table,charts,blocks`).
 Each extra lives in its own files, and every line that reaches it from a
 shared file sits between markers, alone on their lines:
 

@@ -32,8 +32,8 @@
  * 4. The emitted page: the theme's font links and mode.
  * 5. The bundle, executed in jsdom (in a child process, one per variant, so
  *    two copies of a framework never share a window): the page renders, the
- *    mode toggle's icon draws and the toggle flips the mode, and the table and
- *    charts render only where kept.
+ *    mode toggle's icon draws and the toggle flips the mode, and the table, the
+ *    charts and the blocks render only where kept.
  *
  * jsdom and charts-core's test DOM are resolved from packages/charts-core,
  * which declares both, as smoke-table resolves jsdom from its adapter.
@@ -89,10 +89,13 @@ const FRAMEWORKS = {
 const EXTRA_SHEETS = {
   table: [/\.data-table__viewport\b/, "the table's stylesheet"],
   charts: [/\.chart__plot\b/, "the charts' stylesheet"],
+  blocks: [/\.block-hero--center\b/, "the blocks' stylesheet"],
 };
 
 const EXPECTED_ROWS = 4;
 const EXPECTED_CHARTS = ["Signups and upgrades", "Visits by channel"];
+const EXPECTED_HERO = "Pages from UI Organized blocks";
+const EXPECTED_FEATURES = 3;
 
 // ── Child: render one built variant ─────────────────────────────────────────
 if (process.argv[2] === "--render") {
@@ -579,6 +582,19 @@ async function render(config, distDir, extras) {
       );
     } else {
       check("no charts", charts.length === 0);
+    }
+
+    const hero = doc.querySelector(".block-hero");
+    const features = doc.querySelectorAll(".block-feature-grid .block-feature__title").length;
+    if (extras.includes("blocks")) {
+      check(
+        "the Hero and FeatureGrid render",
+        hero?.querySelector(".block-hero__title")?.textContent?.trim() === EXPECTED_HERO &&
+          features === EXPECTED_FEATURES,
+        `${hero ? "hero" : "no hero"}, ${features} of ${EXPECTED_FEATURES} features`,
+      );
+    } else {
+      check("no blocks", !hero && !doc.querySelector(".block-feature-grid"));
     }
   } catch (error) {
     process.stdout.write(`  ✗ the built bundle threw when executed\n${error.stack}\n`);

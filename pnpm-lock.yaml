@@ -2143,6 +2143,9 @@ importers:
       '@ui-organized/angular':
         specifier: workspace:*
         version: link:../../packages/angular
+      '@ui-organized/angular-blocks':
+        specifier: workspace:*
+        version: link:../../packages/angular-blocks
       '@ui-organized/angular-charts':
         specifier: workspace:*
         version: link:../../packages/angular-charts
@@ -2180,6 +2183,9 @@ importers:
       '@ui-organized/react':
         specifier: workspace:*
         version: link:../../packages/react
+      '@ui-organized/react-blocks':
+        specifier: workspace:*
+        version: link:../../packages/react-blocks
       '@ui-organized/react-charts':
         specifier: workspace:*
         version: link:../../packages/react-charts
@@ -2226,6 +2232,9 @@ importers:
       '@ui-organized/svelte':
         specifier: workspace:*
         version: link:../../packages/svelte
+      '@ui-organized/svelte-blocks':
+        specifier: workspace:*
+        version: link:../../packages/svelte-blocks
       '@ui-organized/svelte-charts':
         specifier: workspace:*
         version: link:../../packages/svelte-charts
@@ -2266,6 +2275,9 @@ importers:
       '@ui-organized/vue':
         specifier: workspace:*
         version: link:../../packages/vue
+      '@ui-organized/vue-blocks':
+        specifier: workspace:*
+        version: link:../../packages/vue-blocks
       '@ui-organized/vue-charts':
         specifier: workspace:*
         version: link:../../packages/vue-charts

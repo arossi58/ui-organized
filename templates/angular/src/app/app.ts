@@ -8,6 +8,9 @@ import { TableDemo } from './extras/table-demo'
 // uiorg:with charts
 import { ChartsDemo } from './extras/charts-demo'
 // uiorg:end
+// uiorg:with blocks
+import { BlocksDemo } from './extras/blocks-demo'
+// uiorg:end
 
 @Component({
   selector: 'app-root',
@@ -20,6 +23,9 @@ import { ChartsDemo } from './extras/charts-demo'
     // uiorg:end
     // uiorg:with charts
     ChartsDemo,
+    // uiorg:end
+    // uiorg:with blocks
+    BlocksDemo,
     // uiorg:end
   ],
   templateUrl: './app.html',

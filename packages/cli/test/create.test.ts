@@ -41,9 +41,15 @@ beforeEach(() => {
       "@ui-organized/react": "^6.3.0",
       "@ui-organized/react-table": "^6.3.0",
       "@ui-organized/react-charts": "^6.3.0",
+      "@ui-organized/react-blocks": "^6.4.0",
+      "@ui-organized/svelte": "^6.3.0",
+      "@ui-organized/svelte-blocks": "^6.4.0",
+      "@ui-organized/vue": "^6.3.0",
+      "@ui-organized/vue-blocks": "^6.4.0",
       "@ui-organized/angular": "^6.3.0",
       "@ui-organized/angular-table": "^6.3.0",
       "@ui-organized/angular-charts": "^6.3.0",
+      "@ui-organized/angular-blocks": "^6.4.0",
       "@ui-organized/tokens": "^3.6.0",
       "@ui-organized/cli": "^0.7.0",
     }),
@@ -133,6 +139,54 @@ describe("uiorg create", () => {
     expect(said).toMatch(/npm install\n\s+npm run dev/);
   });
 
+  // The blocks' stylesheet goes after the library's and before the theme, so
+  // the theme still wins; each starter states that order in its own way.
+  const BLOCKS = {
+    react: { demo: "src/extras/BlocksDemo.tsx", entry: "src/main.tsx", app: "src/App.tsx" },
+    svelte: { demo: "src/extras/BlocksDemo.svelte", entry: "src/main.ts", app: "src/App.svelte" },
+    vue: { demo: "src/extras/BlocksDemo.vue", entry: "src/main.ts", app: "src/App.vue" },
+    angular: { demo: "src/app/extras/blocks-demo.ts", entry: null, app: "src/app/app.html" },
+  } as const;
+
+  for (const [framework, files] of Object.entries(BLOCKS)) {
+    it(`adds the blocks to a ${framework} app, and nothing else`, async () => {
+      const dir = join(root, `${framework}-blocks`);
+      expect(await create(dir, "--framework", framework, "--with", "blocks")).toBe(0);
+
+      const pkg = JSON.parse(read(dir, "package.json"));
+      expect(pkg.dependencies[`@ui-organized/${framework}-blocks`]).toBe("^6.4.0");
+      expect(pkg.dependencies[`@ui-organized/${framework}-table`]).toBeUndefined();
+      expect(pkg.dependencies[`@ui-organized/${framework}-charts`]).toBeUndefined();
+      expect(existsSync(join(dir, files.demo))).toBe(true);
+      expect(read(dir, files.app)).toMatch(/BlocksDemo|app-blocks-demo/);
+      expect(read(dir, "README.md")).toContain("## Blocks");
+
+      const sheet =
+        framework === "react"
+          ? "@ui-organized/react-blocks/styles"
+          : `@ui-organized/${framework}-blocks/styles.css`;
+      let at: number[];
+      if (files.entry) {
+        const entry = read(dir, files.entry);
+        at = [`@ui-organized/${framework}/styles`, sheet, "./theme/theme.css"].map((s) =>
+          entry.indexOf(s),
+        );
+        expect(entry).not.toContain("-charts");
+      } else {
+        const workspace = JSON.parse(read(dir, "angular.json"));
+        const styles: string[] = Object.values<{
+          architect: { build: { options: { styles: string[] } } };
+        }>(workspace.projects)[0]!.architect.build.options.styles;
+        at = ["@ui-organized/angular/styles.css", sheet, "src/theme/theme.css"].map((s) =>
+          styles.indexOf(s),
+        );
+        expect(styles.some((s) => s.includes("-table") || s.includes("-charts"))).toBe(false);
+      }
+      expect(at.every((i) => i >= 0)).toBe(true);
+      expect(at[0]! < at[1]! && at[1]! < at[2]!).toBe(true);
+    });
+  }
+
   it("names Angular's project after the app, as ng new does", async () => {
     const dir = join(root, "shop");
     expect(await create(dir, "--framework", "angular")).toBe(0);
@@ -172,8 +226,8 @@ describe("uiorg create", () => {
   });
 
   it("names the extras a starter has when asked for one it doesn't", async () => {
-    expect(await create(join(root, "x"), "--framework", "react", "--with", "blocks")).toBe(1);
-    expect(err.join("")).toContain('no "blocks" extra (it has: table, charts)');
+    expect(await create(join(root, "x"), "--framework", "react", "--with", "maps")).toBe(1);
+    expect(err.join("")).toContain('no "maps" extra (it has: table, charts, blocks)');
   });
 
   it("asks which library off a terminal, rather than guessing", async () => {

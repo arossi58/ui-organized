@@ -9,6 +9,9 @@ import '@ui-organized/svelte-table/styles.css'   // after the component styles
 // uiorg:with charts
 import '@ui-organized/svelte-charts/styles.css'  // after the component styles
 // uiorg:end
+// uiorg:with blocks
+import '@ui-organized/svelte-blocks/styles.css'  // after the component styles
+// uiorg:end
 import './theme/theme.css'                   // 3. your theme, last so it wins
 import './app.css'                           // 4. your own layout
 

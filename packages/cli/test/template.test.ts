@@ -241,8 +241,8 @@ describe("renderTemplate", () => {
   });
 
   it("refuses an extra the template doesn't have", () => {
-    expect(() => renderTemplate(template, dest, { with: ["blocks"] })).toThrow(
-      'The angular starter has no "blocks" extra (it has: table, charts)',
+    expect(() => renderTemplate(template, dest, { with: ["maps"] })).toThrow(
+      'The angular starter has no "maps" extra (it has: table, charts)',
     );
   });
 

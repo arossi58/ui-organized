@@ -25,6 +25,7 @@
               "@ui-organized/angular/overlay.css",
               "@ui-organized/angular-table/styles.css",
               "@ui-organized/angular-charts/styles.css",
+              "@ui-organized/angular-blocks/styles.css",
               "src/theme/theme.css",
               "src/styles.css"
             ],

@@ -87,8 +87,8 @@ Options
 
 Create options
   --framework <f> react, svelte, vue or angular. Asked for on a terminal
-  --with <list>   Extras to include: table, charts. Asked for on a terminal;
-                  otherwise none
+  --with <list>   Extras to include: table, charts, blocks. Asked for on a
+                  terminal; otherwise none
   --theme <bundle>
                   Apply this theme bundle to the new app
   --agents        Set up AI agents too (uiorg init)

@@ -18,6 +18,7 @@
     "@angular/router": "^21.2.20",
     "@ng-icons/lucide": "^34.0.0",
     "@ui-organized/angular": "workspace:*",
+    "@ui-organized/angular-blocks": "workspace:*",
     "@ui-organized/angular-charts": "workspace:*",
     "@ui-organized/angular-table": "workspace:*",
     "@ui-organized/tokens": "workspace:*",

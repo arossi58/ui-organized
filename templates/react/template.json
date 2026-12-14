@@ -10,6 +10,11 @@
       "description": "Charts drawn with your theme's chart colours (@ui-organized/react-charts)",
       "dependencies": ["@ui-organized/react-charts"],
       "files": ["src/extras/ChartsDemo.tsx"]
+    },
+    "blocks": {
+      "description": "Page sections: a hero and a feature grid, in your theme (@ui-organized/react-blocks)",
+      "dependencies": ["@ui-organized/react-blocks"],
+      "files": ["src/extras/BlocksDemo.tsx"]
     }
   }
 }

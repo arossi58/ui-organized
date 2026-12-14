@@ -8,6 +8,9 @@ import { TableDemo } from './extras/TableDemo'
 // uiorg:with charts
 import { ChartsDemo } from './extras/ChartsDemo'
 // uiorg:end
+// uiorg:with blocks
+import { BlocksDemo } from './extras/BlocksDemo'
+// uiorg:end
 
 export default function App() {
   const [mode, setMode] = useState(currentMode)
@@ -42,6 +45,10 @@ export default function App() {
         {/* uiorg:with charts */}
 
         <ChartsDemo />
+        {/* uiorg:end */}
+        {/* uiorg:with blocks */}
+
+        <BlocksDemo />
         {/* uiorg:end */}
       </main>
     </>
