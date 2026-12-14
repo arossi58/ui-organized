@@ -1,6 +1,19 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
-import { FONTS_TS, ICONS_TS, THEME_CSS, THEME_JSON, type Bundle } from "./bundle.js";
+import {
+  DEFAULT_ICON_SETTINGS,
+  ICON_LIBRARIES,
+  iconsModuleSource,
+  isNeutralIconsModule,
+} from "@ui-organized/tokens/theme-document";
+import {
+  FONTS_TS,
+  ICONS_TS,
+  THEME_CSS,
+  THEME_JSON,
+  parseIconsModule,
+  type Bundle,
+} from "./bundle.js";
 import { display, type Project } from "./project.js";
 
 /**
@@ -33,13 +46,6 @@ export interface ApplyPlan {
 export interface PlanOptions {
   /** Explicit destination directory for the stylesheet (`--out`). */
   out?: string;
-  /**
-   * Whether to write `icons.ts`. Default true. It is React's `IconProvider`
-   * config, typed by an import from `@ui-organized/react`, so in a Svelte, Vue
-   * or Angular app it fails to compile (TS2307) and configures nothing; those
-   * get their own provider printed from the same values instead.
-   */
-  icons?: boolean;
 }
 
 /**
@@ -75,7 +81,8 @@ export function planApply(bundle: Bundle, project: Project, options: PlanOptions
   const fonts = bundle.files.get(FONTS_TS);
   if (fonts) writes.push(plan(join(codeDir, FONTS_TS), fonts));
 
-  const icons = options.icons === false ? undefined : bundle.files.get(ICONS_TS);
+  // Every library's: it imports nothing once normalised (see normaliseIcons).
+  const icons = bundle.files.get(ICONS_TS);
   const iconsTsPath = icons ? join(codeDir, ICONS_TS) : undefined;
   if (icons && iconsTsPath) writes.push(plan(iconsTsPath, normaliseIcons(icons)));
 
@@ -111,15 +118,37 @@ function plan(path: string, content: string): PlannedWrite {
 }
 
 /**
- * Repair an `icons.ts` from an older Theme Builder on the way in.
+ * Bring an `icons.ts` from an older Theme Builder up to date on the way in.
  *
- * It used to open with `import { IconProvider } from "@ui-organized/react";`
- * and never use it, which is a hard error under `noUnusedLocals` — the default
- * in the Vite React template. The generator no longer emits it, but bundles
- * exported before that fix are still sitting in Downloads folders, and silently
- * fixing one is better than handing someone a file that won't compile.
+ * Two generations of it are still sitting in Downloads folders:
+ *
+ * - The first opened with `import { IconProvider } from "@ui-organized/react";`
+ *   and never used it, a hard error under `noUnusedLocals` (the Vite React
+ *   template's default).
+ * - The second typed its export with `import type { IconConfig } from
+ *   "@ui-organized/react"`, which made the file React's: svelte-check, vue-tsc
+ *   and `ng build` all reject it.
+ *
+ * Either is rewritten as the current, import-free module with the same
+ * settings, so every library can take it. A file we can't read settings out of
+ * is somebody's own, and is left alone unless it has that first unused import.
  */
 export function normaliseIcons(source: string): string {
+  if (isNeutralIconsModule(source)) return source;
+
+  const settings = parseIconsModule(source);
+  const library = ICON_LIBRARIES.find((l) => l === settings?.library);
+  if (settings && library && /export const iconConfig\b/.test(source)) {
+    const style =
+      settings.style === "solid" || settings.style === "outline" ? settings.style : undefined;
+    return iconsModuleSource({
+      ...DEFAULT_ICON_SETTINGS,
+      ...settings,
+      library,
+      style: style ?? DEFAULT_ICON_SETTINGS.style,
+    });
+  }
+
   const unusedImport = /^import \{ IconProvider \} from "@ui-organized\/react";\n/m;
   if (!unusedImport.test(source)) return source;
   if (/<IconProvider/.test(source.replace(/\/\*[\s\S]*?\*\//g, ""))) return source;
