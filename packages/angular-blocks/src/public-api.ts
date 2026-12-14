@@ -506,3 +506,15 @@ export type {
   ProductHeaderPrice,
   ProductHeaderSelection,
 } from "./lib/types";
+export {
+  UioEventCalendar,
+  UioEventCalendarActions,
+  UioEventCalendarEventContent,
+} from "./lib/event-calendar";
+export type {
+  EventCalendarEvent,
+  EventCalendarEventContext,
+  EventCalendarRange,
+  EventCalendarView,
+  EventCalendarWeekday,
+} from "./lib/types";
