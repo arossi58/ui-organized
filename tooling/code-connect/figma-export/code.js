@@ -14,10 +14,13 @@
  * or a component that isn't a variant, isn't inside another component, and isn't
  * private (a leading `_`).
  *
- * A component's properties include those of the instances it exposes (a chart's
+ * A component's properties include those of the private parts it exposes (a chart's
  * `_Chart/Caption`: `label`, `description`, `description-text`), read from its
  * default variant, because Figma shows them on the component's own panel and the
  * resolver reads them as its own (`exposedInstances` in src/figma/resolve.ts).
+ * An exposed instance of a public component (a block's SectionHeader or Button) is
+ * left out: that component is linked in its own right, and its props (`intent`,
+ * `size`, `eyebrow`) are not the block's.
  */
 
 figma.showUI(__html__, { width: 440, height: 300 });
@@ -57,7 +60,7 @@ async function propertiesOf(node) {
   for (const instance of exposedIn(sample)) {
     const main = await instance.getMainComponentAsync();
     const owner = main && main.parent && main.parent.type === "COMPONENT_SET" ? main.parent : main;
-    if (!owner) continue;
+    if (!owner || !owner.name.startsWith("_")) continue;
     for (const [name, definition] of Object.entries(definitionsOf(owner))) {
       if (!(name in properties)) properties[name] = definition;
     }
