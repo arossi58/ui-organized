@@ -173,6 +173,8 @@ import { profileHeaderExamples } from "./profile-header";
 import { dashboardPanelExamples } from "./dashboard-panel";
 import { resourcePageExamples } from "./resource-page";
 import { serviceStatusExamples } from "./service-status";
+import { eventCalendarExamples } from "./event-calendar";
+import { onboardingChecklistExamples } from "./onboarding-checklist";
 
 const EXAMPLES: Record<string, UsageExampleSet> = {
   button: buttonExamples,
@@ -342,6 +344,8 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "settings-section": settingsSectionExamples,
   "resource-page": resourcePageExamples,
   "service-status": serviceStatusExamples,
+  "event-calendar": eventCalendarExamples,
+  "onboarding-checklist": onboardingChecklistExamples,
 };
 
 /** Empty for a component whose guidance is all text pairs. */
