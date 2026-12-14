@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
+import { Prose } from "@ui-organized/react-blocks";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
 import "../components/gradient/dot-grid.css";
 import "./simple-page.css";
@@ -14,7 +15,8 @@ import "./simple-page.css";
  * wrong address.
  *
  * Uses the shared minimal-route shell (simple-page.css) so it inherits the same
- * dot lattice and prose treatment as every other simple route.
+ * dot lattice as every other simple route. The column is the blocks' Prose,
+ * set in the page's own type.
  */
 export function NotFoundPage() {
   const { pathname } = useLocation();
@@ -26,18 +28,17 @@ export function NotFoundPage() {
       <div className="simple-page__dots dot-grid" aria-hidden="true" />
 
       <main className="simple-page__stage" id="main">
-        <article className="simple-page__prose">
+        <Prose render={<article />} className="simple-page__prose">
           <p className="simple-page__eyebrow">404</p>
           <h1 className="simple-page__title">Page not found</h1>
           <p>
             There's nothing at <code>{pathname}</code>.
           </p>
           <p>
-            Try the <Link to="/">home page</Link>, the{" "}
-            <Link to="/docs">documentation</Link>, or the{" "}
+            Try the <Link to="/">home page</Link>, the <Link to="/docs">documentation</Link>, or the{" "}
             <Link to="/tools">tools</Link>.
           </p>
-        </article>
+        </Prose>
       </main>
     </div>
   );

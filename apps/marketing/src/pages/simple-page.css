@@ -39,21 +39,32 @@
   padding: var(--spacing-space-08) var(--section-px) var(--spacing-space-09);
 }
 
-/* Centred reading column: constrained measure, generous line height. */
-.simple-page__prose {
+/* Centred reading column: constrained measure, generous line height. It is
+   the blocks' Prose, set in the page's own type: 18px Inter at 1.6 and
+   regular weight, where Prose's md step is 14px body-medium at 500. Every rule
+   from here down weighs two classes (or a class and elements), so it holds
+   over Prose's one-class rules in either import order. */
+.simple-page .simple-page__prose {
   width: 100%;
   max-width: 640px;
-  color: var(--color-content-primary);
   font-family: var(--font-body);
   font-size: 18px;
+  font-weight: 400;
   line-height: 1.6;
+}
+
+/* Prose's own rhythm gives way to the page's: no space over a paragraph but
+   the 20px between two of them, and lines that break where they always have. */
+.simple-page__prose > p {
+  margin: 0;
+  text-wrap: wrap;
 }
 
 .simple-page__prose > p + p {
   margin-top: var(--spacing-space-05);
 }
 
-.simple-page__eyebrow {
+.simple-page__prose .simple-page__eyebrow {
   margin: 0 0 var(--spacing-space-02);
   font-size: 14px;
   font-weight: 500;
@@ -62,7 +73,7 @@
   color: var(--color-interactive-primary-default);
 }
 
-.simple-page__title {
+.simple-page__prose .simple-page__title {
   margin: 0 0 var(--spacing-space-05);
   font-family: var(--font-display);
   font-size: clamp(32px, 5vw, 48px);
@@ -71,15 +82,29 @@
   color: var(--color-content-primary);
 }
 
-.simple-page__lede {
+.simple-page__prose .simple-page__lede {
   margin: 0 0 var(--spacing-space-06);
   font-size: 22px;
   line-height: 1.5;
   color: var(--color-content-secondary, var(--color-content-primary));
 }
 
-/* A 404's echoed path has no spaces to break at, and the page hides horizontal
-   overflow — so a long deep-link used to run off the edge and be clipped. */
+/* Links and code read as the surrounding sentence, as they did before Prose:
+   the text's ink, the browser's own underline, and plain monospace. */
+.simple-page__prose a {
+  color: inherit;
+  text-decoration-thickness: auto;
+  text-underline-offset: auto;
+}
+
 .simple-page__prose code {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font-family: monospace;
+  font-size: inherit;
+  /* A 404's echoed path has no spaces to break at, and the page hides
+     horizontal overflow, so a long deep-link used to run off the edge and be
+     clipped. */
   overflow-wrap: anywhere;
 }

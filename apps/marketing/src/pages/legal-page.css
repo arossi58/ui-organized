@@ -38,11 +38,14 @@
   --block-padding-sm: var(--spacing-space-08) var(--spacing-space-10);
 }
 
-/* Generous line height for the long-form body. */
-.legal-prose {
-  color: var(--color-content-primary);
+/* The document is the blocks' Prose (an <article>), set in the page's own
+   type: 17px Inter at a 1.65 line height and regular weight, where Prose's md
+   step is 14px body-medium at 500. Two classes, so it holds in either import
+   order. */
+.legal-page .legal-prose {
   font-family: var(--font-body);
   font-size: 17px;
+  font-weight: 400;
   line-height: 1.65;
 }
 
@@ -92,21 +95,23 @@
   margin: 0;
 }
 
-/* Long-form body: style the semantic elements pages emit as children. */
+/* The body keeps the page's own rhythm and type in place of Prose's. Each
+   rule names an element under the page's class, so it outweighs Prose's
+   one-class rules. */
 .legal-prose h2 {
   margin: var(--spacing-space-07) 0 var(--spacing-space-03);
   font-family: var(--font-heading, var(--font-body));
   font-size: 22px;
   line-height: 1.25;
   font-weight: 600;
-  color: var(--color-content-primary);
 }
 
 .legal-prose h3 {
   margin: var(--spacing-space-05) 0 var(--spacing-space-02);
+  font-family: inherit;
   font-size: 17px;
+  line-height: inherit;
   font-weight: 600;
-  color: var(--color-content-primary);
 }
 
 .legal-prose p {
@@ -122,14 +127,23 @@
   margin: 0 0 var(--spacing-space-02);
 }
 
+/* Lines break where they always have, and a list marker is the text's ink. */
+.legal-prose :is(h2, h3, p) {
+  text-wrap: wrap;
+}
+
+.legal-prose li::marker {
+  color: inherit;
+}
+
 .legal-prose a {
   color: var(--color-interactive-primary-default);
+  text-decoration-thickness: auto;
   text-underline-offset: 2px;
 }
 
 .legal-prose strong {
   font-weight: 600;
-  color: var(--color-content-primary);
 }
 
 /* First heading after the intro shouldn't add a big top gap on top of the

@@ -4,11 +4,23 @@
  * from here, so nothing needs page-specific typography CSS.
  */
 import type { ReactNode } from "react";
+import { Prose } from "@ui-organized/react-blocks";
 import styles from "./content.module.css";
 
-/** Wraps long-form copy: measure, list styling, inline `code`, links. */
+/**
+ * Wraps long-form copy: measure, list styling, inline `code`, links. The root
+ * is the blocks' Prose, which sets the colour, size and line height. A docs
+ * page is sections, previews and tables more than running text, so the page
+ * sits in one flow element inside it: Prose's spacing between its children
+ * would restyle every section, and the docs' own rules in `styles.prose` set
+ * the text wherever it is.
+ */
 export function DocsProse({ children }: { children: ReactNode }) {
-  return <div className={styles.prose}>{children}</div>;
+  return (
+    <Prose className={styles.prose}>
+      <div>{children}</div>
+    </Prose>
+  );
 }
 
 interface DocsSectionProps {

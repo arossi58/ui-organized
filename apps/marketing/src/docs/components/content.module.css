@@ -1,12 +1,16 @@
 /* Long-form docs content: prose, sections, code blocks, prop tables, badges. */
 
-/* No measure on the wrapper itself: the color ramps, prop tables and preview
+/* The wrapper is the blocks' Prose, whose md step sets the colour, size and
+   line height. No measure on it: the color ramps, prop tables and preview
    surfaces inside a docs section need the full column. The reading measure is
-   applied to the text elements that actually need it. */
-.prose {
-  color: var(--color-content-primary);
-  font-size: var(--type-size-body-medium);
-  line-height: var(--type-leading-body-medium);
+   applied to the text elements that actually need it.
+
+   The docs keep their own font stack and regular weight, where Prose sets
+   Inter at 500. `div.prose` outweighs Prose's one-class rules in either
+   import order. */
+div.prose {
+  font-family: inherit;
+  font-weight: inherit;
 }
 
 /* Every rule below is guarded with `:not([data-preview-stage] *)`, and that
@@ -129,9 +133,7 @@
 /* Whatever follows a snippet or a table needs the same gap a paragraph leaves
    below itself. Neither block has a margin of its own, since they also sit in
    grids and preview footers where a margin would be wrong. */
-.prose
-  :is(.code, .tableWrap)
-  + :is(p, ul, ol, h3, .code, .tableWrap):not([data-preview-stage] *) {
+.prose :is(.code, .tableWrap) + :is(p, ul, ol, h3, .code, .tableWrap):not([data-preview-stage] *) {
   margin-top: var(--spacing-space-04);
 }
 
